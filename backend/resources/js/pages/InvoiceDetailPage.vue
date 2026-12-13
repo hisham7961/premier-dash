@@ -1,0 +1,116 @@
+<script setup>
+import { computed, onMounted } from 'vue';
+import { useRoute } from 'vue-router';
+import PageBody from '../components/PageBody.vue';
+import PageHeader from '../components/PageHeader.vue';
+import UiCard from '../components/UiCard.vue';
+import StatusChip from '../components/StatusChip.vue';
+import MoneyText from '../components/MoneyText.vue';
+import StateBlock from '../components/StateBlock.vue';
+import DataTable from '../components/DataTable.vue';
+import AlertBanner from '../components/AlertBanner.vue';
+import { records } from '../api/endpoints.js';
+import { useResource } from '../composables/useResource.js';
+import { useI18n } from '../i18n/index.js';
+import { formatDate, formatNumber } from '../lib/format.js';
+
+const route = useRoute();
+const { t, locale } = useI18n();
+
+const { data, state, load, blocked } = useResource(() => records.invoice(route.params.id));
+const invoice = computed(() => data.value?.data ?? null);
+const items = computed(() => invoice.value?.items ?? []);
+
+const PAYMENT_TONES = {
+    paid: 'positive',
+    partial: 'warning',
+    in_payment: 'info',
+    not_paid: 'danger',
+    reversed: 'neutral',
+};
+
+const columns = computed(() => [
+    { key: 'description', label: t('orders.product') },
+    { key: 'quantity', label: t('orders.quantity'), align: 'end', numeric: true },
+    { key: 'unit_price', label: t('orders.unitPrice'), align: 'end', numeric: true },
+    { key: 'subtotal', label: t('orders.subtotal'), align: 'end', numeric: true },
+]);
+
+/* The two currencies only need calling out when they actually differ. */
+const twoCurrencies = computed(
+    () => invoice.value && invoice.value.company_currency && invoice.value.company_currency !== invoice.value.currency,
+);
+
+onMounted(load);
+</script>
+
+<template>
+    <PageBody>
+        <StateBlock v-if="blocked" :state="state" @retry="load" />
+        <StateBlock v-else-if="!invoice" state="loading" :rows="5" />
+
+        <template v-else>
+            <PageHeader :title="invoice.number" :subtitle="invoice.customer?.name">
+                <template #actions>
+                    <StatusChip tone="neutral" :label="t(`invoices.types.${invoice.move_type}`, {}, invoice.move_type)" />
+                    <StatusChip
+                        :tone="PAYMENT_TONES[invoice.payment_state] ?? 'neutral'"
+                        :label="t(`invoices.paymentStates.${invoice.payment_state}`, {}, invoice.payment_state ?? '—')"
+                    />
+                </template>
+            </PageHeader>
+
+            <UiCard>
+                <dl class="facts">
+                    <div><dt>{{ t('invoices.date') }}</dt><dd>{{ formatDate(invoice.invoice_date, locale) }}</dd></div>
+                    <div><dt>{{ t('invoices.dueDate') }}</dt><dd>{{ formatDate(invoice.due_date, locale) }}</dd></div>
+                    <div><dt>{{ t('sales.excluding_tax') }}</dt><dd><MoneyText :value="invoice.amount_untaxed" :currency="invoice.currency" :decimals="3" /></dd></div>
+                    <div><dt>{{ t('sales.tax') }}</dt><dd><MoneyText :value="invoice.amount_tax" :currency="invoice.currency" :decimals="3" /></dd></div>
+                    <div><dt>{{ t('invoices.total') }}</dt><dd class="facts__strong"><MoneyText :value="invoice.amount_total" :currency="invoice.currency" :decimals="3" /></dd></div>
+                    <div><dt>{{ t('invoices.outstanding') }}</dt><dd class="facts__strong"><MoneyText :value="invoice.amount_outstanding" :currency="invoice.currency" :decimals="3" /></dd></div>
+                </dl>
+            </UiCard>
+
+            <UiCard v-if="twoCurrencies" :title="t('invoices.companyCurrency')">
+                <AlertBanner tone="info" icon="i" :title="t('invoices.signedTotal')" :body="t('invoices.signedNote')" />
+                <dl class="facts facts--spaced">
+                    <div>
+                        <dt>{{ t('invoices.signedTotal') }} ({{ invoice.company_currency }})</dt>
+                        <dd><MoneyText :value="invoice.amount_total_signed_company" :currency="invoice.company_currency" :decimals="3" /></dd>
+                    </div>
+                </dl>
+            </UiCard>
+
+            <UiCard :title="t('orders.lines')" padded="false">
+                <DataTable v-if="items.length" :columns="columns" :rows="items" :empty-text="t('table.noResults')">
+                    <template #cell-quantity="{ row }">{{ formatNumber(row.quantity, { locale, decimals: 2 }) }}</template>
+                    <template #cell-unit_price="{ row }">
+                        <MoneyText :value="row.unit_price" :currency="row.currency" :decimals="3" :show-currency="false" />
+                    </template>
+                    <template #cell-subtotal="{ row }">
+                        <MoneyText :value="row.subtotal" :currency="row.currency" :decimals="3" :show-currency="false" />
+                    </template>
+                </DataTable>
+                <StateBlock v-else state="empty" :body="t('table.noResults')" :retryable="false" />
+            </UiCard>
+        </template>
+    </PageBody>
+</template>
+
+<style scoped>
+.facts {
+    display: grid;
+    gap: 14px;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    margin: 0;
+}
+.facts--spaced { margin-top: 14px; }
+.facts dt {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-bottom: 3px;
+}
+.facts dd { margin: 0; font-size: 15px; }
+.facts__strong { font-weight: 700; }
+</style>

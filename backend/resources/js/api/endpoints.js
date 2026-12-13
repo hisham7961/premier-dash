@@ -1,0 +1,112 @@
+/*
+ * Every API path the dashboard uses, in one list.
+ *
+ * Keeping them here rather than inline means a route rename is one edit, and it is possible
+ * to see at a glance exactly which surface of the API the browser touches.
+ */
+
+import { api } from './client.js';
+
+export const auth = {
+    login: (payload) => api.post('/auth/login', payload),
+    twoFactor: (payload) => api.post('/auth/login/two-factor', payload),
+    me: () => api.get('/auth/me'),
+    logout: () => api.post('/auth/logout'),
+    logoutAll: () => api.post('/auth/logout-all'),
+    sessions: () => api.get('/auth/sessions'),
+    revokeSession: (id) => api.delete(`/auth/sessions/${id}`),
+    changePassword: (payload) => api.put('/auth/password', payload),
+    twoFactorBegin: (payload) => api.post('/auth/two-factor/begin', payload),
+    twoFactorConfirm: (payload) => api.post('/auth/two-factor/confirm', payload),
+    twoFactorDisable: (payload) => api.delete('/auth/two-factor', { body: payload }),
+    recoveryCodes: (payload) => api.post('/auth/two-factor/recovery-codes', payload),
+    devices: () => api.get('/auth/devices'),
+    registerDevice: (payload) => api.post('/auth/devices', payload),
+    removeDevice: (id) => api.delete(`/auth/devices/${id}`),
+};
+
+export const analytics = {
+    companies: () => api.get('/companies'),
+    dashboard: (params, signal) => api.get('/dashboard', { params, signal }),
+    sales: (params, signal) => api.get('/sales', { params, signal }),
+    finance: (params, signal) => api.get('/finance', { params, signal }),
+    inventory: (params, signal) => api.get('/inventory', { params, signal }),
+    definitions: () => api.get('/kpis/definitions'),
+};
+
+export const records = {
+    orders: (params, signal) => api.get('/orders', { params, signal }),
+    order: (id) => api.get(`/orders/${id}`),
+    invoices: (params, signal) => api.get('/invoices', { params, signal }),
+    invoice: (id) => api.get(`/invoices/${id}`),
+    products: (params, signal) => api.get('/products', { params, signal }),
+    product: (id) => api.get(`/products/${id}`),
+    balances: (params, signal) => api.get('/inventory/balances', { params, signal }),
+    lots: (params, signal) => api.get('/inventory/lots', { params, signal }),
+};
+
+export const exportsApi = {
+    index: (params) => api.get('/exports', { params }),
+    create: (payload) => api.post('/exports', payload),
+    downloadUrl: (token) => `${window.__PREMIER__?.apiBase ?? '/api/v1'}/exports/download/${token}`,
+    download: (token) => api.raw(`/exports/download/${token}`),
+};
+
+export const notifications = {
+    index: (params) => api.get('/notifications', { params }),
+    markRead: (payload) => api.post('/notifications/read', payload),
+    remove: (id) => api.delete(`/notifications/${id}`),
+    rules: () => api.get('/notifications/rules'),
+    upsertRule: (payload) => api.put('/notifications/rules', payload),
+    removeRule: (id) => api.delete(`/notifications/rules/${id}`),
+};
+
+export const targets = {
+    index: (params) => api.get('/targets', { params }),
+    create: (payload) => api.post('/targets', payload),
+    update: (id, payload) => api.patch(`/targets/${id}`, payload),
+    remove: (id) => api.delete(`/targets/${id}`),
+};
+
+export const admin = {
+    users: (params) => api.get('/admin/users', { params }),
+    createUser: (payload) => api.post('/admin/users', payload),
+    updateUser: (id, payload) => api.patch(`/admin/users/${id}`, payload),
+    removeUser: (id) => api.delete(`/admin/users/${id}`),
+    restoreUser: (id) => api.post(`/admin/users/${id}/restore`),
+
+    roles: () => api.get('/admin/roles'),
+    createRole: (payload) => api.post('/admin/roles', payload),
+    updateRole: (id, payload) => api.patch(`/admin/roles/${id}`, payload),
+    removeRole: (id) => api.delete(`/admin/roles/${id}`),
+
+    companies: () => api.get('/admin/companies'),
+    updateCompany: (id, payload) => api.patch(`/admin/companies/${id}`, payload),
+
+    odoo: (id) => api.get(`/admin/odoo/${id}`),
+    updateOdoo: (id, payload) => api.patch(`/admin/odoo/${id}`, payload),
+    installKey: (id, payload) => api.put(`/admin/odoo/${id}/key`, payload),
+    clearKey: (id, payload) => api.delete(`/admin/odoo/${id}/key`, { body: payload ?? {} }),
+    switchProvider: (id, payload) => api.post(`/admin/odoo/${id}/provider`, payload),
+    testOdoo: (id) => api.post(`/admin/odoo/${id}/test`),
+    capabilities: (id) => api.get(`/admin/odoo/${id}/capabilities`),
+
+    syncStatus: () => api.get('/admin/sync/status'),
+    syncErrors: (params) => api.get('/admin/sync/errors', { params }),
+    resolveSyncErrors: (payload) => api.post('/admin/sync/errors/resolve', payload),
+    runSync: (payload) => api.post('/admin/sync/run', payload),
+
+    brands: () => api.get('/admin/brands'),
+    createBrand: (payload) => api.post('/admin/brands', payload),
+    updateBrand: (id, payload) => api.patch(`/admin/brands/${id}`, payload),
+    removeBrand: (id) => api.delete(`/admin/brands/${id}`),
+    addMapping: (id, payload) => api.post(`/admin/brands/${id}/mappings`, payload),
+    removeMapping: (brandId, id) => api.delete(`/admin/brands/${brandId}/mappings/${id}`),
+
+    thresholds: (params) => api.get('/admin/thresholds', { params }),
+    createThreshold: (payload) => api.post('/admin/thresholds', payload),
+    updateThreshold: (id, payload) => api.patch(`/admin/thresholds/${id}`, payload),
+    removeThreshold: (id) => api.delete(`/admin/thresholds/${id}`),
+
+    auditLog: (params) => api.get('/admin/audit-log', { params }),
+};

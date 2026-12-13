@@ -1,0 +1,134 @@
+<script setup>
+import { onMounted, onBeforeUnmount, ref, watch, nextTick } from 'vue';
+import { useI18n } from '../i18n/index.js';
+
+const props = defineProps({
+    open: { type: Boolean, default: false },
+    title: { type: String, required: true },
+    size: { type: String, default: 'md' }, // sm | md | lg
+});
+const emit = defineEmits(['close']);
+
+const { t } = useI18n();
+const panel = ref(null);
+
+function onKeydown(event) {
+    if (event.key === 'Escape' && props.open) emit('close');
+}
+
+onMounted(() => document.addEventListener('keydown', onKeydown));
+onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown));
+
+// Focus moves into the dialog when it opens, so keyboard users are not left behind it.
+watch(
+    () => props.open,
+    async (isOpen) => {
+        document.body.style.overflow = isOpen ? 'hidden' : '';
+        if (isOpen) {
+            await nextTick();
+            panel.value?.focus();
+        }
+    },
+);
+onBeforeUnmount(() => {
+    document.body.style.overflow = '';
+});
+</script>
+
+<template>
+    <Teleport to="body">
+        <div v-if="open" class="overlay" @click.self="$emit('close')">
+            <div
+                ref="panel"
+                class="panel"
+                :class="`panel--${size}`"
+                role="dialog"
+                aria-modal="true"
+                :aria-label="title"
+                tabindex="-1"
+            >
+                <header class="panel__head">
+                    <h2 class="t-h3 panel__title">{{ title }}</h2>
+                    <button type="button" class="panel__close" :aria-label="t('app.close')" @click="$emit('close')">&times;</button>
+                </header>
+                <div class="panel__body"><slot /></div>
+                <footer v-if="$slots.footer" class="panel__footer"><slot name="footer" /></footer>
+            </div>
+        </div>
+    </Teleport>
+</template>
+
+<style scoped>
+.overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.5);
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    z-index: 60;
+    padding: 0;
+}
+@media (min-width: 640px) {
+    .overlay {
+        align-items: center;
+        padding: 24px;
+    }
+}
+.panel {
+    background: var(--surface);
+    width: 100%;
+    max-height: 92vh;
+    overflow-y: auto;
+    border-radius: var(--radius-2xl) var(--radius-2xl) 0 0;
+    box-shadow: var(--e3);
+    animation: rise 240ms var(--enter);
+}
+@media (min-width: 640px) {
+    .panel {
+        border-radius: var(--radius-xl);
+        max-width: 560px;
+    }
+    .panel--sm { max-width: 420px; }
+    .panel--lg { max-width: 860px; }
+}
+@keyframes rise {
+    from { transform: translateY(16px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+}
+.panel__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 18px 20px 12px;
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    inset-block-start: 0;
+    background: var(--surface);
+}
+.panel__title { margin: 0; }
+.panel__close {
+    border: 0;
+    background: transparent;
+    font-size: 26px;
+    line-height: 1;
+    color: var(--text-muted);
+    cursor: pointer;
+    width: 32px;
+    height: 32px;
+    border-radius: var(--radius-sm);
+}
+.panel__close:hover { background: var(--surface-sunken); color: var(--text); }
+.panel__body { padding: 20px; }
+.panel__footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    padding: 14px 20px;
+    border-top: 1px solid var(--border);
+    background: var(--surface-sunken);
+    position: sticky;
+    inset-block-end: 0;
+}
+</style>

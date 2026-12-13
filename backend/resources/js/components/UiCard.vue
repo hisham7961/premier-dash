@@ -1,0 +1,67 @@
+<script setup>
+/* A panel. Borders do the structural work; the shadow only signals layering. */
+defineProps({
+    title: { type: String, default: null },
+    subtitle: { type: String, default: null },
+    padded: { type: Boolean, default: true },
+    raised: { type: Boolean, default: false },
+});
+</script>
+
+<template>
+    <section class="card" :class="{ 'card--raised': raised }">
+        <header v-if="title || $slots.header || $slots.actions" class="card__head">
+            <div>
+                <h2 v-if="title" class="t-h3 card__title">{{ title }}</h2>
+                <p v-if="subtitle" class="t-body-sm card__subtitle">{{ subtitle }}</p>
+                <slot name="header" />
+            </div>
+            <div class="card__actions"><slot name="actions" /></div>
+        </header>
+        <div :class="padded ? 'card__body' : ''"><slot /></div>
+        <footer v-if="$slots.footer" class="card__footer"><slot name="footer" /></footer>
+    </section>
+</template>
+
+<style scoped>
+.card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--e1);
+    overflow: hidden;
+}
+.card--raised {
+    background: var(--surface-raised);
+    box-shadow: var(--e2);
+}
+.card__head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 16px 20px 0;
+}
+.card__title {
+    margin: 0;
+    color: var(--text);
+}
+.card__subtitle {
+    margin: 4px 0 0;
+    color: var(--text-muted);
+}
+.card__actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+.card__body {
+    padding: 16px 20px 20px;
+}
+.card__footer {
+    padding: 12px 20px;
+    border-top: 1px solid var(--border);
+    background: var(--surface-sunken);
+}
+</style>

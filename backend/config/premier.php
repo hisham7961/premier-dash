@@ -10,6 +10,8 @@ return [
     | Everything is stored in UTC. The business timezone is used for day/period
     | boundaries in every report, so "today" means today in Kuwait, not in UTC.
     */
+    'app_name' => env('PREMIER_APP_NAME', 'Premier Dashboard'),
+
     'business_timezone' => env('APP_BUSINESS_TIMEZONE', 'Asia/Kuwait'),
 
     'default_reporting_currency' => env('PREMIER_DEFAULT_REPORTING_CURRENCY', 'KWD'),

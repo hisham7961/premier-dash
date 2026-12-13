@@ -1,0 +1,44 @@
+<script setup>
+/*
+ * A tinted status chip. The chip always prints the status word — colour is never the only
+ * channel, so a chip still reads correctly in monochrome or to a colour-blind reader.
+ */
+defineProps({
+    tone: { type: String, default: 'neutral' }, // positive | warning | danger | info | neutral | brand
+    label: { type: String, required: true },
+    dot: { type: Boolean, default: false },
+});
+</script>
+
+<template>
+    <span class="chip" :class="`chip--${tone}`">
+        <span v-if="dot" class="chip__dot" aria-hidden="true" />
+        {{ label }}
+    </span>
+</template>
+
+<style scoped>
+.chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    line-height: 16px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+.chip__dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    background: currentColor;
+}
+.chip--positive { background: var(--positive-tint); color: var(--positive); }
+.chip--warning { background: var(--warning-tint); color: var(--warning); }
+.chip--danger { background: var(--danger-tint); color: var(--danger); }
+.chip--info { background: var(--info-tint); color: var(--info); }
+.chip--neutral { background: var(--neutral-tint); color: var(--neutral); }
+.chip--brand { background: var(--brand-50); color: var(--brand-600); }
+</style>

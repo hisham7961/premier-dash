@@ -1,0 +1,130 @@
+<script setup>
+/*
+ * One figure in the 2×2 grid: circular icon badge, value, series dot, label — the
+ * composition from the reference material, with our own identity.
+ */
+import { computed } from 'vue';
+import MoneyText from './MoneyText.vue';
+import ChangeBadge from './ChangeBadge.vue';
+import { formatNumber } from '../lib/format.js';
+import { formatPercent } from '../lib/money.js';
+import { isAvailable, unavailableText } from '../lib/metric.js';
+import { useI18n } from '../i18n/index.js';
+
+const props = defineProps({
+    label: { type: String, required: true },
+    metric: { type: Object, default: null },
+    percent: { type: Object, default: null },
+    /** money | count | percent | quantity */
+    kind: { type: String, default: 'money' },
+    icon: { type: String, default: null },
+    accent: { type: String, default: 'brand' },
+    inverted: { type: Boolean, default: false },
+    compact: { type: Boolean, default: false },
+    to: { type: [String, Object], default: null },
+});
+
+const { t, locale } = useI18n();
+
+const available = computed(() => isAvailable(props.metric));
+const reason = computed(() => unavailableText(props.metric, t, locale.value));
+
+const plainValue = computed(() => {
+    if (props.kind === 'percent') {
+        return formatPercent(props.metric?.value, { locale: locale.value });
+    }
+    if (props.kind === 'quantity') {
+        return formatNumber(props.metric?.value, { locale: locale.value, decimals: 0 });
+    }
+    return formatNumber(props.metric?.value, { locale: locale.value });
+});
+</script>
+
+<template>
+    <component :is="to ? 'router-link' : 'div'" :to="to ?? undefined" class="tile" :class="{ 'tile--link': to }">
+        <div class="tile__head">
+            <span v-if="icon" class="tile__icon" :class="`tile__icon--${accent}`" aria-hidden="true">{{ icon }}</span>
+            <ChangeBadge v-if="percent" :percent="percent" :inverted="inverted" />
+        </div>
+
+        <p v-if="available" class="t-metric tile__value">
+            <MoneyText v-if="kind === 'money'" :metric="metric" :compact="compact" />
+            <span v-else class="num">{{ plainValue }}</span>
+        </p>
+        <p v-else class="tile__unavailable t-body-sm">{{ reason }}</p>
+
+        <p class="t-body-sm tile__label">
+            <span class="tile__dot" :class="`tile__dot--${accent}`" aria-hidden="true" />
+            {{ label }}
+        </p>
+    </component>
+</template>
+
+<style scoped>
+.tile {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--e1);
+    text-decoration: none;
+    color: inherit;
+    min-height: 118px;
+}
+.tile--link:hover {
+    box-shadow: var(--e2);
+    border-color: var(--border-strong);
+}
+.tile__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 32px;
+}
+.tile__icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 999px;
+    display: grid;
+    place-items: center;
+    font-size: 15px;
+}
+.tile__icon--brand { background: var(--brand-50); color: var(--brand-600); }
+.tile__icon--positive { background: var(--positive-tint); color: var(--positive); }
+.tile__icon--warning { background: var(--warning-tint); color: var(--warning); }
+.tile__icon--danger { background: var(--danger-tint); color: var(--danger); }
+.tile__icon--info { background: var(--info-tint); color: var(--info); }
+.tile__value {
+    margin: 0;
+    color: var(--text);
+}
+.tile__unavailable {
+    margin: 0;
+    color: var(--text-subtle);
+    min-height: 30px;
+    display: flex;
+    align-items: center;
+}
+.tile__label {
+    margin: 0;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+.tile__dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    flex-shrink: 0;
+}
+.tile__dot--brand { background: var(--brand-500); }
+.tile__dot--positive { background: var(--positive); }
+.tile__dot--warning { background: var(--warning); }
+.tile__dot--danger { background: var(--danger); }
+.tile__dot--info { background: var(--info); }
+</style>

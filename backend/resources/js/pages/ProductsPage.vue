@@ -1,0 +1,120 @@
+<script setup>
+/*
+ * Products.
+ *
+ * The cost column exists only when the API says `meta.cost_visible`. Not greyed out, not
+ * shown as dashes — absent, so the table does not disclose that there is a cost to see.
+ */
+import { computed, onMounted } from 'vue';
+import PageBody from '../components/PageBody.vue';
+import PageHeader from '../components/PageHeader.vue';
+import UiCard from '../components/UiCard.vue';
+import UiInput from '../components/UiInput.vue';
+import UiSwitch from '../components/UiSwitch.vue';
+import DataTable from '../components/DataTable.vue';
+import TablePager from '../components/TablePager.vue';
+import StatusChip from '../components/StatusChip.vue';
+import MoneyText from '../components/MoneyText.vue';
+import { records } from '../api/endpoints.js';
+import { useResource } from '../composables/useResource.js';
+import { useListQuery } from '../composables/useListQuery.js';
+import { useI18n } from '../i18n/index.js';
+
+const { t } = useI18n();
+
+const { query, params, setPage, setPerPage, setSort, setFilter } = useListQuery({
+    defaults: { sort: 'sku', direction: 'asc' },
+    onChange: () => load(),
+});
+
+const { data, state, load, blocked } = useResource((signal) => records.products(params(), signal));
+
+const rows = computed(() => data.value?.data ?? []);
+const meta = computed(() => data.value?.meta ?? null);
+const costVisible = computed(() => Boolean(meta.value?.cost_visible));
+
+const columns = computed(() => {
+    const list = [
+        { key: 'sku', label: t('products.sku'), sortable: true, mono: true, defaultDirection: 'asc' },
+        { key: 'name', label: t('products.name'), sortable: true, defaultDirection: 'asc' },
+        { key: 'brand', label: t('products.brand') },
+        { key: 'unit', label: t('products.uom') },
+        { key: 'price', label: t('products.price'), sortable: true, align: 'end', numeric: true },
+    ];
+    if (costVisible.value) {
+        list.push({ key: 'cost', label: t('products.cost'), sortable: true, align: 'end', numeric: true });
+    }
+    list.push({ key: 'active', label: t('products.active'), align: 'center' });
+    return list;
+});
+
+onMounted(load);
+</script>
+
+<template>
+    <PageBody>
+        <PageHeader :title="t('products.title')" />
+
+        <UiCard padded>
+            <div class="filters">
+                <UiInput
+                    :model-value="query.search ?? ''"
+                    :placeholder="t('app.search')"
+                    @update:model-value="setFilter('search', $event)"
+                />
+                <UiSwitch
+                    :model-value="query.unbranded === '1' || query.unbranded === 1"
+                    :label="t('admin.brands.name')"
+                    @update:model-value="setFilter('unbranded', $event ? 1 : null)"
+                />
+                <UiSwitch
+                    :model-value="query.include_archived === '1' || query.include_archived === 1"
+                    :label="t('products.active')"
+                    @update:model-value="setFilter('include_archived', $event ? 1 : null)"
+                />
+            </div>
+        </UiCard>
+
+        <UiCard padded="false">
+            <DataTable
+                :columns="columns"
+                :rows="rows"
+                :sort="meta?.sort"
+                :direction="meta?.direction"
+                :loading="state === 'loading' && !rows.length"
+                :error="blocked"
+                :empty-text="t('products.empty')"
+                :row-to="(row) => `/products/${row.id}`"
+                @sort="setSort"
+                @retry="load"
+            >
+                <template #cell-brand="{ row }">{{ row.brand?.name ?? '—' }}</template>
+                <template #cell-price="{ row }">
+                    <MoneyText :value="row.list_price" :currency="row.currency" :decimals="3" :show-currency="false" />
+                </template>
+                <template #cell-cost="{ row }">
+                    <MoneyText :value="row.cost" :currency="row.currency" :decimals="3" :show-currency="false" />
+                </template>
+                <template #cell-active="{ row }">
+                    <StatusChip :tone="row.active ? 'positive' : 'neutral'" :label="row.active ? t('app.yes') : t('app.no')" />
+                </template>
+            </DataTable>
+
+            <template #footer>
+                <TablePager :meta="meta" @page="setPage" @per-page="setPerPage" />
+            </template>
+        </UiCard>
+    </PageBody>
+</template>
+
+<style scoped>
+.filters {
+    display: grid;
+    gap: 10px;
+    grid-template-columns: 1fr;
+    align-items: center;
+}
+@media (min-width: 900px) {
+    .filters { grid-template-columns: 2fr auto auto; }
+}
+</style>

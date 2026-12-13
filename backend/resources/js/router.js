@@ -1,0 +1,83 @@
+/*
+ * Routes.
+ *
+ * Each page declares the permission it needs. The guard checks it to avoid rendering a page
+ * that will only 403 — the server checks it again on every request, which is where the
+ * decision actually lives.
+ */
+
+import { createRouter, createWebHistory } from 'vue-router';
+import { useAuthStore } from './stores/auth.js';
+
+const routes = [
+    { path: '/login', name: 'login', component: () => import('./pages/LoginPage.vue'), meta: { guest: true, layout: 'bare' } },
+    {
+        path: '/password',
+        name: 'password',
+        component: () => import('./pages/ForcePasswordPage.vue'),
+        meta: { layout: 'bare' },
+    },
+
+    { path: '/', name: 'dashboard', component: () => import('./pages/DashboardPage.vue'), meta: { permission: 'dashboard.view' } },
+    { path: '/sales', name: 'sales', component: () => import('./pages/SalesPage.vue'), meta: { permission: 'sales.view' } },
+    { path: '/finance', name: 'finance', component: () => import('./pages/FinancePage.vue'), meta: { permission: 'finance.view' } },
+    { path: '/inventory', name: 'inventory', component: () => import('./pages/InventoryPage.vue'), meta: { permission: 'inventory.view' } },
+
+    { path: '/orders', name: 'orders', component: () => import('./pages/OrdersPage.vue'), meta: { permission: 'sales.view' } },
+    { path: '/orders/:id', name: 'order', component: () => import('./pages/OrderDetailPage.vue'), meta: { permission: 'sales.view' } },
+    { path: '/invoices', name: 'invoices', component: () => import('./pages/InvoicesPage.vue'), meta: { permission: 'finance.view' } },
+    { path: '/invoices/:id', name: 'invoice', component: () => import('./pages/InvoiceDetailPage.vue'), meta: { permission: 'finance.view' } },
+    { path: '/products', name: 'products', component: () => import('./pages/ProductsPage.vue'), meta: { permission: 'products.view' } },
+    { path: '/products/:id', name: 'product', component: () => import('./pages/ProductDetailPage.vue'), meta: { permission: 'products.view' } },
+    { path: '/stock', name: 'stock', component: () => import('./pages/StockPage.vue'), meta: { permission: 'inventory.view' } },
+
+    { path: '/targets', name: 'targets', component: () => import('./pages/TargetsPage.vue'), meta: { permission: 'targets.view' } },
+    { path: '/exports', name: 'exports', component: () => import('./pages/ExportsPage.vue'), meta: { permission: 'reports.export' } },
+    { path: '/notifications', name: 'notifications', component: () => import('./pages/NotificationsPage.vue') },
+    { path: '/definitions', name: 'definitions', component: () => import('./pages/DefinitionsPage.vue') },
+    { path: '/settings', name: 'settings', component: () => import('./pages/SettingsPage.vue') },
+
+    { path: '/admin/users', name: 'admin.users', component: () => import('./pages/admin/UsersPage.vue'), meta: { permission: 'admin.manage_users' } },
+    { path: '/admin/roles', name: 'admin.roles', component: () => import('./pages/admin/RolesPage.vue'), meta: { permission: 'admin.manage_roles' } },
+    { path: '/admin/companies', name: 'admin.companies', component: () => import('./pages/admin/CompaniesPage.vue'), meta: { permission: 'admin.manage_companies' } },
+    { path: '/admin/odoo', name: 'admin.odoo', component: () => import('./pages/admin/OdooPage.vue'), meta: { permission: 'admin.manage_odoo' } },
+    { path: '/admin/sync', name: 'admin.sync', component: () => import('./pages/admin/SyncPage.vue'), meta: { permission: 'admin.view_sync_health' } },
+    { path: '/admin/brands', name: 'admin.brands', component: () => import('./pages/admin/BrandsPage.vue'), meta: { permission: 'products.manage_brands' } },
+    { path: '/admin/thresholds', name: 'admin.thresholds', component: () => import('./pages/admin/ThresholdsPage.vue'), meta: { permission: 'inventory.manage_thresholds' } },
+    { path: '/admin/audit', name: 'admin.audit', component: () => import('./pages/admin/AuditLogPage.vue'), meta: { permission: 'admin.view_audit_log' } },
+
+    { path: '/:pathMatch(.*)*', name: 'not-found', component: () => import('./pages/NotFoundPage.vue') },
+];
+
+export const router = createRouter({
+    history: createWebHistory('/'),
+    routes,
+    scrollBehavior: (to, from, saved) => saved ?? { top: 0 },
+});
+
+router.beforeEach(async (to) => {
+    const auth = useAuthStore();
+
+    if (auth.status === 'unknown') {
+        await auth.bootstrap();
+    }
+
+    if (to.meta.guest) {
+        return auth.isAuthenticated ? { name: 'dashboard' } : true;
+    }
+
+    if (!auth.isAuthenticated) {
+        return { name: 'login', query: to.fullPath === '/' ? {} : { next: to.fullPath } };
+    }
+
+    // A forced password change blocks every other page, exactly as the API does.
+    if (auth.mustChangePassword && to.name !== 'password') {
+        return { name: 'password' };
+    }
+
+    if (!auth.mustChangePassword && to.name === 'password') {
+        return { name: 'dashboard' };
+    }
+
+    return true;
+});

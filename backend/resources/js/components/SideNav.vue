@@ -1,0 +1,184 @@
+<script setup>
+/*
+ * The navigation. Every item declares the permission it needs and is simply absent without
+ * it — an executive with no finance permission should not see a Finance link that 403s.
+ */
+import { computed } from 'vue';
+import { useAuthStore } from '../stores/auth.js';
+import { useUiStore } from '../stores/ui.js';
+import { useI18n } from '../i18n/index.js';
+
+const auth = useAuthStore();
+const ui = useUiStore();
+const { t } = useI18n();
+
+const groups = computed(() => [
+    {
+        key: 'groupAnalytics',
+        items: [
+            { to: '/', label: t('nav.dashboard'), icon: '▦', permission: 'dashboard.view', exact: true },
+            { to: '/sales', label: t('nav.sales'), icon: '↗', permission: 'sales.view' },
+            { to: '/finance', label: t('nav.finance'), icon: '◑', permission: 'finance.view' },
+            { to: '/inventory', label: t('nav.inventory'), icon: '▣', permission: 'inventory.view' },
+        ],
+    },
+    {
+        key: 'groupRecords',
+        items: [
+            { to: '/orders', label: t('nav.orders'), icon: '≡', permission: 'sales.view' },
+            { to: '/invoices', label: t('nav.invoices'), icon: '▤', permission: 'finance.view' },
+            { to: '/products', label: t('nav.products'), icon: '❖', permission: 'products.view' },
+            { to: '/stock', label: t('nav.stock'), icon: '◫', permission: 'inventory.view' },
+        ],
+    },
+    {
+        key: 'groupTools',
+        items: [
+            { to: '/targets', label: t('nav.targets'), icon: '◎', permission: 'targets.view' },
+            { to: '/exports', label: t('nav.exports'), icon: '⤓', permission: 'reports.export' },
+            { to: '/notifications', label: t('nav.notifications'), icon: '○', permission: null },
+            { to: '/definitions', label: t('nav.definitions'), icon: '?', permission: null },
+        ],
+    },
+    {
+        key: 'admin',
+        items: [
+            { to: '/admin/users', label: t('nav.adminUsers'), icon: '◉', permission: 'admin.manage_users' },
+            { to: '/admin/roles', label: t('nav.adminRoles'), icon: '◔', permission: 'admin.manage_roles' },
+            { to: '/admin/companies', label: t('nav.adminCompanies'), icon: '□', permission: 'admin.manage_companies' },
+            { to: '/admin/odoo', label: t('nav.adminOdoo'), icon: '⚙', permission: 'admin.manage_odoo' },
+            { to: '/admin/sync', label: t('nav.adminSync'), icon: '↻', permission: 'admin.view_sync_health' },
+            { to: '/admin/brands', label: t('nav.adminBrands'), icon: '◈', permission: 'products.manage_brands' },
+            { to: '/admin/thresholds', label: t('nav.adminThresholds'), icon: '▽', permission: 'inventory.manage_thresholds' },
+            { to: '/admin/audit', label: t('nav.adminAudit'), icon: '☷', permission: 'admin.view_audit_log' },
+        ],
+    },
+]);
+
+const visibleGroups = computed(() =>
+    groups.value
+        .map((group) => ({ ...group, items: group.items.filter((item) => !item.permission || auth.can(item.permission)) }))
+        .filter((group) => group.items.length > 0),
+);
+</script>
+
+<template>
+    <nav class="nav" :class="{ 'nav--open': ui.navOpen }" :aria-label="t('nav.dashboard')">
+        <div class="nav__brand">
+            <span class="nav__mark" aria-hidden="true">P</span>
+            <span class="nav__name">{{ t('app.name') }}</span>
+        </div>
+
+        <div class="nav__scroll">
+            <div v-for="group in visibleGroups" :key="group.key" class="nav__group">
+                <p class="t-overline nav__legend">{{ t(`nav.${group.key}`) }}</p>
+                <router-link
+                    v-for="item in group.items"
+                    :key="item.to"
+                    :to="item.to"
+                    class="nav__item"
+                    :exact-active-class="item.exact ? 'nav__item--active' : ''"
+                    :active-class="item.exact ? '' : 'nav__item--active'"
+                    @click="ui.toggleNav(false)"
+                >
+                    <span class="nav__icon" aria-hidden="true">{{ item.icon }}</span>
+                    <span>{{ item.label }}</span>
+                </router-link>
+            </div>
+        </div>
+    </nav>
+</template>
+
+<style scoped>
+.nav {
+    width: 248px;
+    flex-shrink: 0;
+    background: var(--surface);
+    border-inline-end: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    position: sticky;
+    inset-block-start: 0;
+}
+.nav__brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 18px 18px 14px;
+}
+.nav__mark {
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    background: var(--hero);
+    color: #fff;
+    display: grid;
+    place-items: center;
+    font-weight: 700;
+    font-size: 15px;
+}
+.nav__name {
+    font-weight: 700;
+    font-size: 15px;
+    letter-spacing: -0.01em;
+}
+.nav__scroll {
+    overflow-y: auto;
+    padding: 0 10px 20px;
+    flex: 1;
+}
+.nav__group {
+    margin-block-end: 18px;
+}
+.nav__legend {
+    margin: 0 0 6px;
+    padding-inline: 8px;
+    color: var(--text-subtle);
+}
+.nav__item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: var(--radius-sm);
+    color: var(--text-muted);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 500;
+    min-height: 36px;
+}
+.nav__item:hover {
+    background: var(--surface-sunken);
+    color: var(--text);
+}
+.nav__item--active {
+    background: var(--brand-50);
+    color: var(--brand-600);
+    font-weight: 600;
+}
+.nav__icon {
+    width: 18px;
+    text-align: center;
+    flex-shrink: 0;
+    font-size: 13px;
+}
+
+@media (max-width: 899px) {
+    .nav {
+        position: fixed;
+        inset-block: 0;
+        inset-inline-start: 0;
+        z-index: 50;
+        transform: translateX(-100%);
+        transition: transform 240ms var(--enter);
+        box-shadow: var(--e3);
+    }
+    html[dir='rtl'] .nav {
+        transform: translateX(100%);
+    }
+    .nav--open {
+        transform: translateX(0) !important;
+    }
+}
+</style>

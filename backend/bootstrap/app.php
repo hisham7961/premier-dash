@@ -40,6 +40,12 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
 
         $middleware->trustProxies(at: explode(',', (string) env('TRUSTED_PROXIES', '')) ?: null);
+
+        // There is no web login route to redirect a guest to: the dashboard is a single-page
+        // app that signs in over the API. Returning null here keeps Laravel from resolving
+        // route('login') — which does not exist — and lets the handler below answer an
+        // unauthenticated API request with 401 JSON instead of a 500.
+        $middleware->redirectGuestsTo(fn () => null);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

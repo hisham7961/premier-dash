@@ -1,9 +1,234 @@
+/*
+ * Premier Dashboard — tokens and base.
+ *
+ * Every value here comes from docs/DESIGN_SYSTEM.md. Components must use the tokens,
+ * never literals: changing a colour should mean editing this file and nothing else.
+ *
+ * Layout uses logical properties throughout (inline-start/end, not left/right), because
+ * Arabic is the default locale and the whole shell mirrors.
+ */
+
 @import 'tailwindcss';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
+@source '../js';
 
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-sans: 'Inter', 'IBM Plex Sans Arabic', ui-sans-serif, system-ui, sans-serif;
+    --font-arabic: 'IBM Plex Sans Arabic', 'Noto Sans Arabic', 'Inter', ui-sans-serif, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --radius-xl: 20px;
+    --radius-2xl: 28px;
+}
+
+:root {
+    color-scheme: light;
+
+    --brand-50: #eef2ff;
+    --brand-100: #e0e7ff;
+    --brand-300: #a5b4fc;
+    --brand-500: #6366f1;
+    --brand-600: #4f46e5;
+    --brand-800: #312e81;
+    --brand-900: #1e1b4b;
+
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --surface-raised: #ffffff;
+    --surface-sunken: #f1f5f9;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --text: #111827;
+    --text-muted: #64748b;
+    --text-subtle: #94a3b8;
+    --text-on-brand: #ffffff;
+
+    --positive: #10b981;
+    --positive-tint: #ecfdf5;
+    --warning: #f59e0b;
+    --warning-tint: #fffbeb;
+    --danger: #ef4444;
+    --danger-tint: #fef2f2;
+    --info: #0ea5e9;
+    --info-tint: #f0f9ff;
+    --neutral: #64748b;
+    --neutral-tint: #f1f5f9;
+
+    --hero: linear-gradient(135deg, #111827 0%, #1e1b4b 45%, #312e81 100%);
+
+    --e1: 0 1px 2px rgba(16, 24, 40, 0.04), 0 1px 3px rgba(16, 24, 40, 0.06);
+    --e2: 0 4px 8px -2px rgba(16, 24, 40, 0.06), 0 2px 4px -2px rgba(16, 24, 40, 0.04);
+    --e3: 0 12px 24px -6px rgba(16, 24, 40, 0.1), 0 4px 8px -4px rgba(16, 24, 40, 0.06);
+
+    --enter: cubic-bezier(0.2, 0, 0, 1);
+    --exit: cubic-bezier(0.4, 0, 1, 1);
+}
+
+:root[data-theme='dark'] {
+    color-scheme: dark;
+
+    --brand-50: #1e1b4b;
+    --brand-100: #272360;
+    --brand-300: #4f46e5;
+    --brand-500: #818cf8;
+    --brand-600: #6366f1;
+    --brand-800: #312e81;
+    --brand-900: #17153b;
+
+    --bg: #0b1120;
+    --surface: #111a2e;
+    --surface-raised: #16203a;
+    --surface-sunken: #0e1627;
+    --border: #1e293b;
+    --border-strong: #334155;
+    --text: #f1f5f9;
+    --text-muted: #94a3b8;
+    --text-subtle: #64748b;
+
+    --positive-tint: rgba(16, 185, 129, 0.14);
+    --warning-tint: rgba(245, 158, 11, 0.14);
+    --danger-tint: rgba(239, 68, 68, 0.14);
+    --info-tint: rgba(14, 165, 233, 0.14);
+    --neutral-tint: rgba(100, 116, 139, 0.18);
+
+    --e1: 0 1px 2px rgba(0, 0, 0, 0.4);
+    --e2: 0 4px 10px -2px rgba(0, 0, 0, 0.5);
+    --e3: 0 12px 28px -6px rgba(0, 0, 0, 0.6);
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 22px;
+    font-weight: 450;
+    font-feature-settings: 'ss01' 1, 'cv05' 1;
+    -webkit-font-smoothing: antialiased;
+}
+
+html[lang^='ar'] body {
+    font-family: var(--font-arabic);
+}
+
+:focus-visible {
+    outline: 2px solid var(--brand-500);
+    outline-offset: 2px;
+    border-radius: 4px;
+}
+
+::selection {
+    background: var(--brand-100);
+    color: var(--text);
+}
+
+/*
+ * Every figure is tabular so digits do not jitter between refreshes, and every figure is
+ * isolated as left-to-right. Without the isolation an Arabic page reorders a leading sign
+ * to the far end of the run: "+10.11%" is laid out as "10.11%+", and "−4.55%" reads as a
+ * positive number followed by a dash. The digits themselves are already LTR; what the
+ * isolate fixes is where the sign and the percent land relative to them.
+ */
+.num {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: 'tnum' 1;
+    direction: ltr;
+    unicode-bidi: isolate;
+}
+
+.mono {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    line-height: 20px;
+    font-weight: 500;
+}
+
+/* Type roles from the design system, used as classes so sizes stay in one place. */
+.t-display { font-size: 40px; line-height: 44px; font-weight: 700; letter-spacing: -0.02em; }
+.t-h1 { font-size: 28px; line-height: 34px; font-weight: 700; letter-spacing: -0.015em; }
+.t-h2 { font-size: 22px; line-height: 28px; font-weight: 650; letter-spacing: -0.01em; }
+.t-h3 { font-size: 18px; line-height: 24px; font-weight: 600; letter-spacing: -0.01em; }
+.t-body { font-size: 15px; line-height: 22px; font-weight: 450; }
+.t-body-sm { font-size: 13.5px; line-height: 20px; font-weight: 450; }
+.t-label { font-size: 12.5px; line-height: 16px; font-weight: 600; letter-spacing: 0.02em; }
+.t-metric { font-size: 26px; line-height: 30px; font-weight: 700; letter-spacing: -0.015em; font-variant-numeric: tabular-nums; }
+
+.t-overline {
+    font-size: 11px;
+    line-height: 14px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+/* Arabic is never uppercased and never letter-spaced. */
+html[lang^='ar'] .t-overline {
+    text-transform: none;
+    letter-spacing: 0;
+    font-size: 12.5px;
+    line-height: 16px;
+}
+
+/* Directional glyphs mirror; logos, charts and numerals never do. */
+html[dir='rtl'] .mirror {
+    transform: scaleX(-1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+/* Screen-reader-only: used for the accessible data table every chart carries. */
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+.skeleton {
+    background: linear-gradient(90deg, var(--surface-sunken) 25%, var(--border) 50%, var(--surface-sunken) 75%);
+    background-size: 200% 100%;
+    animation: skeleton 1.4s ease-in-out infinite;
+    border-radius: var(--radius-sm);
+}
+
+@keyframes skeleton {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+}
+
+/* Scrollbars that do not fight the dark theme. */
+* {
+    scrollbar-color: var(--border-strong) transparent;
+    scrollbar-width: thin;
 }

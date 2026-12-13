@@ -7,6 +7,7 @@ namespace App\Domain\Analytics\Kpi;
 use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
+use App\Models\Company;
 use App\Models\SalesOrder;
 use App\Models\Scopes\CompanyScope;
 use Brick\Math\BigDecimal;
@@ -288,6 +289,15 @@ class SalesMetrics
             ->get()
             ->groupBy('dim_key');
 
+        // The company dimension groups by id, which is meaningless to a reader. Resolve the
+        // ids to their display names once, here, rather than asking every client to hold a
+        // company lookup table just to label a bar chart.
+        $labels = $dimension === 'company'
+            ? Company::query()->whereKey($context->companyIds)->get()
+                ->mapWithKeys(static fn (Company $c): array => [(string) $c->id => $c->displayName()])
+                ->all()
+            : [];
+
         $result = [];
 
         foreach ($rows as $key => $groups) {
@@ -295,7 +305,7 @@ class SalesMetrics
 
             $result[] = [
                 'key' => (string) $key,
-                'label' => (string) $key,
+                'label' => $labels[(string) $key] ?? (string) $key,
                 'value' => $metric->decimal(),
                 'count' => (int) $groups->sum(static fn ($g) => (int) $g->agg_count),
                 'state' => $metric->state,
