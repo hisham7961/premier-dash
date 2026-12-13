@@ -167,7 +167,7 @@ class ApiClient {
     }
   }
 
-  /// The API takes repeated keys for lists (`company_ids[]=1&company_ids[]=2`).
+  /// The API takes repeated keys for lists (`companies[]=1&companies[]=2`).
   Map<String, dynamic>? _flatten(Map<String, dynamic>? query) {
     if (query == null || query.isEmpty) return null;
     final out = <String, dynamic>{};

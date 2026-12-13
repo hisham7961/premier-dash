@@ -4,6 +4,8 @@
 /// this file, deliberately.
 library;
 
+import 'metric.dart';
+
 class Company {
   const Company({
     required this.id,
@@ -164,6 +166,59 @@ class ProductRow {
 
 /// A page of rows plus the API's own pagination block. The totals shown under a list come
 /// from `meta`, never from counting what this page happens to hold.
+/// One customer in the directory: a commercial partner, not a contact row.
+///
+/// Revenue and the open balance are metrics rather than plain strings, because a customer
+/// trading in two currencies on a day with no rate on file has no honest total and the row
+/// must say so rather than show one.
+class CustomerRow {
+  const CustomerRow({
+    required this.id,
+    required this.name,
+    required this.isCompany,
+    required this.revenue,
+    required this.openBalance,
+    required this.orders,
+    this.city,
+    this.country,
+    this.email,
+    this.phone,
+    this.lastOrderAt,
+  });
+
+  final int id;
+  final String name;
+  final bool isCompany;
+  final Metric revenue;
+  final Metric openBalance;
+  final int orders;
+  final String? city;
+  final String? country;
+  final String? email;
+  final String? phone;
+  final String? lastOrderAt;
+
+  /// Where the customer is, in one line, with whichever of the two parts exists.
+  String? get place {
+    final parts = [city, country].whereType<String>().where((part) => part.isNotEmpty);
+    return parts.isEmpty ? null : parts.join(' · ');
+  }
+
+  factory CustomerRow.from(Map<String, dynamic> map) => CustomerRow(
+    id: map['id'] as int,
+    name: '${map['name'] ?? ''}',
+    isCompany: map['is_company'] == true,
+    revenue: Metric.from(map['revenue']),
+    openBalance: Metric.from(map['open_balance']),
+    orders: map['orders'] as int? ?? 0,
+    city: map['city'] as String?,
+    country: map['country'] as String? ?? map['country_name'] as String?,
+    email: map['email'] as String?,
+    phone: map['phone'] as String?,
+    lastOrderAt: map['last_order_at'] as String?,
+  );
+}
+
 class Page<T> {
   const Page({
     required this.rows,

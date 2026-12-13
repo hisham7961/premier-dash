@@ -123,6 +123,14 @@ class RecordsRepository {
   Future<Map<String, dynamic>> order(int id) async =>
       (await _api.get('/orders/$id'))['data'] as Map<String, dynamic>? ?? const {};
 
+  /// The id is the Odoo commercial partner id, not a local key: the same customer must be
+  /// one record whichever company it traded with.
+  Future<Page<CustomerRow>> customers(Map<String, dynamic> query) async =>
+      Page.from(await _api.get('/customers', query: query), CustomerRow.from);
+
+  Future<Map<String, dynamic>> customer(int id, Map<String, dynamic> query) async =>
+      (await _api.get('/customers/$id', query: query))['data'] as Map<String, dynamic>? ?? const {};
+
   Future<Page<InvoiceRow>> invoices(Map<String, dynamic> query) async =>
       Page.from(await _api.get('/invoices', query: query), InvoiceRow.from);
 

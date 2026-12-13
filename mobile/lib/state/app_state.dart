@@ -357,7 +357,10 @@ class FiltersController extends ChangeNotifier {
     'range': preset,
     if (preset == 'custom' && customStart != null) 'start': _iso(customStart!),
     if (preset == 'custom' && customEnd != null) 'end': _iso(customEnd!),
-    if (companyIds.isNotEmpty) 'company_ids': companyIds.toList()..sort(),
+    // `companies`, which is what ResolveCompanyContext reads. This sent `company_ids`, a
+    // parameter the API does not know, so picking a company in the filter sheet changed
+    // nothing: every figure stayed all-companies while the sheet said otherwise.
+    if (companyIds.isNotEmpty) 'companies': companyIds.toList()..sort(),
     if (currency != null) 'currency': currency,
     'tax_basis': taxBasis,
   };

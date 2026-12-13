@@ -10,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/strings.dart';
 import '../../state/app_state.dart';
 import 'analytics_screens.dart';
+import 'customers_screen.dart';
 import 'dashboard_screen.dart';
 import 'list_screens.dart';
 import 'notifications_screen.dart';
@@ -57,37 +58,56 @@ class _ShellScreenState extends State<ShellScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            for (final (icon, labelKey, builder) in <(IconData, String, Widget Function())>[
-              (
-                Icons.receipt_long_outlined,
-                'nav.orders',
-                () => OrdersScreen(auth: widget.auth, filters: widget.filters),
-              ),
-              (
-                Icons.request_quote_outlined,
-                'nav.invoices',
-                () => InvoicesScreen(auth: widget.auth),
-              ),
-              (Icons.inventory_2_outlined, 'nav.products', () => ProductsScreen(auth: widget.auth)),
-              (
-                Icons.notifications_none_rounded,
-                'nav.notifications',
-                () => NotificationsScreen(auth: widget.auth),
-              ),
-              (
-                Icons.settings_outlined,
-                'app.settings',
-                () => SettingsScreen(auth: widget.auth, settings: widget.settings),
-              ),
-            ])
-              ListTile(
-                leading: Icon(icon),
-                title: Text(strings(labelKey)),
-                onTap: () {
-                  Navigator.of(sheetContext).pop();
-                  Navigator.of(context).push(MaterialPageRoute(builder: (_) => builder()));
-                },
-              ),
+            for (final (icon, labelKey, permission, builder)
+                in <(IconData, String, String?, Widget Function())>[
+                  (
+                    Icons.receipt_long_outlined,
+                    'nav.orders',
+                    'sales.view',
+                    () => OrdersScreen(auth: widget.auth, filters: widget.filters),
+                  ),
+                  (
+                    Icons.people_alt_outlined,
+                    'nav.customers',
+                    'sales.view_customers',
+                    () => CustomersScreen(auth: widget.auth, filters: widget.filters),
+                  ),
+                  (
+                    Icons.request_quote_outlined,
+                    'nav.invoices',
+                    'finance.view',
+                    () => InvoicesScreen(auth: widget.auth),
+                  ),
+                  (
+                    Icons.inventory_2_outlined,
+                    'nav.products',
+                    'products.view',
+                    () => ProductsScreen(auth: widget.auth),
+                  ),
+                  (
+                    Icons.notifications_none_rounded,
+                    'nav.notifications',
+                    null,
+                    () => NotificationsScreen(auth: widget.auth),
+                  ),
+                  (
+                    Icons.settings_outlined,
+                    'app.settings',
+                    null,
+                    () => SettingsScreen(auth: widget.auth, settings: widget.settings),
+                  ),
+                ])
+              // A screen the role cannot open is absent rather than present and refused:
+              // the web navigation already works this way.
+              if (permission == null || (widget.auth.user?.can(permission) ?? false))
+                ListTile(
+                  leading: Icon(icon),
+                  title: Text(strings(labelKey)),
+                  onTap: () {
+                    Navigator.of(sheetContext).pop();
+                    Navigator.of(context).push(MaterialPageRoute(builder: (_) => builder()));
+                  },
+                ),
             const SizedBox(height: 8),
           ],
         ),
