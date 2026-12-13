@@ -278,10 +278,20 @@ class FinanceMetrics
     /**
      * What customers owed as at a date.
      *
-     * The sum of the receivable account's balance up to that date. Payments post their own
-     * credit lines to the same account, so the balance nets to the outstanding amount
-     * without needing reconciliation data at all — reconciliation only matters for ageing,
-     * which needs to know WHICH invoice a payment settled.
+     * The residual of the receivable account's lines up to that date: each line's balance
+     * less whatever had been reconciled against it by then.
+     *
+     * Summing the raw balance gives the same answer in a company's own currency, because a
+     * payment posts its own credit line to the same account. It does NOT give the same
+     * answer once a second currency is involved, and that is the whole reason this reads
+     * residual instead. The aggregator converts each (currency, date) group at the rate for
+     * its own date, so a March invoice and the June payment that settled it were converted
+     * at two different rates and left a residue behind in a figure that should have been
+     * nothing at all. On the demo dataset the residue was 8,329.597 KWD against a receivable
+     * of 3.1 million — small as a share, and entirely fictional.
+     *
+     * Residual makes a settled line contribute zero whatever the rate, so the pair cancels
+     * before conversion rather than after it.
      */
     public function receivablesAsOf(MetricContext $context, ?CarbonImmutable $asOf = null): Metric
     {
@@ -293,7 +303,7 @@ class FinanceMetrics
 
         return $this->aggregator->sum(
             $this->ledgerAsOfQuery($context, $asOf)->receivable(),
-            'debit - credit',
+            AccountingEntryLine::residualAsOfSql($this->quoteDate($asOf).'::date'),
             'company_currency_code',
             'date',
             $context->reportingCurrency,
@@ -309,9 +319,12 @@ class FinanceMetrics
 
         $asOf ??= $context->range->end;
 
+        // Negated, because a payable's residual is negative in the same sense a receivable's
+        // is positive: the account is credited when the bill arrives. Same reasoning as
+        // receivablesAsOf() for why this is residual rather than `credit - debit`.
         return $this->aggregator->sum(
             $this->ledgerAsOfQuery($context, $asOf)->payable(),
-            'credit - debit',
+            '-('.AccountingEntryLine::residualAsOfSql($this->quoteDate($asOf).'::date').')',
             'company_currency_code',
             'date',
             $context->reportingCurrency,
@@ -348,13 +361,29 @@ class FinanceMetrics
      * date where no due date is recorded. Each bucket is converted independently, so one
      * missing rate makes that bucket unavailable rather than silently shrinking the total.
      *
+     * What each bucket sums is the line's RESIDUAL as at the as-of date — its own balance
+     * less whatever had been reconciled against it by then — and not `debit - credit`.
+     * The difference is the whole correctness of this figure. A payment posts its own credit
+     * line to the same receivable account, carrying the payment's date, so summing the raw
+     * balance filed the invoice under how overdue the invoice was and the payment under how
+     * overdue the *payment* was. A 10,000 invoice from four months ago, settled last week,
+     * therefore sat in `90_plus` at +10,000 while its payment sat in `1_30` at -10,000: two
+     * wrong buckets whose errors happened to cancel in the total. On the demo dataset that
+     * showed as `overdue_1_30 = -35,028.202 KWD`. A negative ageing bucket is not a figure
+     * anyone should have to interpret.
+     *
+     * Residual makes a settled line contribute zero to whichever bucket it falls in, so the
+     * question "which bucket" stops mattering for anything already paid. An unapplied credit
+     * note keeps its negative residual, which is right: it is a real negative receivable.
+     *
      * The returned `total` is the sum of the buckets AS DISPLAYED — each rounded to the
      * reporting currency's precision and then added. Rounding the full-precision sum
      * instead can leave the printed buckets failing to add up to the printed total by a
      * thousandth, which in a financial table reads as an error. The dashboard's headline
-     * receivables figure comes from receivablesAsOf() and is rounded once from full
-     * precision; the two can therefore differ in the last digit, which is the honest
-     * consequence of rounding and not a discrepancy in the data.
+     * receivables figure comes from receivablesAsOf(), which reads the same residual over
+     * the same lines and is rounded once from full precision; the two can therefore differ
+     * in the last digit, which is the honest consequence of rounding and not a discrepancy
+     * in the data.
      *
      * @return array<string, Metric> the five buckets plus 'total'
      */
@@ -376,11 +405,17 @@ class FinanceMetrics
 
         $result = [];
 
+        // The as-of date is a parsed date, never a raw string from a request, so it is safe
+        // inside the expression — and it has to be inline rather than bound, because the
+        // aggregator interpolates the amount expression into a GROUP BY query of its own.
+        $asOfLiteral = $this->quoteDate($asOf).'::date';
+        $residual = AccountingEntryLine::residualAsOfSql($asOfLiteral);
+
         foreach ($buckets as $key => [$from, $to]) {
             $query = $this->ledgerAsOfQuery($context, $asOf)->receivable();
 
             // Days overdue as at the as-of date, from the due date where there is one.
-            $ageExpression = "({$this->quoteDate($asOf)}::date - COALESCE(date_maturity, date))";
+            $ageExpression = "({$asOfLiteral} - COALESCE(date_maturity, date))";
 
             if ($from === null) {
                 $query->whereRaw("{$ageExpression} <= ?", [$to]);
@@ -392,7 +427,7 @@ class FinanceMetrics
 
             $result[$key] = $this->aggregator->sum(
                 $query,
-                'debit - credit',
+                $residual,
                 'company_currency_code',
                 'date',
                 $context->reportingCurrency,

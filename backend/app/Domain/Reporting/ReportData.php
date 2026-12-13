@@ -15,7 +15,9 @@ use App\Models\Invoice;
 use App\Models\Product;
 use App\Models\SalesOrder;
 use Brick\Math\BigDecimal;
+use Carbon\CarbonImmutable;
 use Generator;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Turns a report key into rows.
@@ -132,34 +134,55 @@ final class ReportData
         ];
     }
 
+    /**
+     * One row per still-open receivable line, as at the report's own as-of date.
+     *
+     * Three things here have to agree with `FinanceMetrics::receivablesAgeing()`, and none of
+     * them used to. The amount is the line's residual as at the as-of date, not `debit -
+     * credit`, so an invoice settled before that date is absent rather than listed at its
+     * full value beside its own payment. "Days overdue" is counted from the as-of date, not
+     * from `now()`, so a report run about March does not describe March's debts as being
+     * however overdue they are today. And the customer column carries the customer's name
+     * rather than a local database row id, which is what it printed before.
+     */
     private function receivablesAgeing(array $filters): array
     {
+        $asOf = CarbonImmutable::parse($filters['to'] ?? CarbonImmutable::now()->toDateString())
+            ->startOfDay();
+        $residual = AccountingEntryLine::residualAsOfSql("'".$asOf->toDateString()."'::date");
+
         $query = AccountingEntryLine::query()
             ->posted()
             ->receivable()
-            ->whereRaw('debit - credit <> 0')
-            ->when($filters['to'] ?? null, fn ($q, $to) => $q->where('date', '<=', $to))
-            ->orderBy('date_maturity');
+            ->where('accounting_entry_lines.date', '<=', $asOf->toDateString())
+            ->whereRaw("{$residual} <> 0")
+            ->leftJoin('partners', 'partners.id', '=', 'accounting_entry_lines.partner_id')
+            ->orderBy('accounting_entry_lines.date_maturity')
+            ->select([
+                'accounting_entry_lines.*',
+                'partners.name as customer_name',
+                DB::raw("{$residual} as residual_as_of"),
+            ]);
 
         return [
             'title' => 'Receivables ageing',
             'columns' => ['document', 'customer', 'date', 'due_date', 'days_overdue', 'currency', 'balance'],
             'headers' => ['Document', 'Customer', 'Date', 'Due', 'Days overdue', 'Currency', 'Balance'],
-            'rows' => (function () use ($query): Generator {
-                $today = now()->startOfDay();
-
-                foreach ($query->lazy(500) as $line) {
+            'rows' => (function () use ($query, $asOf): Generator {
+                // lazyById, not lazy: lazy() pages with OFFSET, which both re-sorts the whole
+                // table per page and shifts under a concurrent insert, so a row can be
+                // emitted twice or skipped.
+                foreach ($query->lazyById(500, 'accounting_entry_lines.id') as $line) {
                     $due = $line->date_maturity ?? $line->date;
 
                     yield [
                         $line->move_name,
-                        $line->partner_id,
+                        $line->customer_name,
                         $line->date?->toDateString(),
                         $due?->toDateString(),
-                        $due !== null && $due->lessThan($today) ? (int) $due->diffInDays($today) : 0,
+                        $due !== null && $due->lessThan($asOf) ? (int) $due->diffInDays($asOf) : 0,
                         $line->company_currency_code,
-                        (string) BigDecimal::of((string) $line->debit)
-                            ->minus(BigDecimal::of((string) $line->credit)),
+                        (string) BigDecimal::of((string) $line->residual_as_of),
                     ];
                 }
             })(),

@@ -131,17 +131,25 @@ If `confirmed_order_count = 0`, returns **`unavailable`** with reason `no_orders
 
 ## Customer payments received (collections)
 
-**Source** `payments` (mirror of `account.payment`), posted, `partner_type = customer`,
-`payment_type = inbound`.
-**Date basis** payment date.
+**Source** posted `account.move.line` with `debit > 0` on accounts with
+`account_type = asset_cash`, in journals of `type ∈ {bank, cash}`.
+**Date basis** the line's accounting date.
 
 ```
-collections = Σ fx(amount, cur, R, payment_date)
+collections = Σ fx(debit, cur, R, line_date)
+              over posted liquidity debit lines whose move has at least one
+              line outside a liquidity account
 ```
 
-Bank-statement lines that are reconciled against a counted `account.payment` are
-**excluded** to avoid recognising the same cash twice; the dedupe key is the reconciliation
-link. Internal transfers (`is_internal_transfer = true`) are excluded.
+Read from the ledger rather than from `payments`, so a receipt entered straight into a bank
+journal counts and a payment that was never posted does not.
+
+The qualifying clause is what excludes an **internal transfer**. Bank-to-cash posts a
+liquidity debit against a liquidity credit and nothing else — no counterparty, no income.
+Without the clause the figure counted the owner moving their own money, and counted it again
+when it was moved back. The test is structural rather than Odoo's `is_internal_transfer`
+flag, because a transfer need not be an `account.payment` at all: a bookkeeper can post one
+directly as a journal entry.
 
 > Collections are cash movement, **not revenue**. They are never added to invoiced sales.
 
@@ -152,19 +160,29 @@ link. Internal transfers (`is_internal_transfer = true`) are excluded.
 **Source** posted `account.move.line` on accounts with `account_type = asset_receivable`.
 
 ```
-receivables(as_of) = Σ fx(balance, cur, R, as_of)
-                     over posted lines with date ≤ as_of
-                     and (not reconciled OR reconciled after as_of)
+residual(line, as_of) = balance − Σ reconciled against that line with max_date ≤ as_of
+receivables(as_of)    = Σ fx(residual(line, as_of), cur, R, line_date)
+                        over posted lines with date ≤ as_of
 ```
 
 Reconciliation is evaluated **as of the selected date** using
 `accounting_reconciliations.max_date`, so historical receivables reflect what was actually
 outstanding then — not what is outstanding now.
 
-**Date basis** as-of date (not a transaction range). Balances convert at the as-of-date rate.
+**Date basis** as-of date (not a transaction range). Each line converts at the rate for its
+own accounting date, because that is the day the debt was raised or settled.
+
+Summing the raw `balance` gives the same answer inside one currency — a payment posts its own
+credit line to the same account — but not across two. A March invoice and the June payment
+that settled it would convert at two different rates and leave a residue behind in a figure
+that should have been nothing at all. Residual makes a settled line contribute zero whatever
+the rate.
 
 **Aging buckets** by due date relative to the as-of date:
-`current` (not yet due), `1–30`, `31–60`, `61–90`, `90+`.
+`current` (not yet due), `1–30`, `31–60`, `61–90`, `90+`. Each bucket sums the same residual,
+so an invoice settled before the as-of date leaves no trace in any bucket. A receipt that has
+not yet been matched to an invoice is a genuine credit balance and appears as a negative
+amount in the bucket of its own date; `total` is the figure to read when one is outstanding.
 
 ---
 
