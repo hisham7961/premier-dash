@@ -45,18 +45,20 @@ read as if one had.
 |---|---|---|---|---|---|
 | **P0** | 9 | 0 | 0 | 0 | **9** |
 | **P1** | 35 | 0 | 1 | 0 | **36** |
-| **P2** | 2 | 9 | 0 | 3 | **14** |
+| **P2** | 3 | 9 | 0 | 3 | **15** |
 | **P3** | 0 | 7 | 0 | 3 | **10** |
-| | **46** | **16** | **1** | **6** | **69** |
+| | **47** | **16** | **1** | **6** | **70** |
 
 Plus **8 owner-side prerequisites** (`OWN-01`…`OWN-08`) that nothing in this repository can
 close. They are at the end of this file, and they are the reason the board decision is not
 "go for production".
 
-Nothing at P0 or P1 is open. Three findings were raised **and fixed while these reports were
+Nothing at P0 or P1 is open. Four findings were raised **and fixed while these reports were
 being written** — `SEC-10` (spreadsheet formula injection), `GAP-04` (global search, found
-while refreshing the compliance matrix) and `UI-13` (two defects in that search box which its
-own screenshots had cropped away) — which is why two P2s appear in the fixed column. Two of the fixed entries are bundles — `MOB-01` is the eleven
+while refreshing the compliance matrix), `UI-13` (two defects in that search box which its own
+screenshots had cropped away) and `QA-01` (a test that fails for three hours a night, found by
+running a command at the wrong time of day) — which is why three P2s appear in the fixed
+column. Two of the fixed entries are bundles — `MOB-01` is the eleven
 defects the phone screenshots showed, `MOB-02` the six the detail screens showed — and are
 counted once each here and itemised in `MOBILE_UI_UX_AUDIT.md`.
 
@@ -854,6 +856,50 @@ per keystroke is generous enough to type ahead and not generous enough to walk t
 **Verification.** `php artisan test` — 375 passed, 13,458 assertions.
 `flutter test` — 114 passed, 1 skipped. Both clients photographed with the box open, in
 Arabic and English.
+
+---
+
+### QA-01 · A test that passed for twenty-one hours a day
+
+| | |
+|---|---|
+| **Agent** | qa-engineer |
+| **Severity** | P2 |
+| **Status** | Fixed · `78992d6`+ |
+
+**Evidence.** Found by accident. A command run at 21:07 UTC to check a figure for the owner's
+report returned `1 failed, 67 passed` from a suite that had returned 375 passed an hour
+earlier. The failure:
+
+```
+Tests\Feature\Notifications\DetectorTest > an expiry candidate counts down …
+Failed asserting that 9 is identical to 10.
+```
+
+**Repro.** Run `php artisan test --filter=DetectorTest` at any time between 21:00 and
+midnight UTC.
+
+**Impact.** On the test suite, not on the product — and that distinction is the whole of this
+finding. `ExpiringStockDetector` counts days from the start of today **in the business
+timezone**, which is correct and is what `FIN-03`/`FIN-04` established. The test built its lot
+from `CarbonImmutable::now()->addDays(10)`, which is UTC. After 21:00 UTC it is already
+tomorrow in Kuwait, so a lot the test called "ten days out" was nine days out to the code
+under test.
+
+The consequence is worse than a red build. A test that fails for three hours a night and
+passes for twenty-one trains everyone who sees it to re-run it rather than read it — and the
+next time it goes red for a real reason, it will be re-run too.
+
+**Correction.** A `businessToday()` helper in the test, and every lot expiry built from it.
+The test now counts from the same day the code counts from. **The assertion was not relaxed
+and the test was not removed** — its premise was wrong, not its expectation.
+
+**Files.** `backend/tests/Feature/Notifications/DetectorTest.php`.
+
+**Verification.** `php artisan test --filter=DetectorTest` — 18 passed. Then the whole suite,
+deliberately re-run **inside** the 21:00–24:00 UTC window that exposes this class of defect,
+to see whether any other test shared it: `php artisan test` — **375 passed, 13,458
+assertions.** It was the only one.
 
 ---
 

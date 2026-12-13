@@ -11,7 +11,7 @@ disbelieve something.
 ## What this review is, and what it is not
 
 **It is:** two full passes over a finished build by an automated reviewer working through
-seventeen named review roles, one perspective at a time. Sixty-nine findings. Forty-six
+seventeen named review roles, one perspective at a time. Seventy findings. Forty-seven
 corrected with a regression test and a commit. Every number in these documents is the output
 of a command that was run in this repository, and every file path was checked against the
 filesystem before it was written down.
@@ -41,7 +41,7 @@ the owner.**
 
 ---
 
-## The four things this review changed
+## The five things this review changed
 
 ### 1. Nine P0 findings, and most of them were wrong numbers shown as right numbers
 
@@ -110,6 +110,23 @@ Two of the most instructive findings came from looking rather than from testing:
   phone, and verified afterwards by reading the rendered DOM back as text rather than by
   taking a fifth picture.
 
+### 5. One test was passing because of what time it was
+
+Found at 21:07 UTC, by running a filtered suite to check a count for the owner's report. One
+test failed that had passed an hour before. `ExpiringStockDetector` counts days from the start
+of today in Asia/Kuwait; the test built its fixture from UTC `now()`. After 21:00 UTC it is
+already tomorrow in Kuwait, so the test disagreed with the code by a day for three hours out
+of every twenty-four.
+
+The assertion was right and the fixture was wrong, so the fixture was fixed and the assertion
+left alone — then the whole suite was re-run *inside* that window to see whether any other
+test shared the defect. None did.
+
+It is `QA-01`, it is P2, and it is in this summary because of what it says about the rest of
+these documents: **a green suite is a claim about the moment it was run.** Every table of
+results in this folder is a command and its output at a point in time, and at least one row
+of one of them was, for three hours a night, not true.
+
 ---
 
 ## Where the product stands, by area
@@ -124,7 +141,7 @@ Two of the most instructive findings came from looking rather than from testing:
 | **Mobile UI** | Complete and photographed, never built for iOS | 20 screens × four corners = 80 photographs. `flutter analyze` clean. **No iOS binary exists** — this is a Linux container |
 | **Analytics** | Defensible | 17 KPIs with written definitions; an unavailable figure refuses rather than showing zero |
 | **Performance** | Comfortable, on demo volumes | Every target met with 12×–135× margin. The margin is the only reason to be comfortable: 1,112 invoices is not a production dataset |
-| **QA** | Real | 375 backend tests / 13,458 assertions, 114 mobile tests, 11 web tests. All executed, none skipped to get green |
+| **QA** | Real | 375 backend tests / 13,458 assertions, 114 mobile tests, 11 web tests. All executed, none skipped to get green. One was passing for the wrong reason (`QA-01`) and its premise was fixed rather than its assertion relaxed |
 | **DevOps** | Backup now proven | The backup was a script nobody had run. It has now been run, encrypted, restored into a scratch database, and verified table by table — including four failure paths |
 | **Release** | Not started, correctly | No store listing, no signing key, no APNs key, no build. Nothing has been published |
 

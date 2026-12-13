@@ -1,7 +1,8 @@
 # QA report
 
-Executive Review Board · qa role · 2026-12-13 · branch `claude/affectionate-cray-1vk336`
-at `831c8e7`.
+Executive Review Board · qa role · 2026-12-13 · branch `claude/affectionate-cray-1vk336`.
+Figures re-run at `78992d6`; the first pass of this report was written at `831c8e7` and its
+counts are superseded below.
 
 ---
 
@@ -12,17 +13,17 @@ written. Nothing is recalled.
 
 | Suite | Command | Result |
 |---|---|---|
-| Backend, all | `php artisan test` | **360 passed, 13,397 assertions**, 0 failures |
+| Backend, all | `php artisan test` | **375 passed, 13,458 assertions**, 0 failures |
 | — Unit | `php artisan test --testsuite=Unit` | 32 passed, 86 assertions |
-| — Feature | `php artisan test --testsuite=Feature` | 321 passed, 13,304 assertions |
+| — Feature | `php artisan test --testsuite=Feature` | 336 passed, 13,365 assertions |
 | — Architecture | `php artisan test --testsuite=Architecture` | 7 passed |
 | Backend style | `vendor/bin/pint --test app/ tests/` | passes |
 | Web, logic | `npm test` (node:test over `resources/js/**/*.test.mjs`) | **11 passed**, 0 failed |
 | Web, build | `npm run build` | ✓ built |
 | Mobile, static | `flutter analyze` | **No issues found!** |
-| Mobile, tests | `flutter test` | **103 passed, 1 skipped** |
-| Mobile, style | `dart format --output=none --set-exit-if-changed .` | 47 files, 0 changed |
-| Mobile, goldens | `flutter test --update-goldens test/screen_shots.dart` | **76 passed** |
+| Mobile, tests | `flutter test` | **114 passed, 1 skipped** |
+| Mobile, style | `dart format --output=none --set-exit-if-changed .` | 49 files, 0 changed |
+| Mobile, goldens | `flutter test --update-goldens test/screen_shots.dart` | **80 passed** |
 | Secrets | `gitleaks git --redact .` | no leaks found, 55 commits |
 | Secrets | `gitleaks dir --redact .` | no leaks found |
 | PHP dependencies | `composer audit` | no advisories |
@@ -258,10 +259,38 @@ screenshot harness — what each screen actually says in each language and theme
 | Behaviour under load | Single-request measurement only |
 | Coverage | Not measured |
 
-**The one structural weakness.** 321 of the 360 backend tests are Feature tests driving the
+**The one structural weakness.** 336 of the 375 backend tests are Feature tests driving the
 HTTP kernel against a real PostgreSQL. That is the right trade for this product — it tests what
 a caller actually receives — and it means the suite takes 43 seconds and that a change to a
 query's shape is caught by the response rather than by the query. The Unit suite is small (32
 tests) and concentrated where unit tests earn their place: `Money`, `CurrencyConverter`,
 `DateRange`, `CurrencyRateMapper`. That is a deliberate shape, not an accident, and it is
 stated so a reader can disagree with it.
+
+---
+
+## 8. One more thing this suite did not prove: that it is reproducible
+
+`QA-01` was found at 21:07 UTC, by running `--filter=Notification` to check a count for the
+owner's report. One test failed that had passed an hour earlier and passed again the next
+morning in CI.
+
+`ExpiringStockDetector` counts days from the start of today **in Asia/Kuwait**. The test built
+its lot from `CarbonImmutable::now()`, which is UTC. After 21:00 UTC it is already tomorrow in
+Kuwait, so "ten days out" was nine days out to the code under test, and the test failed for
+three hours out of every twenty-four.
+
+Two things are worth taking from it, and neither is about expiry dates:
+
+**A green suite is a claim about the moment it was run.** This report's §1 table is a list of
+commands and their output. It was true. It was also, for one row, true only because of when
+the command happened to be issued — and nothing in the table said so.
+
+**The fix was to the test's premise, not to its expectation.** The assertion still says `10`.
+Relaxing it to "9 or 10", or deleting the test, would both have produced a green suite and
+destroyed the only thing the test was for. The brief forbids removing a failing test to get a
+green result; this is what that rule looks like when it actually comes up.
+
+The whole suite was then re-run **inside** the 21:00–24:00 UTC window, deliberately, to see
+whether any other test counted days from a different day than the code it tests. None did:
+375 passed.

@@ -170,8 +170,8 @@ final class DetectorTest extends TestCase
         $product = $this->product(9001, 'Perishable', 'SKU-P');
         $this->location();
 
-        $withStock = $this->lot($product, 'LOT-A', CarbonImmutable::now()->addDays(10));
-        $this->lot($product, 'LOT-B', CarbonImmutable::now()->addDays(10));
+        $withStock = $this->lot($product, 'LOT-A', $this->businessToday()->addDays(10));
+        $this->lot($product, 'LOT-B', $this->businessToday()->addDays(10));
 
         $this->stock($product, '5', lotId: $withStock->id);
 
@@ -187,7 +187,7 @@ final class DetectorTest extends TestCase
     {
         $product = $this->product(9001, 'Perishable', 'SKU-P');
         $this->location();
-        $lot = $this->lot($product, 'LOT-A', CarbonImmutable::now()->addDays(10));
+        $lot = $this->lot($product, 'LOT-A', $this->businessToday()->addDays(10));
         $this->stock($product, '5', lotId: $lot->id);
 
         $detector = new ExpiringStockDetector(app(InventoryMetrics::class));
@@ -214,8 +214,8 @@ final class DetectorTest extends TestCase
             'is_active' => true,
         ]);
 
-        $far = $this->lot($product, 'LOT-FAR', CarbonImmutable::now()->addDays(90));
-        $near = $this->lot($product, 'LOT-NEAR', CarbonImmutable::now()->addDays(3));
+        $far = $this->lot($product, 'LOT-FAR', $this->businessToday()->addDays(90));
+        $near = $this->lot($product, 'LOT-NEAR', $this->businessToday()->addDays(3));
         $this->stock($product, '5', lotId: $far->id);
         $this->stock($product, '5', lotId: $near->id);
 
@@ -233,7 +233,7 @@ final class DetectorTest extends TestCase
     {
         $product = $this->product(9001, 'Perishable', 'SKU-P');
         $this->location();
-        $lot = $this->lot($product, 'LOT-A', CarbonImmutable::now()->addDays(10));
+        $lot = $this->lot($product, 'LOT-A', $this->businessToday()->addDays(10));
         $this->stock($product, '5', lotId: $lot->id);
 
         $detector = new ExpiringStockDetector(app(InventoryMetrics::class));
@@ -420,6 +420,22 @@ final class DetectorTest extends TestCase
             'available_quantity' => $quantity,
             'synced_at' => CarbonImmutable::now(),
         ]);
+    }
+
+    /**
+     * The start of today in the business timezone — the same instant the expiry detector
+     * counts from.
+     *
+     * The lots in these tests used to be dated from `CarbonImmutable::now()`, which is UTC.
+     * Between 21:00 and midnight UTC it is already tomorrow in Kuwait, so a lot written as
+     * "ten days from now" was nine days from the detector's today, and
+     * `an_expiry_candidate_counts_down_so_a_rule_can_be_read_as_notice_given` failed for
+     * three hours out of every twenty-four. The product was right; the test was counting
+     * from a different day than the code it was testing.
+     */
+    private function businessToday(): CarbonImmutable
+    {
+        return CarbonImmutable::now(config('premier.business_timezone', 'Asia/Kuwait'))->startOfDay();
     }
 
     private function lot(Product $product, string $name, CarbonImmutable $expiry): InventoryLot
