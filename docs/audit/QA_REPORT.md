@@ -17,7 +17,7 @@ written. Nothing is recalled.
 | — Unit | `php artisan test --testsuite=Unit` | 32 passed, 86 assertions |
 | — Feature | `php artisan test --testsuite=Feature` | 336 passed, 13,365 assertions |
 | — Architecture | `php artisan test --testsuite=Architecture` | 7 passed |
-| Backend style | `vendor/bin/pint --test app/ tests/` | passes |
+| Backend style | `vendor/bin/pint --test` | passes — the whole project, which is what CI runs. Checking `app/ tests/` instead, as this report's first pass did, skips `routes/`, and that is where it next went wrong |
 | Web, logic | `npm test` (node:test over `resources/js/**/*.test.mjs`) | **11 passed**, 0 failed |
 | Web, build | `npm run build` | ✓ built |
 | Mobile, static | `flutter analyze` | **No issues found!** |
