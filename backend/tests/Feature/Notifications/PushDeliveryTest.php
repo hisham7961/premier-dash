@@ -143,23 +143,61 @@ final class PushDeliveryTest extends TestCase
     }
 
     #[Test]
-    public function the_push_carries_the_headline_and_an_identifier_and_no_figures(): void
+    public function the_push_never_repeats_what_the_in_app_notification_says(): void
     {
+        // Every type, not only the one that was convenient. The previous version of this test
+        // set a body of 'KWD 12,500.000 from Gulfline Trading' and then asserted only that the
+        // *data* map had no `amount` key — so it passed while that exact sentence was being
+        // displayed on lock screens and sent through Google.
         $notification = $this->notification();
         $notification->forceFill([
+            'title' => 'Stock low: Insulin Glargine 100IU',
+            'title_ar' => 'انخفاض المخزون: إنسولين جلارجين',
             'body' => 'KWD 12,500.000 from Gulfline Trading',
-            'data' => ['amount' => '12500.000000', 'currency' => 'KWD'],
+            'body_ar' => '12,500.000 د.ك من جلف لاين للتجارة',
+            'data' => ['amount' => '12500.000000', 'currency' => 'KWD', 'customer' => 'Gulfline Trading'],
         ])->save();
 
-        $message = PushMessage::from($notification->refresh(), 'en');
+        foreach (NotificationTypes::keys() as $type) {
+            // The row is reused rather than re-created: a notification carries a dedupe key
+            // that is unique per person, and what is under test is the mapping from type to
+            // push text, not the table.
+            $notification->type = $type;
 
-        self::assertSame('Order SO1 confirmed', $message->title);
+            foreach (['ar', 'en'] as $locale) {
+                $message = PushMessage::from($notification, $locale);
+                $wire = $message->title.' '.$message->body.' '.implode(' ', $message->data);
+
+                foreach (['12,500', '12500', 'Gulfline', 'جلف لاين', 'Insulin', 'إنسولين'] as $leak) {
+                    self::assertStringNotContainsString(
+                        $leak,
+                        $wire,
+                        sprintf('%s/%s put "%s" on the wire.', $type, $locale, $leak),
+                    );
+                }
+
+                self::assertNotSame((string) $notification->body, $message->body);
+                self::assertNotSame((string) $notification->title, $message->title);
+                self::assertNotSame('', $message->title);
+                self::assertNotSame('', $message->body);
+            }
+        }
+    }
+
+    #[Test]
+    public function the_push_carries_an_identifier_so_the_app_can_open_the_right_screen(): void
+    {
+        $notification = $this->notification();
+
+        $message = PushMessage::from($notification, 'en');
+
+        self::assertSame((string) $notification->id, $message->data['notification_id']);
+        self::assertSame('/orders/1', $message->data['deep_link']);
         self::assertArrayNotHasKey(
             'amount',
             $message->data,
             'The data payload is for opening the right screen, not for carrying the ledger.',
         );
-        self::assertSame((string) $notification->id, $message->data['notification_id']);
         self::assertSame(NotificationTypes::LARGE_ORDER, $message->collapseKey);
     }
 
@@ -168,8 +206,8 @@ final class PushDeliveryTest extends TestCase
     {
         $notification = $this->notification();
 
-        self::assertSame('تم تأكيد الطلب SO1', PushMessage::from($notification, 'ar')->title);
-        self::assertSame('Order SO1 confirmed', PushMessage::from($notification, 'en')->title);
+        self::assertSame('طلب كبير مؤكد', PushMessage::from($notification, 'ar')->title);
+        self::assertSame('Large order confirmed', PushMessage::from($notification, 'en')->title);
     }
 
     // ── Builders ─────────────────────────────────────────────────────────────────

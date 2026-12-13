@@ -134,8 +134,15 @@ One transport covers both platforms: Firebase delivers to Android directly and t
 through an APNs key uploaded to the Firebase console. There is no separate APNs transport,
 because adding one would mean a second credential to rotate for no additional reach.
 
-A push carries the headline and an identifier. The figures stay behind the lock screen, in
-the app: a notification shade is readable by whoever is holding the phone.
+A push carries a headline and an identifier. The headline comes from the **type**, not from
+the notification — `NotificationTypes::pushTextFor()`, the same twelve sentences for everyone
+— because the row's own title and body were written for a screen that had already asked who
+was looking. The figures stay behind the lock screen, in the app: a notification shade is
+readable by whoever is holding the phone, and the text passes through Google on the way.
+
+`PushDeliveryTest::the_push_never_repeats_what_the_in_app_notification_says` asserts that for
+every type in both languages, against a row whose body reads
+`KWD 12,500.000 from Gulfline Trading`.
 
 A token the service calls permanently dead (`UNREGISTERED`, `INVALID_ARGUMENT`,
 `SENDER_ID_MISMATCH`) is revoked. Anything else — a 500, a timeout, a 429 — is transient and

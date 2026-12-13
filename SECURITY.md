@@ -172,11 +172,12 @@ asking. That makes the delivery path an authorisation surface, so:
   order. Deactivating a user stops their alerts in the same pass.
 - **A rule can only narrow.** Per-user rules raise thresholds, mute types and set quiet hours.
   There is no rule, and no setting, that widens who may receive a type.
-- **A push message carries no figures.** `PushMessage` holds a headline, the notification's
-  own id and the company id — never an amount, a customer, a product or a balance. The app
-  fetches the body over an authenticated request when the notification is opened, so a
-  notification sitting on a lock screen or in a push provider's logs discloses nothing beyond
-  "something happened".
+- **A push message carries no figures.** `PushMessage` holds a per-type headline, the
+  notification's own id and the company id — never an amount, a customer, a product or a
+  balance, and never the notification's own title or body, which are written for a screen that
+  has already authenticated its reader. The app fetches those over an authenticated request
+  when the notification is opened, so a notification sitting on a lock screen or in a push
+  provider's logs discloses nothing beyond "something of this kind happened".
 - **The Firebase service-account key is a secret like any other.** It is read from the path in
   `FCM_SERVICE_ACCOUNT_PATH`, which must point outside version control
   (`storage/app/private/` is git-ignored and is the suggested home), is never copied into

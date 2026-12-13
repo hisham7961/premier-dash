@@ -43,7 +43,8 @@ final class NotificationTypes
     /**
      * @return array<string, array{
      *     name: string, name_ar: string, permission: ?string, configurable: bool,
-     *     thresholds: list<string>, description: string
+     *     thresholds: list<string>, description: string,
+     *     push_body: string, push_body_ar: string
      * }>
      */
     public static function catalogue(): array
@@ -56,6 +57,8 @@ final class NotificationTypes
                 'configurable' => true,
                 'thresholds' => [],
                 'description' => 'Yesterday\'s figures, once each morning.',
+                'push_body' => 'Yesterday\'s figures are ready.',
+                'push_body_ar' => 'ملخص الأمس جاهز.',
             ],
             self::LARGE_ORDER => [
                 'name' => 'Large order confirmed',
@@ -64,6 +67,8 @@ final class NotificationTypes
                 'configurable' => true,
                 'thresholds' => ['threshold_amount', 'threshold_currency'],
                 'description' => 'A sales order above the amount you set.',
+                'push_body' => 'A large order was confirmed.',
+                'push_body_ar' => 'تم تأكيد طلب كبير.',
             ],
             self::LARGE_PAYMENT => [
                 'name' => 'Large payment received',
@@ -72,6 +77,8 @@ final class NotificationTypes
                 'configurable' => true,
                 'thresholds' => ['threshold_amount', 'threshold_currency'],
                 'description' => 'Money in, above the amount you set.',
+                'push_body' => 'A large payment was received.',
+                'push_body_ar' => 'تم استلام دفعة كبيرة.',
             ],
             self::OVERDUE_INVOICE => [
                 'name' => 'Invoice overdue',
@@ -80,6 +87,8 @@ final class NotificationTypes
                 'configurable' => true,
                 'thresholds' => ['threshold_amount', 'threshold_currency', 'threshold_days'],
                 'description' => 'A customer invoice past its due date by the number of days you set.',
+                'push_body' => 'An invoice has passed its due date.',
+                'push_body_ar' => 'تجاوزت فاتورة تاريخ استحقاقها.',
             ],
             self::LOW_STOCK => [
                 'name' => 'Stock running low',
@@ -88,6 +97,8 @@ final class NotificationTypes
                 'configurable' => true,
                 'thresholds' => ['threshold_qty'],
                 'description' => 'A product has fallen to or below its low-stock rule.',
+                'push_body' => 'A product has fallen to its low-stock level.',
+                'push_body_ar' => 'انخفض أحد المنتجات إلى حد التنبيه.',
             ],
             self::EXPIRING_STOCK => [
                 'name' => 'Stock expiring',
@@ -96,6 +107,8 @@ final class NotificationTypes
                 'configurable' => true,
                 'thresholds' => ['threshold_days'],
                 'description' => 'A lot reaches its expiry date within the number of days you set.',
+                'push_body' => 'A lot is approaching its expiry date.',
+                'push_body_ar' => 'اقتربت دفعة من تاريخ انتهائها.',
             ],
             self::TARGET_REACHED => [
                 'name' => 'Target reached',
@@ -104,6 +117,8 @@ final class NotificationTypes
                 'configurable' => true,
                 'thresholds' => [],
                 'description' => 'A sales target has been met.',
+                'push_body' => 'A sales target has been met.',
+                'push_body_ar' => 'تم تحقيق أحد أهداف المبيعات.',
             ],
             self::TARGET_AT_RISK => [
                 'name' => 'Target behind pace',
@@ -112,6 +127,8 @@ final class NotificationTypes
                 'configurable' => true,
                 'thresholds' => [],
                 'description' => 'A target is behind where an even run-rate would put it, with the period more than half gone.',
+                'push_body' => 'A sales target is behind pace.',
+                'push_body_ar' => 'أحد أهداف المبيعات متأخر عن المسار.',
             ],
             self::SYNC_FAILING => [
                 'name' => 'Synchronisation failing',
@@ -120,6 +137,8 @@ final class NotificationTypes
                 'configurable' => false,
                 'thresholds' => [],
                 'description' => 'Data has stopped arriving from Odoo. Figures on the dashboard are no longer current.',
+                'push_body' => 'Data has stopped arriving from Odoo.',
+                'push_body_ar' => 'توقف وصول البيانات من أودو.',
             ],
             self::ODOO_KEY_EXPIRING => [
                 'name' => 'Odoo API key expiring',
@@ -128,6 +147,8 @@ final class NotificationTypes
                 'configurable' => false,
                 'thresholds' => [],
                 'description' => 'The key has 30, 14, 7 or 1 day left. When it lapses, every figure stops updating.',
+                'push_body' => 'The Odoo API key is about to expire.',
+                'push_body_ar' => 'مفتاح أودو على وشك الانتهاء.',
             ],
             self::ODOO_KEY_EXPIRED => [
                 'name' => 'Odoo API key expired',
@@ -136,6 +157,8 @@ final class NotificationTypes
                 'configurable' => false,
                 'thresholds' => [],
                 'description' => 'The key has lapsed and nothing is being read from Odoo.',
+                'push_body' => 'The Odoo API key has expired.',
+                'push_body_ar' => 'انتهت صلاحية مفتاح أودو.',
             ],
             self::SECURITY_EVENT => [
                 'name' => 'Security event',
@@ -144,6 +167,8 @@ final class NotificationTypes
                 'configurable' => false,
                 'thresholds' => [],
                 'description' => 'A sign-in from a new device, a locked account, or a change to who can see what.',
+                'push_body' => 'Something changed in account security.',
+                'push_body_ar' => 'حدث تغيير يخص أمان الحسابات.',
             ],
         ];
     }
@@ -166,5 +191,33 @@ final class NotificationTypes
     public static function permissionFor(string $type): ?string
     {
         return self::catalogue()[$type]['permission'] ?? null;
+    }
+
+    /**
+     * The headline and sentence a push may carry.
+     *
+     * Deliberately per *type*, never per notification. A push is read off a shade by whoever
+     * is holding the phone, and it travels through Google and Apple to get there, so it says
+     * what kind of thing happened and nothing about how much or to whom. The figure, the
+     * customer and the product are in the app, behind the lock screen, which is the whole
+     * point of sending a push rather than an email.
+     *
+     * @return array{title: string, body: string}
+     */
+    public static function pushTextFor(string $type, string $locale = 'ar'): array
+    {
+        $meta = self::catalogue()[$type] ?? null;
+
+        if ($meta === null) {
+            // An unknown type still has to reach the app rather than vanish, but it must not
+            // improvise a headline out of the row it came from.
+            return $locale === 'ar'
+                ? ['title' => 'تنبيه جديد', 'body' => 'افتح التطبيق للاطلاع على التفاصيل.']
+                : ['title' => 'New alert', 'body' => 'Open the app for the details.'];
+        }
+
+        return $locale === 'ar'
+            ? ['title' => $meta['name_ar'], 'body' => $meta['push_body_ar']]
+            : ['title' => $meta['name'], 'body' => $meta['push_body']];
     }
 }
