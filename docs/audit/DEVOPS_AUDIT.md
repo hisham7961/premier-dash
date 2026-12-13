@@ -226,7 +226,7 @@ provider. `odoo:verify-readonly` against the real server is the step
 
 | | |
 |---|---|
-| `infrastructure/.env.prod.example` and `backend/.env.example` are committed; `.env` and `.env.*` are gitignored with those two explicitly re-included | verified — `git ls-files \| grep env` returns only the two examples and `mobile/lib/core/env.dart` |
+| `infrastructure/.env.prod.example` and `backend/.env.example` are committed; `.env` and `.env.*` are gitignored with those two explicitly re-included | verified — `git ls-files` filtered for env returns only the two examples and `mobile/lib/core/env.dart` |
 | Odoo API key: `Crypt::encryptString`, hidden from serialisation, redacted from logs | verified by test |
 | Backup private key: never on the server | by design — the server holds only the public half |
 | `.gitleaks.toml` committed; scan clean across 55 commits and the tree | verified |

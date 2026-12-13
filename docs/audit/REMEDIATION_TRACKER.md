@@ -1231,7 +1231,7 @@ file nobody has executed.
 | DB-12 | P3 | `removed_at` is indexed per table and never composite with `company_id` | `DATABASE_PERFORMANCE_AUDIT.md` |
 | UI-12 | P3 | The sidebar ends mid-page in a full-page screenshot (`100vh`, sticky) | `WEB_UI_UX_AUDIT.md` |
 | MOB-03 | P3 | The screenshot harness draws Material icons as empty boxes | `MOBILE_UI_UX_AUDIT.md` |
-| REL-01 | P2 | No store listing text, screenshots or privacy policy exist yet | `RELEASE_READINESS.md` |
+| REL-01 | P2 | The listing text is written; the app icon, screenshots, privacy-policy page and signing keys do not exist | `RELEASE_READINESS.md` |
 | REL-02 | P2 | The Flutter app has no Firebase SDK, so push cannot be received | `RELEASE_READINESS.md` |
 
 ---
