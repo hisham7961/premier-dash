@@ -14,6 +14,7 @@ use App\Models\ProductCompanyCost;
 use App\Models\SyncCheckpoint;
 use App\Models\SyncError;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Test;
@@ -162,6 +163,27 @@ final class SyncEngineTest extends TestCase
             ->get();
 
         self::assertCount(1, $rows, 'Three syncs of one shared rate must leave one row.');
+    }
+
+    #[Test]
+    public function a_step_cannot_end_up_with_two_watermarks(): void
+    {
+        // Every checkpoint this runner creates has company_id NULL, and the unique key named
+        // company_id directly, so in SQL it held for none of them. SyncRunner::checkpoint()
+        // reads with firstOrCreate — a SELECT and then an INSERT — so two workers starting the
+        // same step together each found nothing and each inserted. The step then had two
+        // watermarks, each advancing past windows the other had already consumed, and the
+        // records written between them were read twice or not at all.
+        [$connection] = $this->seedCompanies();
+
+        (new SyncRunner($connection, new RecordingProvider(pages: [[]])))->run('companies', 'initial');
+
+        $existing = DB::table('sync_checkpoints')->where('step_key', 'companies')->sole();
+        $duplicate = array_diff_key((array) $existing, array_flip(['id', 'company_key']));
+
+        $this->expectException(UniqueConstraintViolationException::class);
+
+        DB::table('sync_checkpoints')->insert($duplicate);
     }
 
     #[Test]

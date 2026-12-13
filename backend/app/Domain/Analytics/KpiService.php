@@ -15,6 +15,8 @@ use App\Domain\Analytics\Kpi\TargetMetrics;
 use App\Domain\Analytics\Support\Freshness;
 use App\Domain\Odoo\Contracts\OdooProvider;
 use App\Models\OdooConnection;
+use Illuminate\Contracts\Cache\LockProvider;
+use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Support\Facades\Cache;
 
 /**
@@ -276,11 +278,67 @@ class KpiService
             return $cached;
         }
 
-        $payload = $this->normalise($callback());
+        return $this->build($key, $ttl, $callback);
+    }
 
-        Cache::put($key, $payload, $ttl);
+    /**
+     * Compute a view once, however many requests arrive while it is being computed.
+     *
+     * Every client polls on the same interval and every cached view expires on the same TTL,
+     * so expiry arrives for all of them at once: without a lock, each request that misses
+     * recomputes the whole view, and the cold cost — 230 ms and some fifty queries for the
+     * dashboard — is paid once per concurrent reader rather than once.
+     *
+     * A request never waits indefinitely and never fails because of the lock. If the builder
+     * ahead of it takes too long, this request computes the answer itself: duplicated work
+     * is the thing being avoided, not a correctness requirement.
+     *
+     * @param  callable(): array<string, mixed>  $callback
+     * @return array<string, mixed>
+     */
+    private function build(string $key, int $ttl, callable $callback): array
+    {
+        $store = Cache::getStore();
 
-        return $payload;
+        if (! $store instanceof LockProvider) {
+            $payload = $this->normalise($callback());
+            Cache::put($key, $payload, $ttl);
+
+            return $payload;
+        }
+
+        // The lock lasts longer than the slowest view takes to build, so a holder that is
+        // still working is not overtaken; a holder that died releases it this long afterwards
+        // at worst, and waiters fall through to building it themselves in the meantime.
+        $lock = Cache::lock($key.':build', (int) config('premier.kpi_build_lock_seconds', 30));
+
+        try {
+            $lock->block((int) config('premier.kpi_build_wait_seconds', 5));
+        } catch (LockTimeoutException) {
+            // The build ahead of this one is taking too long, or its holder died. Either way
+            // this request answers rather than waits — but if a value appeared while it was
+            // waiting, that value is the answer.
+            $cached = Cache::get($key);
+
+            return is_array($cached) ? $cached : $this->normalise($callback());
+        }
+
+        try {
+            // The holder we waited for has filled the cache by now; this is the point of
+            // having waited.
+            $cached = Cache::get($key);
+
+            if (is_array($cached)) {
+                return $cached;
+            }
+
+            $payload = $this->normalise($callback());
+            Cache::put($key, $payload, $ttl);
+
+            return $payload;
+        } finally {
+            $lock->release();
+        }
     }
 
     /**

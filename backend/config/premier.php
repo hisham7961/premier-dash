@@ -18,6 +18,23 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | KPI build lock
+    |--------------------------------------------------------------------------
+    |
+    | Every client polls on the same interval, so every cached dashboard view expires for
+    | all of them at once. One request computes the view and the rest wait for it rather
+    | than each repeating some fifty queries. The lock lasts longer than the slowest view
+    | takes to build; the wait is the longest a request will hold off before answering by
+    | itself, so a stuck builder slows nobody down past it.
+    |
+    */
+
+    'kpi_build_lock_seconds' => (int) env('PREMIER_KPI_BUILD_LOCK_SECONDS', 30),
+
+    'kpi_build_wait_seconds' => (int) env('PREMIER_KPI_BUILD_WAIT_SECONDS', 5),
+
+    /*
+    |--------------------------------------------------------------------------
     | API contract
     |--------------------------------------------------------------------------
     |
