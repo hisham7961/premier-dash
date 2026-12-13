@@ -93,7 +93,7 @@ onMounted(load);
                 @retry="load"
             >
                 <template #cell-number="{ row }">{{ row.number }}</template>
-                <template #cell-customer="{ row }">{{ row.customer?.name ?? '—' }}</template>
+                <template #cell-customer="{ row }"><bdi>{{ row.customer?.name ?? '—' }}</bdi></template>
                 <template #cell-date="{ row }">{{ formatDate(row.date_order, locale) }}</template>
                 <template #cell-salesperson="{ row }">{{ row.salesperson ?? '—' }}</template>
                 <template #cell-state="{ row }">

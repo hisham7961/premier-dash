@@ -1,0 +1,35 @@
+{
+    "data": [
+        {
+            "id": 3,
+            "company_id": 1,
+            "company": "Premier Care Medical Supplies",
+            "product_brand_id": null,
+            "brand": null,
+            "salesperson_odoo_id": null,
+            "salesperson_name": null,
+            "metric": "net_invoiced_sales",
+            "period_type": "month",
+            "period_start": "2026-12-01",
+            "period_end": "2026-12-31",
+            "target_amount": "250000.000000",
+            "currency_code": "KWD",
+            "note": "API check",
+            "scope": "company"
+        }
+    ],
+    "meta": {
+        "metrics": [
+            "confirmed_orders",
+            "net_invoiced_sales",
+            "gross_profit"
+        ],
+        "period_types": [
+            "month",
+            "quarter",
+            "year"
+        ],
+        "note": "Targets are stored here only. Nothing is written to Odoo.",
+        "note_ar": "الأهداف محفوظة هنا فقط. لا يُكتب أي شيء إلى أودو."
+    }
+}

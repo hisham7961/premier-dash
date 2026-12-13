@@ -25,7 +25,7 @@ import { formatDateTime } from '../lib/format.js';
 
 const ui = useUiStore();
 const auth = useAuthStore();
-const { t, locale } = useI18n();
+const { t, tn, locale } = useI18n();
 
 const tab = ref('inbox');
 const drafts = ref({});
@@ -112,7 +112,7 @@ onMounted(() => {
     <PageBody>
         <PageHeader :title="t('notifications.title')">
             <template #actions>
-                <StatusChip v-if="unread" tone="brand" :label="t('notifications.unread', { n: unread })" />
+                <StatusChip v-if="unread" tone="brand" :label="tn('notifications.unread', unread)" />
                 <SegmentedTabs v-model="tab" :options="tabs" />
             </template>
         </PageHeader>

@@ -127,7 +127,7 @@ onMounted(load);
             >
                 <template #cell-product="{ row }">
                     <span class="cell">
-                        <span>{{ row.product?.name ?? '—' }}</span>
+                        <span dir="auto">{{ row.product?.name ?? '—' }}</span>
                         <span class="cell__sub mono">{{ row.product?.sku ?? '' }}</span>
                     </span>
                 </template>

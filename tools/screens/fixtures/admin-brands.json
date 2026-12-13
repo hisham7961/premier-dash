@@ -1,0 +1,133 @@
+{
+    "data": [
+        {
+            "id": 4,
+            "name": "CRS",
+            "name_ar": null,
+            "slug": "crs",
+            "color": null,
+            "is_active": true,
+            "sort_order": 0,
+            "product_count": 15,
+            "mappings": [
+                {
+                    "id": 4,
+                    "match_type": "sku_prefix",
+                    "match_field": null,
+                    "match_value": "CRS-",
+                    "priority": 100,
+                    "is_active": true
+                }
+            ]
+        },
+        {
+            "id": 1,
+            "name": "MDR",
+            "name_ar": null,
+            "slug": "mdr",
+            "color": null,
+            "is_active": true,
+            "sort_order": 0,
+            "product_count": 15,
+            "mappings": [
+                {
+                    "id": 1,
+                    "match_type": "sku_prefix",
+                    "match_field": null,
+                    "match_value": "MDR-",
+                    "priority": 100,
+                    "is_active": true
+                }
+            ]
+        },
+        {
+            "id": 2,
+            "name": "NRD",
+            "name_ar": null,
+            "slug": "nrd",
+            "color": null,
+            "is_active": true,
+            "sort_order": 0,
+            "product_count": 15,
+            "mappings": [
+                {
+                    "id": 2,
+                    "match_type": "sku_prefix",
+                    "match_field": null,
+                    "match_value": "NRD-",
+                    "priority": 100,
+                    "is_active": true
+                }
+            ]
+        },
+        {
+            "id": 6,
+            "name": "ORN",
+            "name_ar": null,
+            "slug": "orn",
+            "color": null,
+            "is_active": true,
+            "sort_order": 0,
+            "product_count": 15,
+            "mappings": [
+                {
+                    "id": 6,
+                    "match_type": "sku_prefix",
+                    "match_field": null,
+                    "match_value": "ORN-",
+                    "priority": 100,
+                    "is_active": true
+                }
+            ]
+        },
+        {
+            "id": 3,
+            "name": "VTL",
+            "name_ar": null,
+            "slug": "vtl",
+            "color": null,
+            "is_active": true,
+            "sort_order": 0,
+            "product_count": 15,
+            "mappings": [
+                {
+                    "id": 3,
+                    "match_type": "sku_prefix",
+                    "match_field": null,
+                    "match_value": "VTL-",
+                    "priority": 100,
+                    "is_active": true
+                }
+            ]
+        },
+        {
+            "id": 5,
+            "name": "ZNT",
+            "name_ar": null,
+            "slug": "znt",
+            "color": null,
+            "is_active": true,
+            "sort_order": 0,
+            "product_count": 15,
+            "mappings": [
+                {
+                    "id": 5,
+                    "match_type": "sku_prefix",
+                    "match_field": null,
+                    "match_value": "ZNT-",
+                    "priority": 100,
+                    "is_active": true
+                }
+            ]
+        }
+    ],
+    "meta": {
+        "unassigned_products": 0,
+        "match_types": [
+            "sku_prefix",
+            "category",
+            "name_contains",
+            "explicit"
+        ]
+    }
+}

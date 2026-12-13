@@ -49,6 +49,15 @@ class OdooSync extends Command
             }
         }
 
+        // A full re-read re-probes the database first. The field map decides which columns
+        // are even asked for, so a stale map means a model that has since gained a field is
+        // mirrored with that column empty — silently, and for as long as nobody runs the
+        // probe by hand. An initial sync is the one moment it is certainly worth the calls.
+        if ($mode === 'initial') {
+            $this->comment('Re-reading the field map before a full sync…');
+            $this->callSilently('odoo:discover');
+        }
+
         $this->newLine();
 
         $runner = new SyncRunner($connection, $provider);

@@ -126,8 +126,8 @@ onMounted(() => {
 
             <UiCard :title="payload.connection?.name">
                 <div class="chips">
-                    <StatusChip :tone="STATE_TONES[payload.connection?.health_state] ?? 'neutral'" :label="payload.connection?.health_state ?? '—'" />
-                    <StatusChip tone="neutral" :label="payload.connection?.provider" />
+                    <StatusChip :tone="STATE_TONES[payload.connection?.health_state] ?? 'neutral'" :label="payload.connection?.health_state ? t(`admin.odoo.health.${payload.connection.health_state}`, {}, payload.connection.health_state) : '—'" />
+                    <StatusChip tone="neutral" :label="payload.connection?.provider === 'mock' ? t('admin.odoo.providerMock') : t('admin.odoo.providerJson2')" />
                     <StatusChip
                         v-if="payload.connection?.read_only_verified"
                         tone="positive"
@@ -158,7 +158,7 @@ onMounted(() => {
             <UiCard :title="t('admin.sync.lastRun')" padded="false">
                 <DataTable :columns="jobColumns" :rows="jobs">
                     <template #cell-status="{ row }">
-                        <StatusChip :tone="JOB_TONES[row.status] ?? 'neutral'" :label="row.status" />
+                        <StatusChip :tone="JOB_TONES[row.status] ?? 'neutral'" :label="t(`admin.sync.job${row.status.charAt(0).toUpperCase()}${row.status.slice(1)}`, {}, row.status)" />
                     </template>
                     <template #cell-started_at="{ row }">{{ formatDateTime(row.started_at, locale) }}</template>
                     <template #cell-records_written="{ row }">{{ formatNumber(row.records_written, { locale }) }}</template>
@@ -177,7 +177,7 @@ onMounted(() => {
                     :empty-text="t('admin.sync.noErrors')"
                 >
                     <template #cell-severity="{ row }">
-                        <StatusChip :tone="row.severity === 'critical' ? 'danger' : 'warning'" :label="row.severity" />
+                        <StatusChip :tone="row.severity === 'critical' ? 'danger' : 'warning'" :label="row.severity === 'critical' ? t('admin.sync.severityCritical') : t('admin.sync.severityWarning')" />
                     </template>
                     <template #cell-occurred_at="{ row }">{{ formatDateTime(row.occurred_at, locale) }}</template>
                 </DataTable>

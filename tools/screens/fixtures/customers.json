@@ -11,22 +11,20 @@
             "company_ids": [],
             "revenue": {
                 "state": "ok",
-                "value": "347991.791",
+                "value": "78682.647",
                 "currency": "KWD",
                 "decimals": 3,
                 "meta": {
-                    "records": 17,
+                    "records": 3,
                     "currencies": [
                         "AED",
-                        "USD",
-                        "KWD",
                         "SAR"
                     ]
                 }
             },
-            "orders": 17,
-            "first_order_at": "2026-01-02T12:44:00+00:00",
-            "last_order_at": "2026-12-04T18:57:00+00:00",
+            "orders": 3,
+            "first_order_at": "2026-11-16T00:00:00+00:00",
+            "last_order_at": "2026-12-04T00:00:00+00:00",
             "open_balance": {
                 "state": "ok",
                 "value": "94912.100",
@@ -44,88 +42,6 @@
             }
         },
         {
-            "id": 1001,
-            "name": "Orion Clinics Group",
-            "is_company": true,
-            "email": "orion.clinics.group@example.invalid",
-            "phone": "+971 3777 6205",
-            "city": "Al Ain",
-            "country": "United Arab Emirates",
-            "company_ids": [],
-            "revenue": {
-                "state": "ok",
-                "value": "267747.223",
-                "currency": "KWD",
-                "decimals": 3,
-                "meta": {
-                    "records": 16,
-                    "currencies": [
-                        "AED",
-                        "KWD",
-                        "OMR",
-                        "USD"
-                    ]
-                }
-            },
-            "orders": 16,
-            "first_order_at": "2026-01-05T13:05:00+00:00",
-            "last_order_at": "2026-11-06T19:43:00+00:00",
-            "open_balance": {
-                "state": "ok",
-                "value": "116136.900",
-                "currency": "KWD",
-                "decimals": 3,
-                "meta": {
-                    "records": 8,
-                    "currencies": [
-                        "KWD",
-                        "AED"
-                    ]
-                }
-            }
-        },
-        {
-            "id": 1000,
-            "name": "Orion Medical Centre",
-            "is_company": true,
-            "email": "orion.medical.centre@example.invalid",
-            "phone": "+965 5077 2412",
-            "city": "Farwaniya",
-            "country": "Kuwait",
-            "company_ids": [],
-            "revenue": {
-                "state": "ok",
-                "value": "224624.343",
-                "currency": "KWD",
-                "decimals": 3,
-                "meta": {
-                    "records": 14,
-                    "currencies": [
-                        "KWD",
-                        "AED",
-                        "USD",
-                        "SAR"
-                    ]
-                }
-            },
-            "orders": 14,
-            "first_order_at": "2026-01-05T09:52:00+00:00",
-            "last_order_at": "2026-11-01T08:50:00+00:00",
-            "open_balance": {
-                "state": "ok",
-                "value": "63425.471",
-                "currency": "KWD",
-                "decimals": 3,
-                "meta": {
-                    "records": 7,
-                    "currencies": [
-                        "KWD",
-                        "AED"
-                    ]
-                }
-            }
-        },
-        {
             "id": 1078,
             "name": "AlNahda Trading Co.",
             "is_company": true,
@@ -138,21 +54,21 @@
             ],
             "revenue": {
                 "state": "ok",
-                "value": "210032.340",
+                "value": "61815.249",
                 "currency": "KWD",
                 "decimals": 3,
                 "meta": {
-                    "records": 11,
+                    "records": 3,
                     "currencies": [
                         "AED",
-                        "USD",
-                        "SAR"
+                        "SAR",
+                        "USD"
                     ]
                 }
             },
-            "orders": 11,
-            "first_order_at": "2026-03-02T10:50:00+00:00",
-            "last_order_at": "2026-12-13T17:04:00+00:00",
+            "orders": 3,
+            "first_order_at": "2026-12-08T00:00:00+00:00",
+            "last_order_at": "2026-12-13T00:00:00+00:00",
             "open_balance": {
                 "state": "ok",
                 "value": "116026.036",
@@ -170,85 +86,39 @@
             }
         },
         {
-            "id": 1053,
-            "name": "Crescent Wellness",
+            "id": 1072,
+            "name": "NordMed Hospital",
             "is_company": true,
-            "email": "crescent.wellness@example.invalid",
-            "phone": "+966 3385 3611",
-            "city": "Sohar",
-            "country": "Oman",
+            "email": "nordmed.hospital@example.invalid",
+            "phone": "+971 7501 3640",
+            "city": "Ajman",
+            "country": "United Arab Emirates",
             "company_ids": [
-                1
+                2
             ],
             "revenue": {
                 "state": "ok",
-                "value": "207433.511",
+                "value": "36712.570",
                 "currency": "KWD",
                 "decimals": 3,
                 "meta": {
-                    "records": 10,
+                    "records": 1,
                     "currencies": [
-                        "SAR",
-                        "KWD",
-                        "AED",
-                        "USD"
-                    ]
-                }
-            },
-            "orders": 10,
-            "first_order_at": "2026-01-12T09:46:00+00:00",
-            "last_order_at": "2026-11-17T18:48:00+00:00",
-            "open_balance": {
-                "state": "ok",
-                "value": "19266.190",
-                "currency": "KWD",
-                "decimals": 3,
-                "meta": {
-                    "records": 4,
-                    "currencies": [
-                        "AED",
-                        "KWD",
-                        "USD"
-                    ]
-                }
-            }
-        },
-        {
-            "id": 1007,
-            "name": "Gulfline Wellness",
-            "is_company": true,
-            "email": "gulfline.wellness@example.invalid",
-            "phone": "+971 4636 8773",
-            "city": "Abu Dhabi",
-            "country": "United Arab Emirates",
-            "company_ids": [],
-            "revenue": {
-                "state": "ok",
-                "value": "196278.517",
-                "currency": "KWD",
-                "decimals": 3,
-                "meta": {
-                    "records": 10,
-                    "currencies": [
-                        "KWD",
-                        "USD",
                         "AED"
                     ]
                 }
             },
-            "orders": 10,
-            "first_order_at": "2026-01-07T15:30:00+00:00",
-            "last_order_at": "2026-11-06T10:04:00+00:00",
+            "orders": 1,
+            "first_order_at": "2026-12-05T00:00:00+00:00",
+            "last_order_at": "2026-12-05T00:00:00+00:00",
             "open_balance": {
                 "state": "ok",
-                "value": "68669.769",
+                "value": "13175.182",
                 "currency": "KWD",
                 "decimals": 3,
                 "meta": {
-                    "records": 7,
+                    "records": 5,
                     "currencies": [
-                        "KWD",
-                        "USD",
                         "AED",
                         "SAR"
                     ]
@@ -256,79 +126,157 @@
             }
         },
         {
-            "id": 1003,
-            "name": "Pearl Bay Polyclinic",
+            "id": 1030,
+            "name": "Delta Care Pharmacy",
             "is_company": true,
             "email": null,
-            "phone": "+971 2647 8610",
-            "city": "Sharjah",
-            "country": "United Arab Emirates",
-            "company_ids": [],
+            "phone": "+965 4597 7695",
+            "city": "Kuwait City",
+            "country": "Kuwait",
+            "company_ids": [
+                1
+            ],
             "revenue": {
                 "state": "ok",
-                "value": "195586.888",
+                "value": "33629.315",
                 "currency": "KWD",
                 "decimals": 3,
                 "meta": {
-                    "records": 12,
+                    "records": 2,
                     "currencies": [
-                        "SAR",
-                        "KWD",
-                        "AED",
-                        "USD"
+                        "KWD"
                     ]
                 }
             },
-            "orders": 12,
-            "first_order_at": "2026-02-11T08:12:00+00:00",
-            "last_order_at": "2026-11-09T08:15:00+00:00",
+            "orders": 2,
+            "first_order_at": "2026-11-22T00:00:00+00:00",
+            "last_order_at": "2026-12-13T00:00:00+00:00",
             "open_balance": {
                 "state": "ok",
-                "value": "68110.696",
+                "value": "50481.686",
                 "currency": "KWD",
                 "decimals": 3,
                 "meta": {
-                    "records": 5,
+                    "records": 6,
                     "currencies": [
                         "KWD",
+                        "USD"
+                    ]
+                }
+            }
+        },
+        {
+            "id": 1012,
+            "name": "Khaleej Trading Co.",
+            "is_company": true,
+            "email": "khaleej.trading.co@example.invalid",
+            "phone": "+965 5814 4385",
+            "city": "Hawalli",
+            "country": "Kuwait",
+            "company_ids": [
+                1
+            ],
+            "revenue": {
+                "state": "ok",
+                "value": "33303.917",
+                "currency": "KWD",
+                "decimals": 3,
+                "meta": {
+                    "records": 1,
+                    "currencies": [
+                        "KWD"
+                    ]
+                }
+            },
+            "orders": 1,
+            "first_order_at": "2026-12-09T00:00:00+00:00",
+            "last_order_at": "2026-12-09T00:00:00+00:00",
+            "open_balance": {
+                "state": "ok",
+                "value": "20409.649",
+                "currency": "KWD",
+                "decimals": 3,
+                "meta": {
+                    "records": 3,
+                    "currencies": [
+                        "KWD",
+                        "USD"
+                    ]
+                }
+            }
+        },
+        {
+            "id": 1087,
+            "name": "Crescent Distribution",
+            "is_company": true,
+            "email": "crescent.distribution@example.invalid",
+            "phone": "+971 2920 1030",
+            "city": "Al Ain",
+            "country": "United Arab Emirates",
+            "company_ids": [
+                2
+            ],
+            "revenue": {
+                "state": "ok",
+                "value": "28375.042",
+                "currency": "KWD",
+                "decimals": 3,
+                "meta": {
+                    "records": 1,
+                    "currencies": [
+                        "AED"
+                    ]
+                }
+            },
+            "orders": 1,
+            "first_order_at": "2026-11-20T00:00:00+00:00",
+            "last_order_at": "2026-11-20T00:00:00+00:00",
+            "open_balance": {
+                "state": "ok",
+                "value": "10026.535",
+                "currency": "KWD",
+                "decimals": 3,
+                "meta": {
+                    "records": 2,
+                    "currencies": [
                         "AED"
                     ]
                 }
             }
         },
         {
-            "id": 1006,
-            "name": "Khaleej Clinics Group",
-            "is_company": true,
-            "email": "khaleej.clinics.group@example.invalid",
-            "phone": "+965 6421 1856",
-            "city": "Hawalli",
+            "id": 1043,
+            "name": "نورة العنزي",
+            "is_company": false,
+            "email": "@example.invalid",
+            "phone": "+965 2992 7286",
+            "city": "Farwaniya",
             "country": "Kuwait",
-            "company_ids": [],
+            "company_ids": [
+                1
+            ],
             "revenue": {
                 "state": "ok",
-                "value": "175640.818",
+                "value": "28343.930",
                 "currency": "KWD",
                 "decimals": 3,
                 "meta": {
-                    "records": 11,
+                    "records": 1,
                     "currencies": [
-                        "AED",
-                        "KWD",
-                        "USD"
+                        "KWD"
                     ]
                 }
             },
-            "orders": 11,
-            "first_order_at": "2026-01-16T17:54:00+00:00",
-            "last_order_at": "2026-11-25T15:05:00+00:00",
+            "orders": 1,
+            "first_order_at": "2026-12-10T00:00:00+00:00",
+            "last_order_at": "2026-12-10T00:00:00+00:00",
             "open_balance": {
                 "state": "ok",
-                "value": "62742.757",
+                "value": "32504.398",
                 "currency": "KWD",
                 "decimals": 3,
                 "meta": {
-                    "records": 5,
+                    "records": 3,
                     "currencies": [
                         "SAR",
                         "AED",
@@ -350,21 +298,19 @@
             ],
             "revenue": {
                 "state": "ok",
-                "value": "173266.361",
+                "value": "27887.360",
                 "currency": "KWD",
                 "decimals": 3,
                 "meta": {
-                    "records": 11,
+                    "records": 2,
                     "currencies": [
-                        "KWD",
-                        "SAR",
-                        "AED"
+                        "KWD"
                     ]
                 }
             },
-            "orders": 11,
-            "first_order_at": "2026-01-10T19:18:00+00:00",
-            "last_order_at": "2026-12-08T18:18:00+00:00",
+            "orders": 2,
+            "first_order_at": "2026-12-08T00:00:00+00:00",
+            "last_order_at": "2026-12-08T00:00:00+00:00",
             "open_balance": {
                 "state": "ok",
                 "value": "41683.764",
@@ -379,83 +325,121 @@
             }
         },
         {
-            "id": 1005,
-            "name": "Orion Wellness",
+            "id": 1044,
+            "name": "Orion Pharmacy",
             "is_company": true,
-            "email": null,
-            "phone": "+965 3896 5092",
-            "city": "Hawalli",
-            "country": "Kuwait",
-            "company_ids": [],
-            "revenue": {
-                "state": "ok",
-                "value": "164089.074",
-                "currency": "KWD",
-                "decimals": 3,
-                "meta": {
-                    "records": 12,
-                    "currencies": [
-                        "AED",
-                        "SAR",
-                        "KWD",
-                        "USD",
-                        "OMR"
-                    ]
-                }
-            },
-            "orders": 12,
-            "first_order_at": "2026-02-11T10:11:00+00:00",
-            "last_order_at": "2026-10-28T12:00:00+00:00",
-            "open_balance": {
-                "state": "ok",
-                "value": "67207.250",
-                "currency": "KWD",
-                "decimals": 3,
-                "meta": {
-                    "records": 8,
-                    "currencies": [
-                        "KWD",
-                        "SAR",
-                        "AED"
-                    ]
-                }
-            }
-        },
-        {
-            "id": 1030,
-            "name": "Delta Care Pharmacy",
-            "is_company": true,
-            "email": null,
-            "phone": "+965 4597 7695",
-            "city": "Kuwait City",
+            "email": "orion.pharmacy@example.invalid",
+            "phone": "+965 3229 1122",
+            "city": "Fahaheel",
             "country": "Kuwait",
             "company_ids": [
                 1
             ],
             "revenue": {
                 "state": "ok",
-                "value": "148786.079",
+                "value": "27473.516",
                 "currency": "KWD",
                 "decimals": 3,
                 "meta": {
-                    "records": 9,
+                    "records": 1,
+                    "currencies": [
+                        "KWD"
+                    ]
+                }
+            },
+            "orders": 1,
+            "first_order_at": "2026-11-14T00:00:00+00:00",
+            "last_order_at": "2026-11-14T00:00:00+00:00",
+            "open_balance": {
+                "state": "ok",
+                "value": "12038.227",
+                "currency": "KWD",
+                "decimals": 3,
+                "meta": {
+                    "records": 5,
                     "currencies": [
                         "KWD",
+                        "USD",
+                        "SAR"
+                    ]
+                }
+            }
+        },
+        {
+            "id": 1034,
+            "name": "Pearl Bay Polyclinic",
+            "is_company": true,
+            "email": "pearl.bay.polyclinic@example.invalid",
+            "phone": "+965 5921 2316",
+            "city": "Hawalli",
+            "country": "Kuwait",
+            "company_ids": [
+                1
+            ],
+            "revenue": {
+                "state": "ok",
+                "value": "27252.870",
+                "currency": "KWD",
+                "decimals": 3,
+                "meta": {
+                    "records": 1,
+                    "currencies": [
+                        "KWD"
+                    ]
+                }
+            },
+            "orders": 1,
+            "first_order_at": "2026-12-05T00:00:00+00:00",
+            "last_order_at": "2026-12-05T00:00:00+00:00",
+            "open_balance": {
+                "state": "ok",
+                "value": "18421.176",
+                "currency": "KWD",
+                "decimals": 3,
+                "meta": {
+                    "records": 5,
+                    "currencies": [
+                        "SAR",
+                        "KWD"
+                    ]
+                }
+            }
+        },
+        {
+            "id": 1053,
+            "name": "Crescent Wellness",
+            "is_company": true,
+            "email": "crescent.wellness@example.invalid",
+            "phone": "+966 3385 3611",
+            "city": "Sohar",
+            "country": "Oman",
+            "company_ids": [
+                1
+            ],
+            "revenue": {
+                "state": "ok",
+                "value": "25586.532",
+                "currency": "KWD",
+                "decimals": 3,
+                "meta": {
+                    "records": 1,
+                    "currencies": [
                         "SAR"
                     ]
                 }
             },
-            "orders": 9,
-            "first_order_at": "2026-01-12T17:08:00+00:00",
-            "last_order_at": "2026-12-13T16:18:00+00:00",
+            "orders": 1,
+            "first_order_at": "2026-11-17T00:00:00+00:00",
+            "last_order_at": "2026-11-17T00:00:00+00:00",
             "open_balance": {
                 "state": "ok",
-                "value": "50481.686",
+                "value": "19266.190",
                 "currency": "KWD",
                 "decimals": 3,
                 "meta": {
-                    "records": 6,
+                    "records": 4,
                     "currencies": [
+                        "AED",
                         "KWD",
                         "USD"
                     ]
@@ -463,62 +447,177 @@
             }
         },
         {
-            "id": 1052,
-            "name": "Gulfline Pharmacy",
+            "id": 1093,
+            "name": "Sawa Clinics Group",
             "is_company": true,
-            "email": "gulfline.pharmacy@example.invalid",
-            "phone": "+965 3451 2562",
-            "city": "Kuwait City",
-            "country": "Kuwait",
+            "email": "sawa.clinics.group@example.invalid",
+            "phone": "+971 8321 4062",
+            "city": "Abu Dhabi",
+            "country": "United Arab Emirates",
+            "company_ids": [
+                2
+            ],
+            "revenue": {
+                "state": "ok",
+                "value": "22775.268",
+                "currency": "KWD",
+                "decimals": 3,
+                "meta": {
+                    "records": 1,
+                    "currencies": [
+                        "AED"
+                    ]
+                }
+            },
+            "orders": 1,
+            "first_order_at": "2026-11-16T00:00:00+00:00",
+            "last_order_at": "2026-11-16T00:00:00+00:00",
+            "open_balance": {
+                "state": "ok",
+                "value": "238345.196",
+                "currency": "KWD",
+                "decimals": 3,
+                "meta": {
+                    "records": 2,
+                    "currencies": [
+                        "OMR",
+                        "AED"
+                    ]
+                }
+            }
+        },
+        {
+            "id": 1085,
+            "name": "فهد الصباح",
+            "is_company": false,
+            "email": "@example.invalid",
+            "phone": "+971 3449 5797",
+            "city": "Sharjah",
+            "country": "United Arab Emirates",
+            "company_ids": [
+                2
+            ],
+            "revenue": {
+                "state": "ok",
+                "value": "22166.561",
+                "currency": "KWD",
+                "decimals": 3,
+                "meta": {
+                    "records": 1,
+                    "currencies": [
+                        "SAR"
+                    ]
+                }
+            },
+            "orders": 1,
+            "first_order_at": "2026-11-26T00:00:00+00:00",
+            "last_order_at": "2026-11-26T00:00:00+00:00",
+            "open_balance": {
+                "state": "ok",
+                "value": "20716.592",
+                "currency": "KWD",
+                "decimals": 3,
+                "meta": {
+                    "records": 1,
+                    "currencies": [
+                        "AED"
+                    ]
+                }
+            }
+        },
+        {
+            "id": 1094,
+            "name": "Gulfline Distribution",
+            "is_company": true,
+            "email": "gulfline.distribution@example.invalid",
+            "phone": "+971 4800 1663",
+            "city": "Abu Dhabi",
+            "country": "United Arab Emirates",
+            "company_ids": [
+                2
+            ],
+            "revenue": {
+                "state": "ok",
+                "value": "21879.643",
+                "currency": "KWD",
+                "decimals": 3,
+                "meta": {
+                    "records": 1,
+                    "currencies": [
+                        "AED"
+                    ]
+                }
+            },
+            "orders": 1,
+            "first_order_at": "2026-12-09T00:00:00+00:00",
+            "last_order_at": "2026-12-09T00:00:00+00:00",
+            "open_balance": {
+                "state": "ok",
+                "value": "85333.907",
+                "currency": "KWD",
+                "decimals": 3,
+                "meta": {
+                    "records": 4,
+                    "currencies": [
+                        "AED"
+                    ]
+                }
+            }
+        },
+        {
+            "id": 1019,
+            "name": "سلطان العجمي",
+            "is_company": false,
+            "email": "@example.invalid",
+            "phone": "+966 8746 7000",
+            "city": "Dammam",
+            "country": "Saudi Arabia",
             "company_ids": [
                 1
             ],
             "revenue": {
                 "state": "ok",
-                "value": "138001.843",
+                "value": "17521.831",
                 "currency": "KWD",
                 "decimals": 3,
                 "meta": {
-                    "records": 7,
+                    "records": 2,
                     "currencies": [
-                        "KWD",
-                        "USD",
-                        "AED"
+                        "KWD"
                     ]
                 }
             },
-            "orders": 7,
-            "first_order_at": "2026-01-08T14:08:00+00:00",
-            "last_order_at": "2026-11-13T09:59:00+00:00",
+            "orders": 2,
+            "first_order_at": "2026-11-15T00:00:00+00:00",
+            "last_order_at": "2026-12-07T00:00:00+00:00",
             "open_balance": {
                 "state": "ok",
-                "value": "79829.211",
+                "value": "18397.923",
                 "currency": "KWD",
                 "decimals": 3,
                 "meta": {
-                    "records": 6,
+                    "records": 2,
                     "currencies": [
-                        "KWD",
-                        "USD"
+                        "KWD"
                     ]
                 }
             }
         }
     ],
     "meta": {
-        "total": 99,
-        "per_page": 12,
+        "total": 33,
+        "per_page": 15,
         "current_page": 1,
-        "last_page": 9,
+        "last_page": 3,
         "sort": "revenue",
         "direction": "desc",
         "currency": "KWD",
         "range": {
-            "preset": "this_year",
-            "start": "2026-01-01",
+            "preset": "last_30_days",
+            "start": "2026-11-14",
             "end": "2026-12-13",
-            "days": 347,
-            "granularity": "week"
+            "days": 30,
+            "granularity": "day"
         },
         "company_scope": [
             1,

@@ -82,7 +82,8 @@ function ariaSort(column) {
                         :class="[`align-${column.align ?? 'start'}`, { mono: column.mono, num: column.numeric }]"
                     >
                         <slot :name="`cell-${column.key}`" :row="row" :value="row[column.key]">
-                            {{ row[column.key] ?? '—' }}
+                            <!-- bdi, because a cell often holds a name in the other script. -->
+                            <bdi>{{ row[column.key] ?? '—' }}</bdi>
                         </slot>
                     </td>
                 </tr>

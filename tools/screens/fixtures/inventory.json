@@ -3,18 +3,18 @@
         "position": {
             "quantity_on_hand": {
                 "state": "ok",
-                "value": "223900.000000",
+                "value": "218514.000000",
                 "meta": {
                     "unit": "units"
                 }
             },
             "stock_value": {
                 "state": "ok",
-                "value": "23884021.548",
+                "value": "23823333.039",
                 "currency": "KWD",
                 "decimals": 3,
                 "meta": {
-                    "records": 194,
+                    "records": 197,
                     "currencies": [
                         "AED",
                         "KWD"
@@ -23,7 +23,7 @@
             },
             "estimated_stock_value": {
                 "state": "estimated",
-                "value": "24048911.641",
+                "value": "24007727.444",
                 "currency": "KWD",
                 "decimals": 3,
                 "basis": "current_standard_cost",
@@ -36,141 +36,159 @@
             },
             "products_in_stock": {
                 "state": "ok",
-                "value": 85
+                "value": 80
             }
         },
         "attention": {
             "low_stock": [
                 {
-                    "product_id": 428,
+                    "product_id": 5672,
                     "company_id": 1,
-                    "sku": "CRS-0144",
-                    "name": "Crescent Collagen Sachet 30 Sachets",
-                    "quantity": "98.000000",
+                    "sku": "ZNT-0161",
+                    "name": "Zenith Antigen Kit 60 Caps",
+                    "quantity": "6.000000",
                     "threshold": "600.000000"
                 },
                 {
-                    "product_id": 422,
+                    "product_id": 5665,
                     "company_id": 1,
-                    "sku": "CRS-0140",
-                    "name": "Crescent Multivitamin Adult",
-                    "quantity": "167.000000",
+                    "sku": "MDR-0151",
+                    "name": "Medora Antigen Kit 30 Sachets",
+                    "quantity": "13.000000",
                     "threshold": "600.000000"
                 },
                 {
-                    "product_id": 366,
+                    "product_id": 5719,
                     "company_id": 1,
-                    "sku": "ORN-0184",
-                    "name": "Orion Glucose Strip Paediatric",
-                    "quantity": "271.000000",
+                    "sku": "ZNT-0174",
+                    "name": "Zenith Nebuliser Paediatric",
+                    "quantity": "42.000000",
                     "threshold": "600.000000"
                 },
                 {
-                    "product_id": 370,
+                    "product_id": 5643,
                     "company_id": 1,
-                    "sku": "ORN-0186",
-                    "name": "Orion BP Monitor 50ct",
-                    "quantity": "287.000000",
+                    "sku": "ZNT-0163",
+                    "name": "Zenith BP Monitor Paediatric",
+                    "quantity": "73.000000",
                     "threshold": "600.000000"
                 },
                 {
-                    "product_id": 368,
+                    "product_id": 5667,
                     "company_id": 1,
-                    "sku": "VTL-0106",
-                    "name": "Vitalis Surgical Mask 60 Caps",
-                    "quantity": "377.000000",
+                    "sku": "MDR-0149",
+                    "name": "Medora Iron Tonic Large",
+                    "quantity": "90.000000",
                     "threshold": "600.000000"
                 },
                 {
-                    "product_id": 382,
+                    "product_id": 5685,
                     "company_id": 1,
-                    "sku": "ORN-0182",
-                    "name": "Orion Saline Spray Medium",
-                    "quantity": "397.000000",
+                    "sku": "MDR-0155",
+                    "name": "Medora Nebuliser Medium",
+                    "quantity": "252.000000",
                     "threshold": "600.000000"
                 },
                 {
-                    "product_id": 399,
+                    "product_id": 5674,
                     "company_id": 1,
-                    "sku": "CRS-0134",
-                    "name": "Crescent Hand Sanitiser Medium",
-                    "quantity": "404.000000",
+                    "sku": "CRS-0131",
+                    "name": "Crescent Antigen Kit 50ct",
+                    "quantity": "301.000000",
                     "threshold": "600.000000"
                 },
                 {
-                    "product_id": 377,
+                    "product_id": 5713,
                     "company_id": 1,
-                    "sku": "NRD-0121",
-                    "name": "NordMed Antigen Kit 30 Sachets",
-                    "quantity": "449.000000",
+                    "sku": "NRD-0127",
+                    "name": "NordMed Omega-3 50ct",
+                    "quantity": "337.000000",
                     "threshold": "600.000000"
                 },
                 {
-                    "product_id": 424,
+                    "product_id": 5675,
                     "company_id": 1,
-                    "sku": "NRD-0129",
-                    "name": "NordMed Multivitamin 500ml",
-                    "quantity": "456.000000",
+                    "sku": "ZNT-0173",
+                    "name": "Zenith Gauze Roll 100ct",
+                    "quantity": "384.000000",
                     "threshold": "600.000000"
                 },
                 {
-                    "product_id": 383,
+                    "product_id": 5682,
                     "company_id": 1,
-                    "sku": "VTL-0105",
-                    "name": "Vitalis Multivitamin 60 Caps",
-                    "quantity": "466.000000",
+                    "sku": "ORN-0180",
+                    "name": "Orion Hand Sanitiser Adult",
+                    "quantity": "425.000000",
+                    "threshold": "600.000000"
+                },
+                {
+                    "product_id": 5663,
+                    "company_id": 1,
+                    "sku": "ORN-0178",
+                    "name": "Orion Antigen Kit Adult",
+                    "quantity": "464.000000",
+                    "threshold": "600.000000"
+                },
+                {
+                    "product_id": 5631,
+                    "company_id": 1,
+                    "sku": "VTL-0101",
+                    "name": "Vitalis Omega-3 50ct",
+                    "quantity": "563.000000",
+                    "threshold": "600.000000"
+                },
+                {
+                    "product_id": 5691,
+                    "company_id": 1,
+                    "sku": "MDR-0145",
+                    "name": "Medora Electrolyte Mix 30 Sachets",
+                    "quantity": "571.000000",
+                    "threshold": "600.000000"
+                },
+                {
+                    "product_id": 5714,
+                    "company_id": 1,
+                    "sku": "ORN-0181",
+                    "name": "Orion Surgical Mask 50ct",
+                    "quantity": "592.000000",
                     "threshold": "600.000000"
                 }
             ],
             "expiring_lots": [
                 {
-                    "lot": "LOT-454187",
-                    "product": "Orion Antigen Kit Adult",
-                    "expiry_date": "2026-11-15",
-                    "days_remaining": -27,
-                    "quantity": "963.000000"
-                },
-                {
-                    "lot": "LOT-464328",
-                    "product": "NordMed Multivitamin Medium",
-                    "expiry_date": "2026-11-18",
-                    "days_remaining": -24,
-                    "quantity": "557.000000"
-                },
-                {
-                    "lot": "LOT-920955",
-                    "product": "Medora Gauze Roll Paediatric",
-                    "expiry_date": "2026-12-01",
+                    "lot": "LOT-749778",
+                    "product": "Vitalis BP Monitor Adult",
+                    "expiry_date": "2026-12-02",
                     "days_remaining": -11,
-                    "quantity": "1473.000000"
+                    "quantity": "818.000000"
                 },
                 {
                     "lot": "LOT-165874",
                     "product": "Crescent Vitamin D3 250ml",
                     "expiry_date": "2026-12-06",
-                    "days_remaining": -6,
+                    "days_remaining": -7,
                     "quantity": "1289.000000"
                 },
                 {
-                    "lot": "LOT-706232",
-                    "product": "Crescent Omega-3 50ct",
-                    "expiry_date": "2026-12-10",
-                    "days_remaining": -2,
-                    "quantity": "618.000000"
+                    "lot": "LOT-896787",
+                    "product": "Orion Saline Spray Medium",
+                    "expiry_date": "2026-12-08",
+                    "days_remaining": -5,
+                    "quantity": "585.000000"
                 },
                 {
-                    "lot": "LOT-715668",
-                    "product": "Medora Gauze Roll 30 Sachets",
-                    "expiry_date": "2026-12-12",
-                    "days_remaining": 0,
-                    "quantity": "1794.000000"
+                    "lot": "LOT-411331",
+                    "product": "NordMed Omega-3 50ct",
+                    "expiry_date": "2026-12-09",
+                    "days_remaining": -4,
+                    "quantity": "337.000000"
                 },
                 {
-                    "lot": "LOT-613609",
-                    "product": "Orion Omega-3 Medium",
-                    "expiry_date": "2026-12-14",
-                    "days_remaining": 1,
-                    "quantity": "353.000000"
+                    "lot": "LOT-421345",
+                    "product": "Vitalis Multivitamin Adult",
+                    "expiry_date": "2026-12-19",
+                    "days_remaining": 6,
+                    "quantity": "946.000000"
                 },
                 {
                     "lot": "LOT-279713",
@@ -187,13 +205,6 @@
                     "quantity": "1475.000000"
                 },
                 {
-                    "lot": "LOT-598374",
-                    "product": "Medora Collagen Sachet 30 Sachets",
-                    "expiry_date": "2026-12-31",
-                    "days_remaining": 18,
-                    "quantity": "238.000000"
-                },
-                {
                     "lot": "LOT-683625",
                     "product": "Medora Antigen Kit 30 Sachets",
                     "expiry_date": "2027-01-02",
@@ -201,32 +212,39 @@
                     "quantity": "75.000000"
                 },
                 {
-                    "lot": "LOT-446666",
+                    "lot": "LOT-283877",
+                    "product": "NordMed Pulse Oximeter 50ct",
+                    "expiry_date": "2027-01-02",
+                    "days_remaining": 20,
+                    "quantity": "939.000000"
+                },
+                {
+                    "lot": "LOT-667522",
+                    "product": "Orion Collagen Sachet Adult",
+                    "expiry_date": "2027-01-10",
+                    "days_remaining": 28,
+                    "quantity": "1483.000000"
+                },
+                {
+                    "lot": "LOT-737857",
                     "product": "Orion Iron Tonic 100ct",
-                    "expiry_date": "2027-01-06",
-                    "days_remaining": 24,
-                    "quantity": "1354.000000"
+                    "expiry_date": "2027-01-31",
+                    "days_remaining": 49,
+                    "quantity": "1402.000000"
                 },
                 {
-                    "lot": "LOT-252873",
-                    "product": "Zenith Electrolyte Mix 100ct",
-                    "expiry_date": "2027-01-23",
-                    "days_remaining": 41,
-                    "quantity": "1625.000000"
+                    "lot": "LOT-525695",
+                    "product": "NordMed Pulse Oximeter 50ct",
+                    "expiry_date": "2027-02-02",
+                    "days_remaining": 51,
+                    "quantity": "327.000000"
                 },
                 {
-                    "lot": "LOT-951969",
-                    "product": "Crescent Gauze Roll 50ct",
-                    "expiry_date": "2027-02-04",
-                    "days_remaining": 53,
-                    "quantity": "380.000000"
-                },
-                {
-                    "lot": "LOT-225913",
-                    "product": "Crescent Wound Dressing 60 Caps",
-                    "expiry_date": "2027-02-06",
-                    "days_remaining": 55,
-                    "quantity": "1455.000000"
+                    "lot": "LOT-833012",
+                    "product": "Vitalis Multivitamin Large",
+                    "expiry_date": "2027-02-02",
+                    "days_remaining": 51,
+                    "quantity": "56.000000"
                 },
                 {
                     "lot": "LOT-365117",
@@ -237,358 +255,358 @@
                 }
             ],
             "thresholds_not_set": {
-                "count": 66,
-                "covered": 64,
+                "count": 64,
+                "covered": 68,
                 "products": [
                     {
-                        "product_id": 376,
+                        "product_id": 5636,
                         "company_id": 2,
-                        "sku": "MDR-0156",
-                        "name": "Medora Probiotic 50ct",
-                        "quantity": "154.000000"
+                        "sku": "ORN-0184",
+                        "name": "Orion Glucose Strip Paediatric",
+                        "quantity": "34.000000"
                     },
                     {
-                        "product_id": 370,
-                        "company_id": 2,
-                        "sku": "ORN-0186",
-                        "name": "Orion BP Monitor 50ct",
-                        "quantity": "250.000000"
-                    },
-                    {
-                        "product_id": 441,
+                        "product_id": 5711,
                         "company_id": 2,
                         "sku": "NRD-0115",
                         "name": "NordMed Multivitamin Medium",
                         "quantity": "325.000000"
                     },
                     {
-                        "product_id": 438,
+                        "product_id": 5660,
                         "company_id": 2,
-                        "sku": "MDR-0159",
-                        "name": "Medora Collagen Sachet 30 Sachets",
-                        "quantity": "361.000000"
+                        "sku": "NRD-0116",
+                        "name": "NordMed Pulse Oximeter 50ct",
+                        "quantity": "327.000000"
                     },
                     {
-                        "product_id": 432,
+                        "product_id": 5645,
                         "company_id": 2,
-                        "sku": "NRD-0128",
-                        "name": "NordMed Collagen Sachet 250ml",
-                        "quantity": "412.000000"
+                        "sku": "MDR-0158",
+                        "name": "Medora Thermometer 500ml",
+                        "quantity": "418.000000"
                     },
                     {
-                        "product_id": 445,
+                        "product_id": 5710,
+                        "company_id": 2,
+                        "sku": "ORN-0189",
+                        "name": "Orion Wound Dressing 50ct",
+                        "quantity": "428.000000"
+                    },
+                    {
+                        "product_id": 5715,
                         "company_id": 2,
                         "sku": "NRD-0126",
                         "name": "NordMed Thermometer 60 Caps",
                         "quantity": "530.000000"
                     },
                     {
-                        "product_id": 423,
+                        "product_id": 5695,
+                        "company_id": 2,
+                        "sku": "ZNT-0166",
+                        "name": "Zenith Multivitamin 250ml",
+                        "quantity": "572.000000"
+                    },
+                    {
+                        "product_id": 5683,
+                        "company_id": 2,
+                        "sku": "ZNT-0160",
+                        "name": "Zenith Collagen Sachet Medium",
+                        "quantity": "613.000000"
+                    },
+                    {
+                        "product_id": 5693,
                         "company_id": 2,
                         "sku": "VTL-0107",
                         "name": "Vitalis Multivitamin Large",
                         "quantity": "627.000000"
                     },
                     {
-                        "product_id": 440,
+                        "product_id": 5682,
                         "company_id": 2,
-                        "sku": "ORN-0189",
-                        "name": "Orion Wound Dressing 50ct",
-                        "quantity": "628.000000"
+                        "sku": "ORN-0180",
+                        "name": "Orion Hand Sanitiser Adult",
+                        "quantity": "752.000000"
                     },
                     {
-                        "product_id": 437,
+                        "product_id": 5714,
+                        "company_id": 2,
+                        "sku": "ORN-0181",
+                        "name": "Orion Surgical Mask 50ct",
+                        "quantity": "790.000000"
+                    },
+                    {
+                        "product_id": 5656,
+                        "company_id": 2,
+                        "sku": "NRD-0117",
+                        "name": "NordMed Surgical Mask Medium",
+                        "quantity": "859.000000"
+                    },
+                    {
+                        "product_id": 5707,
                         "company_id": 2,
                         "sku": "CRS-0135",
                         "name": "Crescent Pulse Oximeter Large",
                         "quantity": "878.000000"
                     },
                     {
-                        "product_id": 393,
+                        "product_id": 5663,
                         "company_id": 2,
                         "sku": "ORN-0178",
                         "name": "Orion Antigen Kit Adult",
                         "quantity": "924.000000"
                     },
                     {
-                        "product_id": 372,
+                        "product_id": 5642,
                         "company_id": 2,
                         "sku": "MDR-0154",
                         "name": "Medora Iron Tonic 60 Caps",
                         "quantity": "952.000000"
                     },
                     {
-                        "product_id": 385,
-                        "company_id": 2,
-                        "sku": "MDR-0157",
-                        "name": "Medora Thermometer 250ml",
-                        "quantity": "957.000000"
-                    },
-                    {
-                        "product_id": 433,
+                        "product_id": 5703,
                         "company_id": 2,
                         "sku": "CRS-0139",
                         "name": "Crescent Collagen Sachet 30 Sachets",
                         "quantity": "986.000000"
                     },
                     {
-                        "product_id": 361,
+                        "product_id": 5631,
                         "company_id": 2,
                         "sku": "VTL-0101",
                         "name": "Vitalis Omega-3 50ct",
                         "quantity": "987.000000"
                     },
                     {
-                        "product_id": 390,
-                        "company_id": 2,
-                        "sku": "NRD-0116",
-                        "name": "NordMed Pulse Oximeter 50ct",
-                        "quantity": "994.000000"
-                    },
-                    {
-                        "product_id": 378,
+                        "product_id": 5648,
                         "company_id": 2,
                         "sku": "NRD-0125",
                         "name": "NordMed Pulse Oximeter Medium",
                         "quantity": "1029.000000"
                     },
                     {
-                        "product_id": 398,
+                        "product_id": 5659,
                         "company_id": 2,
-                        "sku": "ORN-0177",
-                        "name": "Orion Nitrile Glove 30 Sachets",
-                        "quantity": "1098.000000"
+                        "sku": "VTL-0104",
+                        "name": "Vitalis Vitamin D3 Adult",
+                        "quantity": "1052.000000"
                     },
                     {
-                        "product_id": 431,
-                        "company_id": 2,
-                        "sku": "MDR-0152",
-                        "name": "Medora Gauze Roll Paediatric",
-                        "quantity": "1113.000000"
-                    },
-                    {
-                        "product_id": 428,
-                        "company_id": 2,
-                        "sku": "CRS-0144",
-                        "name": "Crescent Collagen Sachet 30 Sachets",
-                        "quantity": "1120.000000"
-                    },
-                    {
-                        "product_id": 404,
-                        "company_id": 2,
-                        "sku": "CRS-0131",
-                        "name": "Crescent Antigen Kit 50ct",
-                        "quantity": "1137.000000"
-                    },
-                    {
-                        "product_id": 407,
+                        "product_id": 5677,
                         "company_id": 2,
                         "sku": "CRS-0143",
                         "name": "Crescent Wound Dressing 60 Caps",
                         "quantity": "1147.000000"
                     },
                     {
-                        "product_id": 446,
-                        "company_id": 2,
-                        "sku": "ORN-0176",
-                        "name": "Orion Iron Tonic 100ct",
-                        "quantity": "1155.000000"
-                    },
-                    {
-                        "product_id": 373,
+                        "product_id": 5643,
                         "company_id": 2,
                         "sku": "ZNT-0163",
                         "name": "Zenith BP Monitor Paediatric",
                         "quantity": "1173.000000"
                     },
                     {
-                        "product_id": 424,
+                        "product_id": 5661,
                         "company_id": 2,
-                        "sku": "NRD-0129",
-                        "name": "NordMed Multivitamin 500ml",
-                        "quantity": "1209.000000"
+                        "sku": "CRS-0137",
+                        "name": "Crescent Omega-3 50ct",
+                        "quantity": "1182.000000"
                     },
                     {
-                        "product_id": 388,
+                        "product_id": 5686,
                         "company_id": 2,
-                        "sku": "ORN-0175",
-                        "name": "Orion Collagen Sachet 30 Sachets",
-                        "quantity": "1209.000000"
+                        "sku": "ORN-0183",
+                        "name": "Orion Collagen Sachet Adult",
+                        "quantity": "1202.000000"
                     },
                     {
-                        "product_id": 375,
+                        "product_id": 5716,
                         "company_id": 2,
-                        "sku": "MDR-0158",
-                        "name": "Medora Thermometer 500ml",
-                        "quantity": "1237.000000"
+                        "sku": "ORN-0176",
+                        "name": "Orion Iron Tonic 100ct",
+                        "quantity": "1267.000000"
                     },
                     {
-                        "product_id": 403,
+                        "product_id": 5673,
                         "company_id": 2,
                         "sku": "MDR-0150",
                         "name": "Medora Probiotic 30 Sachets",
                         "quantity": "1278.000000"
                     },
                     {
-                        "product_id": 381,
+                        "product_id": 5678,
                         "company_id": 2,
-                        "sku": "MDR-0146",
-                        "name": "Medora Vitamin D3 30 Sachets",
-                        "quantity": "1285.000000"
+                        "sku": "CRS-0136",
+                        "name": "Crescent Iron Tonic Adult",
+                        "quantity": "1280.000000"
                     },
                     {
-                        "product_id": 379,
+                        "product_id": 5674,
                         "company_id": 2,
-                        "sku": "VTL-0110",
-                        "name": "Vitalis BP Monitor Adult",
-                        "quantity": "1300.000000"
+                        "sku": "CRS-0131",
+                        "name": "Crescent Antigen Kit 50ct",
+                        "quantity": "1302.000000"
                     },
                     {
-                        "product_id": 409,
+                        "product_id": 5679,
                         "company_id": 2,
                         "sku": "ZNT-0168",
                         "name": "Zenith Hand Sanitiser 500ml",
                         "quantity": "1311.000000"
                     },
                     {
-                        "product_id": 414,
+                        "product_id": 5684,
                         "company_id": 2,
                         "sku": "ORN-0187",
                         "name": "Orion Iron Tonic 60 Caps",
-                        "quantity": "1325.000000"
+                        "quantity": "1532.000000"
                     },
                     {
-                        "product_id": 371,
+                        "product_id": 5680,
                         "company_id": 2,
-                        "sku": "VTL-0113",
-                        "name": "Vitalis Vitamin D3 250ml",
-                        "quantity": "1363.000000"
+                        "sku": "VTL-0109",
+                        "name": "Vitalis Electrolyte Mix 500ml",
+                        "quantity": "1560.000000"
                     },
                     {
-                        "product_id": 449,
-                        "company_id": 2,
-                        "sku": "ZNT-0174",
-                        "name": "Zenith Nebuliser Paediatric",
-                        "quantity": "1492.000000"
-                    },
-                    {
-                        "product_id": 366,
-                        "company_id": 2,
-                        "sku": "ORN-0184",
-                        "name": "Orion Glucose Strip Paediatric",
-                        "quantity": "1514.000000"
-                    },
-                    {
-                        "product_id": 448,
-                        "company_id": 2,
-                        "sku": "VTL-0100",
-                        "name": "Vitalis Nitrile Glove 60 Caps",
-                        "quantity": "1554.000000"
-                    },
-                    {
-                        "product_id": 412,
-                        "company_id": 2,
-                        "sku": "ORN-0180",
-                        "name": "Orion Hand Sanitiser Adult",
-                        "quantity": "1578.000000"
-                    },
-                    {
-                        "product_id": 364,
+                        "product_id": 5634,
                         "company_id": 2,
                         "sku": "ORN-0179",
                         "name": "Orion Saline Spray Paediatric",
                         "quantity": "1624.000000"
                     },
                     {
-                        "product_id": 425,
+                        "product_id": 5702,
                         "company_id": 2,
-                        "sku": "ZNT-0166",
-                        "name": "Zenith Multivitamin 250ml",
-                        "quantity": "1639.000000"
+                        "sku": "NRD-0128",
+                        "name": "NordMed Collagen Sachet 250ml",
+                        "quantity": "1631.000000"
                     },
                     {
-                        "product_id": 417,
+                        "product_id": 5666,
+                        "company_id": 2,
+                        "sku": "CRS-0132",
+                        "name": "Crescent Electrolyte Mix 60 Caps",
+                        "quantity": "1635.000000"
+                    },
+                    {
+                        "product_id": 5687,
                         "company_id": 2,
                         "sku": "VTL-0111",
                         "name": "Vitalis Omega-3 250ml",
                         "quantity": "1640.000000"
                     },
                     {
-                        "product_id": 430,
+                        "product_id": 5700,
                         "company_id": 2,
                         "sku": "ZNT-0167",
                         "name": "Zenith Nebuliser 250ml",
                         "quantity": "1648.000000"
                     },
                     {
-                        "product_id": 367,
+                        "product_id": 5637,
                         "company_id": 2,
                         "sku": "MDR-0147",
                         "name": "Medora Surgical Mask 500ml",
                         "quantity": "1654.000000"
                     },
                     {
-                        "product_id": 435,
-                        "company_id": 2,
-                        "sku": "ZNT-0162",
-                        "name": "Zenith Electrolyte Mix Adult",
-                        "quantity": "1693.000000"
-                    },
-                    {
-                        "product_id": 389,
-                        "company_id": 2,
-                        "sku": "VTL-0104",
-                        "name": "Vitalis Vitamin D3 Adult",
-                        "quantity": "1715.000000"
-                    },
-                    {
-                        "product_id": 368,
+                        "product_id": 5638,
                         "company_id": 2,
                         "sku": "VTL-0106",
                         "name": "Vitalis Surgical Mask 60 Caps",
                         "quantity": "1726.000000"
                     },
                     {
-                        "product_id": 395,
+                        "product_id": 5665,
                         "company_id": 2,
                         "sku": "MDR-0151",
                         "name": "Medora Antigen Kit 30 Sachets",
                         "quantity": "1732.000000"
                     },
                     {
-                        "product_id": 442,
+                        "product_id": 5691,
                         "company_id": 2,
-                        "sku": "ZNT-0171",
-                        "name": "Zenith Nitrile Glove Medium",
-                        "quantity": "1760.000000"
+                        "sku": "MDR-0145",
+                        "name": "Medora Electrolyte Mix 30 Sachets",
+                        "quantity": "1733.000000"
                     },
                     {
-                        "product_id": 383,
+                        "product_id": 5701,
+                        "company_id": 2,
+                        "sku": "MDR-0152",
+                        "name": "Medora Gauze Roll Paediatric",
+                        "quantity": "1776.000000"
+                    },
+                    {
+                        "product_id": 5719,
+                        "company_id": 2,
+                        "sku": "ZNT-0174",
+                        "name": "Zenith Nebuliser Paediatric",
+                        "quantity": "1796.000000"
+                    },
+                    {
+                        "product_id": 5653,
                         "company_id": 2,
                         "sku": "VTL-0105",
                         "name": "Vitalis Multivitamin 60 Caps",
                         "quantity": "1797.000000"
                     },
                     {
-                        "product_id": 422,
+                        "product_id": 5649,
                         "company_id": 2,
-                        "sku": "CRS-0140",
-                        "name": "Crescent Multivitamin Adult",
-                        "quantity": "2063.000000"
+                        "sku": "VTL-0110",
+                        "name": "Vitalis BP Monitor Adult",
+                        "quantity": "1916.000000"
                     },
                     {
-                        "product_id": 426,
+                        "product_id": 5651,
                         "company_id": 2,
-                        "sku": "NRD-0123",
-                        "name": "NordMed Gauze Roll Adult",
-                        "quantity": "2077.000000"
+                        "sku": "MDR-0146",
+                        "name": "Medora Vitamin D3 30 Sachets",
+                        "quantity": "1941.000000"
                     },
                     {
-                        "product_id": 392,
+                        "product_id": 5694,
+                        "company_id": 2,
+                        "sku": "NRD-0129",
+                        "name": "NordMed Multivitamin 500ml",
+                        "quantity": "2085.000000"
+                    },
+                    {
+                        "product_id": 5708,
+                        "company_id": 2,
+                        "sku": "MDR-0159",
+                        "name": "Medora Collagen Sachet 30 Sachets",
+                        "quantity": "2117.000000"
+                    },
+                    {
+                        "product_id": 5662,
                         "company_id": 2,
                         "sku": "CRS-0133",
                         "name": "Crescent Hand Sanitiser Paediatric",
                         "quantity": "2147.000000"
+                    },
+                    {
+                        "product_id": 5671,
+                        "company_id": 2,
+                        "sku": "CRS-0138",
+                        "name": "Crescent Zinc Complex 60 Caps",
+                        "quantity": "2303.000000"
+                    },
+                    {
+                        "product_id": 5709,
+                        "company_id": 2,
+                        "sku": "CRS-0130",
+                        "name": "Crescent Saline Spray 30 Sachets",
+                        "quantity": "2435.000000"
+                    },
+                    {
+                        "product_id": 5655,
+                        "company_id": 2,
+                        "sku": "MDR-0157",
+                        "name": "Medora Thermometer 250ml",
+                        "quantity": "2460.000000"
                     }
                 ]
             }
@@ -608,40 +626,15 @@
             "reporting_currency": "KWD",
             "tax_basis": "excluding_tax",
             "freshness": {
-                "state": "stale",
-                "data_as_of": "2026-12-13T12:01:19+00:00",
-                "age_seconds": 3008,
-                "next_sync_in_seconds": 0,
+                "state": "fresh",
+                "data_as_of": "2026-12-13T18:06:14+00:00",
+                "age_seconds": 23,
+                "next_sync_in_seconds": 36,
                 "demo": true,
-                "stale_models": [
-                    "partners",
-                    "products",
-                    "warehouses",
-                    "locations",
-                    "lots",
-                    "sales_orders",
-                    "sales_order_lines",
-                    "purchase_orders",
-                    "purchase_order_lines",
-                    "invoices",
-                    "accounting_entries",
-                    "ledger_lines",
-                    "invoice_items",
-                    "payments",
-                    "reconciliations",
-                    "shipments",
-                    "stock_moves",
-                    "quants",
-                    "companies",
-                    "currencies",
-                    "currency_rates",
-                    "accounts",
-                    "journals",
-                    "product_categories"
-                ],
+                "stale_models": [],
                 "failing_models": []
             },
-            "generated_at": "2026-12-13T12:51:27+00:00"
+            "generated_at": "2026-12-13T18:06:37+00:00"
         }
     }
 }

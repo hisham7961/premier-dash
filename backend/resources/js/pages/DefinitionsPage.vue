@@ -45,6 +45,14 @@ const FIELDS = [
     { key: 'currency', label: 'currency' },
     { key: 'unavailable_when', label: 'unavailableWhen' },
 ];
+
+/*
+ * Every field is carried in both languages. Where a translation is missing the English is
+ * shown rather than a blank, because a missing explanation is worse than a foreign one.
+ */
+const say = (entry, key) => (locale.value === 'ar' ? entry[`${key}_ar`] || entry[key] : entry[key]);
+
+onMounted(load);
 </script>
 
 <template>
@@ -65,6 +73,7 @@ const FIELDS = [
 
         <StateBlock v-if="blocked" :state="state" @retry="load" />
         <StateBlock v-else-if="state === 'loading' && !entries.length" state="loading" :rows="6" />
+        <StateBlock v-else-if="state === 'ready' && !entries.length" state="empty" :retryable="false" />
 
         <UiCard v-for="entry in entries" v-else :key="entry.key" :title="locale === 'ar' ? entry.name_ar : entry.name">
             <template #header>
@@ -73,13 +82,15 @@ const FIELDS = [
 
             <dl class="def">
                 <template v-for="field in FIELDS" :key="field.key">
-                    <dt v-if="entry[field.key]">{{ t(`definitions.${field.label}`) }}</dt>
-                    <dd v-if="entry[field.key]">{{ entry[field.key] }}</dd>
+                    <dt v-if="say(entry, field.key)">{{ t(`definitions.${field.label}`) }}</dt>
+                    <!-- dir="auto" so an English sentence inside the Arabic page keeps its own
+                         punctuation at its own end. -->
+                    <dd v-if="say(entry, field.key)" dir="auto">{{ say(entry, field.key) }}</dd>
                 </template>
             </dl>
 
-            <p v-if="entry.caution" class="caution">
-                <strong>{{ t('definitions.caution') }}:</strong> {{ entry.caution }}
+            <p v-if="say(entry, 'caution')" class="caution" dir="auto">
+                <strong>{{ t('definitions.caution') }}:</strong> {{ say(entry, 'caution') }}
             </p>
         </UiCard>
     </PageBody>

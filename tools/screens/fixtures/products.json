@@ -1,0 +1,343 @@
+{
+    "data": [
+        {
+            "id": 5674,
+            "name": "Crescent Antigen Kit 50ct",
+            "sku": "CRS-0131",
+            "barcode": "6280001245489",
+            "company_id": null,
+            "type": "consu",
+            "is_storable": true,
+            "unit": "Units",
+            "list_price": "157.270000",
+            "currency": "KWD",
+            "brand": {
+                "id": 4,
+                "name": "CRS",
+                "color": null
+            },
+            "brand_locked": false,
+            "active": true,
+            "synced_at": "2026-12-13T18:06:14+00:00",
+            "cost": "66.053400"
+        },
+        {
+            "id": 5703,
+            "name": "Crescent Collagen Sachet 30 Sachets",
+            "sku": "CRS-0139",
+            "barcode": "6280001308841",
+            "company_id": null,
+            "type": "consu",
+            "is_storable": true,
+            "unit": "Units",
+            "list_price": "169.870000",
+            "currency": "KWD",
+            "brand": {
+                "id": 4,
+                "name": "CRS",
+                "color": null
+            },
+            "brand_locked": false,
+            "active": true,
+            "synced_at": "2026-12-13T18:06:14+00:00",
+            "cost": "86.633700"
+        },
+        {
+            "id": 5666,
+            "name": "Crescent Electrolyte Mix 60 Caps",
+            "sku": "CRS-0132",
+            "barcode": "6280001253408",
+            "company_id": null,
+            "type": "consu",
+            "is_storable": true,
+            "unit": "Units",
+            "list_price": "97.180000",
+            "currency": "KWD",
+            "brand": {
+                "id": 4,
+                "name": "CRS",
+                "color": null
+            },
+            "brand_locked": false,
+            "active": true,
+            "synced_at": "2026-12-13T18:06:14+00:00",
+            "cost": "74.828600"
+        },
+        {
+            "id": 5717,
+            "name": "Crescent Gauze Roll 50ct",
+            "sku": "CRS-0142",
+            "barcode": "6280001332598",
+            "company_id": null,
+            "type": "consu",
+            "is_storable": true,
+            "unit": "Units",
+            "list_price": "397.310000",
+            "currency": "KWD",
+            "brand": {
+                "id": 4,
+                "name": "CRS",
+                "color": null
+            },
+            "brand_locked": false,
+            "active": true,
+            "synced_at": "2026-12-13T18:06:14+00:00",
+            "cost": "178.789500"
+        },
+        {
+            "id": 5669,
+            "name": "Crescent Hand Sanitiser Medium",
+            "sku": "CRS-0134",
+            "barcode": "6280001269246",
+            "company_id": null,
+            "type": "consu",
+            "is_storable": true,
+            "unit": "Units",
+            "list_price": "9.630000",
+            "currency": "KWD",
+            "brand": {
+                "id": 4,
+                "name": "CRS",
+                "color": null
+            },
+            "brand_locked": false,
+            "active": true,
+            "synced_at": "2026-12-13T18:06:14+00:00",
+            "cost": "4.333500"
+        },
+        {
+            "id": 5662,
+            "name": "Crescent Hand Sanitiser Paediatric",
+            "sku": "CRS-0133",
+            "barcode": "6280001261327",
+            "company_id": null,
+            "type": "consu",
+            "is_storable": true,
+            "unit": "Units",
+            "list_price": "321.330000",
+            "currency": "KWD",
+            "brand": {
+                "id": 4,
+                "name": "CRS",
+                "color": null
+            },
+            "brand_locked": false,
+            "active": true,
+            "synced_at": "2026-12-13T18:06:14+00:00",
+            "cost": "247.424100"
+        },
+        {
+            "id": 5678,
+            "name": "Crescent Iron Tonic Adult",
+            "sku": "CRS-0136",
+            "barcode": "6280001285084",
+            "company_id": null,
+            "type": "consu",
+            "is_storable": true,
+            "unit": "Units",
+            "list_price": "159.360000",
+            "currency": "KWD",
+            "brand": {
+                "id": 4,
+                "name": "CRS",
+                "color": null
+            },
+            "brand_locked": false,
+            "active": true,
+            "synced_at": "2026-12-13T18:06:14+00:00",
+            "cost": "117.926400"
+        },
+        {
+            "id": 5692,
+            "name": "Crescent Multivitamin Adult",
+            "sku": "CRS-0140",
+            "barcode": "6280001316760",
+            "company_id": null,
+            "type": "consu",
+            "is_storable": true,
+            "unit": "Units",
+            "list_price": "404.660000",
+            "currency": "KWD",
+            "brand": {
+                "id": 4,
+                "name": "CRS",
+                "color": null
+            },
+            "brand_locked": false,
+            "active": true,
+            "synced_at": "2026-12-13T18:06:14+00:00",
+            "cost": "190.190200"
+        },
+        {
+            "id": 5661,
+            "name": "Crescent Omega-3 50ct",
+            "sku": "CRS-0137",
+            "barcode": "6280001293003",
+            "company_id": null,
+            "type": "consu",
+            "is_storable": true,
+            "unit": "Units",
+            "list_price": "221.500000",
+            "currency": "KWD",
+            "brand": {
+                "id": 4,
+                "name": "CRS",
+                "color": null
+            },
+            "brand_locked": false,
+            "active": true,
+            "synced_at": "2026-12-13T18:06:14+00:00",
+            "cost": "0.000000"
+        },
+        {
+            "id": 5707,
+            "name": "Crescent Pulse Oximeter Large",
+            "sku": "CRS-0135",
+            "barcode": "6280001277165",
+            "company_id": null,
+            "type": "consu",
+            "is_storable": true,
+            "unit": "Units",
+            "list_price": "57.450000",
+            "currency": "KWD",
+            "brand": {
+                "id": 4,
+                "name": "CRS",
+                "color": null
+            },
+            "brand_locked": false,
+            "active": true,
+            "synced_at": "2026-12-13T18:06:14+00:00",
+            "cost": "0.000000"
+        },
+        {
+            "id": 5709,
+            "name": "Crescent Saline Spray 30 Sachets",
+            "sku": "CRS-0130",
+            "barcode": "6280001237570",
+            "company_id": null,
+            "type": "consu",
+            "is_storable": true,
+            "unit": "Units",
+            "list_price": "213.930000",
+            "currency": "KWD",
+            "brand": {
+                "id": 4,
+                "name": "CRS",
+                "color": null
+            },
+            "brand_locked": false,
+            "active": true,
+            "synced_at": "2026-12-13T18:06:14+00:00",
+            "cost": "91.989900"
+        },
+        {
+            "id": 5654,
+            "name": "Crescent Vitamin D3 250ml",
+            "sku": "CRS-0141",
+            "barcode": "6280001324679",
+            "company_id": null,
+            "type": "consu",
+            "is_storable": true,
+            "unit": "Units",
+            "list_price": "383.200000",
+            "currency": "KWD",
+            "brand": {
+                "id": 4,
+                "name": "CRS",
+                "color": null
+            },
+            "brand_locked": false,
+            "active": true,
+            "synced_at": "2026-12-13T18:06:14+00:00",
+            "cost": "168.608000"
+        },
+        {
+            "id": 5677,
+            "name": "Crescent Wound Dressing 60 Caps",
+            "sku": "CRS-0143",
+            "barcode": "6280001340517",
+            "company_id": null,
+            "type": "consu",
+            "is_storable": true,
+            "unit": "Units",
+            "list_price": "92.140000",
+            "currency": "KWD",
+            "brand": {
+                "id": 4,
+                "name": "CRS",
+                "color": null
+            },
+            "brand_locked": false,
+            "active": true,
+            "synced_at": "2026-12-13T18:06:14+00:00",
+            "cost": "0.000000"
+        },
+        {
+            "id": 5665,
+            "name": "Medora Antigen Kit 30 Sachets",
+            "sku": "MDR-0151",
+            "barcode": "6280001403869",
+            "company_id": null,
+            "type": "consu",
+            "is_storable": true,
+            "unit": "Units",
+            "list_price": "223.830000",
+            "currency": "KWD",
+            "brand": {
+                "id": 1,
+                "name": "MDR",
+                "color": null
+            },
+            "brand_locked": false,
+            "active": true,
+            "synced_at": "2026-12-13T18:06:14+00:00",
+            "cost": "109.676700"
+        },
+        {
+            "id": 5708,
+            "name": "Medora Collagen Sachet 30 Sachets",
+            "sku": "MDR-0159",
+            "barcode": "6280001467221",
+            "company_id": null,
+            "type": "consu",
+            "is_storable": true,
+            "unit": "Units",
+            "list_price": "342.060000",
+            "currency": "KWD",
+            "brand": {
+                "id": 1,
+                "name": "MDR",
+                "color": null
+            },
+            "brand_locked": false,
+            "active": true,
+            "synced_at": "2026-12-13T18:06:14+00:00",
+            "cost": "239.442000"
+        }
+    ],
+    "meta": {
+        "total": 84,
+        "per_page": 15,
+        "current_page": 1,
+        "last_page": 6,
+        "from": 1,
+        "to": 15,
+        "sort": "name",
+        "direction": "asc",
+        "sortable": [
+            "name",
+            "sku",
+            "price",
+            "synced_at",
+            "cost"
+        ],
+        "sort_fallback": null,
+        "company_scope": [
+            1,
+            2
+        ],
+        "cost_visible": true,
+        "cost_unavailable_reason": null
+    }
+}

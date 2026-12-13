@@ -1,0 +1,54 @@
+{
+    "data": {
+        "id": 58757,
+        "number": "INV/2026/01165",
+        "company_id": 1,
+        "move_type": "out_invoice",
+        "is_credit_note": false,
+        "state": "posted",
+        "payment_state": "not_paid",
+        "customer": {
+            "partner_id": 2933,
+            "name": "سارة الشمري"
+        },
+        "invoice_date": "2026-12-13",
+        "accounting_date": "2026-12-13",
+        "due_date": "2027-01-12",
+        "days_overdue": null,
+        "currency": "KWD",
+        "amount_untaxed": "14769.275000",
+        "amount_tax": "738.464000",
+        "amount_total": "15507.739000",
+        "amount_outstanding": "15507.739000",
+        "company_currency": "KWD",
+        "amount_untaxed_signed_company": "14769.275000",
+        "amount_total_signed_company": "15507.739000",
+        "source_document": "S0100717",
+        "reference": null,
+        "synced_at": "2026-12-13T18:06:17+00:00",
+        "items": [
+            {
+                "id": 125625,
+                "product_id": 5681,
+                "description": "NordMed Electrolyte Mix 250ml",
+                "quantity": "23.000000",
+                "unit_price": "80.605000",
+                "discount_percent": "0.0000",
+                "subtotal": "1853.915000",
+                "total": "1946.611000",
+                "currency": "KWD"
+            },
+            {
+                "id": 125626,
+                "product_id": 5690,
+                "description": "NordMed Multivitamin 60 Caps",
+                "quantity": "36.000000",
+                "unit_price": "358.760000",
+                "discount_percent": "0.0000",
+                "subtotal": "12915.360000",
+                "total": "13561.128000",
+                "currency": "KWD"
+            }
+        ]
+    }
+}

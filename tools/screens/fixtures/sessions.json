@@ -1,0 +1,69 @@
+{
+    "data": [
+        {
+            "id": 11,
+            "name": "fe-dev",
+            "abilities": [
+                "*"
+            ],
+            "created_at": "2026-12-13T12:50:17+00:00",
+            "last_used_at": null,
+            "expires_at": null,
+            "current": false
+        },
+        {
+            "id": 15,
+            "name": "fixture-capture",
+            "abilities": [
+                "dashboard.view",
+                "sales.view",
+                "sales.view_order_detail",
+                "sales.view_customers",
+                "finance.view",
+                "finance.view_profit",
+                "finance.view_expenses",
+                "finance.view_receivables",
+                "finance.view_payables",
+                "finance.view_bank_balances",
+                "inventory.view",
+                "inventory.view_valuation",
+                "inventory.manage_thresholds",
+                "products.view",
+                "products.view_cost",
+                "products.manage_brands",
+                "purchases.view",
+                "purchases.view_supplier_pricing",
+                "reports.view",
+                "reports.export",
+                "reports.view_combined",
+                "targets.view",
+                "targets.manage",
+                "notifications.manage_rules",
+                "admin.view",
+                "admin.manage_users",
+                "admin.manage_roles",
+                "admin.manage_companies",
+                "admin.manage_odoo",
+                "admin.run_sync",
+                "admin.view_sync_health",
+                "admin.view_audit_log",
+                "admin.manage_settings"
+            ],
+            "created_at": "2026-12-13T16:05:42+00:00",
+            "last_used_at": "2026-12-13T16:05:51+00:00",
+            "expires_at": null,
+            "current": false
+        },
+        {
+            "id": 12,
+            "name": "contract-probe-1797174355",
+            "abilities": [
+                "*"
+            ],
+            "created_at": "2026-12-13T15:05:55+00:00",
+            "last_used_at": "2026-12-13T15:08:40+00:00",
+            "expires_at": null,
+            "current": false
+        }
+    ]
+}

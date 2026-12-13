@@ -19,7 +19,7 @@ const props = defineProps({
     demoMode: { type: Boolean, default: false },
 });
 
-const { t, locale } = useI18n();
+const { t, tn, locale } = useI18n();
 
 const isDemo = computed(() => Boolean(props.demoMode || props.freshness?.demo));
 const failing = computed(() => props.freshness?.failing_models ?? []);
@@ -40,7 +40,7 @@ const when = computed(() =>
             tone="danger"
             icon="!"
             :title="t('freshness.failing')"
-            :body="t('freshness.failingBody', { n: failing.length })"
+            :body="tn('freshness.failingBody', failing.length)"
         />
         <AlertBanner
             v-else-if="isStale"

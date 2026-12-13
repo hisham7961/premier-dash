@@ -1,0 +1,97 @@
+{
+    "data": {
+        "id": 30401,
+        "number": "S0200348",
+        "company_id": 2,
+        "customer": {
+            "partner_id": 2884,
+            "name": "AlNahda Trading Co."
+        },
+        "date_order": "2026-12-13T17:04:00+00:00",
+        "commitment_date": null,
+        "state": "sale",
+        "invoice_status": "invoiced",
+        "delivery_status": "pending",
+        "currency": "AED",
+        "amount_untaxed": "150489.610000",
+        "amount_tax": "7524.480000",
+        "amount_total": "158014.090000",
+        "company_currency": "AED",
+        "amount_total_company": "",
+        "salesperson": "Salesperson 3",
+        "customer_reference": null,
+        "synced_at": "2026-12-13T18:06:14+00:00",
+        "items": [
+            {
+                "id": 96051,
+                "product_id": 5687,
+                "description": "Vitalis Omega-3 250ml",
+                "quantity": "11.000000",
+                "delivered": "11.000000",
+                "invoiced": "0.000000",
+                "unit_price": "128.470000",
+                "discount_percent": "0.0000",
+                "subtotal": "1413.170000",
+                "total": "1483.830000",
+                "currency": "AED",
+                "is_note": false
+            },
+            {
+                "id": 96049,
+                "product_id": 5685,
+                "description": "Medora Nebuliser Medium",
+                "quantity": "16.000000",
+                "delivered": "2.000000",
+                "invoiced": "0.000000",
+                "unit_price": "3245.980000",
+                "discount_percent": "0.0000",
+                "subtotal": "51935.680000",
+                "total": "54532.460000",
+                "currency": "AED",
+                "is_note": false
+            },
+            {
+                "id": 96052,
+                "product_id": 5707,
+                "description": "Crescent Pulse Oximeter Large",
+                "quantity": "20.000000",
+                "delivered": "20.000000",
+                "invoiced": "0.000000",
+                "unit_price": "720.850000",
+                "discount_percent": "15.0000",
+                "subtotal": "12254.450000",
+                "total": "12867.170000",
+                "currency": "AED",
+                "is_note": false
+            },
+            {
+                "id": 96045,
+                "product_id": 5658,
+                "description": "Orion Collagen Sachet 30 Sachets",
+                "quantity": "25.000000",
+                "delivered": "25.000000",
+                "invoiced": "0.000000",
+                "unit_price": "3707.980000",
+                "discount_percent": "10.0000",
+                "subtotal": "83429.550000",
+                "total": "87601.030000",
+                "currency": "AED",
+                "is_note": false
+            },
+            {
+                "id": 96058,
+                "product_id": 5697,
+                "description": "Vitalis Pulse Oximeter Adult",
+                "quantity": "4.000000",
+                "delivered": "4.000000",
+                "invoiced": "0.000000",
+                "unit_price": "364.190000",
+                "discount_percent": "0.0000",
+                "subtotal": "1456.760000",
+                "total": "1529.600000",
+                "currency": "AED",
+                "is_note": false
+            }
+        ]
+    }
+}

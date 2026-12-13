@@ -15,7 +15,7 @@
         "lifetime": {
             "committed": {
                 "state": "ok",
-                "value": "770860.704",
+                "value": "644740.487",
                 "currency": "KWD",
                 "decimals": 3,
                 "meta": {
@@ -29,40 +29,37 @@
             },
             "orders": 10,
             "first_order_at": "2025-02-14T00:00:00+00:00",
-            "last_order_at": "2026-12-04T00:00:00+00:00"
+            "last_order_at": "2026-11-15T00:00:00+00:00"
         },
         "window": {
             "range": {
-                "preset": "year_to_date",
-                "start": "2026-01-01",
+                "preset": "last_30_days",
+                "start": "2026-11-14",
                 "end": "2026-12-13",
-                "days": 347,
-                "granularity": "week"
+                "days": 30,
+                "granularity": "day"
             },
             "committed": {
                 "state": "ok",
-                "value": "639555.751",
+                "value": "85496.653",
                 "currency": "KWD",
                 "decimals": 3,
                 "meta": {
-                    "records": 7,
+                    "records": 1,
                     "currencies": [
-                        "AED",
-                        "EUR",
-                        "USD"
+                        "AED"
                     ]
                 }
             },
             "billed": {
                 "state": "ok",
-                "value": "216784.246",
+                "value": "88896.414",
                 "currency": "KWD",
                 "decimals": 3,
                 "meta": {
-                    "records": 3,
+                    "records": 1,
                     "currencies": [
-                        "AED",
-                        "USD"
+                        "AED"
                     ]
                 }
             },
@@ -79,11 +76,11 @@
         },
         "open_payable": {
             "state": "ok",
-            "value": "354611.228",
+            "value": "508271.001",
             "currency": "KWD",
             "decimals": 3,
             "meta": {
-                "records": 6,
+                "records": 7,
                 "currencies": [
                     "AED",
                     "USD"
@@ -137,11 +134,11 @@
             },
             "overdue_90_plus": {
                 "state": "ok",
-                "value": "245422.330",
+                "value": "399082.103",
                 "currency": "KWD",
                 "decimals": 3,
                 "meta": {
-                    "records": 4,
+                    "records": 5,
                     "currencies": [
                         "AED"
                     ]
@@ -151,11 +148,11 @@
         "open_commitments": {
             "awaiting_receipt": {
                 "state": "ok",
-                "value": "684842.319",
+                "value": "453939.338",
                 "currency": "KWD",
                 "decimals": 3,
                 "meta": {
-                    "records": 8,
+                    "records": 7,
                     "currencies": [
                         "AED",
                         "EUR",
@@ -165,38 +162,24 @@
             },
             "awaiting_bill": {
                 "state": "ok",
-                "value": "446269.129",
+                "value": "173806.271",
                 "currency": "KWD",
                 "decimals": 3,
                 "meta": {
-                    "records": 4,
+                    "records": 3,
                     "currencies": [
                         "AED",
-                        "EUR",
-                        "USD"
+                        "EUR"
                     ]
                 }
             },
-            "orders_awaiting_receipt": 8,
-            "orders_awaiting_bill": 4
+            "orders_awaiting_receipt": 7,
+            "orders_awaiting_bill": 3
         },
         "recent_orders": [
             {
-                "id": 1544,
-                "number": "P0200019",
-                "company_id": 2,
-                "date": "2026-12-04T16:00:00+00:00",
-                "expected_date": "2026-12-24T16:00:00+00:00",
-                "state": "purchase",
-                "receipt_status": "partial",
-                "invoice_status": "to invoice",
-                "currency": "USD",
-                "amount_total": "517476.750000",
-                "supplier_reference": null
-            },
-            {
-                "id": 1539,
-                "number": "P0200060",
+                "id": 2470,
+                "number": "P0200058",
                 "company_id": 2,
                 "date": "2026-11-15T14:00:00+00:00",
                 "expected_date": "2026-12-13T14:00:00+00:00",
@@ -208,8 +191,8 @@
                 "supplier_reference": null
             },
             {
-                "id": 1518,
-                "number": "P0200126",
+                "id": 2451,
+                "number": "P0200124",
                 "company_id": 2,
                 "date": "2026-09-26T08:00:00+00:00",
                 "expected_date": "2026-10-23T08:00:00+00:00",
@@ -221,8 +204,8 @@
                 "supplier_reference": null
             },
             {
-                "id": 1496,
-                "number": "P0200121",
+                "id": 2428,
+                "number": "P0200119",
                 "company_id": 2,
                 "date": "2026-07-17T14:00:00+00:00",
                 "expected_date": "2026-08-13T14:00:00+00:00",
@@ -234,21 +217,8 @@
                 "supplier_reference": "SO-2994"
             },
             {
-                "id": 1463,
-                "number": "P0200029",
-                "company_id": 2,
-                "date": "2026-05-07T14:00:00+00:00",
-                "expected_date": "2026-05-15T14:00:00+00:00",
-                "state": "purchase",
-                "receipt_status": "partial",
-                "invoice_status": "invoiced",
-                "currency": "AED",
-                "amount_total": "1299128.880000",
-                "supplier_reference": null
-            },
-            {
-                "id": 1443,
-                "number": "P0200083",
+                "id": 2379,
+                "number": "P0200081",
                 "company_id": 2,
                 "date": "2026-03-13T17:00:00+00:00",
                 "expected_date": "2026-04-02T17:00:00+00:00",
@@ -260,21 +230,47 @@
                 "supplier_reference": "SO-2031"
             },
             {
-                "id": 1415,
-                "number": "P0200018",
+                "id": 2342,
+                "number": "P0200038",
                 "company_id": 2,
-                "date": "2026-01-09T12:00:00+00:00",
-                "expected_date": "2026-01-26T12:00:00+00:00",
+                "date": "2025-12-21T15:00:00+00:00",
+                "expected_date": "2025-12-26T15:00:00+00:00",
                 "state": "purchase",
-                "receipt_status": "pending",
-                "invoice_status": "to invoice",
-                "currency": "USD",
-                "amount_total": "553849.430000",
-                "supplier_reference": "SO-4636"
+                "receipt_status": "full",
+                "invoice_status": "invoiced",
+                "currency": "AED",
+                "amount_total": "1296586.230000",
+                "supplier_reference": null
             },
             {
-                "id": 1341,
-                "number": "P0200094",
+                "id": 2287,
+                "number": "P0200037",
+                "company_id": 2,
+                "date": "2025-07-12T15:00:00+00:00",
+                "expected_date": "2025-07-30T15:00:00+00:00",
+                "state": "purchase",
+                "receipt_status": "partial",
+                "invoice_status": "to invoice",
+                "currency": "AED",
+                "amount_total": "486434.490000",
+                "supplier_reference": "SO-1210"
+            },
+            {
+                "id": 2280,
+                "number": "P0200047",
+                "company_id": 2,
+                "date": "2025-06-23T16:00:00+00:00",
+                "expected_date": "2025-06-28T16:00:00+00:00",
+                "state": "purchase",
+                "receipt_status": "pending",
+                "invoice_status": "invoiced",
+                "currency": "AED",
+                "amount_total": "1769165.270000",
+                "supplier_reference": null
+            },
+            {
+                "id": 2270,
+                "number": "P0200092",
                 "company_id": 2,
                 "date": "2025-05-24T12:00:00+00:00",
                 "expected_date": "2025-06-08T12:00:00+00:00",
@@ -286,8 +282,8 @@
                 "supplier_reference": null
             },
             {
-                "id": 1322,
-                "number": "P0200127",
+                "id": 2252,
+                "number": "P0200125",
                 "company_id": 2,
                 "date": "2025-04-23T08:00:00+00:00",
                 "expected_date": "2025-05-28T08:00:00+00:00",
@@ -299,8 +295,8 @@
                 "supplier_reference": "SO-8281"
             },
             {
-                "id": 1301,
-                "number": "P0200111",
+                "id": 2234,
+                "number": "P0200109",
                 "company_id": 2,
                 "date": "2025-02-14T10:00:00+00:00",
                 "expected_date": "2025-03-09T10:00:00+00:00",
@@ -314,8 +310,8 @@
         ],
         "recent_bills": [
             {
-                "id": 5389,
-                "number": "BILL/2026-12/0060",
+                "id": 58735,
+                "number": "BILL/2026-12/0058",
                 "company_id": 2,
                 "move_type": "in_invoice",
                 "is_credit_note": false,
@@ -327,8 +323,8 @@
                 "amount_residual": "1077819.970000"
             },
             {
-                "id": 5201,
-                "number": "BILL/2026-08/0121",
+                "id": 58552,
+                "number": "BILL/2026-08/0119",
                 "company_id": 2,
                 "move_type": "in_invoice",
                 "is_credit_note": false,
@@ -340,21 +336,34 @@
                 "amount_residual": "17775.740000"
             },
             {
-                "id": 5079,
-                "number": "BILL/2026-05/0029",
+                "id": 58222,
+                "number": "BILL/2025-12/0038",
                 "company_id": 2,
                 "move_type": "in_invoice",
                 "is_credit_note": false,
-                "invoice_date": "2026-05-20",
-                "due_date": "2026-07-19",
+                "invoice_date": "2025-12-24",
+                "due_date": "2026-01-08",
                 "payment_state": "not_paid",
                 "currency": "AED",
-                "amount_total": "1299128.880000",
-                "amount_residual": "1299128.880000"
+                "amount_total": "1296586.230000",
+                "amount_residual": "1296586.230000"
             },
             {
-                "id": 4605,
-                "number": "BILL/2025-05/0094",
+                "id": 57993,
+                "number": "BILL/2025-06/0047",
+                "company_id": 2,
+                "move_type": "in_invoice",
+                "is_credit_note": false,
+                "invoice_date": "2025-06-30",
+                "due_date": "2025-07-30",
+                "payment_state": "not_paid",
+                "currency": "AED",
+                "amount_total": "1769165.270000",
+                "amount_residual": "1769165.270000"
+            },
+            {
+                "id": 57947,
+                "number": "BILL/2025-05/0092",
                 "company_id": 2,
                 "move_type": "in_invoice",
                 "is_credit_note": false,
@@ -366,8 +375,8 @@
                 "amount_residual": "6401.630000"
             },
             {
-                "id": 4575,
-                "number": "BILL/2025-05/0127",
+                "id": 57918,
+                "number": "BILL/2025-05/0125",
                 "company_id": 2,
                 "move_type": "in_invoice",
                 "is_credit_note": false,
@@ -379,8 +388,8 @@
                 "amount_residual": "368821.200000"
             },
             {
-                "id": 4491,
-                "number": "BILL/2025-02/0111",
+                "id": 57836,
+                "number": "BILL/2025-02/0109",
                 "company_id": 2,
                 "move_type": "in_invoice",
                 "is_credit_note": false,
@@ -398,11 +407,11 @@
     "meta": {
         "currency": "KWD",
         "range": {
-            "preset": "year_to_date",
-            "start": "2026-01-01",
+            "preset": "last_30_days",
+            "start": "2026-11-14",
             "end": "2026-12-13",
-            "days": 347,
-            "granularity": "week"
+            "days": 30,
+            "granularity": "day"
         },
         "company_scope": [
             1,

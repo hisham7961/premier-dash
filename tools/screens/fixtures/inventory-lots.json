@@ -1,0 +1,236 @@
+{
+    "data": [
+        {
+            "id": 353,
+            "lot": "LOT-749778",
+            "company_id": 1,
+            "product": {
+                "id": 5649,
+                "name": "Vitalis BP Monitor Adult",
+                "sku": "VTL-0110"
+            },
+            "quantity": "818.000000",
+            "expiry_date": "2026-12-02",
+            "days_remaining": -10,
+            "removal_date": "2026-11-17"
+        },
+        {
+            "id": 360,
+            "lot": "LOT-165874",
+            "company_id": 1,
+            "product": {
+                "id": 5654,
+                "name": "Crescent Vitamin D3 250ml",
+                "sku": "CRS-0141"
+            },
+            "quantity": "1289.000000",
+            "expiry_date": "2026-12-06",
+            "days_remaining": -6,
+            "removal_date": "2026-11-21"
+        },
+        {
+            "id": 387,
+            "lot": "LOT-896787",
+            "company_id": 2,
+            "product": {
+                "id": 5652,
+                "name": "Orion Saline Spray Medium",
+                "sku": "ORN-0182"
+            },
+            "quantity": "585.000000",
+            "expiry_date": "2026-12-08",
+            "days_remaining": -4,
+            "removal_date": "2026-11-23"
+        },
+        {
+            "id": 354,
+            "lot": "LOT-411331",
+            "company_id": 1,
+            "product": {
+                "id": 5713,
+                "name": "NordMed Omega-3 50ct",
+                "sku": "NRD-0127"
+            },
+            "quantity": "337.000000",
+            "expiry_date": "2026-12-09",
+            "days_remaining": -3,
+            "removal_date": "2026-11-24"
+        },
+        {
+            "id": 351,
+            "lot": "LOT-421345",
+            "company_id": 1,
+            "product": {
+                "id": 5664,
+                "name": "Vitalis Multivitamin Adult",
+                "sku": "VTL-0108"
+            },
+            "quantity": "946.000000",
+            "expiry_date": "2026-12-19",
+            "days_remaining": 6,
+            "removal_date": "2026-12-04"
+        },
+        {
+            "id": 356,
+            "lot": "LOT-279713",
+            "company_id": 2,
+            "product": {
+                "id": 5688,
+                "name": "Zenith Electrolyte Mix 500ml",
+                "sku": "ZNT-0165"
+            },
+            "quantity": "1637.000000",
+            "expiry_date": "2026-12-21",
+            "days_remaining": 8,
+            "removal_date": "2026-12-06"
+        },
+        {
+            "id": 362,
+            "lot": "LOT-833499",
+            "company_id": 2,
+            "product": {
+                "id": 5704,
+                "name": "Vitalis Surgical Mask 100ct",
+                "sku": "VTL-0102"
+            },
+            "quantity": "1475.000000",
+            "expiry_date": "2026-12-27",
+            "days_remaining": 14,
+            "removal_date": "2026-12-12"
+        },
+        {
+            "id": 366,
+            "lot": "LOT-283877",
+            "company_id": 1,
+            "product": {
+                "id": 5660,
+                "name": "NordMed Pulse Oximeter 50ct",
+                "sku": "NRD-0116"
+            },
+            "quantity": "939.000000",
+            "expiry_date": "2027-01-02",
+            "days_remaining": 20,
+            "removal_date": "2026-12-18"
+        },
+        {
+            "id": 365,
+            "lot": "LOT-683625",
+            "company_id": 2,
+            "product": {
+                "id": 5665,
+                "name": "Medora Antigen Kit 30 Sachets",
+                "sku": "MDR-0151"
+            },
+            "quantity": "75.000000",
+            "expiry_date": "2027-01-02",
+            "days_remaining": 20,
+            "removal_date": "2026-12-18"
+        },
+        {
+            "id": 375,
+            "lot": "LOT-667522",
+            "company_id": 1,
+            "product": {
+                "id": 5686,
+                "name": "Orion Collagen Sachet Adult",
+                "sku": "ORN-0183"
+            },
+            "quantity": "1483.000000",
+            "expiry_date": "2027-01-10",
+            "days_remaining": 28,
+            "removal_date": "2026-12-26"
+        },
+        {
+            "id": 348,
+            "lot": "LOT-737857",
+            "company_id": 1,
+            "product": {
+                "id": 5716,
+                "name": "Orion Iron Tonic 100ct",
+                "sku": "ORN-0176"
+            },
+            "quantity": "1402.000000",
+            "expiry_date": "2027-01-31",
+            "days_remaining": 49,
+            "removal_date": "2027-01-16"
+        },
+        {
+            "id": 377,
+            "lot": "LOT-525695",
+            "company_id": 2,
+            "product": {
+                "id": 5660,
+                "name": "NordMed Pulse Oximeter 50ct",
+                "sku": "NRD-0116"
+            },
+            "quantity": "327.000000",
+            "expiry_date": "2027-02-02",
+            "days_remaining": 51,
+            "removal_date": "2027-01-18"
+        },
+        {
+            "id": 352,
+            "lot": "LOT-833012",
+            "company_id": 1,
+            "product": {
+                "id": 5693,
+                "name": "Vitalis Multivitamin Large",
+                "sku": "VTL-0107"
+            },
+            "quantity": "56.000000",
+            "expiry_date": "2027-02-02",
+            "days_remaining": 51,
+            "removal_date": "2027-01-18"
+        },
+        {
+            "id": 388,
+            "lot": "LOT-365117",
+            "company_id": 2,
+            "product": {
+                "id": 5703,
+                "name": "Crescent Collagen Sachet 30 Sachets",
+                "sku": "CRS-0139"
+            },
+            "quantity": "986.000000",
+            "expiry_date": "2027-02-09",
+            "days_remaining": 58,
+            "removal_date": "2027-01-25"
+        },
+        {
+            "id": 374,
+            "lot": "LOT-681251",
+            "company_id": 1,
+            "product": {
+                "id": 5706,
+                "name": "Vitalis BP Monitor 50ct",
+                "sku": "VTL-0112"
+            },
+            "quantity": "1387.000000",
+            "expiry_date": "2027-02-21",
+            "days_remaining": 70,
+            "removal_date": "2027-02-06"
+        }
+    ],
+    "meta": {
+        "total": 44,
+        "per_page": 15,
+        "current_page": 1,
+        "last_page": 3,
+        "from": 1,
+        "to": 15,
+        "sort": "expiry",
+        "direction": "asc",
+        "sortable": [
+            "expiry",
+            "lot",
+            "quantity"
+        ],
+        "sort_fallback": null,
+        "company_scope": [
+            1,
+            2
+        ],
+        "today": "2026-12-13",
+        "days_remaining_note": "Negative values are stock that has already passed its expiry date."
+    }
+}

@@ -1,0 +1,398 @@
+{
+    "data": [
+        {
+            "id": 1,
+            "key": "owner",
+            "name": "Owner",
+            "name_ar": "المالك",
+            "description": "Full access to every company and every figure, including costs, profit and bank balances.",
+            "is_system": true,
+            "is_owner_role": true,
+            "user_count": 1,
+            "permissions": []
+        },
+        {
+            "id": 2,
+            "key": "manager",
+            "name": "Manager",
+            "name_ar": "مدير",
+            "description": "Operational oversight: sales, inventory, receivables, reports and targets. No profit, cost or bank figures unless granted individually.",
+            "is_system": true,
+            "is_owner_role": false,
+            "user_count": 0,
+            "permissions": [
+                "dashboard.view",
+                "sales.view",
+                "sales.view_order_detail",
+                "sales.view_customers",
+                "finance.view",
+                "finance.view_receivables",
+                "inventory.view",
+                "inventory.manage_thresholds",
+                "products.view",
+                "products.manage_brands",
+                "purchases.view",
+                "reports.view",
+                "reports.export",
+                "reports.view_combined",
+                "targets.view",
+                "targets.manage",
+                "notifications.manage_rules",
+                "admin.view_sync_health"
+            ]
+        },
+        {
+            "id": 3,
+            "key": "accountant",
+            "name": "Accountant",
+            "name_ar": "محاسب",
+            "description": "Financial detail: invoiced sales, expenses, profit, receivables, payables and bank balances.",
+            "is_system": true,
+            "is_owner_role": false,
+            "user_count": 0,
+            "permissions": [
+                "dashboard.view",
+                "sales.view",
+                "sales.view_order_detail",
+                "sales.view_customers",
+                "finance.view",
+                "finance.view_profit",
+                "finance.view_expenses",
+                "finance.view_receivables",
+                "finance.view_payables",
+                "finance.view_bank_balances",
+                "inventory.view",
+                "inventory.view_valuation",
+                "products.view",
+                "products.view_cost",
+                "purchases.view",
+                "purchases.view_supplier_pricing",
+                "reports.view",
+                "reports.export",
+                "reports.view_combined",
+                "admin.view_sync_health"
+            ]
+        },
+        {
+            "id": 4,
+            "key": "sales_viewer",
+            "name": "Sales viewer",
+            "name_ar": "مشاهد المبيعات",
+            "description": "Read-only sales performance. No financial, cost or margin figures.",
+            "is_system": true,
+            "is_owner_role": false,
+            "user_count": 0,
+            "permissions": [
+                "dashboard.view",
+                "sales.view",
+                "sales.view_order_detail",
+                "sales.view_customers",
+                "products.view",
+                "targets.view",
+                "reports.view"
+            ]
+        },
+        {
+            "id": 5,
+            "key": "inventory_viewer",
+            "name": "Inventory viewer",
+            "name_ar": "مشاهد المخزون",
+            "description": "Read-only stock levels, movements and expiry alerts. No valuation or cost figures.",
+            "is_system": true,
+            "is_owner_role": false,
+            "user_count": 0,
+            "permissions": [
+                "dashboard.view",
+                "inventory.view",
+                "inventory.manage_thresholds",
+                "products.view",
+                "reports.view"
+            ]
+        }
+    ],
+    "meta": {
+        "catalogue": [
+            {
+                "group": "dashboard",
+                "permissions": [
+                    {
+                        "key": "dashboard.view",
+                        "name": "View dashboard",
+                        "name_ar": "عرض لوحة التحكم",
+                        "description": "Open the executive dashboard and its summary cards.",
+                        "sensitive": false
+                    }
+                ]
+            },
+            {
+                "group": "sales",
+                "permissions": [
+                    {
+                        "key": "sales.view",
+                        "name": "View sales",
+                        "name_ar": "عرض المبيعات",
+                        "description": "Sales totals, trends and order counts.",
+                        "sensitive": false
+                    },
+                    {
+                        "key": "sales.view_order_detail",
+                        "name": "View order detail",
+                        "name_ar": "عرض تفاصيل الطلب",
+                        "description": "Individual order lines and amounts.",
+                        "sensitive": false
+                    },
+                    {
+                        "key": "sales.view_customers",
+                        "name": "View customers",
+                        "name_ar": "عرض العملاء",
+                        "description": "Customer names, ranking and purchase history.",
+                        "sensitive": false
+                    }
+                ]
+            },
+            {
+                "group": "finance",
+                "permissions": [
+                    {
+                        "key": "finance.view",
+                        "name": "View finance",
+                        "name_ar": "عرض المالية",
+                        "description": "Invoiced sales, collections and financial summaries.",
+                        "sensitive": false
+                    },
+                    {
+                        "key": "finance.view_profit",
+                        "name": "View profit and margin",
+                        "name_ar": "عرض الأرباح والهوامش",
+                        "description": "Gross profit, net profit and margin percentages.",
+                        "sensitive": true
+                    },
+                    {
+                        "key": "finance.view_expenses",
+                        "name": "View expenses",
+                        "name_ar": "عرض المصروفات",
+                        "description": "Operating expense totals and breakdown.",
+                        "sensitive": true
+                    },
+                    {
+                        "key": "finance.view_receivables",
+                        "name": "View receivables",
+                        "name_ar": "عرض الذمم المدينة",
+                        "description": "Outstanding customer balances and ageing.",
+                        "sensitive": false
+                    },
+                    {
+                        "key": "finance.view_payables",
+                        "name": "View payables",
+                        "name_ar": "عرض الذمم الدائنة",
+                        "description": "Outstanding supplier balances and ageing.",
+                        "sensitive": true
+                    },
+                    {
+                        "key": "finance.view_bank_balances",
+                        "name": "View bank and cash balances",
+                        "name_ar": "عرض أرصدة البنوك والنقد",
+                        "description": "Balances recorded in Odoo for bank and cash accounts.",
+                        "sensitive": true
+                    }
+                ]
+            },
+            {
+                "group": "inventory",
+                "permissions": [
+                    {
+                        "key": "inventory.view",
+                        "name": "View inventory",
+                        "name_ar": "عرض المخزون",
+                        "description": "Stock on hand, movements and low-stock alerts.",
+                        "sensitive": false
+                    },
+                    {
+                        "key": "inventory.view_valuation",
+                        "name": "View inventory valuation",
+                        "name_ar": "عرض تقييم المخزون",
+                        "description": "Stock value based on cost.",
+                        "sensitive": true
+                    },
+                    {
+                        "key": "inventory.manage_thresholds",
+                        "name": "Manage stock thresholds",
+                        "name_ar": "إدارة حدود المخزون",
+                        "description": "Set the local low-stock thresholds used for alerts.",
+                        "sensitive": false
+                    }
+                ]
+            },
+            {
+                "group": "products",
+                "permissions": [
+                    {
+                        "key": "products.view",
+                        "name": "View products",
+                        "name_ar": "عرض المنتجات",
+                        "description": "Product catalogue and sales performance.",
+                        "sensitive": false
+                    },
+                    {
+                        "key": "products.view_cost",
+                        "name": "View product cost",
+                        "name_ar": "عرض تكلفة المنتج",
+                        "description": "Unit cost and purchase price.",
+                        "sensitive": true
+                    },
+                    {
+                        "key": "products.manage_brands",
+                        "name": "Manage brands",
+                        "name_ar": "إدارة العلامات التجارية",
+                        "description": "Create brands and assign products to them.",
+                        "sensitive": false
+                    }
+                ]
+            },
+            {
+                "group": "purchases",
+                "permissions": [
+                    {
+                        "key": "purchases.view",
+                        "name": "View purchases",
+                        "name_ar": "عرض المشتريات",
+                        "description": "Purchase orders and supplier activity.",
+                        "sensitive": false
+                    },
+                    {
+                        "key": "purchases.view_supplier_pricing",
+                        "name": "View supplier pricing",
+                        "name_ar": "عرض أسعار الموردين",
+                        "description": "Unit prices agreed with suppliers.",
+                        "sensitive": true
+                    }
+                ]
+            },
+            {
+                "group": "reports",
+                "permissions": [
+                    {
+                        "key": "reports.view",
+                        "name": "View reports",
+                        "name_ar": "عرض التقارير",
+                        "description": "Open the reporting module.",
+                        "sensitive": false
+                    },
+                    {
+                        "key": "reports.export",
+                        "name": "Export reports",
+                        "name_ar": "تصدير التقارير",
+                        "description": "Download reports as PDF or Excel.",
+                        "sensitive": false
+                    },
+                    {
+                        "key": "reports.view_combined",
+                        "name": "View combined reports",
+                        "name_ar": "عرض التقارير المجمعة",
+                        "description": "Aggregated management figures across companies.",
+                        "sensitive": false
+                    }
+                ]
+            },
+            {
+                "group": "targets",
+                "permissions": [
+                    {
+                        "key": "targets.view",
+                        "name": "View targets",
+                        "name_ar": "عرض الأهداف",
+                        "description": "Sales targets and progress.",
+                        "sensitive": false
+                    },
+                    {
+                        "key": "targets.manage",
+                        "name": "Manage targets",
+                        "name_ar": "إدارة الأهداف",
+                        "description": "Create and edit sales targets.",
+                        "sensitive": false
+                    }
+                ]
+            },
+            {
+                "group": "notifications",
+                "permissions": [
+                    {
+                        "key": "notifications.manage_rules",
+                        "name": "Manage alert rules",
+                        "name_ar": "إدارة قواعد التنبيهات",
+                        "description": "Create and edit the conditions that raise alerts.",
+                        "sensitive": false
+                    }
+                ]
+            },
+            {
+                "group": "admin",
+                "permissions": [
+                    {
+                        "key": "admin.view",
+                        "name": "Open admin panel",
+                        "name_ar": "فتح لوحة الإدارة",
+                        "description": "Access the administration area.",
+                        "sensitive": false
+                    },
+                    {
+                        "key": "admin.manage_users",
+                        "name": "Manage users",
+                        "name_ar": "إدارة المستخدمين",
+                        "description": "Invite, edit, suspend and remove users.",
+                        "sensitive": false
+                    },
+                    {
+                        "key": "admin.manage_roles",
+                        "name": "Manage roles",
+                        "name_ar": "إدارة الأدوار",
+                        "description": "Create roles and change their permissions.",
+                        "sensitive": false
+                    },
+                    {
+                        "key": "admin.manage_companies",
+                        "name": "Manage companies",
+                        "name_ar": "إدارة الشركات",
+                        "description": "Enable companies and set display names and colours.",
+                        "sensitive": false
+                    },
+                    {
+                        "key": "admin.manage_odoo",
+                        "name": "Manage Odoo connection",
+                        "name_ar": "إدارة اتصال أودو",
+                        "description": "Install API keys and change connection settings.",
+                        "sensitive": true
+                    },
+                    {
+                        "key": "admin.run_sync",
+                        "name": "Run synchronisation",
+                        "name_ar": "تشغيل المزامنة",
+                        "description": "Trigger a manual sync.",
+                        "sensitive": false
+                    },
+                    {
+                        "key": "admin.view_sync_health",
+                        "name": "View sync health",
+                        "name_ar": "عرض حالة المزامنة",
+                        "description": "Sync history, freshness and errors.",
+                        "sensitive": false
+                    },
+                    {
+                        "key": "admin.view_audit_log",
+                        "name": "View audit log",
+                        "name_ar": "عرض سجل التدقيق",
+                        "description": "Who did what, and when.",
+                        "sensitive": true
+                    },
+                    {
+                        "key": "admin.manage_settings",
+                        "name": "Manage settings",
+                        "name_ar": "إدارة الإعدادات",
+                        "description": "Application settings and defaults.",
+                        "sensitive": false
+                    }
+                ]
+            }
+        ]
+    }
+}

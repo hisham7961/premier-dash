@@ -332,29 +332,29 @@
             {
                 "key": "Salesperson 2",
                 "label": "Salesperson 2",
-                "value": "163248.429",
-                "count": 7,
+                "value": "173691.233",
+                "count": 8,
                 "state": "ok"
             },
             {
                 "key": "Salesperson 4",
                 "label": "Salesperson 4",
-                "value": "156440.465",
-                "count": 8,
-                "state": "ok"
-            },
-            {
-                "key": "Salesperson 5",
-                "label": "Salesperson 5",
-                "value": "132716.869",
-                "count": 11,
+                "value": "147778.637",
+                "count": 7,
                 "state": "ok"
             },
             {
                 "key": "Salesperson 1",
                 "label": "Salesperson 1",
-                "value": "118712.755",
+                "value": "134892.850",
                 "count": 7,
+                "state": "ok"
+            },
+            {
+                "key": "Salesperson 5",
+                "label": "Salesperson 5",
+                "value": "114755.799",
+                "count": 11,
                 "state": "ok"
             },
             {
@@ -368,14 +368,14 @@
         "by_company": [
             {
                 "key": "1",
-                "label": "1",
+                "label": "Premier Care Medical Supplies",
                 "value": "347692.672",
                 "count": 27,
                 "state": "ok"
             },
             {
                 "key": "2",
-                "label": "2",
+                "label": "Premier Vital Trading FZ",
                 "value": "318063.332",
                 "count": 15,
                 "state": "ok"
@@ -455,7 +455,7 @@
         ],
         "top_products": [
             {
-                "key": "382",
+                "key": "5652",
                 "name": "Orion Saline Spray Medium",
                 "sku": "ORN-0182",
                 "value": "50998.856",
@@ -464,7 +464,7 @@
                 "kind": "product"
             },
             {
-                "key": "442",
+                "key": "5712",
                 "name": "Zenith Nitrile Glove Medium",
                 "sku": "ZNT-0171",
                 "value": "33627.262",
@@ -473,7 +473,7 @@
                 "kind": "product"
             },
             {
-                "key": "378",
+                "key": "5648",
                 "name": "NordMed Pulse Oximeter Medium",
                 "sku": "NRD-0125",
                 "value": "30851.423",
@@ -482,7 +482,7 @@
                 "kind": "product"
             },
             {
-                "key": "392",
+                "key": "5662",
                 "name": "Crescent Hand Sanitiser Paediatric",
                 "sku": "CRS-0133",
                 "value": "28997.498",
@@ -491,7 +491,7 @@
                 "kind": "product"
             },
             {
-                "key": "423",
+                "key": "5693",
                 "name": "Vitalis Multivitamin Large",
                 "sku": "VTL-0107",
                 "value": "28924.913",
@@ -500,7 +500,7 @@
                 "kind": "product"
             },
             {
-                "key": "431",
+                "key": "5701",
                 "name": "Medora Gauze Roll Paediatric",
                 "sku": "MDR-0152",
                 "value": "25281.652",
@@ -509,7 +509,7 @@
                 "kind": "product"
             },
             {
-                "key": "416",
+                "key": "5686",
                 "name": "Orion Collagen Sachet Adult",
                 "sku": "ORN-0183",
                 "value": "24574.325",
@@ -518,7 +518,7 @@
                 "kind": "product"
             },
             {
-                "key": "434",
+                "key": "5704",
                 "name": "Vitalis Surgical Mask 100ct",
                 "sku": "VTL-0102",
                 "value": "22578.717",
@@ -527,7 +527,7 @@
                 "kind": "product"
             },
             {
-                "key": "436",
+                "key": "5706",
                 "name": "Vitalis BP Monitor 50ct",
                 "sku": "VTL-0112",
                 "value": "21502.499",
@@ -536,7 +536,7 @@
                 "kind": "product"
             },
             {
-                "key": "390",
+                "key": "5660",
                 "name": "NordMed Pulse Oximeter 50ct",
                 "sku": "NRD-0116",
                 "value": "20374.416",
@@ -616,40 +616,15 @@
             "reporting_currency": "KWD",
             "tax_basis": "excluding_tax",
             "freshness": {
-                "state": "stale",
-                "data_as_of": "2026-12-13T12:01:19+00:00",
-                "age_seconds": 3008,
-                "next_sync_in_seconds": 0,
+                "state": "fresh",
+                "data_as_of": "2026-12-13T18:06:14+00:00",
+                "age_seconds": 23,
+                "next_sync_in_seconds": 36,
                 "demo": true,
-                "stale_models": [
-                    "partners",
-                    "products",
-                    "warehouses",
-                    "locations",
-                    "lots",
-                    "sales_orders",
-                    "sales_order_lines",
-                    "purchase_orders",
-                    "purchase_order_lines",
-                    "invoices",
-                    "accounting_entries",
-                    "ledger_lines",
-                    "invoice_items",
-                    "payments",
-                    "reconciliations",
-                    "shipments",
-                    "stock_moves",
-                    "quants",
-                    "companies",
-                    "currencies",
-                    "currency_rates",
-                    "accounts",
-                    "journals",
-                    "product_categories"
-                ],
+                "stale_models": [],
                 "failing_models": []
             },
-            "generated_at": "2026-12-13T12:51:27+00:00"
+            "generated_at": "2026-12-13T18:06:37+00:00"
         }
     }
 }

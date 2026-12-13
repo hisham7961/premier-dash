@@ -1,10 +1,10 @@
 {
     "data": {
-        "id": 1550,
-        "number": "P0200113",
+        "id": 2480,
+        "number": "P0200111",
         "company_id": 2,
         "supplier": {
-            "partner_id": 567,
+            "partner_id": 2939,
             "partner_odoo_id": 1115,
             "name": "Pearl Bay Manufacturing"
         },
@@ -22,12 +22,12 @@
         "amount_total_company": "",
         "buyer": "Procurement",
         "supplier_reference": null,
-        "synced_at": "2026-12-13T12:01:22+00:00",
+        "synced_at": "2026-12-13T18:06:16+00:00",
         "items": [
             {
-                "id": 4508,
-                "product_id": 368,
-                "description": "Demo purchase line",
+                "id": 7241,
+                "product_id": 5638,
+                "description": "Vitalis Surgical Mask 60 Caps",
                 "quantity": "371.000000",
                 "received": "371.000000",
                 "billed": "0.000000",
@@ -39,9 +39,9 @@
                 "total": "1678.960000"
             },
             {
-                "id": 4509,
-                "product_id": 415,
-                "description": "Demo purchase line",
+                "id": 7242,
+                "product_id": 5685,
+                "description": "Medora Nebuliser Medium",
                 "quantity": "170.000000",
                 "received": "170.000000",
                 "billed": "0.000000",
@@ -53,9 +53,9 @@
                 "total": "100768.610000"
             },
             {
-                "id": 4510,
-                "product_id": 414,
-                "description": "Demo purchase line",
+                "id": 7243,
+                "product_id": 5684,
+                "description": "Orion Iron Tonic 60 Caps",
                 "quantity": "391.000000",
                 "received": "391.000000",
                 "billed": "0.000000",
@@ -67,9 +67,9 @@
                 "total": "1974.750000"
             },
             {
-                "id": 4511,
-                "product_id": 363,
-                "description": "Demo purchase line",
+                "id": 7244,
+                "product_id": 5633,
+                "description": "Orion Omega-3 Medium",
                 "quantity": "346.000000",
                 "received": "123.000000",
                 "billed": "0.000000",

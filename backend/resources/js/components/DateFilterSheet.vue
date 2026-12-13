@@ -139,7 +139,7 @@ function apply() {
                         :class="{ 'preset--active': companies.includes(company.id) }"
                         @click="toggleCompany(company.id)"
                     >
-                        {{ company.display_name ?? company.name }}
+                        <bdi>{{ company.display_name ?? company.name }}</bdi>
                     </button>
                 </div>
             </div>

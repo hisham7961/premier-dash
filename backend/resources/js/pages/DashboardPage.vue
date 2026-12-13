@@ -37,7 +37,7 @@ const TrendChart = defineAsyncComponent(() => import('../components/TrendChart.v
 const filters = useFilterStore();
 const auth = useAuthStore();
 const router = useRouter();
-const { t, locale } = useI18n();
+const { t, tn, locale } = useI18n();
 
 const filterOpen = ref(false);
 const { data, state, load, blocked } = useResource((signal) => analytics.dashboard(filters.query, signal));
@@ -53,9 +53,9 @@ const companyLabel = computed(() => {
     const scope = meta.value?.companies ?? [];
     if (!scope.length || scope.length === auth.companies.length) return t('filters.allCompanies');
     if (scope.length === 1) {
-        return auth.companies.find((company) => company.id === scope[0])?.name ?? t('filters.nCompanies', { n: 1 });
+        return auth.companies.find((company) => company.id === scope[0])?.name ?? tn('filters.nCompanies', 1);
     }
-    return t('filters.nCompanies', { n: scope.length });
+    return tn('filters.nCompanies', scope.length);
 });
 
 const headlineTiles = computed(() => [

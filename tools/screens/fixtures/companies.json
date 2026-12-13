@@ -1,0 +1,26 @@
+{
+    "data": [
+        {
+            "id": 1,
+            "name": "Premier Care Medical Supplies",
+            "odoo_name": "Premier Care Medical Supplies",
+            "currency_code": "KWD",
+            "accent_color": null,
+            "is_active": true
+        },
+        {
+            "id": 2,
+            "name": "Premier Vital Trading FZ",
+            "odoo_name": "Premier Vital Trading FZ",
+            "currency_code": "AED",
+            "accent_color": null,
+            "is_active": true
+        }
+    ],
+    "meta": {
+        "scope": [
+            1,
+            2
+        ]
+    }
+}

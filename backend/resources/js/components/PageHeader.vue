@@ -13,8 +13,14 @@ defineEmits(['open-filters']);
 <template>
     <header class="head">
         <div class="head__text">
-            <h1 class="t-h1 head__title">{{ title }}</h1>
-            <p v-if="subtitle" class="t-body-sm head__subtitle">{{ subtitle }}</p>
+            <!--
+                dir="auto" on both: a record screen puts a document number in the title and the
+                party's own name underneath, and a Latin name inside an Arabic page otherwise has
+                its trailing punctuation moved to the other end — "AlNahda Trading Co." was being
+                shown as ".AlNahda Trading Co". The direction is taken from the text itself.
+            -->
+            <h1 class="t-h1 head__title" dir="auto">{{ title }}</h1>
+            <p v-if="subtitle" class="t-body-sm head__subtitle" dir="auto">{{ subtitle }}</p>
         </div>
         <div class="head__side">
             <slot name="actions" />

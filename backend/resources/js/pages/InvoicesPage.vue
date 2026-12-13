@@ -121,7 +121,7 @@ onMounted(load);
                 @sort="setSort"
                 @retry="load"
             >
-                <template #cell-customer="{ row }">{{ row.customer?.name ?? '—' }}</template>
+                <template #cell-customer="{ row }"><bdi>{{ row.customer?.name ?? '—' }}</bdi></template>
                 <template #cell-date="{ row }">{{ formatDate(row.invoice_date, locale) }}</template>
                 <template #cell-due_date="{ row }">
                     <span>{{ formatDate(row.due_date, locale) }}</span>

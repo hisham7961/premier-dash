@@ -20,11 +20,12 @@ const props = defineProps({
     labelKey: { type: String, default: 'label' },
     secondaryKey: { type: String, default: null },
     countKey: { type: String, default: null },
-    countSuffix: { type: String, default: '' },
+    /** Dictionary key for the counted noun beside the figure, e.g. 'sales.orders'. */
+    countLabel: { type: String, default: null },
     emptyText: { type: String, default: null },
 });
 
-const { t, locale } = useI18n();
+const { t, tn, locale } = useI18n();
 
 const maximum = computed(() => {
     let max = 0;
@@ -43,10 +44,12 @@ function share(row) {
 }
 
 function count(row) {
-    if (!props.countKey) return null;
+    if (!props.countKey || !props.countLabel) return null;
     const value = row[props.countKey];
     if (value === null || value === undefined) return null;
-    return `${formatNumber(value, { locale: locale.value })} ${props.countSuffix}`.trim();
+    // The whole phrase comes from the dictionary: Arabic puts the noun in a different form
+    // for one, two, a few and many, so a number with a fixed suffix glued on cannot be right.
+    return tn(props.countLabel, Number(value), { n: formatNumber(value, { locale: locale.value }) });
 }
 </script>
 

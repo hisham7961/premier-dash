@@ -25,13 +25,15 @@ import { useI18n } from '../i18n/index.js';
 import { formatDateTime, formatNumber } from '../lib/format.js';
 
 const ui = useUiStore();
-const { t, locale } = useI18n();
+const { t, tn, locale } = useI18n();
 
 const { data, state, load, blocked } = useResource(() => exportsApi.index());
 
 const reports = computed(() => data.value?.data?.reports ?? []);
 const recent = computed(() => data.value?.data?.recent ?? []);
-const retentionDays = computed(() => Math.max(1, Math.round((data.value?.meta?.retention_hours ?? 48) / 24)));
+// Stated in hours, as the server states it. Rounded to days it read "kept for 2 days" —
+// ungrammatical in Arabic at two, and a 12-hour retention would have read "1 days".
+const retentionHours = computed(() => data.value?.meta?.retention_hours ?? 48);
 
 const form = ref({ report: '', format: 'xlsx', from: '', to: '' });
 const busy = ref(false);
@@ -48,7 +50,7 @@ const formatOptions = computed(() =>
     (reports.value[0]?.formats ?? ['csv', 'xlsx', 'pdf']).map((key) => ({ value: key, label: key.toUpperCase() })),
 );
 
-const STATUS_TONES = { completed: 'positive', pending: 'info', processing: 'info', failed: 'danger', expired: 'neutral' };
+const STATUS_TONES = { completed: 'positive', queued: 'info', running: 'info', failed: 'danger', expired: 'neutral' };
 
 const columns = computed(() => [
     { key: 'report', label: t('exports.report') },
@@ -111,12 +113,12 @@ onMounted(load);
 
 <template>
     <PageBody>
-        <PageHeader :title="t('exports.title')" :subtitle="t('exports.retention', { n: retentionDays })" />
+        <PageHeader :title="t('exports.title')" :subtitle="tn('exports.retention', retentionHours)" />
 
         <UiCard :title="t('exports.newExport')">
             <div class="form">
                 <UiField :label="t('exports.report')" required>
-                    <UiSelect v-model="form.report" :options="reportOptions" :placeholder="t('app.none')" />
+                    <UiSelect v-model="form.report" :options="reportOptions" :placeholder="t('exports.chooseReport')" />
                 </UiField>
                 <UiField :label="t('exports.format')" required>
                     <UiSelect v-model="form.format" :options="formatOptions" />

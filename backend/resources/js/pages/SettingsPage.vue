@@ -159,7 +159,7 @@ onMounted(sessions.load);
                 <div><dt>{{ t('settings.reportingCurrency') }}</dt><dd>{{ auth.reportingCurrency }}</dd></div>
                 <div>
                     <dt>{{ t('filters.companies') }}</dt>
-                    <dd>{{ auth.companies.map((c) => c.name).join('، ') }}</dd>
+                    <dd dir="auto">{{ auth.companies.map((c) => c.name).join('، ') }}</dd>
                 </div>
             </dl>
         </UiCard>
@@ -230,7 +230,7 @@ onMounted(sessions.load);
                 <li v-for="session in sessionRows" :key="session.id" class="sessions__item">
                     <div>
                         <p class="sessions__name">
-                            {{ session.name }}
+                            <bdi>{{ session.name }}</bdi>
                             <StatusChip v-if="session.current" tone="brand" :label="t('settings.current')" />
                         </p>
                         <p class="t-body-sm sessions__meta num">

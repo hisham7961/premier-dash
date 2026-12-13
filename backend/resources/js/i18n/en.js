@@ -92,7 +92,7 @@ export default {
         start: 'From',
         end: 'To',
         allCompanies: 'All companies',
-        nCompanies: '{n} companies',
+        nCompanies: { one: '{n} company', other: '{n} companies' },
     },
     range: {
         today: 'Today',
@@ -118,7 +118,10 @@ export default {
         stale: 'Data is older than expected',
         staleBody: 'The last successful synchronisation was {when}. Figures below are from that moment, not from now.',
         failing: 'Synchronisation is failing',
-        failingBody: '{n} data set(s) failed to synchronise. Figures may be incomplete.',
+        failingBody: {
+            one: 'One data set failed to synchronise. Figures may be incomplete.',
+            other: '{n} data sets failed to synchronise. Figures may be incomplete.',
+        },
         demo: 'Demo data',
         demoBody: 'These are generated figures for demonstration, not your business data.',
     },
@@ -178,7 +181,7 @@ export default {
         topCustomers: 'Top customers',
         topProducts: 'Top products',
         topBrands: 'Top brands',
-        orders: 'orders',
+        orders: { zero: 'no orders', one: '{n} order', other: '{n} orders' },
         units: 'units',
     },
     finance: {
@@ -217,7 +220,15 @@ export default {
         lowStock: 'At or below threshold',
         expiringLots: 'Expiring batches',
         thresholdsNotSet: 'No threshold set',
-        thresholdsNotSetBody: '{n} product(s) in stock have no low-stock threshold, so they are not being monitored. {covered} product(s) are covered.',
+        thresholdsNotSetBody: {
+            one: 'One product in stock has no low-stock threshold, so it is not being monitored.',
+            other: '{n} products in stock have no low-stock threshold, so they are not being monitored.',
+        },
+        thresholdsCoveredBody: {
+            zero: 'No product is covered by a threshold.',
+            one: 'One product is covered.',
+            other: '{covered} products are covered.',
+        },
         threshold: 'Threshold',
         quantity: 'Quantity',
         expiry: 'Expiry',
@@ -436,13 +447,21 @@ export default {
         download: 'Download',
         generate: 'Generate',
         generating: 'Generating…',
-        pending: 'Queued',
-        ready: 'Ready',
+        // The four statuses the API sends, spelled as it spells them. These read 'pending'
+        // and 'ready', which the API has never sent, so a finished export was labelled with
+        // the raw English word 'completed' in the middle of an Arabic page.
+        queued: 'Queued',
+        running: 'Running',
+        completed: 'Ready',
         failed: 'Failed',
         expired: 'Expired',
+        chooseReport: 'Choose a report',
         notReady: 'This file is still being produced.',
         empty: 'You have not exported anything yet.',
-        retention: 'Files are kept for {n} days.',
+        retention: {
+            one: 'A finished file can be downloaded for one hour.',
+            other: 'A finished file can be downloaded for {n} hours.',
+        },
         reports: {
             sales_orders: 'Sales orders',
             invoices: 'Invoices',
@@ -460,6 +479,7 @@ export default {
         pace: 'Pace',
         paceAhead: 'ahead of an even run rate',
         paceBehind: 'behind an even run rate',
+        company: 'Company',
         period: 'Period',
         month: 'Monthly',
         quarter: 'Quarterly',
@@ -469,7 +489,7 @@ export default {
         editTarget: 'Edit target',
         amount: 'Amount',
         empty: 'No target has been set for this period.',
-        daysElapsed: '{elapsed} of {total} days',
+        daysElapsed: { one: '{elapsed} of {total} day', other: '{elapsed} of {total} days' },
     },
     notifications: {
         title: 'Notifications',
@@ -482,7 +502,7 @@ export default {
         channelPush: 'Push',
         channelEmail: 'Email',
         alwaysOn: 'Always on — platform health alerts cannot be switched off.',
-        unread: '{n} unread',
+        unread: { one: '{n} unread', other: '{n} unread' },
     },
     settings: {
         title: 'My account',
@@ -564,7 +584,11 @@ export default {
             apiKey: 'API key',
             keyInstalled: 'Installed, ending {last4}',
             keyMissing: 'No key installed',
-            keyExpires: 'Expires {date} ({days} days left)',
+            keyExpires: {
+                zero: 'Expires {date} (today)',
+                one: 'Expires {date} (1 day left)',
+                other: 'Expires {date} ({days} days left)',
+            },
             installKey: 'Install a key',
             replaceKey: 'Replace the key',
             clearKey: 'Remove the key',
@@ -578,6 +602,14 @@ export default {
             keyMaxLifetime: 'Odoo 19 keys last at most three months.',
             notAuthorised: 'No live connection has been authorised yet.',
             readOnlyVerified: 'Read-only verified',
+            timeout: 'Timeout (seconds)',
+            pageSize: 'Page size',
+            health: {
+                healthy: 'Healthy',
+                degraded: 'Degraded',
+                failing: 'Failing',
+                unknown: 'Unknown',
+            },
         },
         sync: {
             title: 'Synchronisation',
@@ -595,6 +627,12 @@ export default {
             failing: 'Failing',
             never: 'Never run',
             noErrors: 'No unresolved errors.',
+            jobQueued: 'Queued',
+            jobRunning: 'Running',
+            jobCompleted: 'Completed',
+            jobFailed: 'Failed',
+            severityCritical: 'Critical',
+            severityWarning: 'Warning',
         },
         brands: {
             title: 'Brands',

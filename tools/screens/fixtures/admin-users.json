@@ -1,0 +1,88 @@
+{
+    "data": [
+        {
+            "id": 1,
+            "name": "Owner",
+            "email": "owner@example.test",
+            "is_owner": true,
+            "is_active": true,
+            "is_deactivated": false,
+            "must_change_password": true,
+            "two_factor_enabled": true,
+            "locale": "ar",
+            "timezone": "Asia/Kuwait",
+            "reporting_currency": "KWD",
+            "role": {
+                "id": 1,
+                "key": "owner",
+                "name": "Owner",
+                "name_ar": "المالك"
+            },
+            "companies": [
+                {
+                    "id": 1,
+                    "name": "Premier Care Medical Supplies"
+                },
+                {
+                    "id": 2,
+                    "name": "Premier Vital Trading FZ"
+                }
+            ],
+            "permission_overrides": [],
+            "last_login_at": "2026-12-13T11:43:56+00:00",
+            "locked_until": null,
+            "created_at": "2026-12-13T11:37:01+00:00"
+        }
+    ],
+    "meta": {
+        "roles": [
+            {
+                "id": 1,
+                "key": "owner",
+                "name": "Owner",
+                "name_ar": "المالك",
+                "is_system": true
+            },
+            {
+                "id": 2,
+                "key": "manager",
+                "name": "Manager",
+                "name_ar": "مدير",
+                "is_system": true
+            },
+            {
+                "id": 3,
+                "key": "accountant",
+                "name": "Accountant",
+                "name_ar": "محاسب",
+                "is_system": true
+            },
+            {
+                "id": 4,
+                "key": "sales_viewer",
+                "name": "Sales viewer",
+                "name_ar": "مشاهد المبيعات",
+                "is_system": true
+            },
+            {
+                "id": 5,
+                "key": "inventory_viewer",
+                "name": "Inventory viewer",
+                "name_ar": "مشاهد المخزون",
+                "is_system": true
+            }
+        ],
+        "companies": [
+            {
+                "id": 1,
+                "name": "Premier Care Medical Supplies",
+                "display_name_override": null
+            },
+            {
+                "id": 2,
+                "name": "Premier Vital Trading FZ",
+                "display_name_override": null
+            }
+        ]
+    }
+}

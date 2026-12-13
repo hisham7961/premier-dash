@@ -3,11 +3,11 @@
         "revenue": {
             "net_invoiced_sales": {
                 "state": "ok",
-                "value": "549858.808",
+                "value": "531032.847",
                 "currency": "KWD",
                 "decimals": 3,
                 "meta": {
-                    "records": 39,
+                    "records": 40,
                     "currencies": [
                         "KWD",
                         "AED"
@@ -16,11 +16,11 @@
             },
             "credit_notes": {
                 "state": "ok",
-                "value": "8481.793",
+                "value": "27307.754",
                 "currency": "KWD",
                 "decimals": 3,
                 "meta": {
-                    "records": 1,
+                    "records": 2,
                     "currencies": [
                         "AED"
                     ]
@@ -28,14 +28,14 @@
             },
             "ledger_revenue": {
                 "state": "ok",
-                "value": "549858.808",
+                "value": "531032.847",
                 "currency": "KWD",
                 "decimals": 3,
                 "meta": {
-                    "records": 129,
+                    "records": 130,
                     "currencies": [
-                        "AED",
-                        "KWD"
+                        "KWD",
+                        "AED"
                     ]
                 }
             }
@@ -56,24 +56,24 @@
             },
             "gross_profit": {
                 "state": "ok",
-                "value": "381563.621",
+                "value": "362737.660",
                 "currency": "KWD",
                 "decimals": 3,
                 "meta": {
-                    "revenue": "549858.808",
+                    "revenue": "531032.847",
                     "cost_of_sales": "168295.186"
                 }
             },
             "gross_margin_percent": {
                 "state": "ok",
-                "value": "69.39",
+                "value": "68.31",
                 "meta": {
                     "unit": "percent"
                 }
             },
             "operating_expenses": {
                 "state": "ok",
-                "value": "93639.534",
+                "value": "83408.873",
                 "currency": "KWD",
                 "decimals": 3,
                 "meta": {
@@ -86,23 +86,23 @@
             },
             "net_profit": {
                 "state": "ok",
-                "value": "287924.087",
+                "value": "279328.788",
                 "currency": "KWD",
                 "decimals": 3,
                 "meta": {
-                    "gross_profit": "381563.621",
-                    "operating_expenses": "93639.534"
+                    "gross_profit": "362737.660",
+                    "operating_expenses": "83408.873"
                 }
             }
         },
         "cash": {
             "collections": {
                 "state": "ok",
-                "value": "361590.698",
+                "value": "359473.156",
                 "currency": "KWD",
                 "decimals": 3,
                 "meta": {
-                    "records": 27,
+                    "records": 25,
                     "currencies": [
                         "AED",
                         "KWD"
@@ -111,14 +111,14 @@
             },
             "cash_position": {
                 "state": "ok",
-                "value": "2936455.238",
+                "value": "2173429.920",
                 "currency": "KWD",
                 "decimals": 3,
                 "meta": {
-                    "records": 1091,
+                    "records": 1097,
                     "currencies": [
-                        "AED",
-                        "KWD"
+                        "KWD",
+                        "AED"
                     ]
                 }
             }
@@ -126,7 +126,7 @@
         "working_capital": {
             "receivables": {
                 "state": "ok",
-                "value": "3800264.165",
+                "value": "3787808.220",
                 "currency": "KWD",
                 "decimals": 3,
                 "meta": {
@@ -139,38 +139,38 @@
             },
             "payables": {
                 "state": "ok",
-                "value": "4221075.859",
+                "value": "4256661.536",
                 "currency": "KWD",
                 "decimals": 3,
                 "meta": {
-                    "records": 217,
+                    "records": 230,
                     "currencies": [
-                        "KWD",
-                        "AED"
+                        "AED",
+                        "KWD"
                     ]
                 }
             },
             "receivables_ageing": {
                 "current": {
                     "state": "ok",
-                    "value": "696857.708",
+                    "value": "448540.315",
                     "currency": "KWD",
                     "decimals": 3,
                     "meta": {
                         "records": 43,
                         "currencies": [
-                            "KWD",
-                            "AED"
+                            "AED",
+                            "KWD"
                         ]
                     }
                 },
                 "overdue_1_30": {
                     "state": "ok",
-                    "value": "76168.043",
+                    "value": "217952.892",
                     "currency": "KWD",
                     "decimals": 3,
                     "meta": {
-                        "records": 60,
+                        "records": 59,
                         "currencies": [
                             "AED",
                             "KWD"
@@ -179,7 +179,20 @@
                 },
                 "overdue_31_60": {
                     "state": "ok",
-                    "value": "131638.888",
+                    "value": "258440.463",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "meta": {
+                        "records": 76,
+                        "currencies": [
+                            "AED",
+                            "KWD"
+                        ]
+                    }
+                },
+                "overdue_61_90": {
+                    "state": "ok",
+                    "value": "167211.376",
                     "currency": "KWD",
                     "decimals": 3,
                     "meta": {
@@ -190,35 +203,22 @@
                         ]
                     }
                 },
-                "overdue_61_90": {
+                "overdue_90_plus": {
                     "state": "ok",
-                    "value": "181668.286",
+                    "value": "2695663.174",
                     "currency": "KWD",
                     "decimals": 3,
                     "meta": {
-                        "records": 78,
+                        "records": 1379,
                         "currencies": [
                             "AED",
                             "KWD"
                         ]
                     }
                 },
-                "overdue_90_plus": {
-                    "state": "ok",
-                    "value": "2713931.242",
-                    "currency": "KWD",
-                    "decimals": 3,
-                    "meta": {
-                        "records": 1376,
-                        "currencies": [
-                            "KWD",
-                            "AED"
-                        ]
-                    }
-                },
                 "total": {
                     "state": "ok",
-                    "value": "3800264.167",
+                    "value": "3787808.220",
                     "currency": "KWD",
                     "decimals": 3,
                     "meta": {
@@ -231,11 +231,11 @@
             "net_invoiced_sales": {
                 "current": {
                     "state": "ok",
-                    "value": "549858.808",
+                    "value": "531032.847",
                     "currency": "KWD",
                     "decimals": 3,
                     "meta": {
-                        "records": 39,
+                        "records": 40,
                         "currencies": [
                             "KWD",
                             "AED"
@@ -244,11 +244,11 @@
                 },
                 "previous": {
                     "state": "ok",
-                    "value": "459224.553",
+                    "value": "436214.973",
                     "currency": "KWD",
                     "decimals": 3,
                     "meta": {
-                        "records": 36,
+                        "records": 35,
                         "currencies": [
                             "KWD",
                             "AED"
@@ -257,13 +257,13 @@
                 },
                 "change": {
                     "state": "ok",
-                    "value": "90634.255",
+                    "value": "94817.874",
                     "currency": "KWD",
                     "decimals": 3
                 },
                 "percent": {
                     "state": "ok",
-                    "value": "19.74",
+                    "value": "21.74",
                     "meta": {
                         "unit": "percent",
                         "direction": "up"
@@ -273,33 +273,33 @@
             "net_profit": {
                 "current": {
                     "state": "ok",
-                    "value": "287924.087",
+                    "value": "279328.788",
                     "currency": "KWD",
                     "decimals": 3,
                     "meta": {
-                        "gross_profit": "381563.621",
-                        "operating_expenses": "93639.534"
+                        "gross_profit": "362737.660",
+                        "operating_expenses": "83408.873"
                     }
                 },
                 "previous": {
                     "state": "ok",
-                    "value": "203310.388",
+                    "value": "192687.479",
                     "currency": "KWD",
                     "decimals": 3,
                     "meta": {
-                        "gross_profit": "267798.228",
-                        "operating_expenses": "64487.840"
+                        "gross_profit": "257453.802",
+                        "operating_expenses": "64766.323"
                     }
                 },
                 "change": {
                     "state": "ok",
-                    "value": "84613.699",
+                    "value": "86641.309",
                     "currency": "KWD",
                     "decimals": 3
                 },
                 "percent": {
                     "state": "ok",
-                    "value": "41.62",
+                    "value": "44.96",
                     "meta": {
                         "unit": "percent",
                         "direction": "up"
@@ -322,40 +322,15 @@
             "reporting_currency": "KWD",
             "tax_basis": "excluding_tax",
             "freshness": {
-                "state": "stale",
-                "data_as_of": "2026-12-13T12:01:19+00:00",
-                "age_seconds": 3008,
-                "next_sync_in_seconds": 0,
+                "state": "fresh",
+                "data_as_of": "2026-12-13T18:06:14+00:00",
+                "age_seconds": 23,
+                "next_sync_in_seconds": 36,
                 "demo": true,
-                "stale_models": [
-                    "partners",
-                    "products",
-                    "warehouses",
-                    "locations",
-                    "lots",
-                    "sales_orders",
-                    "sales_order_lines",
-                    "purchase_orders",
-                    "purchase_order_lines",
-                    "invoices",
-                    "accounting_entries",
-                    "ledger_lines",
-                    "invoice_items",
-                    "payments",
-                    "reconciliations",
-                    "shipments",
-                    "stock_moves",
-                    "quants",
-                    "companies",
-                    "currencies",
-                    "currency_rates",
-                    "accounts",
-                    "journals",
-                    "product_categories"
-                ],
+                "stale_models": [],
                 "failing_models": []
             },
-            "generated_at": "2026-12-13T12:51:27+00:00"
+            "generated_at": "2026-12-13T18:06:37+00:00"
         }
     }
 }

@@ -7,6 +7,11 @@
  *
  * Arabic is the default. A missing key falls back to English and then to the key itself, so a
  * gap shows up as an obviously wrong label rather than an empty box.
+ *
+ * Counted nouns go through `tn`. English has two plural forms and Arabic six, so a single
+ * template cannot serve both — written as one string the page reads "1 orders" in English and
+ * "1 شركات" in Arabic, which is the kind of thing an owner notices before they notice anything
+ * else on the screen.
  */
 
 import { reactive, computed } from 'vue';
@@ -40,6 +45,31 @@ export function t(key, values = {}, fallback = null) {
     return interpolate(found, values);
 }
 
+const plurals = {};
+
+/**
+ * A counted noun, in the plural form the language actually uses.
+ *
+ * The dictionary entry is an object keyed by CLDR plural category — `one`/`other` is enough
+ * for English, while Arabic uses `zero`, `one`, `two`, `few`, `many` and `other`. Any category
+ * the dictionary leaves out falls back to `other`, so a translator need only write the forms
+ * their language distinguishes. Intl.PluralRules does the selecting; it is in every browser
+ * this app supports, so no library is needed for it.
+ */
+export function tn(key, count, values = {}) {
+    const rules = (plurals[state.locale] ??= new Intl.PluralRules(state.locale));
+    const number = Number.isFinite(count) ? count : 0;
+
+    const forms = lookup(dictionaries[state.locale], key) ?? lookup(dictionaries.en, key);
+    if (forms === null || typeof forms !== 'object') {
+        // Not written as a counted noun: fall back to the plain lookup rather than the key.
+        return t(key, { n: number, ...values });
+    }
+
+    const form = forms[rules.select(number)] ?? forms.other ?? Object.values(forms)[0];
+    return interpolate(form, { n: number, ...values });
+}
+
 export function setLocale(locale) {
     if (!dictionaries[locale]) return;
     state.locale = locale;
@@ -59,12 +89,13 @@ export const direction = computed(() => (state.locale === 'ar' ? 'rtl' : 'ltr'))
 export const i18nPlugin = {
     install(app) {
         app.config.globalProperties.$t = t;
+        app.config.globalProperties.$tn = tn;
         app.config.globalProperties.$locale = locale;
-        app.provide('i18n', { t, locale, direction, setLocale });
+        app.provide('i18n', { t, tn, locale, direction, setLocale });
     },
 };
 
 /** Composition-API access. */
 export function useI18n() {
-    return { t, locale, direction, setLocale };
+    return { t, tn, locale, direction, setLocale };
 }

@@ -33,7 +33,7 @@ import { formatDate } from '../../lib/format.js';
 import { ApiError } from '../../api/client.js';
 
 const ui = useUiStore();
-const { t, locale } = useI18n();
+const { t, tn, locale } = useI18n();
 
 /* There is one connection per deployment; the API addresses it by id and 1 is the one the
    installer creates. If that ever changes, this is the single place to change. */
@@ -194,7 +194,7 @@ onMounted(async () => {
                         :tone="connection.is_demo ? 'warning' : 'positive'"
                         :label="connection.is_demo ? t('admin.odoo.providerMock') : t('admin.odoo.providerJson2')"
                     />
-                    <StatusChip :tone="HEALTH_TONES[health?.state] ?? 'neutral'" :label="health?.state ?? '—'" />
+                    <StatusChip :tone="HEALTH_TONES[health?.state] ?? 'neutral'" :label="health?.state ? t(`admin.odoo.health.${health.state}`, {}, health.state) : '—'" />
                     <StatusChip
                         v-if="connection.read_only_verified_at"
                         tone="positive"
@@ -217,10 +217,10 @@ onMounted(async () => {
                     <UiField :label="t('admin.odoo.database')" :error="settingsErrors.database_name">
                         <UiInput v-model="settings.database_name" />
                     </UiField>
-                    <UiField label="timeout (s)" :error="settingsErrors.timeout_seconds">
+                    <UiField :label="t('admin.odoo.timeout')" :error="settingsErrors.timeout_seconds">
                         <UiInput v-model="settings.timeout_seconds" inputmode="numeric" numeric />
                     </UiField>
-                    <UiField label="page size" :error="settingsErrors.page_size">
+                    <UiField :label="t('admin.odoo.pageSize')" :error="settingsErrors.page_size">
                         <UiInput v-model="settings.page_size" inputmode="numeric" numeric />
                     </UiField>
                     <div class="form__submit">
@@ -241,7 +241,7 @@ onMounted(async () => {
                         />
                         <StatusChip v-else tone="warning" :label="t('admin.odoo.keyMissing')" />
                         <p v-if="key?.installed && key.expires_at" class="t-body-sm muted num">
-                            {{ t('admin.odoo.keyExpires', { date: formatDate(key.expires_at, locale), days: key.days_remaining }) }}
+                            {{ tn('admin.odoo.keyExpires', key.days_remaining, { date: formatDate(key.expires_at, locale), days: key.days_remaining }) }}
                         </p>
                     </div>
 

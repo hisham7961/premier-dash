@@ -1,1 +1,162 @@
-{"data":[{"type":"daily_summary","name":"Daily summary","name_ar":"الملخص اليومي","configurable":true,"thresholds":[],"description":"Yesterday's figures, once each morning.","rule":null},{"type":"large_order","name":"Large order confirmed","name_ar":"طلب كبير مؤكد","configurable":true,"thresholds":["threshold_amount","threshold_currency"],"description":"A sales order above the amount you set.","rule":null},{"type":"large_payment","name":"Large payment received","name_ar":"دفعة كبيرة مستلمة","configurable":true,"thresholds":["threshold_amount","threshold_currency"],"description":"Money in, above the amount you set.","rule":null},{"type":"overdue_invoice","name":"Invoice overdue","name_ar":"فاتورة متأخرة","configurable":true,"thresholds":["threshold_amount","threshold_currency","threshold_days"],"description":"A customer invoice past its due date by the number of days you set.","rule":null},{"type":"low_stock","name":"Stock running low","name_ar":"انخفاض المخزون","configurable":true,"thresholds":["threshold_qty"],"description":"A product has fallen to or below its low-stock rule.","rule":null},{"type":"expiring_stock","name":"Stock expiring","name_ar":"مخزون قارب على الانتهاء","configurable":true,"thresholds":["threshold_days"],"description":"A lot reaches its expiry date within the number of days you set.","rule":null},{"type":"target_reached","name":"Target reached","name_ar":"تحقق الهدف","configurable":true,"thresholds":[],"description":"A sales target has been met.","rule":null},{"type":"target_at_risk","name":"Target behind pace","name_ar":"الهدف متأخر عن المسار","configurable":true,"thresholds":[],"description":"A target is behind where an even run-rate would put it, with the period more than half gone.","rule":null},{"type":"sync_failing","name":"Synchronisation failing","name_ar":"فشل المزامنة","configurable":false,"thresholds":[],"description":"Data has stopped arriving from Odoo. Figures on the dashboard are no longer current.","rule":null},{"type":"odoo_key_expiring","name":"Odoo API key expiring","name_ar":"مفتاح أودو على وشك الانتهاء","configurable":false,"thresholds":[],"description":"The key has 30, 14, 7 or 1 day left. When it lapses, every figure stops updating.","rule":null},{"type":"odoo_key_expired","name":"Odoo API key expired","name_ar":"انتهت صلاحية مفتاح أودو","configurable":false,"thresholds":[],"description":"The key has lapsed and nothing is being read from Odoo.","rule":null},{"type":"security_event","name":"Security event","name_ar":"حدث أمني","configurable":false,"thresholds":[],"description":"A sign-in from a new device, a locked account, or a change to who can see what.","rule":null}]}
+{
+    "data": [
+        {
+            "type": "daily_summary",
+            "name": "Daily summary",
+            "name_ar": "الملخص اليومي",
+            "description": "Yesterday's figures, once each morning.",
+            "configurable": true,
+            "thresholds": [],
+            "rule": null,
+            "enabled": false
+        },
+        {
+            "type": "large_order",
+            "name": "Large order confirmed",
+            "name_ar": "طلب كبير مؤكد",
+            "description": "A sales order above the amount you set.",
+            "configurable": true,
+            "thresholds": [
+                "threshold_amount",
+                "threshold_currency"
+            ],
+            "rule": {
+                "id": 1,
+                "type": "large_order",
+                "company_id": null,
+                "enabled": true,
+                "channels": [
+                    "in_app",
+                    "push"
+                ],
+                "threshold_amount": "5000.000000",
+                "threshold_currency": "KWD",
+                "threshold_qty": null,
+                "threshold_days": null,
+                "quiet_hours_start": "22:00:00",
+                "quiet_hours_end": "07:00:00",
+                "max_per_day": 10
+            },
+            "enabled": true
+        },
+        {
+            "type": "large_payment",
+            "name": "Large payment received",
+            "name_ar": "دفعة كبيرة مستلمة",
+            "description": "Money in, above the amount you set.",
+            "configurable": true,
+            "thresholds": [
+                "threshold_amount",
+                "threshold_currency"
+            ],
+            "rule": null,
+            "enabled": false
+        },
+        {
+            "type": "overdue_invoice",
+            "name": "Invoice overdue",
+            "name_ar": "فاتورة متأخرة",
+            "description": "A customer invoice past its due date by the number of days you set.",
+            "configurable": true,
+            "thresholds": [
+                "threshold_amount",
+                "threshold_currency",
+                "threshold_days"
+            ],
+            "rule": null,
+            "enabled": false
+        },
+        {
+            "type": "low_stock",
+            "name": "Stock running low",
+            "name_ar": "انخفاض المخزون",
+            "description": "A product has fallen to or below its low-stock rule.",
+            "configurable": true,
+            "thresholds": [
+                "threshold_qty"
+            ],
+            "rule": null,
+            "enabled": false
+        },
+        {
+            "type": "expiring_stock",
+            "name": "Stock expiring",
+            "name_ar": "مخزون قارب على الانتهاء",
+            "description": "A lot reaches its expiry date within the number of days you set.",
+            "configurable": true,
+            "thresholds": [
+                "threshold_days"
+            ],
+            "rule": null,
+            "enabled": false
+        },
+        {
+            "type": "target_reached",
+            "name": "Target reached",
+            "name_ar": "تحقق الهدف",
+            "description": "A sales target has been met.",
+            "configurable": true,
+            "thresholds": [],
+            "rule": null,
+            "enabled": false
+        },
+        {
+            "type": "target_at_risk",
+            "name": "Target behind pace",
+            "name_ar": "الهدف متأخر عن المسار",
+            "description": "A target is behind where an even run-rate would put it, with the period more than half gone.",
+            "configurable": true,
+            "thresholds": [],
+            "rule": null,
+            "enabled": false
+        },
+        {
+            "type": "sync_failing",
+            "name": "Synchronisation failing",
+            "name_ar": "فشل المزامنة",
+            "description": "Data has stopped arriving from Odoo. Figures on the dashboard are no longer current.",
+            "configurable": false,
+            "thresholds": [],
+            "rule": null,
+            "enabled": true
+        },
+        {
+            "type": "odoo_key_expiring",
+            "name": "Odoo API key expiring",
+            "name_ar": "مفتاح أودو على وشك الانتهاء",
+            "description": "The key has 30, 14, 7 or 1 day left. When it lapses, every figure stops updating.",
+            "configurable": false,
+            "thresholds": [],
+            "rule": null,
+            "enabled": true
+        },
+        {
+            "type": "odoo_key_expired",
+            "name": "Odoo API key expired",
+            "name_ar": "انتهت صلاحية مفتاح أودو",
+            "description": "The key has lapsed and nothing is being read from Odoo.",
+            "configurable": false,
+            "thresholds": [],
+            "rule": null,
+            "enabled": true
+        },
+        {
+            "type": "security_event",
+            "name": "Security event",
+            "name_ar": "حدث أمني",
+            "description": "A sign-in from a new device, a locked account, or a change to who can see what.",
+            "configurable": false,
+            "thresholds": [],
+            "rule": null,
+            "enabled": true
+        }
+    ],
+    "meta": {
+        "default_quiet_hours": {
+            "start": "22:00",
+            "end": "07:00"
+        },
+        "push_available": false,
+        "note": "Alerts that warn about the platform itself cannot be switched off. Everything else can."
+    }
+}

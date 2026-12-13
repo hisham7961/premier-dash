@@ -164,7 +164,7 @@ onMounted(load);
                     {{ locale === 'ar' ? row.role?.name_ar : row.role?.name }}
                 </template>
                 <template #cell-companies="{ row }">
-                    {{ row.companies.map((c) => c.name).join('، ') }}
+                    <bdi>{{ row.companies.map((c) => c.name).join('، ') }}</bdi>
                 </template>
                 <template #cell-status="{ row }">
                     <StatusChip v-if="row.is_deactivated" tone="neutral" :label="t('admin.users.remove')" />

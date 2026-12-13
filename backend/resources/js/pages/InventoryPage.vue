@@ -28,7 +28,7 @@ import { formatNumber, formatDate } from '../lib/format.js';
 
 const filters = useFilterStore();
 const auth = useAuthStore();
-const { t, locale } = useI18n();
+const { t, tn, locale } = useI18n();
 
 const filterOpen = ref(false);
 const { data, state, load, blocked } = useResource((signal) => analytics.inventory(filters.query, signal));
@@ -37,6 +37,14 @@ const payload = computed(() => data.value?.data ?? null);
 const meta = computed(() => payload.value?.meta ?? null);
 const attention = computed(() => payload.value?.attention ?? {});
 const unconfigured = computed(() => attention.value.thresholds_not_set ?? null);
+
+// Two counts, two nouns to agree with: the sentence is built from a pluralised half each.
+const thresholdsBody = computed(() => {
+    const row = unconfigured.value;
+    if (!row) return '';
+
+    return `${tn('inventory.thresholdsNotSetBody', row.count, { n: row.count })} ${tn('inventory.thresholdsCoveredBody', row.covered, { covered: row.covered })}`;
+});
 
 function expiryTone(days) {
     if (days < 0) return 'danger';
@@ -74,7 +82,7 @@ watch(() => filters.query, () => load(), { deep: true });
                 tone="warning"
                 icon="?"
                 :title="t('inventory.thresholdsNotSet')"
-                :body="t('inventory.thresholdsNotSetBody', { n: unconfigured.count, covered: unconfigured.covered })"
+                :body="thresholdsBody"
             >
                 <template #actions>
                     <UiButton v-if="auth.can('inventory.manage_thresholds')" size="sm" @click="$router.push('/admin/thresholds')">
@@ -88,7 +96,7 @@ watch(() => filters.query, () => load(), { deep: true });
                     <ul v-if="(attention.low_stock ?? []).length" class="rows">
                         <li v-for="row in attention.low_stock" :key="`${row.product_id}-${row.company_id}`" class="row">
                             <span class="row__main">
-                                <span class="row__name">{{ row.name }}</span>
+                                <span class="row__name" dir="auto">{{ row.name }}</span>
                                 <span class="row__meta mono">{{ row.sku }}</span>
                             </span>
                             <span class="row__numbers">
@@ -128,7 +136,7 @@ watch(() => filters.query, () => load(), { deep: true });
                 <ul class="rows">
                     <li v-for="row in unconfigured.products" :key="`${row.product_id}-${row.company_id}`" class="row">
                         <span class="row__main">
-                            <span class="row__name">{{ row.name }}</span>
+                            <span class="row__name" dir="auto">{{ row.name }}</span>
                             <span class="row__meta mono">{{ row.sku }}</span>
                         </span>
                         <span class="num row__qty">{{ formatNumber(row.quantity, { locale }) }}</span>

@@ -1,11 +1,11 @@
 {
     "data": [
         {
-            "id": 1550,
-            "number": "P0200113",
+            "id": 2480,
+            "number": "P0200111",
             "company_id": 2,
             "supplier": {
-                "partner_id": 567,
+                "partner_id": 2939,
                 "partner_odoo_id": 1115,
                 "name": "Pearl Bay Manufacturing"
             },
@@ -23,14 +23,14 @@
             "amount_total_company": "",
             "buyer": "Procurement",
             "supplier_reference": null,
-            "synced_at": "2026-12-13T12:01:22+00:00"
+            "synced_at": "2026-12-13T18:06:16+00:00"
         },
         {
-            "id": 1549,
+            "id": 2479,
             "number": "P0100173",
             "company_id": 1,
             "supplier": {
-                "partner_id": 551,
+                "partner_id": 2923,
                 "partner_odoo_id": 1065,
                 "name": "Medora Labs"
             },
@@ -48,14 +48,14 @@
             "amount_total_company": "",
             "buyer": "Procurement",
             "supplier_reference": null,
-            "synced_at": "2026-12-13T12:01:22+00:00"
+            "synced_at": "2026-12-13T18:06:16+00:00"
         },
         {
-            "id": 1548,
+            "id": 2478,
             "number": "P0100179",
             "company_id": 1,
             "supplier": {
-                "partner_id": 500,
+                "partner_id": 2872,
                 "partner_odoo_id": 1056,
                 "name": "AlNahda Labs"
             },
@@ -73,14 +73,14 @@
             "amount_total_company": "",
             "buyer": "Procurement",
             "supplier_reference": null,
-            "synced_at": "2026-12-13T12:01:22+00:00"
+            "synced_at": "2026-12-13T18:06:16+00:00"
         },
         {
-            "id": 1547,
+            "id": 2477,
             "number": "P0100055",
             "company_id": 1,
             "supplier": {
-                "partner_id": 552,
+                "partner_id": 2924,
                 "partner_odoo_id": 1059,
                 "name": "Sawa Labs"
             },
@@ -98,14 +98,14 @@
             "amount_total_company": "",
             "buyer": "Procurement",
             "supplier_reference": "SO-2752",
-            "synced_at": "2026-12-13T12:01:22+00:00"
+            "synced_at": "2026-12-13T18:06:16+00:00"
         },
         {
-            "id": 1546,
-            "number": "P0200119",
+            "id": 2476,
+            "number": "P0200117",
             "company_id": 2,
             "supplier": {
-                "partner_id": 578,
+                "partner_id": 2950,
                 "partner_odoo_id": 1118,
                 "name": "Delta Care Imports"
             },
@@ -123,14 +123,14 @@
             "amount_total_company": "",
             "buyer": "Procurement",
             "supplier_reference": null,
-            "synced_at": "2026-12-13T12:01:22+00:00"
+            "synced_at": "2026-12-13T18:06:16+00:00"
         },
         {
-            "id": 1545,
+            "id": 2475,
             "number": "P0100140",
             "company_id": 1,
             "supplier": {
-                "partner_id": 607,
+                "partner_id": 2979,
                 "partner_odoo_id": 1063,
                 "name": "AlNahda Supplies"
             },
@@ -148,39 +148,14 @@
             "amount_total_company": "",
             "buyer": "Procurement",
             "supplier_reference": null,
-            "synced_at": "2026-12-13T12:01:22+00:00"
+            "synced_at": "2026-12-13T18:06:16+00:00"
         },
         {
-            "id": 1544,
-            "number": "P0200019",
-            "company_id": 2,
-            "supplier": {
-                "partner_id": 605,
-                "partner_odoo_id": 1117,
-                "name": "AlNahda Supplies"
-            },
-            "date_order": "2026-12-04T16:00:00+00:00",
-            "approved_at": "2026-12-05T16:00:00+00:00",
-            "expected_date": "2026-12-24T16:00:00+00:00",
-            "state": "purchase",
-            "receipt_status": "partial",
-            "invoice_status": "to invoice",
-            "currency": "USD",
-            "amount_untaxed": "492835.000000",
-            "amount_tax": "24641.750000",
-            "amount_total": "517476.750000",
-            "company_currency": "AED",
-            "amount_total_company": "",
-            "buyer": "Procurement",
-            "supplier_reference": null,
-            "synced_at": "2026-12-13T12:01:22+00:00"
-        },
-        {
-            "id": 1543,
+            "id": 2474,
             "number": "P0100141",
             "company_id": 1,
             "supplier": {
-                "partner_id": 530,
+                "partner_id": 2902,
                 "partner_odoo_id": 1061,
                 "name": "Medora Imports"
             },
@@ -198,14 +173,14 @@
             "amount_total_company": "",
             "buyer": "Procurement",
             "supplier_reference": null,
-            "synced_at": "2026-12-13T12:01:22+00:00"
+            "synced_at": "2026-12-13T18:06:16+00:00"
         },
         {
-            "id": 1542,
+            "id": 2473,
             "number": "P0100174",
             "company_id": 1,
             "supplier": {
-                "partner_id": 551,
+                "partner_id": 2923,
                 "partner_odoo_id": 1065,
                 "name": "Medora Labs"
             },
@@ -223,39 +198,39 @@
             "amount_total_company": "",
             "buyer": "Procurement",
             "supplier_reference": null,
-            "synced_at": "2026-12-13T12:01:22+00:00"
+            "synced_at": "2026-12-13T18:06:16+00:00"
         },
         {
-            "id": 1541,
-            "number": "P0200028",
+            "id": 2472,
+            "number": "P0200030",
             "company_id": 2,
             "supplier": {
-                "partner_id": 555,
-                "partner_odoo_id": 1119,
-                "name": "Khaleej Logistics"
+                "partner_id": 2939,
+                "partner_odoo_id": 1115,
+                "name": "Pearl Bay Manufacturing"
             },
-            "date_order": "2026-11-19T09:00:00+00:00",
-            "approved_at": "2026-11-20T09:00:00+00:00",
-            "expected_date": "2026-11-28T09:00:00+00:00",
+            "date_order": "2026-11-18T13:00:00+00:00",
+            "approved_at": "2026-11-19T13:00:00+00:00",
+            "expected_date": "2026-12-27T13:00:00+00:00",
             "state": "purchase",
-            "receipt_status": "partial",
-            "invoice_status": "to invoice",
+            "receipt_status": "full",
+            "invoice_status": "invoiced",
             "currency": "AED",
-            "amount_untaxed": "1786690.260000",
-            "amount_tax": "89334.510000",
-            "amount_total": "1876024.770000",
+            "amount_untaxed": "1123166.800000",
+            "amount_tax": "56158.340000",
+            "amount_total": "1179325.140000",
             "company_currency": "AED",
             "amount_total_company": "",
             "buyer": "Procurement",
             "supplier_reference": null,
-            "synced_at": "2026-12-13T12:01:22+00:00"
+            "synced_at": "2026-12-13T18:06:16+00:00"
         },
         {
-            "id": 1540,
+            "id": 2471,
             "number": "P0100021",
             "company_id": 1,
             "supplier": {
-                "partner_id": 530,
+                "partner_id": 2902,
                 "partner_odoo_id": 1061,
                 "name": "Medora Imports"
             },
@@ -273,14 +248,14 @@
             "amount_total_company": "",
             "buyer": "Procurement",
             "supplier_reference": "SO-1276",
-            "synced_at": "2026-12-13T12:01:22+00:00"
+            "synced_at": "2026-12-13T18:06:16+00:00"
         },
         {
-            "id": 1539,
-            "number": "P0200060",
+            "id": 2470,
+            "number": "P0200058",
             "company_id": 2,
             "supplier": {
-                "partner_id": 605,
+                "partner_id": 2977,
                 "partner_odoo_id": 1117,
                 "name": "AlNahda Supplies"
             },
@@ -298,91 +273,16 @@
             "amount_total_company": "",
             "buyer": "Procurement",
             "supplier_reference": null,
-            "synced_at": "2026-12-13T12:01:22+00:00"
-        },
-        {
-            "id": 1537,
-            "number": "P0200066",
-            "company_id": 2,
-            "supplier": {
-                "partner_id": 516,
-                "partner_odoo_id": 1116,
-                "name": "NordMed Logistics"
-            },
-            "date_order": "2026-11-13T17:00:00+00:00",
-            "approved_at": "2026-11-14T17:00:00+00:00",
-            "expected_date": "2026-11-23T17:00:00+00:00",
-            "state": "purchase",
-            "receipt_status": "pending",
-            "invoice_status": "invoiced",
-            "currency": "AED",
-            "amount_untaxed": "1615887.450000",
-            "amount_tax": "80794.380000",
-            "amount_total": "1696681.830000",
-            "company_currency": "AED",
-            "amount_total_company": "",
-            "buyer": "Procurement",
-            "supplier_reference": null,
-            "synced_at": "2026-12-13T12:01:22+00:00"
-        },
-        {
-            "id": 1536,
-            "number": "P0100067",
-            "company_id": 1,
-            "supplier": {
-                "partner_id": 535,
-                "partner_odoo_id": 1060,
-                "name": "Zenith Logistics"
-            },
-            "date_order": "2026-11-10T13:00:00+00:00",
-            "approved_at": "2026-11-11T13:00:00+00:00",
-            "expected_date": "2026-12-07T13:00:00+00:00",
-            "state": "purchase",
-            "receipt_status": "full",
-            "invoice_status": "to invoice",
-            "currency": "KWD",
-            "amount_untaxed": "26102.022000",
-            "amount_tax": "1305.102000",
-            "amount_total": "27407.124000",
-            "company_currency": "KWD",
-            "amount_total_company": "",
-            "buyer": "Procurement",
-            "supplier_reference": "SO-5245",
-            "synced_at": "2026-12-13T12:01:22+00:00"
-        },
-        {
-            "id": 1535,
-            "number": "P0200021",
-            "company_id": 2,
-            "supplier": {
-                "partner_id": 578,
-                "partner_odoo_id": 1118,
-                "name": "Delta Care Imports"
-            },
-            "date_order": "2026-11-07T10:00:00+00:00",
-            "approved_at": "2026-11-08T10:00:00+00:00",
-            "expected_date": "2026-11-22T10:00:00+00:00",
-            "state": "purchase",
-            "receipt_status": "pending",
-            "invoice_status": "to invoice",
-            "currency": "AED",
-            "amount_untaxed": "176652.130000",
-            "amount_tax": "8832.610000",
-            "amount_total": "185484.740000",
-            "company_currency": "AED",
-            "amount_total_company": "",
-            "buyer": "Procurement",
-            "supplier_reference": "SO-2377",
-            "synced_at": "2026-12-13T12:01:22+00:00"
+            "synced_at": "2026-12-13T18:06:16+00:00"
         }
     ],
     "meta": {
-        "total": 280,
+        "total": 11,
         "per_page": 15,
         "current_page": 1,
-        "last_page": 19,
+        "last_page": 1,
         "from": 1,
-        "to": 15,
+        "to": 11,
         "sort": "date",
         "direction": "desc",
         "sortable": [

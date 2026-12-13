@@ -18,7 +18,7 @@ const props = defineProps({
 });
 defineEmits(['edit']);
 
-const { t, locale } = useI18n();
+const { t, tn, locale } = useI18n();
 
 const hasTarget = computed(() => isAvailable(props.target?.target));
 const percent = computed(() => props.target?.percent?.value ?? '0');
@@ -44,7 +44,7 @@ const paceText = computed(() => {
 const periodLabel = computed(() => {
     const period = props.target?.period;
     if (!period) return null;
-    return t('targets.daysElapsed', { elapsed: period.days_elapsed, total: period.days_total });
+    return tn('targets.daysElapsed', period.days_total, { elapsed: period.days_elapsed, total: period.days_total });
 });
 </script>
 

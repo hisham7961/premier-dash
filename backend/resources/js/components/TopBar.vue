@@ -78,7 +78,7 @@ async function signOut() {
             </button>
 
             <div v-if="menuOpen" class="menu" @click="menuOpen = false">
-                <p class="menu__name">{{ auth.user?.name }}</p>
+                <p class="menu__name" dir="auto">{{ auth.user?.name }}</p>
                 <p class="menu__role">{{ locale === 'ar' ? auth.user?.role?.name_ar : auth.user?.role?.name }}</p>
                 <router-link to="/settings" class="menu__item">{{ t('nav.settings') }}</router-link>
                 <button type="button" class="menu__item menu__item--danger" @click="signOut">{{ t('app.signOut') }}</button>

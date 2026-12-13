@@ -415,6 +415,7 @@ final class DemoDatasetGenerator
                 ];
 
                 $this->ids['product.'.$index] = $prodId;
+                $this->ids['product_name.'.$prodId] = $name;
                 $this->ids['product_price.'.$prodId] = (string) $listPrice;
                 $this->ids['product_cost.'.$prodId] = $hasCost ? (string) $cost : null;
                 $tmplId++;
@@ -626,8 +627,8 @@ final class DemoDatasetGenerator
                         'id' => $lineId++,
                         'order_id' => [$orderId, 'SO'],
                         'company_id' => [$companyId, "Company {$companyId}"],
-                        'product_id' => [$productId, 'Product'],
-                        'name' => 'Demo order line',
+                        'product_id' => [$productId, $this->productLabel($productId)],
+                        'name' => $this->productLabel($productId),
                         'product_uom_qty' => (string) $qty,
                         'qty_delivered' => $state === 'sale' ? (string) ($this->int(0, 100) < 85 ? $qty : $this->int(0, $qty)) : '0',
                         'qty_invoiced' => '0',
@@ -759,9 +760,16 @@ final class DemoDatasetGenerator
                         $revenueLines[] = $this->ledgerLine(
                             $mlId++, $invoiceMoveId, $invoiceName, 'out_invoice', $moveState, $companyId,
                             $salesAcc, 'income', 'income', $saleJournal, 'sale', $partnerId,
-                            $invDate, null, 'Product sales',
+                            $invDate, null, $tl['name'],
                             BigDecimal::zero(), $lineCompany, $lineUntaxedSrc->negated(), $currency, $base,
                             $tl['product_id'][0] ?? false,
+                            [
+                                'quantity' => $tl['product_uom_qty'],
+                                'price_unit' => $tl['price_unit'],
+                                'discount' => $tl['discount'],
+                                'price_subtotal' => $tl['price_subtotal'],
+                                'price_total' => $tl['price_total'],
+                            ],
                         );
                     }
 
@@ -1234,8 +1242,8 @@ final class DemoDatasetGenerator
                         'id' => $polId++,
                         'order_id' => [$poId, 'PO'],
                         'company_id' => [$companyId, "Company {$companyId}"],
-                        'product_id' => [$productId, 'Product'],
-                        'name' => 'Demo purchase line',
+                        'product_id' => [$productId, $this->productLabel($productId)],
+                        'name' => $this->productLabel($productId),
                         'product_qty' => (string) $qty,
                         'qty_received' => $state === 'purchase' ? (string) ($this->int(0, 100) < 80 ? $qty : $this->int(0, $qty)) : '0',
                         'qty_invoiced' => '0',
@@ -1470,6 +1478,15 @@ final class DemoDatasetGenerator
         string $currency,
         string $baseCurrency,
         int|false $productId,
+        /**
+         * The sale figures Odoo keeps on a product line of an invoice: quantity, unit price,
+         * discount and the line subtotal. Only product lines carry them; a receivable, tax or
+         * payable line of the same move has none, which is exactly how the mapper tells them
+         * apart. Keys are merged over the defaults below.
+         *
+         * @var array<string, string>
+         */
+        array $sale = [],
     ): array {
         $balance = $debit->minus($credit)->toScale(6, RoundingMode::HalfUp);
         $foreign = $currency !== $baseCurrency;
@@ -1485,7 +1502,7 @@ final class DemoDatasetGenerator
             'account_type' => $accountType,
             'journal_id' => [$journalId, $journalType],
             'partner_id' => $partnerId === false ? false : [$partnerId, $this->partnerLabel($partnerId)],
-            'product_id' => $productId === false ? false : [$productId, 'Product'],
+            'product_id' => $productId === false ? false : [$productId, $this->productLabel($productId)],
             'date' => $date->toDateString(),
             'date_maturity' => $maturity?->toDateString() ?? false,
             'name' => $label,
@@ -1501,6 +1518,12 @@ final class DemoDatasetGenerator
             'matching_number' => false,
             'reconciled' => false,
             'display_type' => false,
+            'quantity' => '0',
+            'price_unit' => '0',
+            'discount' => '0',
+            'price_subtotal' => '0',
+            'price_total' => '0',
+            ...$sale,
             'write_date' => $this->ts($date),
         ];
     }
@@ -1540,7 +1563,7 @@ final class DemoDatasetGenerator
                         $lots[] = [
                             'id' => $lotId,
                             'name' => 'LOT-'.$this->int(100000, 999999),
-                            'product_id' => [$productId, 'Product'],
+                            'product_id' => [$productId, $this->productLabel($productId)],
                             'company_id' => [$companyId, "Company {$companyId}"],
                             'expiration_date' => $this->ts($expiry),
                             'removal_date' => $this->ts($expiry->subDays(15)),
@@ -1555,7 +1578,7 @@ final class DemoDatasetGenerator
 
                     $quants[] = [
                         'id' => $quantId++,
-                        'product_id' => [$productId, 'Product'],
+                        'product_id' => [$productId, $this->productLabel($productId)],
                         'location_id' => [$locationId, 'Stock'],
                         'warehouse_id' => [$whId, $code],
                         'company_id' => [$companyId, "Company {$companyId}"],
@@ -1652,6 +1675,16 @@ final class DemoDatasetGenerator
     private function partnerLabel(int $partnerId): string
     {
         return (string) ($this->ids["partner_name.{$partnerId}"] ?? 'Partner');
+    }
+
+    /**
+     * What Odoo would put in the second half of a product's name_get pair, and on the line
+     * description. A document whose every line reads "Demo order line" tells a reviewer
+     * nothing about whether the screen can show a product at all.
+     */
+    private function productLabel(int $productId): string
+    {
+        return (string) ($this->ids["product_name.{$productId}"] ?? 'Product');
     }
 
     private function int(int $min, int $max): int

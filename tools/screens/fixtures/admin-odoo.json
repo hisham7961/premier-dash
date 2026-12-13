@@ -1,0 +1,35 @@
+{
+    "data": {
+        "id": 1,
+        "name": "Primary",
+        "base_url": "https://premier-care.odoo.com",
+        "database_name": null,
+        "provider": "mock",
+        "is_demo": true,
+        "is_active": true,
+        "api_key": {
+            "installed": false,
+            "last_four": null,
+            "created_at": null,
+            "expires_at": null,
+            "days_remaining": null,
+            "expired": false
+        },
+        "read_only_verified_at": null,
+        "health": {
+            "state": "unknown",
+            "checked_at": null,
+            "consecutive_failures": 0,
+            "circuit_state": "closed",
+            "circuit_opened_at": null,
+            "last_error": null
+        },
+        "transport": {
+            "timeout_seconds": 30,
+            "max_concurrency": 4,
+            "max_retries": 3,
+            "page_size": 200
+        },
+        "version_info": null
+    }
+}

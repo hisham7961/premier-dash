@@ -88,7 +88,7 @@ onMounted(load);
                 @sort="setSort"
                 @retry="load"
             >
-                <template #cell-brand="{ row }">{{ row.brand?.name ?? '—' }}</template>
+                <template #cell-brand="{ row }"><bdi>{{ row.brand?.name ?? '—' }}</bdi></template>
                 <template #cell-price="{ row }">
                     <MoneyText :value="row.list_price" :currency="row.currency" :decimals="3" :show-currency="false" />
                 </template>

@@ -1,0 +1,24 @@
+{
+    "data": {
+        "id": 5674,
+        "name": "Crescent Antigen Kit 50ct",
+        "sku": "CRS-0131",
+        "barcode": "6280001245489",
+        "company_id": null,
+        "type": "consu",
+        "is_storable": true,
+        "unit": "Units",
+        "list_price": "157.270000",
+        "currency": "KWD",
+        "brand": {
+            "id": 4,
+            "name": "CRS",
+            "color": null
+        },
+        "brand_locked": false,
+        "active": true,
+        "synced_at": "2026-12-13T18:06:14+00:00",
+        "cost": "66.053400",
+        "quantity_on_hand": "1603.000000"
+    }
+}

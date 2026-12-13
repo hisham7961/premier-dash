@@ -90,7 +90,7 @@ watch(() => filters.query, () => load(), { deep: true });
                         :rows="payload?.top_customers ?? []"
                         label-key="name"
                         count-key="orders"
-                        :count-suffix="t('sales.orders')"
+                        count-label="sales.orders"
                         :currency="currency"
                         :decimals="decimals"
                     />
@@ -114,7 +114,7 @@ watch(() => filters.query, () => load(), { deep: true });
                     <BarList
                         :rows="payload?.by_salesperson ?? []"
                         count-key="count"
-                        :count-suffix="t('sales.orders')"
+                        count-label="sales.orders"
                         :currency="currency"
                         :decimals="decimals"
                     />
@@ -124,7 +124,7 @@ watch(() => filters.query, () => load(), { deep: true });
                     <BarList
                         :rows="payload.by_company"
                         count-key="count"
-                        :count-suffix="t('sales.orders')"
+                        count-label="sales.orders"
                         :currency="currency"
                         :decimals="decimals"
                     />

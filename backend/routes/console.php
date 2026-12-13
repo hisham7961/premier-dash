@@ -52,6 +52,16 @@ Schedule::call(function () use ($connectionId): void {
     ->onOneServer()
     ->description('Full re-read of every model to correct anything the incremental window missed');
 
+// The field map goes stale silently: a module installed in Odoo, or an upgrade that adds a
+// field, changes nothing here until the database is probed again. Weekly is often enough for
+// a change nobody announces, and cheap — one fields_get per model.
+Schedule::command('odoo:discover')
+    ->weeklyOn(1, '02:05')
+    ->timezone(config('premier.business_timezone', 'Asia/Kuwait'))
+    ->name('odoo-rediscover')
+    ->onOneServer()
+    ->description('Re-probe which Odoo models and fields this database exposes');
+
 Schedule::command('odoo:key-reminders')
     ->dailyAt('08:00')
     ->timezone(config('premier.business_timezone', 'Asia/Kuwait'))

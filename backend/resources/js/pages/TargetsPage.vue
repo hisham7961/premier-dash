@@ -28,7 +28,7 @@ import { ApiError } from '../api/client.js';
 
 const auth = useAuthStore();
 const ui = useUiStore();
-const { t, locale } = useI18n();
+const { t, tn, locale } = useI18n();
 
 const { data, state, load, blocked } = useResource(() => targetsApi.index());
 const rows = computed(() => data.value?.data ?? []);
@@ -67,7 +67,7 @@ const currencyOptions = computed(() => {
 });
 
 const columns = computed(() => [
-    { key: 'scope', label: t('targets.period') },
+    { key: 'scope', label: t('targets.company') },
     { key: 'metric', label: t('targets.metric') },
     { key: 'period', label: t('targets.period') },
     { key: 'target_amount', label: t('targets.amount'), align: 'end', numeric: true },
@@ -201,7 +201,7 @@ onMounted(load);
                     <UiField
                         :label="t('filters.start')"
                         :error="errors.period_start"
-                        :hint="t('targets.daysElapsed', { elapsed: '—', total: '—' })"
+                        :hint="tn('targets.daysElapsed', 0, { elapsed: '—', total: '—' })"
                         required
                     >
                         <UiInput v-model="form.period_start" type="date" />
