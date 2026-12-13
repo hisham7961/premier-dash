@@ -166,7 +166,7 @@ watch(() => route.params.id, () => load());
                         <StatusChip :tone="STATE_TONES[row.state] ?? 'neutral'" :label="t(`orders.states.${row.state}`, {}, row.state)" />
                     </template>
                     <template #cell-amount_total="{ row }">
-                        <MoneyText :value="row.amount_total" :currency="row.currency" :decimals="3" :show-currency="false" />
+                        <MoneyText :value="row.amount_total" :currency="row.currency" :decimals="3" />
                     </template>
                 </DataTable>
 
@@ -182,10 +182,10 @@ watch(() => route.params.id, () => load());
                         <StatusChip :tone="PAYMENT_TONES[row.payment_state] ?? 'neutral'" :label="t(`invoices.paymentStates.${row.payment_state}`, {}, row.payment_state)" />
                     </template>
                     <template #cell-amount_total="{ row }">
-                        <MoneyText :value="row.amount_total" :currency="row.currency" :decimals="3" :show-currency="false" />
+                        <MoneyText :value="row.amount_total" :currency="row.currency" :decimals="3" />
                     </template>
                     <template #cell-amount_residual="{ row }">
-                        <MoneyText :value="row.amount_residual" :currency="row.currency" :decimals="3" :show-currency="false" />
+                        <MoneyText :value="row.amount_residual" :currency="row.currency" :decimals="3" />
                     </template>
                 </DataTable>
 
@@ -197,7 +197,7 @@ watch(() => route.params.id, () => load());
                 >
                     <template #cell-date="{ row }">{{ formatDate(row.date, locale) }}</template>
                     <template #cell-amount="{ row }">
-                        <MoneyText :value="row.amount" :currency="row.currency" :decimals="3" :show-currency="false" />
+                        <MoneyText :value="row.amount" :currency="row.currency" :decimals="3" />
                     </template>
                 </DataTable>
             </UiCard>

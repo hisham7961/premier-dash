@@ -27,6 +27,8 @@ const groups = computed(() => [
         items: [
             { to: '/orders', label: t('nav.orders'), icon: '≡', permission: 'sales.view' },
             { to: '/customers', label: t('nav.customers'), icon: '☺', permission: 'sales.view_customers' },
+            { to: '/purchase-orders', label: t('nav.purchases'), icon: '≣', permission: 'purchases.view' },
+            { to: '/suppliers', label: t('nav.suppliers'), icon: '⚐', permission: 'purchases.view' },
             { to: '/invoices', label: t('nav.invoices'), icon: '▤', permission: 'finance.view' },
             { to: '/products', label: t('nav.products'), icon: '❖', permission: 'products.view' },
             { to: '/stock', label: t('nav.stock'), icon: '◫', permission: 'inventory.view' },

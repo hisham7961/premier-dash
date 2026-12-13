@@ -61,6 +61,11 @@ const routes = {
   '**/api/v1/notifications': () => fixture('notifications.json'),
   '**/api/v1/customers?*': () => fixture('customers.json'),
   '**/api/v1/customers/*': () => fixture('customer.json'),
+  '**/api/v1/suppliers?*': () => fixture('suppliers.json'),
+  '**/api/v1/suppliers/*': () => fixture('supplier.json'),
+  '**/api/v1/purchase-orders?*': () => fixture('purchase-orders.json'),
+  '**/api/v1/purchase-orders': () => fixture('purchase-orders.json'),
+  '**/api/v1/purchase-orders/*': () => fixture('purchase-order.json'),
 };
 
 const targets = process.argv.slice(2).map((a) => JSON.parse(a));

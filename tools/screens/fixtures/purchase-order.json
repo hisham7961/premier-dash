@@ -1,0 +1,85 @@
+{
+    "data": {
+        "id": 1550,
+        "number": "P0200113",
+        "company_id": 2,
+        "supplier": {
+            "partner_id": 567,
+            "partner_odoo_id": 1115,
+            "name": "Pearl Bay Manufacturing"
+        },
+        "date_order": "2026-12-13T09:00:00+00:00",
+        "approved_at": "2026-12-14T09:00:00+00:00",
+        "expected_date": "2027-01-14T09:00:00+00:00",
+        "state": "purchase",
+        "receipt_status": "pending",
+        "invoice_status": "to invoice",
+        "currency": "EUR",
+        "amount_untaxed": "222587.760000",
+        "amount_tax": "11129.400000",
+        "amount_total": "233717.160000",
+        "company_currency": "AED",
+        "amount_total_company": "",
+        "buyer": "Procurement",
+        "supplier_reference": null,
+        "synced_at": "2026-12-13T12:01:22+00:00",
+        "items": [
+            {
+                "id": 4508,
+                "product_id": 368,
+                "description": "Demo purchase line",
+                "quantity": "371.000000",
+                "received": "371.000000",
+                "billed": "0.000000",
+                "expected_date": "2027-01-18T09:00:00+00:00",
+                "currency": "EUR",
+                "unit_price": "4.310000",
+                "discount_percent": "0.0000",
+                "subtotal": "1599.010000",
+                "total": "1678.960000"
+            },
+            {
+                "id": 4509,
+                "product_id": 415,
+                "description": "Demo purchase line",
+                "quantity": "170.000000",
+                "received": "170.000000",
+                "billed": "0.000000",
+                "expected_date": "2027-01-20T09:00:00+00:00",
+                "currency": "EUR",
+                "unit_price": "564.530000",
+                "discount_percent": "0.0000",
+                "subtotal": "95970.100000",
+                "total": "100768.610000"
+            },
+            {
+                "id": 4510,
+                "product_id": 414,
+                "description": "Demo purchase line",
+                "quantity": "391.000000",
+                "received": "391.000000",
+                "billed": "0.000000",
+                "expected_date": "2027-01-03T09:00:00+00:00",
+                "currency": "EUR",
+                "unit_price": "4.810000",
+                "discount_percent": "0.0000",
+                "subtotal": "1880.710000",
+                "total": "1974.750000"
+            },
+            {
+                "id": 4511,
+                "product_id": 363,
+                "description": "Demo purchase line",
+                "quantity": "346.000000",
+                "received": "123.000000",
+                "billed": "0.000000",
+                "expected_date": "2027-01-10T09:00:00+00:00",
+                "currency": "EUR",
+                "unit_price": "355.890000",
+                "discount_percent": "0.0000",
+                "subtotal": "123137.940000",
+                "total": "129294.840000"
+            }
+        ]
+    }
+}
