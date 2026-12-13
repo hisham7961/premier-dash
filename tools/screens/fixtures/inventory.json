@@ -28,10 +28,11 @@
                 "decimals": 3,
                 "basis": "current_standard_cost",
                 "meta": {
-                    "records": 240,
+                    "records": 197,
                     "currencies": [
                         "KWD"
-                    ]
+                    ],
+                    "products_without_cost": 16
                 }
             },
             "products_in_stock": {
@@ -233,18 +234,18 @@
                     "quantity": "1402.000000"
                 },
                 {
-                    "lot": "LOT-525695",
-                    "product": "NordMed Pulse Oximeter 50ct",
-                    "expiry_date": "2027-02-02",
-                    "days_remaining": 51,
-                    "quantity": "327.000000"
-                },
-                {
                     "lot": "LOT-833012",
                     "product": "Vitalis Multivitamin Large",
                     "expiry_date": "2027-02-02",
                     "days_remaining": 51,
                     "quantity": "56.000000"
+                },
+                {
+                    "lot": "LOT-525695",
+                    "product": "NordMed Pulse Oximeter 50ct",
+                    "expiry_date": "2027-02-02",
+                    "days_remaining": 51,
+                    "quantity": "327.000000"
                 },
                 {
                     "lot": "LOT-365117",
@@ -626,15 +627,18 @@
             "reporting_currency": "KWD",
             "tax_basis": "excluding_tax",
             "freshness": {
-                "state": "fresh",
+                "state": "stale",
                 "data_as_of": "2026-12-13T18:06:14+00:00",
-                "age_seconds": 23,
-                "next_sync_in_seconds": 36,
+                "age_seconds": 527,
+                "next_sync_in_seconds": 0,
                 "demo": true,
-                "stale_models": [],
+                "stale_models": [
+                    "sales_orders",
+                    "sales_order_lines"
+                ],
                 "failing_models": []
             },
-            "generated_at": "2026-12-13T18:06:37+00:00"
+            "generated_at": "2026-12-13T18:15:01+00:00"
         }
     }
 }

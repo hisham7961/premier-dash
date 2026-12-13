@@ -8,7 +8,7 @@
  */
 import { computed } from 'vue';
 import { formatDecimal } from '../lib/money.js';
-import { isAvailable, unavailableText } from '../lib/metric.js';
+import { isAvailable, isEstimate, unavailableText } from '../lib/metric.js';
 import { useI18n } from '../i18n/index.js';
 
 const props = defineProps({
@@ -39,12 +39,22 @@ const text = computed(() =>
 );
 
 const reason = computed(() => unavailableText(props.metric, t, locale.value));
+
+/*
+ * An estimate is shown, never hidden — and never without saying so. The basis the server
+ * states is the title, so hovering says what the estimate was built from.
+ */
+const estimated = computed(() => isEstimate(props.metric));
+const basis = computed(() => (props.metric?.basis
+    ? t(`metric.basis.${props.metric.basis}`, {}, t('metric.estimateNote'))
+    : t('metric.estimateNote')));
 </script>
 
 <template>
     <span v-if="available" class="money num">
         <span class="money__value">{{ text }}</span>
         <span v-if="showCurrency && code" class="money__code">{{ code }}</span>
+        <abbr v-if="estimated" class="money__estimate" :title="basis">{{ t('metric.estimate') }}</abbr>
     </span>
     <span v-else class="money money--unavailable" :title="reason">{{ reason }}</span>
 </template>
@@ -63,6 +73,18 @@ const reason = computed(() => unavailableText(props.metric, t, locale.value));
     font-weight: 600;
     color: var(--text-muted);
     letter-spacing: 0.02em;
+}
+.money__estimate {
+    font-size: 0.68em;
+    font-weight: 600;
+    text-transform: none;
+    text-decoration: none;
+    letter-spacing: 0.02em;
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 1px 6px;
+    cursor: help;
 }
 .money--unavailable {
     color: var(--text-subtle);

@@ -148,6 +148,9 @@ const Map<String, String> _en = {
   'metric.unavailableBody': 'The backend could not work this figure out for the period you chose.',
   'metric.notConfigured': 'Not set up',
   'metric.noData': 'Nothing in this period',
+  'metric.estimate': 'Estimate',
+  'metric.basis.current_standard_cost':
+      "Valued at each product's cost as it stands today, not the cost it was bought at.",
   'metric.partial': 'Partial',
   'metric.partialBody': 'Some records could not be included.',
   'metric.previous': 'Previous',
@@ -476,6 +479,9 @@ const Map<String, String> _ar = {
   'metric.unavailableBody': 'تعذّر على النظام احتساب هذا الرقم للفترة المختارة.',
   'metric.notConfigured': 'غير مُعدّ',
   'metric.noData': 'لا شيء في هذه الفترة',
+  'metric.estimate': 'تقدير',
+  'metric.basis.current_standard_cost':
+      'يُقيَّم بتكلفة المنتج كما هي اليوم، لا بالتكلفة التي اشتُري بها.',
   'metric.partial': 'جزئي',
   'metric.partialBody': 'بعض السجلات لم تُحتسب.',
   'metric.previous': 'السابق',

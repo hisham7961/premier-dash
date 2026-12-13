@@ -332,11 +332,11 @@ final class KpiDefinitions
                 'date_basis_ar' => 'الوضع الحالي.',
                 'currency' => 'Converted to your reporting currency.',
                 'currency_ar' => 'محوَّلة إلى عملة التقارير.',
-                'unavailable_when' => 'No product costs are recorded.',
-                'unavailable_when_ar' => 'لا توجد تكاليف مسجَّلة للمنتجات.',
+                'unavailable_when' => 'No product in stock has a cost recorded against it.',
+                'unavailable_when_ar' => 'لا يوجد منتج في المخزون مسجَّلة له تكلفة.',
                 'permission' => Permissions::INVENTORY_VIEW_VALUATION,
-                'caution' => 'Always marked as an estimate. It uses today\'s cost, not the cost each unit was actually bought at, so it is an indication rather than a valuation.',
-                'caution_ar' => 'يُعلَّم دائماً بأنه تقدير. فهو يستخدم تكلفة اليوم لا التكلفة التي اشتُريت بها كل وحدة فعلاً، فهو مؤشر لا تقييم.',
+                'caution' => 'Always marked as an estimate. It uses today\'s cost, not the cost each unit was actually bought at, so it is an indication rather than a valuation. Odoo has no empty cost — a product nobody has costed reads as zero — so those products are left out of the figure and counted beside it rather than valued at nothing.',
+                'caution_ar' => 'يُعلَّم دائماً بأنه تقدير. فهو يستخدم تكلفة اليوم لا التكلفة التي اشتُريت بها كل وحدة فعلاً، فهو مؤشر لا تقييم. ولا توجد في أودو تكلفة فارغة؛ فالمنتج الذي لم تُسجَّل له تكلفة تظهر تكلفته صفراً، ولذلك تُستثنى هذه المنتجات من الرقم ويُذكر عددها بجانبه بدلاً من تقييمها بلا شيء.',
             ],
 
             'new_vs_returning' => [

@@ -27,7 +27,7 @@ import { records } from '../api/endpoints.js';
 import { useResource } from '../composables/useResource.js';
 import { useFilterStore } from '../stores/filters.js';
 import { useI18n } from '../i18n/index.js';
-import { formatDate, formatNumber } from '../lib/format.js';
+import { formatDate, formatNumber, sumDecimalStrings } from '../lib/format.js';
 import { isAvailable } from '../lib/metric.js';
 
 const route = useRoute();
@@ -56,8 +56,16 @@ const agingTotal = computed(() => {
     // Only summed when every bucket converted. A total built from four of five buckets reads
     // as a smaller debt than the customer actually owes.
     if (!aging.value || agingRows.value.some((row) => !isAvailable(row.metric))) return null;
-    return agingRows.value.reduce((sum, row) => sum + Number(row.metric.value ?? 0), 0);
+
+    // Summed in minor units, not with `+`: these are decimal strings for a reason, and a
+    // total that lands a thousandth away from the column it sits under is a support call.
+    return sumDecimalStrings(agingRows.value.map((row) => row.metric.value), agingDecimals.value);
 });
+
+/** The precision the server stated for these buckets; they share one currency. */
+const agingDecimals = computed(() => agingRows.value[0]?.metric?.decimals ?? 3);
+
+const agingCurrency = computed(() => agingRows.value[0]?.metric?.currency ?? null);
 
 const tabs = computed(() => {
     const list = [
@@ -146,7 +154,9 @@ watch(() => route.params.id, () => load());
                 </ul>
                 <p v-if="agingTotal !== null" class="aging__total">
                     {{ t('customers.agingTotal') }}
-                    <strong>{{ formatNumber(agingTotal, { locale, decimals: 3 }) }}</strong>
+                    <strong>
+                        <MoneyText :value="agingTotal" :currency="agingCurrency" :decimals="agingDecimals" />
+                    </strong>
                 </p>
             </UiCard>
 

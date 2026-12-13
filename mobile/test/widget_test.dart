@@ -108,6 +108,31 @@ void main() {
       expect(metric.decimal!.toString(), '665756.004');
     });
 
+    test('an estimate is a figure, shown with its basis and not hidden', () {
+      // The server marks the estimated stock value `estimated` and states what it was built
+      // from. Treating anything that was not `ok` as missing hid it behind "Not available".
+      final metric = Metric.from({
+        'state': 'estimated',
+        'value': '24007727.444',
+        'currency': 'KWD',
+        'decimals': 3,
+        'basis': 'current_standard_cost',
+        'meta': {'products_without_cost': 16},
+      });
+
+      expect(metric.isAvailable, isTrue);
+      expect(metric.isEstimate, isTrue);
+      expect(metric.basis, 'current_standard_cost');
+      expect(metric.decimal!.toString(), '24007727.444');
+      expect(metric.meta['products_without_cost'], 16);
+    });
+
+    test('an exact figure is never badged as an estimate', () {
+      final metric = Metric.from({'state': 'ok', 'value': '1.000', 'currency': 'KWD'});
+      expect(metric.isEstimate, isFalse);
+      expect(metric.basis, isNull);
+    });
+
     test('a not-configured metric is its own state, not a missing one', () {
       expect(Metric.from({'state': 'not_configured'}).state, MetricState.notConfigured);
       expect(Metric.from({'state': 'no_data'}).state, MetricState.noData);

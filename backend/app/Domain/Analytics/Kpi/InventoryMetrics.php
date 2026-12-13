@@ -97,21 +97,35 @@ class InventoryMetrics
 
         $cost = 'COALESCE(product_company_costs.standard_price, products.standard_price)';
 
-        $rows = $this->onHandQuery($context)
+        // Odoo has no empty cost: a product nobody has costed reads as 0.00, exactly like a
+        // product that is genuinely free. Multiplying stock by that zero would quietly drop
+        // those lines from the valuation while the total still presented itself as whole, so
+        // they are left out of the sum and counted instead — the figure says what it covers.
+        $usable = "{$cost} IS NOT NULL AND {$cost} > 0";
+
+        $base = fn () => $this->onHandQuery($context)
             ->join('products', 'products.id', '=', 'inventory_balances.product_id')
             ->leftJoin('product_company_costs', function ($join): void {
                 $join->on('product_company_costs.product_id', '=', 'inventory_balances.product_id')
                     ->on('product_company_costs.company_id', '=', 'inventory_balances.company_id');
-            })
-            ->whereRaw("{$cost} IS NOT NULL")
+            });
+
+        $rows = $base()
+            ->whereRaw($usable)
             ->selectRaw("products.currency_code as agg_currency, CURRENT_DATE as agg_date, inventory_balances.company_id as agg_company, SUM(inventory_balances.quantity * {$cost}) as agg_amount, COUNT(*) as agg_count")
             ->groupBy('agg_currency', 'agg_company')
             ->get();
+
+        $withoutCost = (int) $base()
+            ->whereRaw("NOT ({$usable})")
+            ->distinct()
+            ->count('inventory_balances.product_id');
 
         if ($rows->isEmpty()) {
             return Metric::unavailable(
                 Unavailable::NO_COST_BASIS,
                 'No product costs are recorded for the stock on hand.',
+                ['products_without_cost' => $withoutCost],
             );
         }
 
@@ -125,7 +139,10 @@ class InventoryMetrics
 
         return $money === null
             ? Metric::unavailable(Unavailable::DATA_NOT_AVAILABLE)
-            : Metric::estimated($money, 'current_standard_cost', $metric->meta);
+            : Metric::estimated($money, 'current_standard_cost', [
+                ...$metric->meta,
+                'products_without_cost' => $withoutCost,
+            ]);
     }
 
     /**

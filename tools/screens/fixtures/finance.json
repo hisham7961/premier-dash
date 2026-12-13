@@ -322,15 +322,18 @@
             "reporting_currency": "KWD",
             "tax_basis": "excluding_tax",
             "freshness": {
-                "state": "fresh",
+                "state": "stale",
                 "data_as_of": "2026-12-13T18:06:14+00:00",
-                "age_seconds": 23,
-                "next_sync_in_seconds": 36,
+                "age_seconds": 527,
+                "next_sync_in_seconds": 0,
                 "demo": true,
-                "stale_models": [],
+                "stale_models": [
+                    "sales_orders",
+                    "sales_order_lines"
+                ],
                 "failing_models": []
             },
-            "generated_at": "2026-12-13T18:06:37+00:00"
+            "generated_at": "2026-12-13T18:15:01+00:00"
         }
     }
 }

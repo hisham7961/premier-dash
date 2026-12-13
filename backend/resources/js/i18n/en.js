@@ -1,5 +1,6 @@
 export default {
     app: {
+        inCurrency: '{label} ({currency})',
         name: 'Premier Dashboard',
         loading: 'Loading',
         retry: 'Try again',
@@ -128,13 +129,24 @@ export default {
     metric: {
         unavailable: 'Not available',
         missing: 'Not available',
-        state: {
-            no_exchange_rate: 'No exchange rate on file for this period',
-            no_cost_data: 'No cost data on file',
-            no_data: 'No data for this period',
-            forbidden: 'Your role does not include this figure',
-            no_companies: 'No company in scope',
-            not_configured: 'Not configured',
+        estimate: 'Estimate',
+        estimateNote: 'A real figure, worked out from an approximation rather than a recorded amount.',
+        basis: {
+            current_standard_cost: "Valued at each product's cost as it stands today, not the cost it was bought at.",
+        },
+        reason: {
+            missing_exchange_rate: 'No exchange rate on file for this period',
+            data_not_available: 'Not available',
+            no_cost_basis: 'No cost data on file',
+            no_orders: 'No orders in this period',
+            no_activity: 'No activity in either period',
+            new_activity: 'New',
+            valuation_not_available: 'Odoo reports no stock valuation',
+            accounts_not_classified: 'No account is classified for this figure',
+            no_company_in_scope: 'No company in scope',
+            not_permitted: 'Your role does not include this figure',
+            never_synced: 'Nothing has been synchronised yet',
+            no_target_set: 'No target set for this period',
         },
         vsPrevious: 'vs previous period',
         previous: 'Previous',
@@ -211,6 +223,10 @@ export default {
         ageingTotal: 'Total',
     },
     inventory: {
+        excludedWithoutCost: {
+            one: 'Excludes one product with no recorded cost.',
+            other: 'Excludes {n} products with no recorded cost.',
+        },
         title: 'Inventory',
         position: 'Position',
         quantity_on_hand: 'Quantity on hand',

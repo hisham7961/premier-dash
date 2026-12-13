@@ -11,6 +11,12 @@ import '../core/money.dart';
 
 enum MetricState {
   ok,
+
+  /// A real figure the server worked out from an approximation — stock valued at each
+  /// product's cost as it stands today, for instance. It carries a value and a basis, and it
+  /// is shown with a badge saying so. Treating it as missing hid the estimated stock value
+  /// behind "Not available" on every screen that showed it.
+  estimated,
   unavailable,
   partial,
   notConfigured,
@@ -19,6 +25,7 @@ enum MetricState {
 
   static MetricState parse(Object? raw) => switch ('$raw') {
     'ok' => MetricState.ok,
+    'estimated' => MetricState.estimated,
     'unavailable' => MetricState.unavailable,
     'partial' => MetricState.partial,
     'not_configured' => MetricState.notConfigured,
@@ -35,6 +42,7 @@ class Metric {
     this.decimals,
     this.meta = const {},
     this.reason,
+    this.basis,
   });
 
   final MetricState state;
@@ -45,6 +53,9 @@ class Metric {
 
   /// The backend's own words for why a figure is missing, when it gave them.
   final String? reason;
+
+  /// How an estimate was worked out, as the server named it; null on an exact figure.
+  final String? basis;
 
   static const Metric missing = Metric(state: MetricState.unavailable);
 
@@ -58,14 +69,21 @@ class Metric {
       decimals: map['decimals'] is int ? map['decimals'] as int : null,
       meta: (map['meta'] as Map?)?.cast<String, dynamic>() ?? const {},
       reason: map['reason'] as String? ?? (map['meta'] as Map?)?['reason'] as String?,
+      basis: map['basis'] as String?,
     );
   }
 
   /// True only when there is a figure to show. `state: ok` with a null value is still
   /// nothing to show, so both are checked.
-  bool get isAvailable => state == MetricState.ok && raw != null;
+  bool get isAvailable =>
+      (state == MetricState.ok || state == MetricState.estimated) && raw != null;
 
   bool get isPartial => state == MetricState.partial;
+
+  /// Real, but arrived at from an approximation. Always badged, never shown bare.
+  bool get isEstimate => state == MetricState.estimated && raw != null;
+
+  /// How an estimate was worked out, as the server named it.
 
   Decimal? get decimal => raw == null ? null : Decimal.tryParse(raw);
 

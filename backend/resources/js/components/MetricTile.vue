@@ -21,6 +21,8 @@ const props = defineProps({
     accent: { type: String, default: 'brand' },
     inverted: { type: Boolean, default: false },
     compact: { type: Boolean, default: false },
+    /** One short line under the label, for what the figure does not cover. */
+    note: { type: String, default: null },
     to: { type: [String, Object], default: null },
 });
 
@@ -57,6 +59,8 @@ const plainValue = computed(() => {
             <span class="tile__dot" :class="`tile__dot--${accent}`" aria-hidden="true" />
             {{ label }}
         </p>
+
+        <p v-if="note" class="tile__note">{{ note }}</p>
     </component>
 </template>
 
@@ -84,6 +88,12 @@ const plainValue = computed(() => {
     justify-content: space-between;
     gap: 8px;
     min-height: 32px;
+}
+.tile__note {
+    margin: 0;
+    font-size: 12px;
+    line-height: 16px;
+    color: var(--text-subtle);
 }
 .tile__icon {
     width: 32px;

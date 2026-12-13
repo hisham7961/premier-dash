@@ -117,6 +117,19 @@ class MetricTile extends StatelessWidget {
               const SizedBox(height: 6),
               StatusChip(strings('metric.partial'), tone: Tone.warning),
             ],
+            // An estimate is shown like any other figure, and never without saying so.
+            if (metric.isEstimate) ...[
+              const SizedBox(height: 6),
+              StatusChip(strings('metric.estimate')),
+              if (metric.basis != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 2),
+                  child: Text(
+                    strings('metric.basis.${metric.basis}'),
+                    style: theme.textTheme.bodySmall?.copyWith(color: colors.subtle, fontSize: 11),
+                  ),
+                ),
+            ],
           ],
         ),
       ),

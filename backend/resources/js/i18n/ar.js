@@ -1,5 +1,6 @@
 export default {
     app: {
+        inCurrency: '{label} ({currency})',
         name: 'لوحة بريمير',
         loading: 'جارٍ التحميل',
         retry: 'إعادة المحاولة',
@@ -136,13 +137,24 @@ export default {
     metric: {
         unavailable: 'غير متاح',
         missing: 'غير متاح',
-        state: {
-            no_exchange_rate: 'لا يوجد سعر صرف مسجّل لهذه الفترة',
-            no_cost_data: 'لا توجد بيانات تكلفة مسجّلة',
-            no_data: 'لا توجد بيانات لهذه الفترة',
-            forbidden: 'هذا الرقم غير مشمول بصلاحيات دورك',
-            no_companies: 'لا توجد شركة ضمن النطاق',
-            not_configured: 'غير مُعدّ',
+        estimate: 'تقدير',
+        estimateNote: 'رقم حقيقي، لكنه محسوب من تقريب لا من مبلغ مسجَّل.',
+        basis: {
+            current_standard_cost: 'يُقيَّم بتكلفة المنتج كما هي اليوم، لا بالتكلفة التي اشتُري بها.',
+        },
+        reason: {
+            missing_exchange_rate: 'لا يوجد سعر صرف مسجّل لهذه الفترة',
+            data_not_available: 'غير متاح',
+            no_cost_basis: 'لا توجد بيانات تكلفة مسجّلة',
+            no_orders: 'لا توجد طلبات في هذه الفترة',
+            no_activity: 'لا نشاط في أي من الفترتين',
+            new_activity: 'جديد',
+            valuation_not_available: 'أودو لا يُرجع تقييماً للمخزون',
+            accounts_not_classified: 'لا يوجد حساب مصنَّف لهذا الرقم',
+            no_company_in_scope: 'لا توجد شركة ضمن النطاق',
+            not_permitted: 'هذا الرقم غير مشمول بصلاحيات دورك',
+            never_synced: 'لم تتم أي مزامنة بعد',
+            no_target_set: 'لم يُحدَّد هدف لهذه الفترة',
         },
         vsPrevious: 'مقارنة بالفترة السابقة',
         previous: 'السابق',
@@ -225,6 +237,12 @@ export default {
         ageingTotal: 'الإجمالي',
     },
     inventory: {
+        excludedWithoutCost: {
+            one: 'لا يشمل منتجاً واحداً بلا تكلفة مسجَّلة.',
+            two: 'لا يشمل منتجين بلا تكلفة مسجَّلة.',
+            few: 'لا يشمل {n} منتجات بلا تكلفة مسجَّلة.',
+            other: 'لا يشمل {n} منتجاً بلا تكلفة مسجَّلة.',
+        },
         title: 'المخزون',
         position: 'المركز',
         quantity_on_hand: 'الكمية المتوفرة',

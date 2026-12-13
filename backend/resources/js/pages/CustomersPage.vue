@@ -48,18 +48,27 @@ const { data, state, load, blocked } = useResource((signal) =>
 const rows = computed(() => data.value?.data ?? []);
 const meta = computed(() => data.value?.meta ?? null);
 
+/*
+ * Every figure in these columns is converted to one reporting currency, so the currency is
+ * named once in the heading rather than repeated on each row — without it the column is a
+ * number with no unit, which is the one thing a finance screen may never be.
+ */
+const inCurrency = (label) => (meta.value?.currency
+    ? t('app.inCurrency', { label, currency: meta.value.currency })
+    : label);
+
 const columns = computed(() => {
     const list = [
         { key: 'name', label: t('customers.name'), sortable: true },
         { key: 'city', label: t('customers.city') },
         { key: 'orders', label: t('customers.orders'), sortable: true, align: 'end', numeric: true },
-        { key: 'revenue', label: t('customers.revenue'), sortable: true, align: 'end', numeric: true },
+        { key: 'revenue', label: inCurrency(t('customers.revenue')), sortable: true, align: 'end', numeric: true },
     ];
 
     // The column is absent rather than empty without the permission: a column of dashes
     // invites the owner to ask why it is broken.
     if (auth.can('finance.view_receivables')) {
-        list.push({ key: 'balance', label: t('customers.openBalance'), sortable: true, align: 'end', numeric: true });
+        list.push({ key: 'balance', label: inCurrency(t('customers.openBalance')), sortable: true, align: 'end', numeric: true });
     }
 
     list.push({ key: 'last_order', label: t('customers.lastOrder'), sortable: true });

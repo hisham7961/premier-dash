@@ -123,6 +123,10 @@ jobs:
 
       - run: npm ci
 
+      - name: Check the figures the dashboard computes itself
+        # Node's own test runner — no framework, no extra dependency to install.
+        run: npm test
+
       - name: Build the dashboard
         run: npm run build
 

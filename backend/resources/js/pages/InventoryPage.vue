@@ -38,6 +38,15 @@ const meta = computed(() => payload.value?.meta ?? null);
 const attention = computed(() => payload.value?.attention ?? {});
 const unconfigured = computed(() => attention.value.thresholds_not_set ?? null);
 
+/*
+ * Stock whose cost Odoo never recorded is left out of the estimate rather than valued at
+ * zero, so the tile says how much it is not covering.
+ */
+const withoutCostNote = computed(() => {
+    const count = payload.value?.position?.estimated_stock_value?.meta?.products_without_cost ?? 0;
+    return count > 0 ? tn('inventory.excludedWithoutCost', count) : null;
+});
+
 // Two counts, two nouns to agree with: the sentence is built from a pluralised half each.
 const thresholdsBody = computed(() => {
     const row = unconfigured.value;
@@ -73,7 +82,7 @@ watch(() => filters.query, () => load(), { deep: true });
             <MetricGrid :columns="4">
                 <MetricTile :label="t('inventory.quantity_on_hand')" :metric="payload?.position?.quantity_on_hand" kind="quantity" icon="▣" accent="brand" />
                 <MetricTile :label="t('inventory.stock_value')" :metric="payload?.position?.stock_value" icon="■" accent="positive" compact />
-                <MetricTile :label="t('inventory.estimated_stock_value')" :metric="payload?.position?.estimated_stock_value" icon="□" accent="info" compact />
+                <MetricTile :label="t('inventory.estimated_stock_value')" :metric="payload?.position?.estimated_stock_value" icon="□" accent="info" compact :note="withoutCostNote" />
                 <MetricTile :label="t('inventory.products_in_stock')" :metric="payload?.position?.products_in_stock" kind="count" icon="❖" accent="brand" />
             </MetricGrid>
 

@@ -82,6 +82,41 @@ export function formatNumber(value, { locale = 'en', decimals = 0 } = {}) {
     }).format(Number(asString));
 }
 
+/**
+ * Add decimal strings exactly, in minor units.
+ *
+ * Money arrives from the API as a decimal string precisely so that nothing on the way to the
+ * screen has to go through a binary float. A total built with `+` reopens that door — three
+ * KWD buckets can add up to 94912.09999999999 — so the parts are scaled to integers, summed
+ * as BigInt and written back out. Anything that is not a plain decimal makes the whole sum
+ * null, because a total missing one of its parts reads as a smaller debt than the real one.
+ *
+ * @param {Array<string|number>} values
+ * @param {number} decimals Places to keep, the currency's own precision.
+ * @returns {string|null}
+ */
+export function sumDecimalStrings(values, decimals = 2) {
+    const scale = 10n ** BigInt(decimals);
+    let total = 0n;
+
+    for (const value of values) {
+        const match = /^(-?)(\d+)(?:\.(\d*))?$/.exec(String(value ?? '').trim());
+        if (!match) return null;
+
+        const [, sign, whole, fraction = ''] = match;
+        const digits = fraction.slice(0, decimals).padEnd(decimals, '0');
+        const minor = BigInt(whole) * scale + BigInt(digits || '0');
+        total += sign === '-' ? -minor : minor;
+    }
+
+    const negative = total < 0n;
+    const digits = (negative ? -total : total).toString().padStart(decimals + 1, '0');
+    const whole = digits.slice(0, digits.length - decimals);
+    const fraction = decimals > 0 ? `.${digits.slice(digits.length - decimals)}` : '';
+
+    return `${negative ? '-' : ''}${whole}${fraction}`;
+}
+
 /** Clamp a percentage string to 0–100 for a progress bar's width. */
 export function progressWidth(percentString) {
     const n = Number(percentString);
