@@ -6,6 +6,7 @@ use App\Domain\Intelligence\InvalidAnalyticsQuery;
 use App\Http\Middleware\ApiContract;
 use App\Http\Middleware\EnsureAccountActive;
 use App\Http\Middleware\EnsurePermission;
+use App\Http\Middleware\EnsureRecentAuthentication;
 use App\Http\Middleware\EnsureTwoFactorConfirmed;
 use App\Http\Middleware\RequirePasswordChange;
 use App\Http\Middleware\ResolveCompanyContext;
@@ -34,6 +35,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
             'permission' => EnsurePermission::class,
+            'reauth' => EnsureRecentAuthentication::class,
             'two_factor' => EnsureTwoFactorConfirmed::class,
         ]);
 

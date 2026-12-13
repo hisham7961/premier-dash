@@ -161,12 +161,39 @@ class _FixtureClient extends http.BaseClient {
   }
 }
 
+/// Where the Flutter SDK keeps the icon font it ships with every real build.
+///
+/// `flutter test` does not load it, so without this every `Icon` in every picture drew as an
+/// empty box — the filter button, the refresh, the bookmark, the icon in every empty state.
+/// Judging an interface on pictures where a tenth of the glyphs are missing is how a review
+/// concludes a screen is fine when a reader cannot tell what a button does (MOB-03).
+String? _materialIcons() {
+  final flutterRoot = Platform.environment['FLUTTER_ROOT'] ?? _flutterRootFromPath();
+  if (flutterRoot == null) return null;
+
+  final font = File('$flutterRoot/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
+  return font.existsSync() ? font.path : null;
+}
+
+/// The SDK root worked out from `flutter` on PATH, for a machine that does not set
+/// FLUTTER_ROOT.
+String? _flutterRootFromPath() {
+  for (final directory in (Platform.environment['PATH'] ?? '').split(':')) {
+    if (File('$directory/flutter').existsSync() && directory.endsWith('/bin')) {
+      return directory.substring(0, directory.length - 4);
+    }
+  }
+  return null;
+}
+
 Future<void> _loadFonts() async {
   // DejaVu covers Latin and Arabic, which is the whole of what this app renders. Without a
   // real font the test runner draws every glyph as a filled box and the pictures are useless.
-  const faces = {
+  final icons = _materialIcons();
+  final faces = {
     'DejaVu': ['/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'],
     'DejaVuMono': ['/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf'],
+    if (icons != null) 'MaterialIcons': [icons],
   };
 
   for (final face in faces.entries) {
@@ -177,6 +204,12 @@ Future<void> _loadFonts() async {
       );
     }
     await loader.load();
+  }
+
+  if (icons == null) {
+    // Said out loud rather than discovered later in a picture.
+    // ignore: avoid_print
+    print('WARNING: MaterialIcons-Regular.otf was not found; icons will photograph as boxes.');
   }
 }
 

@@ -186,4 +186,93 @@ final class HardeningTest extends TestCase
         $this->assertSame($user->id, $entry->user_id);
         $this->assertSame('203.0.113.9', $entry->context['ip'] ?? null);
     }
+
+    #[Test]
+    public function every_nginx_block_that_sets_a_header_sets_the_security_ones_too(): void
+    {
+        // nginx does not merge `add_header` across levels. A `location` that sets one of its
+        // own inherits none of the server's, `always` or not, so the /build/ block's
+        // Cache-Control silently dropped nosniff from every script the dashboard loads
+        // (ARC-06). This reads the file because nginx is not installed in CI; it is a check
+        // that the two lists stayed in step, not a substitute for running the server.
+        $path = base_path('../infrastructure/nginx/premier.conf');
+        self::assertFileExists($path);
+
+        $required = [
+            'Strict-Transport-Security',
+            'X-Content-Type-Options',
+            'X-Frame-Options',
+            'Referrer-Policy',
+            'X-Robots-Tag',
+        ];
+
+        $depth = 0;
+        $blocks = [];      // depth => opening line, for naming an offender
+        $headers = [];     // depth => headers set at that depth
+
+        foreach (file($path) ?: [] as $number => $raw) {
+            $line = trim(preg_replace('/#.*$/', '', $raw) ?? '');
+
+            if (str_contains($line, '{')) {
+                $depth++;
+                $blocks[$depth] = trim(str_replace('{', '', $line)).' (line '.($number + 1).')';
+                $headers[$depth] = [];
+            }
+
+            if (preg_match('/^add_header\s+(\S+)/', $line, $match) === 1) {
+                $headers[$depth][] = $match[1];
+            }
+
+            if (str_contains($line, '}')) {
+                $set = $headers[$depth] ?? [];
+
+                if ($set !== []) {
+                    $missing = array_values(array_diff($required, $set));
+
+                    self::assertSame([], $missing, sprintf(
+                        '%s sets %s and so inherits none of the server headers; missing %s',
+                        $blocks[$depth] ?? 'a block',
+                        implode(', ', $set),
+                        implode(', ', $missing),
+                    ));
+                }
+
+                unset($headers[$depth], $blocks[$depth]);
+                $depth--;
+            }
+        }
+    }
+
+    #[Test]
+    public function no_browser_origin_is_invited_to_read_the_api(): void
+    {
+        // Without `config/cors.php` the framework default applied, and every API response
+        // carried `Access-Control-Allow-Origin: *` while the preflight offered the
+        // `Authorization` header to any site that asked (SEC-04). The dashboard is served by
+        // this same application from this same origin and never makes a cross-origin request,
+        // so the right answer is no CORS headers at all.
+        self::assertSame([], config('cors.paths'), 'the CORS middleware was given paths to act on');
+        self::assertSame([], config('cors.allowed_origins'));
+        self::assertSame([], config('cors.allowed_origins_patterns'));
+        self::assertFalse(config('cors.supports_credentials'));
+
+        foreach ([
+            $this->getJson('/api/v1/companies', ['Origin' => 'https://evil.example']),
+            $this->call('OPTIONS', '/api/v1/companies', server: [
+                'HTTP_ORIGIN' => 'https://evil.example',
+                'HTTP_ACCESS_CONTROL_REQUEST_METHOD' => 'GET',
+                'HTTP_ACCESS_CONTROL_REQUEST_HEADERS' => 'authorization',
+            ]),
+        ] as $response) {
+            $headers = $response->headers->all();
+
+            foreach (array_keys($headers) as $name) {
+                self::assertStringStartsNotWith(
+                    'access-control-',
+                    mb_strtolower($name),
+                    "the API answered a cross-origin request with {$name}",
+                );
+            }
+        }
+    }
 }

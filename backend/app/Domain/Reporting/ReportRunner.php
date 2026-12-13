@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Reporting;
 
 use App\Domain\Access\AuditLogger;
+use App\Domain\Support\Redactor;
 use App\Models\ReportExport;
 use App\Models\User;
 use Carbon\CarbonImmutable;
@@ -95,7 +96,10 @@ final class ReportRunner
         } catch (Throwable $e) {
             $export->forceFill([
                 'status' => 'failed',
-                'error' => mb_substr($e->getMessage(), 0, 1000),
+                // Through the redactor: a database or transport error can carry a DSN
+                // or a URL with a token in it, and this string is shown in the export
+                // history (SEC-07).
+                'error' => mb_substr(Redactor::string($e->getMessage()), 0, 1000),
                 'completed_at' => CarbonImmutable::now(),
             ])->save();
 

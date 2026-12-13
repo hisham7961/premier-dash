@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Notifications\Push;
 
+use App\Domain\Support\Redactor;
 use App\Models\DeviceToken;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -94,7 +95,7 @@ final class FcmPushTransport implements PushTransport
         } catch (Throwable $e) {
             // A credential problem is the server's fault, not the device's: retryable, so
             // alerts resume by themselves once the key is fixed.
-            return PushResult::failed($e->getMessage(), retryable: true);
+            return PushResult::failed(Redactor::string($e->getMessage()), retryable: true);
         }
 
         try {
@@ -105,7 +106,10 @@ final class FcmPushTransport implements PushTransport
                     ['message' => $this->payload($device, $message)],
                 );
         } catch (Throwable $e) {
-            return PushResult::failed('The request to FCM did not complete: '.$e->getMessage(), retryable: true);
+            return PushResult::failed(
+                'The request to FCM did not complete: '.Redactor::string($e->getMessage()),
+                retryable: true,
+            );
         }
 
         if ($response->successful()) {

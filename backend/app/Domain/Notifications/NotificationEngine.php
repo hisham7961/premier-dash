@@ -7,6 +7,7 @@ namespace App\Domain\Notifications;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Notifications\Detectors\Detector;
 use App\Domain\Notifications\Detectors\ReportsTruncation;
+use App\Domain\Support\Redactor;
 use App\Models\AppSetting;
 use App\Models\OdooConnection;
 use Carbon\CarbonImmutable;
@@ -157,10 +158,10 @@ final class NotificationEngine
             Log::error('notifications.detector_failed', [
                 'detector' => $detector::class,
                 'type' => $detector->type(),
-                'error' => $e->getMessage(),
+                'error' => Redactor::string($e->getMessage()),
             ]);
 
-            return ['candidates' => $candidates, 'error' => $e->getMessage()];
+            return ['candidates' => $candidates, 'error' => Redactor::string($e->getMessage())];
         }
 
         return ['candidates' => $candidates];

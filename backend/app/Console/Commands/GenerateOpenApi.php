@@ -62,9 +62,7 @@ final class GenerateOpenApi extends Command
                 'description' => $this->overview(),
                 'contact' => ['name' => 'Internal platform — not a public API'],
             ],
-            'servers' => [
-                ['url' => rtrim((string) config('app.url'), '/'), 'description' => 'This deployment'],
-            ],
+            'servers' => $this->servers(),
             'tags' => $this->tags(),
             'paths' => $paths,
             'components' => $this->components(),
@@ -126,6 +124,38 @@ final class GenerateOpenApi extends Command
     }
 
     /**
+     * Where the API is.
+     *
+     * The document is committed to the repository, so it is generated on whichever machine
+     * happens to run the command — and said `http://localhost:8000`, "This deployment", to
+     * everybody who read it afterwards (ODO-03). A relative URL is true of every deployment
+     * and of none in particular, which is the only honest thing a committed artefact can say.
+     * A configured, non-local APP_URL is named first, because then the generator does know.
+     *
+     * @return list<array<string, string>>
+     */
+    private function servers(): array
+    {
+        $url = rtrim((string) config('app.url'), '/');
+        $relative = [
+            'url' => '/',
+            'description' => 'The deployment serving this document. Paths below are absolute from the site root.',
+        ];
+
+        $isLocal = $url === ''
+            || preg_match('#^https?://(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$#i', $url) === 1;
+
+        if ($isLocal) {
+            return [
+                $relative,
+                ['url' => $url !== '' ? $url : 'http://localhost', 'description' => 'A local development server.'],
+            ];
+        }
+
+        return [['url' => $url, 'description' => 'This deployment.'], $relative];
+    }
+
+    /**
      * @return list<RoutingRoute>
      */
     private function apiRoutes(): array
@@ -165,6 +195,15 @@ final class GenerateOpenApi extends Command
             $operation['x-requires-two-factor'] = true;
             $operation['description'] = ($operation['description'] ?? '')
                 .' A confirmed second factor is required, including for the owner.';
+        }
+
+        if (in_array('reauth', $middleware, true)) {
+            $operation['x-requires-recent-authentication'] = true;
+            $operation['description'] = ($operation['description'] ?? '')
+                .' The password must have been confirmed within the administrative window'
+                .' (`premier.admin_reauth_window_minutes`). Otherwise the answer is 403'
+                .' `reauth_required`, carrying `window_minutes`; confirm at'
+                .' POST /auth/reauthenticate and send the request again.';
         }
 
         if ($throttle !== null) {
@@ -210,13 +249,18 @@ final class GenerateOpenApi extends Command
      */
     private function throttleFrom(array $middleware): ?string
     {
+        // A route can carry more than one limiter — the group's and its own — and both run.
+        // Reporting only the first made the tighter bucket on sign-in and re-authentication
+        // invisible in the published contract.
+        $buckets = [];
+
         foreach ($middleware as $entry) {
             if (Str::startsWith($entry, 'throttle:')) {
-                return Str::after($entry, 'throttle:');
+                $buckets[] = Str::after($entry, 'throttle:');
             }
         }
 
-        return null;
+        return $buckets === [] ? null : implode(', ', array_unique($buckets));
     }
 
     /**
@@ -491,6 +535,8 @@ final class GenerateOpenApi extends Command
         'api.v1.auth.sessions' => 'Active sessions. Token values are never returned.',
         'api.v1.auth.sessions.revoke' => 'Revoke one session by id.',
         'api.v1.auth.password.update' => 'Change the password. Revokes every other session.',
+        'api.v1.auth.reauthenticate' => 'Confirm the password, and the second factor where one is enrolled, '
+            .'to reopen the administrative window on this token. Issues nothing and revokes nothing.',
         'api.v1.auth.two-factor.begin' => 'Start two-factor enrolment: returns a secret, an otpauth URI and a QR code.',
         'api.v1.auth.two-factor.confirm' => 'Confirm enrolment with a code, and receive eight single-use recovery codes.',
         'api.v1.auth.two-factor.recovery-codes' => 'Replace the recovery codes. The old ones stop working immediately.',

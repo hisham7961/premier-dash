@@ -7,6 +7,7 @@ namespace App\Console\Commands;
 use App\Domain\Odoo\Contracts\OdooProvider;
 use App\Domain\Odoo\Exceptions\OdooException;
 use App\Domain\Odoo\ModelRegistry;
+use App\Domain\Support\Redactor;
 use App\Models\OdooCapability;
 use App\Models\OdooConnection;
 use Carbon\CarbonImmutable;
@@ -69,7 +70,15 @@ class OdooDiscover extends Command
                     $missingOptional === [] ? '-' : implode(', ', array_slice($missingOptional, 0, 3)).(count($missingOptional) > 3 ? ' …' : ''),
                 ];
             } catch (OdooException $e) {
-                $this->storeCapability($connection, $model, false, false, [], $spec['required'], $e->getMessage());
+                $this->storeCapability(
+                    $connection,
+                    $model,
+                    false,
+                    false,
+                    [],
+                    $spec['required'],
+                    Redactor::string($e->getMessage()),
+                );
                 $results[] = [$model, $isRequired ? 'REQUIRED' : 'optional', 'error: '.$e->errorCode, '-', '-'];
             }
         }

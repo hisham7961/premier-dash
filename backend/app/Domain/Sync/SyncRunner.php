@@ -115,11 +115,11 @@ final class SyncRunner
             // A permission failure says NOTHING about whether records were deleted. The
             // checkpoint is left untouched and nothing is removed.
             $this->recordError($job, $model, 'permission', $e);
-            $this->finish($job, 'failed', $startedAt, $e->getMessage());
+            $this->finish($job, 'failed', $startedAt, Redactor::string($e->getMessage()));
             $this->bumpFailure($stepKey);
         } catch (OdooException $e) {
             $this->recordError($job, $model, $e->errorCode, $e);
-            $this->finish($job, $this->recordsWritten > 0 ? 'partial' : 'failed', $startedAt, $e->getMessage());
+            $this->finish($job, $this->recordsWritten > 0 ? 'partial' : 'failed', $startedAt, Redactor::string($e->getMessage()));
             $this->bumpFailure($stepKey);
         } catch (\Throwable $e) {
             $this->recordError($job, $model, 'unknown', $e);

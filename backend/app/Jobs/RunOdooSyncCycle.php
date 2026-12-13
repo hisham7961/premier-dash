@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Jobs;
 
+use App\Domain\Support\Redactor;
 use App\Domain\Sync\MapperRegistry;
 use App\Models\OdooConnection;
 use App\Models\SyncCheckpoint;
@@ -80,7 +81,7 @@ class RunOdooSyncCycle implements ShouldBeUnique, ShouldQueue
             ->catch(function (\Throwable $e) use ($connection): void {
                 Log::channel('odoo')->error('sync.cycle_failed', [
                     'connection_id' => $connection->id,
-                    'error' => $e->getMessage(),
+                    'error' => Redactor::string($e->getMessage()),
                 ]);
             })
             ->dispatch();

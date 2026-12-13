@@ -8,6 +8,7 @@ use App\Domain\Access\AuditLogger;
 use App\Domain\Odoo\Contracts\OdooProvider;
 use App\Domain\Odoo\Exceptions\OdooException;
 use App\Domain\Odoo\Support\HostGuard;
+use App\Domain\Support\Redactor;
 use App\Http\Controllers\Controller;
 use App\Models\OdooCapability;
 use App\Models\OdooConnection;
@@ -60,9 +61,12 @@ final class OdooConnectionController extends Controller
             try {
                 HostGuard::fromConfig()->assertSafe($data['base_url']);
             } catch (OdooException $e) {
+                // The message names the host that was turned away, which is the whole point of
+                // it; the redactor leaves that intact and masks the userinfo of a pasted
+                // https://user:pass@host, which must not come back out in a response (SEC-07).
                 return response()->json([
                     'error' => 'host_not_allowed',
-                    'message' => $e->getMessage(),
+                    'message' => Redactor::string($e->getMessage()),
                 ], 422);
             }
         }
@@ -240,7 +244,7 @@ final class OdooConnectionController extends Controller
             $connection->forceFill([
                 'health_state' => 'failing',
                 'last_health_check_at' => CarbonImmutable::now(),
-                'last_error' => mb_substr($e->getMessage(), 0, 1000),
+                'last_error' => mb_substr(Redactor::string($e->getMessage()), 0, 1000),
             ])->save();
 
             $this->audit->log('odoo.connection_tested', $connection, context: [
@@ -250,7 +254,7 @@ final class OdooConnectionController extends Controller
 
             return response()->json([
                 'error' => 'connection_failed',
-                'message' => $e->getMessage(),
+                'message' => Redactor::string($e->getMessage()),
                 'data' => $this->present($connection->fresh()),
             ], 502);
         }

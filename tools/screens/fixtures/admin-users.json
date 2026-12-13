@@ -2,8 +2,8 @@
     "data": [
         {
             "id": 1,
-            "name": "Hisham",
-            "email": "hisham.7961@gmail.com",
+            "name": "Owner",
+            "email": "owner@premier-dash.example",
             "is_owner": true,
             "is_active": true,
             "is_deactivated": false,
@@ -32,6 +32,35 @@
             "last_login_at": "2026-12-13T11:43:56+00:00",
             "locked_until": null,
             "created_at": "2026-12-13T11:37:01+00:00"
+        },
+        {
+            "id": 2,
+            "name": "Mona Al-Rashed",
+            "email": "mona@premier-dash.example",
+            "is_owner": false,
+            "is_active": true,
+            "is_deactivated": false,
+            "must_change_password": false,
+            "two_factor_enabled": true,
+            "locale": "ar",
+            "timezone": "Asia/Kuwait",
+            "reporting_currency": "KWD",
+            "role": {
+                "id": 3,
+                "key": "accountant",
+                "name": "Accountant",
+                "name_ar": "محاسب"
+            },
+            "companies": [
+                {
+                    "id": 1,
+                    "name": "Premier Care Medical Supplies"
+                }
+            ],
+            "permission_overrides": [],
+            "last_login_at": "2026-12-13T08:12:40+00:00",
+            "locked_until": null,
+            "created_at": "2026-11-02T09:15:00+00:00"
         }
     ],
     "meta": {

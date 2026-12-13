@@ -7,6 +7,7 @@ namespace App\Domain\Notifications;
 use App\Domain\Money\CurrencyConverter;
 use App\Domain\Money\MissingExchangeRateException;
 use App\Domain\Money\Money;
+use App\Domain\Support\Redactor;
 use App\Jobs\SendPushNotification;
 use App\Models\Notification;
 use App\Models\User;
@@ -214,7 +215,10 @@ final class NotificationDispatcher
             // dedupe doing its job, not a failure.
             $this->outcomes['duplicate']++;
 
-            Log::debug('notification.race', ['dedupe_key' => $candidate->dedupeKey, 'error' => $e->getMessage()]);
+            Log::debug('notification.race', [
+                'dedupe_key' => $candidate->dedupeKey,
+                'error' => Redactor::string($e->getMessage()),
+            ]);
 
             return;
         }

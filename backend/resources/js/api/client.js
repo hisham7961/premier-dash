@@ -48,6 +48,11 @@ export class ApiError extends Error {
         return this.status === 422;
     }
 
+    /** The token is fine; the password has not been confirmed inside the window. */
+    get needsReauth() {
+        return this.status === 403 && this.error === 'reauth_required';
+    }
+
     /** The first message for a field, for inline form errors. */
     fieldError(field) {
         return this.errors?.[field]?.[0] ?? null;
@@ -58,6 +63,20 @@ let onUnauthenticated = () => {};
 
 export function setUnauthenticatedHandler(handler) {
     onUnauthenticated = handler;
+}
+
+/*
+ * Administrative acts sit behind a re-authentication window (SEC-03). The server answers 403
+ * with `reauth_required`, which is not a sign-out and must not be treated as one: the token
+ * is still good, the password simply has not been typed lately. The shell registers a handler
+ * that raises the password prompt and resolves true once the window is open again, and the
+ * request that provoked it is sent a second time. Only once: a second refusal is reported to
+ * the caller rather than looping.
+ */
+let onReauthRequired = async () => false;
+
+export function setReauthHandler(handler) {
+    onReauthRequired = handler;
 }
 
 export function getToken() {
@@ -99,7 +118,7 @@ export function queryString(params = {}) {
     return text ? `?${text}` : '';
 }
 
-async function request(method, path, { body = null, params = null, signal = null, raw = false } = {}) {
+async function request(method, path, { body = null, params = null, signal = null, raw = false, retried = false } = {}) {
     const headers = {
         Accept: 'application/json',
         'X-Requested-With': 'XMLHttpRequest',
@@ -127,8 +146,15 @@ async function request(method, path, { body = null, params = null, signal = null
     }
 
     if (raw) {
-        if (!response.ok) throw new ApiError(response.status, await safeJson(response));
-        return response;
+        if (response.ok) return response;
+
+        const error = new ApiError(response.status, await safeJson(response));
+
+        if (error.needsReauth && !retried && (await onReauthRequired(error))) {
+            return request(method, path, { body, params, signal, raw, retried: true });
+        }
+
+        throw error;
     }
 
     const payload = await safeJson(response);
@@ -138,6 +164,12 @@ async function request(method, path, { body = null, params = null, signal = null
         if (error.isUnauthenticated) {
             setToken(null);
             onUnauthenticated(error);
+        }
+        if (error.needsReauth && !retried) {
+            const confirmed = await onReauthRequired(error);
+            if (confirmed) {
+                return request(method, path, { body, params, signal, raw, retried: true });
+            }
         }
         throw error;
     }

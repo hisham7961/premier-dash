@@ -16,6 +16,7 @@ export const auth = {
     sessions: () => api.get('/auth/sessions'),
     revokeSession: (id) => api.delete(`/auth/sessions/${id}`),
     changePassword: (payload) => api.put('/auth/password', payload),
+    reauthenticate: (payload) => api.post('/auth/reauthenticate', payload),
     twoFactorBegin: (payload) => api.post('/auth/two-factor/begin', payload),
     twoFactorConfirm: (payload) => api.post('/auth/two-factor/confirm', payload),
     twoFactorDisable: (payload) => api.delete('/auth/two-factor', { body: payload }),

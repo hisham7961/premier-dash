@@ -220,20 +220,69 @@ final class AuthorizationTest extends TestCase
         $user = $this->userWith([Permissions::DASHBOARD_VIEW], [$this->companyId]);
         $user->forceFill(['password' => Hash::make('Correct-Horse-Battery-9!')])->save();
 
+        // `device_name` is required, and without it both requests were refused at validation
+        // before the lookup ever ran — so this test used to compare two identical "the device
+        // name field is required" errors and prove nothing at all about enumeration.
         $wrongPassword = $this->postJson('/api/v1/auth/login', [
             'email' => $user->email,
             'password' => 'not-the-password',
+            'device_name' => 'test',
         ]);
 
         $unknownAccount = $this->postJson('/api/v1/auth/login', [
             'email' => 'nobody@premier-dash.test',
             'password' => 'not-the-password',
+            'device_name' => 'test',
         ]);
 
         // Identical responses, so the endpoint cannot be used to discover which addresses have
         // accounts. Comparing the whole body, not just the status.
+        self::assertSame(422, $wrongPassword->status());
         self::assertSame($wrongPassword->status(), $unknownAccount->status());
         self::assertSame($wrongPassword->json(), $unknownAccount->json());
+        self::assertSame(['email'], array_keys($wrongPassword->json('errors')));
+    }
+
+    #[Test]
+    public function an_unknown_email_costs_the_same_time_as_a_wrong_password(): void
+    {
+        // SEC-06. The bodies were identical and the clock was not: bcrypt is deliberately
+        // slow, and skipping it for an address that does not exist was deliberately fast —
+        // 3ms against 256ms when this was measured. One request per address told an attacker
+        // which addresses have accounts here. The login path now hashes against a dummy
+        // digest when no account matches, so both paths pay for exactly one bcrypt.
+        $user = $this->userWith([Permissions::DASHBOARD_VIEW], [$this->companyId]);
+        $user->forceFill(['password' => Hash::make('Correct-Horse-Battery-9!')])->save();
+
+        $time = function (string $email): float {
+            // Three each, taking the fastest: a slow run says something about the machine,
+            // a fast one says something about the code.
+            $best = INF;
+
+            for ($i = 0; $i < 3; $i++) {
+                $started = microtime(true);
+                $this->postJson('/api/v1/auth/login', [
+                    'email' => $email,
+                    'password' => 'not-the-password',
+                    'device_name' => 'test',
+                ]);
+                $best = min($best, microtime(true) - $started);
+            }
+
+            return $best;
+        };
+
+        $known = $time($user->email);
+        $unknown = $time('nobody@premier-dash.test');
+
+        // Within a factor of two in either direction. Generous on purpose — this asserts that
+        // one path is not skipping the hash, not that the two are identical to the microsecond.
+        self::assertGreaterThan(
+            0.5,
+            $unknown / $known,
+            sprintf('an unknown address answered in %.1fms against %.1fms for a known one', $unknown * 1000, $known * 1000),
+        );
+        self::assertLessThan(2.0, $unknown / $known);
     }
 
     #[Test]

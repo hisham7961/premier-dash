@@ -11,8 +11,12 @@
     },
     "servers": [
         {
+            "url": "/",
+            "description": "The deployment serving this document. Paths below are absolute from the site root."
+        },
+        {
             "url": "http://localhost:8000",
-            "description": "This deployment"
+            "description": "A local development server."
         }
     ],
     "tags": [
@@ -740,8 +744,9 @@
                     "admin.view",
                     "admin.manage_odoo"
                 ],
-                "description": "Requires: admin.view, admin.manage_odoo. The owner account holds every permission implicitly. A confirmed second factor is required, including for the owner.",
+                "description": "Requires: admin.view, admin.manage_odoo. The owner account holds every permission implicitly. A confirmed second factor is required, including for the owner. The password must have been confirmed within the administrative window (`premier.admin_reauth_window_minutes`). Otherwise the answer is 403 `reauth_required`, carrying `window_minutes`; confirm at POST /auth/reauthenticate and send the request again.",
                 "x-requires-two-factor": true,
+                "x-requires-recent-authentication": true,
                 "x-rate-limit": "api",
                 "requestBody": {
                     "required": true,
@@ -863,8 +868,9 @@
                     "admin.view",
                     "admin.manage_odoo"
                 ],
-                "description": "Requires: admin.view, admin.manage_odoo. The owner account holds every permission implicitly. A confirmed second factor is required, including for the owner.",
+                "description": "Requires: admin.view, admin.manage_odoo. The owner account holds every permission implicitly. A confirmed second factor is required, including for the owner. The password must have been confirmed within the administrative window (`premier.admin_reauth_window_minutes`). Otherwise the answer is 403 `reauth_required`, carrying `window_minutes`; confirm at POST /auth/reauthenticate and send the request again.",
                 "x-requires-two-factor": true,
+                "x-requires-recent-authentication": true,
                 "x-rate-limit": "api",
                 "requestBody": {
                     "required": true,
@@ -921,8 +927,9 @@
                     "admin.view",
                     "admin.manage_odoo"
                 ],
-                "description": "Requires: admin.view, admin.manage_odoo. The owner account holds every permission implicitly. A confirmed second factor is required, including for the owner.",
+                "description": "Requires: admin.view, admin.manage_odoo. The owner account holds every permission implicitly. A confirmed second factor is required, including for the owner. The password must have been confirmed within the administrative window (`premier.admin_reauth_window_minutes`). Otherwise the answer is 403 `reauth_required`, carrying `window_minutes`; confirm at POST /auth/reauthenticate and send the request again.",
                 "x-requires-two-factor": true,
+                "x-requires-recent-authentication": true,
                 "x-rate-limit": "api"
             }
         },
@@ -974,8 +981,9 @@
                     "admin.view",
                     "admin.manage_odoo"
                 ],
-                "description": "Requires: admin.view, admin.manage_odoo. The owner account holds every permission implicitly. A confirmed second factor is required, including for the owner.",
+                "description": "Requires: admin.view, admin.manage_odoo. The owner account holds every permission implicitly. A confirmed second factor is required, including for the owner. The password must have been confirmed within the administrative window (`premier.admin_reauth_window_minutes`). Otherwise the answer is 403 `reauth_required`, carrying `window_minutes`; confirm at POST /auth/reauthenticate and send the request again.",
                 "x-requires-two-factor": true,
+                "x-requires-recent-authentication": true,
                 "x-rate-limit": "api",
                 "requestBody": {
                     "required": true,
@@ -1135,8 +1143,9 @@
                     "admin.view",
                     "admin.manage_roles"
                 ],
-                "description": "Requires: admin.view, admin.manage_roles. The owner account holds every permission implicitly. A confirmed second factor is required, including for the owner.",
+                "description": "Requires: admin.view, admin.manage_roles. The owner account holds every permission implicitly. A confirmed second factor is required, including for the owner. The password must have been confirmed within the administrative window (`premier.admin_reauth_window_minutes`). Otherwise the answer is 403 `reauth_required`, carrying `window_minutes`; confirm at POST /auth/reauthenticate and send the request again.",
                 "x-requires-two-factor": true,
+                "x-requires-recent-authentication": true,
                 "x-rate-limit": "api",
                 "requestBody": {
                     "required": true,
@@ -1198,8 +1207,9 @@
                     "admin.view",
                     "admin.manage_roles"
                 ],
-                "description": "Requires: admin.view, admin.manage_roles. The owner account holds every permission implicitly. A confirmed second factor is required, including for the owner.",
+                "description": "Requires: admin.view, admin.manage_roles. The owner account holds every permission implicitly. A confirmed second factor is required, including for the owner. The password must have been confirmed within the administrative window (`premier.admin_reauth_window_minutes`). Otherwise the answer is 403 `reauth_required`, carrying `window_minutes`; confirm at POST /auth/reauthenticate and send the request again.",
                 "x-requires-two-factor": true,
+                "x-requires-recent-authentication": true,
                 "x-rate-limit": "api",
                 "requestBody": {
                     "required": true,
@@ -1256,8 +1266,9 @@
                     "admin.view",
                     "admin.manage_roles"
                 ],
-                "description": "Requires: admin.view, admin.manage_roles. The owner account holds every permission implicitly. A confirmed second factor is required, including for the owner.",
+                "description": "Requires: admin.view, admin.manage_roles. The owner account holds every permission implicitly. A confirmed second factor is required, including for the owner. The password must have been confirmed within the administrative window (`premier.admin_reauth_window_minutes`). Otherwise the answer is 403 `reauth_required`, carrying `window_minutes`; confirm at POST /auth/reauthenticate and send the request again.",
                 "x-requires-two-factor": true,
+                "x-requires-recent-authentication": true,
                 "x-rate-limit": "api"
             }
         },
@@ -1396,7 +1407,7 @@
                     "admin.run_sync"
                 ],
                 "description": "Requires: admin.view, admin.run_sync. The owner account holds every permission implicitly.",
-                "x-rate-limit": "api",
+                "x-rate-limit": "api, sync",
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -1745,8 +1756,9 @@
                     "admin.view",
                     "admin.manage_users"
                 ],
-                "description": "Requires: admin.view, admin.manage_users. The owner account holds every permission implicitly. A confirmed second factor is required, including for the owner.",
+                "description": "Requires: admin.view, admin.manage_users. The owner account holds every permission implicitly. A confirmed second factor is required, including for the owner. The password must have been confirmed within the administrative window (`premier.admin_reauth_window_minutes`). Otherwise the answer is 403 `reauth_required`, carrying `window_minutes`; confirm at POST /auth/reauthenticate and send the request again.",
                 "x-requires-two-factor": true,
+                "x-requires-recent-authentication": true,
                 "x-rate-limit": "api",
                 "requestBody": {
                     "required": true,
@@ -1808,8 +1820,9 @@
                     "admin.view",
                     "admin.manage_users"
                 ],
-                "description": "Requires: admin.view, admin.manage_users. The owner account holds every permission implicitly. A confirmed second factor is required, including for the owner.",
+                "description": "Requires: admin.view, admin.manage_users. The owner account holds every permission implicitly. A confirmed second factor is required, including for the owner. The password must have been confirmed within the administrative window (`premier.admin_reauth_window_minutes`). Otherwise the answer is 403 `reauth_required`, carrying `window_minutes`; confirm at POST /auth/reauthenticate and send the request again.",
                 "x-requires-two-factor": true,
+                "x-requires-recent-authentication": true,
                 "x-rate-limit": "api",
                 "requestBody": {
                     "required": true,
@@ -1871,8 +1884,9 @@
                     "admin.view",
                     "admin.manage_users"
                 ],
-                "description": "Requires: admin.view, admin.manage_users. The owner account holds every permission implicitly. A confirmed second factor is required, including for the owner.",
+                "description": "Requires: admin.view, admin.manage_users. The owner account holds every permission implicitly. A confirmed second factor is required, including for the owner. The password must have been confirmed within the administrative window (`premier.admin_reauth_window_minutes`). Otherwise the answer is 403 `reauth_required`, carrying `window_minutes`; confirm at POST /auth/reauthenticate and send the request again.",
                 "x-requires-two-factor": true,
+                "x-requires-recent-authentication": true,
                 "x-rate-limit": "api",
                 "requestBody": {
                     "required": true,
@@ -1929,8 +1943,9 @@
                     "admin.view",
                     "admin.manage_users"
                 ],
-                "description": "Requires: admin.view, admin.manage_users. The owner account holds every permission implicitly. A confirmed second factor is required, including for the owner.",
+                "description": "Requires: admin.view, admin.manage_users. The owner account holds every permission implicitly. A confirmed second factor is required, including for the owner. The password must have been confirmed within the administrative window (`premier.admin_reauth_window_minutes`). Otherwise the answer is 403 `reauth_required`, carrying `window_minutes`; confirm at POST /auth/reauthenticate and send the request again.",
                 "x-requires-two-factor": true,
+                "x-requires-recent-authentication": true,
                 "x-rate-limit": "api"
             }
         },
@@ -2091,7 +2106,7 @@
                         "$ref": "#/components/responses/TooManyRequests"
                     }
                 },
-                "x-rate-limit": "api"
+                "x-rate-limit": "api, analytics"
             },
             "post": {
                 "operationId": "analyticsQuery",
@@ -2129,7 +2144,7 @@
                         "$ref": "#/components/responses/TooManyRequests"
                     }
                 },
-                "x-rate-limit": "api"
+                "x-rate-limit": "api, analytics"
             }
         },
         "/api/v1/auth/devices": {
@@ -2487,6 +2502,48 @@
                     }
                 },
                 "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/auth/reauthenticate": {
+            "post": {
+                "operationId": "authReauthenticate",
+                "summary": "Confirm the password, and the second factor where one is enrolled, to reopen the administrative window on this token. Issues nothing and revokes nothing.",
+                "tags": [
+                    "Authentication"
+                ],
+                "parameters": [],
+                "responses": {
+                    "201": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-rate-limit": "api, login",
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -3048,7 +3105,7 @@
                     "reports.export"
                 ],
                 "description": "Requires: reports.export. The owner account holds every permission implicitly.",
-                "x-rate-limit": "api",
+                "x-rate-limit": "api, exports",
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -4820,7 +4877,7 @@
                         "$ref": "#/components/responses/TooManyRequests"
                     }
                 },
-                "x-rate-limit": "api"
+                "x-rate-limit": "api, analytics"
             },
             "post": {
                 "operationId": "savedAnalysesRun",
@@ -4869,7 +4926,7 @@
                         "$ref": "#/components/responses/TooManyRequests"
                     }
                 },
-                "x-rate-limit": "api"
+                "x-rate-limit": "api, analytics"
             }
         },
         "/api/v1/search": {
@@ -4909,7 +4966,7 @@
                         "$ref": "#/components/responses/TooManyRequests"
                     }
                 },
-                "x-rate-limit": "api"
+                "x-rate-limit": "api, search"
             }
         },
         "/api/v1/statistics": {
@@ -4989,7 +5046,7 @@
                         "$ref": "#/components/responses/TooManyRequests"
                     }
                 },
-                "x-rate-limit": "api"
+                "x-rate-limit": "api, analytics"
             },
             "post": {
                 "operationId": "statisticsExplore",
@@ -5027,7 +5084,7 @@
                         "$ref": "#/components/responses/TooManyRequests"
                     }
                 },
-                "x-rate-limit": "api"
+                "x-rate-limit": "api, analytics"
             }
         },
         "/api/v1/statistics/panels/{panel}": {
@@ -5078,7 +5135,7 @@
                         "$ref": "#/components/responses/TooManyRequests"
                     }
                 },
-                "x-rate-limit": "api"
+                "x-rate-limit": "api, analytics"
             },
             "post": {
                 "operationId": "statisticsPanel",
@@ -5127,7 +5184,7 @@
                         "$ref": "#/components/responses/TooManyRequests"
                     }
                 },
-                "x-rate-limit": "api"
+                "x-rate-limit": "api, analytics"
             }
         },
         "/api/v1/suppliers": {

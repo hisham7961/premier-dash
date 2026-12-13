@@ -16,8 +16,9 @@
  *
  * With no arguments it shoots the dashboard. Each argument is JSON: [name, path, options?],
  * where options may carry `viewport`, `locale` (which also sets the signed-in user's
- * language, because that is what the app reads), `theme` ('light' or 'dark') and `routes`
- * (extra fixtures, keyed by URL pattern) for one screen only.
+ * language, because that is what the app reads), `theme` ('light' or 'dark'), `routes`
+ * (extra fixtures, keyed by URL pattern) and `click` (selectors to press before the shot)
+ * for one screen only. A `routes` entry may be `[status, body]` to answer with a refusal.
  */
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -149,12 +150,20 @@ for (const [name, path, opts = {}] of targets) {
     '**/api/v1/auth/me': () => meAs(lang),
     ...(opts.routes ?? {}),
   })) {
-    await page.route(pattern, (route) => route.fulfill({
-      status: 200,
-      contentType: 'application/json',
+    await page.route(pattern, (route) => {
       // The URL is handed to the handler so one pattern can answer a family of paths.
-      body: JSON.stringify(typeof body === 'function' ? body(route.request().url()) : body),
-    }));
+      const answer = typeof body === 'function' ? body(route.request().url()) : body;
+      // `[status, body]` answers with a refusal; anything else is a 200.
+      const [status, payload] = Array.isArray(answer) && typeof answer[0] === 'number'
+        ? answer
+        : [200, answer];
+
+      return route.fulfill({
+        status,
+        contentType: 'application/json',
+        body: JSON.stringify(payload),
+      });
+    });
   }
 
   /*
@@ -191,6 +200,18 @@ for (const [name, path, opts = {}] of targets) {
   if (opts.type) {
     await page.fill(opts.type.selector, opts.type.text);
     await page.waitForTimeout(opts.type.settle ?? 600);
+  }
+
+  /*
+   * `click` reaches the states behind an action rather than a URL: the re-authentication
+   * prompt only exists after a request has been refused, so it cannot be photographed any
+   * other way. Each entry is a selector, optionally with `nth` and `settle`.
+   */
+  for (const step of opts.click ?? []) {
+    const target = typeof step === 'string' ? { selector: step } : step;
+    const locator = page.locator(target.selector).nth(target.nth ?? 0);
+    await locator.click();
+    await page.waitForTimeout(target.settle ?? 600);
   }
   await page.screenshot({ path: join(OUT, `${name}.png`), fullPage: true });
   console.log(name, '->', join(OUT, `${name}.png`));

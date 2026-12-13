@@ -6,13 +6,16 @@ namespace App\Http\Controllers\Api\V1\Auth;
 
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\LoginChallenge;
+use App\Domain\Access\Reauthentication;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\UserResource;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -42,6 +45,17 @@ class LoginController extends Controller
 
         /** @var User|null $user */
         $user = User::query()->where('email', $data['email'])->first();
+
+        if ($user === null) {
+            // Pay the same price for an address that does not exist.
+            //
+            // Bcrypt is deliberately slow and skipping it is deliberately fast: measured in
+            // this codebase before this line existed, an unknown address answered in 3.3ms
+            // and a known one with a wrong password in 256ms, a 79-fold difference. The
+            // bodies were already identical — one request per address still told an attacker
+            // which of them have accounts here (SEC-06). Now both paths run one hash.
+            Hash::check($data['password'], $this->timingDigest());
+        }
 
         if ($user === null || ! Hash::check($data['password'], $user->password)) {
             if ($user !== null) {
@@ -102,6 +116,29 @@ class LoginController extends Controller
     }
 
     /**
+     * A real digest to hash against when no account matches, at this installation's own
+     * work factor.
+     *
+     * It must cost what a stored password costs, or the dummy becomes its own signal — a
+     * constant pinned to one cost reads as 250ms in production and 55 times a real check in
+     * the test suite, where the factor is deliberately lowered. So it is derived from the
+     * configured factor and kept, keyed by that factor so changing it regenerates the digest
+     * rather than silently keeping the old cost.
+     *
+     * The plaintext is 64 random bytes that are discarded immediately. Nothing can sign in
+     * with this; it exists to burn exactly one bcrypt.
+     */
+    private function timingDigest(): string
+    {
+        $rounds = (int) config('hashing.bcrypt.rounds', 12);
+
+        return Cache::rememberForever(
+            "auth.timing_digest.{$rounds}",
+            static fn (): string => Hash::make(Str::random(64)),
+        );
+    }
+
+    /**
      * Mint the API token and return the signed-in user.
      *
      * Abilities are the user's own permission keys, so a stolen token cannot be used for
@@ -119,6 +156,10 @@ class LoginController extends Controller
             $user->permissionKeys() ?: ['*'],
             $expiresAt,
         );
+
+        // Signing in is itself a confirmation, so the administrative window opens here rather
+        // than making someone type the password twice in a row (SEC-03).
+        Reauthentication::stamp($token->accessToken);
 
         $this->audit->log('auth.login', $user, actor: $user, context: [
             'device_name' => $deviceName,

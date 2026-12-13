@@ -265,6 +265,62 @@ final class ReadOnlyGuaranteeTest extends TestCase
     }
 
     /**
+     * Every place an exception message is kept goes through the redactor.
+     *
+     * SEC-07 named two sites that bypassed it. The re-check found nine: a report's failure
+     * reason, two of the three sync-failure paths in the class that redacts the third, the
+     * notification engine, the push transport, the sync-cycle chain, the Odoo connection test
+     * and the discovery command. A guarded helper that most call sites remember to use is a
+     * secret waiting to be written somewhere else in full, so this reads the source rather
+     * than trusting the habit.
+     *
+     * Two sites are marked `@redaction-exempt` in place, each with its reason: a missing
+     * exchange rate and a missing PDF browser, both sentences this application composes
+     * itself out of validated input. A marker has to be written beside the line, so adding
+     * one is a decision somebody takes rather than a whole file quietly falling out of scope.
+     */
+    #[Test]
+    public function no_exception_message_is_kept_without_passing_through_the_redactor(): void
+    {
+        $offenders = [];
+        $files = new \RecursiveIteratorIterator(
+            new \RecursiveDirectoryIterator(base_path('app'), \FilesystemIterator::SKIP_DOTS),
+        );
+
+        /** @var \SplFileInfo $file */
+        foreach ($files as $file) {
+            if ($file->getExtension() !== 'php') {
+                continue;
+            }
+
+            $relative = str_replace(base_path().'/', '', $file->getPathname());
+            $lines = file($file->getPathname()) ?: [];
+
+            foreach ($lines as $number => $line) {
+                if (! str_contains($line, 'getMessage()')) {
+                    continue;
+                }
+
+                if (str_contains($line, 'Redactor::')) {
+                    continue;
+                }
+
+                // A marker may sit on the line or in the comment immediately above it, which
+                // is where the reason fits.
+                $window = implode('', array_slice($lines, max(0, $number - 2), 3));
+
+                if (str_contains($window, '@redaction-exempt')) {
+                    continue;
+                }
+
+                $offenders[] = $relative.':'.($number + 1).' — '.trim($line);
+            }
+        }
+
+        self::assertSame([], $offenders, "an exception message is kept raw:\n".implode("\n", $offenders));
+    }
+
+    /**
      * A real OdooClient against a connection that never answers: every test using it asserts
      * a refusal that happens before a socket is opened.
      */

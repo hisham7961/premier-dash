@@ -10,6 +10,7 @@ use App\Domain\Odoo\Exceptions\OdooException;
 use App\Domain\Odoo\Exceptions\OdooPermissionException;
 use App\Domain\Odoo\ModelRegistry;
 use App\Domain\Odoo\OdooClient;
+use App\Domain\Support\Redactor;
 use App\Models\OdooCapability;
 use App\Models\OdooConnection;
 
@@ -63,7 +64,7 @@ final class Json2OdooProvider implements OdooProvider
                 'version' => null,
                 'database' => $this->connection->database_name,
                 'user' => null,
-                'message' => $e->getMessage(),
+                'message' => Redactor::string($e->getMessage()),
                 'error_code' => $e->errorCode,
             ];
         }

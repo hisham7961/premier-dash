@@ -25,6 +25,8 @@ final class MissingExchangeRateException extends RuntimeException
 
     public function detail(): string
     {
+        // @redaction-exempt — the sentence is composed above from two currency codes and a
+        // date, all of them validated. There is nothing in it for the redactor to find.
         return $this->getMessage();
     }
 }

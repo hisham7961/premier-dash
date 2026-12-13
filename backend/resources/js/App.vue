@@ -4,6 +4,7 @@ import { useRoute } from 'vue-router';
 import SideNav from './components/SideNav.vue';
 import TopBar from './components/TopBar.vue';
 import ToastHost from './components/ToastHost.vue';
+import ReauthDialog from './components/ReauthDialog.vue';
 import AlertBanner from './components/AlertBanner.vue';
 import { useAuthStore } from './stores/auth.js';
 import { useUiStore } from './stores/ui.js';
@@ -47,6 +48,7 @@ onMounted(() => {
         </div>
 
         <ToastHost />
+        <ReauthDialog v-if="auth.isAuthenticated" />
     </div>
 </template>
 

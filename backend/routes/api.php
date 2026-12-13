@@ -15,6 +15,7 @@ use App\Http\Controllers\Api\V1\AnalyticsController;
 use App\Http\Controllers\Api\V1\Auth\DeviceController;
 use App\Http\Controllers\Api\V1\Auth\LoginController;
 use App\Http\Controllers\Api\V1\Auth\PasswordController;
+use App\Http\Controllers\Api\V1\Auth\ReauthenticationController;
 use App\Http\Controllers\Api\V1\Auth\SessionController;
 use App\Http\Controllers\Api\V1\Auth\TwoFactorChallengeController;
 use App\Http\Controllers\Api\V1\Auth\TwoFactorSetupController;
@@ -78,6 +79,12 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                 ->name('sessions.revoke');
 
             Route::put('password', [PasswordController::class, 'update'])->name('password.update');
+
+            // Proving, mid-session, that the token is still in its owner's hands. Throttled on
+            // the login bucket: it takes a password, so it is a guessing surface.
+            Route::post('reauthenticate', ReauthenticationController::class)
+                ->middleware('throttle:login')
+                ->name('reauthenticate');
 
             Route::prefix('two-factor')->name('two-factor.')->group(function (): void {
                 Route::post('begin', [TwoFactorSetupController::class, 'begin'])->name('begin');
@@ -286,21 +293,29 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
             ->middleware('permission:admin.view')
             ->group(function (): void {
 
+                // `reauth` sits on the acts, not the lists. Reading who has access every
+                // morning should not cost a password; granting it should (SEC-03).
                 Route::middleware(['permission:admin.manage_users', 'two_factor'])
                     ->prefix('users')->name('users.')->group(function (): void {
                         Route::get('/', [UserAdminController::class, 'index'])->name('index');
-                        Route::post('/', [UserAdminController::class, 'store'])->name('store');
-                        Route::patch('{user}', [UserAdminController::class, 'update'])->whereNumber('user')->name('update');
-                        Route::delete('{user}', [UserAdminController::class, 'destroy'])->whereNumber('user')->name('destroy');
-                        Route::post('{id}/restore', [UserAdminController::class, 'restore'])->whereNumber('id')->name('restore');
+
+                        Route::middleware('reauth')->group(function (): void {
+                            Route::post('/', [UserAdminController::class, 'store'])->name('store');
+                            Route::patch('{user}', [UserAdminController::class, 'update'])->whereNumber('user')->name('update');
+                            Route::delete('{user}', [UserAdminController::class, 'destroy'])->whereNumber('user')->name('destroy');
+                            Route::post('{id}/restore', [UserAdminController::class, 'restore'])->whereNumber('id')->name('restore');
+                        });
                     });
 
                 Route::middleware(['permission:admin.manage_roles', 'two_factor'])
                     ->prefix('roles')->name('roles.')->group(function (): void {
                         Route::get('/', [RoleAdminController::class, 'index'])->name('index');
-                        Route::post('/', [RoleAdminController::class, 'store'])->name('store');
-                        Route::patch('{role}', [RoleAdminController::class, 'update'])->whereNumber('role')->name('update');
-                        Route::delete('{role}', [RoleAdminController::class, 'destroy'])->whereNumber('role')->name('destroy');
+
+                        Route::middleware('reauth')->group(function (): void {
+                            Route::post('/', [RoleAdminController::class, 'store'])->name('store');
+                            Route::patch('{role}', [RoleAdminController::class, 'update'])->whereNumber('role')->name('update');
+                            Route::delete('{role}', [RoleAdminController::class, 'destroy'])->whereNumber('role')->name('destroy');
+                        });
                     });
 
                 Route::middleware('permission:admin.manage_companies')
@@ -313,12 +328,18 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                     ->prefix('odoo/{connection}')->name('odoo.')->whereNumber('connection')
                     ->group(function (): void {
                         Route::get('/', [OdooConnectionController::class, 'show'])->name('show');
-                        Route::patch('/', [OdooConnectionController::class, 'update'])->name('update');
-                        Route::put('key', [OdooConnectionController::class, 'installKey'])->name('key.install');
-                        Route::delete('key', [OdooConnectionController::class, 'clearKey'])->name('key.clear');
-                        Route::post('provider', [OdooConnectionController::class, 'switchProvider'])->name('provider');
-                        Route::post('test', [OdooConnectionController::class, 'test'])->name('test');
                         Route::get('capabilities', [OdooConnectionController::class, 'capabilities'])->name('capabilities');
+
+                        // Testing the connection reads; pointing it somewhere else, installing a
+                        // key or clearing one decides what this server can reach at all.
+                        Route::post('test', [OdooConnectionController::class, 'test'])->name('test');
+
+                        Route::middleware('reauth')->group(function (): void {
+                            Route::patch('/', [OdooConnectionController::class, 'update'])->name('update');
+                            Route::put('key', [OdooConnectionController::class, 'installKey'])->name('key.install');
+                            Route::delete('key', [OdooConnectionController::class, 'clearKey'])->name('key.clear');
+                            Route::post('provider', [OdooConnectionController::class, 'switchProvider'])->name('provider');
+                        });
                     });
 
                 Route::prefix('sync')->name('sync.')->group(function (): void {

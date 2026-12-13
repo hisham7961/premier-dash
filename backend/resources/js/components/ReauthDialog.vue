@@ -1,0 +1,200 @@
+<script setup>
+/*
+ * The password prompt that stands in front of an administrative change.
+ *
+ * Mounted once in the shell. The API client raises it whenever the server answers
+ * `reauth_required`, and resolves the pending request only if the window reopens; a cancel
+ * lets the original request fail as it was going to. Nothing here signs anybody out — the
+ * token was never in doubt, only how recently its holder proved who they are (SEC-03).
+ */
+import { computed, nextTick, ref, watch } from 'vue';
+import UiModal from './UiModal.vue';
+import UiButton from './UiButton.vue';
+import UiField from './UiField.vue';
+import UiInput from './UiInput.vue';
+import AlertBanner from './AlertBanner.vue';
+import { auth as authApi } from '../api/endpoints.js';
+import { setReauthHandler } from '../api/client.js';
+import { useAuthStore } from '../stores/auth.js';
+import { useI18n } from '../i18n/index.js';
+
+const { t, tn } = useI18n();
+const auth = useAuthStore();
+
+const open = ref(false);
+const password = ref('');
+const code = ref('');
+const useRecovery = ref(false);
+const busy = ref(false);
+const failure = ref('');
+const fieldErrors = ref({});
+const windowMinutes = ref(null);
+const passwordInput = ref(null);
+
+let resolvePending = null;
+
+const needsCode = computed(() => auth.twoFactorEnabled);
+
+function reset() {
+    password.value = '';
+    code.value = '';
+    useRecovery.value = false;
+    busy.value = false;
+    failure.value = '';
+    fieldErrors.value = {};
+}
+
+function settle(result) {
+    const resolve = resolvePending;
+    resolvePending = null;
+    open.value = false;
+    reset();
+    resolve?.(result);
+}
+
+setReauthHandler((error) => {
+    // A second refusal while the prompt is already up means two requests tripped the window at
+    // once. The second waits on the same answer rather than stacking another dialog.
+    windowMinutes.value = error?.payload?.window_minutes ?? null;
+
+    if (resolvePending) {
+        return new Promise((resolve) => {
+            const previous = resolvePending;
+            resolvePending = (result) => {
+                previous(result);
+                resolve(result);
+            };
+        });
+    }
+
+    reset();
+    open.value = true;
+    // UiInput's root element is the input itself, so $el is what takes focus.
+    nextTick(() => passwordInput.value?.$el?.focus?.());
+
+    return new Promise((resolve) => {
+        resolvePending = resolve;
+    });
+});
+
+watch(useRecovery, () => {
+    code.value = '';
+    fieldErrors.value = {};
+});
+
+async function confirm() {
+    if (busy.value) return;
+
+    busy.value = true;
+    failure.value = '';
+    fieldErrors.value = {};
+
+    const payload = { password: password.value };
+    if (needsCode.value) {
+        payload[useRecovery.value ? 'recovery_code' : 'code'] = code.value;
+    }
+
+    try {
+        await authApi.reauthenticate(payload);
+        settle(true);
+    } catch (error) {
+        busy.value = false;
+        if (error.isValidation) {
+            fieldErrors.value = error.errors ?? {};
+        } else {
+            failure.value = error.message || t('reauth.failed');
+        }
+    }
+}
+
+function cancel() {
+    settle(false);
+}
+
+const minutesNote = computed(() =>
+    windowMinutes.value ? tn('reauth.window', windowMinutes.value) : '',
+);
+</script>
+
+<template>
+    <UiModal :open="open" :title="t('reauth.title')" size="sm" @close="cancel">
+        <form class="reauth" @submit.prevent="confirm">
+            <p class="t-body reauth__why">{{ t('reauth.why') }}</p>
+
+            <AlertBanner v-if="failure" tone="danger" icon="!" :title="t('reauth.failed')" :body="failure" />
+
+            <UiField
+                :label="t('reauth.password')"
+                for-id="reauth-password"
+                :error="fieldErrors.password?.[0]"
+                required
+            >
+                <UiInput
+                    id="reauth-password"
+                    ref="passwordInput"
+                    v-model="password"
+                    type="password"
+                    autocomplete="current-password"
+                    :disabled="busy"
+                    :invalid="Boolean(fieldErrors.password)"
+                />
+            </UiField>
+
+            <UiField
+                v-if="needsCode"
+                :label="useRecovery ? t('reauth.recoveryCode') : t('reauth.code')"
+                for-id="reauth-code"
+                :error="(useRecovery ? fieldErrors.recovery_code : fieldErrors.code)?.[0]"
+                :hint="useRecovery ? t('reauth.recoveryHint') : t('reauth.codeHint')"
+                required
+            >
+                <UiInput
+                    id="reauth-code"
+                    v-model="code"
+                    :inputmode="useRecovery ? 'text' : 'numeric'"
+                    autocomplete="one-time-code"
+                    :disabled="busy"
+                    :invalid="Boolean(useRecovery ? fieldErrors.recovery_code : fieldErrors.code)"
+                />
+            </UiField>
+
+            <button v-if="needsCode" type="button" class="reauth__switch" @click="useRecovery = !useRecovery">
+                {{ useRecovery ? t('reauth.useCode') : t('reauth.useRecovery') }}
+            </button>
+
+            <p v-if="minutesNote" class="t-caption reauth__note">{{ minutesNote }}</p>
+        </form>
+
+        <template #footer>
+            <UiButton variant="ghost" :disabled="busy" @click="cancel">{{ t('app.cancel') }}</UiButton>
+            <UiButton variant="primary" :disabled="busy || !password" @click="confirm">
+                {{ busy ? t('reauth.confirming') : t('reauth.confirm') }}
+            </UiButton>
+        </template>
+    </UiModal>
+</template>
+
+<style scoped>
+.reauth {
+    display: grid;
+    gap: 16px;
+}
+.reauth__why {
+    margin: 0;
+    color: var(--text-muted);
+}
+.reauth__switch {
+    justify-self: start;
+    border: 0;
+    background: transparent;
+    padding: 0;
+    color: var(--accent);
+    font: inherit;
+    cursor: pointer;
+    text-decoration: underline;
+}
+.reauth__note {
+    margin: 0;
+    color: var(--text-muted);
+}
+</style>

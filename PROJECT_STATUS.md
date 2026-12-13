@@ -118,7 +118,7 @@ The owner account exists with `must_change_password` set and a password nobody k
 
 ```bash
 cd backend
-php artisan premier:reset-password --email=hisham.7961@gmail.com
+php artisan premier:reset-password --email=<the owner account address>
 ```
 
 The prompt is hidden, so the password does not reach the shell history.

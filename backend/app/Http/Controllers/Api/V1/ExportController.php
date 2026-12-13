@@ -111,6 +111,8 @@ final class ExportController extends Controller
             // owner to try again at something that will never succeed.
             return response()->json([
                 'error' => 'pdf_unavailable',
+                // @redaction-exempt — a fixed sentence this application writes about its
+                // own missing capability. It carries no external input.
                 'message' => (new MissingPdfBrowser)->getMessage(),
                 'formats' => array_values(array_diff(ReportDefinition::formats(), ['pdf'])),
             ], 503);
