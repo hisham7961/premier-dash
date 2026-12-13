@@ -7,6 +7,7 @@ library;
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/api_client.dart';
@@ -32,9 +33,16 @@ enum AuthStage {
 }
 
 class AuthController extends ChangeNotifier {
-  AuthController({SecureStore? store}) : _store = store ?? SecureStore();
+  /// `httpClient` exists for the screenshot harness and for tests: it is handed to every
+  /// [ApiClient] this controller builds, so a screen can be rendered against recorded
+  /// answers instead of a server. Production passes nothing and gets a real client.
+  AuthController({SecureStore? store, http.Client? httpClient})
+    : _store = store ?? SecureStore(),
+      // ignore: prefer_initializing_formals — kept named for symmetry with `store`.
+      _httpClient = httpClient;
 
   final SecureStore _store;
+  final http.Client? _httpClient;
 
   AuthStage stage = AuthStage.starting;
   SessionUser? user;
@@ -160,6 +168,7 @@ class AuthController extends ChangeNotifier {
     _api = ApiClient(
       baseUrl: base,
       readToken: _store.readToken,
+      inner: _httpClient,
       onUnauthenticated: () {
         unawaited(_store.clearToken());
         user = null;

@@ -59,10 +59,10 @@ final class LargeOrderDetector implements Detector, ReportsTruncation
                 // same key and so produces nothing.
                 dedupeKey: "sales_order:{$order->id}:confirmed",
                 severity: 'success',
-                title: "Order {$order->name} confirmed",
-                titleAr: "تم تأكيد الطلب {$order->name}",
-                body: "{$money} from {$customer}.",
-                bodyAr: "{$money} من {$customer}.",
+                title: 'Order '.self::isolated($order->name).' confirmed',
+                titleAr: 'تم تأكيد الطلب '.self::isolated($order->name),
+                body: $money.' from '.self::isolated($customer).'.',
+                bodyAr: $money.' من '.self::isolated($customer).'.',
                 data: [
                     'sales_order_id' => (int) $order->id,
                     'number' => (string) $order->name,

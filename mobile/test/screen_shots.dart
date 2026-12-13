@@ -1,0 +1,427 @@
+/// Photograph every screen of the app, in both languages and both themes.
+///
+/// Not named `*_test.dart`, so `flutter test` does not pick it up: it asserts nothing and
+/// its output is a folder of pictures, not a pass or a fail. It is the mobile half of
+/// `tools/screens/shoot.mjs`, and it answers the same question — what does the owner
+/// actually see — against the same recorded API payloads, so the two clients are judged on
+/// identical figures.
+///
+///   cd mobile && flutter test --update-goldens test/screen_shots.dart
+///   # pictures land in mobile/test/shots/
+///
+/// Golden comparison is only the mechanism for writing a PNG from a widget test; these are
+/// not goldens in the usual sense and are never committed or compared, because a rendering
+/// that differs by a pixel between machines is not a defect and a red test that means
+/// nothing is worse than no test.
+library;
+
+import 'dart:convert';
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:flutter/services.dart' show FontLoader;
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter_localizations/flutter_localizations.dart'
+    hide GlobalCupertinoLocalizations, GlobalMaterialLocalizations;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:material_ui/material_ui.dart';
+import 'package:premier_dashboard/core/api_client.dart' show contractHeader;
+import 'package:premier_dashboard/core/env.dart';
+import 'package:premier_dashboard/core/secure_store.dart';
+import 'package:premier_dashboard/l10n/strings.dart';
+import 'package:premier_dashboard/models/records.dart';
+import 'package:premier_dashboard/state/app_state.dart';
+import 'package:premier_dashboard/theme/app_theme.dart';
+import 'package:premier_dashboard/ui/screens/customers_screen.dart';
+import 'package:premier_dashboard/ui/screens/dashboard_screen.dart';
+import 'package:premier_dashboard/ui/screens/analytics_screens.dart';
+import 'package:premier_dashboard/ui/screens/exports_screen.dart';
+import 'package:premier_dashboard/ui/screens/list_screens.dart';
+import 'package:premier_dashboard/ui/screens/login_screen.dart';
+import 'package:premier_dashboard/ui/screens/notifications_screen.dart';
+import 'package:premier_dashboard/ui/screens/purchase_orders_screen.dart';
+import 'package:premier_dashboard/ui/screens/record_detail_screens.dart';
+import 'package:premier_dashboard/ui/screens/settings_screen.dart';
+import 'package:premier_dashboard/ui/screens/suppliers_screen.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+/// The fixtures the web screenshot tool records, read from the repository, not copied:
+/// one set of figures for both clients.
+final _fixtures = Directory('../tools/screens/fixtures');
+
+Map<String, dynamic> _fixture(String name) =>
+    jsonDecode(File('${_fixtures.path}/$name.json').readAsStringSync()) as Map<String, dynamic>;
+
+/// Which recorded answer each request gets. Longest path first, so `/customers/1004`
+/// does not match the list.
+String? _fixtureFor(String path) {
+  const exact = {
+    '/auth/me': 'me',
+    '/companies': 'companies',
+    '/dashboard': 'dashboard',
+    '/sales': 'sales',
+    '/finance': 'finance',
+    '/inventory': 'inventory',
+    '/orders': 'orders',
+    '/customers': 'customers',
+    '/suppliers': 'suppliers',
+    '/purchase-orders': 'purchase-orders',
+    '/invoices': 'invoices',
+    '/products': 'products',
+    '/inventory/balances': 'inventory-balances',
+    '/inventory/lots': 'inventory-lots',
+    '/notifications': 'notifications',
+    '/notifications/rules': 'notification-rules',
+    '/exports': 'exports',
+    '/targets': 'targets',
+    '/auth/sessions': 'sessions',
+    '/auth/devices': 'devices',
+    '/kpis/definitions': 'definitions',
+  };
+
+  if (exact.containsKey(path)) return exact[path];
+
+  for (final entry in const {
+    '/orders/': 'order',
+    '/customers/': 'customer',
+    '/suppliers/': 'supplier',
+    '/purchase-orders/': 'purchase-order',
+    '/invoices/': 'invoice',
+    '/products/': 'product',
+  }.entries) {
+    if (path.startsWith(entry.key)) return entry.value;
+  }
+
+  return null;
+}
+
+/// A token store that never touches the keychain.
+class _FakeStore extends SecureStore {
+  @override
+  Future<String?> readToken() async => 'fixture-token';
+
+  @override
+  Future<void> writeToken(String token) async {}
+
+  @override
+  Future<void> clearToken() async {}
+
+  @override
+  Future<String?> readDeviceId() async => 'fixture-device';
+
+  @override
+  Future<void> writeDeviceId(String id) async {}
+}
+
+/// Answers every request from the recorded fixtures; anything unrecorded comes back as an
+/// empty page, which is what the screen would show for a genuinely empty data set.
+class _FixtureClient extends http.BaseClient {
+  @override
+  Future<http.StreamedResponse> send(http.BaseRequest request) async {
+    final path = request.url.path.replaceFirst('/api/v1', '');
+    final name = _fixtureFor(path);
+    final body = name == null
+        ? <String, dynamic>{'data': <dynamic>[], 'meta': <String, dynamic>{}}
+        : _fixture(name);
+
+    return http.StreamedResponse(
+      Stream.value(utf8.encode(jsonEncode(body))),
+      200,
+      headers: {
+        'content-type': 'application/json',
+        // The number this build expects. A different one is a contract mismatch and every
+        // screen would photograph the "update the app" state instead of its own.
+        contractHeader.toLowerCase(): '${Env.contract}',
+      },
+      request: request,
+    );
+  }
+}
+
+Future<void> _loadFonts() async {
+  // DejaVu covers Latin and Arabic, which is the whole of what this app renders. Without a
+  // real font the test runner draws every glyph as a filled box and the pictures are useless.
+  const faces = {
+    'DejaVu': ['/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'],
+    'DejaVuMono': ['/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf'],
+  };
+
+  for (final face in faces.entries) {
+    final loader = FontLoader(face.key);
+    for (final path in face.value) {
+      loader.addFont(
+        File(path).readAsBytes().then((bytes) => ByteData.view(Uint8List.fromList(bytes).buffer)),
+      );
+    }
+    await loader.load();
+  }
+}
+
+/// The test runner ships no fonts, so anything left on the default family draws as empty
+/// boxes. `textTheme.apply` reaches the body text but not the styles the theme spells out
+/// itself — the app bar title, the button label, the navigation bar label — so those are
+/// re-stated here. On a real device all of them inherit the platform font and none of this
+/// applies; it is the photograph that needs the help, not the app.
+ThemeData _withFont(ThemeData base) {
+  TextStyle? named(TextStyle? style) => style?.copyWith(fontFamily: _font);
+
+  return base.copyWith(
+    textTheme: base.textTheme.apply(fontFamily: _font),
+    primaryTextTheme: base.primaryTextTheme.apply(fontFamily: _font),
+    appBarTheme: base.appBarTheme.copyWith(
+      titleTextStyle: named(base.appBarTheme.titleTextStyle),
+      toolbarTextStyle: named(base.appBarTheme.toolbarTextStyle),
+    ),
+    navigationBarTheme: base.navigationBarTheme.copyWith(
+      labelTextStyle: WidgetStatePropertyAll(
+        named(base.navigationBarTheme.labelTextStyle?.resolve({})),
+      ),
+    ),
+    filledButtonTheme: FilledButtonThemeData(
+      style: (base.filledButtonTheme.style ?? const ButtonStyle()).copyWith(
+        textStyle: WidgetStatePropertyAll(
+          named(base.filledButtonTheme.style?.textStyle?.resolve({})),
+        ),
+      ),
+    ),
+  );
+}
+
+const _font = 'DejaVu';
+
+void main() {
+  late AuthController auth;
+  late FiltersController filters;
+  late SettingsController settings;
+
+  setUpAll(_loadFonts);
+
+  setUp(() async {
+    SharedPreferences.setMockInitialValues({
+      'premier.server_base': 'https://fixtures.test/api/v1',
+      'premier.theme': 'light',
+      'premier.locale': 'ar',
+    });
+
+    auth = AuthController(store: _FakeStore(), httpClient: _FixtureClient());
+    filters = FiltersController();
+    settings = SettingsController();
+
+    await auth.bootstrap(biometricRequired: false);
+  });
+
+  /// One screen, one language, one theme, one picture.
+  Future<void> shoot(
+    WidgetTester tester,
+    String name,
+    Widget screen, {
+    required String locale,
+    required Brightness brightness,
+    Size size = const Size(390, 844),
+  }) async {
+    tester.view.physicalSize = size * 3;
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: _withFont(brightness == Brightness.dark ? AppTheme.dark() : AppTheme.light()),
+        locale: Locale(locale),
+        supportedLocales: const [Locale('ar'), Locale('en')],
+        localizationsDelegates: const [
+          Strings.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        home: screen,
+      ),
+    );
+
+    // Each screen loads once from the fixtures; a few settle rounds is enough, and a plain
+    // pumpAndSettle would hang on anything that animates forever.
+    for (var i = 0; i < 12; i++) {
+      await tester.pump(const Duration(milliseconds: 120));
+    }
+
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('shots/$name-$locale-${brightness.name}.png'),
+    );
+  }
+
+  for (final theme in [
+    (locale: 'ar', brightness: Brightness.light),
+    (locale: 'en', brightness: Brightness.dark),
+  ]) {
+    final suffix = '${theme.locale}-${theme.brightness.name}';
+
+    testWidgets('sign in ($suffix)', (tester) async {
+      await shoot(
+        tester,
+        'login',
+        LoginScreen(auth: auth),
+        locale: theme.locale,
+        brightness: theme.brightness,
+      );
+    });
+
+    testWidgets('dashboard ($suffix)', (tester) async {
+      await shoot(
+        tester,
+        'dashboard',
+        DashboardScreen(auth: auth, filters: filters),
+        locale: theme.locale,
+        brightness: theme.brightness,
+      );
+    });
+
+    testWidgets('sales ($suffix)', (tester) async {
+      await shoot(
+        tester,
+        'sales',
+        SalesScreen(auth: auth, filters: filters),
+        locale: theme.locale,
+        brightness: theme.brightness,
+      );
+    });
+
+    testWidgets('finance ($suffix)', (tester) async {
+      await shoot(
+        tester,
+        'finance',
+        FinanceScreen(auth: auth, filters: filters),
+        locale: theme.locale,
+        brightness: theme.brightness,
+      );
+    });
+
+    testWidgets('inventory ($suffix)', (tester) async {
+      await shoot(
+        tester,
+        'inventory',
+        InventoryScreen(auth: auth, filters: filters),
+        locale: theme.locale,
+        brightness: theme.brightness,
+      );
+    });
+
+    testWidgets('orders ($suffix)', (tester) async {
+      await shoot(
+        tester,
+        'orders',
+        OrdersScreen(auth: auth, filters: filters),
+        locale: theme.locale,
+        brightness: theme.brightness,
+      );
+    });
+
+    testWidgets('invoices ($suffix)', (tester) async {
+      await shoot(
+        tester,
+        'invoices',
+        InvoicesScreen(auth: auth),
+        locale: theme.locale,
+        brightness: theme.brightness,
+      );
+    });
+
+    testWidgets('products ($suffix)', (tester) async {
+      await shoot(
+        tester,
+        'products',
+        ProductsScreen(auth: auth),
+        locale: theme.locale,
+        brightness: theme.brightness,
+      );
+    });
+
+    testWidgets('customers ($suffix)', (tester) async {
+      await shoot(
+        tester,
+        'customers',
+        CustomersScreen(auth: auth, filters: filters),
+        locale: theme.locale,
+        brightness: theme.brightness,
+      );
+    });
+
+    testWidgets('suppliers ($suffix)', (tester) async {
+      await shoot(
+        tester,
+        'suppliers',
+        SuppliersScreen(auth: auth, filters: filters),
+        locale: theme.locale,
+        brightness: theme.brightness,
+      );
+    });
+
+    testWidgets('purchase orders ($suffix)', (tester) async {
+      await shoot(
+        tester,
+        'purchases',
+        PurchaseOrdersScreen(auth: auth, filters: filters),
+        locale: theme.locale,
+        brightness: theme.brightness,
+      );
+    });
+
+    testWidgets('notifications ($suffix)', (tester) async {
+      await shoot(
+        tester,
+        'notifications',
+        NotificationsScreen(auth: auth),
+        locale: theme.locale,
+        brightness: theme.brightness,
+      );
+    });
+
+    testWidgets('exports ($suffix)', (tester) async {
+      await shoot(
+        tester,
+        'exports',
+        ExportsScreen(auth: auth, filters: filters),
+        locale: theme.locale,
+        brightness: theme.brightness,
+      );
+    });
+
+    testWidgets('settings ($suffix)', (tester) async {
+      await shoot(
+        tester,
+        'settings',
+        SettingsScreen(auth: auth, settings: settings),
+        locale: theme.locale,
+        brightness: theme.brightness,
+      );
+    });
+
+    testWidgets('order detail ($suffix)', (tester) async {
+      final row = OrderRow.from(
+        (_fixture('orders')['data'] as List<dynamic>).first as Map<String, dynamic>,
+      );
+      await shoot(
+        tester,
+        'order',
+        RecordDetailScreen.order(auth: auth, id: row.id, title: row.name),
+        locale: theme.locale,
+        brightness: theme.brightness,
+      );
+    });
+
+    testWidgets('customer detail ($suffix)', (tester) async {
+      final row = CustomerRow.from(
+        (_fixture('customers')['data'] as List<dynamic>).first as Map<String, dynamic>,
+      );
+      await shoot(
+        tester,
+        'customer',
+        CustomerDetailScreen(auth: auth, filters: filters, id: row.id, title: row.name),
+        locale: theme.locale,
+        brightness: theme.brightness,
+      );
+    });
+  }
+}

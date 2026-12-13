@@ -62,7 +62,12 @@ class AsyncView<T> extends StatefulWidget {
 }
 
 class AsyncViewState<T> extends State<AsyncView<T>> {
-  Loadable<T> _result = const Loadable();
+  /// Not `const Loadable()`. A constant cannot be generic over this state's `T`, so Dart
+  /// inferred `Loadable<Never>` — which is a subtype of `Loadable<T>`, so it compiled — and
+  /// then `ready(value)` on it took a `Never` and threw for every value that ever arrived.
+  /// Every screen built on AsyncView showed "something went wrong" over a perfectly good
+  /// answer. The regression test is in test/async_view_test.dart.
+  Loadable<T> _result = Loadable<T>();
 
   @override
   void initState() {

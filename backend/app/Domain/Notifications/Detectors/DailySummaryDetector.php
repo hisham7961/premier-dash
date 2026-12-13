@@ -88,8 +88,9 @@ final class DailySummaryDetector implements Detector
         if ($orders->isAvailable() && ($money = $orders->money()) !== null) {
             $phrase = $this->phrase($money->toDecimalString(), $money->currency);
             $count = $orderCount->isAvailable() ? (int) $orderCount->decimal() : null;
-            $lines[] = $count !== null ? "Orders {$phrase} ({$count})" : "Orders {$phrase}";
-            $linesAr[] = $count !== null ? "الطلبات {$phrase} ({$count})" : "الطلبات {$phrase}";
+            $counted = $count !== null ? ' '.self::isolated("({$count})") : '';
+            $lines[] = "Orders {$phrase}{$counted}";
+            $linesAr[] = "الطلبات {$phrase}{$counted}";
             $data['confirmed_orders'] = $money->toDecimalString();
             $data['confirmed_order_count'] = $count;
         }
@@ -117,8 +118,8 @@ final class DailySummaryDetector implements Detector
             companyId: null,
             dedupeKey: "daily_summary:{$yesterday->toDateString()}",
             severity: 'info',
-            title: "Yesterday: {$yesterday->toDateString()}",
-            titleAr: "ملخص أمس: {$yesterday->toDateString()}",
+            title: 'Yesterday: '.self::isolated($yesterday->toDateString()),
+            titleAr: 'ملخص أمس: '.self::isolated($yesterday->toDateString()),
             body: implode(', ', $lines).'.',
             bodyAr: implode('، ', $linesAr).'.',
             data: $data,

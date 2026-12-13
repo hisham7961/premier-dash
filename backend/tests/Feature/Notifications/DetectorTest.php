@@ -63,7 +63,10 @@ final class DetectorTest extends TestCase
         $candidates = iterator_to_array((new LargeOrderDetector)->detect($this->window()));
         $titles = array_map(static fn ($candidate): string => $candidate->title, $candidates);
 
-        self::assertSame(['Order SO001 confirmed'], $titles);
+        // The order number is wrapped in isolate marks so an Arabic line cannot reorder it;
+        // they are invisible, and the sentence either side of them is the readable part.
+        self::assertSame(["Order \u{2068}SO001\u{2069} confirmed"], $titles);
+        self::assertSame('Order SO001 confirmed', $this->readable($titles[0]));
     }
 
     #[Test]
@@ -482,6 +485,12 @@ final class DetectorTest extends TestCase
 
         self::assertCount(2, $candidates);
         self::assertFalse($detector->truncated());
+    }
+
+    /** The same line with the invisible direction marks taken back out. */
+    private function readable(string $text): string
+    {
+        return str_replace(["\u{2068}", "\u{2069}"], '', $text);
     }
 
     private function auditEntry(string $action, ?array $context = null): void

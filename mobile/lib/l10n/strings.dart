@@ -19,6 +19,16 @@ class Strings {
   static Strings of(BuildContext context) =>
       Localizations.of<Strings>(context, Strings) ?? const Strings(Locale('ar'));
 
+  /// A label for `key`, or `fallback` when this app has no name for it.
+  ///
+  /// For values that come from Odoo rather than from this codebase: an order state, a
+  /// payment state. A code nobody has translated yet should appear as the code, not as
+  /// `orders.states.whatever`.
+  String or(String key, String fallback) {
+    final value = call(key);
+    return value == key ? fallback : value;
+  }
+
   String call(String key, [Map<String, Object?>? args]) {
     final table = isArabic ? _ar : _en;
     var value = table[key] ?? _en[key] ?? key;
@@ -89,9 +99,12 @@ const Map<String, String> _en = {
   'setup.unreachable': 'That address did not answer. Check it and try again.',
 
   'auth.signIn': 'Sign in',
+  'auth.lead': 'Every figure from your companies, in one place.',
   'auth.email': 'Email',
   'auth.password': 'Password',
   'auth.twoFactor': 'Verification code',
+  'settings.twoFactorOn': 'Two-factor authentication on',
+  'settings.twoFactorOff': 'Two-factor authentication off',
   'auth.twoFactorBody': 'Enter the six-digit code from your authenticator app.',
   'auth.useRecovery': 'Use a recovery code instead',
   'auth.usePassword': 'Back to sign in',
@@ -177,6 +190,26 @@ const Map<String, String> _en = {
   'kpi.overdue': 'Overdue',
   'kpi.gross_margin': 'Gross margin',
   'kpi.gross_margin_percent': 'Margin %',
+  'kpi.net_invoiced_sales': 'Net invoiced sales',
+  'kpi.credit_notes': 'Credit notes',
+  'kpi.ledger_revenue': 'Revenue per ledger',
+  'kpi.cost_of_sales': 'Cost of sales',
+  'kpi.gross_profit': 'Gross profit',
+  'kpi.net_profit': 'Net profit',
+  'kpi.operating_expenses': 'Operating expenses',
+  'kpi.collections': 'Collections',
+  'kpi.receivables': 'Receivables',
+  'kpi.payables': 'Payables',
+  'kpi.cash': 'Cash',
+  'kpi.excluding_tax': 'Excluding tax',
+  'kpi.including_tax': 'Including tax',
+  'kpi.tax': 'Tax',
+  'kpi.open_quotations': 'Open quotations',
+  'kpi.units_sold': 'Units sold',
+  'kpi.quantity_on_hand': 'Quantity on hand',
+  'kpi.estimated_stock_value': 'Estimated stock value',
+  'kpi.products_in_stock': 'Products in stock',
+  'kpi.active_customers': 'Active customers',
   'kpi.cash_position': 'Cash position',
   'kpi.stock_value': 'Stock value',
   'kpi.new': 'New',
@@ -307,6 +340,12 @@ const Map<String, String> _en = {
   'exports.status.failed': 'Failed',
 
   'finance.title': 'Finance',
+  // The same section names the web dashboard uses. Two cards on this screen were both
+  // headed "Finance", which told the reader nothing about either of them.
+  'finance.revenue': 'Revenue',
+  'finance.profitability': 'Profitability',
+  'finance.cash': 'Cash',
+  'finance.workingCapital': 'Working capital',
   'finance.ageing': 'Receivables ageing',
   'finance.bucket': 'Bucket',
   'finance.amount': 'Amount',
@@ -325,12 +364,29 @@ const Map<String, String> _en = {
   'orders.empty': 'No orders in this period.',
   'orders.lines': '{n} lines',
   'orders.state': 'State',
+  // The same vocabulary the web dashboard uses, so one person reading both does not have to
+  // learn two names for one thing. The raw Odoo codes (`sale`, `posted`, `not_paid`) were
+  // being shown on the chips, in English, in the middle of an Arabic screen.
+  'orders.states.draft': 'Quotation',
+  'orders.states.sent': 'Quotation sent',
+  'orders.states.sale': 'Confirmed',
+  'orders.states.done': 'Completed',
+  'orders.states.cancel': 'Cancelled',
 
   'invoices.title': 'Invoices',
   'invoices.empty': 'No invoices in this period.',
   'invoices.residual': 'Outstanding',
   'invoices.due': 'Due {date}',
   'invoices.overdueBy': '{n} days overdue',
+  'invoices.states.draft': 'Draft',
+  'invoices.states.posted': 'Posted',
+  'invoices.states.cancel': 'Cancelled',
+  'invoices.paymentStates.not_paid': 'Not paid',
+  'invoices.paymentStates.in_payment': 'In payment',
+  'invoices.paymentStates.paid': 'Paid',
+  'invoices.paymentStates.partial': 'Partly paid',
+  'invoices.paymentStates.reversed': 'Reversed',
+  'invoices.paymentStates.invoicing_legacy': 'Legacy',
 
   'products.title': 'Products',
   'products.empty': 'No products.',
@@ -363,6 +419,8 @@ const Map<String, String> _en = {
   'settings.about': 'About',
   'settings.aboutBody': 'A private dashboard for the owner. Not a product, and not for sale.',
 
+  'list.count': '{n} results',
+  'list.countOne': '1 result',
   'state.empty': 'Nothing here',
   'state.error': 'Something went wrong',
   'state.errorBody': 'The request did not finish. It may work on a second try.',
@@ -427,9 +485,12 @@ const Map<String, String> _ar = {
   'setup.unreachable': 'لم يستجب هذا العنوان. تحقّق منه وأعد المحاولة.',
 
   'auth.signIn': 'تسجيل الدخول',
+  'auth.lead': 'كل أرقام شركاتك في مكان واحد.',
   'auth.email': 'البريد الإلكتروني',
   'auth.password': 'كلمة المرور',
   'auth.twoFactor': 'رمز التحقق',
+  'settings.twoFactorOn': 'التحقق بخطوتين مفعّل',
+  'settings.twoFactorOff': 'التحقق بخطوتين غير مفعّل',
   'auth.twoFactorBody': 'أدخل الرمز المكوّن من ستة أرقام من تطبيق المصادقة.',
   'auth.useRecovery': 'استخدام رمز استرداد بدلاً من ذلك',
   'auth.usePassword': 'العودة لتسجيل الدخول',
@@ -461,9 +522,9 @@ const Map<String, String> _ar = {
 
   'range.today': 'اليوم',
   'range.yesterday': 'أمس',
-  'range.last_7_days': 'آخر ٧ أيام',
-  'range.last_30_days': 'آخر ٣٠ يوماً',
-  'range.last_90_days': 'آخر ٩٠ يوماً',
+  'range.last_7_days': 'آخر 7 أيام',
+  'range.last_30_days': 'آخر 30 يوماً',
+  'range.last_90_days': 'آخر 90 يوماً',
   'range.this_month': 'هذا الشهر',
   'range.last_month': 'الشهر الماضي',
   'range.this_quarter': 'هذا الربع',
@@ -512,7 +573,27 @@ const Map<String, String> _ar = {
   'kpi.overdue': 'المتأخر',
   'kpi.gross_margin': 'مجمل الربح',
   'kpi.gross_margin_percent': 'نسبة الربح',
-  'kpi.cash_position': 'النقد',
+  'kpi.net_invoiced_sales': 'صافي المبيعات المفوترة',
+  'kpi.credit_notes': 'إشعارات دائنة',
+  'kpi.ledger_revenue': 'الإيراد حسب دفتر الأستاذ',
+  'kpi.cost_of_sales': 'تكلفة المبيعات',
+  'kpi.gross_profit': 'إجمالي الربح',
+  'kpi.net_profit': 'صافي الربح',
+  'kpi.operating_expenses': 'المصروفات التشغيلية',
+  'kpi.collections': 'التحصيلات',
+  'kpi.receivables': 'الذمم المدينة',
+  'kpi.payables': 'الذمم الدائنة',
+  'kpi.cash': 'النقد',
+  'kpi.excluding_tax': 'غير شامل الضريبة',
+  'kpi.including_tax': 'شامل الضريبة',
+  'kpi.tax': 'الضريبة',
+  'kpi.open_quotations': 'عروض الأسعار المفتوحة',
+  'kpi.units_sold': 'الوحدات المباعة',
+  'kpi.quantity_on_hand': 'الكمية المتوفرة',
+  'kpi.estimated_stock_value': 'القيمة التقديرية للمخزون',
+  'kpi.products_in_stock': 'منتجات متوفرة',
+  'kpi.active_customers': 'العملاء النشطون',
+  'kpi.cash_position': 'الرصيد النقدي',
   'kpi.stock_value': 'قيمة المخزون',
   'kpi.new': 'جدد',
   'kpi.returning': 'عائدون',
@@ -551,10 +632,10 @@ const Map<String, String> _ar = {
   'customers.periodCollected': 'المحصّل في الفترة',
   'customers.aging': 'أعمار الرصيد المستحق',
   'aging.current': 'لم تستحق بعد',
-  'aging.overdue_1_30': '١–٣٠ يوماً',
-  'aging.overdue_31_60': '٣١–٦٠ يوماً',
-  'aging.overdue_61_90': '٦١–٩٠ يوماً',
-  'aging.overdue_90_plus': 'أكثر من ٩٠ يوماً',
+  'aging.overdue_1_30': '1–30 يوماً',
+  'aging.overdue_31_60': '31–60 يوماً',
+  'aging.overdue_61_90': '61–90 يوماً',
+  'aging.overdue_90_plus': 'أكثر من 90 يوماً',
   'customers.recentOrders': 'أحدث الطلبات',
   'customers.recentInvoices': 'أحدث الفواتير',
   'customers.recentPayments': 'أحدث المدفوعات',
@@ -638,6 +719,10 @@ const Map<String, String> _ar = {
   'exports.status.failed': 'فشل',
 
   'finance.title': 'المالية',
+  'finance.revenue': 'الإيرادات',
+  'finance.profitability': 'الربحية',
+  'finance.cash': 'النقد',
+  'finance.workingCapital': 'رأس المال العامل',
   'finance.ageing': 'أعمار الذمم',
   'finance.bucket': 'الفئة',
   'finance.amount': 'المبلغ',
@@ -657,12 +742,26 @@ const Map<String, String> _ar = {
   'orders.empty': 'لا طلبات في هذه الفترة.',
   'orders.lines': '{n} بنود',
   'orders.state': 'الحالة',
+  'orders.states.draft': 'عرض سعر',
+  'orders.states.sent': 'عرض سعر مُرسل',
+  'orders.states.sale': 'مؤكد',
+  'orders.states.done': 'منجز',
+  'orders.states.cancel': 'ملغى',
 
   'invoices.title': 'الفواتير',
   'invoices.empty': 'لا فواتير في هذه الفترة.',
   'invoices.residual': 'المستحق',
   'invoices.due': 'الاستحقاق {date}',
   'invoices.overdueBy': 'متأخرة {n} يوماً',
+  'invoices.states.draft': 'مسودة',
+  'invoices.states.posted': 'مرحّلة',
+  'invoices.states.cancel': 'ملغاة',
+  'invoices.paymentStates.not_paid': 'غير مسددة',
+  'invoices.paymentStates.in_payment': 'قيد السداد',
+  'invoices.paymentStates.paid': 'مسددة',
+  'invoices.paymentStates.partial': 'مسددة جزئياً',
+  'invoices.paymentStates.reversed': 'معكوسة',
+  'invoices.paymentStates.invoicing_legacy': 'قديمة',
 
   'products.title': 'المنتجات',
   'products.empty': 'لا منتجات.',
@@ -695,6 +794,8 @@ const Map<String, String> _ar = {
   'settings.about': 'عن التطبيق',
   'settings.aboutBody': 'لوحة خاصة بالمالك. ليست منتجاً وليست للبيع.',
 
+  'list.count': '{n} نتيجة',
+  'list.countOne': 'نتيجة واحدة',
   'state.empty': 'لا شيء هنا',
   'state.error': 'حدث خطأ',
   'state.errorBody': 'لم يكتمل الطلب. قد ينجح عند إعادة المحاولة.',

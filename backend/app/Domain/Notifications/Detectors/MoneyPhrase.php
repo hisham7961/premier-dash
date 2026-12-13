@@ -13,9 +13,14 @@ use App\Domain\Money\Money;
  * Rounded to the currency's own number of decimals and grouped in threes, because a
  * notification is read at a glance and "KWD 12,500.000" is legible where "12500.000000"
  * is not. The grouping is done on the decimal string: the value never becomes a float.
+ *
+ * The amount comes back wrapped in the isolate marks BidiText describes, so an Arabic
+ * sentence cannot reorder it: "الطلبات KWD 0.000" was being drawn as "الطلبات 0.000 KWD".
  */
 trait MoneyPhrase
 {
+    use BidiText;
+
     protected function phrase(string $amount, string $currency): string
     {
         $decimals = CurrencyPrecision::for($currency);
@@ -31,6 +36,6 @@ trait MoneyPhrase
             ? $grouped.'.'.substr(str_pad($fraction, $decimals, '0'), 0, $decimals)
             : $grouped;
 
-        return strtoupper($currency).' '.($negative ? '−' : '').$text;
+        return self::isolated(strtoupper($currency).' '.($negative ? '−' : '').$text);
     }
 }

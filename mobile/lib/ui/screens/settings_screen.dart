@@ -86,7 +86,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     Text(user.email, style: Theme.of(context).textTheme.bodySmall),
                     if (user.roleName != null) ...[
                       const SizedBox(height: 8),
-                      StatusChip(user.roleName!, tone: Tone.brand),
+                      StatusChip(
+                        (strings.isArabic ? user.roleNameAr : null) ?? user.roleName!,
+                        tone: Tone.brand,
+                      ),
                     ],
                     if (user.companies.isNotEmpty) ...[
                       const SizedBox(height: 10),
@@ -100,7 +103,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     Row(
                       children: [
                         StatusChip(
-                          '2FA: ${strings(user.twoFactorEnabled ? 'app.yes' : 'app.no')}',
+                          // Said in words. "2FA: نعم" put an English acronym and a bare
+                          // "yes" in the middle of an Arabic card, and read backwards.
+                          strings(
+                            user.twoFactorEnabled
+                                ? 'settings.twoFactorOn'
+                                : 'settings.twoFactorOff',
+                          ),
                           tone: user.twoFactorEnabled ? Tone.positive : Tone.warning,
                         ),
                       ],

@@ -12,7 +12,6 @@
 /// optional furniture.
 library;
 
-import 'package:intl/intl.dart' show Bidi;
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/formats.dart';
@@ -124,9 +123,7 @@ class _SuppliersScreenState extends State<SuppliersScreen> {
               supplier.name,
               // A Latin company name inside an Arabic layout otherwise has its trailing
               // punctuation moved to the other end. The direction comes from the name itself.
-              textDirection: Bidi.detectRtlDirectionality(supplier.name)
-                  ? TextDirection.rtl
-                  : TextDirection.ltr,
+              textDirection: directionOf(supplier.name),
               style: Theme.of(context).textTheme.titleMedium,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,

@@ -195,9 +195,9 @@ class _FinanceState extends _AnalyticsState<FinanceScreen> {
 
     return [
       for (final (key, titleKey) in const [
-        ('revenue', 'finance.title'),
-        ('profitability', 'kpi.gross_margin'),
-        ('cash', 'kpi.cash_position'),
+        ('revenue', 'finance.revenue'),
+        ('profitability', 'finance.profitability'),
+        ('cash', 'finance.cash'),
       ])
         if (data[key] is Map) ...[
           SectionCard(
@@ -217,7 +217,7 @@ class _FinanceState extends _AnalyticsState<FinanceScreen> {
         ],
       if (working.isNotEmpty)
         SectionCard(
-          title: strings('finance.title'),
+          title: strings('finance.workingCapital'),
           child: MetricGrid(
             children: [
               for (final entry in working.entries)

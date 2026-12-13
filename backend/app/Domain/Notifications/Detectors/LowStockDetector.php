@@ -23,6 +23,7 @@ use App\Domain\Notifications\NotificationTypes;
  */
 final class LowStockDetector implements Detector
 {
+    use BidiText;
     use ReadsTheMirror;
 
     public function __construct(private readonly InventoryMetrics $inventory) {}
@@ -50,8 +51,8 @@ final class LowStockDetector implements Detector
                     companyId: $companyId,
                     dedupeKey: "low_stock:{$companyId}:{$row['product_id']}:{$today}",
                     severity: 'warning',
-                    title: "Stock low: {$name}",
-                    titleAr: "انخفاض المخزون: {$name}",
+                    title: 'Stock low: '.self::isolated($name),
+                    titleAr: 'انخفاض المخزون: '.self::isolated($name),
                     body: "{$quantity} on hand{$sku}, at or below the {$threshold} you set.",
                     bodyAr: "{$quantity} متوفرة{$sku}، عند الحد {$threshold} الذي حددته أو أقل.",
                     data: [

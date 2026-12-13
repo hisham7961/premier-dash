@@ -23,6 +23,7 @@ use App\Models\Scopes\CompanyScope;
  */
 final class ExpiringStockDetector implements Detector
 {
+    use BidiText;
     use ReadsTheMirror;
 
     private const FALLBACK_WINDOW_DAYS = 30;
@@ -47,12 +48,13 @@ final class ExpiringStockDetector implements Detector
                 $quantity = $this->trimQuantity($row['quantity']);
                 $expired = $days < 0;
 
+                $product = self::isolated($row['product']);
                 $title = $expired
-                    ? "Stock expired: {$row['product']}"
-                    : "Stock expiring in {$days} days: {$row['product']}";
+                    ? 'Stock expired: '.$product
+                    : "Stock expiring in {$days} days: ".$product;
                 $titleAr = $expired
-                    ? "مخزون منتهي الصلاحية: {$row['product']}"
-                    : "مخزون ينتهي خلال {$days} يوماً: {$row['product']}";
+                    ? 'مخزون منتهي الصلاحية: '.$product
+                    : "مخزون ينتهي خلال {$days} يوماً: ".$product;
 
                 yield new Candidate(
                     type: $this->type(),
@@ -63,8 +65,10 @@ final class ExpiringStockDetector implements Detector
                     severity: $expired || $days <= 7 ? 'danger' : 'warning',
                     title: $title,
                     titleAr: $titleAr,
-                    body: "Lot {$row['lot']}, {$quantity} on hand, expiry {$row['expiry_date']}.",
-                    bodyAr: "الدفعة {$row['lot']}، {$quantity} متوفرة، تنتهي في {$row['expiry_date']}.",
+                    body: 'Lot '.self::isolated($row['lot']).", {$quantity} on hand, expiry "
+                        .self::isolated($row['expiry_date']).'.',
+                    bodyAr: 'الدفعة '.self::isolated($row['lot'])."، {$quantity} متوفرة، تنتهي في "
+                        .self::isolated($row['expiry_date']).'.',
                     data: [
                         'lot_id' => $row['lot_id'],
                         'lot' => $row['lot'],

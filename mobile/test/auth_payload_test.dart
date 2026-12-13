@@ -9,14 +9,18 @@
 library;
 
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:premier_dashboard/core/api_client.dart';
 import 'package:premier_dashboard/data/repositories.dart';
+import 'package:premier_dashboard/models/records.dart';
 
 void main() {
+  _sessionUserTests();
+
   late List<http.Request> seen;
   late AuthRepository auth;
 
@@ -100,6 +104,49 @@ void main() {
 
       final body = bodyOf(seen.single);
       expect(body.keys.toSet(), {'token', 'platform', 'device_name'});
+    });
+  });
+}
+
+/// And what the app makes of what comes back.
+///
+/// `/auth/me` answers `{user, server_time, demo_mode}` and `/auth/login` answers
+/// `{token, user, ...}`; the model read `data` or the body root, found no `id`, and threw
+/// `type 'Null' is not a subtype of type 'int'` before the first screen could draw. Nothing
+/// caught it because no test ever handed the model a real answer — so this one is fed the
+/// recorded response in tools/screens/fixtures/me.json, captured from the running backend.
+void _sessionUserTests() {
+  Map<String, dynamic> recordedMe() {
+    final file = File('../tools/screens/fixtures/me.json');
+    return jsonDecode(file.readAsStringSync()) as Map<String, dynamic>;
+  }
+
+  group('SessionUser from the server', () {
+    test('reads the person out of the /auth/me envelope', () {
+      final user = SessionUser.from(recordedMe());
+
+      expect(user.id, greaterThan(0));
+      expect(user.email, isNotEmpty);
+      expect(user.permissions, contains('dashboard.view'));
+      expect(user.companies, isNotEmpty);
+      expect(user.roleName, isNotNull);
+      // The account's language lives under `preferences`, not at the root.
+      expect(user.locale, isNotNull);
+    });
+
+    test('reads the same person out of the /auth/login envelope', () {
+      final me = recordedMe();
+      final user = SessionUser.from({'token': 'issued', 'user': me['user'], 'contract': 1});
+
+      expect(user.id, SessionUser.from(me).id);
+      expect(user.permissions, SessionUser.from(me).permissions);
+    });
+
+    test('still reads a bare resource and a data envelope', () {
+      final person = (recordedMe()['user'] as Map).cast<String, dynamic>();
+
+      expect(SessionUser.from(person).id, person['id']);
+      expect(SessionUser.from({'data': person}).id, person['id']);
     });
   });
 }

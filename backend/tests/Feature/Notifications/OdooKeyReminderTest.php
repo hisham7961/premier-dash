@@ -36,6 +36,11 @@ final class OdooKeyReminderTest extends TestCase
     {
         parent::setUp();
 
+        // Mid-morning in Kuwait, and pinned. A push is suppressed during a reader's quiet
+        // hours, so without a fixed clock this suite passed by day and failed every evening
+        // — a test that reports the hour it was run at rather than whether the code works.
+        $this->travelTo(CarbonImmutable::create(2026, 6, 15, 10, 0, 0, 'Asia/Kuwait'));
+
         $this->seedPermissions();
         [$connection] = $this->seedCompanies();
         $this->connection = $connection;

@@ -1,12 +1,23 @@
 /// The small pieces every screen is built from.
 library;
 
+import 'package:intl/intl.dart' show Bidi;
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/money.dart';
 import '../../l10n/strings.dart';
 import '../../models/metric.dart';
 import '../../theme/app_theme.dart';
+
+/// Which way a name coming out of Odoo should be laid out, read from the name itself.
+///
+/// A Latin company name inside an Arabic screen otherwise has its trailing punctuation
+/// moved to the other end: "AlNahda Trading Co." is drawn as ".AlNahda Trading Co", and an
+/// Arabic name inside an English screen suffers the mirror of it. Partner names, product
+/// names and document references all come from the business's own data, in whichever
+/// language it was typed, so none of them can take their direction from the interface.
+TextDirection directionOf(String text) =>
+    Bidi.detectRtlDirectionality(text) ? TextDirection.rtl : TextDirection.ltr;
 
 /// A figure, written so it cannot be mistaken for something else.
 ///

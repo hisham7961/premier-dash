@@ -374,6 +374,7 @@ class SessionUser {
     required this.twoFactorEnabled,
     this.locale,
     this.roleName,
+    this.roleNameAr,
   });
 
   final int id;
@@ -386,10 +387,21 @@ class SessionUser {
   final String? locale;
   final String? roleName;
 
+  /// The role's Arabic name, when the server has one. The chip in Settings reads this on an
+  /// Arabic screen, so the owner is not labelled "Owner" in the middle of an Arabic page.
+  final String? roleNameAr;
+
   bool can(String permission) => permissions.contains(permission) || permissions.contains('*');
 
+  /// `/auth/me` answers `{user, server_time, demo_mode}`, and `/auth/login` answers
+  /// `{token, user, ...}`. Both wrap the person under `user`; reading only `data` or the
+  /// body root found no `id` at all and threw before the first screen could draw, so the
+  /// app could not get past sign-in against a real server.
   factory SessionUser.from(Map<String, dynamic> body) {
-    final user = (body['data'] as Map?)?.cast<String, dynamic>() ?? body;
+    final user =
+        (body['user'] as Map?)?.cast<String, dynamic>() ??
+        (body['data'] as Map?)?.cast<String, dynamic>() ??
+        body;
     final security = (user['security'] as Map?)?.cast<String, dynamic>() ?? const {};
     return SessionUser(
       id: user['id'] as int,
@@ -402,8 +414,10 @@ class SessionUser {
           .toList(),
       mustChangePassword: security['must_change_password'] == true,
       twoFactorEnabled: security['two_factor_enabled'] == true,
-      locale: user['locale'] as String?,
+      // The account's language lives under `preferences`, which is where the server puts it.
+      locale: ((user['preferences'] as Map?)?['locale'] ?? user['locale']) as String?,
       roleName: (user['role'] as Map?)?['name'] as String?,
+      roleNameAr: (user['role'] as Map?)?['name_ar'] as String?,
     );
   }
 }

@@ -157,7 +157,14 @@ class PagedListState<T> extends State<PagedList<T>> {
                       child: StatusChip(strings('state.offline'), tone: Tone.warning),
                     ),
                   Text(
-                    Formats(Localizations.localeOf(context).languageCode).count(_total),
+                    // A bare "545" at the top of a list says nothing about what was
+                    // counted; the API's own total, named.
+                    _total == 1
+                        ? strings('list.countOne')
+                        : strings('list.count', {
+                            'n': Formats(Localizations.localeOf(context).languageCode)
+                                .count(_total),
+                          }),
                     style: Theme.of(context).textTheme.labelSmall,
                   ),
                 ],
@@ -245,12 +252,16 @@ class _OrdersScreenState extends State<OrdersScreen> {
                 Expanded(
                   child: Text(
                     order.name,
+                    textDirection: directionOf(order.name),
                     style: Theme.of(context).textTheme.titleMedium,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
-                StatusChip(order.state, tone: orderStateTone(order.state)),
+                StatusChip(
+                  strings.or('orders.states.${order.state}', order.state),
+                  tone: orderStateTone(order.state),
+                ),
               ],
             ),
             subtitle: Padding(
@@ -260,6 +271,7 @@ class _OrdersScreenState extends State<OrdersScreen> {
                 children: [
                   Text(
                     order.partner ?? '—',
+                    textDirection: directionOf(order.partner ?? ''),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: Theme.of(context).textTheme.bodySmall,
@@ -345,13 +357,19 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
                 Expanded(
                   child: Text(
                     invoice.name,
+                    textDirection: directionOf(invoice.name),
                     style: Theme.of(context).textTheme.titleMedium,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
                 StatusChip(
-                  invoice.paymentState ?? invoice.state,
+                  invoice.paymentState != null
+                      ? strings.or(
+                          'invoices.paymentStates.${invoice.paymentState}',
+                          invoice.paymentState!,
+                        )
+                      : strings.or('invoices.states.${invoice.state}', invoice.state),
                   tone: paymentStateTone(invoice.paymentState),
                 ),
               ],
@@ -363,6 +381,7 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
                 children: [
                   Text(
                     invoice.partner ?? '—',
+                    textDirection: directionOf(invoice.partner ?? ''),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: Theme.of(context).textTheme.bodySmall,
@@ -480,6 +499,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
                   contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
                   title: Text(
                     product.name,
+                    textDirection: directionOf(product.name),
                     style: Theme.of(context).textTheme.titleMedium,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,

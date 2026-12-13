@@ -54,95 +54,133 @@ class _LoginScreenState extends State<LoginScreen> {
     final colors = PremierColors.of(context);
     final auth = widget.auth;
 
+    // A front door rather than a form floating in the middle of an empty screen: the brand
+    // band states whose system this is before anyone is asked for a password, and the form
+    // sits under it on the page's own surface. The web dashboard opens the same way.
     return Scaffold(
       body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 420),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Container(
-                    height: 46,
-                    width: 46,
-                    decoration: BoxDecoration(
-                      gradient: const LinearGradient(colors: [Tone.brand, Tone.brandDeep]),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: const Icon(Icons.insights_rounded, color: Colors.white, size: 24),
+        bottom: false,
+        child: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Container(
+                padding: const EdgeInsets.fromLTRB(24, 36, 24, 32),
+                decoration: const BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [Tone.brand, Tone.brandDeep],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
                   ),
-                  const SizedBox(height: 18),
-                  Text(strings('app.name'), style: Theme.of(context).textTheme.headlineSmall),
-                  const SizedBox(height: 6),
-                  Text(strings('auth.signIn'), style: Theme.of(context).textTheme.bodyMedium),
-                  const SizedBox(height: 22),
-                  TextField(
-                    controller: _email,
-                    keyboardType: TextInputType.emailAddress,
-                    autofillHints: const [AutofillHints.username],
-                    autocorrect: false,
-                    textDirection: TextDirection.ltr,
-                    decoration: InputDecoration(labelText: strings('auth.email')),
-                  ),
-                  const SizedBox(height: 12),
-                  TextField(
-                    controller: _password,
-                    obscureText: _obscure,
-                    autofillHints: const [AutofillHints.password],
-                    decoration: InputDecoration(
-                      labelText: strings('auth.password'),
-                      suffixIcon: IconButton(
-                        onPressed: () => setState(() => _obscure = !_obscure),
-                        icon: Icon(
-                          _obscure ? Icons.visibility_outlined : Icons.visibility_off_outlined,
-                        ),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      height: 46,
+                      width: 46,
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.18),
+                        borderRadius: BorderRadius.circular(12),
                       ),
+                      child: const Icon(Icons.insights_rounded, color: Colors.white, size: 24),
                     ),
-                    onSubmitted: (_) => _submit(),
-                  ),
-                  if (auth.lastError != null) ...[
-                    const SizedBox(height: 12),
+                    const SizedBox(height: 18),
                     Text(
-                      strings(switch (auth.lastError) {
-                        'locked' => 'auth.locked',
-                        'disabled' => 'auth.disabled',
-                        _ => 'auth.failed',
-                      }),
-                      style: TextStyle(
-                        color: Tone.negative,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                      ),
+                      strings('app.name'),
+                      style: Theme.of(context).textTheme.headlineSmall
+                          ?.copyWith(color: Colors.white),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      strings('auth.lead'),
+                      style: Theme.of(context).textTheme.bodyMedium
+                          ?.copyWith(color: Colors.white.withValues(alpha: 0.86)),
                     ),
                   ],
-                  const SizedBox(height: 18),
-                  FilledButton(
-                    onPressed: auth.busy ? null : _submit,
-                    child: auth.busy
-                        ? const SizedBox(
-                            height: 18,
-                            width: 18,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : Text(strings('auth.signIn')),
-                  ),
-                  const SizedBox(height: 16),
-                  Text(
-                    strings('auth.private'),
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.subtle),
-                  ),
-                  const SizedBox(height: 10),
-                  Text(
-                    '${strings('settings.server')}: ${auth.serverBase ?? '—'}',
-                    style: Theme.of(context).textTheme.bodySmall
-                        ?.copyWith(color: colors.subtle, fontSize: 11),
-                    textDirection: TextDirection.ltr,
-                  ),
-                ],
+                ),
               ),
-            ),
+              Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 420),
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(24, 28, 24, 32),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(strings('auth.signIn'), style: Theme.of(context).textTheme.titleLarge),
+                        const SizedBox(height: 18),
+                        TextField(
+                          controller: _email,
+                          keyboardType: TextInputType.emailAddress,
+                          autofillHints: const [AutofillHints.username],
+                          autocorrect: false,
+                          textDirection: TextDirection.ltr,
+                          decoration: InputDecoration(labelText: strings('auth.email')),
+                        ),
+                        const SizedBox(height: 12),
+                        TextField(
+                          controller: _password,
+                          obscureText: _obscure,
+                          autofillHints: const [AutofillHints.password],
+                          decoration: InputDecoration(
+                            labelText: strings('auth.password'),
+                            suffixIcon: IconButton(
+                              onPressed: () => setState(() => _obscure = !_obscure),
+                              icon: Icon(
+                                _obscure
+                                    ? Icons.visibility_outlined
+                                    : Icons.visibility_off_outlined,
+                              ),
+                            ),
+                          ),
+                          onSubmitted: (_) => _submit(),
+                        ),
+                        if (auth.lastError != null) ...[
+                          const SizedBox(height: 12),
+                          Text(
+                            strings(switch (auth.lastError) {
+                              'locked' => 'auth.locked',
+                              'disabled' => 'auth.disabled',
+                              _ => 'auth.failed',
+                            }),
+                            style: TextStyle(
+                              color: Tone.negative,
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                        const SizedBox(height: 18),
+                        FilledButton(
+                          onPressed: auth.busy ? null : _submit,
+                          child: auth.busy
+                              ? const SizedBox(
+                                  height: 18,
+                                  width: 18,
+                                  child: CircularProgressIndicator(strokeWidth: 2),
+                                )
+                              : Text(strings('auth.signIn')),
+                        ),
+                        const SizedBox(height: 16),
+                        Text(
+                          strings('auth.private'),
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(color: colors.subtle),
+                        ),
+                        const SizedBox(height: 10),
+                        Text(
+                          '${strings('settings.server')}: ${auth.serverBase ?? '—'}',
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(color: colors.subtle, fontSize: 11),
+                          textDirection: TextDirection.ltr,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
       ),

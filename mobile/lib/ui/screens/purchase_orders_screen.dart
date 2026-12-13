@@ -140,13 +140,14 @@ class _PurchaseOrdersScreenState extends State<PurchaseOrdersScreen> {
                 Expanded(
                   child: Text(
                     order.name,
+                    textDirection: directionOf(order.name),
                     style: Theme.of(context).textTheme.titleMedium,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
                 StatusChip(
-                  strings('purchases.state.${order.state}'),
+                  strings.or('purchases.state.${order.state}', order.state),
                   tone: purchaseStateTone(order.state),
                 ),
               ],
@@ -158,6 +159,7 @@ class _PurchaseOrdersScreenState extends State<PurchaseOrdersScreen> {
                 children: [
                   Text(
                     order.supplier ?? '—',
+                    textDirection: directionOf(order.supplier ?? ''),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: Theme.of(context).textTheme.bodySmall,
@@ -186,12 +188,18 @@ class _PurchaseOrdersScreenState extends State<PurchaseOrdersScreen> {
                     children: [
                       if (order.receiptStatus != null)
                         StatusChip(
-                          strings('purchases.receipt.${order.receiptStatus}'),
+                          strings.or(
+                            'purchases.receipt.${order.receiptStatus}',
+                            '${order.receiptStatus}',
+                          ),
                           tone: receiptTone(order.receiptStatus),
                         ),
                       if (order.invoiceStatus != null)
                         StatusChip(
-                          strings('purchases.billing.${order.invoiceStatus}'),
+                          strings.or(
+                            'purchases.billing.${order.invoiceStatus}',
+                            '${order.invoiceStatus}',
+                          ),
                           tone: billingTone(order.invoiceStatus),
                         ),
                     ],
@@ -259,7 +267,7 @@ class PurchaseOrderDetailScreen extends StatelessWidget {
               SectionCard(
                 title: '${data['number'] ?? title}',
                 trailing: StatusChip(
-                  strings('purchases.state.$orderState'),
+                  strings.or('purchases.state.$orderState', orderState),
                   tone: purchaseStateTone(orderState),
                 ),
                 child: Column(
@@ -272,13 +280,13 @@ class PurchaseOrderDetailScreen extends StatelessWidget {
                         if (data['receipt_status'] != null)
                           StatusChip(
                             '${strings('purchases.receiptStatus')}: '
-                            '${strings('purchases.receipt.${data['receipt_status']}')}',
+                            '${strings.or('purchases.receipt.${data['receipt_status']}', '${data['receipt_status']}')}',
                             tone: receiptTone(data['receipt_status'] as String?),
                           ),
                         if (data['invoice_status'] != null)
                           StatusChip(
                             '${strings('purchases.invoiceStatus')}: '
-                            '${strings('purchases.billing.${data['invoice_status']}')}',
+                            '${strings.or('purchases.billing.${data['invoice_status']}', '${data['invoice_status']}')}',
                             tone: billingTone(data['invoice_status'] as String?),
                           ),
                       ],

@@ -21,25 +21,39 @@ class Formats {
   String date(String? iso) {
     final parsed = _parse(iso);
     if (parsed == null) return '—';
-    return DateFormat('d MMM y', locale).format(parsed);
+    return _latinDigits(DateFormat('d MMM y', locale).format(parsed));
   }
 
   String dateShort(String? iso) {
     final parsed = _parse(iso);
     if (parsed == null) return '—';
-    return DateFormat('d MMM', locale).format(parsed);
+    return _latinDigits(DateFormat('d MMM', locale).format(parsed));
   }
 
   String dateTime(String? iso) {
     final parsed = _parse(iso);
     if (parsed == null) return '—';
-    return DateFormat('d MMM y, HH:mm', locale).format(parsed);
+    return _latinDigits(DateFormat('d MMM y, HH:mm', locale).format(parsed));
   }
 
   String time(String? iso) {
     final parsed = _parse(iso);
     if (parsed == null) return '—';
-    return DateFormat('HH:mm', locale).format(parsed);
+    return _latinDigits(DateFormat('HH:mm', locale).format(parsed));
+  }
+
+  /// Arabic-Indic digits written back as Latin ones.
+  ///
+  /// One numeral system to a screen. Every figure in this app — money, counts, percentages,
+  /// and every date on the web dashboard — is written in Latin digits, so a date reading
+  /// "١٣ ديسمبر ٢٠٢٦" beside an amount reading "KWD 158,014.090" is two conventions in one
+  /// row. Arabic month names stay Arabic; only the digits are normalised.
+  static String _latinDigits(String text) {
+    const arabicZero = 0x0660;
+    return String.fromCharCodes([
+      for (final code in text.codeUnits)
+        if (code >= arabicZero && code <= arabicZero + 9) 0x30 + (code - arabicZero) else code,
+    ]);
   }
 
   /// A plain count — never money. Money goes through MoneyFormat.

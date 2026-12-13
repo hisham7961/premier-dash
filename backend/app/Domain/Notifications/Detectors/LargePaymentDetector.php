@@ -58,8 +58,8 @@ final class LargePaymentDetector implements Detector, ReportsTruncation
                 severity: 'success',
                 title: 'Payment received',
                 titleAr: 'تم استلام دفعة',
-                body: "{$money} from {$payer}.",
-                bodyAr: "{$money} من {$payer}.",
+                body: $money.' from '.self::isolated($payer).'.',
+                bodyAr: $money.' من '.self::isolated($payer).'.',
                 data: [
                     'payment_id' => (int) $payment->id,
                     'reference' => $payment->name,

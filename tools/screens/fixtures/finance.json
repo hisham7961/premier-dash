@@ -322,15 +322,40 @@
             "reporting_currency": "KWD",
             "tax_basis": "excluding_tax",
             "freshness": {
-                "state": "fresh",
+                "state": "stale",
                 "data_as_of": "2026-12-13T18:26:04+00:00",
-                "age_seconds": 82,
+                "age_seconds": 2845,
                 "next_sync_in_seconds": 0,
                 "demo": true,
-                "stale_models": [],
+                "stale_models": [
+                    "warehouses",
+                    "locations",
+                    "lots",
+                    "sales_orders",
+                    "sales_order_lines",
+                    "purchase_orders",
+                    "purchase_order_lines",
+                    "invoices",
+                    "accounting_entries",
+                    "ledger_lines",
+                    "invoice_items",
+                    "payments",
+                    "companies",
+                    "currencies",
+                    "currency_rates",
+                    "accounts",
+                    "journals",
+                    "partners",
+                    "product_categories",
+                    "products",
+                    "reconciliations",
+                    "shipments",
+                    "stock_moves",
+                    "quants"
+                ],
                 "failing_models": []
             },
-            "generated_at": "2026-12-13T18:27:26+00:00"
+            "generated_at": "2026-12-13T19:13:29+00:00"
         }
     }
 }
