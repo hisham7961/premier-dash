@@ -61,11 +61,18 @@ final class CurrencyRateMapper extends BaseMapper
         $companyOdooId = OdooValue::id($record['company_id'] ?? null);
         $companyId = $resolver->resolve('companies', $companyOdooId);
 
-        // Preference order: company_rate (19's explicit field), then rate, then the
-        // inverse. Anything zero or negative is unusable and the row is skipped rather
-        // than stored as a rate that would silently corrupt every conversion using it.
-        $raw = OdooValue::nullableDecimal($record['company_rate'] ?? null)
-            ?? OdooValue::nullableDecimal($record['rate'] ?? null);
+        // `company_rate` and `inverse_company_rate` are read from the point of view of a
+        // company: the row's own, when it names one, and otherwise whichever company the
+        // API call happened to run under — for a multi-company read, simply the first of
+        // `allowed_company_ids`. A rate whose base currency depends on the order of a list
+        // is not a rate, so those two fields are only read when the row says which company
+        // they belong to. A row that does not is left to the plain `rate`, which is quoted
+        // against the database's own base currency.
+        $companyScoped = $companyOdooId !== null;
+
+        $raw = ($companyScoped ? OdooValue::nullableDecimal($record['company_rate'] ?? null) : null)
+            ?? OdooValue::nullableDecimal($record['rate'] ?? null)
+            ?? (! $companyScoped ? OdooValue::nullableDecimal($record['company_rate'] ?? null) : null);
 
         if ($raw === null) {
             $inverse = OdooValue::nullableDecimal($record['inverse_company_rate'] ?? null);
@@ -97,9 +104,21 @@ final class CurrencyRateMapper extends BaseMapper
             return null;
         }
 
+        // Which currency this rate is quoted against.
+        //
+        // A row that names a company is quoted against that company's currency. A shared
+        // row — Odoo sends those with `company_id` false — was computed against whichever
+        // company answered the call, which is `allowed_company_ids[0]`: the sync engine
+        // sends those ordered by Odoo id, so it is the lowest-numbered active company of
+        // this connection. Naming it beats falling back to a configured constant that
+        // happens to be right on this estate and silently wrong on the next.
         $baseCurrency = $companyId !== null
             ? Company::query()->whereKey($companyId)->value('currency_code')
-            : null;
+            : Company::query()
+                ->where('odoo_connection_id', $connection->id)
+                ->where('is_active', true)
+                ->orderBy('odoo_id')
+                ->value('currency_code');
 
         $baseCurrency ??= (string) config('premier.default_reporting_currency', 'KWD');
 

@@ -2,14 +2,16 @@
 
 declare(strict_types=1);
 
-namespace App\Domain\Odoo\Support;
+namespace App\Domain\Support;
 
 /**
  * Strips credentials from anything that might reach a log, an exception context,
  * a sync_errors row or an API response.
  *
- * Nothing in the Odoo module may log a raw array or header map without passing it
- * through here first.
+ * Nothing anywhere may log a raw array or header map without passing it through here
+ * first. It lives outside the Odoo module because the audit log and the sync engine need
+ * it too, and a secret-redacting helper that only one layer may reach is a secret waiting
+ * to be written somewhere else in full.
  */
 final class Redactor
 {

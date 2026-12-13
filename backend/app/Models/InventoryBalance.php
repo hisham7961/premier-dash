@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Models\Concerns\CompanyScoped;
+use App\Models\Concerns\MirrorsOdoo;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -19,7 +20,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 class InventoryBalance extends Model
 {
-    use CompanyScoped, HasFactory;
+    use CompanyScoped, HasFactory, MirrorsOdoo;
 
     /** Location usages that are NOT the company's own physical stock. */
     public const NON_PHYSICAL_USAGES = ['supplier', 'customer', 'inventory', 'production', 'transit', 'view'];

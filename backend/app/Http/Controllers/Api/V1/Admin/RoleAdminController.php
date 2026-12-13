@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1\Admin;
 
 use App\Domain\Access\AuditLogger;
+use App\Domain\Access\Escalation;
 use App\Domain\Access\Permissions;
 use App\Http\Controllers\Controller;
 use App\Models\Permission;
@@ -61,6 +62,10 @@ final class RoleAdminController extends Controller
             'permissions.*' => [Rule::in(array_keys(Permissions::catalogue()))],
         ]);
 
+        if ($refused = Escalation::beyond($request->user(), $data['permissions'])) {
+            return $this->refuse($refused);
+        }
+
         $role = new Role;
         $role->key = $data['key'];
         $role->name = $data['name'];
@@ -93,6 +98,17 @@ final class RoleAdminController extends Controller
             'permissions' => ['sometimes', 'array'],
             'permissions.*' => [Rule::in(array_keys(Permissions::catalogue()))],
         ]);
+
+        if (Escalation::isOwnAuthority($request->user(), role: $role)) {
+            return response()->json([
+                'error' => 'own_role',
+                'message' => 'You cannot edit the role you hold yourself. Ask the owner to change it.',
+            ], 422);
+        }
+
+        if (array_key_exists('permissions', $data) && ($refused = Escalation::beyond($request->user(), $data['permissions']))) {
+            return $this->refuse($refused);
+        }
 
         $before = [
             ...$role->getAttributes(),
@@ -151,6 +167,18 @@ final class RoleAdminController extends Controller
         $role->delete();
 
         return response()->json(['data' => ['deleted' => true]]);
+    }
+
+    /**
+     * The one answer to "you are trying to grant something you have not got".
+     */
+    private function refuse(string $permission): JsonResponse
+    {
+        return response()->json([
+            'error' => 'permission_not_held',
+            'message' => 'You can only grant permissions you hold yourself.',
+            'permission' => $permission,
+        ], 422);
     }
 
     /**

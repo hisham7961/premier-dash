@@ -11,6 +11,7 @@ use App\Domain\Sync\SyncRunner;
 use App\Models\Company;
 use App\Models\Product;
 use App\Models\ProductCompanyCost;
+use App\Models\SalesOrder;
 use App\Models\SyncCheckpoint;
 use App\Models\SyncError;
 use Carbon\CarbonImmutable;
@@ -114,6 +115,212 @@ final class SyncEngineTest extends TestCase
             $this->writeDateFloorOf($provider->domains[0] ?? []),
             'an initial run reads the whole model; a date floor would silently skip history',
         );
+    }
+
+    #[Test]
+    public function a_record_edited_while_the_run_is_paging_is_not_skipped(): void
+    {
+        // ODO-04. Odoo is live while the engine pages through it, and an incremental run
+        // reads a closed window — so a record edited mid-run drops OUT of the result set,
+        // and under `LIMIT/OFFSET` every record behind it slides one place forward, past
+        // the next offset, unread. Here Alpha is edited just after the first page is
+        // served; with offset paging Charlie is the one nobody ever reads. The engine asks
+        // instead for the records after the last key it saw, which nothing can slide past.
+        [$connection] = $this->seedCompanies();
+        config(['odoo.overlap_minutes' => 10]);
+        CarbonImmutable::setTestNow('2026-12-13 09:00:00');
+
+        SyncCheckpoint::query()->create([
+            'odoo_connection_id' => $connection->id,
+            'step_key' => 'companies',
+            'model' => 'res.company',
+            'cursor_write_date' => '2026-11-01 00:00:00',
+            'backfill_complete' => true,
+            'total_records' => 0,
+        ]);
+
+        $table = new LiveTableProvider(
+            rows: [
+                ['id' => 1, 'name' => 'Alpha', 'currency_id' => [1, 'KWD'], 'write_date' => '2026-12-01 08:00:00'],
+                ['id' => 2, 'name' => 'Bravo', 'currency_id' => [1, 'KWD'], 'write_date' => '2026-12-01 08:00:01'],
+                ['id' => 3, 'name' => 'Charlie', 'currency_id' => [1, 'KWD'], 'write_date' => '2026-12-01 08:00:02'],
+                ['id' => 4, 'name' => 'Delta', 'currency_id' => [1, 'KWD'], 'write_date' => '2026-12-01 08:00:03'],
+                ['id' => 5, 'name' => 'Echo', 'currency_id' => [1, 'KWD'], 'write_date' => '2026-12-01 08:00:04'],
+            ],
+            pageSize: 2,
+            // Somebody edits Alpha in Odoo between the first page and the second. Its new
+            // write_date is after this run began, so it leaves this run's window.
+            afterFirstPage: static fn (LiveTableProvider $provider) => $provider->touch(1, '2026-12-13 09:30:00'),
+        );
+
+        $connection->forceFill(['page_size' => 2])->save();
+
+        (new SyncRunner($connection, $table))->run('companies', 'incremental');
+
+        $synced = Company::query()
+            ->where('odoo_connection_id', $connection->id)
+            ->pluck('name', 'odoo_id')
+            ->all();
+
+        foreach ([2 => 'Bravo', 3 => 'Charlie', 4 => 'Delta', 5 => 'Echo'] as $odooId => $name) {
+            self::assertArrayHasKey($odooId, $synced, "company {$odooId} ({$name}) was skipped while paging");
+            self::assertSame($name, $synced[$odooId]);
+        }
+    }
+
+    #[Test]
+    public function an_incremental_window_closes_at_the_moment_the_run_began(): void
+    {
+        // The other half of ODO-04: anything written while the run is in flight belongs to
+        // the NEXT run's window, not this one. The checkpoint is the run's start time, so
+        // the next window reaches back over it; without the closing bound a record could be
+        // read in a page already walked past and then never read again.
+        [$connection] = $this->seedCompanies();
+        config(['odoo.overlap_minutes' => 10]);
+
+        $startedAt = CarbonImmutable::parse('2026-12-13 09:00:00');
+        CarbonImmutable::setTestNow($startedAt);
+
+        SyncCheckpoint::query()->create([
+            'odoo_connection_id' => $connection->id,
+            'step_key' => 'companies',
+            'model' => 'res.company',
+            'cursor_write_date' => '2026-12-13 08:00:00',
+            'backfill_complete' => true,
+            'total_records' => 0,
+        ]);
+
+        $provider = new RecordingProvider(pages: [[]]);
+        (new SyncRunner($connection, $provider))->run('companies', 'incremental');
+
+        $bounds = [];
+
+        foreach ($provider->domains[0] as $condition) {
+            if (is_array($condition) && ($condition[0] ?? null) === 'write_date') {
+                $bounds[$condition[1]] = $condition[2];
+            }
+        }
+
+        self::assertSame('2026-12-13 07:50:00', $bounds['>='] ?? null, 'the window should open an overlap before the last cursor');
+        self::assertSame('2026-12-13 09:00:00', $bounds['<='] ?? null, 'the window should close where this run began');
+    }
+
+    #[Test]
+    public function reconciliation_marks_what_odoo_no_longer_has(): void
+    {
+        // ODO-05. Incremental synchronisation reads by write_date, and a deleted record has
+        // no write_date left to read — so without this pass a thrown-away draft invoice or
+        // a deleted order stays in the mirror and keeps being counted for ever.
+        [$connection] = $this->seedCompanies();
+
+        $gone = Company::query()->where('odoo_id', 2)->firstOrFail();
+
+        SalesOrder::query()->create([
+            'odoo_connection_id' => $connection->id,
+            'odoo_id' => 900,
+            'company_id' => $gone->id,
+            'name' => 'SO-GONE',
+            'state' => 'sale',
+            'currency_code' => 'KWD',
+            'company_currency_code' => 'KWD',
+            'amount_total' => '100.000',
+            'amount_untaxed' => '100.000',
+            'amount_tax' => '0.000',
+            'date_order' => '2026-12-01 00:00:00',
+        ]);
+
+        $table = new LiveTableProvider(rows: [], pageSize: 50);
+
+        // One record still exists, so the pass is a real answer rather than an empty one.
+        $table->touch(0, '');
+
+        (new SyncRunner($connection, new LiveTableProvider(
+            rows: [[
+                'id' => 901,
+                'name' => 'SO-ALIVE',
+                'state' => 'sale',
+                'currency_id' => [1, 'KWD'],
+                'company_id' => [1, 'First Company'],
+                'date_order' => '2026-12-02 00:00:00',
+                'amount_total' => 50.0,
+                'amount_untaxed' => 50.0,
+                'amount_tax' => 0.0,
+                'write_date' => '2026-12-02 00:00:00',
+            ]],
+            pageSize: 50,
+        )))->run('sales_orders', 'reconcile');
+
+        self::assertNull(
+            SalesOrder::query()->withoutCompanyScope()->where('odoo_id', 900)->first(),
+            'a record Odoo no longer returns should be out of every figure',
+        );
+
+        $marked = SalesOrder::query()->withoutCompanyScope()->withRemoved()->where('odoo_id', 900)->first();
+
+        self::assertNotNull($marked, 'the row itself should be kept, not deleted');
+        self::assertNotNull($marked->removed_at);
+    }
+
+    #[Test]
+    public function a_reconciliation_that_reads_nothing_marks_nothing(): void
+    {
+        // An empty answer is far more likely to be a changed domain or a withdrawn
+        // permission than every record in the model being deleted at once. Acting on it
+        // would empty the dashboard rather than correct it.
+        [$connection] = $this->seedCompanies();
+
+        $company = Company::query()->where('odoo_id', 1)->firstOrFail();
+
+        SalesOrder::query()->create([
+            'odoo_connection_id' => $connection->id,
+            'odoo_id' => 910,
+            'company_id' => $company->id,
+            'name' => 'SO-KEEP',
+            'state' => 'sale',
+            'currency_code' => 'KWD',
+            'company_currency_code' => 'KWD',
+            'amount_total' => '100.000',
+            'amount_untaxed' => '100.000',
+            'amount_tax' => '0.000',
+            'date_order' => '2026-12-01 00:00:00',
+        ]);
+
+        (new SyncRunner($connection, new LiveTableProvider(rows: [], pageSize: 50)))
+            ->run('sales_orders', 'reconcile');
+
+        self::assertNotNull(
+            SalesOrder::query()->withoutCompanyScope()->where('odoo_id', 910)->first(),
+            'an empty read should leave the mirror alone',
+        );
+    }
+
+    #[Test]
+    public function an_incremental_run_never_marks_anything_removed(): void
+    {
+        // Only a complete pass can tell an absence from a record that simply was not
+        // written today. An incremental window reads a sliver of the model by design.
+        [$connection] = $this->seedCompanies();
+
+        $company = Company::query()->where('odoo_id', 1)->firstOrFail();
+
+        SalesOrder::query()->create([
+            'odoo_connection_id' => $connection->id,
+            'odoo_id' => 920,
+            'company_id' => $company->id,
+            'name' => 'SO-OLD',
+            'state' => 'sale',
+            'currency_code' => 'KWD',
+            'company_currency_code' => 'KWD',
+            'amount_total' => '100.000',
+            'amount_untaxed' => '100.000',
+            'amount_tax' => '0.000',
+            'date_order' => '2026-12-01 00:00:00',
+        ]);
+
+        (new SyncRunner($connection, new RecordingProvider(pages: [[]])))
+            ->run('sales_orders', 'incremental');
+
+        self::assertNotNull(SalesOrder::query()->withoutCompanyScope()->where('odoo_id', 920)->first());
     }
 
     #[Test]
@@ -462,5 +669,178 @@ final class RecordingProvider implements OdooProvider
     public function checkAccessRights(string $model, string $operation): ?bool
     {
         return $operation === 'read';
+    }
+}
+
+/**
+ * A provider that answers from a table it actually holds, and lets the test edit it mid-run.
+ *
+ * `RecordingProvider` hands back canned pages whatever is asked of it, which is right for
+ * testing what the engine *sends*. This one is for testing what the engine *reads*: it
+ * evaluates the domain, sorts by (write_date, id) as Odoo does, and applies the offset and
+ * limit — so a record that moves while the engine is paging really does move underneath it.
+ */
+final class LiveTableProvider implements OdooProvider
+{
+    /** @var list<array<string, mixed>> */
+    private array $rows;
+
+    private int $call = 0;
+
+    /**
+     * @param  list<array<string, mixed>>  $rows
+     */
+    public function __construct(
+        array $rows,
+        private readonly int $pageSize = 2,
+        private readonly ?\Closure $afterFirstPage = null,
+    ) {
+        $this->rows = $rows;
+    }
+
+    public function touch(int $id, string $writeDate): void
+    {
+        foreach ($this->rows as $index => $row) {
+            if ($row['id'] === $id) {
+                $this->rows[$index]['write_date'] = $writeDate;
+            }
+        }
+    }
+
+    public function name(): string
+    {
+        return 'live-table';
+    }
+
+    public function isDemo(): bool
+    {
+        return true;
+    }
+
+    public function testConnection(): array
+    {
+        return ['ok' => true];
+    }
+
+    public function version(): array
+    {
+        return ['server_version' => '19.0+e'];
+    }
+
+    public function fieldsGet(string $model, array $attributes = ['string', 'type', 'required', 'store', 'relation']): array
+    {
+        return [];
+    }
+
+    public function searchRead(
+        string $model,
+        array $domain,
+        array $fields,
+        int $offset = 0,
+        int $limit = 200,
+        array $options = [],
+    ): OdooPage {
+        $matching = array_values(array_filter($this->rows, fn (array $row) => self::matches($row, $domain)));
+
+        usort($matching, static function (array $a, array $b): int {
+            return [$a['write_date'], $a['id']] <=> [$b['write_date'], $b['id']];
+        });
+
+        $page = array_slice($matching, $offset, min($limit, $this->pageSize));
+
+        $this->call++;
+
+        if ($this->call === 1) {
+            ($this->afterFirstPage)?->__invoke($this);
+        }
+
+        return new OdooPage(
+            records: $page,
+            offset: $offset,
+            limit: min($limit, $this->pageSize),
+            totalCount: count($matching),
+        );
+    }
+
+    public function searchCount(string $model, array $domain, array $options = []): int
+    {
+        return count(array_filter($this->rows, fn (array $row) => self::matches($row, $domain)));
+    }
+
+    public function read(string $model, array $ids, array $fields, array $options = []): array
+    {
+        return [];
+    }
+
+    public function readGroup(string $model, array $domain, array $fields, array $groupBy, array $options = []): array
+    {
+        return [];
+    }
+
+    public function modelIsAvailable(string $model): bool
+    {
+        return true;
+    }
+
+    public function checkAccessRights(string $model, string $operation): ?bool
+    {
+        return $operation === 'read';
+    }
+
+    /**
+     * Odoo's prefix domain notation, for the shapes this engine sends: leaves, `&` and `|`.
+     *
+     * @param  array<string, mixed>  $row
+     * @param  list<mixed>  $domain
+     */
+    private static function matches(array $row, array $domain): bool
+    {
+        $tokens = $domain;
+        $position = 0;
+
+        $evaluate = function () use (&$evaluate, &$tokens, &$position, $row): bool {
+            $token = $tokens[$position++] ?? null;
+
+            if ($token === '|') {
+                $left = $evaluate();
+                $right = $evaluate();
+
+                return $left || $right;
+            }
+
+            if ($token === '&') {
+                $left = $evaluate();
+                $right = $evaluate();
+
+                return $left && $right;
+            }
+
+            if (! is_array($token)) {
+                return true;
+            }
+
+            [$field, $operator, $value] = $token;
+            $actual = $row[$field] ?? null;
+
+            return match ($operator) {
+                '=' => $actual === $value,
+                '!=' => $actual !== $value,
+                '>' => $actual > $value,
+                '>=' => $actual >= $value,
+                '<' => $actual < $value,
+                '<=' => $actual <= $value,
+                'in' => in_array($actual, (array) $value, true),
+                default => true,
+            };
+        };
+
+        // Several top-level terms are an implicit AND, as they are in Odoo.
+        while ($position < count($tokens)) {
+            if (! $evaluate()) {
+                return false;
+            }
+        }
+
+        return true;
     }
 }

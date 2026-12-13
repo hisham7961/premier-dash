@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Models\Concerns\CompanyScoped;
+use App\Models\Concerns\MirrorsOdoo;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -20,7 +21,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  */
 class Invoice extends Model
 {
-    use CompanyScoped, HasFactory;
+    use CompanyScoped, HasFactory, MirrorsOdoo;
 
     public const CUSTOMER_TYPES = ['out_invoice', 'out_refund', 'out_receipt'];
 

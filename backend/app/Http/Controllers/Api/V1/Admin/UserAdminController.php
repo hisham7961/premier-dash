@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1\Admin;
 
 use App\Domain\Access\AuditLogger;
+use App\Domain\Access\Escalation;
 use App\Domain\Access\Permissions;
 use App\Http\Controllers\Controller;
 use App\Models\Company;
@@ -69,6 +70,10 @@ final class UserAdminController extends Controller
             'permission_overrides' => ['sometimes', 'array'],
             'permission_overrides.*' => [Rule::in(array_keys(Permissions::catalogue()))],
         ]);
+
+        if ($refused = $this->wouldEscalate($request->user(), $data, null)) {
+            return $refused;
+        }
 
         // A password nobody chose and nobody keeps: it exists only to get the person to the
         // change-password screen, and `must_change_password` makes that the only screen they
@@ -137,6 +142,10 @@ final class UserAdminController extends Controller
                     ], 422);
                 }
             }
+        }
+
+        if ($refused = $this->wouldEscalate($request->user(), $data, $user)) {
+            return $refused;
         }
 
         $before = $user->getAttributes();
@@ -222,6 +231,51 @@ final class UserAdminController extends Controller
     /**
      * @param  list<string>  $keys
      */
+    /**
+     * Refuse any change that would hand out authority the person making it has not got.
+     *
+     * Two ways to walk up the ladder through this screen: assign somebody a role that holds
+     * more than you do, or tick a permission override you do not hold — on a colleague, who
+     * then tells you what it says, or on yourself. Both are closed here, and so is editing
+     * your own account's authority at all. The owner is outside the rule.
+     *
+     * @param  array<string, mixed>  $data
+     */
+    private function wouldEscalate(User $actor, array $data, ?User $subject): ?JsonResponse
+    {
+        $touchesAuthority = array_key_exists('role_id', $data) || array_key_exists('permission_overrides', $data);
+
+        if ($touchesAuthority && Escalation::isOwnAuthority($actor, subject: $subject)) {
+            return response()->json([
+                'error' => 'own_account',
+                'message' => 'You cannot change your own role or permissions. Ask the owner.',
+            ], 422);
+        }
+
+        if (array_key_exists('role_id', $data)) {
+            $role = Role::query()->find($data['role_id']);
+
+            if ($role !== null && ($refused = Escalation::beyondRole($actor, $role)) !== null) {
+                return response()->json([
+                    'error' => 'role_beyond_your_own',
+                    'message' => 'You can only give somebody a role that holds no more than you do.',
+                    'permission' => $refused,
+                ], 422);
+            }
+        }
+
+        if (array_key_exists('permission_overrides', $data)
+            && ($refused = Escalation::beyond($actor, $data['permission_overrides'])) !== null) {
+            return response()->json([
+                'error' => 'permission_not_held',
+                'message' => 'You can only grant permissions you hold yourself.',
+                'permission' => $refused,
+            ], 422);
+        }
+
+        return null;
+    }
+
     private function syncOverrides(User $user, array $keys): void
     {
         $ids = Permission::query()->whereIn('key', $keys)->pluck('id')->all();

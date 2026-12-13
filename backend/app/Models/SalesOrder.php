@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Models\Concerns\CompanyScoped;
+use App\Models\Concerns\MirrorsOdoo;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -19,7 +20,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  */
 class SalesOrder extends Model
 {
-    use CompanyScoped, HasFactory;
+    use CompanyScoped, HasFactory, MirrorsOdoo;
 
     /** States that count as a confirmed order. */
     public const ELIGIBLE_STATES = ['sale', 'done'];

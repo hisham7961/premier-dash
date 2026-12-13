@@ -12,7 +12,7 @@ use App\Domain\Odoo\Exceptions\OdooRateLimitException;
 use App\Domain\Odoo\Exceptions\OdooTimeoutException;
 use App\Domain\Odoo\Exceptions\OdooUnavailableException;
 use App\Domain\Odoo\Support\HostGuard;
-use App\Domain\Odoo\Support\Redactor;
+use App\Domain\Support\Redactor;
 use App\Models\OdooConnection;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Factory as HttpFactory;

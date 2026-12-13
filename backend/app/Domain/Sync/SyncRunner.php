@@ -8,7 +8,7 @@ use App\Domain\Odoo\Contracts\OdooProvider;
 use App\Domain\Odoo\Exceptions\OdooException;
 use App\Domain\Odoo\Exceptions\OdooPermissionException;
 use App\Domain\Odoo\ModelRegistry;
-use App\Domain\Odoo\Support\Redactor;
+use App\Domain\Support\Redactor;
 use App\Domain\Sync\Mappers\Mapper;
 use App\Domain\Sync\Support\OdooValue;
 use App\Domain\Sync\Support\ReferenceResolver;
@@ -21,6 +21,7 @@ use App\Models\SyncJob;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
 /**
@@ -52,6 +53,10 @@ final class SyncRunner
     private int $recordsSkipped = 0;
 
     private int $apiCalls = 0;
+
+    private int $recordsRemoved = 0;
+
+    private int $recordsRestored = 0;
 
     public function __construct(
         private readonly OdooConnection $connection,
@@ -87,6 +92,7 @@ final class SyncRunner
         ]);
 
         $this->recordsRead = $this->recordsWritten = $this->recordsSkipped = $this->apiCalls = 0;
+        $this->recordsRemoved = $this->recordsRestored = 0;
         $startedAt = microtime(true);
 
         try {
@@ -99,9 +105,9 @@ final class SyncRunner
             }
 
             $checkpoint = $this->checkpoint($stepKey, $model);
-            $window = $this->window($checkpoint, $mode);
+            $window = $this->window($checkpoint, $mode, $runStartedAt);
 
-            $this->paginate($step, $mapper, $window, $pageLimit);
+            $this->paginate($step, $mapper, $window, $pageLimit, $mode);
 
             $this->advanceCheckpoint($checkpoint, $mode, $runStartedAt);
             $this->finish($job, 'succeeded', $startedAt, null, $window);
@@ -128,8 +134,13 @@ final class SyncRunner
      * @param  array{key:string, model:string, mapper:class-string<Mapper>, domain:list<mixed>, tier:string}  $step
      * @param  array{from:?CarbonImmutable, to:?CarbonImmutable}  $window
      */
-    private function paginate(array $step, Mapper $mapper, array $window, ?int $pageLimit): void
+    private function paginate(array $step, Mapper $mapper, array $window, ?int $pageLimit, string $mode): void
     {
+        // A reconciliation pass reads the model whole, so what it brings back is the
+        // complete truth about which records exist. Only then is an absence meaningful.
+        $reconciling = $mode === 'reconcile' && $pageLimit === null;
+        $seen = [];
+
         $model = $step['model'];
         $pageSize = max(50, $this->connection->page_size);
         $capability = $this->capability($model);
@@ -149,15 +160,26 @@ final class SyncRunner
         }
 
         $companyIds = $this->companyOdooIds();
+
+        // Walk by key, not by offset, where the model gives us a key to walk.
+        //
+        // `LIMIT ... OFFSET n` only lands on the right record while nothing before it moves.
+        // Odoo is a live database: a record edited while we page gets a new write_date,
+        // leaves the stretch of `(write_date, id)` we have already read and joins the end —
+        // and every record behind it slides one place forward, straight past the next
+        // offset. Asking instead for "the records after this exact key" cannot slide,
+        // whatever anybody else is doing to the data meanwhile.
+        $keyset = in_array('write_date', $fields, true) && in_array('id', $fields, true);
+        $cursor = null;
         $offset = 0;
         $pages = 0;
 
         while (true) {
             $page = $this->provider->searchRead(
                 $model,
-                $domain,
+                $cursor === null ? $domain : array_merge(self::after($cursor), $domain),
                 $fields,
-                $offset,
+                $keyset ? 0 : $offset,
                 $pageSize,
                 [
                     'company_ids' => $companyIds,
@@ -174,8 +196,27 @@ final class SyncRunner
 
             $this->writePage($mapper, $page->records, $resolver);
 
+            if ($reconciling) {
+                foreach ($page->records as $record) {
+                    if (is_int($record['id'] ?? null)) {
+                        $seen[] = $record['id'];
+                    }
+                }
+            }
+
             $pages++;
-            $offset = $page->nextOffset();
+
+            if ($keyset) {
+                $cursor = self::cursorOf($page->records);
+
+                if ($cursor === null) {
+                    // The last record of the page has no key to resume from. Stopping here
+                    // re-reads the page next run; carrying on would loop over it forever.
+                    break;
+                }
+            } else {
+                $offset = $page->nextOffset();
+            }
 
             if (! $page->hasMore()) {
                 break;
@@ -187,6 +228,58 @@ final class SyncRunner
         }
 
         $this->syncCompanyDependentFields($model, $domain, $fields, $resolver, $companyIds, $pageSize);
+
+        if ($reconciling) {
+            $this->markRemoved($mapper, $seen);
+        }
+    }
+
+    /**
+     * Mark what Odoo no longer has, and un-mark what it has again.
+     *
+     * Only ever called after a complete pass: a partial read would make every record it
+     * never reached look deleted, which would wipe the dashboard rather than correct it.
+     * The absence is recorded, not acted on — nothing is deleted locally, and a record that
+     * comes back on a later pass simply has its mark cleared.
+     *
+     * @param  list<int>  $seen
+     */
+    private function markRemoved(Mapper $mapper, array $seen): void
+    {
+        $table = $mapper->table();
+
+        if (! Schema::hasColumn($table, 'removed_at')) {
+            return;
+        }
+
+        $held = DB::table($table)->where('odoo_connection_id', $this->connection->id);
+
+        // Nothing came back at all. That is far more likely to be a domain or permission
+        // change than every record in the model being deleted, so it is reported and
+        // nothing is marked.
+        if ($seen === []) {
+            $count = (clone $held)->whereNull('removed_at')->count();
+
+            if ($count > 0) {
+                Log::channel(config('odoo.log_channel', 'stack'))->warning('sync.reconcile_returned_nothing', [
+                    'model' => $mapper->model(),
+                    'table' => $table,
+                    'held' => $count,
+                ]);
+            }
+
+            return;
+        }
+
+        $this->recordsRemoved += (clone $held)
+            ->whereNull('removed_at')
+            ->whereNotIn('odoo_id', $seen)
+            ->update(['removed_at' => CarbonImmutable::now()]);
+
+        $this->recordsRestored += (clone $held)
+            ->whereNotNull('removed_at')
+            ->whereIn('odoo_id', $seen)
+            ->update(['removed_at' => null]);
     }
 
     /**
@@ -380,9 +473,53 @@ final class SyncRunner
     }
 
     /**
+     * The domain for "everything after this record", in Odoo's prefix notation.
+     *
+     * `write_date > W OR (write_date = W AND id > I)`, which is the pair the sort orders by.
+     * Odoo writes that as `|`, then the first branch, then `&` and the second.
+     *
+     * @param  array{write_date:string, id:int}  $cursor
+     * @return list<mixed>
+     */
+    private static function after(array $cursor): array
+    {
+        return [
+            '|',
+            ['write_date', '>', $cursor['write_date']],
+            '&',
+            ['write_date', '=', $cursor['write_date']],
+            ['id', '>', $cursor['id']],
+        ];
+    }
+
+    /**
+     * The key of the last record on a page, or null if it has not got one.
+     *
+     * @param  list<array<string, mixed>>  $records
+     * @return array{write_date:string, id:int}|null
+     */
+    private static function cursorOf(array $records): ?array
+    {
+        $last = $records[array_key_last($records)] ?? null;
+
+        if (! is_array($last)) {
+            return null;
+        }
+
+        $writeDate = $last['write_date'] ?? null;
+        $id = $last['id'] ?? null;
+
+        if (! is_string($writeDate) || $writeDate === '' || ! is_int($id)) {
+            return null;
+        }
+
+        return ['write_date' => $writeDate, 'id' => $id];
+    }
+
+    /**
      * @return array{from:?CarbonImmutable, to:?CarbonImmutable}
      */
-    private function window(SyncCheckpoint $checkpoint, string $mode): array
+    private function window(SyncCheckpoint $checkpoint, string $mode, CarbonImmutable $runStartedAt): array
     {
         if ($mode === 'initial' || $mode === 'backfill' || $mode === 'reconcile') {
             // Read everything. The provider pages through it; the checkpoint is set to
@@ -395,7 +532,13 @@ final class SyncRunner
                 ->subMinutes((int) config('odoo.overlap_minutes', 10))
             : null;
 
-        return ['from' => $from, 'to' => null];
+        // Closed at the top, at the moment this run began. Odoo keeps being written to
+        // while we page: without this bound, a record edited mid-run has its write_date
+        // moved to now, which takes it out of the stretch of the sort we have already
+        // walked and into the stretch we have not. With the bound it simply falls outside
+        // this run's window, and the next run — which starts an overlap before this run
+        // began — reads it. The checkpoint is this run's start time for the same reason.
+        return ['from' => $from, 'to' => $runStartedAt];
     }
 
     private function advanceCheckpoint(SyncCheckpoint $checkpoint, string $mode, CarbonImmutable $runStartedAt): void
@@ -477,6 +620,8 @@ final class SyncRunner
             'records_read' => $this->recordsRead,
             'records_written' => $this->recordsWritten,
             'records_skipped' => $this->recordsSkipped,
+            'records_removed' => $this->recordsRemoved,
+            'records_restored' => $this->recordsRestored,
             'api_calls' => $this->apiCalls,
             'window_start' => $window['from'] ?? null,
             'window_end' => $window['to'] ?? null,
@@ -511,9 +656,14 @@ final class SyncRunner
      */
     private function companyOdooIds(): array
     {
+        // Ordered, because Odoo resolves a company-dependent field against
+        // `allowed_company_ids[0]`. Left to the database's own order, which company that is
+        // can change between two runs of the same code — and with it the meaning of every
+        // company-dependent value read in that pass.
         return Company::query()
             ->where('odoo_connection_id', $this->connection->id)
             ->where('is_active', true)
+            ->orderBy('odoo_id')
             ->pluck('odoo_id')
             ->map(intval(...))
             ->values()

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Models\Concerns\CompanyScoped;
+use App\Models\Concerns\MirrorsOdoo;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -18,7 +19,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 class Payment extends Model
 {
-    use CompanyScoped, HasFactory;
+    use CompanyScoped, HasFactory, MirrorsOdoo;
 
     /** Payment states that represent money that actually moved. */
     public const SETTLED_STATES = ['paid', 'posted', 'in_process', 'reconciled'];

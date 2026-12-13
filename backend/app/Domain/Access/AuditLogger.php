@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Access;
 
-use App\Domain\Odoo\Support\Redactor;
+use App\Domain\Support\Redactor;
 use App\Models\AuditLog;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;

@@ -12,7 +12,7 @@ use App\Domain\Odoo\Exceptions\UnsafeOdooHostException;
 use App\Domain\Odoo\MethodAllowlist;
 use App\Domain\Odoo\OdooClient;
 use App\Domain\Odoo\Support\HostGuard;
-use App\Domain\Odoo\Support\Redactor;
+use App\Domain\Support\Redactor;
 use App\Models\OdooConnection;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Factory as HttpFactory;

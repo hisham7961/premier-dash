@@ -62,11 +62,15 @@ No microservices, no Kubernetes, no message broker beyond Redis queues.
 | `Notifications` | Detectors, rule resolution, thresholds, quiet hours, dedupe, push transports | `Analytics`, `Business`, `Money`, `Access` |
 | `Settings` | App settings, branding, brand mappings, targets | `Access` |
 
-Rules enforced by an architecture test (`tests/Architecture`):
+Rules enforced by an architecture test (`backend/tests/Architecture/LayeringTest.php`, run
+as its own PHPUnit suite — `php artisan test tests/Architecture`):
 
-1. `Business`, `Access`, `Settings` must **not** reference `Odoo` or `Sync`.
-2. Only `Odoo` may perform outbound HTTP to the Odoo host.
+1. `Business`, `Access`, `Settings` and `Models` must **not** reference `Odoo` or `Sync`.
+2. Only `Odoo` may perform outbound HTTP to the Odoo host. The push transports reach Google
+   and Apple with their own credentials, which this rule does not cover.
 3. `Http` (controllers/resources) must not touch `Odoo` directly — only `Analytics`/`Business`.
+   The two administration screens for the connection itself, and the Odoo request guard, are
+   named exceptions in the test.
 4. No `float` type-hints or `(float)` casts anywhere under `Domain/Money` or `Domain/Analytics`.
 
 ---
