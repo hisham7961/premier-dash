@@ -1,0 +1,256 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Analytics\Kpi;
+
+use App\Domain\Access\Permissions;
+use App\Domain\Analytics\Support\Metric;
+use App\Domain\Analytics\Support\Unavailable;
+use App\Domain\Money\Money;
+use App\Models\InventoryBalance;
+use App\Models\InventoryLot;
+use App\Models\Product;
+use App\Models\Scopes\CompanyScope;
+use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * Stock on hand, what it is worth, and what needs attention.
+ *
+ * "On hand" means quantity in INTERNAL, LEAF locations only. Odoo's location tree has view
+ * nodes that aggregate their children, and virtual locations (customer, supplier,
+ * production, inventory loss, transit) that hold the other side of every movement. Counting
+ * either would overstate stock — a unit sitting in the customer location has already been
+ * delivered, and the demo set deliberately includes one such quant to keep that filter
+ * honest.
+ */
+class InventoryMetrics
+{
+    public function __construct(private readonly MoneyAggregator $aggregator) {}
+
+    /** Total units on hand. A quantity, not money, so no currency conversion is involved. */
+    public function quantityOnHand(MetricContext $context): Metric
+    {
+        if (($guard = $this->guard($context, Permissions::INVENTORY_VIEW)) !== null) {
+            return $guard;
+        }
+
+        $quantity = (string) ($this->onHandQuery($context)->sum('quantity') ?: '0');
+
+        return Metric::ok(\Brick\Math\BigDecimal::of($quantity), ['unit' => 'units']);
+    }
+
+    /**
+     * What the stock is worth.
+     *
+     * Preferred source is the valuation Odoo records on the quant itself. Where the
+     * integration user cannot read valuation — it needs stock accounting to be enabled and
+     * the field to be readable — the figure is unavailable, and an estimate from current
+     * standard cost is offered separately rather than substituted for it.
+     */
+    public function stockValue(MetricContext $context): Metric
+    {
+        if (($guard = $this->guard($context, Permissions::INVENTORY_VIEW_VALUATION)) !== null) {
+            return $guard;
+        }
+
+        $query = $this->onHandQuery($context)->whereNotNull('value')->whereNotNull('currency_code');
+
+        if ((clone $query)->doesntExist()) {
+            return Metric::unavailable(
+                Unavailable::VALUATION_NOT_AVAILABLE,
+                'Odoo is not reporting a value on stock quantities for these companies.',
+            );
+        }
+
+        // Valuation has no transaction date of its own: it is a position as at now, so
+        // today's rate is the right one to convert it at.
+        return $this->aggregator->sum(
+            $query,
+            'value',
+            'currency_code',
+            'CURRENT_DATE',
+            $context->reportingCurrency,
+        );
+    }
+
+    /**
+     * Stock value approximated as quantity × the product's current standard cost.
+     *
+     * Always `estimated`, never `ok`: the cost used is today's, not the cost at which each
+     * unit was actually bought, and the UI badges it accordingly.
+     */
+    public function estimatedStockValue(MetricContext $context): Metric
+    {
+        if (($guard = $this->guard($context, Permissions::INVENTORY_VIEW_VALUATION)) !== null) {
+            return $guard;
+        }
+
+        $rows = $this->onHandQuery($context)
+            ->join('products', 'products.id', '=', 'inventory_balances.product_id')
+            ->whereNotNull('products.standard_price')
+            ->selectRaw('products.currency_code as agg_currency, CURRENT_DATE as agg_date, inventory_balances.company_id as agg_company, SUM(inventory_balances.quantity * products.standard_price) as agg_amount, COUNT(*) as agg_count')
+            ->groupBy('agg_currency', 'agg_company')
+            ->get();
+
+        if ($rows->isEmpty()) {
+            return Metric::unavailable(
+                Unavailable::NO_COST_BASIS,
+                'No product costs are recorded for the stock on hand.',
+            );
+        }
+
+        $metric = $this->aggregator->fold($rows, $context->reportingCurrency);
+
+        if (! $metric->isAvailable()) {
+            return $metric;
+        }
+
+        $money = $metric->money();
+
+        return $money === null
+            ? Metric::unavailable(Unavailable::DATA_NOT_AVAILABLE)
+            : Metric::estimated($money, 'current_standard_cost', $metric->meta);
+    }
+
+    /**
+     * Products at or below their low-stock threshold.
+     *
+     * Thresholds are a LOCAL concept: Odoo's reordering rules are a different thing with
+     * different semantics, and nothing here is written back. The most specific active rule
+     * wins — product before brand, brand before company-wide.
+     *
+     * @return list<array{product_id: int, sku: ?string, name: string, quantity: string, threshold: string, company_id: int}>
+     */
+    public function lowStock(MetricContext $context, int $limit = 50): array
+    {
+        if ($this->guard($context, Permissions::INVENTORY_VIEW) !== null) {
+            return [];
+        }
+
+        $onHand = $this->onHandQuery($context)
+            ->selectRaw('product_id, company_id, SUM(quantity) as qty')
+            ->groupBy('product_id', 'company_id');
+
+        $rows = DB::query()
+            ->fromSub($onHand, 'oh')
+            ->join('products', 'products.id', '=', 'oh.product_id')
+            ->leftJoin('inventory_thresholds as t_product', function ($join): void {
+                $join->on('t_product.product_id', '=', 'oh.product_id')
+                    ->where('t_product.is_active', true);
+            })
+            ->leftJoin('inventory_thresholds as t_brand', function ($join): void {
+                $join->on('t_brand.product_brand_id', '=', 'products.product_brand_id')
+                    ->whereNull('t_brand.product_id')
+                    ->where('t_brand.is_active', true);
+            })
+            ->leftJoin('inventory_thresholds as t_company', function ($join): void {
+                $join->on('t_company.company_id', '=', 'oh.company_id')
+                    ->whereNull('t_company.product_id')
+                    ->whereNull('t_company.product_brand_id')
+                    ->where('t_company.is_active', true);
+            })
+            ->selectRaw('oh.product_id, oh.company_id, oh.qty, products.default_code as sku, products.name,
+                COALESCE(t_product.low_stock_qty, t_brand.low_stock_qty, t_company.low_stock_qty) as threshold')
+            ->havingRaw('oh.qty <= COALESCE(t_product.low_stock_qty, t_brand.low_stock_qty, t_company.low_stock_qty)')
+            ->groupBy('oh.product_id', 'oh.company_id', 'oh.qty', 'products.default_code', 'products.name',
+                't_product.low_stock_qty', 't_brand.low_stock_qty', 't_company.low_stock_qty')
+            ->orderByRaw('oh.qty ASC')
+            ->limit($limit)
+            ->get();
+
+        return $rows->map(fn ($row) => [
+            'product_id' => (int) $row->product_id,
+            'company_id' => (int) $row->company_id,
+            'sku' => $row->sku,
+            'name' => (string) $row->name,
+            'quantity' => (string) $row->qty,
+            'threshold' => (string) $row->threshold,
+        ])->values()->all();
+    }
+
+    /**
+     * Lots expiring within the warning window, soonest first.
+     *
+     * @return list<array{lot: string, product: string, expiry_date: ?string, days_remaining: int, quantity: string}>
+     */
+    public function expiringLots(MetricContext $context, int $withinDays = 60, int $limit = 50): array
+    {
+        if ($this->guard($context, Permissions::INVENTORY_VIEW) !== null) {
+            return [];
+        }
+
+        $today = CarbonImmutable::now(config('premier.business_timezone', 'Asia/Kuwait'))->startOfDay();
+
+        $rows = InventoryLot::query()
+            ->withoutGlobalScope(CompanyScope::class)
+            ->whereIn('inventory_lots.company_id', $context->companyIds)
+            ->whereNotNull('expiration_date')
+            ->whereDate('expiration_date', '<=', $today->addDays($withinDays)->toDateString())
+            ->leftJoin('products', 'products.id', '=', 'inventory_lots.product_id')
+            ->leftJoin('inventory_balances', function ($join): void {
+                $join->on('inventory_balances.inventory_lot_id', '=', 'inventory_lots.id')
+                    ->where('inventory_balances.location_usage', '=', 'internal');
+            })
+            ->selectRaw('inventory_lots.name as lot, inventory_lots.expiration_date,
+                COALESCE(products.name, \'—\') as product,
+                COALESCE(SUM(inventory_balances.quantity), 0) as quantity')
+            ->groupBy('inventory_lots.name', 'inventory_lots.expiration_date', 'products.name')
+            ->havingRaw('COALESCE(SUM(inventory_balances.quantity), 0) > 0')
+            ->orderBy('inventory_lots.expiration_date')
+            ->limit($limit)
+            ->get();
+
+        return $rows->map(function ($row) use ($today) {
+            $expiry = $row->expiration_date !== null ? CarbonImmutable::parse((string) $row->expiration_date) : null;
+
+            return [
+                'lot' => (string) $row->lot,
+                'product' => (string) $row->product,
+                'expiry_date' => $expiry?->toDateString(),
+                'days_remaining' => $expiry !== null ? (int) $today->diffInDays($expiry, false) : 0,
+                'quantity' => (string) $row->quantity,
+            ];
+        })->values()->all();
+    }
+
+    /** Distinct products carrying stock. */
+    public function productsInStock(MetricContext $context): Metric
+    {
+        if (($guard = $this->guard($context, Permissions::INVENTORY_VIEW)) !== null) {
+            return $guard;
+        }
+
+        return Metric::ok(
+            (int) $this->onHandQuery($context)->where('quantity', '>', 0)->distinct()->count('product_id'),
+        );
+    }
+
+    /**
+     * Real, physical stock: internal usage, leaf locations only.
+     *
+     * @return Builder<InventoryBalance>
+     */
+    private function onHandQuery(MetricContext $context): Builder
+    {
+        return InventoryBalance::query()
+            ->withoutGlobalScope(CompanyScope::class)
+            ->whereIn('inventory_balances.company_id', $context->companyIds)
+            ->physical();
+    }
+
+    private function guard(MetricContext $context, string $permission): ?Metric
+    {
+        if (! $context->hasCompanies()) {
+            return Metric::unavailable(Unavailable::NO_COMPANY_IN_SCOPE);
+        }
+
+        if (! $context->can($permission)) {
+            return Metric::unavailable(Unavailable::NOT_PERMITTED);
+        }
+
+        return null;
+    }
+}

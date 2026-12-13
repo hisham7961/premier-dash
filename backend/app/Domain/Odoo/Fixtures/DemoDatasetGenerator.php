@@ -258,6 +258,7 @@ final class DemoDatasetGenerator
             $cc = $this->pick(['KW','AE']);
             $partners[] = $this->partnerRecord($id, $name, false, $cc, $cities, $countryIds, true, false, true);
             $this->ids['shared_partner.'.$i] = $id;
+            $this->ids["partner_name.{$id}"] = $name;
             $id++;
         }
 
@@ -273,6 +274,7 @@ final class DemoDatasetGenerator
                 $country = $this->int(0, 100) < 78 ? $cc : $this->pick(array_keys($cities));
                 $partners[] = $this->partnerRecord($id, $name, $companyId, $country, $cities, $countryIds, true, false, $isOrg);
                 $this->ids["customer.{$companyId}." . $i] = $id;
+                $this->ids["partner_name.{$id}"] = $name;
                 $id++;
             }
 
@@ -281,6 +283,7 @@ final class DemoDatasetGenerator
                 $name = $this->pick($orgEn).' '.$this->pick(['Supplies','Manufacturing','Imports','Labs','Logistics']);
                 $partners[] = $this->partnerRecord($id, $name, $companyId, $this->pick(['AE','SA','KW']), $cities, $countryIds, false, true, true);
                 $this->ids["supplier.{$companyId}." . $i] = $id;
+                $this->ids["partner_name.{$id}"] = $name;
                 $id++;
             }
         }
@@ -652,7 +655,7 @@ final class DemoDatasetGenerator
                     'id' => $orderId,
                     'name' => sprintf('S%02d%05d', $companyId, $n + 1),
                     'company_id' => [$companyId, "Company {$companyId}"],
-                    'partner_id' => [$partnerId, 'Customer'],
+                    'partner_id' => [$partnerId, $this->partnerLabel($partnerId)],
                     'date_order' => $this->ts($date),
                     'commitment_date' => $this->int(0, 100) < 40 ? $this->ts($date->addDays($this->int(2, 14))) : false,
                     'state' => $state,
@@ -711,8 +714,8 @@ final class DemoDatasetGenerator
                         'move_type' => 'out_invoice',
                         'state' => $moveState,
                         'payment_state' => 'not_paid',
-                        'partner_id' => [$partnerId, 'Customer'],
-                        'commercial_partner_id' => [$partnerId, 'Customer'],
+                        'partner_id' => [$partnerId, $this->partnerLabel($partnerId)],
+                        'commercial_partner_id' => [$partnerId, $this->partnerLabel($partnerId)],
                         'invoice_date' => $invDate->toDateString(),
                         'date' => $invDate->toDateString(),
                         'invoice_date_due' => $dueDate->toDateString(),
@@ -882,7 +885,7 @@ final class DemoDatasetGenerator
                                     'company_id' => [$companyId, "Company {$companyId}"],
                                     'payment_type' => 'inbound',
                                     'partner_type' => 'customer',
-                                    'partner_id' => [$partnerId, 'Customer'],
+                                    'partner_id' => [$partnerId, $this->partnerLabel($partnerId)],
                                     'date' => $payDate->toDateString(),
                                     'amount' => (string) $paidSrc,
                                     'currency_id' => [$this->currencyId($currency), $currency],
@@ -903,8 +906,8 @@ final class DemoDatasetGenerator
                                     'move_type' => 'entry',
                                     'state' => 'posted',
                                     'payment_state' => false,
-                                    'partner_id' => [$partnerId, 'Customer'],
-                                    'commercial_partner_id' => [$partnerId, 'Customer'],
+                                    'partner_id' => [$partnerId, $this->partnerLabel($partnerId)],
+                                    'commercial_partner_id' => [$partnerId, $this->partnerLabel($partnerId)],
                                     'invoice_date' => false,
                                     'date' => $payDate->toDateString(),
                                     'invoice_date_due' => false,
@@ -1000,8 +1003,8 @@ final class DemoDatasetGenerator
                                     'move_type' => 'out_refund',
                                     'state' => 'posted',
                                     'payment_state' => 'not_paid',
-                                    'partner_id' => [$partnerId, 'Customer'],
-                                    'commercial_partner_id' => [$partnerId, 'Customer'],
+                                    'partner_id' => [$partnerId, $this->partnerLabel($partnerId)],
+                                    'commercial_partner_id' => [$partnerId, $this->partnerLabel($partnerId)],
                                     'invoice_date' => $cnDate->toDateString(),
                                     'date' => $cnDate->toDateString(),
                                     'invoice_date_due' => $cnDate->toDateString(),
@@ -1247,7 +1250,7 @@ final class DemoDatasetGenerator
                     'id' => $poId,
                     'name' => sprintf('P%02d%05d', $companyId, $n + 1),
                     'company_id' => [$companyId, "Company {$companyId}"],
-                    'partner_id' => [$supplierId, 'Supplier'],
+                    'partner_id' => [$supplierId, $this->partnerLabel($supplierId)],
                     'date_order' => $this->ts($date),
                     'date_approve' => $state === 'purchase' ? $this->ts($date->addDays(1)) : false,
                     'date_planned' => $this->ts($date->addDays($this->int(5, 45))),
@@ -1314,8 +1317,8 @@ final class DemoDatasetGenerator
                             'move_type' => 'in_invoice',
                             'state' => $billState,
                             'payment_state' => 'not_paid',
-                            'partner_id' => [$supplierId, 'Supplier'],
-                            'commercial_partner_id' => [$supplierId, 'Supplier'],
+                            'partner_id' => [$supplierId, $this->partnerLabel($supplierId)],
+                            'commercial_partner_id' => [$supplierId, $this->partnerLabel($supplierId)],
                             'invoice_date' => $billDate->toDateString(),
                             'date' => $billDate->toDateString(),
                             'invoice_date_due' => $dueDate->toDateString(),
@@ -1382,8 +1385,8 @@ final class DemoDatasetGenerator
                                     'move_type' => 'entry',
                                     'state' => 'posted',
                                     'payment_state' => false,
-                                    'partner_id' => [$supplierId, 'Supplier'],
-                                    'commercial_partner_id' => [$supplierId, 'Supplier'],
+                                    'partner_id' => [$supplierId, $this->partnerLabel($supplierId)],
+                                    'commercial_partner_id' => [$supplierId, $this->partnerLabel($supplierId)],
                                     'invoice_date' => false,
                                     'date' => $payDate->toDateString(),
                                     'invoice_date_due' => false,
@@ -1477,7 +1480,7 @@ final class DemoDatasetGenerator
             'account_id' => [$accountId, $label],
             'account_type' => $accountType,
             'journal_id' => [$journalId, $journalType],
-            'partner_id' => $partnerId === false ? false : [$partnerId, 'Partner'],
+            'partner_id' => $partnerId === false ? false : [$partnerId, $this->partnerLabel($partnerId)],
             'product_id' => $productId === false ? false : [$productId, 'Product'],
             'date' => $date->toDateString(),
             'date_maturity' => $maturity?->toDateString() ?? false,
@@ -1595,7 +1598,11 @@ final class DemoDatasetGenerator
                     'id' => $pickId,
                     'name' => sprintf('%s%02d/%05d', strtoupper(substr($type, 0, 3)), $companyId, $i + 1),
                     'company_id' => [$companyId, "Company {$companyId}"],
-                    'partner_id' => [$this->ids["customer.{$companyId}." . $this->int(0, 45)], 'Partner'],
+                    'partner_id' => (static function (array $ids, int $companyId, int $pick): array {
+                        $pid = $ids["customer.{$companyId}.{$pick}"];
+
+                        return [$pid, $ids["partner_name.{$pid}"] ?? 'Partner'];
+                    })($this->ids, $companyId, $this->int(0, 45)),
                     'picking_type_code' => $type,
                     'state' => $state,
                     'scheduled_date' => $this->ts($date),
@@ -1636,6 +1643,12 @@ final class DemoDatasetGenerator
     }
 
     // ── Helpers ──────────────────────────────────────────────────────────────────
+
+    /** The display name Odoo would return in a many2one tuple for a partner. */
+    private function partnerLabel(int $partnerId): string
+    {
+        return (string) ($this->ids["partner_name.{$partnerId}"] ?? 'Partner');
+    }
 
     private function int(int $min, int $max): int
     {

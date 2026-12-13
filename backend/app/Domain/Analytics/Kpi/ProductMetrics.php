@@ -1,0 +1,165 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Analytics\Kpi;
+
+use App\Domain\Access\Permissions;
+use App\Domain\Analytics\Support\Metric;
+use App\Domain\Analytics\Support\Unavailable;
+use App\Models\Scopes\CompanyScope;
+use App\Models\SalesOrderItem;
+use Brick\Math\BigDecimal;
+use Illuminate\Database\Eloquent\Builder;
+
+/**
+ * What is selling, by product, category and brand.
+ *
+ * Read from ORDER lines, not invoice lines: this answers "what did customers buy", which is
+ * an operational question. The accounting view of the same sales is in FinanceMetrics, and
+ * the two are never added.
+ *
+ * Section lines and notes (display_type) carry no quantity or price and are excluded, as are
+ * cancelled orders.
+ */
+class ProductMetrics
+{
+    public function __construct(private readonly MoneyAggregator $aggregator) {}
+
+    /**
+     * Top sellers by revenue or by quantity.
+     *
+     * @param  'value'|'quantity'  $by
+     * @return list<array{key: string, name: string, sku: ?string, value: ?string, quantity: string, state: string}>
+     */
+    public function topProducts(MetricContext $context, string $by = 'value', int $limit = 10): array
+    {
+        if ($this->guard($context) !== null) {
+            return [];
+        }
+
+        $groups = $this->baseQuery($context)
+            ->join('products', 'products.id', '=', 'sales_order_items.product_id')
+            ->selectRaw("sales_order_items.product_id as dim_key,
+                MAX(products.name) as dim_name,
+                MAX(products.default_code) as dim_sku,
+                sales_order_items.currency_code as agg_currency,
+                sales_order_items.order_date::date as agg_date,
+                sales_order_items.company_id as agg_company,
+                SUM(sales_order_items.price_subtotal) as agg_amount,
+                SUM(sales_order_items.product_uom_qty) as dim_qty,
+                COUNT(*) as agg_count")
+            ->groupBy('dim_key', 'agg_currency', 'agg_date', 'agg_company')
+            ->get()
+            ->groupBy('dim_key');
+
+        return $this->rank($groups, $context, $by, $limit, 'product');
+    }
+
+    /**
+     * Top brands.
+     *
+     * Brands are a LOCAL grouping: Odoo has no brand field, so this reads the brand the
+     * owner assigned (or that the SKU-prefix rules proposed). Products with no brand are
+     * grouped under "Unassigned" rather than dropped, so the figures still add up.
+     *
+     * @return list<array{key: string, name: string, sku: ?string, value: ?string, quantity: string, state: string}>
+     */
+    public function topBrands(MetricContext $context, string $by = 'value', int $limit = 10): array
+    {
+        if ($this->guard($context) !== null) {
+            return [];
+        }
+
+        $groups = $this->baseQuery($context)
+            ->leftJoin('product_brands', 'product_brands.id', '=', 'sales_order_items.product_brand_id')
+            ->selectRaw("COALESCE(sales_order_items.product_brand_id::text, 'unassigned') as dim_key,
+                MAX(COALESCE(product_brands.name, 'Unassigned')) as dim_name,
+                NULL::text as dim_sku,
+                sales_order_items.currency_code as agg_currency,
+                sales_order_items.order_date::date as agg_date,
+                sales_order_items.company_id as agg_company,
+                SUM(sales_order_items.price_subtotal) as agg_amount,
+                SUM(sales_order_items.product_uom_qty) as dim_qty,
+                COUNT(*) as agg_count")
+            ->groupBy('dim_key', 'agg_currency', 'agg_date', 'agg_company')
+            ->get()
+            ->groupBy('dim_key');
+
+        return $this->rank($groups, $context, $by, $limit, 'brand');
+    }
+
+    /** Total units sold in the period. */
+    public function unitsSold(MetricContext $context): Metric
+    {
+        if (($guard = $this->guard($context)) !== null) {
+            return $guard;
+        }
+
+        $qty = (string) ($this->baseQuery($context)->sum("product_uom_qty") ?: '0');
+
+        return Metric::ok(BigDecimal::of($qty), ['unit' => 'units']);
+    }
+
+    /**
+     * @param  \Illuminate\Support\Collection<array-key, \Illuminate\Support\Collection<int, object>>  $groups
+     * @return list<array{key: string, name: string, sku: ?string, value: ?string, quantity: string, state: string}>
+     */
+    private function rank($groups, MetricContext $context, string $by, int $limit, string $kind): array
+    {
+        $result = [];
+
+        foreach ($groups as $key => $rows) {
+            $metric = $this->aggregator->fold($rows, $context->reportingCurrency);
+            $quantity = BigDecimal::zero();
+
+            foreach ($rows as $row) {
+                $quantity = $quantity->plus(BigDecimal::of((string) $row->dim_qty));
+            }
+
+            $result[] = [
+                'key' => (string) $key,
+                'name' => (string) ($rows->first()->dim_name ?? '—'),
+                'sku' => $rows->first()->dim_sku ?? null,
+                'value' => $metric->decimal(),
+                'quantity' => (string) $quantity,
+                'state' => $metric->state,
+                'kind' => $kind,
+            ];
+        }
+
+        usort($result, static fn (array $a, array $b) => $by === 'quantity'
+            ? BigDecimal::of($b['quantity'])->compareTo(BigDecimal::of($a['quantity']))
+            : BigDecimal::of($b['value'] ?? '0')->compareTo(BigDecimal::of($a['value'] ?? '0')));
+
+        return array_slice($result, 0, $limit);
+    }
+
+    /** @return Builder<SalesOrderItem> */
+    private function baseQuery(MetricContext $context): Builder
+    {
+        return SalesOrderItem::query()
+            ->withoutGlobalScope(CompanyScope::class)
+            ->whereIn('sales_order_items.company_id', $context->companyIds)
+            ->whereNull('sales_order_items.display_type')
+            ->whereNotNull('sales_order_items.product_id')
+            ->whereHas('salesOrder', fn ($q) => $q
+                ->withoutGlobalScope(CompanyScope::class)
+                ->whereIn('state', \App\Models\SalesOrder::ELIGIBLE_STATES))
+            ->where('sales_order_items.order_date', '>=', $context->range->utcStart())
+            ->where('sales_order_items.order_date', '<', $context->range->utcEndExclusive());
+    }
+
+    private function guard(MetricContext $context): ?Metric
+    {
+        if (! $context->hasCompanies()) {
+            return Metric::unavailable(Unavailable::NO_COMPANY_IN_SCOPE);
+        }
+
+        if (! $context->can(Permissions::PRODUCTS_VIEW)) {
+            return Metric::unavailable(Unavailable::NOT_PERMITTED);
+        }
+
+        return null;
+    }
+}

@@ -8,6 +8,8 @@ use App\Http\Controllers\Api\V1\Auth\PasswordController;
 use App\Http\Controllers\Api\V1\Auth\SessionController;
 use App\Http\Controllers\Api\V1\Auth\TwoFactorChallengeController;
 use App\Http\Controllers\Api\V1\Auth\TwoFactorSetupController;
+use App\Http\Controllers\Api\V1\CompanyController;
+use App\Http\Controllers\Api\V1\DashboardController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -66,5 +68,28 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                 Route::delete('{device}', [DeviceController::class, 'destroy'])->whereNumber('device')->name('destroy');
             });
         });
+
+        Route::get('companies', [CompanyController::class, 'index'])->name('companies.index');
+
+        /*
+        | Analytics. Each endpoint gates on the broadest permission its payload needs; the
+        | individual figures inside gate again where they are assembled, so a route added
+        | without the right middleware still cannot leak a sensitive number.
+        */
+        Route::get('dashboard', [DashboardController::class, 'dashboard'])
+            ->middleware('permission:dashboard.view')
+            ->name('dashboard');
+
+        Route::get('sales', [DashboardController::class, 'sales'])
+            ->middleware('permission:sales.view')
+            ->name('sales');
+
+        Route::get('finance', [DashboardController::class, 'finance'])
+            ->middleware('permission:finance.view')
+            ->name('finance');
+
+        Route::get('inventory', [DashboardController::class, 'inventory'])
+            ->middleware('permission:inventory.view')
+            ->name('inventory');
     });
 });
