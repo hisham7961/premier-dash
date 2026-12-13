@@ -1,0 +1,1253 @@
+# Remediation tracker
+
+Every finding this review raised, with what was done about it. Produced by the Executive
+Review Board over two cycles, 2026-12-13, against branch `claude/affectionate-cray-1vk336`.
+
+This is the spine of the audit. The domain reports — financial, Odoo, security, UI, database,
+QA, DevOps — each explain their findings in depth; this file is the single place where every
+finding's **status** lives, so there is one answer to "what is still open" rather than
+thirteen.
+
+---
+
+## How to read it
+
+**Severity**
+
+| | Means | Response |
+|---|---|---|
+| **P0** | Wrong numbers shown as right, or a way in that should not exist | Fix before anyone relies on the figure |
+| **P1** | A real defect with a real consequence, but bounded | Fix in this cycle |
+| **P2** | Worth fixing; nothing is wrong today because of it | Fix when the area is next touched |
+| **P3** | Polish, consistency, a nicety | Optional |
+| **E** | Enhancement — not a defect, a thing that is not there | Owner's call |
+
+**Status**
+
+| | Means |
+|---|---|
+| **Fixed** | Corrected, with a regression test that fails on the old code, and a commit SHA |
+| **Open** | Agreed as real, not yet corrected |
+| **Accepted** | Real, and deliberately not corrected — the reason is given |
+| **Blocked** | Cannot be done from here; needs a credential, a device, or the owner's authority |
+
+**Who found it.** The agent definitions under `.claude/agents/` are review *roles* this
+session worked through, one perspective at a time, and the name in the "Agent" column says
+which role found the finding. They are not people. No human reviewer, external auditor or
+third-party specialist took part in this review, and nothing in these documents should be
+read as if one had.
+
+---
+
+## The count
+
+| Severity | Fixed | Open | Accepted | Withdrawn | Total |
+|---|---|---|---|---|---|
+| **P0** | 9 | 0 | 0 | 0 | **9** |
+| **P1** | 34 | 0 | 1 | 0 | **35** |
+| **P2** | 1 | 10 | 0 | 2 | **13** |
+| **P3** | 0 | 8 | 0 | 1 | **9** |
+| | **44** | **18** | **1** | **3** | **66** |
+
+Plus **8 owner-side prerequisites** (`OWN-01`…`OWN-08`) that nothing in this repository can
+close. They are at the end of this file, and they are the reason the board decision is not
+"go for production".
+
+Nothing at P0 or P1 is open. One finding — `SEC-10`, spreadsheet formula injection — was
+raised **and fixed while these reports were being written**, which is why a P2 appears in the
+fixed column. Two of the fixed entries are bundles — `MOB-01` is the eleven
+defects the phone screenshots showed, `MOB-02` the six the detail screens showed — and are
+counted once each here and itemised in `MOBILE_UI_UX_AUDIT.md`.
+
+**Withdrawn** means a cycle-1 review raised it and a re-check against the current code found
+it was not true. Three were withdrawn; they are named in the open-findings section rather than
+deleted, so the arithmetic above can be audited.
+
+---
+
+## P0 — fixed
+
+### SEC-01 · A deactivated account could still sign in
+
+| | |
+|---|---|
+| **Agent** | security |
+| **Severity** | P0 |
+| **Status** | Fixed · `ef40597` |
+
+**Evidence.** `LoginController::__invoke()` checked the password, the account lock and the
+second factor, and never checked `users.is_active`. The column existed, the admin panel wrote
+to it, and the login path did not read it. Sanctum's own token guard does not read it either,
+so an existing token kept working after an account was deactivated.
+
+**Repro (before the fix).** Deactivate a user in the admin panel, then sign in as them. You
+are in.
+
+**Impact.** Deactivation is the one control an owner reaches for when someone leaves or a
+laptop goes missing. It did nothing. Every figure in this product — two companies' revenue,
+receivables, margins and customer list — was readable by an account the owner believed was
+switched off.
+
+**Correction.** `login()` refuses an inactive account with the same generic failure as a bad
+password (so the response does not disclose which accounts exist), and a middleware checks
+`is_active` on every authenticated request, so a token minted before deactivation stops
+working at the next request rather than at its expiry.
+
+**Files.** `app/Http/Controllers/Api/V1/Auth/LoginController.php`,
+`app/Http/Middleware/EnsureAccountActive.php`, `bootstrap/app.php`, `lang/en/auth.php`,
+`lang/ar/auth.php`.
+
+**Regression test.** `tests/Feature/Access/AuthorizationTest.php` —
+`a_deactivated_account_cannot_sign_in` and `a_token_issued_before_deactivation_stops_working`.
+Both fail on the pre-fix code. A third,
+`an_unknown_email_and_a_wrong_password_fail_identically`, pins the response shape so the fix
+cannot become an account-enumeration oracle.
+
+**Verification.** `php artisan test --filter=AuthorizationTest` — passes.
+
+---
+
+### NTF-01 · Push notifications carried amounts and customer names
+
+| | |
+|---|---|
+| **Agent** | security |
+| **Severity** | P0 |
+| **Status** | Fixed · `510f261` |
+
+**Evidence.** The notification builder put the formatted amount and the partner name straight
+into the push title and body: *"Invoice INV/2026/0042 for Al-Manar Trading is 31 days overdue
+— KWD 12,480.500"*.
+
+**Impact.** A push notification is displayed on a locked screen, is handled in plain text by
+Apple's and Google's infrastructure, and is retained by both. The brief says the owner's
+financial figures do not leave the backend. This was them leaving, to two third parties and to
+anyone standing near the phone.
+
+**Correction.** The payload carries a type, an entity reference and a count — never a money
+value and never a partner name. The phone fetches the detail over the authenticated API when
+the notification is opened. The push text names the *kind* of event and, at most, how many.
+
+**Files.** `app/Domain/Notifications/NotificationTypes.php`,
+`app/Domain/Notifications/Push/PushMessage.php`, `SECURITY.md`, `docs/NOTIFICATIONS.md`.
+
+**Regression test.** `tests/Feature/Notifications/PushDeliveryTest.php` —
+`the_push_never_repeats_what_the_in_app_notification_says`,
+`the_push_carries_an_identifier_so_the_app_can_open_the_right_screen` and
+`the_push_speaks_the_devices_own_language`.
+
+**Verification.** `php artisan test --filter=PushDeliveryTest` — passes.
+
+---
+
+### NTF-02 · One new sync step silenced every alert
+
+| | |
+|---|---|
+| **Agent** | qa |
+| **Severity** | P0 |
+| **Status** | Fixed · `b9d672c` |
+
+**Evidence.** The alert engine refused to run while any sync checkpoint was incomplete, and
+checkpoints were keyed per model. Adding a model — which a later phase did — created a
+checkpoint that had never completed, and the engine went quiet. Silently: no error, no alert,
+nothing in the log to say that alerting had stopped.
+
+**Impact.** The alerting engine's whole purpose is to speak up when something is wrong. A
+failure mode where it goes quiet and *looks healthy* is worse than one where it crashes.
+
+**Correction.** The freshness gate is now per detector, over the models that detector actually
+reads, and an incomplete checkpoint on an unrelated model no longer blocks it. A detector that
+genuinely cannot run records why, and the reason is visible in the admin panel.
+
+**Files.** `app/Domain/Notifications/NotificationEngine.php`,
+`app/Domain/Sync/SyncRunner.php`, `app/Models/OdooConnection.php`,
+`app/Console/Commands/NotificationsEvaluate.php`,
+`database/migrations/2026_12_13_160000_latch_initial_sync_completion.php`.
+
+**Regression test.** `tests/Feature/Notifications/EnginePassTest.php` —
+`a_step_registered_after_go_live_does_not_silence_the_engine`,
+`the_platform_health_alerts_survive_an_incomplete_backfill`,
+`the_business_alerts_wait_while_the_first_read_is_still_running` and
+`a_mirror_filled_without_a_sync_is_not_waiting_for_one`.
+
+**Verification.** `php artisan test --filter=EnginePassTest` — passes.
+
+---
+
+### FIN-01 · Receivables were aged on the ledger balance, not the residual as of the date
+
+| | |
+|---|---|
+| **Agent** | accountant |
+| **Severity** | P0 |
+| **Status** | Fixed · `6c3ed9e` |
+
+**Evidence.** The ageing buckets read `amount_residual` — the residual *now* — and bucketed it
+by the invoice's due date. An invoice issued in March, due in April and paid in May showed, in
+a report run against March, as fully outstanding and 0–30 days late.
+
+**Repro.** Hand-calculated fixture in `tests/Feature/Analytics/ReceivablesAgeingTest.php`:
+one invoice, one later payment, one report date between them —
+`a_payment_made_after_the_as_of_date_does_not_settle_anything_yet`.
+
+**Impact.** Receivables ageing is the number an owner reads before deciding whether to chase a
+customer or extend credit. Aged on the wrong basis it overstates what is owed, and overstates
+it most for the customers who pay reliably — exactly backwards.
+
+**Correction.** The residual is computed **as of the report date** from the entry lines, by
+subtracting reconciled amounts whose own date is on or before that date. The ageing bucket is
+then the distance from the due date to the report date.
+
+**Files.** `app/Domain/Analytics/Kpi/FinanceMetrics.php`,
+`app/Domain/Reporting/ReportData.php`, `docs/KPI_DEFINITIONS.md`.
+
+**Regression test.** `tests/Feature/Analytics/ReceivablesAgeingTest.php` — five
+hand-calculated scenarios, including
+`the_headline_receivable_and_the_buckets_tell_the_same_story`,
+`no_bucket_is_negative_when_every_credit_line_is_reconciled` and
+`the_export_lists_the_same_open_lines_as_the_dashboard`, each asserted to the fils.
+
+**Verification.** `php artisan test --filter=ReceivablesAgeing` — passes.
+
+---
+
+### FIN-02 · "Collections" counted the business's own bank-to-cash transfers
+
+| | |
+|---|---|
+| **Agent** | accountant |
+| **Severity** | P0 |
+| **Status** | Fixed · `ea818ce` |
+
+**Evidence.** The collections figure summed every payment row. In Odoo, an internal transfer
+between two of the company's own accounts is a payment row too.
+
+**Impact.** Moving KWD 50,000 from the current account to petty cash appeared as KWD 50,000
+collected from customers. The figure the owner reads as "money that came in this month" was
+inflated by the business's own internal movements, and the inflation grew with how actively
+the accounts were managed.
+
+**Correction.** Collections now exclude payments whose counterpart is an internal transfer,
+identified from the payment's own type and its reconciliation against a receivable, not from
+its memo text.
+
+**Files.** `app/Domain/Analytics/Kpi/FinanceMetrics.php`,
+`app/Models/AccountingEntryLine.php`.
+
+**Regression test.** `tests/Feature/Analytics/FinancialAccuracyTest.php` —
+`moving_our_own_money_between_our_own_accounts_is_not_a_collection` and
+`a_transfer_does_not_change_the_cash_position_either`.
+
+**Verification.** `php artisan test --filter=FinancialAccuracy` — passes.
+
+---
+
+### ODO-01 · The fourth read-only layer called a method Odoo deleted in 18.0
+
+| | |
+|---|---|
+| **Agent** | odoo |
+| **Severity** | P0 |
+| **Status** | Fixed · `3d85a51` |
+
+**Evidence.** The read-only guarantee has four layers; the fourth asks Odoo itself whether the
+integration user may write, via `check_access_rights`. That method was removed in Odoo 18.0 and
+this deployment is 19.0. The call would have raised, and the guard's failure path treated a
+raise as "could not determine" rather than "refuse".
+
+**Impact.** The outermost proof that the integration cannot write to the owner's live Odoo was
+not a proof. It would have failed on the first live connection, and failed *open*.
+
+**Correction.** The provider calls the access check as Odoo 19 exposes it, and an
+indeterminate answer now **refuses** rather than permits. Two further Odoo-19 defects were
+fixed in the same commit: the company context key, and the chart-of-accounts domain.
+
+**Files.** `app/Domain/Odoo/Providers/Json2OdooProvider.php`, `app/Domain/Odoo/OdooClient.php`,
+`app/Domain/Odoo/MethodAllowlist.php`, `app/Domain/Odoo/ModelRegistry.php`,
+`app/Domain/Analytics/Kpi/InventoryMetrics.php`, `app/Domain/Sync/SyncRunner.php`,
+`docs/ODOO_INTEGRATION.md`.
+
+**Regression test.** `tests/Feature/Odoo/ReadOnlyGuaranteeTest.php` — the guard refuses when
+the access check cannot be answered, and the four layers are each asserted separately.
+
+**Verification.** `php artisan test --filter=ReadOnlyGuarantee` — passes. **Note:** this is
+verified against the mock provider. It has never run against the owner's Odoo.
+
+---
+
+### DB-01 · The customer identity query was a correlated subquery per row
+
+| | |
+|---|---|
+| **Agent** | dba |
+| **Severity** | P0 |
+| **Status** | Fixed · `b5e36b9` |
+
+**Evidence.** The first draft of the customers list resolved each customer's order count,
+invoice total and last-order date with three correlated subqueries, evaluated per row.
+
+**Impact.** Caught before the surface was committed. On the demo dataset it was already the
+slowest endpoint; on a real ledger it would have been the first thing to fall over.
+
+**Correction.** One grouped aggregate over a merge join, with the covering indexes the plan
+needs. `EXPLAIN (ANALYZE, BUFFERS)` now shows a GroupAggregate over a Merge Join, 0.75 ms
+actual, `shared hit=73`, no disk reads.
+
+**Files.** `app/Domain/Analytics/Kpi/CustomerDirectory.php`,
+`app/Domain/Analytics/Kpi/PartnerIdentity.php`,
+`database/migrations/2026_12_13_190000_index_the_customer_identity.php`.
+
+**Regression test.** `tests/Feature/Analytics/CustomerDirectoryTest.php` —
+`the_list_ranks_by_revenue_and_folds_contacts_into_one_customer` and
+`the_list_pages_without_repeating_or_losing_a_customer`.
+
+**Verification.** 7 queries, 9.24 ms of SQL for a 25-row page — measured, in
+`DATABASE_PERFORMANCE_AUDIT.md`.
+
+---
+
+### DB-04 · Customer aggregates were not company-scoped inside the aggregate
+
+| | |
+|---|---|
+| **Agent** | dba |
+| **Severity** | P0 |
+| **Status** | Fixed · `b5e36b9` |
+
+**Evidence.** The outer query was company-scoped. The aggregate subqueries were not, so a
+partner trading with both companies carried the *combined* order count into a single-company
+view.
+
+**Impact.** A company-isolation defect in the figures, not in the access control: the right
+rows, with the wrong numbers attached, in a product whose whole premise is that the two
+companies are reported separately.
+
+**Correction.** The company predicate is inside the aggregate, and the isolation test now
+asserts the aggregate itself, not just the row set.
+
+**Files.** `app/Domain/Analytics/Kpi/CustomerDirectory.php`.
+
+**Regression test.** `tests/Feature/Access/CompanyIsolationTest.php` —
+`totals_are_scoped_too_not_just_the_rows`;
+`tests/Feature/Analytics/CustomerDirectoryTest.php` —
+`a_customer_of_another_company_is_not_found_rather_than_forbidden`.
+
+**Verification.** `php artisan test --filter=CompanyIsolation` — passes.
+
+---
+
+### DB-09 · `last_order_at` was read from the wrong side of a left join
+
+| | |
+|---|---|
+| **Agent** | dba |
+| **Severity** | P0 |
+| **Status** | Fixed · `b5e36b9` |
+
+**Evidence.** A customer with no orders reported the *first* order date of the whole table
+rather than null, because the aggregate was taken over the joined side without a null guard.
+
+**Impact.** "Last ordered" is how an owner spots a customer who has gone quiet. Every silent
+customer looked recently active.
+
+**Correction.** `MAX` over the scoped side with an explicit null, and the API returns the
+`unavailable` metric state rather than a date it does not have.
+
+**Files.** `app/Domain/Analytics/Kpi/CustomerDirectory.php`.
+
+**Regression test.** `tests/Feature/Analytics/CustomerDirectoryTest.php` —
+`a_customer_who_did_not_trade_in_the_window_is_not_in_the_list`.
+
+**Verification.** `php artisan test --filter=CustomerDirectory` — passes.
+
+---
+
+## P1 — fixed
+
+### API-01 · Two field names locked the app out of the API
+
+| | |
+|---|---|
+| **Agent** | cto |
+| **Severity** | P1 |
+| **Status** | Fixed · `ae8b2b1` |
+
+**Evidence.** The Flutter client sent `two_factor_code` where the server read `code`, and
+`device_token` where the server read `token`. The 2FA challenge and device registration were
+both unreachable from the app — the two steps between installing it and receiving an alert.
+
+**Correction.** Server and client agreed on one spelling, and a contract test now reads both
+sides rather than trusting either.
+
+**Files.** `app/Http/Controllers/Api/V1/Auth/DeviceController.php`,
+`mobile/lib/data/repositories.dart`, `mobile/lib/state/app_state.dart`,
+`mobile/lib/ui/screens/login_screen.dart`.
+
+**Regression test.** `tests/Feature/Access/MobileClientContractTest.php` —
+`the_payload_the_app_sends_completes_a_two_factor_sign_in`,
+`the_registration_payload_the_app_sends_is_accepted`,
+`a_second_registration_of_the_same_handset_updates_one_row` and
+`a_client_too_old_to_send_a_locale_does_not_erase_the_one_on_record`. On the app's side,
+`mobile/test/auth_payload_test.dart`.
+
+**Verification.** `php artisan test --filter=MobileClientContract` — passes.
+`flutter test test/auth_payload_test.dart` — passes.
+
+---
+
+### API-02 · The version handshake read one header spelling out of three
+
+| | |
+|---|---|
+| **Agent** | cto |
+| **Severity** | P1 |
+| **Status** | Fixed · `67c0d8d` |
+
+**Evidence.** The client/server compatibility handshake read `X-Premier-Client`, while the app
+sent `X-Premier-Client-Version` and proxies lower-cased it. A missing or malformed header fell
+through to "compatible".
+
+**Impact.** The one mechanism that stops an outdated app misreading a newer server failed open
+— and failing open is the failure that shows wrong numbers rather than an update prompt.
+
+**Correction.** The header is read case-insensitively in every spelling the client and the
+proxies use; an absent or unparseable version is treated as **incompatible**, not compatible;
+and the app shows an update screen rather than a blank list.
+
+**Files.** `app/Http/Middleware/ApiContract.php`, `mobile/lib/core/api_client.dart`,
+`docs/API_CONTRACT.md`.
+
+**Regression test.** `tests/Feature/Access/ContractHeaderSpellingTest.php` —
+`a_spelling_the_network_can_produce_still_refuses_an_outdated_build`,
+`a_spelling_no_honest_client_emits_is_read_as_absent_and_logged`,
+`a_readable_number_far_above_the_server_is_caught_rather_than_ignored`,
+`an_empty_header_is_the_same_as_sending_none_and_is_not_worth_logging` and
+`a_supported_build_is_served_whichever_way_its_header_was_folded`. On the app's side,
+`mobile/test/contract_check_test.dart`.
+
+**Verification.** `php artisan test --filter=ContractHeaderSpelling` — passes.
+
+---
+
+### FIN-03 / FIN-04 · One calendar day had six different definitions
+
+| | |
+|---|---|
+| **Agent** | accountant |
+| **Severity** | P1 |
+| **Status** | Fixed · `f01a631` |
+
+**Evidence.** "Today" was computed six ways across the analytics layer: server local time,
+UTC, `Asia/Kuwait`, the company's configured timezone, the start of the UTC day, and the start
+of the Kuwait day. Between 21:00 and midnight Kuwait time, six endpoints disagreed about which
+day it was.
+
+**Impact.** A dashboard where today's revenue and today's collections are from different days
+is not a dashboard. It is two dashboards.
+
+**Correction.** One `BusinessTime`, one timezone (`Asia/Kuwait` by configuration, never by
+accident), one definition of a day boundary, used by every range preset and every endpoint
+that takes a date.
+
+**Files.** `app/Domain/Analytics/Support/BusinessTime.php`,
+`app/Domain/Analytics/Support/DateRange.php`, and the eleven call sites that used to roll
+their own — `Kpi/SalesMetrics.php`, `Kpi/CustomerMetrics.php`, `Kpi/CustomerDirectory.php`,
+`Kpi/MoneyAggregator.php`, `Reporting/ReportData.php` and the order, invoice, inventory and
+audit-log controllers.
+
+**Regression test.** `tests/Feature/Analytics/BusinessDayBoundaryTest.php` —
+`an_order_placed_after_midnight_locally_lands_in_that_local_days_bucket`,
+`a_quotation_at_the_first_instant_of_the_next_month_is_not_counted_in_this_one`,
+`the_chart_adds_up_to_the_headline_figure` and
+`an_export_of_a_month_includes_the_last_day_of_that_month`; plus
+`tests/Unit/Analytics/DateRangeTest.php`.
+
+**Verification.** `php artisan test --filter=BusinessDayBoundary` — passes.
+
+---
+
+### ODO-04 · Offset paging could skip a record that changed mid-sync
+
+| | |
+|---|---|
+| **Agent** | odoo |
+| **Severity** | P1 |
+| **Status** | Fixed · `bd0c138` |
+
+**Evidence.** The sync paged with `offset`/`limit` over a result set ordered by `write_date`.
+A record edited in Odoo between page 1 and page 2 moves within that ordering, and in
+incremental mode — where the upper bound is the run's start — a record edited during the run
+leaves the result set entirely, taking the record that was behind it out of reach.
+
+**Repro.** `tests/Feature/Sync/SyncEngineTest.php` drives a provider that holds real rows,
+evaluates Odoo prefix domains, and edits a record after the first page. With keyset paging
+disabled the test reports **"company 3 (Charlie) was skipped while paging"**. (Verified by
+temporarily reverting the fix, not by assertion alone.)
+
+**Impact.** A silently missing record. Not a wrong total that looks wrong — a wrong total that
+looks right.
+
+**Correction.** Keyset paging on `(write_date, id)` wherever both fields are selected, and
+incremental mode now closes the window at the run's start instead of leaving it open.
+
+**Files.** `app/Domain/Sync/SyncRunner.php`.
+
+**Regression test.** `tests/Feature/Sync/SyncEngineTest.php` — five new tests.
+
+**Verification.** `php artisan test --filter=SyncEngineTest` — 17 pass.
+
+---
+
+### ODO-05 · A record deleted in Odoo stayed in the mirror for ever
+
+| | |
+|---|---|
+| **Agent** | odoo |
+| **Severity** | P1 |
+| **Status** | Fixed · `bd0c138` |
+
+**Evidence.** The sync is incremental and keyed on `write_date`. A record deleted in Odoo
+stops appearing in results; nothing told the mirror it had gone. A cancelled sales order
+deleted rather than cancelled stayed in the owner's pipeline indefinitely.
+
+**Correction.** A full pass in `reconcile` mode collects the ids Odoo returned and marks the
+rest `removed_at`, behind a new `MirrorsOdoo` trait whose global scope hides them from every
+read. A record that comes back is un-marked. A reconciliation pass that returns *nothing*
+marks nothing and logs `sync.reconcile_returned_nothing`, so an Odoo outage cannot empty the
+mirror.
+
+**Files.** `app/Models/Scopes/PresentInOdooScope.php`, `app/Models/Concerns/MirrorsOdoo.php`
+(16 models), `app/Domain/Sync/SyncRunner.php`,
+`database/migrations/2026_12_13_220000_mark_records_removed_from_odoo.php`.
+
+**Regression test.** `tests/Feature/Sync/SyncEngineTest.php` — a reconciliation pass marks
+what Odoo no longer returns, restores what comes back, and marks nothing when Odoo returns an
+empty set.
+
+**Verification.** `php artisan test --filter=SyncEngineTest` — 17 pass.
+
+---
+
+### ODO-08 · Exchange rates were read from whichever column came first
+
+| | |
+|---|---|
+| **Agent** | odoo |
+| **Severity** | P1 |
+| **Status** | Fixed · `2ce8990`, `bd0c138` |
+
+**Evidence.** `res.currency.rate` exposes `rate`, `company_rate` and `inverse_company_rate`,
+which mean different things and are not interchangeable. The mapper read whichever was
+present. For a row that names a company, `company_rate` is the company's own rate; for a
+shared row (`company_id: false`) it is the rate against whichever company Odoo resolved, which
+is not knowable from the row.
+
+**Impact.** Multi-currency conversion silently off by the ratio between two companies' base
+currencies. Every converted figure in a consolidated view.
+
+**Correction.** The preference order is explicit: `company_rate` **only when the row names a
+company**, then `rate`, then `company_rate` for a shared row, then `inverse_company_rate`. A
+shared row's base currency is now named as the currency of the lowest-`odoo_id` active company
+of that connection, rather than assumed to be the reporting currency.
+
+**Files.** `app/Domain/Sync/Mappers/CurrencyRateMapper.php`.
+
+**Regression test.** `tests/Unit/Money/CurrencyRateMapperTest.php` — four tests over the four
+shapes Odoo serves.
+
+**Verification.** `php artisan test --filter=CurrencyRateMapperTest` — 4 pass.
+
+---
+
+### SEC-02 · An admin could grant themselves permissions they did not hold
+
+| | |
+|---|---|
+| **Agent** | security |
+| **Severity** | P1 |
+| **Status** | Fixed · `bd0c138` |
+
+**Evidence.** `admin.manage_users` and `admin.manage_roles` let the holder write any
+permission set, including ones the actor did not hold, and let them edit their own role and
+their own account.
+
+**Impact.** Every permission below owner collapses into one: the first step of any escalation
+is to grant yourself the second step.
+
+**Correction.** `App\Domain\Access\Escalation` refuses a grant the actor does not hold, and
+refuses an actor editing their own authority. The owner short-circuits both checks, by design
+— the owner already holds everything, and locking the owner out of their own account would be
+the worse failure.
+
+**Files.** `app/Domain/Access/Escalation.php`,
+`app/Http/Controllers/Api/V1/Admin/RoleAdminController.php`,
+`app/Http/Controllers/Api/V1/Admin/UserAdminController.php`.
+
+**Regression test.** `tests/Feature/Access/EscalationTest.php` — 7 tests: granting beyond your
+own set, assigning a role beyond your own, editing your own role, editing your own account,
+and the owner doing each of those successfully.
+
+**Verification.** `php artisan test --filter=EscalationTest` — 7 pass.
+
+---
+
+### ARC-01 · The architecture rules were a document, not a test
+
+| | |
+|---|---|
+| **Agent** | cto |
+| **Severity** | P1 |
+| **Status** | Fixed · `bd0c138` |
+
+**Evidence.** `ARCHITECTURE.md` stated four layering rules. Nothing enforced them, and two
+were already broken: `Domain/Access` imported `Domain/Odoo` (for the log redactor), and the
+Odoo transport could be reached from outside its layer.
+
+**Correction.** `tests/Architecture/LayeringTest.php` — a plain static scan, no new
+dependency — enforces all four as a third PHPUnit suite. The two violations it found were
+fixed by moving `Redactor` from `Domain/Odoo/Support` to `Domain/Support`, where both layers
+may use it.
+
+**Files.** `tests/Architecture/LayeringTest.php`, `phpunit.xml`, `ARCHITECTURE.md`,
+`app/Domain/Support/Redactor.php` (moved).
+
+**Regression test.** It *is* the regression test.
+
+**Verification.** `php artisan test --testsuite=Architecture` — 7 pass.
+
+---
+
+### DEV-01 · PDF exports looked for Chromium where only this machine keeps it
+
+| | |
+|---|---|
+| **Agent** | devops |
+| **Severity** | P1 |
+| **Status** | Fixed · `c25885e` |
+
+**Evidence.** The PDF writer's binary path defaulted to `/opt/pw-browsers/chromium` — this
+container's path, not a path any server has. CI had been red since the PDF writer landed:
+`sh: 1: exec: /opt/pw-browsers/chromium: not found`.
+
+**Impact.** On a server without that exact path, every PDF export fails with a shell error. A
+red CI run also stops being information.
+
+**Correction.** `ReportWriter::browser()` discovers the binary — configured path first (and it
+must be executable), then the three common locations, then `command -v` over four names. When
+there is no browser, the export endpoint returns **503 `pdf_unavailable`** naming the formats
+that do work, instead of a 500 with a shell error in it.
+
+**Files.** `app/Domain/Reporting/ReportWriter.php`,
+`app/Domain/Reporting/MissingPdfBrowser.php`,
+`app/Http/Controllers/Api/V1/ExportController.php`, `config/premier.php`.
+
+**Regression test.** `tests/Feature/Reporting/ExportTest.php` — a server with no browser says
+so; the all-formats test asserts the 503 shape rather than skipping.
+
+**Verification.** `php artisan test --filter=Export` — 15 pass, 176 assertions. CI green on
+`c25885e`: Backend, Dashboard and Mobile all succeed.
+
+---
+
+### DEV-02 · The backup script had never been run
+
+| | |
+|---|---|
+| **Agent** | devops |
+| **Severity** | P1 |
+| **Status** | Fixed · `4550a35` |
+
+**Evidence.** `scripts/backup.sh` and `scripts/restore.sh` existed and were documented in
+`DEPLOYMENT.md`, and reached Postgres only through `docker compose exec postgres` — which is
+not how Postgres runs on any machine this project has touched. `PROJECT_STATUS.md` recorded
+that they had never been run. The restore script's idea of verification was to print a
+suggestion that the operator count some rows by hand.
+
+**Impact.** The brief asks for a *tested* restore. An untested backup is a hope, and the one
+thing nobody discovers gradually is that their backups do not restore.
+
+**Correction.** `scripts/_db.sh` resolves the connection from `.env.prod` (falling back to
+`backend/.env`) and reaches Postgres directly when `psql` and `pg_dump` are present, through
+compose when they are not. `backup.sh` writes a checksum and a manifest holding an **exact**
+row count for every table — counted one table at a time, because `pg_stat_user_tables` returns
+planner estimates that read zero for an un-analysed table. `restore.sh` defaults to a scratch
+target, verifies the checksum, confirms the key decrypts the archive *before* dropping
+anything, restores, and compares every table against the manifest.
+
+**Files.** `scripts/_db.sh`, `scripts/backup.sh`, `scripts/restore.sh`, `DEPLOYMENT.md`,
+`PROJECT_STATUS.md`, `.gitignore`.
+
+**Verification.** Run against the real development database:
+
+```
+Restore verified: 57 tables, every table in the manifest present and populated as expected.
+```
+
+1,026,684 bytes encrypted in 0.96 s, restored in 1.3 s. `file` reports an age X25519 archive;
+`grep -c 'CREATE TABLE'` over the archive returns 0. Four failure paths each exercised: a
+tampered archive exits 4 without touching the database, a wrong identity exits 6 the same way,
+a manifest expecting one more invoice than came back exits 5 and names the table, and
+restoring over the live database is refused outright.
+
+---
+
+### SEC-08 · A fake API key in a test read like a real one to every scanner
+
+| | |
+|---|---|
+| **Agent** | security |
+| **Severity** | P1 |
+| **Status** | Fixed · `4550a35` |
+
+**Evidence.** `gitleaks git` reported one leak across the history: `'api_key' =>
+'abcd0123456789efgh'` in `ReadOnlyGuaranteeTest.php`, commit `4549d64`.
+
+**Impact.** Not a real key — but a scanner cannot tell, and neither can a reviewer at a
+glance. A secret scan that reports a finding nobody intends to fix is a secret scan people
+stop reading.
+
+**Correction.** The literal now reads `THIS-IS-NOT-A-REAL-KEY`, which is both true and
+unmistakable, and `.gitleaks.toml` makes the scan a committed, repeatable check. Its allowlist
+covers test fixtures and vendored third-party files; nothing in application code.
+
+**Files.** `.gitleaks.toml`, `tests/Feature/Odoo/ReadOnlyGuaranteeTest.php`, `.gitignore`.
+
+**Verification.** `gitleaks git --redact .` — **no leaks found**, 55 commits.
+`gitleaks dir --redact .` — **no leaks found**.
+
+---
+
+### GAP-01 · The Customers surface did not exist
+
+| | |
+|---|---|
+| **Agent** | ceo |
+| **Severity** | P1 |
+| **Status** | Fixed · `b5e36b9`, `999c417`, `e026df0` |
+
+**Evidence.** The compliance matrix found three surfaces the brief requires and the build had
+not produced. Customers was the first: no API, no web page, no app screen.
+
+**Correction.** `GET /api/v1/customers` and `/customers/{id}` with the aggregate query above,
+a web list and detail page, and a phone screen. Company-scoped, currency-aware, and paged.
+
+**Files.** `app/Domain/Analytics/Kpi/CustomerDirectory.php` (722 lines),
+`app/Http/Controllers/Api/V1/CustomerController.php`,
+`app/Http/Requests/CustomerListRequest.php`, `resources/js/pages/CustomersPage.vue`,
+`resources/js/pages/CustomerDetailPage.vue`, `mobile/lib/ui/screens/customers_screen.dart`.
+
+**Regression test.** `tests/Feature/Analytics/CustomerDirectoryTest.php` — 9 tests, including
+`a_profile_counts_a_payment_made_by_a_branch_contact`,
+`the_aging_of_one_customer_adds_up_to_its_open_balance`,
+`an_open_balance_is_withheld_without_the_receivables_permission` and
+`a_search_matches_a_branch_contact_and_returns_its_parent`.
+
+**Verification.** `php artisan test --filter=CustomerDirectory` — passes. Screens
+photographed in all four locale/theme corners; see `WEB_UI_UX_AUDIT.md` and
+`MOBILE_UI_UX_AUDIT.md`.
+
+---
+
+### GAP-02 · The Suppliers and Purchasing surface did not exist
+
+| | |
+|---|---|
+| **Agent** | coo |
+| **Severity** | P1 |
+| **Status** | Fixed · `a618fab`, `d4f9334`, `9dff371` |
+
+**Evidence.** Purchase orders were being synced from Odoo and never shown to anyone.
+
+**Correction.** Purchase orders and suppliers across all three surfaces. A second defect was
+fixed in the same work: a staff user could not open *any* record detail, because the detail
+routes were gated on an admin permission rather than the record's own.
+
+**Regression test.** `tests/Feature/Purchasing/PurchaseOrderTest.php` — 10 tests, including
+`unit_prices_are_withheld_without_the_supplier_pricing_permission`,
+`a_date_filter_reads_the_business_day_and_not_the_utc_one` and
+`the_query_the_phone_builds_is_read_whole`;
+`tests/Feature/Analytics/SupplierDirectoryTest.php`; and
+`tests/Feature/Access/DetailBindingTest.php` for the staff record-access defect.
+
+**Verification.** `php artisan test --filter=PurchaseOrder` — passes.
+
+---
+
+### GAP-03 · Reports could not be run or shared from the phone
+
+| | |
+|---|---|
+| **Agent** | flutter-engineer |
+| **Severity** | P1 |
+| **Status** | Fixed · `ee0b99f` |
+
+**Evidence.** Export generation, history, download and share existed on the web and not in the
+app, which the brief names as a first-class surface.
+
+**Correction.** Generation, a history list, a streaming download and a native share sheet.
+A separate defect was fixed alongside: an export offered a column that is not a figure.
+
+**Files.** `mobile/lib/ui/screens/exports_screen.dart` (373 lines),
+`mobile/lib/state/app_state.dart`, `mobile/lib/ui/screens/shell_screen.dart`.
+
+**Regression test.** `mobile/test/exports_test.dart` (288 lines).
+
+**Verification.** `flutter test` — 103 pass, 1 skipped. `flutter analyze` — no issues.
+
+---
+
+### UI-01 · An invoice four days overdue was labelled "4 Days left"
+
+| | |
+|---|---|
+| **Agent** | web-designer |
+| **Severity** | P1 |
+| **Status** | Fixed · `3768717` |
+
+**Evidence.** Found by reading a rendered screenshot of the web invoices table, not by reading
+code. The overdue chip rendered `row.days_overdue` under
+`t('inventory.daysRemaining')` — a string from the *inventory expiry* dictionary.
+
+**Impact.** The screen told the owner the opposite of the truth about money owed: an invoice
+four days late read as four days of grace remaining. This is the single worst class of defect
+this product can have — a wrong number that looks like a right one — and no test would have
+caught it, because the value was correct and only the label was wrong.
+
+**Correction.** `tn('invoices.daysOverdue', row.days_overdue)`, with its own CLDR plural
+entries in both languages.
+
+**Files.** `resources/js/pages/InvoicesPage.vue`, `resources/js/i18n/en.js`,
+`resources/js/i18n/ar.js`.
+
+**Regression test.** `resources/js/i18n/i18n.test.mjs` asserts key parity in both directions,
+which would now catch the missing key that caused the borrowed label.
+
+**Verification.** `npm test` — 11 pass. Re-photographed in all four corners.
+
+---
+
+### UI-02 · Arabic counted nouns had two forms where Arabic needs four
+
+| | |
+|---|---|
+| **Agent** | mobile-designer |
+| **Severity** | P1 |
+| **Status** | Fixed · `3768717` |
+
+**Evidence.** The phone read "7 نتيجة" where Arabic requires "7 نتائج", and "2 بنود" where it
+requires "بندان". Arabic has singular, dual, few (3–10) and many; the string table had
+singular and other.
+
+**Impact.** In a product whose default language is Arabic and whose audience is its owner,
+grammar that is wrong in every list and every detail card reads as a translation, not as a
+product.
+
+**Correction.** `Strings.plural(key, count)` resolving `One`/`Two`/`Few` variants against the
+CLDR categories, with the Arabic dual and few forms added, and the base forms corrected to the
+accusative where the count governs it.
+
+**Files.** `mobile/lib/l10n/strings.dart` and five screens.
+
+**Regression test.** `mobile/test/widget_test.dart` — a `Strings.plural` group;
+`mobile/test/kpi_labels_test.dart` — parity between the two tables, allowing Arabic-only dual
+and few keys.
+
+**Verification.** `flutter test` — 103 pass. Parity: en 391 keys, ar 399.
+
+---
+
+### UI-03 · The Arabic audit log printed its actions in English
+
+| | |
+|---|---|
+| **Agent** | web-designer |
+| **Severity** | P1 |
+| **Status** | Fixed · `3768717` |
+
+**Evidence.** The Arabic admin audit log showed `Export · created` — the raw action key,
+humanised into English.
+
+**Correction.** 44 action names translated in both languages, nested by family, and
+`actionLabel()` falls back to the humanised key rather than printing nothing. The first
+attempt used flat dotted keys, which the i18n lookup splits on `.` and could never reach — the
+regression test now asserts the audit log can name the actions it logs.
+
+**Files.** `resources/js/i18n/en.js`, `ar.js`,
+`resources/js/pages/admin/AuditLogPage.vue`.
+
+**Regression test.** `resources/js/i18n/i18n.test.mjs` — the audit log can name
+`auth.login`, `export.created` and `odoo.key_installed`.
+
+**Verification.** `npm test` — 11 pass.
+
+---
+
+### UI-04 · An Arabic timestamp was formatted in the browser's locale, then forced left-to-right
+
+| | |
+|---|---|
+| **Agent** | web-designer |
+| **Severity** | P1 |
+| **Status** | Fixed · `3768717` |
+
+**Evidence.** The audit log passed `{ locale }` — an object — where `formatDateTime` expects a
+locale *string*, so the timestamp followed the browser rather than the page. The cell also
+carried `.num`, which sets `direction: ltr`, scrambling the order of an Arabic date.
+
+**Correction.** The locale string is passed, and a new `.datetime` class keeps tabular
+figures and bidi isolation without forcing direction.
+
+**Files.** `resources/js/pages/admin/AuditLogPage.vue`, `resources/css/app.css`.
+
+**Verification.** Re-photographed in Arabic; the date now reads in page order.
+
+---
+
+### SEC-10 · A partner name could become a formula in an exported spreadsheet
+
+| | |
+|---|---|
+| **Agent** | security |
+| **Severity** | P2 |
+| **Status** | Fixed · `4550a35`+ (see `SECURITY_AUDIT.md` §6) |
+
+**Evidence.** `ReportWriter::stringify()` cast every cell to a string and wrote it. Excel,
+Numbers and LibreOffice all read a cell beginning with `=`, `+`, `-`, `@`, a tab or a carriage
+return as a formula. The values come from Odoo — partner names, order references, product
+labels — and export files are the artefacts that travel between machines.
+
+**Impact.** Narrow, hence P2: creating such a name needs Odoo write access, and whoever has
+that already has the data. But the person who opens the export is often not the person who
+owns the Odoo instance.
+
+**Correction.** `ReportWriter::safeCell()` prefixes a leading apostrophe where it is needed.
+Negative money is the false positive that would have mattered — `-1,234.500` must stay a
+number — so a value that is only digits, separators and a leading sign is left alone.
+
+**Files.** `app/Domain/Reporting/ReportWriter.php`.
+
+**Regression test.** `tests/Feature/Reporting/ExportTest.php` —
+`a_name_that_looks_like_a_formula_is_exported_as_text` and
+`a_negative_amount_is_still_a_number`.
+
+**Verification.** `php artisan test --filter=Export` — 17 pass, 187 assertions.
+
+---
+
+### The remaining fixed P1s
+
+Fourteen further P1s were raised and fixed earlier in the cycle, each with its own commit,
+regression test and screenshot. They are itemised in the domain reports rather than repeated
+here:
+
+| ID | One line | Commit | Report |
+|---|---|---|---|
+| NTF-03 | Two alert types shared one detection watermark, so one suppressed the other | `3d1d444` | `QA_REPORT.md` |
+| NTF-04 | One unroutable device token aborted the dispatch loop for every other device | `3d1d444` | `QA_REPORT.md` |
+| ODO-02 | The sync checkpoint key was not unique per model and company | `3758af9` | `ODOO_INTEGRATION_AUDIT.md` |
+| ANA-01 | A cached analytics view was rebuilt by every concurrent reader | `3758af9` | `DATA_ANALYTICS_AUDIT.md` |
+| ANA-02 | An estimated figure was shown without saying what it left out | `ebb4dfd` | `DATA_ANALYTICS_AUDIT.md` |
+| FIN-05 | Money was added with floating point in two aggregates | `ebb4dfd` | `FINANCIAL_AUDIT.md` |
+| UI-05 | A figure did not say which currency it was in | `7530ea1` | `WEB_UI_UX_AUDIT.md` |
+| UI-06 | A figure did not say which company it was for | `7530ea1` | `WEB_UI_UX_AUDIT.md` |
+| UI-07 | Table names were shown to the owner as column headings | `e291c13` | `WEB_UI_UX_AUDIT.md` |
+| UI-08 | Icons were drawn as empty boxes on the dashboard | `e291c13` | `WEB_UI_UX_AUDIT.md` |
+| UI-09 | The sign-in screen was a form on a blank page | `349b190` | `WEB_UI_UX_AUDIT.md` |
+| UI-10 | Data tables were unusable below 768 px | `349b190` | `WEB_UI_UX_AUDIT.md` |
+| MOB-01 | Eleven defects found by photographing the phone screens | `07d4373` | `MOBILE_UI_UX_AUDIT.md` |
+| MOB-02 | Six defects found by reading the detail screens as an owner | `bcc9c5c` | `MOBILE_UI_UX_AUDIT.md` |
+| SEC-05 | The dashboard would not boot under its own content security policy | `164e809` | `SECURITY_AUDIT.md` |
+
+---
+
+## P1 — accepted
+
+### UI-11 · Web data tables scroll horizontally on a 390 px screen
+
+| | |
+|---|---|
+| **Agent** | web-designer |
+| **Severity** | P1 → accepted as P3 |
+| **Status** | Accepted |
+
+At 390 px the web data tables scroll sideways, so money columns start off-screen. The
+reasoning for accepting it: the Flutter app **is** the phone surface, and it renders the same
+records natively at that width. Rebuilding the web table component as a card list for a
+viewport the product does not target would be work spent against the brief's priority. Stated
+here rather than silently left.
+
+---
+
+## P2 and P3 — open
+
+**A note on this list.** The lower-severity findings raised by the role reviews in cycle 1
+were **re-checked against the current code while this report was written**, because a cycle of
+fixes had moved underneath them. Several did not survive that check: the circuit breaker a
+review called missing is implemented and wired (`app/Domain/Odoo/CircuitBreaker.php`,
+bound in `OdooServiceProvider`), the security headers a review called untested are asserted by
+four tests in `tests/Feature/Access/HardeningTest.php`, and device naming a review called
+absent is supported (`device_name`, `DeviceController`). Those findings are **withdrawn**, and
+are named here rather than quietly dropped. What follows is only what was verified to be true
+of the code as it stands at `4550a35`.
+
+---
+
+### SEC-03 · An admin re-authentication window is configured and never read
+
+| | |
+|---|---|
+| **Agent** | security · **Severity** P2 · **Status** Open |
+
+`config/premier.php:98` defines `admin_reauth_window_minutes`, defaulting to 15 and
+overridable by `ADMIN_REAUTH_WINDOW_MINUTES`. Nothing reads it:
+
+```
+$ grep -rn "admin_reauth_window_minutes" --include='*.php' . | grep -v vendor
+./config/premier.php:98:    'admin_reauth_window_minutes' => (int) env('ADMIN_REAUTH_WINDOW_MINUTES', 15),
+```
+
+**Impact.** A setting that looks like a control and is not one. An operator who sets it to 5
+believes administrative actions require a recent second factor; they do not. The second factor
+*is* enforced on admin routes (`EnsureTwoFactorConfirmed`, and
+`managing_accounts_requires_a_confirmed_second_factor_even_for_the_owner` asserts it), but it
+is enforced as "has ever been confirmed", not "was confirmed in the last N minutes".
+
+**Correction, when taken.** Either implement the window — store the last second-factor
+challenge time on the token and compare — or delete the setting. Both are defensible; leaving
+a dead dial on the dashboard is not.
+
+---
+
+### SEC-04 · There is no CORS configuration
+
+| | |
+|---|---|
+| **Agent** | security · **Severity** P2 · **Status** Open (ARC-07 is a duplicate of this) |
+
+`backend/config/` holds fourteen config files and `cors.php` is not among them, so the
+framework default applies. This product's web dashboard is served by the same Laravel
+application as its API, and the Flutter app is not a browser, so no cross-origin browser
+client needs to reach it at all.
+
+**Impact.** Nothing is broken today. But "no origin needs this API" is a much stronger
+position than the default, and it is one line of configuration away. Worth taking before the
+product is deployed, not after.
+
+---
+
+### SEC-06 · Sign-in timing discloses which email addresses have accounts
+
+| | |
+|---|---|
+| **Agent** | security · **Severity** P2 · **Status** Open |
+
+`LoginController` looks the user up, and calls `Hash::check` **only when a user was found**.
+Bcrypt is deliberately slow; skipping it is deliberately fast. Measured in this container,
+twelve requests each, rate limiters disabled for the measurement:
+
+| | p50 | min | max |
+|---|---|---|---|
+| known address, wrong password | **256.47 ms** | 249.46 | 297.99 |
+| unknown address | **3.26 ms** | 2.73 | 4.81 |
+
+A 78.7× difference, far outside any noise.
+
+**Impact.** The response bodies are identical — `an_unknown_email_and_a_wrong_password_fail_identically`
+asserts that, and it passes — so enumeration was closed at the body and left open at the
+clock. One request per address tells an attacker whether that address has an account here.
+For a private executive product with a handful of named users, that is a smaller prize than
+usual, which is why this is P2 and not P1: the set of addresses worth guessing is small, and
+knowing one exists still leaves the password, the rate limit and the second factor.
+
+**Correction, when taken.** Hash against a dummy bcrypt digest when no user is found, so both
+paths pay the same cost. Six lines, and a test that asserts the two timings are within a
+factor of two.
+
+---
+
+### SEC-07 · Two places write raw exception text without the redactor
+
+| | |
+|---|---|
+| **Agent** | security · **Severity** P2 · **Status** Open |
+
+`Redactor` is applied in `AuditLogger`, `SyncRunner`, `OdooClient` and `SyncError`. Two call
+sites bypass it:
+
+- `app/Domain/Reporting/ReportRunner.php:98` — `mb_substr($e->getMessage(), 0, 1000)` into the
+  export record's failure reason.
+- `app/Domain/Notifications/NotificationDispatcher.php:217` — `$e->getMessage()` into a debug
+  log line.
+
+**Impact.** Bounded but real. Most exception messages carry nothing sensitive; a database
+connection error can carry a DSN, and a transport error can carry a URL with a token in it.
+The export failure reason is additionally *shown to the user* in the exports list.
+
+**Correction, when taken.** Route both through `Redactor::text()`. The redactor already
+exists; this is two lines.
+
+---
+
+### SEC-09 · A session ends without warning, mid-action
+
+| | |
+|---|---|
+| **Agent** | security · **Severity** P3 · **Status** Open |
+
+The server returns `expires_at` on sign-in, the web client stores it, and
+`resources/js/api/client.js` exports `tokenExpiresAt()` — which nothing calls. A 401 clears
+the token and bounces the user to sign-in with no warning and no preservation of what they
+were doing.
+
+**Impact.** Not a security weakness — the expiry is enforced. A usability one: an owner
+reading a long report is returned to the sign-in screen without explanation.
+
+**Correction, when taken.** Read `tokenExpiresAt()` and warn a few minutes before, with a
+re-authenticate action that does not lose the page.
+
+---
+
+### ODO-03 · The committed OpenAPI document points at localhost
+
+| | |
+|---|---|
+| **Agent** | cto · **Severity** P3 · **Status** Open |
+
+`docs/openapi.json` declares `servers: [{ url: "http://localhost:8000", description: "This
+deployment" }]`. Everything else about the document is sound — 67 paths, 82 operations, every
+operation carrying a response schema, every path parameter documented, and
+`tests/Feature/OpenApiDocumentTest.php` keeping it in step with the route table — but the one
+field that says *where the API is* says the generator's machine.
+
+**Correction, when taken.** Generate the server URL from `config('app.url')`.
+
+---
+
+### ARC-04 · Eighty-two operations share three component schemas
+
+| | |
+|---|---|
+| **Agent** | cto · **Severity** P2 · **Status** Open |
+
+`components.schemas` holds `Envelope`, `Metric` and `Error`. The other response shapes — a
+customer, an order, a paged list — are written inline, per operation, 82 times. Examples are
+present on 38 operations and absent on 44.
+
+**Impact.** No consumer is broken; the document is accurate today. But a shape described in 82
+places drifts in 82 places, and the test that keeps the document honest checks route parity
+and descriptions, not shape consistency.
+
+**Correction, when taken.** Lift the recurring record shapes into `components.schemas` and
+`$ref` them.
+
+---
+
+### ARC-05 · The range presets are implemented three times
+
+| | |
+|---|---|
+| **Agent** | bi-architect · **Severity** P2 · **Status** Open |
+
+The list of date-range presets exists in three places, and two of them compute the ranges
+independently:
+
+| Where | What it does |
+|---|---|
+| `app/Domain/Analytics/Support/DateRange.php:70,86,115` | the authoritative definition |
+| `resources/js/stores/filters.js:19` | the list, for the picker; ranges come from the API |
+| `mobile/lib/state/app_state.dart:341,441` | the list **and** its own `'this_month' => (DateTime(t.year, t.month, 1), t)` |
+
+**Impact.** The phone computes `this_month` from the device clock. FIN-03/FIN-04 fixed one
+calendar day having six definitions on the server; the phone still has a seventh, and a device
+in a different timezone from `Asia/Kuwait` will disagree with the server about which day a
+range starts.
+
+This is P2 rather than P1 because the phone sends the *preset name* to the server for every
+figure it displays, and the server resolves it — the local computation is used only for the
+label and the local filtering of an already-fetched list. But it is a definition of "this
+month" living on a device the business does not control.
+
+**Correction, when taken.** Have the phone send the preset name and display the resolved
+window the API returns, rather than computing one.
+
+---
+
+### ARC-06 · nginx cancels its own security headers for `/build/`
+
+| | |
+|---|---|
+| **Agent** | devops · **Severity** P2 · **Status** Open |
+
+`infrastructure/nginx/*.conf`:
+
+```nginx
+location /build/ {
+    expires 1y;
+    add_header Cache-Control "public, immutable";
+    try_files $uri =404;
+}
+```
+
+In nginx, `add_header` in a nested block **discards every inherited `add_header` from the
+parent**. The security headers set at server level therefore do not apply to anything under
+`/build/` — which is every JavaScript and CSS file the dashboard loads.
+
+**Impact.** The application's own responses carry the headers —
+`the_dashboard_page_carries_its_security_headers` and `api_responses_carry_the_headers_too`
+pass, because those come from PHP via `SecurityHeaders` middleware. The static assets do not.
+`X-Content-Type-Options: nosniff` is the one that matters for a `/build/` asset.
+
+**Correction, when taken.** Repeat the security headers inside the `/build/` block, or set
+them with `always` at server level and add nothing in the child.
+
+**Note.** This is in a compose file that has never been built or run. It is a real defect in a
+file nobody has executed.
+
+---
+
+### The remainder
+
+| ID | Severity | One line | Report |
+|---|---|---|---|
+| NTF-05 | P2 | A quiet-hours window that crosses midnight is not expressible | `QA_REPORT.md` |
+| NTF-06 | P3 | The daily cap is per detector, not per recipient | `QA_REPORT.md` |
+| NTF-07 | P3 | A dispatch failure is retried on the same schedule as a first attempt | `QA_REPORT.md` |
+| DB-11 | P3 | Four indexes exist that no current query plan uses | `DATABASE_PERFORMANCE_AUDIT.md` |
+| DB-12 | P3 | `removed_at` is indexed per table and never composite with `company_id` | `DATABASE_PERFORMANCE_AUDIT.md` |
+| UI-12 | P3 | The sidebar ends mid-page in a full-page screenshot (`100vh`, sticky) | `WEB_UI_UX_AUDIT.md` |
+| MOB-03 | P3 | The screenshot harness draws Material icons as empty boxes | `MOBILE_UI_UX_AUDIT.md` |
+| REL-01 | P2 | No store listing text, screenshots or privacy policy exist yet | `RELEASE_READINESS.md` |
+| REL-02 | P2 | The Flutter app has no Firebase SDK, so push cannot be received | `RELEASE_READINESS.md` |
+
+---
+
+## Blocked — the owner's side
+
+Nothing in this repository can close these. They are listed so the board decision can be read
+honestly: every "verified" in these documents is verified against a demo dataset and a mock
+Odoo provider.
+
+| ID | What | Why it is blocked |
+|---|---|---|
+| OWN-01 | Confirm the Odoo subscription plan includes External API access | Only the owner can see the subscription |
+| OWN-02 | Create a dedicated read-only Odoo integration user | Needs Odoo administrator rights |
+| OWN-03 | Generate and install an API key, and authorise the first live connection | The brief forbids connecting without it |
+| OWN-04 | Reconcile every figure against Odoo's own reports | Needs the live data |
+| OWN-05 | Retire the development owner password and revoke its sessions | `php artisan premier:reset-password --email=…`, on the deployed instance |
+| OWN-06 | Make the repository private | `gh api repos/hisham7961/premier-dash` reports `visibility: public` |
+| OWN-07 | Create the Firebase project and upload an APNs key | Needs an Apple Developer account |
+| OWN-08 | Build for iOS and Android | Needs macOS with Xcode, and an Android SDK |
+
+---
+
+## What this tracker does not claim
+
+- No finding here was found by a human reviewer, an external auditor or a third-party
+  specialist. The review was carried out by this session, working through the agent roles
+  under `.claude/agents/`.
+- Every "verified" is a command that was run in this container, with its output quoted. Where
+  something was read but not executed, it says **Implemented**, not **Verified**.
+- No figure in this product has been compared against the owner's real Odoo. Until OWN-03 and
+  OWN-04 are done, the financial correctness evidence is hand-calculated fixtures — which
+  prove the arithmetic, and prove nothing about the mapping.

@@ -370,6 +370,33 @@ final class ExportTest extends TestCase
         self::assertSame($token, basename(parse_url($url, PHP_URL_PATH) ?: ''));
     }
 
+    public function test_a_name_that_looks_like_a_formula_is_exported_as_text(): void
+    {
+        // Excel, Numbers and LibreOffice all read a leading =, +, - or @ as a formula. These
+        // values come from Odoo, so a partner named "=cmd|..." would become executable
+        // content in a file the owner opens somewhere else.
+        $risky = [
+            '=cmd|\'/c calc\'!A1',
+            '+1+1',
+            '@SUM(A1)',
+            '-Hyphen Trading',
+            "\tLeading tab",
+        ];
+
+        foreach ($risky as $value) {
+            self::assertSame("'".$value, ReportWriter::safeCell($value), $value.' should be quoted');
+        }
+    }
+
+    public function test_a_negative_amount_is_still_a_number(): void
+    {
+        // The false positive that would matter: money is formatted with a leading minus, and
+        // an apostrophe in front of it turns every negative figure in the sheet into text.
+        foreach (['-1,234.500', '-0.750', '1,234.500', '12.5%', '+500', ''] as $value) {
+            self::assertSame($value, ReportWriter::safeCell($value), $value.' should be left alone');
+        }
+    }
+
     private function contentsOf(int $exportId): string
     {
         $export = ReportExport::query()->findOrFail($exportId);

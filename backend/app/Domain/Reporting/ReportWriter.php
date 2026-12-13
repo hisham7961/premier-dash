@@ -302,6 +302,39 @@ final class ReportWriter
      */
     private function stringify(array $row): array
     {
-        return array_map(static fn ($value): string => $value === null ? '' : (string) $value, $row);
+        return array_map(static fn ($value): string => self::safeCell($value === null ? '' : (string) $value), $row);
+    }
+
+    /**
+     * Stop a spreadsheet treating a cell as a formula.
+     *
+     * Excel, Numbers and LibreOffice all read a cell beginning with =, +, -, @, a tab or a
+     * carriage return as a formula rather than as text. The values in these reports come from
+     * Odoo — a partner name, an order reference, a product label — so a name beginning with
+     * one of those characters becomes executable content in a file the owner opens on a
+     * different machine from the one that made it.
+     *
+     * A leading apostrophe is the mitigation every one of those applications understands: it
+     * means "what follows is text". It is added only where it is needed.
+     *
+     * Negative money is the false positive to avoid. `-1,234.500` must stay a number, so a
+     * value that is only digits, separators and a leading sign is left alone.
+     */
+    public static function safeCell(string $value): string
+    {
+        if ($value === '') {
+            return $value;
+        }
+
+        if (! str_contains("=+-@\t\r", $value[0])) {
+            return $value;
+        }
+
+        // A number, not a formula.
+        if (preg_match('/^[-+]?[\d][\d,.\s]*%?$/u', $value) === 1) {
+            return $value;
+        }
+
+        return "'".$value;
     }
 }
