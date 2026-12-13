@@ -1,0 +1,291 @@
+# KPI Definitions
+
+Every number shown in the web dashboard, the mobile app and every export is produced by a
+**single** implementation: `App\Domain\Analytics\KpiService`. Web and mobile never recompute.
+
+Each KPI below states: **source records**, **formula**, **date basis**, **currency policy**,
+and **unavailability rule**. The same text is served to clients at
+`GET /api/v1/kpis/definitions` and shown in the UI behind the ⓘ on each card, so the owner
+can always see how a figure was produced.
+
+Conventions used throughout:
+
+- *Posted* means `account.move.state = 'posted'`. Draft and cancelled moves are excluded.
+- *Eligible sales order* means `sale.order.state ∈ {'sale','done'}` — quotations (`draft`,
+  `sent`) and `cancel` are excluded unless the user explicitly selects those states.
+- *Company set* `C` is the server-resolved intersection of the requested companies and the
+  user's authorised companies.
+- *Reporting currency* `R` defaults to **KWD** and is owner-configurable.
+- `fx(amount, from, R, d)` converts using the Odoo-mirrored rate for date `d`.
+  If no rate exists within the configured tolerance window, the KPI is
+  **`unavailable`** with reason `missing_exchange_rate` — never converted at 1.0.
+- All arithmetic is decimal (`BigDecimal`), never floating point.
+- Rounding happens **once**, at presentation, to the reporting currency's precision
+  (KWD/BHD/OMR = 3, JPY = 0, most others = 2).
+
+---
+
+## Confirmed sales orders
+
+**Source** `sales_orders` (mirror of `sale.order`).
+**Date basis** `date_order`, within the selected range, business timezone `Asia/Kuwait`.
+**Filter** `company_id ∈ C` and `state ∈ {sale, done}`.
+
+```
+confirmed_order_value_excl_tax = Σ fx(amount_untaxed, currency_src, R, date_order)
+confirmed_order_value_incl_tax = Σ fx(amount_total,   currency_src, R, date_order)
+confirmed_order_count          = count(orders)
+```
+
+Tax-exclusive and tax-inclusive totals are reported as **two separate figures**; the UI
+labels which is displayed. Cancelled orders are excluded. This KPI is an **operational**
+measure, not revenue — see the warning under *Net invoiced sales*.
+
+---
+
+## Net invoiced sales (revenue)
+
+**Source** `invoices` (mirror of `account.move`), posted only.
+**Date basis** `invoice_date` (the document date), not the accounting date, unless the
+report explicitly selects accounting-date basis — which is then stated on the report.
+
+```
+customer_invoices = Σ fx(amount_untaxed_signed, cur, R, invoice_date)  where move_type = out_invoice
+credit_notes      = Σ fx(amount_untaxed_signed, cur, R, invoice_date)  where move_type = out_refund
+net_invoiced_sales = customer_invoices − |credit_notes|
+```
+
+Excludes tax. Excludes `out_receipt` unless the company's configuration maps it to revenue.
+
+> **Never added to confirmed sales orders.** An order and the invoice raised against it are
+> the same commercial event recorded twice; summing them double counts. The dashboard shows
+> them as distinct, separately-labelled KPIs and the chart lets you switch between them —
+> it never stacks or totals them together.
+
+---
+
+## Gross profit
+
+**Source** posted customer invoice lines + recognised cost.
+
+```
+gross_profit = net_invoiced_sales − cogs_recognised
+gross_margin_pct = gross_profit / net_invoiced_sales × 100      (unavailable if denominator = 0)
+```
+
+`cogs_recognised` is resolved in this order, and the **method actually used is returned with
+the value** and displayed on the card:
+
+1. `anglo_saxon` — sum of postings to accounts classified as cost-of-revenue on the
+   company's chart of accounts, within the period. Flagged `verified`.
+2. `stock_valuation` — COGS from stock valuation layers linked to the invoiced moves,
+   where Odoo 19 exposes them and the capability probe confirmed the model. Flagged `verified`.
+3. `current_standard_cost` — invoiced quantity × the product's **current** cost.
+   Flagged **`estimated`**, and the UI renders the value with an "Estimated" badge and a
+   tooltip stating that current cost is not historical cost.
+
+If none of the three is available, gross profit is returned **`unavailable`** with reason
+`no_cost_basis`. It is never silently zero and never fabricated.
+
+---
+
+## Net profit
+
+**Source** posted journal entries (`accounting_entry_lines`) joined to
+`accounting_accounts`, using each company's own account classification.
+
+```
+income   = Σ −balance   over accounts with internal_group = 'income'
+expense  = Σ  balance   over accounts with internal_group = 'expense'
+net_profit = income − expense
+```
+
+**Date basis** accounting date (`date`), because this is an accounting measure.
+Converted at transaction-date rates, then summed.
+
+> Net profit is **never** approximated as "sales minus purchase orders". Purchase orders are
+> commitments, not expenses. If a company's accounts are not classified (no `internal_group`
+> on its chart of accounts), net profit is `unavailable` with reason
+> `account_classification_missing`.
+
+---
+
+## Total expenses
+
+Σ of posted postings to `internal_group = 'expense'` accounts, accounting-date basis.
+Excludes transfers between liquidity accounts (see *Bank and cash balances*) and excludes
+supplier **payments** — a payment settles a liability, it is not itself an expense.
+
+---
+
+## Average order value
+
+```
+aov = confirmed_order_value_excl_tax / confirmed_order_count
+```
+
+If `confirmed_order_count = 0`, returns **`unavailable`** with reason `no_orders`
+(not `0`, which would be read as "orders averaged nothing").
+
+---
+
+## Customer payments received (collections)
+
+**Source** `payments` (mirror of `account.payment`), posted, `partner_type = customer`,
+`payment_type = inbound`.
+**Date basis** payment date.
+
+```
+collections = Σ fx(amount, cur, R, payment_date)
+```
+
+Bank-statement lines that are reconciled against a counted `account.payment` are
+**excluded** to avoid recognising the same cash twice; the dedupe key is the reconciliation
+link. Internal transfers (`is_internal_transfer = true`) are excluded.
+
+> Collections are cash movement, **not revenue**. They are never added to invoiced sales.
+
+---
+
+## Customer receivables (as of a date)
+
+**Source** posted `account.move.line` on accounts with `account_type = asset_receivable`.
+
+```
+receivables(as_of) = Σ fx(balance, cur, R, as_of)
+                     over posted lines with date ≤ as_of
+                     and (not reconciled OR reconciled after as_of)
+```
+
+Reconciliation is evaluated **as of the selected date** using
+`accounting_reconciliations.max_date`, so historical receivables reflect what was actually
+outstanding then — not what is outstanding now.
+
+**Date basis** as-of date (not a transaction range). Balances convert at the as-of-date rate.
+
+**Aging buckets** by due date relative to the as-of date:
+`current` (not yet due), `1–30`, `31–60`, `61–90`, `90+`.
+
+---
+
+## Supplier payables (as of a date)
+
+Identical to receivables with `account_type = liability_payable`, sign-flipped for display.
+
+---
+
+## Bank and cash balances (as of a date)
+
+**Source** posted `account.move.line` on accounts belonging to journals of
+`type ∈ {bank, cash}`.
+
+```
+liquidity(as_of) = Σ fx(balance, cur, R, as_of) over posted lines with date ≤ as_of
+```
+
+Labelled in every surface as **"Balance recorded in Odoo"** — this is the accounting ledger
+balance, *not* a live bank feed, and may differ from the bank's own statement.
+Internal transfers net to zero here by construction and are not counted as income or expense.
+
+---
+
+## Growth percentage
+
+```
+growth = (current − previous) / |previous| × 100
+```
+
+`previous` is the comparable preceding period of equal length (or the same period last year
+when "vs last year" is selected). Cases:
+
+| Condition | Result |
+|---|---|
+| `previous = 0` and `current = 0` | `unavailable`, reason `no_activity` |
+| `previous = 0` and `current ≠ 0` | `unavailable`, reason `new_activity` — UI shows "New", not "∞" or "100%" |
+| otherwise | the percentage, with `▲`/`▼` and a sign |
+
+`|previous|` is used so that an improvement from a negative base reads as positive growth.
+
+---
+
+## New vs returning customers
+
+Within the selected range and company set:
+
+- **New** — the partner's first eligible confirmed order **in that company** falls inside the
+  range.
+- **Returning** — the partner had an eligible confirmed order in that company before the
+  range starts.
+
+"First order" is evaluated per company, because a partner shared between the two companies is
+genuinely new to each of them separately. In a combined view a partner is counted **once**,
+keyed by `commercial_partner_id`, and is "new" only if new to every company in the set.
+
+---
+
+## Credit notes and physical returns
+
+Tracked as **two independent metrics**:
+
+- `credit_note_value` — posted `out_refund` totals (a financial event).
+- `physical_returns_qty` — incoming `stock.move` with a return origin (a logistics event).
+
+They are reported side by side and never equated: a credit note may be issued for a price
+correction with no goods returned, and goods may be returned without a credit note.
+
+---
+
+## Inventory value
+
+**Source** stock valuation data where Odoo 19 exposes it and the capability probe confirms it
+(`stock.valuation.layer` or the installed valuation model discovered at runtime).
+If valuation is not exposed to the integration user, this KPI is **`unavailable`** with
+reason `valuation_not_available` — a quantity × current-cost approximation is offered only
+behind an explicit, clearly-labelled "estimate" toggle.
+
+Physical stock totals exclude supplier, customer, inventory-adjustment, production and
+transit locations, and sum **leaf** internal locations only, so a parent location never
+double counts its children.
+
+---
+
+## Sales target progress
+
+Targets are **local management settings** (`sales_targets`), never written to Odoo.
+
+```
+achievement_pct   = actual / target × 100           (unavailable if target = 0)
+remaining         = max(target − actual, 0)
+required_daily    = remaining / remaining_days_in_period   (unavailable after period end)
+```
+
+`actual` uses the metric the target names (confirmed orders or net invoiced sales), the
+target's own company/brand/salesperson scope, and the reporting currency the target is
+stored in.
+
+---
+
+## Combined (multi-company) reporting
+
+When more than one company is selected, figures are converted to `R` and summed.
+
+Because intercompany elimination rules are not configured, combined outputs are labelled
+**"Aggregated management report"** and explicitly **not** consolidated financial statements.
+Where a reliable intercompany partner mapping exists, intercompany transactions are
+identified and shown as a separate, subtractable line so the owner can see the gross-up —
+they are not silently eliminated.
+
+---
+
+## Unavailability contract
+
+A KPI is returned as:
+
+```json
+{ "value": null, "state": "unavailable", "reason": "missing_exchange_rate",
+  "detail": "No KWD/AED rate on or before 2026-03-04" }
+```
+
+The UI renders an explicit "Not available" state with the reason on hover.
+**No KPI is ever fabricated, defaulted to zero, or silently approximated.**
+Estimated values are returned with `"state": "estimated"` and always render with a badge.

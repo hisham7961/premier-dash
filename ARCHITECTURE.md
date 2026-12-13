@@ -1,0 +1,183 @@
+# Premier Dashboard — Architecture
+
+Private executive management platform over **Odoo 19 Enterprise**, read-only.
+Odoo is the single authoritative source of business data. This platform never writes
+business records to Odoo.
+
+---
+
+## 1. System shape
+
+```
+                      ┌──────────────────────────────┐
+                      │  Odoo 19 Enterprise (SaaS)   │
+                      │  premier-care.odoo.com       │
+                      │  JSON-2 External API         │
+                      └──────────────┬───────────────┘
+                                     │ HTTPS, Bearer API key
+                                     │ READ-ONLY allowlist
+                 ┌───────────────────▼────────────────────┐
+                 │  Integration layer (backend only)      │
+                 │  OdooClient → Provider (Mock | Real)   │
+                 │  SSRF guard · circuit breaker · retry  │
+                 └───────────────────┬────────────────────┘
+                                     │ typed DTOs
+                 ┌───────────────────▼────────────────────┐
+                 │  Sync engine (queued, checkpointed)    │
+                 │  Horizon workers · per-model cursors   │
+                 └───────────────────┬────────────────────┘
+                                     │ idempotent upserts
+                 ┌───────────────────▼────────────────────┐
+                 │  PostgreSQL — local mirror + local-only│
+                 │  data (targets, brands, prefs, audit)  │
+                 └───────────────────┬────────────────────┘
+                                     │
+                 ┌───────────────────▼────────────────────┐
+                 │  Analytics / KPI engine (single source │
+                 │  of truth for every number shown)      │
+                 └──────┬──────────────────────┬──────────┘
+                        │                      │
+         ┌──────────────▼──────┐      ┌────────▼───────────────┐
+         │ Inertia + Vue 3 web │      │ REST API v1 (Sanctum)  │
+         │ dashboard + admin   │      │  → Flutter iOS/Android │
+         └─────────────────────┘      └────────────────────────┘
+```
+
+**Modular monolith.** One Laravel application, hard internal module boundaries.
+No microservices, no Kubernetes, no message broker beyond Redis queues.
+
+---
+
+## 2. Module boundaries (`backend/app/Domain/*`)
+
+| Module | Owns | May depend on |
+|---|---|---|
+| `Odoo` | JSON-2 client, providers, method allowlist, discovery, capability map | — |
+| `Sync` | Jobs, checkpoints, cursors, reconciliation, error capture | `Odoo`, `Business` |
+| `Business` | Eloquent models of mirrored data, company scoping | — |
+| `Money` | Decimal arithmetic, currency precision, FX conversion | `Business` |
+| `Analytics` | KPI service, aggregations, trends, P&L, aging | `Business`, `Money` |
+| `Access` | Users, roles, permissions, company access, 2FA, audit | — |
+| `Reporting` | Report builders, PDF/XLSX/CSV exporters, export jobs | `Analytics` |
+| `Notifications` | Rules engine, dedupe, quiet hours, FCM dispatch | `Analytics`, `Access` |
+| `Settings` | App settings, branding, brand mappings, targets | `Access` |
+
+Rules enforced by an architecture test (`tests/Architecture`):
+
+1. `Business`, `Access`, `Settings` must **not** reference `Odoo` or `Sync`.
+2. Only `Odoo` may perform outbound HTTP to the Odoo host.
+3. `Http` (controllers/resources) must not touch `Odoo` directly — only `Analytics`/`Business`.
+4. No `float` type-hints or `(float)` casts anywhere under `Domain/Money` or `Domain/Analytics`.
+
+---
+
+## 3. Read-only guarantee (defence in depth)
+
+Four independent layers; **all four must hold**:
+
+1. **Method allowlist** — `OdooClient` refuses any method outside
+   `search, read, search_read, search_count, fields_get, read_group, web_search_read,
+   get_views, default_get(denied), name_search, check_access_rights`. Everything else throws
+   `ForbiddenOdooMethod` *before* a socket is opened.
+2. **Model allowlist** — only models registered in the capability map are reachable.
+3. **HTTP guard** — the Odoo HTTP middleware rejects any request whose JSON body contains a
+   mutating method name, as a belt-and-braces check against allowlist bypass.
+4. **Odoo-side permissions** — the integration must use a *dedicated* Odoo user whose access
+   rights grant read only. Documented in `SECURITY.md`; verified by
+   `php artisan odoo:verify-readonly`, which attempts a deliberate write against a scratch
+   record and **requires** it to fail. API keys are **not** inherently read-only.
+
+There is **no** generic Odoo RPC proxy endpoint. The frontend can never name an Odoo model
+or method; it names *our* endpoints only.
+
+---
+
+## 4. Data flow and freshness
+
+Clients never call Odoo. They read the local mirror through the KPI engine, so every
+response carries:
+
+```json
+"meta": {
+  "currency": "KWD",
+  "companies": [1,2],
+  "data_as_of": "2026-12-13T09:12:44Z",
+  "freshness": { "state": "fresh|stale|failing", "age_seconds": 73, "worst_model": "account.move" },
+  "demo": false
+}
+```
+
+`state` is `stale` once the oldest relevant model checkpoint exceeds its interval ×3, and
+`failing` when the circuit breaker is open or the last sync errored. The UI **always**
+surfaces `stale`/`failing` as an amber/red banner. Stale data is never presented as live.
+
+**Demo mode never silently substitutes for a failed real sync.** `demo` is a deliberate,
+persisted application mode; when the real provider fails, the app shows the failure.
+
+---
+
+## 5. Company scoping
+
+Company IDs and names are **discovered** from `res.company`, never hardcoded.
+Every mirrored business table carries `company_id` (FK to local `companies`).
+
+- Request scope resolves to a set of company IDs from the header/query, intersected with the
+  authenticated user's `user_company_access`. Intersection happens in `CompanyScope`,
+  server-side, on every request.
+- All Eloquent business models use a global `CompanyScoped` scope bound to that set — a query
+  cannot escape it without an explicit, audited `withoutCompanyScope()` call (used only by the
+  sync engine).
+- Shared master records (`res.partner`, products) are mirrored once with a
+  `company_id = null` "shared" row plus per-company activity derived from transactions,
+  so a contact shared across companies cannot leak another company's transactions.
+- Cache keys include a hash of the resolved company set + role + reporting currency, so one
+  user can never be served another scope's cached result.
+
+---
+
+## 6. Money
+
+- Stored as `numeric(20,6)` in PostgreSQL, handled as `Brick\Math\BigDecimal` in PHP.
+  **No `float` anywhere in a financial path** (enforced by architecture test).
+- Every monetary column is stored three ways: `amount_src` + `currency_src`,
+  `amount_company` + `currency_company`, and conversion metadata (`rate`, `rate_date`,
+  `rate_source`).
+- Conversion to the reporting currency happens in `Money\CurrencyConverter` using
+  `currency_rates` mirrored from Odoo. A missing rate raises `MissingExchangeRate` —
+  the KPI is reported `unavailable`, never silently converted at 1.0.
+- Flows (revenue, expense, payments) convert at the **transaction-date** rate.
+  Balances (receivables, payables, cash) convert at the **as-of-date** rate.
+  Both policies are stated on every report.
+
+---
+
+## 7. Decisions and trade-offs
+
+| Decision | Rationale |
+|---|---|
+| Modular monolith, not microservices | Two companies, one owner, one deployment. Operational simplicity beats service isolation here. |
+| Local mirror rather than live Odoo queries | Odoo Online rate limits and latency make per-request querying unusable for dashboards; also gives offline resilience and sub-second KPIs. |
+| PostgreSQL over MySQL | `numeric` semantics, window functions, partial indexes, and `jsonb` for capability maps. |
+| Inertia + Vue over a separate SPA backend | One auth stack, one deploy, no duplicated API surface for the web app; the REST API exists for mobile and stays thin. |
+| `brick/math` over `bcmath` ext | Not all target PHP builds ship bcmath; `brick/math` is pure-PHP with an ext-gmp/bcmath fast path and a typed `BigDecimal` API. |
+| Mock provider from day one | Development and the whole test suite run with zero Odoo credentials; the real provider is a drop-in swap. |
+| JSON-2 (not XML-RPC/JSON-RPC) | Odoo 19's supported external API; the legacy transports are deprecated. |
+| Read-only verified on the Odoo side too | An API key inherits its user's rights — application-level allowlisting alone is not a guarantee. |
+
+---
+
+## 8. Repository layout
+
+```
+backend/          Laravel 12 · API v1 · Inertia+Vue 3 dashboard · admin panel
+  app/Domain/     the nine modules above
+  app/Http/       controllers, middleware, resources, requests
+  database/       migrations, factories, seeders (incl. demo dataset)
+  resources/js/   Vue 3 + TypeScript + Tailwind + ECharts
+  tests/          Pest: Unit, Feature, Architecture, Contract
+mobile/           Flutter · Riverpod · Dio · GoRouter · Freezed · fl_chart
+infrastructure/   docker compose (dev/prod), nginx, php-fpm, backup scripts
+docs/             ARCHITECTURE · DESIGN_SYSTEM · KPI_DEFINITIONS · ODOO_INTEGRATION · RELEASE
+scripts/          developer and operator helper scripts
+.github/workflows CI: backend, web, flutter
+```

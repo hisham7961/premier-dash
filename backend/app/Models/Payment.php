@@ -1,0 +1,76 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Models;
+
+use App\Models\Concerns\CompanyScoped;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+/**
+ * Mirror of account.payment.
+ *
+ * A payment is cash movement, never revenue. Internal transfers between a company's own
+ * accounts are excluded from collections, income and expense by scopeExternal().
+ */
+class Payment extends Model
+{
+    use CompanyScoped, HasFactory;
+
+    /** Payment states that represent money that actually moved. */
+    public const SETTLED_STATES = ['paid', 'posted', 'in_process', 'reconciled'];
+
+    protected $guarded = ['id'];
+
+    protected function casts(): array
+    {
+        return [
+            'date' => 'date',
+            'amount' => 'decimal:6',
+            'amount_company' => 'decimal:6',
+            'rate_to_company' => 'decimal:12',
+            'is_internal_transfer' => 'boolean',
+            'is_reconciled' => 'boolean',
+            'odoo_write_date' => 'datetime',
+            'synced_at' => 'datetime',
+        ];
+    }
+
+    public function company(): BelongsTo
+    {
+        return $this->belongsTo(Company::class);
+    }
+
+    public function partner(): BelongsTo
+    {
+        return $this->belongsTo(Partner::class);
+    }
+
+    public function scopeSettled(Builder $query): Builder
+    {
+        return $query->whereIn('state', self::SETTLED_STATES);
+    }
+
+    /** Excludes transfers between the company's own accounts. */
+    public function scopeExternal(Builder $query): Builder
+    {
+        return $query->where('is_internal_transfer', false);
+    }
+
+    public function scopeCollections(Builder $query): Builder
+    {
+        return $query->settled()->external()
+            ->where('payment_type', 'inbound')
+            ->where('partner_type', 'customer');
+    }
+
+    public function scopeSupplierPayments(Builder $query): Builder
+    {
+        return $query->settled()->external()
+            ->where('payment_type', 'outbound')
+            ->where('partner_type', 'supplier');
+    }
+}

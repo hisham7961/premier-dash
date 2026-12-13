@@ -1,0 +1,134 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Models;
+
+use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Str;
+
+/**
+ * An Odoo endpoint plus its credentials and health.
+ *
+ * The API key is stored encrypted and is NEVER exposed: it is hidden from array/JSON
+ * serialisation, excluded from audit payloads, and only ever decrypted inside OdooClient.
+ */
+class OdooConnection extends Model
+{
+    use HasFactory;
+
+    protected $guarded = ['id'];
+
+    /** Never serialise the ciphertext — not to the admin UI, not to logs, not to the API. */
+    protected $hidden = ['api_key_encrypted'];
+
+    protected function casts(): array
+    {
+        return [
+            'is_active' => 'boolean',
+            'verified_at' => 'datetime',
+            'version_info' => 'array',
+            'server_capabilities' => 'array',
+            'api_key_created_at' => 'datetime',
+            'api_key_expires_at' => 'datetime',
+            'api_key_reminder_sent_at' => 'datetime',
+            'circuit_opened_at' => 'datetime',
+            'last_health_check_at' => 'datetime',
+            'timeout_seconds' => 'integer',
+            'max_concurrency' => 'integer',
+            'max_retries' => 'integer',
+            'page_size' => 'integer',
+            'consecutive_failures' => 'integer',
+        ];
+    }
+
+    public function capabilities(): HasMany
+    {
+        return $this->hasMany(OdooCapability::class);
+    }
+
+    public function companies(): HasMany
+    {
+        return $this->hasMany(Company::class);
+    }
+
+    public function creator(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'created_by');
+    }
+
+    public static function active(): ?self
+    {
+        return static::query()->where('is_active', true)->first();
+    }
+
+    /**
+     * Store a new key. Also records the last four characters so the owner can recognise
+     * which key is installed without the key ever being readable again.
+     */
+    public function setApiKey(#[\SensitiveParameter] string $plain, ?CarbonImmutable $expiresAt = null): void
+    {
+        $plain = trim($plain);
+
+        $this->api_key_encrypted = Crypt::encryptString($plain);
+        $this->api_key_last_four = Str::substr($plain, -4);
+        $this->api_key_created_at = CarbonImmutable::now();
+        // Odoo 19 keys expire after at most three months under the documented policy.
+        $this->api_key_expires_at = $expiresAt
+            ?? CarbonImmutable::now()->addDays((int) config('odoo.key_max_lifetime_days', 90));
+        $this->api_key_reminder_sent_at = null;
+        // A replaced key invalidates the previous verification.
+        $this->verified_at = null;
+    }
+
+    public function plainApiKey(): ?string
+    {
+        if (blank($this->api_key_encrypted)) {
+            // Local scripted setup only; production keys always come from the database.
+            return config('odoo.api_key') ?: null;
+        }
+
+        try {
+            return Crypt::decryptString($this->api_key_encrypted);
+        } catch (\Throwable) {
+            return null;
+        }
+    }
+
+    public function hasApiKey(): bool
+    {
+        return filled($this->api_key_encrypted) || filled(config('odoo.api_key'));
+    }
+
+    public function isMock(): bool
+    {
+        return $this->provider === 'mock';
+    }
+
+    public function isVerified(): bool
+    {
+        return $this->verified_at !== null;
+    }
+
+    public function keyDaysRemaining(): ?int
+    {
+        if ($this->api_key_expires_at === null) {
+            return null;
+        }
+
+        return (int) CarbonImmutable::now()->startOfDay()
+            ->diffInDays($this->api_key_expires_at->startOfDay(), false);
+    }
+
+    public function keyIsExpired(): bool
+    {
+        $remaining = $this->keyDaysRemaining();
+
+        return $remaining !== null && $remaining < 0;
+    }
+}

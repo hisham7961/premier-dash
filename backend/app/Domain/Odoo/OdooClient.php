@@ -1,0 +1,277 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Odoo;
+
+use App\Domain\Odoo\Exceptions\OdooAuthenticationException;
+use App\Domain\Odoo\Exceptions\OdooException;
+use App\Domain\Odoo\Exceptions\OdooNotConfiguredException;
+use App\Domain\Odoo\Exceptions\OdooPermissionException;
+use App\Domain\Odoo\Exceptions\OdooRateLimitException;
+use App\Domain\Odoo\Exceptions\OdooTimeoutException;
+use App\Domain\Odoo\Exceptions\OdooUnavailableException;
+use App\Domain\Odoo\Support\HostGuard;
+use App\Domain\Odoo\Support\Redactor;
+use App\Models\OdooConnection;
+use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\Factory as HttpFactory;
+use Illuminate\Http\Client\Response;
+use Illuminate\Support\Facades\Log;
+
+/**
+ * Transport for the Odoo 19 JSON-2 External API.
+ *
+ *   POST {base}/json/2/{model}/{method}
+ *   Authorization: Bearer <api key>
+ *   Content-Type: application/json
+ *   X-Odoo-Database: <db>            (sent only when the connection specifies one)
+ *
+ * The body is the method's keyword arguments, e.g.
+ *   {"domain": [], "fields": ["id","name"], "limit": 200, "offset": 0}
+ *
+ * This class owns: the read-only allowlist check, the SSRF guard, timeouts, retries with
+ * exponential back-off and jitter, error classification, the circuit breaker, and
+ * structured logging with credentials redacted. It knows nothing about business models.
+ */
+final class OdooClient
+{
+    private int $apiCallCount = 0;
+
+    public function __construct(
+        private readonly HttpFactory $http,
+        private readonly OdooConnection $connection,
+        private readonly CircuitBreaker $breaker,
+        private readonly HostGuard $hostGuard,
+    ) {}
+
+    public function apiCallCount(): int
+    {
+        return $this->apiCallCount;
+    }
+
+    public function resetApiCallCount(): void
+    {
+        $this->apiCallCount = 0;
+    }
+
+    /**
+     * Execute one read-only call against a model.
+     *
+     * @param  array<string, mixed>  $payload
+     * @return mixed decoded JSON result
+     */
+    public function call(string $model, string $method, array $payload = []): mixed
+    {
+        // Layer 1 — allowlist. Nothing below this line runs for a mutating method.
+        MethodAllowlist::assertAllowed($model, $method);
+        // Layer 3 — body scan.
+        MethodAllowlist::assertBodyIsClean($model, $method, $payload);
+
+        $this->breaker->assertClosed();
+
+        $apiKey = $this->connection->plainApiKey();
+
+        if ($apiKey === null || $apiKey === '') {
+            throw new OdooNotConfiguredException(
+                'No Odoo API key is configured. Add one in Administration → Odoo connection.'
+            );
+        }
+
+        $url = $this->endpoint($model, $method);
+        $this->hostGuard->assertSafe($url);
+
+        $attempt = 0;
+        $maxAttempts = max(1, $this->connection->max_retries + 1);
+        $lastException = null;
+
+        while ($attempt < $maxAttempts) {
+            $attempt++;
+            $startedAt = microtime(true);
+
+            try {
+                $response = $this->send($url, $apiKey, $payload);
+                $durationMs = (int) round((microtime(true) - $startedAt) * 1000);
+
+                $this->apiCallCount++;
+                $result = $this->interpret($response, $model, $method, $durationMs, $attempt);
+
+                $this->breaker->recordSuccess();
+
+                return $result;
+            } catch (OdooException $e) {
+                $lastException = $e;
+
+                if (! $e->retryable || $attempt >= $maxAttempts) {
+                    // Auth/permission/forbidden failures are not circuit-breaker material:
+                    // retrying will not help, but neither should one bad call trip the breaker
+                    // for everybody. Only transport-class failures count.
+                    if ($e->retryable) {
+                        $this->breaker->recordFailure();
+                    }
+
+                    throw $e;
+                }
+
+                $this->breaker->recordFailure();
+                $this->sleepBeforeRetry($attempt, $e);
+            }
+        }
+
+        throw $lastException ?? new OdooUnavailableException('Odoo call failed without a recorded cause.');
+    }
+
+    private function endpoint(string $model, string $method): string
+    {
+        return rtrim($this->connection->base_url, '/')."/json/2/{$model}/{$method}";
+    }
+
+    /**
+     * @param  array<string, mixed>  $payload
+     */
+    private function send(string $url, string $apiKey, array $payload): Response
+    {
+        $headers = [
+            'Authorization' => 'Bearer '.$apiKey,
+            'Content-Type' => 'application/json',
+            'Accept' => 'application/json',
+            // Generic client name: never identifies the owner, their company or their email.
+            'User-Agent' => 'PremierDashboard/1.0 (+read-only integration)',
+        ];
+
+        if (filled($this->connection->database_name)) {
+            $headers['X-Odoo-Database'] = $this->connection->database_name;
+        }
+
+        try {
+            return $this->http
+                ->withHeaders($headers)
+                ->timeout($this->connection->timeout_seconds)
+                ->connectTimeout(min(10, $this->connection->timeout_seconds))
+                ->withOptions(['allow_redirects' => false]) // a redirect could leave the allowlisted host
+                ->post($url, $payload);
+        } catch (ConnectionException $e) {
+            throw new OdooTimeoutException(
+                'Could not reach Odoo: '.Redactor::string($e->getMessage()),
+                ['url' => $this->safeUrlForLog($url)],
+                $e,
+            );
+        }
+    }
+
+    private function interpret(Response $response, string $model, string $method, int $durationMs, int $attempt): mixed
+    {
+        $status = $response->status();
+
+        $this->logCall($model, $method, $status, $durationMs, $attempt);
+
+        if ($status === 401) {
+            throw new OdooAuthenticationException(
+                'Odoo rejected the API key (401). The key may be expired, revoked, or for another database.',
+                ['model' => $model, 'method' => $method],
+            );
+        }
+
+        if ($status === 403) {
+            throw new OdooPermissionException(
+                "The Odoo integration user is not allowed to read {$model} (403). "
+                .'Grant read access to that model, or disable the module in Administration.',
+                ['model' => $model, 'method' => $method],
+            );
+        }
+
+        if ($status === 404) {
+            throw new OdooPermissionException(
+                "Odoo has no endpoint for {$model}.{$method} (404). The model may not be installed.",
+                ['model' => $model, 'method' => $method],
+            );
+        }
+
+        if ($status === 429) {
+            throw new OdooRateLimitException(
+                'Odoo rate limited the integration (429). Backing off.',
+                ['retry_after' => $response->header('Retry-After')],
+            );
+        }
+
+        if ($status >= 500) {
+            throw new OdooUnavailableException(
+                "Odoo returned {$status} for {$model}.{$method}.",
+                ['body' => Redactor::string(mb_substr($response->body(), 0, 500))],
+            );
+        }
+
+        if ($status >= 400) {
+            throw new OdooException(
+                "Odoo returned {$status} for {$model}.{$method}: "
+                .Redactor::string(mb_substr($response->body(), 0, 500)),
+                'client_error',
+                ['model' => $model, 'method' => $method, 'status' => $status],
+            );
+        }
+
+        $decoded = $response->json();
+
+        // JSON-2 reports application errors in the body even on a 200 in some deployments.
+        if (is_array($decoded) && isset($decoded['error'])) {
+            $error = $decoded['error'];
+            $message = is_array($error)
+                ? ($error['message'] ?? $error['data']['message'] ?? 'Unknown Odoo error')
+                : (string) $error;
+
+            $message = Redactor::string((string) $message);
+
+            if (str_contains(strtolower($message), 'access denied') || str_contains(strtolower($message), 'access error')) {
+                throw new OdooPermissionException(
+                    "Odoo denied access on {$model}.{$method}: {$message}",
+                    ['model' => $model, 'method' => $method],
+                );
+            }
+
+            throw new OdooException(
+                "Odoo error on {$model}.{$method}: {$message}",
+                'odoo_error',
+                ['model' => $model, 'method' => $method],
+            );
+        }
+
+        return $decoded;
+    }
+
+    private function sleepBeforeRetry(int $attempt, OdooException $e): void
+    {
+        // Exponential back-off with full jitter: 0.5s, 1s, 2s, 4s … capped at 20s.
+        $base = min(20_000, (int) (500 * (2 ** ($attempt - 1))));
+        $delayMicroseconds = random_int(0, $base) * 1000;
+
+        if ($e instanceof OdooRateLimitException) {
+            $retryAfter = (int) ($e->context['retry_after'] ?? 0);
+
+            if ($retryAfter > 0) {
+                $delayMicroseconds = min($retryAfter, 60) * 1_000_000;
+            }
+        }
+
+        usleep($delayMicroseconds);
+    }
+
+    private function logCall(string $model, string $method, int $status, int $durationMs, int $attempt): void
+    {
+        Log::channel(config('odoo.log_channel', 'stack'))->info('odoo.call', [
+            'connection_id' => $this->connection->id,
+            'model' => $model,
+            'method' => $method,
+            'status' => $status,
+            'duration_ms' => $durationMs,
+            'attempt' => $attempt,
+            // Deliberately no headers, no payload, no key: see Redactor.
+        ]);
+    }
+
+    private function safeUrlForLog(string $url): string
+    {
+        $parts = parse_url($url);
+
+        return ($parts['scheme'] ?? 'https').'://'.($parts['host'] ?? '?').($parts['path'] ?? '');
+    }
+}

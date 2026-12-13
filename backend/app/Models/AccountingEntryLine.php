@@ -1,0 +1,168 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Models;
+
+use App\Models\Concerns\CompanyScoped;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+/**
+ * THE LEDGER — every account.move.line of every move.
+ *
+ * All balance-sheet and profit-and-loss figures come from here, using each company's own
+ * account classification. Nothing in this table is ever summed together with invoice_items
+ * or sales_order_items.
+ *
+ * debit/credit/balance are in COMPANY currency (Odoo's convention). amount_currency carries
+ * the foreign-currency amount when the line has one.
+ */
+class AccountingEntryLine extends Model
+{
+    use CompanyScoped, HasFactory;
+
+    /** Odoo account_type values that make up liquidity (bank + cash). */
+    public const LIQUIDITY_TYPES = ['asset_cash'];
+
+    public const RECEIVABLE_TYPE = 'asset_receivable';
+
+    public const PAYABLE_TYPE = 'liability_payable';
+
+    /** Cost-of-revenue account types used for the anglo-saxon COGS basis. */
+    public const COGS_TYPES = ['expense_direct_cost'];
+
+    protected $guarded = ['id'];
+
+    protected function casts(): array
+    {
+        return [
+            'date' => 'date',
+            'date_maturity' => 'date',
+            'debit' => 'decimal:6',
+            'credit' => 'decimal:6',
+            'balance' => 'decimal:6',
+            'amount_currency' => 'decimal:6',
+            'amount_residual' => 'decimal:6',
+            'amount_residual_currency' => 'decimal:6',
+            'reconciled' => 'boolean',
+            'odoo_write_date' => 'datetime',
+            'synced_at' => 'datetime',
+        ];
+    }
+
+    public function company(): BelongsTo
+    {
+        return $this->belongsTo(Company::class);
+    }
+
+    public function account(): BelongsTo
+    {
+        return $this->belongsTo(AccountingAccount::class, 'accounting_account_id');
+    }
+
+    public function invoice(): BelongsTo
+    {
+        return $this->belongsTo(Invoice::class);
+    }
+
+    public function entry(): BelongsTo
+    {
+        return $this->belongsTo(AccountingEntry::class, 'accounting_entry_id');
+    }
+
+    public function partner(): BelongsTo
+    {
+        return $this->belongsTo(Partner::class);
+    }
+
+    /** Only posted lines are real. Draft and cancelled moves never reach a figure. */
+    public function scopePosted(Builder $query): Builder
+    {
+        return $query->where('move_state', 'posted');
+    }
+
+    public function scopeIncome(Builder $query): Builder
+    {
+        return $query->where('internal_group', 'income');
+    }
+
+    public function scopeExpense(Builder $query): Builder
+    {
+        return $query->where('internal_group', 'expense');
+    }
+
+    public function scopeReceivable(Builder $query): Builder
+    {
+        return $query->where('account_type', self::RECEIVABLE_TYPE);
+    }
+
+    public function scopePayable(Builder $query): Builder
+    {
+        return $query->where('account_type', self::PAYABLE_TYPE);
+    }
+
+    public function scopeLiquidity(Builder $query): Builder
+    {
+        return $query->whereIn('journal_type', ['bank', 'cash'])
+            ->whereIn('account_type', self::LIQUIDITY_TYPES);
+    }
+
+    public function scopeCogs(Builder $query): Builder
+    {
+        return $query->whereIn('account_type', self::COGS_TYPES);
+    }
+
+    public function scopeAsOf(Builder $query, \DateTimeInterface $date): Builder
+    {
+        return $query->whereDate('date', '<=', $date);
+    }
+
+    /**
+     * Reconciled amount applied to a line on or before a given date.
+     *
+     * A receivable line is reduced by reconciliations in which it is the DEBIT side
+     * (an invoice being settled) and increased by those in which it is the CREDIT side.
+     * Only reconciliations whose max_date falls on or before the as-of date count, which is
+     * what makes a historical residual reflect what was genuinely outstanding then.
+     *
+     * Returns a raw SQL expression usable in a select or a having clause.
+     */
+    public static function reconciledAmountAsOfSql(string $asOfParam = '?'): string
+    {
+        return <<<SQL
+            COALESCE((
+                SELECT SUM(
+                    CASE
+                        WHEN r.debit_move_line_odoo_id = accounting_entry_lines.odoo_id THEN r.amount
+                        ELSE -r.amount
+                    END
+                )
+                FROM accounting_reconciliations r
+                WHERE (
+                        r.debit_move_line_odoo_id = accounting_entry_lines.odoo_id
+                     OR r.credit_move_line_odoo_id = accounting_entry_lines.odoo_id
+                    )
+                  AND r.company_id = accounting_entry_lines.company_id
+                  AND r.max_date <= {$asOfParam}
+            ), 0)
+            SQL;
+    }
+
+    /**
+     * The residual of a line as of a date: its original balance less whatever had been
+     * reconciled against it by then.
+     *
+     * NOTE: the TOTAL receivable or payable balance does not need this — summing `balance`
+     * over all posted lines of the account type up to the date already nets invoices
+     * against their payments, because a payment posts its own credit line to the same
+     * account. This expression exists for AGEING, where we need to know how much of each
+     * individual invoice was still open.
+     */
+    public static function residualAsOfSql(string $asOfParam = '?'): string
+    {
+        return '(accounting_entry_lines.balance - '.self::reconciledAmountAsOfSql($asOfParam).')';
+    }
+}

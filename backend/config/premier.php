@@ -1,0 +1,104 @@
+<?php
+
+declare(strict_types=1);
+
+return [
+    /*
+    |--------------------------------------------------------------------------
+    | Business presentation
+    |--------------------------------------------------------------------------
+    | Everything is stored in UTC. The business timezone is used for day/period
+    | boundaries in every report, so "today" means today in Kuwait, not in UTC.
+    */
+    'business_timezone' => env('APP_BUSINESS_TIMEZONE', 'Asia/Kuwait'),
+
+    'default_reporting_currency' => env('PREMIER_DEFAULT_REPORTING_CURRENCY', 'KWD'),
+
+    'supported_locales' => array_values(array_filter(array_map(
+        'trim',
+        explode(',', (string) env('APP_SUPPORTED_LOCALES', 'ar,en'))
+    ))),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Demo mode
+    |--------------------------------------------------------------------------
+    | A deliberate application mode, not a fallback. When on, every API response
+    | carries meta.demo = true and the UI shows a permanent, non-dismissible
+    | "Demo data" badge. Demo records live in the same tables but are produced
+    | only by the demo seeder against a connection whose provider is 'mock'.
+    */
+    'demo_mode' => env('PREMIER_DEMO_MODE', true),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Money
+    |--------------------------------------------------------------------------
+    | Per-currency decimal places. Odoo is authoritative once currencies sync;
+    | this is the fallback for currencies we have not seen yet.
+    */
+    'currency_decimals' => [
+        'KWD' => 3, 'BHD' => 3, 'OMR' => 3, 'JOD' => 3, 'TND' => 3, 'LYD' => 3,
+        'JPY' => 0, 'KRW' => 0, 'VND' => 0, 'CLP' => 0, 'ISK' => 0,
+    ],
+    'default_currency_decimals' => 2,
+
+    // How far back a conversion may look for a rate before the KPI is reported
+    // unavailable. We never fall back to a rate of 1.
+    'fx_rate_tolerance_days' => 31,
+
+    /*
+    |--------------------------------------------------------------------------
+    | Security
+    |--------------------------------------------------------------------------
+    */
+    'login' => [
+        'max_attempts' => (int) env('LOGIN_MAX_ATTEMPTS', 5),
+        'lockout_minutes' => (int) env('LOGIN_LOCKOUT_MINUTES', 15),
+    ],
+    'token_ttl_minutes' => (int) env('SANCTUM_TOKEN_TTL_MINUTES', 10080),
+    'admin_reauth_window_minutes' => (int) env('ADMIN_REAUTH_WINDOW_MINUTES', 15),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Exports
+    |--------------------------------------------------------------------------
+    */
+    'exports' => [
+        'chromium_binary' => env('CHROMIUM_BINARY', '/opt/pw-browsers/chromium'),
+        'retention_hours' => (int) env('EXPORT_RETENTION_HOURS', 48),
+        'max_rows' => (int) env('EXPORT_MAX_ROWS', 100000),
+        'sync_threshold_rows' => 2000, // above this, the export is queued
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Notifications
+    |--------------------------------------------------------------------------
+    */
+    'notifications' => [
+        'fcm_enabled' => env('FCM_ENABLED', false),
+        'fcm_project_id' => env('FCM_PROJECT_ID'),
+        'fcm_service_account_path' => env('FCM_SERVICE_ACCOUNT_PATH'),
+        // During an initial or backfill sync, event notifications are suppressed
+        // so the owner is not buried under thousands of historical alerts.
+        'suppress_during_initial_sync' => true,
+        // Events older than this are never notified about, even on first sight.
+        'max_event_age_hours' => 48,
+        'default_quiet_hours' => ['start' => '22:00', 'end' => '07:00'],
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Dashboard defaults
+    |--------------------------------------------------------------------------
+    */
+    'dashboard' => [
+        'default_range' => 'last_30_days',
+        'default_widgets' => [
+            'kpi_grid', 'main_chart', 'sales_by_company', 'latest_orders',
+            'top_products', 'top_customers', 'target_progress',
+            'outstanding_invoices', 'low_stock',
+        ],
+    ],
+];
