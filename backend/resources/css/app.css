@@ -64,6 +64,8 @@
     --e1: 0 1px 2px rgba(16, 24, 40, 0.04), 0 1px 3px rgba(16, 24, 40, 0.06);
     --e2: 0 4px 8px -2px rgba(16, 24, 40, 0.06), 0 2px 4px -2px rgba(16, 24, 40, 0.04);
     --e3: 0 12px 24px -6px rgba(16, 24, 40, 0.1), 0 4px 8px -4px rgba(16, 24, 40, 0.06);
+    /* The shade at the clipped edge of a table that scrolls sideways. */
+    --edge-shade: rgba(16, 24, 40, 0.16);
 
     --enter: cubic-bezier(0.2, 0, 0, 1);
     --exit: cubic-bezier(0.4, 0, 1, 1);
@@ -99,6 +101,8 @@
     --e1: 0 1px 2px rgba(0, 0, 0, 0.4);
     --e2: 0 4px 10px -2px rgba(0, 0, 0, 0.5);
     --e3: 0 12px 28px -6px rgba(0, 0, 0, 0.6);
+    /* Light, not dark: a black shadow is invisible against a dark card. */
+    --edge-shade: rgba(148, 163, 184, 0.3);
 }
 
 *,

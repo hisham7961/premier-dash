@@ -86,10 +86,19 @@ async function submitTwoFactor() {
 
 <template>
     <div class="login">
-        <div class="login__brand">
-            <span class="login__mark" aria-hidden="true">P</span>
-            <span class="login__name">{{ t('app.name') }}</span>
-        </div>
+        <!-- The first screen anyone sees, and the only one that says what this is. The
+             panel carries the same gradient as the dashboard's headline, so signing in and
+             arriving feel like one place rather than two. -->
+        <aside class="login__panel">
+            <div class="login__brand">
+                <span class="login__mark" aria-hidden="true">P</span>
+                <span class="login__name">{{ t('app.name') }}</span>
+            </div>
+            <p class="login__lead">{{ t('auth.lead') }}</p>
+            <p class="t-body-sm login__panelNote">{{ t('auth.privateNotice') }}</p>
+        </aside>
+
+        <div class="login__pane">
 
         <form v-if="stage === 'password'" class="login__card" @submit.prevent="submitPassword">
             <h1 class="t-h2 login__title">{{ t('auth.signIn') }}</h1>
@@ -114,7 +123,6 @@ async function submitTwoFactor() {
                 {{ busy ? t('auth.signingIn') : t('auth.signIn') }}
             </UiButton>
 
-            <p class="t-body-sm login__notice">{{ t('auth.privateNotice') }}</p>
         </form>
 
         <form v-else class="login__card" @submit.prevent="submitTwoFactor">
@@ -162,6 +170,7 @@ async function submitTwoFactor() {
             >
                 {{ entry.label }}
             </button>
+            </div>
         </div>
     </div>
 </template>
@@ -169,11 +178,41 @@ async function submitTwoFactor() {
 <style scoped>
 .login {
     width: 100%;
-    max-width: 400px;
+    max-width: 920px;
+    display: grid;
+    grid-template-columns: 1fr;
+    border-radius: var(--radius-xl);
+    overflow: hidden;
+    border: 1px solid var(--border);
+    box-shadow: var(--e3);
+    background: var(--surface);
+}
+.login__panel {
+    background: var(--hero);
+    color: #fff;
+    padding: 28px;
     display: flex;
     flex-direction: column;
-    gap: 20px;
-    align-items: center;
+    gap: 14px;
+}
+.login__lead {
+    margin: 0;
+    font-size: 19px;
+    line-height: 1.5;
+    font-weight: 600;
+    max-width: 24ch;
+}
+.login__panelNote {
+    margin: 0;
+    color: rgba(255, 255, 255, 0.72);
+    max-width: 34ch;
+}
+.login__pane {
+    padding: 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    justify-content: center;
 }
 .login__brand {
     display: flex;
@@ -184,7 +223,8 @@ async function submitTwoFactor() {
     width: 36px;
     height: 36px;
     border-radius: 11px;
-    background: var(--hero);
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.25);
     color: #fff;
     display: grid;
     place-items: center;
@@ -196,11 +236,6 @@ async function submitTwoFactor() {
 }
 .login__card {
     width: 100%;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-xl);
-    box-shadow: var(--e2);
-    padding: 24px;
     display: flex;
     flex-direction: column;
     gap: 16px;
@@ -234,6 +269,21 @@ async function submitTwoFactor() {
 .login__locales {
     display: flex;
     gap: 6px;
+    justify-content: center;
+}
+
+/* Side by side once there is room for both; stacked below that, panel first. */
+@media (min-width: 820px) {
+    .login {
+        grid-template-columns: 5fr 6fr;
+    }
+    .login__panel {
+        padding: 36px 32px;
+        justify-content: center;
+    }
+    .login__pane {
+        padding: 36px 32px;
+    }
 }
 .login__locale {
     border: 0;

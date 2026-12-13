@@ -59,6 +59,7 @@ export default {
         groupTools: 'Tools',
     },
     auth: {
+        lead: 'Every figure from your companies, in one place.',
         signIn: 'Sign in',
         signingIn: 'Signing in…',
         email: 'Email address',

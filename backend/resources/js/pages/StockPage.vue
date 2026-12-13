@@ -84,7 +84,7 @@ const lotColumns = computed(() => [
     { key: 'lot', label: t('inventory.batch'), sortable: true, mono: true, defaultDirection: 'asc' },
     { key: 'product', label: t('products.name') },
     ...(manyCompanies.value ? [{ key: 'company', label: t('stock.company') }] : []),
-    { key: 'expiry_date', label: t('inventory.expiry'), sortable: true, defaultDirection: 'asc' },
+    { key: 'expiry_date', label: t('inventory.expiry'), sortable: true, defaultDirection: 'asc', nowrap: true },
     { key: 'days_remaining', label: t('inventory.daysRemaining'), align: 'center' },
     { key: 'quantity', label: t('stock.quantity'), sortable: true, align: 'end', numeric: true },
 ]);

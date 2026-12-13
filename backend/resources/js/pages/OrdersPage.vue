@@ -44,7 +44,7 @@ const meta = computed(() => data.value?.meta ?? null);
 const columns = computed(() => [
     { key: 'number', label: t('orders.number'), sortable: true, mono: true },
     { key: 'customer', label: t('orders.customer'), sortable: true },
-    { key: 'date', label: t('orders.date'), sortable: true },
+    { key: 'date', label: t('orders.date'), sortable: true, nowrap: true },
     { key: 'salesperson', label: t('orders.salesperson') },
     { key: 'state', label: t('orders.state'), sortable: true, align: 'center' },
     { key: 'amount', label: t('orders.amount'), sortable: true, align: 'end', numeric: true },

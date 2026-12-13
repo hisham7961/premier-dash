@@ -79,7 +79,10 @@ function ariaSort(column) {
                     <td
                         v-for="column in columns"
                         :key="column.key"
-                        :class="[`align-${column.align ?? 'start'}`, { mono: column.mono, num: column.numeric }]"
+                        :class="[
+                            `align-${column.align ?? 'start'}`,
+                            { mono: column.mono, num: column.numeric, 'td--nowrap': column.nowrap || column.numeric },
+                        ]"
                     >
                         <slot :name="`cell-${column.key}`" :row="row" :value="row[column.key]">
                             <!-- bdi, because a cell often holds a name in the other script. -->
@@ -93,9 +96,24 @@ function ariaSort(column) {
 </template>
 
 <style scoped>
+/*
+ * On a narrow screen a seven-column table is wider than the card, and a clipped column
+ * with no sign that it is clipped reads as a missing column. These two gradients are
+ * painted on the scroll container and pinned to the viewport, so a shadow appears at
+ * whichever edge still has content behind it and disappears when you reach the end.
+ */
 .table-wrap {
     width: 100%;
     overflow-x: auto;
+    background:
+        linear-gradient(to right, var(--surface) 30%, transparent) left / 32px 100% no-repeat local,
+        linear-gradient(to left, var(--surface) 30%, transparent) right / 32px 100% no-repeat local,
+        radial-gradient(farthest-side at 0 50%, var(--edge-shade), transparent) left / 14px 100% no-repeat scroll,
+        radial-gradient(farthest-side at 100% 50%, var(--edge-shade), transparent) right / 14px 100% no-repeat scroll;
+}
+/* A date is a unit; breaking "Dec 13, 2026" over three lines doubles the row height. */
+.table td.td--nowrap {
+    white-space: nowrap;
 }
 .table {
     width: 100%;

@@ -71,7 +71,7 @@ const columns = computed(() => {
         list.push({ key: 'balance', label: inCurrency(t('customers.openBalance')), sortable: true, align: 'end', numeric: true });
     }
 
-    list.push({ key: 'last_order', label: t('customers.lastOrder'), sortable: true });
+    list.push({ key: 'last_order', label: t('customers.lastOrder'), sortable: true, nowrap: true });
 
     return list;
 });

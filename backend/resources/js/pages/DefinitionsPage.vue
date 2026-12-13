@@ -41,7 +41,7 @@ const meta = computed(() => data.value?.meta ?? null);
 const FIELDS = [
     { key: 'source', label: 'source' },
     { key: 'formula', label: 'formula' },
-    { key: 'date_basis', label: 'dateBasis' },
+    { key: 'date_basis', label: 'dateBasis', nowrap: true },
     { key: 'currency', label: 'currency' },
     { key: 'unavailable_when', label: 'unavailableWhen' },
 ];

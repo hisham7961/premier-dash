@@ -51,7 +51,7 @@ const actionOptions = computed(() => {
 });
 
 const columns = computed(() => [
-    { key: 'created_at', label: t('admin.audit.when'), width: '180px' },
+    { key: 'created_at', label: t('admin.audit.when'), width: '180px', nowrap: true },
     { key: 'action', label: t('admin.audit.action') },
     { key: 'actor', label: t('admin.audit.actor') },
     { key: 'subject', label: t('admin.audit.subject') },

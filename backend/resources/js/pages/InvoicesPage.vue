@@ -46,8 +46,8 @@ const meta = computed(() => data.value?.meta ?? null);
 const columns = computed(() => [
     { key: 'number', label: t('invoices.number'), sortable: true, mono: true },
     { key: 'customer', label: t('invoices.customer'), sortable: true },
-    { key: 'date', label: t('invoices.date'), sortable: true },
-    { key: 'due_date', label: t('invoices.dueDate'), sortable: true },
+    { key: 'date', label: t('invoices.date'), sortable: true, nowrap: true },
+    { key: 'due_date', label: t('invoices.dueDate'), sortable: true, nowrap: true },
     { key: 'payment_state', label: t('invoices.paymentState'), align: 'center' },
     { key: 'amount', label: t('invoices.total'), sortable: true, align: 'end', numeric: true },
     { key: 'outstanding', label: t('invoices.outstanding'), sortable: true, align: 'end', numeric: true },

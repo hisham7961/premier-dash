@@ -59,6 +59,7 @@ export default {
         groupTools: 'أدوات',
     },
     auth: {
+        lead: 'كل أرقام شركاتك في مكان واحد.',
         signIn: 'تسجيل الدخول',
         signingIn: 'جارٍ تسجيل الدخول…',
         email: 'البريد الإلكتروني',

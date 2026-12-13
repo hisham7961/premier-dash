@@ -128,14 +128,27 @@ for (const [name, path, opts = {}] of targets) {
     }));
   }
 
+  /*
+   * `signedOut` photographs the screens a visitor sees before any of this: no token is
+   * planted and /auth/me answers 401, which is exactly what the app meets on a cold visit.
+   * Without it every path redirects to the dashboard and the sign-in screen is unphotographable.
+   */
+  if (opts.signedOut) {
+    await page.route('**/api/v1/auth/me', (route) => route.fulfill({
+      status: 401,
+      contentType: 'application/json',
+      body: JSON.stringify({ error: 'unauthenticated', message: 'unauthenticated' }),
+    }));
+  }
+
   // A token the fixtures do not check, so the app gets past its own guard and asks the API.
   // The theme is set before the app boots, because switching it afterwards would photograph
   // the transition rather than the screen.
   const theme = opts.theme ?? 'light';
-  await page.addInitScript((chosen) => {
-    sessionStorage.setItem('premier.token', 'fixture-token');
+  await page.addInitScript(({ chosen, signedOut }) => {
+    if (!signedOut) sessionStorage.setItem('premier.token', 'fixture-token');
     localStorage.setItem('premier.theme', chosen);
-  }, theme);
+  }, { chosen: theme, signedOut: Boolean(opts.signedOut) });
 
   await page.goto(BASE + path, { waitUntil: 'networkidle' });
   // Charts animate in. Without this the picture catches them halfway.

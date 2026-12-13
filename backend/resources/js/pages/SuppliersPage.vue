@@ -70,7 +70,7 @@ const columns = computed(() => {
         list.push({ key: 'payable', label: inCurrency(t('suppliers.openPayable')), sortable: true, align: 'end', numeric: true });
     }
 
-    list.push({ key: 'last_order', label: t('suppliers.lastOrder'), sortable: true });
+    list.push({ key: 'last_order', label: t('suppliers.lastOrder'), sortable: true, nowrap: true });
 
     return list;
 });

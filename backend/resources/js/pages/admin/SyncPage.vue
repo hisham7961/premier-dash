@@ -61,7 +61,7 @@ const staleAfter = computed(() => (meta.value?.stale_after_multiple
 const stepColumns = computed(() => [
     { key: 'step_key', label: t('admin.sync.step') },
     { key: 'state', label: t('admin.sync.state'), align: 'center' },
-    { key: 'last_success_at', label: t('admin.sync.lastSuccess') },
+    { key: 'last_success_at', label: t('admin.sync.lastSuccess'), nowrap: true },
     { key: 'total_records', label: t('admin.sync.records'), align: 'end', numeric: true },
     { key: 'consecutive_failures', label: t('admin.sync.errors'), align: 'end', numeric: true },
 ]);
@@ -69,7 +69,7 @@ const stepColumns = computed(() => [
 const jobColumns = computed(() => [
     { key: 'step_key', label: t('admin.sync.step') },
     { key: 'status', label: t('admin.sync.state'), align: 'center' },
-    { key: 'started_at', label: t('admin.sync.lastRun') },
+    { key: 'started_at', label: t('admin.sync.lastRun'), nowrap: true },
     { key: 'records_written', label: t('admin.sync.records'), align: 'end', numeric: true },
     { key: 'duration_ms', label: t('admin.sync.durationMs'), align: 'end', numeric: true },
 ]);
@@ -78,7 +78,7 @@ const errorColumns = computed(() => [
     { key: 'model', label: t('admin.sync.step'), mono: true },
     { key: 'severity', label: t('admin.sync.state'), align: 'center' },
     { key: 'message', label: t('admin.audit.context') },
-    { key: 'occurred_at', label: t('admin.audit.when') },
+    { key: 'occurred_at', label: t('admin.audit.when'), nowrap: true },
 ]);
 
 async function runNow() {

@@ -57,7 +57,7 @@ const columns = computed(() => [
     { key: 'format', label: t('exports.format'), align: 'center' },
     { key: 'status', label: t('exports.status'), align: 'center' },
     { key: 'row_count', label: t('exports.rows'), align: 'end', numeric: true },
-    { key: 'created_at', label: t('exports.requested') },
+    { key: 'created_at', label: t('exports.requested'), nowrap: true },
     { key: 'actions', label: '', align: 'end' },
 ]);
 
