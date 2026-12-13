@@ -15,7 +15,19 @@ import '../core/secure_store.dart';
 import '../data/repositories.dart';
 import '../models/records.dart';
 
-enum AuthStage { starting, needsServer, signedOut, twoFactor, mustChangePassword, locked, ready }
+enum AuthStage {
+  starting,
+  needsServer,
+  signedOut,
+  twoFactor,
+  mustChangePassword,
+  locked,
+  ready,
+
+  /// This build and the server disagree on the shape of a response. Nothing is shown but the
+  /// reason, because every figure past this point would be a guess.
+  contractMismatch,
+}
 
 class AuthController extends ChangeNotifier {
   AuthController({SecureStore? store}) : _store = store ?? SecureStore();
@@ -28,6 +40,10 @@ class AuthController extends ChangeNotifier {
   String? _twoFactorChallenge;
   String? lastError;
   bool busy = false;
+
+  /// Set when the server refused this build, or this build out-ran the server. Holds the
+  /// error so the screen can say which way round it is, and both version numbers.
+  ApiException? contractError;
 
   ApiClient? _api;
   ApiClient get api {
@@ -81,7 +97,13 @@ class AuthController extends ChangeNotifier {
       user = me;
       stage = me.mustChangePassword ? AuthStage.mustChangePassword : AuthStage.ready;
     } on ApiException catch (error) {
-      if (error.isUnauthenticated) {
+      if (error.isContractMismatch) {
+        // The client already switched to the mismatch screen on its way out. Falling through
+        // to the branches below would overwrite that with "signed out", which is both wrong
+        // and an invitation to sign in again on a build that cannot read the answer.
+        contractError = error;
+        stage = AuthStage.contractMismatch;
+      } else if (error.isUnauthenticated) {
         await _store.clearToken();
         stage = AuthStage.signedOut;
       } else if (error.isOffline) {
@@ -95,6 +117,15 @@ class AuthController extends ChangeNotifier {
       }
     }
     notifyListeners();
+  }
+
+  /// After the owner has installed a newer build, or the server has caught up. Nothing is
+  /// cleared: the stored token is still good, so this simply asks the server again.
+  Future<void> retryAfterUpdate() async {
+    contractError = null;
+    stage = AuthStage.starting;
+    notifyListeners();
+    await refreshSession();
   }
 
   Future<bool> setServer(String base) async {
@@ -120,6 +151,14 @@ class AuthController extends ChangeNotifier {
         unawaited(_store.clearToken());
         user = null;
         stage = AuthStage.signedOut;
+        notifyListeners();
+      },
+      onContractMismatch: (error) {
+        // Deliberately not signed out: the token is fine and the account is fine. Signing
+        // out would invite the owner to sign in again on a build that cannot read the
+        // answer. The token is left alone so an updated build finds the session intact.
+        contractError = error;
+        stage = AuthStage.contractMismatch;
         notifyListeners();
       },
     );

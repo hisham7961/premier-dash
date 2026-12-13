@@ -9,6 +9,14 @@ library;
 class Env {
   const Env._();
 
+  /// The API contract this build was compiled against.
+  ///
+  /// The backend serves `premier.api.contract` and refuses a build older than the oldest it
+  /// still supports, with 426. That refusal is the point: an old build does not crash on a
+  /// renamed field, it draws a dash where a figure belongs, and a dashboard that looks right
+  /// and is wrong is the worst thing this app can do. Bump this and the backend together.
+  static const int contract = 1;
+
   /// Optional build-time default. Empty means "ask on first launch".
   static const String compiledApiBase = String.fromEnvironment('PREMIER_API_BASE');
 

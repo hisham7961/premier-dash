@@ -20,19 +20,19 @@ was run in this repository and its output was read. Anything that was not run sa
 | 4 — Vue 3 dashboard and admin panel | **Done** | `npm run build` succeeds; screens rendered and screenshotted against captured payloads, under the production CSP, with no console errors |
 | 5 — Flutter mobile app | **Code complete** | `flutter analyze` clean, 20 tests pass; **no binary built for either platform** |
 | 7 — Notification engine and push | **Done** | 12 alert types, 9 detectors, rules with currency-aware thresholds, quiet hours, dedupe; push transport written but **never sent a real message** |
-| 6–8 — Wider tests, security review, release | **Partial** | 186 + 20 tests; the review and CI found and fixed four things, below. The release itself is the owner's |
+| 6–8 — Wider tests, security review, release | **Partial** | 194 + 26 tests; the review and CI found and fixed four things, below. The release itself is the owner's |
 
 ---
 
 ## 2. What has actually been run
 
 ```
-backend    php artisan test        186 passed (395 assertions)
+backend    php artisan test        194 passed (423 assertions)
 backend    npm run build           succeeds; app bundle 163 kB, 60 kB gzipped
 mobile     flutter analyze         No issues found
-mobile     flutter test            20 passed
+mobile     flutter test            26 passed
 backend    notifications:evaluate  runs end to end against the demo dataset
-CI         GitHub Actions          all three jobs green on 34cfecb
+CI         GitHub Actions          all three jobs green on 3a06f41
 ```
 
 Test files, and what each is for:
@@ -50,8 +50,10 @@ Test files, and what each is for:
 | `tests/Feature/Notifications/DetectorTest.php` | What each detector notices and what it refuses to notice |
 | `tests/Feature/Notifications/PushDeliveryTest.php` | A push record never claims more than happened; dead tokens are revoked |
 | `tests/Feature/Sync/SyncEngineTest.php` | Where the checkpoint lands, how far back the next window reaches, what a failure leaves behind |
+| `tests/Feature/Access/ApiContractTest.php` | An old build is refused rather than served something it would misread |
 | `tests/Feature/Access/HardeningTest.php` | Security headers, sign-in rate limiting, the audit trail's immutability |
 | `tests/Feature/OpenApiDocumentTest.php` | The committed document matches the live route table |
+| `mobile/test/contract_test.dart` | The client sends its contract, and reads a refusal as "update", not "signed out" |
 | `mobile/test/widget_test.dart` | The Dart decimal arithmetic, the metric envelope, the freshness flags |
 | `mobile/test/compile_test.dart` | Every Flutter screen compiles, not only the libraries the unit tests import |
 
@@ -127,7 +129,6 @@ The prompt is hidden, so the password does not reach the shell history.
 |---|---|---|
 | No messaging SDK in the app | `mobile/` | The backend transport, the endpoint and `registerDevice` all exist. What is missing is the Firebase SDK in the Flutter app, which needs the owner's Firebase project and APNs key. See `docs/NOTIFICATIONS.md` §5 |
 | FCM has never sent a real message | `backend/app/Domain/Notifications/Push/FcmPushTransport.php` | Written to Google's published HTTP v1 specification; no Firebase project exists to confirm it against. The default driver sends nothing and records `no_transport` rather than a false `sent` |
-| No API version check from the mobile app | `mobile/lib/core/api_client.dart` | A backend change that alters a response shape would fail silently in an older build. Worth adding before the first release that changes one |
 | Export downloads are held in memory on the phone | `mobile/` | Fine for a 2 MB spreadsheet, wrong for a 200 MB one. The web dashboard streams properly |
 | No end-to-end browser test | `backend/` | The screens were verified by rendering them against captured API payloads and reading the result, not by an automated suite |
 | CI runs tests but builds no artefact | `.github/workflows/` | Deliberate: there is nothing to publish until there is a server |

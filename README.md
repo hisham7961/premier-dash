@@ -103,8 +103,8 @@ and nothing has been deployed.
 ## Tests
 
 ```bash
-cd backend && php artisan test     # 186 tests
-cd mobile  && flutter test         # 20 tests
+cd backend && php artisan test     # 194 tests
+cd mobile  && flutter test         # 26 tests
 ```
 
 They are weighted towards the things that would be worst to get wrong: decimal money,

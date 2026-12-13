@@ -17,6 +17,7 @@ import 'ui/screens/login_screen.dart';
 import 'ui/screens/password_screen.dart';
 import 'ui/screens/setup_screen.dart';
 import 'ui/screens/shell_screen.dart';
+import 'ui/screens/update_screen.dart';
 
 class PremierApp extends StatefulWidget {
   const PremierApp({super.key});
@@ -91,6 +92,7 @@ class _PremierAppState extends State<PremierApp> with WidgetsBindingObserver {
     AuthStage.mustChangePassword => ForcePasswordScreen(auth: _auth),
     AuthStage.locked => LockScreen(auth: _auth),
     AuthStage.ready => ShellScreen(auth: _auth, filters: _filters, settings: _settings),
+    AuthStage.contractMismatch => UpdateScreen(auth: _auth),
   };
 }
 

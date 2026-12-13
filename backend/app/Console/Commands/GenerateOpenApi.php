@@ -466,6 +466,16 @@ final class GenerateOpenApi extends Command
 
         Company isolation fails closed: a caller granted no companies sees nothing, and the
         `companies` query parameter narrows the permitted set without ever widening it.
+
+        ## The contract header
+
+        A shipped mobile build sends `X-Premier-Contract` with the integer it was compiled
+        against, and every response carries the integer this deployment serves. A build older
+        than the oldest one still supported is refused with `426` and `client_outdated`; a build
+        newer than the server is refused with `409` and `server_outdated`. The number is bumped
+        only for a change an existing client cannot survive — a field removed or renamed, a type
+        changed, an envelope reshaped. Adding a field is not a bump, and a caller that sends no
+        such header is not checked.
         MARKDOWN;
     }
 

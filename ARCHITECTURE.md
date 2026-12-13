@@ -111,6 +111,14 @@ response carries:
 `failing` when the circuit breaker is open or the last sync errored. The UI **always**
 surfaces `stale`/`failing` as an amber/red banner. Stale data is never presented as live.
 
+A shipped phone build can fall behind this backend in a way the web dashboard cannot, so
+every request from the app carries `X-Premier-Contract` and every response carries the number
+this deployment serves (`premier.api.contract`). A build older than
+`premier.api.oldest_supported_client` is refused with 426 before its token is even read; a
+build newer than the server is refused with 409. The number is bumped only for a change an
+existing client cannot survive. The failure this prevents is not a crash — it is an old build
+reading a renamed field, finding nothing, and drawing a dash where a figure belongs.
+
 **Demo mode never silently substitutes for a failed real sync.** `demo` is a deliberate,
 persisted application mode; when the real provider fails, the app shows the failure.
 

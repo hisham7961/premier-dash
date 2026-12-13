@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Http\Middleware\ApiContract;
 use App\Http\Middleware\EnsurePermission;
 use App\Http\Middleware\EnsureTwoFactorConfirmed;
 use App\Http\Middleware\RequirePasswordChange;
@@ -10,6 +11,7 @@ use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetRequestLocale;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\AuthenticationException;
+use Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -32,9 +34,19 @@ return Application::configure(basePath: dirname(__DIR__))
             'two_factor' => EnsureTwoFactorConfirmed::class,
         ]);
 
+        // Ahead of authentication on purpose. A build too old for this server should be told
+        // to update even when its token has also expired — sending it to a sign-in screen
+        // would land it back in exactly the same place. Laravel sorts Authenticate near the
+        // front of the priority list, so appending to the group is not enough on its own.
+        $middleware->prependToPriorityList(
+            before: AuthenticatesRequests::class,
+            prepend: ApiContract::class,
+        );
+
         // Locale and company scope are resolved for every API request, before any
         // controller runs, so no endpoint can forget to scope itself.
         $middleware->api(append: [
+            ApiContract::class,
             SetRequestLocale::class,
             ResolveCompanyContext::class,
             RequirePasswordChange::class,

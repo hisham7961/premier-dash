@@ -10,12 +10,15 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
+import 'env.dart';
+
 class ApiException implements Exception {
   ApiException({
     required this.status,
     required this.code,
     required this.message,
     this.errors = const {},
+    this.serverContract,
   });
 
   final int status;
@@ -23,9 +26,17 @@ class ApiException implements Exception {
   final String message;
   final Map<String, List<String>> errors;
 
+  /// Only set on a contract refusal: the number the server said it serves.
+  final int? serverContract;
+
   bool get isUnauthenticated => status == 401;
   bool get isForbidden => status == 403;
   bool get isValidation => status == 422;
+
+  /// This build and the server no longer agree on the shape of a response, in one direction
+  /// or the other. Either way the only honest thing to show is "update", not figures.
+  bool get isContractMismatch => code == 'client_outdated' || code == 'server_outdated';
+  bool get appIsTooOld => code == 'client_outdated';
 
   /// No network at all, as distinct from a server that answered unhappily. The difference
   /// matters on a phone: one is "you are in a lift", the other is "something is wrong".
@@ -38,12 +49,18 @@ class ApiException implements Exception {
 }
 
 typedef Unauthenticated = void Function();
+typedef ContractMismatch = void Function(ApiException error);
+
+/// What this build was compiled against, and what the server last said it serves. The second
+/// is only ever read from a response header, so it is `null` until the first answer arrives.
+const String contractHeader = 'X-Premier-Contract';
 
 class ApiClient {
   ApiClient({
     required this.baseUrl,
     required this.readToken,
     this.onUnauthenticated,
+    this.onContractMismatch,
     http.Client? inner,
   }) : _http = inner ?? http.Client();
 
@@ -51,7 +68,12 @@ class ApiClient {
   final String baseUrl;
   final Future<String?> Function() readToken;
   final Unauthenticated? onUnauthenticated;
+  final ContractMismatch? onContractMismatch;
   final http.Client _http;
+
+  /// The contract the server reported on its last answer. Shown in Settings next to the
+  /// build's own number, so a mismatch can be read off the screen rather than guessed at.
+  int? serverContract;
 
   static const _timeout = Duration(seconds: 25);
 
@@ -94,6 +116,14 @@ class ApiClient {
   }) async {
     final response = await _raw(method, path, query: query, body: body);
 
+    if (response.statusCode == 426 || response.statusCode == 409) {
+      final failure = _failure(response);
+      if (failure.isContractMismatch) {
+        onContractMismatch?.call(failure);
+        throw failure;
+      }
+      throw failure;
+    }
     if (response.statusCode == 401) {
       onUnauthenticated?.call();
       throw _failure(response);
@@ -116,7 +146,8 @@ class ApiClient {
 
     final request = http.Request(method, uri)
       ..headers['Accept'] = 'application/json'
-      ..headers['X-Requested-With'] = 'PremierDashboard';
+      ..headers['X-Requested-With'] = 'PremierDashboard'
+      ..headers[contractHeader] = '${Env.contract}';
     if (token != null && token.isNotEmpty) request.headers['Authorization'] = 'Bearer $token';
     if (body != null) {
       request.headers['Content-Type'] = 'application/json';
@@ -125,7 +156,10 @@ class ApiClient {
 
     try {
       final streamed = await _http.send(request).timeout(_timeout);
-      return await http.Response.fromStream(streamed);
+      final response = await http.Response.fromStream(streamed);
+      final reported = int.tryParse(response.headers[contractHeader.toLowerCase()] ?? '');
+      if (reported != null) serverContract = reported;
+      return response;
     } on TimeoutException {
       throw ApiException(status: 0, code: 'timeout', message: 'timeout');
     } catch (_) {
@@ -166,11 +200,14 @@ class ApiClient {
       });
     }
 
+    final contract = payload['contract'];
+
     return ApiException(
       status: response.statusCode,
       code: '${payload['error'] ?? payload['code'] ?? 'http_${response.statusCode}'}',
       message: '${payload['message'] ?? payload['error'] ?? 'HTTP ${response.statusCode}'}',
       errors: errors,
+      serverContract: contract is Map ? int.tryParse('${contract['server']}') : null,
     );
   }
 

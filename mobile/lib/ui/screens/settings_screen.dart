@@ -208,6 +208,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   const SizedBox(height: 12),
                   _Line(label: strings('settings.server'), value: widget.auth.serverBase ?? '—'),
                   _Line(label: strings('settings.build'), value: Env.buildFlavour),
+                  // Both contract numbers, so a mismatch can be read off the screen rather
+                  // than diagnosed. They agree in every healthy install.
+                  _Line(
+                    label: strings('settings.contract'),
+                    value: strings('update.versions', {
+                      'app': Env.contract,
+                      'server': widget.auth.api.serverContract ?? '—',
+                    }),
+                  ),
                   _Line(label: 'Timezone', value: Formats.businessZone),
                 ],
               ),

@@ -250,6 +250,16 @@ const Map<String, String> _en = {
       'The phone cannot reach the server. The figures below, if any, are the last ones loaded.',
   'state.forbidden': 'Not permitted',
   'state.forbiddenBody': 'Your account does not have access to this.',
+  'settings.contract': 'API contract',
+  'update.appTitle': 'Update required',
+  'update.appBody':
+      'This version of the app is older than the server and would show figures incorrectly. '
+      'Install the current build to carry on.',
+  'update.serverTitle': 'Server is behind',
+  'update.serverBody':
+      'This app is newer than the server it is pointed at. The server needs updating before '
+      'the figures here can be trusted.',
+  'update.versions': 'App {app} · Server {server}',
 };
 
 const Map<String, String> _ar = {
@@ -455,4 +465,13 @@ const Map<String, String> _ar = {
       'لا يستطيع الجهاز الوصول إلى الخادم. ما يظهر أدناه، إن وُجد، هو آخر ما حُمّل.',
   'state.forbidden': 'غير مسموح',
   'state.forbiddenBody': 'حسابك لا يملك صلاحية الوصول إلى هذا.',
+  'settings.contract': 'عقد الواجهة',
+  'update.appTitle': 'مطلوب تحديث',
+  'update.appBody':
+      'هذه النسخة من التطبيق أقدم من الخادم وستعرض الأرقام بشكل غير صحيح. '
+      'ثبّت النسخة الحالية للمتابعة.',
+  'update.serverTitle': 'الخادم أقدم من التطبيق',
+  'update.serverBody':
+      'هذا التطبيق أحدث من الخادم المتصل به. يجب تحديث الخادم قبل الاعتماد على الأرقام هنا.',
+  'update.versions': 'التطبيق {app} · الخادم {server}',
 };

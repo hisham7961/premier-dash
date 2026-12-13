@@ -16,6 +16,25 @@ return [
 
     'default_reporting_currency' => env('PREMIER_DEFAULT_REPORTING_CURRENCY', 'KWD'),
 
+    /*
+    |--------------------------------------------------------------------------
+    | API contract
+    |--------------------------------------------------------------------------
+    |
+    | A single integer that a shipped mobile build and this backend agree on. Bump
+    | `contract` only for a change an existing client cannot survive — a field removed or
+    | renamed, a type changed, an envelope reshaped. Adding a field is not a bump.
+    |
+    | Raise `oldest_supported_client` only when a build older than it would now be served
+    | something it would misread. Every build between the two is served normally.
+    |
+    | The matching constant in the app is `Env.contract` (mobile/lib/core/env.dart).
+    */
+    'api' => [
+        'contract' => 1,
+        'oldest_supported_client' => 1,
+    ],
+
     'supported_locales' => array_values(array_filter(array_map(
         'trim',
         explode(',', (string) env('APP_SUPPORTED_LOCALES', 'ar,en'))
