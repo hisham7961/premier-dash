@@ -129,6 +129,11 @@ return [
         'suppress_during_initial_sync' => true,
         // Events older than this are never notified about, even on first sight.
         'max_event_age_hours' => 48,
+        // The most rows one detector reads in a pass. A ten-minute window normally holds a
+        // handful, so this only applies after an outage or a bulk re-sync — and a pass that
+        // reaches it says so in its result and in the log, because the window moves on
+        // whether or not everything in it was read.
+        'detector_row_limit' => (int) env('PREMIER_DETECTOR_ROW_LIMIT', 200),
         'default_quiet_hours' => ['start' => '22:00', 'end' => '07:00'],
         // How much notice to give on an expiring lot when no threshold rule covers it.
         // Matches the schema default on inventory_thresholds.expiry_warning_days, so a

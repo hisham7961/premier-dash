@@ -450,6 +450,40 @@ final class DetectorTest extends TestCase
     /**
      * @param  array<string, mixed>|null  $context
      */
+    #[Test]
+    public function a_detector_that_could_not_read_everything_says_so(): void
+    {
+        // A ten-minute window normally holds a handful of events, so the limit only applies
+        // after an outage or a bulk re-sync — which is when being quiet about it is worst.
+        // The window moves on either way, so what was left unread is never offered again.
+        config(['premier.notifications.detector_row_limit' => 3]);
+
+        foreach (range(1, 5) as $ignored) {
+            $this->auditEntry('auth.locked_out');
+        }
+
+        $detector = new SecurityEventDetector;
+        $candidates = iterator_to_array($detector->detect($this->window()));
+
+        self::assertCount(3, $candidates);
+        self::assertTrue($detector->truncated());
+    }
+
+    #[Test]
+    public function a_detector_that_read_its_whole_window_reports_no_truncation(): void
+    {
+        config(['premier.notifications.detector_row_limit' => 3]);
+
+        $this->auditEntry('auth.locked_out');
+        $this->auditEntry('auth.2fa_disabled');
+
+        $detector = new SecurityEventDetector;
+        $candidates = iterator_to_array($detector->detect($this->window()));
+
+        self::assertCount(2, $candidates);
+        self::assertFalse($detector->truncated());
+    }
+
     private function auditEntry(string $action, ?array $context = null): void
     {
         AuditLog::query()->create([

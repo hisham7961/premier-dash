@@ -22,7 +22,7 @@ use Carbon\CarbonImmutable;
  * currency, and to say when the order was placed so the rate used for any comparison is the
  * rate of that day.
  */
-final class LargeOrderDetector implements Detector
+final class LargeOrderDetector implements Detector, ReportsTruncation
 {
     use MoneyPhrase;
     use ReadsTheMirror;
@@ -34,13 +34,17 @@ final class LargeOrderDetector implements Detector
 
     public function detect(DetectionWindow $window): iterable
     {
-        $orders = SalesOrder::query()
-            ->withoutGlobalScope(CompanyScope::class)
-            ->whereIn('state', ['sale', 'done'])
-            ->where('synced_at', '>=', $window->appearedSince())
-            ->orderByDesc('amount_total')
-            ->limit(200)
-            ->get();
+        // Largest first, because the per-person amount threshold is applied downstream:
+        // if the limit has to drop anything, the ones it drops are the least likely to have
+        // passed a threshold anyway. atMost() records that it dropped them.
+        $orders = $this->atMost(
+            SalesOrder::query()
+                ->withoutGlobalScope(CompanyScope::class)
+                ->whereIn('state', ['sale', 'done'])
+                ->where('synced_at', '>=', $window->appearedSince())
+                ->orderByDesc('amount_total'),
+            $this->readLimit(),
+        );
 
         foreach ($orders as $order) {
             $amount = (string) $order->amount_total;

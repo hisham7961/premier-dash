@@ -45,20 +45,22 @@ class NotificationsEvaluate extends Command
             $this->line('half-filled mirror would be both noisy and wrong.');
         }
 
-        $this->line('Window since: '.($summary['since'] ?? 'the beginning (first run)'));
-
         $rows = [];
 
         foreach ($summary['detectors'] as $class => $result) {
             $rows[] = [
                 class_basename($class),
+                // Each type keeps its own watermark, so each has its own window: the ten
+                // minute schedule and the morning one must not move each other on.
+                $summary['since'][$result['type']] ?? 'the beginning (first run)',
                 (string) $result['candidates'],
+                ($result['truncated'] ?? false) ? 'read only '.$result['candidates'].', more waiting' : '',
                 $result['error'] ?? '',
             ];
         }
 
         if ($rows !== []) {
-            $this->table(['Detector', 'Found', 'Error'], $rows);
+            $this->table(['Detector', 'Window since', 'Found', 'Truncated', 'Error'], $rows);
         }
 
         foreach ($summary['outcomes'] as $outcome => $count) {

@@ -7,6 +7,9 @@ namespace App\Domain\Notifications\Detectors;
 use App\Models\Company;
 use Carbon\CarbonImmutable;
 use DateTimeInterface;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Log;
 
 /**
  * The small things every detector needs when reading across the whole mirror.
@@ -19,6 +22,53 @@ use DateTimeInterface;
  */
 trait ReadsTheMirror
 {
+    /** Whether the last read hit its row limit. See ReportsTruncation. */
+    private bool $wasTruncated = false;
+
+    public function truncated(): bool
+    {
+        return $this->wasTruncated;
+    }
+
+    /**
+     * Read at most $limit rows, and remember whether there were more.
+     *
+     * One row over the limit is fetched to find out, which costs nothing and saves a second
+     * COUNT query. A detector's window moves on whether or not it read everything in it, so
+     * dropping the rest silently turns a flood into a gap nobody can see.
+     *
+     * @template TModel of \Illuminate\Database\Eloquent\Model
+     *
+     * @param  Builder<TModel>  $query
+     * @return Collection<int, TModel>
+     */
+    protected function atMost(Builder $query, int $limit): Collection
+    {
+        $this->wasTruncated = false;
+
+        $rows = $query->limit($limit + 1)->get();
+
+        if ($rows->count() <= $limit) {
+            return $rows;
+        }
+
+        $this->wasTruncated = true;
+
+        Log::warning('notifications.detector_truncated', [
+            'detector' => static::class,
+            'type' => $this->type(),
+            'limit' => $limit,
+        ]);
+
+        return $rows->take($limit);
+    }
+
+    /** The most rows one detector will read in a single pass. */
+    protected function readLimit(): int
+    {
+        return max(1, (int) config('premier.notifications.detector_row_limit', 200));
+    }
+
     /**
      * @return list<int>
      */

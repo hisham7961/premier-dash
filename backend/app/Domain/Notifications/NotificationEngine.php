@@ -6,6 +6,7 @@ namespace App\Domain\Notifications;
 
 use App\Domain\Access\CompanyContext;
 use App\Domain\Notifications\Detectors\Detector;
+use App\Domain\Notifications\Detectors\ReportsTruncation;
 use App\Models\AppSetting;
 use App\Models\OdooConnection;
 use Carbon\CarbonImmutable;
@@ -19,9 +20,18 @@ use Throwable;
  * reasoning as the sync checkpoint. A record that lands while a detector is halfway through
  * its table must fall inside the next window, or it is never seen by either run.
  *
+ * Each notification type keeps its OWN watermark. There are two schedules — one every ten
+ * minutes for the business alerts, one each morning for the digests — and with a single
+ * shared watermark the morning pass advanced it past the ten-minute pass's unread window, so
+ * everything that happened in the ten minutes before 07:10 was seen by neither. A per-type
+ * watermark also means the morning digests are not handed a ten-minute window by whichever
+ * pass happened to run last.
+ *
  * A detector that throws does not stop the pass. One broken query about expiring lots must
  * not take the sync-failure alert down with it, since that is the one that says the figures
- * have stopped being true.
+ * have stopped being true. Its watermark is left where it was, so the window it failed on is
+ * offered to the next run rather than skipped: advancing past a window nobody examined is
+ * how an alert goes missing for good.
  */
 final class NotificationEngine
 {
@@ -60,11 +70,6 @@ final class NotificationEngine
     public function run(?array $onlyTypes = null, bool $dryRun = false): array
     {
         $startedAt = CarbonImmutable::now();
-        $window = new DetectionWindow(
-            since: $this->watermark(),
-            now: $startedAt,
-            isFirstRun: $this->watermark() === null,
-        );
 
         // Not a return. While the mirror is half-filled the business alerts wait, but the
         // alerts about the platform itself are exactly what the owner needs to hear then —
@@ -87,24 +92,38 @@ final class NotificationEngine
         // only ever meant for one detector's loop.
         $companies = app(CompanyContext::class);
 
+        $since = [];
+
         try {
             foreach ($this->detectors as $detector) {
                 if ($onlyTypes !== null && ! in_array($detector->type(), $onlyTypes, true)) {
                     continue;
                 }
 
-                $perDetector[$detector::class] = $this->runDetector($detector, $window, $dryRun);
+                $type = $detector->type();
+                $watermark = $this->watermark($type);
+                $since[$type] = $watermark?->toIso8601String();
+
+                $window = new DetectionWindow(
+                    since: $watermark,
+                    now: $startedAt,
+                    isFirstRun: $watermark === null,
+                );
+
+                $outcome = $this->runDetector($detector, $window, $dryRun);
+                $perDetector[$detector::class] = ['type' => $type] + $outcome;
+
+                // Only a detector that finished has examined its window.
+                if (! $dryRun && ! array_key_exists('error', $outcome)) {
+                    $this->setWatermark($type, $startedAt);
+                }
             }
         } finally {
             $companies->resolve(null);
         }
 
-        if (! $dryRun) {
-            $this->setWatermark($startedAt);
-        }
-
         return [
-            'since' => $window->since?->toIso8601String(),
+            'since' => $since,
             'started_at' => $startedAt->toIso8601String(),
             'waiting_for_initial_sync' => $waiting,
             'detectors' => $perDetector,
@@ -114,7 +133,7 @@ final class NotificationEngine
     }
 
     /**
-     * @return array{candidates: int, error?: string}
+     * @return array{candidates: int, truncated?: bool, error?: string}
      */
     private function runDetector(Detector $detector, DetectionWindow $window, bool $dryRun): array
     {
@@ -127,6 +146,12 @@ final class NotificationEngine
                 if (! $dryRun) {
                     $this->dispatcher->dispatch($candidate, $window);
                 }
+            }
+
+            if ($detector instanceof ReportsTruncation && $detector->truncated()) {
+                // The window held more than the detector would read. Visible here rather
+                // than only in the log, because what was dropped is never offered again.
+                return ['candidates' => $candidates, 'truncated' => true];
             }
         } catch (Throwable $e) {
             Log::error('notifications.detector_failed', [
@@ -171,9 +196,26 @@ final class NotificationEngine
             ->exists();
     }
 
-    private function watermark(): ?CarbonImmutable
+    /**
+     * Where this type was last looked at.
+     *
+     * Falls back to the single watermark the engine kept before each type had its own, so
+     * upgrading does not read as a first run and re-offer two days of history to every
+     * detector at once.
+     */
+    private function watermark(string $type): ?CarbonImmutable
     {
-        $value = AppSetting::get(self::WATERMARK);
+        return $this->readTime(self::WATERMARK.'.'.$type) ?? $this->readTime(self::WATERMARK);
+    }
+
+    private function setWatermark(string $type, CarbonImmutable $at): void
+    {
+        AppSetting::set(self::WATERMARK.'.'.$type, $at->toIso8601String(), 'notifications');
+    }
+
+    private function readTime(string $key): ?CarbonImmutable
+    {
+        $value = AppSetting::get($key);
 
         if (! is_string($value) || $value === '') {
             return null;
@@ -184,10 +226,5 @@ final class NotificationEngine
         } catch (Throwable) {
             return null;
         }
-    }
-
-    private function setWatermark(CarbonImmutable $at): void
-    {
-        AppSetting::set(self::WATERMARK, $at->toIso8601String(), 'notifications');
     }
 }

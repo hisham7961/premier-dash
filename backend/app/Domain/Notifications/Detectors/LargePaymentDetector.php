@@ -18,7 +18,7 @@ use Carbon\CarbonImmutable;
  * of the owner's own accounts is not income, and alerting on it would be counting the same
  * money twice — once as a receipt and once as whatever it already was.
  */
-final class LargePaymentDetector implements Detector
+final class LargePaymentDetector implements Detector, ReportsTruncation
 {
     use MoneyPhrase;
     use ReadsTheMirror;
@@ -30,15 +30,19 @@ final class LargePaymentDetector implements Detector
 
     public function detect(DetectionWindow $window): iterable
     {
-        $payments = Payment::query()
-            ->withoutGlobalScope(CompanyScope::class)
-            ->where('payment_type', 'inbound')
-            ->where('is_internal_transfer', false)
-            ->whereIn('state', ['paid', 'in_process', 'posted'])
-            ->where('synced_at', '>=', $window->appearedSince())
-            ->orderByDesc('amount')
-            ->limit(200)
-            ->get();
+        // Largest first, for the same reason as the order detector: the per-person amount
+        // threshold comes later, so a dropped small payment would most likely have been
+        // filtered out regardless. atMost() records that anything was dropped.
+        $payments = $this->atMost(
+            Payment::query()
+                ->withoutGlobalScope(CompanyScope::class)
+                ->where('payment_type', 'inbound')
+                ->where('is_internal_transfer', false)
+                ->whereIn('state', ['paid', 'in_process', 'posted'])
+                ->where('synced_at', '>=', $window->appearedSince())
+                ->orderByDesc('amount'),
+            $this->readLimit(),
+        );
 
         foreach ($payments as $payment) {
             $amount = (string) $payment->amount;

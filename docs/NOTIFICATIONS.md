@@ -21,7 +21,7 @@ Four pieces, each with one job:
 | Detector | `app/Domain/Notifications/Detectors/*` | Read the mirror and say what is true. Knows nothing about people. |
 | Candidate | `Candidate.php` | One fact, with the numbers a rule might filter on attached. |
 | Dispatcher | `NotificationDispatcher.php` | Decide who may hear it, apply their rules, write the record. |
-| Engine | `NotificationEngine.php` | Run the detectors, hold the watermark, survive one of them throwing. |
+| Engine | `NotificationEngine.php` | Run the detectors, hold a watermark per type, survive one of them throwing. |
 
 A detector never calls Odoo. By the time an alert is worth raising the data is already in
 the mirror, and a detector that reached out would make alerting depend on a third party
@@ -155,10 +155,20 @@ readable by whoever is holding the phone, and the text passes through Google on 
 every type in both languages, against a row whose body reads
 `KWD 12,500.000 from Gulfline Trading`.
 
-A token the service calls permanently dead (`UNREGISTERED`, `INVALID_ARGUMENT`,
-`SENDER_ID_MISMATCH`) is revoked. Anything else — a 500, a timeout, a 429 — is transient and
-is retried, because discarding a device over a passing failure would stop the owner's alerts
-and nothing would say why.
+A token the service calls permanently dead is revoked: `UNREGISTERED` (404, the app was
+uninstalled or its registration replaced) and `SENDER_ID_MISMATCH` (403, the token belongs to
+another Firebase project). Anything else — a 500, a timeout, a 429 — is transient and is
+retried, because discarding a device over a passing failure would stop the owner's alerts and
+nothing would say why.
+
+`INVALID_ARGUMENT` is **not** treated as a dead token, although Google lists it among the
+token errors. It is the generic 400 for a malformed request: a title that is too long, a data
+value that is not a string, a bad `android` block. Every device gets the same answer to a bad
+payload, so reading it as a verdict on the token revoked every device the owner had, on every
+send, over a defect in this codebase — and left them with no notifications and nothing saying
+why. It is recorded as a non-retryable failure and logged as `notifications.push_rejected`,
+because a retry would send the same bytes. `FcmErrorHandlingTest` pins each code to its
+verdict.
 
 > **Not yet exercised.** `FcmPushTransport` has never performed a real send. There is no
 > Firebase project for this application. The request shape follows Google's published HTTP v1
@@ -204,13 +214,46 @@ discard 143 times.
 
 ### The watermark
 
-`notifications.last_evaluation_started_at`, in `app_settings`. It advances to the moment a
-run *began*, not the moment it ended — the same reasoning as the sync checkpoint. A record
-landing while a detector is halfway through its table has to fall inside the next window, or
-neither run ever sees it.
+`notifications.last_evaluation_started_at.<type>`, in `app_settings` — **one per notification
+type**. It advances to the moment a run *began*, not the moment it ended, the same reasoning
+as the sync checkpoint: a record landing while a detector is halfway through its table has to
+fall inside the next window, or neither run ever sees it.
 
-Deleting the watermark makes the next run a first run: the backlog is suppressed again, and
-the positions are re-announced where their dedupe keys allow it.
+Per type, because there are two schedules. With one shared watermark the 07:10 pass advanced
+it past the ten-minute pass's unread window, so everything that happened in the ten minutes
+before 07:10 was examined by neither — once a day, every day. It also handed the morning
+digests a ten-minute window, because whichever pass ran last had set it.
+
+A type's watermark advances only if its detector finished. A detector that throws keeps its
+window for the next run: advancing past a window nobody examined is how an alert goes missing
+for good, and the pass already reports the failure so the scheduler's monitoring sees it.
+
+The engine falls back to the old single key when a type has no watermark of its own, so an
+upgrade does not read as a first run and re-offer two days of history to every detector at
+once.
+
+Deleting a watermark makes the next run a first run for that type: the backlog is suppressed
+again, and the positions are re-announced where their dedupe keys allow it.
+
+### The row limit
+
+A detector reads at most `premier.notifications.detector_row_limit` rows in a pass, 200 by
+default. A ten-minute window normally holds a handful, so the limit only applies after an
+outage or a bulk re-sync — which is exactly when silence costs most, because the window moves
+on whether or not everything in it was read. A pass that reaches the limit says so in its
+result, in `notifications:evaluate`'s own table, and in the log as
+`notifications.detector_truncated`. The money detectors read largest-first, so what the limit
+drops is what a recipient's amount threshold would most likely have filtered out anyway; the
+security detector reads newest-first and has no such consolation, which is why it reports.
+
+### The Odoo key reminders
+
+`odoo:key-reminders` runs daily at 08:00 Kuwait time and raises `odoo_key_expiring` at 30,
+14, 7 and 1 days, then `odoo_key_expired` once the date passes. It goes through the same
+dispatcher as every other alert, so it queues a push, resolves recipients by
+`admin.manage_odoo`, and obeys the cap, the quiet hours and the dedupe. It used to write
+Notification rows directly, which put the warning in the in-app list and nowhere else: the one
+alert whose whole purpose is to beat a date was the one alert that never pushed.
 
 ---
 

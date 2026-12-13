@@ -6,6 +6,7 @@ namespace App\Domain\Notifications\Push;
 
 use App\Models\DeviceToken;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use RuntimeException;
 use Throwable;
 
@@ -28,14 +29,32 @@ use Throwable;
 final class FcmPushTransport implements PushTransport
 {
     /**
-     * Google's documented terminal errors for a token. Anything else is treated as transient
-     * and left for the queue to retry, because silently discarding a device over a 500 would
-     * mean the owner stops getting alerts and nothing says why.
+     * The errors that are genuinely about the token and nothing else.
+     *
+     * UNREGISTERED (404) means the app was uninstalled or its registration replaced;
+     * SENDER_ID_MISMATCH (403) means the token belongs to a different Firebase project.
+     * Both are terminal for that one device, so its row is revoked rather than retried.
+     *
+     * INVALID_ARGUMENT is deliberately NOT here, although Google lists it among the token
+     * errors. It is the generic 400 for a malformed request: a title that is too long, a
+     * data value that is not a string, a bad android block. Every device gets the same
+     * answer to a bad payload, so treating it as a token verdict revoked every device the
+     * owner had, on every send, over a bug in this codebase — and left them with no
+     * notifications and nothing saying why. A payload this service will not accept is a
+     * failure here, and it is not retryable, because a retry sends the same payload.
+     *
+     * Anything else is transient and left for the queue: silently discarding a device over
+     * a 500 would stop the alerts just as effectively.
      */
     private const DEAD_TOKEN_ERRORS = [
         'UNREGISTERED',
-        'INVALID_ARGUMENT',
         'SENDER_ID_MISMATCH',
+    ];
+
+    /** A request this service rejected outright. Retrying sends the same bytes. */
+    private const BAD_REQUEST_ERRORS = [
+        'INVALID_ARGUMENT',
+        'THIRD_PARTY_AUTH_ERROR',
     ];
 
     public function __construct(
@@ -99,6 +118,21 @@ final class FcmPushTransport implements PushTransport
 
         if (in_array($errorCode, self::DEAD_TOKEN_ERRORS, true)) {
             return PushResult::deadToken($errorCode);
+        }
+
+        if (in_array($errorCode, self::BAD_REQUEST_ERRORS, true)) {
+            // Loud, because this is a defect here rather than anything about the device, and
+            // the symptom — no notifications arriving — looks nothing like its cause.
+            Log::error('notifications.push_rejected', [
+                'transport' => 'fcm',
+                'status' => $response->status(),
+                'error_code' => $errorCode,
+                'device_platform' => $device->platform,
+            ]);
+
+            return PushResult::failed(
+                "FCM rejected the message as invalid ({$errorCode}); this is a payload fault, not a dead device.",
+            );
         }
 
         return PushResult::failed(

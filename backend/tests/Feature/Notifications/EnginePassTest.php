@@ -119,11 +119,77 @@ final class EnginePassTest extends TestCase
         $engine = $this->engine($this->detector(NotificationTypes::LARGE_ORDER, 'order:1:confirmed'));
 
         $first = $engine->run();
-        self::assertNull($first['since'], 'The first pass has no watermark behind it.');
+        self::assertNull(
+            $first['since'][NotificationTypes::LARGE_ORDER],
+            'The first pass has no watermark behind it.',
+        );
 
         $second = $engine->run();
-        self::assertSame($first['started_at'], $second['since']);
+        self::assertSame($first['started_at'], $second['since'][NotificationTypes::LARGE_ORDER]);
         self::assertSame(1, Notification::query()->count());
+    }
+
+    #[Test]
+    public function one_schedule_does_not_move_another_schedules_watermark(): void
+    {
+        // Two schedules share this engine: the business alerts every ten minutes and the
+        // digests each morning. With a single watermark the morning pass advanced it past
+        // the ten-minute pass's unread window, so everything in the ten minutes before 07:10
+        // was examined by neither run.
+        $engine = $this->engine(
+            $this->detector(NotificationTypes::LARGE_ORDER, 'order:1:confirmed'),
+            $this->detector(NotificationTypes::DAILY_SUMMARY, 'summary:2026-06-01'),
+        );
+
+        $frequent = $engine->run([NotificationTypes::LARGE_ORDER]);
+        $morning = $engine->run([NotificationTypes::DAILY_SUMMARY]);
+
+        // A pass reports only the types it ran, so the morning pass says nothing about the
+        // other watermark — it must also not have touched it.
+        self::assertSame([NotificationTypes::DAILY_SUMMARY], array_keys($morning['since']));
+        self::assertNull(
+            $morning['since'][NotificationTypes::DAILY_SUMMARY],
+            'The morning pass had never run, so it looks back at recent history, not at ten minutes.',
+        );
+
+        $next = $engine->run([NotificationTypes::LARGE_ORDER]);
+
+        self::assertSame(
+            $frequent['started_at'],
+            $next['since'][NotificationTypes::LARGE_ORDER],
+            'The morning pass must not have moved this one on.',
+        );
+    }
+
+    #[Test]
+    public function a_detector_that_throws_keeps_its_window_for_the_next_run(): void
+    {
+        $failing = new class implements Detector
+        {
+            public function type(): string
+            {
+                return NotificationTypes::LOW_STOCK;
+            }
+
+            public function detect(DetectionWindow $window): iterable
+            {
+                yield from [];
+
+                throw new \RuntimeException('the stock query broke');
+            }
+        };
+
+        $engine = $this->engine($failing);
+
+        $first = $engine->run();
+        self::assertArrayHasKey('error', $first['detectors'][$failing::class]);
+
+        $second = $engine->run();
+
+        self::assertNull(
+            $second['since'][NotificationTypes::LOW_STOCK],
+            'Advancing past a window nobody examined is how an alert goes missing for good.',
+        );
     }
 
     #[Test]

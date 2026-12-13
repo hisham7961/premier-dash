@@ -21,8 +21,12 @@ use Carbon\CarbonImmutable;
  * Successful ordinary sign-ins are not here. An owner who is told every time they log in
  * stops reading the channel, and that is how a real one gets missed.
  */
-final class SecurityEventDetector implements Detector
+final class SecurityEventDetector implements Detector, ReportsTruncation
 {
+    // For atMost(): this detector reads the audit log rather than the mirror, but the row
+    // limit and the record of having reached it are the same problem.
+    use ReadsTheMirror;
+
     /**
      * The actions worth waking somebody for, and how each should read.
      *
@@ -93,12 +97,16 @@ final class SecurityEventDetector implements Detector
 
     public function detect(DetectionWindow $window): iterable
     {
-        $entries = AuditLog::query()
-            ->whereIn('action', array_keys(self::WATCHED))
-            ->where('created_at', '>=', $window->appearedSince())
-            ->orderByDesc('id')
-            ->limit(200)
-            ->get();
+        // Newest first. Unlike the money detectors there is no threshold to make the
+        // dropped ones the uninteresting ones, so a truncated pass here means security
+        // events went unreported — which is why atMost() says so out loud.
+        $entries = $this->atMost(
+            AuditLog::query()
+                ->whereIn('action', array_keys(self::WATCHED))
+                ->where('created_at', '>=', $window->appearedSince())
+                ->orderByDesc('id'),
+            $this->readLimit(),
+        );
 
         foreach ($entries as $entry) {
             $meta = self::WATCHED[(string) $entry->action];

@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
-use App\Models\Notification;
+use App\Domain\Notifications\Candidate;
+use App\Domain\Notifications\DetectionWindow;
+use App\Domain\Notifications\NotificationDispatcher;
 use App\Models\OdooConnection;
-use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Log;
@@ -20,12 +21,25 @@ use Illuminate\Support\Facades\Log;
  *
  * This command never rotates a key: rotation needs a login to Odoo, and automating it would
  * mean holding credentials that can create keys. The owner does it; the platform reminds.
+ *
+ * The reminders go through the same dispatcher as every other alert. They used to write
+ * Notification rows straight to the table, which meant they reached the in-app list and
+ * nothing else: no push was ever queued for them. The one alert whose whole point is to
+ * arrive before a deadline was the one alert that only showed up if somebody happened to
+ * open the app. Going through the dispatcher also means the recipients are whoever holds
+ * admin.manage_odoo rather than whoever is flagged an owner, and the daily cap, the quiet
+ * hours and the dedupe behave the way they do everywhere else.
  */
 class OdooKeyReminders extends Command
 {
     protected $signature = 'odoo:key-reminders {--dry-run : Report what would be sent without creating notifications}';
 
     protected $description = 'Notify the owner before the Odoo API key expires';
+
+    public function __construct(private readonly NotificationDispatcher $dispatcher)
+    {
+        parent::__construct();
+    }
 
     public function handle(): int
     {
@@ -98,6 +112,8 @@ class OdooKeyReminders extends Command
      * One notification per recipient per logical event: the dedupe key carries the expiry
      * date, so a reinstalled key with a new date starts a fresh reminder series while a
      * repeated daily run does not nag.
+     *
+     * Returns how many notifications the dispatcher actually created.
      */
     private function raise(
         OdooConnection $connection,
@@ -109,67 +125,54 @@ class OdooKeyReminders extends Command
         string $bodyAr,
         string $dedupeSuffix,
     ): int {
-        $recipients = User::query()
-            ->whereNull('deleted_at')
-            ->where(function ($q) {
-                $q->where('is_owner', true)
-                    ->orWhereHas('role', fn ($r) => $r->where('key', 'owner'));
-            })
-            ->get();
+        $candidate = new Candidate(
+            type: $type,
+            companyId: null,
+            dedupeKey: "odoo_key:{$connection->id}:{$dedupeSuffix}",
+            severity: $severity,
+            title: $title,
+            titleAr: $titleAr,
+            body: $body,
+            bodyAr: $bodyAr,
+            // No key material here — only the last four characters, which are already stored
+            // in readable form so the owner can identify the key.
+            data: [
+                'connection_id' => $connection->id,
+                'last_four' => $connection->api_key_last_four,
+                'expires_at' => $connection->api_key_expires_at?->toDateString(),
+            ],
+            deepLink: '/admin/odoo',
+            // A date on the calendar, not something that happened at a moment: it must not
+            // be held back as "old news" or as part of a first-run backlog.
+            ageExempt: true,
+            announceOnFirstRun: true,
+        );
 
-        if ($recipients->isEmpty()) {
-            $this->warn('No owner account exists yet, so there is nobody to notify.');
+        $before = $this->dispatcher->outcomes()['created'];
+
+        if ($this->option('dry-run')) {
+            $this->line("[dry-run] {$title}");
 
             return 0;
         }
 
-        if ($this->option('dry-run')) {
-            $this->line("[dry-run] {$title} → {$recipients->count()} recipient(s)");
+        $this->dispatcher->dispatch(
+            $candidate,
+            new DetectionWindow(since: null, now: CarbonImmutable::now(), isFirstRun: false),
+        );
 
-            return $recipients->count();
-        }
+        $created = $this->dispatcher->outcomes()['created'] - $before;
 
-        $count = 0;
-
-        foreach ($recipients as $user) {
-            $notification = Notification::firstOrCreate(
-                [
-                    'user_id' => $user->id,
-                    'dedupe_key' => "odoo_key:{$connection->id}:{$dedupeSuffix}",
-                ],
-                [
-                    'type' => $type,
-                    'severity' => $severity,
-                    'title' => $title,
-                    'title_ar' => $titleAr,
-                    'body' => $body,
-                    'body_ar' => $bodyAr,
-                    // No key material here — only the last four characters, which are
-                    // already stored in readable form so the owner can identify the key.
-                    'data' => [
-                        'connection_id' => $connection->id,
-                        'last_four' => $connection->api_key_last_four,
-                        'expires_at' => $connection->api_key_expires_at?->toDateString(),
-                    ],
-                    'deep_link' => '/admin/odoo',
-                ],
-            );
-
-            if ($notification->wasRecentlyCreated) {
-                $count++;
-            }
-        }
-
-        if ($count > 0) {
+        if ($created > 0) {
             $connection->forceFill(['api_key_reminder_sent_at' => CarbonImmutable::now()])->save();
 
             Log::channel('security')->notice('odoo.key_reminder', [
                 'connection_id' => $connection->id,
                 'type' => $type,
-                'recipients' => $count,
+                'recipients' => $created,
             ]);
         }
 
-        return $count;
+        return $created;
     }
 }
