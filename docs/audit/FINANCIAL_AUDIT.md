@@ -57,11 +57,15 @@ the worst possible failure shape: right in the test fixture, wrong in production
 
 ### A note on the environment
 
-This PHP has **neither `bcmath` nor `gmp`**. `brick/math` falls back to its pure-PHP
-calculator, which is correct but slower. That is visible in the performance numbers —
+**This container's** PHP has neither `bcmath` nor `gmp`, so `brick/math` falls back to its
+pure-PHP calculator — correct, but slower. That is visible in the performance numbers:
 `DATABASE_PERFORMANCE_AUDIT.md` shows the uncached dashboard spending roughly 200 ms in PHP
-against 92 ms in SQL, and decimal aggregation is most of that 200 ms. Installing `bcmath` or
-`gmp` on the deployment host would shrink it. **Correctness does not depend on it.**
+against 92 ms in SQL, and decimal aggregation is most of that 200 ms.
+
+The **deployment image already installs it** — `infrastructure/Dockerfile` runs
+`docker-php-ext-install pdo_pgsql bcmath intl opcache pcntl zip` — so the production figures
+should be better than the ones measured here, not worse. **Correctness does not depend on
+either extension.**
 
 ---
 

@@ -107,9 +107,14 @@ Query counts, cache flushed, measured separately:
 PHP without `bcmath` or `gmp`, so `brick/math` falls back to its pure-PHP calculator.
 
 That is a deliberate trade and the right one: the brief forbids floating-point arithmetic for
-money, and exact decimal arithmetic costs what it costs. Installing `bcmath` or `gmp` on the
-deployment host would shrink the 200 ms substantially, at no cost to correctness. Worth doing;
-not required.
+money, and exact decimal arithmetic costs what it costs.
+
+**The deployment image already fixes most of it.** `infrastructure/Dockerfile` runs
+`docker-php-ext-install pdo_pgsql bcmath intl opcache pcntl zip`, so a deployed instance gets
+`bcmath` and OPcache, neither of which this container has. The 290 ms cold dashboard measured
+here should be meaningfully faster in production — which is a pleasant direction for a
+measurement to be wrong in, and still a reason not to quote these numbers as production
+figures.
 
 57 queries for the dashboard is high in absolute terms but is **not** an N+1: it is one query
 per metric per company per period, with no query inside a loop over rows. The lists at 3

@@ -45,9 +45,9 @@ read as if one had.
 |---|---|---|---|---|---|
 | **P0** | 9 | 0 | 0 | 0 | **9** |
 | **P1** | 34 | 0 | 1 | 0 | **35** |
-| **P2** | 1 | 10 | 0 | 2 | **13** |
-| **P3** | 0 | 8 | 0 | 1 | **9** |
-| | **44** | **18** | **1** | **3** | **66** |
+| **P2** | 1 | 9 | 0 | 3 | **13** |
+| **P3** | 0 | 6 | 0 | 3 | **9** |
+| | **44** | **15** | **1** | **6** | **66** |
 
 Plus **8 owner-side prerequisites** (`OWN-01`…`OWN-08`) that nothing in this repository can
 close. They are at the end of this file, and they are the reason the board decision is not
@@ -60,8 +60,13 @@ defects the phone screenshots showed, `MOB-02` the six the detail screens showed
 counted once each here and itemised in `MOBILE_UI_UX_AUDIT.md`.
 
 **Withdrawn** means a cycle-1 review raised it and a re-check against the current code found
-it was not true. Three were withdrawn; they are named in the open-findings section rather than
-deleted, so the arithmetic above can be audited.
+it was not true. **Six were withdrawn** — three about the Odoo client and the headers, three
+about the notification engine — and all six are named, in the open-findings section and in
+`QA_REPORT.md` §5, rather than deleted, so the arithmetic above can be audited.
+
+That is the uncomfortable number in this table. Six findings were carried into this cycle on
+the strength of an earlier review's summary, and none survived contact with the code. It is
+the reason every citation in these reports was re-run rather than recalled.
 
 ---
 
@@ -983,13 +988,25 @@ here rather than silently left.
 
 **A note on this list.** The lower-severity findings raised by the role reviews in cycle 1
 were **re-checked against the current code while this report was written**, because a cycle of
-fixes had moved underneath them. Several did not survive that check: the circuit breaker a
-review called missing is implemented and wired (`app/Domain/Odoo/CircuitBreaker.php`,
-bound in `OdooServiceProvider`), the security headers a review called untested are asserted by
-four tests in `tests/Feature/Access/HardeningTest.php`, and device naming a review called
-absent is supported (`device_name`, `DeviceController`). Those findings are **withdrawn**, and
-are named here rather than quietly dropped. What follows is only what was verified to be true
-of the code as it stands at `4550a35`.
+fixes had moved underneath them. Six did not survive it.
+
+**Withdrawn — about the Odoo client, the headers and device management:**
+
+| Claimed | Actually |
+|---|---|
+| No circuit breaker around a failing Odoo connection | `app/Domain/Odoo/CircuitBreaker.php` implements closed / open / half-open with state in Redis, bound in `OdooServiceProvider` and injected into `OdooClient` |
+| Security headers are set in nginx and not asserted by a test | Four tests in `tests/Feature/Access/HardeningTest.php` assert them on page and API responses, including that HSTS is not set over plain HTTP |
+| Device management lists devices but cannot name them | `device_name` is accepted, stored and returned by `Auth/DeviceController` |
+
+**Withdrawn — about the notification engine** (detail in `QA_REPORT.md` §5):
+
+| Claimed | Actually |
+|---|---|
+| A quiet-hours window crossing midnight is not expressible | `EffectiveRule::isQuietAt()` handles it; the default is 22:00–07:00 |
+| The daily cap is per detector, not per recipient | Keyed `"{user}:{type}"`, seeded at the user's own start of day |
+| A dispatch failure is retried like a first attempt | `tries = 3`, `backoff = [30, 300]`, retryable distinguished from a dead token |
+
+What follows is only what was verified to be true of the code as it stands at `831c8e7`.
 
 ---
 
@@ -1210,9 +1227,6 @@ file nobody has executed.
 
 | ID | Severity | One line | Report |
 |---|---|---|---|
-| NTF-05 | P2 | A quiet-hours window that crosses midnight is not expressible | `QA_REPORT.md` |
-| NTF-06 | P3 | The daily cap is per detector, not per recipient | `QA_REPORT.md` |
-| NTF-07 | P3 | A dispatch failure is retried on the same schedule as a first attempt | `QA_REPORT.md` |
 | DB-11 | P3 | Four indexes exist that no current query plan uses | `DATABASE_PERFORMANCE_AUDIT.md` |
 | DB-12 | P3 | `removed_at` is indexed per table and never composite with `company_id` | `DATABASE_PERFORMANCE_AUDIT.md` |
 | UI-12 | P3 | The sidebar ends mid-page in a full-page screenshot (`100vh`, sticky) | `WEB_UI_UX_AUDIT.md` |
