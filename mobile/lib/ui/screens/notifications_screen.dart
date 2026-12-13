@@ -90,12 +90,12 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                             ),
                           Expanded(
                             child: Text(
-                              '${row['title'] ?? row['type']}',
+                              _say(row, 'title', strings) ?? '${row['type']}',
                               style: Theme.of(context).textTheme.titleMedium,
                             ),
                           ),
                           StatusChip(
-                            severity,
+                            strings('notifications.severity.$severity'),
                             // The API's own vocabulary: info, success, warning, danger.
                             // 'critical' was never one of them, so a danger alert used to
                             // arrive wearing the colour of a notice.
@@ -108,9 +108,9 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                           ),
                         ],
                       ),
-                      if (row['body'] != null) ...[
+                      if (_say(row, 'body', strings) case final String body) ...[
                         const SizedBox(height: 6),
-                        Text('${row['body']}', style: Theme.of(context).textTheme.bodyMedium),
+                        Text(body, style: Theme.of(context).textTheme.bodyMedium),
                       ],
                       // An alert whose amount filter could not be applied — no exchange rate
                       // for that day — says so on its own face. It was sent rather than
@@ -149,6 +149,19 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         },
       ),
     );
+  }
+
+  /// A notification's text in the language on screen.
+  ///
+  /// The server writes every alert in both languages and answers in the one the request
+  /// asks for; reading the pair directly means a payload fetched before the reader
+  /// switched language still shows the right words.
+  static String? _say(Map<String, dynamic> row, String field, Strings strings) {
+    final value = strings.isArabic
+        ? (row['${field}_ar'] ?? row[field])
+        : (row['${field}_en'] ?? row[field]);
+    final text = value?.toString();
+    return text == null || text.isEmpty ? null : text;
   }
 
   /// The note a notification carries when its amount filter could not be applied.

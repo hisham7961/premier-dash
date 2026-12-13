@@ -21,6 +21,12 @@ const { data, state, load, blocked } = useResource(() => records.invoice(route.p
 const invoice = computed(() => data.value?.data ?? null);
 const items = computed(() => invoice.value?.items ?? []);
 
+// Every line of one document is priced in the document's own currency, so the heading
+// carries it once instead of each cell repeating it.
+const inCurrency = (label) => (invoice.value?.currency
+    ? t('app.inCurrency', { label, currency: invoice.value.currency })
+    : label);
+
 const PAYMENT_TONES = {
     paid: 'positive',
     partial: 'warning',
@@ -32,8 +38,8 @@ const PAYMENT_TONES = {
 const columns = computed(() => [
     { key: 'description', label: t('orders.product') },
     { key: 'quantity', label: t('orders.quantity'), align: 'end', numeric: true },
-    { key: 'unit_price', label: t('orders.unitPrice'), align: 'end', numeric: true },
-    { key: 'subtotal', label: t('orders.subtotal'), align: 'end', numeric: true },
+    { key: 'unit_price', label: inCurrency(t('orders.unitPrice')), align: 'end', numeric: true },
+    { key: 'subtotal', label: inCurrency(t('orders.subtotal')), align: 'end', numeric: true },
 ]);
 
 /* The two currencies only need calling out when they actually differ. */

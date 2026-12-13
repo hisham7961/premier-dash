@@ -1,95 +1,81 @@
 {
     "data": [
         {
-            "id": 353,
-            "lot": "LOT-749778",
+            "id": 440,
+            "lot": "LOT-464328",
             "company_id": 1,
             "product": {
-                "id": 5649,
-                "name": "Vitalis BP Monitor Adult",
-                "sku": "VTL-0110"
+                "id": 5801,
+                "name": "NordMed Multivitamin Medium",
+                "sku": "NRD-0115"
             },
-            "quantity": "818.000000",
-            "expiry_date": "2026-12-02",
-            "days_remaining": -10,
-            "removal_date": "2026-11-17"
+            "quantity": "557.000000",
+            "expiry_date": "2026-11-18",
+            "days_remaining": -24,
+            "removal_date": "2026-11-03"
         },
         {
-            "id": 360,
-            "lot": "LOT-165874",
+            "id": 432,
+            "lot": "LOT-920955",
             "company_id": 1,
             "product": {
-                "id": 5654,
-                "name": "Crescent Vitamin D3 250ml",
-                "sku": "CRS-0141"
+                "id": 5791,
+                "name": "Medora Gauze Roll Paediatric",
+                "sku": "MDR-0152"
             },
-            "quantity": "1289.000000",
-            "expiry_date": "2026-12-06",
-            "days_remaining": -6,
-            "removal_date": "2026-11-21"
+            "quantity": "1473.000000",
+            "expiry_date": "2026-12-01",
+            "days_remaining": -11,
+            "removal_date": "2026-11-16"
         },
         {
-            "id": 387,
-            "lot": "LOT-896787",
+            "id": 434,
+            "lot": "LOT-706232",
             "company_id": 2,
             "product": {
-                "id": 5652,
-                "name": "Orion Saline Spray Medium",
-                "sku": "ORN-0182"
+                "id": 5751,
+                "name": "Crescent Omega-3 50ct",
+                "sku": "CRS-0137"
             },
-            "quantity": "585.000000",
-            "expiry_date": "2026-12-08",
-            "days_remaining": -4,
-            "removal_date": "2026-11-23"
+            "quantity": "618.000000",
+            "expiry_date": "2026-12-10",
+            "days_remaining": -2,
+            "removal_date": "2026-11-25"
         },
         {
-            "id": 354,
-            "lot": "LOT-411331",
+            "id": 427,
+            "lot": "LOT-715668",
             "company_id": 1,
             "product": {
-                "id": 5713,
-                "name": "NordMed Omega-3 50ct",
-                "sku": "NRD-0127"
+                "id": 5779,
+                "name": "Medora Gauze Roll 30 Sachets",
+                "sku": "MDR-0148"
             },
-            "quantity": "337.000000",
-            "expiry_date": "2026-12-09",
-            "days_remaining": -3,
-            "removal_date": "2026-11-24"
+            "quantity": "1794.000000",
+            "expiry_date": "2026-12-12",
+            "days_remaining": 0,
+            "removal_date": "2026-11-27"
         },
         {
-            "id": 351,
-            "lot": "LOT-421345",
+            "id": 431,
+            "lot": "LOT-613609",
             "company_id": 1,
             "product": {
-                "id": 5664,
-                "name": "Vitalis Multivitamin Adult",
-                "sku": "VTL-0108"
+                "id": 5723,
+                "name": "Orion Omega-3 Medium",
+                "sku": "ORN-0188"
             },
-            "quantity": "946.000000",
-            "expiry_date": "2026-12-19",
-            "days_remaining": 6,
-            "removal_date": "2026-12-04"
+            "quantity": "353.000000",
+            "expiry_date": "2026-12-14",
+            "days_remaining": 1,
+            "removal_date": "2026-11-29"
         },
         {
-            "id": 356,
-            "lot": "LOT-279713",
-            "company_id": 2,
-            "product": {
-                "id": 5688,
-                "name": "Zenith Electrolyte Mix 500ml",
-                "sku": "ZNT-0165"
-            },
-            "quantity": "1637.000000",
-            "expiry_date": "2026-12-21",
-            "days_remaining": 8,
-            "removal_date": "2026-12-06"
-        },
-        {
-            "id": 362,
+            "id": 412,
             "lot": "LOT-833499",
             "company_id": 2,
             "product": {
-                "id": 5704,
+                "id": 5794,
                 "name": "Vitalis Surgical Mask 100ct",
                 "sku": "VTL-0102"
             },
@@ -99,25 +85,25 @@
             "removal_date": "2026-12-12"
         },
         {
-            "id": 366,
-            "lot": "LOT-283877",
+            "id": 404,
+            "lot": "LOT-598374",
             "company_id": 1,
             "product": {
-                "id": 5660,
-                "name": "NordMed Pulse Oximeter 50ct",
-                "sku": "NRD-0116"
+                "id": 5798,
+                "name": "Medora Collagen Sachet 30 Sachets",
+                "sku": "MDR-0159"
             },
-            "quantity": "939.000000",
-            "expiry_date": "2027-01-02",
-            "days_remaining": 20,
-            "removal_date": "2026-12-18"
+            "quantity": "238.000000",
+            "expiry_date": "2026-12-31",
+            "days_remaining": 18,
+            "removal_date": "2026-12-16"
         },
         {
-            "id": 365,
+            "id": 415,
             "lot": "LOT-683625",
             "company_id": 2,
             "product": {
-                "id": 5665,
+                "id": 5755,
                 "name": "Medora Antigen Kit 30 Sachets",
                 "sku": "MDR-0151"
             },
@@ -127,67 +113,67 @@
             "removal_date": "2026-12-18"
         },
         {
-            "id": 375,
-            "lot": "LOT-667522",
+            "id": 413,
+            "lot": "LOT-446666",
             "company_id": 1,
             "product": {
-                "id": 5686,
-                "name": "Orion Collagen Sachet Adult",
-                "sku": "ORN-0183"
-            },
-            "quantity": "1483.000000",
-            "expiry_date": "2027-01-10",
-            "days_remaining": 28,
-            "removal_date": "2026-12-26"
-        },
-        {
-            "id": 348,
-            "lot": "LOT-737857",
-            "company_id": 1,
-            "product": {
-                "id": 5716,
+                "id": 5806,
                 "name": "Orion Iron Tonic 100ct",
                 "sku": "ORN-0176"
             },
-            "quantity": "1402.000000",
-            "expiry_date": "2027-01-31",
-            "days_remaining": 49,
-            "removal_date": "2027-01-16"
+            "quantity": "1354.000000",
+            "expiry_date": "2027-01-06",
+            "days_remaining": 24,
+            "removal_date": "2026-12-22"
         },
         {
-            "id": 377,
-            "lot": "LOT-525695",
-            "company_id": 2,
-            "product": {
-                "id": 5660,
-                "name": "NordMed Pulse Oximeter 50ct",
-                "sku": "NRD-0116"
-            },
-            "quantity": "327.000000",
-            "expiry_date": "2027-02-02",
-            "days_remaining": 51,
-            "removal_date": "2027-01-18"
-        },
-        {
-            "id": 352,
-            "lot": "LOT-833012",
+            "id": 425,
+            "lot": "LOT-252873",
             "company_id": 1,
             "product": {
-                "id": 5693,
-                "name": "Vitalis Multivitamin Large",
-                "sku": "VTL-0107"
+                "id": 5766,
+                "name": "Zenith Electrolyte Mix 100ct",
+                "sku": "ZNT-0169"
             },
-            "quantity": "56.000000",
-            "expiry_date": "2027-02-02",
-            "days_remaining": 51,
-            "removal_date": "2027-01-18"
+            "quantity": "1625.000000",
+            "expiry_date": "2027-01-23",
+            "days_remaining": 41,
+            "removal_date": "2027-01-08"
         },
         {
-            "id": 388,
+            "id": 437,
+            "lot": "LOT-445439",
+            "company_id": 1,
+            "product": {
+                "id": 5794,
+                "name": "Vitalis Surgical Mask 100ct",
+                "sku": "VTL-0102"
+            },
+            "quantity": "843.000000",
+            "expiry_date": "2027-01-24",
+            "days_remaining": 42,
+            "removal_date": "2027-01-09"
+        },
+        {
+            "id": 394,
+            "lot": "LOT-225913",
+            "company_id": 1,
+            "product": {
+                "id": 5767,
+                "name": "Crescent Wound Dressing 60 Caps",
+                "sku": "CRS-0143"
+            },
+            "quantity": "1455.000000",
+            "expiry_date": "2027-02-06",
+            "days_remaining": 55,
+            "removal_date": "2027-01-22"
+        },
+        {
+            "id": 439,
             "lot": "LOT-365117",
             "company_id": 2,
             "product": {
-                "id": 5703,
+                "id": 5793,
                 "name": "Crescent Collagen Sachet 30 Sachets",
                 "sku": "CRS-0139"
             },
@@ -197,25 +183,39 @@
             "removal_date": "2027-01-25"
         },
         {
-            "id": 374,
-            "lot": "LOT-681251",
-            "company_id": 1,
+            "id": 397,
+            "lot": "LOT-596793",
+            "company_id": 2,
             "product": {
-                "id": 5706,
-                "name": "Vitalis BP Monitor 50ct",
-                "sku": "VTL-0112"
+                "id": 5772,
+                "name": "Orion Hand Sanitiser Adult",
+                "sku": "ORN-0180"
             },
-            "quantity": "1387.000000",
+            "quantity": "826.000000",
+            "expiry_date": "2027-02-20",
+            "days_remaining": 69,
+            "removal_date": "2027-02-05"
+        },
+        {
+            "id": 420,
+            "lot": "LOT-450576",
+            "company_id": 2,
+            "product": {
+                "id": 5807,
+                "name": "Crescent Gauze Roll 50ct",
+                "sku": "CRS-0142"
+            },
+            "quantity": "1731.000000",
             "expiry_date": "2027-02-21",
             "days_remaining": 70,
             "removal_date": "2027-02-06"
         }
     ],
     "meta": {
-        "total": 44,
+        "total": 51,
         "per_page": 15,
         "current_page": 1,
-        "last_page": 3,
+        "last_page": 4,
         "from": 1,
         "to": 15,
         "sort": "expiry",

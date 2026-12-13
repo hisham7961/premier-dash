@@ -40,6 +40,7 @@ class _PremierAppState extends State<PremierApp> with WidgetsBindingObserver {
 
   Future<void> _start() async {
     await _settings.load();
+    _auth.setApiLocale(_settings.locale.languageCode);
     await _auth.bootstrap(biometricRequired: _settings.biometricLock);
   }
 

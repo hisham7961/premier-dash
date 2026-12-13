@@ -22,7 +22,7 @@ import { useResource } from '../composables/useResource.js';
 import { useAuthStore } from '../stores/auth.js';
 import { useUiStore } from '../stores/ui.js';
 import { useI18n } from '../i18n/index.js';
-import { formatDateTime } from '../lib/format.js';
+import { formatDateTime, formatList } from '../lib/format.js';
 import { ApiError } from '../api/client.js';
 
 const auth = useAuthStore();
@@ -159,7 +159,7 @@ onMounted(sessions.load);
                 <div><dt>{{ t('settings.reportingCurrency') }}</dt><dd>{{ auth.reportingCurrency }}</dd></div>
                 <div>
                     <dt>{{ t('filters.companies') }}</dt>
-                    <dd dir="auto">{{ auth.companies.map((c) => c.name).join('، ') }}</dd>
+                    <dd dir="auto">{{ formatList(auth.companies.map((c) => c.name), locale) }}</dd>
                 </div>
             </dl>
         </UiCard>

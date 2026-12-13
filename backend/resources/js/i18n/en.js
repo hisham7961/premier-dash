@@ -429,6 +429,7 @@ export default {
         },
     },
     products: {
+        costNotRecorded: 'No cost has been recorded for this product.',
         title: 'Products',
         sku: 'SKU',
         name: 'Product',
@@ -441,8 +442,12 @@ export default {
         active: 'Active',
         empty: 'No products.',
         costForbidden: 'Your role does not include cost prices.',
+        inactive: 'Inactive',
+        onHandTitle: 'Stock on hand',
+        seeByLocation: 'See where it is held',
     },
     stock: {
+        company: 'Company',
         title: 'Stock by location',
         warehouse: 'Warehouse',
         location: 'Location',
@@ -508,6 +513,12 @@ export default {
         daysElapsed: { one: '{elapsed} of {total} day', other: '{elapsed} of {total} days' },
     },
     notifications: {
+        severities: {
+            danger: 'Critical',
+            warning: 'Warning',
+            info: 'For information',
+            success: 'Good news',
+        },
         title: 'Notifications',
         markAllRead: 'Mark all as read',
         empty: 'Nothing to report.',

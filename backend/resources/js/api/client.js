@@ -10,6 +10,18 @@
  */
 
 const BASE = window.__PREMIER__?.apiBase ?? '/api/v1';
+
+/*
+ * The language the reader is currently looking at, sent with every request as X-Locale.
+ * Without it the server falls back to the signed-in user's saved preference, and a reader
+ * who switches the interface to English keeps receiving Arabic notification text. The i18n
+ * module sets this; the client does not import it, so the dependency runs one way only.
+ */
+let requestLocale = null;
+
+export function setRequestLocale(locale) {
+    requestLocale = locale || null;
+}
 const TOKEN_KEY = 'premier.token';
 const TOKEN_EXPIRY_KEY = 'premier.token_expires_at';
 
@@ -92,6 +104,8 @@ async function request(method, path, { body = null, params = null, signal = null
         Accept: 'application/json',
         'X-Requested-With': 'XMLHttpRequest',
     };
+
+    if (requestLocale) headers['X-Locale'] = requestLocale;
 
     const token = getToken();
     if (token) headers.Authorization = `Bearer ${token}`;

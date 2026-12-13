@@ -86,6 +86,11 @@ class ApiClient {
   final ContractMismatch? onContractMismatch;
   final http.Client _http;
 
+  /// The language the reader is looking at, sent as X-Locale on every request. Without it
+  /// the server answers in the language saved on the account, so switching the app to
+  /// English would still return Arabic alert text. Settings keeps this in step.
+  String locale = 'ar';
+
   /// The contract the server reported on its last answer. Shown in Settings next to the
   /// build's own number, so a mismatch can be read off the screen rather than guessed at.
   int? serverContract;
@@ -123,6 +128,7 @@ class ApiClient {
     final request = http.Request('GET', uri)
       ..headers['Accept'] = '*/*'
       ..headers['X-Requested-With'] = 'PremierDashboard'
+      ..headers['X-Locale'] = locale
       ..headers[contractHeader] = '${Env.contract}';
     if (token != null && token.isNotEmpty) request.headers['Authorization'] = 'Bearer $token';
 
@@ -209,6 +215,7 @@ class ApiClient {
     final request = http.Request(method, uri)
       ..headers['Accept'] = 'application/json'
       ..headers['X-Requested-With'] = 'PremierDashboard'
+      ..headers['X-Locale'] = locale
       ..headers[contractHeader] = '${Env.contract}';
     if (token != null && token.isNotEmpty) request.headers['Authorization'] = 'Bearer $token';
     if (body != null) {

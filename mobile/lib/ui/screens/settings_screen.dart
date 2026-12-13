@@ -146,7 +146,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         ButtonSegment(value: 'en', label: Text('English')),
                       ],
                       selected: {settings.locale.languageCode},
-                      onSelectionChanged: (value) => settings.setLocale(Locale(value.first)),
+                      onSelectionChanged: (value) {
+                        // The server writes alerts in both languages and answers in the
+                        // one the request asks for, so the choice has to reach the client
+                        // as well as the widget tree.
+                        widget.auth.setApiLocale(value.first);
+                        settings.setLocale(Locale(value.first));
+                      },
                     ),
                   ),
                 ],

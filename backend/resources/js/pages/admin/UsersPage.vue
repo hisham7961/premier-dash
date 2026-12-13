@@ -27,6 +27,7 @@ import { admin } from '../../api/endpoints.js';
 import { useResource } from '../../composables/useResource.js';
 import { useUiStore } from '../../stores/ui.js';
 import { useI18n } from '../../i18n/index.js';
+import { formatList } from '../../lib/format.js';
 import { ApiError } from '../../api/client.js';
 
 const ui = useUiStore();
@@ -164,7 +165,7 @@ onMounted(load);
                     {{ locale === 'ar' ? row.role?.name_ar : row.role?.name }}
                 </template>
                 <template #cell-companies="{ row }">
-                    <bdi>{{ row.companies.map((c) => c.name).join('، ') }}</bdi>
+                    <bdi>{{ formatList(row.companies.map((c) => c.name), locale) }}</bdi>
                 </template>
                 <template #cell-status="{ row }">
                     <StatusChip v-if="row.is_deactivated" tone="neutral" :label="t('admin.users.remove')" />

@@ -1222,6 +1222,13 @@ final class DemoDatasetGenerator
                 $poLines = [];
                 $lines = $this->int(1, 5);
 
+                // Whether this order has been billed is settled before the lines are
+                // drawn, so that the quantities on the lines and the status on the
+                // header tell the same story — Odoo derives both from the same figures.
+                $billed = $state === 'purchase' && $this->int(0, 100) < 55;
+                $qtyOrdered = 0;
+                $qtyReceived = 0;
+
                 for ($l = 0; $l < $lines; $l++) {
                     $pIndex = $this->int(0, $productCount - 1);
                     $productId = $this->ids['product.'.$pIndex];
@@ -1238,6 +1245,12 @@ final class DemoDatasetGenerator
                     $untaxed = $untaxed->plus($subtotal);
                     $taxTotal = $taxTotal->plus($tax);
 
+                    $received = $state === 'purchase'
+                        ? ($this->int(0, 100) < 80 ? $qty : $this->int(0, $qty))
+                        : 0;
+                    $qtyOrdered += $qty;
+                    $qtyReceived += $received;
+
                     $poLines[] = [
                         'id' => $polId++,
                         'order_id' => [$poId, 'PO'],
@@ -1245,8 +1258,8 @@ final class DemoDatasetGenerator
                         'product_id' => [$productId, $this->productLabel($productId)],
                         'name' => $this->productLabel($productId),
                         'product_qty' => (string) $qty,
-                        'qty_received' => $state === 'purchase' ? (string) ($this->int(0, 100) < 80 ? $qty : $this->int(0, $qty)) : '0',
-                        'qty_invoiced' => '0',
+                        'qty_received' => (string) $received,
+                        'qty_invoiced' => $billed ? (string) $qty : '0',
                         'price_unit' => (string) $unit,
                         'discount' => '0',
                         'price_subtotal' => (string) $subtotal,
@@ -1267,8 +1280,13 @@ final class DemoDatasetGenerator
                     'date_approve' => $state === 'purchase' ? $this->ts($date->addDays(1)) : false,
                     'date_planned' => $this->ts($date->addDays($this->int(5, 45))),
                     'state' => $state,
-                    'invoice_status' => $state === 'purchase' ? $this->pick(['invoiced', 'to invoice']) : 'no',
-                    'receipt_status' => $state === 'purchase' ? $this->pick(['full', 'partial', 'pending']) : false,
+                    'invoice_status' => $state === 'purchase' ? ($billed ? 'invoiced' : 'to invoice') : 'no',
+                    'receipt_status' => match (true) {
+                        $state !== 'purchase' => false,
+                        $qtyReceived <= 0 => 'pending',
+                        $qtyReceived >= $qtyOrdered => 'full',
+                        default => 'partial',
+                    },
                     'currency_id' => [$this->currencyId($currency), $currency],
                     'amount_untaxed' => (string) $untaxed,
                     'amount_tax' => (string) $taxTotal,

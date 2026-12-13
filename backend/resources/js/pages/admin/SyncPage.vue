@@ -20,7 +20,7 @@ import { useResource } from '../../composables/useResource.js';
 import { useAuthStore } from '../../stores/auth.js';
 import { useUiStore } from '../../stores/ui.js';
 import { useI18n } from '../../i18n/index.js';
-import { formatDateTime, formatAge, formatNumber } from '../../lib/format.js';
+import { formatDateTime, formatAge, formatNumber, formatList } from '../../lib/format.js';
 
 const auth = useAuthStore();
 const ui = useUiStore();
@@ -121,7 +121,7 @@ onMounted(() => {
                 tone="warning"
                 icon="!"
                 :title="t('admin.sync.stale')"
-                :body="(meta?.stale_steps ?? []).join('، ')"
+                :body="formatList(meta?.stale_steps, locale)"
             />
 
             <UiCard :title="payload.connection?.name">

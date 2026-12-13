@@ -444,6 +444,7 @@ export default {
         },
     },
     products: {
+        costNotRecorded: 'لم تُسجَّل تكلفة لهذا المنتج.',
         title: 'المنتجات',
         sku: 'الرمز',
         name: 'المنتج',
@@ -456,8 +457,12 @@ export default {
         active: 'نشط',
         empty: 'لا توجد منتجات.',
         costForbidden: 'أسعار التكلفة غير مشمولة بصلاحيات دورك.',
+        inactive: 'غير نشط',
+        onHandTitle: 'المخزون المتوفر',
+        seeByLocation: 'اعرض أماكن وجوده',
     },
     stock: {
+        company: 'الشركة',
         title: 'المخزون حسب الموقع',
         warehouse: 'المستودع',
         location: 'الموقع',
@@ -527,6 +532,12 @@ export default {
         },
     },
     notifications: {
+        severities: {
+            danger: 'حرج',
+            warning: 'تحذير',
+            info: 'للعلم',
+            success: 'خبر جيد',
+        },
         title: 'التنبيهات',
         markAllRead: 'تعليم الكل كمقروء',
         empty: 'لا جديد.',

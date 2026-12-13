@@ -19,6 +19,7 @@ import { records } from '../api/endpoints.js';
 import { useResource } from '../composables/useResource.js';
 import { useListQuery } from '../composables/useListQuery.js';
 import { useI18n } from '../i18n/index.js';
+import { sharedCurrency } from '../lib/columns.js';
 
 const { t } = useI18n();
 
@@ -33,16 +34,29 @@ const rows = computed(() => data.value?.data ?? []);
 const meta = computed(() => data.value?.meta ?? null);
 const costVisible = computed(() => Boolean(meta.value?.cost_visible));
 
+// One currency across the page goes in the heading; a mixed page says it on every row.
+const pageCurrency = computed(() => sharedCurrency(rows.value));
+const inCurrency = (label) => (pageCurrency.value
+    ? t('app.inCurrency', { label, currency: pageCurrency.value })
+    : label);
+
+/*
+ * A cost of zero is Odoo's way of saying nobody has entered one, not that the goods were
+ * free, and the inventory valuation excludes those products for exactly that reason. The
+ * column says so rather than printing 0.000, which reads as a real price.
+ */
+const hasCost = (row) => row.cost != null && Number(row.cost) > 0;
+
 const columns = computed(() => {
     const list = [
         { key: 'sku', label: t('products.sku'), sortable: true, mono: true, defaultDirection: 'asc' },
         { key: 'name', label: t('products.name'), sortable: true, defaultDirection: 'asc' },
         { key: 'brand', label: t('products.brand') },
         { key: 'unit', label: t('products.uom') },
-        { key: 'price', label: t('products.price'), sortable: true, align: 'end', numeric: true },
+        { key: 'price', label: inCurrency(t('products.price')), sortable: true, align: 'end', numeric: true },
     ];
     if (costVisible.value) {
-        list.push({ key: 'cost', label: t('products.cost'), sortable: true, align: 'end', numeric: true });
+        list.push({ key: 'cost', label: inCurrency(t('products.cost')), sortable: true, align: 'end', numeric: true });
     }
     list.push({ key: 'active', label: t('products.active'), align: 'center' });
     return list;
@@ -90,10 +104,11 @@ onMounted(load);
             >
                 <template #cell-brand="{ row }"><bdi>{{ row.brand?.name ?? '—' }}</bdi></template>
                 <template #cell-price="{ row }">
-                    <MoneyText :value="row.list_price" :currency="row.currency" :decimals="3" :show-currency="false" />
+                    <MoneyText :value="row.list_price" :currency="row.currency" :decimals="3" :show-currency="!pageCurrency" />
                 </template>
                 <template #cell-cost="{ row }">
-                    <MoneyText :value="row.cost" :currency="row.currency" :decimals="3" :show-currency="false" />
+                    <span v-if="!hasCost(row)" class="no-cost" :title="t('products.costNotRecorded')">—</span>
+                    <MoneyText v-else :value="row.cost" :currency="row.currency" :decimals="3" :show-currency="!pageCurrency" />
                 </template>
                 <template #cell-active="{ row }">
                     <StatusChip :tone="row.active ? 'positive' : 'neutral'" :label="row.active ? t('app.yes') : t('app.no')" />
@@ -108,6 +123,10 @@ onMounted(load);
 </template>
 
 <style scoped>
+.no-cost {
+    color: var(--text-muted);
+}
+
 .filters {
     display: grid;
     gap: 10px;

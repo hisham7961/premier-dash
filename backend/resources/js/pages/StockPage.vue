@@ -22,8 +22,11 @@ import { useResource } from '../composables/useResource.js';
 import { useListQuery } from '../composables/useListQuery.js';
 import { useI18n } from '../i18n/index.js';
 import { formatNumber, formatDate } from '../lib/format.js';
+import { sharedCurrency } from '../lib/columns.js';
+import { useAuthStore } from '../stores/auth.js';
 
 const { t, locale } = useI18n();
+const auth = useAuthStore();
 
 const tab = ref('balances');
 
@@ -40,6 +43,20 @@ const rows = computed(() => data.value?.data ?? []);
 const meta = computed(() => data.value?.meta ?? null);
 const valuationVisible = computed(() => Boolean(meta.value?.valuation_visible));
 
+/*
+ * Two companies can hold the same product in a warehouse of the same name, and the rows
+ * then read as duplicates of one another. Where that happens the table says which company
+ * each row belongs to; with one company in scope the column would be dead weight.
+ */
+const companyName = (id) => auth.companies.find((company) => company.id === id)?.name ?? '—';
+const manyCompanies = computed(() => new Set(rows.value.map((row) => row.company_id)).size > 1);
+
+// One currency across the page goes in the heading; a mixed page says it on every row.
+const pageCurrency = computed(() => sharedCurrency(rows.value, 'value_currency'));
+const inCurrency = (label) => (pageCurrency.value
+    ? t('app.inCurrency', { label, currency: pageCurrency.value })
+    : label);
+
 const tabs = computed(() => [
     { value: 'balances', label: t('nav.stock') },
     { value: 'lots', label: t('nav.lots') },
@@ -54,8 +71,11 @@ const balanceColumns = computed(() => {
         { key: 'reserved', label: t('stock.reserved'), align: 'end', numeric: true },
         { key: 'available', label: t('stock.available'), align: 'end', numeric: true },
     ];
+    if (manyCompanies.value) {
+        list.splice(1, 0, { key: 'company', label: t('stock.company') });
+    }
     if (valuationVisible.value) {
-        list.push({ key: 'value', label: t('stock.value'), align: 'end', numeric: true });
+        list.push({ key: 'value', label: inCurrency(t('stock.value')), align: 'end', numeric: true });
     }
     return list;
 });
@@ -63,6 +83,7 @@ const balanceColumns = computed(() => {
 const lotColumns = computed(() => [
     { key: 'lot', label: t('inventory.batch'), sortable: true, mono: true, defaultDirection: 'asc' },
     { key: 'product', label: t('products.name') },
+    ...(manyCompanies.value ? [{ key: 'company', label: t('stock.company') }] : []),
     { key: 'expiry_date', label: t('inventory.expiry'), sortable: true, defaultDirection: 'asc' },
     { key: 'days_remaining', label: t('inventory.daysRemaining'), align: 'center' },
     { key: 'quantity', label: t('stock.quantity'), sortable: true, align: 'end', numeric: true },
@@ -132,11 +153,12 @@ onMounted(load);
                     </span>
                 </template>
                 <template #cell-lot="{ row }">{{ row.lot ?? '—' }}</template>
+                <template #cell-company="{ row }"><span dir="auto">{{ companyName(row.company_id) }}</span></template>
                 <template #cell-quantity="{ row }">{{ formatNumber(row.quantity, { locale, decimals: 2 }) }}</template>
                 <template #cell-reserved="{ row }">{{ formatNumber(row.reserved, { locale, decimals: 2 }) }}</template>
                 <template #cell-available="{ row }">{{ formatNumber(row.available, { locale, decimals: 2 }) }}</template>
                 <template #cell-value="{ row }">
-                    <MoneyText :value="row.value" :currency="row.value_currency" :decimals="3" :show-currency="false" />
+                    <MoneyText :value="row.value" :currency="row.value_currency" :decimals="3" :show-currency="!pageCurrency" />
                 </template>
                 <template #cell-expiry_date="{ row }">{{ formatDate(row.expiry_date, locale) }}</template>
                 <template #cell-days_remaining="{ row }">

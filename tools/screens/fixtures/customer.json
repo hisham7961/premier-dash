@@ -13,11 +13,11 @@
         "lifetime": {
             "revenue": {
                 "state": "ok",
-                "value": "507532.589",
+                "value": "494103.303",
                 "currency": "KWD",
                 "decimals": 3,
                 "meta": {
-                    "records": 30,
+                    "records": 29,
                     "currencies": [
                         "AED",
                         "KWD",
@@ -27,7 +27,7 @@
                     ]
                 }
             },
-            "orders": 30,
+            "orders": 29,
             "first_order_at": "2024-10-12T00:00:00+00:00",
             "last_order_at": "2026-12-04T00:00:00+00:00"
         },
@@ -158,7 +158,7 @@
         },
         "recent_orders": [
             {
-                "id": 30383,
+                "id": 31683,
                 "number": "S0200253",
                 "company_id": 2,
                 "date": "2026-12-04T18:57:00+00:00",
@@ -168,7 +168,7 @@
                 "amount_total": "149017.320000"
             },
             {
-                "id": 30381,
+                "id": 31681,
                 "number": "S0200427",
                 "company_id": 2,
                 "date": "2026-12-04T17:49:00+00:00",
@@ -178,7 +178,7 @@
                 "amount_total": "525105.720000"
             },
             {
-                "id": 30367,
+                "id": 31668,
                 "number": "S0200491",
                 "company_id": 2,
                 "date": "2026-11-16T13:42:00+00:00",
@@ -188,7 +188,7 @@
                 "amount_total": "335623.570000"
             },
             {
-                "id": 30333,
+                "id": 31634,
                 "number": "S0200175",
                 "company_id": 2,
                 "date": "2026-10-31T12:57:00+00:00",
@@ -198,7 +198,7 @@
                 "amount_total": "249729.310000"
             },
             {
-                "id": 30294,
+                "id": 31595,
                 "number": "S0200302",
                 "company_id": 2,
                 "date": "2026-10-06T14:33:00+00:00",
@@ -208,7 +208,7 @@
                 "amount_total": "153616.920000"
             },
             {
-                "id": 30291,
+                "id": 31592,
                 "number": "S0100015",
                 "company_id": 1,
                 "date": "2026-10-04T16:36:00+00:00",
@@ -218,7 +218,7 @@
                 "amount_total": "35103.262000"
             },
             {
-                "id": 30258,
+                "id": 31559,
                 "number": "S0100433",
                 "company_id": 1,
                 "date": "2026-09-13T16:54:00+00:00",
@@ -228,7 +228,7 @@
                 "amount_total": "26690.993000"
             },
             {
-                "id": 30250,
+                "id": 31551,
                 "number": "S0200485",
                 "company_id": 2,
                 "date": "2026-09-13T14:42:00+00:00",
@@ -238,7 +238,7 @@
                 "amount_total": "28501.640000"
             },
             {
-                "id": 30182,
+                "id": 31484,
                 "number": "S0100149",
                 "company_id": 1,
                 "date": "2026-08-09T14:20:00+00:00",
@@ -248,7 +248,7 @@
                 "amount_total": "19621.524000"
             },
             {
-                "id": 30126,
+                "id": 31427,
                 "number": "S0100028",
                 "company_id": 1,
                 "date": "2026-07-07T14:10:00+00:00",
@@ -260,8 +260,8 @@
         ],
         "recent_invoices": [
             {
-                "id": 58736,
-                "number": "INV/2026/02213",
+                "id": 59849,
+                "number": "INV/2026/02203",
                 "company_id": 2,
                 "move_type": "out_invoice",
                 "is_credit_note": false,
@@ -273,8 +273,8 @@
                 "amount_residual": "525105.720000"
             },
             {
-                "id": 58712,
-                "number": "INV/2026/02316",
+                "id": 59827,
+                "number": "INV/2026/02306",
                 "company_id": 2,
                 "move_type": "out_invoice",
                 "is_credit_note": false,
@@ -286,8 +286,8 @@
                 "amount_residual": "80549.660000"
             },
             {
-                "id": 58693,
-                "number": "RINV/2026/01989",
+                "id": 59802,
+                "number": "RINV/2026/01979",
                 "company_id": 2,
                 "move_type": "out_refund",
                 "is_credit_note": true,
@@ -299,8 +299,8 @@
                 "amount_residual": "84489.310000"
             },
             {
-                "id": 58673,
-                "number": "INV/2026/01986",
+                "id": 59782,
+                "number": "INV/2026/01976",
                 "company_id": 2,
                 "move_type": "out_invoice",
                 "is_credit_note": false,
@@ -312,7 +312,7 @@
                 "amount_residual": "0.000000"
             },
             {
-                "id": 58635,
+                "id": 59745,
                 "number": "INV/2026/00697",
                 "company_id": 1,
                 "move_type": "out_invoice",
@@ -325,7 +325,7 @@
                 "amount_residual": "0.000000"
             },
             {
-                "id": 58585,
+                "id": 59695,
                 "number": "RINV/2026/00226",
                 "company_id": 1,
                 "move_type": "out_refund",
@@ -338,7 +338,7 @@
                 "amount_residual": "3531.875000"
             },
             {
-                "id": 58574,
+                "id": 59685,
                 "number": "INV/2026/00224",
                 "company_id": 1,
                 "move_type": "out_invoice",
@@ -351,7 +351,7 @@
                 "amount_residual": "5297.811000"
             },
             {
-                "id": 58522,
+                "id": 59632,
                 "number": "INV/2026/00046",
                 "company_id": 1,
                 "move_type": "out_invoice",
@@ -364,7 +364,7 @@
                 "amount_residual": "216052.190000"
             },
             {
-                "id": 58511,
+                "id": 59619,
                 "number": "RINV/2026/00079",
                 "company_id": 1,
                 "move_type": "out_refund",
@@ -377,8 +377,8 @@
                 "amount_residual": "5199.684000"
             },
             {
-                "id": 58486,
-                "number": "INV/2026/02408",
+                "id": 59595,
+                "number": "INV/2026/02398",
                 "company_id": 2,
                 "move_type": "out_invoice",
                 "is_credit_note": false,
@@ -392,25 +392,25 @@
         ],
         "recent_payments": [
             {
-                "id": 25978,
-                "reference": "CUST.IN/2026/00696",
+                "id": 26724,
+                "reference": "CUST.IN/2026/00693",
                 "company_id": 2,
                 "date": "2026-11-22",
                 "currency": "AED",
                 "amount": "255073.910000",
-                "memo": "INV/2026/02316"
+                "memo": "INV/2026/02306"
             },
             {
-                "id": 25966,
-                "reference": "CUST.IN/2026/00591",
+                "id": 26712,
+                "reference": "CUST.IN/2026/00588",
                 "company_id": 2,
                 "date": "2026-11-13",
                 "currency": "AED",
                 "amount": "153616.920000",
-                "memo": "INV/2026/01986"
+                "memo": "INV/2026/01976"
             },
             {
-                "id": 25935,
+                "id": 26681,
                 "reference": "CUST.IN/2026/00228",
                 "company_id": 1,
                 "date": "2026-10-21",
@@ -419,7 +419,7 @@
                 "memo": "INV/2026/00697"
             },
             {
-                "id": 25875,
+                "id": 26620,
                 "reference": "CUST.IN/2026/00078",
                 "company_id": 1,
                 "date": "2026-08-27",
@@ -428,7 +428,7 @@
                 "memo": "INV/2026/00224"
             },
             {
-                "id": 25858,
+                "id": 26603,
                 "reference": "CUST.IN/2026/00016",
                 "company_id": 1,
                 "date": "2026-08-16",
@@ -437,7 +437,7 @@
                 "memo": "INV/2026/00046"
             },
             {
-                "id": 25841,
+                "id": 26586,
                 "reference": "CUST.IN/2026/00026",
                 "company_id": 1,
                 "date": "2026-07-31",
@@ -446,7 +446,7 @@
                 "memo": "INV/2026/00076"
             },
             {
-                "id": 25831,
+                "id": 26576,
                 "reference": "CUST.IN/2026/00113",
                 "company_id": 1,
                 "date": "2026-07-21",
@@ -455,7 +455,7 @@
                 "memo": "INV/2026/00335"
             },
             {
-                "id": 25816,
+                "id": 26561,
                 "reference": "CUST.IN/2026/00396",
                 "company_id": 1,
                 "date": "2026-07-07",
@@ -464,7 +464,7 @@
                 "memo": "INV/2026/01218"
             },
             {
-                "id": 25810,
+                "id": 26555,
                 "reference": "CUST.IN/2026/00317",
                 "company_id": 1,
                 "date": "2026-06-30",
@@ -473,7 +473,7 @@
                 "memo": "INV/2026/00968"
             },
             {
-                "id": 25693,
+                "id": 26438,
                 "reference": "CUST.IN/2026/00185",
                 "company_id": 1,
                 "date": "2026-03-14",

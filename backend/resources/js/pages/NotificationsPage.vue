@@ -27,6 +27,15 @@ const ui = useUiStore();
 const auth = useAuthStore();
 const { t, tn, locale } = useI18n();
 
+/*
+ * The server writes every alert in both languages and picks one by the reader's saved
+ * preference. Switching the interface mid-session has to win over that preference, so the
+ * page reads the language it is showing and falls back to whatever the server chose.
+ */
+const say = (item, field) => (locale.value === 'ar'
+    ? item[`${field}_ar`] || item[field]
+    : item[`${field}_en`] || item[field]);
+
 const tab = ref('inbox');
 const drafts = ref({});
 
@@ -42,7 +51,9 @@ const tabs = computed(() => [
     { value: 'rules', label: t('notifications.rules') },
 ]);
 
-const TONES = { critical: 'danger', warning: 'warning', info: 'info', success: 'positive' };
+// The engine's own severities. `critical` is kept as a synonym for `danger` so an older
+// stored notification does not lose its colour and fall back to grey.
+const TONES = { danger: 'danger', critical: 'danger', warning: 'warning', info: 'info', success: 'positive' };
 
 async function markAllRead() {
     try {
@@ -129,10 +140,14 @@ onMounted(() => {
 
                 <ul v-else class="feed">
                     <li v-for="item in items" :key="item.id" class="feed__item" :class="{ 'feed__item--unread': !item.read_at }">
-                        <StatusChip :tone="TONES[item.severity] ?? 'neutral'" :label="item.severity ?? 'info'" dot />
+                        <StatusChip
+                            :tone="TONES[item.severity] ?? 'neutral'"
+                            :label="t(`notifications.severities.${item.severity ?? 'info'}`, {}, item.severity ?? '')"
+                            dot
+                        />
                         <div class="feed__body">
-                            <p class="feed__title">{{ item.title }}</p>
-                            <p class="t-body-sm feed__text">{{ item.body }}</p>
+                            <p class="feed__title" dir="auto">{{ say(item, 'title') }}</p>
+                            <p class="t-body-sm feed__text" dir="auto">{{ say(item, 'body') }}</p>
                             <!-- An alert whose amount filter could not be applied says so on
                                  its own face. Dropping it would have been the other option,
                                  and a figure withheld in silence reads as nothing happened. -->

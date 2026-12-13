@@ -47,6 +47,15 @@ class AuthController extends ChangeNotifier {
   /// error so the screen can say which way round it is, and both version numbers.
   ApiException? contractError;
 
+  /// The language the reader is looking at. Held here because the client is rebuilt
+  /// whenever the server address changes, and the preference has to survive that.
+  String apiLocale = 'ar';
+
+  void setApiLocale(String code) {
+    apiLocale = code;
+    _api?.locale = code;
+  }
+
   ApiClient? _api;
   ApiClient get api {
     final client = _api;
@@ -166,6 +175,7 @@ class AuthController extends ChangeNotifier {
         notifyListeners();
       },
     );
+    _api!.locale = apiLocale;
   }
 
   Future<void> signIn({

@@ -14,7 +14,7 @@
             "is_active": true,
             "sequence": 1,
             "warehouse_count": 2,
-            "synced_at": "2026-12-13T18:06:14+00:00",
+            "synced_at": "2026-12-13T18:26:04+00:00",
             "connection": {
                 "id": 1,
                 "name": "Primary",
@@ -35,7 +35,7 @@
             "is_active": true,
             "sequence": 2,
             "warehouse_count": 2,
-            "synced_at": "2026-12-13T18:06:14+00:00",
+            "synced_at": "2026-12-13T18:26:04+00:00",
             "connection": {
                 "id": 1,
                 "name": "Primary",

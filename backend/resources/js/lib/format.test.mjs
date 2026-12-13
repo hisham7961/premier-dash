@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 
 globalThis.window = {};
 
-const { sumDecimalStrings, formatNumber, progressWidth } = await import('./format.js');
+const { sumDecimalStrings, formatNumber, progressWidth, formatList } = await import('./format.js');
 
 test('money is added in minor units, not in binary floats', () => {
     assert.equal(sumDecimalStrings(['0.1', '0.2'], 3), '0.300');
@@ -53,4 +53,14 @@ test('a progress bar cannot be dragged past either end', () => {
     assert.equal(progressWidth('118.63'), 100);
     assert.equal(progressWidth('-4'), 0);
     assert.equal(progressWidth('x'), 0);
+});
+
+test('a list of companies is joined the way the reader writes lists', () => {
+    assert.equal(formatList(['Alpha', 'Beta'], 'en'), 'Alpha, Beta');
+    // Arabic separates with its own comma; the point is that it is not the Latin one.
+    assert.notEqual(formatList(['ألفا', 'بيتا'], 'ar'), 'ألفا, بيتا');
+    assert.equal(formatList(['Alpha'], 'en'), 'Alpha');
+    assert.equal(formatList([], 'en'), '');
+    assert.equal(formatList(null, 'en'), '');
+    assert.equal(formatList(['Alpha', null, '', 'Beta'], 'en'), 'Alpha, Beta');
 });

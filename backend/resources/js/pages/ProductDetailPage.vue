@@ -36,7 +36,7 @@ onMounted(load);
             <PageHeader :title="product.name" :subtitle="product.sku">
                 <template #actions>
                     <StatusChip v-if="product.brand" tone="brand" :label="product.brand.name" />
-                    <StatusChip :tone="product.active ? 'positive' : 'neutral'" :label="product.active ? t('app.yes') : t('app.no')" />
+                    <StatusChip :tone="product.active ? 'positive' : 'neutral'" :label="product.active ? t('products.active') : t('products.inactive')" />
                 </template>
             </PageHeader>
 
@@ -53,11 +53,11 @@ onMounted(load);
                 </dl>
             </UiCard>
 
-            <UiCard v-if="onHand !== null" :title="t('stock.title')">
+            <UiCard v-if="onHand !== null" :title="t('products.onHandTitle')">
                 <div class="stock">
                     <p class="t-metric stock__value num">{{ formatNumber(onHand, { locale, decimals: 2 }) }}</p>
                     <p class="t-body-sm stock__label">{{ t('products.onHand') }} &middot; {{ product.unit ?? '' }}</p>
-                    <router-link :to="`/stock?product_id=${product.id}`" class="stock__link">{{ t('stock.title') }}</router-link>
+                    <router-link :to="`/stock?product_id=${product.id}`" class="stock__link">{{ t('products.seeByLocation') }}</router-link>
                 </div>
             </UiCard>
         </template>

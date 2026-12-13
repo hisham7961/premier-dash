@@ -1,100 +1,172 @@
 {
     "data": [
         {
-            "id": 1813,
+            "id": 2063,
             "company_id": 2,
             "product": {
-                "id": 5653,
+                "id": 5743,
                 "name": "Vitalis Multivitamin 60 Caps",
                 "sku": "VTL-0105"
             },
-            "warehouse": "Jebel Ali DC",
+            "warehouse": "Sharjah Hub",
             "lot": null,
             "lot_expiry": null,
             "quantity": "1797.000000",
             "reserved": "65.000000",
             "available": "1732.000000",
-            "inventory_date": "2026-11-20T18:04:37+00:00",
+            "inventory_date": "2026-11-20T18:26:03+00:00",
             "value": "792713.952420",
             "value_currency": "AED"
         },
         {
-            "id": 1857,
+            "id": 2185,
+            "company_id": 1,
+            "product": {
+                "id": 5779,
+                "name": "Medora Gauze Roll 30 Sachets",
+                "sku": "MDR-0148"
+            },
+            "warehouse": "Main Warehouse",
+            "lot": "LOT-715668",
+            "lot_expiry": "2026-12-12",
+            "quantity": "1794.000000",
+            "reserved": "58.000000",
+            "available": "1736.000000",
+            "inventory_date": "2026-11-21T18:26:03+00:00",
+            "value": "354858.223200",
+            "value_currency": "KWD"
+        },
+        {
+            "id": 2108,
             "company_id": 2,
             "product": {
-                "id": 5662,
+                "id": 5752,
                 "name": "Crescent Hand Sanitiser Paediatric",
                 "sku": "CRS-0133"
             },
-            "warehouse": "Jebel Ali DC",
+            "warehouse": "Sharjah Hub",
             "lot": null,
             "lot_expiry": null,
             "quantity": "1783.000000",
             "reserved": "117.000000",
             "available": "1666.000000",
-            "inventory_date": "2026-11-22T18:04:37+00:00",
+            "inventory_date": "2026-11-22T18:26:03+00:00",
             "value": "5271828.185085",
             "value_currency": "AED"
         },
         {
-            "id": 1809,
-            "company_id": 2,
-            "product": {
-                "id": 5696,
-                "name": "NordMed Gauze Roll Adult",
-                "sku": "NRD-0123"
-            },
-            "warehouse": "Jebel Ali DC",
-            "lot": null,
-            "lot_expiry": null,
-            "quantity": "1775.000000",
-            "reserved": "34.000000",
-            "available": "1741.000000",
-            "inventory_date": "2026-12-05T18:04:37+00:00",
-            "value": null,
-            "value_currency": "AED"
-        },
-        {
-            "id": 1852,
-            "company_id": 2,
-            "product": {
-                "id": 5708,
-                "name": "Medora Collagen Sachet 30 Sachets",
-                "sku": "MDR-0159"
-            },
-            "warehouse": "Jebel Ali DC",
-            "lot": null,
-            "lot_expiry": null,
-            "quantity": "1756.000000",
-            "reserved": "84.000000",
-            "available": "1672.000000",
-            "inventory_date": "2026-11-19T18:04:37+00:00",
-            "value": "5024498.816400",
-            "value_currency": "AED"
-        },
-        {
-            "id": 1744,
+            "id": 1961,
             "company_id": 1,
             "product": {
-                "id": 5693,
-                "name": "Vitalis Multivitamin Large",
-                "sku": "VTL-0107"
+                "id": 5794,
+                "name": "Vitalis Surgical Mask 100ct",
+                "sku": "VTL-0102"
             },
             "warehouse": "Cold Store",
             "lot": null,
             "lot_expiry": null,
-            "quantity": "1752.000000",
-            "reserved": "94.000000",
-            "available": "1658.000000",
-            "inventory_date": "2026-11-16T18:04:37+00:00",
-            "value": "325271.064000",
+            "quantity": "1778.000000",
+            "reserved": "49.000000",
+            "available": "1729.000000",
+            "inventory_date": "2026-11-30T18:26:03+00:00",
+            "value": "461222.623400",
             "value_currency": "KWD"
         },
         {
-            "id": 1827,
+            "id": 2101,
             "company_id": 1,
             "product": {
-                "id": 5656,
+                "id": 5791,
+                "name": "Medora Gauze Roll Paediatric",
+                "sku": "MDR-0152"
+            },
+            "warehouse": "Cold Store",
+            "lot": null,
+            "lot_expiry": null,
+            "quantity": "1772.000000",
+            "reserved": "62.000000",
+            "available": "1710.000000",
+            "inventory_date": "2026-11-24T18:26:03+00:00",
+            "value": "283045.104000",
+            "value_currency": "KWD"
+        },
+        {
+            "id": 2153,
+            "company_id": 2,
+            "product": {
+                "id": 5731,
+                "name": "Vitalis Vitamin D3 250ml",
+                "sku": "VTL-0113"
+            },
+            "warehouse": "Jebel Ali DC",
+            "lot": "LOT-423065",
+            "lot_expiry": "2027-09-09",
+            "quantity": "1771.000000",
+            "reserved": "95.000000",
+            "available": "1676.000000",
+            "inventory_date": "2026-12-04T18:26:03+00:00",
+            "value": "343495.491570",
+            "value_currency": "AED"
+        },
+        {
+            "id": 1993,
+            "company_id": 2,
+            "product": {
+                "id": 5802,
+                "name": "Zenith Nitrile Glove Medium",
+                "sku": "ZNT-0171"
+            },
+            "warehouse": "Jebel Ali DC",
+            "lot": null,
+            "lot_expiry": null,
+            "quantity": "1760.000000",
+            "reserved": "50.000000",
+            "available": "1710.000000",
+            "inventory_date": "2026-11-30T18:26:03+00:00",
+            "value": "3838562.939200",
+            "value_currency": "AED"
+        },
+        {
+            "id": 2168,
+            "company_id": 1,
+            "product": {
+                "id": 5772,
+                "name": "Orion Hand Sanitiser Adult",
+                "sku": "ORN-0180"
+            },
+            "warehouse": "Main Warehouse",
+            "lot": null,
+            "lot_expiry": null,
+            "quantity": "1756.000000",
+            "reserved": "32.000000",
+            "available": "1724.000000",
+            "inventory_date": "2026-11-28T18:26:03+00:00",
+            "value": "341821.555200",
+            "value_currency": "KWD"
+        },
+        {
+            "id": 2159,
+            "company_id": 2,
+            "product": {
+                "id": 5768,
+                "name": "Crescent Iron Tonic Adult",
+                "sku": "CRS-0136"
+            },
+            "warehouse": "Jebel Ali DC",
+            "lot": null,
+            "lot_expiry": null,
+            "quantity": "1749.000000",
+            "reserved": "5.000000",
+            "available": "1744.000000",
+            "inventory_date": "2026-11-16T18:26:03+00:00",
+            "value": "2464726.619520",
+            "value_currency": "AED"
+        },
+        {
+            "id": 2076,
+            "company_id": 1,
+            "product": {
+                "id": 5746,
                 "name": "NordMed Surgical Mask Medium",
                 "sku": "NRD-0117"
             },
@@ -104,33 +176,15 @@
             "quantity": "1745.000000",
             "reserved": "66.000000",
             "available": "1679.000000",
-            "inventory_date": "2026-11-23T18:04:37+00:00",
+            "inventory_date": "2026-11-23T18:26:03+00:00",
             "value": "213486.092000",
             "value_currency": "KWD"
         },
         {
-            "id": 1924,
+            "id": 2180,
             "company_id": 2,
             "product": {
-                "id": 5691,
-                "name": "Medora Electrolyte Mix 30 Sachets",
-                "sku": "MDR-0145"
-            },
-            "warehouse": "Jebel Ali DC",
-            "lot": null,
-            "lot_expiry": null,
-            "quantity": "1733.000000",
-            "reserved": "119.000000",
-            "available": "1614.000000",
-            "inventory_date": "2026-11-15T18:04:37+00:00",
-            "value": "2831958.051930",
-            "value_currency": "AED"
-        },
-        {
-            "id": 1927,
-            "company_id": 2,
-            "product": {
-                "id": 5717,
+                "id": 5807,
                 "name": "Crescent Gauze Roll 50ct",
                 "sku": "CRS-0142"
             },
@@ -140,15 +194,33 @@
             "quantity": "1731.000000",
             "reserved": "83.000000",
             "available": "1648.000000",
-            "inventory_date": "2026-11-17T18:04:37+00:00",
+            "inventory_date": "2026-11-17T18:26:03+00:00",
             "value": "3698341.262775",
             "value_currency": "AED"
         },
         {
-            "id": 1789,
+            "id": 1999,
+            "company_id": 1,
+            "product": {
+                "id": 5792,
+                "name": "NordMed Collagen Sachet 250ml",
+                "sku": "NRD-0128"
+            },
+            "warehouse": "Main Warehouse",
+            "lot": null,
+            "lot_expiry": null,
+            "quantity": "1727.000000",
+            "reserved": "54.000000",
+            "available": "1673.000000",
+            "inventory_date": "2026-11-17T18:26:03+00:00",
+            "value": "228057.776100",
+            "value_currency": "KWD"
+        },
+        {
+            "id": 2042,
             "company_id": 2,
             "product": {
-                "id": 5638,
+                "id": 5728,
                 "name": "Vitalis Surgical Mask 60 Caps",
                 "sku": "VTL-0106"
             },
@@ -158,15 +230,15 @@
             "quantity": "1726.000000",
             "reserved": "88.000000",
             "available": "1638.000000",
-            "inventory_date": "2026-11-24T18:04:37+00:00",
+            "inventory_date": "2026-11-24T18:26:03+00:00",
             "value": null,
             "value_currency": "AED"
         },
         {
-            "id": 1731,
+            "id": 1976,
             "company_id": 2,
             "product": {
-                "id": 5675,
+                "id": 5765,
                 "name": "Zenith Gauze Roll 100ct",
                 "sku": "ZNT-0173"
             },
@@ -176,98 +248,26 @@
             "quantity": "1725.000000",
             "reserved": "80.000000",
             "available": "1645.000000",
-            "inventory_date": "2026-12-03T18:04:37+00:00",
+            "inventory_date": "2026-12-03T18:26:03+00:00",
             "value": "205325.318250",
             "value_currency": "AED"
         },
         {
-            "id": 1736,
-            "company_id": 1,
-            "product": {
-                "id": 5701,
-                "name": "Medora Gauze Roll Paediatric",
-                "sku": "MDR-0152"
-            },
-            "warehouse": "Main Warehouse",
-            "lot": null,
-            "lot_expiry": null,
-            "quantity": "1704.000000",
-            "reserved": "17.000000",
-            "available": "1687.000000",
-            "inventory_date": "2026-12-10T18:04:37+00:00",
-            "value": "272183.328000",
-            "value_currency": "KWD"
-        },
-        {
-            "id": 1747,
+            "id": 2175,
             "company_id": 2,
             "product": {
-                "id": 5696,
-                "name": "NordMed Gauze Roll Adult",
-                "sku": "NRD-0123"
+                "id": 5795,
+                "name": "Zenith Electrolyte Mix Adult",
+                "sku": "ZNT-0162"
             },
             "warehouse": "Jebel Ali DC",
             "lot": null,
             "lot_expiry": null,
-            "quantity": "1694.000000",
-            "reserved": "43.000000",
-            "available": "1651.000000",
-            "inventory_date": "2026-12-13T18:04:37+00:00",
+            "quantity": "1693.000000",
+            "reserved": "59.000000",
+            "available": "1634.000000",
+            "inventory_date": "2026-12-09T18:26:03+00:00",
             "value": null,
-            "value_currency": "AED"
-        },
-        {
-            "id": 1799,
-            "company_id": 1,
-            "product": {
-                "id": 5703,
-                "name": "Crescent Collagen Sachet 30 Sachets",
-                "sku": "CRS-0139"
-            },
-            "warehouse": "Main Warehouse",
-            "lot": null,
-            "lot_expiry": null,
-            "quantity": "1689.000000",
-            "reserved": "23.000000",
-            "available": "1666.000000",
-            "inventory_date": "2026-11-20T18:04:37+00:00",
-            "value": "146324.319300",
-            "value_currency": "KWD"
-        },
-        {
-            "id": 1780,
-            "company_id": 2,
-            "product": {
-                "id": 5668,
-                "name": "Orion Nitrile Glove 30 Sachets",
-                "sku": "ORN-0177"
-            },
-            "warehouse": "Jebel Ali DC",
-            "lot": null,
-            "lot_expiry": null,
-            "quantity": "1664.000000",
-            "reserved": "76.000000",
-            "available": "1588.000000",
-            "inventory_date": "2026-11-23T18:04:37+00:00",
-            "value": "3567969.433600",
-            "value_currency": "AED"
-        },
-        {
-            "id": 1877,
-            "company_id": 2,
-            "product": {
-                "id": 5701,
-                "name": "Medora Gauze Roll Paediatric",
-                "sku": "MDR-0152"
-            },
-            "warehouse": "Jebel Ali DC",
-            "lot": null,
-            "lot_expiry": null,
-            "quantity": "1656.000000",
-            "reserved": "89.000000",
-            "available": "1567.000000",
-            "inventory_date": "2026-11-21T18:04:37+00:00",
-            "value": "3160968.494400",
             "value_currency": "AED"
         }
     ],

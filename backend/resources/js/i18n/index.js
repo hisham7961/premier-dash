@@ -1,9 +1,9 @@
 /*
  * Translation.
  *
- * Small on purpose: two dictionaries, a lookup by dotted key and {placeholder} interpolation.
- * A full i18n library would add a dependency for features this app does not use — there is no
- * pluralisation beyond counts, no lazy locale loading worth the complexity for two languages.
+ * Small on purpose: two dictionaries, a lookup by dotted key, {placeholder} interpolation and
+ * plural forms by way of Intl.PluralRules. A full i18n library would add a dependency for
+ * features this app does not use — no lazy locale loading, no message compiler, no ICU syntax.
  *
  * Arabic is the default. A missing key falls back to English and then to the key itself, so a
  * gap shows up as an obviously wrong label rather than an empty box.
@@ -15,6 +15,7 @@
  */
 
 import { reactive, computed } from 'vue';
+import { setRequestLocale } from '../api/client.js';
 import ar from './ar.js';
 import en from './en.js';
 
@@ -78,6 +79,7 @@ export function setLocale(locale) {
 
 export function applyDocumentLocale() {
     const entry = LOCALES.find((l) => l.key === state.locale) ?? LOCALES[0];
+    setRequestLocale(entry.key);
     document.documentElement.lang = entry.key;
     document.documentElement.dir = entry.dir;
 }

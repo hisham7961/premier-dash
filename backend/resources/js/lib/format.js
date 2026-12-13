@@ -123,3 +123,23 @@ export function progressWidth(percentString) {
     if (!Number.isFinite(n)) return 0;
     return Math.min(100, Math.max(0, n));
 }
+
+/**
+ * Join items into a list in the reader's language.
+ *
+ * English separates with a comma, Arabic joins the last pair with و, and hard-coding either
+ * leaves the other language reading like a translation nobody finished. Intl knows both.
+ *
+ * @param {Array<string|null|undefined>} items
+ * @param {string} locale
+ * @returns {string}
+ */
+export function formatList(items, locale = 'en') {
+    const clean = (items ?? []).filter((item) => item !== null && item !== undefined && item !== '').map(String);
+
+    try {
+        return new Intl.ListFormat(locale, { style: 'short', type: 'unit' }).format(clean);
+    } catch {
+        return clean.join(', ');
+    }
+}

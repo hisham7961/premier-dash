@@ -31,6 +31,12 @@ const order = computed(() => data.value?.data ?? null);
 const items = computed(() => order.value?.items ?? []);
 const showsPricing = computed(() => order.value?.pricing_unavailable_reason == null);
 
+// Every line of one document is priced in the document's own currency, so the heading
+// carries it once instead of each cell repeating it.
+const inCurrency = (label) => (order.value?.currency
+    ? t('app.inCurrency', { label, currency: order.value.currency })
+    : label);
+
 const STATE_TONES = { purchase: 'positive', done: 'brand', draft: 'neutral', sent: 'info', cancel: 'danger' };
 const RECEIPT_TONES = { pending: 'warning', partial: 'info', full: 'positive' };
 const BILLING_TONES = { 'to invoice': 'warning', invoiced: 'positive', no: 'neutral' };
@@ -44,8 +50,8 @@ const columns = computed(() => {
     ];
 
     if (showsPricing.value) {
-        list.push({ key: 'unit_price', label: t('purchases.unitPrice'), align: 'end', numeric: true });
-        list.push({ key: 'subtotal', label: t('purchases.subtotal'), align: 'end', numeric: true });
+        list.push({ key: 'unit_price', label: inCurrency(t('purchases.unitPrice')), align: 'end', numeric: true });
+        list.push({ key: 'subtotal', label: inCurrency(t('purchases.subtotal')), align: 'end', numeric: true });
     }
 
     return list;

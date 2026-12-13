@@ -1,7 +1,7 @@
 {
     "data": [
         {
-            "id": 5674,
+            "id": 5764,
             "name": "Crescent Antigen Kit 50ct",
             "sku": "CRS-0131",
             "barcode": "6280001245489",
@@ -18,11 +18,11 @@
             },
             "brand_locked": false,
             "active": true,
-            "synced_at": "2026-12-13T18:06:14+00:00",
+            "synced_at": "2026-12-13T18:26:04+00:00",
             "cost": "66.053400"
         },
         {
-            "id": 5703,
+            "id": 5793,
             "name": "Crescent Collagen Sachet 30 Sachets",
             "sku": "CRS-0139",
             "barcode": "6280001308841",
@@ -39,11 +39,11 @@
             },
             "brand_locked": false,
             "active": true,
-            "synced_at": "2026-12-13T18:06:14+00:00",
+            "synced_at": "2026-12-13T18:26:04+00:00",
             "cost": "86.633700"
         },
         {
-            "id": 5666,
+            "id": 5756,
             "name": "Crescent Electrolyte Mix 60 Caps",
             "sku": "CRS-0132",
             "barcode": "6280001253408",
@@ -60,11 +60,11 @@
             },
             "brand_locked": false,
             "active": true,
-            "synced_at": "2026-12-13T18:06:14+00:00",
+            "synced_at": "2026-12-13T18:26:04+00:00",
             "cost": "74.828600"
         },
         {
-            "id": 5717,
+            "id": 5807,
             "name": "Crescent Gauze Roll 50ct",
             "sku": "CRS-0142",
             "barcode": "6280001332598",
@@ -81,11 +81,11 @@
             },
             "brand_locked": false,
             "active": true,
-            "synced_at": "2026-12-13T18:06:14+00:00",
+            "synced_at": "2026-12-13T18:26:04+00:00",
             "cost": "178.789500"
         },
         {
-            "id": 5669,
+            "id": 5759,
             "name": "Crescent Hand Sanitiser Medium",
             "sku": "CRS-0134",
             "barcode": "6280001269246",
@@ -102,11 +102,11 @@
             },
             "brand_locked": false,
             "active": true,
-            "synced_at": "2026-12-13T18:06:14+00:00",
+            "synced_at": "2026-12-13T18:26:04+00:00",
             "cost": "4.333500"
         },
         {
-            "id": 5662,
+            "id": 5752,
             "name": "Crescent Hand Sanitiser Paediatric",
             "sku": "CRS-0133",
             "barcode": "6280001261327",
@@ -123,11 +123,11 @@
             },
             "brand_locked": false,
             "active": true,
-            "synced_at": "2026-12-13T18:06:14+00:00",
+            "synced_at": "2026-12-13T18:26:04+00:00",
             "cost": "247.424100"
         },
         {
-            "id": 5678,
+            "id": 5768,
             "name": "Crescent Iron Tonic Adult",
             "sku": "CRS-0136",
             "barcode": "6280001285084",
@@ -144,11 +144,11 @@
             },
             "brand_locked": false,
             "active": true,
-            "synced_at": "2026-12-13T18:06:14+00:00",
+            "synced_at": "2026-12-13T18:26:04+00:00",
             "cost": "117.926400"
         },
         {
-            "id": 5692,
+            "id": 5782,
             "name": "Crescent Multivitamin Adult",
             "sku": "CRS-0140",
             "barcode": "6280001316760",
@@ -165,11 +165,11 @@
             },
             "brand_locked": false,
             "active": true,
-            "synced_at": "2026-12-13T18:06:14+00:00",
+            "synced_at": "2026-12-13T18:26:04+00:00",
             "cost": "190.190200"
         },
         {
-            "id": 5661,
+            "id": 5751,
             "name": "Crescent Omega-3 50ct",
             "sku": "CRS-0137",
             "barcode": "6280001293003",
@@ -186,11 +186,11 @@
             },
             "brand_locked": false,
             "active": true,
-            "synced_at": "2026-12-13T18:06:14+00:00",
+            "synced_at": "2026-12-13T18:26:04+00:00",
             "cost": "0.000000"
         },
         {
-            "id": 5707,
+            "id": 5797,
             "name": "Crescent Pulse Oximeter Large",
             "sku": "CRS-0135",
             "barcode": "6280001277165",
@@ -207,11 +207,11 @@
             },
             "brand_locked": false,
             "active": true,
-            "synced_at": "2026-12-13T18:06:14+00:00",
+            "synced_at": "2026-12-13T18:26:04+00:00",
             "cost": "0.000000"
         },
         {
-            "id": 5709,
+            "id": 5799,
             "name": "Crescent Saline Spray 30 Sachets",
             "sku": "CRS-0130",
             "barcode": "6280001237570",
@@ -228,11 +228,11 @@
             },
             "brand_locked": false,
             "active": true,
-            "synced_at": "2026-12-13T18:06:14+00:00",
+            "synced_at": "2026-12-13T18:26:04+00:00",
             "cost": "91.989900"
         },
         {
-            "id": 5654,
+            "id": 5744,
             "name": "Crescent Vitamin D3 250ml",
             "sku": "CRS-0141",
             "barcode": "6280001324679",
@@ -249,11 +249,11 @@
             },
             "brand_locked": false,
             "active": true,
-            "synced_at": "2026-12-13T18:06:14+00:00",
+            "synced_at": "2026-12-13T18:26:04+00:00",
             "cost": "168.608000"
         },
         {
-            "id": 5677,
+            "id": 5767,
             "name": "Crescent Wound Dressing 60 Caps",
             "sku": "CRS-0143",
             "barcode": "6280001340517",
@@ -270,11 +270,11 @@
             },
             "brand_locked": false,
             "active": true,
-            "synced_at": "2026-12-13T18:06:14+00:00",
+            "synced_at": "2026-12-13T18:26:04+00:00",
             "cost": "0.000000"
         },
         {
-            "id": 5665,
+            "id": 5755,
             "name": "Medora Antigen Kit 30 Sachets",
             "sku": "MDR-0151",
             "barcode": "6280001403869",
@@ -291,11 +291,11 @@
             },
             "brand_locked": false,
             "active": true,
-            "synced_at": "2026-12-13T18:06:14+00:00",
+            "synced_at": "2026-12-13T18:26:04+00:00",
             "cost": "109.676700"
         },
         {
-            "id": 5708,
+            "id": 5798,
             "name": "Medora Collagen Sachet 30 Sachets",
             "sku": "MDR-0159",
             "barcode": "6280001467221",
@@ -312,7 +312,7 @@
             },
             "brand_locked": false,
             "active": true,
-            "synced_at": "2026-12-13T18:06:14+00:00",
+            "synced_at": "2026-12-13T18:26:04+00:00",
             "cost": "239.442000"
         }
     ],

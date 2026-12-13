@@ -20,13 +20,19 @@ const { data, state, load, blocked } = useResource(() => records.order(route.par
 const order = computed(() => data.value?.data ?? null);
 const items = computed(() => (order.value?.items ?? []).filter((item) => !item.is_note));
 
+// Every line of one document is priced in the document's own currency, so the heading
+// carries it once instead of each cell repeating it.
+const inCurrency = (label) => (order.value?.currency
+    ? t('app.inCurrency', { label, currency: order.value.currency })
+    : label);
+
 const STATE_TONES = { sale: 'positive', done: 'brand', draft: 'neutral', sent: 'info', cancel: 'danger' };
 
 const columns = computed(() => [
     { key: 'description', label: t('orders.product') },
     { key: 'quantity', label: t('orders.quantity'), align: 'end', numeric: true },
-    { key: 'unit_price', label: t('orders.unitPrice'), align: 'end', numeric: true },
-    { key: 'subtotal', label: t('orders.subtotal'), align: 'end', numeric: true },
+    { key: 'unit_price', label: inCurrency(t('orders.unitPrice')), align: 'end', numeric: true },
+    { key: 'subtotal', label: inCurrency(t('orders.subtotal')), align: 'end', numeric: true },
 ]);
 
 onMounted(load);

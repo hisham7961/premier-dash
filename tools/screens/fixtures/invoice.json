@@ -1,6 +1,6 @@
 {
     "data": {
-        "id": 58757,
+        "id": 59869,
         "number": "INV/2026/01165",
         "company_id": 1,
         "move_type": "out_invoice",
@@ -8,7 +8,7 @@
         "state": "posted",
         "payment_state": "not_paid",
         "customer": {
-            "partner_id": 2933,
+            "partner_id": 3057,
             "name": "سارة الشمري"
         },
         "invoice_date": "2026-12-13",
@@ -25,11 +25,11 @@
         "amount_total_signed_company": "15507.739000",
         "source_document": "S0100717",
         "reference": null,
-        "synced_at": "2026-12-13T18:06:17+00:00",
+        "synced_at": "2026-12-13T18:26:07+00:00",
         "items": [
             {
-                "id": 125625,
-                "product_id": 5681,
+                "id": 128822,
+                "product_id": 5771,
                 "description": "NordMed Electrolyte Mix 250ml",
                 "quantity": "23.000000",
                 "unit_price": "80.605000",
@@ -39,8 +39,8 @@
                 "currency": "KWD"
             },
             {
-                "id": 125626,
-                "product_id": 5690,
+                "id": 128823,
+                "product_id": 5780,
                 "description": "NordMed Multivitamin 60 Caps",
                 "quantity": "36.000000",
                 "unit_price": "358.760000",

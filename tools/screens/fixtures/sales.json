@@ -3,11 +3,11 @@
         "totals": {
             "excluding_tax": {
                 "state": "ok",
-                "value": "665756.004",
+                "value": "655821.422",
                 "currency": "KWD",
                 "decimals": 3,
                 "meta": {
-                    "records": 42,
+                    "records": 41,
                     "currencies": [
                         "AED",
                         "KWD",
@@ -18,11 +18,11 @@
             },
             "including_tax": {
                 "state": "ok",
-                "value": "699043.815",
+                "value": "688612.504",
                 "currency": "KWD",
                 "decimals": 3,
                 "meta": {
-                    "records": 42,
+                    "records": 41,
                     "currencies": [
                         "AED",
                         "KWD",
@@ -33,11 +33,11 @@
             },
             "tax": {
                 "state": "ok",
-                "value": "33287.811",
+                "value": "32791.082",
                 "currency": "KWD",
                 "decimals": 3,
                 "meta": {
-                    "records": 42,
+                    "records": 41,
                     "currencies": [
                         "AED",
                         "KWD",
@@ -48,15 +48,15 @@
             },
             "order_count": {
                 "state": "ok",
-                "value": 42
+                "value": 41
             },
             "average_order_value": {
                 "state": "ok",
-                "value": "15851.333",
+                "value": "15995.644",
                 "currency": "KWD",
                 "decimals": 3,
                 "meta": {
-                    "order_count": 42
+                    "order_count": 41
                 }
             },
             "open_quotations": {
@@ -73,7 +73,7 @@
             },
             "units_sold": {
                 "state": "ok",
-                "value": "3269.000000",
+                "value": "3199.000000",
                 "meta": {
                     "unit": "units"
                 }
@@ -83,11 +83,11 @@
             "confirmed_orders": {
                 "current": {
                     "state": "ok",
-                    "value": "665756.004",
+                    "value": "655821.422",
                     "currency": "KWD",
                     "decimals": 3,
                     "meta": {
-                        "records": 42,
+                        "records": 41,
                         "currencies": [
                             "AED",
                             "KWD",
@@ -98,7 +98,7 @@
                 },
                 "previous": {
                     "state": "ok",
-                    "value": "604650.614",
+                    "value": "603660.770",
                     "currency": "KWD",
                     "decimals": 3,
                     "meta": {
@@ -114,13 +114,13 @@
                 },
                 "change": {
                     "state": "ok",
-                    "value": "61105.390",
+                    "value": "52160.651",
                     "currency": "KWD",
                     "decimals": 3
                 },
                 "percent": {
                     "state": "ok",
-                    "value": "10.11",
+                    "value": "8.64",
                     "meta": {
                         "unit": "percent",
                         "direction": "up"
@@ -192,8 +192,8 @@
                 },
                 {
                     "bucket": "2026-11-24 00:00:00",
-                    "value": "9934.582",
-                    "count": 1,
+                    "value": "0.000",
+                    "count": 0,
                     "state": "ok"
                 },
                 {
@@ -313,11 +313,11 @@
             ],
             "total": {
                 "state": "ok",
-                "value": "665756.004",
+                "value": "655821.422",
                 "currency": "KWD",
                 "decimals": 3,
                 "meta": {
-                    "records": 42,
+                    "records": 41,
                     "currencies": [
                         "KWD",
                         "AED",
@@ -346,8 +346,8 @@
             {
                 "key": "Salesperson 1",
                 "label": "Salesperson 1",
-                "value": "134892.850",
-                "count": 7,
+                "value": "124958.267",
+                "count": 6,
                 "state": "ok"
             },
             {
@@ -376,8 +376,8 @@
             {
                 "key": "2",
                 "label": "Premier Vital Trading FZ",
-                "value": "318063.332",
-                "count": 15,
+                "value": "308128.750",
+                "count": 14,
                 "state": "ok"
             }
         ],
@@ -455,7 +455,7 @@
         ],
         "top_products": [
             {
-                "key": "5652",
+                "key": "5742",
                 "name": "Orion Saline Spray Medium",
                 "sku": "ORN-0182",
                 "value": "50998.856",
@@ -464,7 +464,7 @@
                 "kind": "product"
             },
             {
-                "key": "5712",
+                "key": "5802",
                 "name": "Zenith Nitrile Glove Medium",
                 "sku": "ZNT-0171",
                 "value": "33627.262",
@@ -473,7 +473,7 @@
                 "kind": "product"
             },
             {
-                "key": "5648",
+                "key": "5738",
                 "name": "NordMed Pulse Oximeter Medium",
                 "sku": "NRD-0125",
                 "value": "30851.423",
@@ -482,7 +482,7 @@
                 "kind": "product"
             },
             {
-                "key": "5662",
+                "key": "5752",
                 "name": "Crescent Hand Sanitiser Paediatric",
                 "sku": "CRS-0133",
                 "value": "28997.498",
@@ -491,7 +491,7 @@
                 "kind": "product"
             },
             {
-                "key": "5693",
+                "key": "5783",
                 "name": "Vitalis Multivitamin Large",
                 "sku": "VTL-0107",
                 "value": "28924.913",
@@ -500,7 +500,7 @@
                 "kind": "product"
             },
             {
-                "key": "5701",
+                "key": "5791",
                 "name": "Medora Gauze Roll Paediatric",
                 "sku": "MDR-0152",
                 "value": "25281.652",
@@ -509,7 +509,7 @@
                 "kind": "product"
             },
             {
-                "key": "5686",
+                "key": "5776",
                 "name": "Orion Collagen Sachet Adult",
                 "sku": "ORN-0183",
                 "value": "24574.325",
@@ -518,7 +518,7 @@
                 "kind": "product"
             },
             {
-                "key": "5704",
+                "key": "5794",
                 "name": "Vitalis Surgical Mask 100ct",
                 "sku": "VTL-0102",
                 "value": "22578.717",
@@ -527,7 +527,7 @@
                 "kind": "product"
             },
             {
-                "key": "5706",
+                "key": "5796",
                 "name": "Vitalis BP Monitor 50ct",
                 "sku": "VTL-0112",
                 "value": "21502.499",
@@ -536,7 +536,7 @@
                 "kind": "product"
             },
             {
-                "key": "5660",
+                "key": "5750",
                 "name": "NordMed Pulse Oximeter 50ct",
                 "sku": "NRD-0116",
                 "value": "20374.416",
@@ -550,8 +550,8 @@
                 "key": "6",
                 "name": "ORN",
                 "sku": null,
-                "value": "164250.806",
-                "quantity": "618.000000",
+                "value": "157862.399",
+                "quantity": "587.000000",
                 "state": "ok",
                 "kind": "brand"
             },
@@ -577,8 +577,8 @@
                 "key": "3",
                 "name": "VTL",
                 "sku": null,
-                "value": "108075.779",
-                "quantity": "578.000000",
+                "value": "106830.821",
+                "quantity": "555.000000",
                 "state": "ok",
                 "kind": "brand"
             },
@@ -586,8 +586,8 @@
                 "key": "5",
                 "name": "ZNT",
                 "sku": null,
-                "value": "89644.748",
-                "quantity": "581.000000",
+                "value": "87343.529",
+                "quantity": "565.000000",
                 "state": "ok",
                 "kind": "brand"
             },
@@ -616,18 +616,15 @@
             "reporting_currency": "KWD",
             "tax_basis": "excluding_tax",
             "freshness": {
-                "state": "stale",
-                "data_as_of": "2026-12-13T18:06:14+00:00",
-                "age_seconds": 527,
+                "state": "fresh",
+                "data_as_of": "2026-12-13T18:26:04+00:00",
+                "age_seconds": 82,
                 "next_sync_in_seconds": 0,
                 "demo": true,
-                "stale_models": [
-                    "sales_orders",
-                    "sales_order_lines"
-                ],
+                "stale_models": [],
                 "failing_models": []
             },
-            "generated_at": "2026-12-13T18:15:01+00:00"
+            "generated_at": "2026-12-13T18:27:26+00:00"
         }
     }
 }

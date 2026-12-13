@@ -45,6 +45,10 @@ class _StringsDelegate extends LocalizationsDelegate<Strings> {
 }
 
 const Map<String, String> _en = {
+  'notifications.severity.danger': 'Critical',
+  'notifications.severity.warning': 'Warning',
+  'notifications.severity.info': 'For information',
+  'notifications.severity.success': 'Good news',
   'app.name': 'Premier Dashboard',
   'app.retry': 'Try again',
   'app.cancel': 'Cancel',
@@ -380,6 +384,10 @@ const Map<String, String> _en = {
 };
 
 const Map<String, String> _ar = {
+  'notifications.severity.danger': 'حرج',
+  'notifications.severity.warning': 'تحذير',
+  'notifications.severity.info': 'للعلم',
+  'notifications.severity.success': 'خبر جيد',
   'app.name': 'لوحة بريمير',
   'app.retry': 'إعادة المحاولة',
   'app.cancel': 'إلغاء',
