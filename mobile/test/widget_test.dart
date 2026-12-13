@@ -9,8 +9,38 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:premier_dashboard/core/money.dart';
 import 'package:premier_dashboard/models/freshness.dart';
 import 'package:premier_dashboard/models/metric.dart';
+import 'package:flutter/widgets.dart' show Locale;
+import 'package:premier_dashboard/l10n/strings.dart';
 
 void main() {
+  group('Strings.plural', () {
+    const ar = Strings(Locale('ar'));
+    const en = Strings(Locale('en'));
+
+    test('English has one form and a plural', () {
+      expect(en.plural('list.count', 1), '1 result');
+      expect(en.plural('list.count', 7), '7 results');
+      expect(en.plural('list.count', 441), '441 results');
+    });
+
+    test('Arabic uses the broken plural for three to ten, and only there', () {
+      expect(ar.plural('list.count', 1), 'نتيجة واحدة');
+      expect(ar.plural('list.count', 7), '7 نتائج');
+      expect(ar.plural('list.count', 103), '103 نتائج');
+      expect(ar.plural('list.count', 441), '441 نتيجة');
+      expect(ar.plural('list.count', 11), '11 نتيجة');
+      expect(ar.plural('list.count', 0), '0 نتيجة');
+    });
+
+    test('a formatted count replaces the plain one without changing the form', () {
+      expect(ar.plural('list.count', 1441, {'n': '1,441'}), '1,441 نتيجة');
+      expect(en.plural('list.count', 1441, {'n': '1,441'}), '1,441 results');
+    });
+
+    test('a key with no few form falls back to the many form', () {
+      expect(ar.plural('suppliers.ordersCount', 7), 'عدد الأوامر: 7');
+    });
+  });
   group('Decimal', () {
     test('reads an API decimal string without losing a digit', () {
       final value = Decimal.tryParse('665756.0035')!;
@@ -53,6 +83,8 @@ void main() {
       expect(Decimal.tryParse(long)!.toString(), long);
     });
   });
+
+  _displayDecimalsTests();
 
   group('MoneyFormat', () {
     const format = MoneyFormat();
@@ -168,6 +200,48 @@ void main() {
     test('an absent block is unknown, not fresh', () {
       expect(Freshness.from(null).state, 'unknown');
       expect(Freshness.from(null).demo, isFalse);
+    });
+  });
+}
+
+/// A quantity is not money, and does not come with the decimals money comes with.
+///
+/// Odoo keeps quantities to six decimal places. The inventory screen drew the stock on hand
+/// as "221,658.000000" — the figure was right and unreadable at the same time.
+void _displayDecimalsTests() {
+  group('Metric.displayDecimals', () {
+    Metric quantity(String value) => Metric.from({
+      'state': 'ok',
+      'value': value,
+      'meta': {'unit': 'units'},
+    });
+
+    test('a whole quantity is drawn whole', () {
+      expect(quantity('221658.000000').displayDecimals, 0);
+    });
+
+    test('a quantity that is not whole keeps the digits that say so', () {
+      expect(quantity('12.500000').displayDecimals, 1);
+      expect(quantity('0.250000').displayDecimals, 2);
+    });
+
+    test('and never more than three of them', () {
+      expect(quantity('3.142857').displayDecimals, 3);
+    });
+
+    test('money is left exactly as the server stated it', () {
+      final money = Metric.from({
+        'state': 'ok',
+        'value': '23355458.714',
+        'currency': 'KWD',
+        'decimals': 3,
+      });
+
+      expect(money.displayDecimals, 3);
+    });
+
+    test('a count is untouched', () {
+      expect(Metric.from({'state': 'ok', 'value': 84}).displayDecimals, isNull);
     });
   });
 }

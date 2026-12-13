@@ -205,7 +205,7 @@ class _ExportsScreenState extends State<ExportsScreen> {
                   padding: const EdgeInsets.only(bottom: 10),
                   child: SectionCard(
                     title: report.title(arabic),
-                    subtitle: report.description,
+                    subtitle: report.summary(arabic),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [

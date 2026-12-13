@@ -265,7 +265,8 @@ class PurchaseOrderDetailScreen extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(14, 14, 14, 28),
             children: [
               SectionCard(
-                title: '${data['number'] ?? title}',
+                // Not the order number: the screen is already titled with it.
+                title: strings('details.title'),
                 trailing: StatusChip(
                   strings.or('purchases.state.$orderState', orderState),
                   tone: purchaseStateTone(orderState),
@@ -299,6 +300,8 @@ class PurchaseOrderDetailScreen extends StatelessWidget {
               if (!pricingWithheld) ...[
                 const SizedBox(height: 12),
                 SectionCard(
+                  title: strings('details.totals'),
+                  subtitle: currency,
                   child: Column(
                     children: [
                       _Amount(
@@ -333,7 +336,7 @@ class PurchaseOrderDetailScreen extends StatelessWidget {
               if (items.isNotEmpty) ...[
                 const SizedBox(height: 12),
                 SectionCard(
-                  title: strings('purchases.lines', {'n': items.length}),
+                  title: strings.plural('purchases.lines', items.length),
                   child: Column(
                     children: [
                       for (final line in items.whereType<Map>())

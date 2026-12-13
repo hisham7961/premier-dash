@@ -39,7 +39,7 @@ class MetricText extends StatelessWidget {
     return MoneyText(
       metric.raw,
       currency: metric.currency,
-      decimals: metric.decimals ?? 3,
+      decimals: metric.displayDecimals ?? 3,
       style: style,
     );
   }
@@ -165,7 +165,7 @@ class MetricTile extends StatelessWidget {
           child: FittedBox(
             fit: BoxFit.scaleDown,
             alignment: AlignmentDirectional.centerStart,
-            child: MoneyText(metric.decimal, decimals: metric.decimals, style: style),
+            child: MoneyText(metric.decimal, decimals: metric.displayDecimals, style: style),
           ),
         ),
         if (metric.isPercent)

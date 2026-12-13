@@ -40,6 +40,7 @@ final class ExportController extends Controller
                 'name' => $meta['name'],
                 'name_ar' => $meta['name_ar'],
                 'description' => $meta['description'],
+                'description_ar' => $meta['description_ar'],
                 'formats' => ReportDefinition::formats(),
                 'includes_sensitive_columns' => $meta['sensitive_permission'] === null
                     ? null

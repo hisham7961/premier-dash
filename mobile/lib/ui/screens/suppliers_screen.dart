@@ -416,7 +416,9 @@ class _Facts extends StatelessWidget {
     ].where((fact) => fact.$2 != null && fact.$2!.isNotEmpty).toList();
 
     return SectionCard(
-      title: '${data['name'] ?? ''}',
+      // Not the name: the screen is already titled with it, and a card headed with the
+      // same words twice tells the reader nothing the second time.
+      title: strings('details.title'),
       subtitle: [
         data['city'],
         data['country_name'],
@@ -435,10 +437,14 @@ class _Facts extends StatelessWidget {
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted),
                     ),
                   ),
+                  // Two to one: an email or a tax number needs the room, and a label
+                  // never does. Each value reads in its own direction.
                   Expanded(
+                    flex: 2,
                     child: Text(
                       value!,
                       textAlign: TextAlign.end,
+                      textDirection: directionOf(value),
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
                   ),

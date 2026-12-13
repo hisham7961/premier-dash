@@ -45,6 +45,7 @@ Set<String> _metricKeys(Object? node) {
 }
 
 void main() {
+  _parityTests();
   const english = Strings(Locale('en'));
   const arabic = Strings(Locale('ar'));
 
@@ -72,4 +73,37 @@ void main() {
       }
     });
   }
+}
+
+/// Both tables name the same things.
+///
+/// The string tables are hand-written and private, so this reads the source rather than
+/// the maps: a key added to one table and forgotten in the other shows the owner English
+/// text on an Arabic screen, which is the exact failure this suite exists to catch.
+/// Arabic alone carries the dual and the 3-to-10 plural, so `Two` and `Few` are expected
+/// to be missing from English.
+void _parityTests() {
+  test('every key is in both tables', () {
+    final source = File('lib/l10n/strings.dart').readAsStringSync();
+    Set<String> keysOf(String table) {
+      final body = RegExp(
+        'const Map<String, String> $table = \\{(.*?)\\n\\};',
+        dotAll: true,
+      ).firstMatch(source)!.group(1)!;
+      return RegExp(
+        r"^  '([^']+)':",
+        multiLine: true,
+      ).allMatches(body).map((match) => match.group(1)!).toSet();
+    }
+
+    final english = keysOf('_en');
+    final arabic = keysOf('_ar');
+    final arabicOnly = arabic
+        .difference(english)
+        .where((key) => !key.endsWith('Two') && !key.endsWith('Few'));
+
+    expect(english, isNotEmpty);
+    expect(english.difference(arabic), isEmpty, reason: 'missing from the Arabic table');
+    expect(arabicOnly, isEmpty, reason: 'in Arabic but not in English');
+  });
 }

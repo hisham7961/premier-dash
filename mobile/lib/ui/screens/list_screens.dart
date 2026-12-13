@@ -159,12 +159,9 @@ class PagedListState<T> extends State<PagedList<T>> {
                   Text(
                     // A bare "545" at the top of a list says nothing about what was
                     // counted; the API's own total, named.
-                    _total == 1
-                        ? strings('list.countOne')
-                        : strings('list.count', {
-                            'n': Formats(Localizations.localeOf(context).languageCode)
-                                .count(_total),
-                          }),
+                    strings.plural('list.count', _total, {
+                      'n': Formats(Localizations.localeOf(context).languageCode).count(_total),
+                    }),
                     style: Theme.of(context).textTheme.labelSmall,
                   ),
                 ],

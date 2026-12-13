@@ -87,6 +87,24 @@ class Metric {
 
   Decimal? get decimal => raw == null ? null : Decimal.tryParse(raw);
 
+  /// How many decimals to draw when the envelope did not say.
+  ///
+  /// Money always says: KWD three, AED two. A quantity does not, and Odoo stores quantities
+  /// at six decimal places, so "221,658.000000 units" was six digits of noise on a screen
+  /// whose job is to be read at a glance. Only the decimals that carry a digit are kept,
+  /// and never more than three — a stock figure is not a chemistry result.
+  int? get displayDecimals {
+    if (decimals != null) return decimals;
+    if (currency != null) return null;
+
+    final text = raw is String ? raw as String : null;
+    final point = text?.indexOf('.') ?? -1;
+    if (text == null || point < 0) return null;
+
+    final fraction = text.substring(point + 1).replaceFirst(RegExp(r'0+$'), '');
+    return fraction.length > 3 ? 3 : fraction.length;
+  }
+
   int? get count => switch (raw) {
     final int v => v,
     final String v => int.tryParse(v),

@@ -411,6 +411,45 @@ void main() {
       );
     });
 
+    testWidgets('invoice detail ($suffix)', (tester) async {
+      final row = InvoiceRow.from(
+        (_fixture('invoices')['data'] as List<dynamic>).first as Map<String, dynamic>,
+      );
+      await shoot(
+        tester,
+        'invoice',
+        RecordDetailScreen.invoice(auth: auth, id: row.id, title: row.name),
+        locale: theme.locale,
+        brightness: theme.brightness,
+      );
+    });
+
+    testWidgets('product detail ($suffix)', (tester) async {
+      final row = ProductRow.from(
+        (_fixture('products')['data'] as List<dynamic>).first as Map<String, dynamic>,
+      );
+      await shoot(
+        tester,
+        'product',
+        RecordDetailScreen.product(auth: auth, id: row.id, title: row.name),
+        locale: theme.locale,
+        brightness: theme.brightness,
+      );
+    });
+
+    testWidgets('purchase order detail ($suffix)', (tester) async {
+      final row = PurchaseOrderRow.from(
+        (_fixture('purchase-orders')['data'] as List<dynamic>).first as Map<String, dynamic>,
+      );
+      await shoot(
+        tester,
+        'purchase',
+        PurchaseOrderDetailScreen(auth: auth, id: row.id, title: row.name),
+        locale: theme.locale,
+        brightness: theme.brightness,
+      );
+    });
+
     testWidgets('customer detail ($suffix)', (tester) async {
       final row = CustomerRow.from(
         (_fixture('customers')['data'] as List<dynamic>).first as Map<String, dynamic>,

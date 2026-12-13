@@ -110,7 +110,6 @@ class ChangeBadge extends StatelessWidget {
           style: Theme.of(context).textTheme.bodySmall
               ?.copyWith(color: tone, fontWeight: FontWeight.w700, fontSize: compact ? 11.5 : 12.5),
         ),
-        const SizedBox(width: 3),
         Text(
           '%',
           style: Theme.of(context).textTheme.bodySmall

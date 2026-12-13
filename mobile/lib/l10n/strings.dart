@@ -29,6 +29,30 @@ class Strings {
     return value == key ? fallback : value;
   }
 
+  /// A counted label, in the form the count calls for.
+  ///
+  /// Arabic counts in four shapes, not two: one (`نتيجة واحدة`), two (`نتيجتان`), a few — 3 to 10, and
+  /// also 103, 1007 — which takes the broken plural (`7 نتائج`), and everything else,
+  /// which takes the singular after the number (`441 نتيجة`). English only needs one and
+  /// many. `key` is the many form; `key + 'One'`, `key + 'Two'` and `key + 'Few'` are used where the
+  /// table has them, so a string that needs no dual or few form simply omits it.
+  String plural(String key, int count, [Map<String, Object?>? args]) {
+    final arguments = {'n': count, 'count': count, ...?args};
+    final table = isArabic ? _ar : _en;
+    String? variant(String suffix) {
+      final name = '$key$suffix';
+      return (table[name] ?? _en[name]) == null ? null : call(name, arguments);
+    }
+
+    if (count == 1) return variant('One') ?? call(key, arguments);
+    if (isArabic && count == 2) return variant('Two') ?? call(key, arguments);
+    final within = count % 100;
+    if (isArabic && within >= 3 && within <= 10) {
+      return variant('Few') ?? call(key, arguments);
+    }
+    return call(key, arguments);
+  }
+
   String call(String key, [Map<String, Object?>? args]) {
     final table = isArabic ? _ar : _en;
     var value = table[key] ?? _en[key] ?? key;
@@ -236,6 +260,7 @@ const Map<String, String> _en = {
   'customers.scopeNote':
       'Customers that traded in the selected period. Widen the date range to see dormant ones.',
   'customers.ordersCount': '{count} orders',
+  'customers.ordersCountOne': '1 order',
   'customers.openBalance': 'Open balance',
   'customers.email': 'Email',
   'customers.phone': 'Phone',
@@ -306,6 +331,7 @@ const Map<String, String> _en = {
   'purchases.tax': 'Tax',
   'purchases.total': 'Total',
   'purchases.lines': '{n} lines',
+  'purchases.linesOne': '1 line',
   'purchases.quantity': 'Ordered',
   'purchases.received': 'Received',
   'purchases.billed': 'Billed',
@@ -363,7 +389,30 @@ const Map<String, String> _en = {
   'orders.title': 'Orders',
   'orders.empty': 'No orders in this period.',
   'orders.lines': '{n} lines',
-  'orders.state': 'State',
+  'orders.linesOne': '1 line',
+  'orders.state': 'Status',
+  'orders.number': 'Order',
+  'orders.customer': 'Customer',
+  'orders.date': 'Date',
+  'orders.salesperson': 'Salesperson',
+  'orders.delivery': 'Delivery',
+  'orders.billing': 'Billing',
+  'orders.reference': 'Customer reference',
+  'orders.untaxed': 'Excluding tax',
+  'orders.tax': 'Tax',
+  'orders.total': 'Total',
+  'orders.quantity': 'Quantity',
+  'orders.unitPrice': 'Unit price',
+  'orders.subtotal': 'Subtotal',
+  'orders.delivered': 'Delivered',
+  'orders.invoiced': 'Invoiced',
+  'orders.delivery.pending': 'Not sent',
+  'orders.delivery.partial': 'Part sent',
+  'orders.delivery.full': 'Sent',
+  'orders.billing.to invoice': 'To invoice',
+  'orders.billing.invoiced': 'Invoiced',
+  'orders.billing.no': 'Nothing to invoice',
+  'orders.billing.upselling': 'Upselling',
   // The same vocabulary the web dashboard uses, so one person reading both does not have to
   // learn two names for one thing. The raw Odoo codes (`sale`, `posted`, `not_paid`) were
   // being shown on the chips, in English, in the middle of an Arabic screen.
@@ -376,6 +425,20 @@ const Map<String, String> _en = {
   'invoices.title': 'Invoices',
   'invoices.empty': 'No invoices in this period.',
   'invoices.residual': 'Outstanding',
+  'invoices.number': 'Invoice',
+  'invoices.customer': 'Customer',
+  'invoices.date': 'Date',
+  'invoices.dueDate': 'Due',
+  'invoices.total': 'Total',
+  'invoices.outstanding': 'Outstanding',
+  'invoices.state': 'Status',
+  'invoices.paymentState': 'Payment',
+  'invoices.creditNote': 'Credit note',
+  'invoices.source': 'From order',
+  'invoices.companyTotal': 'Total in company currency',
+  'invoices.companyNote':
+      'Converted by Odoo into the company currency. It is not the same money as the '
+      'document total.',
   'invoices.due': 'Due {date}',
   'invoices.overdueBy': '{n} days overdue',
   'invoices.states.draft': 'Draft',
@@ -392,6 +455,15 @@ const Map<String, String> _en = {
   'products.empty': 'No products.',
   'products.onHand': 'On hand',
   'products.sku': 'SKU',
+  'products.name': 'Product',
+  'products.brand': 'Brand',
+  'products.price': 'Sale price',
+  'products.cost': 'Cost',
+  'products.uom': 'Unit',
+  'products.barcode': 'Barcode',
+  'products.active': 'Active',
+  'products.inactive': 'Inactive',
+  'products.costNotRecorded': 'No cost has been recorded for this product.',
 
   'stock.healthy': 'Healthy',
   'stock.low': 'Low',
@@ -419,6 +491,10 @@ const Map<String, String> _en = {
   'settings.about': 'About',
   'settings.aboutBody': 'A private dashboard for the owner. Not a product, and not for sale.',
 
+  'details.title': 'Details',
+  'details.syncedAt': 'Last read from Odoo',
+  'details.totals': 'Totals',
+  'products.priceAndStock': 'Price and stock',
   'list.count': '{n} results',
   'list.countOne': '1 result',
   'state.empty': 'Nothing here',
@@ -619,6 +695,9 @@ const Map<String, String> _ar = {
   'customers.scopeNote':
       'العملاء الذين تعاملوا خلال الفترة المحددة. وسّع نطاق التاريخ لعرض العملاء غير النشطين.',
   'customers.ordersCount': '{count} طلب',
+  'customers.ordersCountOne': 'طلب واحد',
+  'customers.ordersCountTwo': 'طلبان',
+  'customers.ordersCountFew': '{count} طلبات',
   'customers.openBalance': 'الرصيد المستحق',
   'customers.email': 'البريد الإلكتروني',
   'customers.phone': 'الهاتف',
@@ -683,7 +762,10 @@ const Map<String, String> _ar = {
   'purchases.untaxed': 'قبل الضريبة',
   'purchases.tax': 'الضريبة',
   'purchases.total': 'الإجمالي',
-  'purchases.lines': '{n} بنود',
+  'purchases.lines': '{n} بنداً',
+  'purchases.linesOne': 'بند واحد',
+  'purchases.linesTwo': 'بندان',
+  'purchases.linesFew': '{n} بنود',
   'purchases.quantity': 'المطلوب',
   'purchases.received': 'المستلم',
   'purchases.billed': 'المفوتر',
@@ -740,8 +822,33 @@ const Map<String, String> _ar = {
 
   'orders.title': 'الطلبات',
   'orders.empty': 'لا طلبات في هذه الفترة.',
-  'orders.lines': '{n} بنود',
+  'orders.lines': '{n} بنداً',
+  'orders.linesOne': 'بند واحد',
+  'orders.linesTwo': 'بندان',
+  'orders.linesFew': '{n} بنود',
   'orders.state': 'الحالة',
+  'orders.number': 'الطلب',
+  'orders.customer': 'العميل',
+  'orders.date': 'التاريخ',
+  'orders.salesperson': 'المندوب',
+  'orders.delivery': 'التسليم',
+  'orders.billing': 'الفوترة',
+  'orders.reference': 'مرجع العميل',
+  'orders.untaxed': 'غير شامل الضريبة',
+  'orders.tax': 'الضريبة',
+  'orders.total': 'الإجمالي',
+  'orders.quantity': 'الكمية',
+  'orders.unitPrice': 'سعر الوحدة',
+  'orders.subtotal': 'الإجمالي الفرعي',
+  'orders.delivered': 'المُسلَّم',
+  'orders.invoiced': 'المفوتر',
+  'orders.delivery.pending': 'لم يُرسل',
+  'orders.delivery.partial': 'أُرسل جزئياً',
+  'orders.delivery.full': 'أُرسل',
+  'orders.billing.to invoice': 'بانتظار الفوترة',
+  'orders.billing.invoiced': 'مفوتر',
+  'orders.billing.no': 'لا شيء للفوترة',
+  'orders.billing.upselling': 'بيع إضافي',
   'orders.states.draft': 'عرض سعر',
   'orders.states.sent': 'عرض سعر مُرسل',
   'orders.states.sale': 'مؤكد',
@@ -751,6 +858,18 @@ const Map<String, String> _ar = {
   'invoices.title': 'الفواتير',
   'invoices.empty': 'لا فواتير في هذه الفترة.',
   'invoices.residual': 'المستحق',
+  'invoices.number': 'الفاتورة',
+  'invoices.customer': 'العميل',
+  'invoices.date': 'التاريخ',
+  'invoices.dueDate': 'الاستحقاق',
+  'invoices.total': 'الإجمالي',
+  'invoices.outstanding': 'المتبقي',
+  'invoices.state': 'الحالة',
+  'invoices.paymentState': 'السداد',
+  'invoices.creditNote': 'إشعار دائن',
+  'invoices.source': 'من الطلب',
+  'invoices.companyTotal': 'الإجمالي بعملة الشركة',
+  'invoices.companyNote': 'محوّل من أودو إلى عملة الشركة، وهو ليس نفس مبلغ المستند.',
   'invoices.due': 'الاستحقاق {date}',
   'invoices.overdueBy': 'متأخرة {n} يوماً',
   'invoices.states.draft': 'مسودة',
@@ -767,6 +886,15 @@ const Map<String, String> _ar = {
   'products.empty': 'لا منتجات.',
   'products.onHand': 'المتوفر',
   'products.sku': 'الرمز',
+  'products.name': 'المنتج',
+  'products.brand': 'العلامة',
+  'products.price': 'سعر البيع',
+  'products.cost': 'التكلفة',
+  'products.uom': 'الوحدة',
+  'products.barcode': 'الباركود',
+  'products.active': 'نشط',
+  'products.inactive': 'غير نشط',
+  'products.costNotRecorded': 'لم تُسجَّل تكلفة لهذا المنتج.',
 
   'stock.healthy': 'سليم',
   'stock.low': 'منخفض',
@@ -794,8 +922,14 @@ const Map<String, String> _ar = {
   'settings.about': 'عن التطبيق',
   'settings.aboutBody': 'لوحة خاصة بالمالك. ليست منتجاً وليست للبيع.',
 
+  'details.title': 'التفاصيل',
+  'details.syncedAt': 'آخر قراءة من أودو',
+  'details.totals': 'الإجماليات',
+  'products.priceAndStock': 'السعر والمخزون',
   'list.count': '{n} نتيجة',
   'list.countOne': 'نتيجة واحدة',
+  'list.countTwo': 'نتيجتان',
+  'list.countFew': '{n} نتائج',
   'state.empty': 'لا شيء هنا',
   'state.error': 'حدث خطأ',
   'state.errorBody': 'لم يكتمل الطلب. قد ينجح عند إعادة المحاولة.',

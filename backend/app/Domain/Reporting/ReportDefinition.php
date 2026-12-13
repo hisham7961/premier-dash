@@ -18,7 +18,7 @@ final class ReportDefinition
     /**
      * @return array<string, array{
      *     name: string, name_ar: string, permission: string, sensitive_permission: ?string,
-     *     description: string
+     *     description: string, description_ar: string
      * }>
      */
     public static function catalogue(): array
@@ -30,6 +30,7 @@ final class ReportDefinition
                 'permission' => Permissions::SALES_VIEW,
                 'sensitive_permission' => null,
                 'description' => 'Confirmed orders with customer, date, state and amounts.',
+                'description_ar' => 'الطلبات المؤكدة مع العميل والتاريخ والحالة والمبالغ.',
             ],
             'invoices' => [
                 'name' => 'Customer invoices',
@@ -37,6 +38,7 @@ final class ReportDefinition
                 'permission' => Permissions::FINANCE_VIEW,
                 'sensitive_permission' => null,
                 'description' => 'Posted invoices and credit notes with outstanding balances.',
+                'description_ar' => 'الفواتير المرحّلة والإشعارات الدائنة مع المبالغ المستحقة.',
             ],
             'receivables_ageing' => [
                 'name' => 'Receivables ageing',
@@ -44,6 +46,7 @@ final class ReportDefinition
                 'permission' => Permissions::FINANCE_VIEW_RECEIVABLES,
                 'sensitive_permission' => null,
                 'description' => 'Outstanding customer balances by how overdue they are.',
+                'description_ar' => 'أرصدة العملاء المستحقة مرتّبة حسب مدة التأخر.',
             ],
             'inventory_balances' => [
                 'name' => 'Stock on hand',
@@ -51,6 +54,7 @@ final class ReportDefinition
                 'permission' => Permissions::INVENTORY_VIEW,
                 'sensitive_permission' => Permissions::INVENTORY_VIEW_VALUATION,
                 'description' => 'Quantities by product, warehouse and lot. Values included only with valuation permission.',
+                'description_ar' => 'الكميات حسب المنتج والمستودع والدفعة. القيم تظهر فقط مع صلاحية تقييم المخزون.',
             ],
             'products' => [
                 'name' => 'Products',
@@ -58,6 +62,7 @@ final class ReportDefinition
                 'permission' => Permissions::PRODUCTS_VIEW,
                 'sensitive_permission' => Permissions::PRODUCTS_VIEW_COST,
                 'description' => 'Catalogue with prices. Costs included only with cost permission.',
+                'description_ar' => 'قائمة المنتجات مع الأسعار. التكاليف تظهر فقط مع صلاحية عرض التكلفة.',
             ],
             'financial_summary' => [
                 'name' => 'Financial summary',
@@ -65,6 +70,7 @@ final class ReportDefinition
                 'permission' => Permissions::FINANCE_VIEW,
                 'sensitive_permission' => Permissions::FINANCE_VIEW_PROFIT,
                 'description' => 'The dashboard\'s finance figures for a period, including the ones that are unavailable and the reason each is.',
+                'description_ar' => 'أرقام المالية في اللوحة لفترة محددة، بما فيها الأرقام غير المتاحة وسبب عدم توفر كل منها.',
             ],
         ];
     }

@@ -120,9 +120,10 @@ class _SalesState extends _AnalyticsState<SalesScreen> {
           for (final entry in totals.entries)
             if (!comparison.containsKey(entry.key))
               MetricTile(
-                label: strings(
-                  entry.key == 'including_tax' ? 'filters.includingTax' : 'filters.excludingTax',
-                ),
+                // Each figure by its own name. This said "Excluding tax" over every tile
+                // but one, so the order count, the average order, the open quotations and
+                // the units sold were all labelled as a money total.
+                label: strings('kpi.${entry.key}'),
                 metric: Metric.from(entry.value),
                 dense: true,
               ),
@@ -450,12 +451,17 @@ class _AttentionRow extends StatelessWidget {
             children: [
               Text(
                 title,
+                // A product's name is the business's own text; it is laid out the way it
+                // was typed, so an English name in an Arabic list is not trimmed from the
+                // wrong end.
+                textDirection: directionOf(title),
                 style: Theme.of(context).textTheme.bodyLarge?.copyWith(fontSize: 13.5),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
               Text(
                 subtitle,
+                textDirection: directionOf(subtitle),
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 11),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,

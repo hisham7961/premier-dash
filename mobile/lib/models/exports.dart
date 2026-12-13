@@ -12,6 +12,7 @@ class ReportKind {
     required this.nameAr,
     required this.formats,
     this.description,
+    this.descriptionAr,
     this.includesSensitiveColumns,
   });
 
@@ -21,6 +22,10 @@ class ReportKind {
   final List<String> formats;
   final String? description;
 
+  /// The same line in Arabic. Without it the Arabic exports screen listed six Arabic report
+  /// names each followed by an English sentence.
+  final String? descriptionAr;
+
   /// Whether this run will contain the report's sensitive columns, or null when the report
   /// has none to withhold. A false here is why a column is missing from the file, so it is
   /// worth saying on the screen rather than leaving a reader to wonder.
@@ -28,12 +33,16 @@ class ReportKind {
 
   String title(bool arabic) => arabic && nameAr.isNotEmpty ? nameAr : name;
 
+  String? summary(bool arabic) =>
+      arabic && (descriptionAr?.isNotEmpty ?? false) ? descriptionAr : description;
+
   factory ReportKind.from(Map<String, dynamic> map) => ReportKind(
     key: '${map['key']}',
     name: '${map['name'] ?? map['key']}',
     nameAr: '${map['name_ar'] ?? ''}',
     formats: ((map['formats'] as List?) ?? const ['csv']).map((f) => '$f').toList(),
     description: map['description'] as String?,
+    descriptionAr: map['description_ar'] as String?,
     includesSensitiveColumns: map['includes_sensitive_columns'] as bool?,
   );
 }

@@ -6,6 +6,7 @@
                 "name": "Sales orders",
                 "name_ar": "طلبات البيع",
                 "description": "Confirmed orders with customer, date, state and amounts.",
+                "description_ar": "الطلبات المؤكدة مع العميل والتاريخ والحالة والمبالغ.",
                 "formats": [
                     "csv",
                     "xlsx",
@@ -18,6 +19,7 @@
                 "name": "Customer invoices",
                 "name_ar": "فواتير العملاء",
                 "description": "Posted invoices and credit notes with outstanding balances.",
+                "description_ar": "الفواتير المرحّلة والإشعارات الدائنة مع المبالغ المستحقة.",
                 "formats": [
                     "csv",
                     "xlsx",
@@ -30,6 +32,7 @@
                 "name": "Receivables ageing",
                 "name_ar": "أعمار الذمم المدينة",
                 "description": "Outstanding customer balances by how overdue they are.",
+                "description_ar": "أرصدة العملاء المستحقة مرتّبة حسب مدة التأخر.",
                 "formats": [
                     "csv",
                     "xlsx",
@@ -42,6 +45,7 @@
                 "name": "Stock on hand",
                 "name_ar": "المخزون المتوفر",
                 "description": "Quantities by product, warehouse and lot. Values included only with valuation permission.",
+                "description_ar": "الكميات حسب المنتج والمستودع والدفعة. القيم تظهر فقط مع صلاحية تقييم المخزون.",
                 "formats": [
                     "csv",
                     "xlsx",
@@ -54,6 +58,7 @@
                 "name": "Products",
                 "name_ar": "المنتجات",
                 "description": "Catalogue with prices. Costs included only with cost permission.",
+                "description_ar": "قائمة المنتجات مع الأسعار. التكاليف تظهر فقط مع صلاحية عرض التكلفة.",
                 "formats": [
                     "csv",
                     "xlsx",
@@ -66,6 +71,7 @@
                 "name": "Financial summary",
                 "name_ar": "الملخص المالي",
                 "description": "The dashboard's finance figures for a period, including the ones that are unavailable and the reason each is.",
+                "description_ar": "أرقام المالية في اللوحة لفترة محددة، بما فيها الأرقام غير المتاحة وسبب عدم توفر كل منها.",
                 "formats": [
                     "csv",
                     "xlsx",
