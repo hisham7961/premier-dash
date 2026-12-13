@@ -13,26 +13,32 @@ was run in this repository and its output was read. Anything that was not run sa
 | Phase | State | Verified by |
 |---|---|---|
 | 0 — Repository, documentation, infrastructure, CI | **Mostly done** | Files exist; the containers have not been deployed |
-| 1 — Schema, authentication, RBAC, companies | **Done** | 194 backend tests pass |
+| 1 — Schema, authentication, RBAC, companies | **Done** | 375 backend tests pass |
 | 2 — Odoo JSON-2 integration and sync engine | **Done, against the mock** | `ReadOnlyGuaranteeTest`; **never run against live Odoo** |
 | 3 — KPI engine and currency | **Done** | `FinancialAccuracyTest`, `MoneyTest`, `CurrencyConverterTest` |
-| 3b — REST API v1 and OpenAPI | **Done** | 103 routes; `OpenApiDocumentTest` checks the document matches them |
+| 3b — REST API v1 and OpenAPI | **Done** | 110 routes, 83 under `api/v1`; `OpenApiDocumentTest` checks the committed document matches them |
 | 4 — Vue 3 dashboard and admin panel | **Done** | `npm run build` succeeds; screens rendered and screenshotted against captured payloads, under the production CSP, with no console errors |
-| 5 — Flutter mobile app | **Code complete** | `flutter analyze` clean, 26 tests pass; **no binary built for either platform** |
+| 5 — Flutter mobile app | **Code complete** | 20 screens; `flutter analyze` clean, 114 tests pass; **no binary built for either platform** |
 | 7 — Notification engine and push | **Done** | 12 alert types, 9 detectors, rules with currency-aware thresholds, quiet hours, dedupe; push transport written but **never sent a real message** |
-| 6–8 — Wider tests, security review, release | **Partial** | 194 + 26 tests; the review and CI found and fixed four things, below. The release itself is the owner's |
+| 6–8 — Wider tests, security review, release | **Audited** | Two full review cycles: 70 findings, 47 fixed, nothing open at P0 or P1. See `docs/audit/`. The release itself is still the owner's |
 
 ---
 
 ## 2. What has actually been run
 
 ```
-backend    php artisan test        194 passed (423 assertions)
-backend    npm run build           succeeds; app bundle 163 kB, 60 kB gzipped
+backend    php artisan test        375 passed (13,458 assertions)
+backend    vendor/bin/pint --test  passes
+backend    npm test                11 passed
+backend    npm run build           succeeds; app bundle 197 kB, 70 kB gzipped
 mobile     flutter analyze         No issues found
-mobile     flutter test            26 passed
+mobile     flutter test            114 passed, 1 skipped
+mobile     dart format             49 files, 0 changed
 backend    notifications:evaluate  runs end to end against the demo dataset
-CI         GitHub Actions          all three jobs green on 3a06f41
+repo       gitleaks (git + dir)    no leaks found, 55 commits
+repo       composer audit          no advisories
+repo       npm audit               0 vulnerabilities
+CI         GitHub Actions          all three jobs green
 ```
 
 Test files, and what each is for:
@@ -57,9 +63,12 @@ Test files, and what each is for:
 | `mobile/test/widget_test.dart` | The Dart decimal arithmetic, the metric envelope, the freshness flags |
 | `mobile/test/compile_test.dart` | Every Flutter screen compiles, not only the libraries the unit tests import |
 
-### What the review found
+### What the first review found
 
-Four things, all now fixed and all now covered by a test:
+Four things, all fixed and all covered by a test. This section is the *first* review, kept
+because it is where these four defects are explained. The two full audit cycles that followed
+it — 70 findings, 47 fixed — are in `docs/audit/`, and `docs/audit/REMEDIATION_TRACKER.md` is
+the single place where every finding's status lives.
 
 1. **The sync checkpoint could lose records.** It advanced to the moment a run *finished*.
    A record written into a page the run had already walked past was not in that run's
@@ -77,7 +86,7 @@ Four things, all now fixed and all now covered by a test:
    `@vite`, so it passed locally — where `npm run build` had run — and failed in CI, where the
    backend job builds no assets. It now calls `withoutVite()`: the headers are its subject,
    not the asset pipeline. The whole suite was re-run with `public/build` moved away, which
-   is the state CI runs in, and all 140 pass.
+   is the state CI runs in, and all 140 passed — the suite's size at that time.
 
 ---
 
@@ -125,8 +134,13 @@ The prompt is hidden, so the password does not reach the shell history.
 2. **Install the API key** and run the connection test.
 3. **Compare figures against Odoo's own reports.** The formulas are documented in
    `docs/KPI_DEFINITIONS.md` so they can be checked rather than trusted.
-4. **Deploy to a staging host** and run through DEPLOYMENT.md §4 once before doing it for real.
-5. **Test a backup restore.** An untested backup is a hope.
+4. **Retire the development owner password** on the deployed instance (§4 above). This is the
+   single item standing between the product and a staging environment.
+5. **Deploy to a staging host** and run through DEPLOYMENT.md §4 once before doing it for real.
+6. **Make the repository private.** It is still public.
+
+The backup restore that used to be item 5 here has been done: taken, encrypted, restored into
+a scratch database and verified table by table, plus four failure paths. DEPLOYMENT.md §6.
 
 ### Known gaps in the code
 
@@ -134,7 +148,7 @@ The prompt is hidden, so the password does not reach the shell history.
 |---|---|---|
 | No messaging SDK in the app | `mobile/` | The backend transport, the endpoint and `registerDevice` all exist. What is missing is the Firebase SDK in the Flutter app, which needs the owner's Firebase project and APNs key. See `docs/NOTIFICATIONS.md` §5 |
 | FCM has never sent a real message | `backend/app/Domain/Notifications/Push/FcmPushTransport.php` | Written to Google's published HTTP v1 specification; no Firebase project exists to confirm it against. The default driver sends nothing and records `no_transport` rather than a false `sent` |
-| Exports are a web-dashboard feature only | `mobile/lib/core/api_client.dart` | No screen in the app requests an export. `ApiClient.download` exists for when one does, and buffers the whole file in memory — fine for a 2 MB spreadsheet, wrong for a 200 MB one, and to be made streaming before it is wired to a button |
+| Global search is six sequential scans | `backend/app/Domain/Business/GlobalSearch.php` | `ILIKE '%term%'` cannot use a B-tree index, so the endpoint's cost is the size of the mirror rather than the size of the answer. 27 ms at p95 on this data; `pg_trgm` is the answer when the real volumes are known. `DB-13` |
 | No end-to-end browser test | `tools/screens/` | The screens are verified by rendering them against captured API payloads and reading the result — `tools/screens/shoot.mjs`, which anyone can re-run and which fails on a console error. It is not an assertion suite and does not run in CI |
 | CI runs tests but builds no artefact | `.github/workflows/` | Deliberate: there is nothing to publish until there is a server |
 
