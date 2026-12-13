@@ -19,23 +19,19 @@ class AuthRepository {
     required String email,
     required String password,
     String? deviceName,
-  }) =>
-      _api.post('/auth/login', body: {
-        'email': email,
-        'password': password,
-        'device_name': ?deviceName,
-      });
+  }) => _api.post(
+    '/auth/login',
+    body: {'email': email, 'password': password, 'device_name': ?deviceName},
+  );
 
   Future<Map<String, dynamic>> twoFactor({
     required String challenge,
     String? code,
     String? recoveryCode,
-  }) =>
-      _api.post('/auth/login/two-factor', body: {
-        'challenge': challenge,
-        'code': ?code,
-        'recovery_code': ?recoveryCode,
-      });
+  }) => _api.post(
+    '/auth/login/two-factor',
+    body: {'challenge': challenge, 'code': ?code, 'recovery_code': ?recoveryCode},
+  );
 
   Future<SessionUser> me() async => SessionUser.from(await _api.get('/auth/me'));
 
@@ -47,12 +43,10 @@ class AuthRepository {
     required String current,
     required String next,
     required String confirmation,
-  }) =>
-      _api.put('/auth/password', body: {
-        'current_password': current,
-        'password': next,
-        'password_confirmation': confirmation,
-      });
+  }) => _api.put(
+    '/auth/password',
+    body: {'current_password': current, 'password': next, 'password_confirmation': confirmation},
+  );
 
   /// Registers this handset for push. The token comes from whatever messaging service the
   /// build is wired to; the app does not invent one, and a build with no push service simply
@@ -61,12 +55,10 @@ class AuthRepository {
     required String name,
     required String platform,
     required String pushToken,
-  }) =>
-      _api.post('/auth/devices', body: {
-        'name': name,
-        'platform': platform,
-        'push_token': pushToken,
-      });
+  }) => _api.post(
+    '/auth/devices',
+    body: {'name': name, 'platform': platform, 'push_token': pushToken},
+  );
 }
 
 class AnalyticsRepository {

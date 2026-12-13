@@ -21,38 +21,53 @@ final class Permissions
 
     // Sales
     public const SALES_VIEW = 'sales.view';
+
     public const SALES_VIEW_ORDER_DETAIL = 'sales.view_order_detail';
+
     public const SALES_VIEW_CUSTOMERS = 'sales.view_customers';
 
     // Finance
     public const FINANCE_VIEW = 'finance.view';
+
     public const FINANCE_VIEW_PROFIT = 'finance.view_profit';
+
     public const FINANCE_VIEW_EXPENSES = 'finance.view_expenses';
+
     public const FINANCE_VIEW_RECEIVABLES = 'finance.view_receivables';
+
     public const FINANCE_VIEW_PAYABLES = 'finance.view_payables';
+
     public const FINANCE_VIEW_BANK_BALANCES = 'finance.view_bank_balances';
 
     // Inventory
     public const INVENTORY_VIEW = 'inventory.view';
+
     public const INVENTORY_VIEW_VALUATION = 'inventory.view_valuation';
+
     public const INVENTORY_MANAGE_THRESHOLDS = 'inventory.manage_thresholds';
 
     // Products and brands (brands are a local-only concept)
     public const PRODUCTS_VIEW = 'products.view';
+
     public const PRODUCTS_VIEW_COST = 'products.view_cost';
+
     public const PRODUCTS_MANAGE_BRANDS = 'products.manage_brands';
 
     // Purchases
     public const PURCHASES_VIEW = 'purchases.view';
+
     public const PURCHASES_VIEW_SUPPLIER_PRICING = 'purchases.view_supplier_pricing';
 
     // Reports
     public const REPORTS_VIEW = 'reports.view';
+
     public const REPORTS_EXPORT = 'reports.export';
+
     public const REPORTS_VIEW_COMBINED = 'reports.view_combined';
 
     // Targets
     public const TARGETS_VIEW = 'targets.view';
+
     public const TARGETS_MANAGE = 'targets.manage';
 
     // Notifications
@@ -60,13 +75,21 @@ final class Permissions
 
     // Administration
     public const ADMIN_VIEW = 'admin.view';
+
     public const ADMIN_MANAGE_USERS = 'admin.manage_users';
+
     public const ADMIN_MANAGE_ROLES = 'admin.manage_roles';
+
     public const ADMIN_MANAGE_COMPANIES = 'admin.manage_companies';
+
     public const ADMIN_MANAGE_ODOO = 'admin.manage_odoo';
+
     public const ADMIN_RUN_SYNC = 'admin.run_sync';
+
     public const ADMIN_VIEW_SYNC_HEALTH = 'admin.view_sync_health';
+
     public const ADMIN_VIEW_AUDIT_LOG = 'admin.view_audit_log';
+
     public const ADMIN_MANAGE_SETTINGS = 'admin.manage_settings';
 
     /**

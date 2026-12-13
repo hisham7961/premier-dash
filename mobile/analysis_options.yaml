@@ -32,3 +32,8 @@ linter:
 
 # Additional information about this file can be found at
 # https://dart.dev/guides/language/analysis-options
+
+# The code is written to 100 columns, not Dart's default 80. A dashboard's widget tree nests
+# deeply enough that 80 turns a readable build method into a column of fragments.
+formatter:
+  page_width: 100

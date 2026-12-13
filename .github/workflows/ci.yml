@@ -1,0 +1,152 @@
+# Continuous integration.
+#
+# Three jobs, one per surface, run in parallel. None of them publishes anything: there is no
+# server to deploy to and no store account to upload to, so a build artefact here would be a
+# file nobody collects. When there is somewhere to send a release, that belongs in its own
+# workflow with its own approval.
+
+name: CI
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  # A second push to the same branch makes the first run's answer irrelevant.
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: Backend — PHP 8.3
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: premier_dashboard_test
+          POSTGRES_USER: premier
+          POSTGRES_PASSWORD: premier
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U premier"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+      redis:
+        image: redis:7-alpine
+        ports: ['6379:6379']
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    defaults:
+      run:
+        working-directory: backend
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          # bcmath is here although the application does not require it: brick/math uses it
+          # when present and falls back to pure PHP when it is absent, and CI should exercise
+          # the faster path that production will have.
+          extensions: pdo_pgsql, mbstring, intl, zip, redis, bcmath, pcntl
+          coverage: none
+
+      - name: Cache Composer packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.composer/cache
+          key: composer-${{ hashFiles('backend/composer.lock') }}
+          restore-keys: composer-
+
+      - run: composer install --prefer-dist --no-interaction --no-progress
+
+      - name: Prepare the environment
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+
+      - name: Check formatting
+        run: vendor/bin/pint --test
+
+      - name: Run the test suite
+        env:
+          DB_HOST: 127.0.0.1
+          DB_PORT: 5432
+          DB_DATABASE: premier_dashboard_test
+          DB_USERNAME: premier
+          DB_PASSWORD: premier
+          REDIS_HOST: 127.0.0.1
+        run: php artisan test
+
+      - name: The committed OpenAPI document must match the routes
+        env:
+          DB_HOST: 127.0.0.1
+          DB_DATABASE: premier_dashboard_test
+          DB_USERNAME: premier
+          DB_PASSWORD: premier
+        # --check regenerates and compares without writing. The test suite asserts the same
+        # thing; this catches it with a clearer message and without a database fixture.
+        run: php artisan premier:openapi --check
+
+  frontend:
+    name: Dashboard — Vue 3
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+
+      - run: npm ci
+
+      - name: Build the dashboard
+        run: npm run build
+
+  mobile:
+    name: Mobile — Flutter
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.3'
+          channel: stable
+          cache: true
+
+      - run: flutter pub get
+
+      - name: Check formatting
+        run: dart format --output=none --set-exit-if-changed .
+
+      - run: flutter analyze
+
+      # compile_test.dart imports the widget tree, so this compiles every screen rather than
+      # only the libraries the unit tests happen to touch.
+      - run: flutter test

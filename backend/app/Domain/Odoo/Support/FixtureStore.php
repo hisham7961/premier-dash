@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Odoo\Support;
 
+use App\Domain\Odoo\ModelRegistry;
 use Illuminate\Support\Facades\File;
 
 /**
@@ -96,7 +97,7 @@ final class FixtureStore
         $sample = $records[0] ?? [];
         $fields = [];
 
-        foreach (\App\Domain\Odoo\ModelRegistry::allFields($model) as $name) {
+        foreach (ModelRegistry::allFields($model) as $name) {
             if (! array_key_exists($name, $sample)) {
                 // Deliberately absent: lets demo mode exercise the "field not available"
                 // path that a real deployment missing a module would take.

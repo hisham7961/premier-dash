@@ -51,15 +51,15 @@ class MetricTile extends StatelessWidget {
           children: [
             Text(
               label,
-              style: theme.textTheme.bodySmall?.copyWith(color: colors.muted, fontWeight: FontWeight.w600),
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: colors.muted,
+                fontWeight: FontWeight.w600,
+              ),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
             ),
             const SizedBox(height: 8),
-            if (metric.isAvailable)
-              _value(context)
-            else
-              _unavailable(context, strings, colors),
+            if (metric.isAvailable) _value(context) else _unavailable(context, strings, colors),
             if (change != null && change!.isAvailable) ...[
               const SizedBox(height: 6),
               ChangeBadge(change!, compact: dense),
@@ -92,12 +92,16 @@ class MetricTile extends StatelessWidget {
 
   Widget _value(BuildContext context) {
     final theme = Theme.of(context);
-    final style = (dense ? theme.textTheme.titleLarge : theme.textTheme.headlineSmall)
-        ?.copyWith(fontFeatures: const [FontFeature.tabularFigures()]);
+    final style = (dense ? theme.textTheme.titleLarge : theme.textTheme.headlineSmall)?.copyWith(
+      fontFeatures: const [FontFeature.tabularFigures()],
+    );
 
     // A count is a count; only an amount carries a currency and decimals.
     if (metric.currency == null && metric.raw is int) {
-      return Text(Formats(Localizations.localeOf(context).languageCode).count(metric.count), style: style);
+      return Text(
+        Formats(Localizations.localeOf(context).languageCode).count(metric.count),
+        style: style,
+      );
     }
 
     return Row(
@@ -119,7 +123,10 @@ class MetricTile extends StatelessWidget {
           ),
         ),
         if (metric.isPercent)
-          Text('%', style: theme.textTheme.titleMedium?.copyWith(color: PremierColors.of(context).muted)),
+          Text(
+            '%',
+            style: theme.textTheme.titleMedium?.copyWith(color: PremierColors.of(context).muted),
+          ),
       ],
     );
   }
@@ -142,7 +149,8 @@ class MetricTile extends StatelessWidget {
             padding: const EdgeInsets.only(top: 2),
             child: Text(
               metric.reason!,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.subtle, fontSize: 11),
+              style: Theme.of(context).textTheme.bodySmall
+                  ?.copyWith(color: colors.subtle, fontSize: 11),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
             ),
@@ -161,22 +169,22 @@ class MetricGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
-        builder: (context, constraints) {
-          final columns = (constraints.maxWidth / minTileWidth).floor().clamp(2, 4);
-          final width = (constraints.maxWidth - (columns - 1) * 10) / columns;
-          return Wrap(
-            spacing: 10,
-            runSpacing: 10,
-            children: [
-              for (final child in children)
-                SizedBox(
-                  width: width,
-                  child: Card(child: child),
-                ),
-            ],
-          );
-        },
+    builder: (context, constraints) {
+      final columns = (constraints.maxWidth / minTileWidth).floor().clamp(2, 4);
+      final width = (constraints.maxWidth - (columns - 1) * 10) / columns;
+      return Wrap(
+        spacing: 10,
+        runSpacing: 10,
+        children: [
+          for (final child in children)
+            SizedBox(
+              width: width,
+              child: Card(child: child),
+            ),
+        ],
       );
+    },
+  );
 }
 
 /// The honesty banners: demo data, a failing sync, data older than expected.
@@ -194,35 +202,42 @@ class FreshnessBanners extends StatelessWidget {
     final banners = <Widget>[];
 
     if (freshness.demo) {
-      banners.add(_Banner(
-        tone: Tone.warning,
-        icon: Icons.science_outlined,
-        title: strings('freshness.demoTitle'),
-        body: strings('freshness.demoBody'),
-      ));
+      banners.add(
+        _Banner(
+          tone: Tone.warning,
+          icon: Icons.science_outlined,
+          title: strings('freshness.demoTitle'),
+          body: strings('freshness.demoBody'),
+        ),
+      );
     }
     if (freshness.isFailing) {
-      banners.add(_Banner(
-        tone: Tone.negative,
-        icon: Icons.sync_problem_rounded,
-        title: strings('freshness.failingTitle'),
-        body: strings('freshness.failingBody'),
-      ));
+      banners.add(
+        _Banner(
+          tone: Tone.negative,
+          icon: Icons.sync_problem_rounded,
+          title: strings('freshness.failingTitle'),
+          body: strings('freshness.failingBody'),
+        ),
+      );
     }
     if (freshness.isStale && !freshness.isFailing) {
-      banners.add(_Banner(
-        tone: Tone.info,
-        icon: Icons.schedule_rounded,
-        title: strings('freshness.staleTitle'),
-        body: strings('freshness.staleBody', {'age': ageLabel(strings, freshness.ageSeconds)}),
-      ));
+      banners.add(
+        _Banner(
+          tone: Tone.info,
+          icon: Icons.schedule_rounded,
+          title: strings('freshness.staleTitle'),
+          body: strings('freshness.staleBody', {'age': ageLabel(strings, freshness.ageSeconds)}),
+        ),
+      );
     }
 
     if (banners.isEmpty) return const SizedBox.shrink();
 
     return Column(
       children: [
-        for (final banner in banners) Padding(padding: const EdgeInsets.only(bottom: 10), child: banner),
+        for (final banner in banners)
+          Padding(padding: const EdgeInsets.only(bottom: 10), child: banner),
       ],
     );
   }
@@ -249,30 +264,33 @@ class _Banner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: tone.withValues(alpha: 0.10),
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: tone.withValues(alpha: 0.32)),
-        ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Icon(icon, size: 18, color: tone),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(title, style: TextStyle(color: tone, fontSize: 13.5, fontWeight: FontWeight.w700)),
-                  const SizedBox(height: 2),
-                  Text(body, style: Theme.of(context).textTheme.bodySmall),
-                ],
+    padding: const EdgeInsets.all(12),
+    decoration: BoxDecoration(
+      color: tone.withValues(alpha: 0.10),
+      borderRadius: BorderRadius.circular(12),
+      border: Border.all(color: tone.withValues(alpha: 0.32)),
+    ),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(icon, size: 18, color: tone),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                style: TextStyle(color: tone, fontSize: 13.5, fontWeight: FontWeight.w700),
               ),
-            ),
-          ],
+              const SizedBox(height: 2),
+              Text(body, style: Theme.of(context).textTheme.bodySmall),
+            ],
+          ),
         ),
-      );
+      ],
+    ),
+  );
 }
 
 /// The trend, as a line. The points are the API's own buckets; nothing is interpolated and
@@ -321,7 +339,8 @@ class TrendChart extends StatelessWidget {
             show: true,
             drawVerticalLine: false,
             horizontalInterval: maxY <= 0 ? 1 : maxY / 3,
-            getDrawingHorizontalLine: (_) => FlLine(color: colors.subtle.withValues(alpha: 0.18), strokeWidth: 1),
+            getDrawingHorizontalLine: (_) =>
+                FlLine(color: colors.subtle.withValues(alpha: 0.18), strokeWidth: 1),
           ),
           borderData: FlBorderData(show: false),
           titlesData: FlTitlesData(
@@ -397,7 +416,8 @@ class BarList extends StatelessWidget {
     if (rows.isEmpty) {
       return Text(
         Strings.of(context)('metric.noData'),
-        style: Theme.of(context).textTheme.bodySmall?.copyWith(color: PremierColors.of(context).subtle),
+        style: Theme.of(context).textTheme.bodySmall
+            ?.copyWith(color: PremierColors.of(context).subtle),
       );
     }
 
@@ -425,7 +445,8 @@ class BarList extends StatelessWidget {
                     MoneyText(
                       row['value'],
                       decimals: decimals,
-                      style: Theme.of(context).textTheme.bodyLarge?.copyWith(fontSize: 13.5, fontWeight: FontWeight.w700),
+                      style: Theme.of(context).textTheme.bodyLarge
+                          ?.copyWith(fontSize: 13.5, fontWeight: FontWeight.w700),
                     ),
                   ],
                 ),

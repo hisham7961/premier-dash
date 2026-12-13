@@ -85,14 +85,23 @@ void main() {
     });
 
     test('an unavailable metric never becomes a zero', () {
-      final metric = Metric.from({'state': 'unavailable', 'value': null, 'reason': 'no exchange rate'});
+      final metric = Metric.from({
+        'state': 'unavailable',
+        'value': null,
+        'reason': 'no exchange rate',
+      });
       expect(metric.isAvailable, isFalse);
       expect(metric.count, isNull);
       expect(metric.reason, 'no exchange rate');
     });
 
     test('keeps the currency and decimals the backend stated', () {
-      final metric = Metric.from({'state': 'ok', 'value': '665756.004', 'currency': 'KWD', 'decimals': 3});
+      final metric = Metric.from({
+        'state': 'ok',
+        'value': '665756.004',
+        'currency': 'KWD',
+        'decimals': 3,
+      });
       expect(metric.isAvailable, isTrue);
       expect(metric.currency, 'KWD');
       expect(metric.decimals, 3);
@@ -124,7 +133,10 @@ void main() {
     });
 
     test('a model listed as failing makes the whole thing failing', () {
-      final freshness = Freshness.from({'state': 'fresh', 'failing_models': ['invoices']});
+      final freshness = Freshness.from({
+        'state': 'fresh',
+        'failing_models': ['invoices'],
+      });
       expect(freshness.isFailing, isTrue);
     });
 

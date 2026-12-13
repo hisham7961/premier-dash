@@ -49,8 +49,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
       builder: (context) => AlertDialog(
         title: Text(everywhere ? strings('settings.signOutAll') : strings('app.signOut')),
         actions: [
-          TextButton(onPressed: () => Navigator.of(context).pop(false), child: Text(strings('app.cancel'))),
-          FilledButton(onPressed: () => Navigator.of(context).pop(true), child: Text(strings('app.signOut'))),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(strings('app.cancel')),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(strings('app.signOut')),
+          ),
         ],
       ),
     );
@@ -115,9 +121,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       value: settings.themeMode,
                       underline: const SizedBox.shrink(),
                       items: [
-                        DropdownMenuItem(value: ThemeMode.system, child: Text(strings('settings.theme.system'))),
-                        DropdownMenuItem(value: ThemeMode.light, child: Text(strings('settings.theme.light'))),
-                        DropdownMenuItem(value: ThemeMode.dark, child: Text(strings('settings.theme.dark'))),
+                        DropdownMenuItem(
+                          value: ThemeMode.system,
+                          child: Text(strings('settings.theme.system')),
+                        ),
+                        DropdownMenuItem(
+                          value: ThemeMode.light,
+                          child: Text(strings('settings.theme.light')),
+                        ),
+                        DropdownMenuItem(
+                          value: ThemeMode.dark,
+                          child: Text(strings('settings.theme.dark')),
+                        ),
                       ],
                       onChanged: (mode) => mode == null ? null : settings.setThemeMode(mode),
                     ),
@@ -169,7 +184,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       strings('settings.signOutAll'),
                       style: const TextStyle(color: Tone.negative, fontWeight: FontWeight.w600),
                     ),
-                    trailing: const Icon(Icons.phonelink_erase_rounded, size: 18, color: Tone.negative),
+                    trailing: const Icon(
+                      Icons.phonelink_erase_rounded,
+                      size: 18,
+                      color: Tone.negative,
+                    ),
                     onTap: () => _confirmSignOut(everywhere: true),
                   ),
                 ],
@@ -182,7 +201,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(strings('settings.aboutBody'), style: Theme.of(context).textTheme.bodyMedium),
+                  Text(
+                    strings('settings.aboutBody'),
+                    style: Theme.of(context).textTheme.bodyMedium,
+                  ),
                   const SizedBox(height: 12),
                   _Line(label: strings('settings.server'), value: widget.auth.serverBase ?? '—'),
                   _Line(label: strings('settings.build'), value: Env.buildFlavour),
@@ -205,28 +227,29 @@ class _Line extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 4),
-        child: Row(
-          children: [
-            Expanded(
-              child: Text(
-                label,
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(color: PremierColors.of(context).muted),
-              ),
-            ),
-            Flexible(
-              child: Directionality(
-                textDirection: TextDirection.ltr,
-                child: Text(
-                  value,
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 11.5),
-                  textAlign: TextAlign.end,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-            ),
-          ],
+    padding: const EdgeInsets.symmetric(vertical: 4),
+    child: Row(
+      children: [
+        Expanded(
+          child: Text(
+            label,
+            style: Theme.of(context).textTheme.bodySmall
+                ?.copyWith(color: PremierColors.of(context).muted),
+          ),
         ),
-      );
+        Flexible(
+          child: Directionality(
+            textDirection: TextDirection.ltr,
+            child: Text(
+              value,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 11.5),
+              textAlign: TextAlign.end,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
 }

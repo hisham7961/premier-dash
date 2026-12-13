@@ -102,32 +102,41 @@ class _SalesState extends _AnalyticsState<SalesScreen> {
     final trend = (data['trend'] as Map?)?.cast<String, dynamic>() ?? const {};
 
     return [
-      MetricGrid(children: [
-        for (final entry in comparison.entries)
-          Builder(builder: (context) {
-            final series = MetricSeries.from(entry.value);
-            return MetricTile(
-              label: strings('kpi.${entry.key}'),
-              metric: series.current,
-              change: series.percent,
-              previous: series.previous,
-              dense: true,
-            );
-          }),
-        for (final entry in totals.entries)
-          if (!comparison.containsKey(entry.key))
-            MetricTile(
-              label: strings(entry.key == 'including_tax' ? 'filters.includingTax' : 'filters.excludingTax'),
-              metric: Metric.from(entry.value),
-              dense: true,
+      MetricGrid(
+        children: [
+          for (final entry in comparison.entries)
+            Builder(
+              builder: (context) {
+                final series = MetricSeries.from(entry.value);
+                return MetricTile(
+                  label: strings('kpi.${entry.key}'),
+                  metric: series.current,
+                  change: series.percent,
+                  previous: series.previous,
+                  dense: true,
+                );
+              },
             ),
-      ]),
+          for (final entry in totals.entries)
+            if (!comparison.containsKey(entry.key))
+              MetricTile(
+                label: strings(
+                  entry.key == 'including_tax' ? 'filters.includingTax' : 'filters.excludingTax',
+                ),
+                metric: Metric.from(entry.value),
+                dense: true,
+              ),
+        ],
+      ),
       if ((trend['points'] as List?)?.isNotEmpty ?? false) ...[
         const SizedBox(height: 14),
         SectionCard(
           title: strings('dashboard.trend'),
           child: TrendChart(
-            points: (trend['points'] as List).whereType<Map>().map((p) => p.cast<String, dynamic>()).toList(),
+            points: (trend['points'] as List)
+                .whereType<Map>()
+                .map((p) => p.cast<String, dynamic>())
+                .toList(),
             currency: meta.reportingCurrency,
           ),
         ),
@@ -147,12 +156,14 @@ class _SalesState extends _AnalyticsState<SalesScreen> {
             child: BarList(
               rows: (data[key] as List)
                   .whereType<Map>()
-                  .map((row) => {
-                        ...row.cast<String, dynamic>(),
-                        // The breakdown endpoints name the dimension differently per block;
-                        // the list only needs something to print.
-                        'label': row['label'] ?? row['name'] ?? row['key'],
-                      })
+                  .map(
+                    (row) => {
+                      ...row.cast<String, dynamic>(),
+                      // The breakdown endpoints name the dimension differently per block;
+                      // the list only needs something to print.
+                      'label': row['label'] ?? row['name'] ?? row['key'],
+                    },
+                  )
                   .toList(),
               decimals: 3,
             ),
@@ -191,21 +202,33 @@ class _FinanceState extends _AnalyticsState<FinanceScreen> {
         if (data[key] is Map) ...[
           SectionCard(
             title: strings(titleKey),
-            child: MetricGrid(children: [
-              for (final entry in (data[key] as Map).cast<String, dynamic>().entries)
-                MetricTile(label: strings('kpi.${entry.key}'), metric: Metric.from(entry.value), dense: true),
-            ]),
+            child: MetricGrid(
+              children: [
+                for (final entry in (data[key] as Map).cast<String, dynamic>().entries)
+                  MetricTile(
+                    label: strings('kpi.${entry.key}'),
+                    metric: Metric.from(entry.value),
+                    dense: true,
+                  ),
+              ],
+            ),
           ),
           const SizedBox(height: 14),
         ],
       if (working.isNotEmpty)
         SectionCard(
           title: strings('finance.title'),
-          child: MetricGrid(children: [
-            for (final entry in working.entries)
-              if (entry.key != 'receivables_ageing')
-                MetricTile(label: strings('kpi.${entry.key}'), metric: Metric.from(entry.value), dense: true),
-          ]),
+          child: MetricGrid(
+            children: [
+              for (final entry in working.entries)
+                if (entry.key != 'receivables_ageing')
+                  MetricTile(
+                    label: strings('kpi.${entry.key}'),
+                    metric: Metric.from(entry.value),
+                    dense: true,
+                  ),
+            ],
+          ),
         ),
       if (ageing.isNotEmpty) ...[
         const SizedBox(height: 14),
@@ -214,7 +237,8 @@ class _FinanceState extends _AnalyticsState<FinanceScreen> {
           subtitle: meta.reportingCurrency,
           child: Column(
             children: [
-              for (final entry in ageing.entries) _AgeingRow(bucket: entry.key, metric: Metric.from(entry.value)),
+              for (final entry in ageing.entries)
+                _AgeingRow(bucket: entry.key, metric: Metric.from(entry.value)),
             ],
           ),
         ),
@@ -251,7 +275,9 @@ class _AgeingRow extends StatelessWidget {
             width: 72,
             child: StatusChip(
               _labels[bucket] ?? bucket,
-              tone: overdue ? (bucket == 'overdue_90_plus' ? Tone.negative : Tone.warning) : Tone.positive,
+              tone: overdue
+                  ? (bucket == 'overdue_90_plus' ? Tone.negative : Tone.warning)
+                  : Tone.positive,
             ),
           ),
           const SizedBox(width: 10),
@@ -263,12 +289,14 @@ class _AgeingRow extends StatelessWidget {
                   MoneyText(
                     metric.decimal,
                     decimals: metric.decimals,
-                    style: Theme.of(context).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w700, fontSize: 14),
+                    style: Theme.of(context).textTheme.bodyLarge
+                        ?.copyWith(fontWeight: FontWeight.w700, fontSize: 14),
                   )
                 else
                   Text(
                     strings('metric.unavailable'),
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(color: PremierColors.of(context).subtle),
+                    style: Theme.of(context).textTheme.bodySmall
+                        ?.copyWith(color: PremierColors.of(context).subtle),
                   ),
                 if (records != null)
                   Text(
@@ -310,10 +338,16 @@ class _InventoryState extends _AnalyticsState<InventoryScreen> {
     final unset = (attention['thresholds_not_set'] as Map?)?.cast<String, dynamic>();
 
     return [
-      MetricGrid(children: [
-        for (final entry in position.entries)
-          MetricTile(label: strings('kpi.${entry.key}'), metric: Metric.from(entry.value), dense: true),
-      ]),
+      MetricGrid(
+        children: [
+          for (final entry in position.entries)
+            MetricTile(
+              label: strings('kpi.${entry.key}'),
+              metric: Metric.from(entry.value),
+              dense: true,
+            ),
+        ],
+      ),
 
       // Products with no threshold are stated plainly rather than folded into "healthy".
       // Treating an unmonitored product as healthy is the quiet version of a stockout.
@@ -336,7 +370,8 @@ class _InventoryState extends _AnalyticsState<InventoryScreen> {
                     'covered': unset['covered'],
                     'total': (unset['covered'] as int) + (unset['count'] as int),
                   }),
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(color: PremierColors.of(context).subtle),
+                  style: Theme.of(context).textTheme.bodySmall
+                      ?.copyWith(color: PremierColors.of(context).subtle),
                 ),
               ],
             ],
@@ -355,9 +390,12 @@ class _InventoryState extends _AnalyticsState<InventoryScreen> {
                 _AttentionRow(
                   title: '${row['name']}',
                   subtitle: '${row['sku'] ?? ''}',
-                  value: '${formats.count(double.tryParse('${row['quantity']}'))}'
+                  value:
+                      '${formats.count(double.tryParse('${row['quantity']}'))}'
                       ' / ${formats.count(double.tryParse('${row['threshold']}'))}',
-                  tone: (double.tryParse('${row['quantity']}') ?? 0) <= 0 ? Tone.negative : Tone.warning,
+                  tone: (double.tryParse('${row['quantity']}') ?? 0) <= 0
+                      ? Tone.negative
+                      : Tone.warning,
                 ),
             ],
           ),
@@ -387,7 +425,12 @@ class _InventoryState extends _AnalyticsState<InventoryScreen> {
 }
 
 class _AttentionRow extends StatelessWidget {
-  const _AttentionRow({required this.title, required this.subtitle, required this.value, required this.tone});
+  const _AttentionRow({
+    required this.title,
+    required this.subtitle,
+    required this.value,
+    required this.tone,
+  });
 
   final String title;
   final String subtitle;
@@ -396,44 +439,44 @@ class _AttentionRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 7),
-        child: Row(
-          children: [
-            Container(width: 3, height: 30, color: tone),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: Theme.of(context).textTheme.bodyLarge?.copyWith(fontSize: 13.5),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  Text(
-                    subtitle,
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 11),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ],
+    padding: const EdgeInsets.symmetric(vertical: 7),
+    child: Row(
+      children: [
+        Container(width: 3, height: 30, color: tone),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                style: Theme.of(context).textTheme.bodyLarge?.copyWith(fontSize: 13.5),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
-            ),
-            const SizedBox(width: 10),
-            Directionality(
-              textDirection: TextDirection.ltr,
-              child: Text(
-                value,
-                style: TextStyle(
-                  color: tone,
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w700,
-                  fontFeatures: const [FontFeature.tabularFigures()],
-                ),
+              Text(
+                subtitle,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 11),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
-            ),
-          ],
+            ],
+          ),
         ),
-      );
+        const SizedBox(width: 10),
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: Text(
+            value,
+            style: TextStyle(
+              color: tone,
+              fontSize: 12.5,
+              fontWeight: FontWeight.w700,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
 }

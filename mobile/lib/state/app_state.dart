@@ -46,7 +46,8 @@ class AuthController extends ChangeNotifier {
   /// Decides the first screen: server, sign-in, biometric lock or the dashboard.
   Future<void> bootstrap({required bool biometricRequired}) async {
     final prefs = await SharedPreferences.getInstance();
-    final stored = prefs.getString('premier.server_base') ??
+    final stored =
+        prefs.getString('premier.server_base') ??
         (Env.compiledApiBase.isEmpty ? null : Env.compiledApiBase);
 
     if (stored == null) {
@@ -124,7 +125,11 @@ class AuthController extends ChangeNotifier {
     );
   }
 
-  Future<void> signIn({required String email, required String password, required String deviceName}) async {
+  Future<void> signIn({
+    required String email,
+    required String password,
+    required String deviceName,
+  }) async {
     busy = true;
     lastError = null;
     notifyListeners();
@@ -157,7 +162,11 @@ class AuthController extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final body = await auth.twoFactor(challenge: challenge, code: code, recoveryCode: recoveryCode);
+      final body = await auth.twoFactor(
+        challenge: challenge,
+        code: code,
+        recoveryCode: recoveryCode,
+      );
       final data = (body['data'] as Map?)?.cast<String, dynamic>() ?? body;
       await _store.writeToken('${data['token']}');
       _twoFactorChallenge = null;
@@ -289,13 +298,13 @@ class FiltersController extends ChangeNotifier {
   /// Exactly the shape the API's AnalyticsRequest expects. An empty company set means
   /// "everything I am allowed to see" and is sent as nothing at all, not as a guess.
   Map<String, dynamic> get query => {
-        'range': preset,
-        if (preset == 'custom' && customStart != null) 'start': _iso(customStart!),
-        if (preset == 'custom' && customEnd != null) 'end': _iso(customEnd!),
-        if (companyIds.isNotEmpty) 'company_ids': companyIds.toList()..sort(),
-        if (currency != null) 'currency': currency,
-        'tax_basis': taxBasis,
-      };
+    'range': preset,
+    if (preset == 'custom' && customStart != null) 'start': _iso(customStart!),
+    if (preset == 'custom' && customEnd != null) 'end': _iso(customEnd!),
+    if (companyIds.isNotEmpty) 'company_ids': companyIds.toList()..sort(),
+    if (currency != null) 'currency': currency,
+    'tax_basis': taxBasis,
+  };
 
   static String _iso(DateTime d) =>
       '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';

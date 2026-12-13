@@ -67,7 +67,10 @@ class _LockScreenState extends State<LockScreen> {
               children: [
                 Icon(Icons.fingerprint_rounded, size: 52, color: Tone.brand),
                 const SizedBox(height: 18),
-                Text(strings('auth.biometricPrompt'), style: Theme.of(context).textTheme.titleLarge),
+                Text(
+                  strings('auth.biometricPrompt'),
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
                 const SizedBox(height: 8),
                 Text(
                   strings('auth.biometricReason'),
@@ -75,10 +78,7 @@ class _LockScreenState extends State<LockScreen> {
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 24),
-                FilledButton(
-                  onPressed: _asking ? null : _ask,
-                  child: Text(strings('auth.unlock')),
-                ),
+                FilledButton(onPressed: _asking ? null : _ask, child: Text(strings('auth.unlock'))),
                 TextButton(
                   onPressed: () => widget.auth.signOut(),
                   child: Text(strings('app.signOut')),

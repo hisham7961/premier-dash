@@ -28,9 +28,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       _view.currentState?.refresh();
     } catch (_) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(Strings.of(context)('state.error'))),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(Strings.of(context)('state.error'))));
     }
   }
 
@@ -84,7 +83,10 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                               width: 7,
                               height: 7,
                               margin: const EdgeInsetsDirectional.only(end: 8),
-                              decoration: const BoxDecoration(color: Tone.brand, shape: BoxShape.circle),
+                              decoration: const BoxDecoration(
+                                color: Tone.brand,
+                                shape: BoxShape.circle,
+                              ),
                             ),
                           Expanded(
                             child: Text(
@@ -109,10 +111,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                       const SizedBox(height: 8),
                       Text(
                         formats.dateTime('${row['created_at']}'),
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              color: PremierColors.of(context).subtle,
-                              fontSize: 11.5,
-                            ),
+                        style: Theme.of(context).textTheme.bodySmall
+                            ?.copyWith(color: PremierColors.of(context).subtle, fontSize: 11.5),
                       ),
                     ],
                   ),

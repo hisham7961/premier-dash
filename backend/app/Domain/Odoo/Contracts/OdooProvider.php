@@ -98,7 +98,7 @@ interface OdooProvider
      * performs no operation — so asking about 'write' never writes anything.
      *
      * @param  'read'|'write'|'create'|'unlink'  $operation
-     * @return bool|null  null when Odoo cannot answer (method or model unavailable)
+     * @return bool|null null when Odoo cannot answer (method or model unavailable)
      */
     public function checkAccessRights(string $model, string $operation): ?bool;
 }

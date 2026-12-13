@@ -10,10 +10,11 @@ use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Analytics\KpiService;
 use App\Domain\Analytics\Support\DateRange;
 use App\Models\AccountingEntryLine;
-use App\Models\Invoice;
 use App\Models\InventoryBalance;
+use App\Models\Invoice;
 use App\Models\Product;
 use App\Models\SalesOrder;
+use Brick\Math\BigDecimal;
 use Generator;
 
 /**
@@ -157,8 +158,8 @@ final class ReportData
                         $due?->toDateString(),
                         $due !== null && $due->lessThan($today) ? (int) $due->diffInDays($today) : 0,
                         $line->company_currency_code,
-                        (string) \Brick\Math\BigDecimal::of((string) $line->debit)
-                            ->minus(\Brick\Math\BigDecimal::of((string) $line->credit)),
+                        (string) BigDecimal::of((string) $line->debit)
+                            ->minus(BigDecimal::of((string) $line->credit)),
                     ];
                 }
             })(),

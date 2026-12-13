@@ -127,7 +127,7 @@ class TwoFactor
     /**
      * Confirm enrolment with a working code and issue recovery codes.
      *
-     * @return list<string>|null  the plain recovery codes, or null when the code is wrong
+     * @return list<string>|null the plain recovery codes, or null when the code is wrong
      */
     public function confirmEnrolment(User $user, string $code): ?array
     {

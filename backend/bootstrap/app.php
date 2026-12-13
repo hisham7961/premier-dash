@@ -7,8 +7,8 @@ use App\Http\Middleware\EnsureTwoFactorConfirmed;
 use App\Http\Middleware\RequirePasswordChange;
 use App\Http\Middleware\ResolveCompanyContext;
 use App\Http\Middleware\SetRequestLocale;
-use Illuminate\Auth\AuthenticationException;
 use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Auth\AuthenticationException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -58,7 +58,7 @@ return Application::configure(basePath: dirname(__DIR__))
          * A stack trace, a SQL fragment or a class name in a production response tells an
          * attacker about the system; the detail belongs in the log, which is where it goes.
          */
-        $exceptions->render(function (\Throwable $e, Request $request) {
+        $exceptions->render(function (Throwable $e, Request $request) {
             if (! $request->is('api/*') && ! $request->expectsJson()) {
                 return null;
             }

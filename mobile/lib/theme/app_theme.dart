@@ -29,10 +29,7 @@ class AppTheme {
   static ThemeData _build(Brightness brightness) {
     final isDark = brightness == Brightness.dark;
 
-    final scheme = ColorScheme.fromSeed(
-      seedColor: Tone.brand,
-      brightness: brightness,
-    ).copyWith(
+    final scheme = ColorScheme.fromSeed(seedColor: Tone.brand, brightness: brightness).copyWith(
       surface: isDark ? const Color(0xFF0B1220) : const Color(0xFFF8FAFC),
       surfaceContainer: isDark ? const Color(0xFF111A2B) : Colors.white,
       surfaceContainerHigh: isDark ? const Color(0xFF16213A) : Colors.white,
@@ -119,16 +116,31 @@ class AppTheme {
   }
 
   static TextTheme _textTheme(Color text, Color muted) => TextTheme(
-        displaySmall: TextStyle(color: text, fontSize: 34, fontWeight: FontWeight.w800, letterSpacing: -0.8),
-        headlineSmall: TextStyle(color: text, fontSize: 22, fontWeight: FontWeight.w700, letterSpacing: -0.3),
-        titleLarge: TextStyle(color: text, fontSize: 18, fontWeight: FontWeight.w700),
-        titleMedium: TextStyle(color: text, fontSize: 15.5, fontWeight: FontWeight.w600),
-        bodyLarge: TextStyle(color: text, fontSize: 15, height: 1.45),
-        bodyMedium: TextStyle(color: muted, fontSize: 13.5, height: 1.45),
-        bodySmall: TextStyle(color: muted, fontSize: 12.5, height: 1.4),
-        labelLarge: TextStyle(color: text, fontSize: 13, fontWeight: FontWeight.w600),
-        labelSmall: TextStyle(color: muted, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0.5),
-      );
+    displaySmall: TextStyle(
+      color: text,
+      fontSize: 34,
+      fontWeight: FontWeight.w800,
+      letterSpacing: -0.8,
+    ),
+    headlineSmall: TextStyle(
+      color: text,
+      fontSize: 22,
+      fontWeight: FontWeight.w700,
+      letterSpacing: -0.3,
+    ),
+    titleLarge: TextStyle(color: text, fontSize: 18, fontWeight: FontWeight.w700),
+    titleMedium: TextStyle(color: text, fontSize: 15.5, fontWeight: FontWeight.w600),
+    bodyLarge: TextStyle(color: text, fontSize: 15, height: 1.45),
+    bodyMedium: TextStyle(color: muted, fontSize: 13.5, height: 1.45),
+    bodySmall: TextStyle(color: muted, fontSize: 12.5, height: 1.4),
+    labelLarge: TextStyle(color: text, fontSize: 13, fontWeight: FontWeight.w600),
+    labelSmall: TextStyle(
+      color: muted,
+      fontSize: 11,
+      fontWeight: FontWeight.w700,
+      letterSpacing: 0.5,
+    ),
+  );
 }
 
 /// The few colours that are about meaning rather than about Material's roles.
@@ -144,8 +156,11 @@ class PremierColors extends ThemeExtension<PremierColors> {
       const PremierColors(text: Colors.black, muted: Colors.black54, subtle: Colors.black38);
 
   @override
-  PremierColors copyWith({Color? text, Color? muted, Color? subtle}) =>
-      PremierColors(text: text ?? this.text, muted: muted ?? this.muted, subtle: subtle ?? this.subtle);
+  PremierColors copyWith({Color? text, Color? muted, Color? subtle}) => PremierColors(
+    text: text ?? this.text,
+    muted: muted ?? this.muted,
+    subtle: subtle ?? this.subtle,
+  );
 
   @override
   PremierColors lerp(PremierColors? other, double t) => other == null

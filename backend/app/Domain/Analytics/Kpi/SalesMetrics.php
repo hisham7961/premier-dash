@@ -171,7 +171,7 @@ class SalesMetrics
         };
 
         $rows = $this->baseQuery($context)
-            ->selectRaw("date_trunc(?, date_order) as bucket, currency_code as agg_currency, date_order::date as agg_date, company_id as agg_company, SUM(".($context->includeTax ? 'amount_total' : 'amount_untaxed').") as agg_amount, COUNT(*) as agg_count", [$truncation])
+            ->selectRaw('date_trunc(?, date_order) as bucket, currency_code as agg_currency, date_order::date as agg_date, company_id as agg_company, SUM('.($context->includeTax ? 'amount_total' : 'amount_untaxed').') as agg_amount, COUNT(*) as agg_count', [$truncation])
             ->groupBy('bucket', 'agg_currency', 'agg_date', 'agg_company')
             ->orderBy('bucket')
             ->get();
@@ -284,7 +284,7 @@ class SalesMetrics
         }
 
         $rows = $this->baseQuery($context)
-            ->selectRaw("COALESCE({$column}::text, '—') as dim_key, currency_code as agg_currency, date_order::date as agg_date, company_id as agg_company, SUM(".($context->includeTax ? 'amount_total' : 'amount_untaxed').") as agg_amount, COUNT(*) as agg_count")
+            ->selectRaw("COALESCE({$column}::text, '—') as dim_key, currency_code as agg_currency, date_order::date as agg_date, company_id as agg_company, SUM(".($context->includeTax ? 'amount_total' : 'amount_untaxed').') as agg_amount, COUNT(*) as agg_count')
             ->groupBy('dim_key', 'agg_currency', 'agg_date', 'agg_company')
             ->get()
             ->groupBy('dim_key');

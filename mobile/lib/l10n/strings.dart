@@ -72,7 +72,8 @@ const Map<String, String> _en = {
   'nav.notifications': 'Alerts',
 
   'setup.title': 'Connect to your server',
-  'setup.body': 'Enter the address of your Premier Dashboard server. It is stored on this device only.',
+  'setup.body':
+      'Enter the address of your Premier Dashboard server. It is stored on this device only.',
   'setup.field': 'Server address',
   'setup.hint': 'https://dashboard.example.com',
   'setup.invalid': 'Enter a full https address.',
@@ -88,14 +89,16 @@ const Map<String, String> _en = {
   'auth.usePassword': 'Back to sign in',
   'auth.recoveryCode': 'Recovery code',
   'auth.verify': 'Verify',
-  'auth.private': 'This is a private system. Accounts are created by the owner; there is no registration.',
+  'auth.private':
+      'This is a private system. Accounts are created by the owner; there is no registration.',
   'auth.failed': 'Those details were not accepted.',
   'auth.locked': 'Too many attempts. Try again shortly.',
   'auth.biometricPrompt': 'Unlock Premier Dashboard',
   'auth.biometricReason': 'Confirm it is you to open the dashboard.',
   'auth.unlock': 'Unlock',
   'auth.mustChange': 'Change your password',
-  'auth.mustChangeBody': 'Your password was set for you and has to be replaced before you can go further.',
+  'auth.mustChangeBody':
+      'Your password was set for you and has to be replaced before you can go further.',
   'auth.currentPassword': 'Current password',
   'auth.newPassword': 'New password',
   'auth.confirmPassword': 'Confirm new password',
@@ -129,7 +132,8 @@ const Map<String, String> _en = {
   'freshness.hoursAgo': '{n} h ago',
   'freshness.daysAgo': '{n} d ago',
   'freshness.demoTitle': 'Demo data',
-  'freshness.demoBody': 'These figures come from sample data, not from your Odoo. They are not your business.',
+  'freshness.demoBody':
+      'These figures come from sample data, not from your Odoo. They are not your business.',
   'freshness.failingTitle': 'Sync is failing',
   'freshness.failingBody': 'The last sync did not finish. What you see is the last good copy, and it is not being updated.',
   'freshness.staleTitle': 'Data is older than expected',
@@ -193,8 +197,7 @@ const Map<String, String> _en = {
   'inventory.outOfStock': 'Out of stock',
   'inventory.expiring': 'Expiring soon',
   'inventory.noThreshold': 'No threshold set',
-  'inventory.noThresholdBody':
-      '{n} products have no low-stock threshold, so they are not monitored. They are not reported as healthy.',
+  'inventory.noThresholdBody': '{n} products have no low-stock threshold, so they are not monitored. They are not reported as healthy.',
   'inventory.coverage': '{covered} of {total} products monitored',
 
   'orders.title': 'Orders',
@@ -243,7 +246,8 @@ const Map<String, String> _en = {
   'state.error': 'Something went wrong',
   'state.errorBody': 'The request did not finish. It may work on a second try.',
   'state.offline': 'No connection',
-  'state.offlineBody': 'The phone cannot reach the server. The figures below, if any, are the last ones loaded.',
+  'state.offlineBody':
+      'The phone cannot reach the server. The figures below, if any, are the last ones loaded.',
   'state.forbidden': 'Not permitted',
   'state.forbiddenBody': 'Your account does not have access to this.',
 };
@@ -397,7 +401,8 @@ const Map<String, String> _ar = {
   'inventory.outOfStock': 'نفد المخزون',
   'inventory.expiring': 'قارب الانتهاء',
   'inventory.noThreshold': 'بلا حد أدنى',
-  'inventory.noThresholdBody': '{n} منتجاً بلا حد أدنى للمخزون، فهي غير مراقَبة. ولا تُعرض على أنها سليمة.',
+  'inventory.noThresholdBody':
+      '{n} منتجاً بلا حد أدنى للمخزون، فهي غير مراقَبة. ولا تُعرض على أنها سليمة.',
   'inventory.coverage': '{covered} من {total} منتجاً مراقَب',
 
   'orders.title': 'الطلبات',
@@ -446,7 +451,8 @@ const Map<String, String> _ar = {
   'state.error': 'حدث خطأ',
   'state.errorBody': 'لم يكتمل الطلب. قد ينجح عند إعادة المحاولة.',
   'state.offline': 'لا اتصال',
-  'state.offlineBody': 'لا يستطيع الجهاز الوصول إلى الخادم. ما يظهر أدناه، إن وُجد، هو آخر ما حُمّل.',
+  'state.offlineBody':
+      'لا يستطيع الجهاز الوصول إلى الخادم. ما يظهر أدناه، إن وُجد، هو آخر ما حُمّل.',
   'state.forbidden': 'غير مسموح',
   'state.forbiddenBody': 'حسابك لا يملك صلاحية الوصول إلى هذا.',
 };

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Money;
 
+use App\Models\Company;
 use App\Models\CurrencyRate;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
@@ -207,7 +208,7 @@ final class CurrencyConverter
         return Cache::remember(
             "company_base_currency:{$companyId}",
             now()->addMinutes(30),
-            fn () => \App\Models\Company::query()->whereKey($companyId)->value('currency_code'),
+            fn () => Company::query()->whereKey($companyId)->value('currency_code'),
         );
     }
 }

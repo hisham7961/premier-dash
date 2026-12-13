@@ -49,9 +49,7 @@ class _ForcePasswordScreenState extends State<ForcePasswordScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(strings('auth.mustChange')),
-        actions: [
-          TextButton(onPressed: () => auth.signOut(), child: Text(strings('app.signOut'))),
-        ],
+        actions: [TextButton(onPressed: () => auth.signOut(), child: Text(strings('app.signOut')))],
       ),
       body: SafeArea(
         child: SingleChildScrollView(
@@ -90,7 +88,11 @@ class _ForcePasswordScreenState extends State<ForcePasswordScreen> {
               FilledButton(
                 onPressed: auth.busy ? null : _submit,
                 child: auth.busy
-                    ? const SizedBox(height: 18, width: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                    ? const SizedBox(
+                        height: 18,
+                        width: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
                     : Text(strings('app.save')),
               ),
             ],

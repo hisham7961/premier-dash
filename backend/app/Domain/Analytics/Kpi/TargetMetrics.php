@@ -14,6 +14,7 @@ use App\Domain\Money\MoneySum;
 use App\Models\SalesTarget;
 use Brick\Math\RoundingMode;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Collection;
 
 /**
  * Progress against the owner's own sales targets.
@@ -65,7 +66,7 @@ class TargetMetrics
         $anchor = $context->range->end;
         [$periodStart, $periodEnd] = $this->periodBounds($anchor, $periodType);
 
-        /** @var \Illuminate\Support\Collection<int, SalesTarget> $targets */
+        /** @var Collection<int, SalesTarget> $targets */
         $targets = SalesTarget::query()
             ->whereIn('company_id', $context->companyIds)
             ->where('period_type', $periodType)

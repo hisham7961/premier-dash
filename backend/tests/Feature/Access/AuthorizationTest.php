@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tests\Feature\Access;
 
 use App\Domain\Access\Permissions;
-use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use PHPUnit\Framework\Attributes\Test;

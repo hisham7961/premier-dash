@@ -86,44 +86,48 @@ class _DashboardScreenState extends State<DashboardScreen> {
         FreshnessBanners(meta.freshness),
         _Hero(series: primary, meta: meta),
         const SizedBox(height: 14),
-        MetricGrid(children: [
-          for (final key in const [
-            'order_count',
-            'average_order_value',
-            'net_invoiced_sales',
-            'gross_profit',
-            'net_profit',
-            'collections',
-            'active_customers',
-          ])
-            if (headline[key] != null)
-              Builder(builder: (context) {
-                final series = MetricSeries.from(headline[key]);
-                return MetricTile(
-                  label: strings('kpi.$key'),
-                  metric: series.current,
-                  change: series.percent,
-                  dense: true,
-                );
-              }),
-          if (margin['gross_margin_percent'] != null)
-            MetricTile(
-              label: strings('kpi.gross_margin_percent'),
-              metric: Metric.from(margin['gross_margin_percent']),
-              dense: true,
-            ),
-        ]),
-        if (target != null) ...[
-          const SizedBox(height: 14),
-          _TargetCard(target: target),
-        ],
+        MetricGrid(
+          children: [
+            for (final key in const [
+              'order_count',
+              'average_order_value',
+              'net_invoiced_sales',
+              'gross_profit',
+              'net_profit',
+              'collections',
+              'active_customers',
+            ])
+              if (headline[key] != null)
+                Builder(
+                  builder: (context) {
+                    final series = MetricSeries.from(headline[key]);
+                    return MetricTile(
+                      label: strings('kpi.$key'),
+                      metric: series.current,
+                      change: series.percent,
+                      dense: true,
+                    );
+                  },
+                ),
+            if (margin['gross_margin_percent'] != null)
+              MetricTile(
+                label: strings('kpi.gross_margin_percent'),
+                metric: Metric.from(margin['gross_margin_percent']),
+                dense: true,
+              ),
+          ],
+        ),
+        if (target != null) ...[const SizedBox(height: 14), _TargetCard(target: target)],
         if ((trend['points'] as List?)?.isNotEmpty ?? false) ...[
           const SizedBox(height: 14),
           SectionCard(
             title: strings('dashboard.trend'),
             subtitle: '${meta.start ?? ''} → ${meta.end ?? ''}',
             child: TrendChart(
-              points: (trend['points'] as List).whereType<Map>().map((p) => p.cast<String, dynamic>()).toList(),
+              points: (trend['points'] as List)
+                  .whereType<Map>()
+                  .map((p) => p.cast<String, dynamic>())
+                  .toList(),
               currency: meta.reportingCurrency,
             ),
           ),
@@ -131,10 +135,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
         const SizedBox(height: 14),
         SectionCard(
           title: strings('dashboard.position'),
-          child: MetricGrid(children: [
-            for (final entry in position.entries)
-              MetricTile(label: strings('kpi.${entry.key}'), metric: Metric.from(entry.value), dense: true),
-          ]),
+          child: MetricGrid(
+            children: [
+              for (final entry in position.entries)
+                MetricTile(
+                  label: strings('kpi.${entry.key}'),
+                  metric: Metric.from(entry.value),
+                  dense: true,
+                ),
+            ],
+          ),
         ),
         if (customers.isNotEmpty) ...[
           const SizedBox(height: 14),
@@ -195,10 +205,7 @@ class _Hero extends StatelessWidget {
                     style: Theme.of(context).textTheme.labelSmall,
                   ),
                 ),
-                StatusChip(
-                  strings('range.${meta.preset ?? 'last_30_days'}'),
-                  tone: Tone.brand,
-                ),
+                StatusChip(strings('range.${meta.preset ?? 'last_30_days'}'), tone: Tone.brand),
               ],
             ),
             const SizedBox(height: 10),
@@ -209,7 +216,8 @@ class _Hero extends StatelessWidget {
                 children: [
                   Text(
                     series.current.currency ?? '',
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(color: PremierColors.of(context).muted),
+                    style: Theme.of(context).textTheme.titleMedium
+                        ?.copyWith(color: PremierColors.of(context).muted),
                   ),
                   const SizedBox(width: 6),
                   Flexible(
@@ -228,7 +236,8 @@ class _Hero extends StatelessWidget {
             else
               Text(
                 strings('metric.unavailable'),
-                style: Theme.of(context).textTheme.headlineSmall?.copyWith(color: PremierColors.of(context).subtle),
+                style: Theme.of(context).textTheme.headlineSmall
+                    ?.copyWith(color: PremierColors.of(context).subtle),
               ),
             const SizedBox(height: 8),
             Row(
@@ -259,7 +268,8 @@ class _Hero extends StatelessWidget {
               strings('freshness.asOf', {
                 'age': FreshnessBanners.ageLabel(strings, meta.freshness.ageSeconds),
               }),
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(color: PremierColors.of(context).subtle),
+              style: Theme.of(context).textTheme.bodySmall
+                  ?.copyWith(color: PremierColors.of(context).subtle),
             ),
           ],
         ),
@@ -306,12 +316,24 @@ class _TargetCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          ProgressBar(percent: reached, tone: reached >= 100 ? Tone.positive : Tone.brand, height: 10),
+          ProgressBar(
+            percent: reached,
+            tone: reached >= 100 ? Tone.positive : Tone.brand,
+            height: 10,
+          ),
           const SizedBox(height: 12),
           Row(
             children: [
-              Expanded(child: MetricTile(label: strings('target.achieved'), metric: achieved, dense: true)),
-              Expanded(child: MetricTile(label: strings('target.remaining'), metric: remaining, dense: true)),
+              Expanded(
+                child: MetricTile(label: strings('target.achieved'), metric: achieved, dense: true),
+              ),
+              Expanded(
+                child: MetricTile(
+                  label: strings('target.remaining'),
+                  metric: remaining,
+                  dense: true,
+                ),
+              ),
             ],
           ),
           if (pace.isAvailable) ...[
@@ -321,9 +343,9 @@ class _TargetCard extends StatelessWidget {
                   ? strings('target.aheadOfPace', {'n': (paceValue - 100).toStringAsFixed(1)})
                   : strings('target.behindPace', {'n': (100 - paceValue).toStringAsFixed(1)}),
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: paceValue >= 100 ? Tone.positive : Tone.warning,
-                    fontWeight: FontWeight.w600,
-                  ),
+                color: paceValue >= 100 ? Tone.positive : Tone.warning,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ],
           if (daysElapsed != null && daysTotal != null)
@@ -352,8 +374,13 @@ class _Footnote extends StatelessWidget {
       runSpacing: 8,
       children: [
         if (meta.reportingCurrency != null) StatusChip(meta.reportingCurrency!),
-        StatusChip(strings(meta.taxBasis == 'including_tax' ? 'filters.includingTax' : 'filters.excludingTax')),
-        if (meta.days != null) StatusChip('${meta.days} ${strings('app.of')} ${Formats.businessZone}'),
+        StatusChip(
+          strings(
+            meta.taxBasis == 'including_tax' ? 'filters.includingTax' : 'filters.excludingTax',
+          ),
+        ),
+        if (meta.days != null)
+          StatusChip('${meta.days} ${strings('app.of')} ${Formats.businessZone}'),
       ],
     );
   }
@@ -364,23 +391,27 @@ class _DashboardSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ListView(
-        padding: const EdgeInsets.all(16),
-        children: const [
-          Skeleton(height: 148, radius: 16),
-          SizedBox(height: 14),
-          Row(children: [
-            Expanded(child: Skeleton(height: 92, radius: 14)),
-            SizedBox(width: 10),
-            Expanded(child: Skeleton(height: 92, radius: 14)),
-          ]),
-          SizedBox(height: 10),
-          Row(children: [
-            Expanded(child: Skeleton(height: 92, radius: 14)),
-            SizedBox(width: 10),
-            Expanded(child: Skeleton(height: 92, radius: 14)),
-          ]),
-          SizedBox(height: 14),
-          Skeleton(height: 190, radius: 16),
+    padding: const EdgeInsets.all(16),
+    children: const [
+      Skeleton(height: 148, radius: 16),
+      SizedBox(height: 14),
+      Row(
+        children: [
+          Expanded(child: Skeleton(height: 92, radius: 14)),
+          SizedBox(width: 10),
+          Expanded(child: Skeleton(height: 92, radius: 14)),
         ],
-      );
+      ),
+      SizedBox(height: 10),
+      Row(
+        children: [
+          Expanded(child: Skeleton(height: 92, radius: 14)),
+          SizedBox(width: 10),
+          Expanded(child: Skeleton(height: 92, radius: 14)),
+        ],
+      ),
+      SizedBox(height: 14),
+      Skeleton(height: 190, radius: 16),
+    ],
+  );
 }

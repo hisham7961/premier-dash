@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Domain\Reporting;
 
 use Generator;
-use Illuminate\Support\Facades\Storage;
 use OpenSpout\Common\Entity\Row;
 use OpenSpout\Common\Entity\Style\CellAlignment;
 use OpenSpout\Common\Entity\Style\Style;

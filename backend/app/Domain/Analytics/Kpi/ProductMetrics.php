@@ -7,10 +7,12 @@ namespace App\Domain\Analytics\Kpi;
 use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
-use App\Models\Scopes\CompanyScope;
+use App\Models\SalesOrder;
 use App\Models\SalesOrderItem;
+use App\Models\Scopes\CompanyScope;
 use Brick\Math\BigDecimal;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Collection;
 
 /**
  * What is selling, by product, category and brand.
@@ -40,7 +42,7 @@ class ProductMetrics
 
         $groups = $this->baseQuery($context)
             ->join('products', 'products.id', '=', 'sales_order_items.product_id')
-            ->selectRaw("sales_order_items.product_id as dim_key,
+            ->selectRaw('sales_order_items.product_id as dim_key,
                 MAX(products.name) as dim_name,
                 MAX(products.default_code) as dim_sku,
                 sales_order_items.currency_code as agg_currency,
@@ -48,7 +50,7 @@ class ProductMetrics
                 sales_order_items.company_id as agg_company,
                 SUM(sales_order_items.price_subtotal) as agg_amount,
                 SUM(sales_order_items.product_uom_qty) as dim_qty,
-                COUNT(*) as agg_count")
+                COUNT(*) as agg_count')
             ->groupBy('dim_key', 'agg_currency', 'agg_date', 'agg_company')
             ->get()
             ->groupBy('dim_key');
@@ -96,13 +98,13 @@ class ProductMetrics
             return $guard;
         }
 
-        $qty = (string) ($this->baseQuery($context)->sum("product_uom_qty") ?: '0');
+        $qty = (string) ($this->baseQuery($context)->sum('product_uom_qty') ?: '0');
 
         return Metric::ok(BigDecimal::of($qty), ['unit' => 'units']);
     }
 
     /**
-     * @param  \Illuminate\Support\Collection<array-key, \Illuminate\Support\Collection<int, object>>  $groups
+     * @param  Collection<array-key, Collection<int, object>>  $groups
      * @return list<array{key: string, name: string, sku: ?string, value: ?string, quantity: string, state: string}>
      */
     private function rank($groups, MetricContext $context, string $by, int $limit, string $kind): array
@@ -145,7 +147,7 @@ class ProductMetrics
             ->whereNotNull('sales_order_items.product_id')
             ->whereHas('salesOrder', fn ($q) => $q
                 ->withoutGlobalScope(CompanyScope::class)
-                ->whereIn('state', \App\Models\SalesOrder::ELIGIBLE_STATES))
+                ->whereIn('state', SalesOrder::ELIGIBLE_STATES))
             ->where('sales_order_items.order_date', '>=', $context->range->utcStart())
             ->where('sales_order_items.order_date', '<', $context->range->utcEndExclusive());
     }

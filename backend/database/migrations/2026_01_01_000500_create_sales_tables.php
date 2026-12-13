@@ -23,8 +23,8 @@ return new class extends Migration
             $table->timestamp('date_order');
             $table->timestamp('commitment_date')->nullable();
             $table->string('state', 24);                     // draft|sent|sale|done|cancel
-            $table->string('invoice_status', 24)->nullable();// upselling|invoiced|to invoice|no
-            $table->string('delivery_status', 24)->nullable();// capability-detected
+            $table->string('invoice_status', 24)->nullable(); // upselling|invoiced|to invoice|no
+            $table->string('delivery_status', 24)->nullable(); // capability-detected
 
             // Money: source currency values are authoritative; conversion happens at read time.
             $table->string('currency_code', 3);

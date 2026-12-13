@@ -39,7 +39,7 @@ interface Mapper
 
     /**
      * @param  array<string, mixed>  $record
-     * @return array<string, mixed>|null  null skips the record
+     * @return array<string, mixed>|null null skips the record
      */
     public function map(array $record, OdooConnection $connection, ReferenceResolver $resolver): ?array;
 }

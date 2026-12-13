@@ -5,7 +5,13 @@
 library;
 
 class Company {
-  const Company({required this.id, required this.name, required this.displayName, this.currency, this.color});
+  const Company({
+    required this.id,
+    required this.name,
+    required this.displayName,
+    this.currency,
+    this.color,
+  });
 
   final int id;
   final String name;
@@ -14,12 +20,12 @@ class Company {
   final String? color;
 
   factory Company.from(Map<String, dynamic> map) => Company(
-        id: map['id'] as int,
-        name: '${map['name']}',
-        displayName: '${map['display_name'] ?? map['name']}',
-        currency: map['currency'] as String?,
-        color: map['color'] as String?,
-      );
+    id: map['id'] as int,
+    name: '${map['name']}',
+    displayName: '${map['display_name'] ?? map['name']}',
+    currency: map['currency'] as String?,
+    color: map['color'] as String?,
+  );
 }
 
 class OrderRow {
@@ -50,18 +56,18 @@ class OrderRow {
   final int? lineCount;
 
   factory OrderRow.from(Map<String, dynamic> map) => OrderRow(
-        id: map['id'] as int,
-        name: '${map['number'] ?? map['id']}',
-        state: '${map['state'] ?? 'unknown'}',
-        partner: (map['customer'] as Map?)?['name'] as String?,
-        dateOrder: map['date_order'] as String?,
-        amountTotal: map['amount_total']?.toString(),
-        amountUntaxed: map['amount_untaxed']?.toString(),
-        currency: map['currency'] as String?,
-        companyId: map['company_id'] as int?,
-        companyName: map['salesperson'] as String?,
-        lineCount: map['item_count'] as int?,
-      );
+    id: map['id'] as int,
+    name: '${map['number'] ?? map['id']}',
+    state: '${map['state'] ?? 'unknown'}',
+    partner: (map['customer'] as Map?)?['name'] as String?,
+    dateOrder: map['date_order'] as String?,
+    amountTotal: map['amount_total']?.toString(),
+    amountUntaxed: map['amount_untaxed']?.toString(),
+    currency: map['currency'] as String?,
+    companyId: map['company_id'] as int?,
+    companyName: map['salesperson'] as String?,
+    lineCount: map['item_count'] as int?,
+  );
 }
 
 class InvoiceRow {
@@ -94,21 +100,21 @@ class InvoiceRow {
   final int? daysOverdue;
 
   factory InvoiceRow.from(Map<String, dynamic> map) => InvoiceRow(
-        id: map['id'] as int,
-        name: '${map['number'] ?? map['id']}',
-        state: '${map['state'] ?? 'unknown'}',
-        paymentState: map['payment_state'] as String?,
-        partner: (map['customer'] as Map?)?['name'] as String?,
-        invoiceDate: map['invoice_date'] as String?,
-        dueDate: map['due_date'] as String?,
-        // The document's own currency and its own total; the company-currency figures sit
-        // beside them under *_signed_company and are never mixed into the same column.
-        amountTotal: map['amount_total']?.toString(),
-        amountResidual: map['amount_outstanding']?.toString(),
-        currency: map['currency'] as String?,
-        companyName: map['reference'] as String?,
-        daysOverdue: map['days_overdue'] as int?,
-      );
+    id: map['id'] as int,
+    name: '${map['number'] ?? map['id']}',
+    state: '${map['state'] ?? 'unknown'}',
+    paymentState: map['payment_state'] as String?,
+    partner: (map['customer'] as Map?)?['name'] as String?,
+    invoiceDate: map['invoice_date'] as String?,
+    dueDate: map['due_date'] as String?,
+    // The document's own currency and its own total; the company-currency figures sit
+    // beside them under *_signed_company and are never mixed into the same column.
+    amountTotal: map['amount_total']?.toString(),
+    amountResidual: map['amount_outstanding']?.toString(),
+    currency: map['currency'] as String?,
+    companyName: map['reference'] as String?,
+    daysOverdue: map['days_overdue'] as int?,
+  );
 }
 
 class ProductRow {
@@ -142,24 +148,30 @@ class ProductRow {
   final String? lowStockThreshold;
 
   factory ProductRow.from(Map<String, dynamic> map) => ProductRow(
-        id: map['id'] as int,
-        name: '${map['name'] ?? map['id']}',
-        sku: map['sku'] as String?,
-        category: map['type'] as String?,
-        brand: (map['brand'] as Map?)?['name'] as String?,
-        quantityOnHand: map['quantity_on_hand']?.toString(),
-        uom: map['unit'] as String?,
-        listPrice: map['list_price']?.toString(),
-        currency: map['currency'] as String?,
-        stockState: map['stock_state'] as String?,
-        lowStockThreshold: map['low_stock_threshold']?.toString(),
-      );
+    id: map['id'] as int,
+    name: '${map['name'] ?? map['id']}',
+    sku: map['sku'] as String?,
+    category: map['type'] as String?,
+    brand: (map['brand'] as Map?)?['name'] as String?,
+    quantityOnHand: map['quantity_on_hand']?.toString(),
+    uom: map['unit'] as String?,
+    listPrice: map['list_price']?.toString(),
+    currency: map['currency'] as String?,
+    stockState: map['stock_state'] as String?,
+    lowStockThreshold: map['low_stock_threshold']?.toString(),
+  );
 }
 
 /// A page of rows plus the API's own pagination block. The totals shown under a list come
 /// from `meta`, never from counting what this page happens to hold.
 class Page<T> {
-  const Page({required this.rows, required this.total, required this.page, required this.lastPage, this.meta = const {}});
+  const Page({
+    required this.rows,
+    required this.total,
+    required this.page,
+    required this.lastPage,
+    this.meta = const {},
+  });
 
   final List<T> rows;
   final int total;

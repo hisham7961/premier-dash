@@ -90,7 +90,11 @@ class _SetupScreenState extends State<SetupScreen> {
                   FilledButton(
                     onPressed: _busy ? null : _submit,
                     child: _busy
-                        ? const SizedBox(height: 18, width: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                        ? const SizedBox(
+                            height: 18,
+                            width: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
                         : Text(strings('setup.connect')),
                   ),
                   const SizedBox(height: 14),

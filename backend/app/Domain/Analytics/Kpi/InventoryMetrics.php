@@ -12,6 +12,7 @@ use App\Models\InventoryBalance;
 use App\Models\InventoryLot;
 use App\Models\Product;
 use App\Models\Scopes\CompanyScope;
+use Brick\Math\BigDecimal;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
@@ -39,7 +40,7 @@ class InventoryMetrics
 
         $quantity = (string) ($this->onHandQuery($context)->sum('quantity') ?: '0');
 
-        return Metric::ok(\Brick\Math\BigDecimal::of($quantity), ['unit' => 'units']);
+        return Metric::ok(BigDecimal::of($quantity), ['unit' => 'units']);
     }
 
     /**

@@ -63,7 +63,9 @@ class PagedListState<T> extends State<PagedList<T>> {
   }
 
   void _onScroll() {
-    if (_controller.position.extentAfter < 400 && _state != LoadState.loading && _page < _lastPage) {
+    if (_controller.position.extentAfter < 400 &&
+        _state != LoadState.loading &&
+        _page < _lastPage) {
       _load(_page + 1);
     }
   }
@@ -94,8 +96,8 @@ class PagedListState<T> extends State<PagedList<T>> {
         _state = cause.isForbidden
             ? LoadState.forbidden
             : cause.isOffline
-                ? LoadState.offline
-                : LoadState.error;
+            ? LoadState.offline
+            : LoadState.error;
       });
     }
   }
@@ -109,7 +111,10 @@ class PagedListState<T> extends State<PagedList<T>> {
         padding: const EdgeInsets.all(16),
         children: [
           for (var i = 0; i < 8; i++)
-            const Padding(padding: EdgeInsets.only(bottom: 10), child: Skeleton(height: 74, radius: 14)),
+            const Padding(
+              padding: EdgeInsets.only(bottom: 10),
+              child: Skeleton(height: 74, radius: 14),
+            ),
         ],
       );
     }
@@ -174,18 +179,18 @@ class PagedListState<T> extends State<PagedList<T>> {
 }
 
 Color orderStateTone(String state) => switch (state) {
-      'sale' || 'done' => Tone.positive,
-      'cancel' => Tone.negative,
-      'draft' || 'sent' => Tone.warning,
-      _ => Tone.info,
-    };
+  'sale' || 'done' => Tone.positive,
+  'cancel' => Tone.negative,
+  'draft' || 'sent' => Tone.warning,
+  _ => Tone.info,
+};
 
 Color paymentStateTone(String? state) => switch (state) {
-      'paid' || 'in_payment' => Tone.positive,
-      'partial' => Tone.warning,
-      'reversed' || 'invoicing_legacy' => Tone.info,
-      _ => Tone.negative,
-    };
+  'paid' || 'in_payment' => Tone.positive,
+  'partial' => Tone.warning,
+  'reversed' || 'invoicing_legacy' => Tone.info,
+  _ => Tone.negative,
+};
 
 class OrdersScreen extends StatefulWidget {
   const OrdersScreen({super.key, required this.auth, required this.filters});
@@ -227,11 +232,8 @@ class _OrdersScreenState extends State<OrdersScreen> {
       body: PagedList<OrderRow>(
         key: _list,
         emptyText: strings('orders.empty'),
-        fetch: (page) => widget.auth.records.orders({
-          'page': page,
-          'per_page': 25,
-          ..._dateWindow(),
-        }),
+        fetch: (page) =>
+            widget.auth.records.orders({'page': page, 'per_page': 25, ..._dateWindow()}),
         itemBuilder: (context, order) => Card(
           child: ListTile(
             contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
@@ -266,10 +268,8 @@ class _OrdersScreenState extends State<OrdersScreen> {
                         order.amountTotal,
                         currency: order.currency,
                         decimals: 3,
-                        style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w700,
-                            ),
+                        style: Theme.of(context).textTheme.bodyLarge
+                            ?.copyWith(fontSize: 14, fontWeight: FontWeight.w700),
                       ),
                       const Spacer(),
                       Text(
@@ -281,9 +281,12 @@ class _OrdersScreenState extends State<OrdersScreen> {
                 ],
               ),
             ),
-            onTap: () => Navigator.of(context).push(MaterialPageRoute(
-              builder: (_) => RecordDetailScreen.order(auth: widget.auth, id: order.id, title: order.name),
-            )),
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (_) =>
+                    RecordDetailScreen.order(auth: widget.auth, id: order.id, title: order.name),
+              ),
+            ),
           ),
         ),
       ),
@@ -370,7 +373,10 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
-                StatusChip(invoice.paymentState ?? invoice.state, tone: paymentStateTone(invoice.paymentState)),
+                StatusChip(
+                  invoice.paymentState ?? invoice.state,
+                  tone: paymentStateTone(invoice.paymentState),
+                ),
               ],
             ),
             subtitle: Padding(
@@ -391,10 +397,8 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
                         invoice.amountTotal,
                         currency: invoice.currency,
                         decimals: 3,
-                        style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w700,
-                            ),
+                        style: Theme.of(context).textTheme.bodyLarge
+                            ?.copyWith(fontSize: 14, fontWeight: FontWeight.w700),
                       ),
                       const Spacer(),
                       if ((invoice.daysOverdue ?? 0) > 0)
@@ -429,9 +433,15 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
                 ],
               ),
             ),
-            onTap: () => Navigator.of(context).push(MaterialPageRoute(
-              builder: (_) => RecordDetailScreen.invoice(auth: widget.auth, id: invoice.id, title: invoice.name),
-            )),
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (_) => RecordDetailScreen.invoice(
+                  auth: widget.auth,
+                  id: invoice.id,
+                  title: invoice.name,
+                ),
+              ),
+            ),
           ),
         ),
       ),
@@ -506,7 +516,8 @@ class _ProductsScreenState extends State<ProductsScreen> {
                             textDirection: TextDirection.ltr,
                             child: Text(
                               product.sku!,
-                              style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 11.5),
+                              style: Theme.of(context).textTheme.bodySmall
+                                  ?.copyWith(fontSize: 11.5),
                             ),
                           ),
                           const SizedBox(width: 8),
@@ -522,9 +533,15 @@ class _ProductsScreenState extends State<ProductsScreen> {
                       ],
                     ),
                   ),
-                  onTap: () => Navigator.of(context).push(MaterialPageRoute(
-                    builder: (_) => RecordDetailScreen.product(auth: widget.auth, id: product.id, title: product.name),
-                  )),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => RecordDetailScreen.product(
+                        auth: widget.auth,
+                        id: product.id,
+                        title: product.name,
+                      ),
+                    ),
+                  ),
                 ),
               ),
             ),

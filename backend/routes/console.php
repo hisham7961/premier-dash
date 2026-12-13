@@ -23,7 +23,7 @@ $connectionId = static function (): ?int {
     // Resolved per tick (not at boot) so installing a connection does not need a restart.
     try {
         return OdooConnection::query()->where('is_active', true)->value('id');
-    } catch (\Throwable) {
+    } catch (Throwable) {
         return null; // Database not migrated yet — scheduling must not break artisan.
     }
 };

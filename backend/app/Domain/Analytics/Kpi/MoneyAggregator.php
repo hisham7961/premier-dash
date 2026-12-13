@@ -10,8 +10,8 @@ use App\Domain\Money\CurrencyConverter;
 use App\Domain\Money\Money;
 use App\Domain\Money\MoneySum;
 use Carbon\CarbonImmutable;
-use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Database\Eloquent\Builder as EloquentBuilder;
+use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -32,9 +32,9 @@ class MoneyAggregator
 
     /**
      * @param  EloquentBuilder<covariant \Illuminate\Database\Eloquent\Model>|QueryBuilder  $query
-     *   A query already filtered to the companies, states and date range in question.
+     *                                                                                              A query already filtered to the companies, states and date range in question.
      * @param  string  $amountExpression  SQL producing the signed amount, e.g. 'amount_untaxed'
-     *   or 'debit - credit'. Written by this codebase only, never from user input.
+     *                                    or 'debit - credit'. Written by this codebase only, never from user input.
      * @param  string  $currencyColumn  the column holding the amount's ISO currency code
      * @param  string  $dateColumn  the column whose value selects the exchange rate
      */

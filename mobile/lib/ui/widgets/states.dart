@@ -32,14 +32,14 @@ class Loadable<T> {
   /// Keeps whatever was already loaded. A failed refresh should not wipe the figures a
   /// reader is looking at; it should say the refresh failed.
   Loadable<T> failed(ApiException cause) => Loadable(
-        state: switch (cause) {
-          _ when cause.isForbidden => LoadState.forbidden,
-          _ when cause.isOffline => LoadState.offline,
-          _ => LoadState.error,
-        },
-        value: value,
-        error: cause,
-      );
+    state: switch (cause) {
+      _ when cause.isForbidden => LoadState.forbidden,
+      _ when cause.isOffline => LoadState.offline,
+      _ => LoadState.error,
+    },
+    value: value,
+    error: cause,
+  );
 }
 
 /// Loads something once and rebuilds through its states.
@@ -82,9 +82,10 @@ class AsyncViewState<T> extends State<AsyncView<T>> {
       setState(() => _result = _result.failed(cause));
     } catch (cause) {
       if (!mounted) return;
-      setState(() => _result = _result.failed(
-            ApiException(status: 500, code: 'client', message: '$cause'),
-          ));
+      setState(
+        () =>
+            _result = _result.failed(ApiException(status: 500, code: 'client', message: '$cause')),
+      );
     }
   }
 
@@ -132,7 +133,12 @@ class StateBlock extends StatelessWidget {
 
     final (icon, defaultTitle, defaultBody, retryable) = switch (state) {
       LoadState.offline => (Icons.wifi_off_rounded, 'state.offline', 'state.offlineBody', true),
-      LoadState.forbidden => (Icons.lock_outline_rounded, 'state.forbidden', 'state.forbiddenBody', false),
+      LoadState.forbidden => (
+        Icons.lock_outline_rounded,
+        'state.forbidden',
+        'state.forbiddenBody',
+        false,
+      ),
       LoadState.empty => (Icons.inbox_outlined, 'state.empty', null, false),
       _ => (Icons.error_outline_rounded, 'state.error', 'state.errorBody', true),
     };
@@ -175,11 +181,11 @@ class Skeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        height: height,
-        width: width,
-        decoration: BoxDecoration(
-          color: PremierColors.of(context).subtle.withValues(alpha: 0.18),
-          borderRadius: BorderRadius.circular(radius),
-        ),
-      );
+    height: height,
+    width: width,
+    decoration: BoxDecoration(
+      color: PremierColors.of(context).subtle.withValues(alpha: 0.18),
+      borderRadius: BorderRadius.circular(radius),
+    ),
+  );
 }

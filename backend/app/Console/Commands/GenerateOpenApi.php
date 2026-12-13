@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
+use App\Domain\Analytics\Support\DateRange;
 use Illuminate\Console\Command;
 use Illuminate\Routing\Route as RoutingRoute;
 use Illuminate\Support\Facades\Route;
@@ -252,7 +253,7 @@ final class GenerateOpenApi extends Command
                 'name' => 'range',
                 'in' => 'query',
                 'required' => false,
-                'schema' => ['type' => 'string', 'enum' => array_keys(\App\Domain\Analytics\Support\DateRange::presets())],
+                'schema' => ['type' => 'string', 'enum' => array_keys(DateRange::presets())],
             ];
             $parameters[] = [
                 'name' => 'currency',

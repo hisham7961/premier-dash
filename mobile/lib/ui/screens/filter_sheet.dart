@@ -33,7 +33,8 @@ class FilterButton extends StatelessWidget {
   }
 }
 
-Future<void> showFilterSheet(BuildContext context, FiltersController filters) => showModalBottomSheet<void>(
+Future<void> showFilterSheet(BuildContext context, FiltersController filters) =>
+    showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
@@ -91,8 +92,7 @@ class _FilterSheetState extends State<_FilterSheet> {
     final currencies = {
       for (final company in filters.available)
         if (company.currency != null) company.currency!,
-    }.toList()
-      ..sort();
+    }.toList()..sort();
 
     return SafeArea(
       child: Padding(
@@ -127,7 +127,7 @@ class _FilterSheetState extends State<_FilterSheet> {
                       _custom == null
                           ? strings('range.custom')
                           : '${_custom!.start.toIso8601String().substring(0, 10)} → '
-                              '${_custom!.end.toIso8601String().substring(0, 10)}',
+                                '${_custom!.end.toIso8601String().substring(0, 10)}',
                     ),
                     onPressed: _pickRange,
                   ),
@@ -166,8 +166,14 @@ class _FilterSheetState extends State<_FilterSheet> {
               const SizedBox(height: 8),
               SegmentedButton<String>(
                 segments: [
-                  ButtonSegment(value: 'excluding_tax', label: Text(strings('filters.excludingTax'))),
-                  ButtonSegment(value: 'including_tax', label: Text(strings('filters.includingTax'))),
+                  ButtonSegment(
+                    value: 'excluding_tax',
+                    label: Text(strings('filters.excludingTax')),
+                  ),
+                  ButtonSegment(
+                    value: 'including_tax',
+                    label: Text(strings('filters.includingTax')),
+                  ),
                 ],
                 selected: {_taxBasis},
                 onSelectionChanged: (value) => setState(() => _taxBasis = value.first),
@@ -184,7 +190,8 @@ class _FilterSheetState extends State<_FilterSheet> {
                       ChoiceChip(
                         label: Text(code),
                         selected: _currency == code,
-                        onSelected: (_) => setState(() => _currency = _currency == code ? null : code),
+                        onSelected: (_) =>
+                            setState(() => _currency = _currency == code ? null : code),
                       ),
                   ],
                 ),

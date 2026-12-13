@@ -38,7 +38,7 @@ business records to Odoo.
                  └──────┬──────────────────────┬──────────┘
                         │                      │
          ┌──────────────▼──────┐      ┌────────▼───────────────┐
-         │ Inertia + Vue 3 web │      │ REST API v1 (Sanctum)  │
+         │ Vue 3 dashboard (SPA)│     │ REST API v1 (Sanctum)  │
          │ dashboard + admin   │      │  → Flutter iOS/Android │
          └─────────────────────┘      └────────────────────────┘
 ```
@@ -158,8 +158,8 @@ Every mirrored business table carries `company_id` (FK to local `companies`).
 | Modular monolith, not microservices | Two companies, one owner, one deployment. Operational simplicity beats service isolation here. |
 | Local mirror rather than live Odoo queries | Odoo Online rate limits and latency make per-request querying unusable for dashboards; also gives offline resilience and sub-second KPIs. |
 | PostgreSQL over MySQL | `numeric` semantics, window functions, partial indexes, and `jsonb` for capability maps. |
-| Inertia + Vue over a separate SPA backend | One auth stack, one deploy, no duplicated API surface for the web app; the REST API exists for mobile and stays thin. |
-| `brick/math` over `bcmath` ext | Not all target PHP builds ship bcmath; `brick/math` is pure-PHP with an ext-gmp/bcmath fast path and a typed `BigDecimal` API. |
+| A Vue SPA served by Laravel, over Inertia | The REST API had to exist for the mobile app regardless. Inertia would have meant a second way to fetch the same figures, with its own auth path and its own serialisation of a metric envelope. One API, two clients, is less to keep honest. |
+| `brick/math` over the `bcmath` extension | Not all target PHP builds ship bcmath; `brick/math` is pure-PHP with an ext-gmp/bcmath fast path and a typed `BigDecimal` API. |
 | Mock provider from day one | Development and the whole test suite run with zero Odoo credentials; the real provider is a drop-in swap. |
 | JSON-2 (not XML-RPC/JSON-RPC) | Odoo 19's supported external API; the legacy transports are deprecated. |
 | Read-only verified on the Odoo side too | An API key inherits its user's rights — application-level allowlisting alone is not a guarantee. |
@@ -169,15 +169,15 @@ Every mirrored business table carries `company_id` (FK to local `companies`).
 ## 8. Repository layout
 
 ```
-backend/          Laravel 12 · API v1 · Inertia+Vue 3 dashboard · admin panel
+backend/          Laravel 13 · API v1 · the Vue 3 dashboard and admin panel
   app/Domain/     the nine modules above
   app/Http/       controllers, middleware, resources, requests
-  database/       migrations, factories, seeders (incl. demo dataset)
-  resources/js/   Vue 3 + TypeScript + Tailwind + ECharts
-  tests/          Pest: Unit, Feature, Architecture, Contract
-mobile/           Flutter · Riverpod · Dio · GoRouter · Freezed · fl_chart
-infrastructure/   docker compose (dev/prod), nginx, php-fpm, backup scripts
-docs/             ARCHITECTURE · DESIGN_SYSTEM · KPI_DEFINITIONS · ODOO_INTEGRATION · RELEASE
-scripts/          developer and operator helper scripts
-.github/workflows CI: backend, web, flutter
+  database/       migrations, factories, seeders (incl. the demo dataset)
+  resources/js/   Vue 3 · Vite · Tailwind 4 · ECharts — components, pages, stores, i18n, lib
+  tests/          PHPUnit: Unit/Money, Feature/{Access,Analytics,Odoo,Reporting}
+mobile/           Flutter 3.50 · http · fl_chart · ChangeNotifier, no state package
+infrastructure/   Dockerfile, compose (dev/prod), nginx, php-fpm, env template
+docs/             DESIGN_SYSTEM · KPI_DEFINITIONS · ODOO_INTEGRATION · RELEASE · openapi.json
+scripts/          encrypted backup and restore
+.github/workflows CI: backend, dashboard, mobile
 ```

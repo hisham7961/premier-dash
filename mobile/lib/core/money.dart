@@ -111,11 +111,7 @@ class Decimal {
 
 /// How a figure is written for a reader.
 class MoneyFormat {
-  const MoneyFormat({
-    this.group = ',',
-    this.point = '.',
-    this.minus = '−',
-  });
+  const MoneyFormat({this.group = ',', this.point = '.', this.minus = '−'});
 
   final String group;
   final String point;
@@ -145,12 +141,7 @@ class MoneyFormat {
   String compact(Decimal value) {
     final (whole, _) = value.split();
     final sign = value.negative && !value.isZero ? minus : '';
-    const units = [
-      (12, 'T'),
-      (9, 'B'),
-      (6, 'M'),
-      (3, 'K'),
-    ];
+    const units = [(12, 'T'), (9, 'B'), (6, 'M'), (3, 'K')];
     for (final (power, suffix) in units) {
       if (whole.length > power) {
         final head = whole.substring(0, whole.length - power);

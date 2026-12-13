@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tests\Feature\Analytics;
 
 use App\Domain\Access\CompanyContext;
-use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Kpi\FinanceMetrics;
 use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Analytics\Kpi\SalesMetrics;
@@ -14,6 +13,7 @@ use App\Models\AccountingEntry;
 use App\Models\AccountingEntryLine;
 use App\Models\Invoice;
 use App\Models\SalesOrder;
+use Brick\Math\BigDecimal;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\Test;
@@ -405,6 +405,6 @@ if (! function_exists('bcsubCompat')) {
     /** bcmath is not installed on this platform; brick/math is what the application uses. */
     function bcsubCompat(string $a, string $b): string
     {
-        return (string) \Brick\Math\BigDecimal::of($a)->minus(\Brick\Math\BigDecimal::of($b));
+        return (string) BigDecimal::of($a)->minus(BigDecimal::of($b));
     }
 }

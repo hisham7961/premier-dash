@@ -5,8 +5,8 @@ dashboard, powered by a **strictly read-only** integration with Odoo 19 Enterpri
 
 | Surface | Stack |
 |---|---|
-| Executive web dashboard + admin panel | Laravel 13 · Inertia · Vue 3 · TypeScript · Tailwind · ECharts |
-| iOS & Android app | Flutter 3.50 · Riverpod · Dio · GoRouter · fl_chart |
+| Executive web dashboard + admin panel | Laravel 13 · Vue 3 · Vite · Tailwind 4 · ECharts |
+| iOS & Android app | Flutter 3.50 · http · fl_chart |
 | Backend & API | Laravel 13 · PHP 8.3 · PostgreSQL 16 · Redis · Horizon · Sanctum |
 | Integration | Odoo 19 **JSON-2** External API (read-only allowlist) |
 
@@ -43,6 +43,13 @@ npm install && npm run build
 php artisan serve
 ```
 
+The owner account is created with a password nobody knows and `must_change_password` set.
+Give it one:
+
+```bash
+php artisan premier:reset-password --email=you@example.com
+```
+
 The app starts in **demo mode** against two fictional companies in two currencies, with a
 permanent "Demo data" badge in the header. Nothing in demo mode touches Odoo.
 
@@ -51,9 +58,11 @@ Mobile:
 ```bash
 cd mobile
 flutter pub get
-dart run build_runner build --delete-conflicting-outputs
-flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8000/api/v1
+flutter run --dart-define=PREMIER_API_BASE=http://10.0.2.2:8000/api/v1
 ```
+
+`10.0.2.2` is the Android emulator's name for the host machine. Without the `--dart-define`
+the app asks for the server address on first launch and keeps it on the device.
 
 Or with Docker:
 
@@ -72,8 +81,29 @@ a deliberate, owner-authorised action:
    (see [SECURITY.md](SECURITY.md) — do **not** use the owner's administrator account).
 2. Generate an API key for that user. Odoo 19 keys last at most three months.
 3. In **Administration → Odoo connection**, paste the key and run **Test connection**.
-4. Run **Verify read-only** — this attempts a deliberate write and requires it to fail.
-5. Run **Discover companies**, then **Initial sync**.
+4. Read the per-model capability table the test produces. It reports, for every model,
+   whether the integration user can read it **and whether it can write it**. A model
+   reported writable is a misconfiguration to fix in Odoo, not a result to accept.
+5. Switch the provider from the mock to live, then run the first sync.
 
 Until step 3 the platform stays on the mock provider. It never falls back to demo data when
 a real sync fails: a failure is reported as a failure.
+
+---
+
+## Status
+
+[PROJECT_STATUS.md](PROJECT_STATUS.md) is the honest account: what is built, what has been
+run, and what has not. In short — the backend, the dashboard and the mobile app are code
+complete and their tests pass; the live Odoo connection has never been attempted, no mobile
+binary has been built, and nothing has been deployed.
+
+## Tests
+
+```bash
+cd backend && php artisan test     # 121 tests
+cd mobile  && flutter test         # 20 tests
+```
+
+They are weighted towards the things that would be worst to get wrong: decimal money,
+company isolation, authorisation, and the read-only guarantee over Odoo.

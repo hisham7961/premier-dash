@@ -95,7 +95,9 @@ class _LoginScreenState extends State<LoginScreen> {
                       labelText: strings('auth.password'),
                       suffixIcon: IconButton(
                         onPressed: () => setState(() => _obscure = !_obscure),
-                        icon: Icon(_obscure ? Icons.visibility_outlined : Icons.visibility_off_outlined),
+                        icon: Icon(
+                          _obscure ? Icons.visibility_outlined : Icons.visibility_off_outlined,
+                        ),
                       ),
                     ),
                     onSubmitted: (_) => _submit(),
@@ -104,14 +106,22 @@ class _LoginScreenState extends State<LoginScreen> {
                     const SizedBox(height: 12),
                     Text(
                       strings(auth.lastError == 'locked' ? 'auth.locked' : 'auth.failed'),
-                      style: TextStyle(color: Tone.negative, fontSize: 13, fontWeight: FontWeight.w600),
+                      style: TextStyle(
+                        color: Tone.negative,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ],
                   const SizedBox(height: 18),
                   FilledButton(
                     onPressed: auth.busy ? null : _submit,
                     child: auth.busy
-                        ? const SizedBox(height: 18, width: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                        ? const SizedBox(
+                            height: 18,
+                            width: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
                         : Text(strings('auth.signIn')),
                   ),
                   const SizedBox(height: 16),
@@ -122,7 +132,8 @@ class _LoginScreenState extends State<LoginScreen> {
                   const SizedBox(height: 10),
                   Text(
                     '${strings('settings.server')}: ${auth.serverBase ?? '—'}',
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.subtle, fontSize: 11),
+                    style: Theme.of(context).textTheme.bodySmall
+                        ?.copyWith(color: colors.subtle, fontSize: 11),
                     textDirection: TextDirection.ltr,
                   ),
                 ],
@@ -193,7 +204,9 @@ class _TwoFactorScreenState extends State<TwoFactorScreen> {
                     autocorrect: false,
                     textDirection: TextDirection.ltr,
                     decoration: InputDecoration(
-                      labelText: _recovery ? strings('auth.recoveryCode') : strings('auth.twoFactor'),
+                      labelText: _recovery
+                          ? strings('auth.recoveryCode')
+                          : strings('auth.twoFactor'),
                     ),
                     onSubmitted: (_) => _submit(),
                   ),
@@ -201,14 +214,22 @@ class _TwoFactorScreenState extends State<TwoFactorScreen> {
                     const SizedBox(height: 12),
                     Text(
                       strings(auth.lastError == 'locked' ? 'auth.locked' : 'auth.failed'),
-                      style: TextStyle(color: Tone.negative, fontSize: 13, fontWeight: FontWeight.w600),
+                      style: TextStyle(
+                        color: Tone.negative,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ],
                   const SizedBox(height: 18),
                   FilledButton(
                     onPressed: auth.busy ? null : _submit,
                     child: auth.busy
-                        ? const SizedBox(height: 18, width: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                        ? const SizedBox(
+                            height: 18,
+                            width: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
                         : Text(strings('auth.verify')),
                   ),
                   const SizedBox(height: 10),
@@ -217,7 +238,9 @@ class _TwoFactorScreenState extends State<TwoFactorScreen> {
                       _recovery = !_recovery;
                       _code.clear();
                     }),
-                    child: Text(_recovery ? strings('auth.usePassword') : strings('auth.useRecovery')),
+                    child: Text(
+                      _recovery ? strings('auth.usePassword') : strings('auth.useRecovery'),
+                    ),
                   ),
                 ],
               ),

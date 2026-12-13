@@ -1,0 +1,245 @@
+# Deployment
+
+A private dashboard for one owner and a handful of people. It does not need a cluster. One
+small VPS — 2 vCPU, 4 GB, 40 GB — runs the whole thing comfortably, including the sync.
+
+Two ways to run it: **Docker Compose**, which is the recommended one, or **directly on the
+host**, which is what to reach for if the owner's provider does not offer Docker.
+
+> **Nothing in this document has been executed end to end.** The container definitions,
+> nginx configuration and scripts are written and reviewed but have not been deployed to a
+> real host from this repository. Treat the first run as a rehearsal on a staging machine.
+
+---
+
+## 1. What the server needs
+
+| Thing | Version | Why |
+|---|---|---|
+| PHP | 8.3+ | The application. With `bcmath` if you can — `brick/math` uses it when present and falls back to pure PHP when it is absent. |
+| PostgreSQL | 16+ | The mirror of Odoo's data |
+| Redis | 7+ | Cache, queue and sessions |
+| Node | 22+ | Building the dashboard's assets — build-time only, not needed at runtime |
+| nginx | 1.24+ | TLS and static files |
+
+PHP extensions: `pdo_pgsql`, `mbstring`, `intl`, `zip`, `redis`, `opcache`, `pcntl`.
+
+---
+
+## 2. Docker Compose
+
+```bash
+git clone https://github.com/hisham7961/premier-dash.git
+cd premier-dash
+
+cp infrastructure/.env.prod.example .env.prod
+chmod 600 .env.prod
+$EDITOR .env.prod                 # fill in every blank; generate APP_KEY on this machine
+```
+
+Generate the application key on the server. Copying one from anywhere else means two
+installations share an encryption key, and the Odoo API key is encrypted with it:
+
+```bash
+docker run --rm -v "$PWD/backend:/app" -w /app php:8.3-cli php artisan key:generate --show
+```
+
+Put the certificate where nginx expects it — `infrastructure/nginx/tls/fullchain.pem` and
+`privkey.pem` — then:
+
+```bash
+docker compose -f infrastructure/docker-compose.prod.yml --env-file .env.prod up -d --build
+```
+
+The entrypoint builds the config, route and view caches, and the `php` container runs the
+migrations. Watch the first boot:
+
+```bash
+docker compose -f infrastructure/docker-compose.prod.yml logs -f php worker
+```
+
+Create the owner's account. The password is typed at a hidden prompt and never appears in
+the shell history or in a file:
+
+```bash
+docker compose -f infrastructure/docker-compose.prod.yml exec php \
+  php artisan premier:create-owner
+```
+
+---
+
+## 3. Directly on the host
+
+```bash
+cd /var/www
+git clone https://github.com/hisham7961/premier-dash.git premier
+cd premier/backend
+
+composer install --no-dev --optimize-autoloader
+cp .env.example .env && chmod 600 .env && $EDITOR .env
+php artisan key:generate
+php artisan migrate --force
+
+npm ci && npm run build
+
+php artisan config:cache && php artisan route:cache && php artisan view:cache
+php artisan storage:link
+
+chown -R www-data:www-data storage bootstrap/cache
+```
+
+Point nginx's `root` at `/var/www/premier/backend/public` and reuse
+`infrastructure/nginx/premier.conf`, changing `fastcgi_pass` to the local socket.
+
+Two processes have to be supervised. Under systemd:
+
+```ini
+# /etc/systemd/system/premier-horizon.service
+[Unit]
+Description=Premier Dashboard queue worker
+After=network.target postgresql.service redis.service
+
+[Service]
+User=www-data
+Restart=always
+# Horizon finishes the job in hand before it exits. A sync killed halfway leaves a
+# half-written window that the next run has to notice and redo.
+KillSignal=SIGTERM
+TimeoutStopSec=60
+WorkingDirectory=/var/www/premier/backend
+ExecStart=/usr/bin/php artisan horizon
+
+[Install]
+WantedBy=multi-user.target
+```
+
+And the scheduler, which is what actually triggers the syncs, the notification checks and the
+API key expiry reminders:
+
+```cron
+* * * * * cd /var/www/premier/backend && php artisan schedule:run >> /dev/null 2>&1
+```
+
+---
+
+## 4. First run
+
+1. **Sign in** as the owner. The account is created with `must_change_password`, so the only
+   thing reachable is the password screen until a new password is set.
+2. **Turn on 2FA** immediately, in Settings.
+3. **Install the Odoo API key**, Admin → Odoo connection. Read SECURITY.md §4 first: the key
+   must belong to a dedicated read-only integration user, not to the owner's administrator
+   account.
+4. **Run the connection test.** It reports, per model, whether it is readable and whether it
+   is *writable*. A model reported writable means the Odoo user has more rights than it
+   should; fix that in Odoo before syncing.
+5. **Switch the provider** from the mock to live, on the same screen. Until this is done the
+   platform is in demo mode and every response says so.
+6. **Run the first sync** and watch it in Admin → Sync. The first run reads everything and
+   takes a while; later runs read only what changed.
+7. **Turn demo mode off** — `PREMIER_DEMO_MODE=false` — and re-cache the config.
+
+---
+
+## 5. Updating
+
+```bash
+cd /var/www/premier
+git fetch origin
+git checkout <tag-or-branch>
+
+cd backend
+php artisan down --render="errors::503"
+composer install --no-dev --optimize-autoloader
+php artisan migrate --force
+npm ci && npm run build
+php artisan config:cache && php artisan route:cache && php artisan view:cache
+systemctl restart php8.3-fpm premier-horizon
+php artisan up
+```
+
+With Docker, `up -d --build` does the same and the entrypoint handles the caches and the
+migration.
+
+**Restart php-fpm on every deployment.** `opcache.validate_timestamps` is off, so PHP does
+not notice new files until it is restarted — that is the trade for not stat-ing every file on
+every request.
+
+### Rolling back
+
+```bash
+git checkout <previous-tag>
+composer install --no-dev --optimize-autoloader
+php artisan migrate:rollback --step=1    # only if the release added a migration
+npm ci && npm run build
+php artisan config:cache && systemctl restart php8.3-fpm premier-horizon
+```
+
+A rollback across a destructive migration is not a rollback; it is a restore. Which is why
+§6 matters more than this section.
+
+---
+
+## 6. Backups
+
+```bash
+set -a; . ./.env.prod; set +a
+export BACKUP_PUBLIC_KEY=age1...          # the public half; the private half stays offline
+scripts/backup.sh
+```
+
+The dump is compressed and encrypted in one pass, so the plaintext never touches the disk.
+The server holds only the public key, which means the server cannot read the backups it has
+made. Nightly, at 03:00:
+
+```cron
+0 3 * * * cd /var/www/premier && BACKUP_PUBLIC_KEY=age1... scripts/backup.sh >> /var/log/premier-backup.log 2>&1
+```
+
+Two things the script cannot do:
+
+- **Copy the file off the machine.** A backup on the server it backs up is not a backup.
+  Sync `infrastructure/backups` to object storage or pull it from elsewhere over SSH.
+- **Prove it restores.** Once a quarter, run `scripts/restore.sh <archive> premier_restore_test`
+  and check the row counts. An untested backup is a hope.
+
+What is in a backup: everything. Encrypted Odoo API keys, password hashes, 2FA secrets and a
+full copy of two companies' financials. Treat the archive exactly as you would treat the
+server.
+
+---
+
+## 7. Monitoring
+
+| Check | Where |
+|---|---|
+| Is it up | `GET /up` — a plain 200, no authentication, no data |
+| Is the sync healthy | Admin → Sync, or `GET /api/v1/admin/sync/status` |
+| Is the data fresh | Every analytics response carries `meta.freshness` |
+| Is the API key about to expire | Warnings at 30, 14, 7 and 1 days, in-app and by notification |
+| Queue depth | `php artisan horizon:status`, or the Horizon dashboard |
+| Errors | `storage/logs`, or stderr under Docker |
+
+Set `LOG_LEVEL=warning` in production. At `debug` the sync writes a line per record and will
+fill a disk in a week.
+
+---
+
+## 8. When something is wrong
+
+| Symptom | Likely cause |
+|---|---|
+| Every endpoint answers 500 after a deployment | A stale config cache. `php artisan config:clear && php artisan config:cache`. |
+| The dashboard loads but no figures appear | The queue is not running. Check Horizon. |
+| Figures are old and the banner says so | The sync is failing. Admin → Sync lists the errors with their reasons. |
+| "No exchange rate" on a converted figure | Odoo has no rate for that currency on that date. The platform refuses to guess one. |
+| Sign-in answers 401 with the right password | The account's sessions were revoked, or the password was reset. Use `php artisan premier:reset-password`. |
+| A product shows as unmonitored | It has no stock threshold. That is a statement, not a fault — set one in Admin → Thresholds. |
+
+---
+
+## 9. What is deliberately absent
+
+No load balancer, no read replica, no Kubernetes, no autoscaling, no CDN, no APM agent, no
+feature flag service. This is a private dashboard for one business. Every one of those would
+be infrastructure to maintain in exchange for a problem this system does not have.

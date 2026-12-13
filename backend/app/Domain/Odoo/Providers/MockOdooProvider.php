@@ -9,6 +9,7 @@ use App\Domain\Odoo\DTO\OdooPage;
 use App\Domain\Odoo\ModelRegistry;
 use App\Domain\Odoo\Support\DomainEvaluator;
 use App\Domain\Odoo\Support\FixtureStore;
+use Brick\Math\BigDecimal;
 
 /**
  * Serves the demo dataset in Odoo's own record shape.
@@ -161,8 +162,8 @@ final class MockOdooProvider implements OdooProvider
                 }
 
                 if (is_numeric($record[$plain])) {
-                    $groups[$key][$plain] = (string) \Brick\Math\BigDecimal::of((string) $groups[$key][$plain])
-                        ->plus(\Brick\Math\BigDecimal::of((string) $record[$plain]));
+                    $groups[$key][$plain] = (string) BigDecimal::of((string) $groups[$key][$plain])
+                        ->plus(BigDecimal::of((string) $record[$plain]));
                 }
             }
         }

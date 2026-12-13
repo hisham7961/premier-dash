@@ -16,12 +16,7 @@ import 'notifications_screen.dart';
 import 'settings_screen.dart';
 
 class ShellScreen extends StatefulWidget {
-  const ShellScreen({
-    super.key,
-    required this.auth,
-    required this.filters,
-    required this.settings,
-  });
+  const ShellScreen({super.key, required this.auth, required this.filters, required this.settings});
 
   final AuthController auth;
   final FiltersController filters;
@@ -66,15 +61,23 @@ class _ShellScreenState extends State<ShellScreen> {
               (
                 Icons.receipt_long_outlined,
                 'nav.orders',
-                () => OrdersScreen(auth: widget.auth, filters: widget.filters)
+                () => OrdersScreen(auth: widget.auth, filters: widget.filters),
               ),
-              (Icons.request_quote_outlined, 'nav.invoices', () => InvoicesScreen(auth: widget.auth)),
+              (
+                Icons.request_quote_outlined,
+                'nav.invoices',
+                () => InvoicesScreen(auth: widget.auth),
+              ),
               (Icons.inventory_2_outlined, 'nav.products', () => ProductsScreen(auth: widget.auth)),
-              (Icons.notifications_none_rounded, 'nav.notifications', () => NotificationsScreen(auth: widget.auth)),
+              (
+                Icons.notifications_none_rounded,
+                'nav.notifications',
+                () => NotificationsScreen(auth: widget.auth),
+              ),
               (
                 Icons.settings_outlined,
                 'app.settings',
-                () => SettingsScreen(auth: widget.auth, settings: widget.settings)
+                () => SettingsScreen(auth: widget.auth, settings: widget.settings),
               ),
             ])
               ListTile(

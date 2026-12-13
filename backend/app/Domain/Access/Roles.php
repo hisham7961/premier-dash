@@ -14,9 +14,13 @@ namespace App\Domain\Access;
 final class Roles
 {
     public const OWNER = 'owner';
+
     public const MANAGER = 'manager';
+
     public const ACCOUNTANT = 'accountant';
+
     public const SALES_VIEWER = 'sales_viewer';
+
     public const INVENTORY_VIEWER = 'inventory_viewer';
 
     /**

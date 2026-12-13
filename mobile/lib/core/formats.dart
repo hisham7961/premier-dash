@@ -43,7 +43,8 @@ class Formats {
   }
 
   /// A plain count — never money. Money goes through MoneyFormat.
-  String count(num? value) => value == null ? '—' : NumberFormat.decimalPattern(locale).format(value);
+  String count(num? value) =>
+      value == null ? '—' : NumberFormat.decimalPattern(locale).format(value);
 
   static DateTime? _parse(String? iso) {
     if (iso == null || iso.isEmpty) return null;

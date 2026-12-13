@@ -1,7 +1,11 @@
 <?php
 
+use App\Providers\AppServiceProvider;
+use App\Providers\HorizonServiceProvider;
+use App\Providers\OdooServiceProvider;
+
 return [
-    App\Providers\AppServiceProvider::class,
-    App\Providers\HorizonServiceProvider::class,
-    App\Providers\OdooServiceProvider::class,
+    AppServiceProvider::class,
+    HorizonServiceProvider::class,
+    OdooServiceProvider::class,
 ];

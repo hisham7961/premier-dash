@@ -11,7 +11,6 @@ use App\Http\Support\ListQuery;
 use App\Models\Product;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 
 /**
  * Products.

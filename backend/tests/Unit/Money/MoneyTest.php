@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Money;
 
-use App\Domain\Money\Money;
 use App\Domain\Money\MixedCurrencyException;
-use TypeError;
+use App\Domain\Money\Money;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
+use TypeError;
 
 /**
  * Money must not be a float, ever.

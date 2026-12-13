@@ -23,8 +23,11 @@ use JsonSerializable;
 final class Freshness implements JsonSerializable
 {
     public const FRESH = 'fresh';
+
     public const STALE = 'stale';
+
     public const FAILING = 'failing';
+
     public const NEVER_SYNCED = 'never_synced';
 
     private function __construct(

@@ -6,7 +6,6 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\CompanyContext;
-use App\Domain\Access\Permissions;
 use App\Domain\Reporting\ReportDefinition;
 use App\Domain\Reporting\ReportRunner;
 use App\Http\Controllers\Controller;

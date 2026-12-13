@@ -9,14 +9,15 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 class SecureStore {
   SecureStore([FlutterSecureStorage? storage])
-      : _storage = storage ??
-            const FlutterSecureStorage(
-              // The default Android options already wrap the key with RSA-OAEP and encrypt
-              // with AES-GCM. On Apple platforms the item is pinned to this device, so a
-              // restored backup on another handset does not carry the session with it.
-              aOptions: AndroidOptions(),
-              iOptions: IOSOptions(accessibility: KeychainAccessibility.first_unlock_this_device),
-            );
+    : _storage =
+          storage ??
+          const FlutterSecureStorage(
+            // The default Android options already wrap the key with RSA-OAEP and encrypt
+            // with AES-GCM. On Apple platforms the item is pinned to this device, so a
+            // restored backup on another handset does not carry the session with it.
+            aOptions: AndroidOptions(),
+            iOptions: IOSOptions(accessibility: KeychainAccessibility.first_unlock_this_device),
+          );
 
   final FlutterSecureStorage _storage;
 

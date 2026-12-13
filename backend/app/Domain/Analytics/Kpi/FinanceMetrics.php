@@ -11,6 +11,7 @@ use App\Domain\Money\Money;
 use App\Models\AccountingEntryLine;
 use App\Models\Invoice;
 use App\Models\Scopes\CompanyScope;
+use Brick\Math\RoundingMode;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -186,9 +187,9 @@ class FinanceMetrics
         }
 
         $percent = $grossMoney->amount
-            ->dividedBy($revenueMoney->amount, 6, \Brick\Math\RoundingMode::HalfUp)
+            ->dividedBy($revenueMoney->amount, 6, RoundingMode::HalfUp)
             ->multipliedBy(100)
-            ->toScale(2, \Brick\Math\RoundingMode::HalfUp);
+            ->toScale(2, RoundingMode::HalfUp);
 
         return Metric::ok($percent, ['unit' => 'percent']);
     }
@@ -351,7 +352,7 @@ class FinanceMetrics
      * precision; the two can therefore differ in the last digit, which is the honest
      * consequence of rounding and not a discrepancy in the data.
      *
-     * @return array<string, Metric>  the five buckets plus 'total'
+     * @return array<string, Metric> the five buckets plus 'total'
      */
     public function receivablesAgeing(MetricContext $context, ?CarbonImmutable $asOf = null): array
     {

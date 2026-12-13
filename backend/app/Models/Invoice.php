@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Models\Concerns\CompanyScoped;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -117,7 +118,7 @@ class Invoice extends Model
             return null;
         }
 
-        $asOf = $asOf ? \Carbon\CarbonImmutable::parse($asOf) : \Carbon\CarbonImmutable::now();
+        $asOf = $asOf ? CarbonImmutable::parse($asOf) : CarbonImmutable::now();
 
         return (int) $this->invoice_date_due->startOfDay()->diffInDays($asOf->startOfDay(), false);
     }

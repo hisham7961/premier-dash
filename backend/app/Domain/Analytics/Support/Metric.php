@@ -20,7 +20,9 @@ use JsonSerializable;
 final class Metric implements JsonSerializable
 {
     public const OK = 'ok';
+
     public const ESTIMATED = 'estimated';
+
     public const UNAVAILABLE = 'unavailable';
 
     private function __construct(

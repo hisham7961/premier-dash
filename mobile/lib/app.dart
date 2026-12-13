@@ -84,21 +84,20 @@ class _PremierAppState extends State<PremierApp> with WidgetsBindingObserver {
   }
 
   Widget _home() => switch (_auth.stage) {
-        AuthStage.starting => const _Splash(),
-        AuthStage.needsServer => SetupScreen(auth: _auth),
-        AuthStage.signedOut => LoginScreen(auth: _auth),
-        AuthStage.twoFactor => TwoFactorScreen(auth: _auth),
-        AuthStage.mustChangePassword => ForcePasswordScreen(auth: _auth),
-        AuthStage.locked => LockScreen(auth: _auth),
-        AuthStage.ready => ShellScreen(auth: _auth, filters: _filters, settings: _settings),
-      };
+    AuthStage.starting => const _Splash(),
+    AuthStage.needsServer => SetupScreen(auth: _auth),
+    AuthStage.signedOut => LoginScreen(auth: _auth),
+    AuthStage.twoFactor => TwoFactorScreen(auth: _auth),
+    AuthStage.mustChangePassword => ForcePasswordScreen(auth: _auth),
+    AuthStage.locked => LockScreen(auth: _auth),
+    AuthStage.ready => ShellScreen(auth: _auth, filters: _filters, settings: _settings),
+  };
 }
 
 class _Splash extends StatelessWidget {
   const _Splash();
 
   @override
-  Widget build(BuildContext context) => const Scaffold(
-        body: Center(child: CircularProgressIndicator.adaptive()),
-      );
+  Widget build(BuildContext context) =>
+      const Scaffold(body: Center(child: CircularProgressIndicator.adaptive()));
 }

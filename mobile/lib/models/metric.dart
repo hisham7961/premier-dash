@@ -18,13 +18,13 @@ enum MetricState {
   unknown;
 
   static MetricState parse(Object? raw) => switch ('$raw') {
-        'ok' => MetricState.ok,
-        'unavailable' => MetricState.unavailable,
-        'partial' => MetricState.partial,
-        'not_configured' => MetricState.notConfigured,
-        'no_data' => MetricState.noData,
-        _ => MetricState.unknown,
-      };
+    'ok' => MetricState.ok,
+    'unavailable' => MetricState.unavailable,
+    'partial' => MetricState.partial,
+    'not_configured' => MetricState.notConfigured,
+    'no_data' => MetricState.noData,
+    _ => MetricState.unknown,
+  };
 }
 
 class Metric {
@@ -70,11 +70,11 @@ class Metric {
   Decimal? get decimal => raw == null ? null : Decimal.tryParse(raw);
 
   int? get count => switch (raw) {
-        final int v => v,
-        final String v => int.tryParse(v),
-        final double v => v.round(),
-        _ => null,
-      };
+    final int v => v,
+    final String v => int.tryParse(v),
+    final double v => v.round(),
+    _ => null,
+  };
 
   /// 'up' | 'down' | 'flat' for a change metric, from the backend's own reading.
   String? get direction => meta['direction'] as String?;

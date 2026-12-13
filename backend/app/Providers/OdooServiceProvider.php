@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Providers;
 
 use App\Domain\Access\CompanyContext;
+use App\Domain\Money\CurrencyConverter;
 use App\Domain\Odoo\CircuitBreaker;
 use App\Domain\Odoo\Contracts\OdooProvider;
 use App\Domain\Odoo\Exceptions\OdooNotConfiguredException;
@@ -13,7 +14,6 @@ use App\Domain\Odoo\Providers\Json2OdooProvider;
 use App\Domain\Odoo\Providers\MockOdooProvider;
 use App\Domain\Odoo\Support\FixtureStore;
 use App\Domain\Odoo\Support\HostGuard;
-use App\Domain\Money\CurrencyConverter;
 use App\Models\OdooConnection;
 use Illuminate\Contracts\Cache\Repository as CacheRepository;
 use Illuminate\Http\Client\Factory as HttpFactory;

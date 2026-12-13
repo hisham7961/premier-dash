@@ -8,6 +8,8 @@ use App\Domain\Odoo\Support\FixtureStore;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
 use Carbon\CarbonImmutable;
+use Random\Engine\Mt19937;
+use Random\Randomizer;
 
 /**
  * Builds the demo dataset in Odoo's record shape.
@@ -35,14 +37,14 @@ final class DemoDatasetGenerator
 
     private array $ids = [];
 
-    private \Random\Randomizer $rng;
+    private Randomizer $rng;
 
     public function __construct(
         private readonly FixtureStore $store,
         private readonly int $months = 26,
     ) {
         // Deterministic: the same dataset every time, so expected values in tests stay valid.
-        $this->rng = new \Random\Randomizer(new \Random\Engine\Mt19937(self::SEED));
+        $this->rng = new Randomizer(new Mt19937(self::SEED));
     }
 
     public function generate(): array
@@ -236,17 +238,17 @@ final class DemoDatasetGenerator
 
     private function partners(): void
     {
-        $firstAr = ['عبدالله','فاطمة','محمد','نورة','خالد','سارة','يوسف','مريم','سلطان','هدى','بدر','لطيفة','طارق','دانة','فهد'];
-        $familyAr = ['العنزي','الرشيد','المطيري','الصباح','الحربي','الدوسري','القحطاني','السالم','العجمي','الشمري'];
-        $orgEn = ['Vitalis','NordMed','AlNahda','Crescent','Gulfline','Medora','Sawa','Zenith','Pearl Bay','Orion','Delta Care','Khaleej'];
-        $orgSuffix = ['Pharmacy','Medical Centre','Hospital','Trading Co.','Clinics Group','Distribution','Wellness','Polyclinic'];
+        $firstAr = ['عبدالله', 'فاطمة', 'محمد', 'نورة', 'خالد', 'سارة', 'يوسف', 'مريم', 'سلطان', 'هدى', 'بدر', 'لطيفة', 'طارق', 'دانة', 'فهد'];
+        $familyAr = ['العنزي', 'الرشيد', 'المطيري', 'الصباح', 'الحربي', 'الدوسري', 'القحطاني', 'السالم', 'العجمي', 'الشمري'];
+        $orgEn = ['Vitalis', 'NordMed', 'AlNahda', 'Crescent', 'Gulfline', 'Medora', 'Sawa', 'Zenith', 'Pearl Bay', 'Orion', 'Delta Care', 'Khaleej'];
+        $orgSuffix = ['Pharmacy', 'Medical Centre', 'Hospital', 'Trading Co.', 'Clinics Group', 'Distribution', 'Wellness', 'Polyclinic'];
         $cities = [
-            'KW' => ['Kuwait City','Hawalli','Salmiya','Jahra','Farwaniya','Fahaheel'],
-            'AE' => ['Dubai','Abu Dhabi','Sharjah','Ajman','Al Ain','Ras Al Khaimah'],
-            'SA' => ['Riyadh','Jeddah','Dammam','Khobar'],
-            'OM' => ['Muscat','Salalah','Sohar'],
+            'KW' => ['Kuwait City', 'Hawalli', 'Salmiya', 'Jahra', 'Farwaniya', 'Fahaheel'],
+            'AE' => ['Dubai', 'Abu Dhabi', 'Sharjah', 'Ajman', 'Al Ain', 'Ras Al Khaimah'],
+            'SA' => ['Riyadh', 'Jeddah', 'Dammam', 'Khobar'],
+            'OM' => ['Muscat', 'Salalah', 'Sohar'],
         ];
-        $countryIds = ['KW' => [114,'Kuwait'], 'AE' => [233,'United Arab Emirates'], 'SA' => [192,'Saudi Arabia'], 'OM' => [166,'Oman']];
+        $countryIds = ['KW' => [114, 'Kuwait'], 'AE' => [233, 'United Arab Emirates'], 'SA' => [192, 'Saudi Arabia'], 'OM' => [166, 'Oman']];
 
         $partners = [];
         $id = 1000;
@@ -255,7 +257,7 @@ final class DemoDatasetGenerator
         // These are the ones that expose cross-company leakage if scoping is wrong.
         for ($i = 0; $i < 8; $i++) {
             $name = $this->pick($orgEn).' '.$this->pick($orgSuffix);
-            $cc = $this->pick(['KW','AE']);
+            $cc = $this->pick(['KW', 'AE']);
             $partners[] = $this->partnerRecord($id, $name, false, $cc, $cities, $countryIds, true, false, true);
             $this->ids['shared_partner.'.$i] = $id;
             $this->ids["partner_name.{$id}"] = $name;
@@ -273,16 +275,16 @@ final class DemoDatasetGenerator
                     : $this->pick($firstAr).' '.$this->pick($familyAr);
                 $country = $this->int(0, 100) < 78 ? $cc : $this->pick(array_keys($cities));
                 $partners[] = $this->partnerRecord($id, $name, $companyId, $country, $cities, $countryIds, true, false, $isOrg);
-                $this->ids["customer.{$companyId}." . $i] = $id;
+                $this->ids["customer.{$companyId}.".$i] = $id;
                 $this->ids["partner_name.{$id}"] = $name;
                 $id++;
             }
 
             // Suppliers
             for ($i = 0; $i < 12; $i++) {
-                $name = $this->pick($orgEn).' '.$this->pick(['Supplies','Manufacturing','Imports','Labs','Logistics']);
-                $partners[] = $this->partnerRecord($id, $name, $companyId, $this->pick(['AE','SA','KW']), $cities, $countryIds, false, true, true);
-                $this->ids["supplier.{$companyId}." . $i] = $id;
+                $name = $this->pick($orgEn).' '.$this->pick(['Supplies', 'Manufacturing', 'Imports', 'Labs', 'Logistics']);
+                $partners[] = $this->partnerRecord($id, $name, $companyId, $this->pick(['AE', 'SA', 'KW']), $cities, $countryIds, false, true, true);
+                $this->ids["supplier.{$companyId}.".$i] = $id;
                 $this->ids["partner_name.{$id}"] = $name;
                 $id++;
             }
@@ -356,8 +358,8 @@ final class DemoDatasetGenerator
             'ORN' => ['Orion', [11, 16]],
         ];
 
-        $nouns = ['Glucose Strip','Antigen Kit','Pulse Oximeter','Vitamin D3','Omega-3','Zinc Complex','Surgical Mask','Nitrile Glove','Thermometer','Nebuliser','BP Monitor','Collagen Sachet','Iron Tonic','Saline Spray','Wound Dressing','Multivitamin','Probiotic','Electrolyte Mix','Hand Sanitiser','Gauze Roll'];
-        $variants = ['50ct','100ct','Adult','Paediatric','Large','Medium','30 Sachets','60 Caps','500ml','250ml'];
+        $nouns = ['Glucose Strip', 'Antigen Kit', 'Pulse Oximeter', 'Vitamin D3', 'Omega-3', 'Zinc Complex', 'Surgical Mask', 'Nitrile Glove', 'Thermometer', 'Nebuliser', 'BP Monitor', 'Collagen Sachet', 'Iron Tonic', 'Saline Spray', 'Wound Dressing', 'Multivitamin', 'Probiotic', 'Electrolyte Mix', 'Hand Sanitiser', 'Gauze Roll'];
+        $variants = ['50ct', '100ct', 'Adult', 'Paediatric', 'Large', 'Medium', '30 Sachets', '60 Caps', '500ml', '250ml'];
 
         $templates = [];
         $products = [];
@@ -503,7 +505,7 @@ final class DemoDatasetGenerator
                     'write_date' => $this->ts(CarbonImmutable::now()->subMonths(10)),
                 ];
 
-                $this->ids["wh.{$companyId}." . $code] = $whId;
+                $this->ids["wh.{$companyId}.".$code] = $whId;
                 $this->ids["wh_leaves.{$whId}"] = $leafIds;
                 $whId++;
             }
@@ -1218,7 +1220,9 @@ final class DemoDatasetGenerator
                     $qty = $this->int(10, 400);
                     $cost = $this->ids['product_cost.'.$productId] ?? '1.5';
                     $unit = BigDecimal::of($cost ?? '1.5')
-                        ->multipliedBy(match ($currency) { 'KWD' => '1', 'AED' => '11.95', 'USD' => '3.254', 'EUR' => '2.995', default => '1' })
+                        ->multipliedBy(match ($currency) {
+                            'KWD' => '1', 'AED' => '11.95', 'USD' => '3.254', 'EUR' => '2.995', default => '1'
+                        })
                         ->multipliedBy((string) ($this->int(88, 112) / 100))
                         ->toScale($dp, RoundingMode::HalfUp);
                     $subtotal = $unit->multipliedBy((string) $qty)->toScale($dp, RoundingMode::HalfUp);

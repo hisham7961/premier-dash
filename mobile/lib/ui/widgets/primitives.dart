@@ -40,8 +40,8 @@ class MoneyText extends StatelessWidget {
     final text = decimal == null
         ? '—'
         : compact
-            ? _format.compact(decimal)
-            : _format.format(decimal, decimals: decimals, signed: signed);
+        ? _format.compact(decimal)
+        : _format.format(decimal, decimals: decimals, signed: signed);
 
     final body = Text(
       currency == null ? text : '$currency $text',
@@ -96,16 +96,20 @@ class ChangeBadge extends StatelessWidget {
           decimal,
           decimals: 2,
           signed: true,
-          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: tone,
-                fontWeight: FontWeight.w700,
-                fontSize: compact ? 11.5 : 12.5,
-              ),
+          style: Theme.of(context).textTheme.bodySmall
+              ?.copyWith(color: tone, fontWeight: FontWeight.w700, fontSize: compact ? 11.5 : 12.5),
         ),
         const SizedBox(width: 3),
-        Text('%', style: Theme.of(context).textTheme.bodySmall?.copyWith(color: tone, fontWeight: FontWeight.w700)),
+        Text(
+          '%',
+          style: Theme.of(context).textTheme.bodySmall
+              ?.copyWith(color: tone, fontWeight: FontWeight.w700),
+        ),
         const SizedBox(width: 3),
-        Text(glyph, style: TextStyle(color: tone, fontSize: compact ? 9 : 10)),
+        Text(
+          glyph,
+          style: TextStyle(color: tone, fontSize: compact ? 9 : 10),
+        ),
       ],
     );
   }
@@ -176,7 +180,8 @@ class SectionCard extends StatelessWidget {
                             padding: const EdgeInsets.only(top: 2),
                             child: Text(
                               subtitle!,
-                              style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.subtle),
+                              style: Theme.of(context).textTheme.bodySmall
+                                  ?.copyWith(color: colors.subtle),
                             ),
                           ),
                       ],

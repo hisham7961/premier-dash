@@ -13,7 +13,10 @@ class Env {
   static const String compiledApiBase = String.fromEnvironment('PREMIER_API_BASE');
 
   /// Shown in Settings so a tester can say which build they are holding.
-  static const String buildFlavour = String.fromEnvironment('PREMIER_FLAVOUR', defaultValue: 'development');
+  static const String buildFlavour = String.fromEnvironment(
+    'PREMIER_FLAVOUR',
+    defaultValue: 'development',
+  );
 
   /// The app only ever speaks HTTPS to anything but a loopback address used while developing.
   static bool isAcceptableBase(String raw) {

@@ -19,16 +19,30 @@ import '../widgets/states.dart';
 enum RecordKind { order, invoice, product }
 
 class RecordDetailScreen extends StatelessWidget {
-  const RecordDetailScreen._({required this.auth, required this.id, required this.title, required this.kind});
+  const RecordDetailScreen._({
+    required this.auth,
+    required this.id,
+    required this.title,
+    required this.kind,
+  });
 
-  factory RecordDetailScreen.order({required AuthController auth, required int id, required String title}) =>
-      RecordDetailScreen._(auth: auth, id: id, title: title, kind: RecordKind.order);
+  factory RecordDetailScreen.order({
+    required AuthController auth,
+    required int id,
+    required String title,
+  }) => RecordDetailScreen._(auth: auth, id: id, title: title, kind: RecordKind.order);
 
-  factory RecordDetailScreen.invoice({required AuthController auth, required int id, required String title}) =>
-      RecordDetailScreen._(auth: auth, id: id, title: title, kind: RecordKind.invoice);
+  factory RecordDetailScreen.invoice({
+    required AuthController auth,
+    required int id,
+    required String title,
+  }) => RecordDetailScreen._(auth: auth, id: id, title: title, kind: RecordKind.invoice);
 
-  factory RecordDetailScreen.product({required AuthController auth, required int id, required String title}) =>
-      RecordDetailScreen._(auth: auth, id: id, title: title, kind: RecordKind.product);
+  factory RecordDetailScreen.product({
+    required AuthController auth,
+    required int id,
+    required String title,
+  }) => RecordDetailScreen._(auth: auth, id: id, title: title, kind: RecordKind.product);
 
   final AuthController auth;
   final int id;
@@ -81,7 +95,9 @@ class RecordDetailScreen extends StatelessWidget {
                 child: Column(
                   children: [
                     for (final entry in data.entries)
-                      if (!_hiddenKeys.contains(entry.key) && entry.value is! Map && entry.value is! List)
+                      if (!_hiddenKeys.contains(entry.key) &&
+                          entry.value is! Map &&
+                          entry.value is! List)
                         _Field(label: entry.key, value: entry.value, currency: currency),
                     for (final entry in data.entries)
                       if (entry.value is Map)
@@ -152,7 +168,8 @@ class _Field extends StatelessWidget {
                       value,
                       currency: currency,
                       decimals: 3,
-                      style: Theme.of(context).textTheme.bodyLarge?.copyWith(fontSize: 13.5, fontWeight: FontWeight.w600),
+                      style: Theme.of(context).textTheme.bodyLarge
+                          ?.copyWith(fontSize: 13.5, fontWeight: FontWeight.w600),
                     )
                   : Text(
                       isDate
@@ -187,10 +204,8 @@ class _Line extends StatelessWidget {
         children: [
           Text(
             '${line['description'] ?? line['name'] ?? '—'}',
-            style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                  fontSize: 13.5,
-                  fontStyle: isNote ? FontStyle.italic : FontStyle.normal,
-                ),
+            style: Theme.of(context).textTheme.bodyLarge
+                ?.copyWith(fontSize: 13.5, fontStyle: isNote ? FontStyle.italic : FontStyle.normal),
           ),
           if (!isNote) ...[
             const SizedBox(height: 4),
@@ -213,7 +228,8 @@ class _Line extends StatelessWidget {
                   line['total'] ?? line['subtotal'],
                   currency: currency,
                   decimals: 3,
-                  style: Theme.of(context).textTheme.bodyLarge?.copyWith(fontSize: 13, fontWeight: FontWeight.w700),
+                  style: Theme.of(context).textTheme.bodyLarge
+                      ?.copyWith(fontSize: 13, fontWeight: FontWeight.w700),
                 ),
               ],
             ),

@@ -76,7 +76,9 @@ class ApiClient {
     final response = await _raw('GET', path);
     if (response.statusCode >= 400) throw _failure(response);
     final disposition = response.headers['content-disposition'];
-    final match = disposition == null ? null : RegExp('filename="?([^";]+)"?').firstMatch(disposition);
+    final match = disposition == null
+        ? null
+        : RegExp('filename="?([^";]+)"?').firstMatch(disposition);
     return (
       bytes: response.bodyBytes,
       contentType: response.headers['content-type'],
