@@ -34,12 +34,12 @@ The brief is explicit on this point, and the board agrees with it:
 
 ## Why not lower
 
-Nothing is known to be broken. The build is complete against the brief, forty-seven findings
+Nothing is known to be broken. The build is complete against the brief, forty-eight findings
 were corrected with regression tests, and the whole suite is green on evidence rather than on
 assertion:
 
 ```
-php artisan test        375 passed, 13,458 assertions
+php artisan test        376 passed, 13,462 assertions
 flutter test            114 passed, 1 skipped
 npm test                 11 passed
 flutter analyze         no issues
@@ -76,8 +76,8 @@ hard the work was. Where the evidence is mock-only, the score says so.
 | 12 | Analytics and KPI definitions | **8** | High | 17 KPIs with written definitions; unavailable refuses rather than showing zero |
 | 13 | API design and contract | **9** | High | 83 operations, OpenAPI committed and asserted against the live route table |
 | 14 | Database and performance | **7** | Medium | Every target met 12×–135× over. On 1,112 invoices. Plans read; the ledger-walkers are named |
-| 15 | Test coverage and honesty | **8** | High | 500 tests across three suites, all executed, nothing skipped to get green — and one (`QA-01`) that was green for three hours a night for the wrong reason, which is a point against the suite's reproducibility rather than its honesty |
-| 16 | Operability and recovery | **8** | High | Backup taken, encrypted, restored and verified table by table, plus four failure paths. Compose path still unexercised |
+| 15 | Test coverage and honesty | **8** | High | 501 tests across three suites, all executed, nothing skipped to get green — and one (`QA-01`) that was green for three hours a night for the wrong reason, which is a point against the suite's reproducibility rather than its honesty |
+| 16 | Operability and recovery | **7** | High | Backup taken, encrypted, restored and verified table by table, plus four failure paths. Compose path still unexercised — and `DEV-03` showed a deployment template still carrying a development path, which is the class of thing only a real deployment finds |
 | 17 | Release readiness | **3** | High | Correctly not started. No listing, no signing key, no APNs key, no build |
 | 18 | Documentation | **9** | High | 14 audit documents, deployment guide, KPI definitions, runbook |
 | 19 | Review independence | **3** | **Low** | One automated reviewer, reviewing its own work. Six false findings and twenty invented citations, both caught — by the same reviewer |

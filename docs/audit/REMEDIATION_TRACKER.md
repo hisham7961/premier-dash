@@ -44,10 +44,10 @@ read as if one had.
 | Severity | Fixed | Open | Accepted | Withdrawn | Total |
 |---|---|---|---|---|---|
 | **P0** | 9 | 0 | 0 | 0 | **9** |
-| **P1** | 35 | 0 | 1 | 0 | **36** |
+| **P1** | 36 | 0 | 1 | 0 | **37** |
 | **P2** | 3 | 9 | 0 | 3 | **15** |
 | **P3** | 0 | 7 | 0 | 3 | **10** |
-| | **47** | **16** | **1** | **6** | **70** |
+| | **48** | **16** | **1** | **6** | **71** |
 
 Plus **8 owner-side prerequisites** (`OWN-01`…`OWN-08`) that nothing in this repository can
 close. They are at the end of this file, and they are the reason the board decision is not
@@ -655,6 +655,72 @@ so; the all-formats test asserts the 503 shape rather than skipping.
 
 **Verification.** `php artisan test --filter=Export` — 15 pass, 176 assertions. CI green on
 `c25885e`: Backend, Dashboard and Mobile all succeed.
+
+---
+
+### DEV-03 · `DEV-01` was only half fixed, and CI told us so four commits later
+
+| | |
+|---|---|
+| **Agent** | devops |
+| **Severity** | P1 |
+| **Status** | Fixed · `6c7aa6f`+ |
+
+**Evidence.** CI went red on `058ffa8` and stayed red for four commits, with the same error
+`DEV-01` was raised and closed for:
+
+```
+PDF rendering failed. sh: 1: exec: /opt/pw-browsers/chromium: not found
+Failed asserting that 500 is identical to 201.
+```
+
+None of those four commits touches the export code. `git diff 2195111 058ffa8 -- backend/`
+is the global search and nothing else.
+
+**Impact.** Two, and the second is worse than the red build.
+
+On a deployed server, `backend/.env.example` is the template the `.env` is copied from, and it
+still read `CHROMIUM_BINARY=/opt/pw-browsers/chromium` — a path that exists on this
+development container and nowhere else. `DEV-01` corrected the *code's* default and left the
+*template's*, so every deployment made from it would have offered PDF, found the configured
+path missing, and answered `503 pdf_unavailable` for every PDF export, forever, with no
+indication that a one-line edit would fix it.
+
+And `ReportWriter::browser()` decided a path was a browser by asking `is_executable()`, which
+is a claim about permission bits and not about whether the thing will start. On the build
+runner that path passed the check and then failed to exec, so a *missing capability* was
+reported as a *broken server* — a 500 where the controller has a 503 written for exactly this
+case.
+
+**Repro.** A file with the execute bit and an interpreter that does not exist is enough:
+
+```bash
+printf '#!/nonexistent/interpreter\n' > /tmp/chromium && chmod +x /tmp/chromium
+# is_executable() says true; sh says "not found"
+```
+
+**Correction.** The template's value is now empty, with a comment saying that empty means
+"look for one" and that a path is a fact about one machine. And `browser()` asks each
+candidate for its `--version` and believes the answer, not the permission bits — once per
+worker process, memoised by the configured path so that changing the configuration asks the
+question again.
+
+**Files.** `backend/.env.example`, `backend/app/Domain/Reporting/ReportWriter.php`,
+`backend/tests/Feature/Reporting/ExportTest.php`.
+
+**Regression test.** `a_binary_that_is_executable_and_will_not_run_is_not_a_browser` — it
+builds the broken binary above, asserts `is_executable()` is true so the test cannot pass for
+the wrong reason, and then requires the 503.
+
+**Verification.** `php artisan test --filter=Export` — 18 passed, 191 assertions. Whole suite
+**376 passed, 13,462 assertions.** Reproduced first, with the configured path pointed at a
+binary that stat approves and exec refuses: `browser()` returns null where it used to return
+the path.
+
+**What this one is really about.** `DEV-01` is marked Fixed and was verified green on
+`c25885e`. It was green because of what that day's build runner happened to have on it. The
+finding said "a hard-coded path is a dev box's path" and then left one in the file every
+deployment is copied from.
 
 ---
 

@@ -286,6 +286,36 @@ final class ExportTest extends TestCase
     }
 
     #[Test]
+    public function a_binary_that_is_executable_and_will_not_run_is_not_a_browser(): void
+    {
+        // This is what CI hit, and what `is_executable()` alone could not see. The path
+        // existed and carried the execute bit; running it produced
+        // `sh: exec: /opt/pw-browsers/chromium: not found`, because the symlink led into a
+        // browser bundle that is on the development container and not on a build runner.
+        // The export then answered 500 — a broken server — for what is a missing
+        // capability and has its own 503.
+        $broken = sys_get_temp_dir().'/premier-not-a-browser-'.getmypid();
+        file_put_contents($broken, "#!/nonexistent/interpreter\necho hello\n");
+        chmod($broken, 0o755);
+
+        self::assertTrue(is_executable($broken), 'the probe is pointless unless this is true');
+
+        config(['premier.exports.chromium_binary' => $broken]);
+
+        $user = $this->userWith(
+            [Permissions::REPORTS_EXPORT, Permissions::PRODUCTS_VIEW],
+            [$this->companyId],
+        );
+
+        $this->actingAs($user)
+            ->postJson('/api/v1/exports', ['report' => 'products', 'format' => 'pdf'])
+            ->assertStatus(503)
+            ->assertJson(['error' => 'pdf_unavailable']);
+
+        unlink($broken);
+    }
+
+    #[Test]
     public function a_server_without_a_browser_says_so_instead_of_failing(): void
     {
         // The PDF writer shells out to headless Chromium. A machine that has not got one —

@@ -204,13 +204,19 @@ final class ReportWriter
     public static function browser(): ?string
     {
         $configured = config('premier.exports.chromium_binary');
+        $key = is_string($configured) ? $configured : '';
 
-        if (is_string($configured) && $configured !== '') {
-            return is_executable($configured) ? $configured : null;
+        return self::$resolvedBrowser[$key] ??= self::findBrowser($key);
+    }
+
+    private static function findBrowser(string $configured): ?string
+    {
+        if ($configured !== '') {
+            return self::runnable($configured) ? $configured : null;
         }
 
-        foreach (['/opt/pw-browsers/chromium', '/usr/bin/chromium', '/usr/bin/chromium-browser'] as $path) {
-            if (is_executable($path)) {
+        foreach (['/usr/bin/chromium', '/usr/bin/chromium-browser', '/opt/pw-browsers/chromium'] as $path) {
+            if (self::runnable($path)) {
                 return $path;
             }
         }
@@ -218,12 +224,43 @@ final class ReportWriter
         foreach (['chromium', 'chromium-browser', 'google-chrome', 'google-chrome-stable'] as $name) {
             $found = trim((string) shell_exec('command -v '.escapeshellarg($name).' 2>/dev/null'));
 
-            if ($found !== '' && is_executable($found)) {
+            if ($found !== '' && self::runnable($found)) {
                 return $found;
             }
         }
 
         return null;
+    }
+
+    /**
+     * Whether this path is a browser that will actually start.
+     *
+     * `is_executable()` alone is a claim about permission bits, and it was not enough. CI
+     * ran the binary this container keeps at /opt/pw-browsers/chromium and got
+     * `sh: exec: not found` from a path that had passed the check — a symlink into a
+     * browser bundle that is on this machine and not on a build runner. The export then
+     * returned 500 instead of the 503 the controller has for exactly this case, so a
+     * missing capability was reported as a broken server.
+     *
+     * So the candidate is asked for its version. It costs one short process on the first
+     * call of a worker and the answer is remembered for the rest of it.
+     */
+    private static function runnable(string $path): bool
+    {
+        if (! is_file($path) || ! is_executable($path)) {
+            return false;
+        }
+
+        $probe = new Process([$path, '--version']);
+        $probe->setTimeout(10);
+
+        try {
+            $probe->run();
+        } catch (\Throwable) {
+            return false;
+        }
+
+        return $probe->isSuccessful();
     }
 
     /**
@@ -320,6 +357,19 @@ final class ReportWriter
      * Negative money is the false positive to avoid. `-1,234.500` must stay a number, so a
      * value that is only digits, separators and a leading sign is left alone.
      */
+    /**
+     * The browser this machine has, once it has been looked for, keyed by the configured
+     * path that was in force when the search ran — `''` when nothing is configured.
+     *
+     * Keyed rather than a single value because the configured path is the question, not a
+     * detail of it: a test that points the configuration at a binary that is not there is
+     * asking a different question from the one already answered, and a plain memo would
+     * have handed it yesterday's answer.
+     *
+     * @var array<string, ?string>
+     */
+    private static array $resolvedBrowser = [];
+
     public static function safeCell(string $value): string
     {
         if ($value === '') {

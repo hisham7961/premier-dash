@@ -13,7 +13,7 @@ written. Nothing is recalled.
 
 | Suite | Command | Result |
 |---|---|---|
-| Backend, all | `php artisan test` | **375 passed, 13,458 assertions**, 0 failures |
+| Backend, all | `php artisan test` | **376 passed, 13,462 assertions**, 0 failures |
 | — Unit | `php artisan test --testsuite=Unit` | 32 passed, 86 assertions |
 | — Feature | `php artisan test --testsuite=Feature` | 336 passed, 13,365 assertions |
 | — Architecture | `php artisan test --testsuite=Architecture` | 7 passed |
