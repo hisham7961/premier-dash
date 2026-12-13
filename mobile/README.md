@@ -1,17 +1,72 @@
-# premier_dashboard
+# Premier Dashboard — mobile
 
-Premier Dashboard — private executive management
+The owner's phone app. Flutter, one codebase, iOS and Android.
 
-## Getting Started
+It is a reader. Nothing in it writes to Odoo, nothing in it writes to the business, and the
+only thing it stores is the session token. Every figure it shows comes from the backend's
+analytics endpoints, already converted, already scoped to the companies the signed-in person
+may see, and already labelled with how fresh it is.
 
-This project is a starting point for a Flutter application.
+## What it will not do
 
-A few resources to get you started if this is your first Flutter project:
+- Show a missing figure as zero. A metric the backend could not compute arrives as
+  `value: null` with a state saying why, and the tile prints that reason.
+- Present demo fixtures as the business. Demo mode raises a banner that cannot be dismissed.
+- Put money through a `double`. Amounts are decimal strings end to end; see `lib/core/money.dart`.
+- Talk to Odoo. There is no Odoo client in this app and no API key ever reaches it.
+- Register anyone. Accounts exist because the owner created them.
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+## Running it
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+```bash
+flutter pub get
+flutter run --dart-define=PREMIER_API_BASE=https://your-server/api/v1
+```
+
+`PREMIER_API_BASE` is optional. Without it the app asks for the server address on first
+launch and keeps it on the device. An `http://` address is accepted only for `localhost`,
+`127.0.0.1` and `10.0.2.2` — the Android emulator's name for the host machine — so a
+development build can reach a local `php artisan serve`. Everything else must be `https`.
+
+## Tests
+
+```bash
+flutter test
+```
+
+They cover the decimal arithmetic, the metric envelope and the freshness flags, which is
+where a defect would show the owner a number that is not true. `test/compile_test.dart`
+imports the widget tree so `flutter test` compiles every screen, not only the libraries the
+unit tests happen to touch.
+
+## Layout
+
+```
+lib/
+  core/        money, formats, the API client, the secure store, build-time config
+  models/      the metric envelope, freshness, the record shapes
+  data/        one repository per area of the API
+  state/       auth, filters, settings — three ChangeNotifiers, no state package
+  l10n/        Arabic and English, Arabic first
+  theme/       light and dark, matching the web dashboard's tokens
+  ui/          widgets, then screens
+```
+
+## Platform notes
+
+- **Android** — `MainActivity` extends `FlutterFragmentActivity` because `local_auth` needs a
+  `FragmentActivity` for the system biometric prompt. Backup and device-to-device transfer
+  are switched off: a restored copy of this app's storage elsewhere would be a restored
+  session elsewhere. Cleartext HTTP is refused except for the three development addresses.
+- **iOS** — `NSFaceIDUsageDescription` is set; without it the biometric prompt terminates the
+  app. App Transport Security is left at its default, so only HTTPS is allowed.
+- **Builds** — the Android and iOS binaries have not been built here: this container has
+  neither the Android SDK nor macOS. `flutter analyze` is clean and `flutter test` passes.
+
+## Push notifications
+
+The backend takes a device registration at `POST /auth/devices` with a push token, and
+`AuthRepository.registerDevice` sends it. No messaging SDK is wired in: adding Firebase
+would mean committing a `google-services.json` and an APNs key, which are the owner's to
+generate. Until then the app simply never calls that endpoint, and alerts are read in the
+app rather than pushed to it.

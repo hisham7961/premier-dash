@@ -1,0 +1,536 @@
+/// The record lists: orders, invoices, products.
+///
+/// Paged from the server — the API holds 1,179 invoices and a phone has no business holding
+/// them all. The count under each list is the API's own total, not the length of what has
+/// been fetched so far.
+library;
+
+import 'package:material_ui/material_ui.dart';
+
+import '../../core/api_client.dart';
+import '../../core/formats.dart';
+import '../../l10n/strings.dart';
+import '../../models/records.dart' hide Page;
+import '../../models/records.dart' as api show Page;
+import '../../state/app_state.dart';
+import '../../theme/app_theme.dart';
+import '../widgets/primitives.dart';
+import '../widgets/states.dart';
+import 'filter_sheet.dart';
+import 'record_detail_screens.dart';
+
+/// Scroll-to-load paging, shared by the three lists.
+class PagedList<T> extends StatefulWidget {
+  const PagedList({
+    super.key,
+    required this.fetch,
+    required this.itemBuilder,
+    required this.emptyText,
+    this.header,
+  });
+
+  final Future<api.Page<T>> Function(int page) fetch;
+  final Widget Function(BuildContext context, T item) itemBuilder;
+  final String emptyText;
+  final Widget? header;
+
+  @override
+  State<PagedList<T>> createState() => PagedListState<T>();
+}
+
+class PagedListState<T> extends State<PagedList<T>> {
+  final _controller = ScrollController();
+  final _items = <T>[];
+
+  int _page = 1;
+  int _lastPage = 1;
+  int _total = 0;
+  LoadState _state = LoadState.idle;
+  ApiException? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller.addListener(_onScroll);
+    refresh();
+  }
+
+  @override
+  void dispose() {
+    _controller.removeListener(_onScroll);
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _onScroll() {
+    if (_controller.position.extentAfter < 400 && _state != LoadState.loading && _page < _lastPage) {
+      _load(_page + 1);
+    }
+  }
+
+  Future<void> refresh() => _load(1, replace: true);
+
+  Future<void> _load(int page, {bool replace = false}) async {
+    setState(() {
+      _state = LoadState.loading;
+      _error = null;
+    });
+
+    try {
+      final result = await widget.fetch(page);
+      if (!mounted) return;
+      setState(() {
+        if (replace) _items.clear();
+        _items.addAll(result.rows);
+        _page = result.page;
+        _lastPage = result.lastPage;
+        _total = result.total;
+        _state = _items.isEmpty ? LoadState.empty : LoadState.ready;
+      });
+    } on ApiException catch (cause) {
+      if (!mounted) return;
+      setState(() {
+        _error = cause;
+        _state = cause.isForbidden
+            ? LoadState.forbidden
+            : cause.isOffline
+                ? LoadState.offline
+                : LoadState.error;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+
+    if (_items.isEmpty && _state == LoadState.loading) {
+      return ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          for (var i = 0; i < 8; i++)
+            const Padding(padding: EdgeInsets.only(bottom: 10), child: Skeleton(height: 74, radius: 14)),
+        ],
+      );
+    }
+
+    if (_items.isEmpty) {
+      return RefreshIndicator(
+        onRefresh: refresh,
+        child: ListView(
+          padding: const EdgeInsets.all(24),
+          children: [
+            const SizedBox(height: 60),
+            StateBlock(
+              state: _state == LoadState.empty ? LoadState.empty : _state,
+              title: _state == LoadState.empty ? widget.emptyText : null,
+              onRetry: refresh,
+            ),
+          ],
+        ),
+      );
+    }
+
+    return RefreshIndicator(
+      onRefresh: refresh,
+      child: ListView.separated(
+        controller: _controller,
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
+        itemCount: _items.length + 2,
+        separatorBuilder: (_, index) => SizedBox(height: index == 0 ? 0 : 10),
+        itemBuilder: (context, index) {
+          if (index == 0) {
+            return Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (widget.header != null) widget.header!,
+                  if (_error != null && _error!.isOffline)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: StatusChip(strings('state.offline'), tone: Tone.warning),
+                    ),
+                  Text(
+                    Formats(Localizations.localeOf(context).languageCode).count(_total),
+                    style: Theme.of(context).textTheme.labelSmall,
+                  ),
+                ],
+              ),
+            );
+          }
+          if (index == _items.length + 1) {
+            if (_page >= _lastPage) return const SizedBox(height: 8);
+            return const Padding(
+              padding: EdgeInsets.symmetric(vertical: 18),
+              child: Center(child: CircularProgressIndicator.adaptive()),
+            );
+          }
+          return widget.itemBuilder(context, _items[index - 1]);
+        },
+      ),
+    );
+  }
+}
+
+Color orderStateTone(String state) => switch (state) {
+      'sale' || 'done' => Tone.positive,
+      'cancel' => Tone.negative,
+      'draft' || 'sent' => Tone.warning,
+      _ => Tone.info,
+    };
+
+Color paymentStateTone(String? state) => switch (state) {
+      'paid' || 'in_payment' => Tone.positive,
+      'partial' => Tone.warning,
+      'reversed' || 'invoicing_legacy' => Tone.info,
+      _ => Tone.negative,
+    };
+
+class OrdersScreen extends StatefulWidget {
+  const OrdersScreen({super.key, required this.auth, required this.filters});
+
+  final AuthController auth;
+  final FiltersController filters;
+
+  @override
+  State<OrdersScreen> createState() => _OrdersScreenState();
+}
+
+class _OrdersScreenState extends State<OrdersScreen> {
+  final _list = GlobalKey<PagedListState<OrderRow>>();
+
+  @override
+  void initState() {
+    super.initState();
+    widget.filters.addListener(_reload);
+  }
+
+  @override
+  void dispose() {
+    widget.filters.removeListener(_reload);
+    super.dispose();
+  }
+
+  void _reload() => _list.currentState?.refresh();
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final formats = Formats(Localizations.localeOf(context).languageCode);
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(strings('orders.title')),
+        actions: [FilterButton(filters: widget.filters)],
+      ),
+      body: PagedList<OrderRow>(
+        key: _list,
+        emptyText: strings('orders.empty'),
+        fetch: (page) => widget.auth.records.orders({
+          'page': page,
+          'per_page': 25,
+          ..._dateWindow(),
+        }),
+        itemBuilder: (context, order) => Card(
+          child: ListTile(
+            contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+            title: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    order.name,
+                    style: Theme.of(context).textTheme.titleMedium,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                StatusChip(order.state, tone: orderStateTone(order.state)),
+              ],
+            ),
+            subtitle: Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    order.partner ?? '—',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                  const SizedBox(height: 4),
+                  Row(
+                    children: [
+                      MoneyText(
+                        order.amountTotal,
+                        currency: order.currency,
+                        decimals: 3,
+                        style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w700,
+                            ),
+                      ),
+                      const Spacer(),
+                      Text(
+                        formats.date(order.dateOrder),
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 11.5),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            onTap: () => Navigator.of(context).push(MaterialPageRoute(
+              builder: (_) => RecordDetailScreen.order(auth: widget.auth, id: order.id, title: order.name),
+            )),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Lists take explicit dates; the shared period filter is translated into them so a figure
+  /// on the dashboard and a list of its records cover the same days.
+  Map<String, dynamic> _dateWindow() {
+    final filters = widget.filters;
+    if (filters.preset == 'custom' && filters.customStart != null && filters.customEnd != null) {
+      return {
+        'from': Formats.apiDate(filters.customStart!),
+        'to': Formats.apiDate(filters.customEnd!),
+      };
+    }
+    final now = DateTime.now();
+    final days = switch (filters.preset) {
+      'today' => 0,
+      'yesterday' => 1,
+      'last_7_days' => 7,
+      'last_30_days' => 30,
+      'last_90_days' => 90,
+      'this_year' || 'last_year' => 365,
+      _ => 30,
+    };
+    return {
+      'from': Formats.apiDate(now.subtract(Duration(days: days))),
+      'to': Formats.apiDate(now),
+    };
+  }
+}
+
+class InvoicesScreen extends StatefulWidget {
+  const InvoicesScreen({super.key, required this.auth});
+
+  final AuthController auth;
+
+  @override
+  State<InvoicesScreen> createState() => _InvoicesScreenState();
+}
+
+class _InvoicesScreenState extends State<InvoicesScreen> {
+  bool _overdueOnly = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final formats = Formats(Localizations.localeOf(context).languageCode);
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(strings('invoices.title')),
+        actions: [
+          IconButton(
+            tooltip: strings('kpi.overdue'),
+            isSelected: _overdueOnly,
+            onPressed: () => setState(() => _overdueOnly = !_overdueOnly),
+            icon: const Icon(Icons.schedule_outlined),
+            selectedIcon: const Icon(Icons.schedule_rounded, color: Tone.negative),
+          ),
+        ],
+      ),
+      body: PagedList<InvoiceRow>(
+        key: ValueKey(_overdueOnly),
+        emptyText: strings('invoices.empty'),
+        fetch: (page) => widget.auth.records.invoices({
+          'page': page,
+          'per_page': 25,
+          if (_overdueOnly) 'overdue': 1,
+          'sort': 'due_date',
+          'direction': 'asc',
+        }),
+        itemBuilder: (context, invoice) => Card(
+          child: ListTile(
+            contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+            title: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    invoice.name,
+                    style: Theme.of(context).textTheme.titleMedium,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                StatusChip(invoice.paymentState ?? invoice.state, tone: paymentStateTone(invoice.paymentState)),
+              ],
+            ),
+            subtitle: Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    invoice.partner ?? '—',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                  const SizedBox(height: 4),
+                  Row(
+                    children: [
+                      MoneyText(
+                        invoice.amountTotal,
+                        currency: invoice.currency,
+                        decimals: 3,
+                        style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w700,
+                            ),
+                      ),
+                      const Spacer(),
+                      if ((invoice.daysOverdue ?? 0) > 0)
+                        StatusChip(
+                          strings('invoices.overdueBy', {'n': invoice.daysOverdue}),
+                          tone: Tone.negative,
+                        )
+                      else
+                        Text(
+                          strings('invoices.due', {'date': formats.date(invoice.dueDate)}),
+                          style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 11.5),
+                        ),
+                    ],
+                  ),
+                  if (invoice.amountResidual != null)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 4),
+                      child: Row(
+                        children: [
+                          Text(
+                            '${strings('invoices.residual')} ',
+                            style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 11.5),
+                          ),
+                          MoneyText(
+                            invoice.amountResidual,
+                            decimals: 3,
+                            style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 11.5),
+                          ),
+                        ],
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            onTap: () => Navigator.of(context).push(MaterialPageRoute(
+              builder: (_) => RecordDetailScreen.invoice(auth: widget.auth, id: invoice.id, title: invoice.name),
+            )),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class ProductsScreen extends StatefulWidget {
+  const ProductsScreen({super.key, required this.auth});
+
+  final AuthController auth;
+
+  @override
+  State<ProductsScreen> createState() => _ProductsScreenState();
+}
+
+class _ProductsScreenState extends State<ProductsScreen> {
+  final _search = TextEditingController();
+  String _query = '';
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+
+    return Scaffold(
+      appBar: AppBar(title: Text(strings('products.title'))),
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+            child: TextField(
+              controller: _search,
+              textInputAction: TextInputAction.search,
+              decoration: InputDecoration(
+                hintText: strings('app.search'),
+                prefixIcon: const Icon(Icons.search_rounded, size: 20),
+                isDense: true,
+              ),
+              onSubmitted: (value) => setState(() => _query = value.trim()),
+            ),
+          ),
+          Expanded(
+            child: PagedList<ProductRow>(
+              key: ValueKey(_query),
+              emptyText: strings('products.empty'),
+              fetch: (page) => widget.auth.records.products({
+                'page': page,
+                'per_page': 25,
+                if (_query.isNotEmpty) 'search': _query,
+              }),
+              itemBuilder: (context, product) => Card(
+                child: ListTile(
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                  title: Text(
+                    product.name,
+                    style: Theme.of(context).textTheme.titleMedium,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  subtitle: Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: Row(
+                      children: [
+                        if (product.sku != null) ...[
+                          Directionality(
+                            textDirection: TextDirection.ltr,
+                            child: Text(
+                              product.sku!,
+                              style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 11.5),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                        ],
+                        if (product.brand != null) StatusChip(product.brand!, tone: Tone.brand),
+                        const Spacer(),
+                        MoneyText(
+                          product.listPrice,
+                          currency: product.currency,
+                          decimals: 3,
+                          style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 12),
+                        ),
+                      ],
+                    ),
+                  ),
+                  onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                    builder: (_) => RecordDetailScreen.product(auth: widget.auth, id: product.id, title: product.name),
+                  )),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

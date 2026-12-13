@@ -1,0 +1,176 @@
+/// The one way this app talks to the backend.
+///
+/// Every call carries the bearer token and asks for JSON. A 401 clears the token and tells
+/// the app to return to the sign-in screen, because a dashboard showing the last session's
+/// figures after the session ended is showing figures nobody is entitled to.
+library;
+
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:http/http.dart' as http;
+
+class ApiException implements Exception {
+  ApiException({
+    required this.status,
+    required this.code,
+    required this.message,
+    this.errors = const {},
+  });
+
+  final int status;
+  final String code;
+  final String message;
+  final Map<String, List<String>> errors;
+
+  bool get isUnauthenticated => status == 401;
+  bool get isForbidden => status == 403;
+  bool get isValidation => status == 422;
+
+  /// No network at all, as distinct from a server that answered unhappily. The difference
+  /// matters on a phone: one is "you are in a lift", the other is "something is wrong".
+  bool get isOffline => status == 0;
+
+  String? fieldError(String field) => errors[field]?.first;
+
+  @override
+  String toString() => 'ApiException($status $code): $message';
+}
+
+typedef Unauthenticated = void Function();
+
+class ApiClient {
+  ApiClient({
+    required this.baseUrl,
+    required this.readToken,
+    this.onUnauthenticated,
+    http.Client? inner,
+  }) : _http = inner ?? http.Client();
+
+  /// e.g. https://dashboard.example.com/api/v1
+  final String baseUrl;
+  final Future<String?> Function() readToken;
+  final Unauthenticated? onUnauthenticated;
+  final http.Client _http;
+
+  static const _timeout = Duration(seconds: 25);
+
+  Future<Map<String, dynamic>> get(String path, {Map<String, dynamic>? query}) =>
+      _send('GET', path, query: query);
+
+  Future<Map<String, dynamic>> post(String path, {Map<String, dynamic>? body}) =>
+      _send('POST', path, body: body);
+
+  Future<Map<String, dynamic>> put(String path, {Map<String, dynamic>? body}) =>
+      _send('PUT', path, body: body);
+
+  Future<Map<String, dynamic>> patch(String path, {Map<String, dynamic>? body}) =>
+      _send('PATCH', path, body: body);
+
+  Future<Map<String, dynamic>> delete(String path, {Map<String, dynamic>? body}) =>
+      _send('DELETE', path, body: body);
+
+  /// For a file download: the bytes and the content type, with the token attached. The
+  /// token is never put in a URL, so a share sheet cannot carry it out of the app.
+  Future<({List<int> bytes, String? contentType, String? filename})> download(String path) async {
+    final response = await _raw('GET', path);
+    if (response.statusCode >= 400) throw _failure(response);
+    final disposition = response.headers['content-disposition'];
+    final match = disposition == null ? null : RegExp('filename="?([^";]+)"?').firstMatch(disposition);
+    return (
+      bytes: response.bodyBytes,
+      contentType: response.headers['content-type'],
+      filename: match?.group(1),
+    );
+  }
+
+  Future<Map<String, dynamic>> _send(
+    String method,
+    String path, {
+    Map<String, dynamic>? query,
+    Map<String, dynamic>? body,
+  }) async {
+    final response = await _raw(method, path, query: query, body: body);
+
+    if (response.statusCode == 401) {
+      onUnauthenticated?.call();
+      throw _failure(response);
+    }
+    if (response.statusCode >= 400) throw _failure(response);
+    if (response.body.isEmpty) return const {};
+
+    final decoded = jsonDecode(response.body);
+    return decoded is Map<String, dynamic> ? decoded : {'data': decoded};
+  }
+
+  Future<http.Response> _raw(
+    String method,
+    String path, {
+    Map<String, dynamic>? query,
+    Map<String, dynamic>? body,
+  }) async {
+    final uri = Uri.parse('$baseUrl$path').replace(queryParameters: _flatten(query));
+    final token = await readToken();
+
+    final request = http.Request(method, uri)
+      ..headers['Accept'] = 'application/json'
+      ..headers['X-Requested-With'] = 'PremierDashboard';
+    if (token != null && token.isNotEmpty) request.headers['Authorization'] = 'Bearer $token';
+    if (body != null) {
+      request.headers['Content-Type'] = 'application/json';
+      request.body = jsonEncode(body);
+    }
+
+    try {
+      final streamed = await _http.send(request).timeout(_timeout);
+      return await http.Response.fromStream(streamed);
+    } on TimeoutException {
+      throw ApiException(status: 0, code: 'timeout', message: 'timeout');
+    } catch (_) {
+      throw ApiException(status: 0, code: 'network', message: 'network');
+    }
+  }
+
+  /// The API takes repeated keys for lists (`company_ids[]=1&company_ids[]=2`).
+  Map<String, dynamic>? _flatten(Map<String, dynamic>? query) {
+    if (query == null || query.isEmpty) return null;
+    final out = <String, dynamic>{};
+    query.forEach((key, value) {
+      if (value == null) return;
+      if (value is Iterable) {
+        final items = value.map((v) => v.toString()).toList();
+        if (items.isNotEmpty) out['$key[]'] = items;
+      } else {
+        out[key] = value.toString();
+      }
+    });
+    return out;
+  }
+
+  ApiException _failure(http.Response response) {
+    Map<String, dynamic> payload = const {};
+    try {
+      final decoded = jsonDecode(response.body);
+      if (decoded is Map<String, dynamic>) payload = decoded;
+    } catch (_) {
+      // A non-JSON error body (a proxy page, say) carries nothing worth parsing.
+    }
+
+    final rawErrors = payload['errors'];
+    final errors = <String, List<String>>{};
+    if (rawErrors is Map) {
+      rawErrors.forEach((key, value) {
+        if (value is List) errors['$key'] = value.map((v) => '$v').toList();
+      });
+    }
+
+    return ApiException(
+      status: response.statusCode,
+      code: '${payload['error'] ?? payload['code'] ?? 'http_${response.statusCode}'}',
+      message: '${payload['message'] ?? payload['error'] ?? 'HTTP ${response.statusCode}'}',
+      errors: errors,
+    );
+  }
+
+  void close() => _http.close();
+}

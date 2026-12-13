@@ -1,0 +1,232 @@
+/// Settings: how it looks, which language, whether to ask for a fingerprint, and who is
+/// signed in. Nothing about the business lives here.
+library;
+
+import 'package:material_ui/material_ui.dart';
+import 'package:local_auth/local_auth.dart';
+
+import '../../core/env.dart';
+import '../../core/formats.dart';
+import '../../l10n/strings.dart';
+import '../../state/app_state.dart';
+import '../../theme/app_theme.dart';
+import '../widgets/primitives.dart';
+
+class SettingsScreen extends StatefulWidget {
+  const SettingsScreen({super.key, required this.auth, required this.settings});
+
+  final AuthController auth;
+  final SettingsController settings;
+
+  @override
+  State<SettingsScreen> createState() => _SettingsScreenState();
+}
+
+class _SettingsScreenState extends State<SettingsScreen> {
+  @override
+  void initState() {
+    super.initState();
+    _checkBiometrics();
+  }
+
+  Future<void> _checkBiometrics() async {
+    try {
+      final auth = LocalAuthentication();
+      final supported = await auth.isDeviceSupported();
+      final enrolled = await auth.canCheckBiometrics;
+      if (!mounted) return;
+      widget.settings.setBiometricAvailable(supported && enrolled);
+    } catch (_) {
+      if (!mounted) return;
+      widget.settings.setBiometricAvailable(false);
+    }
+  }
+
+  Future<void> _confirmSignOut({required bool everywhere}) async {
+    final strings = Strings.of(context);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(everywhere ? strings('settings.signOutAll') : strings('app.signOut')),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(context).pop(false), child: Text(strings('app.cancel'))),
+          FilledButton(onPressed: () => Navigator.of(context).pop(true), child: Text(strings('app.signOut'))),
+        ],
+      ),
+    );
+    if (confirmed == true) await widget.auth.signOut(everywhere: everywhere);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final settings = widget.settings;
+    final user = widget.auth.user;
+
+    return Scaffold(
+      appBar: AppBar(title: Text(strings('settings.title'))),
+      body: ListenableBuilder(
+        listenable: settings,
+        builder: (context, _) => ListView(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
+          children: [
+            if (user != null)
+              SectionCard(
+                title: strings('settings.account'),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(user.name, style: Theme.of(context).textTheme.titleMedium),
+                    Text(user.email, style: Theme.of(context).textTheme.bodySmall),
+                    if (user.roleName != null) ...[
+                      const SizedBox(height: 8),
+                      StatusChip(user.roleName!, tone: Tone.brand),
+                    ],
+                    if (user.companies.isNotEmpty) ...[
+                      const SizedBox(height: 10),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [for (final c in user.companies) StatusChip(c.displayName)],
+                      ),
+                    ],
+                    const SizedBox(height: 10),
+                    Row(
+                      children: [
+                        StatusChip(
+                          '2FA: ${strings(user.twoFactorEnabled ? 'app.yes' : 'app.no')}',
+                          tone: user.twoFactorEnabled ? Tone.positive : Tone.warning,
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            const SizedBox(height: 14),
+
+            SectionCard(
+              title: strings('settings.appearance'),
+              child: Column(
+                children: [
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(strings('settings.theme')),
+                    trailing: DropdownButton<ThemeMode>(
+                      value: settings.themeMode,
+                      underline: const SizedBox.shrink(),
+                      items: [
+                        DropdownMenuItem(value: ThemeMode.system, child: Text(strings('settings.theme.system'))),
+                        DropdownMenuItem(value: ThemeMode.light, child: Text(strings('settings.theme.light'))),
+                        DropdownMenuItem(value: ThemeMode.dark, child: Text(strings('settings.theme.dark'))),
+                      ],
+                      onChanged: (mode) => mode == null ? null : settings.setThemeMode(mode),
+                    ),
+                  ),
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(strings('settings.language')),
+                    trailing: SegmentedButton<String>(
+                      segments: const [
+                        ButtonSegment(value: 'ar', label: Text('العربية')),
+                        ButtonSegment(value: 'en', label: Text('English')),
+                      ],
+                      selected: {settings.locale.languageCode},
+                      onSelectionChanged: (value) => settings.setLocale(Locale(value.first)),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 14),
+
+            SectionCard(
+              title: strings('settings.security'),
+              child: Column(
+                children: [
+                  SwitchListTile.adaptive(
+                    contentPadding: EdgeInsets.zero,
+                    value: settings.biometricLock,
+                    // Offering a lock the handset cannot perform would be a promise the app
+                    // cannot keep, so the switch is only live where a biometric is enrolled.
+                    onChanged: settings.biometricAvailable ? settings.setBiometricLock : null,
+                    title: Text(strings('settings.biometric')),
+                    subtitle: Text(
+                      settings.biometricAvailable
+                          ? strings('settings.biometricBody')
+                          : strings('metric.notConfigured'),
+                    ),
+                  ),
+                  const Divider(height: 20),
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(strings('app.signOut')),
+                    trailing: const Icon(Icons.logout_rounded, size: 18),
+                    onTap: () => _confirmSignOut(everywhere: false),
+                  ),
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(
+                      strings('settings.signOutAll'),
+                      style: const TextStyle(color: Tone.negative, fontWeight: FontWeight.w600),
+                    ),
+                    trailing: const Icon(Icons.phonelink_erase_rounded, size: 18, color: Tone.negative),
+                    onTap: () => _confirmSignOut(everywhere: true),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 14),
+
+            SectionCard(
+              title: strings('settings.about'),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(strings('settings.aboutBody'), style: Theme.of(context).textTheme.bodyMedium),
+                  const SizedBox(height: 12),
+                  _Line(label: strings('settings.server'), value: widget.auth.serverBase ?? '—'),
+                  _Line(label: strings('settings.build'), value: Env.buildFlavour),
+                  _Line(label: 'Timezone', value: Formats.businessZone),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Line extends StatelessWidget {
+  const _Line({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                label,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(color: PremierColors.of(context).muted),
+              ),
+            ),
+            Flexible(
+              child: Directionality(
+                textDirection: TextDirection.ltr,
+                child: Text(
+                  value,
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 11.5),
+                  textAlign: TextAlign.end,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+}

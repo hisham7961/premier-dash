@@ -1,0 +1,350 @@
+/// The app's shared state: who is signed in, what is being asked for, and how it looks.
+///
+/// Plain ChangeNotifiers rather than a state-management package. There are three of them and
+/// they outlive no screen; a dependency would buy nothing here but another thing to upgrade.
+library;
+
+import 'dart:async';
+
+import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../core/api_client.dart';
+import '../core/env.dart';
+import '../core/secure_store.dart';
+import '../data/repositories.dart';
+import '../models/records.dart';
+
+enum AuthStage { starting, needsServer, signedOut, twoFactor, mustChangePassword, locked, ready }
+
+class AuthController extends ChangeNotifier {
+  AuthController({SecureStore? store}) : _store = store ?? SecureStore();
+
+  final SecureStore _store;
+
+  AuthStage stage = AuthStage.starting;
+  SessionUser? user;
+  String? serverBase;
+  String? _twoFactorChallenge;
+  String? lastError;
+  bool busy = false;
+
+  ApiClient? _api;
+  ApiClient get api {
+    final client = _api;
+    if (client == null) throw StateError('No server configured');
+    return client;
+  }
+
+  AuthRepository get auth => AuthRepository(api);
+  AnalyticsRepository get analytics => AnalyticsRepository(api);
+  RecordsRepository get records => RecordsRepository(api);
+  NotificationsRepository get notifications => NotificationsRepository(api);
+
+  String? get twoFactorChallenge => _twoFactorChallenge;
+
+  /// Decides the first screen: server, sign-in, biometric lock or the dashboard.
+  Future<void> bootstrap({required bool biometricRequired}) async {
+    final prefs = await SharedPreferences.getInstance();
+    final stored = prefs.getString('premier.server_base') ??
+        (Env.compiledApiBase.isEmpty ? null : Env.compiledApiBase);
+
+    if (stored == null) {
+      stage = AuthStage.needsServer;
+      notifyListeners();
+      return;
+    }
+
+    _attach(stored);
+
+    final token = await _store.readToken();
+    if (token == null || token.isEmpty) {
+      stage = AuthStage.signedOut;
+      notifyListeners();
+      return;
+    }
+
+    if (biometricRequired) {
+      stage = AuthStage.locked;
+      notifyListeners();
+      return;
+    }
+
+    await refreshSession();
+  }
+
+  /// Confirms the stored token still works and loads the person behind it.
+  Future<void> refreshSession() async {
+    try {
+      final me = await auth.me();
+      user = me;
+      stage = me.mustChangePassword ? AuthStage.mustChangePassword : AuthStage.ready;
+    } on ApiException catch (error) {
+      if (error.isUnauthenticated) {
+        await _store.clearToken();
+        stage = AuthStage.signedOut;
+      } else if (error.isOffline) {
+        // Offline with a token is not signed out. Staying on the dashboard with whatever is
+        // cached is right; pushing someone to a login screen they cannot complete is not.
+        stage = user == null ? AuthStage.signedOut : AuthStage.ready;
+        lastError = 'offline';
+      } else {
+        stage = AuthStage.signedOut;
+        lastError = error.message;
+      }
+    }
+    notifyListeners();
+  }
+
+  Future<bool> setServer(String base) async {
+    final trimmed = base.trim().replaceAll(RegExp(r'/+$'), '');
+    if (!Env.isAcceptableBase(trimmed)) return false;
+
+    final withPath = trimmed.endsWith('/api/v1') ? trimmed : '$trimmed/api/v1';
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('premier.server_base', withPath);
+    _attach(withPath);
+    stage = AuthStage.signedOut;
+    notifyListeners();
+    return true;
+  }
+
+  void _attach(String base) {
+    _api?.close();
+    serverBase = base;
+    _api = ApiClient(
+      baseUrl: base,
+      readToken: _store.readToken,
+      onUnauthenticated: () {
+        unawaited(_store.clearToken());
+        user = null;
+        stage = AuthStage.signedOut;
+        notifyListeners();
+      },
+    );
+  }
+
+  Future<void> signIn({required String email, required String password, required String deviceName}) async {
+    busy = true;
+    lastError = null;
+    notifyListeners();
+
+    try {
+      final body = await auth.signIn(email: email, password: password, deviceName: deviceName);
+      final data = (body['data'] as Map?)?.cast<String, dynamic>() ?? body;
+
+      if (data['two_factor_required'] == true || data['challenge'] != null) {
+        _twoFactorChallenge = '${data['challenge']}';
+        stage = AuthStage.twoFactor;
+      } else {
+        await _store.writeToken('${data['token']}');
+        await refreshSession();
+      }
+    } on ApiException catch (error) {
+      lastError = error.status == 429 ? 'locked' : 'failed';
+    } finally {
+      busy = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> submitTwoFactor({String? code, String? recoveryCode}) async {
+    final challenge = _twoFactorChallenge;
+    if (challenge == null) return;
+
+    busy = true;
+    lastError = null;
+    notifyListeners();
+
+    try {
+      final body = await auth.twoFactor(challenge: challenge, code: code, recoveryCode: recoveryCode);
+      final data = (body['data'] as Map?)?.cast<String, dynamic>() ?? body;
+      await _store.writeToken('${data['token']}');
+      _twoFactorChallenge = null;
+      await refreshSession();
+    } on ApiException catch (error) {
+      lastError = error.status == 429 ? 'locked' : 'failed';
+    } finally {
+      busy = false;
+      notifyListeners();
+    }
+  }
+
+  void unlock() {
+    stage = AuthStage.locked == stage ? AuthStage.starting : stage;
+    notifyListeners();
+    unawaited(refreshSession());
+  }
+
+  void lock() {
+    if (stage == AuthStage.ready) {
+      stage = AuthStage.locked;
+      notifyListeners();
+    }
+  }
+
+  Future<void> signOut({bool everywhere = false}) async {
+    try {
+      everywhere ? await auth.signOutEverywhere() : await auth.signOut();
+    } on ApiException {
+      // A token the server has already dropped still has to go from this device.
+    }
+    await _store.clearAll();
+    user = null;
+    stage = AuthStage.signedOut;
+    notifyListeners();
+  }
+
+  Future<bool> changePassword({
+    required String current,
+    required String next,
+    required String confirmation,
+  }) async {
+    busy = true;
+    lastError = null;
+    notifyListeners();
+    try {
+      await auth.changePassword(current: current, next: next, confirmation: confirmation);
+      await refreshSession();
+      return true;
+    } on ApiException catch (error) {
+      lastError = error.errors.values.firstOrNull?.firstOrNull ?? error.message;
+      return false;
+    } finally {
+      busy = false;
+      notifyListeners();
+    }
+  }
+
+  @override
+  void dispose() {
+    _api?.close();
+    super.dispose();
+  }
+}
+
+/// Period, companies, currency and tax basis — the four things every analytics call carries.
+class FiltersController extends ChangeNotifier {
+  String preset = 'last_30_days';
+  DateTime? customStart;
+  DateTime? customEnd;
+  Set<int> companyIds = {};
+  String? currency;
+  String taxBasis = 'excluding_tax';
+
+  List<Company> available = const [];
+
+  static const presets = [
+    'today',
+    'yesterday',
+    'last_7_days',
+    'last_30_days',
+    'last_90_days',
+    'this_month',
+    'last_month',
+    'this_quarter',
+    'this_year',
+    'last_year',
+  ];
+
+  void setAvailable(List<Company> companies) {
+    available = companies;
+    notifyListeners();
+  }
+
+  void setPreset(String value) {
+    preset = value;
+    customStart = null;
+    customEnd = null;
+    notifyListeners();
+  }
+
+  void setCustom(DateTime start, DateTime end) {
+    preset = 'custom';
+    customStart = start;
+    customEnd = end;
+    notifyListeners();
+  }
+
+  void toggleCompany(int id) {
+    companyIds.contains(id) ? companyIds.remove(id) : companyIds.add(id);
+    notifyListeners();
+  }
+
+  void setCompanies(Set<int> ids) {
+    companyIds = ids;
+    notifyListeners();
+  }
+
+  void setCurrency(String? value) {
+    currency = value;
+    notifyListeners();
+  }
+
+  void setTaxBasis(String value) {
+    taxBasis = value;
+    notifyListeners();
+  }
+
+  /// Exactly the shape the API's AnalyticsRequest expects. An empty company set means
+  /// "everything I am allowed to see" and is sent as nothing at all, not as a guess.
+  Map<String, dynamic> get query => {
+        'range': preset,
+        if (preset == 'custom' && customStart != null) 'start': _iso(customStart!),
+        if (preset == 'custom' && customEnd != null) 'end': _iso(customEnd!),
+        if (companyIds.isNotEmpty) 'company_ids': companyIds.toList()..sort(),
+        if (currency != null) 'currency': currency,
+        'tax_basis': taxBasis,
+      };
+
+  static String _iso(DateTime d) =>
+      '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+}
+
+/// Theme, language and the biometric lock. Persisted, because being asked twice for the
+/// same preference is how an app feels careless.
+class SettingsController extends ChangeNotifier {
+  ThemeMode themeMode = ThemeMode.system;
+  Locale locale = const Locale('ar');
+  bool biometricLock = false;
+  bool biometricAvailable = false;
+
+  Future<void> load() async {
+    final prefs = await SharedPreferences.getInstance();
+    themeMode = switch (prefs.getString('premier.theme')) {
+      'light' => ThemeMode.light,
+      'dark' => ThemeMode.dark,
+      _ => ThemeMode.system,
+    };
+    locale = Locale(prefs.getString('premier.locale') ?? 'ar');
+    biometricLock = prefs.getBool('premier.biometric') ?? false;
+    notifyListeners();
+  }
+
+  Future<void> setThemeMode(ThemeMode mode) async {
+    themeMode = mode;
+    notifyListeners();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('premier.theme', mode.name);
+  }
+
+  Future<void> setLocale(Locale value) async {
+    locale = value;
+    notifyListeners();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('premier.locale', value.languageCode);
+  }
+
+  Future<void> setBiometricLock(bool value) async {
+    biometricLock = value;
+    notifyListeners();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('premier.biometric', value);
+  }
+
+  void setBiometricAvailable(bool value) {
+    if (biometricAvailable == value) return;
+    biometricAvailable = value;
+    notifyListeners();
+  }
+}

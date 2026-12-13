@@ -1,0 +1,230 @@
+/// The list and detail records the app reads: orders, invoices, products, stock, users.
+///
+/// Each one keeps money as the string the API sent. There is no `double amount` anywhere in
+/// this file, deliberately.
+library;
+
+class Company {
+  const Company({required this.id, required this.name, required this.displayName, this.currency, this.color});
+
+  final int id;
+  final String name;
+  final String displayName;
+  final String? currency;
+  final String? color;
+
+  factory Company.from(Map<String, dynamic> map) => Company(
+        id: map['id'] as int,
+        name: '${map['name']}',
+        displayName: '${map['display_name'] ?? map['name']}',
+        currency: map['currency'] as String?,
+        color: map['color'] as String?,
+      );
+}
+
+class OrderRow {
+  const OrderRow({
+    required this.id,
+    required this.name,
+    required this.state,
+    this.partner,
+    this.dateOrder,
+    this.amountTotal,
+    this.amountUntaxed,
+    this.currency,
+    this.companyId,
+    this.companyName,
+    this.lineCount,
+  });
+
+  final int id;
+  final String name;
+  final String state;
+  final String? partner;
+  final String? dateOrder;
+  final String? amountTotal;
+  final String? amountUntaxed;
+  final String? currency;
+  final int? companyId;
+  final String? companyName;
+  final int? lineCount;
+
+  factory OrderRow.from(Map<String, dynamic> map) => OrderRow(
+        id: map['id'] as int,
+        name: '${map['number'] ?? map['id']}',
+        state: '${map['state'] ?? 'unknown'}',
+        partner: (map['customer'] as Map?)?['name'] as String?,
+        dateOrder: map['date_order'] as String?,
+        amountTotal: map['amount_total']?.toString(),
+        amountUntaxed: map['amount_untaxed']?.toString(),
+        currency: map['currency'] as String?,
+        companyId: map['company_id'] as int?,
+        companyName: map['salesperson'] as String?,
+        lineCount: map['item_count'] as int?,
+      );
+}
+
+class InvoiceRow {
+  const InvoiceRow({
+    required this.id,
+    required this.name,
+    required this.state,
+    this.paymentState,
+    this.partner,
+    this.invoiceDate,
+    this.dueDate,
+    this.amountTotal,
+    this.amountResidual,
+    this.currency,
+    this.companyName,
+    this.daysOverdue,
+  });
+
+  final int id;
+  final String name;
+  final String state;
+  final String? paymentState;
+  final String? partner;
+  final String? invoiceDate;
+  final String? dueDate;
+  final String? amountTotal;
+  final String? amountResidual;
+  final String? currency;
+  final String? companyName;
+  final int? daysOverdue;
+
+  factory InvoiceRow.from(Map<String, dynamic> map) => InvoiceRow(
+        id: map['id'] as int,
+        name: '${map['number'] ?? map['id']}',
+        state: '${map['state'] ?? 'unknown'}',
+        paymentState: map['payment_state'] as String?,
+        partner: (map['customer'] as Map?)?['name'] as String?,
+        invoiceDate: map['invoice_date'] as String?,
+        dueDate: map['due_date'] as String?,
+        // The document's own currency and its own total; the company-currency figures sit
+        // beside them under *_signed_company and are never mixed into the same column.
+        amountTotal: map['amount_total']?.toString(),
+        amountResidual: map['amount_outstanding']?.toString(),
+        currency: map['currency'] as String?,
+        companyName: map['reference'] as String?,
+        daysOverdue: map['days_overdue'] as int?,
+      );
+}
+
+class ProductRow {
+  const ProductRow({
+    required this.id,
+    required this.name,
+    this.sku,
+    this.category,
+    this.brand,
+    this.quantityOnHand,
+    this.uom,
+    this.listPrice,
+    this.currency,
+    this.stockState,
+    this.lowStockThreshold,
+  });
+
+  final int id;
+  final String name;
+  final String? sku;
+  final String? category;
+  final String? brand;
+  final String? quantityOnHand;
+  final String? uom;
+  final String? listPrice;
+  final String? currency;
+
+  /// 'healthy' | 'low' | 'out' | 'not_configured' — the last one means no threshold was
+  /// ever set for this product, which is not the same as healthy and must not read as it.
+  final String? stockState;
+  final String? lowStockThreshold;
+
+  factory ProductRow.from(Map<String, dynamic> map) => ProductRow(
+        id: map['id'] as int,
+        name: '${map['name'] ?? map['id']}',
+        sku: map['sku'] as String?,
+        category: map['type'] as String?,
+        brand: (map['brand'] as Map?)?['name'] as String?,
+        quantityOnHand: map['quantity_on_hand']?.toString(),
+        uom: map['unit'] as String?,
+        listPrice: map['list_price']?.toString(),
+        currency: map['currency'] as String?,
+        stockState: map['stock_state'] as String?,
+        lowStockThreshold: map['low_stock_threshold']?.toString(),
+      );
+}
+
+/// A page of rows plus the API's own pagination block. The totals shown under a list come
+/// from `meta`, never from counting what this page happens to hold.
+class Page<T> {
+  const Page({required this.rows, required this.total, required this.page, required this.lastPage, this.meta = const {}});
+
+  final List<T> rows;
+  final int total;
+  final int page;
+  final int lastPage;
+  final Map<String, dynamic> meta;
+
+  bool get hasMore => page < lastPage;
+
+  static Page<T> from<T>(Map<String, dynamic> body, T Function(Map<String, dynamic>) item) {
+    final meta = (body['meta'] as Map?)?.cast<String, dynamic>() ?? const <String, dynamic>{};
+    return Page<T>(
+      rows: ((body['data'] as List?) ?? const [])
+          .whereType<Map>()
+          .map((row) => item(row.cast<String, dynamic>()))
+          .toList(),
+      total: meta['total'] as int? ?? 0,
+      page: meta['current_page'] as int? ?? meta['page'] as int? ?? 1,
+      lastPage: meta['last_page'] as int? ?? 1,
+      meta: meta,
+    );
+  }
+}
+
+class SessionUser {
+  const SessionUser({
+    required this.id,
+    required this.name,
+    required this.email,
+    required this.permissions,
+    required this.companies,
+    required this.mustChangePassword,
+    required this.twoFactorEnabled,
+    this.locale,
+    this.roleName,
+  });
+
+  final int id;
+  final String name;
+  final String email;
+  final Set<String> permissions;
+  final List<Company> companies;
+  final bool mustChangePassword;
+  final bool twoFactorEnabled;
+  final String? locale;
+  final String? roleName;
+
+  bool can(String permission) => permissions.contains(permission) || permissions.contains('*');
+
+  factory SessionUser.from(Map<String, dynamic> body) {
+    final user = (body['data'] as Map?)?.cast<String, dynamic>() ?? body;
+    final security = (user['security'] as Map?)?.cast<String, dynamic>() ?? const {};
+    return SessionUser(
+      id: user['id'] as int,
+      name: '${user['name']}',
+      email: '${user['email']}',
+      permissions: ((user['permissions'] as List?) ?? const []).map((p) => '$p').toSet(),
+      companies: ((user['companies'] as List?) ?? const [])
+          .whereType<Map>()
+          .map((c) => Company.from(c.cast<String, dynamic>()))
+          .toList(),
+      mustChangePassword: security['must_change_password'] == true,
+      twoFactorEnabled: security['two_factor_enabled'] == true,
+      locale: user['locale'] as String?,
+      roleName: (user['role'] as Map?)?['name'] as String?,
+    );
+  }
+}

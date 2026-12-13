@@ -1,0 +1,439 @@
+/// Sales, finance and inventory.
+///
+/// Each reads one endpoint and lays its blocks out in the order a reader asks the questions:
+/// how much, compared with what, split by whom.
+library;
+
+import 'package:material_ui/material_ui.dart';
+
+import '../../core/formats.dart';
+import '../../l10n/strings.dart';
+import '../../models/freshness.dart';
+import '../../models/metric.dart';
+import '../../state/app_state.dart';
+import '../../theme/app_theme.dart';
+import '../widgets/metrics.dart';
+import '../widgets/primitives.dart';
+import '../widgets/states.dart';
+import 'filter_sheet.dart';
+
+/// Shared plumbing: load on build, reload when a filter changes, show the banners first.
+abstract class _AnalyticsScreen extends StatefulWidget {
+  const _AnalyticsScreen({super.key, required this.auth, required this.filters});
+
+  final AuthController auth;
+  final FiltersController filters;
+}
+
+abstract class _AnalyticsState<T extends _AnalyticsScreen> extends State<T> {
+  final view = GlobalKey<AsyncViewState<Map<String, dynamic>>>();
+
+  String get titleKey;
+
+  Future<Map<String, dynamic>> fetch();
+
+  List<Widget> blocks(BuildContext context, Map<String, dynamic> data, AnalyticsMeta meta);
+
+  @override
+  void initState() {
+    super.initState();
+    widget.filters.addListener(reload);
+  }
+
+  @override
+  void dispose() {
+    widget.filters.removeListener(reload);
+    super.dispose();
+  }
+
+  void reload() => view.currentState?.refresh();
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(strings(titleKey)),
+        actions: [FilterButton(filters: widget.filters)],
+      ),
+      body: AsyncView<Map<String, dynamic>>(
+        key: view,
+        load: fetch,
+        builder: (context, data, state) {
+          final meta = AnalyticsMeta.from(data['meta']);
+          return ListView(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
+            children: [
+              if (state == LoadState.offline)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: StateBlock(state: LoadState.offline, onRetry: () async => reload()),
+                ),
+              FreshnessBanners(meta.freshness),
+              ...blocks(context, data, meta),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+class SalesScreen extends _AnalyticsScreen {
+  const SalesScreen({super.key, required super.auth, required super.filters});
+
+  @override
+  State<SalesScreen> createState() => _SalesState();
+}
+
+class _SalesState extends _AnalyticsState<SalesScreen> {
+  @override
+  String get titleKey => 'sales.title';
+
+  @override
+  Future<Map<String, dynamic>> fetch() => widget.auth.analytics.sales(widget.filters.query);
+
+  @override
+  List<Widget> blocks(BuildContext context, Map<String, dynamic> data, AnalyticsMeta meta) {
+    final strings = Strings.of(context);
+    final totals = (data['totals'] as Map?)?.cast<String, dynamic>() ?? const {};
+    final comparison = (data['comparison'] as Map?)?.cast<String, dynamic>() ?? const {};
+    final trend = (data['trend'] as Map?)?.cast<String, dynamic>() ?? const {};
+
+    return [
+      MetricGrid(children: [
+        for (final entry in comparison.entries)
+          Builder(builder: (context) {
+            final series = MetricSeries.from(entry.value);
+            return MetricTile(
+              label: strings('kpi.${entry.key}'),
+              metric: series.current,
+              change: series.percent,
+              previous: series.previous,
+              dense: true,
+            );
+          }),
+        for (final entry in totals.entries)
+          if (!comparison.containsKey(entry.key))
+            MetricTile(
+              label: strings(entry.key == 'including_tax' ? 'filters.includingTax' : 'filters.excludingTax'),
+              metric: Metric.from(entry.value),
+              dense: true,
+            ),
+      ]),
+      if ((trend['points'] as List?)?.isNotEmpty ?? false) ...[
+        const SizedBox(height: 14),
+        SectionCard(
+          title: strings('dashboard.trend'),
+          child: TrendChart(
+            points: (trend['points'] as List).whereType<Map>().map((p) => p.cast<String, dynamic>()).toList(),
+            currency: meta.reportingCurrency,
+          ),
+        ),
+      ],
+      for (final (key, titleKey) in const [
+        ('by_company', 'sales.byCompany'),
+        ('by_salesperson', 'sales.byProduct'),
+        ('top_brands', 'sales.byBrand'),
+        ('top_products', 'sales.byProduct'),
+        ('top_customers', 'sales.byCustomer'),
+      ])
+        if ((data[key] as List?)?.isNotEmpty ?? false) ...[
+          const SizedBox(height: 14),
+          SectionCard(
+            title: strings(titleKey),
+            subtitle: meta.reportingCurrency,
+            child: BarList(
+              rows: (data[key] as List)
+                  .whereType<Map>()
+                  .map((row) => {
+                        ...row.cast<String, dynamic>(),
+                        // The breakdown endpoints name the dimension differently per block;
+                        // the list only needs something to print.
+                        'label': row['label'] ?? row['name'] ?? row['key'],
+                      })
+                  .toList(),
+              decimals: 3,
+            ),
+          ),
+        ],
+    ];
+  }
+}
+
+class FinanceScreen extends _AnalyticsScreen {
+  const FinanceScreen({super.key, required super.auth, required super.filters});
+
+  @override
+  State<FinanceScreen> createState() => _FinanceState();
+}
+
+class _FinanceState extends _AnalyticsState<FinanceScreen> {
+  @override
+  String get titleKey => 'finance.title';
+
+  @override
+  Future<Map<String, dynamic>> fetch() => widget.auth.analytics.finance(widget.filters.query);
+
+  @override
+  List<Widget> blocks(BuildContext context, Map<String, dynamic> data, AnalyticsMeta meta) {
+    final strings = Strings.of(context);
+    final working = (data['working_capital'] as Map?)?.cast<String, dynamic>() ?? const {};
+    final ageing = (working['receivables_ageing'] as Map?)?.cast<String, dynamic>() ?? const {};
+
+    return [
+      for (final (key, titleKey) in const [
+        ('revenue', 'finance.title'),
+        ('profitability', 'kpi.gross_margin'),
+        ('cash', 'kpi.cash_position'),
+      ])
+        if (data[key] is Map) ...[
+          SectionCard(
+            title: strings(titleKey),
+            child: MetricGrid(children: [
+              for (final entry in (data[key] as Map).cast<String, dynamic>().entries)
+                MetricTile(label: strings('kpi.${entry.key}'), metric: Metric.from(entry.value), dense: true),
+            ]),
+          ),
+          const SizedBox(height: 14),
+        ],
+      if (working.isNotEmpty)
+        SectionCard(
+          title: strings('finance.title'),
+          child: MetricGrid(children: [
+            for (final entry in working.entries)
+              if (entry.key != 'receivables_ageing')
+                MetricTile(label: strings('kpi.${entry.key}'), metric: Metric.from(entry.value), dense: true),
+          ]),
+        ),
+      if (ageing.isNotEmpty) ...[
+        const SizedBox(height: 14),
+        SectionCard(
+          title: strings('finance.ageing'),
+          subtitle: meta.reportingCurrency,
+          child: Column(
+            children: [
+              for (final entry in ageing.entries) _AgeingRow(bucket: entry.key, metric: Metric.from(entry.value)),
+            ],
+          ),
+        ),
+      ],
+    ];
+  }
+}
+
+class _AgeingRow extends StatelessWidget {
+  const _AgeingRow({required this.bucket, required this.metric});
+
+  final String bucket;
+  final Metric metric;
+
+  static const _labels = {
+    'current': 'Current',
+    'overdue_1_30': '1–30',
+    'overdue_31_60': '31–60',
+    'overdue_61_90': '61–90',
+    'overdue_90_plus': '90+',
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final records = metric.meta['records'];
+    final overdue = bucket != 'current';
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Row(
+        children: [
+          SizedBox(
+            width: 72,
+            child: StatusChip(
+              _labels[bucket] ?? bucket,
+              tone: overdue ? (bucket == 'overdue_90_plus' ? Tone.negative : Tone.warning) : Tone.positive,
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (metric.isAvailable)
+                  MoneyText(
+                    metric.decimal,
+                    decimals: metric.decimals,
+                    style: Theme.of(context).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w700, fontSize: 14),
+                  )
+                else
+                  Text(
+                    strings('metric.unavailable'),
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(color: PremierColors.of(context).subtle),
+                  ),
+                if (records != null)
+                  Text(
+                    '$records ${strings('finance.invoices')}',
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 11),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class InventoryScreen extends _AnalyticsScreen {
+  const InventoryScreen({super.key, required super.auth, required super.filters});
+
+  @override
+  State<InventoryScreen> createState() => _InventoryState();
+}
+
+class _InventoryState extends _AnalyticsState<InventoryScreen> {
+  @override
+  String get titleKey => 'inventory.title';
+
+  @override
+  Future<Map<String, dynamic>> fetch() => widget.auth.analytics.inventory(widget.filters.query);
+
+  @override
+  List<Widget> blocks(BuildContext context, Map<String, dynamic> data, AnalyticsMeta meta) {
+    final strings = Strings.of(context);
+    final formats = Formats(Localizations.localeOf(context).languageCode);
+    final position = (data['position'] as Map?)?.cast<String, dynamic>() ?? const {};
+    final attention = (data['attention'] as Map?)?.cast<String, dynamic>() ?? const {};
+
+    final lowStock = (attention['low_stock'] as List?) ?? const [];
+    final lots = (attention['expiring_lots'] as List?) ?? const [];
+    final unset = (attention['thresholds_not_set'] as Map?)?.cast<String, dynamic>();
+
+    return [
+      MetricGrid(children: [
+        for (final entry in position.entries)
+          MetricTile(label: strings('kpi.${entry.key}'), metric: Metric.from(entry.value), dense: true),
+      ]),
+
+      // Products with no threshold are stated plainly rather than folded into "healthy".
+      // Treating an unmonitored product as healthy is the quiet version of a stockout.
+      if (unset != null && (unset['count'] as int? ?? 0) > 0) ...[
+        const SizedBox(height: 14),
+        SectionCard(
+          title: strings('inventory.noThreshold'),
+          trailing: StatusChip('${unset['count']}', tone: Tone.warning),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                strings('inventory.noThresholdBody', {'n': unset['count']}),
+                style: Theme.of(context).textTheme.bodyMedium,
+              ),
+              if (unset['covered'] != null) ...[
+                const SizedBox(height: 8),
+                Text(
+                  strings('inventory.coverage', {
+                    'covered': unset['covered'],
+                    'total': (unset['covered'] as int) + (unset['count'] as int),
+                  }),
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(color: PremierColors.of(context).subtle),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ],
+
+      if (lowStock.isNotEmpty) ...[
+        const SizedBox(height: 14),
+        SectionCard(
+          title: strings('inventory.lowStock'),
+          trailing: StatusChip('${lowStock.length}', tone: Tone.negative),
+          child: Column(
+            children: [
+              for (final row in lowStock.whereType<Map>().take(12))
+                _AttentionRow(
+                  title: '${row['name']}',
+                  subtitle: '${row['sku'] ?? ''}',
+                  value: '${formats.count(double.tryParse('${row['quantity']}'))}'
+                      ' / ${formats.count(double.tryParse('${row['threshold']}'))}',
+                  tone: (double.tryParse('${row['quantity']}') ?? 0) <= 0 ? Tone.negative : Tone.warning,
+                ),
+            ],
+          ),
+        ),
+      ],
+
+      if (lots.isNotEmpty) ...[
+        const SizedBox(height: 14),
+        SectionCard(
+          title: strings('inventory.expiring'),
+          trailing: StatusChip('${lots.length}', tone: Tone.warning),
+          child: Column(
+            children: [
+              for (final row in lots.whereType<Map>().take(12))
+                _AttentionRow(
+                  title: '${row['product']}',
+                  subtitle: '${row['lot']} · ${formats.date('${row['expiry_date']}')}',
+                  value: '${row['days_remaining']}',
+                  tone: (row['days_remaining'] as int? ?? 0) < 0 ? Tone.negative : Tone.warning,
+                ),
+            ],
+          ),
+        ),
+      ],
+    ];
+  }
+}
+
+class _AttentionRow extends StatelessWidget {
+  const _AttentionRow({required this.title, required this.subtitle, required this.value, required this.tone});
+
+  final String title;
+  final String subtitle;
+  final String value;
+  final Color tone;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 7),
+        child: Row(
+          children: [
+            Container(width: 3, height: 30, color: tone),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: Theme.of(context).textTheme.bodyLarge?.copyWith(fontSize: 13.5),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  Text(
+                    subtitle,
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 11),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 10),
+            Directionality(
+              textDirection: TextDirection.ltr,
+              child: Text(
+                value,
+                style: TextStyle(
+                  color: tone,
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w700,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+}
