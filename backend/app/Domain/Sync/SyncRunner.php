@@ -243,7 +243,6 @@ final class SyncRunner
             ],
             [
                 'model' => $model,
-                'cursor_odoo_id' => 0,
                 'backfill_complete' => false,
                 'backfill_target_date' => CarbonImmutable::now()
                     ->subYears((int) config('odoo.backfill_years', 3))

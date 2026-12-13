@@ -166,7 +166,6 @@ final class SyncEngineTest extends TestCase
             'model' => 'res.company',
             'company_id' => null,
             'cursor_write_date' => $before,
-            'cursor_odoo_id' => 0,
             'backfill_complete' => false,
         ]);
 

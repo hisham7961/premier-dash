@@ -28,23 +28,44 @@ class AppSetting extends Model
         ];
     }
 
+    /**
+     * Read a setting, cached.
+     *
+     * What goes into the cache is a plain array, never the model: a serialised Eloquent
+     * instance cannot be revived from a cache store that deserialises before the
+     * application's classes are loaded, which fails as an "incomplete object" at the first
+     * property access rather than as a cache miss.
+     *
+     * A secret's value is never cached either. It is decrypted from the row on each read,
+     * which costs a query and keeps plaintext out of a store that other processes — and, with
+     * Redis, other tooling — can read.
+     */
     public static function get(string $key, mixed $default = null): mixed
     {
-        $row = Cache::remember(
+        /** @var array{state: string, value?: mixed} $cached */
+        $cached = Cache::remember(
             "app_setting:{$key}",
             now()->addMinutes(10),
-            fn () => static::query()->where('key', $key)->first()
+            function () use ($key): array {
+                $row = static::query()->where('key', $key)->first();
+
+                if ($row === null) {
+                    return ['state' => 'missing'];
+                }
+
+                if ($row->is_secret) {
+                    return ['state' => 'secret'];
+                }
+
+                return ['state' => 'value', 'value' => $row->value['v'] ?? null];
+            }
         );
 
-        if ($row === null) {
-            return $default;
-        }
-
-        if ($row->is_secret) {
-            return $row->decryptedValue() ?? $default;
-        }
-
-        return $row->value['v'] ?? $default;
+        return match ($cached['state'] ?? 'missing') {
+            'secret' => static::query()->where('key', $key)->first()?->decryptedValue() ?? $default,
+            'value' => $cached['value'] ?? $default,
+            default => $default,
+        };
     }
 
     public static function set(string $key, mixed $value, string $group = 'general', bool $secret = false, ?int $userId = null): void
