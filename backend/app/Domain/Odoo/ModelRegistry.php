@@ -1,0 +1,321 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Odoo;
+
+/**
+ * Which Odoo models we read, which fields we want, and which of those are optional.
+ *
+ * `required` fields must exist or the model cannot be synchronised — the owner sees a clear
+ * message naming the field. `optional` fields are capability-detected: when the Odoo
+ * database does not expose one (module not installed, field renamed in 19, or the
+ * integration user cannot read it) the dependent feature is disabled gracefully rather than
+ * showing a fabricated value.
+ *
+ * Field names are verified against the connected database at runtime by
+ * `odoo:discover`, which calls fields_get and stores the result in odoo_capabilities.
+ * Nothing here is assumed to be present.
+ */
+final class ModelRegistry
+{
+    /**
+     * @return array<string, array{
+     *     required: list<string>,
+     *     optional: list<string>,
+     *     order: string,
+     *     tier: string,
+     *     company_field: ?string,
+     * }>
+     */
+    public static function all(): array
+    {
+        return [
+            'res.company' => [
+                'required' => ['id', 'name', 'currency_id'],
+                'optional' => ['logo', 'country_id', 'parent_id', 'vat', 'email', 'phone', 'sequence', 'active', 'write_date'],
+                'order' => 'id asc',
+                'tier' => 'core',
+                'company_field' => 'id',
+            ],
+            'res.currency' => [
+                'required' => ['id', 'name'],
+                'optional' => ['symbol', 'decimal_places', 'rounding', 'position', 'active', 'full_name', 'write_date'],
+                'order' => 'id asc',
+                'tier' => 'core',
+                'company_field' => null,
+            ],
+            'res.currency.rate' => [
+                'required' => ['id', 'currency_id', 'name'],
+                // Odoo has moved between `rate` / `inverse_company_rate` / `company_rate`
+                // across versions, so all variants are optional and probed.
+                'optional' => ['rate', 'company_rate', 'inverse_company_rate', 'company_id', 'write_date'],
+                'order' => 'name asc, id asc',
+                'tier' => 'core',
+                'company_field' => 'company_id',
+            ],
+            'res.partner' => [
+                'required' => ['id', 'name'],
+                'optional' => [
+                    'display_name', 'commercial_partner_id', 'parent_id', 'company_id', 'is_company',
+                    'customer_rank', 'supplier_rank', 'email', 'phone', 'mobile', 'vat',
+                    'street', 'street2', 'city', 'state_id', 'zip', 'country_id', 'lang',
+                    'active', 'create_date', 'write_date',
+                ],
+                'order' => 'write_date asc, id asc',
+                'tier' => 'master',
+                'company_field' => 'company_id',
+            ],
+            'product.category' => [
+                'required' => ['id', 'name'],
+                'optional' => ['complete_name', 'parent_id', 'write_date'],
+                'order' => 'id asc',
+                'tier' => 'master',
+                'company_field' => null,
+            ],
+            'product.product' => [
+                'required' => ['id', 'name'],
+                'optional' => [
+                    'product_tmpl_id', 'default_code', 'barcode', 'categ_id', 'company_id',
+                    'type', 'is_storable', 'uom_id', 'lst_price', 'list_price', 'standard_price',
+                    'currency_id', 'active', 'product_template_attribute_value_ids', 'write_date',
+                ],
+                'order' => 'write_date asc, id asc',
+                'tier' => 'master',
+                'company_field' => 'company_id',
+            ],
+            'product.template' => [
+                'required' => ['id', 'name'],
+                'optional' => ['default_code', 'barcode', 'categ_id', 'company_id', 'type', 'list_price', 'standard_price', 'active', 'write_date'],
+                'order' => 'write_date asc, id asc',
+                'tier' => 'master',
+                'company_field' => 'company_id',
+            ],
+            'sale.order' => [
+                'required' => ['id', 'name', 'company_id', 'partner_id', 'date_order', 'state', 'currency_id', 'amount_total'],
+                'optional' => [
+                    'amount_untaxed', 'amount_tax', 'invoice_status', 'delivery_status',
+                    'commitment_date', 'user_id', 'team_id', 'client_order_ref', 'note',
+                    'partner_invoice_id', 'create_date', 'write_date',
+                ],
+                'order' => 'write_date asc, id asc',
+                'tier' => 'transaction',
+                'company_field' => 'company_id',
+            ],
+            'sale.order.line' => [
+                'required' => ['id', 'order_id', 'company_id', 'product_uom_qty', 'price_subtotal'],
+                'optional' => [
+                    'product_id', 'name', 'qty_delivered', 'qty_invoiced', 'price_unit',
+                    'discount', 'price_total', 'price_tax', 'currency_id', 'sequence',
+                    'display_type', 'purchase_price', 'margin', 'write_date',
+                ],
+                'order' => 'write_date asc, id asc',
+                'tier' => 'transaction',
+                'company_field' => 'company_id',
+            ],
+            'account.account' => [
+                'required' => ['id', 'code', 'name', 'account_type'],
+                'optional' => ['company_id', 'company_ids', 'internal_group', 'reconcile', 'deprecated', 'currency_id', 'write_date'],
+                'order' => 'id asc',
+                'tier' => 'core',
+                'company_field' => 'company_id',
+            ],
+            'account.journal' => [
+                'required' => ['id', 'name', 'type', 'company_id'],
+                'optional' => ['code', 'currency_id', 'default_account_id', 'active', 'write_date'],
+                'order' => 'id asc',
+                'tier' => 'core',
+                'company_field' => 'company_id',
+            ],
+            'account.move' => [
+                'required' => ['id', 'company_id', 'move_type', 'state', 'date', 'currency_id'],
+                'optional' => [
+                    'name', 'payment_state', 'partner_id', 'commercial_partner_id',
+                    'invoice_date', 'invoice_date_due', 'amount_untaxed', 'amount_tax',
+                    'amount_total', 'amount_residual', 'amount_untaxed_signed',
+                    'amount_total_signed', 'amount_residual_signed', 'journal_id',
+                    'invoice_origin', 'ref', 'reversed_entry_id', 'invoice_user_id',
+                    'create_date', 'write_date',
+                ],
+                'order' => 'write_date asc, id asc',
+                'tier' => 'transaction',
+                'company_field' => 'company_id',
+            ],
+            'account.move.line' => [
+                'required' => ['id', 'move_id', 'company_id', 'account_id', 'date', 'debit', 'credit', 'balance'],
+                'optional' => [
+                    'name', 'move_name', 'move_type', 'parent_state', 'journal_id',
+                    'partner_id', 'product_id', 'date_maturity', 'amount_currency',
+                    'currency_id', 'company_currency_id', 'amount_residual',
+                    'amount_residual_currency', 'full_reconcile_id', 'matching_number',
+                    'reconciled', 'account_type', 'display_type', 'write_date',
+                ],
+                'order' => 'write_date asc, id asc',
+                'tier' => 'transaction',
+                'company_field' => 'company_id',
+            ],
+            'account.payment' => [
+                'required' => ['id', 'company_id', 'amount', 'currency_id', 'state'],
+                'optional' => [
+                    'name', 'payment_type', 'partner_type', 'partner_id', 'date',
+                    'journal_id', 'move_id', 'is_internal_transfer', 'is_reconciled',
+                    'memo', 'ref', 'write_date',
+                ],
+                'order' => 'write_date asc, id asc',
+                'tier' => 'transaction',
+                'company_field' => 'company_id',
+            ],
+            'account.partial.reconcile' => [
+                'required' => ['id', 'debit_move_id', 'credit_move_id', 'amount'],
+                'optional' => ['company_id', 'max_date', 'full_reconcile_id', 'debit_amount_currency', 'credit_amount_currency', 'credit_currency_id', 'write_date'],
+                'order' => 'id asc',
+                'tier' => 'transaction',
+                'company_field' => 'company_id',
+            ],
+            'stock.warehouse' => [
+                'required' => ['id', 'name', 'company_id'],
+                'optional' => ['code', 'view_location_id', 'lot_stock_id', 'active', 'write_date'],
+                'order' => 'id asc',
+                'tier' => 'inventory',
+                'company_field' => 'company_id',
+            ],
+            'stock.location' => [
+                'required' => ['id', 'name', 'usage'],
+                'optional' => ['complete_name', 'location_id', 'warehouse_id', 'company_id', 'active', 'write_date'],
+                'order' => 'id asc',
+                'tier' => 'inventory',
+                'company_field' => 'company_id',
+            ],
+            'stock.quant' => [
+                'required' => ['id', 'product_id', 'location_id', 'quantity'],
+                'optional' => ['company_id', 'reserved_quantity', 'available_quantity', 'lot_id', 'warehouse_id', 'inventory_date', 'value', 'currency_id', 'write_date'],
+                'order' => 'write_date asc, id asc',
+                'tier' => 'inventory',
+                'company_field' => 'company_id',
+            ],
+            'stock.lot' => [
+                'required' => ['id', 'name'],
+                'optional' => ['product_id', 'company_id', 'expiration_date', 'removal_date', 'product_qty', 'write_date'],
+                'order' => 'id asc',
+                'tier' => 'inventory',
+                'company_field' => 'company_id',
+            ],
+            'stock.picking' => [
+                'required' => ['id', 'name', 'company_id', 'state'],
+                'optional' => ['partner_id', 'picking_type_code', 'scheduled_date', 'date_done', 'origin', 'sale_id', 'purchase_id', 'write_date'],
+                'order' => 'write_date asc, id asc',
+                'tier' => 'inventory',
+                'company_field' => 'company_id',
+            ],
+            'stock.move' => [
+                'required' => ['id', 'product_id', 'company_id', 'state', 'date'],
+                'optional' => [
+                    'reference', 'quantity', 'product_uom_qty', 'location_id',
+                    'location_dest_id', 'picking_id', 'origin', 'partner_id',
+                    'origin_returned_move_id', 'write_date',
+                ],
+                'order' => 'write_date asc, id asc',
+                'tier' => 'inventory',
+                'company_field' => 'company_id',
+            ],
+            'purchase.order' => [
+                'required' => ['id', 'name', 'company_id', 'partner_id', 'date_order', 'state', 'currency_id', 'amount_total'],
+                'optional' => ['amount_untaxed', 'amount_tax', 'invoice_status', 'receipt_status', 'date_approve', 'date_planned', 'user_id', 'partner_ref', 'create_date', 'write_date'],
+                'order' => 'write_date asc, id asc',
+                'tier' => 'transaction',
+                'company_field' => 'company_id',
+            ],
+            'purchase.order.line' => [
+                'required' => ['id', 'order_id', 'company_id', 'product_qty', 'price_subtotal'],
+                'optional' => ['product_id', 'name', 'qty_received', 'qty_invoiced', 'price_unit', 'discount', 'price_total', 'price_tax', 'currency_id', 'date_planned', 'write_date'],
+                'order' => 'write_date asc, id asc',
+                'tier' => 'transaction',
+                'company_field' => 'company_id',
+            ],
+        ];
+    }
+
+    /**
+     * @return array{required:list<string>, optional:list<string>, order:string, tier:string, company_field:?string}|null
+     */
+    public static function get(string $model): ?array
+    {
+        return self::all()[$model] ?? null;
+    }
+
+    public static function isKnown(string $model): bool
+    {
+        return isset(self::all()[$model]);
+    }
+
+    /**
+     * Layer 2 of the read-only guarantee: only registered models are reachable at all.
+     */
+    public static function assertRegistered(string $model): void
+    {
+        if (! self::isKnown($model)) {
+            throw new Exceptions\OdooMappingException(
+                "Model '{$model}' is not registered. Premier Dashboard only reads models it maps explicitly."
+            );
+        }
+    }
+
+    /**
+     * @return list<string>
+     */
+    public static function allFields(string $model): array
+    {
+        $spec = self::get($model);
+
+        if ($spec === null) {
+            return [];
+        }
+
+        return array_values(array_unique([...$spec['required'], ...$spec['optional']]));
+    }
+
+    /**
+     * The field list to actually request, narrowed to what the connected database exposes.
+     *
+     * @param  array<string, mixed>  $availableFields  from odoo_capabilities.fields
+     * @return list<string>
+     */
+    public static function fieldsToRequest(string $model, array $availableFields): array
+    {
+        $wanted = self::allFields($model);
+
+        if ($availableFields === []) {
+            return $wanted;
+        }
+
+        return array_values(array_filter($wanted, fn (string $f) => isset($availableFields[$f])));
+    }
+
+    /**
+     * @return list<string>
+     */
+    public static function modelsForTier(string $tier): array
+    {
+        return array_keys(array_filter(self::all(), fn (array $s) => $s['tier'] === $tier));
+    }
+
+    /**
+     * Dependency order for synchronisation: masters before the transactions that
+     * reference them, so a foreign key is never written before its target exists.
+     *
+     * @return list<string>
+     */
+    public static function syncOrder(): array
+    {
+        return [
+            'res.company', 'res.currency', 'res.currency.rate',
+            'account.account', 'account.journal',
+            'res.partner', 'product.category', 'product.template', 'product.product',
+            'stock.warehouse', 'stock.location', 'stock.lot',
+            'sale.order', 'sale.order.line',
+            'purchase.order', 'purchase.order.line',
+            'account.move', 'account.move.line', 'account.payment', 'account.partial.reconcile',
+            'stock.picking', 'stock.move', 'stock.quant',
+        ];
+    }
+}
