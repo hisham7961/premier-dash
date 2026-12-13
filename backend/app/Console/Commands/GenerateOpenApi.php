@@ -1,0 +1,552 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Console\Commands;
+
+use Illuminate\Console\Command;
+use Illuminate\Routing\Route as RoutingRoute;
+use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Str;
+
+/**
+ * Builds the OpenAPI document from the routes that actually exist.
+ *
+ * Generated rather than hand-written on purpose. A hand-written spec starts accurate and drifts:
+ * a route gets a new permission, the document still shows the old one, and a client is written
+ * against a contract the server stopped honouring months ago. Here the paths, methods and
+ * required permissions are read from the router and the middleware, so the document cannot say
+ * something the application does not do. Prose descriptions are the one hand-written part,
+ * keyed by route name, and a route with no description is reported rather than shipped blank.
+ */
+final class GenerateOpenApi extends Command
+{
+    protected $signature = 'premier:openapi {--output=../docs/openapi.json} {--check}';
+
+    protected $description = 'Generate the OpenAPI document from the live route table';
+
+    public function handle(): int
+    {
+        $paths = [];
+        $undocumented = [];
+
+        foreach ($this->apiRoutes() as $route) {
+            $name = (string) $route->getName();
+            $uri = '/'.ltrim($route->uri(), '/');
+            $openApiPath = preg_replace('/\{(\w+)\??\}/', '{$1}', $uri) ?? $uri;
+
+            $description = self::DESCRIPTIONS[$name] ?? null;
+
+            if ($description === null) {
+                $undocumented[] = $name;
+            }
+
+            foreach ($route->methods() as $method) {
+                if (in_array($method, ['HEAD', 'OPTIONS'], true)) {
+                    continue;
+                }
+
+                $paths[$openApiPath][mb_strtolower($method)] = $this->operation($route, $name, $description);
+            }
+        }
+
+        ksort($paths);
+
+        $document = [
+            'openapi' => '3.1.0',
+            'info' => [
+                'title' => 'Premier Dashboard API',
+                'version' => '1.0.0',
+                'summary' => 'Private executive dashboard over Odoo. Read-only with respect to Odoo.',
+                'description' => $this->overview(),
+                'contact' => ['name' => 'Internal platform — not a public API'],
+            ],
+            'servers' => [
+                ['url' => rtrim((string) config('app.url'), '/'), 'description' => 'This deployment'],
+            ],
+            'tags' => $this->tags(),
+            'paths' => $paths,
+            'components' => $this->components(),
+            'security' => [['bearerAuth' => []]],
+        ];
+
+        $json = json_encode(
+            $document,
+            JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE,
+        );
+
+        if ($json === false) {
+            $this->error('The document could not be encoded.');
+
+            return self::FAILURE;
+        }
+
+        $output = $this->option('output');
+        $target = Str::startsWith($output, '/') ? $output : base_path($output);
+
+        if ($this->option('check')) {
+            $existing = is_file($target) ? (string) file_get_contents($target) : '';
+
+            if (trim($existing) !== trim($json)) {
+                $this->error('docs/openapi.json is out of date. Run: php artisan premier:openapi');
+
+                return self::FAILURE;
+            }
+
+            $this->info('OpenAPI document is up to date.');
+
+            return self::SUCCESS;
+        }
+
+        @mkdir(dirname($target), 0o755, true);
+        file_put_contents($target, $json."\n");
+
+        $this->info('Wrote '.$target);
+        $this->line(sprintf(
+            '%d paths, %d operations.',
+            count($paths),
+            array_sum(array_map('count', $paths)),
+        ));
+
+        if ($undocumented !== []) {
+            $this->newLine();
+            $this->warn(count($undocumented).' route(s) have no description:');
+
+            foreach ($undocumented as $routeName) {
+                $this->line('  '.$routeName);
+            }
+
+            // A blank description in a shipped spec is worse than a missing route: it looks
+            // documented. Fail so it is noticed now rather than by whoever writes the client.
+            return self::FAILURE;
+        }
+
+        return self::SUCCESS;
+    }
+
+    /**
+     * @return list<RoutingRoute>
+     */
+    private function apiRoutes(): array
+    {
+        return collect(Route::getRoutes()->getRoutes())
+            ->filter(fn (RoutingRoute $route): bool => Str::startsWith($route->uri(), 'api/v1'))
+            ->sortBy(fn (RoutingRoute $route): string => $route->uri())
+            ->values()
+            ->all();
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function operation(RoutingRoute $route, string $name, ?string $description): array
+    {
+        $middleware = $route->gatherMiddleware();
+        $permissions = $this->permissionsFrom($middleware);
+        $isPublic = ! in_array('auth:sanctum', $middleware, true);
+        $throttle = $this->throttleFrom($middleware);
+
+        $operation = [
+            'operationId' => Str::camel(str_replace(['api.v1.', '.', '-'], ['', '_', '_'], $name)),
+            'summary' => $description ?? 'UNDOCUMENTED — add a description in GenerateOpenApi.',
+            'tags' => [$this->tagFor($route->uri())],
+            'parameters' => $this->parameters($route),
+            'responses' => $this->responses($route, $permissions, $isPublic),
+        ];
+
+        if ($permissions !== []) {
+            $operation['x-required-permissions'] = $permissions;
+            $operation['description'] = 'Requires: '.implode(', ', $permissions)
+                .'. The owner account holds every permission implicitly.';
+        }
+
+        if (in_array('two_factor', $middleware, true)) {
+            $operation['x-requires-two-factor'] = true;
+            $operation['description'] = ($operation['description'] ?? '')
+                .' A confirmed second factor is required, including for the owner.';
+        }
+
+        if ($throttle !== null) {
+            $operation['x-rate-limit'] = $throttle;
+        }
+
+        if ($isPublic) {
+            $operation['security'] = [];
+        }
+
+        if (in_array(mb_strtoupper($route->methods()[0]), ['POST', 'PUT', 'PATCH'], true)) {
+            $operation['requestBody'] = [
+                'required' => true,
+                'content' => ['application/json' => ['schema' => ['type' => 'object']]],
+            ];
+        }
+
+        return $operation;
+    }
+
+    /**
+     * @param  list<string>  $middleware
+     * @return list<string>
+     */
+    private function permissionsFrom(array $middleware): array
+    {
+        $permissions = [];
+
+        foreach ($middleware as $entry) {
+            if (Str::startsWith($entry, 'permission:')) {
+                // The middleware takes pipe-separated alternatives: any one of them suffices.
+                foreach (explode('|', Str::after($entry, 'permission:')) as $permission) {
+                    $permissions[] = $permission;
+                }
+            }
+        }
+
+        return array_values(array_unique($permissions));
+    }
+
+    /**
+     * @param  list<string>  $middleware
+     */
+    private function throttleFrom(array $middleware): ?string
+    {
+        foreach ($middleware as $entry) {
+            if (Str::startsWith($entry, 'throttle:')) {
+                return Str::after($entry, 'throttle:');
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    private function parameters(RoutingRoute $route): array
+    {
+        $parameters = [];
+
+        foreach ($route->parameterNames() as $parameter) {
+            $parameters[] = [
+                'name' => $parameter,
+                'in' => 'path',
+                'required' => true,
+                'schema' => ['type' => $parameter === 'token' ? 'string' : 'integer'],
+            ];
+        }
+
+        if (mb_strtoupper($route->methods()[0]) !== 'GET') {
+            return $parameters;
+        }
+
+        $parameters[] = [
+            'name' => 'companies',
+            'in' => 'query',
+            'required' => false,
+            'description' => 'Comma-separated company ids. Narrows the permitted set; it never widens it. '
+                .'Asking only for a company you were not granted returns an empty result, not an error.',
+            'schema' => ['type' => 'string', 'example' => '1,2'],
+        ];
+
+        if (Str::contains($route->uri(), ['dashboard', 'sales', 'finance', 'inventory', 'kpis'])) {
+            $parameters[] = [
+                'name' => 'range',
+                'in' => 'query',
+                'required' => false,
+                'schema' => ['type' => 'string', 'enum' => array_keys(\App\Domain\Analytics\Support\DateRange::presets())],
+            ];
+            $parameters[] = [
+                'name' => 'currency',
+                'in' => 'query',
+                'required' => false,
+                'description' => 'Reporting currency. A figure whose rate is missing comes back unavailable, never converted at parity.',
+                'schema' => ['type' => 'string', 'minLength' => 3, 'maxLength' => 3],
+            ];
+        }
+
+        foreach (['orders', 'invoices', 'products', 'inventory/balances', 'inventory/lots', 'audit-log', 'notifications'] as $listPath) {
+            if (! Str::endsWith($route->uri(), $listPath)) {
+                continue;
+            }
+
+            $parameters[] = ['name' => 'page', 'in' => 'query', 'schema' => ['type' => 'integer', 'minimum' => 1]];
+            $parameters[] = ['name' => 'per_page', 'in' => 'query', 'schema' => ['type' => 'integer', 'minimum' => 1, 'maximum' => 200]];
+            $parameters[] = [
+                'name' => 'sort',
+                'in' => 'query',
+                'description' => 'One of meta.sortable for this endpoint. Anything else is rejected, not silently ignored.',
+                'schema' => ['type' => 'string'],
+            ];
+            $parameters[] = ['name' => 'direction', 'in' => 'query', 'schema' => ['type' => 'string', 'enum' => ['asc', 'desc']]];
+            break;
+        }
+
+        return $parameters;
+    }
+
+    /**
+     * @param  list<string>  $permissions
+     * @return array<string, mixed>
+     */
+    private function responses(RoutingRoute $route, array $permissions, bool $isPublic): array
+    {
+        $method = mb_strtoupper($route->methods()[0]);
+
+        $responses = [
+            ($method === 'POST' ? '201' : '200') => [
+                'description' => 'Success',
+                'content' => ['application/json' => ['schema' => ['$ref' => '#/components/schemas/Envelope']]],
+            ],
+        ];
+
+        if (! $isPublic) {
+            $responses['401'] = ['$ref' => '#/components/responses/Unauthenticated'];
+        }
+
+        if ($permissions !== []) {
+            $responses['403'] = ['$ref' => '#/components/responses/Forbidden'];
+        }
+
+        if ($route->parameterNames() !== []) {
+            $responses['404'] = ['$ref' => '#/components/responses/NotFound'];
+        }
+
+        if (in_array($method, ['POST', 'PUT', 'PATCH'], true)) {
+            $responses['422'] = ['$ref' => '#/components/responses/ValidationFailed'];
+        }
+
+        $responses['429'] = ['$ref' => '#/components/responses/TooManyRequests'];
+
+        return $responses;
+    }
+
+    private function tagFor(string $uri): string
+    {
+        return match (true) {
+            Str::contains($uri, 'auth') => 'Authentication',
+            Str::contains($uri, 'admin/odoo') => 'Odoo connection',
+            Str::contains($uri, 'admin/sync') => 'Synchronisation',
+            Str::contains($uri, 'admin') => 'Administration',
+            Str::contains($uri, 'exports') => 'Exports',
+            Str::contains($uri, 'notifications') => 'Notifications',
+            Str::contains($uri, 'targets') => 'Targets',
+            Str::contains($uri, ['orders', 'invoices', 'products', 'inventory']) => 'Records',
+            default => 'Analytics',
+        };
+    }
+
+    /**
+     * @return list<array<string, string>>
+     */
+    private function tags(): array
+    {
+        return [
+            ['name' => 'Authentication', 'description' => 'Sign in, two-factor, sessions and devices. There is no registration endpoint.'],
+            ['name' => 'Analytics', 'description' => 'The dashboard figures. Money is returned as decimal strings.'],
+            ['name' => 'Records', 'description' => 'Orders, invoices, products and stock, mirrored from Odoo.'],
+            ['name' => 'Targets', 'description' => 'Sales targets. Stored here only; never written to Odoo.'],
+            ['name' => 'Notifications', 'description' => 'A person\'s own alerts and the rules behind them.'],
+            ['name' => 'Exports', 'description' => 'CSV, XLSX and PDF. Links expire; the audit record does not.'],
+            ['name' => 'Administration', 'description' => 'Users, roles, companies, brands and stock rules.'],
+            ['name' => 'Odoo connection', 'description' => 'Credentials and health. The API key is never returned.'],
+            ['name' => 'Synchronisation', 'description' => 'Sync health and manual runs.'],
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function components(): array
+    {
+        return [
+            'securitySchemes' => [
+                'bearerAuth' => [
+                    'type' => 'http',
+                    'scheme' => 'bearer',
+                    'description' => 'A Sanctum personal access token from POST /api/v1/auth/login. '
+                        .'The token carries the permissions its owner held when it was issued, so narrowing a '
+                        .'role revokes that person\'s existing tokens.',
+                ],
+            ],
+            'schemas' => [
+                'Envelope' => [
+                    'type' => 'object',
+                    'description' => 'Every successful response is { data, meta }. meta carries pagination, '
+                        .'the company scope actually applied, and how fresh the underlying data is.',
+                    'properties' => [
+                        'data' => ['description' => 'The payload.'],
+                        'meta' => ['type' => 'object'],
+                    ],
+                    'required' => ['data'],
+                ],
+                'Metric' => [
+                    'type' => 'object',
+                    'description' => 'One figure. `state` is ok, estimated or unavailable. An unavailable '
+                        .'figure carries value null plus a reason and a bilingual explanation — never a zero, '
+                        .'which would read as a real result.',
+                    'properties' => [
+                        'state' => ['type' => 'string', 'enum' => ['ok', 'estimated', 'unavailable']],
+                        'value' => [
+                            'type' => ['string', 'integer', 'null'],
+                            'description' => 'A money amount is a DECIMAL STRING so a JavaScript or Dart client '
+                                .'cannot lose precision parsing it as a double.',
+                        ],
+                        'currency' => ['type' => ['string', 'null']],
+                        'decimals' => ['type' => ['integer', 'null'], 'description' => 'KWD is 3, most others 2.'],
+                        'reason' => ['type' => ['string', 'null']],
+                        'detail' => ['type' => ['string', 'null']],
+                        'detail_ar' => ['type' => ['string', 'null']],
+                    ],
+                    'required' => ['state'],
+                ],
+                'Error' => [
+                    'type' => 'object',
+                    'properties' => [
+                        'error' => ['type' => 'string'],
+                        'message' => ['type' => 'string'],
+                        'errors' => ['type' => 'object'],
+                    ],
+                ],
+            ],
+            'responses' => [
+                'Unauthenticated' => [
+                    'description' => 'No valid token.',
+                    'content' => ['application/json' => ['schema' => ['$ref' => '#/components/schemas/Error']]],
+                ],
+                'Forbidden' => [
+                    'description' => 'Authenticated, but the role does not include this.',
+                    'content' => ['application/json' => ['schema' => ['$ref' => '#/components/schemas/Error']]],
+                ],
+                'NotFound' => [
+                    'description' => 'No such record — including a record that exists in a company the caller '
+                        .'was not granted. Deliberately 404 rather than 403, since 403 would confirm it exists.',
+                    'content' => ['application/json' => ['schema' => ['$ref' => '#/components/schemas/Error']]],
+                ],
+                'ValidationFailed' => [
+                    'description' => 'Invalid input. Sign-in failures also return 422, identically for an unknown '
+                        .'email and a wrong password, so the endpoint cannot be used to discover accounts.',
+                    'content' => ['application/json' => ['schema' => ['$ref' => '#/components/schemas/Error']]],
+                ],
+                'TooManyRequests' => [
+                    'description' => 'Rate limited.',
+                    'content' => ['application/json' => ['schema' => ['$ref' => '#/components/schemas/Error']]],
+                ],
+            ],
+        ];
+    }
+
+    private function overview(): string
+    {
+        return <<<'MARKDOWN'
+        The API behind the Premier Dashboard web and mobile clients. Private to the owner's
+        organisation: accounts are created by the owner and there is no registration endpoint.
+
+        ## Odoo is read-only
+
+        Nothing here writes to Odoo. Records are served from a local mirror that a scheduled sync
+        fills by reading. Targets, brands, stock rules and notification settings live only in this
+        platform and are never sent back.
+
+        ## Figures refuse rather than mislead
+
+        Money is returned as decimal strings, not numbers, so a client cannot lose precision
+        parsing it. A figure that cannot be computed honestly — a missing exchange rate, no cost
+        posted, a permission not held — comes back with `state: "unavailable"`, `value: null` and
+        a reason in both languages. It is never zero and never converted at parity.
+
+        Orders and invoices are separate figures and are never added together: they are the same
+        money at two stages. Cost of revenue is excluded from operating expenses so it is not
+        deducted twice.
+
+        ## Two layers of authorization
+
+        A route gate decides whether an endpoint answers at all. A per-figure gate decides whether
+        a sensitive number inside an open response is filled in. A manager may legitimately open
+        the dashboard and still have no business seeing the bank balance.
+
+        Company isolation fails closed: a caller granted no companies sees nothing, and the
+        `companies` query parameter narrows the permitted set without ever widening it.
+        MARKDOWN;
+    }
+
+    /**
+     * Hand-written prose, keyed by route name. The only part of this document a person writes.
+     */
+    private const DESCRIPTIONS = [
+        'api.v1.auth.login' => 'Sign in. Returns a token, or a two-factor challenge when one is enrolled.',
+        'api.v1.auth.login.two-factor' => 'Complete a two-factor challenge with a TOTP code or a single-use recovery code.',
+        'api.v1.auth.me' => 'The signed-in account, its permissions and its companies.',
+        'api.v1.auth.logout' => 'Revoke the token used for this request.',
+        'api.v1.auth.logout-all' => 'Revoke every token for this account, on every device.',
+        'api.v1.auth.sessions' => 'Active sessions. Token values are never returned.',
+        'api.v1.auth.sessions.revoke' => 'Revoke one session by id.',
+        'api.v1.auth.password.update' => 'Change the password. Revokes every other session.',
+        'api.v1.auth.two-factor.begin' => 'Start two-factor enrolment: returns a secret, an otpauth URI and a QR code.',
+        'api.v1.auth.two-factor.confirm' => 'Confirm enrolment with a code, and receive eight single-use recovery codes.',
+        'api.v1.auth.two-factor.recovery-codes' => 'Replace the recovery codes. The old ones stop working immediately.',
+        'api.v1.auth.two-factor.disable' => 'Turn two-factor off. Password required.',
+        'api.v1.auth.devices.index' => 'Registered devices for push notifications.',
+        'api.v1.auth.devices.store' => 'Register this device for push. Tokens are stored hashed and never returned.',
+        'api.v1.auth.devices.destroy' => 'Stop sending push to a device.',
+        'api.v1.companies.index' => 'The companies this account may see.',
+        'api.v1.dashboard' => 'The executive summary: headline figures, comparisons, position and freshness.',
+        'api.v1.sales' => 'Sales figures, trend and breakdowns.',
+        'api.v1.finance' => 'Revenue, profit, collections, receivables, payables and cash.',
+        'api.v1.inventory' => 'Stock position, low-stock list, expiring lots, and products with no stock rule set.',
+        'api.v1.kpis.definitions' => 'How each figure is produced: source, formula, date basis, currency handling and when it refuses. Filtered to the caller\'s permissions.',
+        'api.v1.orders.index' => 'Sales orders. Drafts and cancellations are excluded unless states are named.',
+        'api.v1.orders.show' => 'One order. Line items need sales.view_order_detail.',
+        'api.v1.invoices.index' => 'Customer invoices and credit notes, posted only by default. Vendor bills need finance.view_payables.',
+        'api.v1.invoices.show' => 'One invoice with its lines.',
+        'api.v1.products.index' => 'The product catalogue. Cost is withheld without products.view_cost, and so is sorting by cost.',
+        'api.v1.products.show' => 'One product, with quantity on hand where inventory may be seen.',
+        'api.v1.inventory.balances' => 'Stock by product, warehouse and lot. Internal leaf locations only. Values need inventory.view_valuation.',
+        'api.v1.inventory.lots' => 'Lots and how long each has left. Negative days mean stock already past expiry.',
+        'api.v1.notifications.index' => 'This account\'s notifications.',
+        'api.v1.notifications.read' => 'Mark notifications read.',
+        'api.v1.notifications.destroy' => 'Delete one notification.',
+        'api.v1.notifications.rules.index' => 'Alert types available to this account, and the rules set for them.',
+        'api.v1.notifications.rules.upsert' => 'Create or update a rule. Alerts about the platform itself cannot be switched off.',
+        'api.v1.notifications.rules.destroy' => 'Remove a rule and fall back to the default.',
+        'api.v1.targets.index' => 'Sales targets.',
+        'api.v1.targets.store' => 'Set a target. The period snaps to real month, quarter or year bounds.',
+        'api.v1.targets.update' => 'Change a target\'s amount, currency or note. Metric and period are fixed once set.',
+        'api.v1.targets.destroy' => 'Delete a target.',
+        'api.v1.exports.index' => 'Reports this account may export, and its recent exports.',
+        'api.v1.exports.store' => 'Produce a report file. Columns the caller may not see are absent, not blank.',
+        'api.v1.exports.download' => 'Download by token. Expires after the retention period; the audit record does not.',
+        'api.v1.admin.users.index' => 'Accounts, with their roles and companies.',
+        'api.v1.admin.users.store' => 'Create an account. Returns a one-time password that must be changed at first sign-in.',
+        'api.v1.admin.users.update' => 'Change an account. Narrowing access revokes that person\'s sessions.',
+        'api.v1.admin.users.destroy' => 'Deactivate an account. The record is kept so the audit trail still names who did what.',
+        'api.v1.admin.users.restore' => 'Restore a deactivated account. It must set a new password.',
+        'api.v1.admin.roles.index' => 'Roles and the permission catalogue they are built from.',
+        'api.v1.admin.roles.store' => 'Create a role.',
+        'api.v1.admin.roles.update' => 'Change a role. Removing a permission revokes its members\' sessions.',
+        'api.v1.admin.roles.destroy' => 'Delete a role that no one holds. Roles that ship with the platform cannot be deleted.',
+        'api.v1.admin.companies.index' => 'Companies as mirrored from Odoo.',
+        'api.v1.admin.companies.update' => 'Change only the local label, colour and ordering. Nothing is sent to Odoo.',
+        'api.v1.admin.odoo.show' => 'Connection settings, key expiry and health. The key itself is never returned.',
+        'api.v1.admin.odoo.update' => 'Change the server, database or transport settings. The host is checked against the allowlist.',
+        'api.v1.admin.odoo.key.install' => 'Install an API key. Encrypted before the response is written; password required.',
+        'api.v1.admin.odoo.key.clear' => 'Remove the API key and fall back to demo data.',
+        'api.v1.admin.odoo.provider' => 'Switch between demo data and the live server. Live requires an installed, unexpired key.',
+        'api.v1.admin.odoo.test' => 'Attempt a live connection. The only endpoint that does, and only when asked.',
+        'api.v1.admin.odoo.capabilities' => 'What this Odoo server was found to expose, model by model.',
+        'api.v1.admin.sync.status' => 'Per-step freshness, recent runs and unresolved errors.',
+        'api.v1.admin.sync.errors' => 'Synchronisation errors.',
+        'api.v1.admin.sync.errors.resolve' => 'Acknowledge errors so the count reflects what still needs attention.',
+        'api.v1.admin.sync.run' => 'Queue a sync run. One cycle per connection at a time.',
+        'api.v1.admin.brands.index' => 'Brands and the rules that assign products to them. Brands are local; Odoo has no such field.',
+        'api.v1.admin.brands.store' => 'Create a brand.',
+        'api.v1.admin.brands.update' => 'Change a brand.',
+        'api.v1.admin.brands.destroy' => 'Delete an unused brand. One with products must be deactivated instead, so past reports still read correctly.',
+        'api.v1.admin.brands.mappings.store' => 'Add a rule that claims products by SKU prefix, category or name.',
+        'api.v1.admin.brands.mappings.destroy' => 'Remove a rule.',
+        'api.v1.admin.brands.products.assign' => 'Assign products by hand. This wins over every rule, now and later.',
+        'api.v1.admin.thresholds.index' => 'Low-stock and expiry rules, and which products no rule covers.',
+        'api.v1.admin.thresholds.store' => 'Add a rule at product, brand or company level.',
+        'api.v1.admin.thresholds.update' => 'Change a rule.',
+        'api.v1.admin.thresholds.destroy' => 'Remove a rule.',
+        'api.v1.admin.audit-log' => 'The audit trail, read-only. There is no endpoint that edits or deletes an entry.',
+    ];
+}
