@@ -292,6 +292,27 @@ final class SupplierDirectoryTest extends TestCase
         self::assertStringContainsString('not money spent', (string) $response->json('meta.committed_note'));
     }
 
+    #[Test]
+    public function the_query_the_phone_builds_is_read_whole(): void
+    {
+        // The phone sends the shared filter sheet's whole state to the analytics endpoints:
+        // the preset by name, the companies, the reporting currency and the tax basis. All
+        // four have to be read here, or the directory quietly answers in a currency or over a
+        // period the reader did not choose.
+        $response = $this->actingAs($this->buyer())->getJson(
+            '/api/v1/suppliers?page=1&per_page=25&sort=committed&direction=desc'
+            .'&range=custom&start=2026-06-01&end=2026-06-30'
+            .'&currency=KWD&tax_basis=excluding_tax&companies[]='.$this->companyId,
+        );
+
+        $response->assertOk();
+        $response->assertJsonPath('meta.sort', 'committed');
+        $response->assertJsonPath('meta.currency', 'KWD');
+        $response->assertJsonPath('meta.company_scope', [$this->companyId]);
+        $response->assertJsonPath('meta.range.start', '2026-06-01');
+        $response->assertJsonPath('meta.range.end', '2026-06-30');
+    }
+
     private function url(string $suffix = ''): string
     {
         return '/api/v1/suppliers'.$suffix.'?range=custom&start=2026-06-01&end=2026-06-30';

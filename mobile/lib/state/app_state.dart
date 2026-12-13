@@ -10,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/api_client.dart';
+import '../core/formats.dart';
 import '../core/env.dart';
 import '../core/secure_store.dart';
 import '../data/repositories.dart';
@@ -364,6 +365,56 @@ class FiltersController extends ChangeNotifier {
     if (currency != null) 'currency': currency,
     'tax_basis': taxBasis,
   };
+
+  /// The same window as [query], written the way the record endpoints read it.
+  ///
+  /// The analytics endpoints take a preset by name and resolve it themselves; the record
+  /// lists — orders, purchase orders — take explicit dates. Both have to mean the same days,
+  /// or a list opened from a figure holds different records from the figure.
+  ///
+  /// This is the arithmetic in the API's own DateRange::preset(), day for day. The list
+  /// screens used to translate the preset themselves, as a count of days back from today,
+  /// which was adrift by one on every "last N days" window and simply wrong on the calendar
+  /// ones: "this month" on the 3rd listed the previous 30 days, and "this quarter" and
+  /// "last month" listed 30 days too. A list under a figure has to be that figure's records.
+  Map<String, dynamic> get recordQuery {
+    final (start, end) = window();
+    return {
+      'from': _iso(start),
+      'to': _iso(end),
+      if (companyIds.isNotEmpty) 'companies': companyIds.toList()..sort(),
+    };
+  }
+
+  /// The first and last day the current preset covers, inclusive. [today] is for tests.
+  ///
+  /// Today is the business day, not the handset's: the API resolves its presets in Asia/
+  /// Kuwait, so a reader in London at 22:00 is already on tomorrow's figures and their list
+  /// has to be tomorrow's records too.
+  (DateTime, DateTime) window([DateTime? today]) {
+    final now = today ?? Formats.toBusiness(DateTime.now());
+    final t = DateTime(now.year, now.month, now.day);
+
+    if (preset == 'custom' && customStart != null && customEnd != null) {
+      return (customStart!, customEnd!);
+    }
+
+    DateTime back(int days) => DateTime(t.year, t.month, t.day - days);
+
+    return switch (preset) {
+      'today' => (t, t),
+      'yesterday' => (back(1), back(1)),
+      'last_7_days' => (back(6), t),
+      'last_90_days' => (back(89), t),
+      'this_month' => (DateTime(t.year, t.month, 1), t),
+      // Day zero of this month is the last day of the one before it, whatever its length.
+      'last_month' => (DateTime(t.year, t.month - 1, 1), DateTime(t.year, t.month, 0)),
+      'this_quarter' => (DateTime(t.year, ((t.month - 1) ~/ 3) * 3 + 1, 1), t),
+      'this_year' => (DateTime(t.year, 1, 1), t),
+      'last_year' => (DateTime(t.year - 1, 1, 1), DateTime(t.year - 1, 12, 31)),
+      _ => (back(29), t),
+    };
+  }
 
   static String _iso(DateTime d) =>
       '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';

@@ -1,0 +1,489 @@
+/// Purchase orders: the list and one order in full.
+///
+/// Every figure here is in the order's own currency, exactly as Odoo recorded it, and the
+/// list does not total a column — adding dirhams to dinars down a page is how a purchasing
+/// report starts lying. Converted totals live on the supplier and analytics screens, where
+/// a rate is applied on purpose and the result can say it is unavailable.
+///
+/// The list shows confirmed and locked orders by default, which is what the API serves when
+/// no state is asked for: a draft is a thought, not a commitment. The one filter on the
+/// screen is the operationally useful one — orders that have not arrived yet.
+///
+/// Unit prices are a separate permission from seeing the order at all. When a role does not
+/// hold it the server omits the price fields and says why; the screen prints the reason once
+/// rather than a column of dashes.
+library;
+
+import 'package:material_ui/material_ui.dart';
+
+import '../../core/formats.dart';
+import '../../l10n/strings.dart';
+import '../../models/records.dart' hide Page;
+import '../../state/app_state.dart';
+import '../../theme/app_theme.dart';
+import '../widgets/primitives.dart';
+import '../widgets/states.dart';
+import 'filter_sheet.dart';
+import 'list_screens.dart';
+
+/// Odoo's own order states, coloured the way the sales list colours its own.
+Color purchaseStateTone(String state) => switch (state) {
+  'purchase' || 'done' => Tone.positive,
+  'cancel' => Tone.negative,
+  'draft' || 'sent' => Tone.warning,
+  _ => Tone.info,
+};
+
+Color receiptTone(String? status) => switch (status) {
+  'full' => Tone.positive,
+  'partial' => Tone.warning,
+  'pending' => Tone.info,
+  _ => Tone.info,
+};
+
+Color billingTone(String? status) => switch (status) {
+  'invoiced' => Tone.positive,
+  'to invoice' => Tone.warning,
+  _ => Tone.info,
+};
+
+class PurchaseOrdersScreen extends StatefulWidget {
+  const PurchaseOrdersScreen({super.key, required this.auth, required this.filters});
+
+  final AuthController auth;
+  final FiltersController filters;
+
+  @override
+  State<PurchaseOrdersScreen> createState() => _PurchaseOrdersScreenState();
+}
+
+class _PurchaseOrdersScreenState extends State<PurchaseOrdersScreen> {
+  final _search = TextEditingController();
+
+  String _term = '';
+  bool _awaitingReceipt = false;
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  void _onSearch(String value) {
+    final term = value.trim();
+    if (term == _term) return;
+    setState(() => _term = term);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final formats = Formats(Localizations.localeOf(context).languageCode);
+    final colors = PremierColors.of(context);
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(strings('purchases.title')),
+        actions: [
+          IconButton(
+            tooltip: strings('suppliers.awaitingReceipt'),
+            isSelected: _awaitingReceipt,
+            onPressed: () => setState(() => _awaitingReceipt = !_awaitingReceipt),
+            icon: const Icon(Icons.local_shipping_outlined),
+            selectedIcon: const Icon(Icons.local_shipping_rounded, color: Tone.warning),
+          ),
+          FilterButton(filters: widget.filters),
+        ],
+      ),
+      body: PagedList<PurchaseOrderRow>(
+        // The key carries both filters, so flipping either one starts the list again from
+        // page one rather than appending the new result under the old.
+        key: ValueKey('$_term|$_awaitingReceipt'),
+        emptyText: strings('purchases.empty'),
+        header: Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              TextField(
+                controller: _search,
+                textInputAction: TextInputAction.search,
+                decoration: InputDecoration(
+                  hintText: strings('purchases.searchPlaceholder'),
+                  prefixIcon: const Icon(Icons.search_rounded),
+                  isDense: true,
+                ),
+                onSubmitted: _onSearch,
+              ),
+              const SizedBox(height: 8),
+              Text(
+                strings('purchases.basisNote'),
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted),
+              ),
+            ],
+          ),
+        ),
+        fetch: (page) => widget.auth.records.purchaseOrders({
+          'page': page,
+          'per_page': 25,
+          'sort': 'date',
+          'direction': 'desc',
+          if (_term.isNotEmpty) 'search': _term,
+          if (_awaitingReceipt) 'receipt_status': 'pending',
+          ...widget.filters.recordQuery,
+        }),
+        itemBuilder: (context, order) => Card(
+          child: ListTile(
+            contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+            title: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    order.name,
+                    style: Theme.of(context).textTheme.titleMedium,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                StatusChip(
+                  strings('purchases.state.${order.state}'),
+                  tone: purchaseStateTone(order.state),
+                ),
+              ],
+            ),
+            subtitle: Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    order.supplier ?? '—',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                  const SizedBox(height: 4),
+                  Row(
+                    children: [
+                      MoneyText(
+                        order.amountTotal,
+                        currency: order.currency,
+                        decimals: 3,
+                        style: Theme.of(context).textTheme.bodyLarge
+                            ?.copyWith(fontSize: 14, fontWeight: FontWeight.w700),
+                      ),
+                      const Spacer(),
+                      Text(
+                        formats.date(order.dateOrder),
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 11.5),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 4,
+                    children: [
+                      if (order.receiptStatus != null)
+                        StatusChip(
+                          strings('purchases.receipt.${order.receiptStatus}'),
+                          tone: receiptTone(order.receiptStatus),
+                        ),
+                      if (order.invoiceStatus != null)
+                        StatusChip(
+                          strings('purchases.billing.${order.invoiceStatus}'),
+                          tone: billingTone(order.invoiceStatus),
+                        ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (_) =>
+                    PurchaseOrderDetailScreen(auth: widget.auth, id: order.id, title: order.name),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// One purchase order: what was agreed, how much of it has arrived, how much is billed.
+class PurchaseOrderDetailScreen extends StatelessWidget {
+  const PurchaseOrderDetailScreen({
+    super.key,
+    required this.auth,
+    required this.id,
+    required this.title,
+  });
+
+  final AuthController auth;
+  final int id;
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+
+    return Scaffold(
+      appBar: AppBar(title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis)),
+      body: AsyncView<Map<String, dynamic>>(
+        load: () => auth.records.purchaseOrder(id),
+        builder: (context, data, state) {
+          if (data.isEmpty) {
+            return StateBlock(state: LoadState.empty, body: strings('purchases.empty'));
+          }
+
+          final formats = Formats(Localizations.localeOf(context).languageCode);
+          final currency = data['currency'] as String?;
+          final orderState = '${data['state'] ?? 'unknown'}';
+          final items = (data['items'] as List?) ?? const [];
+          final pricingWithheld = data['pricing_unavailable_reason'] != null;
+
+          final facts = <(String, String?)>[
+            (strings('purchases.supplier'), (data['supplier'] as Map?)?['name'] as String?),
+            (strings('purchases.reference'), data['supplier_reference'] as String?),
+            (strings('purchases.date'), formats.date(data['date_order'] as String?)),
+            (strings('purchases.approved'), formats.date(data['approved_at'] as String?)),
+            (strings('purchases.expected'), formats.date(data['expected_date'] as String?)),
+            (strings('purchases.buyer'), data['buyer'] as String?),
+          ].where((fact) => fact.$2 != null && fact.$2!.isNotEmpty).toList();
+
+          return ListView(
+            padding: const EdgeInsets.fromLTRB(14, 14, 14, 28),
+            children: [
+              SectionCard(
+                title: '${data['number'] ?? title}',
+                trailing: StatusChip(
+                  strings('purchases.state.$orderState'),
+                  tone: purchaseStateTone(orderState),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 4,
+                      children: [
+                        if (data['receipt_status'] != null)
+                          StatusChip(
+                            '${strings('purchases.receiptStatus')}: '
+                            '${strings('purchases.receipt.${data['receipt_status']}')}',
+                            tone: receiptTone(data['receipt_status'] as String?),
+                          ),
+                        if (data['invoice_status'] != null)
+                          StatusChip(
+                            '${strings('purchases.invoiceStatus')}: '
+                            '${strings('purchases.billing.${data['invoice_status']}')}',
+                            tone: billingTone(data['invoice_status'] as String?),
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    for (final (label, value) in facts) _Fact(label: label, value: value!),
+                  ],
+                ),
+              ),
+              if (!pricingWithheld) ...[
+                const SizedBox(height: 12),
+                SectionCard(
+                  child: Column(
+                    children: [
+                      _Amount(
+                        label: strings('purchases.untaxed'),
+                        value: data['amount_untaxed'],
+                        currency: currency,
+                      ),
+                      _Amount(
+                        label: strings('purchases.tax'),
+                        value: data['amount_tax'],
+                        currency: currency,
+                      ),
+                      _Amount(
+                        label: strings('purchases.total'),
+                        value: data['amount_total'],
+                        currency: currency,
+                        strong: true,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+              if (pricingWithheld) ...[
+                const SizedBox(height: 12),
+                SectionCard(
+                  child: Text(
+                    strings('purchases.pricingForbidden'),
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                ),
+              ],
+              if (items.isNotEmpty) ...[
+                const SizedBox(height: 12),
+                SectionCard(
+                  title: strings('purchases.lines', {'n': items.length}),
+                  child: Column(
+                    children: [
+                      for (final line in items.whereType<Map>())
+                        _Line(
+                          line: line.cast<String, dynamic>(),
+                          currency: currency,
+                          pricingWithheld: pricingWithheld,
+                        ),
+                    ],
+                  ),
+                ),
+              ],
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _Fact extends StatelessWidget {
+  const _Fact({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = PremierColors.of(context);
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: Text(
+              label,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted),
+            ),
+          ),
+          Expanded(
+            child: Text(
+              value,
+              textAlign: TextAlign.end,
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Amount extends StatelessWidget {
+  const _Amount({required this.label, required this.value, this.currency, this.strong = false});
+
+  final String label;
+  final Object? value;
+  final String? currency;
+  final bool strong;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 5),
+    child: Row(
+      children: [
+        Expanded(child: Text(label, style: Theme.of(context).textTheme.bodySmall)),
+        MoneyText(
+          value,
+          currency: currency,
+          decimals: 3,
+          style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+            fontSize: strong ? 15 : 13.5,
+            fontWeight: strong ? FontWeight.w700 : FontWeight.w500,
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+/// One ordered line: what it is, how much was ordered, and how much of that has arrived and
+/// been billed. Quantities are always shown — they are not pricing — and the money beside
+/// them appears only for a role that may see supplier prices.
+class _Line extends StatelessWidget {
+  const _Line({required this.line, required this.pricingWithheld, this.currency});
+
+  final Map<String, dynamic> line;
+  final bool pricingWithheld;
+  final String? currency;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final formats = Formats(Localizations.localeOf(context).languageCode);
+    final colors = PremierColors.of(context);
+    final quantities = [
+      (strings('purchases.quantity'), line['quantity']),
+      (strings('purchases.received'), line['received']),
+      (strings('purchases.billed'), line['billed']),
+    ];
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            '${line['description'] ?? '—'}',
+            style: Theme.of(context).textTheme.bodyLarge?.copyWith(fontSize: 13.5),
+          ),
+          const SizedBox(height: 4),
+          Row(
+            children: [
+              Expanded(
+                child: Wrap(
+                  spacing: 10,
+                  children: [
+                    for (final (label, value) in quantities)
+                      Text(
+                        '$label ${formats.count(num.tryParse('$value') ?? 0)}',
+                        style: Theme.of(context).textTheme.bodySmall
+                            ?.copyWith(fontSize: 11.5, color: colors.muted),
+                      ),
+                  ],
+                ),
+              ),
+              if (!pricingWithheld)
+                MoneyText(
+                  line['subtotal'],
+                  currency: currency,
+                  decimals: 3,
+                  style: Theme.of(context).textTheme.bodyLarge
+                      ?.copyWith(fontSize: 13, fontWeight: FontWeight.w700),
+                ),
+            ],
+          ),
+          if (!pricingWithheld)
+            Padding(
+              padding: const EdgeInsets.only(top: 2),
+              child: Row(
+                children: [
+                  Text(
+                    '${strings('purchases.unitPrice')} ',
+                    style: Theme.of(context).textTheme.bodySmall
+                        ?.copyWith(fontSize: 11.5, color: colors.muted),
+                  ),
+                  MoneyText(
+                    line['unit_price'],
+                    decimals: 3,
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 11.5),
+                  ),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}

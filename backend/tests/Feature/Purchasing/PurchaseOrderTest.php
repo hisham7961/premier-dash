@@ -201,6 +201,29 @@ final class PurchaseOrderTest extends TestCase
         self::assertSame(['PO-OPEN'], array_column($response->json('data'), 'number'));
     }
 
+    #[Test]
+    public function the_query_the_phone_builds_is_read_whole(): void
+    {
+        // Written out parameter for parameter as the Flutter client sends it. The app's
+        // period filter used to be translated into a count of days back from today, and its
+        // company filter used to be sent as `company_ids`, which no endpoint reads: the list
+        // under a figure answered a different question from the one the filter sheet showed.
+        // Both now go out as the names below, so this is the guard on that.
+        $response = $this->actingAs($this->buyer())->getJson(
+            '/api/v1/purchase-orders?page=1&per_page=25&sort=date&direction=desc'
+            .'&receipt_status=pending&from=2026-06-01&to=2026-06-30'
+            .'&companies[]='.$this->companyId,
+        );
+
+        $response->assertOk();
+        $response->assertJsonPath('meta.sort', 'date');
+        $response->assertJsonPath('meta.direction', 'desc');
+        $response->assertJsonPath('meta.per_page', 25);
+        $response->assertJsonPath('meta.company_scope', [$this->companyId]);
+        // PO-OPEN is the only confirmed June order of this company still awaiting receipt.
+        self::assertSame(['PO-OPEN'], array_column($response->json('data'), 'number'));
+    }
+
     private function buyer(): User
     {
         return $this->userWith(

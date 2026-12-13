@@ -1,0 +1,541 @@
+/// Suppliers: the directory and one supplier in full.
+///
+/// A supplier here is a commercial partner, so a distributor kept in Odoo as a head office
+/// plus two branch accounts is one entry. The id carried between these two screens is the
+/// Odoo commercial partner id, not a local key, because the same supplier must be one record
+/// whichever of the companies bought from it.
+///
+/// The headline figure is what has been *committed* — the value of confirmed purchase orders
+/// — and the screen says so in as many words. Committed is not spent: the money leaves on a
+/// posted bill and a payment, which are the two sections further down. Reading a commitment
+/// as an expense is the single easiest way to misread a purchasing page, so the note is not
+/// optional furniture.
+library;
+
+import 'package:intl/intl.dart' show Bidi;
+import 'package:material_ui/material_ui.dart';
+
+import '../../core/formats.dart';
+import '../../l10n/strings.dart';
+import '../../models/metric.dart';
+import '../../models/records.dart' hide Page;
+import '../../state/app_state.dart';
+import '../../theme/app_theme.dart';
+import '../widgets/metrics.dart';
+import '../widgets/primitives.dart';
+import '../widgets/states.dart';
+import 'filter_sheet.dart';
+import 'list_screens.dart';
+import 'purchase_orders_screen.dart';
+
+class SuppliersScreen extends StatefulWidget {
+  const SuppliersScreen({super.key, required this.auth, required this.filters});
+
+  final AuthController auth;
+  final FiltersController filters;
+
+  @override
+  State<SuppliersScreen> createState() => _SuppliersScreenState();
+}
+
+class _SuppliersScreenState extends State<SuppliersScreen> {
+  final _list = GlobalKey<PagedListState<SupplierRow>>();
+  final _search = TextEditingController();
+
+  String _term = '';
+
+  @override
+  void initState() {
+    super.initState();
+    widget.filters.addListener(_reload);
+  }
+
+  @override
+  void dispose() {
+    widget.filters.removeListener(_reload);
+    _search.dispose();
+    super.dispose();
+  }
+
+  void _reload() => _list.currentState?.refresh();
+
+  void _onSearch(String value) {
+    final term = value.trim();
+    if (term == _term) return;
+    setState(() => _term = term);
+    _reload();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final formats = Formats(Localizations.localeOf(context).languageCode);
+    final colors = PremierColors.of(context);
+    final canSeePayables = widget.auth.user?.can('finance.view_payables') ?? false;
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(strings('suppliers.title')),
+        actions: [FilterButton(filters: widget.filters)],
+      ),
+      body: PagedList<SupplierRow>(
+        key: _list,
+        emptyText: strings('suppliers.empty'),
+        header: Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              TextField(
+                controller: _search,
+                textInputAction: TextInputAction.search,
+                decoration: InputDecoration(
+                  hintText: strings('suppliers.searchPlaceholder'),
+                  prefixIcon: const Icon(Icons.search_rounded),
+                  isDense: true,
+                ),
+                onSubmitted: _onSearch,
+              ),
+              const SizedBox(height: 8),
+              Text(
+                strings('suppliers.scopeNote'),
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                strings('suppliers.committedNote'),
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted),
+              ),
+            ],
+          ),
+        ),
+        fetch: (page) => widget.auth.records.suppliers({
+          'page': page,
+          'per_page': 25,
+          'sort': 'committed',
+          'direction': 'desc',
+          if (_term.isNotEmpty) 'search': _term,
+          ...widget.filters.query,
+        }),
+        itemBuilder: (context, supplier) => Card(
+          child: ListTile(
+            contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+            title: Text(
+              supplier.name,
+              // A Latin company name inside an Arabic layout otherwise has its trailing
+              // punctuation moved to the other end. The direction comes from the name itself.
+              textDirection: Bidi.detectRtlDirectionality(supplier.name)
+                  ? TextDirection.rtl
+                  : TextDirection.ltr,
+              style: Theme.of(context).textTheme.titleMedium,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+            subtitle: Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    supplier.place ?? '—',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                  const SizedBox(height: 4),
+                  Row(
+                    children: [
+                      MetricText(supplier.committed, strong: true),
+                      const Spacer(),
+                      Text(
+                        strings('suppliers.ordersCount', {'count': formats.count(supplier.orders)}),
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 11.5),
+                      ),
+                    ],
+                  ),
+                  if (canSeePayables && supplier.openPayable.isAvailable) ...[
+                    const SizedBox(height: 2),
+                    Row(
+                      children: [
+                        Text(
+                          '${strings('suppliers.openPayable')} ',
+                          style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 11.5),
+                        ),
+                        MetricText(supplier.openPayable),
+                      ],
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (_) => SupplierDetailScreen(
+                  auth: widget.auth,
+                  filters: widget.filters,
+                  id: supplier.id,
+                  title: supplier.name,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// One supplier: committed to date beside the period, then what is still open, then the
+/// documents that make up the figures.
+class SupplierDetailScreen extends StatelessWidget {
+  const SupplierDetailScreen({
+    super.key,
+    required this.auth,
+    required this.filters,
+    required this.id,
+    required this.title,
+  });
+
+  final AuthController auth;
+  final FiltersController filters;
+  final int id;
+  final String title;
+
+  static const _agingKeys = [
+    'current',
+    'overdue_1_30',
+    'overdue_31_60',
+    'overdue_61_90',
+    'overdue_90_plus',
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+
+    return Scaffold(
+      appBar: AppBar(title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis)),
+      body: AsyncView<Map<String, dynamic>>(
+        load: () => auth.records.supplier(id, filters.query),
+        builder: (context, data, state) {
+          if (data.isEmpty) {
+            return StateBlock(state: LoadState.empty, body: strings('suppliers.empty'));
+          }
+
+          final lifetime = (data['lifetime'] as Map?)?.cast<String, dynamic>() ?? const {};
+          final window = (data['window'] as Map?)?.cast<String, dynamic>() ?? const {};
+          final aging = (data['aging'] as Map?)?.cast<String, dynamic>();
+          final open = (data['open_commitments'] as Map?)?.cast<String, dynamic>();
+          final formats = Formats(Localizations.localeOf(context).languageCode);
+
+          return ListView(
+            padding: const EdgeInsets.fromLTRB(14, 14, 14, 28),
+            children: [
+              _Facts(data: data, lifetime: lifetime),
+              const SizedBox(height: 12),
+              MetricGrid(
+                children: [
+                  MetricTile(
+                    label: strings('suppliers.lifetimeCommitted'),
+                    metric: Metric.from(lifetime['committed']),
+                    dense: true,
+                  ),
+                  MetricTile(
+                    label: strings('suppliers.periodCommitted'),
+                    metric: Metric.from(window['committed']),
+                    dense: true,
+                  ),
+                  MetricTile(
+                    label: strings('suppliers.periodBilled'),
+                    metric: Metric.from(window['billed']),
+                    dense: true,
+                  ),
+                  MetricTile(
+                    label: strings('suppliers.periodPaid'),
+                    metric: Metric.from(window['paid']),
+                    dense: true,
+                  ),
+                  MetricTile(
+                    label: strings('suppliers.openPayable'),
+                    metric: Metric.from(data['open_payable']),
+                    dense: true,
+                  ),
+                ],
+              ),
+              if (open != null) ...[
+                const SizedBox(height: 12),
+                SectionCard(
+                  title: strings('suppliers.openCommitments'),
+                  subtitle: strings('suppliers.committedNote'),
+                  child: Column(
+                    children: [
+                      _OpenLine(
+                        label: strings('suppliers.awaitingReceipt'),
+                        caption: strings('suppliers.ordersCount', {
+                          'count': formats.count(open['orders_awaiting_receipt'] as int? ?? 0),
+                        }),
+                        metric: Metric.from(open['awaiting_receipt']),
+                      ),
+                      _OpenLine(
+                        label: strings('suppliers.awaitingBill'),
+                        caption: strings('suppliers.ordersCount', {
+                          'count': formats.count(open['orders_awaiting_bill'] as int? ?? 0),
+                        }),
+                        metric: Metric.from(open['awaiting_bill']),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+              if (aging != null) ...[
+                const SizedBox(height: 12),
+                SectionCard(
+                  title: strings('suppliers.aging'),
+                  child: Column(
+                    children: [
+                      for (final key in _agingKeys)
+                        if (aging[key] != null)
+                          Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 5),
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    strings('aging.$key'),
+                                    style: Theme.of(context).textTheme.bodySmall,
+                                  ),
+                                ),
+                                MetricText(Metric.from(aging[key])),
+                              ],
+                            ),
+                          ),
+                    ],
+                  ),
+                ),
+              ],
+              const SizedBox(height: 12),
+              _Documents(
+                title: strings('suppliers.recentOrders'),
+                rows: (data['recent_orders'] as List?) ?? const [],
+                leading: (row) => '${row['number'] ?? ''}',
+                trailingAmount: (row) => row['amount_total'],
+                currency: (row) => row['currency'] as String?,
+                caption: (row) => formats.date(row['date'] as String?),
+                onTap: (row) => row['id'] is int
+                    ? () => Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => PurchaseOrderDetailScreen(
+                            auth: auth,
+                            id: row['id'] as int,
+                            title: '${row['number'] ?? ''}',
+                          ),
+                        ),
+                      )
+                    : null,
+              ),
+              _Documents(
+                title: strings('suppliers.recentBills'),
+                rows: (data['recent_bills'] as List?) ?? const [],
+                leading: (row) => '${row['number'] ?? ''}',
+                trailingAmount: (row) => row['amount_total'],
+                currency: (row) => row['currency'] as String?,
+                caption: (row) => formats.date(row['invoice_date'] as String?),
+              ),
+              if (data['payables_unavailable_reason'] == null)
+                _Documents(
+                  title: strings('suppliers.recentPayments'),
+                  rows: (data['recent_payments'] as List?) ?? const [],
+                  leading: (row) => '${row['reference'] ?? ''}',
+                  trailingAmount: (row) => row['amount'],
+                  currency: (row) => row['currency'] as String?,
+                  caption: (row) => formats.date(row['date'] as String?),
+                ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// One open-commitment line: a figure, and how many orders are behind it.
+class _OpenLine extends StatelessWidget {
+  const _OpenLine({required this.label, required this.caption, required this.metric});
+
+  final String label;
+  final String caption;
+  final Metric metric;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = PremierColors.of(context);
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(label, style: Theme.of(context).textTheme.bodyMedium),
+                Text(
+                  caption,
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted),
+                ),
+              ],
+            ),
+          ),
+          MetricText(metric),
+        ],
+      ),
+    );
+  }
+}
+
+class _Facts extends StatelessWidget {
+  const _Facts({required this.data, required this.lifetime});
+
+  final Map<String, dynamic> data;
+  final Map<String, dynamic> lifetime;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final formats = Formats(Localizations.localeOf(context).languageCode);
+    final colors = PremierColors.of(context);
+
+    final contacts = data['contacts'] as int? ?? 0;
+    final facts = <(String, String?)>[
+      (strings('suppliers.email'), data['email'] as String?),
+      (strings('suppliers.phone'), data['phone'] as String?),
+      (strings('suppliers.vat'), data['vat'] as String?),
+      // Only worth a line when there is more than the head contact: "1" tells a reader
+      // nothing they did not already assume.
+      (strings('suppliers.contacts'), contacts > 1 ? formats.count(contacts) : null),
+      (strings('suppliers.firstOrder'), formats.date(lifetime['first_order_at'] as String?)),
+      (strings('suppliers.lastOrder'), formats.date(lifetime['last_order_at'] as String?)),
+      (strings('suppliers.lifetimeOrders'), formats.count(lifetime['orders'] as int? ?? 0)),
+    ].where((fact) => fact.$2 != null && fact.$2!.isNotEmpty).toList();
+
+    return SectionCard(
+      title: '${data['name'] ?? ''}',
+      subtitle: [
+        data['city'],
+        data['country_name'],
+      ].whereType<String>().where((p) => p.isNotEmpty).join(' · '),
+      child: Column(
+        children: [
+          for (final (label, value) in facts)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Text(
+                      label,
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted),
+                    ),
+                  ),
+                  Expanded(
+                    child: Text(
+                      value!,
+                      textAlign: TextAlign.end,
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A list of documents under a heading. Each row carries its own currency code: the tiles
+/// above are converted to one reporting currency and these are not, so a 1.3M dirham bill
+/// sitting under a 640K dinar total has to say which is which.
+class _Documents extends StatelessWidget {
+  const _Documents({
+    required this.title,
+    required this.rows,
+    required this.leading,
+    required this.trailingAmount,
+    required this.currency,
+    required this.caption,
+    this.onTap,
+  });
+
+  final String title;
+  final List<dynamic> rows;
+  final String Function(Map<String, dynamic> row) leading;
+  final Object? Function(Map<String, dynamic> row) trailingAmount;
+  final String? Function(Map<String, dynamic> row) currency;
+  final String? Function(Map<String, dynamic> row) caption;
+  final VoidCallback? Function(Map<String, dynamic> row)? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: SectionCard(
+        title: title,
+        child: rows.isEmpty
+            ? Text(strings('suppliers.noDocuments'), style: Theme.of(context).textTheme.bodySmall)
+            : Column(
+                children: [
+                  for (final raw in rows.whereType<Map>())
+                    Builder(
+                      builder: (context) {
+                        final row = raw.cast<String, dynamic>();
+                        final tap = onTap?.call(row);
+                        final body = Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 6),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      leading(row),
+                                      style: Theme.of(context).textTheme.bodyMedium,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                    Text(
+                                      caption(row) ?? '',
+                                      style: Theme.of(context).textTheme.bodySmall,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              MoneyText(
+                                trailingAmount(row),
+                                currency: currency(row),
+                                decimals: 3,
+                                style: Theme.of(context).textTheme.bodyMedium,
+                              ),
+                            ],
+                          ),
+                        );
+
+                        return tap == null
+                            ? body
+                            : InkWell(
+                                onTap: tap,
+                                borderRadius: BorderRadius.circular(8),
+                                child: body,
+                              );
+                      },
+                    ),
+                ],
+              ),
+      ),
+    );
+  }
+}

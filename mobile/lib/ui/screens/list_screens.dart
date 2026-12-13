@@ -232,8 +232,11 @@ class _OrdersScreenState extends State<OrdersScreen> {
       body: PagedList<OrderRow>(
         key: _list,
         emptyText: strings('orders.empty'),
-        fetch: (page) =>
-            widget.auth.records.orders({'page': page, 'per_page': 25, ..._dateWindow()}),
+        fetch: (page) => widget.auth.records.orders({
+          'page': page,
+          'per_page': 25,
+          ...widget.filters.recordQuery,
+        }),
         itemBuilder: (context, order) => Card(
           child: ListTile(
             contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
@@ -291,32 +294,6 @@ class _OrdersScreenState extends State<OrdersScreen> {
         ),
       ),
     );
-  }
-
-  /// Lists take explicit dates; the shared period filter is translated into them so a figure
-  /// on the dashboard and a list of its records cover the same days.
-  Map<String, dynamic> _dateWindow() {
-    final filters = widget.filters;
-    if (filters.preset == 'custom' && filters.customStart != null && filters.customEnd != null) {
-      return {
-        'from': Formats.apiDate(filters.customStart!),
-        'to': Formats.apiDate(filters.customEnd!),
-      };
-    }
-    final now = DateTime.now();
-    final days = switch (filters.preset) {
-      'today' => 0,
-      'yesterday' => 1,
-      'last_7_days' => 7,
-      'last_30_days' => 30,
-      'last_90_days' => 90,
-      'this_year' || 'last_year' => 365,
-      _ => 30,
-    };
-    return {
-      'from': Formats.apiDate(now.subtract(Duration(days: days))),
-      'to': Formats.apiDate(now),
-    };
   }
 }
 

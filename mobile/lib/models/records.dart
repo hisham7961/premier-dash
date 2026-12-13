@@ -219,6 +219,118 @@ class CustomerRow {
   );
 }
 
+/// A supplier, as the directory lists it.
+///
+/// Identity works exactly as it does for a customer — the id is the Odoo commercial partner
+/// id, so a supplier's head office and its three branch accounts are one entry.
+///
+/// `committed` is the value of confirmed purchase orders, not money spent. The two are
+/// different numbers and the screen says which one this is, because a reader who takes a
+/// commitment for an expense has read the business backwards.
+class SupplierRow {
+  const SupplierRow({
+    required this.id,
+    required this.name,
+    required this.isCompany,
+    required this.committed,
+    required this.openPayable,
+    required this.orders,
+    this.city,
+    this.country,
+    this.email,
+    this.phone,
+    this.firstOrderAt,
+    this.lastOrderAt,
+  });
+
+  final int id;
+  final String name;
+  final bool isCompany;
+  final Metric committed;
+  final Metric openPayable;
+  final int orders;
+  final String? city;
+  final String? country;
+  final String? email;
+  final String? phone;
+  final String? firstOrderAt;
+  final String? lastOrderAt;
+
+  /// Where the supplier is, in one line, with whichever of the two parts exists.
+  String? get place {
+    final parts = [city, country].whereType<String>().where((part) => part.isNotEmpty);
+    return parts.isEmpty ? null : parts.join(' · ');
+  }
+
+  factory SupplierRow.from(Map<String, dynamic> map) => SupplierRow(
+    id: map['id'] as int,
+    name: '${map['name'] ?? ''}',
+    isCompany: map['is_company'] == true,
+    committed: Metric.from(map['committed']),
+    openPayable: Metric.from(map['open_payable']),
+    orders: map['orders'] as int? ?? 0,
+    city: map['city'] as String?,
+    country: map['country'] as String? ?? map['country_name'] as String?,
+    email: map['email'] as String?,
+    phone: map['phone'] as String?,
+    firstOrderAt: map['first_order_at'] as String?,
+    lastOrderAt: map['last_order_at'] as String?,
+  );
+}
+
+/// One purchase order in a list.
+///
+/// Carries its own currency rather than a converted figure: these are documents, and a
+/// document is worth what it says it is worth. `receiptStatus` and `invoiceStatus` are
+/// Odoo's own, not derived here.
+class PurchaseOrderRow {
+  const PurchaseOrderRow({
+    required this.id,
+    required this.name,
+    required this.state,
+    this.supplier,
+    this.dateOrder,
+    this.expectedDate,
+    this.amountTotal,
+    this.amountUntaxed,
+    this.currency,
+    this.companyId,
+    this.receiptStatus,
+    this.invoiceStatus,
+    this.supplierReference,
+  });
+
+  final int id;
+  final String name;
+  final String state;
+  final String? supplier;
+  final String? dateOrder;
+  final String? expectedDate;
+  final String? amountTotal;
+  final String? amountUntaxed;
+  final String? currency;
+  final int? companyId;
+  final String? receiptStatus;
+  final String? invoiceStatus;
+  final String? supplierReference;
+
+  factory PurchaseOrderRow.from(Map<String, dynamic> map) => PurchaseOrderRow(
+    id: map['id'] as int,
+    name: '${map['number'] ?? map['id']}',
+    state: '${map['state'] ?? 'unknown'}',
+    supplier: (map['supplier'] as Map?)?['name'] as String?,
+    dateOrder: map['date_order'] as String?,
+    expectedDate: map['expected_date'] as String?,
+    amountTotal: map['amount_total']?.toString(),
+    amountUntaxed: map['amount_untaxed']?.toString(),
+    currency: map['currency'] as String?,
+    companyId: map['company_id'] as int?,
+    receiptStatus: map['receipt_status'] as String?,
+    invoiceStatus: map['invoice_status'] as String?,
+    supplierReference: map['supplier_reference'] as String?,
+  );
+}
+
 class Page<T> {
   const Page({
     required this.rows,

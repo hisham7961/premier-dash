@@ -138,11 +138,7 @@ class _CustomersScreenState extends State<CustomersScreen> {
                   const SizedBox(height: 4),
                   Row(
                     children: [
-                      _MetricText(
-                        customer.revenue,
-                        strong: true,
-                        fallback: strings('metric.unavailable'),
-                      ),
+                      MetricText(customer.revenue, strong: true),
                       const Spacer(),
                       Text(
                         strings('customers.ordersCount', {'count': formats.count(customer.orders)}),
@@ -158,7 +154,7 @@ class _CustomersScreenState extends State<CustomersScreen> {
                           '${strings('customers.openBalance')} ',
                           style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 11.5),
                         ),
-                        _MetricText(customer.openBalance, fallback: strings('metric.unavailable')),
+                        MetricText(customer.openBalance),
                       ],
                     ),
                   ],
@@ -271,14 +267,11 @@ class CustomerDetailScreen extends StatelessWidget {
                               children: [
                                 Expanded(
                                   child: Text(
-                                    strings('customers.aging.$key'),
+                                    strings('aging.$key'),
                                     style: Theme.of(context).textTheme.bodySmall,
                                   ),
                                 ),
-                                _MetricText(
-                                  Metric.from(aging[key]),
-                                  fallback: strings('metric.unavailable'),
-                                ),
+                                MetricText(Metric.from(aging[key])),
                               ],
                             ),
                           ),
@@ -445,33 +438,6 @@ class _Documents extends StatelessWidget {
                 ],
               ),
       ),
-    );
-  }
-}
-
-/// A metric printed as money, or as the reason there is no money to print.
-class _MetricText extends StatelessWidget {
-  const _MetricText(this.metric, {required this.fallback, this.strong = false});
-
-  final Metric metric;
-  final String fallback;
-  final bool strong;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = PremierColors.of(context);
-    final style = Theme.of(context).textTheme.bodyMedium
-        ?.copyWith(fontSize: 14, fontWeight: strong ? FontWeight.w700 : FontWeight.w500);
-
-    if (!metric.isAvailable) {
-      return Text(fallback, style: style?.copyWith(color: colors.muted, fontSize: 12));
-    }
-
-    return MoneyText(
-      metric.raw,
-      currency: metric.currency,
-      decimals: metric.decimals ?? 3,
-      style: style,
     );
   }
 }

@@ -14,7 +14,9 @@ import 'customers_screen.dart';
 import 'dashboard_screen.dart';
 import 'list_screens.dart';
 import 'notifications_screen.dart';
+import 'purchase_orders_screen.dart';
 import 'settings_screen.dart';
+import 'suppliers_screen.dart';
 
 class ShellScreen extends StatefulWidget {
   const ShellScreen({super.key, required this.auth, required this.filters, required this.settings});
@@ -71,6 +73,18 @@ class _ShellScreenState extends State<ShellScreen> {
                     'nav.customers',
                     'sales.view_customers',
                     () => CustomersScreen(auth: widget.auth, filters: widget.filters),
+                  ),
+                  (
+                    Icons.shopping_cart_outlined,
+                    'nav.purchases',
+                    'purchases.view',
+                    () => PurchaseOrdersScreen(auth: widget.auth, filters: widget.filters),
+                  ),
+                  (
+                    Icons.local_shipping_outlined,
+                    'nav.suppliers',
+                    'purchases.view',
+                    () => SuppliersScreen(auth: widget.auth, filters: widget.filters),
                   ),
                   (
                     Icons.request_quote_outlined,

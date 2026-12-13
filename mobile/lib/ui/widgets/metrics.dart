@@ -12,6 +12,39 @@ import '../../models/metric.dart';
 import '../../theme/app_theme.dart';
 import 'primitives.dart';
 
+/// A metric printed inline as money, or as the reason there is no money to print.
+///
+/// The list rows use this: a customer's revenue, a supplier's open payable. Same rule as
+/// [MetricTile] — an unavailable figure reads as unavailable, never as a zero.
+class MetricText extends StatelessWidget {
+  const MetricText(this.metric, {super.key, this.strong = false});
+
+  final Metric metric;
+  final bool strong;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final colors = PremierColors.of(context);
+    final style = Theme.of(context).textTheme.bodyMedium
+        ?.copyWith(fontSize: 14, fontWeight: strong ? FontWeight.w700 : FontWeight.w500);
+
+    if (!metric.isAvailable) {
+      return Text(
+        strings('metric.unavailable'),
+        style: style?.copyWith(color: colors.muted, fontSize: 12),
+      );
+    }
+
+    return MoneyText(
+      metric.raw,
+      currency: metric.currency,
+      decimals: metric.decimals ?? 3,
+      style: style,
+    );
+  }
+}
+
 /// One figure with its label and, when there is one, its change.
 ///
 /// A metric the backend could not compute is shown as the reason it could not, never as a
