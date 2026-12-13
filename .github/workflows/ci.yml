@@ -8,14 +8,16 @@
 name: CI
 
 on:
+  # Pushes to a branch with an open pull request are already covered by `pull_request`, so
+  # listing every branch here would run each job twice for the same commit.
   push:
-    branches: ['**']
+    branches: [main]
   pull_request:
   workflow_dispatch:
 
 concurrency:
   # A second push to the same branch makes the first run's answer irrelevant.
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.head_ref || github.ref }}
   cancel-in-progress: true
 
 permissions:

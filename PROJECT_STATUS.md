@@ -19,17 +19,18 @@ was run in this repository and its output was read. Anything that was not run sa
 | 3b — REST API v1 and OpenAPI | **Done** | 103 routes; `OpenApiDocumentTest` checks the document matches them |
 | 4 — Vue 3 dashboard and admin panel | **Done** | `npm run build` succeeds; screens rendered and screenshotted against captured payloads, under the production CSP, with no console errors |
 | 5 — Flutter mobile app | **Code complete** | `flutter analyze` clean, 20 tests pass; **no binary built for either platform** |
-| 6–8 — Wider tests, security review, release | **Partial** | 140 + 20 tests; the review found and fixed three things, below. The release itself is the owner's |
+| 6–8 — Wider tests, security review, release | **Partial** | 140 + 20 tests; the review and CI found and fixed four things, below. The release itself is the owner's |
 
 ---
 
 ## 2. What has actually been run
 
 ```
-backend    php artisan test        140 passed (287 assertions)
+backend    php artisan test        140 passed (289 assertions)
 backend    npm run build           succeeds; app bundle 163 kB, 60 kB gzipped
 mobile     flutter analyze         No issues found
 mobile     flutter test            20 passed
+CI         GitHub Actions          dashboard and mobile jobs green; backend re-run pending the fix below
 ```
 
 Test files, and what each is for:
@@ -51,7 +52,7 @@ Test files, and what each is for:
 
 ### What the review found
 
-Three things, all now fixed and all now covered by a test:
+Four things, all now fixed and all now covered by a test:
 
 1. **The sync checkpoint could lose records.** It advanced to the moment a run *finished*.
    A record written into a page the run had already walked past was not in that run's
@@ -65,6 +66,11 @@ Three things, all now fixed and all now covered by a test:
    they hold wherever it is served from.
 3. **"Append-only" was a comment, not a rule.** No endpoint edited the audit log, but nothing
    stopped code from doing it. The model now refuses `update` and `delete` outright.
+4. **A test depended on the frontend build.** The header test asked for `/`, which renders
+   `@vite`, so it passed locally — where `npm run build` had run — and failed in CI, where the
+   backend job builds no assets. It now calls `withoutVite()`: the headers are its subject,
+   not the asset pipeline. The whole suite was re-run with `public/build` moved away, which
+   is the state CI runs in, and all 140 pass.
 
 ---
 

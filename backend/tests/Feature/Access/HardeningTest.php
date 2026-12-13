@@ -25,6 +25,11 @@ final class HardeningTest extends TestCase
     #[Test]
     public function the_dashboard_page_carries_its_security_headers(): void
     {
+        // The headers are the subject here, not the asset pipeline. Without this the test
+        // would require `npm run build` to have run first, which is a different job's
+        // concern and is why this failed in CI while passing on a developer's machine.
+        $this->withoutVite();
+
         $response = $this->get('/');
 
         $response->assertOk();
@@ -47,6 +52,11 @@ final class HardeningTest extends TestCase
         $this->assertStringContainsString("script-src 'self'", $csp);
         $this->assertStringNotContainsString("script-src 'self' 'unsafe-inline'", $csp);
         $this->assertStringNotContainsString("'unsafe-eval'", $csp);
+
+        // The boot payload rides on the mount element. It used to be an inline <script>,
+        // which the policy above silently blocked and left the dashboard blank.
+        $response->assertSee('id="app" data-boot="', false);
+        $this->assertStringNotContainsString('window.__PREMIER__', (string) $response->getContent());
     }
 
     #[Test]
