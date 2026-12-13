@@ -116,6 +116,83 @@ class InventoryMetrics
     }
 
     /**
+     * Products carrying stock that no low-stock rule covers.
+     *
+     * Without this, a product with no rule above it is indistinguishable from a product that is
+     * comfortably stocked: both are simply absent from the low-stock list. That is the wrong
+     * silence. A dashboard that shows "0 products low" when half the catalogue has never had a
+     * threshold set is telling the owner something it does not know.
+     *
+     * So the unconfigured ones are counted and named separately. They are not alerts — nothing
+     * is wrong with them — they are the part of the answer the platform cannot give yet.
+     *
+     * @return array{count: int, products: list<array{product_id: int, company_id: int, sku: ?string, name: string, quantity: string}>, covered: int}
+     */
+    public function unconfiguredThresholds(MetricContext $context, int $limit = 50): array
+    {
+        if ($this->guard($context, Permissions::INVENTORY_VIEW) !== null) {
+            return ['count' => 0, 'products' => [], 'covered' => 0];
+        }
+
+        $onHand = $this->onHandQuery($context)
+            ->selectRaw('product_id, company_id, SUM(quantity) as qty')
+            ->groupBy('product_id', 'company_id');
+
+        // Same three-way COALESCE the low-stock query uses, inverted: a product is unconfigured
+        // when none of product, brand or company supplies a threshold. Keeping the join shape
+        // identical is what guarantees the two lists partition the catalogue rather than overlap.
+        $base = fn () => DB::query()
+            ->fromSub($onHand, 'oh')
+            ->join('products', 'products.id', '=', 'oh.product_id')
+            ->leftJoin('inventory_thresholds as t_product', function ($join): void {
+                $join->on('t_product.product_id', '=', 'oh.product_id')
+                    ->where('t_product.is_active', true);
+            })
+            ->leftJoin('inventory_thresholds as t_brand', function ($join): void {
+                $join->on('t_brand.product_brand_id', '=', 'products.product_brand_id')
+                    ->whereNull('t_brand.product_id')
+                    ->where('t_brand.is_active', true);
+            })
+            ->leftJoin('inventory_thresholds as t_company', function ($join): void {
+                $join->on('t_company.company_id', '=', 'oh.company_id')
+                    ->whereNull('t_company.product_id')
+                    ->whereNull('t_company.product_brand_id')
+                    ->where('t_company.is_active', true);
+            });
+
+        $missing = fn ($query) => $query
+            ->whereNull('t_product.low_stock_qty')
+            ->whereNull('t_brand.low_stock_qty')
+            ->whereNull('t_company.low_stock_qty');
+
+        $count = (int) $missing($base())->where('oh.qty', '>', 0)->count();
+
+        $covered = (int) $base()
+            ->where('oh.qty', '>', 0)
+            ->whereNotNull(DB::raw('COALESCE(t_product.low_stock_qty, t_brand.low_stock_qty, t_company.low_stock_qty)'))
+            ->count();
+
+        $rows = $missing($base())
+            ->where('oh.qty', '>', 0)
+            ->selectRaw('oh.product_id, oh.company_id, oh.qty, products.default_code as sku, products.name')
+            ->orderByRaw('oh.qty ASC')
+            ->limit($limit)
+            ->get();
+
+        return [
+            'count' => $count,
+            'covered' => $covered,
+            'products' => $rows->map(fn ($row): array => [
+                'product_id' => (int) $row->product_id,
+                'company_id' => (int) $row->company_id,
+                'sku' => $row->sku,
+                'name' => (string) $row->name,
+                'quantity' => (string) $row->qty,
+            ])->values()->all(),
+        ];
+    }
+
+    /**
      * Products at or below their low-stock threshold.
      *
      * Thresholds are a LOCAL concept: Odoo's reordering rules are a different thing with

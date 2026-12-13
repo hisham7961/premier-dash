@@ -212,6 +212,11 @@ class KpiService
             'attention' => [
                 'low_stock' => $this->inventory->lowStock($context),
                 'expiring_lots' => $this->inventory->expiringLots($context),
+                // Products with stock that no rule covers. Reported, not alerted: the platform
+                // is saying "I have no basis to judge these", which is different from "these
+                // are fine". Without it, an empty low-stock list reads as reassurance it has
+                // not earned.
+                'thresholds_not_set' => $this->inventory->unconfiguredThresholds($context),
             ],
             'meta' => $this->meta($context),
         ]);
