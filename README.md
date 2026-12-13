@@ -27,6 +27,7 @@ authoritative source of business data, and this platform **never writes to it**.
 | [docs/KPI_DEFINITIONS.md](docs/KPI_DEFINITIONS.md) | Every financial formula, date basis and unavailability rule |
 | [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md) | Tokens, components, RTL rules, accessibility |
 | [docs/ODOO_INTEGRATION.md](docs/ODOO_INTEGRATION.md) | JSON-2 client, model mapping, capability detection, sync |
+| [docs/NOTIFICATIONS.md](docs/NOTIFICATIONS.md) | Alert types, rule precedence, thresholds, dedupe keys, push setup |
 | [docs/RELEASE.md](docs/RELEASE.md) | Android & iOS build, signing, store listings and privacy worksheets |
 
 ---
@@ -95,15 +96,17 @@ a real sync fails: a failure is reported as a failure.
 
 [PROJECT_STATUS.md](PROJECT_STATUS.md) is the honest account: what is built, what has been
 run, and what has not. In short — the backend, the dashboard and the mobile app are code
-complete and their tests pass; the live Odoo connection has never been attempted, no mobile
-binary has been built, and nothing has been deployed.
+complete and their tests pass; the live Odoo connection has never been attempted, no push
+notification has ever been sent through a real transport, no mobile binary has been built,
+and nothing has been deployed.
 
 ## Tests
 
 ```bash
-cd backend && php artisan test     # 140 tests
+cd backend && php artisan test     # 186 tests
 cd mobile  && flutter test         # 20 tests
 ```
 
 They are weighted towards the things that would be worst to get wrong: decimal money,
-company isolation, authorisation, and the read-only guarantee over Odoo.
+company isolation, authorisation, the read-only guarantee over Odoo, and what the alert
+engine refuses to notice.

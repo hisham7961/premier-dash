@@ -59,7 +59,7 @@ No microservices, no Kubernetes, no message broker beyond Redis queues.
 | `Analytics` | KPI service, aggregations, trends, P&L, aging | `Business`, `Money` |
 | `Access` | Users, roles, permissions, company access, 2FA, audit | — |
 | `Reporting` | Report builders, PDF/XLSX/CSV exporters, export jobs | `Analytics` |
-| `Notifications` | Rules engine, dedupe, quiet hours, FCM dispatch | `Analytics`, `Access` |
+| `Notifications` | Detectors, rule resolution, thresholds, quiet hours, dedupe, push transports | `Analytics`, `Business`, `Money`, `Access` |
 | `Settings` | App settings, branding, brand mappings, targets | `Access` |
 
 Rules enforced by an architecture test (`tests/Architecture`):
@@ -151,7 +151,39 @@ Every mirrored business table carries `company_id` (FK to local `companies`).
 
 ---
 
-## 7. Decisions and trade-offs
+## 7. Alerts
+
+The notification engine is a scheduled read over the same mirror the dashboard reads, so an
+alert can never disagree with the figure a screen shows. `docs/NOTIFICATIONS.md` is the full
+reference; the shape is:
+
+```
+schedule ─▶ NotificationEngine ─▶ 9 detectors ─▶ Candidate ─▶ NotificationDispatcher
+                   │                                               │
+            watermark in app_settings                    recipients → rules → dedupe
+                   │                                               │
+            skipped while a backfill runs                 notifications row + SendPushNotification
+```
+
+- A **detector** reads the mirror and yields `Candidate` objects. It knows nothing about
+  users, rules or channels, and it never writes.
+- The **dispatcher** decides who hears about a candidate: the permission the type requires,
+  then company access, then that user's resolved rule (enabled, minimum amount, quiet hours),
+  then a dedupe key. One candidate becomes zero or many notification rows.
+- The **watermark** is the moment the previous pass *started*, never the moment it finished,
+  for the same reason the sync cursor anchors on the start of a run.
+- Detectors are isolated: one throwing is logged and the rest of the pass still runs.
+- Push carries a headline and an identifier only. Figures stay behind authentication; the
+  app fetches them when the notification is opened.
+
+Two kinds of candidate behave differently on a first run. An **event** (an order was placed, a
+payment landed) is suppressed if it predates the first pass, because announcing a year of
+history is noise. A **position** (stock is low, a target was reached) is announced, because it
+is true now.
+
+---
+
+## 8. Decisions and trade-offs
 
 | Decision | Rationale |
 |---|---|
@@ -166,7 +198,7 @@ Every mirrored business table carries `company_id` (FK to local `companies`).
 
 ---
 
-## 8. Repository layout
+## 9. Repository layout
 
 ```
 backend/          Laravel 13 · API v1 · the Vue 3 dashboard and admin panel

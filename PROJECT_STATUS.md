@@ -19,17 +19,19 @@ was run in this repository and its output was read. Anything that was not run sa
 | 3b — REST API v1 and OpenAPI | **Done** | 103 routes; `OpenApiDocumentTest` checks the document matches them |
 | 4 — Vue 3 dashboard and admin panel | **Done** | `npm run build` succeeds; screens rendered and screenshotted against captured payloads, under the production CSP, with no console errors |
 | 5 — Flutter mobile app | **Code complete** | `flutter analyze` clean, 20 tests pass; **no binary built for either platform** |
-| 6–8 — Wider tests, security review, release | **Partial** | 140 + 20 tests; the review and CI found and fixed four things, below. The release itself is the owner's |
+| 7 — Notification engine and push | **Done** | 12 alert types, 9 detectors, rules with currency-aware thresholds, quiet hours, dedupe; push transport written but **never sent a real message** |
+| 6–8 — Wider tests, security review, release | **Partial** | 186 + 20 tests; the review and CI found and fixed four things, below. The release itself is the owner's |
 
 ---
 
 ## 2. What has actually been run
 
 ```
-backend    php artisan test        140 passed (289 assertions)
+backend    php artisan test        186 passed (395 assertions)
 backend    npm run build           succeeds; app bundle 163 kB, 60 kB gzipped
 mobile     flutter analyze         No issues found
 mobile     flutter test            20 passed
+backend    notifications:evaluate  runs end to end against the demo dataset
 CI         GitHub Actions          all three jobs green on 34cfecb
 ```
 
@@ -44,6 +46,9 @@ Test files, and what each is for:
 | `tests/Feature/Access/AuthorizationTest.php` | Permissions, sensitive fields, forced password change |
 | `tests/Feature/Odoo/ReadOnlyGuaranteeTest.php` | All four read-only layers, the SSRF guard, the redactor |
 | `tests/Feature/Reporting/ExportTest.php` | Exports respect permissions; download tokens are per-person and expire |
+| `tests/Feature/Notifications/NotificationEngineTest.php` | Who may hear an alert; thresholds, quiet hours, caps, dedupe, the backlog rule |
+| `tests/Feature/Notifications/DetectorTest.php` | What each detector notices and what it refuses to notice |
+| `tests/Feature/Notifications/PushDeliveryTest.php` | A push record never claims more than happened; dead tokens are revoked |
 | `tests/Feature/Sync/SyncEngineTest.php` | Where the checkpoint lands, how far back the next window reaches, what a failure leaves behind |
 | `tests/Feature/Access/HardeningTest.php` | Security headers, sign-in rate limiting, the audit trail's immutability |
 | `tests/Feature/OpenApiDocumentTest.php` | The committed document matches the live route table |
@@ -120,11 +125,11 @@ The prompt is hidden, so the password does not reach the shell history.
 
 | Gap | Where | Note |
 |---|---|---|
-| No push notification transport | `mobile/` | `POST /auth/devices` exists and `registerDevice` calls it, but no messaging SDK is wired in — that needs the owner's Firebase project and APNs key |
+| No messaging SDK in the app | `mobile/` | The backend transport, the endpoint and `registerDevice` all exist. What is missing is the Firebase SDK in the Flutter app, which needs the owner's Firebase project and APNs key. See `docs/NOTIFICATIONS.md` §5 |
+| FCM has never sent a real message | `backend/app/Domain/Notifications/Push/FcmPushTransport.php` | Written to Google's published HTTP v1 specification; no Firebase project exists to confirm it against. The default driver sends nothing and records `no_transport` rather than a false `sent` |
 | No API version check from the mobile app | `mobile/lib/core/api_client.dart` | A backend change that alters a response shape would fail silently in an older build. Worth adding before the first release that changes one |
 | Export downloads are held in memory on the phone | `mobile/` | Fine for a 2 MB spreadsheet, wrong for a 200 MB one. The web dashboard streams properly |
 | No end-to-end browser test | `backend/` | The screens were verified by rendering them against captured API payloads and reading the result, not by an automated suite |
-| The `cursor_odoo_id` column is unused | `sync_checkpoints` | Paging is by offset within a `write_date` window; the column is dead and the next migration should drop it |
 | CI runs tests but builds no artefact | `.github/workflows/` | Deliberate: there is nothing to publish until there is a server |
 
 ### Not planned

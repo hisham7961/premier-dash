@@ -161,14 +161,51 @@ not a fallback.
 
 ---
 
-## 9. Reporting a problem
+## 9. Alerts and push
+
+An alert is a read of data the recipient is already entitled to see, delivered without them
+asking. That makes the delivery path an authorisation surface, so:
+
+- **Every alert type names a permission.** The dispatcher resolves recipients by that
+  permission, then by company access (`canAccessCompany`), then by `is_active`. A user who
+  cannot open a company's revenue on the dashboard is never told about that company's large
+  order. Deactivating a user stops their alerts in the same pass.
+- **A rule can only narrow.** Per-user rules raise thresholds, mute types and set quiet hours.
+  There is no rule, and no setting, that widens who may receive a type.
+- **A push message carries no figures.** `PushMessage` holds a headline, the notification's
+  own id and the company id — never an amount, a customer, a product or a balance. The app
+  fetches the body over an authenticated request when the notification is opened, so a
+  notification sitting on a lock screen or in a push provider's logs discloses nothing beyond
+  "something happened".
+- **The Firebase service-account key is a secret like any other.** It is read from the path in
+  `FCM_SERVICE_ACCOUNT_PATH`, which must point outside version control
+  (`storage/app/private/` is git-ignored and is the suggested home), is never copied into
+  `config:cache`, a log line, an API response or a fixture, and only the short-lived OAuth
+  access token derived from it is cached. The default push driver is `null`: a deployment
+  that has not been given a key sends nothing rather than failing open to some other channel.
+- **A dead token is revoked, not retried.** `UNREGISTERED`, `INVALID_ARGUMENT` and
+  `SENDER_ID_MISMATCH` cause the device row to be revoked immediately, so a reassigned or
+  reinstalled device stops receiving another person's alerts.
+- **Delivery is recorded as it happened.** `push_result` says `no_transport`, `no_devices`,
+  `sent:N`, `dead_tokens` or `failed`. Nothing in the system reports a push as sent that was
+  not handed to a transport, and the FCM transport has never executed a real send — see
+  `docs/NOTIFICATIONS.md`.
+- **A withheld filter is stated, not hidden.** If a user's minimum-amount rule cannot be
+  applied because no exchange rate exists for that currency and day, the alert is still
+  raised and carries `threshold_applied: false` with the reason, shown on both clients. The
+  alternative — dropping it silently — would mean a filter the owner set quietly deciding
+  they should not hear about a payment.
+
+---
+
+## 10. Reporting a problem
 
 This is a private system with one owner. There is no bug bounty and no external disclosure
 process. If you have been given access and you find something, tell the owner directly.
 
 ---
 
-## 10. Hardening checklist for the server
+## 11. Hardening checklist for the server
 
 - [ ] `APP_DEBUG=false`, `APP_ENV=production`
 - [ ] `APP_KEY` generated on the server, not copied from anywhere
