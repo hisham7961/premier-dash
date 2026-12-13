@@ -64,7 +64,7 @@ final class ReportDefinition
                 'name_ar' => 'الملخص المالي',
                 'permission' => Permissions::FINANCE_VIEW,
                 'sensitive_permission' => Permissions::FINANCE_VIEW_PROFIT,
-                'description' => 'The dashboard figures for a period, with each one\'s basis stated.',
+                'description' => 'The dashboard\'s finance figures for a period, including the ones that are unavailable and the reason each is.',
             ],
         ];
     }

@@ -1,0 +1,103 @@
+/// Reports a person may run, and the files those runs produced.
+///
+/// The catalogue is whatever the server says this role may export — it is not a fixed list
+/// in the app, because the figures inside a report sit behind their own permissions and the
+/// server is the only thing that knows which of them this reader holds.
+library;
+
+class ReportKind {
+  const ReportKind({
+    required this.key,
+    required this.name,
+    required this.nameAr,
+    required this.formats,
+    this.description,
+    this.includesSensitiveColumns,
+  });
+
+  final String key;
+  final String name;
+  final String nameAr;
+  final List<String> formats;
+  final String? description;
+
+  /// Whether this run will contain the report's sensitive columns, or null when the report
+  /// has none to withhold. A false here is why a column is missing from the file, so it is
+  /// worth saying on the screen rather than leaving a reader to wonder.
+  final bool? includesSensitiveColumns;
+
+  String title(bool arabic) => arabic && nameAr.isNotEmpty ? nameAr : name;
+
+  factory ReportKind.from(Map<String, dynamic> map) => ReportKind(
+    key: '${map['key']}',
+    name: '${map['name'] ?? map['key']}',
+    nameAr: '${map['name_ar'] ?? ''}',
+    formats: ((map['formats'] as List?) ?? const ['csv']).map((f) => '$f').toList(),
+    description: map['description'] as String?,
+    includesSensitiveColumns: map['includes_sensitive_columns'] as bool?,
+  );
+}
+
+/// One run of a report: what it was, how it went, and whether the file is still there.
+class ExportRecord {
+  const ExportRecord({
+    required this.id,
+    required this.report,
+    required this.format,
+    required this.status,
+    this.rowCount,
+    this.fileSize,
+    this.error,
+    this.expiresAt,
+    this.createdAt,
+    this.downloadToken,
+  });
+
+  final int id;
+  final String report;
+  final String format;
+  final String status;
+  final int? rowCount;
+  final int? fileSize;
+  final String? error;
+  final DateTime? expiresAt;
+  final DateTime? createdAt;
+
+  /// The token out of the server's download URL, not the URL itself.
+  ///
+  /// The app rebuilds the request against the server it was configured with. A URL is
+  /// rebuilt rather than followed so that a bearer token is never sent to a host this app
+  /// was not pointed at — the server composes that URL from its own APP_URL, which is a
+  /// setting, and a setting is a thing that can be wrong.
+  final String? downloadToken;
+
+  bool get isRunning => status == 'queued' || status == 'running';
+  bool get hasFailed => status == 'failed';
+  bool get hasExpired => expiresAt != null && expiresAt!.isBefore(DateTime.now().toUtc());
+  bool get isDownloadable => status == 'completed' && downloadToken != null && !hasExpired;
+
+  /// What the file should be called once it is on the handset.
+  String get filename => '$report-${createdAt?.toIso8601String().split('T').first ?? id}.$format';
+
+  factory ExportRecord.from(Map<String, dynamic> map) => ExportRecord(
+    id: map['id'] as int,
+    report: '${map['report'] ?? ''}',
+    format: '${map['format'] ?? 'csv'}',
+    status: '${map['status'] ?? 'queued'}',
+    rowCount: map['row_count'] as int?,
+    fileSize: map['file_size'] as int?,
+    error: map['error'] as String?,
+    expiresAt: _utc(map['expires_at'] as String?),
+    createdAt: _utc(map['created_at'] as String?),
+    downloadToken: tokenOf(map['download_url'] as String?),
+  );
+
+  /// The last path segment of the download URL, which is the token.
+  static String? tokenOf(String? url) {
+    if (url == null || url.isEmpty) return null;
+    final segments = Uri.tryParse(url)?.pathSegments.where((s) => s.isNotEmpty).toList();
+    return segments == null || segments.isEmpty ? null : segments.last;
+  }
+
+  static DateTime? _utc(String? iso) => iso == null ? null : DateTime.tryParse(iso)?.toUtc();
+}

@@ -63,6 +63,26 @@ lib/
 - **Builds** — the Android and iOS binaries have not been built here: this container has
   neither the Android SDK nor macOS. `flutter analyze` is clean and `flutter test` passes.
 
+## Reports
+
+The Reports screen runs the same six reports the web dashboard runs, in CSV, XLSX and PDF,
+over the period the filter sheet is showing. The phone does not render a report itself: the
+figures in an exported PDF have to be the figures on the dashboard, and the only way to be
+sure of that is for one engine to produce both.
+
+- The file is **streamed to disk**, never held in memory — `ApiClient.openDownload` hands
+  back `Stream<List<int>>` and `Downloads.fetch` writes it to a sink a chunk at a time. An
+  export of a year of invoices is tens of megabytes, and a phone is free to be killed for
+  holding one whole.
+- A download link **expires**, and an expired row says so instead of failing when tapped.
+  The server keeps the record of a run after the file is gone, so the history stays honest.
+- The bearer token travels in a header and never in a URL, and the app rebuilds the download
+  request against the server it was configured with rather than following the absolute URL
+  the response carries.
+- Finished files live under `exports/` in the app's documents directory and are **deleted on
+  sign-out**: a download is a snapshot of figures someone was entitled to at the time.
+- The handset's own share sheet takes it from there (`share_plus`), anchored for iPadOS.
+
 ## Push notifications
 
 The backend takes a device registration at `POST /auth/devices` with a push token, and

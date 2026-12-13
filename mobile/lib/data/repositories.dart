@@ -7,6 +7,7 @@
 library;
 
 import '../core/api_client.dart';
+import '../models/exports.dart';
 import '../models/records.dart';
 
 class AuthRepository {
@@ -156,6 +157,62 @@ class RecordsRepository {
 
   Future<Map<String, dynamic>> product(int id) async =>
       (await _api.get('/products/$id'))['data'] as Map<String, dynamic>? ?? const {};
+}
+
+/// What the reports screen reads in one call: the catalogue, the history, the retention.
+typedef ExportCatalogue = ({
+  List<ReportKind> reports,
+  List<ExportRecord> recent,
+  int retentionHours,
+});
+
+/// Reports: what may be run, running one, and the history of runs.
+///
+/// The file itself is not fetched here — [Downloads] does that, streaming it to disk. This
+/// repository deals only in the records.
+class ExportsRepository {
+  ExportsRepository(this._api);
+
+  final ApiClient _api;
+
+  /// The catalogue this role may export, plus that person's recent runs.
+  Future<ExportCatalogue> catalogue() async {
+    final body = await _api.get('/exports');
+    final data = (body['data'] as Map?)?.cast<String, dynamic>() ?? const {};
+    final meta = (body['meta'] as Map?)?.cast<String, dynamic>() ?? const {};
+
+    return (
+      reports: ((data['reports'] as List?) ?? const [])
+          .whereType<Map>()
+          .map((r) => ReportKind.from(r.cast<String, dynamic>()))
+          .toList(),
+      recent: ((data['recent'] as List?) ?? const [])
+          .whereType<Map>()
+          .map((r) => ExportRecord.from(r.cast<String, dynamic>()))
+          .toList(),
+      retentionHours: meta['retention_hours'] as int? ?? 48,
+    );
+  }
+
+  /// Runs a report. The server answers with the record, which may already be complete or
+  /// still queued; the screen polls the history rather than assuming either.
+  Future<ExportRecord> run({
+    required String report,
+    required String format,
+    String? from,
+    String? to,
+    String? currency,
+  }) async {
+    final body = await _api.post(
+      '/exports',
+      body: {'report': report, 'format': format, 'from': ?from, 'to': ?to, 'currency': ?currency},
+    );
+
+    return ExportRecord.from((body['data'] as Map).cast<String, dynamic>());
+  }
+
+  /// Where a finished export's bytes are, as a path for [Downloads].
+  static String downloadPath(ExportRecord export) => '/exports/download/${export.downloadToken}';
 }
 
 class NotificationsRepository {

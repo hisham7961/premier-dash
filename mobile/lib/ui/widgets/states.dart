@@ -70,6 +70,10 @@ class AsyncViewState<T> extends State<AsyncView<T>> {
     refresh();
   }
 
+  /// What is on screen now, if anything. A screen that waits for a queued job to finish has
+  /// to be able to ask whether it has.
+  T? get value => _result.hasValue ? _result.value as T : null;
+
   Future<void> refresh() async {
     setState(() => _result = _result.loading());
     try {

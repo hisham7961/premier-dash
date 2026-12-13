@@ -307,7 +307,7 @@ final class ReportData
             'headers' => ['Figure', 'State', 'Value', 'Currency', 'If unavailable, why'],
             'rows' => (function () use ($payload): Generator {
                 foreach ($this->flatten($payload['data'] ?? $payload) as $label => $metric) {
-                    if (! is_array($metric) || ! array_key_exists('state', $metric)) {
+                    if (! self::isMetric($metric)) {
                         continue;
                     }
 
@@ -336,9 +336,18 @@ final class ReportData
                 continue;
             }
 
+            // The freshness block lives under `meta` and carries a `state` of its own, from a
+            // different vocabulary: 'stale' is not one of a metric's states. Without this it
+            // was flattened like a figure and exported as a row named "meta / freshness" with
+            // state "stale" and no value, which is not a financial figure and reads as though
+            // the platform had invented a fourth metric state.
+            if ($prefix === '' && $key === 'meta') {
+                continue;
+            }
+
             $label = $prefix === '' ? (string) $key : $prefix.' / '.$key;
 
-            if (array_key_exists('state', $value)) {
+            if (self::isMetric($value)) {
                 $flat[$label] = $value;
 
                 continue;
@@ -348,5 +357,18 @@ final class ReportData
         }
 
         return $flat;
+    }
+
+    /**
+     * A metric envelope, as Metric::jsonSerialize writes one: a state and a value, the value
+     * being null when there is none. A `state` alone is not enough — other blocks have one.
+     *
+     * @param  mixed  $value
+     */
+    private static function isMetric($value): bool
+    {
+        return is_array($value)
+            && array_key_exists('state', $value)
+            && array_key_exists('value', $value);
     }
 }

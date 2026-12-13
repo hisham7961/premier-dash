@@ -48,6 +48,21 @@ class ApiException implements Exception {
   String toString() => 'ApiException($status $code): $message';
 }
 
+/// An open download: where the bytes are coming from, and what the server called them.
+class DownloadHandle {
+  const DownloadHandle({required this.bytes, this.contentType, this.filename, this.length});
+
+  final Stream<List<int>> bytes;
+  final String? contentType;
+
+  /// The name the server put in Content-Disposition, when it put one there.
+  final String? filename;
+
+  /// Content-Length, when the server sent one. Null is normal for a streamed response and
+  /// means the progress is unknown, not that the file is empty.
+  final int? length;
+}
+
 typedef Unauthenticated = void Function();
 typedef ContractMismatch = void Function(ApiException error);
 
@@ -92,19 +107,54 @@ class ApiClient {
   Future<Map<String, dynamic>> delete(String path, {Map<String, dynamic>? body}) =>
       _send('DELETE', path, body: body);
 
-  /// For a file download: the bytes and the content type, with the token attached. The
-  /// token is never put in a URL, so a share sheet cannot carry it out of the app.
-  Future<({List<int> bytes, String? contentType, String? filename})> download(String path) async {
-    final response = await _raw('GET', path);
-    if (response.statusCode >= 400) throw _failure(response);
-    final disposition = response.headers['content-disposition'];
+  /// Opens a file download: the bytes as a stream, with the token attached.
+  ///
+  /// A stream, not a `List<int>`. An export of a year of invoices is a workbook of tens of
+  /// megabytes, and holding one whole in memory on a phone that is also holding a map, a
+  /// camera roll and a browser is how an app gets killed by the operating system halfway
+  /// through a download. The caller writes the chunks to disk as they arrive.
+  ///
+  /// The token goes in a header and never in the URL, so nothing that leaves the app through
+  /// a share sheet can carry it.
+  Future<DownloadHandle> openDownload(String path) async {
+    final uri = Uri.parse('$baseUrl$path');
+    final token = await readToken();
+
+    final request = http.Request('GET', uri)
+      ..headers['Accept'] = '*/*'
+      ..headers['X-Requested-With'] = 'PremierDashboard'
+      ..headers[contractHeader] = '${Env.contract}';
+    if (token != null && token.isNotEmpty) request.headers['Authorization'] = 'Bearer $token';
+
+    final http.StreamedResponse streamed;
+    try {
+      streamed = await _http.send(request).timeout(_timeout);
+    } on TimeoutException {
+      throw ApiException(status: 0, code: 'timeout', message: 'timeout');
+    } catch (_) {
+      throw ApiException(status: 0, code: 'network', message: 'network');
+    }
+
+    // A refusal is small and is JSON, so it is read in full to get the reason out of it: an
+    // expired link answers 410 with `expired`, and the screen says so rather than "failed".
+    if (streamed.statusCode >= 400) {
+      final response = await http.Response.fromStream(streamed);
+      final failure = _failure(response);
+      if (response.statusCode == 401) onUnauthenticated?.call();
+      if (failure.isContractMismatch) onContractMismatch?.call(failure);
+      throw failure;
+    }
+
+    final disposition = streamed.headers['content-disposition'];
     final match = disposition == null
         ? null
         : RegExp('filename="?([^";]+)"?').firstMatch(disposition);
-    return (
-      bytes: response.bodyBytes,
-      contentType: response.headers['content-type'],
+
+    return DownloadHandle(
+      bytes: streamed.stream,
+      contentType: streamed.headers['content-type'],
       filename: match?.group(1),
+      length: streamed.contentLength,
     );
   }
 

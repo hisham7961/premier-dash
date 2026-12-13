@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace Tests\Feature\Reporting;
 
 use App\Domain\Access\Permissions;
+use App\Domain\Reporting\ReportDefinition;
 use App\Models\Product;
 use App\Models\ReportExport;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Routing\Middleware\ThrottleRequests;
 use Illuminate\Support\Facades\Storage;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
@@ -186,6 +188,149 @@ final class ExportTest extends TestCase
         self::assertContains('products', $keys);
         self::assertNotContains('receivables_ageing', $keys);
         self::assertFalse($response->json('data.reports.0.includes_sensitive_columns'));
+    }
+
+    #[Test]
+    public function the_financial_summary_holds_figures_and_nothing_that_is_not_one(): void
+    {
+        $user = $this->userWith(
+            [Permissions::REPORTS_EXPORT, Permissions::FINANCE_VIEW],
+            [$this->companyId],
+        );
+
+        $response = $this->actingAs($user)->postJson('/api/v1/exports', [
+            'report' => 'financial_summary',
+            'format' => 'csv',
+            'from' => '2026-06-01',
+            'to' => '2026-06-30',
+        ]);
+
+        $response->assertCreated();
+
+        $contents = $this->contentsOf($response->json('data.id'));
+
+        // The freshness block sits under `meta` and carries a `state` of its own — 'stale',
+        // from a vocabulary that has nothing to do with a metric's ok / estimated /
+        // unavailable. It was being flattened as though it were a figure, so every financial
+        // summary carried a row called "meta / freshness" with no value, and PHP warned about
+        // the missing key on the way past. A report of figures holds figures.
+        self::assertStringNotContainsString('freshness', $contents);
+        self::assertStringNotContainsString('stale', $contents);
+        self::assertStringContainsString('revenue / net_invoiced_sales', $contents);
+        self::assertStringContainsString('working_capital / receivables', $contents);
+    }
+
+    #[Test]
+    public function every_report_can_be_produced_in_every_format(): void
+    {
+        // The catalogue promises three formats for six reports. A format that throws for one
+        // of them is a download button that does nothing, which is only ever discovered by
+        // the person who needed the file.
+        $user = $this->userWith(
+            [
+                Permissions::REPORTS_EXPORT,
+                Permissions::SALES_VIEW,
+                Permissions::FINANCE_VIEW,
+                Permissions::FINANCE_VIEW_RECEIVABLES,
+                Permissions::INVENTORY_VIEW,
+                Permissions::PRODUCTS_VIEW,
+            ],
+            [$this->companyId],
+        );
+
+        // Six reports in three formats is eighteen requests, and the endpoint allows six a
+        // minute. The limiter is the subject of its own test below; here it is in the way.
+        $this->withoutMiddleware(ThrottleRequests::class);
+
+        foreach (ReportDefinition::keys() as $report) {
+            foreach (ReportDefinition::formats() as $format) {
+                $this->app['auth']->forgetGuards();
+
+                $response = $this->actingAs($user)->postJson('/api/v1/exports', [
+                    'report' => $report,
+                    'format' => $format,
+                    'from' => '2026-06-01',
+                    'to' => '2026-06-30',
+                ]);
+
+                $response->assertCreated();
+
+                $export = ReportExport::query()->findOrFail($response->json('data.id'));
+
+                self::assertSame('completed', $export->status, "{$report}.{$format}: {$export->error}");
+                self::assertNotNull($export->file_path, "{$report}.{$format} wrote no file");
+                self::assertGreaterThan(0, (int) $export->file_size, "{$report}.{$format} is empty");
+
+                $bytes = Storage::disk('local')->get($export->file_path);
+
+                // Each format by its own signature, so a writer that quietly produced CSV
+                // under an .xlsx name would be caught.
+                match ($format) {
+                    'csv' => self::assertStringStartsWith("\u{FEFF}", $bytes, 'CSV needs its BOM for Excel to read Arabic'),
+                    'xlsx' => self::assertStringStartsWith('PK', $bytes, "{$report}.xlsx is not a workbook"),
+                    'pdf' => self::assertStringStartsWith('%PDF', $bytes, "{$report}.pdf is not a PDF"),
+                    default => self::fail("unknown format {$format}"),
+                };
+            }
+        }
+    }
+
+    #[Test]
+    public function running_reports_in_a_burst_is_rate_limited(): void
+    {
+        // An export is the most expensive thing a reader can ask for: it walks a year of
+        // documents and writes a file. Six a minute is deliberate, and the seventh waits.
+        $user = $this->userWith(
+            [Permissions::REPORTS_EXPORT, Permissions::PRODUCTS_VIEW],
+            [$this->companyId],
+        );
+
+        for ($i = 1; $i <= 6; $i++) {
+            $this->app['auth']->forgetGuards();
+            $this->actingAs($user)
+                ->postJson('/api/v1/exports', ['report' => 'products', 'format' => 'csv'])
+                ->assertCreated();
+        }
+
+        $this->app['auth']->forgetGuards();
+        $this->actingAs($user)
+            ->postJson('/api/v1/exports', ['report' => 'products', 'format' => 'csv'])
+            ->assertStatus(429);
+    }
+
+    #[Test]
+    public function the_catalogue_is_shaped_the_way_the_apps_read_it(): void
+    {
+        // The Flutter client reads data.reports[], data.recent[] and meta.retention_hours,
+        // and takes the download token out of the last path segment of download_url. Renaming
+        // any of those is a silent empty screen on a phone that has already shipped, so the
+        // shape is asserted rather than assumed.
+        $user = $this->userWith(
+            [Permissions::REPORTS_EXPORT, Permissions::PRODUCTS_VIEW],
+            [$this->companyId],
+        );
+
+        $this->actingAs($user)
+            ->postJson('/api/v1/exports', ['report' => 'products', 'format' => 'csv'])
+            ->assertCreated();
+
+        $this->app['auth']->forgetGuards();
+
+        $response = $this->actingAs($user)->getJson('/api/v1/exports');
+
+        $response->assertOk();
+        $response->assertJsonStructure([
+            'data' => [
+                'reports' => [['key', 'name', 'name_ar', 'description', 'formats', 'includes_sensitive_columns']],
+                'recent' => [['id', 'report', 'format', 'status', 'row_count', 'file_size', 'expires_at', 'created_at', 'download_url']],
+            ],
+            'meta' => ['retention_hours', 'max_rows'],
+        ]);
+
+        $url = (string) $response->json('data.recent.0.download_url');
+        $token = ReportExport::query()->latest('id')->firstOrFail()->download_token;
+
+        self::assertSame($token, basename(parse_url($url, PHP_URL_PATH) ?: ''));
     }
 
     private function contentsOf(int $exportId): string

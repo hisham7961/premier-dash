@@ -12,6 +12,7 @@ import '../../state/app_state.dart';
 import 'analytics_screens.dart';
 import 'customers_screen.dart';
 import 'dashboard_screen.dart';
+import 'exports_screen.dart';
 import 'list_screens.dart';
 import 'notifications_screen.dart';
 import 'purchase_orders_screen.dart';
@@ -97,6 +98,12 @@ class _ShellScreenState extends State<ShellScreen> {
                     'nav.products',
                     'products.view',
                     () => ProductsScreen(auth: widget.auth),
+                  ),
+                  (
+                    Icons.summarize_outlined,
+                    'nav.exports',
+                    'reports.export',
+                    () => ExportsScreen(auth: widget.auth, filters: widget.filters),
                   ),
                   (
                     Icons.notifications_none_rounded,

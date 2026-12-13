@@ -13,6 +13,7 @@ import '../core/api_client.dart';
 import '../core/formats.dart';
 import '../core/env.dart';
 import '../core/secure_store.dart';
+import '../data/downloads.dart';
 import '../data/repositories.dart';
 import '../models/records.dart';
 
@@ -57,6 +58,8 @@ class AuthController extends ChangeNotifier {
   AnalyticsRepository get analytics => AnalyticsRepository(api);
   RecordsRepository get records => RecordsRepository(api);
   NotificationsRepository get notifications => NotificationsRepository(api);
+  ExportsRepository get exports => ExportsRepository(api);
+  Downloads get downloads => Downloads(api);
 
   String? get twoFactorChallenge => _twoFactorChallenge;
 
@@ -254,6 +257,16 @@ class AuthController extends ChangeNotifier {
       everywhere ? await auth.signOutEverywhere() : await auth.signOut();
     } on ApiException {
       // A token the server has already dropped still has to go from this device.
+    }
+    // Exports already on the handset go with the session. A downloaded file is a snapshot
+    // of figures this person was entitled to at the time, and the next person holding the
+    // phone may not be entitled to any of it.
+    try {
+      await downloads.clear();
+    } on Exception {
+      // Nothing was downloaded, or the directory is already gone.
+    } on StateError {
+      // No server configured: there is nothing to have downloaded.
     }
     await _store.clearAll();
     user = null;

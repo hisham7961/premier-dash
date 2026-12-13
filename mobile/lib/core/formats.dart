@@ -62,6 +62,18 @@ class Formats {
     return ('day', seconds ~/ 86400);
   }
 
+  /// A file size a person can read: KB and MB, never bytes past a kilobyte.
+  ///
+  /// The digits go through the same formatter as every other count in the app, so a file
+  /// size and a row count are always written the same way. The unit stays Latin — KB and MB
+  /// are what these units are called in both languages here.
+  String fileSize(int? bytes) {
+    if (bytes == null) return '—';
+    if (bytes < 1024) return '${count(bytes)} B';
+    if (bytes < 1024 * 1024) return '${count((bytes / 1024).round())} KB';
+    return '${NumberFormat('#,##0.0', locale).format(bytes / (1024 * 1024))} MB';
+  }
+
   /// ISO date for an API query, taken in the business timezone.
   static String apiDate(DateTime moment) {
     final local = toBusiness(moment);
