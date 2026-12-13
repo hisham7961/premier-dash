@@ -115,12 +115,17 @@ final class ApiContractTest extends TestCase
     {
         // A proxy that rewrites or truncates a header should not lock the owner out of their
         // own dashboard. The check exists to catch drift, not to be a second authorisation.
+        //
+        // `99999999` used to be in this list, and it should never have been: it parses as a
+        // number, so it is a claim about a build and is now answered with 409 rather than
+        // waved through. ContractHeaderSpellingTest holds the full matrix of spellings and
+        // which side of the line each one falls on.
         config()->set('premier.api.contract', 4);
         config()->set('premier.api.oldest_supported_client', 4);
 
         $user = $this->userWith([Permissions::DASHBOARD_VIEW], [$this->companyId]);
 
-        foreach (['', 'latest', '3.1', '-2', '0', '99999999'] as $raw) {
+        foreach (['', 'latest', '3.1', '-2', '0'] as $raw) {
             $this->actingAs($user)
                 ->withHeader(ApiContract::HEADER, $raw)
                 ->getJson('/api/v1/dashboard')

@@ -28,17 +28,22 @@ ApiClient _clientFor(
   );
 }
 
-http.Response _json(Map<String, Object?> body, int status) => http.Response(
+http.Response _json(Map<String, Object?> body, int status, {int contract = 7}) => http.Response(
   jsonEncode(body),
   status,
-  headers: {'content-type': 'application/json', 'x-premier-contract': '7'},
+  headers: {'content-type': 'application/json', 'x-premier-contract': '$contract'},
 );
+
+/// An answer from a server this build agrees with, so the compatibility check passes and the
+/// test is about whatever else it is about.
+http.Response _agreeing(Map<String, Object?> body, int status) =>
+    _json(body, status, contract: Env.contract);
 
 void main() {
   group('API contract', () {
     test('every request says which contract this build was compiled against', () async {
       final seen = <http.Request>[];
-      final client = _clientFor((_) => _json({'data': {}}, 200), seen: seen);
+      final client = _clientFor((_) => _agreeing({'data': {}}, 200), seen: seen);
 
       await client.get('/dashboard');
 
@@ -46,11 +51,43 @@ void main() {
     });
 
     test('the contract the server reports is remembered for the settings screen', () async {
-      final client = _clientFor((_) => _json({'data': {}}, 200));
+      final client = _clientFor((_) => _agreeing({'data': {}}, 200));
 
       expect(client.serverContract, isNull);
       await client.get('/dashboard');
+      expect(client.serverContract, Env.contract);
+    });
+
+    test('a disagreeing contract is remembered even though the call is refused', () async {
+      // Settings shows both numbers side by side, and that screen is most worth reading
+      // precisely when they differ — so the value has to survive the refusal.
+      final client = _clientFor((_) => _json({'data': {}}, 200, contract: 7));
+
+      await expectLater(client.get('/dashboard'), throwsA(isA<ApiException>()));
+
       expect(client.serverContract, 7);
+    });
+
+    test('a server answering 200 on a contract this build does not know is refused', () async {
+      // The server answers 200 whenever it cannot read the request's contract header, which a
+      // proxy that folds or strips headers makes routine. Without a check of its own the app
+      // would draw figures shaped for a server it does not understand.
+      ApiException? reported;
+      final client = _clientFor(
+        (_) => _json({'data': {}}, 200, contract: Env.contract + 3),
+        onMismatch: (error) => reported = error,
+      );
+
+      await expectLater(
+        client.get('/dashboard'),
+        throwsA(
+          isA<ApiException>()
+              .having((e) => e.appIsTooOld, 'appIsTooOld', isTrue)
+              .having((e) => e.serverContract, 'serverContract', Env.contract + 3),
+        ),
+      );
+
+      expect(reported?.code, 'client_outdated');
     });
 
     test('a 426 reads as "this app is too old", not as a generic failure', () async {

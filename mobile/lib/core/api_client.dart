@@ -124,6 +124,18 @@ class ApiClient {
       }
       throw failure;
     }
+
+    // The server checks the contract too, but it can only check a header it can read, and a
+    // proxy on the way is free to fold, strip or mangle one. When that happens the server
+    // treats the request as coming from something that sends no header at all and answers in
+    // full — so an outdated build would be handed figures shaped for a server it does not
+    // understand. Every answer states the contract it was built to, so this build compares
+    // that against its own and refuses on its own account.
+    final mismatch = _contractMismatch(response);
+    if (mismatch != null) {
+      onContractMismatch?.call(mismatch);
+      throw mismatch;
+    }
     if (response.statusCode == 401) {
       onUnauthenticated?.call();
       throw _failure(response);
@@ -181,6 +193,29 @@ class ApiClient {
       }
     });
     return out;
+  }
+
+  /// A disagreement this build can see for itself, from the contract on the answer.
+  ///
+  /// Only a difference is reported, in either direction: this build does not know which
+  /// contracts the server still supports, so it cannot tell "old but supported" from "too
+  /// old", and it must not refuse a server that is perfectly happy to serve it. The server's
+  /// own 426 and 409 remain the authority; this is what is left when they never arrive.
+  ApiException? _contractMismatch(http.Response response) {
+    final reported = int.tryParse(response.headers[contractHeader.toLowerCase()] ?? '');
+
+    if (reported == null || reported == Env.contract) return null;
+
+    final appIsOlder = Env.contract < reported;
+
+    return ApiException(
+      status: appIsOlder ? 426 : 409,
+      code: appIsOlder ? 'client_outdated' : 'server_outdated',
+      message: appIsOlder
+          ? 'This version of the app is too old for this server. Please update it.'
+          : 'This server is older than the app. The server needs updating.',
+      serverContract: reported,
+    );
   }
 
   ApiException _failure(http.Response response) {
