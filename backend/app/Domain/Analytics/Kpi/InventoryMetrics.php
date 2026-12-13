@@ -82,6 +82,12 @@ class InventoryMetrics
      *
      * Always `estimated`, never `ok`: the cost used is today's, not the cost at which each
      * unit was actually bought, and the UI badges it accordingly.
+     *
+     * The cost comes from `product_company_costs` where there is one, because `standard_price`
+     * is company-dependent in Odoo: the same product costs different amounts in each company,
+     * and the stock being valued here belongs to one of them. `products.standard_price` is the
+     * fallback, which is the right answer for a single-company deployment and the only answer
+     * available before the per-company pass has run.
      */
     public function estimatedStockValue(MetricContext $context): Metric
     {
@@ -89,10 +95,16 @@ class InventoryMetrics
             return $guard;
         }
 
+        $cost = 'COALESCE(product_company_costs.standard_price, products.standard_price)';
+
         $rows = $this->onHandQuery($context)
             ->join('products', 'products.id', '=', 'inventory_balances.product_id')
-            ->whereNotNull('products.standard_price')
-            ->selectRaw('products.currency_code as agg_currency, CURRENT_DATE as agg_date, inventory_balances.company_id as agg_company, SUM(inventory_balances.quantity * products.standard_price) as agg_amount, COUNT(*) as agg_count')
+            ->leftJoin('product_company_costs', function ($join): void {
+                $join->on('product_company_costs.product_id', '=', 'inventory_balances.product_id')
+                    ->on('product_company_costs.company_id', '=', 'inventory_balances.company_id');
+            })
+            ->whereRaw("{$cost} IS NOT NULL")
+            ->selectRaw("products.currency_code as agg_currency, CURRENT_DATE as agg_date, inventory_balances.company_id as agg_company, SUM(inventory_balances.quantity * {$cost}) as agg_amount, COUNT(*) as agg_count")
             ->groupBy('agg_currency', 'agg_company')
             ->get();
 

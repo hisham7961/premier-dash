@@ -26,11 +26,24 @@ final class ModelRegistry
      *     order: string,
      *     tier: string,
      *     company_field: ?string,
+     *     company_dependent?: list<string>,
      * }>
      */
     public static function all(): array
     {
         return [
+            // Not mirrored: read once by the version probe, and registered here because the
+            // transport refuses any model this list does not name. Its ACL in Odoo is
+            // restricted to the system group, so a correctly-minimal integration user will
+            // be refused — which is handled, and means the connection test reports the
+            // version as unknown rather than failing.
+            'ir.module.module' => [
+                'required' => ['id', 'name'],
+                'optional' => ['latest_version', 'state'],
+                'order' => 'id asc',
+                'tier' => 'probe',
+                'company_field' => null,
+            ],
             'res.company' => [
                 'required' => ['id', 'name', 'currency_id'],
                 'optional' => ['logo', 'country_id', 'parent_id', 'vat', 'email', 'phone', 'sequence', 'active', 'write_date'],
@@ -83,6 +96,10 @@ final class ModelRegistry
                 'order' => 'write_date asc, id asc',
                 'tier' => 'master',
                 'company_field' => 'company_id',
+                // Odoo answers a company-dependent field from allowed_company_ids[0], so
+                // reading these for several companies at once returns the FIRST company's
+                // value for all of them. The sync reads them again, once per company.
+                'company_dependent' => ['standard_price'],
             ],
             'product.template' => [
                 'required' => ['id', 'name'],
@@ -90,6 +107,7 @@ final class ModelRegistry
                 'order' => 'write_date asc, id asc',
                 'tier' => 'master',
                 'company_field' => 'company_id',
+                'company_dependent' => ['standard_price'],
             ],
             'sale.order' => [
                 'required' => ['id', 'name', 'company_id', 'partner_id', 'date_order', 'state', 'currency_id', 'amount_total'],
@@ -149,6 +167,11 @@ final class ModelRegistry
                     'currency_id', 'company_currency_id', 'amount_residual',
                     'amount_residual_currency', 'full_reconcile_id', 'matching_number',
                     'reconciled', 'account_type', 'display_type', 'write_date',
+                    // Document-line figures. The ledger half of this model does not use
+                    // them, but `invoice_items` is mapped from the same model and reads all
+                    // five: without them Odoo simply omits the keys and every mirrored
+                    // invoice line was written with a quantity and a price of zero.
+                    'quantity', 'price_unit', 'discount', 'price_subtotal', 'price_total',
                 ],
                 'order' => 'write_date asc, id asc',
                 'tier' => 'transaction',

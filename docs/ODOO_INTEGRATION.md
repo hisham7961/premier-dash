@@ -101,16 +101,27 @@ misconfiguration of the integration user, not a feature.
 
 ## 5. The sync engine
 
-`app/Domain/Sync/SyncRunner.php`. One run, one model, one company window.
+`app/Domain/Sync/SyncRunner.php`. One run, one model; one checkpoint per step, not per company.
 
-### The cursor is composite
+### The cursor is `write_date`, and offset paging inside it can lose a record
 
-`(write_date, odoo_id)`, not `write_date` alone.
+> **Known gap, not a design.** This section used to claim a composite `(write_date, odoo_id)`
+> cursor. There is no such cursor: `sync_checkpoints.cursor_odoo_id` was dropped in
+> `2026_12_13_150000_drop_dead_sync_cursor_column` because nothing had ever read it. The
+> checkpoint stores `cursor_write_date` and the pass walks a window by **offset**.
 
-Odoo `write_date` values collide to the second constantly — a batch import writes a hundred
-records in the same second. Paging on `write_date > last_seen` then either skips records or
-repeats them at every page boundary, depending on which way you round. Ordering and cursoring
-on both fields gives a stable total order.
+Why that matters: each JSON-2 call runs in its own transaction, so there is no consistency
+across the calls that make up one paged pass. A record updated mid-run has its `write_date`
+bumped to now, which under `write_date asc` moves it to the end of the window and shifts every
+later record down one index — so the record sitting exactly on the next page boundary is
+skipped. Because *its* own `write_date` was not touched, it also falls outside every future
+incremental window, and the only remedy is `--mode=initial --reset-mirror`.
+
+The overlapping window below mitigates records *written* during a run. It does not mitigate
+records *displaced* by them. The fix is keyset paging on the real composite key —
+`['|', ['write_date','>',$cursorDate], '&', ['write_date','=',$cursorDate], ['id','>',$cursorId]]`
+with `offset: 0` — and restoring the dropped column. Until that lands, this is the honest
+description of what the engine does.
 
 ### The window overlaps
 
@@ -154,6 +165,34 @@ Neither alone is sufficient. The context alone is not a boundary — it steers f
 not record access. The domain alone still reads company-dependent fields in whatever context
 Odoo defaults to.
 
+### A company-dependent field is read once per company
+
+Sending `allowed_company_ids = [A, B]` does not read the field "for both companies": Odoo
+resolves it from `allowed_company_ids[0]`, so every record comes back with **A's** value. For
+a long time company B's products were mirrored with company A's cost, and cost is the input to
+gross margin, so one of the two companies' margins was wrong with nothing on the screen to say
+so.
+
+A model's registry entry now declares which of its fields are company-dependent
+(`product.product` → `standard_price`). After the main pass, the runner reads those fields
+again, once per company, with `allowed_company_ids = [thatCompany]`, and writes them to
+`product_company_costs` — a separate table, because one mirror row cannot hold two costs.
+`InventoryMetrics::estimatedStockValue` prefers that per-company cost and falls back to
+`products.standard_price`, which is the right answer for a single-company deployment.
+
+The `context['company_id']` key the provider also sets is inert: `Environment.company` reads
+only `allowed_company_ids`. It is kept for older servers and should not be relied on.
+
+### The company domain follows the field the server actually has
+
+Odoo 18 made the chart of accounts shareable: `account.account.company_id` became a required
+many2many `company_ids`. A domain leaf naming a field the model no longer exposes raises a
+ValueError for the whole call, so the `accounts` step failed on first contact — and with it
+every profit-and-loss figure, which reads `internal_group` from the mirrored chart. The
+company field is now resolved from capability detection at request time, and a to-many field
+gets `['company_ids','in',[…]]` with no "shared is null" branch, because the field is
+required.
+
 Company ids are never hardcoded. They are read from `res.company` and stored, and everything
 downstream refers to the local `companies` row.
 
@@ -193,11 +232,19 @@ Switching between providers is one setting on the admin screen, and the response
 
 ## 9. Going live — the sequence
 
+0. **Confirm the Odoo Online subscription is on a Custom plan.** Odoo's own documentation is
+   explicit: *"Access to data via the external API is only available on Custom Odoo pricing
+   plans. Access to the external API is not available on One App Free or Standard plans."* On
+   a Standard plan no amount of code will work — every call is refused — and the symptom is
+   a 403 that looks exactly like a missing access right. This is the cheapest thing on the
+   list to check and the most expensive to debug blind.
 1. Create the read-only integration user in Odoo. **Not the owner's administrator account.**
 2. Generate an API key on that user.
 3. Install it through Admin → Odoo connection. It is encrypted with the app key on the way in.
-4. Run the connection test. Read the per-model capability table. Fix anything reported
-   writable, in Odoo.
+4. Run the connection test, then `php artisan odoo:verify-readonly`. Read the per-model
+   capability table. Fix anything reported writable, in Odoo. The verification asks Odoo
+   itself — `has_access`, falling back to `check_access` and then to the pre-18
+   `check_access_rights` — rather than trusting this application's own allowlists.
 5. Switch the provider from `mock` to `json2`.
 6. Run a full sync and watch Admin → Sync.
 7. Compare a handful of figures against Odoo's own reports before anyone relies on them.

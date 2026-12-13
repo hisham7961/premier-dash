@@ -31,6 +31,12 @@ final class MethodAllowlist
         'web_search_read',
         'web_read_group',
         'search_fetch',
+        // Odoo 18 replaced check_access_rights/check_access_rule with has_access,
+        // check_access and _filtered_access. All three names stay listed: has_access is
+        // what this codebase calls, check_access is the fallback, and check_access_rights
+        // is kept only so a pre-18 database still answers. None of them writes.
+        'has_access',
+        'check_access',
         'check_access_rights',
         'get_views',
         'has_group',

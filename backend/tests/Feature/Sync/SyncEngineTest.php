@@ -9,6 +9,8 @@ use App\Domain\Odoo\DTO\OdooPage;
 use App\Domain\Odoo\Exceptions\OdooPermissionException;
 use App\Domain\Sync\SyncRunner;
 use App\Models\Company;
+use App\Models\Product;
+use App\Models\ProductCompanyCost;
 use App\Models\SyncCheckpoint;
 use App\Models\SyncError;
 use Carbon\CarbonImmutable;
@@ -127,6 +129,45 @@ final class SyncEngineTest extends TestCase
         // there is no defined order inside a second, and offset paging across a page
         // boundary that lands in one skips and repeats records.
         $this->assertSame('write_date asc, id asc', $provider->options[0]['order'] ?? null);
+    }
+
+    #[Test]
+    public function a_company_dependent_field_is_read_in_one_company_at_a_time(): void
+    {
+        // Odoo answers a company-dependent field from allowed_company_ids[0]. Asking for both
+        // companies at once therefore returned the FIRST company's cost for the second
+        // company's products, and cost is the input to gross margin.
+        [$connection, $first, $second] = $this->seedCompanies();
+
+        $provider = new RecordingProvider(pages: [
+            // The main pass: both companies, one product.
+            [['id' => 7, 'name' => 'Insulin Glargine', 'standard_price' => '4.000']],
+            // Then one page per company for the dependent field, each followed by nothing.
+            [['id' => 7, 'standard_price' => '4.000']],
+            [['id' => 7, 'standard_price' => '9.500']],
+        ]);
+
+        (new SyncRunner($connection, $provider))->run('products', 'initial');
+
+        $companyScopes = array_map(
+            static fn (array $options): array => $options['company_ids'] ?? [],
+            $provider->options,
+        );
+
+        self::assertSame([$first->odoo_id, $second->odoo_id], $companyScopes[0], 'The main pass reads both.');
+        self::assertSame([$first->odoo_id], $companyScopes[1]);
+        self::assertSame([$second->odoo_id], $companyScopes[2]);
+
+        $product = Product::query()->withoutGlobalScopes()->where('odoo_id', 7)->sole();
+
+        self::assertSame('9.500000', (string) ProductCompanyCost::query()
+            ->where('product_id', $product->id)
+            ->where('company_id', $second->id)
+            ->value('standard_price'));
+        self::assertSame('4.000000', (string) ProductCompanyCost::query()
+            ->where('product_id', $product->id)
+            ->where('company_id', $first->id)
+            ->value('standard_price'));
     }
 
     #[Test]

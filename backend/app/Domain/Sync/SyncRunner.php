@@ -10,6 +10,7 @@ use App\Domain\Odoo\Exceptions\OdooPermissionException;
 use App\Domain\Odoo\ModelRegistry;
 use App\Domain\Odoo\Support\Redactor;
 use App\Domain\Sync\Mappers\Mapper;
+use App\Domain\Sync\Support\OdooValue;
 use App\Domain\Sync\Support\ReferenceResolver;
 use App\Models\Company;
 use App\Models\OdooCapability;
@@ -184,6 +185,133 @@ final class SyncRunner
                 break;
             }
         }
+
+        $this->syncCompanyDependentFields($model, $domain, $fields, $resolver, $companyIds, $pageSize);
+    }
+
+    /**
+     * Read the company-dependent fields again, once per company.
+     *
+     * Odoo resolves a company-dependent field — `standard_price` above all — from
+     * `allowed_company_ids[0]`, so the main pass above, which asks for every company at
+     * once, brings back the FIRST company's value for every record. Cost is the input to
+     * gross margin, so for a two-company estate one of the two margins was quietly wrong.
+     *
+     * This is a second, deliberately thin pass: ids and the dependent fields only, no
+     * mapper, written to `product_company_costs` rather than over the mirror row, because a
+     * single mirror row cannot hold two costs. It runs over the same window and domain as
+     * the main pass, so it costs one light call per company per page of changed records.
+     *
+     * @param  list<mixed>  $domain
+     * @param  list<string>  $fields  the fields the main pass asked for, already narrowed
+     *                                to what this deployment exposes
+     * @param  list<int>  $companyIds
+     */
+    private function syncCompanyDependentFields(
+        string $model,
+        array $domain,
+        array $fields,
+        ReferenceResolver $resolver,
+        array $companyIds,
+        int $pageSize,
+    ): void {
+        $dependent = ModelRegistry::get($model)['company_dependent'] ?? [];
+
+        // Only the fields this deployment actually exposes: a renamed or removed field must
+        // not fail the pass, the same rule the main projection follows.
+        $dependent = array_values(array_intersect($dependent, $fields));
+
+        if ($dependent === [] || count($companyIds) < 2 || $model !== 'product.product') {
+            // With one company in scope the main pass already read it in that company's
+            // context, so there is nothing to correct. `product.product` is the only model
+            // with somewhere to put a per-company value today; `product.template` declares
+            // its dependent field so the registry stays truthful, and is skipped here.
+            return;
+        }
+
+        $resolver->preload('companies', $companyIds);
+
+        foreach ($companyIds as $companyOdooId) {
+            $companyId = $resolver->resolve('companies', $companyOdooId);
+
+            if ($companyId === null) {
+                continue;
+            }
+
+            $offset = 0;
+
+            while (true) {
+                $page = $this->provider->searchRead(
+                    $model,
+                    $domain,
+                    ['id', ...$dependent],
+                    $offset,
+                    $pageSize,
+                    [
+                        'company_ids' => [$companyOdooId],
+                        'order' => 'id asc',
+                    ],
+                );
+
+                $this->apiCalls += $page->apiCalls;
+
+                if ($page->isEmpty()) {
+                    break;
+                }
+
+                $this->writeCompanyCosts($page->records, $resolver, $companyId);
+
+                $offset = $page->nextOffset();
+
+                if (! $page->hasMore()) {
+                    break;
+                }
+            }
+        }
+    }
+
+    /**
+     * @param  list<array<string, mixed>>  $records
+     */
+    private function writeCompanyCosts(array $records, ReferenceResolver $resolver, int $companyId): void
+    {
+        $resolver->preload('products', array_map(
+            static fn (array $record): ?int => isset($record['id']) ? (int) $record['id'] : null,
+            $records,
+        ));
+
+        $rows = [];
+        $now = CarbonImmutable::now();
+
+        foreach ($records as $record) {
+            $productId = $resolver->resolve('products', isset($record['id']) ? (int) $record['id'] : null);
+
+            if ($productId === null) {
+                // The product itself has not been mirrored yet. Skipped rather than guessed;
+                // the next pass picks it up once the main step has written it.
+                continue;
+            }
+
+            $rows[] = [
+                'odoo_connection_id' => $this->connection->id,
+                'product_id' => $productId,
+                'company_id' => $companyId,
+                'standard_price' => OdooValue::nullableDecimal($record['standard_price'] ?? null),
+                'synced_at' => $now,
+                'created_at' => $now,
+                'updated_at' => $now,
+            ];
+        }
+
+        foreach (array_chunk($rows, 500) as $chunk) {
+            DB::table('product_company_costs')->upsert(
+                $chunk,
+                ['product_id', 'company_id'],
+                ['standard_price', 'synced_at', 'updated_at'],
+            );
+        }
+
+        $this->recordsWritten += count($rows);
     }
 
     /**

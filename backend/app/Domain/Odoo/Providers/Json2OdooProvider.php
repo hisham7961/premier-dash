@@ -218,6 +218,24 @@ final class Json2OdooProvider implements OdooProvider
         }
     }
 
+    /**
+     * Ask Odoo itself whether the integration user may perform an operation on a model.
+     *
+     * This is the fourth and last layer of the read-only guarantee, and the only one Odoo
+     * enforces rather than this application: the other three are the method allowlist, the
+     * model registry and the request-body scan, all of which live here and could in principle
+     * be edited away. This one asks the server.
+     *
+     * Three method names are tried, newest first, because Odoo renamed them in 18.0:
+     * `check_access_rights` and `check_access_rule` were replaced by `has_access`,
+     * `check_access` and `_filtered_access`. The old name no longer exists on 19, so calling
+     * it returned an error for every model and the verification command reported all 23 as
+     * "not reachable" — telling the owner their integration user could not read, when in
+     * fact reads worked and nothing had been verified at all.
+     *
+     * `has_access` returns a boolean. `check_access` returns nothing and raises instead, so
+     * a call that comes back without an exception means "allowed".
+     */
     public function checkAccessRights(string $model, string $operation): ?bool
     {
         if (! in_array($operation, ['read', 'write', 'create', 'unlink'], true)) {
@@ -225,10 +243,38 @@ final class Json2OdooProvider implements OdooProvider
         }
 
         try {
+            $result = $this->client->call($model, 'has_access', ['operation' => $operation]);
+
+            if (is_bool($result)) {
+                return $result;
+            }
+        } catch (OdooPermissionException) {
+            // The server answered, and the answer was no.
+            return false;
+        } catch (OdooException) {
+            // Either the method does not exist on this version, or the server could not
+            // answer. Fall through and try the other names before giving up.
+        }
+
+        try {
+            // Returns null on success and raises AccessError otherwise, so reaching the
+            // next line at all is the affirmative answer.
+            $this->client->call($model, 'check_access', ['operation' => $operation]);
+
+            return true;
+        } catch (OdooPermissionException) {
+            return false;
+        } catch (OdooException) {
+            // Not on this version either: try the pre-18 name.
+        }
+
+        try {
             $result = $this->client->call($model, 'check_access_rights', [
                 'operation' => $operation,
                 'raise_exception' => false,
             ]);
+        } catch (OdooPermissionException) {
+            return false;
         } catch (OdooException) {
             // Odoo could not answer — report "unknown" rather than a reassuring false.
             return null;
@@ -285,17 +331,68 @@ final class Json2OdooProvider implements OdooProvider
             return $domain; // model is not company-scoped (e.g. res.currency)
         }
 
+        $ids = array_values(array_map('intval', $companyIds));
+
         if ($field === 'id') {
-            return [...$domain, ['id', 'in', array_values(array_map('intval', $companyIds))]];
+            return [...$domain, ['id', 'in', $ids]];
+        }
+
+        $field = $this->resolveCompanyField($model, $field);
+
+        if ($field === null) {
+            return $domain; // this deployment exposes no company field on the model
+        }
+
+        if (str_ends_with($field, '_ids')) {
+            // A required many2many: there is no "shared" null to allow for, and `= false`
+            // is not a meaningful test on a to-many field.
+            return [...$domain, [$field, 'in', $ids]];
         }
 
         // A null company_id means "shared across companies" in Odoo and must stay visible.
         return [
             ...$domain,
             '|',
-            [$field, 'in', array_values(array_map('intval', $companyIds))],
+            [$field, 'in', $ids],
             [$field, '=', false],
         ];
+    }
+
+    /**
+     * Which company field this deployment actually exposes on a model.
+     *
+     * Odoo 18 made the chart of accounts shareable: `account.account.company_id` became a
+     * required many2many `company_ids`. A domain leaf naming a field the model no longer has
+     * raises a ValueError for the whole call, and unlike the projection list the domain was
+     * never narrowed by capability detection — so the `accounts` step failed on first
+     * contact, and with it every figure that reads `internal_group` from the chart, which is
+     * the entire profit and loss.
+     *
+     * The mapper already knew about both shapes. Only the domain did not.
+     */
+    private function resolveCompanyField(string $model, string $field): ?string
+    {
+        $capability = OdooCapability::query()
+            ->where('odoo_connection_id', $this->connection->id)
+            ->where('model', $model)
+            ->first();
+
+        // Nothing probed yet: trust the registry rather than guess.
+        if ($capability === null || blank($capability->fields)) {
+            return $field;
+        }
+
+        if ($capability->hasField($field)) {
+            return $field;
+        }
+
+        $plural = $field === 'company_id' ? 'company_ids' : null;
+
+        if ($plural !== null && $capability->hasField($plural)) {
+            return $plural;
+        }
+
+        return null;
     }
 
     /**

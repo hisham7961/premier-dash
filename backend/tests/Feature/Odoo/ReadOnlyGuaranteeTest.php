@@ -4,13 +4,18 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Odoo;
 
+use App\Domain\Odoo\CircuitBreaker;
 use App\Domain\Odoo\Contracts\OdooProvider;
 use App\Domain\Odoo\Exceptions\ForbiddenOdooMethod;
+use App\Domain\Odoo\Exceptions\OdooMappingException;
 use App\Domain\Odoo\Exceptions\UnsafeOdooHostException;
 use App\Domain\Odoo\MethodAllowlist;
+use App\Domain\Odoo\OdooClient;
 use App\Domain\Odoo\Support\HostGuard;
 use App\Domain\Odoo\Support\Redactor;
+use App\Models\OdooConnection;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Client\Factory as HttpFactory;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use ReflectionClass;
@@ -59,6 +64,34 @@ final class ReadOnlyGuaranteeTest extends TestCase
         MethodAllowlist::assertAllowed('sale.order', 'action_something_invented_in_odoo_20');
     }
 
+    /** Layer 2: the model registry, checked in the transport rather than above it. */
+    #[Test]
+    public function a_model_the_registry_does_not_name_is_refused_by_the_transport(): void
+    {
+        // Layer 2 was documented as a layer every call passes through and was not one: the
+        // check lived in the provider's data methods, so the version probe and the access
+        // check both reached models the registry had never heard of. This asserts it at the
+        // one place no call can go round.
+        $this->expectException(OdooMappingException::class);
+
+        $this->client()->call('res.users', 'search_read', ['domain' => []]);
+    }
+
+    #[Test]
+    public function the_registry_check_runs_before_the_network_does(): void
+    {
+        // If it ran after, a refused model would still have cost a request — and on a
+        // connection with no key at all the error would be about the key, not the model.
+        try {
+            // This connection has no API key, so a call that reached the network would fail
+            // for that reason instead.
+            $this->client(withKey: false)->call('ir.cron', 'search_read', ['domain' => []]);
+            self::fail('An unregistered model should not have been reachable.');
+        } catch (OdooMappingException $e) {
+            self::assertStringContainsString('ir.cron', $e->getMessage());
+        }
+    }
+
     #[Test]
     public function every_permitted_method_is_one_that_only_reads(): void
     {
@@ -67,7 +100,10 @@ final class ReadOnlyGuaranteeTest extends TestCase
         self::assertSame([
             'search', 'search_read', 'search_count', 'read', 'read_group', 'fields_get',
             'name_search', 'web_search_read', 'web_read_group', 'search_fetch',
-            'check_access_rights', 'get_views', 'has_group',
+            // Odoo renamed the access-check methods in 18.0. All three names are listed so
+            // one codebase answers on 17, 18 and 19; none of them writes.
+            'has_access', 'check_access', 'check_access_rights',
+            'get_views', 'has_group',
         ], MethodAllowlist::READ_ONLY);
 
         self::assertSame(
@@ -226,5 +262,38 @@ final class ReadOnlyGuaranteeTest extends TestCase
         self::assertStringNotContainsString('hunter2', (string) $flattened);
         self::assertStringContainsString('keep me', (string) $flattened);
         self::assertStringContainsString('sale.order', (string) $flattened);
+    }
+
+    /**
+     * A real OdooClient against a connection that never answers: every test using it asserts
+     * a refusal that happens before a socket is opened.
+     */
+    private function client(bool $withKey = true): OdooClient
+    {
+        $connection = OdooConnection::query()->create([
+            'name' => 'Test',
+            'base_url' => 'https://premier-care.odoo.com',
+            'provider' => 'json2',
+            'is_active' => true,
+            'timeout_seconds' => 5,
+            'max_concurrency' => 1,
+            'max_retries' => 0,
+            'page_size' => 10,
+            'circuit_state' => 'closed',
+            'consecutive_failures' => 0,
+            'health_state' => 'unknown',
+        ]);
+
+        if ($withKey) {
+            $connection->setApiKey('not-a-real-key');
+            $connection->save();
+        }
+
+        return new OdooClient(
+            app(HttpFactory::class),
+            $connection,
+            new CircuitBreaker(app('cache')->store(), 'test-breaker'),
+            HostGuard::fromConfig(),
+        );
     }
 }

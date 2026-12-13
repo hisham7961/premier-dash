@@ -63,8 +63,13 @@ final class OdooClient
      */
     public function call(string $model, string $method, array $payload = []): mixed
     {
-        // Layer 1 — allowlist. Nothing below this line runs for a mutating method.
+        // Layer 1 — method allowlist. Nothing below this line runs for a mutating method.
         MethodAllowlist::assertAllowed($model, $method);
+        // Layer 2 — model registry. Checked here rather than only in the provider's data
+        // methods, because the documents present it as a layer every call passes through and
+        // it was not one: the version probe and the access check both reached models the
+        // registry had never heard of.
+        ModelRegistry::assertRegistered($model);
         // Layer 3 — body scan.
         MethodAllowlist::assertBodyIsClean($model, $method, $payload);
 
