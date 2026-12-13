@@ -30,7 +30,7 @@ backend    php artisan test        140 passed (289 assertions)
 backend    npm run build           succeeds; app bundle 163 kB, 60 kB gzipped
 mobile     flutter analyze         No issues found
 mobile     flutter test            20 passed
-CI         GitHub Actions          dashboard and mobile jobs green; backend re-run pending the fix below
+CI         GitHub Actions          all three jobs green on 34cfecb
 ```
 
 Test files, and what each is for:
