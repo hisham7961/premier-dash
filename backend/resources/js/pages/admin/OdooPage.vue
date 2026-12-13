@@ -182,7 +182,7 @@ onMounted(async () => {
     <PageBody>
         <PageHeader :title="t('admin.odoo.title')" />
 
-        <AlertBanner tone="info" icon="i" :title="t('admin.odoo.title')" :body="t('admin.odoo.readOnlyNote')" />
+        <AlertBanner tone="info" icon="i" :body="t('admin.odoo.readOnlyNote')" />
 
         <StateBlock v-if="blocked" :state="state" @retry="load" />
         <StateBlock v-else-if="!connection" state="loading" :rows="4" />
@@ -266,7 +266,7 @@ onMounted(async () => {
                 <p v-if="health?.last_error" class="t-body-sm error">{{ health.last_error }}</p>
             </UiCard>
 
-            <UiCard :title="t('admin.odoo.capabilities')">
+            <UiCard :title="t('admin.odoo.capabilities')" :subtitle="t('admin.odoo.capabilitiesHint')">
                 <StateBlock v-if="capabilities.isLoading.value" state="loading" :rows="3" />
                 <div v-else class="caps">
                     <StatusChip

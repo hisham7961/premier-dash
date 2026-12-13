@@ -9,14 +9,14 @@ const props = defineProps({
     onDark: { type: Boolean, default: false },
 });
 
-const { t, locale } = useI18n();
+const { t, tn, locale } = useI18n();
 
-const age = computed(() => formatAge(props.freshness?.age_seconds ?? null, t));
+const age = computed(() => formatAge(props.freshness?.age_seconds ?? null, tn));
 const exact = computed(() => formatDateTime(props.freshness?.data_as_of, locale.value));
 const cadence = computed(() => {
     const seconds = props.freshness?.next_sync_in_seconds;
     if (!seconds || seconds <= 0) return null;
-    return t('freshness.every', { n: Math.max(1, Math.round(seconds / 60)) });
+    return tn('freshness.every', Math.max(1, Math.round(seconds / 60)));
 });
 </script>
 

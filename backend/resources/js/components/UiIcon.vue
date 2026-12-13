@@ -1,0 +1,80 @@
+<script setup>
+/*
+ * The icon set.
+ *
+ * Drawn here rather than pulled from a package: the app needs two dozen marks, an icon
+ * library would ship several hundred, and a private dashboard gains nothing from a
+ * dependency that updates on someone else's schedule. Every mark is one 24×24 outline on
+ * the same grid and the same 1.6 stroke, so the navigation reads as one family rather than
+ * as whatever characters happened to be in the font — the difference between a product and
+ * a prototype is often exactly this.
+ *
+ * `currentColor` throughout, so a mark takes the colour of the text beside it.
+ */
+const props = defineProps({
+    name: { type: String, required: true },
+    size: { type: [Number, String], default: 18 },
+});
+
+const PATHS = {
+    dashboard: ['M4 4h6.5v6.5H4z', 'M13.5 4H20v6.5h-6.5z', 'M4 13.5h6.5V20H4z', 'M13.5 13.5H20V20h-6.5z'],
+    sales: ['M3 17.5l5.5-5.5 3.5 3.5L20 7.5', 'M15 7.5h5v5'],
+    finance: ['M3 10l9-5.5 9 5.5', 'M5.5 10.5v7.5', 'M9.5 10.5v7.5', 'M14.5 10.5v7.5', 'M18.5 10.5v7.5', 'M3 20.5h18'],
+    inventory: ['M12 3l8.5 4.2v9.6L12 21l-8.5-4.2V7.2z', 'M3.5 7.2L12 11.4l8.5-4.2', 'M12 11.4V21'],
+    orders: ['M8.5 6.5H20', 'M8.5 12H20', 'M8.5 17.5H20', 'M4.2 6.5h.01', 'M4.2 12h.01', 'M4.2 17.5h.01'],
+    customers: ['M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z', 'M12 11.5a2.8 2.8 0 1 0 0-5.6 2.8 2.8 0 0 0 0 5.6z', 'M6.6 18.6a6 6 0 0 1 10.8 0'],
+    purchases: ['M3 4.5h2.2l2.3 10a1.8 1.8 0 0 0 1.8 1.4h7a1.8 1.8 0 0 0 1.7-1.3L20 8H6', 'M10 20h.01', 'M17 20h.01'],
+    suppliers: ['M3 7h10.5v9H3z', 'M13.5 10.5H17l3.5 3.5V16h-7z', 'M7.5 18.5h.01', 'M17 18.5h.01'],
+    invoices: ['M7 3h7l5 5v13H7z', 'M14 3v5h5', 'M10 13.5h7', 'M10 17.5h4.5'],
+    products: ['M20.4 13.2L13 20.6a1.9 1.9 0 0 1-2.7 0l-7-7V3.6h10l7.1 7.1a1.9 1.9 0 0 1 0 2.5z', 'M7.6 7.6h.01'],
+    stock: ['M3.5 4h17v6h-17z', 'M3.5 14h17v6h-17z', 'M8.5 4v6', 'M15.5 14v6'],
+    targets: ['M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z', 'M12 16.8a4.8 4.8 0 1 0 0-9.6 4.8 4.8 0 0 0 0 9.6z', 'M12 13.4a1.4 1.4 0 1 0 0-2.8 1.4 1.4 0 0 0 0 2.8z'],
+    exports: ['M12 3.5v11.5', 'M8 11.5l4 4 4-4', 'M4.5 20h15'],
+    notifications: ['M6.2 9.5a5.8 5.8 0 1 1 11.6 0c0 4.6 1.9 5.6 1.9 5.6H4.3s1.9-1 1.9-5.6z', 'M10 19a2 2 0 0 0 4 0'],
+    definitions: ['M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z', 'M9.6 9.3a2.5 2.5 0 1 1 3 2.5c-.7.2-1 .8-1 1.5v.5', 'M11.9 17h.01'],
+    users: ['M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z', 'M4.6 20.2a7.6 7.6 0 0 1 14.8 0'],
+    roles: ['M12 3.2l7.6 2.8v5.7c0 4.8-3.3 7.1-7.6 8.6-4.3-1.5-7.6-3.8-7.6-8.6V6z', 'M9.4 12.1l1.8 1.8 3.4-3.6'],
+    companies: ['M4 21V5.2A2 2 0 0 1 6 3.2h7a2 2 0 0 1 2 2V21', 'M15 9.5h3a2 2 0 0 1 2 2V21', 'M8 7.5h3', 'M8 11.5h3', 'M8 15.5h3', 'M3 21h18'],
+    odoo: ['M9 3v6', 'M15 3v6', 'M6 9h12v3a6 6 0 0 1-12 0z', 'M12 18v3'],
+    sync: ['M20 12a8 8 0 1 1-2.4-5.7', 'M20 4.2v4.4h-4.4'],
+    brands: ['M6.5 3.2h11V21l-5.5-3.8L6.5 21z'],
+    thresholds: ['M4 18.2a8 8 0 1 1 16 0', 'M12 14.2l3.6-3.8', 'M4 18.2h3', 'M17 18.2h3'],
+    audit: ['M9 3.6h6v3H9z', 'M7 5.1H6a2 2 0 0 0-2 2V19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.1a2 2 0 0 0-2-2h-1', 'M9 12h6', 'M9 16h4'],
+
+    percent: ['M5.5 18.5L18.5 5.5', 'M7.8 10.1a2.3 2.3 0 1 0 0-4.6 2.3 2.3 0 0 0 0 4.6z', 'M16.2 18.5a2.3 2.3 0 1 0 0-4.6 2.3 2.3 0 0 0 0 4.6z'],
+    profit: ['M3.5 7.2a2 2 0 0 1 2-2h11.5v3.6', 'M3.5 7.2V17a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2H5.5', 'M16.8 13.5h.01'],
+    collections: ['M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z', 'M12 7.8v8.4', 'M8.6 12.8L12 16.2l3.4-3.4'],
+    receivables: ['M7 17L17 7', 'M9.2 7H17v7.8'],
+    payables: ['M7 7l10 10', 'M17 9.2V17H9.2'],
+    cash: ['M2.5 6.8h19v10.4h-19z', 'M12 14.4a2.4 2.4 0 1 0 0-4.8 2.4 2.4 0 0 0 0 4.8z', 'M6 9.8h.01', 'M18 14.2h.01'],
+    pending: ['M7 3.5h10', 'M7 20.5h10', 'M7.8 3.5c0 4 4.2 5 4.2 8.5s-4.2 4.5-4.2 8.5', 'M16.2 3.5c0 4-4.2 5-4.2 8.5s4.2 4.5 4.2 8.5'],
+    average: ['M6.5 3h11v18l-2.2-1.6L13 21l-2.2-1.6L8.6 21 6.5 19.4z', 'M9.5 8.5h5', 'M9.5 12.5h5'],
+};
+
+const paths = PATHS[props.name] ?? [];
+</script>
+
+<template>
+    <svg
+        class="icon"
+        :width="size"
+        :height="size"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.6"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+        focusable="false"
+    >
+        <path v-for="(d, i) in paths" :key="i" :d="d" />
+    </svg>
+</template>
+
+<style scoped>
+.icon {
+    display: block;
+    flex-shrink: 0;
+}
+</style>

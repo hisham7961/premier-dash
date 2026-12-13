@@ -68,7 +68,7 @@ onMounted(load);
     <PageBody>
         <PageHeader :title="t('admin.companies.title')" />
 
-        <AlertBanner tone="info" icon="i" :title="t('admin.companies.title')" :body="t('admin.companies.readOnlyNote')" />
+        <AlertBanner tone="info" icon="i" :body="t('admin.companies.readOnlyNote')" />
 
         <StateBlock v-if="blocked" :state="state" @retry="load" />
         <StateBlock v-else-if="state === 'loading' && !companies.length" state="loading" :rows="3" />

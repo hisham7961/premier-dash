@@ -27,7 +27,7 @@ const isStale = computed(() => props.freshness?.state === 'stale');
 
 const when = computed(() =>
     props.freshness?.data_as_of
-        ? `${formatDateTime(props.freshness.data_as_of, locale.value)} (${formatAge(props.freshness.age_seconds, t)})`
+        ? `${formatDateTime(props.freshness.data_as_of, locale.value)} (${formatAge(props.freshness.age_seconds, tn)})`
         : t('freshness.never'),
 );
 </script>

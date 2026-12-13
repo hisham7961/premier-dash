@@ -59,20 +59,20 @@ const companyLabel = computed(() => {
 });
 
 const headlineTiles = computed(() => [
-    { key: 'order_count', kind: 'count', icon: '≡', accent: 'brand', to: '/orders' },
-    { key: 'average_order_value', kind: 'money', icon: '⌀', accent: 'info' },
-    { key: 'net_invoiced_sales', kind: 'money', icon: '▤', accent: 'brand', to: '/invoices' },
-    { key: 'gross_profit', kind: 'money', icon: '◑', accent: 'positive' },
-    { key: 'net_profit', kind: 'money', icon: '◉', accent: 'positive' },
-    { key: 'collections', kind: 'money', icon: '⤓', accent: 'info' },
-    { key: 'active_customers', kind: 'count', icon: '○', accent: 'warning' },
+    { key: 'order_count', kind: 'count', icon: 'orders', accent: 'brand', to: '/orders' },
+    { key: 'average_order_value', kind: 'money', icon: 'average', accent: 'info' },
+    { key: 'net_invoiced_sales', kind: 'money', icon: 'invoices', accent: 'brand', to: '/invoices' },
+    { key: 'gross_profit', kind: 'money', icon: 'sales', accent: 'positive' },
+    { key: 'net_profit', kind: 'money', icon: 'profit', accent: 'positive' },
+    { key: 'collections', kind: 'money', icon: 'collections', accent: 'info' },
+    { key: 'active_customers', kind: 'count', icon: 'customers', accent: 'warning' },
 ]);
 
 const positionTiles = computed(() => [
-    { key: 'receivables', icon: '↗', accent: 'warning' },
-    { key: 'payables', icon: '↘', accent: 'danger' },
-    { key: 'cash', icon: '■', accent: 'positive' },
-    { key: 'stock_value', icon: '▣', accent: 'brand' },
+    { key: 'receivables', icon: 'receivables', accent: 'warning' },
+    { key: 'payables', icon: 'payables', accent: 'danger' },
+    { key: 'cash', icon: 'cash', accent: 'positive' },
+    { key: 'stock_value', icon: 'inventory', accent: 'brand' },
 ]);
 
 onMounted(load);
@@ -135,7 +135,7 @@ watch(() => filters.query, () => load(), { deep: true });
                             :label="t('dashboard.gross_margin_percent')"
                             :metric="payload?.margin?.gross_margin_percent"
                             kind="percent"
-                            icon="%"
+                            icon="percent"
                             accent="positive"
                         />
                     </MetricGrid>

@@ -7,6 +7,7 @@ import { computed } from 'vue';
 import { useAuthStore } from '../stores/auth.js';
 import { useUiStore } from '../stores/ui.js';
 import { useI18n } from '../i18n/index.js';
+import UiIcon from './UiIcon.vue';
 
 const auth = useAuthStore();
 const ui = useUiStore();
@@ -16,44 +17,44 @@ const groups = computed(() => [
     {
         key: 'groupAnalytics',
         items: [
-            { to: '/', label: t('nav.dashboard'), icon: '▦', permission: 'dashboard.view', exact: true },
-            { to: '/sales', label: t('nav.sales'), icon: '↗', permission: 'sales.view' },
-            { to: '/finance', label: t('nav.finance'), icon: '◑', permission: 'finance.view' },
-            { to: '/inventory', label: t('nav.inventory'), icon: '▣', permission: 'inventory.view' },
+            { to: '/', label: t('nav.dashboard'), icon: 'dashboard', permission: 'dashboard.view', exact: true },
+            { to: '/sales', label: t('nav.sales'), icon: 'sales', permission: 'sales.view' },
+            { to: '/finance', label: t('nav.finance'), icon: 'finance', permission: 'finance.view' },
+            { to: '/inventory', label: t('nav.inventory'), icon: 'inventory', permission: 'inventory.view' },
         ],
     },
     {
         key: 'groupRecords',
         items: [
-            { to: '/orders', label: t('nav.orders'), icon: '≡', permission: 'sales.view' },
-            { to: '/customers', label: t('nav.customers'), icon: '☺', permission: 'sales.view_customers' },
-            { to: '/purchase-orders', label: t('nav.purchases'), icon: '≣', permission: 'purchases.view' },
-            { to: '/suppliers', label: t('nav.suppliers'), icon: '⚐', permission: 'purchases.view' },
-            { to: '/invoices', label: t('nav.invoices'), icon: '▤', permission: 'finance.view' },
-            { to: '/products', label: t('nav.products'), icon: '❖', permission: 'products.view' },
-            { to: '/stock', label: t('nav.stock'), icon: '◫', permission: 'inventory.view' },
+            { to: '/orders', label: t('nav.orders'), icon: 'orders', permission: 'sales.view' },
+            { to: '/customers', label: t('nav.customers'), icon: 'customers', permission: 'sales.view_customers' },
+            { to: '/purchase-orders', label: t('nav.purchases'), icon: 'purchases', permission: 'purchases.view' },
+            { to: '/suppliers', label: t('nav.suppliers'), icon: 'suppliers', permission: 'purchases.view' },
+            { to: '/invoices', label: t('nav.invoices'), icon: 'invoices', permission: 'finance.view' },
+            { to: '/products', label: t('nav.products'), icon: 'products', permission: 'products.view' },
+            { to: '/stock', label: t('nav.stock'), icon: 'stock', permission: 'inventory.view' },
         ],
     },
     {
         key: 'groupTools',
         items: [
-            { to: '/targets', label: t('nav.targets'), icon: '◎', permission: 'targets.view' },
-            { to: '/exports', label: t('nav.exports'), icon: '⤓', permission: 'reports.export' },
-            { to: '/notifications', label: t('nav.notifications'), icon: '○', permission: null },
-            { to: '/definitions', label: t('nav.definitions'), icon: '?', permission: null },
+            { to: '/targets', label: t('nav.targets'), icon: 'targets', permission: 'targets.view' },
+            { to: '/exports', label: t('nav.exports'), icon: 'exports', permission: 'reports.export' },
+            { to: '/notifications', label: t('nav.notifications'), icon: 'notifications', permission: null },
+            { to: '/definitions', label: t('nav.definitions'), icon: 'definitions', permission: null },
         ],
     },
     {
         key: 'admin',
         items: [
-            { to: '/admin/users', label: t('nav.adminUsers'), icon: '◉', permission: 'admin.manage_users' },
-            { to: '/admin/roles', label: t('nav.adminRoles'), icon: '◔', permission: 'admin.manage_roles' },
-            { to: '/admin/companies', label: t('nav.adminCompanies'), icon: '□', permission: 'admin.manage_companies' },
-            { to: '/admin/odoo', label: t('nav.adminOdoo'), icon: '⚙', permission: 'admin.manage_odoo' },
-            { to: '/admin/sync', label: t('nav.adminSync'), icon: '↻', permission: 'admin.view_sync_health' },
-            { to: '/admin/brands', label: t('nav.adminBrands'), icon: '◈', permission: 'products.manage_brands' },
-            { to: '/admin/thresholds', label: t('nav.adminThresholds'), icon: '▽', permission: 'inventory.manage_thresholds' },
-            { to: '/admin/audit', label: t('nav.adminAudit'), icon: '☷', permission: 'admin.view_audit_log' },
+            { to: '/admin/users', label: t('nav.adminUsers'), icon: 'users', permission: 'admin.manage_users' },
+            { to: '/admin/roles', label: t('nav.adminRoles'), icon: 'roles', permission: 'admin.manage_roles' },
+            { to: '/admin/companies', label: t('nav.adminCompanies'), icon: 'companies', permission: 'admin.manage_companies' },
+            { to: '/admin/odoo', label: t('nav.adminOdoo'), icon: 'odoo', permission: 'admin.manage_odoo' },
+            { to: '/admin/sync', label: t('nav.adminSync'), icon: 'sync', permission: 'admin.view_sync_health' },
+            { to: '/admin/brands', label: t('nav.adminBrands'), icon: 'brands', permission: 'products.manage_brands' },
+            { to: '/admin/thresholds', label: t('nav.adminThresholds'), icon: 'thresholds', permission: 'inventory.manage_thresholds' },
+            { to: '/admin/audit', label: t('nav.adminAudit'), icon: 'audit', permission: 'admin.view_audit_log' },
         ],
     },
 ]);
@@ -84,7 +85,7 @@ const visibleGroups = computed(() =>
                     :active-class="item.exact ? '' : 'nav__item--active'"
                     @click="ui.toggleNav(false)"
                 >
-                    <span class="nav__icon" aria-hidden="true">{{ item.icon }}</span>
+                    <UiIcon :name="item.icon" class="nav__icon" />
                     <span>{{ item.label }}</span>
                 </router-link>
             </div>
@@ -161,10 +162,11 @@ const visibleGroups = computed(() =>
     font-weight: 600;
 }
 .nav__icon {
-    width: 18px;
-    text-align: center;
-    flex-shrink: 0;
-    font-size: 13px;
+    color: var(--text-subtle);
+}
+.nav__item:hover .nav__icon,
+.nav__item--active .nav__icon {
+    color: inherit;
 }
 
 @media (max-width: 899px) {

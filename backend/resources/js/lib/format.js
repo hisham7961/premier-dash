@@ -52,14 +52,16 @@ export function toApiDate(date) {
 /**
  * "4 minutes ago" — used only for freshness, where the age matters more than the clock
  * time. Everything else shows an absolute timestamp.
+ *
+ * Takes `tn`, not `t`: "1 min ago" is wrong in English and "قبل 1 دقيقة" is worse in Arabic.
  */
-export function formatAge(seconds, t) {
-    if (seconds === null || seconds === undefined) return t('freshness.never');
+export function formatAge(seconds, tn) {
+    if (seconds === null || seconds === undefined) return tn('freshness.never', 0);
     const s = Math.max(0, Math.round(seconds));
-    if (s < 60) return t('freshness.secondsAgo', { n: s });
-    if (s < 3600) return t('freshness.minutesAgo', { n: Math.round(s / 60) });
-    if (s < 86400) return t('freshness.hoursAgo', { n: Math.round(s / 3600) });
-    return t('freshness.daysAgo', { n: Math.round(s / 86400) });
+    if (s < 60) return tn('freshness.secondsAgo', s);
+    if (s < 3600) return tn('freshness.minutesAgo', Math.round(s / 60));
+    if (s < 86400) return tn('freshness.hoursAgo', Math.round(s / 3600));
+    return tn('freshness.daysAgo', Math.round(s / 86400));
 }
 
 /** Counts and quantities: grouped, no currency, locale separators. */

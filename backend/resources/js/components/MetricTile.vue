@@ -5,6 +5,7 @@
  */
 import { computed } from 'vue';
 import MoneyText from './MoneyText.vue';
+import UiIcon from './UiIcon.vue';
 import ChangeBadge from './ChangeBadge.vue';
 import { formatNumber } from '../lib/format.js';
 import { formatPercent } from '../lib/money.js';
@@ -45,7 +46,9 @@ const plainValue = computed(() => {
 <template>
     <component :is="to ? 'router-link' : 'div'" :to="to ?? undefined" class="tile" :class="{ 'tile--link': to }">
         <div class="tile__head">
-            <span v-if="icon" class="tile__icon" :class="`tile__icon--${accent}`" aria-hidden="true">{{ icon }}</span>
+            <span v-if="icon" class="tile__icon" :class="`tile__icon--${accent}`">
+                <UiIcon :name="icon" :size="17" />
+            </span>
             <ChangeBadge v-if="percent" :percent="percent" :inverted="inverted" />
         </div>
 

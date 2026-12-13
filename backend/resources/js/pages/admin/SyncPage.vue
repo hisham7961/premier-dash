@@ -24,7 +24,7 @@ import { formatDateTime, formatAge, formatNumber, formatList } from '../../lib/f
 
 const auth = useAuthStore();
 const ui = useUiStore();
-const { t, locale } = useI18n();
+const { t, tn, locale } = useI18n();
 
 const status = useResource(() => admin.syncStatus());
 const errors = useResource(() => admin.syncErrors({ per_page: 50 }));
@@ -37,11 +37,29 @@ const errorRows = computed(() => errors.data.value?.data ?? []);
 
 const running = ref(false);
 
-const STATE_TONES = { healthy: 'positive', stale: 'warning', failing: 'danger', never: 'neutral' };
-const JOB_TONES = { completed: 'positive', running: 'info', queued: 'neutral', failed: 'danger' };
+// The server's own vocabulary for a checkpoint and for a job, each with the colour it
+// should wear. `fresh` and `never_synced` are what the API actually sends; the older
+// spellings stay so a stored job from before does not come out grey.
+const STATE_TONES = {
+    fresh: 'positive', healthy: 'positive', stale: 'warning', failing: 'danger',
+    never_synced: 'neutral', never: 'neutral',
+};
+const JOB_TONES = {
+    succeeded: 'positive', completed: 'positive', running: 'info', queued: 'neutral', failed: 'danger',
+};
+
+/*
+ * `sales_order_lines` is a table name, not a thing a person asked for. The reader sees
+ * "Sales order lines" and the raw key stays in the tooltip for whoever is debugging.
+ */
+const stepName = (key) => t(`admin.sync.steps.${key}`, {}, key);
+
+const staleAfter = computed(() => (meta.value?.stale_after_multiple
+    ? t('admin.sync.staleAfter', { n: meta.value.stale_after_multiple })
+    : null));
 
 const stepColumns = computed(() => [
-    { key: 'step_key', label: t('admin.sync.step'), mono: true },
+    { key: 'step_key', label: t('admin.sync.step') },
     { key: 'state', label: t('admin.sync.state'), align: 'center' },
     { key: 'last_success_at', label: t('admin.sync.lastSuccess') },
     { key: 'total_records', label: t('admin.sync.records'), align: 'end', numeric: true },
@@ -49,11 +67,11 @@ const stepColumns = computed(() => [
 ]);
 
 const jobColumns = computed(() => [
-    { key: 'step_key', label: t('admin.sync.step'), mono: true },
+    { key: 'step_key', label: t('admin.sync.step') },
     { key: 'status', label: t('admin.sync.state'), align: 'center' },
     { key: 'started_at', label: t('admin.sync.lastRun') },
     { key: 'records_written', label: t('admin.sync.records'), align: 'end', numeric: true },
-    { key: 'duration_ms', label: 'ms', align: 'end', numeric: true },
+    { key: 'duration_ms', label: t('admin.sync.durationMs'), align: 'end', numeric: true },
 ]);
 
 const errorColumns = computed(() => [
@@ -97,7 +115,7 @@ onMounted(() => {
 
 <template>
     <PageBody>
-        <PageHeader :title="t('admin.sync.title')" :subtitle="meta?.stale_after">
+        <PageHeader :title="t('admin.sync.title')" :subtitle="staleAfter">
             <template #actions>
                 <UiButton v-if="auth.can('admin.run_sync')" variant="primary" size="sm" :loading="running" @click="runNow">
                     {{ t('admin.sync.runNow') }}
@@ -121,7 +139,7 @@ onMounted(() => {
                 tone="warning"
                 icon="!"
                 :title="t('admin.sync.stale')"
-                :body="formatList(meta?.stale_steps, locale)"
+                :body="formatList((meta?.stale_steps ?? []).map(stepName), locale)"
             />
 
             <UiCard :title="payload.connection?.name">
@@ -143,12 +161,15 @@ onMounted(() => {
 
             <UiCard :title="t('admin.sync.step')" padded="false">
                 <DataTable :columns="stepColumns" :rows="steps" row-key="step_key">
+                    <template #cell-step_key="{ row }">
+                        <span :title="row.step_key">{{ stepName(row.step_key) }}</span>
+                    </template>
                     <template #cell-state="{ row }">
                         <StatusChip :tone="STATE_TONES[row.state] ?? 'neutral'" :label="t(`admin.sync.${row.state}`, {}, row.state)" />
                     </template>
                     <template #cell-last_success_at="{ row }">
                         <span :title="formatDateTime(row.last_success_at, locale)">
-                            {{ formatAge(row.seconds_since_success, t) }}
+                            {{ formatAge(row.seconds_since_success, tn) }}
                         </span>
                     </template>
                     <template #cell-total_records="{ row }">{{ formatNumber(row.total_records, { locale }) }}</template>
@@ -157,6 +178,9 @@ onMounted(() => {
 
             <UiCard :title="t('admin.sync.lastRun')" padded="false">
                 <DataTable :columns="jobColumns" :rows="jobs">
+                    <template #cell-step_key="{ row }">
+                        <span :title="row.step_key">{{ stepName(row.step_key) }}</span>
+                    </template>
                     <template #cell-status="{ row }">
                         <StatusChip :tone="JOB_TONES[row.status] ?? 'neutral'" :label="t(`admin.sync.job${row.status.charAt(0).toUpperCase()}${row.status.slice(1)}`, {}, row.status)" />
                     </template>

@@ -63,7 +63,6 @@ onMounted(load);
             v-if="meta"
             tone="info"
             icon="i"
-            :title="t('definitions.title')"
             :body="locale === 'ar' ? meta.note_ar : meta.note"
         />
 

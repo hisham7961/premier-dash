@@ -105,7 +105,7 @@ final class SyncController extends Controller
                     ->whereNull('resolved_at')
                     ->count(),
                 'overall' => $stale === [] ? 'healthy' : 'degraded',
-                'stale_after' => 'A step counts as stale after '.self::STALE_INTERVAL_MULTIPLIER.'× its own interval without a success.',
+                'stale_after_multiple' => self::STALE_INTERVAL_MULTIPLIER,
             ],
         ]);
     }

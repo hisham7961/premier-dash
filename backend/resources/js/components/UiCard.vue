@@ -11,7 +11,7 @@ defineProps({
 <template>
     <section class="card" :class="{ 'card--raised': raised }">
         <header v-if="title || $slots.header || $slots.actions" class="card__head">
-            <div>
+            <div class="card__lead">
                 <h2 v-if="title" class="t-h3 card__title">{{ title }}</h2>
                 <p v-if="subtitle" class="t-body-sm card__subtitle">{{ subtitle }}</p>
                 <slot name="header" />
@@ -41,6 +41,12 @@ defineProps({
     justify-content: space-between;
     gap: 12px;
     padding: 16px 20px 0;
+}
+/* The title column takes the width the actions leave, so a filter row dropped into the
+   header spreads across the card instead of stacking in a narrow left-hand strip. */
+.card__lead {
+    flex: 1;
+    min-width: 0;
 }
 .card__title {
     margin: 0;

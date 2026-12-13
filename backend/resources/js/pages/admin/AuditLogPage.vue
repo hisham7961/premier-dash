@@ -74,6 +74,27 @@ function detailOf(row) {
     return Object.keys(payload).length ? JSON.stringify(payload, null, 2) : null;
 }
 
+/*
+ * `export.created` and `ReportExport` are how the code names things, not how a person reads
+ * them. The chip shows "Export created" and keeps the stored key in its tooltip, because
+ * someone reading an audit log may well need the exact string.
+ */
+function actionLabel(action) {
+    return action
+        .split('.')
+        .map((part) => part.replace(/_/g, ' '))
+        .join(' · ')
+        .replace(/^./, (c) => c.toUpperCase());
+}
+
+function subjectLabel(subject) {
+    const name = String(subject.type ?? '')
+        .replace(/([a-z\d])([A-Z])/g, '$1 $2')
+        .replace(/^./, (c) => c.toUpperCase());
+
+    return `${name} #${subject.id}`;
+}
+
 function actionTone(action) {
     if (action.startsWith('auth.')) return 'info';
     if (action.includes('delete') || action.includes('revoke') || action.includes('fail')) return 'danger';
@@ -88,9 +109,9 @@ onMounted(load);
     <PageBody>
         <PageHeader :title="t('admin.audit.title')" />
 
-        <AlertBanner tone="info" :title="t('admin.audit.title')" :body="t('admin.audit.readOnly')" />
+        <AlertBanner tone="info" :body="t('admin.audit.readOnly')" />
 
-        <UiCard :title="t('admin.audit.title')">
+        <UiCard>
             <template #header>
                 <div class="filters">
                     <UiField :label="t('admin.audit.action')">
@@ -130,13 +151,13 @@ onMounted(load);
                     <span class="num">{{ formatDateTime(row.created_at, { locale }) }}</span>
                 </template>
                 <template #cell-action="{ row }">
-                    <StatusChip :tone="actionTone(row.action)" :label="row.action" />
+                    <StatusChip :tone="actionTone(row.action)" :label="actionLabel(row.action)" :title="row.action" />
                 </template>
                 <template #cell-actor="{ row }">
                     <span>{{ row.actor.name ?? row.actor.label ?? row.actor.type }}</span>
                 </template>
                 <template #cell-subject="{ row }">
-                    <span v-if="row.subject" class="mono subject">{{ row.subject.type }}#{{ row.subject.id }}</span>
+                    <span v-if="row.subject" class="subject">{{ subjectLabel(row.subject) }}</span>
                     <span v-else class="muted">—</span>
                 </template>
                 <template #cell-ip="{ row }">

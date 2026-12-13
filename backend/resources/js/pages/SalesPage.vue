@@ -32,13 +32,13 @@ const currency = computed(() => meta.value?.reporting_currency ?? null);
 const decimals = computed(() => totals.value?.excluding_tax?.decimals ?? 2);
 
 const tiles = computed(() => [
-    { key: 'excluding_tax', kind: 'money', icon: '∑', accent: 'brand' },
-    { key: 'including_tax', kind: 'money', icon: '∑', accent: 'info' },
-    { key: 'tax', kind: 'money', icon: '%', accent: 'neutral' },
-    { key: 'order_count', kind: 'count', icon: '≡', accent: 'brand' },
-    { key: 'average_order_value', kind: 'money', icon: '⌀', accent: 'info' },
-    { key: 'open_quotations', kind: 'money', icon: '○', accent: 'warning' },
-    { key: 'units_sold', kind: 'quantity', icon: '▣', accent: 'positive' },
+    { key: 'excluding_tax', kind: 'money', icon: 'sales', accent: 'brand' },
+    { key: 'including_tax', kind: 'money', icon: 'cash', accent: 'info' },
+    { key: 'tax', kind: 'money', icon: 'percent', accent: 'neutral' },
+    { key: 'order_count', kind: 'count', icon: 'orders', accent: 'brand' },
+    { key: 'average_order_value', kind: 'money', icon: 'average', accent: 'info' },
+    { key: 'open_quotations', kind: 'money', icon: 'pending', accent: 'warning' },
+    { key: 'units_sold', kind: 'quantity', icon: 'inventory', accent: 'positive' },
 ]);
 
 onMounted(load);

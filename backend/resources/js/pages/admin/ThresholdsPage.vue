@@ -54,7 +54,7 @@ const brandOptions = computed(() => [
 
 const columns = computed(() => [
     { key: 'scope', label: t('admin.thresholds.scope') },
-    { key: 'target', label: t('admin.thresholds.product') },
+    { key: 'target', label: t('admin.thresholds.target') },
     { key: 'low_stock_qty', label: t('admin.thresholds.lowStockQty'), align: 'end' },
     { key: 'expiry_warning_days', label: t('admin.thresholds.expiryDays'), align: 'end' },
     { key: 'priority', label: t('admin.thresholds.priority'), align: 'end' },
@@ -171,7 +171,7 @@ onMounted(() => {
         <AlertBanner tone="info" :title="t('admin.thresholds.precedence')" :body="precedence ?? t('admin.thresholds.hint')" />
 
         <StateBlock v-if="blocked" :state="state" @retry="load" />
-        <UiCard v-else :title="t('admin.thresholds.title')">
+        <UiCard v-else>
             <DataTable :columns="columns" :rows="rows" :loading="state === 'loading' && !rows.length"
                 :error="blocked"
                 row-key="id"
