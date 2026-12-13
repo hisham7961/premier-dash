@@ -65,10 +65,7 @@ class UpdateScreen extends StatelessWidget {
                 const SizedBox(height: 24),
                 // The only thing that can help: ask again, in case the server was the one
                 // mid-deploy. Nothing here signs anyone out.
-                FilledButton(
-                  onPressed: auth.retryAfterUpdate,
-                  child: Text(strings('app.retry')),
-                ),
+                FilledButton(onPressed: auth.retryAfterUpdate, child: Text(strings('app.retry'))),
               ],
             ),
           ),
