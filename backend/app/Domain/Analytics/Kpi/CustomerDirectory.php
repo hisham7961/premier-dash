@@ -9,7 +9,6 @@ use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Models\Invoice;
-use App\Models\Partner;
 use App\Models\Payment;
 use App\Models\SalesOrder;
 use App\Models\Scopes\CompanyScope;
@@ -47,15 +46,10 @@ class CustomerDirectory
     /** The expression that identifies one customer across contacts and companies. */
     private const IDENTITY = 'COALESCE(commercial_partner_odoo_id, partner_odoo_id)';
 
-    private const PARTNER_IDENTITY = 'COALESCE(commercial_partner_odoo_id, odoo_id)';
-
-    /** How many contact rows one search term may match before it stops being a search. */
-    private const SEARCH_LIMIT = 5000;
-
-    /** @var array<int, list<int>> contacts under one commercial identity, memoised per request */
-    private array $contacts = [];
-
-    public function __construct(private readonly MoneyAggregator $aggregator) {}
+    public function __construct(
+        private readonly MoneyAggregator $aggregator,
+        private readonly PartnerIdentity $partners,
+    ) {}
 
     /**
      * Customers that traded in the window, richest first by default.
@@ -69,7 +63,7 @@ class CustomerDirectory
             return ['rows' => [], 'total' => 0];
         }
 
-        $companyIds = $this->companyIds($context, $options['company_id'] ?? null);
+        $companyIds = PartnerIdentity::narrow($context, $options['company_id'] ?? null);
 
         if ($companyIds === []) {
             return ['rows' => [], 'total' => 0];
@@ -81,7 +75,7 @@ class CustomerDirectory
 
         // A search narrows to the identities whose contact rows match. Done once, in SQL,
         // rather than by building every customer and discarding most of them.
-        $matching = $search === '' ? null : $this->matchingIdentities($companyIds, $search);
+        $matching = $search === '' ? null : $this->partners->matching($companyIds, $search);
 
         if ($matching === []) {
             return ['rows' => [], 'total' => 0];
@@ -122,8 +116,8 @@ class CustomerDirectory
         }
 
         usort($ranked, static fn (array $a, array $b): int => $descending
-            ? self::compareMetric($b['metric'], $a['metric'])
-            : self::compareMetric($a['metric'], $b['metric']));
+            ? PartnerIdentity::compareMetric($b['metric'], $a['metric'])
+            : PartnerIdentity::compareMetric($a['metric'], $b['metric']));
 
         $pageIdentities = array_column(array_slice($ranked, $offset, $perPage), 'identity');
 
@@ -165,7 +159,7 @@ class CustomerDirectory
             $balances = $this->openReceivableByCustomer($context, $companyIds, only: $identities);
         }
 
-        $profiles = $this->profilesFor($identities, $companyIds, null);
+        $profiles = $this->partners->profilesFor($identities, $companyIds);
         $rows = [];
 
         foreach ($identities as $identity) {
@@ -224,22 +218,22 @@ class CustomerDirectory
 
         $query = $this->candidateQuery($context, $companyIds, $matching)
             ->selectRaw(
-                $this->identityOf('sales_orders').' as identity, customer.display_name as display_name, '
+                PartnerIdentity::onDocument('sales_orders').' as identity, customer.display_name as display_name, '
                 .'COUNT(*) as orders, MIN('.BusinessTime::localDate('date_order').') as first_order, MAX('.BusinessTime::localDate('date_order').') as last_order'
             )
-            ->groupByRaw($this->identityOf('sales_orders').', customer.display_name');
+            ->groupByRaw(PartnerIdentity::onDocument('sales_orders').', customer.display_name');
 
         $query = match ($sort) {
             'name' => $query->orderByRaw('customer.display_name '.$direction),
             'orders' => $query->orderByRaw('COUNT(*) '.$direction),
             'last_order' => $query->orderByRaw('MAX('.BusinessTime::localDate('date_order').') '.$direction),
             // The money sorts are ranked in PHP; this ordering only makes paging stable.
-            default => $query->orderByRaw($this->identityOf('sales_orders').' asc'),
+            default => $query->orderByRaw(PartnerIdentity::onDocument('sales_orders').' asc'),
         };
 
         // A stable tie-break. Without it two customers with the same name or the same order
         // count can swap places between pages, so one is shown twice and another never.
-        $query->orderByRaw($this->identityOf('sales_orders').' asc');
+        $query->orderByRaw(PartnerIdentity::onDocument('sales_orders').' asc');
 
         if ($limit !== null) {
             $query->limit($limit)->offset($offset);
@@ -264,7 +258,7 @@ class CustomerDirectory
     {
         return (int) $this->candidateQuery($context, $companyIds, $matching)
             ->distinct()
-            ->count(DB::raw($this->identityOf('sales_orders')));
+            ->count(DB::raw(PartnerIdentity::onDocument('sales_orders')));
     }
 
     /**
@@ -273,58 +267,18 @@ class CustomerDirectory
      */
     private function candidateQuery(MetricContext $context, array $companyIds, ?array $matching): Builder
     {
-        $heads = DB::table('partners')
-            ->selectRaw(
-                'DISTINCT ON ('.self::PARTNER_IDENTITY.') '.self::PARTNER_IDENTITY." as identity, COALESCE(NULLIF(display_name, ''), name) as display_name"
-            )
-            // A shared contact carries company_id NULL and belongs to every company.
-            ->where(function ($q) use ($companyIds): void {
-                $q->whereIn('company_id', $companyIds)->orWhereNull('company_id');
-            })
-            ->orderByRaw(self::PARTNER_IDENTITY)
-            ->orderByRaw('is_company desc')
-            ->orderBy('id');
-
         return $this->orderQuery($companyIds)
             ->where('date_order', '>=', $context->range->utcStart())
             ->where('date_order', '<', $context->range->utcEndExclusive())
-            ->joinSub($heads, 'customer', fn ($join) => $join->on(
+            ->joinSub($this->partners->heads($companyIds), 'customer', fn ($join) => $join->on(
                 'customer.identity',
                 '=',
-                DB::raw($this->identityOf('sales_orders')),
+                DB::raw(PartnerIdentity::onDocument('sales_orders')),
             ))
             ->when(
                 $matching !== null,
-                fn (Builder $q) => $q->whereIn(DB::raw($this->identityOf('sales_orders')), $matching ?? []),
+                fn (Builder $q) => $q->whereIn(DB::raw(PartnerIdentity::onDocument('sales_orders')), $matching ?? []),
             );
-    }
-
-    /**
-     * Identities whose contact rows match a search term.
-     *
-     * @return list<int>
-     */
-    private function matchingIdentities(array $companyIds, string $search): array
-    {
-        return Partner::query()
-            ->withoutGlobalScope(CompanyScope::class)
-            ->where(function (Builder $q) use ($companyIds): void {
-                $q->whereIn('company_id', $companyIds)->orWhereNull('company_id');
-            })
-            ->search($search)
-            ->distinct()
-            ->limit(self::SEARCH_LIMIT)
-            ->pluck(DB::raw(self::PARTNER_IDENTITY.' as identity'))
-            ->map(static fn ($value): int => (int) $value)
-            ->unique()
-            ->values()
-            ->all();
-    }
-
-    /** The identity expression, qualified, for use where a join makes the columns ambiguous. */
-    private function identityOf(string $table): string
-    {
-        return "COALESCE({$table}.commercial_partner_odoo_id, {$table}.partner_odoo_id)";
     }
 
     /**
@@ -341,7 +295,7 @@ class CustomerDirectory
         }
 
         $companyIds = $context->companyIds;
-        $profiles = $this->profilesFor([$identity], $companyIds, null);
+        $profiles = $this->partners->profilesFor([$identity], $companyIds);
         $profile = $profiles[$identity] ?? null;
 
         if ($profile === null) {
@@ -556,87 +510,6 @@ class CustomerDirectory
             ->all();
     }
 
-    /**
-     * The identity's display record, assembled from however many contact rows it has.
-     *
-     * @param  list<int>  $identities
-     * @return array<int, array<string, mixed>>
-     */
-    private function profilesFor(array $identities, array $companyIds, ?string $search): array
-    {
-        if ($identities === []) {
-            return [];
-        }
-
-        $rows = Partner::query()
-            ->withoutGlobalScope(CompanyScope::class)
-            // A shared contact carries company_id NULL and belongs to every company.
-            ->where(fn (Builder $q) => $q->whereIn('company_id', $companyIds)->orWhereNull('company_id'))
-            ->whereRaw(self::PARTNER_IDENTITY.' IN ('.implode(',', array_fill(0, count($identities), '?')).')', $identities)
-            ->search($search)
-            ->selectRaw(self::PARTNER_IDENTITY.' as identity, partners.*')
-            ->orderByDesc('is_company')
-            ->orderBy('id')
-            ->get()
-            ->groupBy('identity');
-
-        $out = [];
-
-        foreach ($rows as $identity => $group) {
-            // The company record is the customer's name where one exists; otherwise the
-            // earliest contact. Taking any row at random would rename the customer whenever
-            // a new delivery address syncs first.
-            $head = $group->first();
-
-            $out[(int) $identity] = [
-                'name' => (string) ($head->display_name ?: $head->name),
-                'is_company' => (bool) $head->is_company,
-                'email' => $group->firstWhere('email', '!=', null)?->email,
-                'phone' => $group->firstWhere('phone', '!=', null)?->phone
-                    ?? $group->firstWhere('mobile', '!=', null)?->mobile,
-                'city' => $head->city,
-                'country_name' => $head->country_name,
-                'vat' => $head->vat,
-                'contacts' => $group->count(),
-                'company_ids' => $group->pluck('company_id')->filter()->unique()->values()->all(),
-            ];
-        }
-
-        return $out;
-    }
-
-    private static function compareMetric(Metric $a, Metric $b): int
-    {
-        $left = $a->state === Metric::UNAVAILABLE ? null : $a->decimal();
-        $right = $b->state === Metric::UNAVAILABLE ? null : $b->decimal();
-
-        if ($left === null && $right === null) {
-            return 0;
-        }
-
-        if ($left === null) {
-            return -1;
-        }
-
-        if ($right === null) {
-            return 1;
-        }
-
-        return BigDecimal::of($left)->compareTo(BigDecimal::of($right));
-    }
-
-    /** @return list<int> */
-    private function companyIds(MetricContext $context, ?int $requested): array
-    {
-        if ($requested === null) {
-            return $context->companyIds;
-        }
-
-        // Narrowing only. A company outside the resolved scope yields an empty set, never
-        // an error that would confirm the company exists.
-        return in_array($requested, $context->companyIds, true) ? [$requested] : [];
-    }
-
     /** @return Builder<SalesOrder> */
     private function orderQuery(array $companyIds): Builder
     {
@@ -681,31 +554,7 @@ class CustomerDirectory
     private function paymentsFor(array $companyIds, int $identity): Builder
     {
         return $this->paymentQuery($companyIds)
-            ->whereIn('partner_odoo_id', $this->contactsUnder($identity));
-    }
-
-    /**
-     * Every contact Odoo keeps under one commercial identity, by Odoo id.
-     *
-     * The identity itself is always included: a payment can name a partner whose row has not
-     * been mirrored yet, and leaving it out would silently understate collections.
-     *
-     * @return list<int>
-     */
-    private function contactsUnder(int $identity): array
-    {
-        if (array_key_exists($identity, $this->contacts)) {
-            return $this->contacts[$identity];
-        }
-
-        $ids = Partner::query()
-            ->withoutGlobalScope(CompanyScope::class)
-            ->whereRaw(self::PARTNER_IDENTITY.' = ?', [$identity])
-            ->pluck('odoo_id')
-            ->map(static fn ($value): int => (int) $value)
-            ->all();
-
-        return $this->contacts[$identity] = array_values(array_unique([$identity, ...$ids]));
+            ->whereIn('partner_odoo_id', $this->partners->contactsUnder($identity));
     }
 
     /** @return Builder<Payment> */

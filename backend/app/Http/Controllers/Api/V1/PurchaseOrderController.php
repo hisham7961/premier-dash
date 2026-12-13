@@ -1,0 +1,191 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers\Api\V1;
+
+use App\Domain\Access\CompanyContext;
+use App\Domain\Access\Permissions;
+use App\Domain\Analytics\Support\BusinessTime;
+use App\Http\Controllers\Controller;
+use App\Http\Support\ListQuery;
+use App\Models\PurchaseOrder;
+use App\Models\PurchaseOrderItem;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+
+/**
+ * Purchase orders.
+ *
+ * Amounts are served in each order's own currency, exactly as Odoo recorded them, with the
+ * company-currency equivalent alongside. Deliberately not converted to the reporting currency
+ * here: a list is for recognising a document, and an order placed for 12,400 AED should read
+ * as 12,400 AED on screen. Converted totals belong to the analytics endpoints, where the
+ * conversion basis is stated.
+ *
+ * A purchase order is a commitment, not an expense — see {@see PurchaseOrder}. Nothing in this
+ * controller belongs in a profit or expense figure.
+ *
+ * Line-level unit prices are a separate permission. What a company pays its suppliers is the
+ * most commercially sensitive figure in the mirror: it reveals margin on every product, and a
+ * manager who may legitimately see what was ordered has no automatic business seeing what it
+ * cost. So `purchases.view` opens the orders and `purchases.view_supplier_pricing` opens the
+ * prices, and the response says which one is missing rather than quietly omitting a column.
+ */
+final class PurchaseOrderController extends Controller
+{
+    private const SORTABLE = [
+        'date' => 'date_order',
+        'number' => 'name',
+        'supplier' => 'partner_name',
+        'amount' => 'amount_total',
+        'state' => 'state',
+        'expected' => 'date_planned',
+        'synced_at' => 'synced_at',
+    ];
+
+    public function __construct(private readonly CompanyContext $companies) {}
+
+    public function index(Request $request): JsonResponse
+    {
+        $request->validate([
+            ...ListQuery::rules(self::SORTABLE),
+            'search' => ['sometimes', 'string', 'max:120'],
+            'state' => ['sometimes', 'array'],
+            'state.*' => [Rule::in(['draft', 'sent', 'purchase', 'done', 'cancel'])],
+            'receipt_status' => ['sometimes', Rule::in(['pending', 'partial', 'full'])],
+            'invoice_status' => ['sometimes', Rule::in(['to invoice', 'invoiced', 'no'])],
+            'from' => ['sometimes', 'date'],
+            'to' => ['sometimes', 'date', 'after_or_equal:from'],
+            'min_amount' => ['sometimes', 'numeric', 'min:0'],
+            'company_id' => ['sometimes', 'integer'],
+            'partner_odoo_id' => ['sometimes', 'integer'],
+        ]);
+
+        $query = PurchaseOrder::query()
+            // Company isolation comes from the model's global scope, which fails closed when
+            // the caller has no companies. This filter only narrows within that set.
+            ->when($request->filled('company_id'), fn ($q) => $q->where('company_id', $request->integer('company_id')))
+            ->when($request->filled('state'), fn ($q) => $q->whereIn('state', $request->array('state')))
+            // Without an explicit state filter, drafts and cancellations are left out. A list
+            // headed "purchase orders" that silently includes cancelled ones invites them to
+            // be counted as commitments.
+            ->when(! $request->filled('state'), fn ($q) => $q->eligible())
+            ->when($request->filled('receipt_status'), fn ($q) => $q->where('receipt_status', $request->string('receipt_status')->value()))
+            ->when($request->filled('invoice_status'), fn ($q) => $q->where('invoice_status', $request->string('invoice_status')->value()))
+            // date_order is a UTC timestamp and from/to are business-local calendar dates, so
+            // the bounds are the local days' own UTC edges. Parsing them as UTC midnights
+            // would cut the first three hours off the first day and add three hours of the day
+            // after the last, listing a different set of orders than the figures count.
+            ->when($request->filled('from'), fn ($q) => $q->where('date_order', '>=', BusinessTime::dayStart($request->string('from')->value())))
+            ->when($request->filled('to'), fn ($q) => $q->where('date_order', '<', BusinessTime::dayStart($request->string('to')->value())->addDay()))
+            ->when($request->filled('min_amount'), fn ($q) => $q->where('amount_total', '>=', $request->float('min_amount')))
+            ->when($request->filled('partner_odoo_id'), fn ($q) => $q->where('partner_odoo_id', $request->integer('partner_odoo_id')))
+            ->when($request->filled('search'), function ($q) use ($request): void {
+                $term = '%'.$request->string('search')->trim()->value().'%';
+                $q->where(fn ($inner) => $inner
+                    ->where('name', 'ilike', $term)
+                    ->orWhere('partner_name', 'ilike', $term)
+                    ->orWhere('partner_ref', 'ilike', $term));
+            });
+
+        $page = ListQuery::apply($query, $request, self::SORTABLE, 'date');
+
+        return response()->json([
+            'data' => collect($page->items())->map(fn (PurchaseOrder $order): array => $this->present($order))->all(),
+            'meta' => [
+                ...ListQuery::meta($page, $request, self::SORTABLE, 'date'),
+                'company_scope' => $this->companies->ids(),
+                'states_included' => $request->filled('state') ? $request->array('state') : PurchaseOrder::ELIGIBLE_STATES,
+                'amounts' => 'Each order is shown in its own currency, as Odoo recorded it. Converted totals are on the analytics endpoints.',
+                'basis' => 'A purchase order is a commitment. It is not an expense and is not counted as one.',
+            ],
+        ]);
+    }
+
+    public function show(Request $request, PurchaseOrder $purchaseOrder): JsonResponse
+    {
+        // The route model binding resolves through the global company scope, so an order in
+        // another company is already a 404 by the time we get here. This is the belt to that
+        // brace: the check is cheap and the consequence of it being missing is a data leak.
+        abort_unless($this->companies->allows((int) $purchaseOrder->company_id), 404);
+
+        $detail = $this->present($purchaseOrder);
+        $canSeePricing = $request->user()->hasPermission(Permissions::PURCHASES_VIEW_SUPPLIER_PRICING);
+
+        $detail['items'] = $purchaseOrder->items()
+            ->orderBy('id')
+            ->get()
+            ->map(function (PurchaseOrderItem $item) use ($canSeePricing): array {
+                $line = [
+                    'id' => $item->id,
+                    'product_id' => $item->product_id,
+                    'description' => $item->name,
+                    'quantity' => (string) $item->product_qty,
+                    'received' => (string) $item->qty_received,
+                    'billed' => (string) $item->qty_invoiced,
+                    'expected_date' => $item->date_planned?->toIso8601String(),
+                    'currency' => $item->currency_code,
+                ];
+
+                // Quantities are not pricing: knowing 40 units were ordered reveals nothing
+                // about margin, and an owner's warehouse manager needs them. The money on
+                // the line is what the separate permission gates.
+                return $canSeePricing
+                    ? [
+                        ...$line,
+                        'unit_price' => (string) $item->price_unit,
+                        'discount_percent' => (string) $item->discount,
+                        'subtotal' => (string) $item->price_subtotal,
+                        'total' => (string) $item->price_total,
+                    ]
+                    : [
+                        ...$line,
+                        'unit_price' => null,
+                        'discount_percent' => null,
+                        'subtotal' => null,
+                        'total' => null,
+                        'pricing_unavailable_reason' => 'not_permitted',
+                    ];
+            })->all();
+
+        if (! $canSeePricing) {
+            $detail['pricing_unavailable_reason'] = 'not_permitted';
+        }
+
+        return response()->json(['data' => $detail]);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function present(PurchaseOrder $order): array
+    {
+        return [
+            'id' => $order->id,
+            'number' => $order->name,
+            'company_id' => $order->company_id,
+            'supplier' => [
+                'partner_id' => $order->partner_id,
+                'partner_odoo_id' => $order->partner_odoo_id,
+                'name' => $order->partner_name,
+            ],
+            'date_order' => $order->date_order?->toIso8601String(),
+            'approved_at' => $order->date_approve?->toIso8601String(),
+            'expected_date' => $order->date_planned?->toIso8601String(),
+            'state' => $order->state,
+            'receipt_status' => $order->receipt_status,
+            'invoice_status' => $order->invoice_status,
+            'currency' => $order->currency_code,
+            'amount_untaxed' => (string) $order->amount_untaxed,
+            'amount_tax' => (string) $order->amount_tax,
+            'amount_total' => (string) $order->amount_total,
+            'company_currency' => $order->company_currency_code,
+            'amount_total_company' => (string) $order->amount_total_company,
+            'buyer' => $order->user_name,
+            'supplier_reference' => $order->partner_ref,
+            'synced_at' => $order->synced_at?->toIso8601String(),
+        ];
+    }
+}

@@ -28,6 +28,8 @@ use App\Http\Controllers\Api\V1\NotificationController;
 use App\Http\Controllers\Api\V1\NotificationRuleController;
 use App\Http\Controllers\Api\V1\OrderController;
 use App\Http\Controllers\Api\V1\ProductController;
+use App\Http\Controllers\Api\V1\PurchaseOrderController;
+use App\Http\Controllers\Api\V1\SupplierController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -125,6 +127,21 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
             ->middleware('permission:sales.view_customers')->name('customers.index');
         Route::get('customers/{customer}', [CustomerController::class, 'show'])
             ->middleware('permission:sales.view_customers')->whereNumber('customer')->name('customers.show');
+
+        // Purchasing. `purchases.view` opens the orders; the unit prices inside one are
+        // behind `purchases.view_supplier_pricing`, because what a company pays its suppliers
+        // reveals the margin on every product it sells.
+        Route::get('purchase-orders', [PurchaseOrderController::class, 'index'])
+            ->middleware('permission:purchases.view')->name('purchase-orders.index');
+        Route::get('purchase-orders/{purchaseOrder}', [PurchaseOrderController::class, 'show'])
+            ->middleware('permission:purchases.view')->whereNumber('purchaseOrder')->name('purchase-orders.show');
+
+        // As with customers, the id is the Odoo commercial partner id: a distributor supplying
+        // both companies has one id and one page, not one per company.
+        Route::get('suppliers', [SupplierController::class, 'index'])
+            ->middleware('permission:purchases.view')->name('suppliers.index');
+        Route::get('suppliers/{supplier}', [SupplierController::class, 'show'])
+            ->middleware('permission:purchases.view')->whereNumber('supplier')->name('suppliers.show');
 
         Route::get('invoices', [InvoiceController::class, 'index'])
             ->middleware('permission:finance.view')->name('invoices.index');

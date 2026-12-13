@@ -18,6 +18,7 @@ use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -51,6 +52,19 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->appendToPriorityList(
             after: AuthenticatesRequests::class,
             append: EnsureAccountActive::class,
+        );
+
+        // Ahead of route model binding, which is where this one was quietly broken. Binding
+        // resolves `/orders/{order}` by running a query, and every scoped model carries the
+        // company scope, which fails closed to `1 = 0` until the caller's companies have been
+        // resolved. Appended to the group alone, this middleware ran *after* binding, so
+        // every detail endpoint — an order, an invoice, a product, a purchase order — answered
+        // 404 for everyone except the owner, whose scope is unrestricted and so never asks.
+        // Both lists are needed: the priority list fixes where it runs, the group fixes that
+        // it runs at all.
+        $middleware->prependToPriorityList(
+            before: SubstituteBindings::class,
+            prepend: ResolveCompanyContext::class,
         );
 
         // Locale and company scope are resolved for every API request, before any
