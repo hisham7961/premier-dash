@@ -15,6 +15,7 @@ use App\Models\SyncCheckpoint;
 use App\Models\SyncError;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
@@ -129,6 +130,38 @@ final class SyncEngineTest extends TestCase
         // there is no defined order inside a second, and offset paging across a page
         // boundary that lands in one skips and repeats records.
         $this->assertSame('write_date asc, id asc', $provider->options[0]['order'] ?? null);
+    }
+
+    #[Test]
+    public function a_shared_exchange_rate_is_stored_once_however_often_it_is_synced(): void
+    {
+        // Odoo serves a company-independent rate with company_id false, which this mirror
+        // stores as NULL. The upsert key used to include company_id directly, and in SQL
+        // NULL never conflicts with NULL, so every sync inserted the whole shared series
+        // again. The converter then picked one of the copies by date order alone, which made
+        // the rate a report used depend on insertion order.
+        [$connection] = $this->seedCompanies();
+
+        $page = [[
+            'id' => 7001,
+            'currency_id' => [2, 'SAR'],
+            'company_id' => false,
+            'name' => '2026-06-15',
+            'company_rate' => 8.15,
+        ]];
+
+        foreach ([1, 2, 3] as $pass) {
+            (new SyncRunner($connection, new RecordingProvider(pages: [$page])))
+                ->run('currency_rates', 'initial');
+        }
+
+        $rows = DB::table('currency_rates')
+            ->where('currency_code', 'SAR')
+            ->whereNull('company_id')
+            ->where('rate_date', '2026-06-15')
+            ->get();
+
+        self::assertCount(1, $rows, 'Three syncs of one shared rate must leave one row.');
     }
 
     #[Test]

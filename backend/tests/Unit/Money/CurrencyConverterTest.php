@@ -12,6 +12,7 @@ use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
@@ -193,11 +194,68 @@ final class CurrencyConverterTest extends TestCase
         CurrencyConverter::make()->convert(Money::of('100', 'KWD'), 'SAR', $date);
     }
 
-    private function rate(string $currency, string $base, string $rate, CarbonImmutable $date): void
+    #[Test]
+    public function the_rate_table_is_read_once_per_series_not_once_per_date(): void
+    {
+        // A multi-currency aggregate converts each (currency, day) group at that day's rate,
+        // so a year of daily groups used to issue a year of single-row queries: on a cold
+        // dashboard, 440 of 489 queries were one rate each. Rates are a step function, so the
+        // series can be read once and the step found in memory.
+        $start = CarbonImmutable::parse('2026-01-01');
+
+        for ($day = 0; $day < 90; $day++) {
+            $this->rate('SAR', 'KWD', '8.'.str_pad((string) $day, 4, '0', STR_PAD_LEFT), $start->addDays($day));
+        }
+
+        $converter = CurrencyConverter::make();
+        $queries = 0;
+
+        DB::listen(function ($query) use (&$queries): void {
+            if (str_contains($query->sql, 'currency_rates')) {
+                $queries++;
+            }
+        });
+
+        for ($day = 0; $day < 90; $day++) {
+            $converter->convert(Money::of('100', 'SAR'), 'KWD', $start->addDays($day));
+        }
+
+        self::assertSame(1, $queries, 'Ninety dates must cost one query, not ninety.');
+    }
+
+    #[Test]
+    public function a_rate_outside_the_tolerance_window_is_still_refused_when_the_series_is_read_whole(): void
+    {
+        // Reading the whole series must not quietly widen the window: the newest step before
+        // the date is only usable if it is recent enough to still describe that date.
+        $this->rate('SAR', 'KWD', '8.0000', CarbonImmutable::parse('2026-01-01'));
+
+        $converter = CurrencyConverter::make();
+
+        self::assertTrue($converter->canConvert('SAR', 'KWD', CarbonImmutable::parse('2026-01-20')));
+        self::assertFalse($converter->canConvert('SAR', 'KWD', CarbonImmutable::parse('2026-06-01')));
+    }
+
+    #[Test]
+    public function a_company_rate_still_wins_over_the_shared_one_when_both_series_exist(): void
+    {
+        $date = CarbonImmutable::parse('2026-06-15');
+        $this->rate('SAR', 'KWD', '8.0000', $date);
+        $this->rate('SAR', 'KWD', '10.0000', $date, $this->companyId);
+
+        $shared = CurrencyConverter::make()->convert(Money::of('80', 'SAR'), 'KWD', $date);
+        $specific = CurrencyConverter::make()->convert(Money::of('80', 'SAR'), 'KWD', $date, $this->companyId);
+
+        self::assertSame('10.000', $shared->toResponseString());
+        self::assertSame('8.000', $specific->toResponseString());
+    }
+
+    private function rate(string $currency, string $base, string $rate, CarbonImmutable $date, ?int $companyId = null): void
     {
         CurrencyRate::query()->create([
             'odoo_connection_id' => $this->connectionId,
             'currency_code' => $currency,
+            'company_id' => $companyId,
             'base_currency_code' => $base,
             'rate_date' => $date->toDateString(),
             'rate' => $rate,

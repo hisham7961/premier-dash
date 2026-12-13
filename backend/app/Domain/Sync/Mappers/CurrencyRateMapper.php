@@ -32,9 +32,16 @@ final class CurrencyRateMapper extends BaseMapper
         return 'currency_rates';
     }
 
+    /**
+     * `company_key`, not `company_id`: the column is nullable, and NULL never conflicts with
+     * NULL, so keying on it re-inserted the whole shared rate series on every single sync.
+     * company_key is a generated column holding COALESCE(company_id, 0), which compares equal
+     * for the rows that mean the same thing. It is not written here — the database maintains
+     * it — so it appears in the conflict target and nowhere else.
+     */
     public function uniqueBy(): array
     {
-        return ['currency_code', 'company_id', 'rate_date'];
+        return ['currency_code', 'company_key', 'rate_date'];
     }
 
     public function preload(array $records, ReferenceResolver $resolver): void

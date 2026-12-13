@@ -16,9 +16,14 @@ Conventions used throughout:
 - *Company set* `C` is the server-resolved intersection of the requested companies and the
   user's authorised companies.
 - *Reporting currency* `R` defaults to **KWD** and is owner-configurable.
-- `fx(amount, from, R, d)` converts using the Odoo-mirrored rate for date `d`.
-  If no rate exists within the configured tolerance window, the KPI is
-  **`unavailable`** with reason `missing_exchange_rate` — never converted at 1.0.
+- `fx(amount, from, R, d)` converts using the Odoo-mirrored rate for date `d`: the latest
+  rate dated on or before `d`, preferring a company-specific row over the shared one.
+  Rates are a step function, not an interpolation. If no rate exists within the configured
+  tolerance window (default 31 days), the KPI is **`unavailable`** with reason
+  `missing_exchange_rate` — never converted at 1.0.
+  The whole rate series for a (currency, base, company) triple is read in one query and the
+  step is found in memory, because an aggregate converts each (currency, day) group at that
+  day's rate and a year of groups would otherwise be a year of single-row queries.
 - All arithmetic is decimal (`BigDecimal`), never floating point.
 - Rounding happens **once**, at presentation, to the reporting currency's precision
   (KWD/BHD/OMR = 3, JPY = 0, most others = 2).
