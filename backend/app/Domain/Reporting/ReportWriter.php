@@ -153,7 +153,13 @@ final class ReportWriter
         fwrite($handle, $this->pdfFoot($count));
         fclose($handle);
 
-        $binary = (string) config('premier.exports.chromium_binary', '/opt/pw-browsers/chromium');
+        $binary = self::browser();
+
+        if ($binary === null) {
+            @unlink($htmlPath);
+
+            throw new MissingPdfBrowser;
+        }
 
         $process = new Process([
             $binary,
@@ -184,6 +190,40 @@ final class ReportWriter
         }
 
         return ['path' => $path, 'bytes' => (int) filesize($path), 'rows' => $count];
+    }
+
+    /**
+     * The headless browser that turns the HTML into a PDF, or null if this machine has none.
+     *
+     * A hard-coded path is a dev box's path. The configured value wins when it is set, and
+     * otherwise the usual names are tried in turn — a build machine has Chrome, a container
+     * has chromium, and a laptop has whichever came with the operating system. Returning
+     * null rather than guessing lets the caller say "this machine cannot make PDFs", which
+     * is a true sentence and a fixable one; a 500 from a missing file is neither.
+     */
+    public static function browser(): ?string
+    {
+        $configured = config('premier.exports.chromium_binary');
+
+        if (is_string($configured) && $configured !== '') {
+            return is_executable($configured) ? $configured : null;
+        }
+
+        foreach (['/opt/pw-browsers/chromium', '/usr/bin/chromium', '/usr/bin/chromium-browser'] as $path) {
+            if (is_executable($path)) {
+                return $path;
+            }
+        }
+
+        foreach (['chromium', 'chromium-browser', 'google-chrome', 'google-chrome-stable'] as $name) {
+            $found = trim((string) shell_exec('command -v '.escapeshellarg($name).' 2>/dev/null'));
+
+            if ($found !== '' && is_executable($found)) {
+                return $found;
+            }
+        }
+
+        return null;
     }
 
     /**

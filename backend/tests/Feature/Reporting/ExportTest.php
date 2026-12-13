@@ -6,6 +6,7 @@ namespace Tests\Feature\Reporting;
 
 use App\Domain\Access\Permissions;
 use App\Domain\Reporting\ReportDefinition;
+use App\Domain\Reporting\ReportWriter;
 use App\Models\Product;
 use App\Models\ReportExport;
 use Carbon\CarbonImmutable;
@@ -253,6 +254,15 @@ final class ExportTest extends TestCase
                     'to' => '2026-06-30',
                 ]);
 
+                if ($format === 'pdf' && ReportWriter::browser() === null) {
+                    // This machine has no headless browser. That is a missing capability,
+                    // not a broken report, and the server must say which — so the assertion
+                    // moves to the answer it gives rather than being skipped.
+                    $response->assertStatus(503)->assertJson(['error' => 'pdf_unavailable']);
+
+                    continue;
+                }
+
                 $response->assertCreated();
 
                 $export = ReportExport::query()->findOrFail($response->json('data.id'));
@@ -273,6 +283,33 @@ final class ExportTest extends TestCase
                 };
             }
         }
+    }
+
+    #[Test]
+    public function a_server_without_a_browser_says_so_instead_of_failing(): void
+    {
+        // The PDF writer shells out to headless Chromium. A machine that has not got one —
+        // a bare build agent, a slim container — used to answer 500, which reads as "try
+        // again" for something no retry will fix. CSV and XLSX are unaffected and the
+        // answer says so.
+        config(['premier.exports.chromium_binary' => '/nonexistent/chromium']);
+
+        $user = $this->userWith(
+            [Permissions::REPORTS_EXPORT, Permissions::PRODUCTS_VIEW],
+            [$this->companyId],
+        );
+
+        $this->actingAs($user)
+            ->postJson('/api/v1/exports', ['report' => 'products', 'format' => 'pdf'])
+            ->assertStatus(503)
+            ->assertJson(['error' => 'pdf_unavailable'])
+            ->assertJsonPath('formats', fn (array $formats): bool => ! in_array('pdf', $formats, true) && $formats !== []);
+
+        $this->app['auth']->forgetGuards();
+
+        $this->actingAs($user)
+            ->postJson('/api/v1/exports', ['report' => 'products', 'format' => 'csv'])
+            ->assertCreated();
     }
 
     #[Test]

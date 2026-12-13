@@ -103,7 +103,11 @@ return [
     |--------------------------------------------------------------------------
     */
     'exports' => [
-        'chromium_binary' => env('CHROMIUM_BINARY', '/opt/pw-browsers/chromium'),
+        // Left empty on purpose: ReportWriter::browser() looks for Chromium or Chrome
+        // where this machine actually keeps it. Set CHROMIUM_BINARY to pin an exact path,
+        // and the search is skipped — a pinned path that is not there is an error, not a
+        // hint to go looking somewhere else.
+        'chromium_binary' => env('CHROMIUM_BINARY'),
         'disk' => env('EXPORT_DISK', 'local'),
         'retention_hours' => (int) env('EXPORT_RETENTION_HOURS', 48),
         'max_rows' => (int) env('EXPORT_MAX_ROWS', 100000),

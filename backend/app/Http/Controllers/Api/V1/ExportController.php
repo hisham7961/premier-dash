@@ -6,8 +6,10 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\CompanyContext;
+use App\Domain\Reporting\MissingPdfBrowser;
 use App\Domain\Reporting\ReportDefinition;
 use App\Domain\Reporting\ReportRunner;
+use App\Domain\Reporting\ReportWriter;
 use App\Http\Controllers\Controller;
 use App\Models\Company;
 use App\Models\ReportExport;
@@ -102,6 +104,17 @@ final class ExportController extends Controller
             // just which report was run.
             'companies' => $this->companies->ids(),
         ], static fn ($value): bool => $value !== null);
+
+        if ($data['format'] === 'pdf' && ReportWriter::browser() === null) {
+            // A capability this server has not got, not a report that went wrong. Saying so
+            // by name lets the app offer the formats that do work instead of asking the
+            // owner to try again at something that will never succeed.
+            return response()->json([
+                'error' => 'pdf_unavailable',
+                'message' => (new MissingPdfBrowser)->getMessage(),
+                'formats' => array_values(array_diff(ReportDefinition::formats(), ['pdf'])),
+            ], 503);
+        }
 
         $export = $runner->run($request->user(), $data['report'], $data['format'], $filters, [
             'locale' => app()->getLocale(),
