@@ -1,0 +1,347 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers\Api\V1\Admin;
+
+use App\Domain\Access\AuditLogger;
+use App\Domain\Odoo\Contracts\OdooProvider;
+use App\Domain\Odoo\Exceptions\OdooException;
+use App\Domain\Odoo\Support\HostGuard;
+use App\Http\Controllers\Controller;
+use App\Models\OdooCapability;
+use App\Models\OdooConnection;
+use Carbon\CarbonImmutable;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rule;
+use Throwable;
+
+/**
+ * The Odoo connection: what it points at, whether its key is still good, and whether Odoo
+ * itself agrees the integration user cannot write.
+ *
+ * Three rules this controller exists to keep:
+ *
+ *  - The API key never comes back out. Not in a response, not in a log, not in the audit trail.
+ *    Only the last four characters and the expiry date leave the server.
+ *  - A live connection is only ever attempted when someone asks for it in so many words. There
+ *    is no implicit test on save, because "save" should not be the thing that first sends a
+ *    credential to a third party.
+ *  - Switching to the live provider requires a key that is installed and not expired. Half a
+ *    configuration is how you end up with an empty dashboard and no idea why.
+ */
+final class OdooConnectionController extends Controller
+{
+    public function __construct(private readonly AuditLogger $audit) {}
+
+    public function show(OdooConnection $connection): JsonResponse
+    {
+        return response()->json(['data' => $this->present($connection)]);
+    }
+
+    public function update(Request $request, OdooConnection $connection): JsonResponse
+    {
+        $data = $request->validate([
+            'name' => ['sometimes', 'string', 'max:120'],
+            'base_url' => ['sometimes', 'url:https', 'max:255'],
+            'database_name' => ['sometimes', 'nullable', 'string', 'max:120'],
+            'timeout_seconds' => ['sometimes', 'integer', 'min:5', 'max:300'],
+            'max_concurrency' => ['sometimes', 'integer', 'min:1', 'max:8'],
+            'max_retries' => ['sometimes', 'integer', 'min:0', 'max:5'],
+            'page_size' => ['sometimes', 'integer', 'min:20', 'max:2000'],
+            'is_active' => ['sometimes', 'boolean'],
+        ]);
+
+        // A base URL is an outbound destination. Validating it here, before it is stored, keeps
+        // a typo or a hostile value from turning the sync engine into a request forwarder.
+        if (array_key_exists('base_url', $data)) {
+            try {
+                HostGuard::fromConfig()->assertSafe($data['base_url']);
+            } catch (OdooException $e) {
+                return response()->json([
+                    'error' => 'host_not_allowed',
+                    'message' => $e->getMessage(),
+                ], 422);
+            }
+        }
+
+        $before = $connection->getAttributes();
+
+        $connection->fill($data);
+
+        // Pointing at a different server or database invalidates everything we concluded about
+        // the old one, including that it was read-only.
+        if ($connection->isDirty(['base_url', 'database_name'])) {
+            $connection->verified_at = null;
+            $connection->health_state = 'unknown';
+            $connection->version_info = null;
+        }
+
+        $connection->save();
+
+        $this->audit->logChange('admin.odoo_connection_updated', $connection, $before);
+
+        return response()->json(['data' => $this->present($connection)]);
+    }
+
+    /**
+     * Install a new API key.
+     *
+     * The key arrives once, in the body of a single HTTPS request, and is encrypted before the
+     * response is written. It is removed from PHP's memory afterwards, which is belt-and-braces
+     * rather than a guarantee, and is deliberately kept out of every log and audit field.
+     */
+    public function installKey(Request $request, OdooConnection $connection): JsonResponse
+    {
+        $data = $request->validate([
+            'api_key' => ['required', 'string', 'min:16', 'max:255'],
+            'expires_at' => ['required', 'date', 'after:today'],
+            'current_password' => ['required', 'string'],
+        ]);
+
+        if (! Hash::check($data['current_password'], $request->user()->password)) {
+            $this->audit->log('odoo.key_install_rejected', $connection, context: ['reason' => 'bad_password']);
+
+            return response()->json([
+                'errors' => ['current_password' => ['That password is not correct.']],
+            ], 422);
+        }
+
+        $expiresAt = CarbonImmutable::parse($data['expires_at']);
+
+        // Odoo 19 caps an API key's life at three months. Accepting a longer date would mean
+        // telling the owner their key is fine on a day Odoo has already stopped accepting it.
+        if ($expiresAt->greaterThan(CarbonImmutable::now()->addMonths(3)->addDay())) {
+            return response()->json([
+                'errors' => ['expires_at' => [
+                    'Odoo API keys expire within three months. Enter the date Odoo showed when the key was generated.',
+                ]],
+            ], 422);
+        }
+
+        $connection->setApiKey($data['api_key'], $expiresAt);
+        $connection->api_key_reminder_sent_at = null;
+        $connection->verified_at = null;
+        $connection->health_state = 'unknown';
+        $connection->save();
+
+        $data['api_key'] = str_repeat("\0", strlen($data['api_key']));
+        unset($data['api_key'], $data['current_password']);
+
+        $this->audit->log('odoo.key_installed', $connection, context: [
+            'last_four' => $connection->api_key_last_four,
+            'expires_at' => $expiresAt->toDateString(),
+            'source' => 'admin_panel',
+        ]);
+
+        return response()->json([
+            'data' => $this->present($connection->fresh()),
+            'meta' => [
+                'next_steps' => [
+                    'Confirm the Odoo user this key belongs to has read access only.',
+                    'Run the read-only verification so Odoo itself confirms it.',
+                    'Test the connection.',
+                    'Switch the provider to live once all three pass.',
+                ],
+            ],
+        ]);
+    }
+
+    public function clearKey(Request $request, OdooConnection $connection): JsonResponse
+    {
+        $request->validate(['current_password' => ['required', 'string']]);
+
+        if (! Hash::check($request->string('current_password')->value(), $request->user()->password)) {
+            return response()->json([
+                'errors' => ['current_password' => ['That password is not correct.']],
+            ], 422);
+        }
+
+        $connection->api_key_encrypted = null;
+        $connection->api_key_last_four = null;
+        $connection->api_key_created_at = null;
+        $connection->api_key_expires_at = null;
+        $connection->api_key_reminder_sent_at = null;
+        $connection->verified_at = null;
+        $connection->health_state = 'unknown';
+
+        if ($connection->provider !== 'mock') {
+            $connection->provider = 'mock';
+        }
+
+        $connection->save();
+
+        $this->audit->log('odoo.key_cleared', $connection, context: ['source' => 'admin_panel']);
+
+        return response()->json([
+            'data' => $this->present($connection),
+            'meta' => ['note' => 'The key was removed and the connection fell back to demo data, which the dashboard labels as such.'],
+        ]);
+    }
+
+    /**
+     * Switch between demo data and the live Odoo server.
+     */
+    public function switchProvider(Request $request, OdooConnection $connection): JsonResponse
+    {
+        $data = $request->validate([
+            'provider' => ['required', Rule::in(['mock', 'json2'])],
+            'acknowledge_demo_data_replaced' => ['required_if:provider,json2', 'accepted'],
+        ]);
+
+        if ($data['provider'] === 'json2') {
+            if (! $connection->hasApiKey()) {
+                return response()->json([
+                    'error' => 'no_api_key',
+                    'message' => 'Install an API key before switching to the live connection.',
+                ], 422);
+            }
+
+            if ($connection->keyIsExpired()) {
+                return response()->json([
+                    'error' => 'api_key_expired',
+                    'message' => 'The stored API key has expired. Generate a new one in Odoo and install it first.',
+                ], 422);
+            }
+        }
+
+        $from = $connection->provider;
+        $connection->provider = $data['provider'];
+        $connection->health_state = 'unknown';
+        $connection->save();
+
+        $this->audit->log('odoo.provider_switched', $connection, context: [
+            'from' => $from,
+            'to' => $data['provider'],
+        ]);
+
+        return response()->json([
+            'data' => $this->present($connection),
+            'meta' => [
+                'note' => $data['provider'] === 'json2'
+                    ? 'Clear the mirror and run an initial sync. Demo records are never merged with real ones.'
+                    : 'The dashboard will show demo data, labelled as demo, until you switch back.',
+            ],
+        ]);
+    }
+
+    /**
+     * Attempt a live connection — only here, and only when asked.
+     */
+    public function test(Request $request, OdooConnection $connection, OdooProvider $provider): JsonResponse
+    {
+        $request->validate(['confirm' => ['required', 'accepted']]);
+
+        try {
+            $result = $provider->testConnection();
+        } catch (Throwable $e) {
+            $connection->forceFill([
+                'health_state' => 'failing',
+                'last_health_check_at' => CarbonImmutable::now(),
+                'last_error' => mb_substr($e->getMessage(), 0, 1000),
+            ])->save();
+
+            $this->audit->log('odoo.connection_tested', $connection, context: [
+                'outcome' => 'failed',
+                'error_class' => $e::class,
+            ]);
+
+            return response()->json([
+                'error' => 'connection_failed',
+                'message' => $e->getMessage(),
+                'data' => $this->present($connection->fresh()),
+            ], 502);
+        }
+
+        $connection->forceFill([
+            'health_state' => 'healthy',
+            'last_health_check_at' => CarbonImmutable::now(),
+            'version_info' => $result,
+            'last_error' => null,
+            'consecutive_failures' => 0,
+        ])->save();
+
+        $this->audit->log('odoo.connection_tested', $connection, context: ['outcome' => 'succeeded']);
+
+        return response()->json([
+            'data' => $this->present($connection->fresh()),
+            'meta' => [
+                'result' => $result,
+                'read_only_verified' => $connection->isVerified(),
+                'warning' => $connection->isVerified()
+                    ? null
+                    : 'Connected, but Odoo has not yet confirmed that this user cannot write. Run the read-only verification.',
+            ],
+        ]);
+    }
+
+    /**
+     * What the platform discovered about this server's models and fields.
+     */
+    public function capabilities(OdooConnection $connection): JsonResponse
+    {
+        $capabilities = OdooCapability::query()
+            ->where('odoo_connection_id', $connection->id)
+            ->orderBy('model')
+            ->get();
+
+        return response()->json([
+            'data' => $capabilities->map(fn (OdooCapability $capability): array => [
+                'model' => $capability->model,
+                'available' => $capability->available,
+                'readable' => $capability->readable,
+                'missing_fields' => $capability->missing_fields ?? [],
+                'notes' => $capability->notes,
+                'probed_at' => $capability->probed_at?->toIso8601String(),
+            ])->all(),
+            'meta' => [
+                'probed' => $capabilities->count(),
+                'incomplete' => $capabilities->filter(
+                    fn (OdooCapability $c): bool => ! $c->available || ! $c->readable || ($c->missing_fields ?? []) !== []
+                )->count(),
+            ],
+        ]);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function present(OdooConnection $connection): array
+    {
+        return [
+            'id' => $connection->id,
+            'name' => $connection->name,
+            'base_url' => $connection->base_url,
+            'database_name' => $connection->database_name,
+            'provider' => $connection->provider,
+            'is_demo' => $connection->isMock(),
+            'is_active' => $connection->is_active,
+            'api_key' => [
+                'installed' => $connection->hasApiKey(),
+                'last_four' => $connection->api_key_last_four,
+                'created_at' => $connection->api_key_created_at?->toIso8601String(),
+                'expires_at' => $connection->api_key_expires_at?->toIso8601String(),
+                'days_remaining' => $connection->keyDaysRemaining(),
+                'expired' => $connection->keyIsExpired(),
+            ],
+            'read_only_verified_at' => $connection->verified_at?->toIso8601String(),
+            'health' => [
+                'state' => $connection->health_state,
+                'checked_at' => $connection->last_health_check_at?->toIso8601String(),
+                'consecutive_failures' => $connection->consecutive_failures,
+                'circuit_state' => $connection->circuit_state,
+                'circuit_opened_at' => $connection->circuit_opened_at?->toIso8601String(),
+                'last_error' => $connection->last_error,
+            ],
+            'transport' => [
+                'timeout_seconds' => $connection->timeout_seconds,
+                'max_concurrency' => $connection->max_concurrency,
+                'max_retries' => $connection->max_retries,
+                'page_size' => $connection->page_size,
+            ],
+            'version_info' => $connection->version_info,
+        ];
+    }
+}

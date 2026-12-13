@@ -260,7 +260,10 @@ class KpiService
         $permissions = $context->user?->permissionKeys() ?? [];
         sort($permissions);
 
-        $key = 'kpi:'.$view.':'.$context->fingerprint(substr(hash('sha256', implode(',', $permissions)), 0, 12));
+        // The settings version is part of the key, so changing a target or a stock rule makes
+        // every cached answer unreachable immediately rather than a minute from now.
+        $key = 'kpi:v'.KpiCacheVersion::current().':'.$view.':'
+            .$context->fingerprint(substr(hash('sha256', implode(',', $permissions)), 0, 12));
 
         $cached = Cache::get($key);
 

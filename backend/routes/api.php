@@ -8,8 +8,20 @@ use App\Http\Controllers\Api\V1\Auth\PasswordController;
 use App\Http\Controllers\Api\V1\Auth\SessionController;
 use App\Http\Controllers\Api\V1\Auth\TwoFactorChallengeController;
 use App\Http\Controllers\Api\V1\Auth\TwoFactorSetupController;
+use App\Http\Controllers\Api\V1\Admin\AuditLogController;
+use App\Http\Controllers\Api\V1\Admin\BrandController;
+use App\Http\Controllers\Api\V1\Admin\CompanyAdminController;
+use App\Http\Controllers\Api\V1\Admin\OdooConnectionController;
+use App\Http\Controllers\Api\V1\Admin\RoleAdminController;
+use App\Http\Controllers\Api\V1\Admin\SyncController;
+use App\Http\Controllers\Api\V1\Admin\TargetController;
+use App\Http\Controllers\Api\V1\Admin\ThresholdController;
+use App\Http\Controllers\Api\V1\Admin\UserAdminController;
 use App\Http\Controllers\Api\V1\CompanyController;
 use App\Http\Controllers\Api\V1\DashboardController;
+use App\Http\Controllers\Api\V1\KpiDefinitionController;
+use App\Http\Controllers\Api\V1\NotificationController;
+use App\Http\Controllers\Api\V1\NotificationRuleController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -91,5 +103,125 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
         Route::get('inventory', [DashboardController::class, 'inventory'])
             ->middleware('permission:inventory.view')
             ->name('inventory');
+
+        /*
+        | How each figure is produced. Filtered to what the caller may see, so the help text
+        | never describes a number their role hides.
+        */
+        Route::get('kpis/definitions', KpiDefinitionController::class)->name('kpis.definitions');
+
+        /*
+        | Notifications: a person's own, and the rules that govern them.
+        */
+        Route::prefix('notifications')->name('notifications.')->group(function (): void {
+            Route::get('/', [NotificationController::class, 'index'])->name('index');
+            Route::post('read', [NotificationController::class, 'markRead'])->name('read');
+            Route::delete('{notification}', [NotificationController::class, 'destroy'])
+                ->whereNumber('notification')->name('destroy');
+
+            Route::get('rules', [NotificationRuleController::class, 'index'])->name('rules.index');
+            Route::put('rules', [NotificationRuleController::class, 'upsert'])->name('rules.upsert');
+            Route::delete('rules/{rule}', [NotificationRuleController::class, 'destroy'])
+                ->whereNumber('rule')->name('rules.destroy');
+        });
+
+        /*
+        | Targets. Viewing and setting are separate permissions: a manager may watch progress
+        | without being able to move the goalposts.
+        */
+        Route::prefix('targets')->name('targets.')->group(function (): void {
+            Route::get('/', [TargetController::class, 'index'])
+                ->middleware('permission:targets.view')->name('index');
+
+            Route::middleware('permission:targets.manage')->group(function (): void {
+                Route::post('/', [TargetController::class, 'store'])->name('store');
+                Route::patch('{target}', [TargetController::class, 'update'])->whereNumber('target')->name('update');
+                Route::delete('{target}', [TargetController::class, 'destroy'])->whereNumber('target')->name('destroy');
+            });
+        });
+
+        /*
+        |----------------------------------------------------------------------
+        | Admin
+        |----------------------------------------------------------------------
+        |
+        | Everything here is gated twice: `admin.view` to reach the section at all, then the
+        | specific permission for the thing being changed. Anything that touches credentials or
+        | another person's access also requires a confirmed second factor, because a stolen
+        | token on its own must not be enough to hand out access.
+        */
+        Route::prefix('admin')->name('admin.')
+            ->middleware('permission:admin.view')
+            ->group(function (): void {
+
+                Route::middleware(['permission:admin.manage_users', 'two_factor'])
+                    ->prefix('users')->name('users.')->group(function (): void {
+                        Route::get('/', [UserAdminController::class, 'index'])->name('index');
+                        Route::post('/', [UserAdminController::class, 'store'])->name('store');
+                        Route::patch('{user}', [UserAdminController::class, 'update'])->whereNumber('user')->name('update');
+                        Route::delete('{user}', [UserAdminController::class, 'destroy'])->whereNumber('user')->name('destroy');
+                        Route::post('{id}/restore', [UserAdminController::class, 'restore'])->whereNumber('id')->name('restore');
+                    });
+
+                Route::middleware(['permission:admin.manage_roles', 'two_factor'])
+                    ->prefix('roles')->name('roles.')->group(function (): void {
+                        Route::get('/', [RoleAdminController::class, 'index'])->name('index');
+                        Route::post('/', [RoleAdminController::class, 'store'])->name('store');
+                        Route::patch('{role}', [RoleAdminController::class, 'update'])->whereNumber('role')->name('update');
+                        Route::delete('{role}', [RoleAdminController::class, 'destroy'])->whereNumber('role')->name('destroy');
+                    });
+
+                Route::middleware('permission:admin.manage_companies')
+                    ->prefix('companies')->name('companies.')->group(function (): void {
+                        Route::get('/', [CompanyAdminController::class, 'index'])->name('index');
+                        Route::patch('{company}', [CompanyAdminController::class, 'update'])->whereNumber('company')->name('update');
+                    });
+
+                Route::middleware(['permission:admin.manage_odoo', 'two_factor'])
+                    ->prefix('odoo/{connection}')->name('odoo.')->whereNumber('connection')
+                    ->group(function (): void {
+                        Route::get('/', [OdooConnectionController::class, 'show'])->name('show');
+                        Route::patch('/', [OdooConnectionController::class, 'update'])->name('update');
+                        Route::put('key', [OdooConnectionController::class, 'installKey'])->name('key.install');
+                        Route::delete('key', [OdooConnectionController::class, 'clearKey'])->name('key.clear');
+                        Route::post('provider', [OdooConnectionController::class, 'switchProvider'])->name('provider');
+                        Route::post('test', [OdooConnectionController::class, 'test'])->name('test');
+                        Route::get('capabilities', [OdooConnectionController::class, 'capabilities'])->name('capabilities');
+                    });
+
+                Route::prefix('sync')->name('sync.')->group(function (): void {
+                    Route::get('status', [SyncController::class, 'status'])
+                        ->middleware('permission:admin.view_sync_health')->name('status');
+                    Route::get('errors', [SyncController::class, 'errors'])
+                        ->middleware('permission:admin.view_sync_health')->name('errors');
+                    Route::post('errors/resolve', [SyncController::class, 'resolveErrors'])
+                        ->middleware('permission:admin.view_sync_health')->name('errors.resolve');
+                    Route::post('run', [SyncController::class, 'run'])
+                        ->middleware(['permission:admin.run_sync', 'throttle:sync'])->name('run');
+                });
+
+                Route::middleware('permission:products.manage_brands')
+                    ->prefix('brands')->name('brands.')->group(function (): void {
+                        Route::get('/', [BrandController::class, 'index'])->name('index');
+                        Route::post('/', [BrandController::class, 'store'])->name('store');
+                        Route::patch('{brand}', [BrandController::class, 'update'])->whereNumber('brand')->name('update');
+                        Route::delete('{brand}', [BrandController::class, 'destroy'])->whereNumber('brand')->name('destroy');
+                        Route::post('{brand}/mappings', [BrandController::class, 'storeMapping'])->whereNumber('brand')->name('mappings.store');
+                        Route::delete('{brand}/mappings/{mapping}', [BrandController::class, 'destroyMapping'])
+                            ->whereNumber(['brand', 'mapping'])->name('mappings.destroy');
+                        Route::post('{brand}/products', [BrandController::class, 'assignProducts'])->whereNumber('brand')->name('products.assign');
+                    });
+
+                Route::middleware('permission:inventory.manage_thresholds')
+                    ->prefix('thresholds')->name('thresholds.')->group(function (): void {
+                        Route::get('/', [ThresholdController::class, 'index'])->name('index');
+                        Route::post('/', [ThresholdController::class, 'store'])->name('store');
+                        Route::patch('{threshold}', [ThresholdController::class, 'update'])->whereNumber('threshold')->name('update');
+                        Route::delete('{threshold}', [ThresholdController::class, 'destroy'])->whereNumber('threshold')->name('destroy');
+                    });
+
+                Route::get('audit-log', [AuditLogController::class, 'index'])
+                    ->middleware('permission:admin.view_audit_log')->name('audit-log');
+            });
     });
 });
