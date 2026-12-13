@@ -1,7 +1,12 @@
 # Master Prompt compliance matrix
 
 Produced by the Executive Review Board, 2026-12-13, against branch
-`claude/affectionate-cray-1vk336` at commit `e21a307`.
+`claude/affectionate-cray-1vk336` at commit `bd1d226`.
+
+**Second pass.** The first pass of this matrix was written against `e21a307` and found four
+required surfaces missing. All four have since been built, and this file has been re-run
+against the current tree rather than edited in place: every count below was re-counted and
+every grep re-run.
 
 ---
 
@@ -51,10 +56,10 @@ the *requirement*.
 | 1.1 | Private executive platform for the owner's companies, not a SaaS | **Verified** | No registration endpoint in `backend/routes/api.php`; no billing, plan, tenant or subscription table in `backend/database/migrations/`; `grep -rniE "subscription|billing|tenant" backend/app backend/database/migrations mobile/lib backend/resources/js` returns nothing (the only "pricing" match is the `purchases.view_supplier_pricing` permission) |
 | 1.2 | Executive web dashboard | **Verified** | 19 Vue pages under `backend/resources/js/pages/`; rendered and photographed |
 | 1.3 | Admin panel inside the same Laravel app | **Verified** | 8 pages under `pages/admin/`, 9 controllers under `Http/Controllers/Api/V1/Admin/` |
-| 1.4 | Native-feeling Flutter app for iOS and Android | **Partial** | 13 screens, `flutter analyze` clean, 26 tests pass, Android debug build attempted; **no iOS binary — Linux container** |
-| 1.5 | Central REST API | **Verified** | 103 routes; `OpenApiDocumentTest` asserts the committed document matches the live route table |
+| 1.4 | Native-feeling Flutter app for iOS and Android | **Partial** | 18 screen files / 20 photographed screens, 10,327 lines; `flutter analyze` clean, `flutter test` 114 pass + 1 skipped, `dart format` clean, Android debug build attempted; **no iOS binary — this is a Linux container** |
+| 1.5 | Central REST API | **Verified** | 110 routes, 83 of them under `api/v1`; `docs/openapi.json` describes 68 paths / 83 operations and `OpenApiDocumentTest` asserts it matches the live route table |
 | 1.6 | Odoo integration and sync engine | **Implemented, mock only** | 25 mappers, full sync runner; **never run against live Odoo** — see §5 |
-| 1.7 | Reporting and financial analytics engine | **Partial** | KPI engine and exports exist on the web; **exports absent from the mobile app** — tracked as task #16 |
+| 1.7 | Reporting and financial analytics engine | **Verified** | KPI engine, 17 documented KPIs, and PDF/XLSX/CSV exports on **both** clients: `mobile/lib/ui/screens/exports_screen.dart` runs a report, lists the history, streams the file to disk and hands it to the native share sheet (`GAP-03`) |
 | 1.8 | Push notifications | **Partial** | Engine, rules, dispatch and FCM transport exist and are tested; **no real message has ever been sent**, and the Flutter app has no messaging SDK |
 
 ## 2. Modules required by the prompt
@@ -62,19 +67,19 @@ the *requirement*.
 | # | Module | Status | Evidence |
 |---|---|---|---|
 | 2.1 | Sales: orders, order detail | **Verified** | `OrderController`, `OrdersPage.vue`, `OrderDetailPage.vue`, mobile list and detail |
-| 2.2 | Sales: **customers** | **MISSING** | `Partner` is mirrored (`PartnerMapper.php`); permission `sales.view_customers` is defined (`Permissions.php:27`) and granted to the owner role; **no route, no controller, no page, no screen consumes it.** `grep -rn "SALES_VIEW_CUSTOMERS" backend/app/Http backend/routes` → no matches |
+| 2.2 | Sales: **customers** | **Verified** (was missing) | Built as `GAP-01`. `GET /customers` and `/customers/{id}` behind `permission:sales.view_customers`; `CustomerDirectory.php`, `CustomersPage.vue`, `CustomerDetailPage.vue`, `customers_screen.dart`. Keyed on the Odoo *commercial* partner id, so a branch contact folds into its parent. 9 tests |
 | 2.3 | Finance: invoices, invoice detail | **Verified** | `InvoiceController`, `InvoicesPage.vue`, `InvoiceDetailPage.vue` |
 | 2.4 | Finance: **payments list** | **Partial** | `Payment` is mirrored and feeds the collections KPI; no payments list or detail surface on either client |
 | 2.5 | Finance: P&L, receivables, payables, bank and cash | **Implemented** | `FinancePage.vue` + `Domain/Analytics/Kpi/` — arithmetic under independent audit (`FINANCIAL_AUDIT.md`) |
-| 2.6 | **Purchasing and suppliers** | **MISSING** | `PurchaseOrder`, `PurchaseOrderItem` mirrored (`PurchaseOrderMapper.php`); permissions `purchases.view` and `purchases.view_supplier_pricing` defined (`Permissions.php:57,59`) and granted; **no route, controller, page or screen.** Same grep → no matches |
+| 2.6 | **Purchasing and suppliers** | **Verified** (was missing) | Built as `GAP-02`. `GET /purchase-orders`, `/purchase-orders/{id}`, `/suppliers`, `/suppliers/{id}` behind `permission:purchases.view`, with unit cost behind the separate `purchases.view_supplier_pricing`; `PurchaseOrdersPage.vue`, `SuppliersPage.vue` and their detail pages, `purchase_orders_screen.dart`, `suppliers_screen.dart` |
 | 2.7 | Products, product detail, brands | **Verified** | `ProductController`, `ProductsPage.vue`, `ProductDetailPage.vue`, `admin/BrandsPage.vue` |
 | 2.8 | Inventory: stock, balances, lots, thresholds | **Verified** | `InventoryController` with `/balances` and `/lots`; `StockPage.vue`, `admin/ThresholdsPage.vue` |
 | 2.9 | Inventory: **warehouse dimension** | **Partial** | `Warehouse` and `InventoryLocation` mirrored; no warehouse filter or warehouse view on either client |
 | 2.10 | **Delivery / shipment visibility** | **Partial** | `Shipment` mirrored via `PickingMapper.php`; not surfaced on the order detail or anywhere else |
 | 2.11 | Targets | **Verified** | `TargetController`, `TargetsPage.vue`, target card on both dashboards |
 | 2.12 | Notifications and rules | **Verified** | 46 tests; `notifications:evaluate` runs end to end against the demo dataset |
-| 2.13 | Reports and exports (PDF/XLSX/CSV) | **Partial** | `ExportController` + `Domain/Reporting/`; **web only** |
-| 2.14 | **Global search** | **MISSING** | No search endpoint; no search surface on either client |
+| 2.13 | Reports and exports (PDF/XLSX/CSV) | **Verified** (was web-only) | `ExportController` + `Domain/Reporting/`, and the phone surface built as `GAP-03`. A cell whose text begins `=`, `+`, `-` or `@` is written as text, not as a formula (`SEC-10`) |
+| 2.14 | **Global search** | **Verified** (was missing) | Built as `GAP-04`. `GET /search` answers across six groups in one request; a group the reader may not open is not searched and is named under `skipped`; no result carries money; the term is escaped before `LIKE`. `SearchBox.vue` in the web top bar, `search_screen.dart` behind a magnifier on the four main tabs. 13 backend tests, 11 mobile tests |
 | 2.15 | Settings, users, roles, companies, audit log, Odoo admin, sync monitor | **Verified** | 8 admin pages, 9 admin controllers, all route-gated by permission |
 
 ## 3. Financial correctness
@@ -120,21 +125,40 @@ the *requirement*.
 
 | # | Requirement | Status | Evidence |
 |---|---|---|---|
-| 6.1 | Commit in logical stages to the working branch | **Verified** | 11 commits on `claude/affectionate-cray-1vk336` |
+| 6.1 | Commit in logical stages to the working branch | **Verified** | 61 commits on `claude/affectionate-cray-1vk336`, every one of them pushed |
 | 6.2 | Do not merge to the production branch without authorisation | **Verified** | PR #1 is a draft; `main` is untouched |
 | 6.3 | Do not claim unexecuted tests as passing | **Verified** | `PROJECT_STATUS.md` separates "run" from "written"; every count in it is from an executed command |
 | 6.4 | Do not claim iOS compilation without macOS | **Verified** | Stated as unbuilt in `PROJECT_STATUS.md` and `RELEASE.md` |
 
 ---
 
-## What this matrix changes
+## What this matrix changed
 
-Three required read surfaces — **customers, suppliers and purchasing, and global search** —
-are missing, and two more (payments list, warehouse dimension) are thin. The data for all of
-them is already mirrored and the permissions for two of them already exist and are granted,
-which is why the gap was invisible: the owner's account shows the permission, and nothing
-tells them there is no screen behind it.
+The first pass found **four** required surfaces the build had not produced — customers,
+suppliers and purchasing, mobile exports, and global search — and two more that were thin.
+The data for all of them was already mirrored and the permissions for two already existed and
+were granted, which is why the gap was invisible from inside the product: the owner's account
+showed the permission, and nothing told them there was no screen behind it.
 
-These are independently actionable. They need no credential, no device and no authorisation.
-They are tracked as remediation items `GAP-01` … `GAP-05` in
+All four are now built, tested and photographed, and are tracked as `GAP-01` … `GAP-04` in
 `docs/audit/REMEDIATION_TRACKER.md`.
+
+### What is still thin, and deliberately
+
+Two items remain **Partial** by choice rather than by oversight, and both are the owner's call
+rather than a defect:
+
+| | What exists | What does not | Why it was not built |
+|---|---|---|---|
+| **Payments list** (2.4) | `Payment` is mirrored, reconciled and feeds the collections KPI, which is audited for double counting | No payments list or payment detail screen | Every payment is already reachable through the invoice it settles, which is how the owner asks the question ("has this invoice been paid"). A standalone ledger of payments is a bookkeeping surface, and the brief is explicit that this is not an accounting system |
+| **Warehouse dimension** (2.9) | `Warehouse` and `InventoryLocation` are mirrored; stock balances carry their location | No warehouse filter and no per-warehouse view | The demo dataset has one warehouse per company, so a filter built against it would be a filter nobody could test. It is a half-day's work once the real Odoo says how many warehouses there are, and guessing now risks building the wrong shape |
+
+Both are listed as enhancements, not findings. Neither blocks the board decision; both are
+named here so that "Partial" is not read as "forgotten".
+
+### The honest residue
+
+Three rows in this matrix are **Blocked** and one whole column of the Odoo section is
+**mock-only**. Those are not things this audit can clear by working harder, and they are the
+whole of why the board decision is not "go for production". They are in
+`FINAL_BOARD_DECISION.md` as `OWN-01` … `OWN-08`.

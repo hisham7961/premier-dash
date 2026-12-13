@@ -40,9 +40,28 @@ The brief sets three: cached dashboard p95 < 500 ms, lists p95 < 700 ms, search 
 |---|---|---|
 | Cached dashboard p95 < 500 ms | **3.7 ms** | 135× |
 | Lists p95 < 700 ms | **56.2 ms** (worst: customers) | 12× |
-| Search p95 < 500 ms | **21.0 ms** (worst: customers) | 24× |
+| Search p95 < 500 ms, within a list | **21.0 ms** (worst: customers) | 24× |
+| Search p95 < 500 ms, global | **27.7 ms** (worst: `oil`) | 18× |
 
 **All three met.** On the demo dataset.
+
+The last row is the `GET /search` endpoint added as `GAP-04`, measured separately because it
+is a different shape of work: six `ILIKE` scans and six `COUNT`s in one request rather than
+one filtered list. Four terms, 25 runs each, warm, through the same in-process kernel:
+
+| Term | What it exercises | p50 | p95 |
+|---|---|---|---|
+| `al` | a common prefix that hits every group | 20.3 | 27.0 |
+| `SO/2026` | a document reference | 19.8 | 27.2 |
+| `oil` | a product substring | 19.3 | **27.7** |
+| `zzqq` | a term that matches nothing at all | 19.3 | 26.0 |
+
+The flat profile across all four — including the one that matches nothing — is the thing to
+read here. The cost is the six sequential scans, not the result set, which means it will grow
+with the size of the mirror and not with what the reader typed. On this dataset (1,112
+invoices, 1,300 orders, 8,667 ledger lines) that is 27 ms. At ten times the data it is not
+270 ms by arithmetic, but it is not 27 ms either, and `DB-13` below is the trigram index that
+answers it when the real volumes are known.
 
 ---
 
@@ -224,6 +243,20 @@ Added where a plan asked for one, with the migration named after the question it
 
 Both are listed because a P3 that is written down is a P3 that can be reconsidered when the
 data grows; neither is worth a migration today.
+
+### DB-13 (P3, open) — global search is six sequential scans
+
+`GET /search` runs `ILIKE '%term%'` against six tables. A leading wildcard cannot use a
+B-tree index, so each group is a sequential scan of that table, and the endpoint's cost is
+the size of the mirror rather than the size of the answer — which is exactly what the flat
+timings in §1 show.
+
+At the demo volumes this is 27 ms at p95 and nothing needs doing. The answer when it stops
+being 27 ms is `pg_trgm`: a GIN trigram index on each searched column turns the leading
+wildcard back into an index scan. It is one migration and no application change, which is
+why it is open rather than done — a trigram index sized for data nobody has measured is a
+guess, and `DB-11` above is already a list of four indexes built on exactly that kind of
+guess.
 
 ---
 

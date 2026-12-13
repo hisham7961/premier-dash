@@ -44,18 +44,19 @@ read as if one had.
 | Severity | Fixed | Open | Accepted | Withdrawn | Total |
 |---|---|---|---|---|---|
 | **P0** | 9 | 0 | 0 | 0 | **9** |
-| **P1** | 34 | 0 | 1 | 0 | **35** |
-| **P2** | 1 | 9 | 0 | 3 | **13** |
-| **P3** | 0 | 6 | 0 | 3 | **9** |
-| | **44** | **15** | **1** | **6** | **66** |
+| **P1** | 35 | 0 | 1 | 0 | **36** |
+| **P2** | 2 | 9 | 0 | 3 | **14** |
+| **P3** | 0 | 7 | 0 | 3 | **10** |
+| | **46** | **16** | **1** | **6** | **69** |
 
 Plus **8 owner-side prerequisites** (`OWN-01`…`OWN-08`) that nothing in this repository can
 close. They are at the end of this file, and they are the reason the board decision is not
 "go for production".
 
-Nothing at P0 or P1 is open. One finding — `SEC-10`, spreadsheet formula injection — was
-raised **and fixed while these reports were being written**, which is why a P2 appears in the
-fixed column. Two of the fixed entries are bundles — `MOB-01` is the eleven
+Nothing at P0 or P1 is open. Three findings were raised **and fixed while these reports were
+being written** — `SEC-10` (spreadsheet formula injection), `GAP-04` (global search, found
+while refreshing the compliance matrix) and `UI-13` (two defects in that search box which its
+own screenshots had cropped away) — which is why two P2s appear in the fixed column. Two of the fixed entries are bundles — `MOB-01` is the eleven
 defects the phone screenshots showed, `MOB-02` the six the detail screens showed — and are
 counted once each here and itemised in `MOBILE_UI_UX_AUDIT.md`.
 
@@ -802,6 +803,92 @@ A separate defect was fixed alongside: an export offered a column that is not a 
 
 ---
 
+### GAP-04 · There was no global search
+
+| | |
+|---|---|
+| **Agent** | ceo |
+| **Severity** | P1 |
+| **Status** | Fixed · `6f9b3b1`, `bd1d226` |
+
+**Evidence.** The fourth surface the compliance matrix found missing, and the last.
+`grep -n "search" backend/routes/api.php` returned nothing. The `search=` parameters in the
+performance benchmark are per-list filters — you can search within orders if you are already
+looking at orders — which is a different thing from one box that answers across the mirror.
+
+**Impact.** The owner's own phrasing of a question is "where is the Al-Manar order", not
+"open Orders, then filter". Without one box they must know which list a record lives in
+before they can look for it, which is exactly the knowledge an executive surface exists to
+spare them.
+
+**Correction.** `GET /api/v1/search`, six groups — orders, invoices, customers, suppliers,
+purchase orders, products — searched in one request. Three decisions are the substance of it,
+and each is held by its own test:
+
+- A group the reader has no permission for is **not searched at all**, and the response names
+  it under `skipped`. Searched-then-filtered would leak the count; silence would read as
+  "there is no such customer".
+- **No result carries money.** Id, title, subtitle, date, status. A dropdown is read over
+  someone's shoulder.
+- Company scoping is **not written in the search engine**. `CompanyScoped` already fails
+  closed and already admits the shared `company_id IS NULL` rows; a second `whereIn` on top of
+  it would have hidden every shared product from every reader.
+
+The term is escaped before it reaches `LIKE`, so `%` and `_` are letters rather than
+wildcards, and the endpoint carries its own limiter at 60 a minute per user — six ILIKE scans
+per keystroke is generous enough to type ahead and not generous enough to walk the mirror.
+
+**Files.** `backend/app/Domain/Business/GlobalSearch.php`,
+`backend/app/Http/Controllers/Api/V1/SearchController.php`, `backend/routes/api.php`,
+`backend/app/Providers/AppServiceProvider.php`, `backend/resources/js/components/SearchBox.vue`,
+`backend/resources/js/components/TopBar.vue`, `mobile/lib/ui/screens/search_screen.dart`,
+`mobile/lib/data/repositories.dart`, `mobile/lib/models/records.dart`.
+
+**Regression test.** `backend/tests/Feature/Search/GlobalSearchTest.php` — 13 tests, including
+`a_group_the_reader_cannot_open_is_not_searched_at_all`, `no_result_carries_an_amount`,
+`a_shared_product_is_found_by_anyone_who_may_see_any_company`,
+`a_wildcard_character_matches_itself_and_not_everything` and
+`an_underscore_is_a_literal_and_not_a_single_character_wildcard`.
+`mobile/test/search_test.dart` — 11 tests.
+
+**Verification.** `php artisan test` — 375 passed, 13,458 assertions.
+`flutter test` — 114 passed, 1 skipped. Both clients photographed with the box open, in
+Arabic and English.
+
+---
+
+### UI-13 · The search box's own screenshots cropped away the two things wrong with it
+
+| | |
+|---|---|
+| **Agent** | web-designer |
+| **Severity** | P2 |
+| **Status** | Fixed · `bd1d226` |
+
+**Evidence.** Found while writing the phone's half of the same feature, not while reviewing
+the web's. Two defects, both below the fold of the dropdown, and all four screenshots taken
+of that dropdown had cut off exactly that region:
+
+- The "+n more" line called `t('search.more', { n })`. In Arabic `search.more` is a plural
+  object — `one`, `two`, `few`, `many`, `other` — and `t()` does not select a form; `tn()`
+  does. The line would not have rendered the number.
+- The list of skipped groups was joined with the Arabic comma `، ` in both languages.
+
+**Impact.** Small, and instructive out of proportion to its size: a screenshot proves what is
+in frame and nothing else, and a region that is cropped in every picture of a surface is the
+region least likely to be checked.
+
+**Correction.** `tn('search.more', count)`, and a joiner chosen by locale.
+
+**Files.** `backend/resources/js/components/SearchBox.vue`.
+
+**Verification.** Not a screenshot this time: the rendered DOM of the open dropdown was read
+back as text in both languages. English — `4 more` / `Not searched, because your role does not
+open them: Suppliers, Purchase orders.` Arabic — `4 أخرى` /
+`لم يُبحث فيها لأن صلاحيتك لا تفتحها: الموردون، أوامر الشراء.`
+
+---
+
 ### UI-01 · An invoice four days overdue was labelled "4 Days left"
 
 | | |
@@ -1229,6 +1316,7 @@ file nobody has executed.
 |---|---|---|---|
 | DB-11 | P3 | Four indexes exist that no current query plan uses | `DATABASE_PERFORMANCE_AUDIT.md` |
 | DB-12 | P3 | `removed_at` is indexed per table and never composite with `company_id` | `DATABASE_PERFORMANCE_AUDIT.md` |
+| DB-13 | P3 | Global search is six sequential scans; `pg_trgm` is the answer once real volumes are known | `DATABASE_PERFORMANCE_AUDIT.md` |
 | UI-12 | P3 | The sidebar ends mid-page in a full-page screenshot (`100vh`, sticky) | `WEB_UI_UX_AUDIT.md` |
 | MOB-03 | P3 | The screenshot harness draws Material icons as empty boxes | `MOBILE_UI_UX_AUDIT.md` |
 | REL-01 | P2 | The listing text is written; the app icon, screenshots, privacy-policy page and signing keys do not exist | `RELEASE_READINESS.md` |
