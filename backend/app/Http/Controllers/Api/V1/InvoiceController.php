@@ -1,0 +1,192 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers\Api\V1;
+
+use App\Domain\Access\CompanyContext;
+use App\Domain\Access\Permissions;
+use App\Http\Controllers\Controller;
+use App\Http\Support\ListQuery;
+use App\Models\Invoice;
+use App\Models\InvoiceItem;
+use Carbon\CarbonImmutable;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+
+/**
+ * Customer invoices and credit notes.
+ *
+ * Only posted documents by default. A draft invoice is not a receivable and not revenue, and
+ * including it in a list the owner reads as "what customers owe us" would overstate the
+ * business by whatever happens to be sitting unposted.
+ *
+ * Credit notes carry a negative signed amount from Odoo, which is why `amount_total_signed` is
+ * served alongside the raw total: the raw figure is what the document shows, the signed figure
+ * is what it does to the books. Summing the raw totals of invoices and credit notes together
+ * would add a refund to revenue.
+ */
+final class InvoiceController extends Controller
+{
+    private const SORTABLE = [
+        'date' => 'invoice_date',
+        'due_date' => 'invoice_date_due',
+        'number' => 'name',
+        'customer' => 'partner_name',
+        'amount' => 'amount_total',
+        'outstanding' => 'amount_residual',
+        'synced_at' => 'synced_at',
+    ];
+
+    /** Customer-facing document types. Vendor bills are a different permission. */
+    private const CUSTOMER_TYPES = ['out_invoice', 'out_refund'];
+
+    private const VENDOR_TYPES = ['in_invoice', 'in_refund'];
+
+    public function __construct(private readonly CompanyContext $companies) {}
+
+    public function index(Request $request): JsonResponse
+    {
+        $request->validate([
+            ...ListQuery::rules(self::SORTABLE),
+            'search' => ['sometimes', 'string', 'max:120'],
+            'direction_type' => ['sometimes', Rule::in(['customer', 'vendor'])],
+            'move_type' => ['sometimes', 'array'],
+            'move_type.*' => [Rule::in([...self::CUSTOMER_TYPES, ...self::VENDOR_TYPES])],
+            'payment_state' => ['sometimes', 'array'],
+            'payment_state.*' => [Rule::in(['not_paid', 'in_payment', 'paid', 'partial', 'reversed', 'invoicing_legacy'])],
+            'state' => ['sometimes', Rule::in(['draft', 'posted', 'cancel'])],
+            'overdue' => ['sometimes', 'boolean'],
+            'from' => ['sometimes', 'date'],
+            'to' => ['sometimes', 'date', 'after_or_equal:from'],
+            'company_id' => ['sometimes', 'integer'],
+        ]);
+
+        $wantsVendor = $request->string('direction_type')->value() === 'vendor'
+            || array_intersect($request->array('move_type'), self::VENDOR_TYPES) !== [];
+
+        // Vendor bills say what the business owes and at what prices it buys. That is a
+        // different disclosure from customer invoices and is gated separately.
+        if ($wantsVendor && ! $request->user()->hasPermission(Permissions::FINANCE_VIEW_PAYABLES)) {
+            return response()->json([
+                'error' => 'not_permitted',
+                'message' => 'Vendor bills require permission to view payables.',
+            ], 403);
+        }
+
+        $types = match (true) {
+            $request->filled('move_type') => $request->array('move_type'),
+            $request->string('direction_type')->value() === 'vendor' => self::VENDOR_TYPES,
+            default => self::CUSTOMER_TYPES,
+        };
+
+        $state = $request->string('state')->value() ?: 'posted';
+
+        $query = Invoice::query()
+            // Company isolation comes from the model's global scope, which fails closed when
+            // the caller has no companies. This filter only narrows within that set.
+            ->whereIn('move_type', $types)
+            ->where('state', $state)
+            ->when($request->filled('company_id'), fn ($q) => $q->where('company_id', $request->integer('company_id')))
+            ->when($request->filled('payment_state'), fn ($q) => $q->whereIn('payment_state', $request->array('payment_state')))
+            ->when($request->boolean('overdue'), function ($q): void {
+                // Overdue means a due date in the past AND money still outstanding. Due date
+                // alone would list invoices that were paid late but are now settled.
+                $q->whereNotNull('invoice_date_due')
+                    ->where('invoice_date_due', '<', CarbonImmutable::now()->startOfDay())
+                    ->where('amount_residual', '>', 0);
+            })
+            ->when($request->filled('from'), fn ($q) => $q->where('invoice_date', '>=', $request->date('from')->toDateString()))
+            ->when($request->filled('to'), fn ($q) => $q->where('invoice_date', '<=', $request->date('to')->toDateString()))
+            ->when($request->filled('search'), function ($q) use ($request): void {
+                $term = '%'.$request->string('search')->trim()->value().'%';
+                $q->where(fn ($inner) => $inner
+                    ->where('name', 'ilike', $term)
+                    ->orWhere('partner_name', 'ilike', $term)
+                    ->orWhere('ref', 'ilike', $term)
+                    ->orWhere('invoice_origin', 'ilike', $term));
+            });
+
+        $page = ListQuery::apply($query, $request, self::SORTABLE, 'date');
+
+        return response()->json([
+            'data' => collect($page->items())->map(fn (Invoice $invoice): array => $this->present($invoice))->all(),
+            'meta' => [
+                ...ListQuery::meta($page, $request, self::SORTABLE, 'date'),
+                'company_scope' => $this->companies->ids(),
+                'move_types' => $types,
+                'state' => $state,
+                'signed_amounts' => 'A credit note\'s signed amount is negative. Use the signed figures to total; the raw total is what the document itself shows.',
+            ],
+        ]);
+    }
+
+    public function show(Request $request, Invoice $invoice): JsonResponse
+    {
+        abort_unless($this->companies->allows((int) $invoice->company_id), 404);
+
+        if (in_array($invoice->move_type, self::VENDOR_TYPES, true)
+            && ! $request->user()->hasPermission(Permissions::FINANCE_VIEW_PAYABLES)) {
+            abort(404);
+        }
+
+        $detail = $this->present($invoice);
+
+        $detail['items'] = $invoice->items()
+            ->get()
+            ->map(fn (InvoiceItem $item): array => [
+                'id' => $item->id,
+                'product_id' => $item->product_id,
+                'description' => $item->name,
+                'quantity' => (string) $item->quantity,
+                'unit_price' => (string) $item->price_unit,
+                'discount_percent' => (string) $item->discount,
+                'subtotal' => (string) $item->price_subtotal,
+                'total' => (string) $item->price_total,
+                'currency' => $item->currency_code,
+            ])->all();
+
+        return response()->json(['data' => $detail]);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function present(Invoice $invoice): array
+    {
+        $dueDate = $invoice->invoice_date_due;
+        $outstanding = (float) $invoice->amount_residual;
+
+        return [
+            'id' => $invoice->id,
+            'number' => $invoice->name,
+            'company_id' => $invoice->company_id,
+            'move_type' => $invoice->move_type,
+            'is_credit_note' => in_array($invoice->move_type, ['out_refund', 'in_refund'], true),
+            'state' => $invoice->state,
+            'payment_state' => $invoice->payment_state,
+            'customer' => [
+                'partner_id' => $invoice->partner_id,
+                'name' => $invoice->partner_name,
+            ],
+            'invoice_date' => $invoice->invoice_date?->toDateString(),
+            'accounting_date' => $invoice->date?->toDateString(),
+            'due_date' => $dueDate?->toDateString(),
+            'days_overdue' => $dueDate !== null && $outstanding > 0 && $dueDate->isPast()
+                ? (int) $dueDate->diffInDays(CarbonImmutable::now())
+                : null,
+            'currency' => $invoice->currency_code,
+            'amount_untaxed' => (string) $invoice->amount_untaxed,
+            'amount_tax' => (string) $invoice->amount_tax,
+            'amount_total' => (string) $invoice->amount_total,
+            'amount_outstanding' => (string) $invoice->amount_residual,
+            'amount_untaxed_signed' => (string) $invoice->amount_untaxed_signed,
+            'amount_total_signed' => (string) $invoice->amount_total_signed,
+            'company_currency' => $invoice->company_currency_code,
+            'source_document' => $invoice->invoice_origin,
+            'reference' => $invoice->ref,
+            'synced_at' => $invoice->synced_at?->toIso8601String(),
+        ];
+    }
+}

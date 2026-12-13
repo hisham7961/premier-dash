@@ -19,7 +19,11 @@ use App\Http\Controllers\Api\V1\Admin\ThresholdController;
 use App\Http\Controllers\Api\V1\Admin\UserAdminController;
 use App\Http\Controllers\Api\V1\CompanyController;
 use App\Http\Controllers\Api\V1\DashboardController;
+use App\Http\Controllers\Api\V1\InventoryController;
+use App\Http\Controllers\Api\V1\InvoiceController;
 use App\Http\Controllers\Api\V1\KpiDefinitionController;
+use App\Http\Controllers\Api\V1\OrderController;
+use App\Http\Controllers\Api\V1\ProductController;
 use App\Http\Controllers\Api\V1\NotificationController;
 use App\Http\Controllers\Api\V1\NotificationRuleController;
 use Illuminate\Support\Facades\Route;
@@ -103,6 +107,30 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
         Route::get('inventory', [DashboardController::class, 'inventory'])
             ->middleware('permission:inventory.view')
             ->name('inventory');
+
+        /*
+        | Record lists. Each is company-scoped by the model's own global scope, sorted only by
+        | fields the controller declares, and paginated with a unique tiebreaker.
+        */
+        Route::get('orders', [OrderController::class, 'index'])
+            ->middleware('permission:sales.view')->name('orders.index');
+        Route::get('orders/{order}', [OrderController::class, 'show'])
+            ->middleware('permission:sales.view')->whereNumber('order')->name('orders.show');
+
+        Route::get('invoices', [InvoiceController::class, 'index'])
+            ->middleware('permission:finance.view')->name('invoices.index');
+        Route::get('invoices/{invoice}', [InvoiceController::class, 'show'])
+            ->middleware('permission:finance.view')->whereNumber('invoice')->name('invoices.show');
+
+        Route::get('products', [ProductController::class, 'index'])
+            ->middleware('permission:products.view')->name('products.index');
+        Route::get('products/{product}', [ProductController::class, 'show'])
+            ->middleware('permission:products.view')->whereNumber('product')->name('products.show');
+
+        Route::get('inventory/balances', [InventoryController::class, 'index'])
+            ->middleware('permission:inventory.view')->name('inventory.balances');
+        Route::get('inventory/lots', [InventoryController::class, 'lots'])
+            ->middleware('permission:inventory.view')->name('inventory.lots');
 
         /*
         | How each figure is produced. Filtered to what the caller may see, so the help text

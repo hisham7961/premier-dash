@@ -1,0 +1,160 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers\Api\V1;
+
+use App\Domain\Access\CompanyContext;
+use App\Domain\Access\Permissions;
+use App\Http\Controllers\Controller;
+use App\Http\Support\ListQuery;
+use App\Models\SalesOrder;
+use App\Models\SalesOrderItem;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+
+/**
+ * Sales orders.
+ *
+ * Amounts are served in each order's own currency, exactly as Odoo recorded them, with the
+ * company-currency equivalent alongside. Deliberately not converted to the reporting currency
+ * here: a list is for recognising a document, and an order a customer signed for 12,400 SAR
+ * should read as 12,400 SAR on screen. Converted totals belong to the analytics endpoints,
+ * where the conversion basis is stated.
+ *
+ * Company isolation is not this controller's doing — `SalesOrder` carries the global company
+ * scope, which fails closed when a caller has no companies at all. The explicit `whereIn` here
+ * narrows further to the companies the request asked for.
+ */
+final class OrderController extends Controller
+{
+    private const SORTABLE = [
+        'date' => 'date_order',
+        'number' => 'name',
+        'customer' => 'partner_name',
+        'amount' => 'amount_total',
+        'state' => 'state',
+        'synced_at' => 'synced_at',
+    ];
+
+    public function __construct(private readonly CompanyContext $companies) {}
+
+    public function index(Request $request): JsonResponse
+    {
+        $request->validate([
+            ...ListQuery::rules(self::SORTABLE),
+            'search' => ['sometimes', 'string', 'max:120'],
+            'state' => ['sometimes', 'array'],
+            'state.*' => [Rule::in(['draft', 'sent', 'sale', 'done', 'cancel'])],
+            'invoice_status' => ['sometimes', Rule::in(['upselling', 'invoiced', 'to invoice', 'no'])],
+            'from' => ['sometimes', 'date'],
+            'to' => ['sometimes', 'date', 'after_or_equal:from'],
+            'min_amount' => ['sometimes', 'numeric', 'min:0'],
+            'company_id' => ['sometimes', 'integer'],
+            'salesperson_odoo_id' => ['sometimes', 'integer'],
+        ]);
+
+        $query = SalesOrder::query()
+            // Company isolation comes from the model's global scope, which fails closed when
+            // the caller has no companies. This filter only narrows within that set.
+            ->when($request->filled('company_id'), function ($q) use ($request): void {
+                // A company the caller cannot see yields no rows rather than an error: the
+                // filter narrows the permitted set, it never reaches outside it.
+                $q->where('company_id', $request->integer('company_id'));
+            })
+            ->when($request->filled('state'), fn ($q) => $q->whereIn('state', $request->array('state')))
+            // Without an explicit state filter, drafts and cancellations are left out. A list
+            // headed "orders" that silently includes cancelled ones invites them to be counted.
+            ->when(! $request->filled('state'), fn ($q) => $q->whereIn('state', ['sale', 'done']))
+            ->when($request->filled('invoice_status'), fn ($q) => $q->where('invoice_status', $request->string('invoice_status')->value()))
+            ->when($request->filled('from'), fn ($q) => $q->where('date_order', '>=', $request->date('from')->startOfDay()))
+            ->when($request->filled('to'), fn ($q) => $q->where('date_order', '<=', $request->date('to')->endOfDay()))
+            ->when($request->filled('min_amount'), fn ($q) => $q->where('amount_total', '>=', $request->float('min_amount')))
+            ->when($request->filled('salesperson_odoo_id'), fn ($q) => $q->where('salesperson_odoo_id', $request->integer('salesperson_odoo_id')))
+            ->when($request->filled('search'), function ($q) use ($request): void {
+                $term = '%'.$request->string('search')->trim()->value().'%';
+                $q->where(fn ($inner) => $inner
+                    ->where('name', 'ilike', $term)
+                    ->orWhere('partner_name', 'ilike', $term)
+                    ->orWhere('client_order_ref', 'ilike', $term));
+            });
+
+        $page = ListQuery::apply($query, $request, self::SORTABLE, 'date');
+
+        return response()->json([
+            'data' => collect($page->items())->map(fn (SalesOrder $order): array => $this->present($order, $request))->all(),
+            'meta' => [
+                ...ListQuery::meta($page, $request, self::SORTABLE, 'date'),
+                'company_scope' => $this->companies->ids(),
+                'states_included' => $request->filled('state') ? $request->array('state') : ['sale', 'done'],
+                'amounts' => 'Each order is shown in its own currency, as Odoo recorded it. Converted totals are on the analytics endpoints.',
+            ],
+        ]);
+    }
+
+    public function show(Request $request, SalesOrder $order): JsonResponse
+    {
+        // The route model binding resolves through the global company scope, so an order in
+        // another company is already a 404 by the time we get here. This is the belt to that
+        // brace: the check is cheap and the consequence of it being missing is a data leak.
+        abort_unless($this->companies->allows((int) $order->company_id), 404);
+
+        $detail = $this->present($order, $request);
+
+        if ($request->user()->hasPermission(Permissions::SALES_VIEW_ORDER_DETAIL)) {
+            $detail['items'] = $order->items()
+                ->orderBy('sequence')
+                ->get()
+                ->map(fn (SalesOrderItem $item): array => [
+                    'id' => $item->id,
+                    'product_id' => $item->product_id,
+                    'description' => $item->name,
+                    'quantity' => (string) $item->product_uom_qty,
+                    'delivered' => (string) $item->qty_delivered,
+                    'invoiced' => (string) $item->qty_invoiced,
+                    'unit_price' => (string) $item->price_unit,
+                    'discount_percent' => (string) $item->discount,
+                    'subtotal' => (string) $item->price_subtotal,
+                    'total' => (string) $item->price_total,
+                    'currency' => $item->currency_code,
+                    'is_note' => $item->display_type !== null,
+                ])->all();
+        } else {
+            $detail['items'] = null;
+            $detail['items_unavailable_reason'] = 'not_permitted';
+        }
+
+        return response()->json(['data' => $detail]);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function present(SalesOrder $order, Request $request): array
+    {
+        return [
+            'id' => $order->id,
+            'number' => $order->name,
+            'company_id' => $order->company_id,
+            'customer' => [
+                'partner_id' => $order->partner_id,
+                'name' => $order->partner_name,
+            ],
+            'date_order' => $order->date_order?->toIso8601String(),
+            'commitment_date' => $order->commitment_date?->toIso8601String(),
+            'state' => $order->state,
+            'invoice_status' => $order->invoice_status,
+            'delivery_status' => $order->delivery_status,
+            'currency' => $order->currency_code,
+            'amount_untaxed' => (string) $order->amount_untaxed,
+            'amount_tax' => (string) $order->amount_tax,
+            'amount_total' => (string) $order->amount_total,
+            'company_currency' => $order->company_currency_code,
+            'amount_total_company' => (string) $order->amount_total_company,
+            'salesperson' => $order->salesperson_name,
+            'customer_reference' => $order->client_order_ref,
+            'synced_at' => $order->synced_at?->toIso8601String(),
+        ];
+    }
+}

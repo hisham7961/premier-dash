@@ -59,8 +59,13 @@ final class ListQuery
      * @param  array<string, string>  $sortable
      * @return array<string, mixed>
      */
-    public static function meta(LengthAwarePaginator $page, Request $request, array $sortable, string $defaultSort): array
-    {
+    public static function meta(
+        LengthAwarePaginator $page,
+        Request $request,
+        array $sortable,
+        string $defaultSort,
+        string $defaultDirection = 'desc',
+    ): array {
         $requested = (string) $request->string('sort', $defaultSort);
 
         return [
@@ -71,7 +76,9 @@ final class ListQuery
             'from' => $page->firstItem(),
             'to' => $page->lastItem(),
             'sort' => array_key_exists($requested, $sortable) ? $requested : $defaultSort,
-            'direction' => mb_strtolower((string) $request->string('direction', 'desc')) === 'asc' ? 'asc' : 'desc',
+            // Must mirror apply()'s default exactly. Reporting a direction the rows are not
+            // actually in is worse than reporting none: a client sorts its own view by it.
+            'direction' => mb_strtolower((string) $request->string('direction', $defaultDirection)) === 'asc' ? 'asc' : 'desc',
             'sortable' => array_keys($sortable),
             // Says so plainly when a caller asked to sort by something that is not offered,
             // rather than quietly returning a different order than they asked for.
