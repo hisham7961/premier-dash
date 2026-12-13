@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\Permissions;
+use App\Domain\Analytics\Support\BusinessTime;
 use App\Http\Controllers\Controller;
 use App\Http\Support\ListQuery;
 use App\Models\InventoryBalance;
@@ -135,7 +136,7 @@ final class InventoryController extends Controller
             'search' => ['sometimes', 'string', 'max:120'],
         ]);
 
-        $today = CarbonImmutable::now()->startOfDay();
+        $today = BusinessTime::today();
 
         $query = InventoryLot::query()
             ->with('product:id,name,default_code')

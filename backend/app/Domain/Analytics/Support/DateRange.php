@@ -24,14 +24,30 @@ final class DateRange implements JsonSerializable
 
     public static function of(CarbonImmutable|string $start, CarbonImmutable|string $end, string $preset = 'custom'): self
     {
-        $s = ($start instanceof CarbonImmutable ? $start : CarbonImmutable::parse($start))->startOfDay();
-        $e = ($end instanceof CarbonImmutable ? $end : CarbonImmutable::parse($end))->startOfDay();
+        $s = self::day($start);
+        $e = self::day($end);
 
         if ($e->lessThan($s)) {
             [$s, $e] = [$e, $s];
         }
 
         return new self($s, $e, $preset);
+    }
+
+    /**
+     * A calendar date, as the start of that day in the business timezone.
+     *
+     * The application timezone is UTC, so parsing '2026-06-01' without saying otherwise gives
+     * midnight UTC — 03:00 in Kuwait. A custom range built that way covers 1 June 03:00 to
+     * 1 July 03:00 local, three hours adrift from the same range chosen from the date pill,
+     * which preset() builds in the business timezone. The two have to agree, so both are read
+     * here. Only the date part is taken: this class deals in whole days.
+     */
+    private static function day(CarbonImmutable|string $value): CarbonImmutable
+    {
+        $date = $value instanceof CarbonImmutable ? $value->toDateString() : $value;
+
+        return CarbonImmutable::parse($date, BusinessTime::zone())->startOfDay();
     }
 
     /**
@@ -84,21 +100,27 @@ final class DateRange implements JsonSerializable
      * Calendar presets compare against the previous calendar period instead, so "this
      * month" on the 9th compares against the first 9 days of last month rather than against
      * an arbitrary nine-day window.
+     *
+     * The calendar windows are clamped to the end of that earlier month or year. Without
+     * the clamp a longer current period spills forwards over the shorter earlier one: on
+     * 31 March the previous window would run 1 February to 3 March, counting three days of
+     * the current period as though they belonged to the comparison, and so reporting growth
+     * against a window that includes part of itself.
      */
     public function previous(): self
     {
         $length = $this->days();
 
         return match ($this->preset) {
-            'this_month', 'month_to_date' => new self(
+            'this_month', 'month_to_date' => self::endingBy(
                 $this->start->subMonthNoOverflow(),
-                $this->start->subMonthNoOverflow()->addDays($length - 1),
-                'previous',
+                $length,
+                static fn (CarbonImmutable $start): CarbonImmutable => $start->endOfMonth()->startOfDay(),
             ),
-            'this_year', 'year_to_date' => new self(
+            'this_year', 'year_to_date' => self::endingBy(
                 $this->start->subYear(),
-                $this->start->subYear()->addDays($length - 1),
-                'previous',
+                $length,
+                static fn (CarbonImmutable $start): CarbonImmutable => $start->endOfYear()->startOfDay(),
             ),
             default => new self(
                 $this->start->subDays($length),
@@ -106,6 +128,20 @@ final class DateRange implements JsonSerializable
                 'previous',
             ),
         };
+    }
+
+    /**
+     * A comparison window of at most $length days from $start, never running past the end of
+     * the calendar period $limit names.
+     *
+     * @param  \Closure(CarbonImmutable): CarbonImmutable  $limit
+     */
+    private static function endingBy(CarbonImmutable $start, int $length, \Closure $limit): self
+    {
+        $end = $start->addDays($length - 1);
+        $last = $limit($start);
+
+        return new self($start, $end->greaterThan($last) ? $last : $end, 'previous');
     }
 
     /** The granularity a chart over this range should use. */

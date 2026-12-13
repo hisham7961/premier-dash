@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Analytics\Kpi;
 
 use App\Domain\Access\Permissions;
+use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Models\SalesOrder;
@@ -44,7 +45,7 @@ class CustomerMetrics
             ->whereIn('company_id', $context->companyIds)
             ->whereIn('state', SalesOrder::ELIGIBLE_STATES)
             ->whereNotNull('commercial_partner_odoo_id')
-            ->selectRaw('commercial_partner_odoo_id, MIN(date_order) as first_order')
+            ->selectRaw('commercial_partner_odoo_id, MIN('.BusinessTime::localDate('date_order').') as first_order')
             ->groupBy('commercial_partner_odoo_id');
 
         $active = $this->baseQuery($context)
@@ -100,7 +101,7 @@ class CustomerMetrics
 
         $groups = $this->baseQuery($context)
             ->whereNotNull('commercial_partner_odoo_id')
-            ->selectRaw("commercial_partner_odoo_id, MAX(partner_name) as partner_label, currency_code as agg_currency, date_order::date as agg_date, company_id as agg_company, SUM({$amount}) as agg_amount, COUNT(*) as agg_count")
+            ->selectRaw('commercial_partner_odoo_id, MAX(partner_name) as partner_label, currency_code as agg_currency, '.BusinessTime::localDate('date_order')." as agg_date, company_id as agg_company, SUM({$amount}) as agg_amount, COUNT(*) as agg_count")
             ->groupBy('commercial_partner_odoo_id', 'agg_currency', 'agg_date', 'agg_company')
             ->get()
             ->groupBy('commercial_partner_odoo_id');

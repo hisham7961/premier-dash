@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Analytics\Kpi;
 
 use App\Domain\Access\Permissions;
+use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Models\Company;
@@ -39,7 +40,7 @@ class SalesMetrics
             $this->baseQuery($context),
             $context->includeTax ? 'amount_total' : 'amount_untaxed',
             'currency_code',
-            'date_order',
+            BusinessTime::local('date_order'),
             $context->reportingCurrency,
         );
     }
@@ -68,9 +69,9 @@ class SalesMetrics
         }
 
         return [
-            'excluding_tax' => $this->aggregator->sum($this->baseQuery($context), 'amount_untaxed', 'currency_code', 'date_order', $context->reportingCurrency),
-            'including_tax' => $this->aggregator->sum($this->baseQuery($context), 'amount_total', 'currency_code', 'date_order', $context->reportingCurrency),
-            'tax' => $this->aggregator->sum($this->baseQuery($context), 'amount_tax', 'currency_code', 'date_order', $context->reportingCurrency),
+            'excluding_tax' => $this->aggregator->sum($this->baseQuery($context), 'amount_untaxed', 'currency_code', BusinessTime::local('date_order'), $context->reportingCurrency),
+            'including_tax' => $this->aggregator->sum($this->baseQuery($context), 'amount_total', 'currency_code', BusinessTime::local('date_order'), $context->reportingCurrency),
+            'tax' => $this->aggregator->sum($this->baseQuery($context), 'amount_tax', 'currency_code', BusinessTime::local('date_order'), $context->reportingCurrency),
         ];
     }
 
@@ -137,9 +138,12 @@ class SalesMetrics
         $query = SalesOrder::query()
             ->whereIn('company_id', $context->companyIds)
             ->whereIn('state', ['draft', 'sent'])
-            ->whereBetween('date_order', [$context->range->utcStart(), $context->range->utcEndExclusive()]);
+            // Half-open, like baseQuery(): whereBetween is inclusive at both ends, which on an
+            // exclusive upper bound counts the first instant of the day after the range.
+            ->where('date_order', '>=', $context->range->utcStart())
+            ->where('date_order', '<', $context->range->utcEndExclusive());
 
-        return $this->aggregator->sum($query, 'amount_untaxed', 'currency_code', 'date_order', $context->reportingCurrency);
+        return $this->aggregator->sum($query, 'amount_untaxed', 'currency_code', BusinessTime::local('date_order'), $context->reportingCurrency);
     }
 
     /**
@@ -171,7 +175,7 @@ class SalesMetrics
         };
 
         $rows = $this->baseQuery($context)
-            ->selectRaw('date_trunc(?, date_order) as bucket, currency_code as agg_currency, date_order::date as agg_date, company_id as agg_company, SUM('.($context->includeTax ? 'amount_total' : 'amount_untaxed').') as agg_amount, COUNT(*) as agg_count', [$truncation])
+            ->selectRaw('date_trunc(?, '.BusinessTime::local('date_order').') as bucket, currency_code as agg_currency, '.BusinessTime::localDate('date_order').' as agg_date, company_id as agg_company, SUM('.($context->includeTax ? 'amount_total' : 'amount_untaxed').') as agg_amount, COUNT(*) as agg_count', [$truncation])
             ->groupBy('bucket', 'agg_currency', 'agg_date', 'agg_company')
             ->orderBy('bucket')
             ->get();
@@ -284,7 +288,7 @@ class SalesMetrics
         }
 
         $rows = $this->baseQuery($context)
-            ->selectRaw("COALESCE({$column}::text, '—') as dim_key, currency_code as agg_currency, date_order::date as agg_date, company_id as agg_company, SUM(".($context->includeTax ? 'amount_total' : 'amount_untaxed').') as agg_amount, COUNT(*) as agg_count')
+            ->selectRaw("COALESCE({$column}::text, '—') as dim_key, currency_code as agg_currency, ".BusinessTime::localDate('date_order').' as agg_date, company_id as agg_company, SUM('.($context->includeTax ? 'amount_total' : 'amount_untaxed').') as agg_amount, COUNT(*) as agg_count')
             ->groupBy('dim_key', 'agg_currency', 'agg_date', 'agg_company')
             ->get()
             ->groupBy('dim_key');

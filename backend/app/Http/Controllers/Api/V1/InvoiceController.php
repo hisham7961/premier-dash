@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\Permissions;
+use App\Domain\Analytics\Support\BusinessTime;
 use App\Http\Controllers\Controller;
 use App\Http\Support\ListQuery;
 use App\Models\Invoice;
@@ -94,7 +95,7 @@ final class InvoiceController extends Controller
                 // Overdue means a due date in the past AND money still outstanding. Due date
                 // alone would list invoices that were paid late but are now settled.
                 $q->whereNotNull('invoice_date_due')
-                    ->where('invoice_date_due', '<', CarbonImmutable::now()->startOfDay())
+                    ->where('invoice_date_due', '<', BusinessTime::today()->toDateString())
                     ->where('amount_residual', '>', 0);
             })
             ->when($request->filled('from'), fn ($q) => $q->where('invoice_date', '>=', $request->date('from')->toDateString()))

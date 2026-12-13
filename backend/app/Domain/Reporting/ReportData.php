@@ -8,6 +8,7 @@ use App\Domain\Access\CompanyContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Analytics\KpiService;
+use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Analytics\Support\DateRange;
 use App\Models\AccountingEntryLine;
 use App\Models\InventoryBalance;
@@ -60,8 +61,10 @@ final class ReportData
     {
         $query = SalesOrder::query()
             ->whereIn('state', ['sale', 'done'])
-            ->when($filters['from'] ?? null, fn ($q, $from) => $q->where('date_order', '>=', $from))
-            ->when($filters['to'] ?? null, fn ($q, $to) => $q->where('date_order', '<=', $to))
+            // date_order is a timestamp, so a bare 'to' date means midnight that morning and the
+            // export silently loses the whole last day of the range it is named after.
+            ->when($filters['from'] ?? null, fn ($q, $from) => $q->where('date_order', '>=', BusinessTime::dayStart($from)))
+            ->when($filters['to'] ?? null, fn ($q, $to) => $q->where('date_order', '<', BusinessTime::dayStart($to)->addDay()))
             ->orderBy('date_order');
 
         return [

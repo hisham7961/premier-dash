@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Analytics\Kpi;
 
 use App\Domain\Access\Permissions;
+use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Models\Invoice;
@@ -224,14 +225,14 @@ class CustomerDirectory
         $query = $this->candidateQuery($context, $companyIds, $matching)
             ->selectRaw(
                 $this->identityOf('sales_orders').' as identity, customer.display_name as display_name, '
-                .'COUNT(*) as orders, MIN(date_order) as first_order, MAX(date_order) as last_order'
+                .'COUNT(*) as orders, MIN('.BusinessTime::localDate('date_order').') as first_order, MAX('.BusinessTime::localDate('date_order').') as last_order'
             )
             ->groupByRaw($this->identityOf('sales_orders').', customer.display_name');
 
         $query = match ($sort) {
             'name' => $query->orderByRaw('customer.display_name '.$direction),
             'orders' => $query->orderByRaw('COUNT(*) '.$direction),
-            'last_order' => $query->orderByRaw('MAX(date_order) '.$direction),
+            'last_order' => $query->orderByRaw('MAX('.BusinessTime::localDate('date_order').') '.$direction),
             // The money sorts are ranked in PHP; this ordering only makes paging stable.
             default => $query->orderByRaw($this->identityOf('sales_orders').' asc'),
         };
@@ -363,14 +364,14 @@ class CustomerDirectory
             'id' => $identity,
             ...$profile,
             'lifetime' => [
-                'revenue' => $this->aggregator->sum($lifetimeOrders, $amount, 'currency_code', 'date_order', $context->reportingCurrency),
+                'revenue' => $this->aggregator->sum($lifetimeOrders, $amount, 'currency_code', BusinessTime::local('date_order'), $context->reportingCurrency),
                 'orders' => $activity[$identity]['orders'] ?? 0,
                 'first_order_at' => $activity[$identity]['first_order'] ?? null,
                 'last_order_at' => $activity[$identity]['last_order'] ?? null,
             ],
             'window' => [
                 'range' => $context->range,
-                'revenue' => $this->aggregator->sum($windowOrders, $amount, 'currency_code', 'date_order', $context->reportingCurrency),
+                'revenue' => $this->aggregator->sum($windowOrders, $amount, 'currency_code', BusinessTime::local('date_order'), $context->reportingCurrency),
                 'invoiced' => $this->aggregator->sum(
                     $this->invoiceQuery($companyIds)
                         ->whereRaw(self::IDENTITY.' = ?', [$identity])
@@ -491,7 +492,7 @@ class CustomerDirectory
             ->where('date_order', '>=', $context->range->utcStart())
             ->where('date_order', '<', $context->range->utcEndExclusive())
             ->when($only !== null, fn (Builder $q) => $q->whereIn(DB::raw(self::IDENTITY), $only ?? []))
-            ->selectRaw(self::IDENTITY.' as identity, currency_code as agg_currency, date_order::date as agg_date, company_id as agg_company, SUM('.$amount.') as agg_amount, COUNT(*) as agg_count')
+            ->selectRaw(self::IDENTITY.' as identity, currency_code as agg_currency, '.BusinessTime::localDate('date_order').' as agg_date, company_id as agg_company, SUM('.$amount.') as agg_amount, COUNT(*) as agg_count')
             ->groupBy('identity', 'agg_currency', 'agg_date', 'agg_company')
             ->get()
             ->groupBy('identity');
@@ -544,7 +545,7 @@ class CustomerDirectory
                 ->where('date_order', '<', $context->range->utcEndExclusive()));
 
         return $query
-            ->selectRaw(self::IDENTITY.' as identity, COUNT(*) as orders, MIN(date_order) as first_order, MAX(date_order) as last_order')
+            ->selectRaw(self::IDENTITY.' as identity, COUNT(*) as orders, MIN('.BusinessTime::localDate('date_order').') as first_order, MAX('.BusinessTime::localDate('date_order').') as last_order')
             ->groupBy('identity')
             ->get()
             ->mapWithKeys(fn ($row): array => [(int) $row->identity => [

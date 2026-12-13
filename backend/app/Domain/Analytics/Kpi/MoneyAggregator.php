@@ -36,7 +36,10 @@ class MoneyAggregator
      * @param  string  $amountExpression  SQL producing the signed amount, e.g. 'amount_untaxed'
      *                                    or 'debit - credit'. Written by this codebase only, never from user input.
      * @param  string  $currencyColumn  the column holding the amount's ISO currency code
-     * @param  string  $dateColumn  the column whose value selects the exchange rate
+     * @param  string  $dateColumn  SQL producing the date whose rate converts the amount. A date
+     *                              column, or BusinessTime::local() around a UTC timestamp column
+     *                              so the rate is chosen by the business-local day. Written by
+     *                              this codebase only, never from user input.
      */
     public function sum(
         EloquentBuilder|QueryBuilder $query,

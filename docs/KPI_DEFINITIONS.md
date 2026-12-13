@@ -24,6 +24,18 @@ Conventions used throughout:
   The whole rate series for a (currency, base, company) triple is read in one query and the
   step is found in memory, because an aggregate converts each (currency, day) group at that
   day's rate and a year of groups would otherwise be a year of single-row queries.
+- A **business day** is a calendar day in `Asia/Kuwait`. Timestamps are stored in UTC, so a
+  day is the half-open UTC interval `[local 00:00, next local 00:00)` — three hours offset.
+  An order placed at 00:30 in Kuwait carries a UTC timestamp dated the previous day; it
+  belongs to the Kuwaiti day it was placed on, in the range filter, in the chart bucket, in
+  the list, in the export and in `fx`'s rate date alike. Date columns (`invoice_date`,
+  payment `date`) carry no time and need no conversion.
+- A **comparison period** is the same number of days ending the day before the range starts,
+  except for the calendar presets (`this_month`, `month_to_date`, `this_year`,
+  `year_to_date`), which compare against the same days of the previous month or year, clamped
+  to the end of that month or year. The clamp matters on 31 March: without it a 31-day window
+  back-dated into a 28-day February would run to 3 March and count three days of the current
+  month as last month's trading.
 - All arithmetic is decimal (`BigDecimal`), never floating point.
 - Rounding happens **once**, at presentation, to the reporting currency's precision
   (KWD/BHD/OMR = 3, JPY = 0, most others = 2).
@@ -33,7 +45,7 @@ Conventions used throughout:
 ## Confirmed sales orders
 
 **Source** `sales_orders` (mirror of `sale.order`).
-**Date basis** `date_order`, within the selected range, business timezone `Asia/Kuwait`.
+**Date basis** `date_order`, within the selected range, by business day (see Conventions).
 **Filter** `company_id ∈ C` and `state ∈ {sale, done}`.
 
 ```

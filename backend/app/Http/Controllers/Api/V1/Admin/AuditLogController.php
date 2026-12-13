@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Admin;
 
+use App\Domain\Analytics\Support\BusinessTime;
 use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
 use Illuminate\Http\JsonResponse;
@@ -40,8 +41,9 @@ final class AuditLogController extends Controller
             })
             ->when($request->filled('user_id'), fn ($q) => $q->where('user_id', $request->integer('user_id')))
             ->when($request->filled('company_id'), fn ($q) => $q->where('company_id', $request->integer('company_id')))
-            ->when($request->filled('from'), fn ($q) => $q->where('created_at', '>=', $request->date('from')))
-            ->when($request->filled('to'), fn ($q) => $q->where('created_at', '<=', $request->date('to')->endOfDay()))
+            // created_at is a UTC timestamp; from/to are the reader's own calendar dates.
+            ->when($request->filled('from'), fn ($q) => $q->where('created_at', '>=', BusinessTime::dayStart($request->string('from')->value())))
+            ->when($request->filled('to'), fn ($q) => $q->where('created_at', '<', BusinessTime::dayStart($request->string('to')->value())->addDay()))
             ->orderByDesc('id')
             ->paginate(perPage: $request->integer('per_page', 50));
 

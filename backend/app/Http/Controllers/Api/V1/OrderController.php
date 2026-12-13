@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\Permissions;
+use App\Domain\Analytics\Support\BusinessTime;
 use App\Http\Controllers\Controller;
 use App\Http\Support\ListQuery;
 use App\Models\SalesOrder;
@@ -68,8 +69,12 @@ final class OrderController extends Controller
             // headed "orders" that silently includes cancelled ones invites them to be counted.
             ->when(! $request->filled('state'), fn ($q) => $q->whereIn('state', ['sale', 'done']))
             ->when($request->filled('invoice_status'), fn ($q) => $q->where('invoice_status', $request->string('invoice_status')->value()))
-            ->when($request->filled('from'), fn ($q) => $q->where('date_order', '>=', $request->date('from')->startOfDay()))
-            ->when($request->filled('to'), fn ($q) => $q->where('date_order', '<=', $request->date('to')->endOfDay()))
+            // date_order is a UTC timestamp and from/to are business-local calendar dates, so the
+            // bounds are the local days' own UTC edges. Parsing them as UTC midnights instead would
+            // cut the first three hours off the first day and add three hours of the day after the
+            // last, listing a different set of orders than the dashboard's own figures count.
+            ->when($request->filled('from'), fn ($q) => $q->where('date_order', '>=', BusinessTime::dayStart($request->string('from')->value())))
+            ->when($request->filled('to'), fn ($q) => $q->where('date_order', '<', BusinessTime::dayStart($request->string('to')->value())->addDay()))
             ->when($request->filled('min_amount'), fn ($q) => $q->where('amount_total', '>=', $request->float('min_amount')))
             ->when($request->filled('salesperson_odoo_id'), fn ($q) => $q->where('salesperson_odoo_id', $request->integer('salesperson_odoo_id')))
             ->when($request->filled('search'), function ($q) use ($request): void {
