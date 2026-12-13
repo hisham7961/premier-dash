@@ -5,6 +5,10 @@
  * paint is either the dashboard or the login screen — never a flash of one before the other.
  */
 
+// First, and deliberately: it puts window.__PREMIER__ in place before any module that
+// reads the API base or the timezone at its top level is evaluated.
+import './boot.js';
+
 import { createApp } from 'vue';
 import { createPinia } from 'pinia';
 import App from './App.vue';

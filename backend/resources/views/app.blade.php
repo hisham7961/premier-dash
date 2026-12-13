@@ -11,14 +11,12 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;450;500;600;700&family=JetBrains+Mono:wght@500&display=swap">
 
-    <script>
-        window.__PREMIER__ = {{ Illuminate\Support\Js::from($boot) }};
-    </script>
-
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body>
-    <div id="app"></div>
+    {{-- The boot payload rides on the element rather than in an inline script: the content
+         security policy admits first-party scripts only, and resources/js/boot.js reads it. --}}
+    <div id="app" data-boot="{{ json_encode($boot, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) }}"></div>
     <noscript>
         <p style="font-family: system-ui; padding: 2rem">
             This dashboard needs JavaScript. / تحتاج هذه اللوحة إلى تفعيل الجافاسكربت.

@@ -17,7 +17,7 @@ was run in this repository and its output was read. Anything that was not run sa
 | 2 — Odoo JSON-2 integration and sync engine | **Done, against the mock** | `ReadOnlyGuaranteeTest`; **never run against live Odoo** |
 | 3 — KPI engine and currency | **Done** | `FinancialAccuracyTest`, `MoneyTest`, `CurrencyConverterTest` |
 | 3b — REST API v1 and OpenAPI | **Done** | 103 routes; `OpenApiDocumentTest` checks the document matches them |
-| 4 — Vue 3 dashboard and admin panel | **Done** | `npm run build` succeeds; screens rendered and screenshotted against captured payloads |
+| 4 — Vue 3 dashboard and admin panel | **Done** | `npm run build` succeeds; screens rendered and screenshotted against captured payloads, under the production CSP, with no console errors |
 | 5 — Flutter mobile app | **Code complete** | `flutter analyze` clean, 20 tests pass; **no binary built for either platform** |
 | 6–8 — Wider tests, security review, release | **Partial** | 140 + 20 tests; the review found and fixed three things, below. The release itself is the owner's |
 

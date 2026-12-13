@@ -74,9 +74,16 @@ final class SecurityHeaders
     {
         $fontHosts = 'https://fonts.googleapis.com https://fonts.gstatic.com';
 
+        // Vite's dev server injects an inline module preamble and a hot-reload client, and
+        // neither is first-party in the browser's sense. Production serves a built bundle
+        // with no inline script at all, so the policy that matters stays strict.
+        $scriptSrc = app()->environment('local')
+            ? "script-src 'self' 'unsafe-inline' http://localhost:* http://127.0.0.1:*"
+            : "script-src 'self'";
+
         return implode('; ', [
             "default-src 'self'",
-            "script-src 'self'",
+            $scriptSrc,
             "style-src 'self' 'unsafe-inline' {$fontHosts}",
             "font-src 'self' data: {$fontHosts}",
             "img-src 'self' data: blob:",
