@@ -27,7 +27,7 @@ import { useI18n } from '../i18n/index.js';
 import { formatDate } from '../lib/format.js';
 
 const auth = useAuthStore();
-const { t, locale } = useI18n();
+const { t, tn, locale } = useI18n();
 
 const { query, params, setPage, setPerPage, setSort, setFilter } = useListQuery({
     defaults: { sort: 'date', direction: 'desc' },
@@ -128,7 +128,7 @@ onMounted(load);
                     <StatusChip
                         v-if="row.days_overdue"
                         tone="danger"
-                        :label="`${row.days_overdue} ${t('inventory.daysRemaining')}`"
+                        :label="tn('invoices.daysOverdue', row.days_overdue)"
                         class="overdue"
                     />
                 </template>

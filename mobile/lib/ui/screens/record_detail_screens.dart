@@ -165,7 +165,7 @@ class RecordDetailScreen extends StatelessWidget {
             overdue != null && overdue > 0
                 ? _StatusValue(
                     text: formats.date(data['due_date'] as String?),
-                    chip: strings('invoices.overdueBy', {'n': overdue}),
+                    chip: strings.plural('invoices.overdueBy', overdue),
                     tone: Tone.negative,
                   )
                 : _text(formats.date(data['due_date'] as String?)),

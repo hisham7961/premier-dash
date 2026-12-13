@@ -252,8 +252,14 @@ void main() {
     );
   }
 
+  // All four corners of the matrix. Arabic is the default and dark is the one the owner
+  // will use at night, so ar-light and en-dark carry most of the review; the two cross
+  // terms are here because a colour that only fails in Arabic dark would otherwise never
+  // be looked at.
   for (final theme in [
     (locale: 'ar', brightness: Brightness.light),
+    (locale: 'ar', brightness: Brightness.dark),
+    (locale: 'en', brightness: Brightness.light),
     (locale: 'en', brightness: Brightness.dark),
   ]) {
     final suffix = '${theme.locale}-${theme.brightness.name}';

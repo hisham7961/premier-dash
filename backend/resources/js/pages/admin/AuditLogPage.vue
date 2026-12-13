@@ -76,15 +76,19 @@ function detailOf(row) {
 
 /*
  * `export.created` and `ReportExport` are how the code names things, not how a person reads
- * them. The chip shows "Export created" and keeps the stored key in its tooltip, because
- * someone reading an audit log may well need the exact string.
+ * them. The chip shows the written name of the action in the reader's language, and keeps
+ * the stored key in its tooltip, because someone reading an audit log may well need the
+ * exact string. An action this app has not been taught a name for falls back to the key,
+ * spaced out and capitalised, rather than to a missing-translation marker.
  */
 function actionLabel(action) {
-    return action
+    const humanised = action
         .split('.')
         .map((part) => part.replace(/_/g, ' '))
         .join(' · ')
         .replace(/^./, (c) => c.toUpperCase());
+
+    return t(`admin.audit.actions.${action}`, {}, humanised);
 }
 
 function subjectLabel(subject) {
@@ -148,7 +152,7 @@ onMounted(load);
                 @retry="load"
             >
                 <template #cell-created_at="{ row }">
-                    <span class="num">{{ formatDateTime(row.created_at, { locale }) }}</span>
+                    <span class="datetime">{{ formatDateTime(row.created_at, locale) }}</span>
                 </template>
                 <template #cell-action="{ row }">
                     <StatusChip :tone="actionTone(row.action)" :label="actionLabel(row.action)" :title="row.action" />

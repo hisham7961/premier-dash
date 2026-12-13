@@ -157,6 +157,20 @@ html[lang^='ar'] body {
     unicode-bidi: isolate;
 }
 
+/*
+ * A formatted date or time, which is not a number.
+ *
+ * `.num` forces left-to-right, which is right for a figure and wrong for "13 ديسمبر 2026،
+ * 20:34": the month name is Arabic, and forcing the run left-to-right throws the day to one
+ * end and the comma to the wrong side of the year. This keeps the lining figures and the
+ * isolation, and lets the text run the way its own words read.
+ */
+.datetime {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: 'tnum' 1;
+    unicode-bidi: isolate;
+}
+
 .mono {
     font-family: var(--font-mono);
     font-size: 13px;

@@ -396,7 +396,7 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
                       const Spacer(),
                       if ((invoice.daysOverdue ?? 0) > 0)
                         StatusChip(
-                          strings('invoices.overdueBy', {'n': invoice.daysOverdue}),
+                          strings.plural('invoices.overdueBy', invoice.daysOverdue!),
                           tone: Tone.negative,
                         )
                       else
