@@ -70,9 +70,20 @@ The hard part of an alerting system is the silence, not the noise.
   record in the mirror looks new. The first pass raises only what describes the present —
   stock, targets, the sync's own health — and leaves a watermark that makes everything after
   it genuinely new.
-- **Anything while the first sync is still running.** A half-filled mirror has orders without
-  their invoices and stock without its thresholds. `suppress_during_initial_sync` holds the
-  whole pass until every checkpoint reports `backfill_complete`.
+- **Business figures while the first sync is still running.** A half-filled mirror has orders
+  without their invoices and stock without its thresholds, so `suppress_during_initial_sync`
+  holds those types back until the connection's first full read has finished. The four
+  platform-health types — `sync_failing`, both `odoo_key_*`, `security_event` — are evaluated
+  anyway: none of them reads a figure out of the mirror, and the first of them is the alert
+  that says the mirror is not being filled.
+
+  "Finished" is latched once, on `odoo_connections.initial_sync_completed_at`, when every step
+  in `MapperRegistry` reports `backfill_complete`. It used to be a live question — "does any
+  checkpoint say false?" — and because every checkpoint is *created* false, adding one model to
+  the registry a year after go-live answered yes at the next incremental tick and silenced all
+  twelve types. Nothing ever answered no again, either: only `initial` and `backfill` set the
+  column, and the scheduler runs neither. A connection with no checkpoints at all has not
+  started rather than stalled, so a demo or fixture install does not wait.
 - **A successful ordinary sign-in.** An owner told about every login stops reading the
   channel, and that is how a real security event gets missed.
 - **Anything older than `max_event_age_hours`** (48 by default) that is an event rather than

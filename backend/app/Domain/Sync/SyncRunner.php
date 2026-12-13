@@ -292,6 +292,40 @@ final class SyncRunner
             'total_records' => $checkpoint->total_records + $this->recordsWritten,
             'backfill_complete' => in_array($mode, ['initial', 'backfill'], true) ? true : $checkpoint->backfill_complete,
         ])->save();
+
+        $this->latchInitialSyncCompletion();
+    }
+
+    /**
+     * Mark the connection's first full read as finished, once and for all.
+     *
+     * The alert engine has to know whether the mirror is still half-filled, and the only
+     * honest answer lives here. It is a latch rather than a live query because every new
+     * checkpoint starts with `backfill_complete = false`: asking "is any step incomplete?"
+     * means that adding one model to the registry, long after go-live, reads as a reinstall
+     * and silences every alert — the sync's own health warning included.
+     */
+    private function latchInitialSyncCompletion(): void
+    {
+        if ($this->connection->initial_sync_completed_at !== null) {
+            return;
+        }
+
+        $keys = array_column(MapperRegistry::steps(), 'key');
+
+        $complete = SyncCheckpoint::query()
+            ->where('odoo_connection_id', $this->connection->id)
+            ->whereIn('step_key', $keys)
+            ->where('backfill_complete', true)
+            ->count();
+
+        if ($complete < count($keys)) {
+            return;
+        }
+
+        $this->connection->forceFill([
+            'initial_sync_completed_at' => CarbonImmutable::now(),
+        ])->save();
     }
 
     private function bumpFailure(string $stepKey): void

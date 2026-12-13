@@ -39,11 +39,10 @@ class NotificationsEvaluate extends Command
 
         $summary = $engine->run($types === [] ? null : $types, (bool) $this->option('dry-run'));
 
-        if (isset($summary['skipped'])) {
-            $this->warn('Nothing evaluated: the first full synchronisation is still running.');
-            $this->line('Alerting from a half-filled mirror would be both noisy and wrong.');
-
-            return self::SUCCESS;
+        if ($summary['waiting_for_initial_sync'] ?? false) {
+            $this->warn('The first full synchronisation is still running.');
+            $this->line('Only the platform-health alerts were evaluated: alerting on figures from a');
+            $this->line('half-filled mirror would be both noisy and wrong.');
         }
 
         $this->line('Window since: '.($summary['since'] ?? 'the beginning (first run)'));

@@ -32,6 +32,7 @@ class OdooConnection extends Model
         return [
             'is_active' => 'boolean',
             'verified_at' => 'datetime',
+            'initial_sync_completed_at' => 'datetime',
             'version_info' => 'array',
             'server_capabilities' => 'array',
             'api_key_created_at' => 'datetime',
@@ -50,6 +51,11 @@ class OdooConnection extends Model
     public function capabilities(): HasMany
     {
         return $this->hasMany(OdooCapability::class);
+    }
+
+    public function checkpoints(): HasMany
+    {
+        return $this->hasMany(SyncCheckpoint::class);
     }
 
     public function companies(): HasMany

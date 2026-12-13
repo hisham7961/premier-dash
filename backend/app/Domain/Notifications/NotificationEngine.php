@@ -7,7 +7,7 @@ namespace App\Domain\Notifications;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Notifications\Detectors\Detector;
 use App\Models\AppSetting;
-use App\Models\SyncCheckpoint;
+use App\Models\OdooConnection;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Log;
 use Throwable;
@@ -26,6 +26,21 @@ use Throwable;
 final class NotificationEngine
 {
     private const WATERMARK = 'notifications.last_evaluation_started_at';
+
+    /**
+     * The alerts that describe the platform rather than the business.
+     *
+     * None of them reads a figure out of the mirror, so none of them can be wrong because the
+     * mirror is half-filled — and the first of them is the one that says so.
+     *
+     * @var list<string>
+     */
+    private const PLATFORM_HEALTH_TYPES = [
+        NotificationTypes::SYNC_FAILING,
+        NotificationTypes::ODOO_KEY_EXPIRING,
+        NotificationTypes::ODOO_KEY_EXPIRED,
+        NotificationTypes::SECURITY_EVENT,
+    ];
 
     /** @var list<Detector> */
     private array $detectors;
@@ -51,12 +66,16 @@ final class NotificationEngine
             isFirstRun: $this->watermark() === null,
         );
 
-        if ($this->shouldWaitForTheFirstSync()) {
-            return [
-                'skipped' => 'initial_sync_in_progress',
-                'detectors' => [],
-                'outcomes' => $this->dispatcher->outcomes(),
-            ];
+        // Not a return. While the mirror is half-filled the business alerts wait, but the
+        // alerts about the platform itself are exactly what the owner needs to hear then —
+        // an earlier version skipped the whole pass, so a stalled first sync reported its
+        // own silence as "the first full synchronisation is still running".
+        $waiting = $this->shouldWaitForTheFirstSync();
+
+        if ($waiting) {
+            $onlyTypes = $onlyTypes === null
+                ? self::PLATFORM_HEALTH_TYPES
+                : array_values(array_intersect($onlyTypes, self::PLATFORM_HEALTH_TYPES));
         }
 
         $this->rules->preload();
@@ -87,6 +106,7 @@ final class NotificationEngine
         return [
             'since' => $window->since?->toIso8601String(),
             'started_at' => $startedAt->toIso8601String(),
+            'waiting_for_initial_sync' => $waiting,
             'detectors' => $perDetector,
             'outcomes' => $this->dispatcher->outcomes(),
             'dry_run' => $dryRun,
@@ -125,7 +145,15 @@ final class NotificationEngine
      * While the first full read of Odoo is still running, the mirror is a half-filled table:
      * orders arrive without their invoices, stock without its thresholds. Alerting from it
      * would bury the owner in thousands of notifications about history, and some of them
-     * would be wrong. So the pass waits.
+     * would be wrong. So the business alerts wait — the four in PLATFORM_HEALTH_TYPES do not.
+     *
+     * The question is asked of the *connection*, which latches the answer once its first read
+     * finishes. It used to be asked of the checkpoints: "does any step have
+     * `backfill_complete = false`?" Every checkpoint is created false, so adding one model to
+     * the sync registry a year after go-live answered yes at the next incremental tick and
+     * silenced all twelve types — and nothing ever set the column true, because the scheduler
+     * only runs `incremental` and `reconcile` while only `initial` and `backfill` flip it.
+     * A deployment driven by the scheduler alone therefore raised no alert, ever.
      */
     private function shouldWaitForTheFirstSync(): bool
     {
@@ -133,8 +161,13 @@ final class NotificationEngine
             return false;
         }
 
-        return SyncCheckpoint::query()
-            ->where('backfill_complete', false)
+        return OdooConnection::query()
+            ->where('is_active', true)
+            ->whereNull('initial_sync_completed_at')
+            // A connection with no checkpoints at all has not started rather than stalled —
+            // a demo or fixture install, where the mirror was filled by other means. Waiting
+            // for a first read that nothing is performing would be waiting forever.
+            ->whereHas('checkpoints', fn ($q) => $q->where('backfill_complete', false))
             ->exists();
     }
 
