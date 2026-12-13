@@ -15,8 +15,9 @@
  *   node tools/screens/shoot.mjs '["dashboard","/"]' '["notifications","/notifications"]'
  *
  * With no arguments it shoots the dashboard. Each argument is JSON: [name, path, options?],
- * where options may carry `viewport`, `locale` and `routes` (extra fixtures, keyed by URL
- * pattern) for one screen only.
+ * where options may carry `viewport`, `locale` (which also sets the signed-in user's
+ * language, because that is what the app reads), `theme` ('light' or 'dark') and `routes`
+ * (extra fixtures, keyed by URL pattern) for one screen only.
  */
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -38,6 +39,17 @@ const { chromium } = playwright.chromium ? playwright : playwright.default;
 
 const fixture = (name) => JSON.parse(readFileSync(join(FIX, name), 'utf8'));
 
+/*
+ * The app reads its language from the signed-in user's preferences, not from the browser's
+ * Accept-Language, so `locale` on the context is not enough to photograph the English
+ * screens: without this every "en" shot came back in Arabic.
+ */
+const meAs = (lang) => {
+  const me = fixture('me.json');
+  if (lang && me.user?.preferences) me.user.preferences.locale = lang;
+  return me;
+};
+
 const routes = {
   '**/api/v1/auth/me': () => fixture('me.json'),
   '**/api/v1/dashboard*': () => fixture('dashboard.json'),
@@ -47,6 +59,8 @@ const routes = {
   '**/api/v1/notifications/rules*': () => fixture('notification-rules.json'),
   '**/api/v1/notifications?*': () => fixture('notifications.json'),
   '**/api/v1/notifications': () => fixture('notifications.json'),
+  '**/api/v1/customers?*': () => fixture('customers.json'),
+  '**/api/v1/customers/*': () => fixture('customer.json'),
 };
 
 const targets = process.argv.slice(2).map((a) => JSON.parse(a));
@@ -61,13 +75,19 @@ for (const [name, path, opts = {}] of targets) {
     // 2, because a person looks at these. Use 1 for a measurement in pixels.
     deviceScaleFactor: 2,
     // Arabic is the default locale of the product, so it is the default here too.
-    locale: opts.locale ?? 'ar',
+    locale: opts.locale ?? opts.lang ?? 'ar',
   });
   const page = await context.newPage();
   page.on('console', (m) => { if (m.type() === 'error') errors.push(`${name}: ${m.text()}`); });
   page.on('pageerror', (e) => errors.push(`${name}: ${e.message}`));
 
-  for (const [pattern, body] of Object.entries({ ...routes, ...(opts.routes ?? {}) })) {
+  const lang = opts.lang ?? opts.locale ?? 'ar';
+
+  for (const [pattern, body] of Object.entries({
+    ...routes,
+    '**/api/v1/auth/me': () => meAs(lang),
+    ...(opts.routes ?? {}),
+  })) {
     await page.route(pattern, (route) => route.fulfill({
       status: 200,
       contentType: 'application/json',
@@ -76,10 +96,13 @@ for (const [name, path, opts = {}] of targets) {
   }
 
   // A token the fixtures do not check, so the app gets past its own guard and asks the API.
-  await page.addInitScript(() => {
+  // The theme is set before the app boots, because switching it afterwards would photograph
+  // the transition rather than the screen.
+  const theme = opts.theme ?? 'light';
+  await page.addInitScript((chosen) => {
     sessionStorage.setItem('premier.token', 'fixture-token');
-    localStorage.setItem('premier.theme', 'light');
-  });
+    localStorage.setItem('premier.theme', chosen);
+  }, theme);
 
   await page.goto(BASE + path, { waitUntil: 'networkidle' });
   // Charts animate in. Without this the picture catches them halfway.

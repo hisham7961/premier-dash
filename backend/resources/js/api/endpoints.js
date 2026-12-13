@@ -37,6 +37,10 @@ export const analytics = {
 export const records = {
     orders: (params, signal) => api.get('/orders', { params, signal }),
     order: (id) => api.get(`/orders/${id}`),
+    // Customers are keyed by the Odoo commercial partner id, and both calls take the
+    // analytics range: the figures against a customer are period figures, not totals.
+    customers: (params, signal) => api.get('/customers', { params, signal }),
+    customer: (id, params, signal) => api.get(`/customers/${id}`, { params, signal }),
     invoices: (params, signal) => api.get('/invoices', { params, signal }),
     invoice: (id) => api.get(`/invoices/${id}`),
     products: (params, signal) => api.get('/products', { params, signal }),

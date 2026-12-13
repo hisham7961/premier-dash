@@ -19,7 +19,17 @@ const { t, locale } = useI18n();
 const page = computed(() => props.meta?.page ?? props.meta?.current_page ?? 1);
 const lastPage = computed(() => props.meta?.last_page ?? 1);
 const total = computed(() => props.meta?.total ?? 0);
-const options = computed(() => props.perPageOptions.map((n) => ({ value: n, label: String(n) })));
+/*
+ * The page size in force is always one of the options, even when it is not one of the three
+ * offered: a `select` whose value matches no option renders blank, so a link shared with
+ * ?per_page=12 showed an empty box where the size should be.
+ */
+const options = computed(() => {
+    const sizes = [...props.perPageOptions];
+    const current = Number(props.meta?.per_page);
+    if (current > 0 && !sizes.includes(current)) sizes.push(current);
+    return sizes.sort((a, b) => a - b).map((n) => ({ value: n, label: String(n) }));
+});
 </script>
 
 <template>

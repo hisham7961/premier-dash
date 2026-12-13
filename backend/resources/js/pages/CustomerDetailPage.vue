@@ -1,0 +1,255 @@
+<script setup>
+/*
+ * One customer.
+ *
+ * The id in the URL is the Odoo commercial partner id, not a local key: the same hospital
+ * must be one page whichever of the two companies it traded with, and a local key would give
+ * it two.
+ *
+ * Lifetime figures are deliberately beside period figures rather than instead of them. "This
+ * customer is worth 2.4m and bought nothing this quarter" is the sentence an owner needs,
+ * and either number alone hides half of it.
+ */
+import { computed, onMounted, ref, watch } from 'vue';
+import { useRoute } from 'vue-router';
+import PageBody from '../components/PageBody.vue';
+import PageHeader from '../components/PageHeader.vue';
+import DateFilterSheet from '../components/DateFilterSheet.vue';
+import MetricGrid from '../components/MetricGrid.vue';
+import MetricTile from '../components/MetricTile.vue';
+import UiCard from '../components/UiCard.vue';
+import StateBlock from '../components/StateBlock.vue';
+import SegmentedTabs from '../components/SegmentedTabs.vue';
+import DataTable from '../components/DataTable.vue';
+import StatusChip from '../components/StatusChip.vue';
+import MoneyText from '../components/MoneyText.vue';
+import { records } from '../api/endpoints.js';
+import { useResource } from '../composables/useResource.js';
+import { useFilterStore } from '../stores/filters.js';
+import { useI18n } from '../i18n/index.js';
+import { formatDate, formatNumber } from '../lib/format.js';
+import { isAvailable } from '../lib/metric.js';
+
+const route = useRoute();
+const filters = useFilterStore();
+const { t, locale } = useI18n();
+
+const filterOpen = ref(false);
+const tab = ref('orders');
+
+const { data, state, load, blocked } = useResource((signal) =>
+    records.customer(route.params.id, filters.query, signal),
+);
+
+const customer = computed(() => data.value?.data ?? null);
+const lifetime = computed(() => customer.value?.lifetime ?? {});
+const window = computed(() => customer.value?.window ?? {});
+const aging = computed(() => customer.value?.aging ?? null);
+
+const AGING_KEYS = ['current', 'overdue_1_30', 'overdue_31_60', 'overdue_61_90', 'overdue_90_plus'];
+
+const agingRows = computed(() =>
+    AGING_KEYS.map((key) => ({ key, metric: aging.value?.[key] ?? null })).filter((row) => row.metric),
+);
+
+const agingTotal = computed(() => {
+    // Only summed when every bucket converted. A total built from four of five buckets reads
+    // as a smaller debt than the customer actually owes.
+    if (!aging.value || agingRows.value.some((row) => !isAvailable(row.metric))) return null;
+    return agingRows.value.reduce((sum, row) => sum + Number(row.metric.value ?? 0), 0);
+});
+
+const tabs = computed(() => {
+    const list = [
+        { value: 'orders', label: t('customers.recentOrders') },
+        { value: 'invoices', label: t('customers.recentInvoices') },
+    ];
+    if (customer.value?.payments_unavailable_reason === null) {
+        list.push({ value: 'payments', label: t('customers.recentPayments') });
+    }
+    return list;
+});
+
+const orderColumns = computed(() => [
+    { key: 'number', label: t('orders.number'), mono: true },
+    { key: 'date', label: t('orders.date') },
+    { key: 'state', label: t('orders.state'), align: 'center' },
+    { key: 'amount_total', label: t('orders.amount'), align: 'end', numeric: true },
+]);
+
+const invoiceColumns = computed(() => [
+    { key: 'number', label: t('invoices.number'), mono: true },
+    { key: 'invoice_date', label: t('invoices.date') },
+    { key: 'due_date', label: t('invoices.dueDate') },
+    { key: 'payment_state', label: t('invoices.paymentState'), align: 'center' },
+    { key: 'amount_total', label: t('invoices.total'), align: 'end', numeric: true },
+    { key: 'amount_residual', label: t('invoices.outstanding'), align: 'end', numeric: true },
+]);
+
+const paymentColumns = computed(() => [
+    { key: 'reference', label: t('customers.paymentReference'), mono: true },
+    { key: 'date', label: t('orders.date') },
+    { key: 'amount', label: t('orders.amount'), align: 'end', numeric: true },
+]);
+
+const STATE_TONES = { sale: 'positive', done: 'brand', draft: 'neutral', sent: 'info', cancel: 'danger' };
+const PAYMENT_TONES = { paid: 'positive', in_payment: 'info', partial: 'warning', not_paid: 'danger', reversed: 'neutral' };
+
+onMounted(load);
+watch(() => filters.query, () => load(), { deep: true });
+watch(() => route.params.id, () => load());
+</script>
+
+<template>
+    <PageBody>
+        <StateBlock v-if="blocked" :state="state" @retry="load" />
+        <StateBlock v-else-if="!customer" state="loading" :rows="6" />
+
+        <template v-else>
+            <PageHeader :title="customer.name" :subtitle="[customer.city, customer.country_name].filter(Boolean).join(' · ') || null" show-range @open-filters="filterOpen = true" />
+
+            <UiCard>
+                <dl class="facts">
+                    <div v-if="customer.email"><dt>{{ t('customers.email') }}</dt><dd dir="ltr">{{ customer.email }}</dd></div>
+                    <div v-if="customer.phone"><dt>{{ t('customers.phone') }}</dt><dd dir="ltr">{{ customer.phone }}</dd></div>
+                    <div v-if="customer.vat"><dt>{{ t('customers.vat') }}</dt><dd dir="ltr">{{ customer.vat }}</dd></div>
+                    <div><dt>{{ t('customers.contacts') }}</dt><dd>{{ formatNumber(customer.contacts, { locale, decimals: 0 }) }}</dd></div>
+                    <div><dt>{{ t('customers.firstOrder') }}</dt><dd>{{ formatDate(lifetime.first_order_at, locale) }}</dd></div>
+                    <div><dt>{{ t('customers.lastOrder') }}</dt><dd>{{ formatDate(lifetime.last_order_at, locale) }}</dd></div>
+                </dl>
+            </UiCard>
+
+            <MetricGrid :columns="3">
+                <MetricTile :label="t('customers.lifetimeRevenue')" :metric="lifetime.revenue" icon="∑" accent="brand" compact />
+                <MetricTile :label="t('customers.periodRevenue')" :metric="window.revenue" icon="↗" accent="info" compact />
+                <MetricTile :label="t('customers.periodInvoiced')" :metric="window.invoiced" icon="▤" accent="neutral" compact />
+                <MetricTile :label="t('customers.periodCollected')" :metric="window.collected" icon="◑" accent="positive" compact />
+                <MetricTile :label="t('customers.openBalance')" :metric="customer.open_balance" icon="●" accent="warning" inverted compact />
+                <MetricTile :label="t('customers.lifetimeOrders')" :metric="{ state: 'ok', value: String(lifetime.orders ?? 0) }" kind="count" icon="≡" accent="brand" compact />
+            </MetricGrid>
+
+            <UiCard v-if="aging" :title="t('customers.aging')">
+                <ul class="aging">
+                    <li v-for="row in agingRows" :key="row.key">
+                        <span class="aging__label">{{ row.key === 'current' ? t('finance.ageingCurrent') : t(`finance.${row.key}`) }}</span>
+                        <span class="aging__value">
+                            <MoneyText
+                                v-if="isAvailable(row.metric)"
+                                :value="row.metric.value"
+                                :currency="row.metric.currency"
+                                :decimals="row.metric.decimals ?? 3"
+                                :show-currency="false"
+                            />
+                            <span v-else class="aging__unavailable">{{ t('metric.unavailable') }}</span>
+                        </span>
+                    </li>
+                </ul>
+                <p v-if="agingTotal !== null" class="aging__total">
+                    {{ t('customers.agingTotal') }}
+                    <strong>{{ formatNumber(agingTotal, { locale, decimals: 3 }) }}</strong>
+                </p>
+            </UiCard>
+
+            <UiCard padded="false">
+                <template #header>
+                    <SegmentedTabs v-model="tab" :options="tabs" :aria-label="t('customers.documents')" />
+                </template>
+
+                <DataTable
+                    v-if="tab === 'orders'"
+                    :columns="orderColumns"
+                    :rows="customer.recent_orders ?? []"
+                    :empty-text="t('customers.noDocuments')"
+                >
+                    <template #cell-date="{ row }">{{ formatDate(row.date, locale) }}</template>
+                    <template #cell-state="{ row }">
+                        <StatusChip :tone="STATE_TONES[row.state] ?? 'neutral'" :label="t(`orders.states.${row.state}`, {}, row.state)" />
+                    </template>
+                    <template #cell-amount_total="{ row }">
+                        <MoneyText :value="row.amount_total" :currency="row.currency" :decimals="3" :show-currency="false" />
+                    </template>
+                </DataTable>
+
+                <DataTable
+                    v-else-if="tab === 'invoices'"
+                    :columns="invoiceColumns"
+                    :rows="customer.recent_invoices ?? []"
+                    :empty-text="t('customers.noDocuments')"
+                >
+                    <template #cell-invoice_date="{ row }">{{ formatDate(row.invoice_date, locale) }}</template>
+                    <template #cell-due_date="{ row }">{{ formatDate(row.due_date, locale) }}</template>
+                    <template #cell-payment_state="{ row }">
+                        <StatusChip :tone="PAYMENT_TONES[row.payment_state] ?? 'neutral'" :label="t(`invoices.paymentStates.${row.payment_state}`, {}, row.payment_state)" />
+                    </template>
+                    <template #cell-amount_total="{ row }">
+                        <MoneyText :value="row.amount_total" :currency="row.currency" :decimals="3" :show-currency="false" />
+                    </template>
+                    <template #cell-amount_residual="{ row }">
+                        <MoneyText :value="row.amount_residual" :currency="row.currency" :decimals="3" :show-currency="false" />
+                    </template>
+                </DataTable>
+
+                <DataTable
+                    v-else
+                    :columns="paymentColumns"
+                    :rows="customer.recent_payments ?? []"
+                    :empty-text="t('customers.noDocuments')"
+                >
+                    <template #cell-date="{ row }">{{ formatDate(row.date, locale) }}</template>
+                    <template #cell-amount="{ row }">
+                        <MoneyText :value="row.amount" :currency="row.currency" :decimals="3" :show-currency="false" />
+                    </template>
+                </DataTable>
+            </UiCard>
+
+            <DateFilterSheet :open="filterOpen" @close="filterOpen = false" />
+        </template>
+    </PageBody>
+</template>
+
+<style scoped>
+.facts {
+    display: grid;
+    gap: 14px;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    margin: 0;
+}
+.facts dt {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-bottom: 3px;
+}
+.facts dd {
+    margin: 0;
+    font-size: 15px;
+    /* An email address is one long unbreakable word; without this it is clipped by the
+       column rather than wrapped inside it. */
+    overflow-wrap: anywhere;
+}
+.aging {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 8px;
+}
+.aging li {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border-subtle, rgba(0, 0, 0, 0.06));
+}
+.aging li:last-child { border-bottom: 0; padding-bottom: 0; }
+.aging__label { font-size: 13.5px; color: var(--text-muted); }
+.aging__value { font-variant-numeric: tabular-nums; }
+.aging__unavailable { font-size: 12.5px; color: var(--text-muted); }
+.aging__total {
+    margin: 14px 0 0;
+    font-size: 13.5px;
+    display: flex;
+    justify-content: space-between;
+}
+</style>

@@ -25,6 +25,8 @@ const routes = [
 
     { path: '/orders', name: 'orders', component: () => import('./pages/OrdersPage.vue'), meta: { permission: 'sales.view' } },
     { path: '/orders/:id', name: 'order', component: () => import('./pages/OrderDetailPage.vue'), meta: { permission: 'sales.view' } },
+    { path: '/customers', name: 'customers', component: () => import('./pages/CustomersPage.vue'), meta: { permission: 'sales.view_customers' } },
+    { path: '/customers/:id', name: 'customer', component: () => import('./pages/CustomerDetailPage.vue'), meta: { permission: 'sales.view_customers' } },
     { path: '/invoices', name: 'invoices', component: () => import('./pages/InvoicesPage.vue'), meta: { permission: 'finance.view' } },
     { path: '/invoices/:id', name: 'invoice', component: () => import('./pages/InvoiceDetailPage.vue'), meta: { permission: 'finance.view' } },
     { path: '/products', name: 'products', component: () => import('./pages/ProductsPage.vue'), meta: { permission: 'products.view' } },
