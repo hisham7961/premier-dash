@@ -1,4 +1,21 @@
 export default {
+    search: {
+        label: 'Search',
+        placeholder: 'Search orders, invoices, customers, products…',
+        searching: 'Searching…',
+        failed: 'The search did not complete. Try again.',
+        nothing: 'Nothing matching “{term}”.',
+        more: { one: '1 more', other: '{n} more' },
+        skipped: 'Not searched, because your role does not open them: {groups}.',
+        groups: {
+            order: 'Orders',
+            invoice: 'Invoices',
+            customer: 'Customers',
+            supplier: 'Suppliers',
+            purchase_order: 'Purchase orders',
+            product: 'Products',
+        },
+    },
     app: {
         inCurrency: '{label} ({currency})',
         name: 'Premier Dashboard',

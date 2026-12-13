@@ -57,6 +57,13 @@ export const records = {
     lots: (params, signal) => api.get('/inventory/lots', { params, signal }),
 };
 
+export const search = {
+    // A group the reader has no permission for is not searched at all, and meta.skipped names
+    // it — so the dropdown can say "you cannot search customers" rather than leave a gap that
+    // reads as "there are none".
+    all: (params, signal) => api.get('/search', { params, signal }),
+};
+
 export const exportsApi = {
     index: (params) => api.get('/exports', { params }),
     create: (payload) => api.post('/exports', payload),

@@ -1,4 +1,21 @@
 export default {
+    search: {
+        label: 'بحث',
+        placeholder: 'ابحث في الطلبات والفواتير والعملاء والمنتجات…',
+        searching: 'جارٍ البحث…',
+        failed: 'لم يكتمل البحث. حاول مرة أخرى.',
+        nothing: 'لا نتائج مطابقة لـ «{term}».',
+        more: { one: 'واحد آخر', two: 'اثنان آخران', few: '{n} أخرى', many: '{n} أخرى', other: '{n} أخرى' },
+        skipped: 'لم يُبحث فيها لأن صلاحيتك لا تفتحها: {groups}.',
+        groups: {
+            order: 'الطلبات',
+            invoice: 'الفواتير',
+            customer: 'العملاء',
+            supplier: 'الموردون',
+            purchase_order: 'أوامر الشراء',
+            product: 'المنتجات',
+        },
+    },
     app: {
         inCurrency: '{label} ({currency})',
         name: 'لوحة بريمير',

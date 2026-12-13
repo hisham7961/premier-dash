@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router';
 import { useAuthStore } from '../stores/auth.js';
 import { useUiStore } from '../stores/ui.js';
 import { useI18n, LOCALES } from '../i18n/index.js';
+import SearchBox from './SearchBox.vue';
 import StatusChip from './StatusChip.vue';
 
 const auth = useAuthStore();
@@ -40,6 +41,8 @@ async function signOut() {
         <button type="button" class="top__burger" :aria-label="t('nav.dashboard')" @click="ui.toggleNav()">
             <span aria-hidden="true">&#9776;</span>
         </button>
+
+        <SearchBox />
 
         <div class="top__spacer" />
 
@@ -100,7 +103,9 @@ async function signOut() {
     z-index: 30;
     min-height: 56px;
 }
-.top__spacer { flex: 1; }
+/* The search box takes the slack; the spacer only exists for the narrow viewports
+   where the box is hidden. */
+.top__spacer { flex: 0 1 auto; }
 .top__burger {
     border: 1px solid var(--border-strong);
     background: var(--surface);

@@ -73,6 +73,11 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('exports', fn (Request $request) => Limit::perMinute(6)
             ->by('user:'.($request->user()?->getAuthIdentifier() ?? $request->ip())));
 
+        // Six ILIKE scans per request. Generous enough to type ahead in a search box — a
+        // character every second for a minute — and not generous enough to walk the mirror.
+        RateLimiter::for('search', fn (Request $request) => Limit::perMinute(60)
+            ->by('user:'.($request->user()?->getAuthIdentifier() ?? $request->ip())));
+
         // A manual sync hits the owner's Odoo instance, which has its own rate budget.
         RateLimiter::for('sync', fn (Request $request) => Limit::perMinute(4)
             ->by('user:'.($request->user()?->getAuthIdentifier() ?? $request->ip())));

@@ -4310,6 +4310,46 @@
                 "x-rate-limit": "api"
             }
         },
+        "/api/v1/search": {
+            "get": {
+                "operationId": "search",
+                "summary": "One search box over orders, invoices, customers, suppliers, purchase orders and products. A group the caller has no permission for is not searched at all, and meta.skipped names it with the reason. Results carry identity only — a number, a name, a date, a status — and never an amount.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-rate-limit": "api"
+            }
+        },
         "/api/v1/suppliers": {
             "get": {
                 "operationId": "suppliersIndex",

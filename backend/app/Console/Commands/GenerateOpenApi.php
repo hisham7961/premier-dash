@@ -499,6 +499,7 @@ final class GenerateOpenApi extends Command
         'api.v1.auth.devices.store' => 'Register this device for push. Tokens are stored hashed and never returned.',
         'api.v1.auth.devices.destroy' => 'Stop sending push to a device.',
         'api.v1.companies.index' => 'The companies this account may see.',
+        'api.v1.search' => 'One search box over orders, invoices, customers, suppliers, purchase orders and products. A group the caller has no permission for is not searched at all, and meta.skipped names it with the reason. Results carry identity only — a number, a name, a date, a status — and never an amount.',
         'api.v1.dashboard' => 'The executive summary: headline figures, comparisons, position and freshness.',
         'api.v1.sales' => 'Sales figures, trend and breakdowns.',
         'api.v1.finance' => 'Revenue, profit, collections, receivables, payables and cash.',

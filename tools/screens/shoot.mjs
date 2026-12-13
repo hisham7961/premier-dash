@@ -82,6 +82,7 @@ const routes = {
   '**/api/v1/exports?*': () => fixture('exports.json'),
   '**/api/v1/kpis/definitions': () => fixture('definitions.json'),
   '**/api/v1/companies': () => fixture('companies.json'),
+  '**/api/v1/search*': () => fixture('search.json'),
   '**/api/v1/auth/sessions': () => fixture('sessions.json'),
   '**/api/v1/auth/devices': () => fixture('devices.json'),
   '**/api/v1/admin/users*': () => fixture('admin-users.json'),
@@ -153,6 +154,16 @@ for (const [name, path, opts = {}] of targets) {
   await page.goto(BASE + path, { waitUntil: 'networkidle' });
   // Charts animate in. Without this the picture catches them halfway.
   await page.waitForTimeout(900);
+
+  /*
+   * `type` photographs a screen in a state a person has to reach: the search dropdown is open
+   * only while someone is typing into it, so it cannot be captured by loading a URL. Give it
+   * a selector and the text to enter.
+   */
+  if (opts.type) {
+    await page.fill(opts.type.selector, opts.type.text);
+    await page.waitForTimeout(opts.type.settle ?? 600);
+  }
   await page.screenshot({ path: join(OUT, `${name}.png`), fullPage: true });
   console.log(name, '->', join(OUT, `${name}.png`));
   await context.close();

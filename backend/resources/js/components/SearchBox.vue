@@ -1,0 +1,329 @@
+<script setup>
+/*
+ * One search box, in the top bar, over every record the reader may open.
+ *
+ * Three things it deliberately does not do. It does not show amounts, because every figure in
+ * this product sits behind a field permission and a result list that printed a total would be
+ * a second path to it. It does not hide a group the reader cannot search — it says so, because
+ * an empty gap reads as "there are none" and that is a different, untrue statement. And it does
+ * not search until there are two characters, because one character matches most of the mirror.
+ */
+import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
+import { useRouter } from 'vue-router';
+import { search as searchApi } from '../api/endpoints.js';
+import { useI18n } from '../i18n/index.js';
+
+const router = useRouter();
+const { t } = useI18n();
+
+const term = ref('');
+const open = ref(false);
+const loading = ref(false);
+const failed = ref(false);
+const groups = ref([]);
+const skipped = ref([]);
+const active = ref(-1);
+const box = ref(null);
+const field = ref(null);
+
+let timer = null;
+let inflight = null;
+
+/** Every result, in display order, so the arrow keys can walk across group boundaries. */
+const flat = computed(() =>
+    groups.value.flatMap((group) => group.results.map((result) => ({ ...result, type: group.type, route: group.route }))),
+);
+
+const nothingFound = computed(
+    () => !loading.value && !failed.value && term.value.trim().length >= 2 && flat.value.length === 0,
+);
+
+function reset() {
+    groups.value = [];
+    skipped.value = [];
+    active.value = -1;
+    failed.value = false;
+}
+
+async function run(query) {
+    inflight?.abort();
+    inflight = new AbortController();
+    loading.value = true;
+    failed.value = false;
+
+    try {
+        const response = await searchApi.all({ q: query, per_group: 5 }, inflight.signal);
+        groups.value = response.data.groups;
+        skipped.value = response.meta.skipped ?? [];
+        active.value = -1;
+    } catch (error) {
+        if (error.name === 'AbortError') return;
+        // A failed search says it failed. Showing an empty list would claim there is nothing
+        // called that, which is not what happened.
+        failed.value = true;
+        groups.value = [];
+    } finally {
+        loading.value = false;
+    }
+}
+
+watch(term, (value) => {
+    clearTimeout(timer);
+    const query = value.trim();
+
+    if (query.length < 2) {
+        inflight?.abort();
+        loading.value = false;
+        reset();
+        return;
+    }
+
+    open.value = true;
+    // Typing is faster than answering. Without this every keystroke is six ILIKE scans.
+    timer = setTimeout(() => run(query), 220);
+});
+
+function go(result) {
+    open.value = false;
+    term.value = '';
+    reset();
+    router.push(`${result.route}/${result.id}`);
+}
+
+function move(delta) {
+    if (flat.value.length === 0) return;
+    open.value = true;
+    active.value = (active.value + delta + flat.value.length) % flat.value.length;
+}
+
+function onKeydown(event) {
+    if (event.key === 'ArrowDown') {
+        event.preventDefault();
+        move(1);
+    } else if (event.key === 'ArrowUp') {
+        event.preventDefault();
+        move(-1);
+    } else if (event.key === 'Enter') {
+        if (active.value >= 0 && flat.value[active.value]) {
+            event.preventDefault();
+            go(flat.value[active.value]);
+        }
+    } else if (event.key === 'Escape') {
+        open.value = false;
+        active.value = -1;
+    }
+}
+
+/** The index of a result within the flattened list, for highlighting and aria. */
+function indexOf(groupIndex, resultIndex) {
+    let index = resultIndex;
+    for (let i = 0; i < groupIndex; i += 1) index += groups.value[i].results.length;
+    return index;
+}
+
+function onDocumentPointerDown(event) {
+    if (box.value && !box.value.contains(event.target)) open.value = false;
+}
+
+document.addEventListener('pointerdown', onDocumentPointerDown);
+
+onBeforeUnmount(() => {
+    document.removeEventListener('pointerdown', onDocumentPointerDown);
+    clearTimeout(timer);
+    inflight?.abort();
+});
+
+async function focusField() {
+    open.value = true;
+    await nextTick();
+    field.value?.focus();
+}
+
+defineExpose({ focusField });
+</script>
+
+<template>
+    <div ref="box" class="search">
+        <label class="search__label" :for="'global-search'">{{ t('search.label') }}</label>
+        <input
+            id="global-search"
+            ref="field"
+            v-model="term"
+            type="search"
+            class="search__field"
+            autocomplete="off"
+            role="combobox"
+            aria-controls="global-search-results"
+            :aria-expanded="open && (flat.length > 0 || nothingFound || failed)"
+            :placeholder="t('search.placeholder')"
+            @focus="open = true"
+            @keydown="onKeydown"
+        />
+
+        <div
+            v-if="open && (loading || flat.length > 0 || nothingFound || failed || skipped.length > 0)"
+            id="global-search-results"
+            class="search__panel"
+            role="listbox"
+        >
+            <p v-if="loading" class="search__note">{{ t('search.searching') }}</p>
+
+            <p v-else-if="failed" class="search__note search__note--bad">{{ t('search.failed') }}</p>
+
+            <p v-else-if="nothingFound" class="search__note">
+                {{ t('search.nothing', { term: term.trim() }) }}
+            </p>
+
+            <template v-else>
+                <section v-for="(group, groupIndex) in groups" :key="group.type" class="search__group">
+                    <h3 class="search__heading">
+                        {{ t('search.groups.' + group.type) }}
+                        <span class="search__count">{{ group.total }}</span>
+                    </h3>
+                    <button
+                        v-for="(result, resultIndex) in group.results"
+                        :key="group.type + result.id"
+                        type="button"
+                        role="option"
+                        class="search__hit"
+                        :class="{ 'search__hit--active': active === indexOf(groupIndex, resultIndex) }"
+                        :aria-selected="active === indexOf(groupIndex, resultIndex)"
+                        @mouseenter="active = indexOf(groupIndex, resultIndex)"
+                        @click="go({ ...result, route: group.route })"
+                    >
+                        <span class="search__title">{{ result.title }}</span>
+                        <span v-if="result.subtitle" class="search__sub">{{ result.subtitle }}</span>
+                        <span v-if="result.date" class="datetime search__date">{{ result.date }}</span>
+                    </button>
+                    <p v-if="group.total > group.results.length" class="search__more">
+                        {{ t('search.more', { n: group.total - group.results.length }) }}
+                    </p>
+                </section>
+            </template>
+
+            <p v-if="skipped.length > 0" class="search__skipped">
+                {{ t('search.skipped', { groups: skipped.map((s) => t('search.groups.' + s.type)).join('، ') }) }}
+            </p>
+        </div>
+    </div>
+</template>
+
+<style scoped>
+.search {
+    position: relative;
+    flex: 1;
+    max-width: 420px;
+}
+.search__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+.search__field {
+    width: 100%;
+    min-height: 34px;
+    padding: 6px 12px;
+    border: 1px solid var(--border-strong);
+    border-radius: 999px;
+    background: var(--surface-sunken);
+    color: var(--text);
+    font: inherit;
+    font-size: 13.5px;
+}
+.search__field:focus-visible {
+    outline: 2px solid var(--brand-600);
+    outline-offset: 1px;
+    background: var(--surface);
+}
+.search__panel {
+    position: absolute;
+    inset-block-start: calc(100% + 8px);
+    inset-inline-start: 0;
+    inset-inline-end: 0;
+    max-height: min(70vh, 480px);
+    overflow-y: auto;
+    background: var(--surface-raised);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--e3);
+    padding: 8px;
+    z-index: 40;
+}
+.search__note {
+    margin: 0;
+    padding: 10px 8px;
+    font-size: 13px;
+    color: var(--text-muted);
+}
+.search__note--bad { color: var(--danger); }
+.search__group + .search__group { margin-block-start: 6px; }
+.search__heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin: 0 0 2px;
+    padding: 6px 8px 2px;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--text-muted);
+}
+.search__count {
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+}
+.search__hit {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0 10px;
+    width: 100%;
+    text-align: start;
+    border: 0;
+    background: transparent;
+    font: inherit;
+    color: var(--text);
+    padding: 7px 8px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+}
+.search__hit--active { background: var(--surface-sunken); }
+.search__title {
+    font-size: 13.5px;
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.search__sub {
+    grid-column: 1;
+    font-size: 12.5px;
+    color: var(--text-muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.search__date {
+    grid-row: 1 / span 2;
+    grid-column: 2;
+    align-self: center;
+    font-size: 12px;
+    color: var(--text-muted);
+}
+.search__more,
+.search__skipped {
+    margin: 0;
+    padding: 4px 8px 6px;
+    font-size: 12px;
+    color: var(--text-muted);
+}
+.search__skipped {
+    margin-block-start: 4px;
+    padding-block-start: 8px;
+    border-block-start: 1px solid var(--border);
+}
+@media (max-width: 640px) {
+    .search { max-width: none; }
+}
+</style>

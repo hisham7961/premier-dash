@@ -28,6 +28,7 @@ use App\Http\Controllers\Api\V1\NotificationController;
 use App\Http\Controllers\Api\V1\NotificationRuleController;
 use App\Http\Controllers\Api\V1\OrderController;
 use App\Http\Controllers\Api\V1\ProductController;
+use App\Http\Controllers\Api\V1\SearchController;
 use App\Http\Controllers\Api\V1\PurchaseOrderController;
 use App\Http\Controllers\Api\V1\SupplierController;
 use Illuminate\Support\Facades\Route;
@@ -90,6 +91,17 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
         });
 
         Route::get('companies', [CompanyController::class, 'index'])->name('companies.index');
+
+        /*
+        | One search box over every record the reader may open. No permission middleware: the
+        | search itself decides, group by group, which of them the reader holds, and a group
+        | they do not hold is not searched rather than searched and filtered. Rate limited
+        | because an unindexed ILIKE over six tables is a cheap request to send and an
+        | expensive one to answer.
+        */
+        Route::get('search', SearchController::class)
+            ->middleware('throttle:search')
+            ->name('search');
 
         /*
         | Analytics. Each endpoint gates on the broadest permission its payload needs; the
