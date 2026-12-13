@@ -19,6 +19,7 @@ use App\Http\Controllers\Api\V1\Admin\ThresholdController;
 use App\Http\Controllers\Api\V1\Admin\UserAdminController;
 use App\Http\Controllers\Api\V1\CompanyController;
 use App\Http\Controllers\Api\V1\DashboardController;
+use App\Http\Controllers\Api\V1\ExportController;
 use App\Http\Controllers\Api\V1\InventoryController;
 use App\Http\Controllers\Api\V1\InvoiceController;
 use App\Http\Controllers\Api\V1\KpiDefinitionController;
@@ -137,6 +138,20 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
         | never describes a number their role hides.
         */
         Route::get('kpis/definitions', KpiDefinitionController::class)->name('kpis.definitions');
+
+        /*
+        | Exports. Two gates: reports.export to produce a file at all, then the permission for
+        | the figures the chosen report contains. Sensitive columns are dropped from the header
+        | as well as the data, so the file does not disclose that they exist.
+        */
+        Route::prefix('exports')->name('exports.')->group(function (): void {
+            Route::get('/', [ExportController::class, 'index'])
+                ->middleware('permission:reports.export')->name('index');
+            Route::post('/', [ExportController::class, 'store'])
+                ->middleware(['permission:reports.export', 'throttle:exports'])->name('store');
+            Route::get('download/{token}', [ExportController::class, 'download'])
+                ->middleware('permission:reports.export')->name('download');
+        });
 
         /*
         | Notifications: a person's own, and the rules that govern them.

@@ -1,0 +1,111 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Reporting;
+
+use App\Domain\Access\AuditLogger;
+use App\Models\ReportExport;
+use App\Models\User;
+use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Throwable;
+
+/**
+ * Produces a report file and records it.
+ *
+ * Every export is written to the audit trail before anyone can download it, and the row survives
+ * the file: when the file is pruned the record stays, marked expired. The question "who took a
+ * copy of the receivables, and when" has to be answerable after the copy is gone.
+ *
+ * Files are never served from a guessable path. A download goes through a token, which is also
+ * what makes a file expire on its own rather than sitting in storage indefinitely.
+ */
+final class ReportRunner
+{
+    public function __construct(
+        private readonly ReportData $data,
+        private readonly ReportWriter $writer,
+        private readonly AuditLogger $audit,
+    ) {}
+
+    /**
+     * @param  array<string, mixed>  $filters
+     */
+    public function run(User $user, string $key, string $format, array $filters, array $meta = []): ReportExport
+    {
+        $export = ReportExport::query()->create([
+            'user_id' => $user->id,
+            'report_key' => $key,
+            'format' => $format,
+            'filters' => $filters,
+            'status' => 'running',
+            'download_token' => Str::random(64),
+            'started_at' => CarbonImmutable::now(),
+        ]);
+
+        try {
+            $built = $this->data->build($key, $filters, $user->permissionKeys(), (bool) $user->is_owner);
+
+            $disk = Storage::disk((string) config('premier.exports.disk', 'local'));
+            $relative = 'exports/'.$export->id.'-'.Str::random(12).'.'.$format;
+
+            // The writers need a real filesystem path: Chromium writes the PDF itself, and the
+            // spreadsheet writer streams rather than returning a string to put somewhere.
+            $disk->makeDirectory('exports');
+            $absolute = $disk->path($relative);
+
+            $result = $this->writer->write(
+                $format,
+                $absolute,
+                $built['title'],
+                $built['headers'],
+                $built['rows'],
+                $meta,
+            );
+
+            $maxRows = (int) config('premier.exports.max_rows', 100000);
+
+            if ($result['rows'] > $maxRows) {
+                $disk->delete($relative);
+
+                throw new \RuntimeException(
+                    "The report has {$result['rows']} rows, above the {$maxRows} row limit. Narrow the date range."
+                );
+            }
+
+            $export->forceFill([
+                'status' => 'completed',
+                'file_path' => $relative,
+                'file_size' => $result['bytes'],
+                'row_count' => $result['rows'],
+                'expires_at' => CarbonImmutable::now()->addHours((int) config('premier.exports.retention_hours', 48)),
+                'completed_at' => CarbonImmutable::now(),
+            ])->save();
+
+            $this->audit->log('export.created', $export, context: [
+                'report' => $key,
+                'format' => $format,
+                'rows' => $result['rows'],
+                'filters' => $filters,
+            ]);
+
+            return $export->fresh();
+        } catch (Throwable $e) {
+            $export->forceFill([
+                'status' => 'failed',
+                'error' => mb_substr($e->getMessage(), 0, 1000),
+                'completed_at' => CarbonImmutable::now(),
+            ])->save();
+
+            $this->audit->log('export.failed', $export, context: [
+                'report' => $key,
+                'format' => $format,
+                'error_class' => $e::class,
+            ]);
+
+            throw $e;
+        }
+    }
+}

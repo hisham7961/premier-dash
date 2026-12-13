@@ -117,7 +117,8 @@ final class InvoiceController extends Controller
                 'company_scope' => $this->companies->ids(),
                 'move_types' => $types,
                 'state' => $state,
-                'signed_amounts' => 'A credit note\'s signed amount is negative. Use the signed figures to total; the raw total is what the document itself shows.',
+                'signed_amounts' => 'Signed amounts are negative for credit notes AND are stated in the company currency, not the document currency. Total the signed figures; the document total is what the invoice itself shows.',
+                'signed_amounts_ar' => 'المبالغ الموقَّعة سالبة لإشعارات الدائن، وهي بعملة الشركة لا بعملة المستند. اجمع المبالغ الموقَّعة؛ أما إجمالي المستند فهو ما يظهر على الفاتورة نفسها.',
             ],
         ]);
     }
@@ -181,9 +182,13 @@ final class InvoiceController extends Controller
             'amount_tax' => (string) $invoice->amount_tax,
             'amount_total' => (string) $invoice->amount_total,
             'amount_outstanding' => (string) $invoice->amount_residual,
-            'amount_untaxed_signed' => (string) $invoice->amount_untaxed_signed,
-            'amount_total_signed' => (string) $invoice->amount_total_signed,
             'company_currency' => $invoice->company_currency_code,
+            // The signed amounts are Odoo's own, already converted into the company's currency
+            // — a 4,748 OMR invoice carries a signed total of 45,310 AED. The key says so,
+            // because `amount_total_signed` sitting next to `amount_total` reads as the same
+            // money with a sign, and it is not.
+            'amount_untaxed_signed_company' => (string) $invoice->amount_untaxed_signed,
+            'amount_total_signed_company' => (string) $invoice->amount_total_signed,
             'source_document' => $invoice->invoice_origin,
             'reference' => $invoice->ref,
             'synced_at' => $invoice->synced_at?->toIso8601String(),
