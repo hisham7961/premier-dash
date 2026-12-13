@@ -6,6 +6,7 @@ use App\Http\Middleware\EnsurePermission;
 use App\Http\Middleware\EnsureTwoFactorConfirmed;
 use App\Http\Middleware\RequirePasswordChange;
 use App\Http\Middleware\ResolveCompanyContext;
+use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetRequestLocale;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\AuthenticationException;
@@ -38,6 +39,10 @@ return Application::configure(basePath: dirname(__DIR__))
             ResolveCompanyContext::class,
             RequirePasswordChange::class,
         ]);
+
+        // Both surfaces, because the headers are about the browser rather than about the
+        // route: an API response rendered in a tab is still a page a browser will act on.
+        $middleware->append(SecurityHeaders::class);
 
         $middleware->trustProxies(at: explode(',', (string) env('TRUSTED_PROXIES', '')) ?: null);
 

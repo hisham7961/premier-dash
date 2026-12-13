@@ -101,7 +101,7 @@ binary has been built, and nothing has been deployed.
 ## Tests
 
 ```bash
-cd backend && php artisan test     # 121 tests
+cd backend && php artisan test     # 140 tests
 cd mobile  && flutter test         # 20 tests
 ```
 

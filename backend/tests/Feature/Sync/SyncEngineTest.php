@@ -1,0 +1,371 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature\Sync;
+
+use App\Domain\Odoo\Contracts\OdooProvider;
+use App\Domain\Odoo\DTO\OdooPage;
+use App\Domain\Odoo\Exceptions\OdooPermissionException;
+use App\Domain\Sync\SyncRunner;
+use App\Models\Company;
+use App\Models\SyncCheckpoint;
+use App\Models\SyncError;
+use Carbon\CarbonImmutable;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\Test;
+use Tests\TestCase;
+
+/**
+ * The sync engine must not lose a record.
+ *
+ * Everything the dashboard says comes from the mirror this engine fills. A dropped record
+ * does not look like a bug — it looks like a slightly smaller number, and nobody notices a
+ * slightly smaller number. So the properties that keep records from being dropped are pinned
+ * here: where the checkpoint lands, how far back the next window reaches, and what happens
+ * to the checkpoint when a run fails.
+ */
+final class SyncEngineTest extends TestCase
+{
+    use RefreshDatabase;
+
+    #[Test]
+    public function the_checkpoint_lands_on_the_runs_start_not_its_end(): void
+    {
+        [$connection] = $this->seedCompanies();
+
+        // A run that takes longer than the overlap margin. Advancing the cursor to the end
+        // of it would put the first minutes of the run outside the next window, and a record
+        // written then — into a page already walked past — would never be read again.
+        config(['odoo.overlap_minutes' => 10]);
+
+        $startedAt = CarbonImmutable::parse('2026-12-13 09:00:00');
+        CarbonImmutable::setTestNow($startedAt);
+
+        $provider = new RecordingProvider(
+            pages: [[['id' => 1, 'name' => 'First Company', 'currency_id' => [1, 'KWD']]]],
+            // Thirty minutes pass while the run pages through Odoo.
+            onRead: static fn () => CarbonImmutable::setTestNow($startedAt->addMinutes(30)),
+        );
+
+        (new SyncRunner($connection, $provider))->run('companies', 'initial');
+
+        $checkpoint = SyncCheckpoint::query()->where('step_key', 'companies')->firstOrFail();
+
+        $this->assertSame(
+            $startedAt->toDateTimeString(),
+            CarbonImmutable::parse($checkpoint->cursor_write_date)->toDateTimeString(),
+            'the cursor should be the moment the run began, so the next window covers the whole run',
+        );
+
+        CarbonImmutable::setTestNow();
+    }
+
+    #[Test]
+    public function the_next_window_reaches_back_before_the_previous_run_began(): void
+    {
+        [$connection] = $this->seedCompanies();
+        config(['odoo.overlap_minutes' => 10]);
+
+        $firstRun = CarbonImmutable::parse('2026-12-13 09:00:00');
+        CarbonImmutable::setTestNow($firstRun);
+
+        $provider = new RecordingProvider(
+            pages: [[['id' => 1, 'name' => 'First Company', 'currency_id' => [1, 'KWD']]]],
+            onRead: static fn () => CarbonImmutable::setTestNow($firstRun->addMinutes(30)),
+        );
+
+        $runner = new SyncRunner($connection, $provider);
+        $runner->run('companies', 'initial');
+
+        // Second run, an hour later.
+        CarbonImmutable::setTestNow($firstRun->addHour());
+        $provider->domains = [];
+        $runner->run('companies', 'incremental');
+
+        $from = $this->writeDateFloorOf($provider->domains[0] ?? []);
+
+        $this->assertNotNull($from, 'an incremental run should carry a write_date floor');
+        $this->assertSame(
+            $firstRun->subMinutes(10)->format('Y-m-d H:i:s'),
+            $from,
+            'the window should start a margin before the previous run began, not before it ended',
+        );
+
+        CarbonImmutable::setTestNow();
+    }
+
+    #[Test]
+    public function an_initial_run_asks_for_everything_with_no_date_floor(): void
+    {
+        [$connection] = $this->seedCompanies();
+
+        $provider = new RecordingProvider(
+            pages: [[['id' => 1, 'name' => 'First Company', 'currency_id' => [1, 'KWD']]]],
+        );
+
+        (new SyncRunner($connection, $provider))->run('companies', 'initial');
+
+        $this->assertNull(
+            $this->writeDateFloorOf($provider->domains[0] ?? []),
+            'an initial run reads the whole model; a date floor would silently skip history',
+        );
+    }
+
+    #[Test]
+    public function records_are_ordered_by_write_date_and_id_together(): void
+    {
+        [$connection] = $this->seedCompanies();
+
+        $provider = new RecordingProvider(
+            pages: [[['id' => 1, 'name' => 'First Company', 'currency_id' => [1, 'KWD']]]],
+        );
+
+        (new SyncRunner($connection, $provider))->run('companies', 'initial');
+
+        // Odoo write_dates collide to the second constantly. Without the id as a tiebreak
+        // there is no defined order inside a second, and offset paging across a page
+        // boundary that lands in one skips and repeats records.
+        $this->assertSame('write_date asc, id asc', $provider->options[0]['order'] ?? null);
+    }
+
+    #[Test]
+    public function reading_the_same_record_twice_updates_it_rather_than_duplicating_it(): void
+    {
+        [$connection] = $this->seedCompanies();
+
+        $provider = new RecordingProvider(pages: [[
+            ['id' => 1, 'name' => 'Renamed Company', 'currency_id' => [1, 'KWD']],
+        ]]);
+
+        $runner = new SyncRunner($connection, $provider);
+        $runner->run('companies', 'initial');
+        $runner->run('companies', 'initial');
+
+        // The overlapping window only costs a write because the upsert is keyed on the
+        // external identity. If it were not, every overlap would double the table.
+        $this->assertSame(
+            1,
+            Company::query()->withoutGlobalScopes()->where('odoo_id', 1)->count(),
+        );
+        $this->assertSame(
+            'Renamed Company',
+            Company::query()->withoutGlobalScopes()->where('odoo_id', 1)->value('name'),
+        );
+    }
+
+    #[Test]
+    public function a_permission_failure_leaves_the_checkpoint_where_it_was(): void
+    {
+        [$connection] = $this->seedCompanies();
+
+        $before = CarbonImmutable::parse('2026-12-01 08:00:00');
+        SyncCheckpoint::query()->create([
+            'odoo_connection_id' => $connection->id,
+            'step_key' => 'companies',
+            'model' => 'res.company',
+            'company_id' => null,
+            'cursor_write_date' => $before,
+            'cursor_odoo_id' => 0,
+            'backfill_complete' => false,
+        ]);
+
+        $provider = new RecordingProvider(
+            pages: [],
+            throw: new OdooPermissionException('res.company: not permitted'),
+        );
+
+        $job = (new SyncRunner($connection, $provider))->run('companies', 'incremental');
+
+        $this->assertSame('failed', $job->status);
+
+        $checkpoint = SyncCheckpoint::query()->where('step_key', 'companies')->firstOrFail();
+
+        // A permission error says nothing about whether records exist. Moving the cursor
+        // forward would skip whatever was in the window; deleting anything would be worse.
+        $this->assertSame(
+            $before->toDateTimeString(),
+            CarbonImmutable::parse($checkpoint->cursor_write_date)->toDateTimeString(),
+        );
+        $this->assertSame(1, (int) $checkpoint->consecutive_failures);
+        $this->assertSame(2, Company::query()->withoutGlobalScopes()->count());
+    }
+
+    #[Test]
+    public function a_failure_is_recorded_with_its_reason_rather_than_swallowed(): void
+    {
+        [$connection] = $this->seedCompanies();
+
+        $provider = new RecordingProvider(
+            pages: [],
+            throw: new OdooPermissionException('res.company: not permitted'),
+        );
+
+        (new SyncRunner($connection, $provider))->run('companies', 'incremental');
+
+        $error = SyncError::query()->firstOrFail();
+
+        $this->assertSame('res.company', $error->model);
+        $this->assertStringContainsString('not permitted', (string) $error->message);
+        $this->assertNull($error->resolved_at);
+    }
+
+    #[Test]
+    public function an_unavailable_model_is_skipped_rather_than_failed(): void
+    {
+        [$connection] = $this->seedCompanies();
+
+        // An uninstalled Odoo module, or a model the integration user cannot read, disables
+        // the feature. It is not an error, and it must not count towards the failure streak
+        // that opens the circuit breaker.
+        $provider = new RecordingProvider(pages: [], available: false);
+
+        $job = (new SyncRunner($connection, $provider))->run('companies', 'incremental');
+
+        $this->assertSame('skipped', $job->status);
+        $this->assertSame(0, SyncError::query()->count());
+    }
+
+    #[Test]
+    public function a_record_the_mapper_cannot_use_is_skipped_not_written_half_empty(): void
+    {
+        [$connection] = $this->seedCompanies();
+
+        $provider = new RecordingProvider(pages: [[
+            ['id' => 1, 'name' => 'First Company', 'currency_id' => [1, 'KWD']],
+            // No readable base currency: every figure for this company would be in an
+            // unknown unit, so the mapper refuses it rather than guessing one.
+            ['id' => 77, 'name' => 'Currencyless Company'],
+        ]]);
+
+        $job = (new SyncRunner($connection, $provider))->run('companies', 'initial');
+
+        $this->assertSame('succeeded', $job->status);
+        $this->assertSame(2, (int) $job->records_read);
+        $this->assertSame(1, (int) $job->records_skipped);
+        $this->assertSame(
+            0,
+            Company::query()->withoutGlobalScopes()->where('odoo_id', 77)->count(),
+        );
+    }
+
+    /**
+     * @param  list<mixed>  $domain
+     */
+    private function writeDateFloorOf(array $domain): ?string
+    {
+        foreach ($domain as $clause) {
+            if (is_array($clause) && ($clause[0] ?? null) === 'write_date' && ($clause[1] ?? null) === '>=') {
+                return (string) $clause[2];
+            }
+        }
+
+        return null;
+    }
+}
+
+/**
+ * A provider that answers from a script and records what it was asked.
+ *
+ * Not a mock library: the assertions here are about the *shape of the request* — the domain,
+ * the order — and a fake that keeps them is clearer to read than an expectation chain.
+ */
+final class RecordingProvider implements OdooProvider
+{
+    /** @var list<list<mixed>> */
+    public array $domains = [];
+
+    /** @var list<array<string, mixed>> */
+    public array $options = [];
+
+    private int $call = 0;
+
+    /**
+     * @param  list<list<array<string, mixed>>>  $pages
+     */
+    public function __construct(
+        private readonly array $pages = [],
+        private readonly ?\Throwable $throw = null,
+        private readonly bool $available = true,
+        private readonly ?\Closure $onRead = null,
+    ) {}
+
+    public function name(): string
+    {
+        return 'recording';
+    }
+
+    public function isDemo(): bool
+    {
+        return true;
+    }
+
+    public function testConnection(): array
+    {
+        return ['ok' => true];
+    }
+
+    public function version(): array
+    {
+        return ['server_version' => '19.0+e'];
+    }
+
+    public function fieldsGet(string $model, array $attributes = ['string', 'type', 'required', 'store', 'relation']): array
+    {
+        return [];
+    }
+
+    public function searchRead(
+        string $model,
+        array $domain,
+        array $fields,
+        int $offset = 0,
+        int $limit = 200,
+        array $options = [],
+    ): OdooPage {
+        if ($this->throw !== null) {
+            throw $this->throw;
+        }
+
+        $this->domains[] = $domain;
+        $this->options[] = $options;
+
+        ($this->onRead)?->__invoke();
+
+        $records = $this->pages[$this->call] ?? [];
+        $this->call++;
+
+        // A short page tells the runner it has reached the end.
+        return new OdooPage(records: $records, offset: $offset, limit: $limit, totalCount: count($records));
+    }
+
+    public function searchCount(string $model, array $domain, array $options = []): int
+    {
+        return 0;
+    }
+
+    public function read(string $model, array $ids, array $fields, array $options = []): array
+    {
+        return [];
+    }
+
+    public function readGroup(
+        string $model,
+        array $domain,
+        array $fields,
+        array $groupBy,
+        array $options = [],
+    ): array {
+        return [];
+    }
+
+    public function modelIsAvailable(string $model): bool
+    {
+        return $this->available;
+    }
+
+    public function checkAccessRights(string $model, string $operation): ?bool
+    {
+        return $operation === 'read';
+    }
+}

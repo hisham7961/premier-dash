@@ -26,13 +26,21 @@ use Illuminate\Support\Str;
  * Runs one synchronisation step: read a model from Odoo, map it, upsert it, move the
  * checkpoint.
  *
- * The cursor is composite — (write_date, odoo_id). Odoo write_dates collide to the second
- * all the time, so ordering by write_date alone makes paging skip or repeat records at a
- * page boundary. Ordering by both gives a stable total order.
+ * Three things together make this safe to re-run and hard to lose a record to:
  *
- * The incremental window also overlaps the previous checkpoint by a configurable margin, so
- * a record written during the previous run's own execution is not missed. Upserts are
- * idempotent, so re-reading a record costs nothing but a write.
+ * 1. **A composite sort — (write_date, odoo_id).** Odoo write_dates collide to the second
+ *    constantly; a batch import writes a hundred records in the same second. Paging by
+ *    offset over a sort on write_date alone has no defined order within a second, so a page
+ *    boundary that lands inside one skips and repeats records at the whim of the database.
+ *    Sorting on both gives a stable total order for the offsets to walk.
+ *
+ * 2. **An overlapping window.** An incremental run starts a margin before the last
+ *    checkpoint, and the checkpoint is the time the previous run *started*. Together those
+ *    guarantee the window reaches back over everything the previous run could have raced
+ *    with while it was paging.
+ *
+ * 3. **Idempotent upserts** on the external identity. Which is what makes 2 affordable:
+ *    re-reading a record costs one write and changes nothing.
  */
 final class SyncRunner
 {
@@ -64,6 +72,9 @@ final class SyncRunner
         $mapper = app($step['mapper']);
         $model = $step['model'];
 
+        // The moment the run began, kept for the checkpoint. See advanceCheckpoint().
+        $runStartedAt = CarbonImmutable::now();
+
         $job = SyncJob::create([
             'odoo_connection_id' => $this->connection->id,
             'model' => $model,
@@ -71,7 +82,7 @@ final class SyncRunner
             'mode' => $mode,
             'status' => 'running',
             'batch_id' => (string) Str::uuid(),
-            'started_at' => CarbonImmutable::now(),
+            'started_at' => $runStartedAt,
         ]);
 
         $this->recordsRead = $this->recordsWritten = $this->recordsSkipped = $this->apiCalls = 0;
@@ -91,7 +102,7 @@ final class SyncRunner
 
             $this->paginate($step, $mapper, $window, $pageLimit);
 
-            $this->advanceCheckpoint($checkpoint, $mode);
+            $this->advanceCheckpoint($checkpoint, $mode, $runStartedAt);
             $this->finish($job, 'succeeded', $startedAt, null, $window);
         } catch (OdooPermissionException $e) {
             // A permission failure says NOTHING about whether records were deleted. The
@@ -114,7 +125,7 @@ final class SyncRunner
 
     /**
      * @param  array{key:string, model:string, mapper:class-string<Mapper>, domain:list<mixed>, tier:string}  $step
-     * @param  array{from:?CarbonImmutable, to:?CarbonImmutable, cursor_id:int}  $window
+     * @param  array{from:?CarbonImmutable, to:?CarbonImmutable}  $window
      */
     private function paginate(array $step, Mapper $mapper, array $window, ?int $pageLimit): void
     {
@@ -242,14 +253,14 @@ final class SyncRunner
     }
 
     /**
-     * @return array{from:?CarbonImmutable, to:?CarbonImmutable, cursor_id:int}
+     * @return array{from:?CarbonImmutable, to:?CarbonImmutable}
      */
     private function window(SyncCheckpoint $checkpoint, string $mode): array
     {
         if ($mode === 'initial' || $mode === 'backfill' || $mode === 'reconcile') {
             // Read everything. The provider pages through it; the checkpoint is set to
             // "now" only once the whole pass has succeeded.
-            return ['from' => null, 'to' => null, 'cursor_id' => 0];
+            return ['from' => null, 'to' => null];
         }
 
         $from = $checkpoint->cursor_write_date !== null
@@ -257,15 +268,25 @@ final class SyncRunner
                 ->subMinutes((int) config('odoo.overlap_minutes', 10))
             : null;
 
-        return ['from' => $from, 'to' => null, 'cursor_id' => (int) $checkpoint->cursor_odoo_id];
+        return ['from' => $from, 'to' => null];
     }
 
-    private function advanceCheckpoint(SyncCheckpoint $checkpoint, string $mode): void
+    private function advanceCheckpoint(SyncCheckpoint $checkpoint, string $mode, CarbonImmutable $runStartedAt): void
     {
         $checkpoint->forceFill([
-            // Advance to "now" rather than to the last record's write_date: the overlap
-            // window covers anything written while this run was in flight.
-            'cursor_write_date' => CarbonImmutable::now(),
+            // Advance to when this run STARTED, not to now.
+            //
+            // Paging walks a window by offset while Odoo keeps being written to. A record
+            // written at the start of a run, into a page the run has already walked past,
+            // is not in this run's output. Advancing the cursor to the end of the run would
+            // leave it outside the next run's window too, and the record would be lost for
+            // good once the run outlasted the overlap margin — a 30-minute initial sync with
+            // a 10-minute overlap loses 20 minutes of writes, silently.
+            //
+            // Anchoring on the start time means the next window always reaches back over
+            // everything this run could have raced with. The cost is re-reading one run's
+            // worth of records, and upserts are idempotent, so re-reading costs a write.
+            'cursor_write_date' => $runStartedAt,
             'last_success_at' => CarbonImmutable::now(),
             'last_attempt_at' => CarbonImmutable::now(),
             'consecutive_failures' => 0,

@@ -13,20 +13,20 @@ was run in this repository and its output was read. Anything that was not run sa
 | Phase | State | Verified by |
 |---|---|---|
 | 0 — Repository, documentation, infrastructure, CI | **Mostly done** | Files exist; the containers have not been deployed |
-| 1 — Schema, authentication, RBAC, companies | **Done** | 121 backend tests pass |
+| 1 — Schema, authentication, RBAC, companies | **Done** | 140 backend tests pass |
 | 2 — Odoo JSON-2 integration and sync engine | **Done, against the mock** | `ReadOnlyGuaranteeTest`; **never run against live Odoo** |
 | 3 — KPI engine and currency | **Done** | `FinancialAccuracyTest`, `MoneyTest`, `CurrencyConverterTest` |
 | 3b — REST API v1 and OpenAPI | **Done** | 103 routes; `OpenApiDocumentTest` checks the document matches them |
 | 4 — Vue 3 dashboard and admin panel | **Done** | `npm run build` succeeds; screens rendered and screenshotted against captured payloads |
 | 5 — Flutter mobile app | **Code complete** | `flutter analyze` clean, 20 tests pass; **no binary built for either platform** |
-| 6–8 — Wider tests, security review, release | **Partial** | The critical tests exist; the rest is listed in §5 |
+| 6–8 — Wider tests, security review, release | **Partial** | 140 + 20 tests; the review found and fixed three things, below. The release itself is the owner's |
 
 ---
 
 ## 2. What has actually been run
 
 ```
-backend    php artisan test        121 passed (230 assertions)
+backend    php artisan test        140 passed (287 assertions)
 backend    npm run build           succeeds; app bundle 163 kB, 60 kB gzipped
 mobile     flutter analyze         No issues found
 mobile     flutter test            20 passed
@@ -43,9 +43,28 @@ Test files, and what each is for:
 | `tests/Feature/Access/AuthorizationTest.php` | Permissions, sensitive fields, forced password change |
 | `tests/Feature/Odoo/ReadOnlyGuaranteeTest.php` | All four read-only layers, the SSRF guard, the redactor |
 | `tests/Feature/Reporting/ExportTest.php` | Exports respect permissions; download tokens are per-person and expire |
+| `tests/Feature/Sync/SyncEngineTest.php` | Where the checkpoint lands, how far back the next window reaches, what a failure leaves behind |
+| `tests/Feature/Access/HardeningTest.php` | Security headers, sign-in rate limiting, the audit trail's immutability |
 | `tests/Feature/OpenApiDocumentTest.php` | The committed document matches the live route table |
 | `mobile/test/widget_test.dart` | The Dart decimal arithmetic, the metric envelope, the freshness flags |
 | `mobile/test/compile_test.dart` | Every Flutter screen compiles, not only the libraries the unit tests import |
+
+### What the review found
+
+Three things, all now fixed and all now covered by a test:
+
+1. **The sync checkpoint could lose records.** It advanced to the moment a run *finished*.
+   A record written into a page the run had already walked past was not in that run's
+   output, and the next window — reaching back only the 10-minute overlap from the end —
+   did not cover it either. A 30-minute initial sync silently lost 20 minutes of writes.
+   The cursor now anchors on the moment the run *began*, so the next window always covers
+   everything the previous run could have raced with.
+2. **The security headers existed only in nginx.** SECURITY.md described middleware that was
+   not there, so a local `artisan serve` or any other proxy served the dashboard with no CSP
+   at all. `app/Http/Middleware/SecurityHeaders.php` now sets them in the application, where
+   they hold wherever it is served from.
+3. **"Append-only" was a comment, not a rule.** No endpoint edited the audit log, but nothing
+   stopped code from doing it. The model now refuses `update` and `delete` outright.
 
 ---
 
@@ -99,6 +118,7 @@ The prompt is hidden, so the password does not reach the shell history.
 | No API version check from the mobile app | `mobile/lib/core/api_client.dart` | A backend change that alters a response shape would fail silently in an older build. Worth adding before the first release that changes one |
 | Export downloads are held in memory on the phone | `mobile/` | Fine for a 2 MB spreadsheet, wrong for a 200 MB one. The web dashboard streams properly |
 | No end-to-end browser test | `backend/` | The screens were verified by rendering them against captured API payloads and reading the result, not by an automated suite |
+| The `cursor_odoo_id` column is unused | `sync_checkpoints` | Paging is by offset within a `write_date` window; the column is dead and the next migration should drop it |
 | CI runs tests but builds no artefact | `.github/workflows/` | Deliberate: there is nothing to publish until there is a server |
 
 ### Not planned
