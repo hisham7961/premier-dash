@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Http\Middleware\ApiContract;
+use App\Http\Middleware\EnsureAccountActive;
 use App\Http\Middleware\EnsurePermission;
 use App\Http\Middleware\EnsureTwoFactorConfirmed;
 use App\Http\Middleware\RequirePasswordChange;
@@ -43,11 +44,21 @@ return Application::configure(basePath: dirname(__DIR__))
             prepend: ApiContract::class,
         );
 
+        // Behind authentication, for the opposite reason: it has to know who the caller is
+        // before it can ask whether that account is still allowed in. Group middleware
+        // otherwise runs ahead of the route's `auth:sanctum`, where `$request->user()` is
+        // still null and the check would quietly pass every request.
+        $middleware->appendToPriorityList(
+            after: AuthenticatesRequests::class,
+            append: EnsureAccountActive::class,
+        );
+
         // Locale and company scope are resolved for every API request, before any
         // controller runs, so no endpoint can forget to scope itself.
         $middleware->api(append: [
             ApiContract::class,
             SetRequestLocale::class,
+            EnsureAccountActive::class,
             ResolveCompanyContext::class,
             RequirePasswordChange::class,
         ]);

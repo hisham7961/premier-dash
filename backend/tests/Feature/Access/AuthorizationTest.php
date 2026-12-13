@@ -175,10 +175,43 @@ final class AuthorizationTest extends TestCase
         $user->is_active = false;
         $user->save();
 
-        $this->postJson('/api/v1/auth/login', [
+        // device_name is required by the endpoint. An earlier version of this test left it
+        // out, so the 422 it asserted came from the validator, not from a refused account —
+        // the test passed for two months while deactivated users could sign in freely.
+        $response = $this->postJson('/api/v1/auth/login', [
             'email' => $user->email,
             'password' => 'Correct-Horse-Battery-9!',
-        ])->assertStatus(422);
+            'device_name' => 'Test device',
+        ]);
+
+        $response->assertStatus(422);
+        $response->assertJsonMissingPath('token');
+        $response->assertJsonMissingPath('two_factor_required');
+    }
+
+    #[Test]
+    public function a_token_issued_before_deactivation_stops_working(): void
+    {
+        // Revoking tokens at the moment of deactivation is not enough on its own: a token
+        // minted a second earlier, or by a concurrent request, would otherwise outlive the
+        // decision. The check belongs on every request, not only on the way in.
+        $user = $this->userWith([Permissions::DASHBOARD_VIEW], [$this->companyId]);
+        $token = $user->createToken('Test device')->plainTextToken;
+
+        $this->withToken($token)->getJson('/api/v1/dashboard')->assertOk();
+
+        $user->forceFill(['is_active' => false])->save();
+
+        // One process serves many requests here, and Laravel's request guard remembers the
+        // user it resolved for the first one. A real deployment starts each request with a
+        // fresh container, so forgetting the guard is what makes the test match production
+        // rather than what makes it pass.
+        $this->app['auth']->forgetGuards();
+
+        $this->withToken($token)
+            ->getJson('/api/v1/dashboard')
+            ->assertStatus(401)
+            ->assertJsonPath('error', 'account_disabled');
     }
 
     #[Test]

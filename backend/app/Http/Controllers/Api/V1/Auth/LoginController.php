@@ -61,6 +61,20 @@ class LoginController extends Controller
             ]);
         }
 
+        // Checked after the password, not before: answering differently to a deactivated
+        // account than to a wrong password would turn this endpoint into a way to ask which
+        // addresses have accounts here. Someone who already knows the password learns only
+        // what they are entitled to learn — that their access was withdrawn.
+        if (! $user->is_active) {
+            $this->audit->log('auth.login_refused', $user, actor: $user, context: [
+                'reason' => 'account_disabled',
+            ]);
+
+            throw ValidationException::withMessages([
+                'email' => [__('auth.disabled')],
+            ]);
+        }
+
         if ($user->isLocked()) {
             $this->audit->log('auth.locked_out', $user, actor: $user, context: [
                 'locked_until' => $user->locked_until?->toIso8601String(),
