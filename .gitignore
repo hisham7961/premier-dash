@@ -56,3 +56,9 @@ Thumbs.db
 node_modules/
 coverage/
 .phpactor.json
+
+# Backups are a complete copy of the financial database, encrypted or not.
+/infrastructure/backups/
+*.sql.gz.age
+*.sha256
+premier-backup.key

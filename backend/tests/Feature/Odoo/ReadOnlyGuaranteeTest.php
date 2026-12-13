@@ -250,15 +250,15 @@ final class ReadOnlyGuaranteeTest extends TestCase
     public function the_redactor_removes_credentials_from_anything_logged(): void
     {
         $redacted = Redactor::array([
-            'api_key' => 'abcd0123456789efgh',
-            'Authorization' => 'Bearer abcd0123456789efgh',
+            'api_key' => 'THIS-IS-NOT-A-REAL-KEY',
+            'Authorization' => 'Bearer THIS-IS-NOT-A-REAL-KEY',
             'nested' => ['password' => 'hunter2', 'safe' => 'keep me'],
             'model' => 'sale.order',
         ]);
 
         $flattened = json_encode($redacted);
 
-        self::assertStringNotContainsString('abcd0123456789efgh', (string) $flattened);
+        self::assertStringNotContainsString('THIS-IS-NOT-A-REAL-KEY', (string) $flattened);
         self::assertStringNotContainsString('hunter2', (string) $flattened);
         self::assertStringContainsString('keep me', (string) $flattened);
         self::assertStringContainsString('sale.order', (string) $flattened);

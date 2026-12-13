@@ -188,24 +188,70 @@ export BACKUP_PUBLIC_KEY=age1...          # the public half; the private half st
 scripts/backup.sh
 ```
 
-The dump is compressed and encrypted in one pass, so the plaintext never touches the disk.
-The server holds only the public key, which means the server cannot read the backups it has
-made. Nightly, at 03:00:
+The dump is compressed and encrypted in one pass — `pg_dump | gzip -9 | age` — so the
+plaintext never touches the disk, not even as a temporary file. The server holds only the
+public key, which means the server cannot read the backups it has made. Set up the keypair
+once, on a machine that is **not** this server:
+
+```bash
+age-keygen -o premier-backup.key          # keep this file offline
+grep 'public key' premier-backup.key      # that value goes in BACKUP_PUBLIC_KEY
+```
+
+Each run writes three files beside each other:
+
+| File | What it holds |
+|---|---|
+| `premier-<stamp>.sql.gz.age` | the encrypted dump |
+| `premier-<stamp>.sha256` | its checksum, so tampering is detectable |
+| `premier-<stamp>.manifest` | database, source, time, Postgres version, cipher, size, and an exact row count for every table |
+
+`PREMIER_BACKUP_KEEP` (default 14) says how many archives to keep; older sets are deleted.
+Nightly, at 03:00:
 
 ```cron
 0 3 * * * cd /var/www/premier && BACKUP_PUBLIC_KEY=age1... scripts/backup.sh >> /var/log/premier-backup.log 2>&1
 ```
 
-Two things the script cannot do:
+### Restoring — and proving the backup works
 
-- **Copy the file off the machine.** A backup on the server it backs up is not a backup.
-  Sync `infrastructure/backups` to object storage or pull it from elsewhere over SSH.
-- **Prove it restores.** Once a quarter, run `scripts/restore.sh <archive> premier_restore_test`
-  and check the row counts. An untested backup is a hope.
+```bash
+BACKUP_IDENTITY=premier-backup.key scripts/restore.sh infrastructure/backups/premier-<stamp>.sql.gz.age
+```
+
+With no second argument it restores into `<database>_restore_check` — a scratch copy, not the
+live database — then compares every table against the manifest and says so in one line:
+
+```
+Restore verified: 57 tables, every table in the manifest present and populated as expected.
+```
+
+That is the quarterly drill: run it, read the last line. The exit code is the thing to alert
+on, not the output:
+
+| Exit | Meaning |
+|---|---|
+| 0 | restored and verified against the manifest |
+| 4 | checksum mismatch — the file is not the backup that was taken; nothing was touched |
+| 5 | restored, but row counts differ from the manifest; the differing tables are named |
+| 6 | the identity does not decrypt this archive; nothing was touched |
+
+The key is checked *before* the target database is dropped, so a wrong identity cannot
+destroy the database you were trying to protect and then fail to refill it. Restoring over
+the live database needs `PREMIER_RESTORE_OVER_LIVE=yes-i-mean-it`.
+
+Both scripts reach Postgres directly when `psql` and `pg_dump` are on the machine, and
+through `docker compose exec postgres` when they are not, so the same commands work on the
+compose deployment and on a Postgres host.
+
+The one thing the script cannot do is **copy the file off the machine**. A backup on the
+server it backs up is not a backup. Sync `infrastructure/backups` to object storage or pull
+it from elsewhere over SSH.
 
 What is in a backup: everything. Encrypted Odoo API keys, password hashes, 2FA secrets and a
 full copy of two companies' financials. Treat the archive exactly as you would treat the
-server.
+server — and keep the private key somewhere the server cannot reach, because that key is all
+that stands between the archive and a reader.
 
 ---
 

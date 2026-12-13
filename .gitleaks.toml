@@ -1,0 +1,48 @@
+# Secret scanning for this repository.
+#
+#   gitleaks git --redact -v .
+#
+# The rules are gitleaks' own defaults; what this file adds is the short list of strings
+# that are deliberately fake. A scanner that reports the same harmless line on every run
+# teaches people to skip the output, which is the only way a real secret gets through — so
+# each exception here names the file and says why, and nothing is excluded by pattern alone.
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "generic-api-key"
+description = "Generic API key"
+regex = '''(?i)(?:key|api|token|secret|password)[\w.-]{0,20}[\s'"]{0,3}(?:=|>|:=|\|\|:|<=|=>|:)[\s'"]{0,3}([\w.=-]{10,150})'''
+entropy = 3.5
+keywords = ["key", "api", "token", "secret", "password"]
+
+  [rules.allowlist]
+  description = """
+  Fixtures and test doubles. Each of these is a string chosen to look like a credential so
+  that a test can prove it never reaches a log line, an API response or a database column.
+  """
+  paths = [
+    '''backend/tests/.*\.php$''',
+    '''backend/database/factories/.*\.php$''',
+    '''tools/screens/fixtures/.*\.json$''',
+  ]
+  regexes = [
+    '''THIS-IS-NOT-A-REAL-KEY''',
+    '''JBSWY3DPEHPK3PXP''',
+    '''hunter2''',
+  ]
+
+[allowlist]
+description = """
+Example environment files, which hold placeholders by definition, and the dependency trees,
+which are not committed — `gitleaks dir` reads the working copy, so without this it reports
+other people's test fixtures from vendor/ and node_modules/.
+"""
+paths = [
+  '''\.env\.example$''',
+  '''\.env\.prod\.example$''',
+  '''(^|/)vendor/''',
+  '''(^|/)node_modules/''',
+  '''(^|/)\.git/''',
+]

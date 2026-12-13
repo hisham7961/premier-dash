@@ -91,8 +91,13 @@ Four things, all now fixed and all now covered by a test:
 - **Android.** Nothing has been compiled for Android. This container has no Android SDK.
 - **The containers.** `infrastructure/Dockerfile` and both compose files are written and
   reviewed but have never been built or run.
-- **The backup scripts.** `scripts/backup.sh` and `scripts/restore.sh` have not been run
-  against a real database.
+- **The backup scripts.** Run, against the real development database: a 1,026,684-byte
+  encrypted archive taken in 0.96 s and restored into a scratch database in 1.3 s, verified
+  table by table against its manifest — 57 tables, every count matching. A tampered archive,
+  a wrong key, a short count and an attempt to overwrite the live database were each refused
+  with their own exit code. What has *not* been exercised is the compose path (`docker
+  compose exec postgres`), since this container runs Postgres natively, nor a restore of a
+  production-sized database.
 - **Store submission.** Nothing has been uploaded, signed or submitted anywhere.
 - **Production.** Nothing has been deployed. There is no server.
 
