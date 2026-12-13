@@ -1,0 +1,76 @@
+# Feature parity: web, iOS and Android
+
+The rule this file exists to enforce is section 41 of the V2 brief: *"Do not build a reduced
+mobile companion."* Every business-facing surface belongs on all three clients. The intended
+exception is administration — creating users, pasting an Odoo API key, editing roles — which
+stays on the web, because those screens handle secrets and are used at a desk.
+
+**A row is not complete because the endpoint exists.** The verification columns record what
+was actually looked at: a rendered page or a photographed screen, not a reading of the source.
+
+Legend — Implemented: ●  Partial: ◐  Not started: ○  Web-only by design: ▣
+
+| Surface | API | Web | Flutter | Web verified | Mobile verified | Notes |
+|---|---|---|---|---|---|---|
+| Sign in, two-factor, forced password change | ● | ● | ● | rendered | photographed | |
+| Biometric lock | — | ▣ | ● | — | photographed | A browser tab has no equivalent. |
+| Server address setup | — | ▣ | ● | — | photographed | The web is served by its own backend. |
+| Dashboard | ● | ● | ● | rendered | photographed | |
+| Sales analytics | ● | ● | ● | rendered | photographed | |
+| Finance analytics | ● | ● | ● | rendered | photographed | |
+| Inventory analytics | ● | ● | ● | rendered | photographed | |
+| **Statistics Centre** | ● | ● | ● | rendered | photographed | 26 declared panels, 8 sections. |
+| **One panel in full, re-sorted and re-bucketed** | ● | ● | ● | rendered | photographed | Web: the Explorer. Mobile: `PanelScreen`. |
+| **Data Explorer** | ● | ● | ● | rendered | photographed | |
+| **Saved analyses: list, open, save, delete** | ● | ● | ● | rendered | photographed | |
+| Global filters: period, companies, currency | ● | ● | ● | rendered | photographed | |
+| **Tax presentation (4 forms)** | ● | ● | ● | rendered | photographed | |
+| Orders list and order detail | ● | ● | ● | rendered | photographed | |
+| Invoices list and invoice detail | ● | ● | ● | rendered | photographed | |
+| Products list and product detail | ● | ● | ● | rendered | photographed | |
+| Customers list and customer profile | ● | ● | ● | rendered | photographed | |
+| Suppliers list and supplier profile | ● | ● | ● | rendered | photographed | |
+| Purchase orders list and detail | ● | ● | ● | rendered | photographed | |
+| Stock balance and lot lists | ● | ● | ◐ | rendered | photographed | Mobile shows low stock and expiring lots inside Inventory; the searchable balance and lot lists are web-only. |
+| Targets | ● | ● | ○ | rendered | — | Target-driven figures appear everywhere; the target screen is web-only. |
+| Global search | ● | ● | ● | rendered | photographed | |
+| Report exports: run, history, download | ● | ● | ● | rendered | photographed | Mobile streams to disk and shares natively. |
+| Notifications list and read state | ● | ● | ● | rendered | photographed | |
+| Push delivery | ● | — | ◐ | — | — | Blocked on OWN-07 (Firebase project and APNs key). |
+| KPI definitions reference | ● | ● | ○ | rendered | — | Mobile states each figure's basis beside the figure instead of listing the catalogue. |
+| Settings: language, theme, sessions, devices | ● | ● | ● | rendered | photographed | |
+| Admin: users, roles, companies, brands, thresholds | ● | ▣ | — | rendered | — | Web-only by design. |
+| Admin: Odoo connection and sync | ● | ▣ | — | rendered | — | Web-only by design: handles the API key. |
+| Admin: audit log | ● | ▣ | — | rendered | — | Web-only by design. |
+
+## What "verified" means here
+
+**Rendered** — the page was loaded in a real browser by `tools/screens/shoot.mjs` against
+recorded API answers, photographed at the viewports in `tools/screens/README.md`, in Arabic
+and English and in light and dark, and the resulting pictures were looked at. The console was
+checked for errors on every run.
+
+**Photographed** — the screen was built by `mobile/test/screen_shots.dart` against the *same*
+recorded answers, in the same four language/theme combinations, and the pictures were looked
+at. The Statistics Centre is photographed on a tall surface rather than a handset viewport, so
+that the panels below the fold are in the picture: the cycle-1 audit missed defects precisely
+because its screenshots cropped them.
+
+Neither of these is a device test. Nothing in this file claims an iOS build: see
+`docs/RELEASE.md` and OWN-08.
+
+## Known limitations
+
+- **Targets cannot be edited on mobile.** The figures a target drives are shown everywhere;
+  setting one is a web screen. This is a gap against §41 rather than an intended exception
+  and is open work.
+- **The searchable stock balance and lot lists are web-only.** Mobile's Inventory screen
+  carries the position, the low-stock list and the expiring lots that the analytics endpoint
+  returns; the full balance and lot lists, with their own search and filters, are not there.
+  Open work.
+- **The KPI definitions reference is web-only.** Mobile states each figure's basis beside the
+  figure instead, which covers the same ground in a different shape; the full catalogue page
+  is still only on the web.
+- **Push is built but unproven.** The transport, the payload and the device registration are
+  implemented and tested against fakes. Nothing has been delivered to a real handset, because
+  that needs a Firebase project and an APNs key the owner has not yet created.

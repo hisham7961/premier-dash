@@ -12,12 +12,14 @@ import '../../state/app_state.dart';
 import 'analytics_screens.dart';
 import 'customers_screen.dart';
 import 'dashboard_screen.dart';
+import 'explorer_screen.dart';
 import 'exports_screen.dart';
 import 'list_screens.dart';
 import 'notifications_screen.dart';
 import 'purchase_orders_screen.dart';
 import 'search_screen.dart';
 import 'settings_screen.dart';
+import 'statistics_screen.dart';
 import 'suppliers_screen.dart';
 
 class ShellScreen extends StatefulWidget {
@@ -69,6 +71,18 @@ class _ShellScreenState extends State<ShellScreen> {
                     'nav.search',
                     null,
                     () => SearchScreen(auth: widget.auth, filters: widget.filters),
+                  ),
+                  (
+                    Icons.query_stats_rounded,
+                    'nav.statistics',
+                    'dashboard.view',
+                    () => StatisticsScreen(auth: widget.auth, filters: widget.filters),
+                  ),
+                  (
+                    Icons.insights_outlined,
+                    'nav.explorer',
+                    'dashboard.view',
+                    () => ExplorerScreen(auth: widget.auth, filters: widget.filters),
                   ),
                   (
                     Icons.receipt_long_outlined,

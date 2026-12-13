@@ -30,6 +30,7 @@ import 'package:premier_dashboard/core/api_client.dart' show contractHeader;
 import 'package:premier_dashboard/core/env.dart';
 import 'package:premier_dashboard/core/secure_store.dart';
 import 'package:premier_dashboard/l10n/strings.dart';
+import 'package:premier_dashboard/models/analysis.dart';
 import 'package:premier_dashboard/models/records.dart';
 import 'package:premier_dashboard/state/app_state.dart';
 import 'package:premier_dashboard/theme/app_theme.dart';
@@ -43,7 +44,9 @@ import 'package:premier_dashboard/ui/screens/notifications_screen.dart';
 import 'package:premier_dashboard/ui/screens/purchase_orders_screen.dart';
 import 'package:premier_dashboard/ui/screens/record_detail_screens.dart';
 import 'package:premier_dashboard/ui/screens/search_screen.dart';
+import 'package:premier_dashboard/ui/screens/explorer_screen.dart';
 import 'package:premier_dashboard/ui/screens/settings_screen.dart';
+import 'package:premier_dashboard/ui/screens/statistics_screen.dart';
 import 'package:premier_dashboard/ui/screens/suppliers_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -53,6 +56,15 @@ final _fixtures = Directory('../tools/screens/fixtures');
 
 Map<String, dynamic> _fixture(String name) =>
     jsonDecode(File('${_fixtures.path}/$name.json').readAsStringSync()) as Map<String, dynamic>;
+
+/// The same, for the client: a request with no recording is answered as a genuinely empty
+/// data set rather than crashing the photograph. The Statistics Centre declares twenty-six
+/// panels and only a handful are recorded; the rest photograph their empty state, which is
+/// a state worth looking at.
+Map<String, dynamic> _recordedOrEmpty(String? name) {
+  if (name != null && File('${_fixtures.path}/$name.json').existsSync()) return _fixture(name);
+  return <String, dynamic>{'data': <dynamic>[], 'meta': <String, dynamic>{}};
+}
 
 /// Which recorded answer each request gets. Longest path first, so `/customers/1004`
 /// does not match the list.
@@ -80,9 +92,20 @@ String? _fixtureFor(String path) {
     '/auth/devices': 'devices',
     '/kpis/definitions': 'definitions',
     '/search': 'search',
+    '/statistics': 'statistics',
+    '/analytics/metrics': 'analytics-metrics',
+    '/analytics/dimensions': 'analytics-dimensions',
+    '/saved-analyses': 'saved-analyses',
+    '/statistics/explore': 'explore',
   };
 
   if (exact.containsKey(path)) return exact[path];
+
+  // One recorded answer per declared panel. A panel with none photographs its empty state,
+  // which is a state worth seeing rather than a gap in the set.
+  if (path.startsWith('/statistics/panels/')) {
+    return 'panel-${path.split('/').last.replaceAll('_', '-')}';
+  }
 
   for (final entry in const {
     '/orders/': 'order',
@@ -122,10 +145,7 @@ class _FixtureClient extends http.BaseClient {
   @override
   Future<http.StreamedResponse> send(http.BaseRequest request) async {
     final path = request.url.path.replaceFirst('/api/v1', '');
-    final name = _fixtureFor(path);
-    final body = name == null
-        ? <String, dynamic>{'data': <dynamic>[], 'meta': <String, dynamic>{}}
-        : _fixture(name);
+    final body = _recordedOrEmpty(_fixtureFor(path));
 
     return http.StreamedResponse(
       Stream.value(utf8.encode(jsonEncode(body))),
@@ -385,6 +405,64 @@ void main() {
         SuppliersScreen(auth: auth, filters: filters),
         locale: theme.locale,
         brightness: theme.brightness,
+      );
+    });
+
+    testWidgets('statistics ($suffix)', (tester) async {
+      await shoot(
+        tester,
+        'statistics',
+        StatisticsScreen(auth: auth, filters: filters),
+        locale: theme.locale,
+        brightness: theme.brightness,
+        // Taller than a handset: the Centre is a scrolling workspace and the panels below
+        // the fold are the ones a cropped screenshot would hide. The previous audit missed
+        // defects exactly this way.
+        size: const Size(390, 1600),
+      );
+    });
+
+    testWidgets('explorer ($suffix)', (tester) async {
+      await shoot(
+        tester,
+        'explorer',
+        ExplorerScreen(auth: auth, filters: filters),
+        locale: theme.locale,
+        brightness: theme.brightness,
+        size: const Size(390, 1100),
+      );
+    });
+
+    testWidgets('explorer answer ($suffix)', (tester) async {
+      await shoot(
+        tester,
+        'explorer-answer',
+        // A question already asked, so the picture shows an answer rather than an empty
+        // builder. The definition is the one the Explorer would have built.
+        ExplorerScreen(
+          auth: auth,
+          filters: filters,
+          opening: SavedAnalysis.from(const {
+            'id': 1,
+            'name': 'Revenue by brand',
+            'kind': 'analysis',
+            'definition': {
+              'metrics': ['revenue', 'order_count', 'margin_percent'],
+              'dimensions': ['brand'],
+              'range': 'last_30_days',
+              'tax': 'excluding',
+              'direction': 'desc',
+              'limit': 20,
+              'visualisation': 'bar',
+            },
+          }),
+        ),
+        locale: theme.locale,
+        brightness: theme.brightness,
+        size: const Size(390, 1800),
+        after: (tester) async {
+          await tester.tap(find.byType(FilledButton).first);
+        },
       );
     });
 

@@ -43,6 +43,7 @@ class Metric {
     this.meta = const {},
     this.reason,
     this.basis,
+    this.basisAr,
   });
 
   final MetricState state;
@@ -57,6 +58,10 @@ class Metric {
   /// How an estimate was worked out, as the server named it; null on an exact figure.
   final String? basis;
 
+  /// The same sentence in Arabic. The server writes both, because an Arabic screen that
+  /// explains its own estimate in English is a screen that stops being read.
+  final String? basisAr;
+
   static const Metric missing = Metric(state: MetricState.unavailable);
 
   factory Metric.from(Object? node) {
@@ -70,6 +75,7 @@ class Metric {
       meta: (map['meta'] as Map?)?.cast<String, dynamic>() ?? const {},
       reason: map['reason'] as String? ?? (map['meta'] as Map?)?['reason'] as String?,
       basis: map['basis'] as String?,
+      basisAr: map['basis_ar'] as String?,
     );
   }
 
@@ -83,7 +89,8 @@ class Metric {
   /// Real, but arrived at from an approximation. Always badged, never shown bare.
   bool get isEstimate => state == MetricState.estimated && raw != null;
 
-  /// How an estimate was worked out, as the server named it.
+  /// How an estimate was worked out, in the reader's own language.
+  String? basisIn(bool arabic) => arabic && (basisAr?.isNotEmpty ?? false) ? basisAr : basis;
 
   Decimal? get decimal => raw == null ? null : Decimal.tryParse(raw);
 

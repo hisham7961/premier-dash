@@ -142,6 +142,46 @@ currency and its decimals, the tax presentation, the grain, the dimensions, a bi
 description of each record set, and the full definition of every metric returned. A
 figure never travels without the conditions it was computed under.
 
+## The Statistics Centre and the Data Explorer
+
+Two workspaces sit on the engine, and neither of them computes anything.
+
+**The Statistics Centre** (`StatisticsRegistry`) declares 26 panels across eight sections —
+company, sales, product, assortment, customer, financial, inventory, geography. A panel is a
+`StatisticsPanel`: an id, a section, a bilingual name and description, the metrics it shows,
+the dimension it groups by, a grain (or `auto`, resolved from the span of the period by
+`Grain::suggest`), a shape to draw it in, a sort and a row limit. `StatisticsPanel::definition()`
+turns that declaration into an `AnalysisDefinition`, which resolves into exactly the same
+`AnalyticsQuery` any other caller would build. **Adding a panel is a registry entry, not a
+screen.**
+
+`StatisticsRegistry::permitted()` drops a panel whose metrics this reader may not see, or whose
+dimension the imported data cannot support, so the workspace never offers a card that can only
+answer "not permitted".
+
+**The Data Explorer** is the same machinery with the choices handed to the reader. What it
+saves is an `AnalysisDefinition`: a validated, versioned, structured document — metrics,
+dimensions, grain, tax presentation, sort, direction, limit, filters, period, currency,
+companies, comparison, shape. **Never SQL, and never anything executable.** It is stored in
+`saved_analyses` with its `definition_version`, and a definition written by a newer version of
+the app is refused rather than guessed at.
+
+Every run resolves the stored definition against the *caller's* own `MetricContext` —
+`AnalysisDefinition::resolve()` can only narrow the company scope it is given, never widen it —
+so a question shared with a colleague carries the question and not its author's access.
+
+```
+GET      /api/v1/statistics                  sections, permitted panels, coverage, choices
+GET|POST /api/v1/statistics/panels/{panel}   one panel, with the reader's own overrides
+GET|POST /api/v1/statistics/explore          an ad-hoc definition
+GET      /api/v1/saved-analyses              the reader's own and those shared with them
+POST     /api/v1/saved-analyses              save a definition
+GET|POST /api/v1/saved-analyses/{id}/run     run it against the reader's own permissions
+```
+
+Both clients render every one of these with a single component — `AnalysisView.vue` on the
+web, `AnalysisBlock` in Flutter — because every answer arrives in the same envelope.
+
 ## Tests
 
 * `tests/Feature/Intelligence/QueryEngineTest.php` — a hand-calculated month of trade,
@@ -151,3 +191,10 @@ figure never travels without the conditions it was computed under.
   each company's own base currency, and what happens when a rate is missing.
 * `tests/Feature/Intelligence/AnalyticsApiTest.php` — the HTTP contract, including that
   every metric declares all its contract fields and an Arabic label.
+* `tests/Feature/Intelligence/StatisticsApiTest.php` — the Centre, the Explorer and saved
+  analyses: that a panel answers with the figures it declares, that an unpermitted panel is
+  absent rather than refused, that a definition is validated before it runs, and that a
+  shared analysis is re-authorised for whoever runs it.
+* `mobile/test/statistics_test.dart` — the same answers read by the phone: the envelope, the
+  recounted figures, the Arabic estimate reason, the tax presentation the engine reads, and
+  the windows the filter sheet offers resolved to the same days the server resolves them to.

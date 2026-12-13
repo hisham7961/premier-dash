@@ -74,6 +74,7 @@ class AuthController extends ChangeNotifier {
   AuthRepository get auth => AuthRepository(api);
   AnalyticsRepository get analytics => AnalyticsRepository(api);
   RecordsRepository get records => RecordsRepository(api);
+  IntelligenceRepository get intelligence => IntelligenceRepository(api);
   NotificationsRepository get notifications => NotificationsRepository(api);
   ExportsRepository get exports => ExportsRepository(api);
   Downloads get downloads => Downloads(api);
@@ -330,20 +331,57 @@ class FiltersController extends ChangeNotifier {
   String? currency;
   String taxBasis = 'excluding_tax';
 
+  /// How tax is presented in the Business Intelligence engine: excluding, including, the
+  /// tax alone, or the full breakdown. Four, not the two the older endpoints take — and
+  /// held in step with [taxBasis] so one sheet sets both.
+  String tax = 'excluding';
+
   List<Company> available = const [];
 
+  /// The windows the filter sheet offers. The engine resolves nineteen; these are the ones
+  /// worth a chip on a phone, and the rest are reachable as a custom range.
   static const presets = [
     'today',
     'yesterday',
     'last_7_days',
     'last_30_days',
     'last_90_days',
+    'this_week',
+    'last_week',
+    'this_month',
+    'last_month',
+    'month_to_date',
+    'this_quarter',
+    'last_quarter',
+    'this_year',
+    'year_to_date',
+    'last_year',
+  ];
+
+  /// Every window the engine resolves, for a screen that offers the full list.
+  static const enginePresets = [
+    'today',
+    'yesterday',
+    'last_7_days',
+    'last_14_days',
+    'last_30_days',
+    'last_60_days',
+    'last_90_days',
+    'last_180_days',
+    'last_365_days',
+    'this_week',
+    'last_week',
     'this_month',
     'last_month',
     'this_quarter',
+    'last_quarter',
+    'month_to_date',
     'this_year',
+    'year_to_date',
     'last_year',
   ];
+
+  static const taxPresentations = ['excluding', 'including', 'tax_only', 'breakdown'];
 
   void setAvailable(List<Company> companies) {
     available = companies;
@@ -381,6 +419,16 @@ class FiltersController extends ChangeNotifier {
 
   void setTaxBasis(String value) {
     taxBasis = value;
+    tax = value == 'including_tax' ? 'including' : 'excluding';
+    notifyListeners();
+  }
+
+  /// Sets the engine's tax presentation, keeping the older endpoints' two-value basis in
+  /// step: a reader who asked for the tax alone has not asked for figures including it.
+  void setTax(String value) {
+    if (!taxPresentations.contains(value)) return;
+    tax = value;
+    taxBasis = value == 'including' ? 'including_tax' : 'excluding_tax';
     notifyListeners();
   }
 
@@ -396,6 +444,18 @@ class FiltersController extends ChangeNotifier {
     if (companyIds.isNotEmpty) 'companies': companyIds.toList()..sort(),
     if (currency != null) 'currency': currency,
     'tax_basis': taxBasis,
+  };
+
+  /// The same window, written the way the Business Intelligence engine reads it. The engine
+  /// takes a tax *presentation* rather than a basis, and it is the only consumer that
+  /// understands the tax-only and breakdown forms.
+  Map<String, dynamic> get analyticsQuery => {
+    'range': preset,
+    if (preset == 'custom' && customStart != null) 'start': _iso(customStart!),
+    if (preset == 'custom' && customEnd != null) 'end': _iso(customEnd!),
+    if (companyIds.isNotEmpty) 'companies': companyIds.toList()..sort(),
+    if (currency != null) 'currency': currency,
+    'tax': tax,
   };
 
   /// The same window as [query], written the way the record endpoints read it.
@@ -433,16 +493,34 @@ class FiltersController extends ChangeNotifier {
 
     DateTime back(int days) => DateTime(t.year, t.month, t.day - days);
 
+    // The business week starts on Saturday here, which is neither Dart's Monday nor its
+    // Sunday: weekday 6 is Saturday, so the offset back to the week's first day is the
+    // weekday counted from Saturday.
+    final sinceWeekStart = (t.weekday + 1) % 7;
+    DateTime weekStart(int weeksBack) =>
+        DateTime(t.year, t.month, t.day - sinceWeekStart - 7 * weeksBack);
+    final quarterFirstMonth = ((t.month - 1) ~/ 3) * 3 + 1;
+
     return switch (preset) {
       'today' => (t, t),
       'yesterday' => (back(1), back(1)),
       'last_7_days' => (back(6), t),
+      'last_14_days' => (back(13), t),
+      'last_60_days' => (back(59), t),
       'last_90_days' => (back(89), t),
-      'this_month' => (DateTime(t.year, t.month, 1), t),
+      'last_180_days' => (back(179), t),
+      'last_365_days' => (back(364), t),
+      'this_week' => (weekStart(0), t),
+      'last_week' => (weekStart(1), weekStart(0).subtract(const Duration(days: 1))),
+      'this_month' || 'month_to_date' => (DateTime(t.year, t.month, 1), t),
       // Day zero of this month is the last day of the one before it, whatever its length.
       'last_month' => (DateTime(t.year, t.month - 1, 1), DateTime(t.year, t.month, 0)),
-      'this_quarter' => (DateTime(t.year, ((t.month - 1) ~/ 3) * 3 + 1, 1), t),
-      'this_year' => (DateTime(t.year, 1, 1), t),
+      'this_quarter' => (DateTime(t.year, quarterFirstMonth, 1), t),
+      'last_quarter' => (
+        DateTime(t.year, quarterFirstMonth - 3, 1),
+        DateTime(t.year, quarterFirstMonth, 0),
+      ),
+      'this_year' || 'year_to_date' => (DateTime(t.year, 1, 1), t),
       'last_year' => (DateTime(t.year - 1, 1, 1), DateTime(t.year - 1, 12, 31)),
       _ => (back(29), t),
     };

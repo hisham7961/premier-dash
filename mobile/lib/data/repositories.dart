@@ -7,6 +7,7 @@
 library;
 
 import '../core/api_client.dart';
+import '../models/analysis.dart';
 import '../models/exports.dart';
 import '../models/records.dart';
 
@@ -111,6 +112,85 @@ class AnalyticsRepository {
       (await _api.get('/inventory', query: query))['data'] as Map<String, dynamic>? ?? const {};
 
   Future<Map<String, dynamic>> definitions() => _api.get('/kpis/definitions');
+}
+
+/// The Business Intelligence engine: the Statistics Centre, the Data Explorer and the
+/// questions the owner saved.
+///
+/// Every call sends a filter set and reads an answer; none of them sends a query. The
+/// definitions the Explorer saves are structured documents the server validates and stores
+/// by version, so a question written on the phone runs identically on the web and neither
+/// client can smuggle anything executable into one.
+class IntelligenceRepository {
+  IntelligenceRepository(this._api);
+
+  final ApiClient _api;
+
+  /// The sections and panels this reader may open, with the choices the Centre offers.
+  Future<StatisticsCentre> centre(Map<String, dynamic> query) async =>
+      StatisticsCentre.from(await _api.get('/statistics', query: query));
+
+  /// One panel's answer. [overrides] carries the reader's own choices — a different bucket,
+  /// a different sort, more rows — over the panel's declared defaults.
+  Future<AnalysisResult> panel(String id, Map<String, dynamic> query) async =>
+      AnalysisResult.from(await _api.get('/statistics/panels/$id', query: query));
+
+  /// An answer to a question assembled in the Explorer, which the server validates before
+  /// it runs.
+  Future<AnalysisResult> explore(Map<String, dynamic> definition) async =>
+      AnalysisResult.from(await _api.post('/statistics/explore', body: definition));
+
+  Future<List<MetricInfo>> metrics(Map<String, dynamic> query) async {
+    final body = await _api.get('/analytics/metrics', query: query);
+    return ((body['data'] as List?) ?? const [])
+        .whereType<Map>()
+        .map((m) => MetricInfo.from(m.cast<String, dynamic>()))
+        .toList();
+  }
+
+  Future<List<DimensionInfo>> dimensions(Map<String, dynamic> query) async {
+    final body = await _api.get('/analytics/dimensions', query: query);
+    return ((body['data'] as List?) ?? const [])
+        .whereType<Map>()
+        .map((d) => DimensionInfo.from(d.cast<String, dynamic>()))
+        .toList();
+  }
+
+  Future<List<SavedAnalysis>> saved({String kind = 'analysis'}) async {
+    final body = await _api.get('/saved-analyses', query: {'kind': kind});
+    return ((body['data'] as List?) ?? const [])
+        .whereType<Map>()
+        .map((a) => SavedAnalysis.from(a.cast<String, dynamic>()))
+        .toList();
+  }
+
+  Future<SavedAnalysis> save({
+    required String name,
+    required Map<String, dynamic> definition,
+    String? description,
+    bool shared = false,
+    String kind = 'analysis',
+  }) async {
+    final body = await _api.post(
+      '/saved-analyses',
+      body: {
+        'name': name,
+        'description': ?description,
+        'kind': kind,
+        'shared': shared,
+        'definition': definition,
+      },
+    );
+
+    return SavedAnalysis.from((body['data'] as Map).cast<String, dynamic>());
+  }
+
+  /// Runs a saved question. The server resolves its definition against this reader's own
+  /// permissions and companies afresh, so a shared question carries no access with it.
+  Future<AnalysisResult> run(int id, Map<String, dynamic> query) async =>
+      AnalysisResult.from(await _api.get('/saved-analyses/$id/run', query: query));
+
+  Future<void> remove(int id) => _api.delete('/saved-analyses/$id');
 }
 
 class RecordsRepository {
