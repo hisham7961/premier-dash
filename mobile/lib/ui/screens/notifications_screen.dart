@@ -96,9 +96,13 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                           ),
                           StatusChip(
                             severity,
+                            // The API's own vocabulary: info, success, warning, danger.
+                            // 'critical' was never one of them, so a danger alert used to
+                            // arrive wearing the colour of a notice.
                             tone: switch (severity) {
-                              'critical' => Tone.negative,
+                              'danger' => Tone.negative,
                               'warning' => Tone.warning,
+                              'success' => Tone.positive,
                               _ => Tone.info,
                             },
                           ),
@@ -107,6 +111,28 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                       if (row['body'] != null) ...[
                         const SizedBox(height: 6),
                         Text('${row['body']}', style: Theme.of(context).textTheme.bodyMedium),
+                      ],
+                      // An alert whose amount filter could not be applied — no exchange rate
+                      // for that day — says so on its own face. It was sent rather than
+                      // dropped, because a figure withheld in silence reads as nothing having
+                      // happened at all.
+                      if (_thresholdNote(row) case final String note) ...[
+                        const SizedBox(height: 8),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                          decoration: BoxDecoration(
+                            color: Tone.warning.withValues(alpha: 0.10),
+                            borderRadius: BorderRadius.circular(6),
+                            border: const BorderDirectional(
+                              start: BorderSide(color: Tone.warning, width: 2),
+                            ),
+                          ),
+                          child: Text(
+                            note,
+                            style: Theme.of(context).textTheme.bodySmall
+                                ?.copyWith(color: PremierColors.of(context).subtle),
+                          ),
+                        ),
                       ],
                       const SizedBox(height: 8),
                       Text(
@@ -123,5 +149,20 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         },
       ),
     );
+  }
+
+  /// The note a notification carries when its amount filter could not be applied.
+  ///
+  /// Returns null unless the server explicitly said the filter did not run, so an ordinary
+  /// alert never grows a stripe it has no reason for.
+  static String? _thresholdNote(Map<String, dynamic> row) {
+    final data = row['data'];
+
+    if (data is! Map) return null;
+    if (data['threshold_applied'] != false) return null;
+
+    final note = data['threshold_note'];
+
+    return note is String && note.isNotEmpty ? note : null;
   }
 }

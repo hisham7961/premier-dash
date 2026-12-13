@@ -59,6 +59,29 @@ Schedule::command('odoo:key-reminders')
     ->onOneServer()
     ->description('Warn the owner before the Odoo API key expires');
 
+// Alerts are evaluated on their own cadence, not inside the sync: a detector that is slow
+// or that throws must not hold up the next read from Odoo, and the mirror it reads is
+// whatever the sync has most recently put there.
+//
+// The daily summary and the target digests are excluded here and run once each morning —
+// evaluating them every ten minutes would do the same expensive work 144 times to produce
+// one notification that the dedupe key would discard 143 times.
+Schedule::command('notifications:evaluate --type=sync_failing --type=security_event '
+    .'--type=large_order --type=large_payment --type=overdue_invoice '
+    .'--type=low_stock --type=expiring_stock')
+    ->everyTenMinutes()
+    ->name('notifications-evaluate')
+    ->withoutOverlapping(10)
+    ->onOneServer()
+    ->description('Raise alerts for anything the mirror has started showing');
+
+Schedule::command('notifications:evaluate --type=daily_summary --type=target_reached --type=target_at_risk')
+    ->dailyAt('07:10')
+    ->timezone(config('premier.business_timezone', 'Asia/Kuwait'))
+    ->name('notifications-morning')
+    ->onOneServer()
+    ->description('Yesterday\'s summary and where the month\'s targets stand');
+
 Schedule::command('premier:prune-exports')
     ->dailyAt('02:30')
     ->timezone(config('premier.business_timezone', 'Asia/Kuwait'))

@@ -208,7 +208,26 @@ class InventoryMetrics
             return [];
         }
 
-        $onHand = $this->onHandQuery($context)
+        return $this->lowStockForCompanies($context->companyIds, $limit);
+    }
+
+    /**
+     * The same list, for an explicit set of companies and with NO permission check.
+     *
+     * The notification engine needs this: an alert is raised about a company, and the
+     * permission gate is applied once per recipient when it decides who hears about it.
+     * Nothing in the HTTP layer may call this — use lowStock(), which guards first.
+     *
+     * @param  list<int>  $companyIds
+     * @return list<array{product_id: int, sku: ?string, name: string, quantity: string, threshold: string, company_id: int}>
+     */
+    public function lowStockForCompanies(array $companyIds, int $limit = 50): array
+    {
+        if ($companyIds === []) {
+            return [];
+        }
+
+        $onHand = $this->onHandFor($companyIds)
             ->selectRaw('product_id, company_id, SUM(quantity) as qty')
             ->groupBy('product_id', 'company_id');
 
@@ -282,7 +301,10 @@ class InventoryMetrics
             ->get();
 
         return $rows->map(function ($row) use ($today) {
-            $expiry = $row->expiration_date !== null ? CarbonImmutable::parse((string) $row->expiration_date) : null;
+            // Parsed in the business timezone, the same zone `$today` is in. Parsed without
+            // one it lands on UTC midnight, three hours off a Kuwait midnight, and the day
+            // count truncates to the wrong side for a lot that has already expired.
+            $expiry = $row->expiration_date !== null ? $this->businessDate((string) $row->expiration_date) : null;
 
             return [
                 'lot' => (string) $row->lot,
@@ -290,6 +312,102 @@ class InventoryMetrics
                 'expiry_date' => $expiry?->toDateString(),
                 'days_remaining' => $expiry !== null ? (int) $today->diffInDays($expiry, false) : 0,
                 'quantity' => (string) $row->quantity,
+            ];
+        })->values()->all();
+    }
+
+    /**
+     * Expiring lots for an explicit set of companies, with NO permission check, identified
+     * by row rather than by name.
+     *
+     * Deliberately a different shape from expiringLots(): the dashboard groups by lot name,
+     * because two lots of the same name in two companies read as one line to a person,
+     * while an alert needs the row's own identity to avoid telling the owner twice about
+     * the same lot — and to deduplicate across runs. The permission gate is applied by the
+     * notification dispatcher, once per recipient. Nothing in the HTTP layer may call this.
+     *
+     * Each lot is measured against its OWN warning window, resolved product before brand
+     * before company — the same precedence the low-stock rules use, and the one the
+     * thresholds screen promises. Without that, a search bound wide enough for the company
+     * that wants ninety days' notice would alert everybody else at ninety days too, and an
+     * alert three months early is indistinguishable from noise.
+     *
+     * Where no rule applies at all the fallback is used, and the row says which window it
+     * was judged against so the alert can be explained rather than merely trusted.
+     *
+     * @param  list<int>  $companyIds
+     * @param  int  $withinDays  Outer bound on the search, whatever the rules say.
+     * @return list<array{lot_id: int, company_id: ?int, lot: string, product: string, product_id: ?int, expiry_date: string, days_remaining: int, quantity: string, warning_days: int, warning_is_default: bool}>
+     */
+    public function expiringLotsForCompanies(array $companyIds, int $withinDays = 60, int $limit = 200): array
+    {
+        if ($companyIds === []) {
+            return [];
+        }
+
+        $today = CarbonImmutable::now(config('premier.business_timezone', 'Asia/Kuwait'))->startOfDay();
+        $fallback = (int) config('premier.notifications.expiry_fallback_days', 30);
+
+        $rows = InventoryLot::query()
+            ->withoutGlobalScope(CompanyScope::class)
+            ->whereIn('inventory_lots.company_id', $companyIds)
+            ->whereNotNull('expiration_date')
+            ->whereDate('expiration_date', '<=', $today->addDays($withinDays)->toDateString())
+            ->leftJoin('products', 'products.id', '=', 'inventory_lots.product_id')
+            ->leftJoin('inventory_thresholds as t_product', function ($join): void {
+                $join->on('t_product.product_id', '=', 'inventory_lots.product_id')
+                    ->where('t_product.is_active', true);
+            })
+            ->leftJoin('inventory_thresholds as t_brand', function ($join): void {
+                $join->on('t_brand.product_brand_id', '=', 'products.product_brand_id')
+                    ->whereNull('t_brand.product_id')
+                    ->where('t_brand.is_active', true);
+            })
+            ->leftJoin('inventory_thresholds as t_company', function ($join): void {
+                $join->on('t_company.company_id', '=', 'inventory_lots.company_id')
+                    ->whereNull('t_company.product_id')
+                    ->whereNull('t_company.product_brand_id')
+                    ->where('t_company.is_active', true);
+            })
+            ->leftJoin('inventory_balances', function ($join): void {
+                $join->on('inventory_balances.inventory_lot_id', '=', 'inventory_lots.id')
+                    ->where('inventory_balances.location_usage', '=', 'internal');
+            })
+            ->whereRaw(
+                'inventory_lots.expiration_date <= ?::date + COALESCE(
+                    t_product.expiry_warning_days, t_brand.expiry_warning_days,
+                    t_company.expiry_warning_days, ?)',
+                [$today->toDateString(), $fallback],
+            )
+            ->selectRaw('inventory_lots.id as lot_id, inventory_lots.company_id,
+                inventory_lots.name as lot, inventory_lots.expiration_date,
+                inventory_lots.product_id,
+                COALESCE(products.name, \'—\') as product,
+                COALESCE(t_product.expiry_warning_days, t_brand.expiry_warning_days,
+                    t_company.expiry_warning_days) as warning_days,
+                COALESCE(SUM(inventory_balances.quantity), 0) as quantity')
+            ->groupBy('inventory_lots.id', 'inventory_lots.company_id', 'inventory_lots.name',
+                'inventory_lots.expiration_date', 'inventory_lots.product_id', 'products.name',
+                't_product.expiry_warning_days', 't_brand.expiry_warning_days', 't_company.expiry_warning_days')
+            ->havingRaw('COALESCE(SUM(inventory_balances.quantity), 0) > 0')
+            ->orderBy('inventory_lots.expiration_date')
+            ->limit($limit)
+            ->get();
+
+        return $rows->map(function ($row) use ($today, $fallback): array {
+            $expiry = $this->businessDate((string) $row->expiration_date);
+
+            return [
+                'lot_id' => (int) $row->lot_id,
+                'company_id' => $row->company_id !== null ? (int) $row->company_id : null,
+                'lot' => (string) $row->lot,
+                'product' => (string) $row->product,
+                'product_id' => $row->product_id !== null ? (int) $row->product_id : null,
+                'expiry_date' => $expiry->toDateString(),
+                'days_remaining' => (int) $today->diffInDays($expiry, false),
+                'quantity' => (string) $row->quantity,
+                'warning_days' => (int) ($row->warning_days ?? $fallback),
+                'warning_is_default' => $row->warning_days === null,
             ];
         })->values()->all();
     }
@@ -313,9 +431,32 @@ class InventoryMetrics
      */
     private function onHandQuery(MetricContext $context): Builder
     {
+        return $this->onHandFor($context->companyIds);
+    }
+
+    /**
+     * A stored date column as a calendar date in the business timezone.
+     *
+     * Day counts elsewhere in this class are taken against `now()` in the business timezone,
+     * so a date parsed in any other zone produces an answer that is right most of the time
+     * and off by one when the sign changes.
+     */
+    private function businessDate(string $value): CarbonImmutable
+    {
+        return CarbonImmutable::parse(
+            substr($value, 0, 10),
+            config('premier.business_timezone', 'Asia/Kuwait'),
+        )->startOfDay();
+    }
+
+    /**
+     * @param  list<int>  $companyIds
+     */
+    private function onHandFor(array $companyIds): Builder
+    {
         return InventoryBalance::query()
             ->withoutGlobalScope(CompanyScope::class)
-            ->whereIn('inventory_balances.company_id', $context->companyIds)
+            ->whereIn('inventory_balances.company_id', $companyIds)
             ->physical();
     }
 

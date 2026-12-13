@@ -133,6 +133,12 @@ onMounted(() => {
                         <div class="feed__body">
                             <p class="feed__title">{{ item.title }}</p>
                             <p class="t-body-sm feed__text">{{ item.body }}</p>
+                            <!-- An alert whose amount filter could not be applied says so on
+                                 its own face. Dropping it would have been the other option,
+                                 and a figure withheld in silence reads as nothing happened. -->
+                            <p v-if="item.data?.threshold_applied === false" class="t-body-sm feed__note">
+                                {{ item.data.threshold_note }}
+                            </p>
                         </div>
                         <time class="t-body-sm feed__time num">{{ formatDateTime(item.created_at, locale) }}</time>
                     </li>
@@ -211,6 +217,14 @@ onMounted(() => {
 .feed__title { margin: 0; font-weight: 600; font-size: 14px; }
 .feed__text { margin: 2px 0 0; color: var(--text-muted); }
 .feed__time { color: var(--text-subtle); flex-shrink: 0; }
+.feed__note {
+    margin: 4px 0 0;
+    padding: 4px 8px;
+    border-inline-start: 2px solid var(--warning);
+    background: var(--warning-tint);
+    color: var(--text-muted);
+    border-radius: 0 var(--radius-sm, 4px) var(--radius-sm, 4px) 0;
+}
 .rules { list-style: none; margin: 0; padding: 0; }
 .rules__item {
     display: flex;

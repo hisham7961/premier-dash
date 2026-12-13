@@ -1,0 +1,69 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Notifications;
+
+use Carbon\CarbonImmutable;
+
+/**
+ * One detected event, before anybody has been told about it.
+ *
+ * A candidate is recipient-independent on purpose: a detector reads the mirror once and
+ * says "this happened", and the dispatcher decides who may hear it. Per-recipient figures
+ * (a target's progress, a stock list) are the exception — those detectors set
+ * `onlyForUserId`, because the figure itself depends on what that person may see.
+ *
+ * The numeric fields exist so a per-user rule threshold can be applied without the
+ * dispatcher knowing anything about the event. `amount` carries its own currency and the
+ * date it belongs to, because comparing it with a threshold set in another currency needs
+ * a rate for that date — never a rate for today, and never no rate at all.
+ */
+final readonly class Candidate
+{
+    /**
+     * @param  array<string, mixed>  $data
+     * @param  'at_least'|'at_most'  $daysComparison  Whether `days` passes a rule by being
+     *                                                at least or at most the rule's value.
+     *                                                Overdue invoices count up; expiring
+     *                                                stock counts down.
+     * @param  'at_least'|'at_most'  $quantityComparison
+     */
+    public function __construct(
+        public string $type,
+        public ?int $companyId,
+        public string $dedupeKey,
+        public string $severity,
+        public string $title,
+        public string $titleAr,
+        public ?string $body = null,
+        public ?string $bodyAr = null,
+        public array $data = [],
+        public ?string $deepLink = null,
+        public ?string $amount = null,
+        public ?string $amountCurrency = null,
+        public ?CarbonImmutable $amountDate = null,
+        public ?string $quantity = null,
+        public string $quantityComparison = 'at_most',
+        public ?int $days = null,
+        public string $daysComparison = 'at_least',
+        public ?int $onlyForUserId = null,
+        public ?CarbonImmutable $occurredAt = null,
+        public bool $ageExempt = false,
+        public bool $announceOnFirstRun = false,
+    ) {}
+
+    /**
+     * True when this is a position rather than a thing that happened at a moment — a stock
+     * level or a target's progress. Those are never suppressed for being "old news".
+     *
+     * Separate from announceOnFirstRun on purpose. An overdue invoice is a position, so it
+     * never ages out; but there can be hundreds of them the day the mirror is first filled,
+     * and announcing all of them at once would bury the install. The dashboard's receivables
+     * panel is where a standing position of that size belongs.
+     */
+    public function isDigest(): bool
+    {
+        return $this->ageExempt || $this->occurredAt === null;
+    }
+}

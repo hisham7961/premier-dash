@@ -1,0 +1,77 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Providers;
+
+use App\Domain\Analytics\Kpi\FinanceMetrics;
+use App\Domain\Analytics\Kpi\InventoryMetrics;
+use App\Domain\Analytics\Kpi\SalesMetrics;
+use App\Domain\Analytics\Kpi\TargetMetrics;
+use App\Domain\Money\CurrencyConverter;
+use App\Domain\Notifications\Detectors\DailySummaryDetector;
+use App\Domain\Notifications\Detectors\ExpiringStockDetector;
+use App\Domain\Notifications\Detectors\LargeOrderDetector;
+use App\Domain\Notifications\Detectors\LargePaymentDetector;
+use App\Domain\Notifications\Detectors\LowStockDetector;
+use App\Domain\Notifications\Detectors\OverdueInvoiceDetector;
+use App\Domain\Notifications\Detectors\SecurityEventDetector;
+use App\Domain\Notifications\Detectors\SyncFailingDetector;
+use App\Domain\Notifications\Detectors\TargetDetector;
+use App\Domain\Notifications\NotificationDispatcher;
+use App\Domain\Notifications\NotificationEngine;
+use App\Domain\Notifications\Push\FcmPushTransport;
+use App\Domain\Notifications\Push\GoogleServiceAccount;
+use App\Domain\Notifications\Push\LogPushTransport;
+use App\Domain\Notifications\Push\NullPushTransport;
+use App\Domain\Notifications\Push\PushTransport;
+use App\Domain\Notifications\RuleResolver;
+use Illuminate\Support\ServiceProvider;
+
+class NotificationServiceProvider extends ServiceProvider
+{
+    public function register(): void
+    {
+        $this->app->scoped(RuleResolver::class, fn () => new RuleResolver);
+
+        $this->app->bind(NotificationDispatcher::class, fn ($app) => new NotificationDispatcher(
+            $app->make(RuleResolver::class),
+            $app->make(CurrencyConverter::class),
+        ));
+
+        // The order is the order the owner reads them in when several fire at once:
+        // the platform's own health first, then money, then stock, then the digest.
+        $this->app->bind(NotificationEngine::class, fn ($app) => new NotificationEngine(
+            $app->make(NotificationDispatcher::class),
+            $app->make(RuleResolver::class),
+            new SyncFailingDetector,
+            new SecurityEventDetector,
+            new LargeOrderDetector,
+            new LargePaymentDetector,
+            new OverdueInvoiceDetector,
+            new LowStockDetector($app->make(InventoryMetrics::class)),
+            new ExpiringStockDetector($app->make(InventoryMetrics::class)),
+            new TargetDetector($app->make(TargetMetrics::class)),
+            new DailySummaryDetector(
+                $app->make(SalesMetrics::class),
+                $app->make(FinanceMetrics::class),
+            ),
+        ));
+
+        // Null by default. A push transport is only as safe as the credential behind it, so
+        // nothing is sent anywhere until the owner has installed one deliberately.
+        $this->app->singleton(PushTransport::class, function ($app): PushTransport {
+            $driver = (string) config('premier.notifications.push_driver', 'null');
+
+            return match ($driver) {
+                'fcm' => new FcmPushTransport(
+                    new GoogleServiceAccount(
+                        (string) config('premier.notifications.fcm_service_account_path', '')
+                    ),
+                ),
+                'log' => new LogPushTransport,
+                default => new NullPushTransport,
+            };
+        });
+    }
+}

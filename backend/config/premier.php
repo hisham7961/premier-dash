@@ -80,6 +80,11 @@ return [
     |--------------------------------------------------------------------------
     */
     'notifications' => [
+        // null: nothing is sent, the in-app record is the whole delivery (the default, and
+        // what runs until the owner creates a Firebase project). log: write what would have
+        // been sent, for development. fcm: Firebase Cloud Messaging, which also carries iOS
+        // through an APNs key uploaded to the Firebase console.
+        'push_driver' => env('PUSH_DRIVER', 'null'),
         'fcm_enabled' => env('FCM_ENABLED', false),
         'fcm_project_id' => env('FCM_PROJECT_ID'),
         'fcm_service_account_path' => env('FCM_SERVICE_ACCOUNT_PATH'),
@@ -89,6 +94,11 @@ return [
         // Events older than this are never notified about, even on first sight.
         'max_event_age_hours' => 48,
         'default_quiet_hours' => ['start' => '22:00', 'end' => '07:00'],
+        // How much notice to give on an expiring lot when no threshold rule covers it.
+        // Matches the schema default on inventory_thresholds.expiry_warning_days, so a
+        // product with a rule and one without are judged by the same number until the
+        // owner changes one of them.
+        'expiry_fallback_days' => (int) env('PREMIER_EXPIRY_FALLBACK_DAYS', 30),
     ],
 
     /*
