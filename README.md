@@ -107,6 +107,9 @@ cd backend && php artisan test     # 194 tests
 cd mobile  && flutter test         # 26 tests
 ```
 
-They are weighted towards the things that would be worst to get wrong: decimal money,
+Screens are checked by rendering them against captured API payloads and looking at the
+result — `tools/screens/README.md`.
+
+The tests are weighted towards the things that would be worst to get wrong: decimal money,
 company isolation, authorisation, the read-only guarantee over Odoo, and what the alert
 engine refuses to notice.

@@ -13,12 +13,12 @@ was run in this repository and its output was read. Anything that was not run sa
 | Phase | State | Verified by |
 |---|---|---|
 | 0 — Repository, documentation, infrastructure, CI | **Mostly done** | Files exist; the containers have not been deployed |
-| 1 — Schema, authentication, RBAC, companies | **Done** | 140 backend tests pass |
+| 1 — Schema, authentication, RBAC, companies | **Done** | 194 backend tests pass |
 | 2 — Odoo JSON-2 integration and sync engine | **Done, against the mock** | `ReadOnlyGuaranteeTest`; **never run against live Odoo** |
 | 3 — KPI engine and currency | **Done** | `FinancialAccuracyTest`, `MoneyTest`, `CurrencyConverterTest` |
 | 3b — REST API v1 and OpenAPI | **Done** | 103 routes; `OpenApiDocumentTest` checks the document matches them |
 | 4 — Vue 3 dashboard and admin panel | **Done** | `npm run build` succeeds; screens rendered and screenshotted against captured payloads, under the production CSP, with no console errors |
-| 5 — Flutter mobile app | **Code complete** | `flutter analyze` clean, 20 tests pass; **no binary built for either platform** |
+| 5 — Flutter mobile app | **Code complete** | `flutter analyze` clean, 26 tests pass; **no binary built for either platform** |
 | 7 — Notification engine and push | **Done** | 12 alert types, 9 detectors, rules with currency-aware thresholds, quiet hours, dedupe; push transport written but **never sent a real message** |
 | 6–8 — Wider tests, security review, release | **Partial** | 194 + 26 tests; the review and CI found and fixed four things, below. The release itself is the owner's |
 
@@ -129,8 +129,8 @@ The prompt is hidden, so the password does not reach the shell history.
 |---|---|---|
 | No messaging SDK in the app | `mobile/` | The backend transport, the endpoint and `registerDevice` all exist. What is missing is the Firebase SDK in the Flutter app, which needs the owner's Firebase project and APNs key. See `docs/NOTIFICATIONS.md` §5 |
 | FCM has never sent a real message | `backend/app/Domain/Notifications/Push/FcmPushTransport.php` | Written to Google's published HTTP v1 specification; no Firebase project exists to confirm it against. The default driver sends nothing and records `no_transport` rather than a false `sent` |
-| Export downloads are held in memory on the phone | `mobile/` | Fine for a 2 MB spreadsheet, wrong for a 200 MB one. The web dashboard streams properly |
-| No end-to-end browser test | `backend/` | The screens were verified by rendering them against captured API payloads and reading the result, not by an automated suite |
+| Exports are a web-dashboard feature only | `mobile/lib/core/api_client.dart` | No screen in the app requests an export. `ApiClient.download` exists for when one does, and buffers the whole file in memory — fine for a 2 MB spreadsheet, wrong for a 200 MB one, and to be made streaming before it is wired to a button |
+| No end-to-end browser test | `tools/screens/` | The screens are verified by rendering them against captured API payloads and reading the result — `tools/screens/shoot.mjs`, which anyone can re-run and which fails on a console error. It is not an assertion suite and does not run in CI |
 | CI runs tests but builds no artefact | `.github/workflows/` | Deliberate: there is nothing to publish until there is a server |
 
 ### Not planned
