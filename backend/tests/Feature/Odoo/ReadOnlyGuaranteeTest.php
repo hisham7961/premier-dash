@@ -1,0 +1,230 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature\Odoo;
+
+use App\Domain\Odoo\Contracts\OdooProvider;
+use App\Domain\Odoo\Exceptions\ForbiddenOdooMethod;
+use App\Domain\Odoo\Exceptions\UnsafeOdooHostException;
+use App\Domain\Odoo\MethodAllowlist;
+use App\Domain\Odoo\Support\HostGuard;
+use App\Domain\Odoo\Support\Redactor;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Test;
+use ReflectionClass;
+use Tests\TestCase;
+
+/**
+ * Odoo is never written to.
+ *
+ * This is the promise the owner was given, and it is the one failure that could not be undone
+ * from inside this platform: a wrongly posted journal entry or a cancelled order in live
+ * accounting data is somebody's afternoon at best. So it is guarded in four independent places,
+ * and each is tested separately here — the point of four layers is that no single mistake can
+ * reach Odoo, which only holds if each layer works on its own.
+ */
+final class ReadOnlyGuaranteeTest extends TestCase
+{
+    use RefreshDatabase;
+
+    /** Layer 1: the method allowlist, checked before a socket is opened. */
+    #[Test]
+    #[DataProvider('mutatingMethods')]
+    public function a_mutating_method_is_refused_before_any_request_is_made(string $method): void
+    {
+        $this->expectException(ForbiddenOdooMethod::class);
+
+        MethodAllowlist::assertAllowed('sale.order', $method);
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function mutatingMethods(): iterable
+    {
+        foreach (MethodAllowlist::KNOWN_MUTATING as $method) {
+            yield $method => [$method];
+        }
+    }
+
+    #[Test]
+    public function an_unrecognised_method_is_refused_rather_than_assumed_harmless(): void
+    {
+        // The allowlist is a list of what is permitted, not a list of what is banned. A method
+        // nobody has heard of — a new Odoo action, a typo — must fail closed.
+        $this->expectException(ForbiddenOdooMethod::class);
+
+        MethodAllowlist::assertAllowed('sale.order', 'action_something_invented_in_odoo_20');
+    }
+
+    #[Test]
+    public function every_permitted_method_is_one_that_only_reads(): void
+    {
+        // Guards the allowlist itself: someone adding a method here is the one change that
+        // could quietly undo the whole guarantee, so the list is asserted, not just used.
+        self::assertSame([
+            'search', 'search_read', 'search_count', 'read', 'read_group', 'fields_get',
+            'name_search', 'web_search_read', 'web_read_group', 'search_fetch',
+            'check_access_rights', 'get_views', 'has_group',
+        ], MethodAllowlist::READ_ONLY);
+
+        self::assertSame(
+            [],
+            array_intersect(MethodAllowlist::READ_ONLY, MethodAllowlist::KNOWN_MUTATING),
+            'No method may appear in both lists.',
+        );
+    }
+
+    #[Test]
+    public function a_read_method_passes(): void
+    {
+        MethodAllowlist::assertAllowed('sale.order', 'search_read');
+
+        $this->expectNotToPerformAssertions();
+    }
+
+    /** Layer 3: the outgoing request body is scanned for nested mutating calls. */
+    #[Test]
+    public function a_mutating_method_smuggled_into_the_request_body_is_caught(): void
+    {
+        // A domain or context can carry a nested call. The method name on the envelope is
+        // 'search_read' and perfectly allowed; what it would make Odoo do is not.
+        $this->expectException(ForbiddenOdooMethod::class);
+
+        MethodAllowlist::assertBodyIsClean('sale.order', 'search_read', [
+            'domain' => [['id', '=', 1]],
+            'context' => ['force_method' => 'action_confirm'],
+        ]);
+    }
+
+    #[Test]
+    public function a_nested_method_is_caught_however_deep_it_is(): void
+    {
+        $this->expectException(ForbiddenOdooMethod::class);
+
+        MethodAllowlist::assertBodyIsClean('account.move', 'read', [
+            'options' => ['extra' => ['deep' => ['on_action' => 'action_post']]],
+        ]);
+    }
+
+    #[Test]
+    public function a_filter_on_a_value_that_happens_to_match_a_method_name_is_not_a_false_positive(): void
+    {
+        // Listing cancelled orders is an ordinary read. 'cancel' is also a mutating method, so
+        // a scan that looked at values rather than keys would refuse a legitimate query — and
+        // a guard that blocks real work is a guard that gets switched off.
+        MethodAllowlist::assertBodyIsClean('sale.order', 'search_read', [
+            'domain' => [['state', '=', 'cancel'], ['name', 'ilike', 'post']],
+        ]);
+
+        $this->expectNotToPerformAssertions();
+    }
+
+    #[Test]
+    public function an_ordinary_request_body_passes_the_scan(): void
+    {
+        MethodAllowlist::assertBodyIsClean('sale.order', 'search_read', [
+            'domain' => [['state', 'in', ['sale', 'done']]],
+            'fields' => ['name', 'amount_total'],
+            'limit' => 200,
+        ]);
+
+        $this->expectNotToPerformAssertions();
+    }
+
+    /** The host guard: Odoo requests cannot be redirected somewhere else. */
+    #[Test]
+    public function the_cloud_metadata_address_is_refused(): void
+    {
+        $this->expectException(UnsafeOdooHostException::class);
+
+        HostGuard::fromConfig()->assertSafe('https://169.254.169.254/latest/meta-data/');
+    }
+
+    #[Test]
+    public function plain_http_is_refused(): void
+    {
+        $this->expectException(UnsafeOdooHostException::class);
+
+        HostGuard::fromConfig()->assertSafe('http://premier-care.odoo.com');
+    }
+
+    #[Test]
+    public function a_url_with_embedded_credentials_is_refused(): void
+    {
+        $this->expectException(UnsafeOdooHostException::class);
+
+        HostGuard::fromConfig()->assertSafe('https://user:secret@premier-care.odoo.com');
+    }
+
+    #[Test]
+    public function a_host_outside_the_allowlist_is_refused(): void
+    {
+        $this->expectException(UnsafeOdooHostException::class);
+
+        HostGuard::fromConfig()->assertSafe('https://evil.example.com');
+    }
+
+    #[Test]
+    public function the_configured_odoo_host_is_allowed(): void
+    {
+        // DNS resolution is part of the guard in production — it is what stops an allowed
+        // hostname that resolves to a private address. It is off in the test environment
+        // because the suite must not depend on outbound DNS to pass.
+        config()->set('odoo.resolve_dns', false);
+
+        HostGuard::fromConfig()->assertSafe('https://premier-care.odoo.com/json/2/sale.order/search_read');
+
+        $this->expectNotToPerformAssertions();
+    }
+
+    /** Nothing in this suite may reach a real Odoo server. */
+    #[Test]
+    public function the_test_environment_is_wired_to_the_mock_provider(): void
+    {
+        $this->seedCompanies();
+
+        self::assertSame('mock', config('odoo.provider'));
+        self::assertTrue(app(OdooProvider::class)->isDemo());
+    }
+
+    /** The provider contract itself exposes no way to write. */
+    #[Test]
+    public function the_provider_interface_offers_no_write_method(): void
+    {
+        $methods = array_map(
+            static fn (\ReflectionMethod $m): string => $m->getName(),
+            (new ReflectionClass(OdooProvider::class))->getMethods(),
+        );
+
+        foreach (['create', 'write', 'unlink', 'call', 'execute', 'execute_kw', 'rpc'] as $forbidden) {
+            self::assertNotContains(
+                $forbidden,
+                $methods,
+                "The provider contract must not expose '{$forbidden}'. A generic call method is "
+                .'how a read-only integration becomes a writable one by accident.',
+            );
+        }
+    }
+
+    /** Secrets never reach a log line. */
+    #[Test]
+    public function the_redactor_removes_credentials_from_anything_logged(): void
+    {
+        $redacted = Redactor::array([
+            'api_key' => 'abcd0123456789efgh',
+            'Authorization' => 'Bearer abcd0123456789efgh',
+            'nested' => ['password' => 'hunter2', 'safe' => 'keep me'],
+            'model' => 'sale.order',
+        ]);
+
+        $flattened = json_encode($redacted);
+
+        self::assertStringNotContainsString('abcd0123456789efgh', (string) $flattened);
+        self::assertStringNotContainsString('hunter2', (string) $flattened);
+        self::assertStringContainsString('keep me', (string) $flattened);
+        self::assertStringContainsString('sale.order', (string) $flattened);
+    }
+}

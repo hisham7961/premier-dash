@@ -79,29 +79,57 @@ final class MethodAllowlist
     }
 
     /**
-     * Layer 3: scan a serialised request body for a mutating method name, as a defence
-     * against a caller that somehow bypassed assertAllowed().
+     * Layer 3: scan a request body for a nested method call, at any depth.
+     *
+     * Layer 1 checks the method on the envelope. This checks what the body would make Odoo do
+     * once it gets there, which is a different question: `search_read` is a perfectly allowed
+     * method, and a context that carries `force_method: action_confirm` is not.
+     *
+     * Only keys that name a method are inspected, never arbitrary values. That distinction is
+     * the whole design: `['state', '=', 'cancel']` is an ordinary filter for cancelled orders,
+     * and a scan that flagged every string matching a mutating method name would reject it.
+     * Keys are what carry intent; values are data.
      */
     public static function assertBodyIsClean(string $model, string $method, array $payload): void
     {
-        $encoded = json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        self::walk($payload, $model, $method);
+    }
 
-        if ($encoded === false) {
-            return;
-        }
+    /**
+     * @param  array<array-key, mixed>  $node
+     */
+    private static function walk(array $node, string $model, string $method, string $path = ''): void
+    {
+        foreach ($node as $key => $value) {
+            $here = $path === '' ? (string) $key : $path.'.'.$key;
 
-        foreach (['method', 'func', 'call', 'action'] as $suspiciousKey) {
-            if (! array_key_exists($suspiciousKey, $payload)) {
-                continue;
-            }
-
-            $value = $payload[$suspiciousKey];
-
-            if (is_string($value) && ! self::isAllowed($value)) {
+            if (is_string($key) && self::keyNamesAMethod($key) && is_string($value) && ! self::isAllowed($value)) {
                 throw new ForbiddenOdooMethod(
-                    "Refused {$model}.{$method}: request body carries a nested method '{$value}'."
+                    "Refused {$model}.{$method}: request body carries a nested method "
+                    ."'{$value}' at '{$here}'."
                 );
             }
+
+            if (is_array($value)) {
+                self::walk($value, $model, $method, $here);
+            }
         }
+    }
+
+    /**
+     * Whether a key is the kind that names a method to run, rather than data to match on.
+     */
+    private static function keyNamesAMethod(string $key): bool
+    {
+        $key = strtolower($key);
+
+        if (in_array($key, ['method', 'func', 'call', 'action', 'callback', 'procedure'], true)) {
+            return true;
+        }
+
+        // force_method, _method, default_method, on_method, and so on.
+        return str_ends_with($key, '_method')
+            || str_ends_with($key, '_call')
+            || str_ends_with($key, '_action');
     }
 }
