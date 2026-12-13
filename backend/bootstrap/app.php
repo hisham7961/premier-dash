@@ -1,9 +1,22 @@
 <?php
 
+declare(strict_types=1);
+
+use App\Http\Middleware\EnsurePermission;
+use App\Http\Middleware\EnsureTwoFactorConfirmed;
+use App\Http\Middleware\RequirePasswordChange;
+use App\Http\Middleware\ResolveCompanyContext;
+use App\Http\Middleware\SetRequestLocale;
+use Illuminate\Auth\AuthenticationException;
+use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -13,10 +26,68 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        $middleware->alias([
+            'permission' => EnsurePermission::class,
+            'two_factor' => EnsureTwoFactorConfirmed::class,
+        ]);
+
+        // Locale and company scope are resolved for every API request, before any
+        // controller runs, so no endpoint can forget to scope itself.
+        $middleware->api(append: [
+            SetRequestLocale::class,
+            ResolveCompanyContext::class,
+            RequirePasswordChange::class,
+        ]);
+
+        $middleware->trustProxies(at: explode(',', (string) env('TRUSTED_PROXIES', '')) ?: null);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
+
+        /*
+         * One error shape for the whole API, and no internal detail in it.
+         *
+         * A stack trace, a SQL fragment or a class name in a production response tells an
+         * attacker about the system; the detail belongs in the log, which is where it goes.
+         */
+        $exceptions->render(function (\Throwable $e, Request $request) {
+            if (! $request->is('api/*') && ! $request->expectsJson()) {
+                return null;
+            }
+
+            [$status, $error, $message] = match (true) {
+                $e instanceof ValidationException => [422, 'validation_failed', 'The information you sent is not valid.'],
+                $e instanceof AuthenticationException => [401, 'unauthenticated', 'Please sign in.'],
+                $e instanceof AuthorizationException => [403, 'forbidden', 'You do not have permission to do this.'],
+                $e instanceof ModelNotFoundException,
+                $e instanceof NotFoundHttpException => [404, 'not_found', 'That does not exist.'],
+                $e instanceof HttpExceptionInterface => [
+                    $e->getStatusCode(),
+                    'http_error',
+                    $e->getMessage() !== '' ? $e->getMessage() : 'The request could not be completed.',
+                ],
+                default => [500, 'server_error', 'Something went wrong on our side.'],
+            };
+
+            $payload = ['error' => $error, 'message' => $message];
+
+            if ($e instanceof ValidationException) {
+                $payload['errors'] = $e->errors();
+                $payload['message'] = $e->getMessage();
+            }
+
+            // Only outside production, and only for the unexpected: a developer needs the
+            // class and line; a user never does.
+            if ($status === 500 && ! app()->isProduction()) {
+                $payload['debug'] = [
+                    'exception' => $e::class,
+                    'message' => $e->getMessage(),
+                    'at' => $e->getFile().':'.$e->getLine(),
+                ];
+            }
+
+            return response()->json($payload, $status);
+        });
     })->create();

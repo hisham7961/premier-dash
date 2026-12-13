@@ -557,6 +557,8 @@ final class DemoDatasetGenerator
             $bankJournal = $this->ids["journal.{$companyId}.bank"];
             $cashJournal = $this->ids["journal.{$companyId}.cash"];
             $miscJournal = $this->ids["journal.{$companyId}.general"];
+            $billJournal = $this->ids["journal.{$companyId}.purchase"];
+            $inventoryAcc = $this->ids["account.{$companyId}.1200"];
 
             // Customer pool: this company's own customers plus the shared contacts.
             $customers = [];
@@ -1265,6 +1267,158 @@ final class DemoDatasetGenerator
                 foreach ($poLines as $pl) {
                     $pl['order_id'] = [$poId, $purchaseOrders[count($purchaseOrders) - 1]['name']];
                     $purchaseLines[] = $pl;
+                }
+
+                // ── Vendor bill, for a purchase order that has been invoiced ──────
+                //
+                // Posted as Dr Inventory / Dr Input tax / Cr Trade Payables, which
+                // deliberately touches neither revenue, COGS nor operating expenses: the
+                // goods become stock, and the cost reaches the income statement later
+                // through the COGS entry raised when they are sold. Without these bills
+                // the payables figures would be permanently zero and their code path
+                // would never be exercised against real data.
+                if ($state === 'purchase' && $purchaseOrders[count($purchaseOrders) - 1]['invoice_status'] === 'invoiced') {
+                    $billDate = $date->addDays($this->int(2, 20));
+
+                    if ($billDate->lessThanOrEqualTo($end)) {
+                        $billMoveId = $moveId++;
+                        $billName = sprintf('BILL/%s/%04d', $billDate->format('Y-m'), $n + 1);
+                        $billState = $this->int(0, 100) < 5 ? 'draft' : 'posted';
+                        $dueDate = $billDate->addDays($this->pick([15, 30, 45, 60, 90]));
+                        $billTotal = $untaxed->plus($taxTotal);
+
+                        // Company-currency equivalents, using the same rates the customer
+                        // invoices above use, so the whole dataset is internally consistent
+                        // and every entry balances to the cent.
+                        $billRate = BigDecimal::of(match ($currency) {
+                            $base => '1',
+                            'KWD' => $companyId === 2 ? '11.95' : '1',
+                            'AED' => $companyId === 1 ? '0.08368' : '1',
+                            'USD' => $companyId === 1 ? '0.30731' : '3.6725',
+                            'EUR' => $companyId === 1 ? '0.33389' : '3.9900',
+                            default => '1',
+                        });
+
+                        $toCompany = static fn (BigDecimal $v): BigDecimal => $v
+                            ->multipliedBy($billRate)
+                            ->toScale(6, RoundingMode::HalfUp);
+
+                        $untaxedCompany = $toCompany($untaxed);
+                        $taxCompany = $toCompany($taxTotal);
+                        $totalCompany = $untaxedCompany->plus($taxCompany);
+
+                        $moves[] = [
+                            'id' => $billMoveId,
+                            'name' => $billName,
+                            'company_id' => [$companyId, "Company {$companyId}"],
+                            'move_type' => 'in_invoice',
+                            'state' => $billState,
+                            'payment_state' => 'not_paid',
+                            'partner_id' => [$supplierId, 'Supplier'],
+                            'commercial_partner_id' => [$supplierId, 'Supplier'],
+                            'invoice_date' => $billDate->toDateString(),
+                            'date' => $billDate->toDateString(),
+                            'invoice_date_due' => $dueDate->toDateString(),
+                            'currency_id' => [$this->currencyId($currency), $currency],
+                            'amount_untaxed' => (string) $untaxed,
+                            'amount_tax' => (string) $taxTotal,
+                            'amount_total' => (string) $billTotal,
+                            'amount_residual' => (string) $billTotal,
+                            // Odoo signs vendor bills negative on the *_signed fields.
+                            'amount_untaxed_signed' => (string) $untaxedCompany->negated(),
+                            'amount_total_signed' => (string) $totalCompany->negated(),
+                            'amount_residual_signed' => (string) $totalCompany->negated(),
+                            'journal_id' => [$billJournal, 'Vendor Bills'],
+                            'invoice_origin' => $purchaseOrders[count($purchaseOrders) - 1]['name'],
+                            'ref' => 'SUP-'.$this->int(10000, 99999),
+                            'reversed_entry_id' => false,
+                            'invoice_user_id' => [950, 'Procurement'],
+                            'create_date' => $this->ts($billDate),
+                            'write_date' => $this->ts($billDate),
+                        ];
+
+                        $moveLines[] = $this->ledgerLine(
+                            $mlId++, $billMoveId, $billName, 'in_invoice', $billState, $companyId,
+                            $inventoryAcc, 'asset_current', 'asset', $billJournal, 'purchase', $supplierId,
+                            $billDate, null, 'Goods received',
+                            $untaxedCompany, BigDecimal::zero(), $untaxed, $currency, $base, false,
+                        );
+
+                        if ($taxCompany->isPositive()) {
+                            $moveLines[] = $this->ledgerLine(
+                                $mlId++, $billMoveId, $billName, 'in_invoice', $billState, $companyId,
+                                $taxAcc, 'liability_current', 'liability', $billJournal, 'purchase', $supplierId,
+                                $billDate, null, 'Input tax',
+                                $taxCompany, BigDecimal::zero(), $taxTotal, $currency, $base, false,
+                            );
+                        }
+
+                        $payableLineId = $mlId++;
+                        $moveLines[] = $this->ledgerLine(
+                            $payableLineId, $billMoveId, $billName, 'in_invoice', $billState, $companyId,
+                            $payAcc, 'liability_payable', 'liability', $billJournal, 'purchase', $supplierId,
+                            $billDate, $dueDate, 'Payable to supplier',
+                            BigDecimal::zero(), $totalCompany, $billTotal->negated(), $currency, $base, false,
+                        );
+
+                        // Settle a share of the bills, some in full and some in part, so the
+                        // payables ageing has a genuine spread rather than one bucket.
+                        $settlement = $this->int(0, 100);
+
+                        if ($billState === 'posted' && $settlement < 70) {
+                            $portion = $settlement < 48
+                                ? $totalCompany
+                                : $totalCompany->multipliedBy('0.5')->toScale(6, RoundingMode::HalfUp);
+                            $payDate = $billDate->addDays($this->int(5, 120));
+
+                            if ($payDate->lessThanOrEqualTo($end)) {
+                                $payMoveId = $moveId++;
+                                $payName = sprintf('BNK/%s/P%04d', $payDate->format('Y-m'), $n + 1);
+
+                                $moves[] = [
+                                    'id' => $payMoveId,
+                                    'name' => $payName,
+                                    'company_id' => [$companyId, "Company {$companyId}"],
+                                    'move_type' => 'entry',
+                                    'state' => 'posted',
+                                    'payment_state' => false,
+                                    'partner_id' => [$supplierId, 'Supplier'],
+                                    'commercial_partner_id' => [$supplierId, 'Supplier'],
+                                    'invoice_date' => false,
+                                    'date' => $payDate->toDateString(),
+                                    'invoice_date_due' => false,
+                                    'currency_id' => [$this->currencyId($base), $base],
+                                    'amount_untaxed' => '0',
+                                    'amount_tax' => '0',
+                                    'amount_total' => (string) $portion,
+                                    'amount_residual' => '0',
+                                    'amount_untaxed_signed' => '0',
+                                    'amount_total_signed' => (string) $portion,
+                                    'amount_residual_signed' => '0',
+                                    'journal_id' => [$bankJournal, 'Bank'],
+                                    'invoice_origin' => false,
+                                    'ref' => 'Payment '.$billName,
+                                    'reversed_entry_id' => false,
+                                    'invoice_user_id' => false,
+                                    'create_date' => $this->ts($payDate),
+                                    'write_date' => $this->ts($payDate),
+                                ];
+
+                                $moveLines[] = $this->ledgerLine(
+                                    $mlId++, $payMoveId, $payName, 'entry', 'posted', $companyId,
+                                    $payAcc, 'liability_payable', 'liability', $bankJournal, 'bank', $supplierId,
+                                    $payDate, null, 'Supplier payment',
+                                    $portion, BigDecimal::zero(), null, $base, $base, false,
+                                );
+                                $moveLines[] = $this->ledgerLine(
+                                    $mlId++, $payMoveId, $payName, 'entry', 'posted', $companyId,
+                                    $bankAcc, 'asset_cash', 'asset', $bankJournal, 'bank', $supplierId,
+                                    $payDate, null, 'Supplier payment',
+                                    BigDecimal::zero(), $portion, null, $base, $base, false,
+                                );
+                            }
+                        }
+                    }
                 }
 
                 $poId++;

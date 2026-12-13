@@ -1,24 +1,80 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Providers;
 
+use Carbon\CarbonImmutable;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Date;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Validation\Rules\Password;
 
 class AppServiceProvider extends ServiceProvider
 {
-    /**
-     * Register any application services.
-     */
     public function register(): void
     {
         //
     }
 
-    /**
-     * Bootstrap any application services.
-     */
     public function boot(): void
     {
-        //
+        // Immutable dates everywhere: a ->startOfMonth() that quietly mutates the variable
+        // it was called on is a reporting bug waiting to happen.
+        Date::use(CarbonImmutable::class);
+
+        // Fail loudly in development on a lazy-loaded relation or a missing attribute,
+        // rather than shipping an N+1 query or a silently null figure.
+        Model::preventLazyLoading(! $this->app->isProduction());
+        Model::preventAccessingMissingAttributes(! $this->app->isProduction());
+        Model::preventSilentlyDiscardingAttributes(! $this->app->isProduction());
+
+        Model::unguard(false);
+
+        // A financial query that takes seconds is a problem to see, not to tolerate.
+        if (! $this->app->isProduction()) {
+            DB::whenQueryingForLongerThan(3000, function (): void {
+                logger()->channel('single')->warning('Slow query batch exceeded 3s.');
+            });
+        }
+
+        Password::defaults(fn () => Password::min(14)->letters()->mixedCase()->numbers()->symbols());
+
+        $this->configureRateLimiting();
+    }
+
+    /**
+     * Rate limits.
+     *
+     * Sign-in is limited per email AND per IP: per-email alone lets one host work through a
+     * list of addresses, per-IP alone lets a botnet work through one address.
+     */
+    private function configureRateLimiting(): void
+    {
+        RateLimiter::for('login', fn (Request $request) => [
+            Limit::perMinute(5)->by('email:'.mb_strtolower((string) $request->input('email'))),
+            Limit::perMinute(20)->by('ip:'.$request->ip()),
+        ]);
+
+        RateLimiter::for('two-factor', fn (Request $request) => [
+            Limit::perMinute(10)->by('challenge:'.substr((string) $request->input('challenge_token'), 0, 16)),
+            Limit::perMinute(30)->by('ip:'.$request->ip()),
+        ]);
+
+        RateLimiter::for('api', fn (Request $request) => $request->user()
+            ? Limit::perMinute(300)->by('user:'.$request->user()->getAuthIdentifier())
+            : Limit::perMinute(30)->by('ip:'.$request->ip()));
+
+        // Exports launch a browser or build a workbook; they are deliberately scarce.
+        RateLimiter::for('exports', fn (Request $request) => Limit::perMinute(6)
+            ->by('user:'.($request->user()?->getAuthIdentifier() ?? $request->ip())));
+
+        // A manual sync hits the owner's Odoo instance, which has its own rate budget.
+        RateLimiter::for('sync', fn (Request $request) => Limit::perMinute(4)
+            ->by('user:'.($request->user()?->getAuthIdentifier() ?? $request->ip())));
     }
 }

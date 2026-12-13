@@ -1,0 +1,97 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers\Api\V1\Auth;
+
+use App\Http\Controllers\Controller;
+use App\Models\DeviceToken;
+use App\Models\User;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+
+/**
+ * Push notification device registration.
+ *
+ * The FCM token is looked up by its SHA-256 hash, so re-registering the same device
+ * updates one row rather than accumulating duplicates. Tokens are never returned by the
+ * API: the list shows the device, not the credential that addresses it.
+ */
+class DeviceController extends Controller
+{
+    public function store(Request $request): JsonResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+
+        $data = $request->validate([
+            'token' => ['required', 'string', 'min:32', 'max:512'],
+            'platform' => ['required', 'in:ios,android,web'],
+            'app_version' => ['nullable', 'string', 'max:32'],
+            'os_version' => ['nullable', 'string', 'max:32'],
+            'device_name' => ['nullable', 'string', 'max:120'],
+            'device_model' => ['nullable', 'string', 'max:120'],
+        ]);
+
+        $hash = hash('sha256', $data['token']);
+
+        $device = DeviceToken::updateOrCreate(
+            ['token_hash' => $hash],
+            [
+                'user_id' => $user->id,
+                'token' => $data['token'],
+                'platform' => $data['platform'],
+                'app_version' => $data['app_version'] ?? null,
+                'os_version' => $data['os_version'] ?? null,
+                'device_name' => $data['device_name'] ?? null,
+                'device_model' => $data['device_model'] ?? null,
+                'last_seen_at' => now(),
+                'revoked_at' => null,
+            ],
+        );
+
+        return response()->json([
+            'id' => $device->id,
+            'message' => 'Device registered for notifications.',
+        ], $device->wasRecentlyCreated ? 201 : 200);
+    }
+
+    public function index(Request $request): JsonResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+
+        return response()->json([
+            'data' => $user->deviceTokens()
+                ->whereNull('revoked_at')
+                ->latest('last_seen_at')
+                ->get()
+                ->map(fn (DeviceToken $d) => [
+                    'id' => $d->id,
+                    'platform' => $d->platform,
+                    'device_name' => $d->device_name,
+                    'device_model' => $d->device_model,
+                    'app_version' => $d->app_version,
+                    'os_version' => $d->os_version,
+                    'last_seen_at' => $d->last_seen_at?->toIso8601String(),
+                ])
+                ->values(),
+        ]);
+    }
+
+    public function destroy(Request $request, int $device): JsonResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+
+        $token = $user->deviceTokens()->whereKey($device)->first();
+
+        if ($token === null) {
+            return response()->json(['message' => 'That device is not registered.'], 404);
+        }
+
+        $token->forceFill(['revoked_at' => now()])->save();
+
+        return response()->json(['message' => 'Device removed. It will no longer receive notifications.']);
+    }
+}

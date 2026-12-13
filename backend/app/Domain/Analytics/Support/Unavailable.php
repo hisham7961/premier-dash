@@ -1,0 +1,121 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Analytics\Support;
+
+/**
+ * Why a figure could not be produced.
+ *
+ * Every reason here is a real condition the platform can hit against a real Odoo database.
+ * A metric that cannot be computed says which of these applies; it never returns zero, and
+ * it never quietly approximates.
+ */
+final class Unavailable
+{
+    /** No exchange rate on or before the date, so amounts in another currency cannot be added. */
+    public const MISSING_EXCHANGE_RATE = 'missing_exchange_rate';
+
+    /** The Odoo model or field this figure needs is not present on this database. */
+    public const DATA_NOT_AVAILABLE = 'data_not_available';
+
+    /** No cost basis exists, so margin cannot be derived. */
+    public const NO_COST_BASIS = 'no_cost_basis';
+
+    /** The denominator is zero: an average with nothing to average. */
+    public const NO_ORDERS = 'no_orders';
+
+    /** Growth against a zero baseline where this period also has nothing. */
+    public const NO_ACTIVITY = 'no_activity';
+
+    /** Growth against a zero baseline where this period does have activity: "New", not infinity. */
+    public const NEW_ACTIVITY = 'new_activity';
+
+    /** Stock valuation is not recorded in this database. */
+    public const VALUATION_NOT_AVAILABLE = 'valuation_not_available';
+
+    /** The chart of accounts does not classify the accounts this figure needs. */
+    public const ACCOUNTS_NOT_CLASSIFIED = 'accounts_not_classified';
+
+    /** No company is in scope — the user has no access, or the filter excluded everything. */
+    public const NO_COMPANY_IN_SCOPE = 'no_company_in_scope';
+
+    /** The signed-in user may not see this figure. */
+    public const NOT_PERMITTED = 'not_permitted';
+
+    /** Synchronisation has never completed for the records this figure reads. */
+    public const NEVER_SYNCED = 'never_synced';
+
+    /** No target has been set for the period. */
+    public const NO_TARGET_SET = 'no_target_set';
+
+    /**
+     * Wording shown to the owner. Deliberately plain: it says what is missing and, where
+     * there is one, what would fix it.
+     *
+     * @return array{en: string, ar: string}
+     */
+    public static function describe(string $reason, ?string $detail = null): array
+    {
+        $base = match ($reason) {
+            self::MISSING_EXCHANGE_RATE => [
+                'en' => 'No exchange rate is recorded for part of this period, so these amounts cannot be combined.',
+                'ar' => 'لا يوجد سعر صرف مسجل لجزء من هذه الفترة، لذلك لا يمكن جمع هذه المبالغ.',
+            ],
+            self::DATA_NOT_AVAILABLE => [
+                'en' => 'This figure needs data that is not available in your Odoo database.',
+                'ar' => 'يحتاج هذا الرقم إلى بيانات غير متوفرة في قاعدة بيانات أودو لديك.',
+            ],
+            self::NO_COST_BASIS => [
+                'en' => 'No product cost is recorded, so profit cannot be calculated.',
+                'ar' => 'لا توجد تكلفة مسجلة للمنتجات، لذلك لا يمكن احتساب الربح.',
+            ],
+            self::NO_ORDERS => [
+                'en' => 'There were no orders in this period.',
+                'ar' => 'لا توجد طلبات في هذه الفترة.',
+            ],
+            self::NO_ACTIVITY => [
+                'en' => 'No activity in either period.',
+                'ar' => 'لا يوجد نشاط في أي من الفترتين.',
+            ],
+            self::NEW_ACTIVITY => [
+                'en' => 'New — there was nothing in the comparison period.',
+                'ar' => 'جديد — لم يكن هناك نشاط في فترة المقارنة.',
+            ],
+            self::VALUATION_NOT_AVAILABLE => [
+                'en' => 'Stock valuation is not recorded in your Odoo database.',
+                'ar' => 'تقييم المخزون غير مسجل في قاعدة بيانات أودو لديك.',
+            ],
+            self::ACCOUNTS_NOT_CLASSIFIED => [
+                'en' => 'Your chart of accounts does not classify the accounts this figure needs.',
+                'ar' => 'شجرة الحسابات لديك لا تصنّف الحسابات التي يحتاجها هذا الرقم.',
+            ],
+            self::NO_COMPANY_IN_SCOPE => [
+                'en' => 'No company is selected.',
+                'ar' => 'لم يتم اختيار أي شركة.',
+            ],
+            self::NOT_PERMITTED => [
+                'en' => 'You do not have permission to see this figure.',
+                'ar' => 'ليس لديك صلاحية لعرض هذا الرقم.',
+            ],
+            self::NEVER_SYNCED => [
+                'en' => 'This data has not been synchronised from Odoo yet.',
+                'ar' => 'لم تتم مزامنة هذه البيانات من أودو بعد.',
+            ],
+            self::NO_TARGET_SET => [
+                'en' => 'No target has been set for this period.',
+                'ar' => 'لم يتم تحديد هدف لهذه الفترة.',
+            ],
+            default => [
+                'en' => 'This figure is not available.',
+                'ar' => 'هذا الرقم غير متوفر.',
+            ],
+        };
+
+        if ($detail !== null && $detail !== '') {
+            $base['en'] .= ' '.$detail;
+        }
+
+        return $base;
+    }
+}

@@ -1,0 +1,484 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Analytics\Kpi;
+
+use App\Domain\Access\Permissions;
+use App\Domain\Analytics\Support\Metric;
+use App\Domain\Analytics\Support\Unavailable;
+use App\Domain\Money\Money;
+use App\Models\AccountingEntryLine;
+use App\Models\Invoice;
+use App\Models\Scopes\CompanyScope;
+use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Builder;
+
+/**
+ * The accounting view: revenue, cost, profit, cash and what is owed.
+ *
+ * Two source tables, never mixed:
+ *   - `invoices`               document-level totals, for revenue by document date.
+ *   - `accounting_entry_lines` the general ledger, for everything else.
+ *
+ * `invoice_items` (product lines) is NOT a ledger and is never summed alongside it — the
+ * same sale appears in both, and adding them would double-count.
+ *
+ * All ledger amounts are in the company's own currency, which is why conversion keys on
+ * `company_currency_code` rather than the line's transaction currency.
+ */
+class FinanceMetrics
+{
+    public function __construct(private readonly MoneyAggregator $aggregator) {}
+
+    /**
+     * Net invoiced sales: customer invoices less credit notes, excluding tax.
+     *
+     * `amount_untaxed_signed` already carries Odoo's sign convention, so credit notes are
+     * negative and a plain sum is the net figure. Receipts (out_receipt) are excluded —
+     * whether they represent revenue depends on how the company configures them.
+     */
+    public function netInvoicedSales(MetricContext $context): Metric
+    {
+        if (($guard = $this->guard($context, Permissions::FINANCE_VIEW)) !== null) {
+            return $guard;
+        }
+
+        return $this->aggregator->sum(
+            $this->invoiceQuery($context, ['out_invoice', 'out_refund']),
+            $context->includeTax ? 'amount_total_signed' : 'amount_untaxed_signed',
+            'company_currency_code',
+            'invoice_date',
+            $context->reportingCurrency,
+        );
+    }
+
+    /** Credit notes on their own, as a positive figure, so the gross-up is visible. */
+    public function creditNotes(MetricContext $context): Metric
+    {
+        if (($guard = $this->guard($context, Permissions::FINANCE_VIEW)) !== null) {
+            return $guard;
+        }
+
+        return $this->aggregator->sum(
+            $this->invoiceQuery($context, ['out_refund']),
+            'ABS(amount_untaxed_signed)',
+            'company_currency_code',
+            'invoice_date',
+            $context->reportingCurrency,
+        );
+    }
+
+    /**
+     * Revenue recognised in the ledger: credits less debits on income accounts.
+     *
+     * This is the figure that ties to the trial balance. It can differ from net invoiced
+     * sales when revenue is posted by something other than a customer invoice, which is
+     * exactly why both are reported.
+     */
+    public function ledgerRevenue(MetricContext $context): Metric
+    {
+        if (($guard = $this->guard($context, Permissions::FINANCE_VIEW)) !== null) {
+            return $guard;
+        }
+
+        return $this->aggregator->sum(
+            $this->ledgerQuery($context)->income(),
+            'credit - debit',
+            'company_currency_code',
+            'date',
+            $context->reportingCurrency,
+        );
+    }
+
+    /**
+     * Cost of goods sold.
+     *
+     * Preferred basis is the ledger itself: in anglo-saxon accounting Odoo posts a COGS
+     * entry against the stock interim account when goods leave. That is a recorded fact, not
+     * an estimate.
+     *
+     * Where no COGS account is posted to, the figure is unavailable with reason
+     * no_cost_basis. A quantity × today's standard cost approximation is offered separately
+     * by estimatedCostOfSales(), and only ever as `estimated`.
+     */
+    public function costOfSales(MetricContext $context): Metric
+    {
+        if (($guard = $this->guard($context, Permissions::FINANCE_VIEW_PROFIT)) !== null) {
+            return $guard;
+        }
+
+        $query = $this->ledgerQuery($context)->cogs();
+
+        if ((clone $query)->doesntExist()) {
+            return Metric::unavailable(
+                Unavailable::NO_COST_BASIS,
+                'No cost-of-revenue entries were posted in this period.',
+            );
+        }
+
+        return $this->aggregator->sum(
+            $query,
+            'debit - credit',
+            'company_currency_code',
+            'date',
+            $context->reportingCurrency,
+        );
+    }
+
+    /**
+     * Gross profit = ledger revenue − cost of sales.
+     *
+     * Both sides must be available. A gross profit built from revenue alone, with cost
+     * treated as zero, would read as a 100% margin.
+     */
+    public function grossProfit(MetricContext $context): Metric
+    {
+        if (($guard = $this->guard($context, Permissions::FINANCE_VIEW_PROFIT)) !== null) {
+            return $guard;
+        }
+
+        $revenue = $this->ledgerRevenue($context);
+
+        if (! $revenue->isAvailable()) {
+            return $revenue;
+        }
+
+        $cost = $this->costOfSales($context);
+
+        if (! $cost->isAvailable()) {
+            return $cost;
+        }
+
+        $revenueMoney = $revenue->money();
+        $costMoney = $cost->money();
+
+        if ($revenueMoney === null || $costMoney === null) {
+            return Metric::unavailable(Unavailable::DATA_NOT_AVAILABLE);
+        }
+
+        return Metric::ok($revenueMoney->minus($costMoney), [
+            'revenue' => $revenueMoney->toResponseString(),
+            'cost_of_sales' => $costMoney->toResponseString(),
+        ]);
+    }
+
+    /**
+     * Gross margin as a percentage, to two decimal places.
+     *
+     * With zero revenue there is no margin to express — not 0%, which would suggest the
+     * business sold at cost.
+     */
+    public function grossMarginPercent(MetricContext $context): Metric
+    {
+        $gross = $this->grossProfit($context);
+
+        if (! $gross->isAvailable()) {
+            return $gross;
+        }
+
+        $revenue = $this->ledgerRevenue($context);
+        $revenueMoney = $revenue->money();
+        $grossMoney = $gross->money();
+
+        if ($revenueMoney === null || $grossMoney === null || $revenueMoney->isZero()) {
+            return Metric::unavailable(Unavailable::NO_ACTIVITY, 'No revenue in this period.');
+        }
+
+        $percent = $grossMoney->amount
+            ->dividedBy($revenueMoney->amount, 6, \Brick\Math\RoundingMode::HalfUp)
+            ->multipliedBy(100)
+            ->toScale(2, \Brick\Math\RoundingMode::HalfUp);
+
+        return Metric::ok($percent, ['unit' => 'percent']);
+    }
+
+    /**
+     * Operating expenses: expense accounts other than cost of revenue.
+     *
+     * COGS is excluded here so that revenue − COGS − expenses is a clean chain and no amount
+     * is subtracted twice.
+     */
+    public function operatingExpenses(MetricContext $context): Metric
+    {
+        if (($guard = $this->guard($context, Permissions::FINANCE_VIEW_EXPENSES)) !== null) {
+            return $guard;
+        }
+
+        return $this->aggregator->sum(
+            $this->ledgerQuery($context)
+                ->expense()
+                ->whereNotIn('account_type', AccountingEntryLine::COGS_TYPES),
+            'debit - credit',
+            'company_currency_code',
+            'date',
+            $context->reportingCurrency,
+        );
+    }
+
+    /** Net profit = ledger revenue − cost of sales − operating expenses. */
+    public function netProfit(MetricContext $context): Metric
+    {
+        if (($guard = $this->guard($context, Permissions::FINANCE_VIEW_PROFIT)) !== null) {
+            return $guard;
+        }
+
+        $gross = $this->grossProfit($context);
+
+        if (! $gross->isAvailable()) {
+            return $gross;
+        }
+
+        $expenses = $this->operatingExpenses($context);
+
+        if (! $expenses->isAvailable()) {
+            return $expenses;
+        }
+
+        $grossMoney = $gross->money();
+        $expenseMoney = $expenses->money();
+
+        if ($grossMoney === null || $expenseMoney === null) {
+            return Metric::unavailable(Unavailable::DATA_NOT_AVAILABLE);
+        }
+
+        return Metric::ok($grossMoney->minus($expenseMoney), [
+            'gross_profit' => $grossMoney->toResponseString(),
+            'operating_expenses' => $expenseMoney->toResponseString(),
+        ]);
+    }
+
+    /**
+     * Cash collected from customers in the period.
+     *
+     * Read from the ledger's liquidity lines rather than from `payments`, so a receipt
+     * entered directly in a bank journal counts too, and a payment that was never posted
+     * does not.
+     */
+    public function collections(MetricContext $context): Metric
+    {
+        if (($guard = $this->guard($context, Permissions::FINANCE_VIEW)) !== null) {
+            return $guard;
+        }
+
+        return $this->aggregator->sum(
+            $this->ledgerQuery($context)->liquidity()->where('debit', '>', 0),
+            'debit',
+            'company_currency_code',
+            'date',
+            $context->reportingCurrency,
+        );
+    }
+
+    /**
+     * What customers owed as at a date.
+     *
+     * The sum of the receivable account's balance up to that date. Payments post their own
+     * credit lines to the same account, so the balance nets to the outstanding amount
+     * without needing reconciliation data at all — reconciliation only matters for ageing,
+     * which needs to know WHICH invoice a payment settled.
+     */
+    public function receivablesAsOf(MetricContext $context, ?CarbonImmutable $asOf = null): Metric
+    {
+        if (($guard = $this->guard($context, Permissions::FINANCE_VIEW_RECEIVABLES)) !== null) {
+            return $guard;
+        }
+
+        $asOf ??= $context->range->end;
+
+        return $this->aggregator->sum(
+            $this->ledgerAsOfQuery($context, $asOf)->receivable(),
+            'debit - credit',
+            'company_currency_code',
+            'date',
+            $context->reportingCurrency,
+        );
+    }
+
+    /** What the companies owed suppliers as at a date, as a positive figure. */
+    public function payablesAsOf(MetricContext $context, ?CarbonImmutable $asOf = null): Metric
+    {
+        if (($guard = $this->guard($context, Permissions::FINANCE_VIEW_PAYABLES)) !== null) {
+            return $guard;
+        }
+
+        $asOf ??= $context->range->end;
+
+        return $this->aggregator->sum(
+            $this->ledgerAsOfQuery($context, $asOf)->payable(),
+            'credit - debit',
+            'company_currency_code',
+            'date',
+            $context->reportingCurrency,
+        );
+    }
+
+    /**
+     * Bank and cash balances as recorded in Odoo.
+     *
+     * Labelled that way deliberately throughout the interface: this is the ledger balance,
+     * not a bank statement balance, and the two differ whenever something is unreconciled.
+     */
+    public function cashPosition(MetricContext $context, ?CarbonImmutable $asOf = null): Metric
+    {
+        if (($guard = $this->guard($context, Permissions::FINANCE_VIEW_BANK_BALANCES)) !== null) {
+            return $guard;
+        }
+
+        $asOf ??= $context->range->end;
+
+        return $this->aggregator->sum(
+            $this->ledgerAsOfQuery($context, $asOf)->liquidity(),
+            'debit - credit',
+            'company_currency_code',
+            'date',
+            $context->reportingCurrency,
+        );
+    }
+
+    /**
+     * Receivables split by how overdue they are.
+     *
+     * Buckets are driven by `date_maturity` (the due date), falling back to the line's own
+     * date where no due date is recorded. Each bucket is converted independently, so one
+     * missing rate makes that bucket unavailable rather than silently shrinking the total.
+     *
+     * The returned `total` is the sum of the buckets AS DISPLAYED — each rounded to the
+     * reporting currency's precision and then added. Rounding the full-precision sum
+     * instead can leave the printed buckets failing to add up to the printed total by a
+     * thousandth, which in a financial table reads as an error. The dashboard's headline
+     * receivables figure comes from receivablesAsOf() and is rounded once from full
+     * precision; the two can therefore differ in the last digit, which is the honest
+     * consequence of rounding and not a discrepancy in the data.
+     *
+     * @return array<string, Metric>  the five buckets plus 'total'
+     */
+    public function receivablesAgeing(MetricContext $context, ?CarbonImmutable $asOf = null): array
+    {
+        if (($guard = $this->guard($context, Permissions::FINANCE_VIEW_RECEIVABLES)) !== null) {
+            return ['current' => $guard];
+        }
+
+        $asOf ??= $context->range->end;
+
+        $buckets = [
+            'current' => [null, 0],
+            'overdue_1_30' => [1, 30],
+            'overdue_31_60' => [31, 60],
+            'overdue_61_90' => [61, 90],
+            'overdue_90_plus' => [91, null],
+        ];
+
+        $result = [];
+
+        foreach ($buckets as $key => [$from, $to]) {
+            $query = $this->ledgerAsOfQuery($context, $asOf)->receivable();
+
+            // Days overdue as at the as-of date, from the due date where there is one.
+            $ageExpression = "({$this->quoteDate($asOf)}::date - COALESCE(date_maturity, date))";
+
+            if ($from === null) {
+                $query->whereRaw("{$ageExpression} <= ?", [$to]);
+            } elseif ($to === null) {
+                $query->whereRaw("{$ageExpression} >= ?", [$from]);
+            } else {
+                $query->whereRaw("{$ageExpression} BETWEEN ? AND ?", [$from, $to]);
+            }
+
+            $result[$key] = $this->aggregator->sum(
+                $query,
+                'debit - credit',
+                'company_currency_code',
+                'date',
+                $context->reportingCurrency,
+            );
+        }
+
+        $total = Money::zero($context->reportingCurrency);
+        $incomplete = false;
+
+        foreach ($result as $metric) {
+            $money = $metric->money();
+
+            if (! $metric->isAvailable() || $money === null) {
+                $incomplete = true;
+
+                continue;
+            }
+
+            $total = $total->plus($money->rounded());
+        }
+
+        $result['total'] = $incomplete
+            ? Metric::unavailable(
+                Unavailable::MISSING_EXCHANGE_RATE,
+                'One or more ageing buckets could not be converted, so the total would be understated.',
+            )
+            : Metric::ok($total, ['basis' => 'sum_of_displayed_buckets']);
+
+        return $result;
+    }
+
+    /**
+     * Posted customer documents dated inside the range.
+     *
+     * `invoice_date` is the document date. Odoo allows a null invoice_date on a draft, but
+     * a posted document always has one, and drafts are excluded here anyway.
+     *
+     * @param  list<string>  $moveTypes
+     * @return Builder<Invoice>
+     */
+    private function invoiceQuery(MetricContext $context, array $moveTypes): Builder
+    {
+        return Invoice::query()
+            ->withoutGlobalScope(CompanyScope::class)
+            ->whereIn('company_id', $context->companyIds)
+            ->where('state', 'posted')
+            ->whereIn('move_type', $moveTypes)
+            ->whereNotNull('invoice_date')
+            ->whereBetween('invoice_date', [$context->range->startDate(), $context->range->endDate()]);
+    }
+
+    /** @return Builder<AccountingEntryLine> */
+    private function ledgerQuery(MetricContext $context): Builder
+    {
+        return AccountingEntryLine::query()
+            ->withoutGlobalScope(CompanyScope::class)
+            ->whereIn('company_id', $context->companyIds)
+            ->posted()
+            ->whereBetween('date', [$context->range->startDate(), $context->range->endDate()]);
+    }
+
+    /**
+     * Everything posted on or before a date — a balance, not a movement.
+     *
+     * @return Builder<AccountingEntryLine>
+     */
+    private function ledgerAsOfQuery(MetricContext $context, CarbonImmutable $asOf): Builder
+    {
+        return AccountingEntryLine::query()
+            ->withoutGlobalScope(CompanyScope::class)
+            ->whereIn('company_id', $context->companyIds)
+            ->posted()
+            ->where('date', '<=', $asOf->toDateString());
+    }
+
+    /** A date literal for use inside a raw expression. Never from user input. */
+    private function quoteDate(CarbonImmutable $date): string
+    {
+        return "'".$date->toDateString()."'";
+    }
+
+    private function guard(MetricContext $context, string $permission): ?Metric
+    {
+        if (! $context->hasCompanies()) {
+            return Metric::unavailable(Unavailable::NO_COMPANY_IN_SCOPE);
+        }
+
+        if (! $context->can($permission)) {
+            return Metric::unavailable(Unavailable::NOT_PERMITTED);
+        }
+
+        return null;
+    }
+}
