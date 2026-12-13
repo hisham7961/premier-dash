@@ -220,6 +220,49 @@ final class FinancialAccuracyTest extends TestCase
     }
 
     #[Test]
+    public function moving_our_own_money_between_our_own_accounts_is_not_a_collection(): void
+    {
+        $date = CarbonImmutable::parse('2026-06-20');
+
+        // A customer receipt: cash in, against the receivable it settles.
+        $this->entryWithLines('posted', $date, [
+            ['bank', 'asset_cash', '1000', '0', 'bank'],
+            ['asset', 'asset_receivable', '0', '1000', 'bank'],
+        ]);
+
+        // A bank-to-cash transfer: both sides liquidity, no counterparty, nothing earned.
+        // Summing every liquidity debit counted this as 5,000 collected — and would count it
+        // again on the way back. The demo generator calls it "the classic double-count trap"
+        // in a comment right above where it writes one.
+        $this->entryWithLines('posted', $date, [
+            ['cash', 'asset_cash', '5000', '0', 'cash'],
+            ['bank', 'asset_cash', '0', '5000', 'bank'],
+        ]);
+
+        $collections = $this->finance->collections($this->context);
+
+        self::assertSame('ok', $collections->state);
+        self::assertSame('1000.000', $collections->money()->toResponseString());
+    }
+
+    #[Test]
+    public function a_transfer_does_not_change_the_cash_position_either(): void
+    {
+        $date = CarbonImmutable::parse('2026-06-20');
+
+        $before = $this->finance->cashPosition($this->context)->money()->toResponseString();
+
+        $this->entryWithLines('posted', $date, [
+            ['cash', 'asset_cash', '5000', '0', 'cash'],
+            ['bank', 'asset_cash', '0', '5000', 'bank'],
+        ]);
+
+        // The counterpart of the collections fix: cash position nets both sides, so it must
+        // keep counting the transfer's two lines rather than filtering one of them out.
+        self::assertSame($before, $this->finance->cashPosition($this->context)->money()->toResponseString());
+    }
+
+    #[Test]
     public function unposted_entries_are_not_counted(): void
     {
         // A draft journal entry is a proposal. Counting it as revenue would let anyone inflate

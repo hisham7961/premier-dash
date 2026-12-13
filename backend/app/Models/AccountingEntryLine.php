@@ -110,6 +110,32 @@ class AccountingEntryLine extends Model
             ->whereIn('account_type', self::LIQUIDITY_TYPES);
     }
 
+    /**
+     * Money that came from outside, rather than money moved between our own accounts.
+     *
+     * A customer receipt posts a liquidity debit against a receivable credit. An internal
+     * transfer — bank to cash, cash to bank — posts a liquidity debit against a liquidity
+     * credit and nothing else: no counterparty, no income, no expense. Summing every
+     * liquidity debit therefore counts a transfer as a collection, and the money is counted
+     * again when it is moved back. The demo generator's own comment calls this "the classic
+     * double-count trap", and the application fell into it.
+     *
+     * The test is structural rather than a flag, because a transfer need not be an
+     * `account.payment` at all: a bookkeeper can post one straight into a bank journal. A
+     * move every one of whose lines sits in a liquidity account has moved nothing in or out.
+     */
+    public function scopeFromOutside(Builder $query): Builder
+    {
+        return $query->whereExists(function ($sub): void {
+            $sub->selectRaw('1')
+                ->from('accounting_entry_lines as counterpart')
+                ->whereColumn('counterpart.move_odoo_id', 'accounting_entry_lines.move_odoo_id')
+                ->whereColumn('counterpart.odoo_connection_id', 'accounting_entry_lines.odoo_connection_id')
+                ->whereColumn('counterpart.company_id', 'accounting_entry_lines.company_id')
+                ->whereNotIn('counterpart.account_type', self::LIQUIDITY_TYPES);
+        });
+    }
+
     public function scopeCogs(Builder $query): Builder
     {
         return $query->whereIn('account_type', self::COGS_TYPES);

@@ -255,6 +255,10 @@ class FinanceMetrics
      * Read from the ledger's liquidity lines rather than from `payments`, so a receipt
      * entered directly in a bank journal counts too, and a payment that was never posted
      * does not.
+     *
+     * `fromOutside()` is what stops a bank-to-cash transfer being read as money collected.
+     * Without it this figure counted the owner moving their own money, and counted it again
+     * when it was moved back.
      */
     public function collections(MetricContext $context): Metric
     {
@@ -263,7 +267,7 @@ class FinanceMetrics
         }
 
         return $this->aggregator->sum(
-            $this->ledgerQuery($context)->liquidity()->where('debit', '>', 0),
+            $this->ledgerQuery($context)->liquidity()->fromOutside()->where('debit', '>', 0),
             'debit',
             'company_currency_code',
             'date',
