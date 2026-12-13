@@ -34,6 +34,31 @@ export const analytics = {
     definitions: () => api.get('/kpis/definitions'),
 };
 
+/*
+ * The Business Intelligence engine. One question goes in, one answer comes back, and the
+ * same code answers it wherever it is asked — the Statistics Centre, the Data Explorer and
+ * a saved analysis are three ways of composing the same request.
+ */
+export const intelligence = {
+    metrics: () => api.get('/analytics/metrics'),
+    dimensions: () => api.get('/analytics/dimensions'),
+    coverage: (params, signal) => api.get('/analytics/coverage', { params, signal }),
+    query: (payload, signal) => api.post('/analytics/query', payload, { signal }),
+
+    statistics: (params, signal) => api.get('/statistics', { params, signal }),
+    panel: (id, params, signal) => api.get(`/statistics/panels/${id}`, { params, signal }),
+    explore: (payload, signal) => api.post('/statistics/explore', payload, { signal }),
+};
+
+export const savedAnalyses = {
+    list: (params, signal) => api.get('/saved-analyses', { params, signal }),
+    show: (id) => api.get(`/saved-analyses/${id}`),
+    create: (payload) => api.post('/saved-analyses', payload),
+    update: (id, payload) => api.put(`/saved-analyses/${id}`, payload),
+    remove: (id) => api.delete(`/saved-analyses/${id}`),
+    run: (id, params, signal) => api.get(`/saved-analyses/${id}/run`, { params, signal }),
+};
+
 export const records = {
     orders: (params, signal) => api.get('/orders', { params, signal }),
     order: (id) => api.get(`/orders/${id}`),

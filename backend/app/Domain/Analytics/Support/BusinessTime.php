@@ -39,6 +39,41 @@ final class BusinessTime
         return $zone;
     }
 
+    /**
+     * The day the business week starts on, as a Carbon day-of-week number (0 = Sunday).
+     *
+     * Kuwait's working week begins on Saturday, so a weekly figure that starts on Monday
+     * splits the weekend across two buckets and makes every week look wrong. Configurable
+     * because the next company this is pointed at may not keep the same week.
+     */
+    public static function weekStartsOn(): int
+    {
+        $days = ['sunday' => 0, 'monday' => 1, 'tuesday' => 2, 'wednesday' => 3, 'thursday' => 4, 'friday' => 5, 'saturday' => 6];
+        $configured = strtolower(trim((string) config('premier.week_starts_on', 'saturday')));
+
+        if (! isset($days[$configured])) {
+            throw new \InvalidArgumentException("'{$configured}' is not a day of the week.");
+        }
+
+        return $days[$configured];
+    }
+
+    /**
+     * How many days to shift a timestamp so PostgreSQL's Monday-only `date_trunc('week', …)`
+     * floors to the business week instead.
+     *
+     * `date_trunc` has no week-start option, so the timestamp is pushed forward to the
+     * nearest Monday-aligned week, truncated, and pushed back. A Monday business week needs
+     * no shift at all. The result is a small whole number computed here, never user input.
+     */
+    public static function weekShiftDays(): int
+    {
+        // Carbon 0=Sunday … 6=Saturday; ISO 1=Monday … 7=Sunday.
+        $iso = self::weekStartsOn() === 0 ? 7 : self::weekStartsOn();
+
+        return (7 - ($iso - 1)) % 7;
+    }
+
     /** The column's instant as a wall-clock timestamp in the business timezone. */
     public static function local(string $column): string
     {

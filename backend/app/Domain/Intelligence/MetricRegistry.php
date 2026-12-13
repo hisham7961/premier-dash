@@ -145,6 +145,7 @@ final class MetricRegistry
                 $metric->value,
                 "Computed over the {$with} of {$total} lines ({$percent}%) that carry a cost recorded at the time of sale. The remaining {$without} are excluded rather than treated as costless.",
                 [...$metric->meta, 'lines_with_cost' => $with, 'lines_without_cost' => $without, 'cost_coverage_percent' => $percent],
+                "محسوب على {$with} من {$total} بنداً ({$percent}%) تحمل تكلفة مسجّلة وقت البيع. البنود الـ{$without} الباقية مستبعَدة ولم تُعامل على أنها بلا تكلفة.",
             );
         };
     }
@@ -172,6 +173,7 @@ final class MetricRegistry
                 $metric->value,
                 'Adds quantities recorded in '.$count.' different units of measure ('.implode(', ', $units).'). This mirror does not carry Odoo\'s unit conversion factors, so the total is a count of lines\' quantities, not a piece count.',
                 [...$metric->meta, 'units' => $units, 'mixed_units' => true],
+                'يجمع كميات مسجّلة بـ'.$count.' وحدات قياس مختلفة ('.implode('، ', $units).'). هذه النسخة لا تحمل معاملات التحويل بين الوحدات في أودو، فالمجموع حاصل جمع كميات البنود لا عدد القطع.',
             );
         };
     }

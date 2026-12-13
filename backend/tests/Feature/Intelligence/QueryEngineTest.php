@@ -6,6 +6,7 @@ namespace Tests\Feature\Intelligence;
 
 use App\Domain\Access\CompanyContext;
 use App\Domain\Analytics\Kpi\MetricContext;
+use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Intelligence\AnalyticsQuery;
@@ -22,6 +23,7 @@ use App\Models\SalesOrder;
 use App\Models\SalesOrderItem;
 use App\Models\User;
 use Brick\Math\BigDecimal;
+use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
@@ -284,6 +286,45 @@ final class QueryEngineTest extends TestCase
         self::assertSame('61.000', $byDay['2026-06-10']);
         self::assertSame('20.000', $byDay['2026-06-20']);
         self::assertSame('0.000', $byDay['2026-06-03'], 'A day with no orders earned zero, which is a true answer.');
+    }
+
+    #[Test]
+    public function a_weekly_series_carries_the_same_money_as_the_period_it_covers(): void
+    {
+        /*
+         * PostgreSQL's date_trunc('week', …) always floors to Monday and offers no choice.
+         * The business week starts on Saturday here, so the SQL has to be shifted to land on
+         * the same days as the axis PHP builds. When the two disagreed, every weekly bucket
+         * read zero while the total read correctly — a trading month drawn as a flat line.
+         */
+        $result = $this->ask(['revenue', 'order_count'], grain: Grain::WEEK, limit: 40);
+
+        $summed = BigDecimal::zero();
+        $orders = 0;
+
+        foreach ($result->rows as $row) {
+            $summed = $summed->plus(BigDecimal::of($this->money($row->metrics['revenue'])));
+            $orders += (int) $row->metrics['order_count']->value;
+        }
+
+        self::assertSame('167.000', (string) $summed->toScale(3), 'The weeks have to add up to the month.');
+        self::assertSame(3, $orders, 'And so do the orders.');
+    }
+
+    #[Test]
+    public function every_weekly_bucket_starts_on_the_business_week_start(): void
+    {
+        $result = $this->ask(['revenue'], grain: Grain::WEEK, limit: 40);
+
+        self::assertNotEmpty($result->rows);
+
+        foreach ($result->rows as $row) {
+            self::assertSame(
+                BusinessTime::weekStartsOn(),
+                CarbonImmutable::parse((string) $row->bucket)->dayOfWeek,
+                "The week labelled {$row->bucket} does not begin on the business week start.",
+            );
+        }
     }
 
     #[Test]

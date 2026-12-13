@@ -34,6 +34,8 @@ final class Metric implements JsonSerializable
         public readonly array $meta = [],
         /** How the value was arrived at, shown on estimated figures. */
         public readonly ?string $basis = null,
+        /** The same sentence in Arabic. Arabic is the product's default language, not a translation layer. */
+        public readonly ?string $basisAr = null,
     ) {}
 
     /** @param array<string, mixed> $meta */
@@ -49,9 +51,9 @@ final class Metric implements JsonSerializable
      *
      * @param  array<string, mixed>  $meta
      */
-    public static function estimated(Money|BigDecimal|int $value, string $basis, array $meta = []): self
+    public static function estimated(Money|BigDecimal|int $value, string $basis, array $meta = [], ?string $basisAr = null): self
     {
-        return new self(self::ESTIMATED, $value, basis: $basis, meta: $meta);
+        return new self(self::ESTIMATED, $value, basis: $basis, meta: $meta, basisAr: $basisAr);
     }
 
     /** @param array<string, mixed> $meta */
@@ -89,7 +91,7 @@ final class Metric implements JsonSerializable
     /** @param array<string, mixed> $meta */
     public function withMeta(array $meta): self
     {
-        return new self($this->state, $this->value, $this->reason, $this->detail, [...$this->meta, ...$meta], $this->basis);
+        return new self($this->state, $this->value, $this->reason, $this->detail, [...$this->meta, ...$meta], $this->basis, $this->basisAr);
     }
 
     /** @return array<string, mixed> */
@@ -118,6 +120,7 @@ final class Metric implements JsonSerializable
 
         if ($this->basis !== null) {
             $payload['basis'] = $this->basis;
+            $payload['basis_ar'] = $this->basisAr ?? $this->basis;
         }
 
         if ($this->meta !== []) {

@@ -57,6 +57,9 @@ node_modules/
 coverage/
 .phpactor.json
 
+# Redis writes its snapshot into whatever directory it was started from.
+dump.rdb
+
 # Backups are a complete copy of the financial database, encrypted or not.
 /infrastructure/backups/
 *.sql.gz.age

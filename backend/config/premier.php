@@ -14,6 +14,13 @@ return [
 
     'business_timezone' => env('APP_BUSINESS_TIMEZONE', 'Asia/Kuwait'),
 
+    /*
+    | The day the working week begins. Kuwait's starts on Saturday, so a weekly figure that
+    | began on Monday would split the weekend across two buckets. Used for every weekly
+    | aggregation, in PHP and in SQL alike, so the two cannot disagree.
+    */
+    'week_starts_on' => env('APP_WEEK_STARTS_ON', 'saturday'),
+
     'default_reporting_currency' => env('PREMIER_DEFAULT_REPORTING_CURRENCY', 'KWD'),
 
     /*

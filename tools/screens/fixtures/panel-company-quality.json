@@ -1,0 +1,435 @@
+{
+    "data": {
+        "rows": [
+            {
+                "metrics": {
+                    "average_order_value": {
+                        "state": "ok",
+                        "value": "15753.650",
+                        "currency": "KWD",
+                        "decimals": 3
+                    },
+                    "average_order_quantity": {
+                        "state": "ok",
+                        "value": "75.76"
+                    },
+                    "discount_rate": {
+                        "state": "ok",
+                        "value": "2.37"
+                    },
+                    "delivery_rate": {
+                        "state": "ok",
+                        "value": "92.39"
+                    }
+                }
+            }
+        ],
+        "totals": {
+            "average_order_value": {
+                "state": "ok",
+                "value": "15753.650",
+                "currency": "KWD",
+                "decimals": 3
+            },
+            "average_order_quantity": {
+                "state": "ok",
+                "value": "75.76"
+            },
+            "discount_rate": {
+                "state": "ok",
+                "value": "2.37"
+            },
+            "delivery_rate": {
+                "state": "ok",
+                "value": "92.39"
+            }
+        },
+        "metrics": [
+            "average_order_value",
+            "average_order_quantity",
+            "discount_rate",
+            "delivery_rate"
+        ],
+        "total_groups": 1,
+        "meta": {
+            "companies": [
+                1,
+                2
+            ],
+            "range": {
+                "preset": "last_30_days",
+                "start": "2026-11-15",
+                "end": "2026-12-14",
+                "days": 30,
+                "granularity": "day"
+            },
+            "currency": "KWD",
+            "currency_decimals": 3,
+            "tax": "excluding",
+            "grain": null,
+            "dimensions": [],
+            "sources": {
+                "sales_lines": {
+                    "en": "Lines of confirmed sales orders (state Sale or Done), excluding section and note rows, measured on the order date.",
+                    "ar": "بنود طلبات البيع المؤكدة (حالة «مؤكد» أو «منتهٍ»)، باستثناء صفوف الأقسام والملاحظات، ومقاسة على تاريخ الطلب."
+                }
+            },
+            "definitions": [
+                {
+                    "id": "average_order_value",
+                    "label": "Average order value",
+                    "label_ar": "متوسط قيمة الطلب",
+                    "description": "Net revenue divided by the number of distinct orders.",
+                    "description_ar": "صافي الإيراد مقسوماً على عدد الطلبات المتمايزة.",
+                    "group": "sales",
+                    "source": "sales_lines",
+                    "source_description": "Lines of confirmed sales orders (state Sale or Done), excluding section and note rows, measured on the order date.",
+                    "source_description_ar": "بنود طلبات البيع المؤكدة (حالة «مؤكد» أو «منتهٍ»)، باستثناء صفوف الأقسام والملاحظات، ومقاسة على تاريخ الطلب.",
+                    "value_type": "money",
+                    "aggregation": "ratio",
+                    "unit": null,
+                    "currency_behaviour": "converted_at_transaction_date",
+                    "tax_basis": "none",
+                    "responds_to_tax_switch": false,
+                    "date_basis": "order_date",
+                    "permission": "sales.view",
+                    "dimensions": [
+                        "company",
+                        "product",
+                        "brand",
+                        "category",
+                        "customer",
+                        "salesperson",
+                        "sales_team",
+                        "country",
+                        "city",
+                        "currency",
+                        "invoice_status",
+                        "delivery_status",
+                        "order_status"
+                    ],
+                    "sortable": true,
+                    "higher_is_better": true,
+                    "drilldown": null,
+                    "totals_by_sum": false
+                },
+                {
+                    "id": "average_order_quantity",
+                    "label": "Average quantity per order",
+                    "label_ar": "متوسط الكمية لكل طلب",
+                    "description": "Ordered quantity divided by the number of distinct orders.",
+                    "description_ar": "الكمية المطلوبة مقسومة على عدد الطلبات المتمايزة.",
+                    "group": "quantity",
+                    "source": "sales_lines",
+                    "source_description": "Lines of confirmed sales orders (state Sale or Done), excluding section and note rows, measured on the order date.",
+                    "source_description_ar": "بنود طلبات البيع المؤكدة (حالة «مؤكد» أو «منتهٍ»)، باستثناء صفوف الأقسام والملاحظات، ومقاسة على تاريخ الطلب.",
+                    "value_type": "decimal",
+                    "aggregation": "ratio",
+                    "unit": null,
+                    "currency_behaviour": "not_applicable",
+                    "tax_basis": "none",
+                    "responds_to_tax_switch": false,
+                    "date_basis": "order_date",
+                    "permission": "sales.view",
+                    "dimensions": [
+                        "company",
+                        "product",
+                        "brand",
+                        "category",
+                        "customer",
+                        "salesperson",
+                        "sales_team",
+                        "country",
+                        "city",
+                        "currency",
+                        "invoice_status",
+                        "delivery_status",
+                        "order_status"
+                    ],
+                    "sortable": true,
+                    "higher_is_better": true,
+                    "drilldown": null,
+                    "totals_by_sum": false
+                },
+                {
+                    "id": "discount_rate",
+                    "label": "Discount rate",
+                    "label_ar": "نسبة الخصم",
+                    "description": "Discounts as a percentage of list value before discount.",
+                    "description_ar": "الخصومات كنسبة من القيمة المعلنة قبل الخصم.",
+                    "group": "sales",
+                    "source": "sales_lines",
+                    "source_description": "Lines of confirmed sales orders (state Sale or Done), excluding section and note rows, measured on the order date.",
+                    "source_description_ar": "بنود طلبات البيع المؤكدة (حالة «مؤكد» أو «منتهٍ»)، باستثناء صفوف الأقسام والملاحظات، ومقاسة على تاريخ الطلب.",
+                    "value_type": "percent",
+                    "aggregation": "ratio",
+                    "unit": null,
+                    "currency_behaviour": "not_applicable",
+                    "tax_basis": "none",
+                    "responds_to_tax_switch": false,
+                    "date_basis": "order_date",
+                    "permission": "sales.view",
+                    "dimensions": [
+                        "company",
+                        "product",
+                        "brand",
+                        "category",
+                        "customer",
+                        "salesperson",
+                        "sales_team",
+                        "country",
+                        "city",
+                        "currency",
+                        "invoice_status",
+                        "delivery_status",
+                        "order_status"
+                    ],
+                    "sortable": true,
+                    "higher_is_better": false,
+                    "drilldown": null,
+                    "totals_by_sum": false
+                },
+                {
+                    "id": "delivery_rate",
+                    "label": "Delivered share of ordered",
+                    "label_ar": "نسبة المسلَّم من المطلوب",
+                    "description": "Delivered quantity as a percentage of ordered quantity.",
+                    "description_ar": "الكمية المسلَّمة كنسبة من الكمية المطلوبة.",
+                    "group": "quantity",
+                    "source": "sales_lines",
+                    "source_description": "Lines of confirmed sales orders (state Sale or Done), excluding section and note rows, measured on the order date.",
+                    "source_description_ar": "بنود طلبات البيع المؤكدة (حالة «مؤكد» أو «منتهٍ»)، باستثناء صفوف الأقسام والملاحظات، ومقاسة على تاريخ الطلب.",
+                    "value_type": "percent",
+                    "aggregation": "ratio",
+                    "unit": null,
+                    "currency_behaviour": "not_applicable",
+                    "tax_basis": "none",
+                    "responds_to_tax_switch": false,
+                    "date_basis": "order_date",
+                    "permission": "sales.view",
+                    "dimensions": [
+                        "company",
+                        "product",
+                        "brand",
+                        "category",
+                        "customer",
+                        "salesperson",
+                        "sales_team",
+                        "country",
+                        "city",
+                        "currency",
+                        "invoice_status",
+                        "delivery_status",
+                        "order_status"
+                    ],
+                    "sortable": true,
+                    "higher_is_better": true,
+                    "drilldown": null,
+                    "totals_by_sum": false
+                }
+            ]
+        }
+    },
+    "meta": {
+        "companies": [
+            1,
+            2
+        ],
+        "range": {
+            "preset": "last_30_days",
+            "start": "2026-11-15",
+            "end": "2026-12-14",
+            "days": 30,
+            "granularity": "day"
+        },
+        "currency": "KWD",
+        "currency_decimals": 3,
+        "tax": "excluding",
+        "grain": null,
+        "dimensions": [],
+        "sources": {
+            "sales_lines": {
+                "en": "Lines of confirmed sales orders (state Sale or Done), excluding section and note rows, measured on the order date.",
+                "ar": "بنود طلبات البيع المؤكدة (حالة «مؤكد» أو «منتهٍ»)، باستثناء صفوف الأقسام والملاحظات، ومقاسة على تاريخ الطلب."
+            }
+        },
+        "definitions": [
+            {
+                "id": "average_order_value",
+                "label": "Average order value",
+                "label_ar": "متوسط قيمة الطلب",
+                "description": "Net revenue divided by the number of distinct orders.",
+                "description_ar": "صافي الإيراد مقسوماً على عدد الطلبات المتمايزة.",
+                "group": "sales",
+                "source": "sales_lines",
+                "source_description": "Lines of confirmed sales orders (state Sale or Done), excluding section and note rows, measured on the order date.",
+                "source_description_ar": "بنود طلبات البيع المؤكدة (حالة «مؤكد» أو «منتهٍ»)، باستثناء صفوف الأقسام والملاحظات، ومقاسة على تاريخ الطلب.",
+                "value_type": "money",
+                "aggregation": "ratio",
+                "unit": null,
+                "currency_behaviour": "converted_at_transaction_date",
+                "tax_basis": "none",
+                "responds_to_tax_switch": false,
+                "date_basis": "order_date",
+                "permission": "sales.view",
+                "dimensions": [
+                    "company",
+                    "product",
+                    "brand",
+                    "category",
+                    "customer",
+                    "salesperson",
+                    "sales_team",
+                    "country",
+                    "city",
+                    "currency",
+                    "invoice_status",
+                    "delivery_status",
+                    "order_status"
+                ],
+                "sortable": true,
+                "higher_is_better": true,
+                "drilldown": null,
+                "totals_by_sum": false
+            },
+            {
+                "id": "average_order_quantity",
+                "label": "Average quantity per order",
+                "label_ar": "متوسط الكمية لكل طلب",
+                "description": "Ordered quantity divided by the number of distinct orders.",
+                "description_ar": "الكمية المطلوبة مقسومة على عدد الطلبات المتمايزة.",
+                "group": "quantity",
+                "source": "sales_lines",
+                "source_description": "Lines of confirmed sales orders (state Sale or Done), excluding section and note rows, measured on the order date.",
+                "source_description_ar": "بنود طلبات البيع المؤكدة (حالة «مؤكد» أو «منتهٍ»)، باستثناء صفوف الأقسام والملاحظات، ومقاسة على تاريخ الطلب.",
+                "value_type": "decimal",
+                "aggregation": "ratio",
+                "unit": null,
+                "currency_behaviour": "not_applicable",
+                "tax_basis": "none",
+                "responds_to_tax_switch": false,
+                "date_basis": "order_date",
+                "permission": "sales.view",
+                "dimensions": [
+                    "company",
+                    "product",
+                    "brand",
+                    "category",
+                    "customer",
+                    "salesperson",
+                    "sales_team",
+                    "country",
+                    "city",
+                    "currency",
+                    "invoice_status",
+                    "delivery_status",
+                    "order_status"
+                ],
+                "sortable": true,
+                "higher_is_better": true,
+                "drilldown": null,
+                "totals_by_sum": false
+            },
+            {
+                "id": "discount_rate",
+                "label": "Discount rate",
+                "label_ar": "نسبة الخصم",
+                "description": "Discounts as a percentage of list value before discount.",
+                "description_ar": "الخصومات كنسبة من القيمة المعلنة قبل الخصم.",
+                "group": "sales",
+                "source": "sales_lines",
+                "source_description": "Lines of confirmed sales orders (state Sale or Done), excluding section and note rows, measured on the order date.",
+                "source_description_ar": "بنود طلبات البيع المؤكدة (حالة «مؤكد» أو «منتهٍ»)، باستثناء صفوف الأقسام والملاحظات، ومقاسة على تاريخ الطلب.",
+                "value_type": "percent",
+                "aggregation": "ratio",
+                "unit": null,
+                "currency_behaviour": "not_applicable",
+                "tax_basis": "none",
+                "responds_to_tax_switch": false,
+                "date_basis": "order_date",
+                "permission": "sales.view",
+                "dimensions": [
+                    "company",
+                    "product",
+                    "brand",
+                    "category",
+                    "customer",
+                    "salesperson",
+                    "sales_team",
+                    "country",
+                    "city",
+                    "currency",
+                    "invoice_status",
+                    "delivery_status",
+                    "order_status"
+                ],
+                "sortable": true,
+                "higher_is_better": false,
+                "drilldown": null,
+                "totals_by_sum": false
+            },
+            {
+                "id": "delivery_rate",
+                "label": "Delivered share of ordered",
+                "label_ar": "نسبة المسلَّم من المطلوب",
+                "description": "Delivered quantity as a percentage of ordered quantity.",
+                "description_ar": "الكمية المسلَّمة كنسبة من الكمية المطلوبة.",
+                "group": "quantity",
+                "source": "sales_lines",
+                "source_description": "Lines of confirmed sales orders (state Sale or Done), excluding section and note rows, measured on the order date.",
+                "source_description_ar": "بنود طلبات البيع المؤكدة (حالة «مؤكد» أو «منتهٍ»)، باستثناء صفوف الأقسام والملاحظات، ومقاسة على تاريخ الطلب.",
+                "value_type": "percent",
+                "aggregation": "ratio",
+                "unit": null,
+                "currency_behaviour": "not_applicable",
+                "tax_basis": "none",
+                "responds_to_tax_switch": false,
+                "date_basis": "order_date",
+                "permission": "sales.view",
+                "dimensions": [
+                    "company",
+                    "product",
+                    "brand",
+                    "category",
+                    "customer",
+                    "salesperson",
+                    "sales_team",
+                    "country",
+                    "city",
+                    "currency",
+                    "invoice_status",
+                    "delivery_status",
+                    "order_status"
+                ],
+                "sortable": true,
+                "higher_is_better": true,
+                "drilldown": null,
+                "totals_by_sum": false
+            }
+        ],
+        "definition": {
+            "metrics": [
+                "average_order_value",
+                "average_order_quantity",
+                "discount_rate",
+                "delivery_rate"
+            ],
+            "dimensions": [],
+            "grain": null,
+            "tax": "excluding",
+            "sort": null,
+            "direction": "desc",
+            "limit": 50,
+            "filters": [],
+            "range": "last_30_days",
+            "start": "2026-11-15",
+            "end": "2026-12-14",
+            "currency": null,
+            "companies": [],
+            "compare": "none",
+            "compare_start": null,
+            "compare_end": null,
+            "visualisation": "table"
+        }
+    }
+}

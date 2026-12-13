@@ -38,6 +38,12 @@ const PATHS = {
     odoo: ['M9 3v6', 'M15 3v6', 'M6 9h12v3a6 6 0 0 1-12 0z', 'M12 18v3'],
     sync: ['M20 12a8 8 0 1 1-2.4-5.7', 'M20 4.2v4.4h-4.4'],
     brands: ['M6.5 3.2h11V21l-5.5-3.8L6.5 21z'],
+    // Statistics: four bars of different heights on one baseline — the shape of a comparison.
+    statistics: ['M4 20.5h16', 'M7 20.5V13', 'M11.6 20.5V8.5', 'M16.2 20.5V15.5', 'M20.8 20.5V4.5'],
+    // Explorer: a plotted field with one point picked out, for building a question by hand.
+    explorer: ['M4 4v16h16', 'M8 15.5h.01', 'M12.5 11h.01', 'M17 13.5h.01', 'M8 15.5L12.5 11l4.5 2.5L21 7'],
+    // Reports: a sheet with a small chart on it.
+    reports: ['M7 3h7l5 5v13H7z', 'M14 3v5h5', 'M10 17.5V14', 'M13 17.5v-6', 'M16 17.5V15.5'],
     thresholds: ['M4 18.2a8 8 0 1 1 16 0', 'M12 14.2l3.6-3.8', 'M4 18.2h3', 'M17 18.2h3'],
     audit: ['M9 3.6h6v3H9z', 'M7 5.1H6a2 2 0 0 0-2 2V19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.1a2 2 0 0 0-2-2h-1', 'M9 12h6', 'M9 16h4'],
 

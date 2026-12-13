@@ -24,6 +24,14 @@ const props = defineProps({
     error: { type: Boolean, default: false },
     emptyText: { type: String, default: null },
     rowTo: { type: Function, default: null },
+    /*
+     * An optional summary row rendered in a `tfoot`. It belongs inside the table rather than
+     * above it: a total that is not in the same column as the figures it totals has to be
+     * read twice. Cells come from the same `cell-<key>` slots as the body, so a page does not
+     * format a figure twice; `totalsLabel` names the row in the first column.
+     */
+    totals: { type: Object, default: null },
+    totalsLabel: { type: String, default: null },
 });
 const emit = defineEmits(['sort', 'retry']);
 
@@ -91,6 +99,23 @@ function ariaSort(column) {
                     </td>
                 </tr>
             </tbody>
+            <tfoot v-if="totals">
+                <tr>
+                    <td
+                        v-for="(column, index) in columns"
+                        :key="column.key"
+                        :class="[
+                            `align-${column.align ?? 'start'}`,
+                            { mono: column.mono, num: column.numeric, 'td--nowrap': column.nowrap || column.numeric },
+                        ]"
+                    >
+                        <template v-if="index === 0 && totalsLabel">{{ totalsLabel }}</template>
+                        <slot v-else :name="`cell-${column.key}`" :row="totals" :value="totals[column.key]" :is-total="true">
+                            <bdi>{{ totals[column.key] ?? '' }}</bdi>
+                        </slot>
+                    </td>
+                </tr>
+            </tfoot>
         </table>
     </div>
 </template>
@@ -139,6 +164,13 @@ function ariaSort(column) {
 }
 .table tbody tr:last-child td {
     border-bottom: 0;
+}
+.table tfoot td {
+    border-top: 2px solid var(--border);
+    border-bottom: 0;
+    background: var(--surface-sunken);
+    font-weight: 600;
+    color: var(--text);
 }
 .tr--link {
     cursor: pointer;

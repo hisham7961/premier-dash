@@ -30,7 +30,9 @@ use App\Http\Controllers\Api\V1\NotificationRuleController;
 use App\Http\Controllers\Api\V1\OrderController;
 use App\Http\Controllers\Api\V1\ProductController;
 use App\Http\Controllers\Api\V1\PurchaseOrderController;
+use App\Http\Controllers\Api\V1\SavedAnalysisController;
 use App\Http\Controllers\Api\V1\SearchController;
+use App\Http\Controllers\Api\V1\StatisticsController;
 use App\Http\Controllers\Api\V1\SupplierController;
 use Illuminate\Support\Facades\Route;
 
@@ -138,6 +140,40 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
             Route::match(['get', 'post'], 'query', [AnalyticsController::class, 'query'])
                 ->middleware('throttle:analytics')
                 ->name('query');
+        })->middleware('permission:dashboard.view');
+
+        /*
+        | The Statistics Centre and the Data Explorer. Both are the same engine: a panel is a
+        | question declared in the registry, an exploration is one built in the browser, and
+        | each is validated against the registries before any SQL exists.
+        */
+        Route::prefix('statistics')->name('statistics.')->group(function (): void {
+            Route::get('/', [StatisticsController::class, 'index'])->name('index');
+            Route::match(['get', 'post'], 'explore', [StatisticsController::class, 'explore'])
+                ->middleware('throttle:analytics')
+                ->name('explore');
+            Route::match(['get', 'post'], 'panels/{panel}', [StatisticsController::class, 'panel'])
+                ->middleware('throttle:analytics')
+                ->name('panel');
+        })->middleware('permission:dashboard.view');
+
+        /*
+        | Saved questions. The row holds a question, never an answer: running one revalidates
+        | every metric, dimension and company against whoever is running it, which is why a
+        | shared analysis can be shared safely.
+        */
+        Route::prefix('saved-analyses')->name('saved-analyses.')->group(function (): void {
+            Route::get('/', [SavedAnalysisController::class, 'index'])->name('index');
+            Route::post('/', [SavedAnalysisController::class, 'store'])->name('store');
+            Route::get('{savedAnalysis}', [SavedAnalysisController::class, 'show'])
+                ->whereNumber('savedAnalysis')->name('show');
+            Route::put('{savedAnalysis}', [SavedAnalysisController::class, 'update'])
+                ->whereNumber('savedAnalysis')->name('update');
+            Route::delete('{savedAnalysis}', [SavedAnalysisController::class, 'destroy'])
+                ->whereNumber('savedAnalysis')->name('destroy');
+            Route::match(['get', 'post'], '{savedAnalysis}/run', [SavedAnalysisController::class, 'run'])
+                ->middleware('throttle:analytics')
+                ->whereNumber('savedAnalysis')->name('run');
         })->middleware('permission:dashboard.view');
 
         /*

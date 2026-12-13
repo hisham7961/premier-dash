@@ -18,6 +18,8 @@ const groups = computed(() => [
         key: 'groupAnalytics',
         items: [
             { to: '/', label: t('nav.dashboard'), icon: 'dashboard', permission: 'dashboard.view', exact: true },
+            { to: '/statistics', label: t('nav.statistics'), icon: 'statistics', permission: 'dashboard.view' },
+            { to: '/explorer', label: t('nav.explorer'), icon: 'explorer', permission: 'dashboard.view' },
             { to: '/sales', label: t('nav.sales'), icon: 'sales', permission: 'sales.view' },
             { to: '/finance', label: t('nav.finance'), icon: 'finance', permission: 'finance.view' },
             { to: '/inventory', label: t('nav.inventory'), icon: 'inventory', permission: 'inventory.view' },

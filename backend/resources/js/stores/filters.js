@@ -10,23 +10,51 @@ import { defineStore } from 'pinia';
 
 const STORAGE_KEY = 'premier.filters';
 
+/*
+ * Every period the server can answer, in the order a person reads them: the recent past
+ * first, then the named calendar windows. "All available history" is not in this list
+ * because it has no fixed dates — the Statistics Centre asks the server how far the data
+ * actually reaches and sets a custom range from the answer.
+ */
 export const RANGE_PRESETS = [
     'today',
     'yesterday',
     'last_7_days',
+    'last_14_days',
     'last_30_days',
+    'last_60_days',
     'last_90_days',
+    'last_180_days',
+    'last_365_days',
+    'this_week',
+    'last_week',
+    'month_to_date',
     'this_month',
     'last_month',
     'this_quarter',
+    'last_quarter',
+    'year_to_date',
     'this_year',
     'last_year',
 ];
 
+/** The four ways tax can be presented. The server resolves each to a different real figure. */
+export const TAX_PRESENTATIONS = ['excluding', 'including', 'tax_only', 'breakdown'];
+
 function restore() {
     try {
         const saved = JSON.parse(sessionStorage.getItem(STORAGE_KEY) ?? 'null');
-        if (saved && typeof saved === 'object') return saved;
+        if (!saved || typeof saved !== 'object') return null;
+
+        /*
+         * A preference saved by an older build can name a period or a tax presentation this
+         * one no longer has. Sending it would make every request fail validation, so an
+         * unrecognised value falls back to the default rather than being restored.
+         */
+        if (saved.range && saved.range !== 'custom' && !RANGE_PRESETS.includes(saved.range)) delete saved.range;
+        if (saved.tax && !TAX_PRESENTATIONS.includes(saved.tax)) delete saved.tax;
+
+        return saved;
     } catch {
         // A corrupt preference is not worth an error message; fall back to the defaults.
     }
@@ -41,6 +69,12 @@ export const useFilterStore = defineStore('filters', {
         companies: [], // empty = every company the user may see
         currency: null, // null = the user's own reporting currency
         taxBasis: 'excluding_tax',
+        /*
+         * How tax is presented in the Business Intelligence engine. Unlike taxBasis, which is
+         * a true/false switch the older endpoints take, this resolves a metric to a different
+         * recorded figure — net, gross, the tax itself, or all three side by side.
+         */
+        tax: 'excluding',
         ...(restore() ?? {}),
     }),
 
@@ -55,6 +89,11 @@ export const useFilterStore = defineStore('filters', {
             if (state.companies.length > 0) params.companies = state.companies;
             if (state.currency) params.currency = state.currency;
             return params;
+        },
+
+        /** The same question, plus the tax presentation the intelligence engine takes. */
+        analyticsQuery() {
+            return { ...this.query, tax: this.tax };
         },
 
         isCustom: (state) => state.range === 'custom',
@@ -99,6 +138,14 @@ export const useFilterStore = defineStore('filters', {
             this.persist();
         },
 
+        setTax(presentation) {
+            if (!TAX_PRESENTATIONS.includes(presentation)) return;
+            this.tax = presentation;
+            // Keep the older endpoints in step: they only know gross or net.
+            this.taxBasis = presentation === 'including' ? 'including_tax' : 'excluding_tax';
+            this.persist();
+        },
+
         persist() {
             sessionStorage.setItem(
                 STORAGE_KEY,
@@ -109,6 +156,7 @@ export const useFilterStore = defineStore('filters', {
                     companies: this.companies,
                     currency: this.currency,
                     taxBasis: this.taxBasis,
+                    tax: this.tax,
                 }),
             );
         },

@@ -1,0 +1,581 @@
+{
+    "data": {
+        "rows": [
+            {
+                "metrics": {
+                    "stock_quantity": {
+                        "state": "ok",
+                        "value": "59549",
+                        "meta": {
+                            "units": [
+                                "Units"
+                            ]
+                        }
+                    },
+                    "available_quantity": {
+                        "state": "ok",
+                        "value": "56209",
+                        "meta": {
+                            "units": [
+                                "Units"
+                            ]
+                        }
+                    },
+                    "reserved_quantity": {
+                        "state": "ok",
+                        "value": "3340",
+                        "meta": {
+                            "units": [
+                                "Units"
+                            ]
+                        }
+                    },
+                    "inventory_value": {
+                        "state": "ok",
+                        "value": "6263402.863",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "meta": {
+                            "records": 56,
+                            "currencies": [
+                                "AED"
+                            ]
+                        }
+                    }
+                },
+                "keys": {
+                    "warehouse": 36
+                },
+                "labels": {
+                    "warehouse": "Sharjah Hub"
+                }
+            },
+            {
+                "metrics": {
+                    "stock_quantity": {
+                        "state": "ok",
+                        "value": "56501",
+                        "meta": {
+                            "units": [
+                                "Units"
+                            ]
+                        }
+                    },
+                    "available_quantity": {
+                        "state": "ok",
+                        "value": "53320",
+                        "meta": {
+                            "units": [
+                                "Units"
+                            ]
+                        }
+                    },
+                    "reserved_quantity": {
+                        "state": "ok",
+                        "value": "3181",
+                        "meta": {
+                            "units": [
+                                "Units"
+                            ]
+                        }
+                    },
+                    "inventory_value": {
+                        "state": "ok",
+                        "value": "5922629.208",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "meta": {
+                            "records": 55,
+                            "currencies": [
+                                "KWD"
+                            ]
+                        }
+                    }
+                },
+                "keys": {
+                    "warehouse": 34
+                },
+                "labels": {
+                    "warehouse": "Cold Store"
+                }
+            },
+            {
+                "metrics": {
+                    "stock_quantity": {
+                        "state": "ok",
+                        "value": "54609",
+                        "meta": {
+                            "units": [
+                                "Units"
+                            ]
+                        }
+                    },
+                    "available_quantity": {
+                        "state": "ok",
+                        "value": "51192",
+                        "meta": {
+                            "units": [
+                                "Units"
+                            ]
+                        }
+                    },
+                    "reserved_quantity": {
+                        "state": "ok",
+                        "value": "3417",
+                        "meta": {
+                            "units": [
+                                "Units"
+                            ]
+                        }
+                    },
+                    "inventory_value": {
+                        "state": "ok",
+                        "value": "5036799.695",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "meta": {
+                            "records": 60,
+                            "currencies": [
+                                "AED"
+                            ]
+                        }
+                    }
+                },
+                "keys": {
+                    "warehouse": 35
+                },
+                "labels": {
+                    "warehouse": "Jebel Ali DC"
+                }
+            },
+            {
+                "metrics": {
+                    "stock_quantity": {
+                        "state": "ok",
+                        "value": "50999",
+                        "meta": {
+                            "units": [
+                                "Units"
+                            ]
+                        }
+                    },
+                    "available_quantity": {
+                        "state": "ok",
+                        "value": "47063",
+                        "meta": {
+                            "units": [
+                                "Units"
+                            ]
+                        }
+                    },
+                    "reserved_quantity": {
+                        "state": "ok",
+                        "value": "3936",
+                        "meta": {
+                            "units": [
+                                "Units"
+                            ]
+                        }
+                    },
+                    "inventory_value": {
+                        "state": "ok",
+                        "value": "6211938.137",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "meta": {
+                            "records": 60,
+                            "currencies": [
+                                "KWD"
+                            ]
+                        }
+                    }
+                },
+                "keys": {
+                    "warehouse": 33
+                },
+                "labels": {
+                    "warehouse": "Main Warehouse"
+                }
+            }
+        ],
+        "totals": {
+            "stock_quantity": {
+                "state": "ok",
+                "value": "221658",
+                "meta": {
+                    "units": [
+                        "Units"
+                    ]
+                }
+            },
+            "available_quantity": {
+                "state": "ok",
+                "value": "207784",
+                "meta": {
+                    "units": [
+                        "Units"
+                    ]
+                }
+            },
+            "reserved_quantity": {
+                "state": "ok",
+                "value": "13874",
+                "meta": {
+                    "units": [
+                        "Units"
+                    ]
+                }
+            },
+            "inventory_value": {
+                "state": "ok",
+                "value": "23434769.902",
+                "currency": "KWD",
+                "decimals": 3,
+                "meta": {
+                    "records": 238,
+                    "currencies": [
+                        "AED",
+                        "KWD"
+                    ]
+                }
+            }
+        },
+        "metrics": [
+            "stock_quantity",
+            "available_quantity",
+            "reserved_quantity",
+            "inventory_value"
+        ],
+        "total_groups": 4,
+        "meta": {
+            "companies": [
+                1,
+                2
+            ],
+            "range": {
+                "preset": "last_30_days",
+                "start": "2026-11-15",
+                "end": "2026-12-14",
+                "days": 30,
+                "granularity": "day"
+            },
+            "currency": "KWD",
+            "currency_decimals": 3,
+            "tax": "excluding",
+            "grain": null,
+            "dimensions": [
+                "warehouse"
+            ],
+            "sources": {
+                "inventory": {
+                    "en": "Stock held in internal locations, as the last synchronisation recorded it. Not filtered by the reporting period, because a balance has no period.",
+                    "ar": "المخزون الموجود في المواقع الداخلية كما سجَّلته آخر مزامنة. لا يُرشَّح بفترة التقرير، لأن الرصيد لا فترة له."
+                }
+            },
+            "definitions": [
+                {
+                    "id": "stock_quantity",
+                    "label": "Stock on hand",
+                    "label_ar": "المخزون المتاح",
+                    "description": "Quantity held in internal stock locations as the last sync recorded it. A snapshot: it is never added across dates, and it does not respond to the date range.",
+                    "description_ar": "الكمية الموجودة في مواقع التخزين الداخلية كما سجَّلتها آخر مزامنة. لقطة لحظية: لا تُجمع عبر التواريخ ولا تتأثر بنطاق التاريخ.",
+                    "group": "inventory",
+                    "source": "inventory",
+                    "source_description": "Stock held in internal locations, as the last synchronisation recorded it. Not filtered by the reporting period, because a balance has no period.",
+                    "source_description_ar": "المخزون الموجود في المواقع الداخلية كما سجَّلته آخر مزامنة. لا يُرشَّح بفترة التقرير، لأن الرصيد لا فترة له.",
+                    "value_type": "quantity",
+                    "aggregation": "semi_additive",
+                    "unit": "uom",
+                    "currency_behaviour": "not_applicable",
+                    "tax_basis": "none",
+                    "responds_to_tax_switch": false,
+                    "date_basis": "as_of_last_sync",
+                    "permission": "inventory.view",
+                    "dimensions": [
+                        "company",
+                        "product",
+                        "brand",
+                        "category",
+                        "warehouse",
+                        "stock_location"
+                    ],
+                    "sortable": true,
+                    "higher_is_better": true,
+                    "drilldown": "stock",
+                    "totals_by_sum": false
+                },
+                {
+                    "id": "available_quantity",
+                    "label": "Available to sell",
+                    "label_ar": "المتاح للبيع",
+                    "description": "Stock on hand less what is reserved against orders, as the last sync recorded it.",
+                    "description_ar": "المخزون المتاح ناقص المحجوز مقابل الطلبات، كما سجَّلته آخر مزامنة.",
+                    "group": "inventory",
+                    "source": "inventory",
+                    "source_description": "Stock held in internal locations, as the last synchronisation recorded it. Not filtered by the reporting period, because a balance has no period.",
+                    "source_description_ar": "المخزون الموجود في المواقع الداخلية كما سجَّلته آخر مزامنة. لا يُرشَّح بفترة التقرير، لأن الرصيد لا فترة له.",
+                    "value_type": "quantity",
+                    "aggregation": "semi_additive",
+                    "unit": "uom",
+                    "currency_behaviour": "not_applicable",
+                    "tax_basis": "none",
+                    "responds_to_tax_switch": false,
+                    "date_basis": "as_of_last_sync",
+                    "permission": "inventory.view",
+                    "dimensions": [
+                        "company",
+                        "product",
+                        "brand",
+                        "category",
+                        "warehouse",
+                        "stock_location"
+                    ],
+                    "sortable": true,
+                    "higher_is_better": true,
+                    "drilldown": "stock",
+                    "totals_by_sum": false
+                },
+                {
+                    "id": "reserved_quantity",
+                    "label": "Reserved",
+                    "label_ar": "المحجوز",
+                    "description": "Stock reserved against orders, as the last sync recorded it.",
+                    "description_ar": "المخزون المحجوز مقابل الطلبات، كما سجَّلته آخر مزامنة.",
+                    "group": "inventory",
+                    "source": "inventory",
+                    "source_description": "Stock held in internal locations, as the last synchronisation recorded it. Not filtered by the reporting period, because a balance has no period.",
+                    "source_description_ar": "المخزون الموجود في المواقع الداخلية كما سجَّلته آخر مزامنة. لا يُرشَّح بفترة التقرير، لأن الرصيد لا فترة له.",
+                    "value_type": "quantity",
+                    "aggregation": "semi_additive",
+                    "unit": "uom",
+                    "currency_behaviour": "not_applicable",
+                    "tax_basis": "none",
+                    "responds_to_tax_switch": false,
+                    "date_basis": "as_of_last_sync",
+                    "permission": "inventory.view",
+                    "dimensions": [
+                        "company",
+                        "product",
+                        "brand",
+                        "category",
+                        "warehouse",
+                        "stock_location"
+                    ],
+                    "sortable": true,
+                    "higher_is_better": true,
+                    "drilldown": "stock",
+                    "totals_by_sum": false
+                },
+                {
+                    "id": "inventory_value",
+                    "label": "Inventory value",
+                    "label_ar": "قيمة المخزون",
+                    "description": "The value Odoo records against stock held in internal locations. A snapshot, never added across dates.",
+                    "description_ar": "القيمة التي يسجلها أودو مقابل المخزون في المواقع الداخلية. لقطة لحظية لا تُجمع عبر التواريخ.",
+                    "group": "inventory",
+                    "source": "inventory",
+                    "source_description": "Stock held in internal locations, as the last synchronisation recorded it. Not filtered by the reporting period, because a balance has no period.",
+                    "source_description_ar": "المخزون الموجود في المواقع الداخلية كما سجَّلته آخر مزامنة. لا يُرشَّح بفترة التقرير، لأن الرصيد لا فترة له.",
+                    "value_type": "money",
+                    "aggregation": "semi_additive",
+                    "unit": null,
+                    "currency_behaviour": "converted_at_transaction_date",
+                    "tax_basis": "none",
+                    "responds_to_tax_switch": false,
+                    "date_basis": "as_of_last_sync",
+                    "permission": "inventory.view_valuation",
+                    "dimensions": [
+                        "company",
+                        "product",
+                        "brand",
+                        "category",
+                        "warehouse",
+                        "stock_location"
+                    ],
+                    "sortable": true,
+                    "higher_is_better": true,
+                    "drilldown": "stock",
+                    "totals_by_sum": false
+                }
+            ]
+        }
+    },
+    "meta": {
+        "companies": [
+            1,
+            2
+        ],
+        "range": {
+            "preset": "last_30_days",
+            "start": "2026-11-15",
+            "end": "2026-12-14",
+            "days": 30,
+            "granularity": "day"
+        },
+        "currency": "KWD",
+        "currency_decimals": 3,
+        "tax": "excluding",
+        "grain": null,
+        "dimensions": [
+            "warehouse"
+        ],
+        "sources": {
+            "inventory": {
+                "en": "Stock held in internal locations, as the last synchronisation recorded it. Not filtered by the reporting period, because a balance has no period.",
+                "ar": "المخزون الموجود في المواقع الداخلية كما سجَّلته آخر مزامنة. لا يُرشَّح بفترة التقرير، لأن الرصيد لا فترة له."
+            }
+        },
+        "definitions": [
+            {
+                "id": "stock_quantity",
+                "label": "Stock on hand",
+                "label_ar": "المخزون المتاح",
+                "description": "Quantity held in internal stock locations as the last sync recorded it. A snapshot: it is never added across dates, and it does not respond to the date range.",
+                "description_ar": "الكمية الموجودة في مواقع التخزين الداخلية كما سجَّلتها آخر مزامنة. لقطة لحظية: لا تُجمع عبر التواريخ ولا تتأثر بنطاق التاريخ.",
+                "group": "inventory",
+                "source": "inventory",
+                "source_description": "Stock held in internal locations, as the last synchronisation recorded it. Not filtered by the reporting period, because a balance has no period.",
+                "source_description_ar": "المخزون الموجود في المواقع الداخلية كما سجَّلته آخر مزامنة. لا يُرشَّح بفترة التقرير، لأن الرصيد لا فترة له.",
+                "value_type": "quantity",
+                "aggregation": "semi_additive",
+                "unit": "uom",
+                "currency_behaviour": "not_applicable",
+                "tax_basis": "none",
+                "responds_to_tax_switch": false,
+                "date_basis": "as_of_last_sync",
+                "permission": "inventory.view",
+                "dimensions": [
+                    "company",
+                    "product",
+                    "brand",
+                    "category",
+                    "warehouse",
+                    "stock_location"
+                ],
+                "sortable": true,
+                "higher_is_better": true,
+                "drilldown": "stock",
+                "totals_by_sum": false
+            },
+            {
+                "id": "available_quantity",
+                "label": "Available to sell",
+                "label_ar": "المتاح للبيع",
+                "description": "Stock on hand less what is reserved against orders, as the last sync recorded it.",
+                "description_ar": "المخزون المتاح ناقص المحجوز مقابل الطلبات، كما سجَّلته آخر مزامنة.",
+                "group": "inventory",
+                "source": "inventory",
+                "source_description": "Stock held in internal locations, as the last synchronisation recorded it. Not filtered by the reporting period, because a balance has no period.",
+                "source_description_ar": "المخزون الموجود في المواقع الداخلية كما سجَّلته آخر مزامنة. لا يُرشَّح بفترة التقرير، لأن الرصيد لا فترة له.",
+                "value_type": "quantity",
+                "aggregation": "semi_additive",
+                "unit": "uom",
+                "currency_behaviour": "not_applicable",
+                "tax_basis": "none",
+                "responds_to_tax_switch": false,
+                "date_basis": "as_of_last_sync",
+                "permission": "inventory.view",
+                "dimensions": [
+                    "company",
+                    "product",
+                    "brand",
+                    "category",
+                    "warehouse",
+                    "stock_location"
+                ],
+                "sortable": true,
+                "higher_is_better": true,
+                "drilldown": "stock",
+                "totals_by_sum": false
+            },
+            {
+                "id": "reserved_quantity",
+                "label": "Reserved",
+                "label_ar": "المحجوز",
+                "description": "Stock reserved against orders, as the last sync recorded it.",
+                "description_ar": "المخزون المحجوز مقابل الطلبات، كما سجَّلته آخر مزامنة.",
+                "group": "inventory",
+                "source": "inventory",
+                "source_description": "Stock held in internal locations, as the last synchronisation recorded it. Not filtered by the reporting period, because a balance has no period.",
+                "source_description_ar": "المخزون الموجود في المواقع الداخلية كما سجَّلته آخر مزامنة. لا يُرشَّح بفترة التقرير، لأن الرصيد لا فترة له.",
+                "value_type": "quantity",
+                "aggregation": "semi_additive",
+                "unit": "uom",
+                "currency_behaviour": "not_applicable",
+                "tax_basis": "none",
+                "responds_to_tax_switch": false,
+                "date_basis": "as_of_last_sync",
+                "permission": "inventory.view",
+                "dimensions": [
+                    "company",
+                    "product",
+                    "brand",
+                    "category",
+                    "warehouse",
+                    "stock_location"
+                ],
+                "sortable": true,
+                "higher_is_better": true,
+                "drilldown": "stock",
+                "totals_by_sum": false
+            },
+            {
+                "id": "inventory_value",
+                "label": "Inventory value",
+                "label_ar": "قيمة المخزون",
+                "description": "The value Odoo records against stock held in internal locations. A snapshot, never added across dates.",
+                "description_ar": "القيمة التي يسجلها أودو مقابل المخزون في المواقع الداخلية. لقطة لحظية لا تُجمع عبر التواريخ.",
+                "group": "inventory",
+                "source": "inventory",
+                "source_description": "Stock held in internal locations, as the last synchronisation recorded it. Not filtered by the reporting period, because a balance has no period.",
+                "source_description_ar": "المخزون الموجود في المواقع الداخلية كما سجَّلته آخر مزامنة. لا يُرشَّح بفترة التقرير، لأن الرصيد لا فترة له.",
+                "value_type": "money",
+                "aggregation": "semi_additive",
+                "unit": null,
+                "currency_behaviour": "converted_at_transaction_date",
+                "tax_basis": "none",
+                "responds_to_tax_switch": false,
+                "date_basis": "as_of_last_sync",
+                "permission": "inventory.view_valuation",
+                "dimensions": [
+                    "company",
+                    "product",
+                    "brand",
+                    "category",
+                    "warehouse",
+                    "stock_location"
+                ],
+                "sortable": true,
+                "higher_is_better": true,
+                "drilldown": "stock",
+                "totals_by_sum": false
+            }
+        ],
+        "definition": {
+            "metrics": [
+                "stock_quantity",
+                "available_quantity",
+                "reserved_quantity",
+                "inventory_value"
+            ],
+            "dimensions": [
+                "warehouse"
+            ],
+            "grain": null,
+            "tax": "excluding",
+            "sort": "stock_quantity",
+            "direction": "desc",
+            "limit": 50,
+            "filters": [],
+            "range": "last_30_days",
+            "start": "2026-11-15",
+            "end": "2026-12-14",
+            "currency": null,
+            "companies": [],
+            "compare": "none",
+            "compare_start": null,
+            "compare_end": null,
+            "visualisation": "table"
+        }
+    }
+}

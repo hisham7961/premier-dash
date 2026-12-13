@@ -50,6 +50,31 @@ final class MetricContext
         return new self($this->companyIds, $range, $this->reportingCurrency, $this->user, $this->includeTax);
     }
 
+    /**
+     * Narrow the scope to a subset of the companies already resolved.
+     *
+     * Intersection only. A company id that is not already in scope is dropped, so a stored
+     * report definition or a scheduled run can reduce what it reads but can never reach a
+     * company the reader was not granted.
+     *
+     * @param  list<int>  $companyIds
+     */
+    public function withCompanies(array $companyIds): self
+    {
+        $wanted = array_values(array_unique(array_map('intval', $companyIds)));
+        $narrowed = $wanted === []
+            ? $this->companyIds
+            : array_values(array_intersect($this->companyIds, $wanted));
+
+        return new self($narrowed, $this->range, $this->reportingCurrency, $this->user, $this->includeTax);
+    }
+
+    /** Report in a different currency, same scope and period. */
+    public function withCurrency(string $currency): self
+    {
+        return new self($this->companyIds, $this->range, strtoupper($currency), $this->user, $this->includeTax);
+    }
+
     /** The comparable earlier period, same scope and currency. */
     public function previousPeriod(): self
     {

@@ -6,6 +6,7 @@ namespace App\Domain\Intelligence;
 
 use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Analytics\Kpi\MoneyAggregator;
+use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Money\CurrencyPrecision;
@@ -454,6 +455,21 @@ final class QueryEngine
             ? FactSource::timestampExpression($source)
             : '('.FactSource::dateExpression($source).')::timestamp';
 
+        /*
+         * `date_trunc('week', …)` always floors to Monday; PostgreSQL offers no week-start
+         * option. The business week starts on Saturday here, so the timestamp is shifted
+         * into a Monday-aligned week, truncated, and shifted back. Without this the SQL
+         * buckets are Mondays while PHP's axis is Saturdays, nothing lines up, and every
+         * weekly figure reads as zero.
+         */
+        if ($grain === Grain::WEEK) {
+            $shift = BusinessTime::weekShiftDays();
+
+            if ($shift > 0) {
+                return "(date_trunc('week', {$expression} + interval '{$shift} days') - interval '{$shift} days')";
+            }
+        }
+
         return "date_trunc('{$unit}', {$expression})";
     }
 
@@ -691,10 +707,9 @@ final class QueryEngine
 
         // A ratio is only as sound as its parts: if either side was an estimate, so is the result.
         if ($numerator->isEstimated() || $denominator->isEstimated()) {
-            return Metric::estimated(
-                $result->value,
-                $numerator->isEstimated() ? (string) $numerator->basis : (string) $denominator->basis,
-            );
+            $from = $numerator->isEstimated() ? $numerator : $denominator;
+
+            return Metric::estimated($result->value, (string) $from->basis, [], $from->basisAr);
         }
 
         return $result;
@@ -794,7 +809,8 @@ final class QueryEngine
     {
         return match ($grain) {
             Grain::HOUR => $date->startOfHour(),
-            Grain::WEEK => $date->startOfWeek(),
+            // The same week start the SQL uses, so the axis and the data agree.
+            Grain::WEEK => $date->startOfWeek(BusinessTime::weekStartsOn()),
             Grain::MONTH => $date->startOfMonth(),
             Grain::QUARTER => $date->firstOfQuarter()->startOfDay(),
             Grain::YEAR => $date->startOfYear(),

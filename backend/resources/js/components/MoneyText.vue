@@ -45,9 +45,20 @@ const reason = computed(() => unavailableText(props.metric, t, locale.value));
  * states is the title, so hovering says what the estimate was built from.
  */
 const estimated = computed(() => isEstimate(props.metric));
-const basis = computed(() => (props.metric?.basis
-    ? t(`metric.basis.${props.metric.basis}`, {}, t('metric.estimateNote'))
-    : t('metric.estimateNote')));
+const basis = computed(() => {
+    const code = props.metric?.basis;
+    if (!code) return t('metric.estimateNote');
+
+    /*
+     * The server sends either a short code the dictionary names, or the sentence itself in
+     * both languages. A code has no spaces in it, which is the whole distinction.
+     */
+    if (/\s/.test(code)) {
+        return (locale.value === 'ar' ? props.metric.basis_ar : code) || code;
+    }
+
+    return t(`metric.basis.${code}`, {}, t('metric.estimateNote'));
+});
 </script>
 
 <template>

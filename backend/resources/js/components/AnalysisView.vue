@@ -1,0 +1,295 @@
+<script setup>
+/*
+ * One answer, rendered.
+ *
+ * Every analytical surface uses this: a Statistics Centre panel, the Data Explorer, a saved
+ * analysis. It takes the engine's answer exactly as it arrives and does not recompute
+ * anything — a total shown here is the total the server produced, not the sum of the page.
+ *
+ * Two jobs beyond drawing. It says what the figures do not cover: a column whose total was
+ * recounted rather than added says so, an estimate prints the basis it was estimated on, and
+ * an unavailable figure prints its reason instead of a zero. And it states the conditions
+ * under each answer — the period, the currency, the tax presentation and the records the
+ * figures came from — because a figure without its conditions is a figure somebody will
+ * misquote.
+ */
+import { computed, defineAsyncComponent } from 'vue';
+import DataTable from './DataTable.vue';
+import MoneyText from './MoneyText.vue';
+import StateBlock from './StateBlock.vue';
+import { formatDate, formatList, formatNumber } from '../lib/format.js';
+import { formatPercent } from '../lib/money.js';
+import { isAvailable, unavailableText } from '../lib/metric.js';
+import { decimalsFor, estimateNotes, metricColumns, rowKey, rowLabel, totalIsASum } from '../lib/analysis.js';
+import { useI18n } from '../i18n/index.js';
+
+/* ECharts is only pulled in when a chart is actually asked for; a table view never loads it. */
+const AnalysisChart = defineAsyncComponent(() => import('./AnalysisChart.vue'));
+
+const props = defineProps({
+    /** The engine's `data` envelope: { rows, totals, metrics, total_groups }. */
+    result: { type: Object, default: null },
+    /** The engine's `meta`: companies, range, currency, tax, grain, sources, definitions. */
+    meta: { type: Object, default: null },
+    /** 'table' | 'bar' | 'line' | 'area' | 'donut' */
+    view: { type: String, default: 'table' },
+    sort: { type: String, default: null },
+    direction: { type: String, default: 'desc' },
+    loading: { type: Boolean, default: false },
+    error: { type: Boolean, default: false },
+    /** Hide the conditions footer where the surrounding page already states them. */
+    conditions: { type: Boolean, default: true },
+    chartHeight: { type: Number, default: 260 },
+});
+
+const emit = defineEmits(['sort', 'retry', 'drill']);
+
+const { t, locale } = useI18n();
+
+const rows = computed(() => props.result?.rows ?? []);
+const currency = computed(() => props.meta?.currency ?? null);
+const currencyDecimals = computed(() => props.meta?.currency_decimals ?? 2);
+const grain = computed(() => props.meta?.grain ?? null);
+const grouped = computed(() => (props.meta?.dimensions ?? []).length > 0);
+
+/** The first column names what each row is: the grouping, or the period for a series. */
+const labelColumn = computed(() => ({
+    key: '__label',
+    label: grouped.value
+        ? (props.meta?.dimensions ?? []).map((id) => t(`dimension.${id}`)).join(' · ')
+        : t('explorer.period'),
+    sortable: true,
+    align: 'start',
+}));
+
+const columns = computed(() => [labelColumn.value, ...metricColumns(props.result, locale.value)]);
+
+/*
+ * DataTable takes flat rows keyed by column, so the engine's rows are adapted here rather
+ * than a second table being written. The metric envelope is passed through untouched: the
+ * cell renders its state, not a number pulled out of it.
+ */
+const tableRows = computed(() =>
+    rows.value.map((row, index) => {
+        const flat = {
+            id: rowKey(row, index),
+            __label: row.bucket ? formatDate(row.bucket, locale.value) : rowLabel(row),
+            __keys: row.keys && Object.keys(row.keys).length ? row.keys : null,
+        };
+        Object.entries(row.metrics ?? {}).forEach(([id, metric]) => {
+            flat[id] = metric;
+        });
+        return flat;
+    }),
+);
+
+/*
+ * A total under a single row repeats it word for word, which teaches a reader to skip the
+ * total row everywhere else. It only appears once there is something to add up.
+ */
+const totalsRow = computed(() => {
+    const totals = props.result?.totals;
+    if (!totals || Object.keys(totals).length === 0 || rows.value.length < 2) return null;
+    return { id: '__totals', __label: t('explorer.total'), ...totals };
+});
+
+/** The metric a chart plots: the sort column when it is one, else the first figure. */
+const plotted = computed(() => {
+    const metrics = props.result?.metrics ?? [];
+    if (props.sort && metrics.includes(props.sort)) return props.sort;
+    return metrics[0] ?? null;
+});
+
+const plottedDefinition = computed(() =>
+    (props.meta?.definitions ?? []).find((definition) => definition.id === plotted.value) ?? null,
+);
+
+const notes = computed(() => estimateNotes(props.result, locale.value));
+
+/** Columns whose total was recounted over the whole set rather than added up. */
+const recounted = computed(() =>
+    columns.value
+        .filter((column) => column.definition && !totalIsASum(column.definition))
+        .map((column) => column.label),
+);
+
+const truncated = computed(() => {
+    const total = props.result?.total_groups ?? 0;
+    return grouped.value && total > rows.value.length ? total : 0;
+});
+
+const sources = computed(() => {
+    const described = props.meta?.sources ?? {};
+    return Object.values(described).map((source) => (locale.value === 'ar' ? source.ar : source.en));
+});
+
+function cellText(metric, column) {
+    if (!isAvailable(metric)) return unavailableText(metric, t, locale.value);
+    if (column.kind === 'percent') return formatPercent(metric.value, { locale: locale.value });
+    return formatNumber(metric.value, {
+        locale: locale.value,
+        decimals: decimalsFor(metric, column.definition, currencyDecimals.value),
+    });
+}
+
+function onSort(event) {
+    emit('sort', event);
+}
+</script>
+
+<template>
+    <div class="analysis">
+        <StateBlock v-if="error" state="error" @retry="emit('retry')" />
+        <StateBlock v-else-if="loading && !result" state="loading" :rows="5" />
+
+        <template v-else-if="result">
+            <AnalysisChart
+                v-if="view !== 'table' && plotted"
+                :kind="view"
+                :rows="rows"
+                :metric="plotted"
+                :definition="plottedDefinition"
+                :currency="currency"
+                :currency-decimals="currencyDecimals"
+                :grain="grain"
+                :label="plottedDefinition ? (locale === 'ar' ? plottedDefinition.label_ar : plottedDefinition.label) : ''"
+                :height="chartHeight"
+            />
+
+            <DataTable
+                v-else
+                :columns="columns"
+                :rows="tableRows"
+                :totals="totalsRow"
+                :totals-label="t('explorer.total')"
+                :sort="sort"
+                :direction="direction"
+                :empty-text="t('explorer.noRows')"
+                @sort="onSort"
+            >
+                <template #cell-__label="{ row }">
+                    <button
+                        v-if="row.__keys && row.id !== '__totals'"
+                        type="button"
+                        class="drill"
+                        @click="emit('drill', { keys: row.__keys, label: row.__label })"
+                    >
+                        <bdi>{{ row.__label }}</bdi>
+                    </button>
+                    <bdi v-else>{{ row.__label }}</bdi>
+                </template>
+
+                <template v-for="column in columns.slice(1)" #[`cell-${column.key}`]="{ row }" :key="column.key">
+                    <MoneyText
+                        v-if="column.kind === 'money'"
+                        :metric="row[column.key]"
+                        :currency="row[column.key]?.currency ?? currency"
+                        :decimals="decimalsFor(row[column.key], column.definition, currencyDecimals)"
+                    />
+                    <span v-else class="figure" :class="{ 'figure--missing': !isAvailable(row[column.key]) }">
+                        {{ cellText(row[column.key], column) }}
+                    </span>
+                </template>
+            </DataTable>
+
+            <p v-if="truncated" class="analysis__note">
+                {{ t('explorer.showingOf', { shown: rows.length, total: truncated }) }}
+            </p>
+
+            <p v-if="recounted.length && grouped && view === 'table'" class="analysis__note">
+                {{ t('explorer.recounted', { columns: formatList(recounted, locale) }) }}
+            </p>
+
+            <p v-for="note in notes" :key="note" class="analysis__note analysis__note--estimate">
+                {{ note }}
+            </p>
+
+            <dl v-if="conditions" class="conditions">
+                <div>
+                    <dt>{{ t('explorer.period') }}</dt>
+                    <dd>
+                        <bdi>{{ formatDate(meta?.range?.start, locale) }} – {{ formatDate(meta?.range?.end, locale) }}</bdi>
+                    </dd>
+                </div>
+                <div v-if="currency">
+                    <dt>{{ t('explorer.currency') }}</dt>
+                    <dd><bdi>{{ currency }}</bdi></dd>
+                </div>
+                <div v-if="meta?.tax">
+                    <dt>{{ t('explorer.tax') }}</dt>
+                    <dd>{{ t(`taxPresentation.${meta.tax}`) }}</dd>
+                </div>
+                <div v-if="sources.length">
+                    <dt>{{ t('explorer.source') }}</dt>
+                    <dd>{{ sources.join('؛ ') }}</dd>
+                </div>
+            </dl>
+        </template>
+    </div>
+</template>
+
+<style scoped>
+.analysis {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.figure {
+    font-variant-numeric: tabular-nums;
+    direction: ltr;
+    unicode-bidi: isolate;
+}
+.figure--missing {
+    color: var(--text-muted);
+    font-size: 12.5px;
+    font-variant-numeric: normal;
+    direction: inherit;
+}
+.drill {
+    border: 0;
+    background: transparent;
+    padding: 0;
+    font: inherit;
+    color: var(--text);
+    cursor: pointer;
+    text-align: start;
+    border-bottom: 1px dashed var(--border-strong, var(--border));
+}
+.drill:hover {
+    color: var(--brand-600);
+}
+.analysis__note {
+    margin: 0;
+    font-size: 12.5px;
+    color: var(--text-muted);
+    line-height: 1.7;
+}
+.analysis__note--estimate {
+    color: var(--warning-700, var(--text-muted));
+}
+/*
+ * The conditions a figure was computed under. Set small and quiet, but never hidden behind
+ * a tooltip: somebody about to quote one of these numbers in a meeting needs to see the
+ * period and the currency without hovering.
+ */
+.conditions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 20px;
+    margin: 2px 0 0;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--text-muted);
+}
+.conditions > div {
+    display: flex;
+    gap: 6px;
+}
+.conditions dt {
+    font-weight: 600;
+}
+.conditions dd {
+    margin: 0;
+}
+</style>

@@ -67,12 +67,15 @@ final class HistoricalCoverage
     /**
      * The widest range the data can honestly support, for the "all available history" preset.
      *
-     * Falls back to the last five years when nothing has been synchronised, because an empty
-     * dashboard with a sensible date range is less confusing than an empty one with no range at all.
+     * Falls back to the last year when nothing has been synchronised, because an empty
+     * workspace with a sensible date range is less confusing than one with no range at all.
+     *
+     * @param  array<string, mixed>|null  $coverage  the result of `for()`, when the caller already has it
      */
-    public static function fullRange(MetricContext $context): DateRange
+    public static function fullRange(MetricContext $context, ?array $coverage = null): DateRange
     {
-        $coverage = self::for($context);
+        // The caller usually has the coverage already; recomputing it would scan the ledger twice.
+        $coverage ??= self::for($context);
 
         if ($coverage['earliest'] === null) {
             return DateRange::preset('last_365_days');

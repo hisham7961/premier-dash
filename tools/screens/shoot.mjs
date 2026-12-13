@@ -40,6 +40,22 @@ const { chromium } = playwright.chromium ? playwright : playwright.default;
 const fixture = (name) => JSON.parse(readFileSync(join(FIX, name), 'utf8'));
 
 /*
+ * A Statistics Centre panel is answered from `panel-<id>.json` when one was captured, and
+ * from the ranking fixture otherwise. Capturing every panel would be a lot of files for no
+ * extra information: what the pictures are for is the shapes — a series, a ranking, a plain
+ * table — not twenty variations of the same shape.
+ */
+const panelFixture = (url) => {
+  const id = (url.split('/panels/')[1] ?? '').split('?')[0];
+  const file = `panel-${id.replace(/_/g, '-')}.json`;
+  try {
+    return fixture(file);
+  } catch {
+    return fixture('panel-product-ranking.json');
+  }
+};
+
+/*
  * The app reads its language from the signed-in user's preferences, not from the browser's
  * Accept-Language, so `locale` on the context is not enough to photograph the English
  * screens: without this every "en" shot came back in Arabic.
@@ -95,6 +111,17 @@ const routes = {
   '**/api/v1/admin/brands': () => fixture('admin-brands.json'),
   '**/api/v1/admin/thresholds*': () => fixture('admin-thresholds.json'),
   '**/api/v1/admin/audit-log*': () => fixture('admin-audit-log.json'),
+
+  // The Business Intelligence engine.
+  '**/api/v1/statistics': () => fixture('statistics.json'),
+  '**/api/v1/statistics?*': () => fixture('statistics.json'),
+  '**/api/v1/statistics/panels/*': (url) => panelFixture(url),
+  '**/api/v1/statistics/explore*': () => fixture('panel-product-ranking.json'),
+  '**/api/v1/analytics/metrics*': () => fixture('analytics-metrics.json'),
+  '**/api/v1/analytics/dimensions*': () => fixture('analytics-dimensions.json'),
+  '**/api/v1/analytics/coverage*': () => fixture('statistics.json'),
+  '**/api/v1/saved-analyses': () => fixture('saved-analyses.json'),
+  '**/api/v1/saved-analyses?*': () => fixture('saved-analyses.json'),
 };
 
 const targets = process.argv.slice(2).map((a) => JSON.parse(a));
@@ -125,7 +152,8 @@ for (const [name, path, opts = {}] of targets) {
     await page.route(pattern, (route) => route.fulfill({
       status: 200,
       contentType: 'application/json',
-      body: JSON.stringify(typeof body === 'function' ? body() : body),
+      // The URL is handed to the handler so one pattern can answer a family of paths.
+      body: JSON.stringify(typeof body === 'function' ? body(route.request().url()) : body),
     }));
   }
 

@@ -19,6 +19,18 @@ const routes = [
     },
 
     { path: '/', name: 'dashboard', component: () => import('./pages/DashboardPage.vue'), meta: { permission: 'dashboard.view' } },
+    {
+        path: '/statistics',
+        name: 'statistics',
+        component: () => import('./pages/StatisticsPage.vue'),
+        meta: { permission: 'dashboard.view' },
+    },
+    {
+        path: '/explorer',
+        name: 'explorer',
+        component: () => import('./pages/ExplorerPage.vue'),
+        meta: { permission: 'dashboard.view' },
+    },
     { path: '/sales', name: 'sales', component: () => import('./pages/SalesPage.vue'), meta: { permission: 'sales.view' } },
     { path: '/finance', name: 'finance', component: () => import('./pages/FinancePage.vue'), meta: { permission: 'finance.view' } },
     { path: '/inventory', name: 'inventory', component: () => import('./pages/InventoryPage.vue'), meta: { permission: 'inventory.view' } },
