@@ -18,6 +18,7 @@ use App\Http\Controllers\Api\V1\Auth\SessionController;
 use App\Http\Controllers\Api\V1\Auth\TwoFactorChallengeController;
 use App\Http\Controllers\Api\V1\Auth\TwoFactorSetupController;
 use App\Http\Controllers\Api\V1\CompanyController;
+use App\Http\Controllers\Api\V1\CustomerController;
 use App\Http\Controllers\Api\V1\DashboardController;
 use App\Http\Controllers\Api\V1\ExportController;
 use App\Http\Controllers\Api\V1\InventoryController;
@@ -117,6 +118,13 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
             ->middleware('permission:sales.view')->name('orders.index');
         Route::get('orders/{order}', [OrderController::class, 'show'])
             ->middleware('permission:sales.view')->whereNumber('order')->name('orders.show');
+
+        // The id here is the Odoo commercial partner id, not a local key: a customer who
+        // trades with both companies has one id and one page, not one per company.
+        Route::get('customers', [CustomerController::class, 'index'])
+            ->middleware('permission:sales.view_customers')->name('customers.index');
+        Route::get('customers/{customer}', [CustomerController::class, 'show'])
+            ->middleware('permission:sales.view_customers')->whereNumber('customer')->name('customers.show');
 
         Route::get('invoices', [InvoiceController::class, 'index'])
             ->middleware('permission:finance.view')->name('invoices.index');

@@ -506,6 +506,8 @@ final class GenerateOpenApi extends Command
         'api.v1.kpis.definitions' => 'How each figure is produced: source, formula, date basis, currency handling and when it refuses. Filtered to the caller\'s permissions.',
         'api.v1.orders.index' => 'Sales orders. Drafts and cancellations are excluded unless states are named.',
         'api.v1.orders.show' => 'One order. Line items need sales.view_order_detail.',
+        'api.v1.customers.index' => 'Customers ranked by revenue, orders, balance or name, with a per-customer receivable where finance.view_receivables is held.',
+        'api.v1.customers.show' => 'One customer by Odoo commercial partner id: profile, ageing and recent orders, invoices and payments.',
         'api.v1.invoices.index' => 'Customer invoices and credit notes, posted only by default. Vendor bills need finance.view_payables.',
         'api.v1.invoices.show' => 'One invoice with its lines.',
         'api.v1.products.index' => 'The product catalogue. Cost is withheld without products.view_cost, and so is sorting by cost.',

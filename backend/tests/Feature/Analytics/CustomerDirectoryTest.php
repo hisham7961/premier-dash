@@ -1,0 +1,301 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature\Analytics;
+
+use App\Domain\Access\Permissions;
+use App\Models\Invoice;
+use App\Models\Partner;
+use App\Models\Payment;
+use App\Models\SalesOrder;
+use App\Models\User;
+use Carbon\CarbonImmutable;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\Test;
+use Tests\TestCase;
+
+/**
+ * The customer surface, on a ledger small enough to add up by hand.
+ *
+ * June 2026, everything in KWD so nothing here depends on an exchange rate:
+ *
+ *   Orion Medical Centre      (Odoo partner 1000, a company)
+ *     └── Orion Receiving Dock (partner 1001, commercial parent 1000)
+ *        SO-1  6,000.000  05 Jun  billed to the centre
+ *        SO-2  4,000.000  10 Jun  billed to the dock
+ *        INV-1 6,000.000  residual 2,500.000
+ *        PAY-1 1,500.000  20 Jun  PAID BY THE DOCK
+ *   Zenith Polyclinic         (partner 2000, a company)
+ *        SO-3  7,000.000  15 Jun
+ *        INV-2 7,000.000  residual 0
+ *        PAY-2 7,000.000  18 Jun
+ *
+ * Expected for Orion: revenue 10,000.000 over 2 orders, open balance 2,500.000, collected
+ * 1,500.000. The dock is not a third customer; it is the same hospital's loading bay.
+ *
+ * The payment is the point of the second test. `payments` has no commercial partner column,
+ * and the directory applied the commercial identity expression to it anyway, so every
+ * request for a customer profile was answered with a 500: PostgreSQL has no such column.
+ */
+final class CustomerDirectoryTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private int $connectionId;
+
+    private int $companyId;
+
+    private int $otherCompanyId;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->seedPermissions();
+        [$connection, $first, $second] = $this->seedCompanies();
+        $this->connectionId = $connection->id;
+        $this->companyId = $first->id;
+        $this->otherCompanyId = $second->id;
+
+        $this->partner(1000, 'Orion Medical Centre', isCompany: true);
+        $this->partner(1001, 'Orion Receiving Dock', commercialParent: 1000);
+        $this->partner(2000, 'Zenith Polyclinic', isCompany: true);
+
+        $this->order('SO-1', 1000, '6000.000', '2026-06-05', commercialParent: 1000);
+        $this->order('SO-2', 1001, '4000.000', '2026-06-10', commercialParent: 1000);
+        $this->order('SO-3', 2000, '7000.000', '2026-06-15', commercialParent: 2000);
+
+        $this->invoice('INV-1', 1000, '6000.000', '2500.000', '2026-06-05', commercialParent: 1000);
+        $this->invoice('INV-2', 2000, '7000.000', '0.000', '2026-06-15', commercialParent: 2000);
+
+        $this->payment('PAY-1', 1001, '1500.000', '2026-06-20');
+        $this->payment('PAY-2', 2000, '7000.000', '2026-06-18');
+    }
+
+    #[Test]
+    public function the_list_ranks_by_revenue_and_folds_contacts_into_one_customer(): void
+    {
+        $response = $this->actingAs($this->owner())->getJson($this->url());
+
+        $response->assertOk();
+
+        $rows = $response->json('data');
+
+        self::assertCount(2, $rows, 'The dock is the same customer as the centre.');
+        self::assertSame(1000, $rows[0]['id']);
+        self::assertSame('Orion Medical Centre', $rows[0]['name']);
+        self::assertSame('10000.000', $rows[0]['revenue']['value']);
+        self::assertSame(2, $rows[0]['orders']);
+        self::assertSame('2500.000', $rows[0]['open_balance']['value']);
+        self::assertSame(2000, $rows[1]['id']);
+        self::assertSame('7000.000', $rows[1]['revenue']['value']);
+    }
+
+    #[Test]
+    public function a_profile_counts_a_payment_made_by_a_branch_contact(): void
+    {
+        $response = $this->actingAs($this->owner())->getJson($this->url('/1000'));
+
+        $response->assertOk();
+
+        self::assertSame('1500.000', $response->json('data.window.collected.value'));
+        self::assertSame('10000.000', $response->json('data.window.revenue.value'));
+        self::assertSame('2500.000', $response->json('data.open_balance.value'));
+        self::assertSame(['PAY-1'], array_column($response->json('data.recent_payments'), 'reference'));
+        self::assertSame(['SO-2', 'SO-1'], array_column($response->json('data.recent_orders'), 'number'));
+    }
+
+    #[Test]
+    public function the_aging_of_one_customer_adds_up_to_its_open_balance(): void
+    {
+        $response = $this->actingAs($this->owner())->getJson($this->url('/1000'));
+
+        $aging = $response->json('data.aging');
+
+        $total = array_sum(array_map(
+            static fn (array $bucket): float => (float) ($bucket['value'] ?? 0),
+            $aging,
+        ));
+
+        self::assertEqualsWithDelta(2500.0, $total, 0.0005, 'The buckets must account for the whole balance.');
+    }
+
+    #[Test]
+    public function a_customer_of_another_company_is_not_found_rather_than_forbidden(): void
+    {
+        // Answering 403 here would confirm the customer exists in a company the caller cannot
+        // see, which turns the status code into a directory of the other company's customers.
+        $outsider = $this->userWith([Permissions::SALES_VIEW_CUSTOMERS], [$this->otherCompanyId]);
+
+        $this->actingAs($outsider)->getJson($this->url('/1000'))->assertNotFound();
+        $this->actingAs($outsider)->getJson($this->url())->assertOk()->assertJsonCount(0, 'data');
+    }
+
+    #[Test]
+    public function an_open_balance_is_withheld_without_the_receivables_permission(): void
+    {
+        $limited = $this->userWith([Permissions::SALES_VIEW_CUSTOMERS], [$this->companyId]);
+
+        $list = $this->actingAs($limited)->getJson($this->url());
+        $list->assertOk();
+        self::assertSame('unavailable', $list->json('data.0.open_balance.state'));
+        self::assertSame('not_permitted', $list->json('data.0.open_balance.reason'));
+        // Revenue is a sales figure, so it is still answered.
+        self::assertSame('ok', $list->json('data.0.revenue.state'));
+
+        $profile = $this->actingAs($limited)->getJson($this->url('/1000'));
+        $profile->assertOk();
+        self::assertSame('unavailable', $profile->json('data.open_balance.state'));
+        self::assertNull($profile->json('data.aging'));
+        self::assertSame([], $profile->json('data.recent_payments'));
+        self::assertSame('not_permitted', $profile->json('data.payments_unavailable_reason'));
+    }
+
+    #[Test]
+    public function the_list_pages_without_repeating_or_losing_a_customer(): void
+    {
+        $first = $this->actingAs($this->owner())->getJson($this->url().'&per_page=1&page=1');
+        $second = $this->actingAs($this->owner())->getJson($this->url().'&per_page=1&page=2');
+
+        $first->assertOk();
+        $second->assertOk();
+
+        self::assertSame(2, $first->json('meta.total'));
+        self::assertSame(2, $first->json('meta.last_page'));
+        self::assertSame(1000, $first->json('data.0.id'));
+        self::assertSame(2000, $second->json('data.0.id'));
+    }
+
+    #[Test]
+    public function sorting_by_name_is_answered_in_either_direction(): void
+    {
+        $ascending = $this->actingAs($this->owner())->getJson($this->url().'&sort=name&direction=asc');
+        $descending = $this->actingAs($this->owner())->getJson($this->url().'&sort=name&direction=desc');
+
+        self::assertSame(
+            ['Orion Medical Centre', 'Zenith Polyclinic'],
+            array_column($ascending->json('data'), 'name'),
+        );
+        self::assertSame(
+            ['Zenith Polyclinic', 'Orion Medical Centre'],
+            array_column($descending->json('data'), 'name'),
+        );
+    }
+
+    #[Test]
+    public function a_search_matches_a_branch_contact_and_returns_its_parent(): void
+    {
+        // Searching for the loading bay must find the hospital, not nothing: the dock is how
+        // the delivery note names it, and the owner types what they have in front of them.
+        $response = $this->actingAs($this->owner())->getJson($this->url().'&search=Receiving');
+
+        $response->assertOk();
+        $response->assertJsonCount(1, 'data');
+        self::assertSame(1000, $response->json('data.0.id'));
+    }
+
+    #[Test]
+    public function a_customer_who_did_not_trade_in_the_window_is_not_in_the_list(): void
+    {
+        $response = $this->actingAs($this->owner())
+            ->getJson('/api/v1/customers?range=custom&start=2026-07-01&end=2026-07-31');
+
+        $response->assertOk()->assertJsonCount(0, 'data');
+        self::assertSame(0, $response->json('meta.total'));
+    }
+
+    private function url(string $suffix = ''): string
+    {
+        return '/api/v1/customers'.$suffix.'?range=custom&start=2026-06-01&end=2026-06-30';
+    }
+
+    private function owner(): User
+    {
+        return $this->userWith(
+            [Permissions::SALES_VIEW_CUSTOMERS, Permissions::FINANCE_VIEW_RECEIVABLES],
+            [$this->companyId],
+        );
+    }
+
+    private function partner(int $odooId, string $name, bool $isCompany = false, ?int $commercialParent = null): void
+    {
+        Partner::query()->create([
+            'odoo_connection_id' => $this->connectionId,
+            'odoo_id' => $odooId,
+            'company_id' => $this->companyId,
+            'name' => $name,
+            'display_name' => $name,
+            'is_company' => $isCompany,
+            'commercial_partner_odoo_id' => $commercialParent,
+            'is_customer' => true,
+            'is_supplier' => false,
+            'active' => true,
+        ]);
+    }
+
+    private function order(string $number, int $partnerOdooId, string $amount, string $date, int $commercialParent): void
+    {
+        SalesOrder::query()->create([
+            'odoo_connection_id' => $this->connectionId,
+            'odoo_id' => crc32($number),
+            'company_id' => $this->companyId,
+            'name' => $number,
+            'partner_odoo_id' => $partnerOdooId,
+            'commercial_partner_odoo_id' => $commercialParent,
+            'state' => 'sale',
+            'date_order' => CarbonImmutable::parse($date.' 09:00:00'),
+            'amount_untaxed' => $amount,
+            'amount_tax' => '0.000',
+            'amount_total' => $amount,
+            'currency_code' => 'KWD',
+            'company_currency_code' => 'KWD',
+            'invoice_status' => 'invoiced',
+        ]);
+    }
+
+    private function invoice(string $number, int $partnerOdooId, string $total, string $residual, string $date, int $commercialParent): void
+    {
+        Invoice::query()->create([
+            'odoo_connection_id' => $this->connectionId,
+            'odoo_id' => crc32($number),
+            'company_id' => $this->companyId,
+            'name' => $number,
+            'partner_odoo_id' => $partnerOdooId,
+            'commercial_partner_odoo_id' => $commercialParent,
+            'move_type' => 'out_invoice',
+            'state' => 'posted',
+            'payment_state' => $residual === '0.000' ? 'paid' : 'partial',
+            'invoice_date' => $date,
+            'invoice_date_due' => CarbonImmutable::parse($date)->addDays(30)->toDateString(),
+            'date' => $date,
+            'amount_untaxed' => $total,
+            'amount_tax' => '0.000',
+            'amount_total' => $total,
+            'amount_total_signed' => $total,
+            'amount_residual' => $residual,
+            'amount_residual_signed' => $residual,
+            'currency_code' => 'KWD',
+            'company_currency_code' => 'KWD',
+        ]);
+    }
+
+    private function payment(string $reference, int $partnerOdooId, string $amount, string $date): void
+    {
+        Payment::query()->create([
+            'odoo_connection_id' => $this->connectionId,
+            'odoo_id' => crc32($reference),
+            'company_id' => $this->companyId,
+            'name' => $reference,
+            'payment_type' => 'inbound',
+            'partner_type' => 'customer',
+            'partner_odoo_id' => $partnerOdooId,
+            'state' => 'paid',
+            'date' => $date,
+            'amount' => $amount,
+            'currency_code' => 'KWD',
+            'company_currency_code' => 'KWD',
+            'is_internal_transfer' => false,
+        ]);
+    }
+}
