@@ -421,3 +421,113 @@ class SessionUser {
     );
   }
 }
+
+/// One answer from the global search box.
+///
+/// No money on it, on purpose: the API does not send an amount with a search hit, and the
+/// phone must not invent one. A hit is enough to recognise a record and open it; the figure
+/// belongs on the screen that guards it.
+class SearchHit {
+  const SearchHit({
+    required this.id,
+    required this.title,
+    this.subtitle,
+    this.date,
+    this.status,
+    this.companyId,
+  });
+
+  final int id;
+  final String title;
+  final String? subtitle;
+  final String? date;
+  final String? status;
+  final int? companyId;
+
+  static SearchHit from(Map<String, dynamic> row) => SearchHit(
+    id: row['id'] as int? ?? 0,
+    title: '${row['title'] ?? ''}',
+    subtitle: row['subtitle'] as String?,
+    date: row['date'] as String?,
+    status: row['status'] as String?,
+    companyId: row['company_id'] as int?,
+  );
+}
+
+/// The hits of one kind, and how many there were in total.
+///
+/// [total] is the count in the mirror, not the length of [hits]: the server returns the first
+/// few of each kind, and a reader who sees "Orders 3" against three rows knows they are
+/// looking at all of them, while "Orders 48" tells them to narrow the term.
+class SearchGroup {
+  const SearchGroup({
+    required this.type,
+    required this.route,
+    required this.total,
+    required this.hits,
+  });
+
+  final String type;
+  final String route;
+  final int total;
+  final List<SearchHit> hits;
+
+  bool get isComplete => hits.length >= total;
+
+  static SearchGroup from(Map<String, dynamic> row) => SearchGroup(
+    type: '${row['type'] ?? ''}',
+    route: '${row['route'] ?? ''}',
+    total: row['total'] as int? ?? 0,
+    hits: ((row['results'] as List?) ?? const [])
+        .whereType<Map>()
+        .map((hit) => SearchHit.from(hit.cast<String, dynamic>()))
+        .toList(),
+  );
+}
+
+/// A kind that was not searched, and why.
+///
+/// The reason is the server's word, not the phone's guess: today it is always
+/// `not_permitted`, and a second reason added later must not silently read as that one.
+class SearchSkip {
+  const SearchSkip({required this.type, required this.reason});
+
+  final String type;
+  final String reason;
+
+  static SearchSkip from(Map<String, dynamic> row) =>
+      SearchSkip(type: '${row['type'] ?? ''}', reason: '${row['reason'] ?? ''}');
+}
+
+/// A whole answer: what was found, and what was not looked at.
+///
+/// [skipped] carries the kinds this reader has no permission to open. They were never
+/// queried, and naming them is the difference between "you may not see customers" and the
+/// silent gap that reads as "there is no customer by that name".
+class SearchAnswer {
+  const SearchAnswer({required this.groups, required this.searched, required this.skipped});
+
+  final List<SearchGroup> groups;
+  final List<String> searched;
+  final List<SearchSkip> skipped;
+
+  bool get isEmpty => groups.isEmpty;
+
+  static SearchAnswer from(Map<String, dynamic> body) {
+    final data = (body['data'] as Map?)?.cast<String, dynamic>() ?? const {};
+    final meta = (body['meta'] as Map?)?.cast<String, dynamic>() ?? const {};
+
+    return SearchAnswer(
+      groups: ((data['groups'] as List?) ?? const [])
+          .whereType<Map>()
+          .map((group) => SearchGroup.from(group.cast<String, dynamic>()))
+          .toList(),
+      searched: ((meta['searched'] as List?) ?? const []).map((t) => '$t').toList(),
+      // `{type, reason}` objects, not bare strings: the reason is part of the answer.
+      skipped: ((meta['skipped'] as List?) ?? const [])
+          .whereType<Map>()
+          .map((row) => SearchSkip.from(row.cast<String, dynamic>()))
+          .toList(),
+    );
+  }
+}

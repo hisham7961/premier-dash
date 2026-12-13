@@ -16,6 +16,7 @@ import '../widgets/metrics.dart';
 import '../widgets/primitives.dart';
 import '../widgets/states.dart';
 import 'filter_sheet.dart';
+import 'search_screen.dart';
 
 /// Shared plumbing: load on build, reload when a filter changes, show the banners first.
 abstract class _AnalyticsScreen extends StatefulWidget {
@@ -55,7 +56,10 @@ abstract class _AnalyticsState<T extends _AnalyticsScreen> extends State<T> {
     return Scaffold(
       appBar: AppBar(
         title: Text(strings(titleKey)),
-        actions: [FilterButton(filters: widget.filters)],
+        actions: [
+          SearchButton(auth: widget.auth, filters: widget.filters),
+          FilterButton(filters: widget.filters),
+        ],
       ),
       body: AsyncView<Map<String, dynamic>>(
         key: view,

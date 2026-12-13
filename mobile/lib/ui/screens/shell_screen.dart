@@ -16,6 +16,7 @@ import 'exports_screen.dart';
 import 'list_screens.dart';
 import 'notifications_screen.dart';
 import 'purchase_orders_screen.dart';
+import 'search_screen.dart';
 import 'settings_screen.dart';
 import 'suppliers_screen.dart';
 
@@ -63,6 +64,12 @@ class _ShellScreenState extends State<ShellScreen> {
           children: [
             for (final (icon, labelKey, permission, builder)
                 in <(IconData, String, String?, Widget Function())>[
+                  (
+                    Icons.search_rounded,
+                    'nav.search',
+                    null,
+                    () => SearchScreen(auth: widget.auth, filters: widget.filters),
+                  ),
                   (
                     Icons.receipt_long_outlined,
                     'nav.orders',

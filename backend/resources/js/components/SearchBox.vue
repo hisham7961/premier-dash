@@ -14,7 +14,7 @@ import { search as searchApi } from '../api/endpoints.js';
 import { useI18n } from '../i18n/index.js';
 
 const router = useRouter();
-const { t } = useI18n();
+const { t, tn, locale } = useI18n();
 
 const term = ref('');
 const open = ref(false);
@@ -196,13 +196,13 @@ defineExpose({ focusField });
                         <span v-if="result.date" class="datetime search__date">{{ result.date }}</span>
                     </button>
                     <p v-if="group.total > group.results.length" class="search__more">
-                        {{ t('search.more', { n: group.total - group.results.length }) }}
+                        {{ tn('search.more', group.total - group.results.length) }}
                     </p>
                 </section>
             </template>
 
             <p v-if="skipped.length > 0" class="search__skipped">
-                {{ t('search.skipped', { groups: skipped.map((s) => t('search.groups.' + s.type)).join('، ') }) }}
+                {{ t('search.skipped', { groups: skipped.map((s) => t('search.groups.' + s.type)).join(locale === 'ar' ? '، ' : ', ') }) }}
             </p>
         </div>
     </div>

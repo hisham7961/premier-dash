@@ -17,6 +17,7 @@ import '../widgets/metrics.dart';
 import '../widgets/primitives.dart';
 import '../widgets/states.dart';
 import 'filter_sheet.dart';
+import 'search_screen.dart';
 
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key, required this.auth, required this.filters});
@@ -52,7 +53,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(strings('dashboard.title')),
-        actions: [FilterButton(filters: widget.filters)],
+        actions: [
+          SearchButton(auth: widget.auth, filters: widget.filters),
+          FilterButton(filters: widget.filters),
+        ],
       ),
       body: AsyncView<Map<String, dynamic>>(
         key: _view,

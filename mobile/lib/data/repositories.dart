@@ -157,6 +157,14 @@ class RecordsRepository {
 
   Future<Map<String, dynamic>> product(int id) async =>
       (await _api.get('/products/$id'))['data'] as Map<String, dynamic>? ?? const {};
+
+  /// One term, every kind of record this reader may open.
+  ///
+  /// The server decides which kinds those are and says which it skipped; the phone does not
+  /// re-derive permissions, and it does not filter the answer either. Two characters is the
+  /// server's floor, so the screen never sends fewer.
+  Future<SearchAnswer> search(String term, {int perGroup = 5}) async =>
+      SearchAnswer.from(await _api.get('/search', query: {'q': term, 'per_group': perGroup}));
 }
 
 /// What the reports screen reads in one call: the catalogue, the history, the retention.

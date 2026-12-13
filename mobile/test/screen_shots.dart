@@ -42,6 +42,7 @@ import 'package:premier_dashboard/ui/screens/login_screen.dart';
 import 'package:premier_dashboard/ui/screens/notifications_screen.dart';
 import 'package:premier_dashboard/ui/screens/purchase_orders_screen.dart';
 import 'package:premier_dashboard/ui/screens/record_detail_screens.dart';
+import 'package:premier_dashboard/ui/screens/search_screen.dart';
 import 'package:premier_dashboard/ui/screens/settings_screen.dart';
 import 'package:premier_dashboard/ui/screens/suppliers_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -78,6 +79,7 @@ String? _fixtureFor(String path) {
     '/auth/sessions': 'sessions',
     '/auth/devices': 'devices',
     '/kpis/definitions': 'definitions',
+    '/search': 'search',
   };
 
   if (exact.containsKey(path)) return exact[path];
@@ -219,6 +221,10 @@ void main() {
     required String locale,
     required Brightness brightness,
     Size size = const Size(390, 844),
+    // A screen that only has something to show once someone has typed into it. The search
+    // box is empty on arrival by design, so photographing it untouched would photograph a
+    // hint and nothing else.
+    Future<void> Function(WidgetTester)? after,
   }) async {
     tester.view.physicalSize = size * 3;
     tester.view.devicePixelRatio = 3;
@@ -246,6 +252,13 @@ void main() {
       await tester.pump(const Duration(milliseconds: 120));
     }
 
+    if (after != null) {
+      await after(tester);
+      for (var i = 0; i < 8; i++) {
+        await tester.pump(const Duration(milliseconds: 120));
+      }
+    }
+
     await expectLater(
       find.byType(MaterialApp),
       matchesGoldenFile('shots/$name-$locale-${brightness.name}.png'),
@@ -271,6 +284,17 @@ void main() {
         LoginScreen(auth: auth),
         locale: theme.locale,
         brightness: theme.brightness,
+      );
+    });
+
+    testWidgets('search ($suffix)', (tester) async {
+      await shoot(
+        tester,
+        'search',
+        SearchScreen(auth: auth, filters: filters),
+        locale: theme.locale,
+        brightness: theme.brightness,
+        after: (tester) async => tester.enterText(find.byType(TextField), 'al-man'),
       );
     });
 
