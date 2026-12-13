@@ -64,9 +64,15 @@ final class DateRange implements JsonSerializable
             'today' => new self($now, $now, 'today'),
             'yesterday' => new self($now->subDay(), $now->subDay(), 'yesterday'),
             'last_7_days' => new self($now->subDays(6), $now, 'last_7_days'),
+            'last_14_days' => new self($now->subDays(13), $now, 'last_14_days'),
             'last_30_days' => new self($now->subDays(29), $now, 'last_30_days'),
+            'last_60_days' => new self($now->subDays(59), $now, 'last_60_days'),
             'last_90_days' => new self($now->subDays(89), $now, 'last_90_days'),
+            'last_180_days' => new self($now->subDays(179), $now, 'last_180_days'),
+            'last_365_days' => new self($now->subDays(364), $now, 'last_365_days'),
             'this_week' => new self($now->startOfWeek(), $now, 'this_week'),
+            'last_week' => new self($now->subWeek()->startOfWeek(), $now->subWeek()->endOfWeek()->startOfDay(), 'last_week'),
+            'last_quarter' => new self($now->subMonthsNoOverflow(3)->firstOfQuarter(), $now->subMonthsNoOverflow(3)->lastOfQuarter()->startOfDay(), 'last_quarter'),
             'this_month' => new self($now->startOfMonth(), $now, 'this_month'),
             'last_month' => new self($now->subMonthNoOverflow()->startOfMonth(), $now->subMonthNoOverflow()->endOfMonth()->startOfDay(), 'last_month'),
             'this_quarter' => new self($now->firstOfQuarter(), $now, 'this_quarter'),
@@ -82,8 +88,11 @@ final class DateRange implements JsonSerializable
     public static function presets(): array
     {
         return [
-            'today', 'yesterday', 'last_7_days', 'last_30_days', 'last_90_days',
-            'this_week', 'this_month', 'last_month', 'this_quarter',
+            'today', 'yesterday',
+            'last_7_days', 'last_14_days', 'last_30_days', 'last_60_days', 'last_90_days',
+            'last_180_days', 'last_365_days',
+            'this_week', 'last_week', 'this_month', 'last_month',
+            'this_quarter', 'last_quarter',
             'month_to_date', 'this_year', 'year_to_date', 'last_year',
         ];
     }
@@ -112,6 +121,11 @@ final class DateRange implements JsonSerializable
         $length = $this->days();
 
         return match ($this->preset) {
+            'this_quarter' => self::endingBy(
+                $this->start->subMonthsNoOverflow(3),
+                $length,
+                static fn (CarbonImmutable $start): CarbonImmutable => $start->lastOfQuarter()->startOfDay(),
+            ),
             'this_month', 'month_to_date' => self::endingBy(
                 $this->start->subMonthNoOverflow(),
                 $length,

@@ -1,0 +1,109 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Intelligence;
+
+use App\Domain\Analytics\Support\DateRange;
+
+/**
+ * The time bucket a series is grouped into.
+ *
+ * Chosen by the owner, with a suggestion derived from the range: a year of daily points is 365
+ * unreadable columns, and a week of monthly points is one. `suggest()` is advice the interface
+ * offers, never a constraint it imposes.
+ */
+final class Grain
+{
+    public const HOUR = 'hour';
+
+    public const DAY = 'day';
+
+    public const WEEK = 'week';
+
+    public const MONTH = 'month';
+
+    public const QUARTER = 'quarter';
+
+    public const YEAR = 'year';
+
+    /** @return list<string> */
+    public static function all(): array
+    {
+        return [self::HOUR, self::DAY, self::WEEK, self::MONTH, self::QUARTER, self::YEAR];
+    }
+
+    public static function valid(string $grain): bool
+    {
+        return in_array($grain, self::all(), true);
+    }
+
+    /**
+     * The grain that makes a range readable: roughly 7 to 60 points.
+     *
+     * Hourly is only ever suggested for one or two days, because the mirror records order
+     * timestamps and an hourly series over a month is noise.
+     */
+    public static function suggest(DateRange $range): string
+    {
+        $days = $range->days();
+
+        return match (true) {
+            $days <= 2 => self::HOUR,
+            $days <= 62 => self::DAY,
+            $days <= 180 => self::WEEK,
+            $days <= 800 => self::MONTH,
+            $days <= 2400 => self::QUARTER,
+            default => self::YEAR,
+        };
+    }
+
+    /**
+     * How many buckets this grain produces over this range — used to refuse a request that
+     * would return thousands of points nobody can read and no chart can draw.
+     */
+    public static function buckets(string $grain, DateRange $range): int
+    {
+        $days = $range->days();
+
+        return (int) match ($grain) {
+            self::HOUR => $days * 24,
+            self::DAY => $days,
+            self::WEEK => ceil($days / 7),
+            self::MONTH => ceil($days / 28),
+            self::QUARTER => ceil($days / 89),
+            self::YEAR => ceil($days / 365),
+            default => $days,
+        };
+    }
+
+    /**
+     * The PostgreSQL `date_trunc` unit. Written by this file alone and never interpolated from
+     * request input: `AnalyticsQuery` validates the grain against `all()` before it gets here.
+     */
+    public static function truncUnit(string $grain): string
+    {
+        return match ($grain) {
+            self::HOUR => 'hour',
+            self::DAY => 'day',
+            self::WEEK => 'week',
+            self::MONTH => 'month',
+            self::QUARTER => 'quarter',
+            self::YEAR => 'year',
+            default => throw new \InvalidArgumentException("Unknown grain '{$grain}'."),
+        };
+    }
+
+    /** @return array<string, array{en: string, ar: string}> */
+    public static function labels(): array
+    {
+        return [
+            self::HOUR => ['en' => 'Hourly', 'ar' => 'كل ساعة'],
+            self::DAY => ['en' => 'Daily', 'ar' => 'يومي'],
+            self::WEEK => ['en' => 'Weekly', 'ar' => 'أسبوعي'],
+            self::MONTH => ['en' => 'Monthly', 'ar' => 'شهري'],
+            self::QUARTER => ['en' => 'Quarterly', 'ar' => 'ربع سنوي'],
+            self::YEAR => ['en' => 'Yearly', 'ar' => 'سنوي'],
+        ];
+    }
+}

@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Domain\Intelligence\InvalidAnalyticsQuery;
 use App\Http\Middleware\ApiContract;
 use App\Http\Middleware\EnsureAccountActive;
 use App\Http\Middleware\EnsurePermission;
@@ -106,6 +107,14 @@ return Application::configure(basePath: dirname(__DIR__))
             }
 
             [$status, $error, $message] = match (true) {
+                // An illegal analytical question is the caller's mistake, and saying which part of
+                // it was illegal is the whole value of the message. These are written for a person to
+                // read and carry no internal detail — the field name and the registries' own labels.
+                $e instanceof InvalidAnalyticsQuery => [
+                    $e->status,
+                    $e->status === 403 ? 'forbidden' : 'invalid_query',
+                    $e->getMessage(),
+                ],
                 $e instanceof ValidationException => [422, 'validation_failed', 'The information you sent is not valid.'],
                 $e instanceof AuthenticationException => [401, 'unauthenticated', 'Please sign in.'],
                 $e instanceof AuthorizationException => [403, 'forbidden', 'You do not have permission to do this.'],
@@ -124,6 +133,10 @@ return Application::configure(basePath: dirname(__DIR__))
             if ($e instanceof ValidationException) {
                 $payload['errors'] = $e->errors();
                 $payload['message'] = $e->getMessage();
+            }
+
+            if ($e instanceof InvalidAnalyticsQuery) {
+                $payload['errors'] = [$e->field => [$e->getMessage()]];
             }
 
             // Only outside production, and only for the unexpected: a developer needs the

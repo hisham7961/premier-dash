@@ -1449,7 +1449,7 @@ Odoo provider.
 | OWN-03 | Generate and install an API key, and authorise the first live connection | The brief forbids connecting without it |
 | OWN-04 | Reconcile every figure against Odoo's own reports | Needs the live data |
 | OWN-05 | Retire the development owner password and revoke its sessions | `php artisan premier:reset-password --email=…`, on the deployed instance |
-| OWN-06 | Make the repository private | `gh api repos/hisham7961/premier-dash` reports `visibility: public` |
+| ~~OWN-06~~ | ~~Make the repository private~~ | **Withdrawn 2026-12-13.** The owner instructed that the project stay public and that every privacy-related GitHub blocker be removed. Not a blocker. |
 | OWN-07 | Create the Firebase project and upload an APNs key | Needs an Apple Developer account |
 | OWN-08 | Build for iOS and Android | Needs macOS with Xcode, and an Android SDK |
 

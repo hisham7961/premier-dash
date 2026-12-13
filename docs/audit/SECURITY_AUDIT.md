@@ -12,12 +12,15 @@ Frameworks referenced: OWASP ASVS 4.0, OWASP API Security Top 10 (2023), OWASP M
 1. **No human security reviewer took part.** This review was carried out by this session,
    working through the `security` role under `.claude/agents/security.md`. Nothing here should
    be read as a third-party assessment, a penetration test, or a certification.
-2. **The repository is public.** `gh api repos/hisham7961/premier-dash` reports
-   `visibility: public`. The owner has said they will make it private. Until they do, this
-   file — and the findings in it — are readable by anyone. Nothing in it names a real
-   credential, a real host beyond the one the brief already states, or an exploitable path
-   that is still open; the open findings below are deliberately described at a level that is
-   useful to the owner and not a recipe. **OWN-06.**
+2. **The repository is public, by the owner's instruction.** `gh api
+   repos/hisham7961/premier-dash` reports `visibility: public`, and on 2026-12-13 the owner
+   authorised publishing the source, architecture, documentation and audit reports, asking
+   that every privacy-related GitHub blocker be removed. So this file — and the findings in
+   it — are readable by anyone, deliberately. Nothing in it names a real credential, a real
+   host beyond the one the brief already states, or an exploitable path that is still open;
+   the open findings below are described at a level that is useful to the owner and not a
+   recipe. That redaction standard is now permanent rather than temporary. The earlier
+   **OWN-06** action is withdrawn.
 3. **Nothing was tested against a live deployment.** There is no deployed instance. Every
    result below comes from this container: the test suite, static reading, a secret scan, and
    a timing measurement through the HTTP kernel.

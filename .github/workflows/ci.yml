@@ -105,6 +105,16 @@ jobs:
         # thing; this catches it with a clearer message and without a database fixture.
         run: php artisan premier:openapi --check
 
+      - name: The committed metric reference must match the registry
+        env:
+          DB_HOST: 127.0.0.1
+          DB_DATABASE: premier_dashboard_test
+          DB_USERNAME: premier
+          DB_PASSWORD: premier
+        # docs/v2/METRIC_REGISTRY.md is generated from MetricRegistry and DimensionRegistry.
+        # Editing the prose instead of the code would make the reference lie; this fails first.
+        run: php artisan premier:metrics-doc --check
+
   frontend:
     name: Dashboard — Vue 3
     runs-on: ubuntu-latest

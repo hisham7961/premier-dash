@@ -1,0 +1,963 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Intelligence;
+
+use App\Domain\Analytics\Kpi\MetricContext;
+use App\Domain\Analytics\Kpi\MoneyAggregator;
+use App\Domain\Analytics\Support\Metric;
+use App\Domain\Analytics\Support\Unavailable;
+use App\Domain\Money\CurrencyPrecision;
+use App\Domain\Money\Money;
+use Brick\Math\BigDecimal;
+use Brick\Math\RoundingMode;
+use Carbon\CarbonImmutable;
+use Illuminate\Database\Query\Builder;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * Turns a validated question into figures.
+ *
+ * One query per fact source, merged on the group's identity, so confirmed orders and posted
+ * invoices can sit in the same table without ever being added to each other. Money is grouped by
+ * its own currency and date and converted in exact decimal, once per distinct rate, which keeps
+ * the arithmetic right without making the work proportional to the number of records.
+ *
+ * Three invariants hold for every answer this class produces:
+ *
+ * - The totals row is computed over the whole filtered set by its own query, never by adding the
+ *   page. A distinct count or a margin added from its parts is simply wrong.
+ * - Sorting happens after every group has been folded, so the ranking is over the whole dataset
+ *   and not over whichever rows the database happened to return first.
+ * - A group a source has no records for yields a true zero for a flow, and the metric's own
+ *   unavailable state for anything that could not be computed. The two are never confused.
+ */
+final class QueryEngine
+{
+    public function __construct(private readonly MoneyAggregator $aggregator) {}
+
+    public function run(AnalyticsQuery $query, MetricContext $context): QueryResult
+    {
+        $display = $query->resolvedMetrics();
+        $computed = $query->computedMetrics();
+
+        if (! $context->hasCompanies()) {
+            return $this->allUnavailable($query, $display, Unavailable::NO_COMPANY_IN_SCOPE);
+        }
+
+        /** @var array<string, array<string, Metric>> $buckets fingerprint => metric id => metric */
+        $buckets = [];
+        /** @var array<string, ResultRow> $identity */
+        $identity = [];
+        $truncated = false;
+
+        foreach ($query->sources() as $source) {
+            $metricIds = array_values(array_filter(
+                $computed,
+                static fn (string $id): bool => MetricRegistry::get($id)->source === $source,
+            ));
+
+            if ($metricIds === []) {
+                continue;
+            }
+
+            $rows = $this->runSource($source, $metricIds, $query, $context, $query->dimensions, $query->grain);
+
+            if ($rows === null) {
+                $truncated = true;
+
+                continue;
+            }
+
+            foreach ($rows as $row) {
+                $key = $row->fingerprint();
+                $identity[$key] ??= $row;
+                $buckets[$key] = [...($buckets[$key] ?? []), ...$row->metrics];
+            }
+        }
+
+        if ($truncated) {
+            return $this->allUnavailable($query, $display, Unavailable::RESULT_TOO_LARGE);
+        }
+
+        $rows = [];
+
+        foreach ($buckets as $key => $metrics) {
+            $row = $identity[$key];
+            $rows[] = $row->withMetrics($this->complete($metrics, $computed, $context));
+        }
+
+        if ($query->grain !== null && $query->dimensions === []) {
+            $rows = $this->fillTimeAxis($rows, $query, $context, $computed);
+        }
+
+        $rows = $this->sortRows($rows, $query);
+        $totalGroups = count($rows);
+        $page = array_slice($rows, $query->offset, $query->limit);
+
+        $totals = $query->withTotals
+            ? $this->totals($query, $context, $computed)
+            : [];
+
+        return new QueryResult(
+            rows: array_map(fn (ResultRow $r): ResultRow => $this->project($r, $display), $page),
+            totals: $this->projectMetrics($totals, $display),
+            metrics: $display,
+            totalGroups: $totalGroups,
+            meta: $this->meta($query, $context, $display),
+        );
+    }
+
+    /**
+     * One fact source, grouped as asked.
+     *
+     * Returns null when the grouping would produce more buckets than the engine will fold, which
+     * the caller turns into an honest refusal rather than a silently shortened ranking.
+     *
+     * @param  list<string>  $metricIds
+     * @param  list<string>  $dimensions
+     * @return list<ResultRow>|null
+     */
+    private function runSource(
+        string $source,
+        array $metricIds,
+        AnalyticsQuery $query,
+        MetricContext $context,
+        array $dimensions,
+        ?string $grain,
+    ): ?array {
+        $definitions = array_map(static fn (string $id): MetricDefinition => MetricRegistry::get($id), $metricIds);
+        $definitions = array_combine($metricIds, $definitions);
+
+        // A snapshot has no period, so it has no time axis either.
+        if (FactSource::isSnapshot($source)) {
+            $grain = null;
+        }
+
+        $joins = $this->joins($source, $dimensions, array_keys($query->filters), $definitions);
+        $base = FactSource::query($source, $context, $joins);
+        $this->applyFilters($base, $source, $query->filters);
+
+        $groupExpressions = [];
+        $selects = [];
+
+        foreach ($dimensions as $index => $dimension) {
+            $spec = DimensionRegistry::get($dimension)->for($source);
+            $groupExpressions[] = $spec['key'];
+            $selects[] = "{$spec['key']} as dim_key_{$index}";
+            $selects[] = "max({$spec['label']}) as dim_label_{$index}";
+        }
+
+        if ($grain !== null) {
+            $bucket = $this->bucketExpression($source, $grain);
+            $groupExpressions[] = $bucket;
+            $selects[] = "{$bucket} as time_bucket";
+        }
+
+        $money = array_filter($definitions, static fn (MetricDefinition $d): bool => $d->isMoney() && ! $d->isRatio());
+        $scalar = array_filter($definitions, static fn (MetricDefinition $d): bool => ! $d->isMoney() && ! $d->isRatio());
+        $convert = $money !== [] && $this->needsConversion($base, $source, $context);
+
+        if ($this->groupCount($base, $groupExpressions, $convert ? $source : null) > AnalyticsQuery::MAX_GROUPS) {
+            return null;
+        }
+
+        $rows = [];
+
+        // Money and everything else travel together unless conversion forces money to be grouped
+        // by currency and date, which a distinct count cannot survive being grouped by.
+        if (! $convert) {
+            $select = [...$selects];
+
+            foreach ([...$money, ...$scalar] as $id => $definition) {
+                $select[] = "({$definition->expression}) as m_{$id}";
+            }
+
+            foreach ($this->companionSelects($definitions) as $alias => $expression) {
+                $select[] = "({$expression}) as {$alias}";
+            }
+
+            $records = $this->fetch($base, $select, $groupExpressions);
+
+            foreach ($records as $record) {
+                $rows[] = $this->rowFromRecord($record, $dimensions, $grain, $definitions, $context);
+            }
+
+            return $rows;
+        }
+
+        $currency = FactSource::currencyColumn($source);
+        $date = FactSource::dateExpression($source);
+
+        // The company travels with the money. Odoo keeps exchange rates relative to each company's
+        // own functional currency, so converting without knowing which company an amount belongs to
+        // picks the wrong base: a dirham amount from the Emirati company would be converted as though
+        // the dinar were its base, and the rate it needs would appear to be missing.
+        $moneySelect = [
+            ...$selects,
+            "{$currency} as agg_currency",
+            "({$date})::date as agg_date",
+            'f.company_id as agg_company',
+            'count(*) as agg_count',
+        ];
+
+        foreach ($money as $id => $definition) {
+            $moneySelect[] = "({$definition->expression}) as m_{$id}";
+        }
+
+        $moneyRecords = $this->fetch($base, $moneySelect, [...$groupExpressions, $currency, "({$date})::date", 'f.company_id']);
+
+        $scalarSelect = [...$selects];
+
+        foreach ($scalar as $id => $definition) {
+            $scalarSelect[] = "({$definition->expression}) as m_{$id}";
+        }
+
+        foreach ($this->companionSelects($definitions) as $alias => $expression) {
+            $scalarSelect[] = "({$expression}) as {$alias}";
+        }
+
+        $scalarRecords = count($scalarSelect) > count($selects)
+            ? $this->fetch($base, $scalarSelect, $groupExpressions)
+            : [];
+
+        /** @var array<string, list<object>> $byGroup */
+        $byGroup = [];
+        /** @var array<string, object> $firstOfGroup */
+        $firstOfGroup = [];
+
+        foreach ($moneyRecords as $record) {
+            $key = $this->fingerprintOf($record, $dimensions, $grain);
+            $byGroup[$key][] = $record;
+            $firstOfGroup[$key] ??= $record;
+        }
+
+        foreach ($scalarRecords as $record) {
+            $key = $this->fingerprintOf($record, $dimensions, $grain);
+            $firstOfGroup[$key] ??= $record;
+            $byGroup[$key] ??= [];
+        }
+
+        $scalarByGroup = [];
+
+        foreach ($scalarRecords as $record) {
+            $scalarByGroup[$this->fingerprintOf($record, $dimensions, $grain)] = $record;
+        }
+
+        foreach ($firstOfGroup as $key => $record) {
+            $metrics = [];
+
+            foreach ($money as $id => $definition) {
+                $metrics[$id] = $this->foldMoney($byGroup[$key] ?? [], $id, $context->reportingCurrency);
+            }
+
+            $companionRecord = $scalarByGroup[$key] ?? null;
+
+            foreach ($scalar as $id => $definition) {
+                $metrics[$id] = $companionRecord === null
+                    ? $this->zeroFor($definition, $context)
+                    : $this->scalarMetric($definition, $companionRecord);
+            }
+
+            $metrics = $this->applyStates($metrics, $definitions, $companionRecord ?? $record);
+
+            $rows[] = new ResultRow(
+                keys: $this->keysOf($record, $dimensions),
+                labels: $this->labelsOf($record, $dimensions),
+                bucket: $grain !== null ? $this->bucketOf($record) : null,
+                metrics: $metrics,
+            );
+        }
+
+        return $rows;
+    }
+
+    /**
+     * @param  list<string>  $selects
+     * @param  list<string>  $groupExpressions
+     * @return list<object>
+     */
+    private function fetch(Builder $base, array $selects, array $groupExpressions): array
+    {
+        $query = (clone $base)->selectRaw(implode(', ', $selects));
+
+        foreach ($groupExpressions as $expression) {
+            $query->groupByRaw($expression);
+        }
+
+        return $query->get()->all();
+    }
+
+    /** The number of groups the query would produce, so an impossible fold is refused up front. */
+    private function groupCount(Builder $base, array $groupExpressions, ?string $convertingSource): int
+    {
+        if ($groupExpressions === []) {
+            return 1;
+        }
+
+        $expressions = $groupExpressions;
+
+        if ($convertingSource !== null) {
+            $expressions[] = FactSource::currencyColumn($convertingSource);
+            $expressions[] = '('.FactSource::dateExpression($convertingSource).')::date';
+            $expressions[] = 'f.company_id';
+        }
+
+        $inner = (clone $base)->selectRaw(implode(', ', $expressions));
+
+        foreach ($expressions as $expression) {
+            $inner->groupByRaw($expression);
+        }
+
+        return (int) DB::query()->fromSub($inner, 'g')->count();
+    }
+
+    /**
+     * Whether any amount in scope is in a currency other than the one being reported in.
+     *
+     * When everything is already in the reporting currency — the usual case for a single-company
+     * question — the amounts can be summed in the database and the per-date grouping that
+     * conversion requires is skipped entirely.
+     */
+    private function needsConversion(Builder $base, string $source, MetricContext $context): bool
+    {
+        $column = FactSource::currencyColumn($source);
+
+        $currencies = (clone $base)
+            ->selectRaw("distinct {$column} as c")
+            ->limit(5)
+            ->pluck('c')
+            ->map(static fn ($c): string => strtoupper((string) $c))
+            ->all();
+
+        foreach ($currencies as $currency) {
+            if ($currency !== '' && $currency !== $context->reportingCurrency) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Fold one metric's per-currency, per-date subtotals into a single converted figure.
+     *
+     * @param  list<object>  $records
+     */
+    private function foldMoney(array $records, string $metricId, string $reportingCurrency): Metric
+    {
+        $alias = 'm_'.$metricId;
+        $rows = [];
+
+        foreach ($records as $record) {
+            $amount = $record->{$alias} ?? null;
+
+            if ($amount === null) {
+                continue;
+            }
+
+            $rows[] = (object) [
+                'agg_currency' => $record->agg_currency,
+                'agg_date' => $record->agg_date,
+                'agg_amount' => $amount,
+                'agg_company' => $record->agg_company ?? null,
+                'agg_count' => (int) ($record->agg_count ?? 1),
+            ];
+        }
+
+        if ($rows === []) {
+            return Metric::ok(Money::zero($reportingCurrency), ['records' => 0]);
+        }
+
+        return $this->aggregator->fold($rows, $reportingCurrency);
+    }
+
+    /** @param array<string, MetricDefinition> $definitions @return array<string, string> */
+    private function companionSelects(array $definitions): array
+    {
+        $selects = [];
+
+        foreach ($definitions as $id => $definition) {
+            foreach ($definition->companions as $name => $expression) {
+                $selects['c_'.$id.'_'.$name] = $expression;
+            }
+        }
+
+        return $selects;
+    }
+
+    /**
+     * Collect every join the dimensions, filters and metrics need, once each.
+     *
+     * @param  list<string>  $dimensions
+     * @param  list<string>  $filterDimensions
+     * @param  array<string, MetricDefinition>  $definitions
+     * @return list<array{alias: string, sql: string}>
+     */
+    private function joins(string $source, array $dimensions, array $filterDimensions, array $definitions): array
+    {
+        $joins = [];
+
+        foreach ([...$dimensions, ...$filterDimensions] as $dimension) {
+            $definition = DimensionRegistry::get($dimension);
+
+            if (! $definition->supports($source)) {
+                continue;
+            }
+
+            foreach ($definition->for($source)['joins'] ?? [] as $join) {
+                $joins[$join['alias']] = $join;
+            }
+        }
+
+        foreach ($definitions as $definition) {
+            foreach ($definition->joins as $join) {
+                $joins[$join['alias']] = $join;
+            }
+        }
+
+        return array_values($joins);
+    }
+
+    /** @param array<string, list<scalar>> $filters */
+    private function applyFilters(Builder $query, string $source, array $filters): void
+    {
+        foreach ($filters as $dimension => $values) {
+            $definition = DimensionRegistry::get($dimension);
+
+            if (! $definition->supports($source)) {
+                continue;
+            }
+
+            $key = $definition->for($source)['key'];
+            $hasNull = in_array(null, $values, true) || in_array('', $values, true);
+            $concrete = array_values(array_filter($values, static fn ($v): bool => $v !== null && $v !== ''));
+
+            $query->where(static function (Builder $inner) use ($key, $concrete, $hasNull): void {
+                if ($concrete !== []) {
+                    $inner->whereIn(DB::raw($key), $concrete);
+                }
+
+                if ($hasNull) {
+                    $inner->orWhereNull(DB::raw($key));
+                }
+            });
+        }
+    }
+
+    private function bucketExpression(string $source, string $grain): string
+    {
+        $unit = Grain::truncUnit($grain);
+
+        $expression = $grain === Grain::HOUR
+            ? FactSource::timestampExpression($source)
+            : '('.FactSource::dateExpression($source).')::timestamp';
+
+        return "date_trunc('{$unit}', {$expression})";
+    }
+
+    /** @param list<string> $dimensions @return array<string, scalar|null> */
+    private function keysOf(object $record, array $dimensions): array
+    {
+        $keys = [];
+
+        foreach ($dimensions as $index => $dimension) {
+            $value = $record->{'dim_key_'.$index} ?? null;
+            $keys[$dimension] = $value === null ? null : (is_numeric($value) ? (int) $value : (string) $value);
+        }
+
+        return $keys;
+    }
+
+    /** @param list<string> $dimensions @return array<string, string|null> */
+    private function labelsOf(object $record, array $dimensions): array
+    {
+        $labels = [];
+
+        foreach ($dimensions as $index => $dimension) {
+            $label = $record->{'dim_label_'.$index} ?? null;
+            $labels[$dimension] = $label === null ? null : (string) $label;
+        }
+
+        return $labels;
+    }
+
+    private function bucketOf(object $record): ?string
+    {
+        $bucket = $record->time_bucket ?? null;
+
+        return $bucket === null ? null : CarbonImmutable::parse((string) $bucket)->toDateTimeString();
+    }
+
+    /** @param list<string> $dimensions */
+    private function fingerprintOf(object $record, array $dimensions, ?string $grain): string
+    {
+        return ResultRow::makeFingerprint(
+            $this->keysOf($record, $dimensions),
+            $grain !== null ? $this->bucketOf($record) : null,
+        );
+    }
+
+    /**
+     * @param  list<string>  $dimensions
+     * @param  array<string, MetricDefinition>  $definitions
+     */
+    private function rowFromRecord(
+        object $record,
+        array $dimensions,
+        ?string $grain,
+        array $definitions,
+        MetricContext $context,
+    ): ResultRow {
+        $metrics = [];
+
+        foreach ($definitions as $id => $definition) {
+            if ($definition->isRatio()) {
+                continue;
+            }
+
+            $metrics[$id] = $definition->isMoney()
+                ? $this->moneyFromRecord($definition, $record, $context)
+                : $this->scalarMetric($definition, $record);
+        }
+
+        return new ResultRow(
+            keys: $this->keysOf($record, $dimensions),
+            labels: $this->labelsOf($record, $dimensions),
+            bucket: $grain !== null ? $this->bucketOf($record) : null,
+            metrics: $this->applyStates($metrics, $definitions, $record),
+        );
+    }
+
+    private function moneyFromRecord(MetricDefinition $definition, object $record, MetricContext $context): Metric
+    {
+        $value = $record->{'m_'.$definition->id} ?? null;
+
+        return Metric::ok(
+            $value === null
+                ? Money::zero($context->reportingCurrency)
+                : Money::of((string) $value, $context->reportingCurrency),
+        );
+    }
+
+    private function scalarMetric(MetricDefinition $definition, object $record): Metric
+    {
+        $value = $record->{'m_'.$definition->id} ?? null;
+
+        if ($definition->valueType === ValueType::COUNT) {
+            return Metric::ok((int) ($value ?? 0));
+        }
+
+        if ($value === null) {
+            return Metric::ok(BigDecimal::zero());
+        }
+
+        // PostgreSQL returns a numeric(…, 6) as '21.000000'. Six decimal places is the precision the
+        // column keeps, not a claim that the quantity was measured to a millionth, so the trailing
+        // zeros come off before the figure is shown. Done on the string, in exact decimal, because
+        // casting to float to tidy it up would be the one thing this codebase never does to a number.
+        return Metric::ok(BigDecimal::of(self::trimZeros((string) $value)));
+    }
+
+    private static function trimZeros(string $decimal): string
+    {
+        if (! str_contains($decimal, '.')) {
+            return $decimal;
+        }
+
+        $trimmed = rtrim(rtrim($decimal, '0'), '.');
+
+        return $trimmed === '' || $trimmed === '-' ? '0' : $trimmed;
+    }
+
+    private function zeroFor(MetricDefinition $definition, MetricContext $context): Metric
+    {
+        return match ($definition->valueType) {
+            ValueType::MONEY => Metric::ok(Money::zero($context->reportingCurrency), ['records' => 0]),
+            ValueType::COUNT => Metric::ok(0),
+            default => Metric::ok(BigDecimal::zero()),
+        };
+    }
+
+    /**
+     * Let each metric downgrade itself on the evidence of its companions: margin to estimated when
+     * part of the period carries no recorded cost, a quantity to estimated when it has added more
+     * than one unit of measure together.
+     *
+     * @param  array<string, Metric>  $metrics
+     * @param  array<string, MetricDefinition>  $definitions
+     * @return array<string, Metric>
+     */
+    private function applyStates(array $metrics, array $definitions, object $record): array
+    {
+        foreach ($metrics as $id => $metric) {
+            $definition = $definitions[$id] ?? null;
+
+            if ($definition?->stateResolver === null) {
+                continue;
+            }
+
+            $companions = [];
+
+            foreach ($definition->companions as $name => $expression) {
+                $companions[$name] = $record->{'c_'.$id.'_'.$name} ?? null;
+            }
+
+            $metrics[$id] = ($definition->stateResolver)($metric, $companions);
+        }
+
+        return $metrics;
+    }
+
+    /**
+     * Fill in the metrics a group has no contribution for, then recompute every ratio from the
+     * group's own numerator and denominator.
+     *
+     * @param  array<string, Metric>  $metrics
+     * @param  list<string>  $computed
+     * @return array<string, Metric>
+     */
+    private function complete(array $metrics, array $computed, MetricContext $context): array
+    {
+        foreach ($computed as $id) {
+            $definition = MetricRegistry::get($id);
+
+            if ($definition->isRatio()) {
+                continue;
+            }
+
+            $metrics[$id] ??= $this->zeroFor($definition, $context);
+        }
+
+        foreach ($computed as $id) {
+            $definition = MetricRegistry::get($id);
+
+            if ($definition->isRatio()) {
+                $metrics[$id] = $this->ratio($definition, $metrics, $context);
+            }
+        }
+
+        return $metrics;
+    }
+
+    /**
+     * A ratio, recomputed from this group's own components.
+     *
+     * Never summed and never averaged: a margin is gross profit over revenue at whatever level it
+     * is being read, so the figure in the totals row is the figure the totals' own components
+     * imply, which is not generally the average of the rows above it.
+     *
+     * @param  array<string, Metric>  $metrics
+     */
+    private function ratio(MetricDefinition $definition, array $metrics, MetricContext $context): Metric
+    {
+        $numerator = $metrics[$definition->ratio['numerator']] ?? null;
+        $denominator = $metrics[$definition->ratio['denominator']] ?? null;
+
+        if ($numerator === null || $denominator === null) {
+            return Metric::unavailable(Unavailable::DATA_NOT_AVAILABLE);
+        }
+
+        if (! $numerator->isAvailable()) {
+            return Metric::unavailable((string) $numerator->reason, $numerator->detail);
+        }
+
+        if (! $denominator->isAvailable()) {
+            return Metric::unavailable((string) $denominator->reason, $denominator->detail);
+        }
+
+        $bottom = $this->decimalOf($denominator);
+        $top = $this->decimalOf($numerator);
+
+        if ($bottom === null || $top === null) {
+            return Metric::unavailable(Unavailable::DATA_NOT_AVAILABLE);
+        }
+
+        if ($bottom->isZero()) {
+            return Metric::unavailable(Unavailable::NO_ACTIVITY, 'The denominator of this ratio is zero in this group.');
+        }
+
+        $scale = $definition->ratio['scale'] ?? 1;
+        $decimals = $definition->valueType === ValueType::MONEY
+            ? CurrencyPrecision::for($context->reportingCurrency)
+            : 2;
+
+        $value = $top->multipliedBy($scale)->dividedBy($bottom, $decimals, RoundingMode::HalfUp);
+
+        $result = $definition->valueType === ValueType::MONEY
+            ? Metric::ok(Money::of($value, $context->reportingCurrency))
+            : Metric::ok($value);
+
+        // A ratio is only as sound as its parts: if either side was an estimate, so is the result.
+        if ($numerator->isEstimated() || $denominator->isEstimated()) {
+            return Metric::estimated(
+                $result->value,
+                $numerator->isEstimated() ? (string) $numerator->basis : (string) $denominator->basis,
+            );
+        }
+
+        return $result;
+    }
+
+    private function decimalOf(Metric $metric): ?BigDecimal
+    {
+        $value = $metric->value;
+
+        return match (true) {
+            $value instanceof Money => $value->amount,
+            $value instanceof BigDecimal => $value,
+            is_int($value) => BigDecimal::of($value),
+            default => null,
+        };
+    }
+
+    /**
+     * The totals row: the same question asked without any grouping.
+     *
+     * @param  list<string>  $computed
+     * @return array<string, Metric>
+     */
+    private function totals(AnalyticsQuery $query, MetricContext $context, array $computed): array
+    {
+        $metrics = [];
+
+        foreach ($query->sources() as $source) {
+            $ids = array_values(array_filter(
+                $computed,
+                static fn (string $id): bool => MetricRegistry::get($id)->source === $source,
+            ));
+
+            if ($ids === []) {
+                continue;
+            }
+
+            $rows = $this->runSource($source, $ids, $query, $context, [], null);
+
+            if ($rows === null || $rows === []) {
+                continue;
+            }
+
+            $metrics = [...$metrics, ...$rows[0]->metrics];
+        }
+
+        return $this->complete($metrics, $computed, $context);
+    }
+
+    /**
+     * Give a pure time series a continuous axis.
+     *
+     * A day on which nothing was sold really did have revenue of zero, so the gap is filled rather
+     * than left out — a chart that silently skips empty days reads as though the business was
+     * closed and makes a trend look smoother than it was.
+     *
+     * @param  list<ResultRow>  $rows
+     * @param  list<string>  $computed
+     * @return list<ResultRow>
+     */
+    private function fillTimeAxis(array $rows, AnalyticsQuery $query, MetricContext $context, array $computed): array
+    {
+        $present = [];
+
+        foreach ($rows as $row) {
+            $present[(string) $row->bucket] = $row;
+        }
+
+        $filled = [];
+        $cursor = $this->floorTo($context->range->start, (string) $query->grain);
+        $end = $context->range->end;
+        $guard = 0;
+
+        while ($cursor->lessThanOrEqualTo($end) && $guard++ < 2000) {
+            $key = $cursor->toDateTimeString();
+            $filled[] = $present[$key] ?? new ResultRow(
+                keys: [],
+                labels: [],
+                bucket: $key,
+                metrics: $this->complete([], $computed, $context),
+            );
+
+            $cursor = match ($query->grain) {
+                Grain::HOUR => $cursor->addHour(),
+                Grain::WEEK => $cursor->addWeek(),
+                Grain::MONTH => $cursor->addMonthNoOverflow(),
+                Grain::QUARTER => $cursor->addMonthsNoOverflow(3),
+                Grain::YEAR => $cursor->addYear(),
+                default => $cursor->addDay(),
+            };
+        }
+
+        return $filled;
+    }
+
+    private function floorTo(CarbonImmutable $date, string $grain): CarbonImmutable
+    {
+        return match ($grain) {
+            Grain::HOUR => $date->startOfHour(),
+            Grain::WEEK => $date->startOfWeek(),
+            Grain::MONTH => $date->startOfMonth(),
+            Grain::QUARTER => $date->firstOfQuarter()->startOfDay(),
+            Grain::YEAR => $date->startOfYear(),
+            default => $date->startOfDay(),
+        };
+    }
+
+    /**
+     * Rank over every group, then cut the page out of the ranking.
+     *
+     * @param  list<ResultRow>  $rows
+     * @return list<ResultRow>
+     */
+    private function sortRows(array $rows, AnalyticsQuery $query): array
+    {
+        $sort = $query->sortMetric;
+        $display = $query->resolvedMetrics();
+
+        if ($sort === null) {
+            $sort = $query->grain !== null ? 'time' : ($display[0] ?? null);
+        } elseif (! in_array($sort, ['label', 'time'], true)) {
+            // The tax switch can rename the column being sorted on: a request to rank by revenue
+            // while the switch reads "including tax" must rank by the gross figure that is actually
+            // on screen, not by a net one the answer no longer carries.
+            $resolved = MetricRegistry::underTax($sort, $query->taxPresentation);
+            $sort = in_array($sort, $display, true) ? $sort : ($resolved[0] ?? $sort);
+        }
+
+        $direction = $query->sortDirection === 'asc' ? 1 : -1;
+
+        if ($sort === 'time') {
+            usort($rows, static fn (ResultRow $a, ResultRow $b): int => strcmp((string) $a->bucket, (string) $b->bucket));
+
+            return $query->sortDirection === 'desc' ? array_reverse($rows) : $rows;
+        }
+
+        if ($sort === 'label') {
+            $first = $query->dimensions[0] ?? null;
+
+            usort($rows, static function (ResultRow $a, ResultRow $b) use ($first, $direction): int {
+                return $direction * strcasecmp(
+                    (string) ($a->labels[$first] ?? ''),
+                    (string) ($b->labels[$first] ?? ''),
+                );
+            });
+
+            return $rows;
+        }
+
+        $first = $query->dimensions[0] ?? null;
+
+        usort($rows, function (ResultRow $a, ResultRow $b) use ($sort, $direction, $first): int {
+            $left = isset($a->metrics[$sort]) ? $this->decimalOf($a->metrics[$sort]) : null;
+            $right = isset($b->metrics[$sort]) ? $this->decimalOf($b->metrics[$sort]) : null;
+
+            // A group whose figure could not be computed sorts last whichever way the ranking runs,
+            // so an unavailable number never masquerades as the best or the worst result.
+            if ($left === null && $right === null) {
+                return self::breakTie($a, $b, $first);
+            }
+
+            if ($left === null) {
+                return 1;
+            }
+
+            if ($right === null) {
+                return -1;
+            }
+
+            $comparison = $direction * $left->compareTo($right);
+
+            // Two groups with the same figure must still come back in the same order every time.
+            // Without a tie-break the database's row order decides, and page two of a ranking can
+            // repeat or skip a row that page one already showed.
+            return $comparison !== 0 ? $comparison : self::breakTie($a, $b, $first);
+        });
+
+        return $rows;
+    }
+
+    /** Ties are settled by the group's own name, then by its key, so the order is repeatable. */
+    private static function breakTie(ResultRow $a, ResultRow $b, ?string $dimension): int
+    {
+        if ($dimension === null) {
+            return strcmp((string) $a->bucket, (string) $b->bucket);
+        }
+
+        $byLabel = strcasecmp((string) ($a->labels[$dimension] ?? ''), (string) ($b->labels[$dimension] ?? ''));
+
+        return $byLabel !== 0
+            ? $byLabel
+            : strcmp((string) ($a->keys[$dimension] ?? ''), (string) ($b->keys[$dimension] ?? ''));
+    }
+
+    /** @param list<string> $display */
+    private function project(ResultRow $row, array $display): ResultRow
+    {
+        return $row->withMetrics($this->projectMetrics($row->metrics, $display));
+    }
+
+    /**
+     * @param  array<string, Metric>  $metrics
+     * @param  list<string>  $display
+     * @return array<string, Metric>
+     */
+    private function projectMetrics(array $metrics, array $display): array
+    {
+        $out = [];
+
+        foreach ($display as $id) {
+            if (isset($metrics[$id])) {
+                $out[$id] = $metrics[$id];
+            }
+        }
+
+        return $out;
+    }
+
+    /** @param list<string> $display */
+    private function allUnavailable(AnalyticsQuery $query, array $display, string $reason): QueryResult
+    {
+        $metrics = [];
+
+        foreach ($display as $id) {
+            $metrics[$id] = Metric::unavailable($reason);
+        }
+
+        return new QueryResult(
+            rows: [],
+            totals: $metrics,
+            metrics: $display,
+            totalGroups: 0,
+            meta: ['unavailable' => $reason],
+        );
+    }
+
+    /**
+     * Everything a reader needs in order to know what the figures mean.
+     *
+     * @param  list<string>  $display
+     * @return array<string, mixed>
+     */
+    private function meta(AnalyticsQuery $query, MetricContext $context, array $display): array
+    {
+        $sources = [];
+
+        foreach ($query->sources() as $source) {
+            $sources[$source] = FactSource::describe($source);
+        }
+
+        return [
+            'companies' => $context->companyIds,
+            'range' => $context->range,
+            'currency' => $context->reportingCurrency,
+            'currency_decimals' => CurrencyPrecision::for($context->reportingCurrency),
+            'tax' => $query->taxPresentation,
+            'grain' => $query->grain,
+            'dimensions' => $query->dimensions,
+            'sources' => $sources,
+            'definitions' => array_map(
+                static fn (string $id): MetricDefinition => MetricRegistry::get($id),
+                array_values(array_filter($display, static fn (string $id): bool => MetricRegistry::has($id))),
+            ),
+        ];
+    }
+}

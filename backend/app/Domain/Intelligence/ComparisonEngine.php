@@ -1,0 +1,195 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Intelligence;
+
+use App\Domain\Analytics\Kpi\MetricContext;
+use App\Domain\Analytics\Support\Metric;
+use App\Domain\Money\Money;
+use Brick\Math\BigDecimal;
+use Brick\Math\RoundingMode;
+
+/**
+ * One question, asked of two periods, answered side by side.
+ *
+ * Runs the same validated query twice and lines the groups up by identity, so a product that sold
+ * last year and not this one still appears — with this period at zero rather than missing from the
+ * table, which is the difference between "sales collapsed" and "no row".
+ *
+ * It also attributes the overall movement: when revenue is down 12,000, the owner's next question
+ * is always which customer or product it went down in, and "this one accounts for 41% of the fall"
+ * is arithmetic rather than a story.
+ */
+final class ComparisonEngine
+{
+    public function __construct(private readonly QueryEngine $engine) {}
+
+    /**
+     * @return array{
+     *     current: QueryResult,
+     *     comparison: QueryResult,
+     *     rows: list<array<string, mixed>>,
+     *     totals: array<string, Delta>,
+     *     meta: array<string, mixed>
+     * }
+     */
+    public function run(AnalyticsQuery $query, MetricContext $context, string $mode, ?string $start = null, ?string $end = null): array
+    {
+        $comparisonRange = ComparisonMode::resolve($mode, $context->range, $start, $end);
+
+        if ($comparisonRange === null) {
+            throw new InvalidAnalyticsQuery('compare', 'No comparison was asked for.');
+        }
+
+        $current = $this->engine->run($query, $context);
+        $comparison = $this->engine->run($query, $context->withRange($comparisonRange));
+
+        $totals = [];
+
+        foreach ($current->metrics as $metricId) {
+            $totals[$metricId] = Delta::between(
+                $current->totals[$metricId] ?? Metric::unavailable('data_not_available'),
+                $comparison->totals[$metricId] ?? Metric::unavailable('data_not_available'),
+            );
+        }
+
+        return [
+            'current' => $current,
+            'comparison' => $comparison,
+            'rows' => $this->alignRows($current, $comparison, $totals),
+            'totals' => $totals,
+            'meta' => [
+                'mode' => $mode,
+                'mode_label' => ComparisonMode::labels()[$mode] ?? null,
+                'current_range' => $context->range,
+                'comparison_range' => $comparisonRange,
+                'comparable_length' => $context->range->days() === $comparisonRange->days(),
+                'current_days' => $context->range->days(),
+                'comparison_days' => $comparisonRange->days(),
+            ],
+        ];
+    }
+
+    /**
+     * Pair the groups up, keeping those that appear in only one of the two periods.
+     *
+     * @param  array<string, Delta>  $totals
+     * @return list<array<string, mixed>>
+     */
+    private function alignRows(QueryResult $current, QueryResult $comparison, array $totals): array
+    {
+        $before = [];
+
+        foreach ($comparison->rows as $row) {
+            $before[$row->fingerprint()] = $row;
+        }
+
+        $rows = [];
+        $seen = [];
+
+        foreach ($current->rows as $row) {
+            $key = $row->fingerprint();
+            $seen[$key] = true;
+            $rows[] = $this->pair($row, $before[$key] ?? null, $current->metrics, $totals);
+        }
+
+        // A group that traded in the earlier period and not in this one is the single most important
+        // thing a comparison can show. Dropping it because this period has no row for it would hide
+        // exactly the customers who stopped buying.
+        foreach ($before as $key => $row) {
+            if (! isset($seen[$key])) {
+                $rows[] = $this->pair(null, $row, $current->metrics, $totals, $row);
+            }
+        }
+
+        return $rows;
+    }
+
+    /**
+     * @param  list<string>  $metrics
+     * @param  array<string, Delta>  $totals
+     * @return array<string, mixed>
+     */
+    private function pair(?ResultRow $now, ?ResultRow $then, array $metrics, array $totals, ?ResultRow $identity = null): array
+    {
+        $shape = $identity ?? $now ?? $then;
+        $deltas = [];
+
+        foreach ($metrics as $metricId) {
+            $definition = MetricRegistry::has($metricId) ? MetricRegistry::get($metricId) : null;
+
+            $currentMetric = $now?->metrics[$metricId] ?? $this->emptyLike($then?->metrics[$metricId] ?? null);
+            $comparisonMetric = $then?->metrics[$metricId] ?? $this->emptyLike($now?->metrics[$metricId] ?? null);
+
+            $delta = Delta::between($currentMetric, $comparisonMetric, $definition?->higherIsBetter ?? true);
+
+            $deltas[$metricId] = [
+                ...$delta->jsonSerialize(),
+                'share_of_change' => $this->shareOfChange($delta, $totals[$metricId] ?? null),
+            ];
+        }
+
+        return [
+            'keys' => $shape?->keys ?? [],
+            'labels' => $shape?->labels ?? [],
+            'bucket' => $shape?->bucket,
+            'metrics' => $deltas,
+            'present_in' => match (true) {
+                $now !== null && $then !== null => 'both',
+                $now !== null => 'current_only',
+                default => 'comparison_only',
+            },
+        ];
+    }
+
+    /**
+     * How much of the overall movement this group accounts for, as a percentage.
+     *
+     * Only meaningful for an additive measure: the parts of a margin do not add up to the change in
+     * the margin, so the share is withheld rather than invented.
+     */
+    private function shareOfChange(Delta $delta, ?Delta $total): ?string
+    {
+        if ($total === null || ! $delta->absolute->isAvailable() || ! $total->absolute->isAvailable()) {
+            return null;
+        }
+
+        $part = $this->decimal($delta->absolute);
+        $whole = $this->decimal($total->absolute);
+
+        if ($part === null || $whole === null || $whole->isZero()) {
+            return null;
+        }
+
+        return (string) $part->multipliedBy(100)->dividedBy($whole, 1, RoundingMode::HalfUp);
+    }
+
+    private function decimal(Metric $metric): ?BigDecimal
+    {
+        $value = $metric->value;
+
+        return match (true) {
+            $value instanceof Money => $value->amount,
+            $value instanceof BigDecimal => $value,
+            is_int($value) => BigDecimal::of($value),
+            default => null,
+        };
+    }
+
+    /** A true zero shaped like the figure it is standing in for. */
+    private function emptyLike(?Metric $other): Metric
+    {
+        if ($other === null) {
+            return Metric::ok(0);
+        }
+
+        $money = $other->money();
+
+        if ($money !== null) {
+            return Metric::ok(Money::zero($money->currency));
+        }
+
+        return is_int($other->value) ? Metric::ok(0) : Metric::ok(BigDecimal::zero());
+    }
+}

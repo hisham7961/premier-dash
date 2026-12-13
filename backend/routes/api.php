@@ -11,6 +11,7 @@ use App\Http\Controllers\Api\V1\Admin\SyncController;
 use App\Http\Controllers\Api\V1\Admin\TargetController;
 use App\Http\Controllers\Api\V1\Admin\ThresholdController;
 use App\Http\Controllers\Api\V1\Admin\UserAdminController;
+use App\Http\Controllers\Api\V1\AnalyticsController;
 use App\Http\Controllers\Api\V1\Auth\DeviceController;
 use App\Http\Controllers\Api\V1\Auth\LoginController;
 use App\Http\Controllers\Api\V1\Auth\PasswordController;
@@ -123,6 +124,21 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
         Route::get('inventory', [DashboardController::class, 'inventory'])
             ->middleware('permission:inventory.view')
             ->name('inventory');
+
+        /*
+        | The Business Intelligence engine. `query` is the one door through which the Statistics
+        | Centre, the Data Explorer, the Reports Centre and the AI tools all ask their questions, so
+        | a figure cannot differ between them. Nothing executable crosses this boundary: the client
+        | names metrics and dimensions, and the SQL is written from the registries alone.
+        */
+        Route::prefix('analytics')->name('analytics.')->group(function (): void {
+            Route::get('metrics', [AnalyticsController::class, 'metrics'])->name('metrics');
+            Route::get('dimensions', [AnalyticsController::class, 'dimensions'])->name('dimensions');
+            Route::get('coverage', [AnalyticsController::class, 'coverage'])->name('coverage');
+            Route::match(['get', 'post'], 'query', [AnalyticsController::class, 'query'])
+                ->middleware('throttle:analytics')
+                ->name('query');
+        })->middleware('permission:dashboard.view');
 
         /*
         | Record lists. Each is company-scoped by the model's own global scope, sorted only by

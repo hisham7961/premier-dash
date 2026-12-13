@@ -1,0 +1,152 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Intelligence;
+
+use App\Domain\Analytics\Kpi\MetricContext;
+use App\Domain\Analytics\Support\DateRange;
+use App\Models\SyncCheckpoint;
+use Carbon\CarbonImmutable;
+
+/**
+ * How far back the mirror actually reaches, and how fresh it is.
+ *
+ * A dashboard that will happily draw a five-year trend over eight months of imported data is
+ * lying by omission: the line does not start low because the business was small, it starts at the
+ * edge of what was synchronised. This is what lets every long-range answer say where its history
+ * really begins, and what makes "all available history" a claim the product can substantiate
+ * rather than a figure of speech.
+ */
+final class HistoricalCoverage
+{
+    /**
+     * @return array{
+     *     sources: array<string, array{earliest: ?string, latest: ?string, records: int, days: ?int}>,
+     *     earliest: ?string,
+     *     latest: ?string,
+     *     freshness: array<string, array{last_success: ?string, backfill_complete: bool, backfill_oldest: ?string}>
+     * }
+     */
+    public static function for(MetricContext $context): array
+    {
+        $sources = [];
+        $earliest = null;
+        $latest = null;
+
+        // The question here is precisely what dates exist, so the range filter comes off. Everything
+        // else about the scope — which companies, which states, which document types — stays exactly
+        // as the engine applies it, so coverage describes the same records the figures are drawn from.
+        $wide = $context->withRange(DateRange::of('1970-01-01', '2100-01-01', 'all_time'));
+
+        foreach (FactSource::all() as $source) {
+            if (FactSource::isSnapshot($source)) {
+                continue;
+            }
+
+            $bounds = self::bounds($source, $wide);
+            $sources[$source] = $bounds;
+
+            if ($bounds['earliest'] !== null && ($earliest === null || $bounds['earliest'] < $earliest)) {
+                $earliest = $bounds['earliest'];
+            }
+
+            if ($bounds['latest'] !== null && ($latest === null || $bounds['latest'] > $latest)) {
+                $latest = $bounds['latest'];
+            }
+        }
+
+        return [
+            'sources' => $sources,
+            'earliest' => $earliest,
+            'latest' => $latest,
+            'freshness' => self::freshness($context),
+        ];
+    }
+
+    /**
+     * The widest range the data can honestly support, for the "all available history" preset.
+     *
+     * Falls back to the last five years when nothing has been synchronised, because an empty
+     * dashboard with a sensible date range is less confusing than an empty one with no range at all.
+     */
+    public static function fullRange(MetricContext $context): DateRange
+    {
+        $coverage = self::for($context);
+
+        if ($coverage['earliest'] === null) {
+            return DateRange::preset('last_365_days');
+        }
+
+        return DateRange::of(
+            CarbonImmutable::parse($coverage['earliest']),
+            CarbonImmutable::parse($coverage['latest'] ?? $coverage['earliest']),
+            'all_time',
+        );
+    }
+
+    /** @return array{earliest: ?string, latest: ?string, records: int, days: ?int} */
+    private static function bounds(string $source, MetricContext $context): array
+    {
+        if (! $context->hasCompanies()) {
+            return ['earliest' => null, 'latest' => null, 'records' => 0, 'days' => null];
+        }
+
+        $date = FactSource::dateExpression($source);
+
+        $row = FactSource::query($source, $context)
+            ->selectRaw("min({$date}) as earliest, max({$date}) as latest, count(*) as records")
+            ->first();
+
+        $earliest = $row?->earliest === null ? null : CarbonImmutable::parse((string) $row->earliest)->toDateString();
+        $latest = $row?->latest === null ? null : CarbonImmutable::parse((string) $row->latest)->toDateString();
+
+        return [
+            'earliest' => $earliest,
+            'latest' => $latest,
+            'records' => (int) ($row?->records ?? 0),
+            'days' => $earliest === null || $latest === null
+                ? null
+                : (int) CarbonImmutable::parse($earliest)->diffInDays(CarbonImmutable::parse($latest)) + 1,
+        ];
+    }
+
+    /**
+     * When each model was last synchronised and how far back its backfill has reached.
+     *
+     * Freshness and coverage are different questions and both matter: data can be an hour old and
+     * still only go back eight months, and a figure that depends on either should be able to say so.
+     *
+     * @return array<string, array{last_success: ?string, backfill_complete: bool, backfill_oldest: ?string}>
+     */
+    private static function freshness(MetricContext $context): array
+    {
+        if (! $context->hasCompanies()) {
+            return [];
+        }
+
+        $rows = SyncCheckpoint::query()
+            ->select('model')
+            ->selectRaw('max(last_success_at) as last_success_at')
+            ->selectRaw('bool_and(backfill_complete) as backfill_complete')
+            ->selectRaw('min(backfill_oldest_date) as backfill_oldest_date')
+            ->groupBy('model')
+            ->get();
+
+        $freshness = [];
+
+        foreach ($rows as $row) {
+            $freshness[(string) $row->model] = [
+                'last_success' => $row->last_success_at === null
+                    ? null
+                    : CarbonImmutable::parse((string) $row->last_success_at)->toIso8601String(),
+                'backfill_complete' => (bool) $row->backfill_complete,
+                'backfill_oldest' => $row->backfill_oldest_date === null
+                    ? null
+                    : CarbonImmutable::parse((string) $row->backfill_oldest_date)->toDateString(),
+            ];
+        }
+
+        return $freshness;
+    }
+}

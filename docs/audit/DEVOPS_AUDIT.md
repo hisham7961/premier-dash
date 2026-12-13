@@ -236,8 +236,9 @@ provider. `odoo:verify-readonly` against the real server is the step
 
 ## 6. What a deployment would still need, in order
 
-1. **OWN-06** — make the repository private. `gh api repos/hisham7961/premier-dash` reports
-   `visibility: public`.
+1. ~~**OWN-06** — make the repository private.~~ Withdrawn by the owner on 2026-12-13;
+   the repository stays public by instruction. Credentials and business records still
+   never enter git.
 2. A server, and the first `docker compose up`. **This is where the first real problems will
    appear**, because nothing in `infrastructure/` has been executed.
 3. TLS, a domain, and the nginx header fix (ARC-06).

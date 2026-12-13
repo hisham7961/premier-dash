@@ -75,6 +75,12 @@ class AppServiceProvider extends ServiceProvider
 
         // Six ILIKE scans per request. Generous enough to type ahead in a search box — a
         // character every second for a minute — and not generous enough to walk the mirror.
+        // An analytical query can touch a lot of rows. The ceiling is generous enough that a person
+        // exploring the data never meets it, and low enough that a loop cannot turn the Statistics
+        // Centre into a way of exhausting the database the rest of the product depends on.
+        RateLimiter::for('analytics', static fn (Request $request): Limit => Limit::perMinute(90)
+            ->by('user:'.($request->user()?->id ?? $request->ip())));
+
         RateLimiter::for('search', fn (Request $request) => Limit::perMinute(60)
             ->by('user:'.($request->user()?->getAuthIdentifier() ?? $request->ip())));
 

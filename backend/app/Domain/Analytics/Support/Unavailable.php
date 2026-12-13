@@ -49,6 +49,15 @@ final class Unavailable
     /** No target has been set for the period. */
     public const NO_TARGET_SET = 'no_target_set';
 
+    /** The grouping asked for would produce more buckets than the engine will fold at once. */
+    public const RESULT_TOO_LARGE = 'result_too_large';
+
+    /** Not enough history behind the request for the method to say anything honest. */
+    public const INSUFFICIENT_HISTORY = 'insufficient_history';
+
+    /** The mirror does not carry the field this cut of the data would need. */
+    public const DIMENSION_NOT_AVAILABLE = 'dimension_not_available';
+
     /**
      * Wording shown to the owner. Deliberately plain: it says what is missing and, where
      * there is one, what would fix it.
@@ -89,6 +98,18 @@ final class Unavailable
             self::ACCOUNTS_NOT_CLASSIFIED => [
                 'en' => 'Your chart of accounts does not classify the accounts this figure needs.',
                 'ar' => 'شجرة الحسابات لديك لا تصنّف الحسابات التي يحتاجها هذا الرقم.',
+            ],
+            self::RESULT_TOO_LARGE => [
+                'en' => 'This grouping produces more rows than can be totalled at once. Choose a coarser time grain, a narrower period, or fewer groupings.',
+                'ar' => 'ينتج عن هذا التجميع صفوف أكثر مما يمكن جمعه دفعة واحدة. اختر فترة زمنية أخشن، أو مدة أضيق، أو عدداً أقل من التجميعات.',
+            ],
+            self::INSUFFICIENT_HISTORY => [
+                'en' => 'There is not enough history behind this period to say anything reliable.',
+                'ar' => 'لا يوجد تاريخ كافٍ خلف هذه الفترة لقول شيء موثوق.',
+            ],
+            self::DIMENSION_NOT_AVAILABLE => [
+                'en' => 'The field this grouping needs is not imported from Odoo.',
+                'ar' => 'الحقل الذي يحتاجه هذا التجميع غير مستورد من أودو.',
             ],
             self::NO_COMPANY_IN_SCOPE => [
                 'en' => 'No company is selected.',

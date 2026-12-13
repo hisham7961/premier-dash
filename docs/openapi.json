@@ -1934,6 +1934,204 @@
                 "x-rate-limit": "api"
             }
         },
+        "/api/v1/analytics/coverage": {
+            "get": {
+                "operationId": "analyticsCoverage",
+                "summary": "How far back the mirrored data actually reaches, per record set, with the count of records, the last successful synchronisation of each model, and whether its backfill is complete. This is what lets a long-range answer say where its history really begins instead of drawing a trend that starts at the edge of the import.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-rate-limit": "api"
+            }
+        },
+        "/api/v1/analytics/dimensions": {
+            "get": {
+                "operationId": "analyticsDimensions",
+                "summary": "Every way the numbers can be cut, which fact sources support each one, the available time grains, tax presentations, comparison modes and date presets. A dimension the mirror cannot support is listed with available=false and a reason in both languages, so the interface can disable it and say why rather than offering a filter that returns nothing.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-rate-limit": "api"
+            }
+        },
+        "/api/v1/analytics/metrics": {
+            "get": {
+                "operationId": "analyticsMetrics",
+                "summary": "Every metric this reader may ask for, with its complete contract: both labels, its description, the records it is measured over, its data type, its aggregation class, its unit, how currency and tax behave, the date it is measured on, the permission it needs, the dimensions it may be cut by, and whether a total may be produced by addition. The interface builds its metric switches from this, so it never offers a figure that would answer \"not permitted\".",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-rate-limit": "api"
+            }
+        },
+        "/api/v1/analytics/query": {
+            "get": {
+                "operationId": "analyticsQuery",
+                "summary": "The one door every analytical question comes through. The caller names metrics, dimensions, a time grain, filters, a tax presentation and a sort; the SQL is written from the registries alone, so nothing executable crosses the boundary. Totals are computed over the whole filtered set rather than by adding the page, ratios are recomputed from their own components at every level, money is converted at each transaction's own date through its own company's base currency, and a figure that cannot be computed comes back unavailable with a reason rather than as a zero. Set compare to return both periods with the absolute change, the percentage change and each group's share of the overall movement.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-rate-limit": "api"
+            },
+            "post": {
+                "operationId": "analyticsQuery",
+                "summary": "The one door every analytical question comes through. The caller names metrics, dimensions, a time grain, filters, a tax presentation and a sort; the SQL is written from the registries alone, so nothing executable crosses the boundary. Totals are computed over the whole filtered set rather than by adding the page, ratios are recomputed from their own components at every level, money is converted at each transaction's own date through its own company's base currency, and a figure that cannot be computed comes back unavailable with a reason rather than as a zero. Set compare to return both periods with the absolute change, the percentage change and each group's share of the overall movement.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-rate-limit": "api"
+            }
+        },
         "/api/v1/auth/devices": {
             "get": {
                 "operationId": "authDevicesIndex",
@@ -2719,7 +2917,13 @@
                                 9,
                                 10,
                                 11,
-                                12
+                                12,
+                                13,
+                                14,
+                                15,
+                                16,
+                                17,
+                                18
                             ]
                         }
                     },
@@ -2952,7 +3156,13 @@
                                 9,
                                 10,
                                 11,
-                                12
+                                12,
+                                13,
+                                14,
+                                15,
+                                16,
+                                17,
+                                18
                             ]
                         }
                     },
@@ -3033,7 +3243,13 @@
                                 9,
                                 10,
                                 11,
-                                12
+                                12,
+                                13,
+                                14,
+                                15,
+                                16,
+                                17,
+                                18
                             ]
                         }
                     },
@@ -3114,7 +3330,13 @@
                                 9,
                                 10,
                                 11,
-                                12
+                                12,
+                                13,
+                                14,
+                                15,
+                                16,
+                                17,
+                                18
                             ]
                         }
                     },
@@ -3231,7 +3453,13 @@
                                 9,
                                 10,
                                 11,
-                                12
+                                12,
+                                13,
+                                14,
+                                15,
+                                16,
+                                17,
+                                18
                             ]
                         }
                     },
@@ -3489,7 +3717,13 @@
                                 9,
                                 10,
                                 11,
-                                12
+                                12,
+                                13,
+                                14,
+                                15,
+                                16,
+                                17,
+                                18
                             ]
                         }
                     },
@@ -4266,7 +4500,13 @@
                                 9,
                                 10,
                                 11,
-                                12
+                                12,
+                                13,
+                                14,
+                                15,
+                                16,
+                                17,
+                                18
                             ]
                         }
                     },

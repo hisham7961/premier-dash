@@ -1,0 +1,835 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Intelligence;
+
+use App\Domain\Access\Permissions;
+use App\Domain\Analytics\Support\Metric;
+use App\Domain\Analytics\Support\Unavailable;
+use App\Models\User;
+
+/**
+ * Every figure the platform can produce, defined once.
+ *
+ * Adding a metric here makes it available to the Statistics Center, the Data Explorer, the
+ * Reports Center, every export and every AI tool at the same moment, computed the same way. That
+ * is the entire point: the owner must never be able to ask one question in two places and get two
+ * answers.
+ *
+ * Three rules are enforced by construction rather than by care:
+ *
+ * - Nothing here treats an unknown as a zero. A line with no recorded cost does not contribute a
+ *   cost of nothing; it reduces the coverage of the margin and downgrades it to estimated, or
+ *   makes it unavailable when no line carries a cost at all.
+ * - Nothing here applies a tax rate to a net amount. Tax is read from the recorded transaction.
+ * - Nothing adds a ratio. Margin, average price and average order value are recomputed from
+ *   their own numerator and denominator at every level of grouping, including the totals row.
+ */
+final class MetricRegistry
+{
+    /** @var array<string, MetricDefinition>|null */
+    private static ?array $cache = null;
+
+    /** @return array<string, MetricDefinition> */
+    public static function all(): array
+    {
+        return self::$cache ??= self::build();
+    }
+
+    public static function has(string $id): bool
+    {
+        return isset(self::all()[$id]);
+    }
+
+    public static function get(string $id): MetricDefinition
+    {
+        return self::all()[$id] ?? throw new \InvalidArgumentException("Unknown metric '{$id}'.");
+    }
+
+    /** @return list<string> */
+    public static function ids(): array
+    {
+        return array_keys(self::all());
+    }
+
+    /** @return array<string, MetricDefinition> */
+    public static function forSource(string $source): array
+    {
+        return array_filter(self::all(), static fn (MetricDefinition $m): bool => $m->source === $source);
+    }
+
+    /**
+     * The metrics a given reader may actually see, so the interface never offers a switch that
+     * returns "not permitted".
+     *
+     * @return array<string, MetricDefinition>
+     */
+    public static function permitted(User $user): array
+    {
+        return array_filter(self::all(), static fn (MetricDefinition $m): bool => $user->hasPermission($m->permission));
+    }
+
+    /**
+     * The tax-switch family of a metric.
+     *
+     * A metric that responds to the switch has a net form, a gross form and a tax form, all three
+     * read from columns Odoo populated. Switching the presentation swaps which of them is computed;
+     * it never multiplies a net amount by a rate, and the column that comes back carries its own
+     * honest label, so a figure shown including tax is never labelled simply "revenue".
+     *
+     * @return array{net: string, gross: ?string, tax: ?string}
+     */
+    public static function taxFamily(string $id): array
+    {
+        $families = [
+            'revenue' => ['net' => 'revenue', 'gross' => 'revenue_incl_tax', 'tax' => 'sales_tax'],
+            'invoiced_total' => ['net' => 'invoiced_total', 'gross' => 'invoiced_total_incl_tax', 'tax' => 'invoice_tax'],
+        ];
+
+        return $families[$id] ?? ['net' => $id, 'gross' => null, 'tax' => null];
+    }
+
+    /**
+     * Which metrics a request for `$id` becomes under a given tax presentation.
+     *
+     * @return list<string>
+     */
+    public static function underTax(string $id, string $presentation): array
+    {
+        $family = self::taxFamily($id);
+
+        if ($family['gross'] === null) {
+            return [$id];
+        }
+
+        return match ($presentation) {
+            TaxPresentation::INCLUDING => [$family['gross']],
+            TaxPresentation::TAX_ONLY => [(string) $family['tax']],
+            TaxPresentation::BREAKDOWN => array_values(array_filter([$family['net'], $family['gross'], $family['tax']])),
+            default => [$family['net']],
+        };
+    }
+
+    /**
+     * Cost coverage, shared by every margin-derived figure.
+     *
+     * Odoo records the cost of a sold line on the line itself, so a historical margin can be
+     * computed from the cost that was actually in force at the time of sale rather than from
+     * today's standard price. Lines that carry no cost are excluded from the arithmetic and
+     * counted, because including them at zero cost would report the whole of their revenue as
+     * profit.
+     */
+    private static function costState(): \Closure
+    {
+        return static function (Metric $metric, array $companions): Metric {
+            $with = (int) ($companions['lines_with_cost'] ?? 0);
+            $without = (int) ($companions['lines_without_cost'] ?? 0);
+
+            if ($with === 0) {
+                return Metric::unavailable(
+                    Unavailable::NO_COST_BASIS,
+                    $without === 0 ? null : "None of the {$without} lines in scope carries a recorded cost.",
+                    ['lines_without_cost' => $without],
+                );
+            }
+
+            if ($without === 0 || ! $metric->isAvailable()) {
+                return $metric->withMeta(['lines_with_cost' => $with, 'lines_without_cost' => 0]);
+            }
+
+            $total = $with + $without;
+            $percent = (int) round($with / $total * 100);
+
+            return Metric::estimated(
+                $metric->value,
+                "Computed over the {$with} of {$total} lines ({$percent}%) that carry a cost recorded at the time of sale. The remaining {$without} are excluded rather than treated as costless.",
+                [...$metric->meta, 'lines_with_cost' => $with, 'lines_without_cost' => $without, 'cost_coverage_percent' => $percent],
+            );
+        };
+    }
+
+    /**
+     * Unit-of-measure honesty for quantity figures.
+     *
+     * `uom_name` is a label, not a conversion factor: this mirror does not carry Odoo's unit
+     * categories or their ratios, so twelve pieces and one carton cannot be added into thirteen of
+     * anything. When a bucket spans more than one unit the sum is still shown — the owner asked for
+     * it — but it is badged as an estimate and names the units it mixed, so nobody reads it as a
+     * piece count.
+     */
+    private static function unitState(): \Closure
+    {
+        return static function (Metric $metric, array $companions): Metric {
+            $count = (int) ($companions['unit_count'] ?? 0);
+            $units = array_values(array_filter(explode('|', (string) ($companions['units'] ?? ''))));
+
+            if (! $metric->isAvailable() || $count <= 1) {
+                return $metric->withMeta($units === [] ? [] : ['units' => $units]);
+            }
+
+            return Metric::estimated(
+                $metric->value,
+                'Adds quantities recorded in '.$count.' different units of measure ('.implode(', ', $units).'). This mirror does not carry Odoo\'s unit conversion factors, so the total is a count of lines\' quantities, not a piece count.',
+                [...$metric->meta, 'units' => $units, 'mixed_units' => true],
+            );
+        };
+    }
+
+    /** @return array<string, MetricDefinition> */
+    private static function build(): array
+    {
+        $definitions = [
+            new MetricDefinition(
+                id: 'revenue',
+                label: 'Revenue',
+                labelAr: 'الإيراد',
+                description: 'The value of confirmed order lines, net of tax, converted to the reporting currency at each order\'s own date.',
+                descriptionAr: 'قيمة بنود الطلبات المؤكدة بدون الضريبة، محوَّلة إلى عملة التقارير بسعر الصرف في تاريخ كل طلب.',
+                source: FactSource::SALES_LINES,
+                valueType: ValueType::MONEY,
+                aggregation: Aggregation::ADDITIVE,
+                permission: Permissions::SALES_VIEW,
+                group: 'sales',
+                expression: 'SUM(f.price_subtotal)',
+                respondsToTaxSwitch: true,
+                taxBasis: 'net',
+                drilldown: 'orders',
+            ),
+            new MetricDefinition(
+                id: 'revenue_incl_tax',
+                label: 'Revenue including tax',
+                labelAr: 'الإيراد شاملاً الضريبة',
+                description: 'The value of confirmed order lines as the customer was billed, including the tax Odoo recorded on each line.',
+                descriptionAr: 'قيمة بنود الطلبات المؤكدة كما فُوتر عليها العميل، شاملةً الضريبة التي سجَّلها أودو على كل بند.',
+                source: FactSource::SALES_LINES,
+                valueType: ValueType::MONEY,
+                aggregation: Aggregation::ADDITIVE,
+                permission: Permissions::SALES_VIEW,
+                group: 'sales',
+                expression: 'SUM(f.price_total)',
+                taxBasis: 'gross',
+                drilldown: 'orders',
+            ),
+            new MetricDefinition(
+                id: 'sales_tax',
+                label: 'Recorded sales tax',
+                labelAr: 'ضريبة المبيعات المسجَّلة',
+                description: 'The tax amount Odoo recorded on confirmed order lines. Read from the transaction; never derived by applying a rate.',
+                descriptionAr: 'مبلغ الضريبة الذي سجَّله أودو على بنود الطلبات المؤكدة. يُقرأ من المعاملة ولا يُشتق أبداً بتطبيق نسبة.',
+                source: FactSource::SALES_LINES,
+                valueType: ValueType::MONEY,
+                aggregation: Aggregation::ADDITIVE,
+                permission: Permissions::SALES_VIEW,
+                group: 'tax',
+                expression: 'SUM(f.price_tax)',
+                taxBasis: 'tax',
+                drilldown: 'orders',
+            ),
+            new MetricDefinition(
+                id: 'qty_ordered',
+                label: 'Ordered quantity',
+                labelAr: 'الكمية المطلوبة',
+                description: 'Quantity ordered on confirmed order lines, in each line\'s own unit of measure.',
+                descriptionAr: 'الكمية المطلوبة في بنود الطلبات المؤكدة، بوحدة القياس الخاصة بكل بند.',
+                source: FactSource::SALES_LINES,
+                valueType: ValueType::QUANTITY,
+                aggregation: Aggregation::ADDITIVE,
+                permission: Permissions::SALES_VIEW,
+                group: 'quantity',
+                expression: 'SUM(f.product_uom_qty)',
+                companions: ['unit_count' => "COUNT(DISTINCT coalesce(dim_product.uom_name, '?'))", 'units' => "string_agg(DISTINCT coalesce(dim_product.uom_name, '?'), '|')"],
+                joins: [['alias' => 'dim_product', 'sql' => 'left join products as dim_product on dim_product.id = f.product_id']],
+                stateResolver: self::unitState(),
+                drilldown: 'orders',
+                unit: 'uom',
+            ),
+            new MetricDefinition(
+                id: 'qty_delivered',
+                label: 'Delivered quantity',
+                labelAr: 'الكمية المسلَّمة',
+                description: 'Quantity actually delivered against confirmed order lines, as Odoo records it.',
+                descriptionAr: 'الكمية المسلَّمة فعلياً مقابل بنود الطلبات المؤكدة، كما يسجلها أودو.',
+                source: FactSource::SALES_LINES,
+                valueType: ValueType::QUANTITY,
+                aggregation: Aggregation::ADDITIVE,
+                permission: Permissions::SALES_VIEW,
+                group: 'quantity',
+                expression: 'SUM(f.qty_delivered)',
+                companions: ['unit_count' => "COUNT(DISTINCT coalesce(dim_product.uom_name, '?'))", 'units' => "string_agg(DISTINCT coalesce(dim_product.uom_name, '?'), '|')"],
+                joins: [['alias' => 'dim_product', 'sql' => 'left join products as dim_product on dim_product.id = f.product_id']],
+                stateResolver: self::unitState(),
+                drilldown: 'orders',
+                unit: 'uom',
+            ),
+            new MetricDefinition(
+                id: 'qty_invoiced',
+                label: 'Invoiced quantity',
+                labelAr: 'الكمية المفوترة',
+                description: 'Quantity invoiced against confirmed order lines, as Odoo records it on the order.',
+                descriptionAr: 'الكمية المفوترة مقابل بنود الطلبات المؤكدة، كما يسجلها أودو على الطلب.',
+                source: FactSource::SALES_LINES,
+                valueType: ValueType::QUANTITY,
+                aggregation: Aggregation::ADDITIVE,
+                permission: Permissions::SALES_VIEW,
+                group: 'quantity',
+                expression: 'SUM(f.qty_invoiced)',
+                companions: ['unit_count' => "COUNT(DISTINCT coalesce(dim_product.uom_name, '?'))", 'units' => "string_agg(DISTINCT coalesce(dim_product.uom_name, '?'), '|')"],
+                joins: [['alias' => 'dim_product', 'sql' => 'left join products as dim_product on dim_product.id = f.product_id']],
+                stateResolver: self::unitState(),
+                drilldown: 'orders',
+                unit: 'uom',
+            ),
+            new MetricDefinition(
+                id: 'qty_undelivered',
+                label: 'Undelivered quantity',
+                labelAr: 'الكمية غير المسلَّمة',
+                description: 'Ordered quantity still to be delivered: ordered less delivered, floored at zero per line so an over-delivery on one line does not mask a shortfall on another.',
+                descriptionAr: 'الكمية المطلوبة التي لم تُسلَّم بعد: المطلوب ناقص المسلَّم، بحد أدنى صفر لكل بند حتى لا يخفي فائض التسليم في بند نقصاً في بند آخر.',
+                source: FactSource::SALES_LINES,
+                valueType: ValueType::QUANTITY,
+                aggregation: Aggregation::ADDITIVE,
+                permission: Permissions::SALES_VIEW,
+                group: 'quantity',
+                expression: 'SUM(GREATEST(f.product_uom_qty - f.qty_delivered, 0))',
+                companions: ['unit_count' => "COUNT(DISTINCT coalesce(dim_product.uom_name, '?'))", 'units' => "string_agg(DISTINCT coalesce(dim_product.uom_name, '?'), '|')"],
+                joins: [['alias' => 'dim_product', 'sql' => 'left join products as dim_product on dim_product.id = f.product_id']],
+                stateResolver: self::unitState(),
+                drilldown: 'orders',
+                unit: 'uom',
+            ),
+            new MetricDefinition(
+                id: 'line_count',
+                label: 'Order lines',
+                labelAr: 'بنود الطلبات',
+                description: 'The number of sellable order lines, excluding Odoo\'s section and note rows.',
+                descriptionAr: 'عدد بنود الطلبات القابلة للبيع، باستثناء صفوف الأقسام والملاحظات في أودو.',
+                source: FactSource::SALES_LINES,
+                valueType: ValueType::COUNT,
+                aggregation: Aggregation::ADDITIVE,
+                permission: Permissions::SALES_VIEW,
+                group: 'sales',
+                expression: 'COUNT(*)',
+            ),
+            new MetricDefinition(
+                id: 'order_count',
+                label: 'Orders',
+                labelAr: 'عدد الطلبات',
+                description: 'The number of distinct confirmed orders. Counted distinctly rather than summed, because one order appears on as many lines as it has products.',
+                descriptionAr: 'عدد الطلبات المؤكدة المتمايزة. يُحسب بالتمايز لا بالجمع، لأن الطلب الواحد يظهر في عدد من البنود بقدر ما يحوي من منتجات.',
+                source: FactSource::SALES_LINES,
+                valueType: ValueType::COUNT,
+                aggregation: Aggregation::NON_ADDITIVE,
+                permission: Permissions::SALES_VIEW,
+                group: 'sales',
+                expression: 'COUNT(DISTINCT f.sales_order_id)',
+                drilldown: 'orders',
+            ),
+            new MetricDefinition(
+                id: 'customer_count',
+                label: 'Distinct customers',
+                labelAr: 'عدد العملاء',
+                description: 'How many different customers bought, keyed on the Odoo commercial partner so a delivery contact is not counted as a separate buyer.',
+                descriptionAr: 'عدد العملاء المختلفين الذين اشتروا، بالاعتماد على الشريك التجاري في أودو حتى لا يُحتسب عنوان التسليم عميلاً منفصلاً.',
+                source: FactSource::SALES_LINES,
+                valueType: ValueType::COUNT,
+                aggregation: Aggregation::NON_ADDITIVE,
+                permission: Permissions::SALES_VIEW_CUSTOMERS,
+                group: 'customers',
+                expression: 'COUNT(DISTINCT coalesce(h.commercial_partner_odoo_id, h.partner_odoo_id))',
+                drilldown: 'customers',
+            ),
+            new MetricDefinition(
+                id: 'product_count',
+                label: 'Distinct products',
+                labelAr: 'عدد المنتجات',
+                description: 'How many different products were sold in scope.',
+                descriptionAr: 'عدد المنتجات المختلفة التي بيعت ضمن النطاق.',
+                source: FactSource::SALES_LINES,
+                valueType: ValueType::COUNT,
+                aggregation: Aggregation::NON_ADDITIVE,
+                permission: Permissions::PRODUCTS_VIEW,
+                group: 'products',
+                expression: 'COUNT(DISTINCT f.product_id)',
+                drilldown: 'products',
+            ),
+            new MetricDefinition(
+                id: 'discount_amount',
+                label: 'Discounts',
+                labelAr: 'الخصومات',
+                description: 'The value given away as line discounts: list value less the net recorded on the line.',
+                descriptionAr: 'القيمة الممنوحة كخصومات على البنود: قيمة السعر المعلن ناقص الصافي المسجَّل على البند.',
+                source: FactSource::SALES_LINES,
+                valueType: ValueType::MONEY,
+                aggregation: Aggregation::ADDITIVE,
+                permission: Permissions::SALES_VIEW,
+                group: 'sales',
+                expression: 'SUM(f.price_unit * f.product_uom_qty - f.price_subtotal)',
+                higherIsBetter: false,
+                drilldown: 'orders',
+            ),
+            new MetricDefinition(
+                id: 'gross_sales',
+                label: 'Gross sales before discount',
+                labelAr: 'المبيعات قبل الخصم',
+                description: 'Line quantity at the unit price recorded on the line, before any discount was applied.',
+                descriptionAr: 'كمية البند بسعر الوحدة المسجَّل عليه، قبل تطبيق أي خصم.',
+                source: FactSource::SALES_LINES,
+                valueType: ValueType::MONEY,
+                aggregation: Aggregation::ADDITIVE,
+                permission: Permissions::SALES_VIEW,
+                group: 'sales',
+                expression: 'SUM(f.price_unit * f.product_uom_qty)',
+            ),
+            new MetricDefinition(
+                id: 'gross_profit',
+                label: 'Gross profit',
+                labelAr: 'إجمالي الربح',
+                description: 'Net revenue less the cost Odoo recorded on the line at the time of sale. Lines with no recorded cost are excluded and counted, never treated as costless.',
+                descriptionAr: 'صافي الإيراد ناقص التكلفة التي سجَّلها أودو على البند وقت البيع. تُستبعَد البنود التي بلا تكلفة مسجَّلة وتُحصى، ولا تُعامَل أبداً كأنها بلا تكلفة.',
+                source: FactSource::SALES_LINES,
+                valueType: ValueType::MONEY,
+                aggregation: Aggregation::ADDITIVE,
+                permission: Permissions::FINANCE_VIEW_PROFIT,
+                group: 'profit',
+                expression: 'SUM(f.price_subtotal - f.purchase_price * f.product_uom_qty) FILTER (WHERE f.purchase_price IS NOT NULL)',
+                companions: ['lines_with_cost' => 'COUNT(*) FILTER (WHERE f.purchase_price IS NOT NULL)', 'lines_without_cost' => 'COUNT(*) FILTER (WHERE f.purchase_price IS NULL)'],
+                stateResolver: self::costState(),
+                drilldown: 'orders',
+            ),
+            new MetricDefinition(
+                id: 'cost_of_sales',
+                label: 'Cost of goods sold',
+                labelAr: 'تكلفة البضاعة المباعة',
+                description: 'The recorded cost of what was sold, over the lines that carry a cost.',
+                descriptionAr: 'التكلفة المسجَّلة لما بيع، على البنود التي تحمل تكلفة.',
+                source: FactSource::SALES_LINES,
+                valueType: ValueType::MONEY,
+                aggregation: Aggregation::ADDITIVE,
+                permission: Permissions::FINANCE_VIEW_PROFIT,
+                group: 'profit',
+                expression: 'SUM(f.purchase_price * f.product_uom_qty) FILTER (WHERE f.purchase_price IS NOT NULL)',
+                companions: ['lines_with_cost' => 'COUNT(*) FILTER (WHERE f.purchase_price IS NOT NULL)', 'lines_without_cost' => 'COUNT(*) FILTER (WHERE f.purchase_price IS NULL)'],
+                stateResolver: self::costState(),
+                higherIsBetter: false,
+            ),
+            new MetricDefinition(
+                id: 'revenue_with_cost',
+                label: 'Revenue of costed lines',
+                labelAr: 'إيراد البنود ذات التكلفة',
+                description: 'Net revenue restricted to the lines that carry a cost recorded at the time of sale. This is the denominator of gross margin: dividing profit earned on costed lines by revenue that includes uncosted ones would understate the margin by the share of revenue whose cost is simply unknown.',
+                descriptionAr: 'صافي الإيراد مقصوراً على البنود التي تحمل تكلفة مسجَّلة وقت البيع. وهو مقام هامش الربح: فقسمة ربح البنود ذات التكلفة على إيراد يشمل بنوداً بلا تكلفة يخفض الهامش بمقدار حصة الإيراد التي لا تُعرف تكلفتها.',
+                source: FactSource::SALES_LINES,
+                valueType: ValueType::MONEY,
+                aggregation: Aggregation::ADDITIVE,
+                permission: Permissions::FINANCE_VIEW_PROFIT,
+                group: 'profit',
+                expression: 'SUM(f.price_subtotal) FILTER (WHERE f.purchase_price IS NOT NULL)',
+            ),
+            new MetricDefinition(
+                id: 'margin_percent',
+                label: 'Gross margin',
+                labelAr: 'هامش الربح',
+                description: 'Gross profit as a percentage of the revenue of the lines it was earned on, recomputed from both totals at every level of grouping rather than averaged.',
+                descriptionAr: 'إجمالي الربح كنسبة من إيراد البنود التي تحقق عليها، يُعاد حسابه من المجموعين عند كل مستوى تجميع بدل أخذ المتوسط.',
+                source: FactSource::SALES_LINES,
+                valueType: ValueType::PERCENT,
+                aggregation: Aggregation::RATIO,
+                permission: Permissions::FINANCE_VIEW_PROFIT,
+                group: 'profit',
+                ratio: ['numerator' => 'gross_profit', 'denominator' => 'revenue_with_cost', 'scale' => 100],
+            ),
+            new MetricDefinition(
+                id: 'average_selling_price',
+                label: 'Average selling price',
+                labelAr: 'متوسط سعر البيع',
+                description: 'Net revenue divided by ordered quantity. Meaningful only where the quantities share a unit of measure.',
+                descriptionAr: 'صافي الإيراد مقسوماً على الكمية المطلوبة. لا معنى له إلا عندما تشترك الكميات في وحدة قياس واحدة.',
+                source: FactSource::SALES_LINES,
+                valueType: ValueType::MONEY,
+                aggregation: Aggregation::RATIO,
+                permission: Permissions::SALES_VIEW,
+                group: 'sales',
+                ratio: ['numerator' => 'revenue', 'denominator' => 'qty_ordered'],
+            ),
+            new MetricDefinition(
+                id: 'average_order_value',
+                label: 'Average order value',
+                labelAr: 'متوسط قيمة الطلب',
+                description: 'Net revenue divided by the number of distinct orders.',
+                descriptionAr: 'صافي الإيراد مقسوماً على عدد الطلبات المتمايزة.',
+                source: FactSource::SALES_LINES,
+                valueType: ValueType::MONEY,
+                aggregation: Aggregation::RATIO,
+                permission: Permissions::SALES_VIEW,
+                group: 'sales',
+                ratio: ['numerator' => 'revenue', 'denominator' => 'order_count'],
+            ),
+            new MetricDefinition(
+                id: 'average_order_quantity',
+                label: 'Average quantity per order',
+                labelAr: 'متوسط الكمية لكل طلب',
+                description: 'Ordered quantity divided by the number of distinct orders.',
+                descriptionAr: 'الكمية المطلوبة مقسومة على عدد الطلبات المتمايزة.',
+                source: FactSource::SALES_LINES,
+                valueType: ValueType::DECIMAL,
+                aggregation: Aggregation::RATIO,
+                permission: Permissions::SALES_VIEW,
+                group: 'quantity',
+                ratio: ['numerator' => 'qty_ordered', 'denominator' => 'order_count'],
+            ),
+            new MetricDefinition(
+                id: 'revenue_per_customer',
+                label: 'Revenue per customer',
+                labelAr: 'الإيراد لكل عميل',
+                description: 'Net revenue divided by the number of distinct customers.',
+                descriptionAr: 'صافي الإيراد مقسوماً على عدد العملاء المتمايزين.',
+                source: FactSource::SALES_LINES,
+                valueType: ValueType::MONEY,
+                aggregation: Aggregation::RATIO,
+                permission: Permissions::SALES_VIEW_CUSTOMERS,
+                group: 'customers',
+                ratio: ['numerator' => 'revenue', 'denominator' => 'customer_count'],
+            ),
+            new MetricDefinition(
+                id: 'discount_rate',
+                label: 'Discount rate',
+                labelAr: 'نسبة الخصم',
+                description: 'Discounts as a percentage of list value before discount.',
+                descriptionAr: 'الخصومات كنسبة من القيمة المعلنة قبل الخصم.',
+                source: FactSource::SALES_LINES,
+                valueType: ValueType::PERCENT,
+                aggregation: Aggregation::RATIO,
+                permission: Permissions::SALES_VIEW,
+                group: 'sales',
+                ratio: ['numerator' => 'discount_amount', 'denominator' => 'gross_sales', 'scale' => 100],
+                higherIsBetter: false,
+            ),
+            new MetricDefinition(
+                id: 'delivery_rate',
+                label: 'Delivered share of ordered',
+                labelAr: 'نسبة المسلَّم من المطلوب',
+                description: 'Delivered quantity as a percentage of ordered quantity.',
+                descriptionAr: 'الكمية المسلَّمة كنسبة من الكمية المطلوبة.',
+                source: FactSource::SALES_LINES,
+                valueType: ValueType::PERCENT,
+                aggregation: Aggregation::RATIO,
+                permission: Permissions::SALES_VIEW,
+                group: 'quantity',
+                ratio: ['numerator' => 'qty_delivered', 'denominator' => 'qty_ordered', 'scale' => 100],
+            ),
+            new MetricDefinition(
+                id: 'invoiced_revenue',
+                label: 'Invoiced revenue',
+                labelAr: 'الإيراد المفوتر',
+                description: 'Net invoiced value on posted customer documents, with credit notes subtracted once through Odoo\'s own sign.',
+                descriptionAr: 'صافي القيمة المفوترة على مستندات العملاء المرحَّلة، مع طرح إشعارات الدائن مرة واحدة عبر الإشارة التي يضعها أودو.',
+                source: FactSource::INVOICE_LINES,
+                valueType: ValueType::MONEY,
+                aggregation: Aggregation::ADDITIVE,
+                permission: Permissions::FINANCE_VIEW,
+                group: 'finance',
+                expression: 'SUM(f.price_subtotal * f.sign)',
+                taxBasis: 'net',
+                drilldown: 'invoices',
+            ),
+            new MetricDefinition(
+                id: 'invoiced_qty',
+                label: 'Invoiced quantity (net of returns)',
+                labelAr: 'الكمية المفوترة (صافي المرتجعات)',
+                description: 'Quantity on posted customer documents, with credit-note quantities subtracted.',
+                descriptionAr: 'الكمية على مستندات العملاء المرحَّلة، مع طرح كميات إشعارات الدائن.',
+                source: FactSource::INVOICE_LINES,
+                valueType: ValueType::QUANTITY,
+                aggregation: Aggregation::ADDITIVE,
+                permission: Permissions::FINANCE_VIEW,
+                group: 'quantity',
+                expression: 'SUM(f.quantity * f.sign)',
+                companions: ['unit_count' => "COUNT(DISTINCT coalesce(dim_product.uom_name, '?'))", 'units' => "string_agg(DISTINCT coalesce(dim_product.uom_name, '?'), '|')"],
+                joins: [['alias' => 'dim_product', 'sql' => 'left join products as dim_product on dim_product.id = f.product_id']],
+                stateResolver: self::unitState(),
+                drilldown: 'invoices',
+                unit: 'uom',
+            ),
+            new MetricDefinition(
+                id: 'returned_qty',
+                label: 'Returned quantity',
+                labelAr: 'الكمية المرتجعة',
+                description: 'Quantity on posted credit notes alone.',
+                descriptionAr: 'الكمية على إشعارات الدائن المرحَّلة وحدها.',
+                source: FactSource::INVOICE_LINES,
+                valueType: ValueType::QUANTITY,
+                aggregation: Aggregation::ADDITIVE,
+                permission: Permissions::FINANCE_VIEW,
+                group: 'quantity',
+                expression: 'SUM(f.quantity) FILTER (WHERE f.move_type = \'out_refund\')',
+                companions: ['unit_count' => "COUNT(DISTINCT coalesce(dim_product.uom_name, '?'))", 'units' => "string_agg(DISTINCT coalesce(dim_product.uom_name, '?'), '|')"],
+                joins: [['alias' => 'dim_product', 'sql' => 'left join products as dim_product on dim_product.id = f.product_id']],
+                stateResolver: self::unitState(),
+                higherIsBetter: false,
+                drilldown: 'invoices',
+                unit: 'uom',
+            ),
+            new MetricDefinition(
+                id: 'returned_value',
+                label: 'Return value',
+                labelAr: 'قيمة المرتجعات',
+                description: 'Net value on posted credit notes alone.',
+                descriptionAr: 'صافي القيمة على إشعارات الدائن المرحَّلة وحدها.',
+                source: FactSource::INVOICE_LINES,
+                valueType: ValueType::MONEY,
+                aggregation: Aggregation::ADDITIVE,
+                permission: Permissions::FINANCE_VIEW,
+                group: 'finance',
+                expression: 'SUM(f.price_subtotal) FILTER (WHERE f.move_type = \'out_refund\')',
+                higherIsBetter: false,
+                drilldown: 'invoices',
+            ),
+            new MetricDefinition(
+                id: 'invoiced_revenue_gross_of_returns',
+                label: 'Invoiced revenue before returns',
+                labelAr: 'الإيراد المفوتر قبل المرتجعات',
+                description: 'Net invoiced value on invoices alone, before credit notes are subtracted — the denominator of the return rate.',
+                descriptionAr: 'صافي القيمة المفوترة على الفواتير وحدها قبل طرح إشعارات الدائن، وهو مقام نسبة الارتجاع.',
+                source: FactSource::INVOICE_LINES,
+                valueType: ValueType::MONEY,
+                aggregation: Aggregation::ADDITIVE,
+                permission: Permissions::FINANCE_VIEW,
+                group: 'finance',
+                expression: 'SUM(f.price_subtotal) FILTER (WHERE f.move_type <> \'out_refund\')',
+            ),
+            new MetricDefinition(
+                id: 'return_rate',
+                label: 'Return rate',
+                labelAr: 'نسبة الارتجاع',
+                description: 'Credit-note value as a percentage of invoiced value before returns.',
+                descriptionAr: 'قيمة إشعارات الدائن كنسبة من القيمة المفوترة قبل المرتجعات.',
+                source: FactSource::INVOICE_LINES,
+                valueType: ValueType::PERCENT,
+                aggregation: Aggregation::RATIO,
+                permission: Permissions::FINANCE_VIEW,
+                group: 'finance',
+                ratio: ['numerator' => 'returned_value', 'denominator' => 'invoiced_revenue_gross_of_returns', 'scale' => 100],
+                higherIsBetter: false,
+            ),
+            new MetricDefinition(
+                id: 'invoice_count',
+                label: 'Invoices',
+                labelAr: 'عدد الفواتير',
+                description: 'The number of posted customer invoices and credit notes.',
+                descriptionAr: 'عدد فواتير العملاء وإشعارات الدائن المرحَّلة.',
+                source: FactSource::INVOICES,
+                valueType: ValueType::COUNT,
+                aggregation: Aggregation::ADDITIVE,
+                permission: Permissions::FINANCE_VIEW,
+                group: 'finance',
+                expression: 'COUNT(*)',
+                drilldown: 'invoices',
+            ),
+            new MetricDefinition(
+                id: 'invoiced_total',
+                label: 'Invoiced total',
+                labelAr: 'إجمالي الفواتير',
+                description: 'Net invoiced value at document level, signed so credit notes reduce it.',
+                descriptionAr: 'صافي القيمة المفوترة على مستوى المستند، موقَّعة بحيث تخفضها إشعارات الدائن.',
+                source: FactSource::INVOICES,
+                valueType: ValueType::MONEY,
+                aggregation: Aggregation::ADDITIVE,
+                permission: Permissions::FINANCE_VIEW,
+                group: 'finance',
+                expression: 'SUM(f.amount_untaxed_signed)',
+                respondsToTaxSwitch: true,
+                taxBasis: 'net',
+                drilldown: 'invoices',
+            ),
+            new MetricDefinition(
+                id: 'invoiced_total_incl_tax',
+                label: 'Invoiced total including tax',
+                labelAr: 'إجمالي الفواتير شاملاً الضريبة',
+                description: 'Gross invoiced value at document level, signed so credit notes reduce it.',
+                descriptionAr: 'إجمالي القيمة المفوترة على مستوى المستند، موقَّعة بحيث تخفضها إشعارات الدائن.',
+                source: FactSource::INVOICES,
+                valueType: ValueType::MONEY,
+                aggregation: Aggregation::ADDITIVE,
+                permission: Permissions::FINANCE_VIEW,
+                group: 'finance',
+                expression: 'SUM(f.amount_total_signed)',
+                taxBasis: 'gross',
+                drilldown: 'invoices',
+            ),
+            new MetricDefinition(
+                id: 'invoice_tax',
+                label: 'Recorded invoice tax',
+                labelAr: 'ضريبة الفواتير المسجَّلة',
+                description: 'Tax recorded on posted customer documents, taken as the difference between the signed gross and signed net so credit-note tax is subtracted rather than added.',
+                descriptionAr: 'الضريبة المسجَّلة على مستندات العملاء المرحَّلة، مأخوذة كفرق بين الإجمالي والصافي الموقَّعين حتى تُطرح ضريبة إشعارات الدائن بدل أن تُضاف.',
+                source: FactSource::INVOICES,
+                valueType: ValueType::MONEY,
+                aggregation: Aggregation::ADDITIVE,
+                permission: Permissions::FINANCE_VIEW,
+                group: 'tax',
+                expression: 'SUM(f.amount_total_signed - f.amount_untaxed_signed)',
+                taxBasis: 'tax',
+                drilldown: 'invoices',
+            ),
+            new MetricDefinition(
+                id: 'outstanding_balance',
+                label: 'Outstanding balance',
+                labelAr: 'الرصيد المستحق',
+                description: 'What remains unpaid on posted customer documents as they stand now. A balance, not a flow: it is never added across dates.',
+                descriptionAr: 'ما تبقى غير مسدَّد على مستندات العملاء المرحَّلة بوضعها الحالي. وهو رصيد لا تدفق، فلا يُجمع أبداً عبر التواريخ.',
+                source: FactSource::INVOICES,
+                valueType: ValueType::MONEY,
+                aggregation: Aggregation::SEMI_ADDITIVE,
+                permission: Permissions::FINANCE_VIEW_RECEIVABLES,
+                group: 'finance',
+                expression: 'SUM(f.amount_residual_signed)',
+                higherIsBetter: false,
+                drilldown: 'invoices',
+            ),
+            new MetricDefinition(
+                id: 'collection_rate',
+                label: 'Collected share of invoiced',
+                labelAr: 'نسبة المحصَّل من المفوتر',
+                description: 'Invoiced value less what is still outstanding, as a percentage of invoiced value.',
+                descriptionAr: 'القيمة المفوترة ناقص ما زال مستحقاً، كنسبة من القيمة المفوترة.',
+                source: FactSource::INVOICES,
+                valueType: ValueType::PERCENT,
+                aggregation: Aggregation::RATIO,
+                permission: Permissions::FINANCE_VIEW_RECEIVABLES,
+                group: 'finance',
+                ratio: ['numerator' => 'settled_amount', 'denominator' => 'invoiced_total_incl_tax', 'scale' => 100],
+            ),
+            new MetricDefinition(
+                id: 'settled_amount',
+                label: 'Settled on invoices',
+                labelAr: 'المسدَّد على الفواتير',
+                description: 'Gross invoiced value less the amount still outstanding on the same documents.',
+                descriptionAr: 'إجمالي القيمة المفوترة ناقص المبلغ الذي لا يزال مستحقاً على المستندات نفسها.',
+                source: FactSource::INVOICES,
+                valueType: ValueType::MONEY,
+                aggregation: Aggregation::ADDITIVE,
+                permission: Permissions::FINANCE_VIEW_RECEIVABLES,
+                group: 'finance',
+                expression: 'SUM(f.amount_total_signed - f.amount_residual_signed)',
+            ),
+            new MetricDefinition(
+                id: 'collections',
+                label: 'Collected payments',
+                labelAr: 'المدفوعات المحصَّلة',
+                description: 'Settled inbound customer payments, excluding the business\'s own internal transfers between its accounts.',
+                descriptionAr: 'مدفوعات العملاء الواردة المسوّاة، باستثناء التحويلات الداخلية للمنشأة بين حساباتها.',
+                source: FactSource::PAYMENTS,
+                valueType: ValueType::MONEY,
+                aggregation: Aggregation::ADDITIVE,
+                permission: Permissions::FINANCE_VIEW,
+                group: 'finance',
+                expression: 'SUM(f.amount)',
+                drilldown: 'payments',
+            ),
+            new MetricDefinition(
+                id: 'payment_count',
+                label: 'Payments received',
+                labelAr: 'عدد المدفوعات',
+                description: 'The number of settled inbound customer payments.',
+                descriptionAr: 'عدد مدفوعات العملاء الواردة المسوّاة.',
+                source: FactSource::PAYMENTS,
+                valueType: ValueType::COUNT,
+                aggregation: Aggregation::ADDITIVE,
+                permission: Permissions::FINANCE_VIEW,
+                group: 'finance',
+                expression: 'COUNT(*)',
+                drilldown: 'payments',
+            ),
+            new MetricDefinition(
+                id: 'average_payment',
+                label: 'Average payment',
+                labelAr: 'متوسط الدفعة',
+                description: 'Collected value divided by the number of payments.',
+                descriptionAr: 'القيمة المحصَّلة مقسومة على عدد المدفوعات.',
+                source: FactSource::PAYMENTS,
+                valueType: ValueType::MONEY,
+                aggregation: Aggregation::RATIO,
+                permission: Permissions::FINANCE_VIEW,
+                group: 'finance',
+                ratio: ['numerator' => 'collections', 'denominator' => 'payment_count'],
+            ),
+            new MetricDefinition(
+                id: 'stock_quantity',
+                label: 'Stock on hand',
+                labelAr: 'المخزون المتاح',
+                description: 'Quantity held in internal stock locations as the last sync recorded it. A snapshot: it is never added across dates, and it does not respond to the date range.',
+                descriptionAr: 'الكمية الموجودة في مواقع التخزين الداخلية كما سجَّلتها آخر مزامنة. لقطة لحظية: لا تُجمع عبر التواريخ ولا تتأثر بنطاق التاريخ.',
+                source: FactSource::INVENTORY,
+                valueType: ValueType::QUANTITY,
+                aggregation: Aggregation::SEMI_ADDITIVE,
+                permission: Permissions::INVENTORY_VIEW,
+                group: 'inventory',
+                expression: 'SUM(f.quantity)',
+                companions: ['unit_count' => "COUNT(DISTINCT coalesce(dim_product.uom_name, '?'))", 'units' => "string_agg(DISTINCT coalesce(dim_product.uom_name, '?'), '|')"],
+                joins: [['alias' => 'dim_product', 'sql' => 'left join products as dim_product on dim_product.id = f.product_id']],
+                stateResolver: self::unitState(),
+                drilldown: 'stock',
+                unit: 'uom',
+            ),
+            new MetricDefinition(
+                id: 'available_quantity',
+                label: 'Available to sell',
+                labelAr: 'المتاح للبيع',
+                description: 'Stock on hand less what is reserved against orders, as the last sync recorded it.',
+                descriptionAr: 'المخزون المتاح ناقص المحجوز مقابل الطلبات، كما سجَّلته آخر مزامنة.',
+                source: FactSource::INVENTORY,
+                valueType: ValueType::QUANTITY,
+                aggregation: Aggregation::SEMI_ADDITIVE,
+                permission: Permissions::INVENTORY_VIEW,
+                group: 'inventory',
+                expression: 'SUM(f.available_quantity)',
+                companions: ['unit_count' => "COUNT(DISTINCT coalesce(dim_product.uom_name, '?'))", 'units' => "string_agg(DISTINCT coalesce(dim_product.uom_name, '?'), '|')"],
+                joins: [['alias' => 'dim_product', 'sql' => 'left join products as dim_product on dim_product.id = f.product_id']],
+                stateResolver: self::unitState(),
+                drilldown: 'stock',
+                unit: 'uom',
+            ),
+            new MetricDefinition(
+                id: 'reserved_quantity',
+                label: 'Reserved',
+                labelAr: 'المحجوز',
+                description: 'Stock reserved against orders, as the last sync recorded it.',
+                descriptionAr: 'المخزون المحجوز مقابل الطلبات، كما سجَّلته آخر مزامنة.',
+                source: FactSource::INVENTORY,
+                valueType: ValueType::QUANTITY,
+                aggregation: Aggregation::SEMI_ADDITIVE,
+                permission: Permissions::INVENTORY_VIEW,
+                group: 'inventory',
+                expression: 'SUM(f.reserved_quantity)',
+                companions: ['unit_count' => "COUNT(DISTINCT coalesce(dim_product.uom_name, '?'))", 'units' => "string_agg(DISTINCT coalesce(dim_product.uom_name, '?'), '|')"],
+                joins: [['alias' => 'dim_product', 'sql' => 'left join products as dim_product on dim_product.id = f.product_id']],
+                stateResolver: self::unitState(),
+                drilldown: 'stock',
+                unit: 'uom',
+            ),
+            new MetricDefinition(
+                id: 'inventory_value',
+                label: 'Inventory value',
+                labelAr: 'قيمة المخزون',
+                description: 'The value Odoo records against stock held in internal locations. A snapshot, never added across dates.',
+                descriptionAr: 'القيمة التي يسجلها أودو مقابل المخزون في المواقع الداخلية. لقطة لحظية لا تُجمع عبر التواريخ.',
+                source: FactSource::INVENTORY,
+                valueType: ValueType::MONEY,
+                aggregation: Aggregation::SEMI_ADDITIVE,
+                permission: Permissions::INVENTORY_VIEW_VALUATION,
+                group: 'inventory',
+                expression: 'SUM(f.value)',
+                drilldown: 'stock',
+            ),
+        ];
+
+        $keyed = [];
+
+        foreach ($definitions as $definition) {
+            $keyed[$definition->id] = $definition;
+        }
+
+        return $keyed;
+    }
+}

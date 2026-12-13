@@ -1,0 +1,405 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Intelligence;
+
+use App\Domain\Analytics\Support\DateRange;
+use App\Models\User;
+use JsonSerializable;
+
+/**
+ * A validated analytical question.
+ *
+ * Nothing executable crosses the wire. The client names metrics, dimensions, a grain, filters and
+ * a sort, all of which are checked against the registries here; the SQL is written by this
+ * codebase from those names alone. There is no path by which a caller — a person, the mobile app,
+ * or a language model — can reach the database with an expression of their own.
+ *
+ * Construction either produces a legal query or throws `InvalidAnalyticsQuery`, which the HTTP
+ * layer turns into a 422 naming the offending field. A query object that exists is a query that
+ * may be run.
+ */
+final class AnalyticsQuery implements JsonSerializable
+{
+    public const MAX_DIMENSIONS = 3;
+
+    public const MAX_METRICS = 12;
+
+    public const MAX_LIMIT = 500;
+
+    /** Beyond this many groups the engine refuses rather than folding for a minute. */
+    public const MAX_GROUPS = 20000;
+
+    /**
+     * @param  list<string>  $metrics  In the order the caller wants them displayed.
+     * @param  list<string>  $dimensions  Non-time groupings, outermost first.
+     * @param  array<string, list<scalar>>  $filters  Dimension id to the values kept.
+     */
+    private function __construct(
+        public readonly array $metrics,
+        public readonly array $dimensions,
+        public readonly ?string $grain,
+        public readonly array $filters,
+        public readonly string $taxPresentation,
+        public readonly ?string $sortMetric,
+        public readonly string $sortDirection,
+        public readonly int $limit,
+        public readonly int $offset,
+        public readonly bool $withTotals,
+    ) {}
+
+    /**
+     * @param  array<string, mixed>  $input
+     *
+     * @throws InvalidAnalyticsQuery
+     */
+    public static function fromArray(array $input, User $user, DateRange $range): self
+    {
+        $metrics = self::stringList($input['metrics'] ?? [], 'metrics');
+        $dimensions = self::stringList($input['dimensions'] ?? [], 'dimensions');
+        $grain = isset($input['grain']) && $input['grain'] !== null && $input['grain'] !== ''
+            ? (string) $input['grain']
+            : null;
+
+        if ($metrics === []) {
+            throw new InvalidAnalyticsQuery('metrics', 'Name at least one metric.');
+        }
+
+        if (count($metrics) > self::MAX_METRICS) {
+            throw new InvalidAnalyticsQuery('metrics', 'At most '.self::MAX_METRICS.' metrics in one query.');
+        }
+
+        if (count($dimensions) > self::MAX_DIMENSIONS) {
+            throw new InvalidAnalyticsQuery('dimensions', 'At most '.self::MAX_DIMENSIONS.' groupings in one query.');
+        }
+
+        if (count($dimensions) !== count(array_unique($dimensions))) {
+            throw new InvalidAnalyticsQuery('dimensions', 'The same grouping is named twice.');
+        }
+
+        $metrics = array_values(array_unique($metrics));
+        $definitions = [];
+
+        foreach ($metrics as $id) {
+            if (! MetricRegistry::has($id)) {
+                throw new InvalidAnalyticsQuery('metrics', "Unknown metric '{$id}'.");
+            }
+
+            $definition = MetricRegistry::get($id);
+
+            if (! $user->hasPermission($definition->permission)) {
+                throw new InvalidAnalyticsQuery('metrics', "Your role does not open the metric '{$id}'.", 403);
+            }
+
+            $definitions[$id] = $definition;
+        }
+
+        // Ratios are recomputed from their components, so the components must be computable too.
+        foreach ($definitions as $definition) {
+            foreach (self::componentsOf($definition) as $componentId) {
+                $component = MetricRegistry::get($componentId);
+
+                if (! $user->hasPermission($component->permission)) {
+                    throw new InvalidAnalyticsQuery(
+                        'metrics',
+                        "The metric '{$definition->id}' is computed from '{$componentId}', which your role does not open.",
+                        403,
+                    );
+                }
+            }
+        }
+
+        foreach ($dimensions as $dimension) {
+            if (! DimensionRegistry::has($dimension)) {
+                throw new InvalidAnalyticsQuery('dimensions', "Unknown grouping '{$dimension}'.");
+            }
+
+            $definition = DimensionRegistry::get($dimension);
+
+            if ($definition->unavailable !== null) {
+                throw new InvalidAnalyticsQuery('dimensions', $definition->unavailable['en']);
+            }
+
+            foreach ($definitions as $metric) {
+                if (! $metric->supportsDimension($dimension)) {
+                    $elsewhere = array_keys($definition->expressions);
+
+                    throw new InvalidAnalyticsQuery(
+                        'dimensions',
+                        "'{$metric->label}' cannot be cut by '{$definition->label}'. ".($elsewhere === []
+                            ? 'No imported data supports that grouping.'
+                            : 'That grouping is only recorded on: '.implode(', ', $elsewhere).'.'),
+                    );
+                }
+            }
+        }
+
+        if ($grain !== null) {
+            if (! Grain::valid($grain)) {
+                throw new InvalidAnalyticsQuery('grain', "Unknown time grain '{$grain}'.");
+            }
+
+            foreach ($definitions as $metric) {
+                if (! Aggregation::allowsTimeGrain($metric->aggregation)) {
+                    throw new InvalidAnalyticsQuery(
+                        'grain',
+                        "'{$metric->label}' is a balance, not a flow. It cannot be plotted over time, because the same stock would be counted again on every date.",
+                    );
+                }
+
+                if ($grain === Grain::HOUR && ! FactSource::supportsHour($metric->source)) {
+                    throw new InvalidAnalyticsQuery(
+                        'grain',
+                        "'{$metric->label}' is measured on a date that carries no time of day, so it cannot be grouped by hour.",
+                    );
+                }
+            }
+
+            $buckets = Grain::buckets($grain, $range);
+
+            if ($buckets > 1500) {
+                throw new InvalidAnalyticsQuery(
+                    'grain',
+                    "A {$grain} grain over this period produces {$buckets} points. Choose a coarser grain or a shorter period.",
+                );
+            }
+        }
+
+        $filters = self::validateFilters($input['filters'] ?? [], $definitions);
+
+        $tax = (string) ($input['tax'] ?? TaxPresentation::EXCLUDING);
+
+        if (! TaxPresentation::valid($tax)) {
+            throw new InvalidAnalyticsQuery('tax', "Unknown tax presentation '{$tax}'.");
+        }
+
+        $sortMetric = isset($input['sort']) && $input['sort'] !== null && $input['sort'] !== ''
+            ? (string) $input['sort']
+            : null;
+
+        if ($sortMetric !== null && ! in_array($sortMetric, ['label', 'time'], true)) {
+            if (! isset($definitions[$sortMetric])) {
+                throw new InvalidAnalyticsQuery('sort', "Cannot sort by '{$sortMetric}', which is not among the metrics requested.");
+            }
+
+            if (! $definitions[$sortMetric]->sortable) {
+                throw new InvalidAnalyticsQuery('sort', "'{$sortMetric}' cannot be sorted on.");
+            }
+        }
+
+        $direction = strtolower((string) ($input['direction'] ?? 'desc'));
+
+        if (! in_array($direction, ['asc', 'desc'], true)) {
+            throw new InvalidAnalyticsQuery('direction', "Sort direction must be 'asc' or 'desc'.");
+        }
+
+        $limit = (int) ($input['limit'] ?? 20);
+
+        if ($limit < 1 || $limit > self::MAX_LIMIT) {
+            throw new InvalidAnalyticsQuery('limit', 'Limit must be between 1 and '.self::MAX_LIMIT.'.');
+        }
+
+        $offset = (int) ($input['offset'] ?? 0);
+
+        if ($offset < 0) {
+            throw new InvalidAnalyticsQuery('offset', 'Offset cannot be negative.');
+        }
+
+        return new self(
+            metrics: $metrics,
+            dimensions: $dimensions,
+            grain: $grain,
+            filters: $filters,
+            taxPresentation: $tax,
+            sortMetric: $sortMetric,
+            sortDirection: $direction,
+            limit: $limit,
+            offset: $offset,
+            withTotals: (bool) ($input['totals'] ?? true),
+        );
+    }
+
+    /**
+     * The columns the answer carries, in display order, after the tax switch has been applied.
+     *
+     * Asking for revenue while the switch reads "including tax" returns the gross metric under its
+     * own name, not the net one under a misleading label. In breakdown mode it returns all three.
+     *
+     * @return list<string>
+     */
+    public function resolvedMetrics(): array
+    {
+        $ids = [];
+
+        foreach ($this->metrics as $id) {
+            foreach (MetricRegistry::underTax($id, $this->taxPresentation) as $resolved) {
+                $ids[] = $resolved;
+            }
+        }
+
+        return array_values(array_unique($ids));
+    }
+
+    /**
+     * The metric ids actually computed: those displayed, plus the components every requested ratio
+     * is recomputed from.
+     *
+     * @return list<string>
+     */
+    public function computedMetrics(): array
+    {
+        $ids = $this->resolvedMetrics();
+
+        foreach ($ids as $id) {
+            foreach (self::componentsOf(MetricRegistry::get($id)) as $component) {
+                $ids[] = $component;
+            }
+        }
+
+        return array_values(array_unique($ids));
+    }
+
+    /** @return list<string> */
+    private static function componentsOf(MetricDefinition $definition): array
+    {
+        if ($definition->ratio === null) {
+            return [];
+        }
+
+        $components = [$definition->ratio['numerator'], $definition->ratio['denominator']];
+        $nested = [];
+
+        foreach ($components as $component) {
+            $nested = [...$nested, ...self::componentsOf(MetricRegistry::get($component))];
+        }
+
+        return array_values(array_unique([...$components, ...$nested]));
+    }
+
+    /** The fact sources this query touches, each queried once. @return list<string> */
+    public function sources(): array
+    {
+        $sources = [];
+
+        foreach ($this->computedMetrics() as $id) {
+            $sources[MetricRegistry::get($id)->source] = true;
+        }
+
+        return array_keys($sources);
+    }
+
+    /** Whether any grouping at all was asked for. */
+    public function isGrouped(): bool
+    {
+        return $this->dimensions !== [] || $this->grain !== null;
+    }
+
+    /**
+     * @param  mixed  $value
+     * @return list<string>
+     */
+    private static function stringList($value, string $field): array
+    {
+        if ($value === null || $value === '') {
+            return [];
+        }
+
+        if (is_string($value)) {
+            $value = array_filter(array_map('trim', explode(',', $value)), static fn (string $v): bool => $v !== '');
+        }
+
+        if (! is_array($value)) {
+            throw new InvalidAnalyticsQuery($field, "'{$field}' must be a list.");
+        }
+
+        $out = [];
+
+        foreach ($value as $item) {
+            if (! is_string($item) && ! is_int($item)) {
+                throw new InvalidAnalyticsQuery($field, "'{$field}' must contain names, not structures.");
+            }
+
+            $out[] = (string) $item;
+        }
+
+        return array_values($out);
+    }
+
+    /**
+     * @param  mixed  $filters
+     * @param  array<string, MetricDefinition>  $definitions
+     * @return array<string, list<scalar>>
+     */
+    private static function validateFilters($filters, array $definitions): array
+    {
+        if ($filters === null || $filters === []) {
+            return [];
+        }
+
+        if (! is_array($filters)) {
+            throw new InvalidAnalyticsQuery('filters', 'Filters must be given as a mapping of grouping to values.');
+        }
+
+        $clean = [];
+
+        foreach ($filters as $dimension => $values) {
+            $dimension = (string) $dimension;
+
+            if (! DimensionRegistry::has($dimension)) {
+                throw new InvalidAnalyticsQuery('filters', "Unknown filter '{$dimension}'.");
+            }
+
+            $definition = DimensionRegistry::get($dimension);
+
+            if ($definition->unavailable !== null) {
+                throw new InvalidAnalyticsQuery('filters', $definition->unavailable['en']);
+            }
+
+            foreach ($definitions as $metric) {
+                if (! $definition->supports($metric->source)) {
+                    throw new InvalidAnalyticsQuery(
+                        'filters',
+                        "The metric '{$metric->id}' cannot be filtered by '{$dimension}'.",
+                    );
+                }
+            }
+
+            $values = is_array($values) ? array_values($values) : [$values];
+
+            if ($values === []) {
+                continue;
+            }
+
+            if (count($values) > 200) {
+                throw new InvalidAnalyticsQuery('filters', "Too many values for '{$dimension}'.");
+            }
+
+            foreach ($values as $value) {
+                if (is_array($value) || is_object($value)) {
+                    throw new InvalidAnalyticsQuery('filters', "Filter values for '{$dimension}' must be plain values.");
+                }
+            }
+
+            $clean[$dimension] = $values;
+        }
+
+        return $clean;
+    }
+
+    /** @return array<string, mixed> */
+    public function jsonSerialize(): array
+    {
+        return [
+            'metrics' => $this->metrics,
+            'dimensions' => $this->dimensions,
+            'grain' => $this->grain,
+            'filters' => (object) $this->filters,
+            'tax' => $this->taxPresentation,
+            'sort' => $this->sortMetric,
+            'direction' => $this->sortDirection,
+            'limit' => $this->limit,
+            'offset' => $this->offset,
+        ];
+    }
+}

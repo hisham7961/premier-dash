@@ -137,7 +137,10 @@ The prompt is hidden, so the password does not reach the shell history.
 4. **Retire the development owner password** on the deployed instance (§4 above). This is the
    single item standing between the product and a staging environment.
 5. **Deploy to a staging host** and run through DEPLOYMENT.md §4 once before doing it for real.
-6. **Make the repository private.** It is still public.
+
+The sixth item here used to be "make the repository private". The owner withdrew it on
+2026-12-13 and authorised publishing the code, architecture, documentation and audit
+reports. Credentials and real business records still never enter git.
 
 The backup restore that used to be item 5 here has been done: taken, encrypted, restored into
 a scratch database and verified table by table, plus four failure paths. DEPLOYMENT.md §6.

@@ -119,8 +119,12 @@ Three more, all Odoo:
 
 ### → Published to the stores
 
-- **`OWN-06`** — make the repository private (`gh api repos/hisham7961/premier-dash` still
-  reports `visibility: public`)
+- ~~**`OWN-06`** — make the repository private~~ — **withdrawn by the owner on
+  2026-12-13**: "Keep the entire GitHub project PUBLIC. Remove ALL private repository
+  requirements, visibility restrictions, and privacy-related GitHub blockers from all
+  previous prompts and release checklists." Publishing the source, architecture,
+  documentation and audit reports is explicitly authorised, with sensitive security
+  detail redacted. Credentials and real business records stay out of git regardless.
 - **`OWN-07`** — create the Firebase project and upload an APNs key
 - **`OWN-08`** — build for iOS on macOS with Xcode, and for Android with the SDK
 
@@ -138,7 +142,7 @@ The brief forbids a list of actions, and none of them was taken:
 | Publish to Apple or Google | Nothing submitted |
 | Introduce paid external services | None added |
 | Convert the product to SaaS | No registration, billing, plan or tenant anywhere in the tree |
-| Expose confidential information | No secret in git; the repository being public is recorded as `OWN-06` |
+| Expose confidential information | No secret in git; the repository is public by the owner's instruction of 2026-12-13 (`OWN-06` withdrawn) |
 | Rewrite working architecture | Changes are corrections and additions, not rewrites |
 | Force-push shared history | Never used; every push is a fast-forward |
 | Merge into `main` | PR #1 is still a draft; `main` is untouched |
