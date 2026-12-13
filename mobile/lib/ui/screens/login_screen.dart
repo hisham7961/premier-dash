@@ -105,7 +105,11 @@ class _LoginScreenState extends State<LoginScreen> {
                   if (auth.lastError != null) ...[
                     const SizedBox(height: 12),
                     Text(
-                      strings(auth.lastError == 'locked' ? 'auth.locked' : 'auth.failed'),
+                      strings(switch (auth.lastError) {
+                        'locked' => 'auth.locked',
+                        'disabled' => 'auth.disabled',
+                        _ => 'auth.failed',
+                      }),
                       style: TextStyle(
                         color: Tone.negative,
                         fontSize: 13,
@@ -213,7 +217,11 @@ class _TwoFactorScreenState extends State<TwoFactorScreen> {
                   if (auth.lastError != null) ...[
                     const SizedBox(height: 12),
                     Text(
-                      strings(auth.lastError == 'locked' ? 'auth.locked' : 'auth.failed'),
+                      strings(switch (auth.lastError) {
+                        'locked' => 'auth.locked',
+                        'disabled' => 'auth.disabled',
+                        _ => 'auth.failed',
+                      }),
                       style: TextStyle(
                         color: Tone.negative,
                         fontSize: 13,

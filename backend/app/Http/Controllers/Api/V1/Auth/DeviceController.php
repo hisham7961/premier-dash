@@ -31,9 +31,19 @@ class DeviceController extends Controller
             'os_version' => ['nullable', 'string', 'max:32'],
             'device_name' => ['nullable', 'string', 'max:120'],
             'device_model' => ['nullable', 'string', 'max:120'],
+            // The push is written in the device's own language and the server has no other
+            // way to know which that is: without this the column stayed null and every push
+            // fell back to the application default.
+            'locale' => ['nullable', 'string', 'in:ar,en'],
         ]);
 
         $hash = hash('sha256', $data['token']);
+
+        // An app that sends no locale keeps whatever was recorded before: a client too old
+        // to send one should not wipe a language the device already told us about.
+        $locale = array_key_exists('locale', $data)
+            ? ['locale' => $data['locale']]
+            : [];
 
         $device = DeviceToken::updateOrCreate(
             ['token_hash' => $hash],
@@ -47,6 +57,7 @@ class DeviceController extends Controller
                 'device_model' => $data['device_model'] ?? null,
                 'last_seen_at' => now(),
                 'revoked_at' => null,
+                ...$locale,
             ],
         );
 

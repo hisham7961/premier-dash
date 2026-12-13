@@ -177,15 +177,17 @@ class AuthController extends ChangeNotifier {
       final body = await auth.signIn(email: email, password: password, deviceName: deviceName);
       final data = (body['data'] as Map?)?.cast<String, dynamic>() ?? body;
 
-      if (data['two_factor_required'] == true || data['challenge'] != null) {
-        _twoFactorChallenge = '${data['challenge']}';
+      // `challenge_token` is what the server sends. Reading `challenge` made this the
+      // string "null", so two-factor sign-in could never complete.
+      if (data['two_factor_required'] == true || data['challenge_token'] != null) {
+        _twoFactorChallenge = '${data['challenge_token']}';
         stage = AuthStage.twoFactor;
       } else {
         await _store.writeToken('${data['token']}');
         await refreshSession();
       }
     } on ApiException catch (error) {
-      lastError = error.status == 429 ? 'locked' : 'failed';
+      lastError = _signInErrorFor(error);
     } finally {
       busy = false;
       notifyListeners();
@@ -211,11 +213,26 @@ class AuthController extends ChangeNotifier {
       _twoFactorChallenge = null;
       await refreshSession();
     } on ApiException catch (error) {
-      lastError = error.status == 429 ? 'locked' : 'failed';
+      lastError = _signInErrorFor(error);
     } finally {
       busy = false;
       notifyListeners();
     }
+  }
+
+  /// Why sign-in failed, in the three ways the server distinguishes.
+  ///
+  /// 429 is the rate limiter; 423 is the account's own lockout, which carries a
+  /// `locked_until` the server took the trouble to send and which both clients used to throw
+  /// away — so a locked-out owner was told their password was wrong and kept retrying,
+  /// extending the lockout. 401 on a deactivated account is `account_disabled`.
+  String _signInErrorFor(ApiException error) {
+    if (error.code == 'account_disabled') return 'disabled';
+
+    return switch (error.status) {
+      429 || 423 => 'locked',
+      _ => 'failed',
+    };
   }
 
   void unlock() {

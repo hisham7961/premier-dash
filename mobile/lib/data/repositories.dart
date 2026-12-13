@@ -24,13 +24,19 @@ class AuthRepository {
     body: {'email': email, 'password': password, 'device_name': ?deviceName},
   );
 
+  /// Exchanges the handle from a two-factor sign-in for a token.
+  ///
+  /// The field is `challenge_token`, which is what the server returns and what it requires
+  /// back. This sent `challenge` and read `challenge`, so every account with two-factor
+  /// authentication enabled was locked out of the app entirely — and the 422 surfaced as the
+  /// generic "wrong code", so the owner would have concluded their authenticator was broken.
   Future<Map<String, dynamic>> twoFactor({
     required String challenge,
     String? code,
     String? recoveryCode,
   }) => _api.post(
     '/auth/login/two-factor',
-    body: {'challenge': challenge, 'code': ?code, 'recovery_code': ?recoveryCode},
+    body: {'challenge_token': challenge, 'code': ?code, 'recovery_code': ?recoveryCode},
   );
 
   Future<SessionUser> me() async => SessionUser.from(await _api.get('/auth/me'));
@@ -51,13 +57,30 @@ class AuthRepository {
   /// Registers this handset for push. The token comes from whatever messaging service the
   /// build is wired to; the app does not invent one, and a build with no push service simply
   /// never calls this.
+  ///
+  /// `token` and `device_name`, not `push_token` and `name`: the endpoint requires the first
+  /// pair, so the version of this call that sent the second pair could never have registered
+  /// a device at all. `locale` is sent because the push is written in the device's own
+  /// language, and the server has no other way to know which that is.
   Future<Map<String, dynamic>> registerDevice({
     required String name,
     required String platform,
     required String pushToken,
+    String? locale,
+    String? appVersion,
+    String? osVersion,
+    String? deviceModel,
   }) => _api.post(
     '/auth/devices',
-    body: {'name': name, 'platform': platform, 'push_token': pushToken},
+    body: {
+      'token': pushToken,
+      'platform': platform,
+      'device_name': name,
+      'locale': ?locale,
+      'app_version': ?appVersion,
+      'os_version': ?osVersion,
+      'device_model': ?deviceModel,
+    },
   );
 }
 
