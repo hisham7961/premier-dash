@@ -1,0 +1,138 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Sync;
+
+use App\Domain\Sync\Mappers\AccountingEntryLineMapper;
+use App\Domain\Sync\Mappers\AccountingEntryMapper;
+use App\Domain\Sync\Mappers\AccountMapper;
+use App\Domain\Sync\Mappers\CompanyMapper;
+use App\Domain\Sync\Mappers\CurrencyMapper;
+use App\Domain\Sync\Mappers\CurrencyRateMapper;
+use App\Domain\Sync\Mappers\InvoiceLineMapper;
+use App\Domain\Sync\Mappers\InvoiceMapper;
+use App\Domain\Sync\Mappers\JournalMapper;
+use App\Domain\Sync\Mappers\LocationMapper;
+use App\Domain\Sync\Mappers\LotMapper;
+use App\Domain\Sync\Mappers\Mapper;
+use App\Domain\Sync\Mappers\PartnerMapper;
+use App\Domain\Sync\Mappers\PaymentMapper;
+use App\Domain\Sync\Mappers\PickingMapper;
+use App\Domain\Sync\Mappers\ProductCategoryMapper;
+use App\Domain\Sync\Mappers\ProductMapper;
+use App\Domain\Sync\Mappers\PurchaseOrderLineMapper;
+use App\Domain\Sync\Mappers\PurchaseOrderMapper;
+use App\Domain\Sync\Mappers\QuantMapper;
+use App\Domain\Sync\Mappers\ReconciliationMapper;
+use App\Domain\Sync\Mappers\SalesOrderLineMapper;
+use App\Domain\Sync\Mappers\SalesOrderMapper;
+use App\Domain\Sync\Mappers\StockMoveMapper;
+use App\Domain\Sync\Mappers\WarehouseMapper;
+
+/**
+ * Which mappers run, in which order, and with what extra domain.
+ *
+ * A "step" is one mapper pass over one Odoo model. Two models here are read twice by
+ * different mappers writing different tables (account.move -> invoices + accounting_entries;
+ * account.move.line -> the ledger + invoice_items). Each pass carries a disjoint domain, so
+ * no Odoo record is ever written to the same table twice.
+ */
+final class MapperRegistry
+{
+    /**
+     * @return list<array{key:string, model:string, mapper:class-string<Mapper>, domain:list<mixed>, tier:string}>
+     */
+    public static function steps(): array
+    {
+        return [
+            ['key' => 'companies', 'model' => 'res.company', 'mapper' => CompanyMapper::class, 'domain' => [], 'tier' => 'core'],
+            ['key' => 'currencies', 'model' => 'res.currency', 'mapper' => CurrencyMapper::class, 'domain' => [], 'tier' => 'core'],
+            ['key' => 'currency_rates', 'model' => 'res.currency.rate', 'mapper' => CurrencyRateMapper::class, 'domain' => [], 'tier' => 'core'],
+            ['key' => 'accounts', 'model' => 'account.account', 'mapper' => AccountMapper::class, 'domain' => [], 'tier' => 'core'],
+            ['key' => 'journals', 'model' => 'account.journal', 'mapper' => JournalMapper::class, 'domain' => [], 'tier' => 'core'],
+
+            ['key' => 'partners', 'model' => 'res.partner', 'mapper' => PartnerMapper::class, 'domain' => [], 'tier' => 'master'],
+            ['key' => 'product_categories', 'model' => 'product.category', 'mapper' => ProductCategoryMapper::class, 'domain' => [], 'tier' => 'master'],
+            ['key' => 'products', 'model' => 'product.product', 'mapper' => ProductMapper::class, 'domain' => [], 'tier' => 'master'],
+
+            ['key' => 'warehouses', 'model' => 'stock.warehouse', 'mapper' => WarehouseMapper::class, 'domain' => [], 'tier' => 'inventory'],
+            ['key' => 'locations', 'model' => 'stock.location', 'mapper' => LocationMapper::class, 'domain' => [], 'tier' => 'inventory'],
+            ['key' => 'lots', 'model' => 'stock.lot', 'mapper' => LotMapper::class, 'domain' => [], 'tier' => 'inventory'],
+
+            ['key' => 'sales_orders', 'model' => 'sale.order', 'mapper' => SalesOrderMapper::class, 'domain' => [], 'tier' => 'transaction'],
+            ['key' => 'sales_order_lines', 'model' => 'sale.order.line', 'mapper' => SalesOrderLineMapper::class, 'domain' => [], 'tier' => 'transaction'],
+
+            ['key' => 'purchase_orders', 'model' => 'purchase.order', 'mapper' => PurchaseOrderMapper::class, 'domain' => [], 'tier' => 'transaction'],
+            ['key' => 'purchase_order_lines', 'model' => 'purchase.order.line', 'mapper' => PurchaseOrderLineMapper::class, 'domain' => [], 'tier' => 'transaction'],
+
+            // account.move, split into the two disjoint halves.
+            [
+                'key' => 'invoices',
+                'model' => 'account.move',
+                'mapper' => InvoiceMapper::class,
+                'domain' => [['move_type', 'in', ['out_invoice', 'out_refund', 'out_receipt', 'in_invoice', 'in_refund', 'in_receipt']]],
+                'tier' => 'transaction',
+            ],
+            [
+                'key' => 'accounting_entries',
+                'model' => 'account.move',
+                'mapper' => AccountingEntryMapper::class,
+                'domain' => [['move_type', 'not in', ['out_invoice', 'out_refund', 'out_receipt', 'in_invoice', 'in_refund', 'in_receipt']]],
+                'tier' => 'transaction',
+            ],
+
+            // The ledger must land before invoice_items, which reads the mirrored invoices.
+            ['key' => 'ledger_lines', 'model' => 'account.move.line', 'mapper' => AccountingEntryLineMapper::class, 'domain' => [], 'tier' => 'transaction'],
+            [
+                'key' => 'invoice_items',
+                'model' => 'account.move.line',
+                'mapper' => InvoiceLineMapper::class,
+                'domain' => [['product_id', '!=', false]],
+                'tier' => 'transaction',
+            ],
+
+            ['key' => 'payments', 'model' => 'account.payment', 'mapper' => PaymentMapper::class, 'domain' => [], 'tier' => 'transaction'],
+            ['key' => 'reconciliations', 'model' => 'account.partial.reconcile', 'mapper' => ReconciliationMapper::class, 'domain' => [], 'tier' => 'transaction'],
+
+            ['key' => 'shipments', 'model' => 'stock.picking', 'mapper' => PickingMapper::class, 'domain' => [], 'tier' => 'inventory'],
+            ['key' => 'stock_moves', 'model' => 'stock.move', 'mapper' => StockMoveMapper::class, 'domain' => [], 'tier' => 'inventory'],
+            ['key' => 'quants', 'model' => 'stock.quant', 'mapper' => QuantMapper::class, 'domain' => [], 'tier' => 'inventory'],
+        ];
+    }
+
+    /**
+     * @return array{key:string, model:string, mapper:class-string<Mapper>, domain:list<mixed>, tier:string}|null
+     */
+    public static function step(string $key): ?array
+    {
+        foreach (self::steps() as $step) {
+            if ($step['key'] === $key) {
+                return $step;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * @return list<string>
+     */
+    public static function keys(): array
+    {
+        return array_column(self::steps(), 'key');
+    }
+
+    /**
+     * Models whose rows change constantly and must be polled most often.
+     *
+     * @return list<string>
+     */
+    public static function keysForTier(string $tier): array
+    {
+        return array_values(array_column(
+            array_filter(self::steps(), fn (array $s) => $s['tier'] === $tier),
+            'key',
+        ));
+    }
+}

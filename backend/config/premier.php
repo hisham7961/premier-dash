@@ -66,6 +66,7 @@ return [
     */
     'exports' => [
         'chromium_binary' => env('CHROMIUM_BINARY', '/opt/pw-browsers/chromium'),
+        'disk' => env('EXPORT_DISK', 'local'),
         'retention_hours' => (int) env('EXPORT_RETENTION_HOURS', 48),
         'max_rows' => (int) env('EXPORT_MAX_ROWS', 100000),
         'sync_threshold_rows' => 2000, // above this, the export is queued

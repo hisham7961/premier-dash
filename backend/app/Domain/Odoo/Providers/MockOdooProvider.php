@@ -176,6 +176,24 @@ final class MockOdooProvider implements OdooProvider
     }
 
     /**
+     * The fixture store has no write path at all, so every mutating right is genuinely
+     * absent here. This is a statement about the mock, not a prediction about production:
+     * the owner still has to run `odoo:verify-readonly` against the real database.
+     */
+    public function checkAccessRights(string $model, string $operation): ?bool
+    {
+        if (! in_array($operation, ['read', 'write', 'create', 'unlink'], true)) {
+            throw new \InvalidArgumentException("Unknown access right '{$operation}'.");
+        }
+
+        if (! $this->modelIsAvailable($model)) {
+            return null;
+        }
+
+        return $operation === 'read';
+    }
+
+    /**
      * @param  list<mixed>  $domain
      * @return list<array<string, mixed>>
      */

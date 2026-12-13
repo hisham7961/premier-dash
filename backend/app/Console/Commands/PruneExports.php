@@ -1,0 +1,67 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Console\Commands;
+
+use App\Models\ReportExport;
+use Carbon\CarbonImmutable;
+use Illuminate\Console\Command;
+use Illuminate\Support\Facades\Storage;
+
+/**
+ * Deletes generated report files once their retention window has passed.
+ *
+ * Exports contain financial detail, so they are not kept indefinitely. The database row is
+ * retained (marked expired) so the audit trail still shows that an export was produced,
+ * by whom and with which filters — only the file itself goes.
+ */
+class PruneExports extends Command
+{
+    protected $signature = 'premier:prune-exports {--dry-run}';
+
+    protected $description = 'Delete expired report export files';
+
+    public function handle(): int
+    {
+        $retentionHours = (int) config('premier.exports.retention_hours', 48);
+        $cutoff = CarbonImmutable::now()->subHours($retentionHours);
+        $disk = Storage::disk(config('premier.exports.disk', 'local'));
+
+        $expired = ReportExport::query()
+            ->whereIn('status', ['ready', 'processing', 'queued'])
+            ->where(function ($q) use ($cutoff) {
+                $q->where('expires_at', '<', CarbonImmutable::now())
+                    ->orWhere('created_at', '<', $cutoff);
+            })
+            ->get();
+
+        $deleted = 0;
+        $missing = 0;
+
+        foreach ($expired as $export) {
+            if ($export->file_path !== null && $disk->exists($export->file_path)) {
+                if (! $this->option('dry-run')) {
+                    $disk->delete($export->file_path);
+                }
+                $deleted++;
+            } elseif ($export->file_path !== null) {
+                $missing++;
+            }
+
+            if (! $this->option('dry-run')) {
+                $export->forceFill([
+                    'status' => 'expired',
+                    'file_path' => null,
+                    'file_size' => null,
+                ])->save();
+            }
+        }
+
+        $this->info(($this->option('dry-run') ? '[dry-run] ' : '')
+            ."{$expired->count()} export(s) past retention ({$retentionHours}h); {$deleted} file(s) deleted"
+            .($missing > 0 ? ", {$missing} already gone" : '').'.');
+
+        return self::SUCCESS;
+    }
+}

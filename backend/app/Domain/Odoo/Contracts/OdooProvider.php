@@ -89,4 +89,16 @@ interface OdooProvider
      * True when the model exists and is readable by the integration user.
      */
     public function modelIsAvailable(string $model): bool;
+
+    /**
+     * Ask Odoo whether the integration user holds a given access right on a model.
+     *
+     * This is how the platform proves the Odoo-side user is genuinely read-only, rather than
+     * assuming an API key is. It uses check_access_rights, which only *reports* rights — it
+     * performs no operation — so asking about 'write' never writes anything.
+     *
+     * @param  'read'|'write'|'create'|'unlink'  $operation
+     * @return bool|null  null when Odoo cannot answer (method or model unavailable)
+     */
+    public function checkAccessRights(string $model, string $operation): ?bool;
 }

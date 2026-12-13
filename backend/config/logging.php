@@ -58,6 +58,26 @@ return [
             'ignore_exceptions' => false,
         ],
 
+        // Odoo integration traffic: one line per call, no headers, no payload, no key.
+        // See App\Domain\Odoo\Support\Redactor — nothing reaches a log unredacted.
+        'odoo' => [
+            'driver' => 'daily',
+            'path' => storage_path('logs/odoo.log'),
+            'level' => env('ODOO_LOG_LEVEL', 'info'),
+            'days' => env('ODOO_LOG_DAYS', 30),
+            'replace_placeholders' => true,
+        ],
+
+        // Security-relevant events: logins, permission denials, admin actions,
+        // read-only enforcement refusals.
+        'security' => [
+            'driver' => 'daily',
+            'path' => storage_path('logs/security.log'),
+            'level' => 'info',
+            'days' => 90,
+            'replace_placeholders' => true,
+        ],
+
         'single' => [
             'driver' => 'single',
             'path' => storage_path('logs/laravel.log'),

@@ -1,0 +1,252 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Sync;
+
+use App\Models\OdooConnection;
+use App\Models\ProductBrand;
+use App\Models\ProductBrandMapping;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * Work that can only be done once a whole model has landed.
+ *
+ * These passes are cheap, idempotent and run after each sync cycle.
+ */
+final class PostSyncPasses
+{
+    public function __construct(
+        private readonly OdooConnection $connection,
+    ) {}
+
+    public function runAll(): array
+    {
+        return [
+            'location_tree' => $this->recomputeLocationTree(),
+            'brands' => $this->assignBrands(),
+            'denormalised_dates' => $this->refreshDenormalisedDates(),
+        ];
+    }
+
+    /**
+     * Mark which locations are leaves.
+     *
+     * A location is a leaf when no other active location names it as parent. Only leaf
+     * internal locations are summed for physical stock — summing a parent 'view' location
+     * together with its children double counts every unit beneath it.
+     */
+    public function recomputeLocationTree(): int
+    {
+        $connectionId = $this->connection->id;
+
+        // Everything is a leaf until proven otherwise.
+        DB::table('inventory_locations')
+            ->where('odoo_connection_id', $connectionId)
+            ->update(['is_leaf' => true]);
+
+        $updated = DB::update(<<<'SQL'
+            UPDATE inventory_locations AS l
+               SET is_leaf = false
+             WHERE l.odoo_connection_id = ?
+               AND EXISTS (
+                   SELECT 1
+                     FROM inventory_locations AS c
+                    WHERE c.odoo_connection_id = l.odoo_connection_id
+                      AND c.parent_odoo_id = l.odoo_id
+                      AND c.active = true
+               )
+        SQL, [$connectionId]);
+
+        // A 'view' location is never physical stock, whether or not it has children.
+        DB::table('inventory_locations')
+            ->where('odoo_connection_id', $connectionId)
+            ->where('usage', 'view')
+            ->update(['is_leaf' => false]);
+
+        // Keep the denormalised usage on quants in step with the location tree.
+        DB::update(<<<'SQL'
+            UPDATE inventory_balances AS b
+               SET location_usage = l.usage,
+                   inventory_location_id = l.id
+              FROM inventory_locations AS l
+             WHERE l.odoo_connection_id = b.odoo_connection_id
+               AND l.odoo_id = b.location_odoo_id
+               AND b.odoo_connection_id = ?
+               AND (b.location_usage IS DISTINCT FROM l.usage OR b.inventory_location_id IS NULL)
+        SQL, [$connectionId]);
+
+        return $updated;
+    }
+
+    /**
+     * Assign products to locally-defined brands.
+     *
+     * Odoo has no first-class brand field, so brands live here and are matched by rule.
+     * Rules are evaluated in ascending priority; the first match wins. A product whose
+     * brand was set by hand (brand_locked) is never overwritten by a rule.
+     *
+     * Nothing here is ever written back to Odoo.
+     */
+    public function assignBrands(): int
+    {
+        $rules = ProductBrandMapping::query()
+            ->where('is_active', true)
+            ->orderBy('priority')
+            ->get();
+
+        if ($rules->isEmpty()) {
+            return 0;
+        }
+
+        $assigned = 0;
+
+        foreach ($rules as $rule) {
+            $query = DB::table('products')
+                ->where('odoo_connection_id', $this->connection->id)
+                ->where('brand_locked', false)
+                ->whereNull('product_brand_id');
+
+            $value = $rule->match_value;
+
+            $query = match ($rule->match_type) {
+                'sku_prefix' => $query->where('default_code', 'like', $value.'%'),
+                'name_contains' => $query->where('name', 'ilike', '%'.$value.'%'),
+                'category' => $query->where('category_odoo_id', (int) $value),
+                'odoo_field' => $query->where($rule->match_field ?: 'default_code', 'ilike', '%'.$value.'%'),
+                default => null,
+            };
+
+            if ($query === null) {
+                continue;
+            }
+
+            $assigned += $query->update([
+                'product_brand_id' => $rule->product_brand_id,
+                'updated_at' => now(),
+            ]);
+        }
+
+        // Propagate the product's brand onto transaction lines so brand reports do not
+        // need a join on every aggregate.
+        foreach (['sales_order_items', 'invoice_items', 'purchase_order_items'] as $table) {
+            DB::update(<<<SQL
+                UPDATE {$table} AS i
+                   SET product_brand_id = p.product_brand_id
+                  FROM products AS p
+                 WHERE p.id = i.product_id
+                   AND i.odoo_connection_id = ?
+                   AND i.product_brand_id IS DISTINCT FROM p.product_brand_id
+            SQL, [$this->connection->id]);
+        }
+
+        return $assigned;
+    }
+
+    /**
+     * Repair denormalised values that depend on a parent synced in a later pass.
+     *
+     * A line can arrive before its order on a busy database. Rather than fail the row, the
+     * mapper writes what it has and this pass fills in the rest.
+     */
+    public function refreshDenormalisedDates(): int
+    {
+        $connectionId = $this->connection->id;
+
+        $fixed = DB::update(<<<'SQL'
+            UPDATE sales_order_items AS i
+               SET order_date = o.date_order,
+                   sales_order_id = o.id
+              FROM sales_orders AS o
+             WHERE o.odoo_connection_id = i.odoo_connection_id
+               AND o.odoo_id = i.order_odoo_id
+               AND i.odoo_connection_id = ?
+               AND (i.order_date IS DISTINCT FROM o.date_order)
+        SQL, [$connectionId]);
+
+        $fixed += DB::update(<<<'SQL'
+            UPDATE invoice_items AS i
+               SET invoice_date = v.invoice_date,
+                   move_state = v.state,
+                   move_type = v.move_type,
+                   invoice_id = v.id
+              FROM invoices AS v
+             WHERE v.odoo_connection_id = i.odoo_connection_id
+               AND v.odoo_id = i.move_odoo_id
+               AND i.odoo_connection_id = ?
+               AND (i.invoice_date IS DISTINCT FROM v.invoice_date OR i.move_state IS DISTINCT FROM v.state)
+        SQL, [$connectionId]);
+
+        // Ledger lines gain their invoice link once the document has landed.
+        $fixed += DB::update(<<<'SQL'
+            UPDATE accounting_entry_lines AS l
+               SET invoice_id = v.id
+              FROM invoices AS v
+             WHERE v.odoo_connection_id = l.odoo_connection_id
+               AND v.odoo_id = l.move_odoo_id
+               AND l.odoo_connection_id = ?
+               AND l.invoice_id IS NULL
+        SQL, [$connectionId]);
+
+        // ...and their account classification if the chart of accounts synced later.
+        $fixed += DB::update(<<<'SQL'
+            UPDATE accounting_entry_lines AS l
+               SET accounting_account_id = a.id,
+                   account_code = a.code,
+                   account_type = a.account_type,
+                   internal_group = a.internal_group
+              FROM accounting_accounts AS a
+             WHERE a.odoo_connection_id = l.odoo_connection_id
+               AND a.odoo_id = l.account_odoo_id
+               AND l.odoo_connection_id = ?
+               AND (l.internal_group IS NULL OR l.accounting_account_id IS NULL)
+        SQL, [$connectionId]);
+
+        return $fixed;
+    }
+
+    /**
+     * Seed the default brand rules from SKU prefixes the catalogue actually uses.
+     * Only ever creates what is missing; never renames or deletes the owner's own brands.
+     */
+    public static function seedBrandsFromSkuPrefixes(OdooConnection $connection): int
+    {
+        $prefixes = DB::table('products')
+            ->where('odoo_connection_id', $connection->id)
+            ->whereNotNull('default_code')
+            ->selectRaw("split_part(default_code, '-', 1) AS prefix, count(*) AS n")
+            ->groupBy('prefix')
+            ->havingRaw('count(*) >= 3')
+            ->orderByDesc('n')
+            ->limit(40)
+            ->pluck('prefix');
+
+        $created = 0;
+
+        foreach ($prefixes as $prefix) {
+            if (! is_string($prefix) || strlen($prefix) < 2 || strlen($prefix) > 12) {
+                continue;
+            }
+
+            $brand = ProductBrand::firstOrCreate(
+                ['slug' => strtolower($prefix)],
+                ['name' => $prefix, 'is_active' => true],
+            );
+
+            if ($brand->wasRecentlyCreated) {
+                $created++;
+            }
+
+            ProductBrandMapping::firstOrCreate(
+                [
+                    'product_brand_id' => $brand->id,
+                    'match_type' => 'sku_prefix',
+                    'match_value' => $prefix.'-',
+                ],
+                ['priority' => 100, 'is_active' => true],
+            );
+        }
+
+        return $created;
+    }
+}

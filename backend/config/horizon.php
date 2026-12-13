@@ -98,6 +98,9 @@ return [
 
     'waits' => [
         'redis:default' => 60,
+        'redis:sync' => 300,          // a long initial pull legitimately holds the queue
+        'redis:notifications' => 60,  // an alert that waits minutes is a late alert
+        'redis:exports' => 180,
     ],
 
     /*
@@ -197,34 +200,104 @@ return [
     */
 
     'defaults' => [
-        'supervisor-1' => [
+        /*
+         * sync — Odoo synchronisation.
+         *
+         * One process. Synchronisation is a chain whose steps depend on one another, and a
+         * single Odoo connection should not be hit by several workers at once; the point of
+         * the queue here is durability and visibility, not parallelism. Long timeout
+         * because an initial pull can run for many minutes. tries = 1 because SyncRunner
+         * records its own failure state and the scheduler retries on the next interval —
+         * a blind queue retry would just re-read the same window.
+         */
+        'supervisor-sync' => [
+            'connection' => 'redis',
+            'queue' => ['sync'],
+            'balance' => 'simple',
+            'autoScalingStrategy' => 'time',
+            'maxProcesses' => 1,
+            'minProcesses' => 1,
+            'maxTime' => 0,
+            'maxJobs' => 0,
+            'memory' => 512,
+            'tries' => 1,
+            'timeout' => 1860,
+            'nice' => 5,
+        ],
+
+        /*
+         * notifications — push delivery and alert evaluation. Short, numerous, retryable.
+         */
+        'supervisor-notifications' => [
+            'connection' => 'redis',
+            'queue' => ['notifications'],
+            'balance' => 'auto',
+            'autoScalingStrategy' => 'time',
+            'maxProcesses' => 4,
+            'maxTime' => 0,
+            'maxJobs' => 0,
+            'memory' => 192,
+            'tries' => 3,
+            'timeout' => 120,
+            'nice' => 0,
+        ],
+
+        /*
+         * exports — PDF and spreadsheet generation. Each PDF launches headless Chromium,
+         * so these are memory-hungry and deliberately few.
+         */
+        'supervisor-exports' => [
+            'connection' => 'redis',
+            'queue' => ['exports'],
+            'balance' => 'auto',
+            'autoScalingStrategy' => 'time',
+            'maxProcesses' => 2,
+            'maxTime' => 0,
+            'maxJobs' => 0,
+            'memory' => 768,
+            'tries' => 2,
+            'timeout' => 600,
+            'nice' => 10,
+        ],
+
+        /*
+         * default — everything else: audit writes, mail, housekeeping.
+         */
+        'supervisor-default' => [
             'connection' => 'redis',
             'queue' => ['default'],
             'balance' => 'auto',
             'autoScalingStrategy' => 'time',
-            'maxProcesses' => 1,
+            'maxProcesses' => 3,
             'maxTime' => 0,
             'maxJobs' => 0,
-            'memory' => 128,
-            'tries' => 1,
-            'timeout' => 60,
+            'memory' => 192,
+            'tries' => 3,
+            'timeout' => 120,
             'nice' => 0,
         ],
     ],
 
     'environments' => [
         'production' => [
-            'supervisor-1' => [
-                'maxProcesses' => 10,
-                'balanceMaxShift' => 1,
-                'balanceCooldown' => 3,
-            ],
+            'supervisor-sync' => ['maxProcesses' => 1],
+            'supervisor-notifications' => ['maxProcesses' => 4, 'balanceMaxShift' => 1, 'balanceCooldown' => 3],
+            'supervisor-exports' => ['maxProcesses' => 2, 'balanceMaxShift' => 1, 'balanceCooldown' => 5],
+            'supervisor-default' => ['maxProcesses' => 3, 'balanceMaxShift' => 1, 'balanceCooldown' => 3],
+        ],
+
+        'staging' => [
+            'supervisor-sync' => ['maxProcesses' => 1],
+            'supervisor-notifications' => ['maxProcesses' => 2],
+            'supervisor-exports' => ['maxProcesses' => 1],
+            'supervisor-default' => ['maxProcesses' => 2],
         ],
 
         'local' => [
-            'supervisor-1' => [
-                'maxProcesses' => 3,
-            ],
+            'supervisor-sync' => ['maxProcesses' => 1],
+            'supervisor-notifications' => ['maxProcesses' => 1],
+            'supervisor-exports' => ['maxProcesses' => 1],
+            'supervisor-default' => ['maxProcesses' => 1],
         ],
     ],
 

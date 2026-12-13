@@ -47,10 +47,22 @@ class SyncCheckpoint extends Model
         return $this->belongsTo(Company::class);
     }
 
+    /**
+     * How often this step should run. An administrator's per-checkpoint override wins;
+     * otherwise the interval is configured per Odoo model, falling back to the default.
+     */
     public function intervalSeconds(): int
     {
-        return $this->interval_seconds
-            ?: (int) (config("odoo.intervals.{$this->model}") ?? config('odoo.intervals.default', 600));
+        if ($this->interval_seconds) {
+            return (int) $this->interval_seconds;
+        }
+
+        // Indexed directly rather than through dot notation: the keys are Odoo model
+        // names, and config('odoo.intervals.sale.order') would look for intervals.sale.order
+        // as a three-level path.
+        $intervals = (array) config('odoo.intervals', []);
+
+        return (int) ($intervals[$this->model] ?? $intervals['default'] ?? 600);
     }
 
     public function ageSeconds(): ?int

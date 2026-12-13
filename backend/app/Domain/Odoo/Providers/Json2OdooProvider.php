@@ -218,6 +218,25 @@ final class Json2OdooProvider implements OdooProvider
         }
     }
 
+    public function checkAccessRights(string $model, string $operation): ?bool
+    {
+        if (! in_array($operation, ['read', 'write', 'create', 'unlink'], true)) {
+            throw new \InvalidArgumentException("Unknown access right '{$operation}'.");
+        }
+
+        try {
+            $result = $this->client->call($model, 'check_access_rights', [
+                'operation' => $operation,
+                'raise_exception' => false,
+            ]);
+        } catch (OdooException) {
+            // Odoo could not answer — report "unknown" rather than a reassuring false.
+            return null;
+        }
+
+        return is_bool($result) ? $result : null;
+    }
+
     /**
      * Narrow a requested field list to what the connected database actually exposes,
      * so a field renamed or removed in this deployment does not fail the whole page.

@@ -1,0 +1,350 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Sync;
+
+use App\Domain\Odoo\Contracts\OdooProvider;
+use App\Domain\Odoo\Exceptions\OdooException;
+use App\Domain\Odoo\Exceptions\OdooPermissionException;
+use App\Domain\Odoo\ModelRegistry;
+use App\Domain\Odoo\Support\Redactor;
+use App\Domain\Sync\Mappers\Mapper;
+use App\Domain\Sync\Support\ReferenceResolver;
+use App\Models\Company;
+use App\Models\OdooCapability;
+use App\Models\OdooConnection;
+use App\Models\SyncCheckpoint;
+use App\Models\SyncError;
+use App\Models\SyncJob;
+use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
+
+/**
+ * Runs one synchronisation step: read a model from Odoo, map it, upsert it, move the
+ * checkpoint.
+ *
+ * The cursor is composite — (write_date, odoo_id). Odoo write_dates collide to the second
+ * all the time, so ordering by write_date alone makes paging skip or repeat records at a
+ * page boundary. Ordering by both gives a stable total order.
+ *
+ * The incremental window also overlaps the previous checkpoint by a configurable margin, so
+ * a record written during the previous run's own execution is not missed. Upserts are
+ * idempotent, so re-reading a record costs nothing but a write.
+ */
+final class SyncRunner
+{
+    private int $recordsRead = 0;
+
+    private int $recordsWritten = 0;
+
+    private int $recordsSkipped = 0;
+
+    private int $apiCalls = 0;
+
+    public function __construct(
+        private readonly OdooConnection $connection,
+        private readonly OdooProvider $provider,
+    ) {}
+
+    /**
+     * @param  'initial'|'incremental'|'backfill'|'reconcile'  $mode
+     */
+    public function run(string $stepKey, string $mode = 'incremental', ?int $pageLimit = null): SyncJob
+    {
+        $step = MapperRegistry::step($stepKey);
+
+        if ($step === null) {
+            throw new \InvalidArgumentException("Unknown sync step '{$stepKey}'.");
+        }
+
+        /** @var Mapper $mapper */
+        $mapper = app($step['mapper']);
+        $model = $step['model'];
+
+        $job = SyncJob::create([
+            'odoo_connection_id' => $this->connection->id,
+            'model' => $model,
+            'step_key' => $stepKey,
+            'mode' => $mode,
+            'status' => 'running',
+            'batch_id' => (string) Str::uuid(),
+            'started_at' => CarbonImmutable::now(),
+        ]);
+
+        $this->recordsRead = $this->recordsWritten = $this->recordsSkipped = $this->apiCalls = 0;
+        $startedAt = microtime(true);
+
+        try {
+            if (! $this->provider->modelIsAvailable($model)) {
+                // Not an error: an uninstalled module or a model the integration user
+                // cannot read disables the feature gracefully.
+                $this->finish($job, 'skipped', $startedAt, "Model {$model} is not available on this Odoo database.");
+
+                return $job->refresh();
+            }
+
+            $checkpoint = $this->checkpoint($stepKey, $model);
+            $window = $this->window($checkpoint, $mode);
+
+            $this->paginate($step, $mapper, $window, $pageLimit);
+
+            $this->advanceCheckpoint($checkpoint, $mode);
+            $this->finish($job, 'succeeded', $startedAt, null, $window);
+        } catch (OdooPermissionException $e) {
+            // A permission failure says NOTHING about whether records were deleted. The
+            // checkpoint is left untouched and nothing is removed.
+            $this->recordError($job, $model, 'permission', $e);
+            $this->finish($job, 'failed', $startedAt, $e->getMessage());
+            $this->bumpFailure($stepKey);
+        } catch (OdooException $e) {
+            $this->recordError($job, $model, $e->errorCode, $e);
+            $this->finish($job, $this->recordsWritten > 0 ? 'partial' : 'failed', $startedAt, $e->getMessage());
+            $this->bumpFailure($stepKey);
+        } catch (\Throwable $e) {
+            $this->recordError($job, $model, 'unknown', $e);
+            $this->finish($job, 'failed', $startedAt, Redactor::string($e->getMessage()));
+            $this->bumpFailure($stepKey);
+        }
+
+        return $job->refresh();
+    }
+
+    /**
+     * @param  array{key:string, model:string, mapper:class-string<Mapper>, domain:list<mixed>, tier:string}  $step
+     * @param  array{from:?CarbonImmutable, to:?CarbonImmutable, cursor_id:int}  $window
+     */
+    private function paginate(array $step, Mapper $mapper, array $window, ?int $pageLimit): void
+    {
+        $model = $step['model'];
+        $pageSize = max(50, $this->connection->page_size);
+        $capability = $this->capability($model);
+        $fields = ModelRegistry::fieldsToRequest($model, $capability?->fields ?? []);
+        $resolver = new ReferenceResolver($this->connection->id);
+
+        $domain = $step['domain'];
+
+        if ($window['from'] !== null) {
+            // Overlapping window: >= rather than >, so a record written in the same second
+            // as the last cursor is re-read rather than lost.
+            $domain[] = ['write_date', '>=', $window['from']->format('Y-m-d H:i:s')];
+        }
+
+        if ($window['to'] !== null) {
+            $domain[] = ['write_date', '<=', $window['to']->format('Y-m-d H:i:s')];
+        }
+
+        $companyIds = $this->companyOdooIds();
+        $offset = 0;
+        $pages = 0;
+
+        while (true) {
+            $page = $this->provider->searchRead(
+                $model,
+                $domain,
+                $fields,
+                $offset,
+                $pageSize,
+                [
+                    'company_ids' => $companyIds,
+                    'order' => 'write_date asc, id asc',
+                ],
+            );
+
+            $this->apiCalls += $page->apiCalls;
+            $this->recordsRead += $page->count();
+
+            if ($page->isEmpty()) {
+                break;
+            }
+
+            $this->writePage($mapper, $page->records, $resolver);
+
+            $pages++;
+            $offset = $page->nextOffset();
+
+            if (! $page->hasMore()) {
+                break;
+            }
+
+            if ($pageLimit !== null && $pages >= $pageLimit) {
+                break;
+            }
+        }
+    }
+
+    /**
+     * @param  list<array<string, mixed>>  $records
+     */
+    private function writePage(Mapper $mapper, array $records, ReferenceResolver $resolver): void
+    {
+        $mapper->preload($records, $resolver);
+
+        $rows = [];
+
+        foreach ($records as $record) {
+            try {
+                $row = $mapper->map($record, $this->connection, $resolver);
+            } catch (\Throwable $e) {
+                $this->recordsSkipped++;
+                Log::channel(config('odoo.log_channel', 'stack'))->warning('sync.map_failed', [
+                    'model' => $mapper->model(),
+                    'odoo_id' => $record['id'] ?? null,
+                    'error' => Redactor::string($e->getMessage()),
+                ]);
+
+                continue;
+            }
+
+            if ($row === null) {
+                $this->recordsSkipped++;
+
+                continue;
+            }
+
+            $rows[] = $row;
+        }
+
+        if ($rows === []) {
+            return;
+        }
+
+        // Idempotent upsert on the external identity. Re-reading a record is harmless,
+        // which is what makes the overlapping window safe.
+        $uniqueBy = $mapper->uniqueBy();
+        $update = array_values(array_diff(array_keys($rows[0]), [...$uniqueBy, 'created_at']));
+
+        foreach (array_chunk($rows, 500) as $chunk) {
+            DB::table($mapper->table())->upsert($chunk, $uniqueBy, $update);
+            $this->recordsWritten += count($chunk);
+        }
+    }
+
+    private function checkpoint(string $stepKey, string $model): SyncCheckpoint
+    {
+        return SyncCheckpoint::firstOrCreate(
+            [
+                'odoo_connection_id' => $this->connection->id,
+                'step_key' => $stepKey,
+                'company_id' => null,
+            ],
+            [
+                'model' => $model,
+                'cursor_odoo_id' => 0,
+                'backfill_complete' => false,
+                'backfill_target_date' => CarbonImmutable::now()
+                    ->subYears((int) config('odoo.backfill_years', 3))
+                    ->toDateString(),
+            ],
+        );
+    }
+
+    /**
+     * @return array{from:?CarbonImmutable, to:?CarbonImmutable, cursor_id:int}
+     */
+    private function window(SyncCheckpoint $checkpoint, string $mode): array
+    {
+        if ($mode === 'initial' || $mode === 'backfill' || $mode === 'reconcile') {
+            // Read everything. The provider pages through it; the checkpoint is set to
+            // "now" only once the whole pass has succeeded.
+            return ['from' => null, 'to' => null, 'cursor_id' => 0];
+        }
+
+        $from = $checkpoint->cursor_write_date !== null
+            ? CarbonImmutable::parse($checkpoint->cursor_write_date)
+                ->subMinutes((int) config('odoo.overlap_minutes', 10))
+            : null;
+
+        return ['from' => $from, 'to' => null, 'cursor_id' => (int) $checkpoint->cursor_odoo_id];
+    }
+
+    private function advanceCheckpoint(SyncCheckpoint $checkpoint, string $mode): void
+    {
+        $checkpoint->forceFill([
+            // Advance to "now" rather than to the last record's write_date: the overlap
+            // window covers anything written while this run was in flight.
+            'cursor_write_date' => CarbonImmutable::now(),
+            'last_success_at' => CarbonImmutable::now(),
+            'last_attempt_at' => CarbonImmutable::now(),
+            'consecutive_failures' => 0,
+            'total_records' => $checkpoint->total_records + $this->recordsWritten,
+            'backfill_complete' => in_array($mode, ['initial', 'backfill'], true) ? true : $checkpoint->backfill_complete,
+        ])->save();
+    }
+
+    private function bumpFailure(string $stepKey): void
+    {
+        SyncCheckpoint::query()
+            ->where('odoo_connection_id', $this->connection->id)
+            ->where('step_key', $stepKey)
+            ->whereNull('company_id')
+            ->update([
+                'last_attempt_at' => CarbonImmutable::now(),
+                'consecutive_failures' => DB::raw('consecutive_failures + 1'),
+            ]);
+    }
+
+    private function finish(SyncJob $job, string $status, float $startedAt, ?string $error = null, ?array $window = null): void
+    {
+        $job->forceFill([
+            'status' => $status,
+            'finished_at' => CarbonImmutable::now(),
+            'duration_ms' => (int) round((microtime(true) - $startedAt) * 1000),
+            'records_read' => $this->recordsRead,
+            'records_written' => $this->recordsWritten,
+            'records_skipped' => $this->recordsSkipped,
+            'api_calls' => $this->apiCalls,
+            'window_start' => $window['from'] ?? null,
+            'window_end' => $window['to'] ?? null,
+            'error_summary' => $error !== null ? Redactor::string($error) : null,
+        ])->save();
+    }
+
+    private function recordError(SyncJob $job, string $model, string $code, \Throwable $e): void
+    {
+        SyncError::create([
+            'sync_job_id' => $job->id,
+            'odoo_connection_id' => $this->connection->id,
+            'model' => $model,
+            'severity' => $code === 'permission' || $code === 'auth' ? 'critical' : 'error',
+            'error_code' => $code,
+            'message' => Redactor::string($e->getMessage()),
+            'context' => Redactor::array($e instanceof OdooException ? $e->context : []),
+            'occurred_at' => CarbonImmutable::now(),
+        ]);
+    }
+
+    private function capability(string $model): ?OdooCapability
+    {
+        return OdooCapability::query()
+            ->where('odoo_connection_id', $this->connection->id)
+            ->where('model', $model)
+            ->first();
+    }
+
+    /**
+     * @return list<int>
+     */
+    private function companyOdooIds(): array
+    {
+        return Company::query()
+            ->where('odoo_connection_id', $this->connection->id)
+            ->where('is_active', true)
+            ->pluck('odoo_id')
+            ->map(intval(...))
+            ->values()
+            ->all();
+    }
+
+    public function stats(): array
+    {
+        return [
+            'read' => $this->recordsRead,
+            'written' => $this->recordsWritten,
+            'skipped' => $this->recordsSkipped,
+            'api_calls' => $this->apiCalls,
+        ];
+    }
+}

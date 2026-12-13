@@ -91,7 +91,8 @@ return new class extends Migration
         Schema::create('sync_jobs', function (Blueprint $table) {
             $table->id();
             $table->foreignId('odoo_connection_id')->constrained()->cascadeOnDelete();
-            $table->string('model', 96);
+            $table->string('model', 96);        // the Odoo model, e.g. account.move
+            $table->string('step_key', 64);    // the registry step, e.g. invoices / accounting_entries
             $table->string('mode', 24);     // initial | incremental | backfill | reconcile
             $table->foreignId('company_id')->nullable()->constrained()->nullOnDelete();
             $table->string('status', 16)->default('queued'); // queued|running|succeeded|failed|partial|skipped
@@ -107,7 +108,7 @@ return new class extends Migration
             $table->timestamp('window_end')->nullable();
             $table->text('error_summary')->nullable();
             $table->timestamps();
-            $table->index(['odoo_connection_id', 'model', 'created_at']);
+            $table->index(['odoo_connection_id', 'step_key', 'created_at']);
             $table->index(['status', 'created_at']);
             $table->index('batch_id');
         });
@@ -115,7 +116,11 @@ return new class extends Migration
         Schema::create('sync_checkpoints', function (Blueprint $table) {
             $table->id();
             $table->foreignId('odoo_connection_id')->constrained()->cascadeOnDelete();
+            // Two registry steps can read the same Odoo model over disjoint domains
+            // (account.move splits into invoices and journal entries), so the cursor is
+            // keyed by step, and the model is recorded for interval lookup and reporting.
             $table->string('model', 96);
+            $table->string('step_key', 64);
             $table->foreignId('company_id')->nullable()->constrained()->cascadeOnDelete();
             // Composite cursor: (write_date, odoo_id) gives a stable total order across pages.
             $table->timestamp('cursor_write_date')->nullable();
@@ -129,7 +134,7 @@ return new class extends Migration
             $table->unsignedInteger('total_records')->default(0);
             $table->unsignedSmallInteger('interval_seconds')->nullable(); // adaptive override
             $table->timestamps();
-            $table->unique(['odoo_connection_id', 'model', 'company_id'], 'sync_checkpoints_unique');
+            $table->unique(['odoo_connection_id', 'step_key', 'company_id'], 'sync_checkpoints_unique');
         });
 
         Schema::create('sync_errors', function (Blueprint $table) {

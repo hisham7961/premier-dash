@@ -1,0 +1,136 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Access;
+
+/**
+ * The complete permission catalogue.
+ *
+ * Permissions are declared here (not in the database) so that code can reference them as
+ * constants and so that a review of what the platform can expose is a single file read.
+ * The seeder mirrors this list into the `permissions` table.
+ *
+ * `sensitive` marks figures the owner may not want every viewer to see: unit costs, margin,
+ * profit, bank and cash balances, supplier pricing, and the audit trail.
+ */
+final class Permissions
+{
+    // Dashboard
+    public const DASHBOARD_VIEW = 'dashboard.view';
+
+    // Sales
+    public const SALES_VIEW = 'sales.view';
+    public const SALES_VIEW_ORDER_DETAIL = 'sales.view_order_detail';
+    public const SALES_VIEW_CUSTOMERS = 'sales.view_customers';
+
+    // Finance
+    public const FINANCE_VIEW = 'finance.view';
+    public const FINANCE_VIEW_PROFIT = 'finance.view_profit';
+    public const FINANCE_VIEW_EXPENSES = 'finance.view_expenses';
+    public const FINANCE_VIEW_RECEIVABLES = 'finance.view_receivables';
+    public const FINANCE_VIEW_PAYABLES = 'finance.view_payables';
+    public const FINANCE_VIEW_BANK_BALANCES = 'finance.view_bank_balances';
+
+    // Inventory
+    public const INVENTORY_VIEW = 'inventory.view';
+    public const INVENTORY_VIEW_VALUATION = 'inventory.view_valuation';
+    public const INVENTORY_MANAGE_THRESHOLDS = 'inventory.manage_thresholds';
+
+    // Products and brands (brands are a local-only concept)
+    public const PRODUCTS_VIEW = 'products.view';
+    public const PRODUCTS_VIEW_COST = 'products.view_cost';
+    public const PRODUCTS_MANAGE_BRANDS = 'products.manage_brands';
+
+    // Purchases
+    public const PURCHASES_VIEW = 'purchases.view';
+    public const PURCHASES_VIEW_SUPPLIER_PRICING = 'purchases.view_supplier_pricing';
+
+    // Reports
+    public const REPORTS_VIEW = 'reports.view';
+    public const REPORTS_EXPORT = 'reports.export';
+    public const REPORTS_VIEW_COMBINED = 'reports.view_combined';
+
+    // Targets
+    public const TARGETS_VIEW = 'targets.view';
+    public const TARGETS_MANAGE = 'targets.manage';
+
+    // Notifications
+    public const NOTIFICATIONS_MANAGE_RULES = 'notifications.manage_rules';
+
+    // Administration
+    public const ADMIN_VIEW = 'admin.view';
+    public const ADMIN_MANAGE_USERS = 'admin.manage_users';
+    public const ADMIN_MANAGE_ROLES = 'admin.manage_roles';
+    public const ADMIN_MANAGE_COMPANIES = 'admin.manage_companies';
+    public const ADMIN_MANAGE_ODOO = 'admin.manage_odoo';
+    public const ADMIN_RUN_SYNC = 'admin.run_sync';
+    public const ADMIN_VIEW_SYNC_HEALTH = 'admin.view_sync_health';
+    public const ADMIN_VIEW_AUDIT_LOG = 'admin.view_audit_log';
+    public const ADMIN_MANAGE_SETTINGS = 'admin.manage_settings';
+
+    /**
+     * key => [group, name, name_ar, sensitive, description]
+     *
+     * @return array<string, array{0: string, 1: string, 2: string, 3: bool, 4: string}>
+     */
+    public static function catalogue(): array
+    {
+        return [
+            self::DASHBOARD_VIEW => ['dashboard', 'View dashboard', 'عرض لوحة التحكم', false, 'Open the executive dashboard and its summary cards.'],
+
+            self::SALES_VIEW => ['sales', 'View sales', 'عرض المبيعات', false, 'Sales totals, trends and order counts.'],
+            self::SALES_VIEW_ORDER_DETAIL => ['sales', 'View order detail', 'عرض تفاصيل الطلب', false, 'Individual order lines and amounts.'],
+            self::SALES_VIEW_CUSTOMERS => ['sales', 'View customers', 'عرض العملاء', false, 'Customer names, ranking and purchase history.'],
+
+            self::FINANCE_VIEW => ['finance', 'View finance', 'عرض المالية', false, 'Invoiced sales, collections and financial summaries.'],
+            self::FINANCE_VIEW_PROFIT => ['finance', 'View profit and margin', 'عرض الأرباح والهوامش', true, 'Gross profit, net profit and margin percentages.'],
+            self::FINANCE_VIEW_EXPENSES => ['finance', 'View expenses', 'عرض المصروفات', true, 'Operating expense totals and breakdown.'],
+            self::FINANCE_VIEW_RECEIVABLES => ['finance', 'View receivables', 'عرض الذمم المدينة', false, 'Outstanding customer balances and ageing.'],
+            self::FINANCE_VIEW_PAYABLES => ['finance', 'View payables', 'عرض الذمم الدائنة', true, 'Outstanding supplier balances and ageing.'],
+            self::FINANCE_VIEW_BANK_BALANCES => ['finance', 'View bank and cash balances', 'عرض أرصدة البنوك والنقد', true, 'Balances recorded in Odoo for bank and cash accounts.'],
+
+            self::INVENTORY_VIEW => ['inventory', 'View inventory', 'عرض المخزون', false, 'Stock on hand, movements and low-stock alerts.'],
+            self::INVENTORY_VIEW_VALUATION => ['inventory', 'View inventory valuation', 'عرض تقييم المخزون', true, 'Stock value based on cost.'],
+            self::INVENTORY_MANAGE_THRESHOLDS => ['inventory', 'Manage stock thresholds', 'إدارة حدود المخزون', false, 'Set the local low-stock thresholds used for alerts.'],
+
+            self::PRODUCTS_VIEW => ['products', 'View products', 'عرض المنتجات', false, 'Product catalogue and sales performance.'],
+            self::PRODUCTS_VIEW_COST => ['products', 'View product cost', 'عرض تكلفة المنتج', true, 'Unit cost and purchase price.'],
+            self::PRODUCTS_MANAGE_BRANDS => ['products', 'Manage brands', 'إدارة العلامات التجارية', false, 'Create brands and assign products to them.'],
+
+            self::PURCHASES_VIEW => ['purchases', 'View purchases', 'عرض المشتريات', false, 'Purchase orders and supplier activity.'],
+            self::PURCHASES_VIEW_SUPPLIER_PRICING => ['purchases', 'View supplier pricing', 'عرض أسعار الموردين', true, 'Unit prices agreed with suppliers.'],
+
+            self::REPORTS_VIEW => ['reports', 'View reports', 'عرض التقارير', false, 'Open the reporting module.'],
+            self::REPORTS_EXPORT => ['reports', 'Export reports', 'تصدير التقارير', false, 'Download reports as PDF or Excel.'],
+            self::REPORTS_VIEW_COMBINED => ['reports', 'View combined reports', 'عرض التقارير المجمعة', false, 'Aggregated management figures across companies.'],
+
+            self::TARGETS_VIEW => ['targets', 'View targets', 'عرض الأهداف', false, 'Sales targets and progress.'],
+            self::TARGETS_MANAGE => ['targets', 'Manage targets', 'إدارة الأهداف', false, 'Create and edit sales targets.'],
+
+            self::NOTIFICATIONS_MANAGE_RULES => ['notifications', 'Manage alert rules', 'إدارة قواعد التنبيهات', false, 'Create and edit the conditions that raise alerts.'],
+
+            self::ADMIN_VIEW => ['admin', 'Open admin panel', 'فتح لوحة الإدارة', false, 'Access the administration area.'],
+            self::ADMIN_MANAGE_USERS => ['admin', 'Manage users', 'إدارة المستخدمين', false, 'Invite, edit, suspend and remove users.'],
+            self::ADMIN_MANAGE_ROLES => ['admin', 'Manage roles', 'إدارة الأدوار', false, 'Create roles and change their permissions.'],
+            self::ADMIN_MANAGE_COMPANIES => ['admin', 'Manage companies', 'إدارة الشركات', false, 'Enable companies and set display names and colours.'],
+            self::ADMIN_MANAGE_ODOO => ['admin', 'Manage Odoo connection', 'إدارة اتصال أودو', true, 'Install API keys and change connection settings.'],
+            self::ADMIN_RUN_SYNC => ['admin', 'Run synchronisation', 'تشغيل المزامنة', false, 'Trigger a manual sync.'],
+            self::ADMIN_VIEW_SYNC_HEALTH => ['admin', 'View sync health', 'عرض حالة المزامنة', false, 'Sync history, freshness and errors.'],
+            self::ADMIN_VIEW_AUDIT_LOG => ['admin', 'View audit log', 'عرض سجل التدقيق', true, 'Who did what, and when.'],
+            self::ADMIN_MANAGE_SETTINGS => ['admin', 'Manage settings', 'إدارة الإعدادات', false, 'Application settings and defaults.'],
+        ];
+    }
+
+    /** @return list<string> */
+    public static function all(): array
+    {
+        return array_keys(self::catalogue());
+    }
+
+    /** @return list<string> */
+    public static function sensitive(): array
+    {
+        return array_keys(array_filter(self::catalogue(), fn (array $p) => $p[3] === true));
+    }
+}
