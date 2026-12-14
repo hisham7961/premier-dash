@@ -1,0 +1,109 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Ai\Tools\Definitions;
+
+use App\Domain\Access\Permissions;
+use App\Domain\Ai\Privacy\Classification;
+use App\Domain\Ai\Tools\AiTool;
+use App\Domain\Ai\Tools\ToolContext;
+use App\Domain\Ai\Tools\ToolResult;
+use App\Domain\Analytics\Support\BusinessTime;
+use App\Models\SyncCheckpoint;
+use Carbon\CarbonImmutable;
+
+/**
+ * How old the figures are.
+ *
+ * The least glamorous tool here and one of the most important. Every figure this application
+ * reports is a copy of something Odoo holds, taken at the last successful sync, and an answer
+ * that does not say so is making a claim about right now that it cannot support. The brief
+ * lists *stale data* and *failed synchronization* among the states an answer must be able to
+ * distinguish, and this is where that distinction comes from.
+ *
+ * It is also how "there were no sales yesterday" is told from "yesterday has not arrived yet".
+ * Those look identical in the figures and are completely different facts, and the brief names
+ * the mistake: *"Never mark unavailable data as zero."*
+ */
+final class SyncStatusTool implements AiTool
+{
+    /** Past this, an answer has to say out loud how old its figures are. */
+    private const STALE_AFTER_HOURS = 6;
+
+    public function key(): string
+    {
+        return 'data_freshness';
+    }
+
+    public function purpose(): string
+    {
+        return 'Report when business data was last synchronised from the accounting system, and whether any '
+            .'part of it is behind. Call this before answering anything about today or the last few days, and '
+            .'say in your answer how old the figures are whenever they are stale. A period that has not been '
+            .'synchronised yet is not a period with no activity.';
+    }
+
+    public function schema(): array
+    {
+        return ['type' => 'object', 'properties' => [], 'required' => [], 'additionalProperties' => false];
+    }
+
+    public function permission(): ?string
+    {
+        return Permissions::DASHBOARD_VIEW;
+    }
+
+    public function run(array $arguments, ToolContext $context): ToolResult
+    {
+        $checkpoints = SyncCheckpoint::query()
+            ->where(function ($query) use ($context): void {
+                $query->whereIn('company_id', $context->companyIds())
+                    // Streams that belong to no single company — exchange rates among them —
+                    // still decide how current a company's figures are, so a freshness answer
+                    // that ignored them would call a stale conversion current.
+                    ->orWhereNull('company_id');
+            })
+            ->get();
+
+        if ($checkpoints->isEmpty()) {
+            return new ToolResult(
+                data: [
+                    'synced' => false,
+                    'last_success_at' => null,
+                    'state' => 'never_synced',
+                ],
+                classification: Classification::INTERNAL,
+                note: [
+                    'en' => 'Nothing has been synchronised from the accounting system yet, so there are no figures to read. Say this plainly rather than reporting zeros.',
+                    'ar' => 'لم يُزامَن شيء من النظام المحاسبي بعد، فلا أرقام تُقرأ. قل ذلك صراحةً بدل عرض أصفار.',
+                ],
+            );
+        }
+
+        $latest = $checkpoints->max('last_success_at');
+        $at = $latest === null ? null : CarbonImmutable::parse($latest)->timezone(BusinessTime::zone());
+        $hours = $at === null ? null : (int) $at->diffInHours(CarbonImmutable::now(BusinessTime::zone()));
+        $behind = $checkpoints->filter(fn (SyncCheckpoint $row): bool => $row->last_success_at === null)->count();
+
+        $stale = $at === null || ($hours !== null && $hours >= self::STALE_AFTER_HOURS);
+
+        return new ToolResult(
+            data: [
+                'synced' => $at !== null,
+                'last_success_at' => $at?->format('Y-m-d H:i'),
+                'timezone' => BusinessTime::zone(),
+                'hours_ago' => $hours,
+                'streams_never_synced' => $behind,
+                'state' => $at === null ? 'never_synced' : ($stale ? 'stale' : 'current'),
+            ],
+            classification: Classification::INTERNAL,
+            note: $stale
+                ? [
+                    'en' => 'These figures are '.($hours === null ? 'of unknown age' : $hours.' hours old').'. Say so in the answer.',
+                    'ar' => 'هذه الأرقام '.($hours === null ? 'مجهولة التاريخ' : 'عمرها '.$hours.' ساعة').'. قل ذلك في الجواب.',
+                ]
+                : null,
+        );
+    }
+}

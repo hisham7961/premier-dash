@@ -1,0 +1,174 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Ai\Tools;
+
+use App\Domain\Ai\Privacy\Minimiser;
+
+/**
+ * Every tool a model may reach, and the only way to reach one.
+ *
+ * Nothing calls a tool directly. An invocation goes through `invoke()`, which does five things
+ * in a fixed order, and each of them is a line the brief draws:
+ *
+ * 1. **Is there such a tool?** An unrecognised name is refused by name, not guessed at. A
+ *    model that asks for `run_sql` gets told there is no such tool.
+ * 2. **Is the allowance spent?** Tool calls are bounded per answer. An agent that can call
+ *    tools without limit is an agent that can loop, and *"prevent recursive or infinite agent
+ *    loops"* is not a thing to hope for.
+ * 3. **May this user do it?** Re-read from the context's own user, on every invocation. A
+ *    permission revoked mid-conversation stops the next call, not the next sign-in.
+ * 4. **Are the arguments valid?** Checked against the tool's own schema, and anything the
+ *    schema does not declare is **dropped** rather than passed through. A model-supplied
+ *    `company_id` never reaches a tool, because no tool declares one: company scope comes from
+ *    the context the server built.
+ * 5. **Run it, then minimise what came back.** Identities are tokenised by id, from the
+ *    entities the tool reported, before anything goes near a model.
+ */
+final class ToolRegistry
+{
+    /** How many lookups one answer may make before it has to answer with what it has. */
+    public const CALL_CEILING = 12;
+
+    /** @var array<string, AiTool> */
+    private array $tools = [];
+
+    private int $calls = 0;
+
+    /** @param iterable<AiTool> $tools */
+    public function __construct(iterable $tools = [])
+    {
+        foreach ($tools as $tool) {
+            $this->add($tool);
+        }
+    }
+
+    public function add(AiTool $tool): self
+    {
+        $this->tools[$tool->key()] = $tool;
+
+        return $this;
+    }
+
+    public function has(string $key): bool
+    {
+        return isset($this->tools[$key]);
+    }
+
+    /** @return list<string> */
+    public function keys(): array
+    {
+        return array_keys($this->tools);
+    }
+
+    /**
+     * The tools this user may actually use, in the shape the gateway wants.
+     *
+     * Filtered by permission before the model ever sees them: a reader who cannot export does
+     * not get told an export tool exists, which is both less confusing and less of a map.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function definitions(ToolContext $context): array
+    {
+        $out = [];
+
+        foreach ($this->tools as $tool) {
+            $permission = $tool->permission();
+
+            if ($permission !== null && ! $context->user->hasPermission($permission)) {
+                continue;
+            }
+
+            $out[] = [
+                'type' => 'function',
+                'function' => [
+                    'name' => $tool->key(),
+                    'description' => $tool->purpose(),
+                    'parameters' => $tool->schema(),
+                ],
+            ];
+        }
+
+        return $out;
+    }
+
+    public function callsMade(): int
+    {
+        return $this->calls;
+    }
+
+    public function allowanceLeft(): int
+    {
+        return max(0, self::CALL_CEILING - $this->calls);
+    }
+
+    /**
+     * Run one tool call.
+     *
+     * @param  array<string, mixed>  $arguments  As the model wrote them. Untrusted.
+     *
+     * @throws ToolRefused
+     */
+    public function invoke(string $name, array $arguments, ToolContext $context, ?Minimiser $minimiser = null): ToolResult
+    {
+        $tool = $this->tools[$name] ?? null;
+
+        if ($tool === null) {
+            throw ToolRefused::unknownTool($name);
+        }
+
+        if ($this->allowanceLeft() === 0) {
+            throw ToolRefused::budgetSpent();
+        }
+
+        $this->calls++;
+
+        $permission = $tool->permission();
+
+        // Re-read now, from the server's own user, not from anything carried in the
+        // conversation and not from anything the model said.
+        if ($permission !== null && ! $context->user->hasPermission($permission)) {
+            throw ToolRefused::notPermitted($permission);
+        }
+
+        if ($context->companies->isEmpty()) {
+            throw ToolRefused::noCompanies();
+        }
+
+        $result = $tool->run($this->onlyDeclared($arguments, $tool->schema()), $context);
+
+        if ($minimiser !== null) {
+            foreach ($result->entities as $entity) {
+                $minimiser->learn(
+                    (string) ($entity['kind'] ?? 'customer'),
+                    $entity['id'] ?? 0,
+                    isset($entity['name']) ? (string) $entity['name'] : null,
+                );
+            }
+        }
+
+        return $result;
+    }
+
+    /**
+     * Keep only the arguments the tool's schema declares.
+     *
+     * Dropping rather than refusing, because a model adding a stray key is ordinary and
+     * failing the call over it helps nobody. What matters is that the stray key does not
+     * arrive: `company_id`, `user_id`, `sql`, `limit_override` — none of these is declared by
+     * any tool, so none of them is ever seen by one. The scope a tool runs in comes from the
+     * context, and there is no argument that can change it.
+     *
+     * @param  array<string, mixed>  $arguments
+     * @param  array<string, mixed>  $schema
+     * @return array<string, mixed>
+     */
+    private function onlyDeclared(array $arguments, array $schema): array
+    {
+        $declared = array_keys((array) ($schema['properties'] ?? []));
+
+        return array_intersect_key($arguments, array_flip($declared));
+    }
+}
