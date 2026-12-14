@@ -74,7 +74,7 @@ sign-in and on every authenticated request, with two regression tests.
 This is the finding that most justifies the review. It was not visible from the outside: the
 admin panel showed the account as inactive, and the account worked.
 
-### SEC-06 (P2, open) — sign-in timing discloses which addresses have accounts
+### SEC-06 (P2, fixed · `240bef2`) — sign-in timing disclosed which addresses have accounts
 
 Measured in this container, rate limiters disabled for the measurement, twelve requests each:
 
@@ -94,14 +94,14 @@ when no user is found.
 
 *ASVS 2.2.1 · API Top 10 API2.*
 
-### SEC-03 (P2, open) — a configured re-authentication window that nothing reads
+### SEC-03 (P2, fixed · `240bef2`) — a configured re-authentication window that nothing read
 
 `config/premier.php:98` defines `admin_reauth_window_minutes`. A grep across the application
 finds exactly one occurrence: the definition. Admin routes do require a confirmed second
 factor, but as "has ever been confirmed", never as "was confirmed recently". A setting that
 looks like a control and is not one is worse than no setting.
 
-### SEC-09 (P3, open) — a session ends without warning
+### SEC-09 (P3, fixed · `b8df342`) — a session ended without warning
 
 `expires_at` is returned, stored, and exposed as `tokenExpiresAt()` in
 `resources/js/api/client.js` — which nothing calls. The user discovers expiry by being bounced
@@ -242,7 +242,7 @@ Before the fix the history scan reported one finding: a dummy Odoo key in
 `ReadOnlyGuaranteeTest.php` at `4549d64` that read like a real one. It now reads
 `THIS-IS-NOT-A-REAL-KEY`.
 
-### SEC-07 (P2, open) — two call sites bypass the redactor
+### SEC-07 (P2, fixed · `240bef2`) — eleven call sites, two of which bypassed the redactor
 
 `Redactor` is applied in `AuditLogger`, `SyncRunner`, `OdooClient` and `SyncError`. Two are
 not:
@@ -291,7 +291,7 @@ The policy was correct and the application violated it: inline bootstrap data in
 template. Moved to `resources/js/boot.js`, read from a `data-` attribute. The fix is the right
 way round — the application changed, not the policy.
 
-### ARC-06 (P2, open) — nginx cancels its own headers for `/build/`
+### ARC-06 (P2, fixed · `240bef2`) — nginx cancelled its own headers for `/build/`
 
 ```nginx
 location /build/ {
@@ -308,7 +308,7 @@ pass.
 
 **Note.** This is in a compose file that has never been built or run.
 
-### SEC-04 (P2, open) — no CORS configuration
+### SEC-04 (P2, fixed · `240bef2`) — no CORS configuration
 
 `backend/config/` holds fourteen files; `cors.php` is not one, so the framework default
 applies. The dashboard is served by the same application as the API and the Flutter app is not

@@ -59,18 +59,18 @@ trivial. Worth noting as a benefit of the constraint rather than a cost of it.
 
 ---
 
-## 3. REL-01 (P2, open) — the artefacts the listing needs do not exist
+## 3. REL-01 (P2, partly fixed · `b8df342`) — the artefacts the listing needs
 
 The listing *text* is written (`RELEASE.md` §6: name, subtitle, description, category, age
-rating, and the reviewer note explaining that credentials are issued by the business). What
-does not exist:
+rating, and the reviewer note explaining that credentials are issued by the business). Two of
+the four missing artefacts were built in the second pass; two cannot be built from here.
 
-| Missing | Note |
+| Artefact | State |
 |---|---|
-| **An app icon** | `mobile/assets/` holds `README.txt` and nothing else. 1024×1024, no transparency, no rounded corners — both platforms apply their own. |
-| **Store screenshots** | The golden harness produces 76 images, but they are 19 screens at one size with Material icons rendered as empty boxes (MOB-03). Not usable as store assets. |
-| **A privacy policy URL** | Android's Data Safety form wants one even for an internal app. §5's table is the content; it needs a page on the owner's domain. |
-| **A signing key** | Android upload key and iOS certificates. Both are the owner's to generate, and both are permanent decisions. |
+| **An app icon** | **Done.** `tools/icons/make_icons.py` draws the mark from geometry — no font dependency — and writes all fifteen iOS slots as opaque RGB, the five legacy Android sizes, the five adaptive foreground layers, and the 512 and 1024 store images under `docs/brand/`. `mipmap-anydpi-v26/ic_launcher.xml` adds the adaptive icon with a gradient background and a `monochrome` layer for Android 13. Inspected at every size and at 8× to confirm the counter holds at 20px. |
+| **A privacy policy URL** | **Done.** `GET /legal/privacy`, served by the installation itself as a page rather than a route in the single-page application, in Arabic and English, rendered from `docs/legal/privacy.{ar,en}.md`. The web Settings page and the phone's About card link to it. The operator fills in two lines — who they are and how to reach them — before submitting the URL. |
+| **Store screenshots** | **Still missing.** The golden harness now produces 96 images with the icons rendering (MOB-03 fixed), but they are widget-test renders at one size. That is the right tool for checking a layout and the wrong one for a store listing: a screenshot has to come off the application running on a device or a simulator. Needs **OWN-08**. |
+| **A signing key** | **Still missing, deliberately.** Android upload key and iOS certificates. Both are permanent decisions and both are secrets; a release key generated into a repository is a release key that has to be thrown away. The owner's to generate. |
 
 The bundle identifier **is** set — `com.premiercare.premier_dashboard`, in
 `mobile/android/app/build.gradle.kts` (both `namespace` and `applicationId`) and in the Xcode
@@ -79,7 +79,7 @@ project — and `RELEASE.md` warns that it must be changed before the first uplo
 
 ---
 
-## 4. REL-02 (P2, open) — push notifications cannot be received
+## 4. REL-02 (P2, blocked · OWN-07) — push notifications cannot be received
 
 The backend side is complete and tested: twelve alert types, ten detectors, per-user rules,
 quiet hours, a daily cap, an FCM transport with its error handling pinned against recorded
@@ -128,18 +128,22 @@ direction and theme, and it is not a check that the app runs on a phone.
 
 **OWN-08** is the gate for everything in this file.
 
-1. Generate the app icon and place it in `mobile/assets/`.
-2. On a Mac with Xcode: `flutter build ios`. Expect the first build to find things — it always
-   does, and nothing here has ever compiled for iOS.
-3. With an Android SDK: `flutter build appbundle`. Generate the upload key first; it is
-   permanent.
-4. **OWN-07** — create the Firebase project, upload an APNs key, download the config files.
-5. **REL-02** — add the Firebase SDK and the `premier_alerts` channel, then send one real
+1. On a Mac with Xcode: `flutter build ios`. Expect the first build to find things — it
+   always does, and nothing here has ever compiled for iOS.
+2. With an Android SDK: `flutter build appbundle`. Generate the upload key first; it is
+   permanent, and it must never be committed.
+3. **OWN-07** — create the Firebase project, upload an APNs key, download the config files.
+4. **REL-02** — add the Firebase SDK and the `premier_alerts` channel, then send one real
    notification to one real phone. That closes the largest untested path.
-6. Publish the privacy policy page on the owner's domain.
-7. Take store screenshots from a real build, not from the golden harness.
-8. Apple Business Manager for iOS; Play Console internal sharing for Android. Not the public
+5. Fill in the operator and contact lines in `docs/legal/privacy.{ar,en}.md`, deploy, and
+   check that `https://<the deployment>/legal/privacy` opens for someone with no account.
+   That is the URL both stores ask for.
+6. Take store screenshots from the build in step 1 or 2, not from the golden harness.
+7. Apple Business Manager for iOS; Play Console internal sharing for Android. Not the public
    stores.
+
+The app icon is no longer on this list: it is generated by `tools/icons/make_icons.py` and
+committed. Re-run that script if the branding changes.
 
 Steps 2 and 5 are the two that will take longer than they look.
 

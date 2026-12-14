@@ -177,7 +177,7 @@ natively at that width. Rebuilding the web table component as a card list for a 
 product does not target would be effort spent against the brief's stated priority. Stated here
 rather than silently left.
 
-### UI-12 (P3, open) — the sidebar ends mid-page in a full-page screenshot
+### UI-12 (P3, fixed · `b8df342`) — the sidebar ended mid-page in a full-page screenshot
 
 The sidebar is `100vh` and sticky, so a full-page capture of a long route shows it ending
 partway down. Correct in a browser, odd in a screenshot. Cosmetic, and only in the harness.

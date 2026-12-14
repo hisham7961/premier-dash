@@ -2,6 +2,12 @@
 
 Premier Dashboard · branch `claude/affectionate-cray-1vk336` · commit `bd1d226` · 2026-12-13
 
+> **This is the cycle-1 record, as it stood at `bd1d226` on 2026-12-13. It is kept
+> unaltered.** Eleven of the sixteen findings it describes as open have since been fixed,
+> three accepted and one blocked, in commits `240bef2` and `b8df342`; `REL-01` is the one
+> still open. `REMEDIATION_TRACKER.md` carries the current status of every finding. A fresh
+> review for V2 has not yet been held, and nothing here should be read as its conclusion.
+
 ---
 
 ## The decision

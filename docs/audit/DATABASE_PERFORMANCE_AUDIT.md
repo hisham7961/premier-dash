@@ -233,7 +233,7 @@ Added where a plan asked for one, with the migration named after the question it
 | `fix_currency_rate_upsert_key` | rate idempotence (ODO-08) |
 | `mark_records_removed_from_odoo` | the `removed_at` predicate (ODO-05) |
 
-### DB-11, DB-12 (P3, open)
+### DB-11, DB-12 (P3, accepted — see the tracker)
 
 - **DB-11** — four indexes exist that no current query plan uses. Harmless; they cost write
   time on a mirror that is written by sync passes, so the cost is real but small.
@@ -244,7 +244,7 @@ Added where a plan asked for one, with the migration named after the question it
 Both are listed because a P3 that is written down is a P3 that can be reconsidered when the
 data grows; neither is worth a migration today.
 
-### DB-13 (P3, open) — global search is six sequential scans
+### DB-13 (P3, accepted — see the tracker) — global search is six sequential scans
 
 `GET /search` runs `ILIKE '%term%'` against six tables. A leading wildcard cannot use a
 B-tree index, so each group is a sequential scan of that table, and the endpoint's cost is

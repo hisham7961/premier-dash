@@ -283,7 +283,7 @@ endpoint that takes a date. `tests/Feature/Analytics/BusinessDayBoundaryTest.php
 including `the_chart_adds_up_to_the_headline_figure` and
 `a_quotation_at_the_first_instant_of_the_next_month_is_not_counted_in_this_one`.
 
-**ARC-05 (P2, open)** — the phone still computes `this_month` from the device clock
+**ARC-05 (P2, fixed · `b8df342`)** — the phone computed `this_month` from the device clock
 (`mobile/lib/state/app_state.dart:441`). It sends the preset *name* to the server for every
 figure it displays, so the figures are right; the local computation drives the label and local
 filtering. A seventh definition of "this month", on a device the business does not control.

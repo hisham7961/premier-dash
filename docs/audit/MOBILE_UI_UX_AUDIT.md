@@ -137,7 +137,7 @@ localisation code will otherwise rediscover it the hard way.
 
 ---
 
-## 4. MOB-03 (P3, open) — the harness draws Material icons as empty boxes
+## 4. MOB-03 (P3, fixed · `240bef2`) — the harness drew Material icons as empty boxes
 
 The golden harness renders Material icons as empty boxes, because no icon font is loaded into
 the test binding. Every icon in all 76 images is a box.

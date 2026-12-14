@@ -299,7 +299,7 @@ way to find out which of this audit's assumptions about the owner's database are
 
 ---
 
-## 6. ODO-03 (P3, open) — the committed OpenAPI document points at localhost
+## 6. ODO-03 (P3, fixed · `240bef2`) — the committed OpenAPI document pointed at localhost
 
 `docs/openapi.json` declares `servers: [{ url: "http://localhost:8000" }]`. Everything else
 about the document is sound — 67 paths, 82 operations, every operation with a response schema,

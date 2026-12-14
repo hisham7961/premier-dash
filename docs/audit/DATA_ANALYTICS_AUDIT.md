@@ -153,7 +153,7 @@ cache lock from a deadlock.
 
 ---
 
-## 6. ARC-05 (P2, open) — the one place the single-implementation rule is broken
+## 6. ARC-05 (P2, fixed · `b8df342`) — the one place the single-implementation rule was broken
 
 The range presets exist in three places:
 

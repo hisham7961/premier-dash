@@ -154,7 +154,7 @@ named volumes for postgres data, redis data, app storage, logs and public assets
 
 **None of it has been built.** A Dockerfile that has never been built is a plausible Dockerfile.
 
-### ARC-06 (P2, open) — nginx cancels its own security headers for `/build/`
+### ARC-06 (P2, fixed · `240bef2`) — nginx cancelled its own security headers for `/build/`
 
 ```nginx
 location /build/ {

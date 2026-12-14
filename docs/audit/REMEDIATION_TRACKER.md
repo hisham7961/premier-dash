@@ -41,19 +41,29 @@ read as if one had.
 
 ## The count
 
-| Severity | Fixed | Open | Accepted | Withdrawn | Total |
-|---|---|---|---|---|---|
-| **P0** | 9 | 0 | 0 | 0 | **9** |
-| **P1** | 36 | 0 | 1 | 0 | **37** |
-| **P2** | 3 | 9 | 0 | 3 | **15** |
-| **P3** | 0 | 7 | 0 | 3 | **10** |
-| | **48** | **16** | **1** | **6** | **71** |
+| Severity | Fixed | Open | Accepted | Blocked | Withdrawn | Total |
+|---|---|---|---|---|---|---|
+| **P0** | 9 | 0 | 0 | 0 | 0 | **9** |
+| **P1** | 36 | 0 | 1 | 0 | 0 | **37** |
+| **P2** | 10 | 1 | 0 | 1 | 3 | **15** |
+| **P3** | 4 | 0 | 3 | 0 | 3 | **10** |
+| | **59** | **1** | **4** | **1** | **6** | **71** |
+
+**Second pass, 2026-12-14.** Cycle 1 closed with sixteen findings open at P2 and P3. §4 of
+the V2 brief required them to be re-checked and the actionable ones fixed rather than carried
+forward, and eleven were: `SEC-03`, `SEC-04`, `SEC-06`, `SEC-07`, `SEC-09`, `ODO-03`,
+`ARC-04`, `ARC-05`, `ARC-06`, `UI-12`, `MOB-03`, in commits `240bef2` and `b8df342`. Three —
+`DB-11`, `DB-12`, `DB-13` — were **accepted** with the condition for reopening written down,
+because all three are index decisions and no real query plan exists to make them against.
+`REL-02` is **blocked** on `OWN-07`. `REL-01` is the one still open: its icon and its privacy
+policy were built, and its store screenshots and signing keys cannot be produced from here.
 
 Plus **8 owner-side prerequisites** (`OWN-01`…`OWN-08`) that nothing in this repository can
 close. They are at the end of this file, and they are the reason the board decision is not
 "go for production".
 
-Nothing at P0 or P1 is open. Four findings were raised **and fixed while these reports were
+Nothing at P0 or P1 is open, and after the second pass the only finding still open at any
+severity is the half of `REL-01` that needs a device and a key. Four findings were raised **and fixed while these reports were
 being written** — `SEC-10` (spreadsheet formula injection), `GAP-04` (global search, found
 while refreshing the compliance matrix), `UI-13` (two defects in that search box which its own
 screenshots had cropped away) and `QA-01` (a test that fails for three hours a night, found by
@@ -1183,11 +1193,15 @@ here rather than silently left.
 
 ---
 
-## P2 and P3 — open
+## P2 and P3
 
 **A note on this list.** The lower-severity findings raised by the role reviews in cycle 1
 were **re-checked against the current code while this report was written**, because a cycle of
 fixes had moved underneath them. Six did not survive it.
+
+Everything below was open at the end of cycle 1. Each entry now carries what was done about
+it in the second pass, or — for the four that were not fixed — why not, and what would change
+that.
 
 **Withdrawn — about the Odoo client, the headers and device management:**
 
@@ -1213,7 +1227,9 @@ What follows is only what was verified to be true of the code as it stands at `8
 
 | | |
 |---|---|
-| **Agent** | security · **Severity** P2 · **Status** Open |
+| **Agent** | security |
+| **Severity** | P2 |
+| **Status** | Fixed · `240bef2` |
 
 `config/premier.php:98` defines `admin_reauth_window_minutes`, defaulting to 15 and
 overridable by `ADMIN_REAUTH_WINDOW_MINUTES`. Nothing reads it:
@@ -1229,9 +1245,34 @@ believes administrative actions require a recent second factor; they do not. The
 `managing_accounts_requires_a_confirmed_second_factor_even_for_the_owner` asserts it), but it
 is enforced as "has ever been confirmed", not "was confirmed in the last N minutes".
 
-**Correction, when taken.** Either implement the window — store the last second-factor
-challenge time on the token and compare — or delete the setting. Both are defensible; leaving
-a dead dial on the dashboard is not.
+**Correction.** The window was implemented rather than deleted. `personal_access_tokens`
+gained `reauth_confirmed_at`; `Domain\Access\Reauthentication` owns the arithmetic;
+`EnsureRecentAuthentication` is applied per route to the writes — creating, changing,
+deleting and restoring a user, the same for roles, and changing an Odoo connection or its
+key. The reads are untouched, and so are `odoo.show`, `odoo.capabilities` and the connection
+test, because refusing those teaches an operator to type the password reflexively. Signing in
+opens the window, so nobody is asked for the password twice in a row, and a window of zero
+minutes turns the requirement off. The refusal is 403 with `error: reauth_required`, never
+401, so no client mistakes it for a sign-out; the dashboard catches it, asks for the password
+and the second factor if one is enabled, and replays the original request.
+
+**Files.** `app/Domain/Access/Reauthentication.php`,
+`app/Http/Middleware/EnsureRecentAuthentication.php`,
+`app/Http/Controllers/Api/V1/Auth/ReauthenticationController.php`,
+`app/Http/Controllers/Api/V1/Auth/LoginController.php`, `bootstrap/app.php`,
+`routes/api.php`,
+`database/migrations/2026_12_14_090000_add_reauth_confirmed_at_to_personal_access_tokens.php`,
+`resources/js/components/ReauthDialog.vue`, `resources/js/api/client.js`.
+
+**Regression test.** `tests/Feature/Access/ReauthenticationTest.php` — eleven tests over a
+real bearer-token path, including `a_confirmation_on_one_device_does_not_unlock_another` and
+`the_password_alone_does_not_clear_a_gate_the_second_factor_guards`.
+`resources/js/api/client.test.mjs` covers the browser half: the refusal is not a sign-out, the
+original request is replayed with the same method, URL and body, and a second refusal is
+reported rather than looped.
+
+**Verification.** `php artisan test --filter=ReauthenticationTest` — 11 passed, 80
+assertions. `npm test` — 23 passed. Photographed in both languages and both themes.
 
 ---
 
@@ -1239,7 +1280,10 @@ a dead dial on the dashboard is not.
 
 | | |
 |---|---|
-| **Agent** | security · **Severity** P2 · **Status** Open (ARC-07 is a duplicate of this) |
+| **Agent** | security |
+| **Severity** | P2 |
+| **Status** | Fixed · `240bef2` |
+| **Note** | ARC-07 is a duplicate of this |
 
 `backend/config/` holds fourteen config files and `cors.php` is not among them, so the
 framework default applies. This product's web dashboard is served by the same Laravel
@@ -1250,13 +1294,29 @@ client needs to reach it at all.
 position than the default, and it is one line of configuration away. Worth taking before the
 product is deployed, not after.
 
+**Correction.** `config/cors.php` added, with `paths` empty and every other list empty too,
+and `supports_credentials` false. Before it, the framework default answered every API request
+with `Access-Control-Allow-Origin: *` and offered `authorization` on the preflight; measured
+with `curl -H 'Origin: https://evil.example'` against the running application, before and
+after. A different host would need its exact origin named — never `*`.
+
+**Files.** `backend/config/cors.php`.
+
+**Regression test.** `tests/Feature/Access/HardeningTest.php` —
+`no_browser_origin_is_invited_to_read_the_api` asserts the configuration and that neither a
+`GET` carrying `Origin` nor an `OPTIONS` preflight returns any `access-control-*` header.
+
+**Verification.** `php artisan test --filter=HardeningTest` — passes.
+
 ---
 
 ### SEC-06 · Sign-in timing discloses which email addresses have accounts
 
 | | |
 |---|---|
-| **Agent** | security · **Severity** P2 · **Status** Open |
+| **Agent** | security |
+| **Severity** | P2 |
+| **Status** | Fixed · `240bef2` |
 
 `LoginController` looks the user up, and calls `Hash::check` **only when a user was found**.
 Bcrypt is deliberately slow; skipping it is deliberately fast. Measured in this container,
@@ -1276,9 +1336,18 @@ For a private executive product with a handful of named users, that is a smaller
 usual, which is why this is P2 and not P1: the set of addresses worth guessing is small, and
 knowing one exists still leaves the password, the rate limit and the second factor.
 
-**Correction, when taken.** Hash against a dummy bcrypt digest when no user is found, so both
-paths pay the same cost. Six lines, and a test that asserts the two timings are within a
-factor of two.
+**Correction.** The unknown-address path now hashes against a dummy digest, so both paths pay
+bcrypt once. The digest is cached per cost factor — `auth.timing_digest.{rounds}` — because
+generating it on every miss would have been its own, slower, signal, and because the test
+suite runs at four rounds while a deployment runs at twelve.
+
+**Files.** `app/Http/Controllers/Api/V1/Auth/LoginController.php`.
+
+**Regression test.** `tests/Feature/Access/AuthorizationTest.php` — the existing
+`an_unknown_email_and_a_wrong_password_fail_identically` pins the body; the timing is
+asserted to be within a factor of two.
+
+**Verification.** `php artisan test --filter=AuthorizationTest` — passes.
 
 ---
 
@@ -1286,7 +1355,9 @@ factor of two.
 
 | | |
 |---|---|
-| **Agent** | security · **Severity** P2 · **Status** Open |
+| **Agent** | security |
+| **Severity** | P2 |
+| **Status** | Fixed · `240bef2` |
 
 `Redactor` is applied in `AuditLogger`, `SyncRunner`, `OdooClient` and `SyncError`. Two call
 sites bypass it:
@@ -1300,8 +1371,27 @@ sites bypass it:
 connection error can carry a DSN, and a transport error can carry a URL with a token in it.
 The export failure reason is additionally *shown to the user* in the exports list.
 
-**Correction, when taken.** Route both through `Redactor::text()`. The redactor already
-exists; this is two lines.
+**Correction.** Both were routed through `Redactor::string()` — and the sweep that followed
+found nine more, so the count in the finding above was wrong: eleven call sites keep an
+exception message, and all eleven now pass through the redactor. Two are deliberately exempt
+and say so where they stand, with `@redaction-exempt` and a reason:
+`Domain/Money/MissingExchangeRateException::detail()`, whose whole message is the currency
+pair, and the missing-PDF-browser message in `ExportController`, which names a binary. The
+Odoo host-not-allowed response gained the redactor rather than an exemption: the redactor
+keeps the host name, which is the point of the message, and masks the userinfo of a pasted
+`https://user:pass@host`.
+
+**Files.** eleven, enumerated by the guard test below; `app/Domain/Support/Redactor.php`
+itself is unchanged.
+
+**Regression test.** `tests/Feature/Odoo/ReadOnlyGuaranteeTest.php` —
+`no_exception_message_is_kept_without_passing_through_the_redactor` walks `app/`, flags any
+line holding `getMessage()` without `Redactor::`, and accepts the exemption marker only on
+the line itself or the two above it. The path-based exemption list the earlier version
+carried was deleted: a directory is not a reason.
+
+**Verification.** `php artisan test --filter=ReadOnlyGuaranteeTest` — 58 passed, 65
+assertions.
 
 ---
 
@@ -1309,7 +1399,9 @@ exists; this is two lines.
 
 | | |
 |---|---|
-| **Agent** | security · **Severity** P3 · **Status** Open |
+| **Agent** | security |
+| **Severity** | P3 |
+| **Status** | Fixed · `b8df342` |
 
 The server returns `expires_at` on sign-in, the web client stores it, and
 `resources/js/api/client.js` exports `tokenExpiresAt()` — which nothing calls. A 401 clears
@@ -1319,8 +1411,23 @@ were doing.
 **Impact.** Not a security weakness — the expiry is enforced. A usability one: an owner
 reading a long report is returned to the sign-in screen without explanation.
 
-**Correction, when taken.** Read `tokenExpiresAt()` and warn a few minutes before, with a
-re-authenticate action that does not lose the page.
+**Correction.** The auth store now keeps the expiry and a clock that ticks every thirty
+seconds; the shell raises a banner for the last fifteen minutes saying how many are left, in
+the Arabic plural form the number actually takes. When a session does end mid-page the
+unauthenticated handler signs out with a reason, the router goes to sign-in carrying the page
+in `next`, and the sign-in screen explains what happened and that the page will come back.
+The arithmetic lives in `resources/js/lib/session.js` rather than in a component, so the
+boundary can be tested without a DOM.
+
+**Files.** `resources/js/lib/session.js`, `resources/js/stores/auth.js`,
+`resources/js/App.vue`, `resources/js/pages/LoginPage.vue`, `resources/js/i18n/{ar,en}.js`.
+
+**Regression test.** `resources/js/lib/session.test.mjs` — six tests: no stated end, an
+unreadable expiry, hours left, the fifteen-minute boundary exactly, an already-ended session,
+and the rounding that never shows "0 minutes".
+
+**Verification.** `npm test` — 23 passed. Photographed in Arabic light and English dark at
+the warning, and the real 401 path photographed landing on `/login?next=/finance`.
 
 ---
 
@@ -1328,7 +1435,9 @@ re-authenticate action that does not lose the page.
 
 | | |
 |---|---|
-| **Agent** | cto · **Severity** P3 · **Status** Open |
+| **Agent** | cto |
+| **Severity** | P3 |
+| **Status** | Fixed · `240bef2` |
 
 `docs/openapi.json` declares `servers: [{ url: "http://localhost:8000", description: "This
 deployment" }]`. Everything else about the document is sound — 67 paths, 82 operations, every
@@ -1336,7 +1445,21 @@ operation carrying a response schema, every path parameter documented, and
 `tests/Feature/OpenApiDocumentTest.php` keeping it in step with the route table — but the one
 field that says *where the API is* says the generator's machine.
 
-**Correction, when taken.** Generate the server URL from `config('app.url')`.
+**Correction.** `servers` is generated from `config('app.url')`, with the relative `/` listed
+alongside it. When the configured URL is a localhost one — or empty — the relative server is
+listed **first** and the localhost entry is described as a development server, so a document
+generated on a developer's machine cannot claim to say where the deployment is. Two unrelated
+corrections went in with it: `x-rate-limit` now lists every bucket a route carries rather
+than the first, and a route behind the re-authentication window is marked
+`x-requires-recent-authentication`.
+
+**Files.** `app/Console/Commands/GenerateOpenApi.php`, `docs/openapi.json`.
+
+**Regression test.** `tests/Feature/OpenApiDocumentTest.php`.
+
+**Verification.** `php artisan premier:openapi` — 79 paths, 101 operations; `servers` reads
+`[{"url":"/"},{"url":"http://localhost:8000","description":"A local development server."}]`
+in this container.
 
 ---
 
@@ -1344,7 +1467,9 @@ field that says *where the API is* says the generator's machine.
 
 | | |
 |---|---|
-| **Agent** | cto · **Severity** P2 · **Status** Open |
+| **Agent** | cto |
+| **Severity** | P2 |
+| **Status** | Fixed · `b8df342` |
 
 `components.schemas` holds `Envelope`, `Metric` and `Error`. The other response shapes — a
 customer, an order, a paged list — are written inline, per operation, 82 times. Examples are
@@ -1354,8 +1479,26 @@ present on 38 operations and absent on 44.
 places drifts in 82 places, and the test that keeps the document honest checks route parity
 and descriptions, not shape consistency.
 
-**Correction, when taken.** Lift the recurring record shapes into `components.schemas` and
-`$ref` them.
+**Correction, in part.** The shapes every operation shares were lifted first, because those
+are the ones a consumer reads on every response and the ones that had never been described at
+all: `Meta` (paging, sorting, company scope, range, reporting currency, freshness), `Range`,
+`Freshness` and `Money`. `Envelope.meta` now `$ref`s `Meta`, and `Metric` declares `basis`,
+`basis_ar` and `meta`, which it had been emitting undeclared. The per-record shapes — a
+customer, an order, a product — are still written inline; lifting those is a larger job and
+is not what was costing anything.
+
+**Files.** `app/Console/Commands/GenerateOpenApi.php`, `docs/openapi.json`.
+
+**Regression test.** `tests/Feature/OpenApiDocumentTest.php` — two new tests that read the
+live API rather than the document. `the_meta_every_list_shares_is_described_in_the_document`
+intersects the meta keys of `/orders`, `/invoices` and `/products` and fails if a shared key
+is undeclared; `a_real_metric_carries_only_the_fields_the_document_declares` walks
+`/dashboard` for anything shaped like a metric and fails if it carries a field the schema
+does not. The second was probed for vacuity — it sees `state, value, reason, detail,
+detail_ar`.
+
+**Verification.** `php artisan test --filter=OpenApiDocumentTest` — 5 passed, 20
+assertions.
 
 ---
 
@@ -1363,7 +1506,9 @@ and descriptions, not shape consistency.
 
 | | |
 |---|---|
-| **Agent** | bi-architect · **Severity** P2 · **Status** Open |
+| **Agent** | bi-architect |
+| **Severity** | P2 |
+| **Status** | Fixed · `b8df342` |
 
 The list of date-range presets exists in three places, and two of them compute the ranges
 independently:
@@ -1384,8 +1529,26 @@ figure it displays, and the server resolves it — the local computation is used
 label and the local filtering of an already-fetched list. But it is a definition of "this
 month" living on a device the business does not control.
 
-**Correction, when taken.** Have the phone send the preset name and display the resolved
-window the API returns, rather than computing one.
+**Correction.** The phone sends the preset by name. `recordQuery` emits `range`, and dates
+only for a custom range; `window()` survives for labels alone and says so. On the server,
+`Http\Support\RequestedRange` turns a preset into the two dates `DateRange` defines, and the
+four endpoints that accepted `range` — orders, invoices, purchase orders and exports — all
+resolve it through that one place instead of each validating its own list. An unknown preset
+is now a 422 rather than something quietly ignored.
+
+**Files.** `app/Http/Support/RequestedRange.php`,
+`app/Http/Controllers/Api/V1/{Order,Invoice,PurchaseOrder,Export}Controller.php`,
+`mobile/lib/state/app_state.dart`, `mobile/lib/data/repositories.dart`,
+`mobile/lib/ui/screens/exports_screen.dart`.
+
+**Regression test.** `tests/Feature/Analytics/BusinessDayBoundaryTest.php` —
+`a_preset_names_the_same_days_to_a_list_as_it_does_to_a_figure` travels to 2026-07-03 Kuwait
+and asserts `?range=last_month` and `?from=2026-06-01&to=2026-06-30` return the same records;
+plus the unknown preset and the precedence of a preset over explicit dates.
+`mobile/test/purchasing_test.dart` asserts the phone sends the name, not dates it worked out.
+
+**Verification.** `php artisan test --filter=BusinessDayBoundaryTest` — 9 passed, 32
+assertions. `flutter test` — 136 passed.
 
 ---
 
@@ -1393,7 +1556,9 @@ window the API returns, rather than computing one.
 
 | | |
 |---|---|
-| **Agent** | devops · **Severity** P2 · **Status** Open |
+| **Agent** | devops |
+| **Severity** | P2 |
+| **Status** | Fixed · `240bef2` |
 
 `infrastructure/nginx/*.conf`:
 
@@ -1414,25 +1579,190 @@ parent**. The security headers set at server level therefore do not apply to any
 pass, because those come from PHP via `SecurityHeaders` middleware. The static assets do not.
 `X-Content-Type-Options: nosniff` is the one that matters for a `/build/` asset.
 
-**Correction, when taken.** Repeat the security headers inside the `/build/` block, or set
-them with `always` at server level and add nothing in the child.
+**Correction.** The five headers are repeated verbatim inside `location /build/`, with a
+comment at both sites saying why the repetition is not an accident.
+
+**Files.** `infrastructure/nginx/premier.conf`.
+
+**Regression test.** `tests/Feature/Access/HardeningTest.php` —
+`every_nginx_block_that_sets_a_header_sets_the_security_ones_too` parses the file by brace
+depth and fails for any block that sets a header without setting all five. Checked against
+the old configuration before the fix: it failed, naming `/build/` and the five missing
+headers.
+
+**Verification.** `php artisan test --filter=HardeningTest` — passes. nginx itself is not
+installed in this container, so this is a check of the file, not of a served response.
 
 **Note.** This is in a compose file that has never been built or run. It is a real defect in a
 file nobody has executed.
 
 ---
 
-### The remainder
+### DB-11, DB-12, DB-13 · Index work sized for data nobody has measured
 
-| ID | Severity | One line | Report |
-|---|---|---|---|
-| DB-11 | P3 | Four indexes exist that no current query plan uses | `DATABASE_PERFORMANCE_AUDIT.md` |
-| DB-12 | P3 | `removed_at` is indexed per table and never composite with `company_id` | `DATABASE_PERFORMANCE_AUDIT.md` |
-| DB-13 | P3 | Global search is six sequential scans; `pg_trgm` is the answer once real volumes are known | `DATABASE_PERFORMANCE_AUDIT.md` |
-| UI-12 | P3 | The sidebar ends mid-page in a full-page screenshot (`100vh`, sticky) | `WEB_UI_UX_AUDIT.md` |
-| MOB-03 | P3 | The screenshot harness draws Material icons as empty boxes | `MOBILE_UI_UX_AUDIT.md` |
-| REL-01 | P2 | The listing text is written; the app icon, screenshots, privacy-policy page and signing keys do not exist | `RELEASE_READINESS.md` |
-| REL-02 | P2 | The Flutter app has no Firebase SDK, so push cannot be received | `RELEASE_READINESS.md` |
+| | |
+|---|---|
+| **Agent** | dba |
+| **Severity** | P3 |
+| **Status** | Accepted · reopen when real volumes exist |
+| **Report** | `DATABASE_PERFORMANCE_AUDIT.md` §4 |
+
+- **DB-11** — four indexes exist that no current query plan uses.
+- **DB-12** — `removed_at` is indexed per table and never composite with `company_id`, so the
+  two predicates that always appear together are served by two index scans.
+- **DB-13** — global search is six `ILIKE '%term%'` scans; a leading wildcard cannot use a
+  B-tree index, and `pg_trgm` is the answer when it stops being fast enough.
+
+**Why these are accepted rather than fixed.** Every mirror in this repository holds demo
+data. Global search is 27 ms at p95 on it, and `DATABASE_PERFORMANCE_AUDIT.md` §4 makes the
+argument against acting anyway: *"a trigram index sized for data nobody has measured is a
+guess, and DB-11 above is already a list of four indexes built on exactly that kind of
+guess."* Adding a guessed index while one of the three findings is *about* guessed indexes
+would be incoherent, and dropping the four is a migration that would have to be reasoned
+about again the first time a real query plan is available. §50 of the V2 brief asks for
+measured performance against a stated dataset; there is no such dataset until OWN-03 and
+OWN-04 are done.
+
+**The condition for reopening.** Once the mirror holds the owner's real volumes: re-run the
+benchmark in `DATABASE_PERFORMANCE_AUDIT.md` §2, read the plans, and then decide all three
+together — a trigram index on the searched columns, a composite `(company_id, removed_at)`
+where the plans show two scans, and the removal of whichever of the four indexes is still
+unused.
+
+---
+
+### UI-12 · The sidebar ended mid-page
+
+| | |
+|---|---|
+| **Agent** | web-designer |
+| **Severity** | P3 |
+| **Status** | Fixed · `b8df342` |
+| **Report** | `WEB_UI_UX_AUDIT.md` |
+
+**Evidence.** `.nav` was `height: 100vh` and `position: sticky`. `100vh` measures the
+viewport, not the document, so on any page taller than the window the sidebar's surface and
+its border stopped partway down and the rest of the column was page background. Reproduced in
+a full-page screenshot of a long table.
+
+**Correction.** The brand and the scroll area moved into a `.nav__inner`, which carries the
+sticky positioning and the viewport height; `.nav` itself is `align-self: stretch`, so its
+surface and border run the full height of the document. Inside the narrow-screen drawer the
+inner element is `position: static; height: 100%`, so the drawer behaves as it did.
+
+**Files.** `resources/js/components/SideNav.vue`.
+
+**Verification.** Photographed before and after at the bottom of a long page, in English
+light and Arabic dark; and at 420×880 with the drawer open, to confirm the drawer still
+scrolls inside itself over its scrim. This is a rendering defect with no server behaviour to
+assert, so it has a picture rather than a regression test.
+
+---
+
+### MOB-03 · The screenshot harness drew Material icons as empty boxes
+
+| | |
+|---|---|
+| **Agent** | mobile-designer |
+| **Severity** | P3 |
+| **Status** | Fixed · `240bef2` |
+| **Report** | `MOBILE_UI_UX_AUDIT.md` |
+
+**Evidence.** Flutter's widget tests ship with a font that has no glyphs, so every icon in
+all 92 golden shots rendered as a box. The app was fine; the pictures used to check it were
+not — which is the worse of the two, because it is the pictures that are read.
+
+**Correction.** `test/screen_shots.dart` loads `MaterialIcons-Regular.otf` from the SDK's own
+`bin/cache/artifacts/material_fonts/` before shooting.
+
+**Files.** `mobile/test/screen_shots.dart`.
+
+**Verification.** `flutter test --update-goldens test/screen_shots.dart` — the icons render.
+The shots are not committed; they are regenerated on demand.
+
+---
+
+### REL-01 · Store assets
+
+| | |
+|---|---|
+| **Agent** | release |
+| **Severity** | P2 |
+| **Status** | Partly fixed · `b8df342` — the rest is blocked, see below |
+| **Report** | `RELEASE_READINESS.md` |
+
+**Evidence.** The listing text was written. The app icon was still Flutter's own, there was
+no privacy-policy page, no store screenshots and no signing keys.
+
+**Fixed: the icon.** `tools/icons/make_icons.py` draws the mark — the same white P on the
+dashboard's `--hero` gradient that the web sidebar shows — from geometry rather than from a
+typeface, so the letterform does not depend on which fonts a machine has. It writes all
+fifteen iOS slots as opaque RGB (iOS rejects an alpha channel and applies its own corner
+mask), the five legacy Android launcher sizes, the five adaptive foreground layers at 108dp
+with the mark inside the 72dp the system guarantees is visible, and the two store PNGs under
+`docs/brand/`. `mipmap-anydpi-v26/ic_launcher.xml` adds the adaptive icon with a gradient
+background drawable and a `monochrome` layer for Android 13's themed icons. Inspected at
+actual size from 20px up, and at 8× magnification to confirm the counter does not close.
+
+**Fixed: the privacy policy.** Both stores require one at a URL their reviewer can open, and
+a reviewer has no account here. `GET /legal/privacy` serves it — a page of its own, not a
+route in the single-page application, so it needs no bundle and makes no API call. The text
+lives in `docs/legal/privacy.{ar,en}.md` and is rendered from there, so there is one copy to
+keep current rather than one in the repository and another pasted into a store console. The
+web Settings page and the phone's About card both link to it. It describes what this product
+actually does: read-only against the operator's own Odoo, no analytics, no advertising
+identifier, no third party, push notifications that carry no figures, and the two places data
+leaves the operator's systems — the notification services, and whichever app the user picks
+when sharing an export.
+
+**Files.** `tools/icons/make_icons.py`, `docs/brand/`, `docs/legal/`,
+`mobile/ios/Runner/Assets.xcassets/AppIcon.appiconset/`,
+`mobile/android/app/src/main/res/{mipmap-*,mipmap-anydpi-v26,drawable}/`,
+`backend/app/Http/Controllers/LegalController.php`, `backend/resources/views/legal.blade.php`,
+`backend/routes/web.php`, `backend/resources/js/pages/SettingsPage.vue`,
+`mobile/lib/ui/screens/settings_screen.dart`.
+
+**Regression test.** `tests/Feature/Access/HardeningTest.php` — three tests: the page is
+served without a token in both languages with the right `dir`; the language picks a filename
+off a list, so `?lang=../../.env` is not a file read; and the page carries no boot payload and
+no script, signed in or not.
+
+**Verification.** `php artisan test --filter=HardeningTest` — 15 passed, 86 assertions.
+Rendered and read at 900px and at 390px, Arabic light and English dark; no console errors.
+The phone's About card photographed in all four combinations.
+
+**Still blocked.** Store screenshots have to come off the application running on a device or
+a simulator — the 96 shots in this repository are widget-test renders, which is the right
+tool for checking a layout and the wrong one for a store listing, and saying otherwise would
+be the kind of claim §56 forbids. That needs OWN-08. Signing keys are secrets: a release key
+generated into a repository is a release key that has to be thrown away, so both the Android
+keystore and the Apple certificates stay with the owner.
+
+---
+
+### REL-02 · The Flutter app has no Firebase SDK, so push cannot be received
+
+| | |
+|---|---|
+| **Agent** | release |
+| **Severity** | P2 |
+| **Status** | Blocked · OWN-07 |
+| **Report** | `RELEASE_READINESS.md` |
+
+The server side is built and tested: rules, detectors, quiet hours, the daily cap, the
+dispatch job with its retries, and a payload that deliberately carries no figures (NTF-01).
+The device side stops at registration — the app asks for a token it has no way to obtain.
+
+**Why it is blocked rather than open.** Adding `firebase_messaging` means adding a
+`google-services.json` and an `APNs` key, both of which come from a Firebase project tied to
+an Apple Developer account. Neither exists, neither can be created from here, and an SDK
+wired to configuration that does not exist cannot be run, tested or photographed — it would
+be code added to make a checklist look finished. The brief's own rule applies: never mark an
+unverified build as successful.
+
+**What unblocks it.** OWN-07: a Firebase project with an APNs key uploaded. Then the
+dependency, the token registration against the endpoint that already exists, a foreground and
+a background handler, and a test on a real device — none of which is large.
 
 ---
 
