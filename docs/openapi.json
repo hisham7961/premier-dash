@@ -6424,6 +6424,222 @@
                 "description": "Requires: targets.manage. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api"
             }
+        },
+        "/api/v1/tax/consistency": {
+            "get": {
+                "operationId": "taxConsistency",
+                "summary": "Where the owner's statement about tax and Odoo's record of it disagree, over one period: tax posted for a company marked as not registered, no tax at all for one marked as registered, tax dated before the registration began, a registration number no fiscal position in Odoo carries, taxes with no reporting category yet, and zero rates not yet distinguished from exemptions. Each finding names what was expected, what was recorded and the evidence for both, in both languages. None of them has changed a figure, and an empty list means the two agree.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "finance.view"
+                ],
+                "description": "Requires: finance.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
+        "/api/v1/tax/settings": {
+            "get": {
+                "operationId": "taxSettings",
+                "summary": "What the owner has said about each company's tax, what Odoo holds for it, and which reporting categories each tax could honestly be assigned. The settings decide presentation and grouping only; they never change a recorded amount. Every tax carries both readings — the classification its own Odoo record proves (rated, zero or exempt, fixed, a group of taxes, or unknown) and the reporting category the owner has declared on top of it, if any. A company nobody has configured reads as unknown rather than as registered.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "finance.view"
+                ],
+                "description": "Requires: finance.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
+        "/api/v1/tax/settings/{company}": {
+            "put": {
+                "operationId": "taxSettingsUpdate",
+                "summary": "Record what the owner says about one company's tax: whether it is registered and between which dates, its registration number, how tax should be presented by default, whether prices are quoted tax-inclusive, the reporting currency, which categories it files under, and whether the tax reports are offered at all. Stored locally and never written to Odoo. Marking a company as not registered does not erase the tax Odoo recorded for it: the amounts stand and the disagreement is reported instead.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "company",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "admin.manage_settings"
+                ],
+                "description": "Requires: admin.manage_settings. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/tax/taxes/{tax}/category": {
+            "put": {
+                "operationId": "taxCategoryAssign",
+                "summary": "Declare which line of a return one tax is reported on, or withdraw the declaration by sending a null category. Only a category Odoo's own record leaves open is accepted — a tax recorded at five per cent cannot be filed here as zero-rated, because that would contradict the books rather than describe them. A tax recorded at exactly zero may be called zero-rated, exempt or out of scope, since Odoo does not distinguish those.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "tax",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "admin.manage_settings"
+                ],
+                "description": "Requires: admin.manage_settings. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
         }
     },
     "components": {

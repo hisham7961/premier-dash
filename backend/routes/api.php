@@ -40,6 +40,7 @@ use App\Http\Controllers\Api\V1\SavedReportController;
 use App\Http\Controllers\Api\V1\SearchController;
 use App\Http\Controllers\Api\V1\StatisticsController;
 use App\Http\Controllers\Api\V1\SupplierController;
+use App\Http\Controllers\Api\V1\TaxController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -255,6 +256,26 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
             ->middleware('permission:inventory.view')->name('inventory.warehouses');
         Route::get('inventory/lots', [InventoryController::class, 'lots'])
             ->middleware('permission:inventory.view')->name('inventory.lots');
+
+        /*
+        | Tax: what the owner has said about it, and where that disagrees with Odoo.
+        |
+        | Reading is a finance matter; changing a setting is an administrative one. Neither
+        | writes to Odoo, and neither changes a recorded amount — a company marked as not
+        | registered still reports the tax Odoo posted for it, with the disagreement named.
+        */
+        Route::prefix('tax')->name('tax.')->group(function (): void {
+            Route::get('settings', [TaxController::class, 'settings'])
+                ->middleware('permission:finance.view')->name('settings');
+            Route::get('consistency', [TaxController::class, 'consistency'])
+                ->middleware('permission:finance.view')->name('consistency');
+            Route::put('settings/{company}', [TaxController::class, 'updateSettings'])
+                ->whereNumber('company')
+                ->middleware('permission:admin.manage_settings')->name('settings.update');
+            Route::put('taxes/{tax}/category', [TaxController::class, 'assignCategory'])
+                ->whereNumber('tax')
+                ->middleware('permission:admin.manage_settings')->name('category.assign');
+        });
 
         /*
         | How each figure is produced. Filtered to what the caller may see, so the help text
