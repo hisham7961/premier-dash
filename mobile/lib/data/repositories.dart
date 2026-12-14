@@ -232,6 +232,40 @@ class RecordsRepository {
   Future<Map<String, dynamic>> invoice(int id) async =>
       (await _api.get('/invoices/$id'))['data'] as Map<String, dynamic>? ?? const {};
 
+  /// Money that actually moved.
+  ///
+  /// The server excludes transfers between the business's own accounts by default and says
+  /// so in `meta`; it also decides which directions this reader may see at all, so the
+  /// phone sends no payment_type unless the reader picked one.
+  Future<Page<PaymentRow>> payments(Map<String, dynamic> query) async =>
+      Page.from(await _api.get('/payments', query: query), PaymentRow.from);
+
+  Future<Map<String, dynamic>> payment(int id) async =>
+      (await _api.get('/payments/$id'))['data'] as Map<String, dynamic>? ?? const {};
+
+  /// Deliveries, receipts and internal transfers.
+  ///
+  /// `date_basis` decides which of a picking's two dates a range filters against. It is sent
+  /// explicitly rather than left to the server's default, so the screen and the answer can
+  /// never disagree about which date the list is about.
+  Future<Page<DeliveryRow>> deliveries(Map<String, dynamic> query) async =>
+      Page.from(await _api.get('/deliveries', query: query), DeliveryRow.from);
+
+  Future<Map<String, dynamic>> delivery(int id) async =>
+      (await _api.get('/deliveries/$id'))['data'] as Map<String, dynamic>? ?? const {};
+
+  Future<Page<StockRow>> stock(Map<String, dynamic> query) async =>
+      Page.from(await _api.get('/inventory/balances', query: query), StockRow.from);
+
+  /// The warehouses that actually hold stock, for the filter. Not paginated.
+  Future<List<WarehouseOption>> warehouses() async {
+    final body = await _api.get('/inventory/warehouses');
+    return ((body['data'] as List?) ?? const [])
+        .whereType<Map>()
+        .map((row) => WarehouseOption.from(row.cast<String, dynamic>()))
+        .toList();
+  }
+
   Future<Page<ProductRow>> products(Map<String, dynamic> query) async =>
       Page.from(await _api.get('/products', query: query), ProductRow.from);
 

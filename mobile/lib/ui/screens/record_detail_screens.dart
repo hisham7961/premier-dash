@@ -21,7 +21,7 @@ import '../widgets/primitives.dart';
 import '../widgets/states.dart';
 
 /// Which endpoint a detail screen reads.
-enum RecordKind { order, invoice, product }
+enum RecordKind { order, invoice, product, payment, delivery }
 
 class RecordDetailScreen extends StatelessWidget {
   const RecordDetailScreen._({
@@ -49,6 +49,18 @@ class RecordDetailScreen extends StatelessWidget {
     required String title,
   }) => RecordDetailScreen._(auth: auth, id: id, title: title, kind: RecordKind.product);
 
+  factory RecordDetailScreen.payment({
+    required AuthController auth,
+    required int id,
+    required String title,
+  }) => RecordDetailScreen._(auth: auth, id: id, title: title, kind: RecordKind.payment);
+
+  factory RecordDetailScreen.delivery({
+    required AuthController auth,
+    required int id,
+    required String title,
+  }) => RecordDetailScreen._(auth: auth, id: id, title: title, kind: RecordKind.delivery);
+
   final AuthController auth;
   final int id;
   final String title;
@@ -65,6 +77,8 @@ class RecordDetailScreen extends StatelessWidget {
           RecordKind.order => auth.records.order(id),
           RecordKind.invoice => auth.records.invoice(id),
           RecordKind.product => auth.records.product(id),
+          RecordKind.payment => auth.records.payment(id),
+          RecordKind.delivery => auth.records.delivery(id),
         },
         builder: (context, data, state) {
           if (data.isEmpty) {
@@ -77,6 +91,8 @@ class RecordDetailScreen extends StatelessWidget {
               RecordKind.order => _order(context, data),
               RecordKind.invoice => _invoice(context, data),
               RecordKind.product => _product(context, data),
+              RecordKind.payment => _payment(context, data),
+              RecordKind.delivery => _delivery(context, data),
             },
           );
         },
@@ -266,6 +282,150 @@ class RecordDetailScreen extends StatelessWidget {
     ];
   }
 
+  // -------------------------------------------------------------- payment
+
+  /// A payment, and what it settled.
+  ///
+  /// The allocation block has three answers and they are not interchangeable: it settled
+  /// these invoices, it settled nothing because it is sitting on account, or the records
+  /// needed to tell cannot be read. The third is said in words. An empty list would be read
+  /// as the second, and that is a different statement about the business.
+  List<Widget> _payment(BuildContext context, Map<String, dynamic> data) {
+    final strings = Strings.of(context);
+    final formats = Formats(Localizations.localeOf(context).languageCode);
+    final partner = (data['partner'] as Map?)?.cast<String, dynamic>() ?? const {};
+    final state = '${data['state'] ?? ''}';
+    final journal = '${data['journal_type'] ?? ''}';
+    final settles = (data['settles'] as List?) ?? const [];
+    final unreadable = data['settles_state'] == 'unavailable';
+    final arabic = Localizations.localeOf(context).languageCode == 'ar';
+    final reason = '${(arabic ? data['settles_reason_ar'] : data['settles_reason']) ?? ''}';
+
+    return [
+      SectionCard(
+        title: strings('details.title'),
+        trailing: StatusChip(
+          strings(data['payment_type'] == 'inbound' ? 'payments.inbound' : 'payments.outbound'),
+          tone: data['payment_type'] == 'inbound' ? Tone.positive : null,
+        ),
+        child: _Fields([
+          (strings('payments.partner'), _text(partner['name'])),
+          (strings('payments.date'), _text(formats.date(data['date'] as String?))),
+          (
+            strings('payments.amount'),
+            MoneyText(
+              data['amount'],
+              currency: data['currency'] as String?,
+              decimals: 3,
+              style: Theme.of(context).textTheme.bodyLarge
+                  ?.copyWith(fontSize: 14, fontWeight: FontWeight.w700),
+            ),
+          ),
+          (strings('payments.state'), _text(strings.or('payments.states.$state', state))),
+          if (journal.isNotEmpty)
+            (strings('payments.journal'), _text(strings.or('payments.journals.$journal', journal))),
+          (
+            strings('payments.reconciled'),
+            _text(strings(data['is_reconciled'] == true ? 'app.yes' : 'app.no')),
+          ),
+          (strings('payments.memo'), _text(data['memo'])),
+          (strings('details.syncedAt'), _text(formats.dateTime(data['synced_at'] as String?))),
+        ]),
+      ),
+      if (data['is_internal_transfer'] == true) ...[
+        const SizedBox(height: 14),
+        SectionCard(
+          title: strings('payments.transfer'),
+          child: Text(
+            strings('payments.transferNote'),
+            style: Theme.of(context).textTheme.bodyMedium,
+          ),
+        ),
+      ],
+      const SizedBox(height: 14),
+      SectionCard(
+        title: strings('payments.settles'),
+        child: unreadable
+            ? _Unavailable(title: strings('payments.settlesUnknown'), body: reason)
+            : settles.isEmpty
+            ? _Unavailable(
+                title: strings('payments.onAccount'),
+                body: strings('payments.onAccountNote'),
+              )
+            : Column(
+                children: [
+                  for (final row in settles.whereType<Map>())
+                    _Allocation(row: row.cast<String, dynamic>()),
+                ],
+              ),
+      ),
+    ];
+  }
+
+  // ------------------------------------------------------------- delivery
+
+  List<Widget> _delivery(BuildContext context, Map<String, dynamic> data) {
+    final strings = Strings.of(context);
+    final formats = Formats(Localizations.localeOf(context).languageCode);
+    final partner = (data['partner'] as Map?)?.cast<String, dynamic>() ?? const {};
+    final state = '${data['state'] ?? ''}';
+    final kind = '${data['kind'] ?? ''}';
+    final order = (data['order'] as Map?)?.cast<String, dynamic>();
+    final lines = (data['lines'] as List?) ?? const [];
+    final late = data['is_late'] == true;
+
+    return [
+      SectionCard(
+        title: strings('details.title'),
+        trailing: StatusChip(
+          strings.or('deliveries.states.$state', state),
+          tone: _deliveryTone(state),
+        ),
+        child: _Fields([
+          (strings('deliveries.partner'), _text(partner['name'])),
+          (strings('deliveries.kind'), _text(strings.or('deliveries.kinds.$kind', kind))),
+          (
+            strings('deliveries.scheduled'),
+            late
+                ? _StatusValue(
+                    text: formats.dateTime(data['scheduled_at'] as String?),
+                    chip: strings.plural('deliveries.daysLate', data['days_late'] as int? ?? 0),
+                    tone: Tone.negative,
+                  )
+                : _text(formats.dateTime(data['scheduled_at'] as String?)),
+          ),
+          (
+            strings('deliveries.completed'),
+            data['completed_at'] == null
+                ? _text(strings('deliveries.notYet'))
+                : _text(formats.dateTime(data['completed_at'] as String?)),
+          ),
+          (strings('deliveries.source'), _text(data['source_document'])),
+          if (order != null)
+            (
+              strings(
+                order['kind'] == 'purchase' ? 'deliveries.purchaseOrder' : 'deliveries.salesOrder',
+              ),
+              _text(order['number']),
+            ),
+          (strings('details.syncedAt'), _text(formats.dateTime(data['synced_at'] as String?))),
+        ]),
+      ),
+      const SizedBox(height: 14),
+      SectionCard(
+        title: strings('deliveries.lines'),
+        child: lines.isEmpty
+            ? _Unavailable(title: strings('state.empty'), body: strings('deliveries.noLines'))
+            : Column(
+                children: [
+                  for (final line in lines.whereType<Map>())
+                    _Movement(line: line.cast<String, dynamic>()),
+                ],
+              ),
+      ),
+    ];
+  }
+
   // --------------------------------------------------------------- pieces
 
   static Widget? _text(Object? value) {
@@ -287,6 +447,13 @@ class RecordDetailScreen extends StatelessWidget {
   static Color? _orderTone(String state) => switch (state) {
     'sale' || 'done' => Tone.positive,
     'cancel' => Tone.negative,
+    _ => null,
+  };
+
+  static Color? _deliveryTone(String state) => switch (state) {
+    'done' => Tone.positive,
+    'cancel' => Tone.negative,
+    'waiting' => Tone.warning,
     _ => null,
   };
 
@@ -431,6 +598,187 @@ class _Totals extends StatelessWidget {
 }
 
 /// One line of a document: what it was, how many, at what price, for how much.
+/// A statement that something is not available, with the reason underneath.
+///
+/// Used where a list could have been rendered empty instead. "Nothing was allocated" and
+/// "we cannot tell what was allocated" are different facts about the business, and an empty
+/// list says the first whichever one is true.
+class _Unavailable extends StatelessWidget {
+  const _Unavailable({required this.title, required this.body});
+
+  final String title;
+  final String body;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = PremierColors.of(context);
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            title,
+            style: Theme.of(context).textTheme.bodyLarge
+                ?.copyWith(fontSize: 13.5, fontWeight: FontWeight.w700),
+          ),
+          if (body.isNotEmpty) ...[
+            const SizedBox(height: 4),
+            Text(
+              body,
+              style: Theme.of(context).textTheme.bodySmall
+                  ?.copyWith(color: colors.subtle, height: 1.5),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// One invoice a payment was reconciled against, and how much of it this payment covered.
+class _Allocation extends StatelessWidget {
+  const _Allocation({required this.row});
+
+  final Map<String, dynamic> row;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final theme = Theme.of(context);
+    final formats = Formats(Localizations.localeOf(context).languageCode);
+    final number = '${row['number'] ?? '—'}';
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Flexible(
+                      child: Text(
+                        number,
+                        textDirection: directionOf(number),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.bodyLarge?.copyWith(fontSize: 13.5),
+                      ),
+                    ),
+                    // The reconciliation names a journal item whose invoice is not in the
+                    // mirror. The amount is still real and still shown; what is missing is
+                    // the document it belongs to.
+                    if (row['state'] == 'ledger_only')
+                      Padding(
+                        padding: const EdgeInsetsDirectional.only(start: 6),
+                        child: StatusChip(strings('payments.ledgerOnly')),
+                      ),
+                  ],
+                ),
+                if (row['invoice_date'] != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 2),
+                    child: Text(
+                      formats.date(row['invoice_date'] as String?),
+                      style: theme.textTheme.bodySmall?.copyWith(fontSize: 11.5),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 10),
+          MoneyText(
+            row['allocated_company'],
+            currency: row['company_currency'] as String?,
+            decimals: 3,
+            style: theme.textTheme.bodyLarge?.copyWith(fontSize: 13, fontWeight: FontWeight.w700),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// One item on a picking: what was asked for, and what actually moved.
+///
+/// Both numbers, always. They differ on a partial delivery and on an over-receipt, and a
+/// screen showing one of them hides the difference somebody has to chase.
+class _Movement extends StatelessWidget {
+  const _Movement({required this.line});
+
+  final Map<String, dynamic> line;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final theme = Theme.of(context);
+    final formats = Formats(Localizations.localeOf(context).languageCode);
+    final name = '${line['product'] ?? '—'}';
+    final done = double.tryParse('${line['quantity_done']}') ?? 0;
+    final demanded = double.tryParse('${line['quantity_demanded']}') ?? 0;
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Flexible(
+                child: Text(
+                  name,
+                  textDirection: directionOf(name),
+                  style: theme.textTheme.bodyLarge?.copyWith(fontSize: 13.5),
+                ),
+              ),
+              if (line['is_return'] == true)
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(start: 6),
+                  child: StatusChip(strings('deliveries.return'), tone: Tone.warning),
+                ),
+            ],
+          ),
+          if (line['sku'] != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 2),
+              child: Text(
+                '${line['sku']}',
+                style: theme.textTheme.bodySmall?.copyWith(fontSize: 11.5),
+              ),
+            ),
+          const SizedBox(height: 4),
+          Row(
+            children: [
+              Text(
+                strings('deliveries.movedOfOrdered', {
+                  'moved': formats.count(done),
+                  'ordered': formats.count(demanded),
+                }),
+                style: theme.textTheme.bodyLarge?.copyWith(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const Spacer(),
+              // Both ways of missing the ordered quantity are worth chasing: one leaves a
+              // customer short, the other sends out goods nobody was billed for. The word
+              // tells them apart; the colour only says "look at this".
+              if (done < demanded)
+                StatusChip(strings('deliveries.short'), tone: Tone.warning)
+              else if (done > demanded)
+                StatusChip(strings('deliveries.over'), tone: Tone.warning),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _Line extends StatelessWidget {
   const _Line({required this.line, this.currency});
 

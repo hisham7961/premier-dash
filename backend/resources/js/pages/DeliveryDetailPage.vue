@@ -133,7 +133,7 @@ onMounted(load);
                         />
                         <StatusChip
                             v-else-if="over(row)"
-                            tone="info"
+                            tone="warning"
                             :label="t('deliveries.over')"
                             class="chip-after"
                         />

@@ -45,9 +45,9 @@ read as if one had.
 |---|---|---|---|---|---|---|
 | **P0** | 9 | 0 | 0 | 0 | 0 | **9** |
 | **P1** | 36 | 0 | 1 | 0 | 0 | **37** |
-| **P2** | 10 | 1 | 0 | 1 | 3 | **15** |
-| **P3** | 4 | 0 | 3 | 0 | 3 | **10** |
-| | **59** | **1** | **4** | **1** | **6** | **71** |
+| **P2** | 11 | 1 | 0 | 1 | 3 | **16** |
+| **P3** | 5 | 1 | 3 | 0 | 3 | **12** |
+| | **61** | **2** | **4** | **1** | **6** | **74** |
 
 **Second pass, 2026-12-14.** Cycle 1 closed with sixteen findings open at P2 and P3. §4 of
 the V2 brief required them to be re-checked and the actionable ones fixed rather than carried
@@ -62,8 +62,15 @@ Plus **8 owner-side prerequisites** (`OWN-01`…`OWN-08`) that nothing in this r
 close. They are at the end of this file, and they are the reason the board decision is not
 "go for production".
 
-Nothing at P0 or P1 is open, and after the second pass the only finding still open at any
-severity is the half of `REL-01` that needs a device and a key. Four findings were raised **and fixed while these reports were
+**Third pass, 2026-12-14.** Building the three §4 surfaces — payments, deliveries, warehouse
+filtering — raised three findings of its own, which are in the P2/P3 list below rather than in
+a report of their own: `FIN-05` (four mirror tables carry a converted-amount column nothing
+writes), `UI-14` (in Arabic the status chip ran into the record number on every record list,
+including three that predate this pass) and `UI-15` (a record table on a phone-width browser
+scrolls its money column off-screen). The first two are fixed; `UI-15` is open and says why.
+
+Nothing at P0 or P1 is open. Two findings are open at the lower severities: the half of
+`REL-01` that needs a device and a key, and `UI-15`. Four findings were raised **and fixed while these reports were
 being written** — `SEC-10` (spreadsheet formula injection), `GAP-04` (global search, found
 while refreshing the compliance matrix), `UI-13` (two defects in that search box which its own
 screenshots had cropped away) and `QA-01` (a test that fails for three hours a night, found by
@@ -1763,6 +1770,104 @@ unverified build as successful.
 **What unblocks it.** OWN-07: a Firebase project with an APNs key uploaded. Then the
 dependency, the token registration against the endpoint that already exists, a foreground and
 a background handler, and a test on a real device — none of which is large.
+
+---
+
+### FIN-05 · Four mirror tables carry a converted-amount column nothing ever writes
+
+| | |
+|---|---|
+| **Agent** | accountant |
+| **Severity** | P2 |
+| **Status** | Fixed · the API no longer publishes the column; the schema decision is deferred |
+
+**Evidence.** Building the payments list, the first captured fixture came back with
+`"amount_company": ""`. `payments.amount_company` and `payments.rate_to_company` are declared
+in the schema and are **null on all 746 rows** in the development database; neither
+`PaymentMapper` nor `DemoDatasetGenerator` writes either one. `rate_to_company` is the same
+never-written column on three more mirror tables: `sales_orders`, `invoices`,
+`purchase_orders`.
+
+**Impact.** Two ways to show the owner a wrong number. Sorting the payments list by
+`amount_company` would have ordered 746 rows by null — a list that looks sorted and is not.
+Publishing the field would have put an empty string where a converted amount belongs, which a
+reader takes for zero.
+
+**Correction.** `PaymentController::present()` emits neither field, and the `amount` sort
+targets `payments.amount` — the figure that is actually written. The list's `meta` carries, in
+both languages, the reason there is no total: *"Each amount is in the currency it was paid in,
+so amounts here cannot be added together. The converted collections total is on the finance
+summary."* The converted figure the owner wants is computed by the analytics engine from the
+rates table, and the finance screen is where it already lives.
+
+**The schema is left alone.** Dropping four columns across four tables is a migration against
+a wider question — whether conversion should ever be denormalised onto the mirror — and that
+question belongs with the Business Intelligence Engine, not with a payments list.
+
+**Files.** `app/Http/Controllers/Api/V1/PaymentController.php`.
+
+**Regression test.** `tests/Feature/Finance/PaymentTest.php` —
+`no_converted_amount_is_published_because_nothing_writes_one` asserts the two keys are absent
+from the response *and* that no row has a non-null `amount_company`, so if something ever
+starts writing one the test fails and says to publish it.
+
+**Verification.** `php artisan test --filter=PaymentTest` — 14 pass, 61 assertions.
+
+---
+
+### UI-14 · In Arabic, the status chip ran into the record number on every record list
+
+| | |
+|---|---|
+| **Agent** | mobile-designer |
+| **Severity** | P3 |
+| **Status** | Fixed |
+
+**Evidence.** `mobile/test/shots/orders-ar-light.png`, rendered before the fix, reads
+`مؤكدS0200348` — the chip and the number with no space between them. The row's title is a
+`Row` of `Expanded(Text)` then `StatusChip` and nothing between. In English the number is
+short, so the `Expanded` leaves a gap by accident; in Arabic the text is laid out from the
+other edge and ends flush against the chip. Five lists shared the defect: orders, invoices,
+purchase orders, and the two added in this pass.
+
+**Impact.** Cosmetic, hence P3 — but it is the sort of defect that only ever appears in the
+default locale, which is why it survived a cycle.
+
+**Correction.** `const SizedBox(width: 10)` between the two, in all five.
+
+**Files.** `mobile/lib/ui/screens/list_screens.dart`,
+`mobile/lib/ui/screens/logistics_screens.dart`,
+`mobile/lib/ui/screens/purchase_orders_screen.dart`.
+
+**Verification.** Re-rendered and looked at: `orders-ar-light.png`, `payments-ar-light.png`,
+`payments-ar-dark.png`, `deliveries-ar-light.png`.
+
+---
+
+### UI-15 · A record table on a phone-width browser scrolls its money column off-screen
+
+| | |
+|---|---|
+| **Agent** | web-designer |
+| **Severity** | P3 |
+| **Status** | Open · deliberately, and app-wide |
+
+**Evidence.** The payments list photographed at a 414 px viewport shows number, partner and
+date; the amount is off the right edge and reached by scrolling the table sideways. Every
+record list on the web behaves this way.
+
+**Impact.** On a phone browser the figure the page exists to show is the one not visible.
+Low, because the phone application shows these same records as cards with the amount on the
+face of each — the web at 414 px is the fallback, not the intended reading.
+
+**Why it is open.** `DataTable` already carries `overflow-x: auto`, edge-shadow gradients and
+a comment recording that horizontal scroll was chosen over truncation. Converting the record
+lists to stacked cards below a breakpoint overturns an app-wide decision taken deliberately,
+and it would be wrong to overturn it inside a pass about payments and deliveries.
+
+**What would close it.** A single responsive treatment applied to `DataTable` itself —
+priority columns that survive the breakpoint and the rest folded into an expandable row — so
+every list changes together and none of them diverges.
 
 ---
 

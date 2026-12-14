@@ -146,6 +146,10 @@ class _PurchaseOrdersScreenState extends State<PurchaseOrdersScreen> {
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
+                // A gap the chip cannot be pushed into. Without it, a long record
+                // number ends flush against the status in Arabic, where the title is
+                // laid out from the other edge and the two run together.
+                const SizedBox(width: 10),
                 StatusChip(
                   strings.or('purchases.state.${order.state}', order.state),
                   tone: purchaseStateTone(order.state),

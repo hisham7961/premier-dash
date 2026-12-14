@@ -164,6 +164,170 @@ class ProductRow {
   );
 }
 
+/// A payment, as the list shows it.
+///
+/// There is deliberately no converted amount here. The mirror holds none for a payment, and
+/// a field that is always null would be shown as a zero sooner or later. Every figure on
+/// this row is in [currency], the currency the payment was actually made in.
+class PaymentRow {
+  const PaymentRow({
+    required this.id,
+    required this.name,
+    required this.paymentType,
+    required this.state,
+    required this.isInternalTransfer,
+    this.partner,
+    this.date,
+    this.amount,
+    this.currency,
+    this.isReconciled = false,
+  });
+
+  final int id;
+  final String name;
+
+  /// 'inbound' (received) or 'outbound' (paid out). Not a filter but a disclosure: the two
+  /// are permitted separately on the server.
+  final String paymentType;
+  final String state;
+  final bool isInternalTransfer;
+  final String? partner;
+  final String? date;
+  final String? amount;
+  final String? currency;
+  final bool isReconciled;
+
+  bool get isInbound => paymentType == 'inbound';
+
+  factory PaymentRow.from(Map<String, dynamic> map) => PaymentRow(
+    id: map['id'] as int,
+    name: '${map['number'] ?? map['id']}',
+    paymentType: '${map['payment_type'] ?? 'inbound'}',
+    state: '${map['state'] ?? 'unknown'}',
+    isInternalTransfer: map['is_internal_transfer'] == true,
+    partner: (map['partner'] as Map?)?['name'] as String?,
+    date: map['date'] as String?,
+    amount: map['amount']?.toString(),
+    currency: map['currency'] as String?,
+    isReconciled: map['is_reconciled'] == true,
+  );
+}
+
+/// A stock movement: a delivery out, a receipt in, or an internal transfer.
+///
+/// [scheduledAt] is when it was meant to happen and is the only date a pending movement
+/// has; [completedAt] is when it actually did and is null until then. Both are kept, because
+/// a screen that shows one of them and filters on the other is how last month's deliveries
+/// turn up in this month's list.
+class DeliveryRow {
+  const DeliveryRow({
+    required this.id,
+    required this.name,
+    required this.kind,
+    required this.state,
+    required this.isLate,
+    this.partner,
+    this.scheduledAt,
+    this.completedAt,
+    this.daysLate,
+    this.sourceDocument,
+  });
+
+  final int id;
+  final String name;
+
+  /// 'outgoing' | 'incoming' | 'internal'.
+  final String kind;
+  final String state;
+  final bool isLate;
+  final String? partner;
+  final String? scheduledAt;
+  final String? completedAt;
+  final int? daysLate;
+  final String? sourceDocument;
+
+  factory DeliveryRow.from(Map<String, dynamic> map) => DeliveryRow(
+    id: map['id'] as int,
+    name: '${map['number'] ?? map['id']}',
+    kind: '${map['kind'] ?? 'outgoing'}',
+    state: '${map['state'] ?? 'unknown'}',
+    isLate: map['is_late'] == true,
+    partner: (map['partner'] as Map?)?['name'] as String?,
+    scheduledAt: map['scheduled_at'] as String?,
+    completedAt: map['completed_at'] as String?,
+    daysLate: map['days_late'] as int?,
+    sourceDocument: map['source_document'] as String?,
+  );
+}
+
+/// One stock position: a product in a warehouse, optionally in a batch.
+class StockRow {
+  const StockRow({
+    required this.id,
+    required this.product,
+    required this.quantity,
+    this.sku,
+    this.warehouse,
+    this.lot,
+    this.reserved,
+    this.available,
+    this.value,
+    this.valueCurrency,
+    this.companyId,
+  });
+
+  final int id;
+  final String product;
+  final String quantity;
+  final String? sku;
+  final String? warehouse;
+  final String? lot;
+  final String? reserved;
+  final String? available;
+
+  /// Absent when the reader has no permission to see valuation. Null is "not shown to you",
+  /// not "worth nothing", and the screen must say so in words rather than print a zero.
+  final String? value;
+  final String? valueCurrency;
+  final int? companyId;
+
+  factory StockRow.from(Map<String, dynamic> map) {
+    final product = (map['product'] as Map?)?.cast<String, dynamic>() ?? const {};
+
+    return StockRow(
+      id: map['id'] as int,
+      product: '${product['name'] ?? ''}',
+      sku: product['sku'] as String?,
+      quantity: '${map['quantity'] ?? '0'}',
+      warehouse: map['warehouse'] as String?,
+      lot: map['lot'] as String?,
+      reserved: map['reserved']?.toString(),
+      available: map['available']?.toString(),
+      value: map['value']?.toString(),
+      valueCurrency: map['value_currency'] as String?,
+      companyId: map['company_id'] as int?,
+    );
+  }
+}
+
+/// A warehouse the stock filter may offer. Only ones that hold a position are returned, so
+/// the picker cannot offer a choice that is certain to come back empty.
+class WarehouseOption {
+  const WarehouseOption({required this.id, required this.name, this.code, this.companyId});
+
+  final int id;
+  final String name;
+  final String? code;
+  final int? companyId;
+
+  factory WarehouseOption.from(Map<String, dynamic> map) => WarehouseOption(
+    id: map['id'] as int,
+    name: '${map['name'] ?? ''}',
+    code: map['code'] as String?,
+    companyId: map['company_id'] as int?,
+  );
+}
+
 /// A page of rows plus the API's own pagination block. The totals shown under a list come
 /// from `meta`, never from counting what this page happens to hold.
 /// One customer in the directory: a commercial partner, not a contact row.

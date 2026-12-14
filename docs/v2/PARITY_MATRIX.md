@@ -31,7 +31,10 @@ Legend — Implemented: ●  Partial: ◐  Not started: ○  Web-only by design:
 | Customers list and customer profile | ● | ● | ● | rendered | photographed | |
 | Suppliers list and supplier profile | ● | ● | ● | rendered | photographed | |
 | Purchase orders list and detail | ● | ● | ● | rendered | photographed | |
-| Stock balance and lot lists | ● | ● | ◐ | rendered | photographed | Mobile shows low stock and expiring lots inside Inventory; the searchable balance and lot lists are web-only. |
+| **Stock balances, by warehouse** | ● | ● | ● | rendered | photographed | A warehouse picker on both, fed by `GET /inventory/warehouses`. The phone had no balances screen at all before this pass. |
+| Lot and expiry list | ● | ● | ◐ | rendered | photographed | Mobile shows expiring lots inside Inventory; the searchable lot list is web-only. Lots are not warehouse-scoped, so there is no picker on either client. |
+| **Payments list and payment detail** | ● | ● | ● | rendered | photographed | Internal transfers excluded by default, named on screen, switchable. The detail says what each payment settled, or why that cannot be shown. |
+| **Deliveries list and delivery detail** | ● | ● | ● | rendered | photographed | Kind filtered by permission; the date basis is named on both clients. |
 | Targets | ● | ● | ○ | rendered | — | Target-driven figures appear everywhere; the target screen is web-only. |
 | Global search | ● | ● | ● | rendered | photographed | |
 | Report exports: run, history, download | ● | ● | ● | rendered | photographed | Mobile streams to disk and shares natively. |

@@ -27,12 +27,21 @@ class PagedList<T> extends StatefulWidget {
     required this.itemBuilder,
     required this.emptyText,
     this.header,
+    this.metaHeader,
   });
 
   final Future<api.Page<T>> Function(int page) fetch;
   final Widget Function(BuildContext context, T item) itemBuilder;
   final String emptyText;
   final Widget? header;
+
+  /// Built from the API's own `meta` once a page has arrived.
+  ///
+  /// Some lists are not what their title says without a sentence: payments leave out the
+  /// business's transfers to itself, deliveries are filtered against one of two dates. The
+  /// server writes those sentences, in both languages, and this is where they go — rather
+  /// than a copy in the phone's own strings that can drift away from what the server did.
+  final Widget? Function(BuildContext context, Map<String, dynamic> meta)? metaHeader;
 
   @override
   State<PagedList<T>> createState() => PagedListState<T>();
@@ -45,6 +54,7 @@ class PagedListState<T> extends State<PagedList<T>> {
   int _page = 1;
   int _lastPage = 1;
   int _total = 0;
+  Map<String, dynamic> _meta = const {};
   LoadState _state = LoadState.idle;
   ApiException? _error;
 
@@ -87,6 +97,7 @@ class PagedListState<T> extends State<PagedList<T>> {
         _page = result.page;
         _lastPage = result.lastPage;
         _total = result.total;
+        _meta = result.meta;
         _state = _items.isEmpty ? LoadState.empty : LoadState.ready;
       });
     } on ApiException catch (cause) {
@@ -151,6 +162,7 @@ class PagedListState<T> extends State<PagedList<T>> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   if (widget.header != null) widget.header!,
+                  ?widget.metaHeader?.call(context, _meta),
                   if (_error != null && _error!.isOffline)
                     Padding(
                       padding: const EdgeInsets.only(bottom: 8),
@@ -255,6 +267,10 @@ class _OrdersScreenState extends State<OrdersScreen> {
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
+                // A gap the chip cannot be pushed into. Without it, a long record
+                // number ends flush against the status in Arabic, where the title is
+                // laid out from the other edge and the two run together.
+                const SizedBox(width: 10),
                 StatusChip(
                   strings.or('orders.states.${order.state}', order.state),
                   tone: orderStateTone(order.state),
@@ -360,6 +376,10 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
+                // A gap the chip cannot be pushed into. Without it, a long record
+                // number ends flush against the status in Arabic, where the title is
+                // laid out from the other edge and the two run together.
+                const SizedBox(width: 10),
                 StatusChip(
                   invoice.paymentState != null
                       ? strings.or(

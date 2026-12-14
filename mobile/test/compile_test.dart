@@ -15,7 +15,7 @@ void main() {
   test('every screen compiles and the root widget can be constructed', () {
     const app = PremierApp();
     expect(app, isA<PremierApp>());
-    expect(RecordKind.values, hasLength(3));
+    expect(RecordKind.values, hasLength(5));
     expect(ShellScreen, isNotNull);
   });
 }

@@ -39,6 +39,7 @@ import 'package:premier_dashboard/ui/screens/dashboard_screen.dart';
 import 'package:premier_dashboard/ui/screens/analytics_screens.dart';
 import 'package:premier_dashboard/ui/screens/exports_screen.dart';
 import 'package:premier_dashboard/ui/screens/list_screens.dart';
+import 'package:premier_dashboard/ui/screens/logistics_screens.dart';
 import 'package:premier_dashboard/ui/screens/login_screen.dart';
 import 'package:premier_dashboard/ui/screens/notifications_screen.dart';
 import 'package:premier_dashboard/ui/screens/purchase_orders_screen.dart';
@@ -84,6 +85,9 @@ String? _fixtureFor(String path) {
     '/products': 'products',
     '/inventory/balances': 'inventory-balances',
     '/inventory/lots': 'inventory-lots',
+    '/inventory/warehouses': 'inventory-warehouses',
+    '/payments': 'payments',
+    '/deliveries': 'deliveries',
     '/notifications': 'notifications',
     '/notifications/rules': 'notification-rules',
     '/exports': 'exports',
@@ -114,6 +118,8 @@ String? _fixtureFor(String path) {
     '/purchase-orders/': 'purchase-order',
     '/invoices/': 'invoice',
     '/products/': 'product',
+    '/payments/': 'payment',
+    '/deliveries/': 'delivery',
   }.entries) {
     if (path.startsWith(entry.key)) return entry.value;
   }
@@ -602,6 +608,63 @@ void main() {
         tester,
         'purchase',
         PurchaseOrderDetailScreen(auth: auth, id: row.id, title: row.name),
+        locale: theme.locale,
+        brightness: theme.brightness,
+      );
+    });
+
+    testWidgets('payments ($suffix)', (tester) async {
+      await shoot(
+        tester,
+        'payments',
+        PaymentsScreen(auth: auth),
+        locale: theme.locale,
+        brightness: theme.brightness,
+      );
+    });
+
+    testWidgets('deliveries ($suffix)', (tester) async {
+      await shoot(
+        tester,
+        'deliveries',
+        DeliveriesScreen(auth: auth),
+        locale: theme.locale,
+        brightness: theme.brightness,
+      );
+    });
+
+    testWidgets('stock ($suffix)', (tester) async {
+      await shoot(
+        tester,
+        'stock',
+        StockScreen(auth: auth),
+        locale: theme.locale,
+        brightness: theme.brightness,
+      );
+    });
+
+    testWidgets('payment detail ($suffix)', (tester) async {
+      final row = PaymentRow.from(
+        (_fixture('payments')['data'] as List<dynamic>).first as Map<String, dynamic>,
+      );
+      await shoot(
+        tester,
+        'payment',
+        RecordDetailScreen.payment(auth: auth, id: row.id, title: row.name),
+        locale: theme.locale,
+        brightness: theme.brightness,
+      );
+    });
+
+    testWidgets('delivery detail ($suffix)', (tester) async {
+      // From the recorded detail, not the first row of the list: the client answers every
+      // `/deliveries/{id}` with the one recording, so taking the title from the list would
+      // caption the picture with a different shipment's number.
+      final row = DeliveryRow.from(_fixture('delivery')['data'] as Map<String, dynamic>);
+      await shoot(
+        tester,
+        'delivery',
+        RecordDetailScreen.delivery(auth: auth, id: row.id, title: row.name),
         locale: theme.locale,
         brightness: theme.brightness,
       );

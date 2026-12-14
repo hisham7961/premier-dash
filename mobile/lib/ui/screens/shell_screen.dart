@@ -15,6 +15,7 @@ import 'dashboard_screen.dart';
 import 'explorer_screen.dart';
 import 'exports_screen.dart';
 import 'list_screens.dart';
+import 'logistics_screens.dart';
 import 'notifications_screen.dart';
 import 'purchase_orders_screen.dart';
 import 'search_screen.dart';
@@ -115,10 +116,28 @@ class _ShellScreenState extends State<ShellScreen> {
                     () => InvoicesScreen(auth: widget.auth),
                   ),
                   (
+                    Icons.account_balance_wallet_outlined,
+                    'nav.payments',
+                    'finance.view',
+                    () => PaymentsScreen(auth: widget.auth),
+                  ),
+                  (
                     Icons.inventory_2_outlined,
                     'nav.products',
                     'products.view',
                     () => ProductsScreen(auth: widget.auth),
+                  ),
+                  (
+                    Icons.warehouse_outlined,
+                    'nav.stock',
+                    'inventory.view',
+                    () => StockScreen(auth: widget.auth),
+                  ),
+                  (
+                    Icons.local_shipping_rounded,
+                    'nav.deliveries',
+                    'inventory.view',
+                    () => DeliveriesScreen(auth: widget.auth),
                   ),
                   (
                     Icons.summarize_outlined,
