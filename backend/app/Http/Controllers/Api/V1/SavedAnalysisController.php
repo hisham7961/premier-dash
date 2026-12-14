@@ -162,7 +162,7 @@ class SavedAnalysisController extends Controller
                     'rows' => $comparison['rows'],
                     'totals' => (object) $comparison['totals'],
                     'metrics' => $comparison['current']->metrics,
-                    'total_groups' => $comparison['current']->totalGroups,
+                    'total_groups' => $comparison['total_groups'],
                 ],
                 'meta' => [
                     ...$comparison['current']->meta,

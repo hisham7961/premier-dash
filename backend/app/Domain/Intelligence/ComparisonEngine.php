@@ -42,8 +42,15 @@ final class ComparisonEngine
             throw new InvalidAnalyticsQuery('compare', 'No comparison was asked for.');
         }
 
-        $current = $this->engine->run($query, $context);
-        $comparison = $this->engine->run($query, $context->withRange($comparisonRange));
+        // A ranking is paired over every group and ordered afterwards. Paging each period on
+        // its own and pairing what survives is the difference between "this customer grew by a
+        // hundredfold" and "this customer is new", and between "this one shrank by a fifth" and
+        // "this one stopped buying altogether".
+        $ranked = $query->dimensions !== [];
+        $whole = $ranked ? $query->overWholeSet() : $query;
+
+        $current = $this->engine->run($whole, $context);
+        $comparison = $this->engine->run($whole, $context->withRange($comparisonRange));
 
         $totals = [];
 
@@ -54,10 +61,19 @@ final class ComparisonEngine
             );
         }
 
+        $rows = $this->alignRows($current, $comparison, $totals);
+        $totalGroups = $ranked ? count($rows) : $current->totalGroups;
+
+        if ($ranked) {
+            $rows = $this->sortPairs($rows, $query);
+            $rows = array_slice($rows, $query->offset, $query->limit);
+        }
+
         return [
             'current' => $current,
             'comparison' => $comparison,
-            'rows' => $this->alignRows($current, $comparison, $totals),
+            'rows' => $rows,
+            'total_groups' => $totalGroups,
             'totals' => $totals,
             'meta' => [
                 'mode' => $mode,
@@ -104,6 +120,64 @@ final class ComparisonEngine
         }
 
         return $rows;
+    }
+
+    /**
+     * Order the paired rows, by a figure, by how that figure moved, or by name.
+     *
+     * The ordering happens here rather than in the engine because only a paired row knows what
+     * the movement was. Rows the comparison could not measure — a metric the mirror could not
+     * supply in one of the two periods — sort last whichever way the ranking runs, so that an
+     * unmeasured group never occupies the top of a list of the largest risers.
+     *
+     * @param  list<array<string, mixed>>  $rows
+     * @return list<array<string, mixed>>
+     */
+    private function sortPairs(array $rows, AnalyticsQuery $query): array
+    {
+        $change = $query->changeSort();
+        $sort = $change['metric'] ?? $query->sortMetric ?? ($query->resolvedMetrics()[0] ?? null);
+        $basis = $change['basis'] ?? 'current';
+        $first = $query->dimensions[0] ?? null;
+        $direction = $query->sortDirection === 'asc' ? 1 : -1;
+
+        if ($sort === 'label' || $sort === null) {
+            usort($rows, static fn (array $a, array $b): int => $direction * strcasecmp(
+                (string) ($a['labels'][$first] ?? ''),
+                (string) ($b['labels'][$first] ?? ''),
+            ));
+
+            return array_values($rows);
+        }
+
+        $of = function (array $row) use ($sort, $basis): ?BigDecimal {
+            $figure = $row['metrics'][$sort][$basis] ?? null;
+
+            if (! $figure instanceof Metric || ! $figure->isAvailable()) {
+                return null;
+            }
+
+            return $this->decimal($figure);
+        };
+
+        usort($rows, static function (array $a, array $b) use ($of, $direction, $first): int {
+            $left = $of($a);
+            $right = $of($b);
+
+            if ($left === null || $right === null) {
+                return $left === $right
+                    ? strcasecmp((string) ($a['labels'][$first] ?? ''), (string) ($b['labels'][$first] ?? ''))
+                    : ($left === null ? 1 : -1);
+            }
+
+            $order = $left->compareTo($right);
+
+            return $order === 0
+                ? strcasecmp((string) ($a['labels'][$first] ?? ''), (string) ($b['labels'][$first] ?? ''))
+                : $direction * $order;
+        });
+
+        return array_values($rows);
     }
 
     /**

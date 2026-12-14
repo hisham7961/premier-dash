@@ -40,6 +40,15 @@ final class QueryEngine
 
     public function run(AnalyticsQuery $query, MetricContext $context): QueryResult
     {
+        if ($query->changeSort() !== null) {
+            // One period cannot say how a figure moved. Refusing here rather than falling back
+            // to the figure itself keeps a ranking from claiming an order it was not given.
+            throw new InvalidAnalyticsQuery(
+                'sort',
+                "Ranking by '{$query->sortMetric}' needs a period to compare against.",
+            );
+        }
+
         $display = $query->resolvedMetrics();
         $computed = $query->computedMetrics();
 

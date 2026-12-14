@@ -179,12 +179,18 @@ final class AnalyticsQuery implements JsonSerializable
             : null;
 
         if ($sortMetric !== null && ! in_array($sortMetric, ['label', 'time'], true)) {
-            if (! isset($definitions[$sortMetric])) {
+            // A ranking may be by a figure or by how that figure moved: "change:revenue" is the
+            // largest rise or fall in the amount, "change_percent:revenue" the steepest. The
+            // metric named is still validated as a metric; only a comparison can answer it,
+            // which the engine that cannot compare refuses rather than quietly ignores.
+            $subject = self::changeSortOf($sortMetric)['metric'] ?? $sortMetric;
+
+            if (! isset($definitions[$subject])) {
                 throw new InvalidAnalyticsQuery('sort', "Cannot sort by '{$sortMetric}', which is not among the metrics requested.");
             }
 
-            if (! $definitions[$sortMetric]->sortable) {
-                throw new InvalidAnalyticsQuery('sort', "'{$sortMetric}' cannot be sorted on.");
+            if (! $definitions[$subject]->sortable) {
+                throw new InvalidAnalyticsQuery('sort', "'{$subject}' cannot be sorted on.");
             }
         }
 
@@ -402,5 +408,62 @@ final class AnalyticsQuery implements JsonSerializable
             'limit' => $this->limit,
             'offset' => $this->offset,
         ];
+    }
+
+    /**
+     * The movement this ranking is ordered by, if it is ordered by a movement at all.
+     *
+     * Returns the metric and whether the order is by amount or by proportion, or null when the
+     * sort is an ordinary one. Both forms are needed and neither stands in for the other: a
+     * customer who went from 1.000 to 100.000 rose by 99.000 and by 9,900%, and which of those
+     * ranks first depends entirely on the question being asked.
+     *
+     * @return array{metric: string, basis: string}|null
+     */
+    public function changeSort(): ?array
+    {
+        return $this->sortMetric === null ? null : self::changeSortOf($this->sortMetric);
+    }
+
+    /** @return array{metric: string, basis: string}|null */
+    private static function changeSortOf(string $sort): ?array
+    {
+        foreach (['change_percent:' => 'percent', 'change:' => 'absolute'] as $prefix => $basis) {
+            if (str_starts_with($sort, $prefix)) {
+                return ['metric' => substr($sort, strlen($prefix)), 'basis' => $basis];
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * The same question over every group, with no page taken out of it.
+     *
+     * A comparison has to pair the two periods across the whole filtered set before anything is
+     * ranked or cut: paging each period on its own and then pairing what is left reports a
+     * customer who is merely below this period\'s cut as one who stopped buying, and one below
+     * the earlier period\'s cut as new. The ceiling is the engine\'s own refusal threshold, so
+     * nothing is silently truncated that the engine would not already have refused.
+     *
+     * The sort comes back as the plain metric, because a movement cannot be ordered on until
+     * the two periods have been paired, and that happens in the comparison engine.
+     */
+    public function overWholeSet(): self
+    {
+        $change = $this->changeSort();
+
+        return new self(
+            metrics: $this->metrics,
+            dimensions: $this->dimensions,
+            grain: $this->grain,
+            filters: $this->filters,
+            taxPresentation: $this->taxPresentation,
+            sortMetric: $change === null ? $this->sortMetric : $change['metric'],
+            sortDirection: $this->sortDirection,
+            limit: self::MAX_GROUPS,
+            offset: 0,
+            withTotals: $this->withTotals,
+        );
     }
 }
