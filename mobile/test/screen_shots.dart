@@ -414,7 +414,7 @@ void main() {
         // Tall enough to reach the ranking panel and the calendar under the trend: the
         // screen is three questions deep now, and a picture cropped at the first viewport
         // is how a review passes a card it never saw.
-        size: const Size(390, 2460),
+        size: const Size(390, 2620),
       );
     });
 

@@ -169,6 +169,15 @@ read rather than re-sorted.
 * Arabic PDFs are rendered through a real headless browser, so Arabic shapes and joins
   correctly rather than arriving as disconnected glyphs. A server with no browser available
   says so (`MissingPdfBrowser`) instead of writing a broken file.
+* **Each cell in a PDF declares its own direction.** An Arabic page is laid out right to
+  left and a cell's text inherits that, so without it the bidirectional algorithm moves a
+  minus sign to the far end of a figure — `-30.16` printed as `30.16-`, which a reader takes
+  for a different number — and a Latin name's full stop to its front: `.Medora Trading Co`.
+  Both were seen in a rendered Arabic file. A figure is now marked left-to-right outright,
+  because a number has no strong character to infer a direction from; everything else is
+  isolated and reads its direction from its own first strong character, so an Arabic name
+  and a Latin one sit correctly in the same column. Pinned by extracting the text back out
+  of a rendered Arabic PDF (`AdHocExportTest`).
 * **Spreadsheet formula injection is neutralised** in `ReportWriter` — a cell beginning `=`,
   `+`, `-`, `@`, tab or carriage return is written as text, never as a formula, while a real
   number stays a number.
@@ -213,6 +222,7 @@ The same Centre on both, per section 41 — *do not build a reduced mobile compa
 | Saved setups: list, open, save, delete | ● | ● |
 | Standing deliveries: list, create, pause, delete | ● | ● |
 | Export csv / xlsx / pdf | ● | ● (streamed to disk, native share) |
+| Export an ad-hoc view as displayed | ● | ● (sheet, then native share) |
 | Deep link to a saved setup | `?report=…&saved=…` | navigation state |
 
 Both clients name a grouping from the **same eighteen-entry table** (`dimension.*` in the web

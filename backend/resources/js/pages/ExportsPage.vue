@@ -18,6 +18,7 @@ import UiInput from '../components/UiInput.vue';
 import DataTable from '../components/DataTable.vue';
 import StatusChip from '../components/StatusChip.vue';
 import { exportsApi } from '../api/endpoints.js';
+import { saveResponse, tokenOf } from '../lib/download.js';
 import { api } from '../api/client.js';
 import { useResource } from '../composables/useResource.js';
 import { useUiStore } from '../stores/ui.js';
@@ -82,24 +83,11 @@ async function generate() {
 
 /* Pull the file with the token, then hand the bytes to the browser. */
 async function download(row) {
-    const token = row.download_url?.split('/').pop();
+    const token = tokenOf(row.download_url);
     if (!token) return;
     downloading.value = row.id;
     try {
-        const response = await api.raw(`/exports/download/${token}`);
-        const blob = await response.blob();
-        const disposition = response.headers.get('content-disposition') ?? '';
-        const match = /filename\*?=(?:UTF-8'')?"?([^";]+)"?/i.exec(disposition);
-        const name = match ? decodeURIComponent(match[1]) : `${row.report}.${row.format}`;
-
-        const url = URL.createObjectURL(blob);
-        const anchor = document.createElement('a');
-        anchor.href = url;
-        anchor.download = name;
-        document.body.appendChild(anchor);
-        anchor.click();
-        anchor.remove();
-        URL.revokeObjectURL(url);
+        await saveResponse(await api.raw(`/exports/download/${token}`), `${row.report}.${row.format}`);
     } catch (cause) {
         ui.toast(cause.status === 410 ? t('exports.expired') : cause.message, 'danger');
         await load();

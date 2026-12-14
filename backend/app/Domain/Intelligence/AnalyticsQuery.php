@@ -438,6 +438,32 @@ final class AnalyticsQuery implements JsonSerializable
     }
 
     /**
+     * The same question, at another page of the same answer.
+     *
+     * The engine caps one question at MAX_LIMIT rows, so anything that has to walk every
+     * group — an export of a whole ranking, for one — walks it by offset rather than asking
+     * for a limit the engine would refuse. Nothing else about the question may change on the
+     * way: the metrics, the breakdown, the filters, the tax presentation and above all the
+     * order are carried over untouched, because a page of a differently-ordered answer is
+     * not the next page of this one.
+     */
+    public function page(int $limit, int $offset): self
+    {
+        return new self(
+            metrics: $this->metrics,
+            dimensions: $this->dimensions,
+            grain: $this->grain,
+            filters: $this->filters,
+            taxPresentation: $this->taxPresentation,
+            sortMetric: $this->sortMetric,
+            sortDirection: $this->sortDirection,
+            limit: max(1, min($limit, self::MAX_GROUPS)),
+            offset: max(0, $offset),
+            withTotals: $this->withTotals,
+        );
+    }
+
+    /**
      * The same question over every group, with no page taken out of it.
      *
      * A comparison has to pair the two periods across the whole filtered set before anything is

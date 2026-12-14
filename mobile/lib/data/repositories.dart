@@ -145,6 +145,45 @@ class IntelligenceRepository {
   Future<AnalysisResult> query(Map<String, dynamic> body) async =>
       AnalysisResult.from(await _api.post('/analytics/query', body: body));
 
+  /// The same question, answered into a file rather than a payload.
+  ///
+  /// Not a spreadsheet written here out of the rows in memory: that file would lose every
+  /// figure the engine withheld as unavailable, round money to whatever Dart thinks a dinar
+  /// is, and carry none of the period, currency, order or comparison window a file is read
+  /// out of context without. The server writes it, from the same question the list came
+  /// from, and answers with the record. [Downloads] streams the bytes.
+  ///
+  /// [scope] is `page` — the rows the reader is looking at — or `all`, every group behind
+  /// them. Returns the download path and the name to save it under.
+  Future<({String path, String filename, int? rows})> exportQuery(
+    Map<String, dynamic> body, {
+    required String format,
+    String scope = 'page',
+  }) async {
+    final answer = await _api.post(
+      '/analytics/query/export',
+      body: {...body, 'format': format, 'scope': scope},
+    );
+
+    final data = (answer['data'] as Map?)?.cast<String, dynamic>() ?? const {};
+    final url = '${data['download_url'] ?? ''}';
+    final token = url.isEmpty ? '' : url.split('/').last;
+
+    if (token.isEmpty) {
+      throw ApiException(
+        status: 0,
+        code: 'export_unfinished',
+        message: '${data['status'] ?? 'The file was not produced.'}',
+      );
+    }
+
+    return (
+      path: '/exports/download/$token',
+      filename: 'premier-view-${DateTime.now().toIso8601String().substring(0, 10)}.$format',
+      rows: data['row_count'] as int?,
+    );
+  }
+
   /// An answer to a question assembled in the Explorer, which the server validates before
   /// it runs.
   Future<AnalysisResult> explore(Map<String, dynamic> definition) async =>

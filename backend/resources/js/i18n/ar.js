@@ -664,6 +664,10 @@ export default {
         noChange: 'لا مقارنة',
         trail: 'موضعك',
         everything: 'الكل',
+        export: 'تصدير',
+        exporting: '…',
+        exportAll: 'كل الصفوف ({total})',
+        exportFailed: 'تعذر إنتاج الملف.',
     },
     heatmap: {
         byWeekday: 'النصيب حسب يوم الأسبوع',

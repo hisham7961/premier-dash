@@ -45,6 +45,12 @@ export const intelligence = {
     dimensions: () => api.get('/analytics/dimensions'),
     coverage: (params, signal) => api.get('/analytics/coverage', { params, signal }),
     query: (payload, signal) => api.post('/analytics/query', payload, { signal }),
+    /*
+     * The same question as a file. The body is the query body plus a format and a scope, so
+     * the file cannot be a different question from the one on the screen; the answer is an
+     * export record and the bytes come from /exports/download/{token}.
+     */
+    exportQuery: (payload) => api.post('/analytics/query/export', payload),
     forecast: (payload, signal) => api.post('/analytics/forecast', payload, { signal }),
 
     statistics: (params, signal) => api.get('/statistics', { params, signal }),

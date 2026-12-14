@@ -165,7 +165,8 @@ final class ReportWriter
             $cells = '';
 
             foreach (array_values($this->stringify($row)) as $index => $value) {
-                $cells .= '<td'.($cellClasses[$index] ?? '').'>'.e((string) $value).'</td>';
+                $class = $cellClasses[$index] ?? '';
+                $cells .= '<td'.$class.'>'.self::isolated((string) $value, $class).'</td>';
             }
 
             fwrite($handle, '<tr>'.$cells.'</tr>');
@@ -361,7 +362,7 @@ final class ReportWriter
         $headerCells = '';
 
         foreach (array_values($headers) as $index => $header) {
-            $headerCells .= '<th'.($classes[$index] ?? '').'>'.e($header).'</th>';
+            $headerCells .= '<th'.($classes[$index] ?? '').'><bdi>'.e($header).'</bdi></th>';
         }
 
         return <<<HTML
@@ -495,6 +496,35 @@ final class ReportWriter
      * @var array<string, ?string>
      */
     private static array $resolvedBrowser = [];
+
+    /**
+     * One cell's content, kept in its own direction.
+     *
+     * An Arabic report is laid out right to left, and the text in a cell inherits that. A
+     * Latin company name then has its full stop moved to the front — `.Medora Trading Co` —
+     * and, far worse, a negative figure has its minus sign moved to the end: `-30.16` is
+     * printed as `30.16-`, which a reader takes for a different number, or for a positive
+     * one with a typo. Neither is the application getting the figure wrong; both are the
+     * bidirectional algorithm doing exactly what it is specified to do to a neutral
+     * character in a paragraph it does not know the direction of.
+     *
+     * So each cell says what it is. A figure is marked left-to-right outright, because a
+     * number has no strong character to infer a direction from and the sign belongs on the
+     * left in both languages. Everything else is isolated with the direction read from its
+     * own first strong character, which keeps an Arabic name Arabic and a Latin one Latin
+     * in the same column. The cell is still aligned to the column's end by the table's own
+     * direction, so nothing moves on the page; only the characters inside stop being
+     * reordered across the boundary.
+     *
+     * Seen rather than reasoned about: the Arabic revenue-by-customer PDF printed `30.16-`
+     * and `.Medora Trading Co` before this, and `-30.16` and `Medora Trading Co.` after.
+     */
+    private static function isolated(string $value, string $class): string
+    {
+        return str_contains($class, 'num')
+            ? '<bdi dir="ltr">'.e($value).'</bdi>'
+            : '<bdi>'.e($value).'</bdi>';
+    }
 
     public static function safeCell(string $value): string
     {

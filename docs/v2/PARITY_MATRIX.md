@@ -22,7 +22,7 @@ Legend — Implemented: ●  Partial: ◐  Not started: ○  Web-only by design:
 | **Drilldown with a trail, and a row that opens its own record** | ● | ● | ● | rendered | photographed | Web: breadcrumb buttons, verified by driving a real browser. Mobile: chips. A breakdown whose rows have a page of their own says so instead of promising a drilldown. |
 | **Trading calendar: a square a day, quantile scale** | ● | ● | ● | rendered | photographed | Time runs left to right in both languages. A day with no trade is an outline, never a fill. |
 | **Busiest and quietest trading day, days with no trade, share by weekday** | ● | ● | ● | rendered | photographed | The weekday share is withheld below 28 days; only the proportion is printed, never a total. |
-| Export of an ad-hoc ranking as displayed | ○ | ○ | ○ | — | — | Section 16. The Export Engine takes a declared report identifier, not an ad-hoc analytics question. Open on all three clients. |
+| Export of an ad-hoc ranking as displayed | ● | ● | ● | `POST /analytics/query/export` | `AdHocExportTest`, `ranking_test.dart` | CSV, XLSX and Arabic PDF of the view on the screen — the same query body, re-run server-side, never a file assembled from the rows in memory. `scope=page` by default, `scope=all` for every group behind it. Web: three buttons under the list with the whole-set choice beside them. Phone: a sheet, then the handset's share sheet. Needs `reports.export`. |
 | Finance analytics | ● | ● | ● | rendered | photographed | |
 | Inventory analytics | ● | ● | ● | rendered | photographed | |
 | **Statistics Centre** | ● | ● | ● | rendered | photographed | 26 declared panels, 8 sections. |

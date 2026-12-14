@@ -10,6 +10,7 @@ use App\Domain\Support\Redactor;
 use App\Models\ReportExport;
 use App\Models\User;
 use Carbon\CarbonImmutable;
+use Closure;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Throwable;
@@ -32,10 +33,51 @@ final class ReportRunner
         private readonly AuditLogger $audit,
     ) {}
 
+    /** What an export of a view somebody built on screen is filed under. */
+    public const AD_HOC = 'analytics.view';
+
     /**
+     * A declared report from the catalogue.
+     *
      * @param  array<string, mixed>  $filters
      */
     public function run(User $user, string $key, string $format, array $filters, array $meta = []): ReportExport
+    {
+        return $this->record(
+            $user,
+            $key,
+            $format,
+            $filters,
+            $meta,
+            fn (string $locale): array => $this->data->build(
+                ReportCatalogue::get($key),
+                $filters,
+                $user,
+                $locale,
+            ),
+        );
+    }
+
+    /**
+     * A view the reader assembled themselves — a ranking, a breakdown, an exploration.
+     *
+     * Same row, same token, same audit entry, same expiry as a declared report. The only
+     * difference is where the columns came from, and an export that skipped the audit trail
+     * because nobody had named its shape in advance would be the one worth having.
+     *
+     * @param  array<string, mixed>  $filters
+     * @param  Closure(string): array{title: string, columns: list<string>, types: list<string>, headers: list<string>, rows: \Generator, notes: list<string>}  $build
+     */
+    public function runView(User $user, string $format, array $filters, array $meta, Closure $build): ReportExport
+    {
+        return $this->record($user, self::AD_HOC, $format, $filters, $meta, $build);
+    }
+
+    /**
+     * @param  array<string, mixed>  $filters
+     * @param  Closure(string): array{title: string, columns: list<string>, types: list<string>, headers: list<string>, rows: \Generator, notes: list<string>}  $build
+     */
+    private function record(User $user, string $key, string $format, array $filters, array $meta, Closure $build): ReportExport
     {
         $export = ReportExport::query()->create([
             'user_id' => $user->id,
@@ -48,12 +90,7 @@ final class ReportRunner
         ]);
 
         try {
-            $built = $this->data->build(
-                ReportCatalogue::get($key),
-                $filters,
-                $user,
-                (string) ($meta['locale'] ?? 'en'),
-            );
+            $built = $build((string) ($meta['locale'] ?? 'en'));
 
             // The sentences the report declares about itself travel with the file, so a
             // spreadsheet opened months later still says what it measured and on what basis.

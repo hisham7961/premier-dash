@@ -153,6 +153,13 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
             Route::match(['get', 'post'], 'query', [AnalyticsController::class, 'query'])
                 ->middleware('throttle:analytics')
                 ->name('query');
+            // The view on the screen as a file. Behind reports.export as well as
+            // dashboard.view: being allowed to look at a ranking and being allowed to carry
+            // it out of the building are two permissions, and the export history, the
+            // single-use token and the expiry are the same ones the declared reports use.
+            Route::post('query/export', [AnalyticsController::class, 'export'])
+                ->middleware(['permission:reports.export', 'throttle:exports'])
+                ->name('query.export');
             // Deterministic statistics over the same engine's answer: no second query, and
             // nothing a language model produced. Throttled with the rest, because a long
             // history and a backtest over four folds is real work.

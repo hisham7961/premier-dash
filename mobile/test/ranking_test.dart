@@ -59,6 +59,9 @@ class _EngineClient extends http.BaseClient {
   final List<Map<String, dynamic>> questions = [];
   final List<String> paths = [];
 
+  /// Every export the panel asked the server to write.
+  final List<Map<String, dynamic>> exports = [];
+
   /// Serves this instead of the ranking, for the days-too-many case.
   Map<String, dynamic>? daily;
 
@@ -68,6 +71,50 @@ class _EngineClient extends http.BaseClient {
     paths.add(path);
 
     Map<String, dynamic> body;
+
+    if (path == '/analytics/query/export') {
+      exports.add(jsonDecode((request as http.Request).body) as Map<String, dynamic>);
+
+      return http.StreamedResponse(
+        Stream.value(
+          utf8.encode(
+            jsonEncode({
+              'data': {
+                'id': 1,
+                'format': exports.last['format'],
+                'status': 'completed',
+                'row_count': 10,
+                'download_url': 'https://fixtures.test/api/v1/exports/download/tok-123',
+              },
+              'meta': {'scope': exports.last['scope']},
+            }),
+          ),
+        ),
+        201,
+        headers: {
+          'content-type': 'application/json',
+          contractHeader.toLowerCase(): '${Env.contract}',
+        },
+        request: request,
+      );
+    }
+
+    // The bytes themselves are the exports screen's business, and fetching them would need
+    // a documents directory and a share sheet this test has neither of. A refused download
+    // is a real case of its own: the panel has to say so rather than throw.
+    if (path.startsWith('/exports/download/')) {
+      return http.StreamedResponse(
+        Stream.value(
+          utf8.encode(jsonEncode({'error': 'expired', 'message': 'This download has expired.'})),
+        ),
+        410,
+        headers: {
+          'content-type': 'application/json',
+          contractHeader.toLowerCase(): '${Env.contract}',
+        },
+        request: request,
+      );
+    }
 
     if (path == '/analytics/query') {
       final asked = jsonDecode((request as http.Request).body) as Map<String, dynamic>;
@@ -157,7 +204,11 @@ void main() {
       await auth.bootstrap(biometricRequired: false);
     }
 
-    Future<void> open(WidgetTester tester, {String locale = 'en'}) async {
+    Future<void> open(
+      WidgetTester tester, {
+      String locale = 'en',
+      List<String> dimensions = const ['customer', 'brand', 'product'],
+    }) async {
       tester.view.physicalSize = const Size(900, 3000);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
@@ -177,7 +228,7 @@ void main() {
               child: RankingPanel(
                 auth: auth,
                 filters: filters,
-                dimensions: const ['customer', 'brand', 'product'],
+                dimensions: dimensions,
                 metrics: const ['revenue', 'order_count'],
                 storageKey: 'premier.test.ranking',
               ),
@@ -202,6 +253,94 @@ void main() {
       expect(asked['sort'], 'revenue');
       expect(asked['direction'], 'desc');
       expect(asked['limit'], 10);
+    });
+
+    testWidgets('offers the file in the formats the platform writes', (tester) async {
+      await start();
+      await open(tester);
+
+      await tester.tap(find.text('Export'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('CSV'), findsOneWidget);
+      expect(find.text('XLSX'), findsOneWidget);
+      expect(find.text('PDF'), findsOneWidget);
+
+      // Ten rows of sixty-three: the whole ranking is worth offering as well as the page.
+      expect(find.text('All 63 rows'), findsOneWidget);
+    });
+
+    testWidgets('asks for the file with the question that is on the screen', (tester) async {
+      await start();
+      await open(tester);
+
+      await tester.tap(find.text('Export'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('XLSX'));
+      await tester.pumpAndSettle();
+
+      expect(client.exports, hasLength(1));
+
+      final asked = client.exports.single;
+      final shown = client.questions.firstWhere((q) => q['dimensions'] != null);
+
+      expect(asked['format'], 'xlsx');
+      // The page in front of the reader unless they said otherwise.
+      expect(asked['scope'], 'page');
+      expect(asked['metrics'], shown['metrics']);
+      expect(asked['dimensions'], shown['dimensions']);
+      expect(asked['sort'], shown['sort']);
+      expect(asked['direction'], shown['direction']);
+      expect(asked['limit'], shown['limit']);
+      expect(asked['compare'], 'previous_period');
+    });
+
+    testWidgets('carries the drill into the file, so it is the list being looked at', (
+      tester,
+    ) async {
+      await start();
+      await open(tester, dimensions: const ['brand', 'product']);
+
+      await tester.tap(find.text('MDR'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Export'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('CSV'));
+      await tester.pumpAndSettle();
+
+      final asked = client.exports.single;
+
+      expect(asked['dimensions'], ['product']);
+      expect(asked['filters'], {
+        'brand': [1],
+      });
+    });
+
+    testWidgets('the whole ranking is taken only when it is asked for', (tester) async {
+      await start();
+      await open(tester);
+
+      await tester.tap(find.text('Export'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('All 63 rows'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('CSV'));
+      await tester.pumpAndSettle();
+
+      expect(client.exports.single['scope'], 'all');
+    });
+
+    testWidgets('a refused download says so rather than throwing', (tester) async {
+      await start();
+      await open(tester);
+
+      await tester.tap(find.text('Export'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('CSV'));
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('expired'), findsOneWidget);
     });
 
     testWidgets('sends identifiers and a window, never a query', (tester) async {
@@ -380,7 +519,11 @@ void main() {
       await auth.bootstrap(biometricRequired: false);
     }
 
-    Future<void> open(WidgetTester tester, {String locale = 'en'}) async {
+    Future<void> open(
+      WidgetTester tester, {
+      String locale = 'en',
+      List<String> dimensions = const ['customer', 'brand', 'product'],
+    }) async {
       tester.view.physicalSize = const Size(900, 3000);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);

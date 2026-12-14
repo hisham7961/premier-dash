@@ -16,6 +16,7 @@ library;
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/formats.dart';
@@ -116,6 +117,9 @@ class _RankingPanelState extends State<RankingPanel> {
   /// dropped instead of overwriting the one they are now looking at.
   int _asked = 0;
 
+  /// The format being written, while it is being written.
+  String? _taking;
+
   @override
   void initState() {
     super.initState();
@@ -178,6 +182,106 @@ class _RankingPanelState extends State<RankingPanel> {
 
   void _reload() {
     unawaited(_run());
+  }
+
+  /*
+   * Taking the list away.
+   *
+   * The same question, sent to the same engine, written into a file by the server — not a
+   * spreadsheet assembled here out of the rows in memory. That file would lose every figure
+   * the engine withheld as unavailable, round money to whatever Dart thinks a dinar is, and
+   * carry none of the period, currency, order or comparison window a file is read out of
+   * context without.
+   *
+   * Three formats and two scopes, offered in a sheet rather than as four more controls in a
+   * card that already holds four: a phone has the room for one of those, not both.
+   */
+  Future<void> _take() async {
+    final strings = Strings.of(context);
+    final result = _result;
+
+    if (result == null || result.rows.isEmpty) return;
+
+    final everything = ValueNotifier(false);
+    final more = result.totalGroups > result.rows.length;
+
+    final format = await showModalBottomSheet<String>(
+      context: context,
+      showDragHandle: true,
+      builder: (sheetContext) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsetsDirectional.only(start: 20, end: 20, bottom: 6),
+              child: Text(
+                strings('ranking.export'),
+                style: Theme.of(sheetContext).textTheme.titleMedium,
+              ),
+            ),
+            if (more)
+              ValueListenableBuilder<bool>(
+                valueListenable: everything,
+                builder: (_, all, _) => SwitchListTile.adaptive(
+                  value: all,
+                  onChanged: (value) => everything.value = value,
+                  title: Text(
+                    strings('ranking.exportAll', {
+                      'total': Formats(strings.isArabic ? 'ar' : 'en').count(result.totalGroups),
+                    }),
+                  ),
+                ),
+              ),
+            for (final format in const ['csv', 'xlsx', 'pdf'])
+              ListTile(
+                title: Text(format.toUpperCase()),
+                trailing: const Icon(Icons.file_download_outlined),
+                onTap: () => Navigator.of(sheetContext).pop(format),
+              ),
+            const SizedBox(height: 8),
+          ],
+        ),
+      ),
+    );
+
+    if (format == null || !mounted) return;
+
+    final scope = everything.value && more ? 'all' : 'page';
+    final messenger = ScaffoldMessenger.of(context);
+
+    setState(() => _taking = format);
+
+    try {
+      final file = await widget.auth.intelligence.exportQuery(
+        _question,
+        format: format,
+        scope: scope,
+      );
+
+      final saved = await widget.auth.downloads.fetch(file.path, filename: file.filename);
+
+      if (!mounted) return;
+
+      // iPadOS anchors the share sheet to a rectangle and throws without one.
+      final box = context.findRenderObject() as RenderBox?;
+
+      await SharePlus.instance.share(
+        ShareParams(
+          files: [XFile(saved.path)],
+          fileNameOverrides: [file.filename],
+          sharePositionOrigin: box == null ? null : box.localToGlobal(Offset.zero) & box.size,
+        ),
+      );
+    } on ApiException catch (cause) {
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(cause.message.isEmpty ? strings('ranking.exportFailed') : cause.message),
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _taking = null);
+    }
   }
 
   Map<String, dynamic> get _question {
@@ -521,6 +625,25 @@ class _RankingPanelState extends State<RankingPanel> {
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.subtle),
               ),
             ),
+            if (widget.auth.user?.can('reports.export') ?? false) ...[
+              const Divider(height: 20),
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: TextButton.icon(
+                  onPressed: _taking == null ? _take : null,
+                  icon: _taking == null
+                      ? const Icon(Icons.ios_share_rounded, size: 18)
+                      : const SizedBox(
+                          width: 16,
+                          height: 16,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        ),
+                  label: Text(
+                    _taking == null ? strings('ranking.export') : strings('ranking.exporting'),
+                  ),
+                ),
+              ),
+            ],
           ],
         ],
       ),

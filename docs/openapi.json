@@ -2274,6 +2274,56 @@
                 "x-rate-limit": "api, analytics"
             }
         },
+        "/api/v1/analytics/query/export": {
+            "post": {
+                "operationId": "analyticsQueryExport",
+                "summary": "The same question as /analytics/query, answered into a file instead of a payload. Section 16 asks that an export match the exact displayed view, and a ranking assembled in the browser has no entry in any report catalogue: the breakdown, the figures, the order and the page size were all chosen a moment ago. So the body is the query body — same metrics, same dimensions, same filters, same tax presentation, same sort, same comparison — plus a format and a scope. The question is re-run through the same registries and the same company scope rather than re-specified, so the file cannot disagree with the screen it came from, and with a comparison the two periods are paired across the whole filtered set before anything is ordered or paged. scope defaults to page, the rows the reader was looking at; scope=all walks every group behind them, by offset, up to the export row ceiling. Columns are the registries' own labels in the reader's language, each figure brings its earlier period, its change and its percentage change, and an unavailable figure writes its reason rather than a zero. The file carries the period, companies, currency, order, page, comparison window and filters in its own provenance block. Needs reports.export as well as dashboard.view: looking at a ranking and carrying it out of the building are two permissions. The answer is an export record; the bytes come down from /exports/download/{token}, once, before it expires.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [],
+                "responses": {
+                    "201": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "dashboard.view",
+                    "reports.export"
+                ],
+                "description": "Requires: dashboard.view, reports.export. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api, exports",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/v1/auth/devices": {
             "get": {
                 "operationId": "authDevicesIndex",

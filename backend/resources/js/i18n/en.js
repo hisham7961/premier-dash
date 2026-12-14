@@ -626,6 +626,10 @@ export default {
         noChange: 'No comparison',
         trail: 'Where you are',
         everything: 'Everything',
+        export: 'Export',
+        exporting: '…',
+        exportAll: 'All {total} rows',
+        exportFailed: 'The file could not be produced.',
     },
     heatmap: {
         byWeekday: 'Share by weekday',

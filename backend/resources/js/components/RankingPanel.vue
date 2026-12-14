@@ -23,9 +23,12 @@ import UiSelect from './UiSelect.vue';
 import ChangeBadge from './ChangeBadge.vue';
 import MoneyText from './MoneyText.vue';
 import StateBlock from './StateBlock.vue';
-import { intelligence } from '../api/endpoints.js';
+import { intelligence, exportsApi } from '../api/endpoints.js';
 import { useResource } from '../composables/useResource.js';
 import { useFilterStore } from '../stores/filters.js';
+import { useAuthStore } from '../stores/auth.js';
+import { useUiStore } from '../stores/ui.js';
+import { saveResponse, tokenOf } from '../lib/download.js';
 import { metricLabel, metricKind, decimalsFor, rowLabel } from '../lib/analysis.js';
 import { isAvailable, unavailableText } from '../lib/metric.js';
 import { formatNumber } from '../lib/format.js';
@@ -44,6 +47,8 @@ const props = defineProps({
 
 const { t, locale } = useI18n();
 const filters = useFilterStore();
+const authStore = useAuthStore();
+const ui = useUiStore();
 
 /** Which record page a drilled row can be opened on, where there is one. */
 const RECORDS = { product: '/products', customer: '/customers', company: null };
@@ -308,6 +313,51 @@ const currencyNote = computed(() => {
     });
 });
 
+/*
+ * Taking the list away.
+ *
+ * The same question, sent to the same engine, written into a file — not a copy of the rows
+ * this component is holding. A client-side CSV of what is in memory would lose the figures
+ * the engine withheld as unavailable, round money to whatever JavaScript thinks a dinar is,
+ * and carry none of the period, currency, order or comparison window a file is read out of
+ * context without. So the server writes it.
+ *
+ * Three formats and two scopes: the page in front of the reader, or every group behind it,
+ * which is only offered when there is more than the page.
+ */
+const FORMATS = ['csv', 'xlsx', 'pdf'];
+
+const exporting = ref(null);
+const everything = ref(false);
+
+/** Hiding a control the server would refuse anyway. The server refuses it regardless. */
+const mayExport = computed(() => authStore.can('reports.export'));
+
+const hasMore = computed(() => total.value > rows.value.length);
+
+async function take(format) {
+    if (exporting.value) return;
+    exporting.value = format;
+
+    try {
+        const answer = await intelligence.exportQuery({
+            ...question.value,
+            format,
+            scope: everything.value && hasMore.value ? 'all' : 'page',
+        });
+
+        const token = tokenOf(answer?.data?.download_url);
+
+        if (!token) throw new Error(t('ranking.exportFailed'));
+
+        await saveResponse(await exportsApi.download(token), `${dimension.value}-${metric.value}.${format}`);
+    } catch (cause) {
+        ui.toast(cause.message ?? t('ranking.exportFailed'), 'danger');
+    } finally {
+        exporting.value = null;
+    }
+}
+
 function run() {
     ask(question.value);
 }
@@ -433,6 +483,25 @@ onMounted(() => {
             <p v-else-if="opensRecord" class="t-body-sm rank__hint">
                 {{ t('ranking.openHint') }}
             </p>
+
+            <div v-if="mayExport && rows.length" class="rank__take">
+                <span class="t-label rank__takeLabel">{{ t('ranking.export') }}</span>
+                <button
+                    v-for="format in FORMATS"
+                    :key="format"
+                    type="button"
+                    class="rank__format"
+                    :disabled="Boolean(exporting)"
+                    :aria-busy="exporting === format"
+                    @click="take(format)"
+                >
+                    {{ exporting === format ? t('ranking.exporting') : format.toUpperCase() }}
+                </button>
+                <label v-if="hasMore" class="t-body-sm rank__scope">
+                    <input v-model="everything" type="checkbox" />
+                    <span>{{ t('ranking.exportAll', { total: formatNumber(total, { locale }) }) }}</span>
+                </label>
+            </div>
         </template>
     </UiCard>
 </template>
@@ -619,6 +688,51 @@ onMounted(() => {
         min-width: 0;
     }
 }
+.rank__take {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+}
+
+.rank__takeLabel {
+    color: var(--text-muted);
+}
+
+.rank__format {
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    font-size: 0.78rem;
+    letter-spacing: 0.02em;
+    padding: 3px 9px;
+    cursor: pointer;
+}
+
+.rank__format:hover:not(:disabled) {
+    border-color: var(--brand-500);
+    color: var(--brand-600);
+}
+
+.rank__format:disabled {
+    opacity: 0.55;
+    cursor: progress;
+}
+
+.rank__scope {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--text-muted);
+    margin-inline-start: 6px;
+    cursor: pointer;
+}
+
 .rank__summary,
 .rank__hint {
     margin: 10px 0 0;
