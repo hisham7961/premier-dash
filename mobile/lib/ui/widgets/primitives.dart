@@ -1,6 +1,8 @@
 /// The small pieces every screen is built from.
 library;
 
+import 'dart:math' as math;
+
 import 'package:intl/intl.dart' show Bidi;
 import 'package:material_ui/material_ui.dart';
 
@@ -64,15 +66,37 @@ class MoneyText extends StatelessWidget {
         ? _format.compact(decimal)
         : _format.format(decimal, decimals: decimals, signed: signed);
 
-    final body = Text(
-      currency == null ? text : '$currency $text',
-      style: (style ?? Theme.of(context).textTheme.bodyLarge)?.copyWith(
-        fontFeatures: const [FontFeature.tabularFigures()],
-      ),
-      textDirection: TextDirection.ltr,
+    final figure = (style ?? Theme.of(context).textTheme.bodyLarge)?.copyWith(
+      fontFeatures: const [FontFeature.tabularFigures()],
     );
 
+    final body = currency == null
+        ? Text(text, style: figure, textDirection: TextDirection.ltr)
+        : Text.rich(
+            TextSpan(
+              children: [
+                // The code says which money this is; the amount is the thing being read.
+                // Set at the same weight and colour it competes with the digits, which at
+                // headline size turns "KWD" into the first word of the figure.
+                TextSpan(text: '$currency ', style: _code(context, figure)),
+                TextSpan(text: text),
+              ],
+            ),
+            style: figure,
+            textDirection: TextDirection.ltr,
+          );
+
     return Directionality(textDirection: TextDirection.ltr, child: body);
+  }
+
+  /// The currency code, quieter than the amount but never too small to read.
+  TextStyle? _code(BuildContext context, TextStyle? figure) {
+    final size = figure?.fontSize;
+    return figure?.copyWith(
+      color: PremierColors.of(context).muted,
+      fontWeight: FontWeight.w600,
+      fontSize: size == null ? null : math.max(11.5, size * 0.6),
+    );
   }
 }
 
@@ -80,10 +104,23 @@ class MoneyText extends StatelessWidget {
 /// other. The arrow is not decoration — it is the direction the backend reported, so a
 /// reader who cannot tell the colours apart still gets the message.
 class ChangeBadge extends StatelessWidget {
-  const ChangeBadge(this.percent, {super.key, this.compact = false});
+  const ChangeBadge(
+    this.percent, {
+    super.key,
+    this.compact = false,
+    this.direction,
+    this.inverted = false,
+  });
 
   final Metric percent;
   final bool compact;
+
+  /// 'up' | 'down' | 'flat', where the payload carries it beside the percentage rather
+  /// than inside the metric's own meta — the comparison engine's shape.
+  final String? direction;
+
+  /// For a figure where a rise is bad news: discounts given, overdue receivables.
+  final bool inverted;
 
   @override
   Widget build(BuildContext context) {
@@ -98,39 +135,44 @@ class ChangeBadge extends StatelessWidget {
     }
 
     final decimal = percent.decimal!;
-    final direction = percent.direction ?? (decimal.negative ? 'down' : 'up');
-    final tone = switch (direction) {
-      'up' => Tone.positive,
-      'down' => Tone.negative,
-      _ => colors.muted,
+    final moved = direction ?? percent.direction ?? (decimal.negative ? 'down' : 'up');
+    final good = switch (moved) {
+      'up' => !inverted,
+      'down' => inverted,
+      _ => null,
     };
-    final glyph = switch (direction) {
+    final tone = switch (good) {
+      true => Tone.positive,
+      false => Tone.negative,
+      null => colors.muted,
+    };
+    final glyph = switch (moved) {
       'up' => '▲',
       'down' => '▼',
       _ => '•',
     };
 
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        MoneyText(
-          decimal,
-          decimals: 2,
-          signed: true,
-          style: Theme.of(context).textTheme.bodySmall
-              ?.copyWith(color: tone, fontWeight: FontWeight.w700, fontSize: compact ? 11.5 : 12.5),
-        ),
-        Text(
-          '%',
-          style: Theme.of(context).textTheme.bodySmall
-              ?.copyWith(color: tone, fontWeight: FontWeight.w700),
-        ),
-        const SizedBox(width: 3),
-        Text(
-          glyph,
-          style: TextStyle(color: tone, fontSize: compact ? 9 : 10),
-        ),
-      ],
+    // One run, laid out left to right, in Arabic as in English. Built as a row of separate
+    // children the arrow, the sign, the digits and the per-cent sign are four neighbours
+    // the bidirectional algorithm is free to rearrange, and in Arabic it does: "▼ −19.07%"
+    // comes out as "▼ %−19.07", which reads as a different number.
+    return Text.rich(
+      TextSpan(
+        children: [
+          TextSpan(
+            text: '$glyph ',
+            style: TextStyle(color: tone, fontSize: compact ? 9 : 10),
+          ),
+          TextSpan(text: '${const MoneyFormat().format(decimal, decimals: 2, signed: true)}%'),
+        ],
+      ),
+      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+        color: tone,
+        fontWeight: FontWeight.w700,
+        fontSize: compact ? 11.5 : 12.5,
+        fontFeatures: const [FontFeature.tabularFigures()],
+      ),
+      textDirection: TextDirection.ltr,
     );
   }
 }

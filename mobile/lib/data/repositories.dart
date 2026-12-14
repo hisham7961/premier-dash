@@ -288,8 +288,12 @@ class RecordsRepository {
   Future<Page<ProductRow>> products(Map<String, dynamic> query) async =>
       Page.from(await _api.get('/products', query: query), ProductRow.from);
 
-  Future<Map<String, dynamic>> product(int id) async =>
-      (await _api.get('/products/$id'))['data'] as Map<String, dynamic>? ?? const {};
+  /// One product, with how it has sold over [query]'s period where the reader may see it.
+  ///
+  /// The period is the global filter's, so the figures here answer the same question the
+  /// dashboard was asked; the server decides what a reader may see and prunes the block.
+  Future<Map<String, dynamic>> product(int id, [Map<String, dynamic>? query]) async =>
+      (await _api.get('/products/$id', query: query))['data'] as Map<String, dynamic>? ?? const {};
 
   /// One term, every kind of record this reader may open.
   ///

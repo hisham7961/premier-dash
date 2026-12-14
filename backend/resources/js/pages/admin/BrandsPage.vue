@@ -230,7 +230,7 @@ onMounted(load);
     cursor: pointer;
     padding: 4px;
 }
-.link--danger { color: var(--danger); }
+.link--danger { color: var(--danger-text); }
 .muted { margin: 0; color: var(--text-subtle); }
-.error { color: var(--danger); margin: 0; }
+.error { color: var(--danger-text); margin: 0; }
 </style>

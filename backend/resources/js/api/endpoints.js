@@ -123,7 +123,7 @@ export const records = {
     deliveries: (params, signal) => api.get('/deliveries', { params, signal }),
     delivery: (id) => api.get(`/deliveries/${id}`),
     products: (params, signal) => api.get('/products', { params, signal }),
-    product: (id) => api.get(`/products/${id}`),
+    product: (id, params, signal) => api.get(`/products/${id}`, { params, signal }),
     balances: (params, signal) => api.get('/inventory/balances', { params, signal }),
     // Only warehouses that actually hold a stock position, so the picker cannot offer a
     // filter that is guaranteed to return nothing.

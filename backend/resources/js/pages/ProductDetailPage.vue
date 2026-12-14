@@ -1,30 +1,224 @@
 <script setup>
-import { computed, onMounted } from 'vue';
+/*
+ * One product.
+ *
+ * The page opens on how it has sold, not on what its SKU is: an owner who navigates to a
+ * product already knows which product it is. The catalogue card is kept, at the foot,
+ * because the unit and the list price are worth a glance and nowhere else carries them.
+ *
+ * The composition answers one question — is this product earning? — so revenue is set
+ * large and alone, the three figures that qualify it sit beside it, and the margin figures
+ * follow in a strip. Returns are a sentence, not three tiles of zeros: a product with no
+ * returns should say so in six words and take six words of space.
+ *
+ * Every figure comes from the Business Intelligence engine with one filter — this product —
+ * so the revenue here and the same question in the Data Explorer are the same number. The
+ * labels come with the figures, from the metric registry, so adding a metric to the page is
+ * a server change and this file does not hold a second catalogue.
+ */
+import { computed, onMounted, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import PageBody from '../components/PageBody.vue';
 import PageHeader from '../components/PageHeader.vue';
+import DateFilterSheet from '../components/DateFilterSheet.vue';
 import UiCard from '../components/UiCard.vue';
 import MoneyText from '../components/MoneyText.vue';
+import ChangeBadge from '../components/ChangeBadge.vue';
+import BarList from '../components/BarList.vue';
+import TrendChart from '../components/TrendChart.vue';
 import StateBlock from '../components/StateBlock.vue';
 import StatusChip from '../components/StatusChip.vue';
 import { records } from '../api/endpoints.js';
 import { useResource } from '../composables/useResource.js';
+import { useFilterStore } from '../stores/filters.js';
 import { useI18n } from '../i18n/index.js';
-import { formatNumber, formatDate } from '../lib/format.js';
+import { formatBucket, formatList, formatNumber, formatDate } from '../lib/format.js';
+import { formatPercent } from '../lib/money.js';
+import { isAvailable } from '../lib/metric.js';
 
 const route = useRoute();
+const filters = useFilterStore();
 const { t, locale } = useI18n();
 
-const { data, state, load, blocked } = useResource(() => records.product(route.params.id));
+const filterOpen = ref(false);
+
+const { data, state, load, blocked } = useResource((signal) =>
+    records.product(route.params.id, filters.query, signal),
+);
+
 const product = computed(() => data.value?.data ?? null);
+const performance = computed(() => product.value?.performance ?? null);
+const available = computed(() => performance.value?.state === 'ok');
+const period = computed(() => performance.value?.period ?? {});
+const currency = computed(() => data.value?.meta?.currency ?? product.value?.currency ?? null);
 
 /*
- * The detail endpoint returns a single on-hand figure, not a breakdown — the per-location
- * rows live on /inventory/balances, which this page links to rather than duplicating.
+ * The detail endpoint returns a single on-hand figure as well as the warehouse split; the
+ * per-location rows live on /stock, which this page links to rather than duplicating.
  */
 const onHand = computed(() => product.value?.quantity_on_hand ?? null);
 
+/** Each metric's own definition, by id, as the registry wrote it. */
+const defs = computed(() =>
+    Object.fromEntries((performance.value?.definitions ?? []).map((d) => [d.id, d])),
+);
+
+function label(id) {
+    const def = defs.value[id];
+    if (!def) return id;
+    return locale.value === 'ar' ? def.label_ar : def.label;
+}
+
+/*
+ * A percentage change is only shown where the two periods are the same length. Thirty days
+ * set against twelve days of the month before produces a number that means nothing, and the
+ * page says as much rather than leaving a silent gap.
+ */
+const comparable = computed(() => performance.value?.comparison?.comparable_length === true);
+
+function change(id) {
+    if (!comparable.value) return null;
+    const row = performance.value?.change?.[id];
+    if (!row || !isAvailable(row.percent)) return null;
+    return { percent: row.percent, direction: row.direction ?? null, inverted: defs.value[id]?.higher_is_better === false };
+}
+
+/** The reading of a metric as a line of text, with its unit where it has one. */
+function reading(id) {
+    const metric = period.value?.[id];
+    if (!isAvailable(metric)) return null;
+
+    const def = defs.value[id];
+    const type = def?.value_type;
+
+    if (type === 'percent' || type === 'ratio') {
+        return { text: formatPercent(metric.value, { locale: locale.value }), unit: null };
+    }
+
+    const units = metric.meta?.units ?? [];
+
+    return {
+        text: formatNumber(metric.value, { locale: locale.value, decimals: 0 }),
+        // Odoo records a unit of measure per line. Where a product has been sold in more
+        // than one, §9 forbids presenting the sum as a meaningful piece count, so the units
+        // are named instead of a single one being assumed.
+        unit: units.length === 1 ? units[0] : null,
+        mixedUnits: units.length > 1 ? units.join('، ') : null,
+    };
+}
+
+/** The three figures that qualify the headline: how much moved, how often, to how many. */
+const QUALIFIERS = ['qty_delivered', 'order_count', 'customer_count'];
+const qualifiers = computed(() =>
+    QUALIFIERS.filter((id) => defs.value[id]).map((id) => ({
+        id,
+        label: label(id),
+        reading: reading(id),
+        change: change(id),
+    })),
+);
+
+/** What is left of the revenue once cost and discount are taken off it. */
+const EARNS = ['gross_profit', 'margin_percent', 'average_selling_price', 'discount_amount'];
+const earns = computed(() =>
+    EARNS.filter((id) => defs.value[id] && isAvailable(period.value?.[id])).map((id) => ({
+        id,
+        label: label(id),
+        money: defs.value[id].value_type === 'money',
+        metric: period.value[id],
+        reading: reading(id),
+        change: change(id),
+    })),
+);
+
+/*
+ * Gross profit is earned on the order lines that carry a cost recorded at the time of sale.
+ * Where some lines do not, the figure covers less than the whole period and says so: a
+ * margin quoted over an unknown share of trade is worse than no margin at all.
+ */
+const costCoverage = computed(() => {
+    const meta = period.value?.gross_profit?.meta;
+    if (!meta || meta.lines_with_cost === undefined) return null;
+    const withCost = Number(meta.lines_with_cost ?? 0);
+    const without = Number(meta.lines_without_cost ?? 0);
+    if (without === 0) return t('products.costAll');
+    return t('products.costSome', {
+        with: formatNumber(withCost, { locale: locale.value, decimals: 0 }),
+        total: formatNumber(withCost + without, { locale: locale.value, decimals: 0 }),
+    });
+});
+
+/** Returns as one sentence, because for most products the sentence is "none". */
+const returns = computed(() => {
+    const qty = period.value?.returned_qty;
+    const value = period.value?.returned_value;
+    const rate = period.value?.return_rate;
+    if (!isAvailable(qty) && !isAvailable(value)) return null;
+
+    if (Number(qty?.value ?? 0) === 0 && Number(value?.value ?? 0) === 0) {
+        return t('products.noReturns');
+    }
+
+    return t('products.returnedLine', {
+        qty: formatNumber(qty?.value, { locale: locale.value, decimals: 0 }),
+        value: `${formatNumber(value?.value, { locale: locale.value })} ${value?.currency ?? currency.value ?? ''}`.trim(),
+        rate: isAvailable(rate) ? formatPercent(rate.value, { locale: locale.value }) : '—',
+    });
+});
+
+/** Revenue by bucket, in the shape TrendChart reads. */
+const trend = computed(() =>
+    (performance.value?.trend?.points ?? [])
+        .filter((point) => isAvailable(point.revenue))
+        .map((point) => ({ bucket: point.bucket, value: point.revenue.value, count: point.qty_delivered?.value })),
+);
+
+const partialBuckets = computed(() => performance.value?.trend?.partial_buckets ?? []);
+
+/** The chart dashes its tail only when the tail itself is the short bucket. */
+const partialFrom = computed(() => {
+    const last = trend.value.length - 1;
+    return partialBuckets.value.includes(last) ? last : null;
+});
+
+const shortBucketNote = computed(() => {
+    if (!partialBuckets.value.length || !trend.value.length) return null;
+    const grain = performance.value?.trend?.grain ?? null;
+    const names = partialBuckets.value
+        .map((index) => trend.value[index]?.bucket)
+        .filter(Boolean)
+        .map((bucket) => formatBucket(bucket, grain, locale.value, { long: true }));
+    return names.length
+        ? t('products.shortBuckets', { buckets: formatList(names, locale.value) })
+        : null;
+});
+
+const buyers = computed(() =>
+    (performance.value?.customers?.rows ?? []).map((row) => ({
+        label: row.labels?.customer ?? '—',
+        value: row.metrics?.revenue?.value ?? null,
+        count: row.metrics?.qty_delivered?.value ?? null,
+        id: row.keys?.customer ?? null,
+    })),
+);
+
+const warehouses = computed(() => performance.value?.warehouses ?? null);
+
+const comparisonDates = computed(() => {
+    const range = performance.value?.comparison?.range;
+    if (!range?.start || !range?.end) return null;
+    return `${formatDate(range.start, locale.value)} – ${formatDate(range.end, locale.value)}`;
+});
+
+const modeLabel = computed(() => {
+    const written = performance.value?.comparison?.mode_label;
+    if (!written) return null;
+    return written[locale.value] ?? written.en;
+});
+
 onMounted(load);
+watch(() => filters.query, () => load(), { deep: true });
+watch(() => route.params.id, () => load());
 </script>
 
 <template>
@@ -33,38 +227,293 @@ onMounted(load);
         <StateBlock v-else-if="!product" state="loading" :rows="5" />
 
         <template v-else>
-            <PageHeader :title="product.name" :subtitle="product.sku">
+            <PageHeader :title="product.name" :subtitle="product.sku" show-range @open-filters="filterOpen = true">
                 <template #actions>
                     <StatusChip v-if="product.brand" tone="brand" :label="product.brand.name" />
-                    <StatusChip :tone="product.active ? 'positive' : 'neutral'" :label="product.active ? t('products.active') : t('products.inactive')" />
+                    <StatusChip
+                        :tone="product.active ? 'positive' : 'neutral'"
+                        :label="product.active ? t('products.active') : t('products.inactive')"
+                    />
                 </template>
             </PageHeader>
 
-            <UiCard>
+            <template v-if="available">
+                <!-- The answer to the page's question, set alone, with the three facts that
+                     qualify it beside it. -->
+                <section class="lede">
+                    <div class="lede__main">
+                        <p class="t-label lede__caption">{{ label('revenue') }}</p>
+                        <p class="lede__figure"><MoneyText :metric="period.revenue" :decimals="3" /></p>
+                        <p v-if="change('revenue')" class="lede__change">
+                            <ChangeBadge
+                                :percent="change('revenue').percent"
+                                :direction="change('revenue').direction"
+                                :inverted="change('revenue').inverted"
+                            />
+                            <span class="lede__against">
+                                {{ t('products.against', { period: modeLabel }) }}
+                                <bdi v-if="comparisonDates" class="lede__dates">{{ comparisonDates }}</bdi>
+                            </span>
+                        </p>
+                        <p v-else-if="!comparable" class="lede__change lede__change--muted">
+                            {{ t('products.notComparable') }}
+                        </p>
+                    </div>
+
+                    <dl class="lede__facts">
+                        <div v-for="fact in qualifiers" :key="fact.id" class="fact">
+                            <dt class="fact__label">{{ fact.label }}</dt>
+                            <dd class="fact__value">
+                                <span class="num">{{ fact.reading?.text ?? '—' }}</span>
+                                <span v-if="fact.reading?.unit" class="fact__unit">{{ fact.reading.unit }}</span>
+                                <ChangeBadge
+                                    v-if="fact.change"
+                                    :percent="fact.change.percent"
+                                    :direction="fact.change.direction"
+                                    :inverted="fact.change.inverted"
+                                />
+                            </dd>
+                            <dd v-if="fact.reading?.mixedUnits" class="fact__note">
+                                {{ t('products.mixedUnits', { units: fact.reading.mixedUnits }) }}
+                            </dd>
+                        </div>
+                    </dl>
+                </section>
+
+                <!-- What is left of it. One bounded region, hairline-separated: these four
+                     figures answer one question between them. -->
+                <section v-if="earns.length" class="strip">
+                    <h2 class="t-h3 strip__heading">{{ t('products.earns') }}</h2>
+                    <div class="strip__row">
+                        <div v-for="item in earns" :key="item.id" class="strip__cell">
+                            <p class="strip__label">{{ item.label }}</p>
+                            <p class="strip__value">
+                                <MoneyText v-if="item.money" :metric="item.metric" :decimals="3" />
+                                <span v-else class="num">{{ item.reading?.text ?? '—' }}</span>
+                            </p>
+                            <ChangeBadge
+                                v-if="item.change"
+                                :percent="item.change.percent"
+                                :direction="item.change.direction"
+                                :inverted="item.change.inverted"
+                            />
+                        </div>
+                    </div>
+                    <p v-if="costCoverage" class="strip__note">{{ costCoverage }}</p>
+                    <p v-if="returns" class="strip__note">{{ returns }}</p>
+                </section>
+            </template>
+
+            <StateBlock
+                v-else-if="performance?.reason === 'not_permitted'"
+                state="forbidden"
+                :title="t('products.performanceForbidden')"
+            />
+
+            <UiCard v-if="available && trend.length" :title="t('products.trend')" :subtitle="currency">
+                <TrendChart
+                    :points="trend"
+                    :currency="currency"
+                    :decimals="3"
+                    :partial-from="partialFrom"
+                    :label="label('revenue')"
+                />
+                <template v-if="shortBucketNote" #footer>
+                    <p class="note">{{ shortBucketNote }}</p>
+                </template>
+            </UiCard>
+
+            <UiCard
+                v-if="available && performance.customers?.available"
+                :title="t('products.buyers')"
+                :subtitle="`${t('products.ofCustomers', { count: formatNumber(performance.customers.total, { locale, decimals: 0 }) })} · ${currency}`"
+            >
+                <BarList
+                    :rows="buyers"
+                    :currency="currency"
+                    :decimals="3"
+                    count-key="count"
+                    count-label="products.unitsSold"
+                    :empty-text="t('products.noBuyers')"
+                />
+            </UiCard>
+
+            <UiCard v-if="warehouses?.available && warehouses.rows.length" :title="t('products.byWarehouse')">
+                <table class="stock">
+                    <thead>
+                        <tr>
+                            <th scope="col">{{ t('stock.warehouse') }}</th>
+                            <th scope="col" class="stock__figure">{{ t('stock.available') }}</th>
+                            <th scope="col" class="stock__figure">{{ t('products.onHand') }}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr v-for="row in warehouses.rows" :key="row.keys.warehouse">
+                            <th scope="row"><bdi>{{ row.labels.warehouse ?? '—' }}</bdi></th>
+                            <td class="stock__figure num stock__muted">
+                                {{ formatNumber(row.metrics.available_quantity?.value ?? 0, { locale, decimals: 0 }) }}
+                            </td>
+                            <td class="stock__figure num">
+                                {{ formatNumber(row.metrics.stock_quantity?.value ?? 0, { locale, decimals: 0 }) }}
+                            </td>
+                        </tr>
+                    </tbody>
+                    <tfoot v-if="warehouses.totals">
+                        <tr>
+                            <th scope="row">{{ t('stock.allWarehouses') }}</th>
+                            <td class="stock__figure num stock__muted">
+                                {{ formatNumber(warehouses.totals.available_quantity?.value ?? 0, { locale, decimals: 0 }) }}
+                            </td>
+                            <td class="stock__figure num">
+                                {{ formatNumber(warehouses.totals.stock_quantity?.value ?? 0, { locale, decimals: 0 }) }}
+                            </td>
+                        </tr>
+                    </tfoot>
+                </table>
+
+                <template #footer>
+                    <p class="note">
+                        {{ locale === 'ar' ? warehouses.note_ar : warehouses.note }}
+                        <router-link :to="`/stock?product_id=${product.id}`" class="note__link">
+                            {{ t('products.seeByLocation') }}
+                        </router-link>
+                    </p>
+                </template>
+            </UiCard>
+
+            <UiCard :title="t('products.catalogue')">
                 <dl class="facts">
                     <div><dt>{{ t('products.sku') }}</dt><dd class="mono">{{ product.sku ?? '—' }}</dd></div>
                     <div><dt>{{ t('products.uom') }}</dt><dd>{{ product.unit ?? '—' }}</dd></div>
-                    <div><dt>{{ t('products.price') }}</dt><dd><MoneyText :value="product.list_price" :currency="product.currency" :decimals="3" /></dd></div>
+                    <div>
+                        <dt>{{ t('products.price') }}</dt>
+                        <dd><MoneyText :value="product.list_price" :currency="product.currency" :decimals="3" /></dd>
+                    </div>
                     <div v-if="product.cost !== undefined">
                         <dt>{{ t('products.cost') }}</dt>
                         <dd><MoneyText :value="product.cost" :currency="product.currency" :decimals="3" /></dd>
                     </div>
-                    <div v-if="product.synced_at"><dt>{{ t('freshness.lastUpdated') }}</dt><dd>{{ formatDate(product.synced_at, locale) }}</dd></div>
+                    <div v-if="onHand !== null">
+                        <dt>{{ t('products.onHand') }}</dt>
+                        <dd class="num">{{ formatNumber(onHand, { locale, decimals: 0 }) }} {{ product.unit ?? '' }}</dd>
+                    </div>
+                    <div v-if="product.synced_at">
+                        <dt>{{ t('freshness.lastUpdated') }}</dt>
+                        <dd>{{ formatDate(product.synced_at, locale) }}</dd>
+                    </div>
                 </dl>
             </UiCard>
-
-            <UiCard v-if="onHand !== null" :title="t('products.onHandTitle')">
-                <div class="stock">
-                    <p class="t-metric stock__value num">{{ formatNumber(onHand, { locale, decimals: 2 }) }}</p>
-                    <p class="t-body-sm stock__label">{{ t('products.onHand') }} &middot; {{ product.unit ?? '' }}</p>
-                    <router-link :to="`/stock?product_id=${product.id}`" class="stock__link">{{ t('products.seeByLocation') }}</router-link>
-                </div>
-            </UiCard>
         </template>
+
+        <DateFilterSheet :open="filterOpen" @close="filterOpen = false" />
     </PageBody>
 </template>
 
 <style scoped>
+/* The headline. A border and a change of surface, not a shadow: nothing here floats. */
+.lede {
+    display: grid;
+    gap: 20px;
+    padding: 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+}
+@media (min-width: 900px) {
+    .lede {
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: start;
+        gap: 40px;
+        padding: 24px 28px;
+    }
+}
+.lede__caption {
+    margin: 0 0 4px;
+    color: var(--text-muted);
+}
+.lede__figure {
+    margin: 0;
+    font-size: 40px;
+    line-height: 46px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+}
+.lede__change {
+    margin: 8px 0 0;
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-size: 13.5px;
+}
+.lede__change--muted { color: var(--text-muted); }
+.lede__against { color: var(--text-muted); }
+.lede__dates { margin-inline-start: 4px; font-variant-numeric: tabular-nums; }
+
+.lede__facts {
+    margin: 0;
+    display: grid;
+    gap: 14px;
+    padding-top: 2px;
+}
+@media (min-width: 900px) {
+    .lede__facts {
+        grid-auto-flow: column;
+        grid-auto-columns: minmax(8.5rem, max-content);
+        gap: 0;
+        border-inline-start: 1px solid var(--border);
+    }
+    .lede__facts > .fact {
+        border-inline-start: 1px solid var(--border);
+        padding-inline: 20px;
+    }
+    .lede__facts > .fact:first-child {
+        border-inline-start: 0;
+        padding-inline-start: 28px;
+    }
+    .lede__facts > .fact:last-child { padding-inline-end: 0; }
+}
+.fact__label { font-size: 12.5px; font-weight: 600; color: var(--text-muted); margin: 0 0 2px; }
+.fact__value {
+    margin: 0;
+    display: flex;
+    align-items: baseline;
+    gap: 7px;
+    font-size: 19px;
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+}
+.fact__unit { font-size: 12.5px; font-weight: 500; color: var(--text-muted); }
+.fact__note { margin: 2px 0 0; font-size: 12px; color: var(--text-subtle); }
+
+/* The margin figures. One region, one heading, hairline between the columns. */
+.strip {
+    padding: 18px 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+}
+.strip__heading { margin: 0 0 14px; }
+.strip__row {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+}
+.strip__cell { border-inline-start: 1px solid var(--border); padding-inline-start: 16px; }
+.strip__cell:first-child { border-inline-start: 0; padding-inline-start: 0; }
+.strip__label { margin: 0 0 4px; font-size: 12.5px; font-weight: 600; color: var(--text-muted); }
+.strip__value {
+    margin: 0 0 3px;
+    font-size: 22px;
+    line-height: 28px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    font-variant-numeric: tabular-nums;
+}
+.strip__note { margin: 14px 0 0; font-size: 12.5px; color: var(--text-muted); }
+.strip__note + .strip__note { margin-top: 4px; }
+
 .facts {
     display: grid;
     gap: 14px;
@@ -73,8 +522,29 @@ onMounted(load);
 }
 .facts dt { font-size: 12.5px; font-weight: 600; color: var(--text-muted); margin-bottom: 3px; }
 .facts dd { margin: 0; font-size: 15px; }
-.stock { display: flex; flex-direction: column; gap: 2px; align-items: flex-start; }
-.stock__value { margin: 0; }
-.stock__label { margin: 0; color: var(--text-muted); }
-.stock__link { margin-top: 8px; color: var(--brand-600); font-weight: 600; font-size: 13.5px; text-decoration: none; }
+
+.stock { width: 100%; border-collapse: collapse; }
+.stock th,
+.stock td { padding: 8px 0; text-align: start; font-size: 14px; }
+.stock thead th {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 6px;
+}
+.stock tbody th { font-weight: 600; }
+.stock tbody tr + tr th,
+.stock tbody tr + tr td { border-top: 1px solid var(--border); }
+.stock tfoot th,
+.stock tfoot td {
+    border-top: 1px solid var(--border-strong);
+    font-weight: 650;
+    padding-top: 9px;
+}
+.stock__figure { text-align: end; font-variant-numeric: tabular-nums; }
+.stock__muted { color: var(--text-muted); font-weight: 500; }
+
+.note { margin: 0; font-size: 12px; color: var(--text-muted); }
+.note__link { color: var(--brand-600); font-weight: 600; text-decoration: none; margin-inline-start: 6px; }
 </style>

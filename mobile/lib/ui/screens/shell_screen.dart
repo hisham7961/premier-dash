@@ -133,7 +133,7 @@ class _ShellScreenState extends State<ShellScreen> {
                     Icons.inventory_2_outlined,
                     'nav.products',
                     'products.view',
-                    () => ProductsScreen(auth: widget.auth),
+                    () => ProductsScreen(auth: widget.auth, filters: widget.filters),
                   ),
                   (
                     Icons.warehouse_outlined,

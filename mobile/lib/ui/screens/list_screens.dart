@@ -463,9 +463,10 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
 }
 
 class ProductsScreen extends StatefulWidget {
-  const ProductsScreen({super.key, required this.auth});
+  const ProductsScreen({super.key, required this.auth, required this.filters});
 
   final AuthController auth;
+  final FiltersController filters;
 
   @override
   State<ProductsScreen> createState() => _ProductsScreenState();
@@ -553,6 +554,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
                         auth: widget.auth,
                         id: product.id,
                         title: product.name,
+                        filters: widget.filters,
                       ),
                     ),
                   ),

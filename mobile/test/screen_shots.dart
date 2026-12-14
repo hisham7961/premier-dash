@@ -443,7 +443,7 @@ void main() {
       await shoot(
         tester,
         'products',
-        ProductsScreen(auth: auth),
+        ProductsScreen(auth: auth, filters: filters),
         locale: theme.locale,
         brightness: theme.brightness,
       );
@@ -670,15 +670,27 @@ void main() {
     });
 
     testWidgets('product detail ($suffix)', (tester) async {
-      final row = ProductRow.from(
-        (_fixture('products')['data'] as List<dynamic>).first as Map<String, dynamic>,
-      );
+      // The recorded answer is one product over one window; the title and the period chip
+      // have to be that product and that window, or the photograph shows a page that could
+      // never appear — one product's name above another product's figures.
+      final detail = (_fixture('product')['data'] as Map).cast<String, dynamic>();
+      filters.preset = 'last_365_days';
+      addTearDown(() => filters.preset = 'last_30_days');
+
       await shoot(
         tester,
         'product',
-        RecordDetailScreen.product(auth: auth, id: row.id, title: row.name),
+        RecordDetailScreen.product(
+          auth: auth,
+          id: detail['id'] as int,
+          title: detail['name'] as String,
+          filters: filters,
+        ),
         locale: theme.locale,
         brightness: theme.brightness,
+        // Tall enough to photograph the whole page: how it sells, what it earns, the
+        // trend, who buys it, where the stock is, and the catalogue at the foot.
+        size: const Size(390, 1920),
       );
     });
 

@@ -264,7 +264,7 @@ defineExpose({ focusField });
     font-size: 13px;
     color: var(--text-muted);
 }
-.search__note--bad { color: var(--danger); }
+.search__note--bad { color: var(--danger-text); }
 .search__group + .search__group { margin-block-start: 6px; }
 .search__heading {
     display: flex;

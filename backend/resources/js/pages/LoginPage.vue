@@ -262,7 +262,7 @@ async function submitTwoFactor() {
 }
 .login__error {
     margin: 0;
-    color: var(--danger);
+    color: var(--danger-text);
 }
 .login__note {
     margin: 0;

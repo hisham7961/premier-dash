@@ -212,6 +212,6 @@ function apply() {
 }
 .sheet__error {
     margin: 0;
-    color: var(--danger);
+    color: var(--danger-text);
 }
 </style>

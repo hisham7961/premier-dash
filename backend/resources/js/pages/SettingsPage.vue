@@ -312,5 +312,5 @@ onMounted(sessions.load);
 .sessions__item:last-child { border-bottom: 0; }
 .sessions__name { margin: 0; font-weight: 600; font-size: 14px; display: flex; align-items: center; gap: 8px; }
 .sessions__meta { margin: 2px 0 0; color: var(--text-muted); }
-.error { color: var(--danger); margin: 0; }
+.error { color: var(--danger-text); margin: 0; }
 </style>

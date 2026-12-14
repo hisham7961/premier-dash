@@ -35,10 +35,10 @@ defineProps({
     border-radius: 999px;
     background: currentColor;
 }
-.chip--positive { background: var(--positive-tint); color: var(--positive); }
-.chip--warning { background: var(--warning-tint); color: var(--warning); }
-.chip--danger { background: var(--danger-tint); color: var(--danger); }
-.chip--info { background: var(--info-tint); color: var(--info); }
+.chip--positive { background: var(--positive-tint); color: var(--positive-text); }
+.chip--warning { background: var(--warning-tint); color: var(--warning-text); }
+.chip--danger { background: var(--danger-tint); color: var(--danger-text); }
+.chip--info { background: var(--info-tint); color: var(--info-text); }
 .chip--neutral { background: var(--neutral-tint); color: var(--neutral); }
 .chip--brand { background: var(--brand-50); color: var(--brand-600); }
 </style>

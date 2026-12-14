@@ -44,17 +44,30 @@
     --border: #e2e8f0;
     --border-strong: #cbd5e1;
     --text: #111827;
-    --text-muted: #64748b;
+    /* A half-step darker than slate-500, which measured 4.34:1 on the sunken surface. */
+    --text-muted: #5c6a7e;
     --text-subtle: #94a3b8;
     --text-on-brand: #ffffff;
 
+    /*
+     * Each state has two values: the hue, for a fill, a dot, a bar or a chart series, and
+     * a text value dark enough to read.
+     *
+     * They are not interchangeable. #ef4444 on white measures 3.8:1 — below the 4.5:1 that
+     * body text needs — so for a while every "−19.07%" on a light screen was a figure the
+     * reader had to work at. Use `--x` for a shape and `--x-text` for a glyph.
+     */
     --positive: #10b981;
+    --positive-text: #047857;
     --positive-tint: #ecfdf5;
     --warning: #f59e0b;
+    --warning-text: #b45309;
     --warning-tint: #fffbeb;
     --danger: #ef4444;
+    --danger-text: #b91c1c;
     --danger-tint: #fef2f2;
     --info: #0ea5e9;
+    --info-text: #0369a1;
     --info-tint: #f0f9ff;
     --neutral: #64748b;
     --neutral-tint: #f1f5f9;
@@ -91,6 +104,12 @@
     --text: #f1f5f9;
     --text-muted: #94a3b8;
     --text-subtle: #64748b;
+
+    /* The same pairing the other way up: a dark panel needs the lighter glyph. */
+    --positive-text: #34d399;
+    --warning-text: #fbbf24;
+    --danger-text: #f87171;
+    --info-text: #38bdf8;
 
     --positive-tint: rgba(16, 185, 129, 0.14);
     --warning-tint: rgba(245, 158, 11, 0.14);

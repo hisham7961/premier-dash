@@ -59,7 +59,7 @@ function count(row) {
             <span class="bars__fill" :style="{ width: `${share(row)}%` }" aria-hidden="true" />
             <span class="bars__rank num" aria-hidden="true">{{ index + 1 }}</span>
             <span class="bars__label">
-                <span class="bars__name">{{ row[labelKey] ?? row.name }}</span>
+                <bdi class="bars__name">{{ row[labelKey] ?? row.name }}</bdi>
                 <span v-if="secondaryKey && row[secondaryKey]" class="bars__secondary mono">{{ row[secondaryKey] }}</span>
             </span>
             <span class="bars__meta">
@@ -116,6 +116,14 @@ function count(row) {
     flex-direction: column;
 }
 .bars__name {
+    /*
+     * <bdi> reads the name's own direction, so "Medora Trading Co." keeps its full stop at
+     * the end and an Arabic name keeps its own order. align-self stops the box from being
+     * stretched by the column: stretched, it aligned its text to ITS direction's end and
+     * stranded every foreign name at the far edge of the row, away from its rank.
+     */
+    align-self: start;
+    max-width: 100%;
     font-size: 14px;
     font-weight: 500;
     color: var(--text);

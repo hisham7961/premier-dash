@@ -7,6 +7,8 @@ library;
 
 import 'package:intl/intl.dart';
 
+import 'money.dart';
+
 class Formats {
   const Formats(this.locale);
 
@@ -62,6 +64,61 @@ class Formats {
   /// A plain count — never money. Money goes through MoneyFormat.
   String count(num? value) =>
       value == null ? '—' : NumberFormat.decimalPattern(locale).format(value);
+
+  /// A decimal written from the API's own string, to the places asked for.
+  ///
+  /// It never goes through a double: a percentage the server computed to two places is
+  /// printed to two places, not re-derived from a float that may not hold it exactly.
+  String decimal(Decimal? value, {int places = 2}) =>
+      value == null ? '—' : const MoneyFormat().format(value, decimals: places);
+
+  /// An amount, grouped, with as many decimals as its currency takes.
+  String money(Decimal? value, {int decimals = 3}) =>
+      value == null ? '—' : const MoneyFormat().format(value, decimals: decimals);
+
+  /// A time bucket, named at the grain it was aggregated to.
+  ///
+  /// A monthly bucket is a month, not the first day of one: "1 Dec" invites a reader to
+  /// think the whole month's revenue landed on the first of it.
+  String bucket(String? iso, String? grain) {
+    final parsed = _parse(iso);
+    if (parsed == null) return '—';
+
+    final pattern = switch (grain) {
+      'hour' => 'HH:mm',
+      'year' => 'y',
+      'month' || 'quarter' => 'MMMM y',
+      _ => 'd MMM y',
+    };
+
+    return _latinDigits(DateFormat(pattern, locale).format(parsed));
+  }
+
+  /// The same, short enough for a chart axis: "Dec 26", "12:00", "9 Dec".
+  String bucketShort(String? iso, String? grain) {
+    final parsed = _parse(iso);
+    if (parsed == null) return '—';
+
+    final pattern = switch (grain) {
+      'hour' => 'HH:mm',
+      'year' => 'y',
+      'month' || 'quarter' => 'MMM yy',
+      _ => 'd MMM',
+    };
+
+    return _latinDigits(DateFormat(pattern, locale).format(parsed));
+  }
+
+  /// Two or three names joined the way the reader joins a list.
+  ///
+  /// Arabic attaches its conjunction to the next word with no space before it, which a
+  /// plain ", ".join gets wrong, and a middle dot is not a conjunction in either language.
+  String list(List<String> items) {
+    if (items.isEmpty) return '';
+    if (items.length == 1) return items.first;
+    final head = items.sublist(0, items.length - 1).join(arabic ? '، ' : ', ');
+    return arabic ? '$head و${items.last}' : '$head and ${items.last}';
+  }
 
   static DateTime? _parse(String? iso) {
     if (iso == null || iso.isEmpty) return null;

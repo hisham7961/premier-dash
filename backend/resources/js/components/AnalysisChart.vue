@@ -15,7 +15,7 @@ import { BarChart, LineChart, PieChart } from 'echarts/charts';
 import { GridComponent, TooltipComponent } from 'echarts/components';
 import { CanvasRenderer } from 'echarts/renderers';
 import { formatDecimal, formatPercent } from '../lib/money.js';
-import { formatDate } from '../lib/format.js';
+import { formatBucket, formatDate } from '../lib/format.js';
 import { decimalsFor, metricKind, rowLabel } from '../lib/analysis.js';
 import { useI18n } from '../i18n/index.js';
 import { useUiStore } from '../stores/ui.js';
@@ -45,29 +45,8 @@ const host = ref(null);
 const chart = shallowRef(null);
 let resizeObserver = null;
 
-/** A time bucket reads as a date; a dimension row reads as its own label. */
-function bucketLabel(bucket) {
-    if (!bucket) return '';
-    if (props.grain === 'hour') {
-        return new Intl.DateTimeFormat(locale.value, {
-            timeZone: window.__PREMIER__?.timezone ?? 'Asia/Kuwait',
-            hour: 'numeric',
-        }).format(new Date(bucket));
-    }
-    if (props.grain === 'year') return String(bucket).slice(0, 4);
-    if (props.grain === 'month' || props.grain === 'quarter') {
-        return new Intl.DateTimeFormat(locale.value, {
-            timeZone: window.__PREMIER__?.timezone ?? 'Asia/Kuwait',
-            month: 'short',
-            year: '2-digit',
-        }).format(new Date(bucket));
-    }
-    return new Intl.DateTimeFormat(locale.value, {
-        timeZone: window.__PREMIER__?.timezone ?? 'Asia/Kuwait',
-        day: 'numeric',
-        month: 'short',
-    }).format(new Date(bucket));
-}
+/** A time bucket reads as a date at its own grain; a dimension row reads as its own label. */
+const bucketLabel = (bucket) => formatBucket(bucket, props.grain, locale.value);
 
 /*
  * Time always reads oldest to newest on a chart, whatever order the table is sorted in. A

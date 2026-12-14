@@ -107,10 +107,10 @@ const plainValue = computed(() => {
     font-size: 15px;
 }
 .tile__icon--brand { background: var(--brand-50); color: var(--brand-600); }
-.tile__icon--positive { background: var(--positive-tint); color: var(--positive); }
-.tile__icon--warning { background: var(--warning-tint); color: var(--warning); }
-.tile__icon--danger { background: var(--danger-tint); color: var(--danger); }
-.tile__icon--info { background: var(--info-tint); color: var(--info); }
+.tile__icon--positive { background: var(--positive-tint); color: var(--positive-text); }
+.tile__icon--warning { background: var(--warning-tint); color: var(--warning-text); }
+.tile__icon--danger { background: var(--danger-tint); color: var(--danger-text); }
+.tile__icon--info { background: var(--info-tint); color: var(--info-text); }
 .tile__value {
     margin: 0;
     color: var(--text);

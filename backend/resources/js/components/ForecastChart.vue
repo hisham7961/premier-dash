@@ -22,7 +22,7 @@ import { LineChart } from 'echarts/charts';
 import { GridComponent, TooltipComponent, MarkLineComponent } from 'echarts/components';
 import { CanvasRenderer } from 'echarts/renderers';
 import { formatDecimal } from '../lib/money.js';
-import { formatDate } from '../lib/format.js';
+import { formatBucket, formatDate } from '../lib/format.js';
 import { useI18n } from '../i18n/index.js';
 import { useUiStore } from '../stores/ui.js';
 
@@ -49,17 +49,7 @@ const host = ref(null);
 const chart = shallowRef(null);
 let resizeObserver = null;
 
-function bucketLabel(bucket) {
-    if (!bucket) return '';
-    const zone = window.__PREMIER__?.timezone ?? 'Asia/Kuwait';
-    if (props.grain === 'year') return String(bucket).slice(0, 4);
-    if (props.grain === 'month' || props.grain === 'quarter') {
-        return new Intl.DateTimeFormat(locale.value, { timeZone: zone, month: 'short', year: '2-digit' })
-            .format(new Date(bucket));
-    }
-    return new Intl.DateTimeFormat(locale.value, { timeZone: zone, day: 'numeric', month: 'short' })
-        .format(new Date(bucket));
-}
+const bucketLabel = (bucket) => formatBucket(bucket, props.grain, locale.value);
 
 const flagged = computed(() => new Set(props.anomalies.map((anomaly) => anomaly.bucket)));
 

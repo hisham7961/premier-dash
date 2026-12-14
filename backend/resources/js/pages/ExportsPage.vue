@@ -180,5 +180,5 @@ onMounted(load);
     .form { grid-template-columns: 2fr 1fr 1fr 1fr auto; }
 }
 .form__submit { display: flex; }
-.error { color: var(--danger); font-size: 12.5px; }
+.error { color: var(--danger-text); font-size: 12.5px; }
 </style>

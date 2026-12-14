@@ -242,5 +242,5 @@ onMounted(load);
     cursor: pointer;
     padding: 4px;
 }
-.link--danger { color: var(--danger); }
+.link--danger { color: var(--danger-text); }
 </style>

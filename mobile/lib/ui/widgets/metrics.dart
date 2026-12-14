@@ -342,11 +342,19 @@ class _Banner extends StatelessWidget {
 /// The trend, as a line. The points are the API's own buckets; nothing is interpolated and
 /// nothing is smoothed into a shape the data does not have.
 class TrendChart extends StatelessWidget {
-  const TrendChart({super.key, required this.points, this.currency});
+  const TrendChart({super.key, required this.points, this.currency, this.partialFrom, this.grain});
 
   /// Each entry is `{ bucket, value, count, state }` straight from the API.
   final List<Map<String, dynamic>> points;
   final String? currency;
+
+  /// What a bucket is: an hour, a day, a week, a month. A monthly bucket is labelled as a
+  /// month, because "1 Dec" twice over on a thirteen-month axis names two different years.
+  final String? grain;
+
+  /// Index of the first bucket the period does not cover in full — the current month, this
+  /// week. Its segment is drawn dashed, so a fortnight of trade is not read as a collapse.
+  final int? partialFrom;
 
   @override
   Widget build(BuildContext context) {
@@ -404,7 +412,12 @@ class TrendChart extends StatelessWidget {
                   return Padding(
                     padding: const EdgeInsets.only(top: 6),
                     child: Text(
-                      formats.dateShort('${usable[index]['bucket']}'.replaceAll(' ', 'T')),
+                      grain == null
+                          ? formats.dateShort('${usable[index]['bucket']}'.replaceAll(' ', 'T'))
+                          : formats.bucketShort(
+                              '${usable[index]['bucket']}'.replaceAll(' ', 'T'),
+                              grain,
+                            ),
                       style: TextStyle(fontSize: 10, color: colors.subtle),
                     ),
                   );
@@ -425,37 +438,58 @@ class TrendChart extends StatelessWidget {
               ],
             ),
           ),
-          lineBarsData: [
-            LineChartBarData(
-              spots: spots,
-              isCurved: false,
-              barWidth: 2.4,
-              color: Tone.brand,
-              dotData: const FlDotData(show: false),
-              belowBarData: BarAreaData(
-                show: true,
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [Tone.brand.withValues(alpha: 0.26), Tone.brand.withValues(alpha: 0.0)],
-                ),
-              ),
-            ),
+          lineBarsData: _bars(spots),
+        ),
+      ),
+    );
+  }
+
+  /// One line when the whole period is settled; two when its last bucket is not.
+  ///
+  /// The dashed line starts one point early so the two meet rather than leaving a gap the
+  /// eye reads as a month with no trade at all.
+  List<LineChartBarData> _bars(List<FlSpot> spots) {
+    LineChartBarData bar(List<FlSpot> of, {bool dashed = false}) => LineChartBarData(
+      spots: of,
+      isCurved: false,
+      barWidth: 2.4,
+      color: Tone.brand,
+      dashArray: dashed ? const [6, 4] : null,
+      dotData: const FlDotData(show: false),
+      belowBarData: BarAreaData(
+        show: true,
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            Tone.brand.withValues(alpha: dashed ? 0.12 : 0.26),
+            Tone.brand.withValues(alpha: 0.0),
           ],
         ),
       ),
     );
+
+    final cut = partialFrom;
+
+    if (cut == null || cut <= 0 || cut >= spots.length) return [bar(spots)];
+
+    return [bar(spots.sublist(0, cut)), bar(spots.sublist(cut - 1), dashed: true)];
   }
 }
 
 /// A ranked list of shares — by company, brand, product or customer.
 class BarList extends StatelessWidget {
-  const BarList({super.key, required this.rows, this.currency, this.decimals});
+  const BarList({super.key, required this.rows, this.currency, this.decimals, this.secondaryKey});
 
   /// `{ key, label, value, share }` as the breakdown endpoints send it.
   final List<Map<String, dynamic>> rows;
   final String? currency;
   final int? decimals;
+
+  /// A field on each row holding one already-written line to print under the label — the
+  /// units sold behind a revenue figure, say. Written by the caller, in the caller's
+  /// language, because a counted noun is not a number with a word glued on.
+  final String? secondaryKey;
 
   @override
   Widget build(BuildContext context) {
@@ -480,11 +514,26 @@ class BarList extends StatelessWidget {
                 Row(
                   children: [
                     Expanded(
-                      child: Text(
-                        '${row['label'] ?? row['key']}',
-                        style: Theme.of(context).textTheme.bodyLarge?.copyWith(fontSize: 13.5),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            '${row['label'] ?? row['key']}',
+                            style: Theme.of(context).textTheme.bodyLarge?.copyWith(fontSize: 13.5),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          if (secondaryKey != null && row[secondaryKey] != null)
+                            Text(
+                              '${row[secondaryKey]}',
+                              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                color: PremierColors.of(context).subtle,
+                                fontSize: 11.5,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                        ],
                       ),
                     ),
                     const SizedBox(width: 10),

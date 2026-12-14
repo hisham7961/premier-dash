@@ -71,9 +71,9 @@ const { t } = useI18n();
     background: var(--neutral-tint);
     color: var(--neutral);
 }
-.state__icon--forbidden { background: var(--warning-tint); color: var(--warning); }
-.state__icon--error { background: var(--danger-tint); color: var(--danger); }
-.state__icon--offline { background: var(--warning-tint); color: var(--warning); }
+.state__icon--forbidden { background: var(--warning-tint); color: var(--warning-text); }
+.state__icon--error { background: var(--danger-tint); color: var(--danger-text); }
+.state__icon--offline { background: var(--warning-tint); color: var(--warning-text); }
 .state__title {
     margin: 0;
     color: var(--text);

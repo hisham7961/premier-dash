@@ -88,7 +88,7 @@ const basis = computed(() => {
     white-space: nowrap;
 }
 .money--negative {
-    color: var(--danger);
+    color: var(--danger-text);
 }
 .money__code {
     font-size: 0.72em;

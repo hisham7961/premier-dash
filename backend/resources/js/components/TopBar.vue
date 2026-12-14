@@ -213,5 +213,5 @@ async function signOut() {
     min-height: 36px;
 }
 .menu__item:hover { background: var(--surface-sunken); }
-.menu__item--danger { color: var(--danger); }
+.menu__item--danger { color: var(--danger-text); }
 </style>

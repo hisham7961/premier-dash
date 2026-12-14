@@ -31,11 +31,11 @@ defineProps({
     color: var(--text-muted);
 }
 .field__required {
-    color: var(--danger);
+    color: var(--danger-text);
 }
 .field__error {
     margin: 0;
-    color: var(--danger);
+    color: var(--danger-text);
 }
 .field__hint {
     margin: 0;

@@ -1,6 +1,10 @@
 <script setup>
 /*
- * The spline area chart: gradient fill, dashed crosshair, floating tooltip.
+ * The line area chart: gradient fill, dashed crosshair, floating tooltip.
+ *
+ * Straight segments, never a spline. A smoothed curve between monthly points draws values
+ * that were never measured — it dipped below zero between a strong December and a weak
+ * January — and a chart in a finance tool may not invent a figure to look graceful.
  *
  * ECharts is imported module-by-module rather than whole, so the bundle carries the line
  * chart and nothing else. Values are passed through as the API's decimal strings and only
@@ -26,6 +30,12 @@ const props = defineProps({
     decimals: { type: Number, default: 2 },
     height: { type: Number, default: 240 },
     label: { type: String, default: '' },
+    /*
+     * Index of the first bucket the period does not cover in full — today's month, this
+     * week. Its segment is drawn dashed and hollow so a half-month is not read as a
+     * collapse in trade. Null when every bucket is complete.
+     */
+    partialFrom: { type: Number, default: null },
 });
 
 const { locale } = useI18n();
@@ -51,6 +61,58 @@ const axisLabels = computed(() =>
 
 const labels = computed(() => props.points.map((p) => formatDate(p.bucket, locale.value)));
 
+/*
+ * One series when the whole period is settled; two when its last bucket is not, so the
+ * incomplete tail can be told apart at a glance. The dashed series starts one point early
+ * so the two meet rather than leaving a gap.
+ */
+function series() {
+    const values = props.points.map((p) => Number(p.value ?? 0));
+    const cut = Number.isInteger(props.partialFrom) && props.partialFrom > 0 && props.partialFrom < values.length
+        ? props.partialFrom
+        : null;
+
+    const base = {
+        name: props.label,
+        type: 'line',
+        smooth: false,
+        symbol: 'circle',
+        symbolSize: 6,
+        showSymbol: false,
+        itemStyle: { color: '#6366f1' },
+        areaStyle: {
+            color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                { offset: 0, color: 'rgba(99,102,241,0.28)' },
+                { offset: 1, color: 'rgba(99,102,241,0.02)' },
+            ]),
+        },
+    };
+
+    if (cut === null) {
+        return [{ ...base, lineStyle: { width: 2.5, color: '#6366f1' }, data: values }];
+    }
+
+    return [
+        {
+            ...base,
+            lineStyle: { width: 2.5, color: '#6366f1' },
+            data: values.map((v, i) => (i < cut ? v : null)),
+        },
+        {
+            ...base,
+            name: `${props.label} (${cut})`,
+            lineStyle: { width: 2.5, color: '#6366f1', type: 'dashed' },
+            areaStyle: {
+                color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                    { offset: 0, color: 'rgba(99,102,241,0.12)' },
+                    { offset: 1, color: 'rgba(99,102,241,0.01)' },
+                ]),
+            },
+            data: values.map((v, i) => (i >= cut - 1 ? v : null)),
+        },
+    ];
+}
+
 function buildOption() {
     const dark = ui.resolvedTheme === 'dark';
     const axis = dark ? '#334155' : '#e2e8f0';
@@ -69,7 +131,7 @@ function buildOption() {
             textStyle: { color: dark ? '#f1f5f9' : '#111827', fontSize: 13 },
             axisPointer: { type: 'line', lineStyle: { type: 'dashed', color: '#6366f1' } },
             formatter: (params) => {
-                const index = params[0]?.dataIndex ?? 0;
+                const index = (params.find((p) => p.value !== null && p.value !== undefined) ?? params[0])?.dataIndex ?? 0;
                 const point = props.points[index];
                 const amount = formatDecimal(point?.value, { decimals: props.decimals, locale: locale.value });
                 const code = props.currency ? ` ${props.currency}` : '';
@@ -93,25 +155,7 @@ function buildOption() {
                 formatter: (value) => formatDecimal(String(value), { decimals: 0, locale: locale.value, compact: true }),
             },
         },
-        series: [
-            {
-                name: props.label,
-                type: 'line',
-                smooth: 0.35,
-                symbol: 'circle',
-                symbolSize: 6,
-                showSymbol: false,
-                lineStyle: { width: 2.5, color: '#6366f1' },
-                itemStyle: { color: '#6366f1' },
-                areaStyle: {
-                    color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-                        { offset: 0, color: 'rgba(99,102,241,0.28)' },
-                        { offset: 1, color: 'rgba(99,102,241,0.02)' },
-                    ]),
-                },
-                data: props.points.map((p) => Number(p.value ?? 0)),
-            },
-        ],
+        series: series(),
     };
 }
 
@@ -133,7 +177,7 @@ onBeforeUnmount(() => {
     chart.value = null;
 });
 
-watch(() => [props.points, locale.value, ui.resolvedTheme], render, { deep: true });
+watch(() => [props.points, props.partialFrom, locale.value, ui.resolvedTheme], render, { deep: true });
 </script>
 
 <template>

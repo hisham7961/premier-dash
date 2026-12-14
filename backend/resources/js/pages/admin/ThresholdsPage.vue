@@ -235,7 +235,7 @@ onMounted(() => {
 .form { display: flex; flex-direction: column; gap: 14px; }
 .rowacts { display: flex; align-items: center; gap: 8px; justify-content: flex-end; }
 .muted { color: var(--text-subtle); }
-.error { color: var(--danger); margin: 0; }
+.error { color: var(--danger-text); margin: 0; }
 .link {
     border: 0;
     background: transparent;
@@ -246,5 +246,5 @@ onMounted(() => {
     cursor: pointer;
     padding: 4px;
 }
-.link--danger { color: var(--danger); }
+.link--danger { color: var(--danger-text); }
 </style>

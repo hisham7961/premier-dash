@@ -9,6 +9,7 @@
 import { defineStore } from 'pinia';
 
 const STORAGE_KEY = 'premier.filters';
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 /*
  * Every period the server can answer, in the order a person reads them: the recent past
@@ -61,6 +62,35 @@ function restore() {
     return null;
 }
 
+/*
+ * A link can name the period it was taken at: /products/5964?range=last_365_days, or
+ * ?range=custom&start=2026-01-01&end=2026-03-31. Whoever opens it sees the same question,
+ * and the server still re-resolves their own companies and permissions on every request —
+ * the link carries a view, never a grant.
+ *
+ * The address bar is read when the page loads, not rewritten as the range changes; moving
+ * the period updates the figures and the stored preference, and the link stays as it was
+ * pasted. Reading beats the saved preference, because a link was chosen deliberately.
+ */
+function fromUrl() {
+    try {
+        const params = new URLSearchParams(window.location.search);
+        const range = params.get('range');
+        if (!range) return null;
+
+        if (range === 'custom') {
+            const start = params.get('start');
+            const end = params.get('end');
+            return ISO_DATE.test(start ?? '') && ISO_DATE.test(end ?? '') ? { range, start, end } : null;
+        }
+
+        return RANGE_PRESETS.includes(range) ? { range, start: null, end: null } : null;
+    } catch {
+        // No address to read — a test runner, or a document with no location.
+    }
+    return null;
+}
+
 export const useFilterStore = defineStore('filters', {
     state: () => ({
         range: 'last_30_days',
@@ -76,6 +106,8 @@ export const useFilterStore = defineStore('filters', {
          */
         tax: 'excluding',
         ...(restore() ?? {}),
+        // A period named in the link wins over the one saved from an earlier page.
+        ...(fromUrl() ?? {}),
     }),
 
     getters: {

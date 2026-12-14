@@ -48,6 +48,6 @@ defineEmits(['update:modelValue']);
     color: var(--text-muted);
 }
 .input--invalid {
-    border-color: var(--danger);
+    border-color: var(--danger-text);
 }
 </style>

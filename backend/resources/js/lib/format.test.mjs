@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 
 globalThis.window = {};
 
-const { sumDecimalStrings, formatNumber, progressWidth, formatList } = await import('./format.js');
+const { sumDecimalStrings, formatNumber, progressWidth, formatList, formatBucket } = await import('./format.js');
 
 test('money is added in minor units, not in binary floats', () => {
     assert.equal(sumDecimalStrings(['0.1', '0.2'], 3), '0.300');
@@ -63,4 +63,16 @@ test('a list of companies is joined the way the reader writes lists', () => {
     assert.equal(formatList([], 'en'), '');
     assert.equal(formatList(null, 'en'), '');
     assert.equal(formatList(['Alpha', null, '', 'Beta'], 'en'), 'Alpha, Beta');
+});
+
+test('a time bucket is named at the grain it was aggregated to', () => {
+    // A monthly bucket is a month. Printing "01 Dec 2026" invites the reader to think the
+    // whole month's revenue landed on the first of it.
+    assert.equal(formatBucket('2026-12-01 00:00:00', 'month', 'en'), 'Dec 26');
+    assert.equal(formatBucket('2026-12-01 00:00:00', 'month', 'en', { long: true }), 'December 2026');
+    assert.equal(formatBucket('2026-12-01 00:00:00', 'year', 'en'), '2026');
+    assert.equal(formatBucket('2026-12-09 00:00:00', 'day', 'en'), 'Dec 9');
+    assert.equal(formatBucket('', 'month', 'en'), '');
+    // Arabic names the same month in its own script, not transliterated Latin.
+    assert.match(formatBucket('2026-12-01 00:00:00', 'month', 'ar', { long: true }), /[؀-ۿ]/);
 });

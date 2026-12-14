@@ -18,6 +18,30 @@ export function formatDate(value, locale = 'en') {
     return dtf(locale, { day: '2-digit', month: 'short', year: 'numeric' }).format(new Date(value));
 }
 
+/**
+ * A time bucket, named at the grain it was aggregated to.
+ *
+ * A monthly bucket is a month, not the first day of one: "Dec 2026" is what the figure is
+ * about, and "01 Dec 2026" invites a reader to think the whole month's revenue landed on
+ * the first. `long` spells the month out where the label stands alone in a sentence.
+ *
+ * @param {string|null} value
+ * @param {string|null} grain  hour | day | week | month | quarter | year
+ * @param {string} locale
+ * @param {{ long?: boolean }} options
+ */
+export function formatBucket(value, grain, locale = 'en', { long = false } = {}) {
+    if (!value) return '';
+    const at = new Date(value);
+
+    if (grain === 'hour') return dtf(locale, { hour: 'numeric' }).format(at);
+    if (grain === 'year') return String(value).slice(0, 4);
+    if (grain === 'month' || grain === 'quarter') {
+        return dtf(locale, { month: long ? 'long' : 'short', year: long ? 'numeric' : '2-digit' }).format(at);
+    }
+    return dtf(locale, { day: 'numeric', month: long ? 'long' : 'short' }).format(at);
+}
+
 /** 13 Dec 2026, 15:04 */
 export function formatDateTime(value, locale = 'en') {
     if (!value) return '—';

@@ -227,8 +227,8 @@ const unmeasured = computed(() => {
     font-weight: 700;
     font-variant-numeric: tabular-nums;
 }
-.standing__headline--negative { color: var(--danger); }
-.standing__headline--positive { color: var(--positive); }
+.standing__headline--negative { color: var(--danger-text); }
+.standing__headline--positive { color: var(--positive-text); }
 .standing__from {
     margin: 4px 0 0;
     font-size: 12.5px;

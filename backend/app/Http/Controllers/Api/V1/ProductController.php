@@ -6,7 +6,9 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\Permissions;
+use App\Domain\Intelligence\Catalogue\ProductStanding;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\AnalyticsRequest;
 use App\Http\Support\ListQuery;
 use App\Models\Product;
 use Illuminate\Http\JsonResponse;
@@ -33,7 +35,10 @@ final class ProductController extends Controller
         'cost' => 'standard_price',
     ];
 
-    public function __construct(private readonly CompanyContext $companies) {}
+    public function __construct(
+        private readonly CompanyContext $companies,
+        private readonly ProductStanding $standing,
+    ) {}
 
     public function index(Request $request): JsonResponse
     {
@@ -87,7 +92,7 @@ final class ProductController extends Controller
         ]);
     }
 
-    public function show(Request $request, Product $product): JsonResponse
+    public function show(AnalyticsRequest $request, Product $product): JsonResponse
     {
         // A shared product (company_id NULL) is visible to anyone who may see any company;
         // route binding already applied the global scope, so reaching here means it passed.
@@ -108,7 +113,18 @@ final class ProductController extends Controller
             $detail['quantity_on_hand'] = (string) $onHand;
         }
 
-        return response()->json(['data' => $detail]);
+        // How it has sold, assembled out of the BI engine rather than beside it — so the figure
+        // here and the same question in the Data Explorer are the same figure.
+        $context = $request->metricContext();
+        $detail['performance'] = $this->standing->for($product->id, $context);
+
+        return response()->json([
+            'data' => $detail,
+            'meta' => [
+                'range' => $context->range,
+                'currency' => $context->reportingCurrency,
+            ],
+        ]);
     }
 
     /**

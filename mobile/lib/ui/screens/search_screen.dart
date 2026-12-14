@@ -143,7 +143,12 @@ class _SearchScreenState extends State<SearchScreen> {
     final Widget? destination = switch (type) {
       'order' => RecordDetailScreen.order(auth: auth, id: hit.id, title: hit.title),
       'invoice' => RecordDetailScreen.invoice(auth: auth, id: hit.id, title: hit.title),
-      'product' => RecordDetailScreen.product(auth: auth, id: hit.id, title: hit.title),
+      'product' => RecordDetailScreen.product(
+        auth: auth,
+        id: hit.id,
+        title: hit.title,
+        filters: filters,
+      ),
       'customer' => CustomerDetailScreen(
         auth: auth,
         filters: filters,

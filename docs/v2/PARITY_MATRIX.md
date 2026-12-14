@@ -35,7 +35,13 @@ Legend — Implemented: ●  Partial: ◐  Not started: ○  Web-only by design:
 | **Tax presentation (4 forms)** | ● | ● | ● | rendered | photographed | |
 | Orders list and order detail | ● | ● | ● | rendered | photographed | |
 | Invoices list and invoice detail | ● | ● | ● | rendered | photographed | |
-| Products list and product detail | ● | ● | ● | rendered | photographed | |
+| Products list and product detail | ● | ● | ● | rendered | photographed | The detail page opens on how the product sells; the catalogue fields are kept at the foot. |
+| **How one product sells: revenue, quantity, orders, buyers, each against the comparison** | ● | ● | ● | rendered | photographed | One `GET /products/{id}` answer, assembled by the BI engine. Neither client works out a figure. |
+| **What one product earns: profit, margin, average selling price, discounts** | ● | ● | ● | rendered | photographed | Profit always states how many order lines in the period carry a cost, and how many do not. |
+| **Returns against one product** | ● | ● | ● | rendered | photographed | One sentence with quantity, value and rate — not three tiles of zero when there were none. |
+| **One product's revenue over time, at a suggested grain** | ● | ● | ● | rendered | photographed | A period that cuts a bucket short is named in words and drawn dashed on both clients. |
+| **Who buys one product, ranked, with the units each took** | ● | ● | ● | rendered | photographed | Top five of the period, with the full count of buyers stated. |
+| **Where one product's stock sits, by warehouse** | ● | ● | ● | rendered | photographed | Available and on hand per warehouse with a total row, and a note that it is a reading now, not a sum over the period. |
 | Customers list and customer profile | ● | ● | ● | rendered | photographed | |
 | **Segment distribution, ten rows with counts and revenue** | ● | ● | ● | rendered | photographed | A second view of the customers page on both clients, not a module of its own. Its window is its own and both clients say so. |
 | **Drilldown into one segment's members** | ● | ● | ● | rendered | photographed | Web: a table under the distribution. Phone: a card under the bars. |

@@ -675,7 +675,7 @@ final class GenerateOpenApi extends Command
         'api.v1.invoices.index' => 'Customer invoices and credit notes, posted only by default. Vendor bills need finance.view_payables.',
         'api.v1.invoices.show' => 'One invoice with its lines.',
         'api.v1.products.index' => 'The product catalogue. Cost is withheld without products.view_cost, and so is sorting by cost.',
-        'api.v1.products.show' => 'One product, with quantity on hand where inventory may be seen.',
+        'api.v1.products.show' => 'One product: the catalogue entry, quantity on hand where inventory may be seen, and how it has sold. The performance block is assembled from the Business Intelligence engine with a product filter, so every figure matches the same question asked in the Data Explorer: the period beside the one before it, a trend at the grain the period calls for, the customers who bought it, and the stock by warehouse. Profit counts only the lines whose cost Odoo recorded at order time and reports how many did not. A metric the reader may not see is not requested, so the block is shorter rather than refused; a reader without sales.view gets state unavailable.',
         'api.v1.inventory.balances' => 'Stock by product, warehouse and lot. Internal leaf locations only. Values need inventory.view_valuation.',
         'api.v1.inventory.lots' => 'Lots and how long each has left. Negative days mean stock already past expiry.',
         'api.v1.inventory.warehouses' => 'The warehouses that currently hold stock, for the warehouse filter. Not paginated.',

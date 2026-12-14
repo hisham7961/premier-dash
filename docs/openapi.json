@@ -4891,7 +4891,7 @@
         "/api/v1/products/{product}": {
             "get": {
                 "operationId": "productsShow",
-                "summary": "One product, with quantity on hand where inventory may be seen.",
+                "summary": "One product: the catalogue entry, quantity on hand where inventory may be seen, and how it has sold. The performance block is assembled from the Business Intelligence engine with a product filter, so every figure matches the same question asked in the Data Explorer: the period beside the one before it, a trend at the grain the period calls for, the customers who bought it, and the stock by warehouse. Profit counts only the lines whose cost Odoo recorded at order time and reports how many did not. A metric the reader may not see is not requested, so the block is shorter rather than refused; a reader without sales.view gets state unavailable.",
                 "tags": [
                     "Records"
                 ],

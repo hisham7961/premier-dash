@@ -357,6 +357,6 @@ onMounted(async () => {
 .key__actions { display: flex; gap: 8px; flex-wrap: wrap; }
 .caps { display: flex; flex-wrap: wrap; gap: 6px; }
 .muted { margin: 0; color: var(--text-muted); }
-.error { color: var(--danger); margin: 10px 0 0; }
+.error { color: var(--danger-text); margin: 10px 0 0; }
 .ack { margin-top: 14px; }
 </style>

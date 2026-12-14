@@ -17,18 +17,21 @@ import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
 import '../../core/money.dart';
 import '../widgets/metrics.dart';
+import '../widgets/performance.dart';
+import 'filter_sheet.dart';
 import '../widgets/primitives.dart';
 import '../widgets/states.dart';
 
 /// Which endpoint a detail screen reads.
 enum RecordKind { order, invoice, product, payment, delivery }
 
-class RecordDetailScreen extends StatelessWidget {
+class RecordDetailScreen extends StatefulWidget {
   const RecordDetailScreen._({
     required this.auth,
     required this.id,
     required this.title,
     required this.kind,
+    this.filters,
   });
 
   factory RecordDetailScreen.order({
@@ -43,11 +46,19 @@ class RecordDetailScreen extends StatelessWidget {
     required String title,
   }) => RecordDetailScreen._(auth: auth, id: id, title: title, kind: RecordKind.invoice);
 
+  /// A product, and how it has sold over the global filter's period where one is given.
   factory RecordDetailScreen.product({
     required AuthController auth,
     required int id,
     required String title,
-  }) => RecordDetailScreen._(auth: auth, id: id, title: title, kind: RecordKind.product);
+    FiltersController? filters,
+  }) => RecordDetailScreen._(
+    auth: auth,
+    id: id,
+    title: title,
+    kind: RecordKind.product,
+    filters: filters,
+  );
 
   factory RecordDetailScreen.payment({
     required AuthController auth,
@@ -66,17 +77,54 @@ class RecordDetailScreen extends StatelessWidget {
   final String title;
   final RecordKind kind;
 
+  /// The global period, where this record's figures depend on one. Only the product does.
+  final FiltersController? filters;
+
+  @override
+  State<RecordDetailScreen> createState() => _RecordDetailScreenState();
+}
+
+class _RecordDetailScreenState extends State<RecordDetailScreen> {
+  /// Changing the period rebuilds the whole screen, which re-runs [AsyncView]'s load.
+  Key _reload = UniqueKey();
+
+  @override
+  void initState() {
+    super.initState();
+    widget.filters?.addListener(_periodChanged);
+  }
+
+  @override
+  void dispose() {
+    widget.filters?.removeListener(_periodChanged);
+    super.dispose();
+  }
+
+  void _periodChanged() {
+    if (mounted) setState(() => _reload = UniqueKey());
+  }
+
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
+    final auth = widget.auth;
+    final id = widget.id;
+    final kind = widget.kind;
 
     return Scaffold(
-      appBar: AppBar(title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis)),
+      appBar: AppBar(
+        title: Text(widget.title, maxLines: 1, overflow: TextOverflow.ellipsis),
+        actions: [
+          if (widget.filters != null && kind == RecordKind.product)
+            FilterButton(filters: widget.filters!),
+        ],
+      ),
       body: AsyncView<Map<String, dynamic>>(
+        key: _reload,
         load: () => switch (kind) {
           RecordKind.order => auth.records.order(id),
           RecordKind.invoice => auth.records.invoice(id),
-          RecordKind.product => auth.records.product(id),
+          RecordKind.product => auth.records.product(id, widget.filters?.query),
           RecordKind.payment => auth.records.payment(id),
           RecordKind.delivery => auth.records.delivery(id),
         },
@@ -228,6 +276,11 @@ class RecordDetailScreen extends StatelessWidget {
 
   // -------------------------------------------------------------- product
 
+  /// A product opens on how it has sold, not on what its SKU is.
+  ///
+  /// Someone who navigates to a product already knows which product it is. The catalogue
+  /// fields are kept, below, because the unit and the list price are worth a glance and
+  /// nowhere else on the phone carries them.
   List<Widget> _product(BuildContext context, Map<String, dynamic> data) {
     final strings = Strings.of(context);
     final formats = Formats(Localizations.localeOf(context).languageCode);
@@ -236,48 +289,62 @@ class RecordDetailScreen extends StatelessWidget {
     final active = data['active'] == true;
     final cost = data['cost'];
     final hasCost = cost != null && '$cost'.isNotEmpty && (double.tryParse('$cost') ?? 0) > 0;
+    final performance = Performance.from(data['performance']);
 
     return [
+      ...productPerformance(context, performance, currency),
+      // One card for what the record says about itself. On hand is left out where the
+      // warehouse panel above already carries it, broken down and totalled.
       SectionCard(
-        title: strings('details.title'),
+        title: strings('products.catalogue'),
         trailing: StatusChip(
           strings(active ? 'products.active' : 'products.inactive'),
           tone: active ? Tone.positive : null,
         ),
-        child: _Fields([
-          (strings('products.sku'), _text(data['sku'])),
-          (strings('products.brand'), _text(brand?['name'])),
-          (strings('products.uom'), _text(data['unit'])),
-          (strings('products.barcode'), _text(data['barcode'])),
-          (strings('details.syncedAt'), _text(formats.dateTime(data['synced_at'] as String?))),
-        ]),
-      ),
-      const SizedBox(height: 14),
-      SectionCard(
-        title: strings('products.priceAndStock'),
-        child: _Fields([
-          (
-            strings('products.price'),
-            MoneyText(data['list_price'], currency: currency, decimals: 3),
-          ),
-          (
-            strings('products.cost'),
-            hasCost
-                ? MoneyText(cost, currency: currency, decimals: 3)
-                : _muted(context, strings('products.costNotRecorded')),
-          ),
-          (
-            strings('products.onHand'),
-            MetricText(
-              Metric.from({
-                'state': 'ok',
-                'value': data['quantity_on_hand'],
-                'meta': const {'unit': 'units'},
-              }),
-              strong: true,
-            ),
-          ),
-        ]),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _Fields([
+              (strings('products.sku'), _text(data['sku'])),
+              (strings('products.brand'), _text(brand?['name'])),
+              (strings('products.uom'), _text(data['unit'])),
+              (strings('products.barcode'), _text(data['barcode'])),
+              (
+                strings('products.price'),
+                MoneyText(data['list_price'], currency: currency, decimals: 3),
+              ),
+              (
+                strings('products.cost'),
+                hasCost
+                    ? MoneyText(cost, currency: currency, decimals: 3)
+                    : _muted(context, strings('products.costNotRecorded')),
+              ),
+              if (!performance.warehousesAvailable || performance.warehouses.isEmpty)
+                (
+                  strings('products.onHand'),
+                  MetricText(
+                    Metric.from({
+                      'state': 'ok',
+                      'value': data['quantity_on_hand'],
+                      'meta': const {'unit': 'units'},
+                    }),
+                    strong: true,
+                  ),
+                ),
+              (strings('details.syncedAt'), _text(formats.dateTime(data['synced_at'] as String?))),
+            ]),
+            // §17: a standard cost held today is not the cost a sale was made at, and the
+            // profit above is built from the latter. Saying so costs one line.
+            if (hasCost) ...[
+              const SizedBox(height: 10),
+              Text(
+                strings('products.catalogueCost'),
+                style: Theme.of(context).textTheme.bodySmall
+                    ?.copyWith(color: PremierColors.of(context).subtle, fontSize: 11.5),
+              ),
+            ],
+          ],
+        ),
       ),
     ];
   }

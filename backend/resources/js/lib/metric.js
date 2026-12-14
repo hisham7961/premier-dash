@@ -12,6 +12,8 @@
  * screen as "Not available".
  */
 
+import { decimalSign } from './money.js';
+
 /** States that carry a figure to show. */
 const WITH_VALUE = ['ok', 'estimated'];
 
@@ -50,9 +52,20 @@ export function unavailableText(metric, t, locale) {
 }
 
 /** Tone for a change: positive/negative/neutral, independent of which colour that is. */
-export function changeTone(percentMetric, { inverted = false } = {}) {
-    const direction = percentMetric?.meta?.direction;
-    if (!direction || direction === 'flat') return 'neutral';
-    const good = direction === 'up';
+export function changeTone(percentMetric, { inverted = false, direction = null } = {}) {
+    /*
+     * Two payload shapes reach this. The KPI calculator records the direction inside the
+     * metric's own meta; the comparison engine returns it beside the percentage. Where
+     * neither is present the figure's own sign decides — a fall printed in neutral grey,
+     * as this once did for every comparison-engine figure, tells the reader nothing.
+     */
+    const stated = direction ?? percentMetric?.meta?.direction ?? null;
+    const resolved = stated ?? (() => {
+        const sign = decimalSign(percentMetric?.value);
+        return sign > 0 ? 'up' : sign < 0 ? 'down' : 'flat';
+    })();
+
+    if (!resolved || resolved === 'flat') return 'neutral';
+    const good = resolved === 'up';
     return (inverted ? !good : good) ? 'positive' : 'danger';
 }
