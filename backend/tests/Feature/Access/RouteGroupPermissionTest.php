@@ -33,6 +33,7 @@ final class RouteGroupPermissionTest extends TestCase
             'analytics dimensions' => ['/api/v1/analytics/dimensions'],
             'analytics coverage' => ['/api/v1/analytics/coverage'],
             'analytics query' => ['/api/v1/analytics/query?metrics[]=revenue'],
+            'analytics forecast' => ['/api/v1/analytics/forecast?metric=revenue'],
             'statistics catalogue' => ['/api/v1/statistics'],
             'statistics explore' => ['/api/v1/statistics/explore?metrics[]=revenue'],
             'saved analyses' => ['/api/v1/saved-analyses'],

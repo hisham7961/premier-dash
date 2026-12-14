@@ -2043,6 +2043,98 @@
                 "x-rate-limit": "api"
             }
         },
+        "/api/v1/analytics/forecast": {
+            "get": {
+                "operationId": "analyticsForecast",
+                "summary": "What the measured history of one metric suggests comes next, and which of its buckets it does not explain. The history is read through the same engine as every other question, so a projection of revenue starts from the revenue the dashboard shows. Every method is deterministic arithmetic — a repeated last value, a repeated cycle, a moving average, a least-squares line, or a line fitted to deseasonalised values — and the one used is whichever scored the smallest mean absolute error on held-out buckets of this very series; the others are returned with their errors so the choice can be checked. The band around each point is the spread of those measured errors, widening with distance, and it is omitted rather than invented where the backtest had no errors to measure. Too little history answers with what it would need rather than with a line. Anomalies are flagged by a median-and-MAD modified z-score against a deseasonalised baseline, and say what was measured and what was expected, never why.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "dashboard.view"
+                ],
+                "description": "Requires: dashboard.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api, analytics"
+            },
+            "post": {
+                "operationId": "analyticsForecast",
+                "summary": "What the measured history of one metric suggests comes next, and which of its buckets it does not explain. The history is read through the same engine as every other question, so a projection of revenue starts from the revenue the dashboard shows. Every method is deterministic arithmetic — a repeated last value, a repeated cycle, a moving average, a least-squares line, or a line fitted to deseasonalised values — and the one used is whichever scored the smallest mean absolute error on held-out buckets of this very series; the others are returned with their errors so the choice can be checked. The band around each point is the spread of those measured errors, widening with distance, and it is omitted rather than invented where the backtest had no errors to measure. Too little history answers with what it would need rather than with a line. Anomalies are flagged by a median-and-MAD modified z-score against a deseasonalised baseline, and say what was measured and what was expected, never why.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "dashboard.view"
+                ],
+                "description": "Requires: dashboard.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api, analytics"
+            }
+        },
         "/api/v1/analytics/metrics": {
             "get": {
                 "operationId": "analyticsMetrics",

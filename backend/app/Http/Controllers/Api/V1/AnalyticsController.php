@@ -11,6 +11,10 @@ use App\Domain\Intelligence\ComparisonEngine;
 use App\Domain\Intelligence\ComparisonMode;
 use App\Domain\Intelligence\DimensionRegistry;
 use App\Domain\Intelligence\FactSource;
+use App\Domain\Intelligence\Forecast\AnomalyDetector;
+use App\Domain\Intelligence\Forecast\ForecastEngine;
+use App\Domain\Intelligence\Forecast\ForecastMethod;
+use App\Domain\Intelligence\Forecast\Series;
 use App\Domain\Intelligence\Grain;
 use App\Domain\Intelligence\HistoricalCoverage;
 use App\Domain\Intelligence\MetricDefinition;
@@ -21,6 +25,7 @@ use App\Domain\Intelligence\ValueType;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\AnalyticsQueryRequest;
 use App\Http\Requests\AnalyticsRequest;
+use App\Http\Requests\ForecastRequest;
 use Illuminate\Http\JsonResponse;
 
 /**
@@ -36,6 +41,8 @@ class AnalyticsController extends Controller
     public function __construct(
         private readonly QueryEngine $engine,
         private readonly ComparisonEngine $comparisons,
+        private readonly ForecastEngine $forecasts,
+        private readonly AnomalyDetector $anomalies,
     ) {}
 
     /**
@@ -121,6 +128,79 @@ class AnalyticsController extends Controller
         return response()->json([
             'data' => $result,
             'meta' => [...$result->meta, 'query' => $query],
+        ]);
+    }
+
+    /**
+     * What the measured history suggests comes next, and which of its buckets it does not explain.
+     *
+     * The history is read through the same engine as everything else — a projection of revenue
+     * starts from the revenue the dashboard shows, never from a second query written for
+     * forecasting. What is added here is arithmetic on that answer, and all of it is
+     * deterministic: given the same history, the same projection, every time.
+     *
+     * A metric the reader may not see is refused by the engine before any of this runs, and an
+     * estimated or unavailable bucket is dropped from the series rather than read as zero —
+     * a month the mirror could not measure is not a month the business did not trade.
+     */
+    public function forecast(ForecastRequest $request): JsonResponse
+    {
+        $context = $request->metricContext();
+        $grain = $request->input('grain') ?? Grain::suggest($context->range);
+        $query = $request->historyQuery($grain);
+        $result = $this->engine->run($query, $context);
+
+        $metric = $query->metrics[0];
+        $measured = [];
+        $gaps = 0;
+
+        foreach ($result->rows as $row) {
+            $value = $row->metrics[$metric] ?? null;
+
+            if ($row->bucket === null || $value === null || ! $value->isAvailable() || $value->decimal() === null) {
+                $gaps++;
+
+                continue;
+            }
+
+            $measured[$row->bucket] = $value->decimal();
+        }
+
+        $series = Series::of($measured);
+        $projection = $this->forecasts->project($series, $grain, $request->horizon(), $request->method());
+
+        return response()->json([
+            'data' => [
+                'history' => array_map(
+                    static fn (string $bucket, string $value): array => ['bucket' => $bucket, 'value' => $value],
+                    array_keys($measured),
+                    array_values($measured),
+                ),
+                'projection' => $projection,
+                'anomalies' => $this->anomalies->scan($series, $grain, $request->threshold()),
+            ],
+            'meta' => [
+                ...$result->meta,
+                'metric' => $metric,
+                'grain' => $grain,
+                'horizon' => $request->horizon(),
+                'observations' => $series->count(),
+                // Said out loud rather than hidden: a window where some buckets could not be
+                // measured is a window the projection has holes in, and the reader is owed that.
+                'buckets_not_measured' => $gaps,
+                'anomaly_threshold' => $request->threshold() ?? AnomalyDetector::THRESHOLD,
+                'methods' => array_map(
+                    static fn (string $id): array => [
+                        'id' => $id,
+                        ...ForecastMethod::label($id),
+                        'minimum_observations' => ForecastMethod::minimumObservations(
+                            $id,
+                            ForecastMethod::seasonFor($grain),
+                        ),
+                    ],
+                    ForecastMethod::ALL,
+                ),
+            ],
         ]);
     }
 

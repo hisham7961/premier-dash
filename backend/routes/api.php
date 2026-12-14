@@ -153,6 +153,12 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
             Route::match(['get', 'post'], 'query', [AnalyticsController::class, 'query'])
                 ->middleware('throttle:analytics')
                 ->name('query');
+            // Deterministic statistics over the same engine's answer: no second query, and
+            // nothing a language model produced. Throttled with the rest, because a long
+            // history and a backtest over four folds is real work.
+            Route::match(['get', 'post'], 'forecast', [AnalyticsController::class, 'forecast'])
+                ->middleware('throttle:analytics')
+                ->name('forecast');
         });
 
         /*

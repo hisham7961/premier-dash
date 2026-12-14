@@ -1,0 +1,243 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature\Intelligence;
+
+use App\Domain\Intelligence\Forecast\ForecastMethod;
+use App\Models\Product;
+use App\Models\SalesOrder;
+use App\Models\SalesOrderItem;
+use Brick\Math\BigDecimal;
+use Brick\Math\RoundingMode;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Testing\TestResponse;
+use Laravel\Sanctum\Sanctum;
+use PHPUnit\Framework\Attributes\Test;
+use Tests\TestCase;
+
+/**
+ * `GET /api/v1/analytics/forecast` — a projection over the engine's own answer.
+ *
+ * The arithmetic is proved in `ForecastEngineTest` against hand-computed series. What is held
+ * here is everything around it: that the history comes from the one engine rather than a
+ * second query, that a reader without the permission is refused, that the companies the
+ * reader may not see do not reach the projection, and that a question with too little
+ * history says so instead of drawing a line.
+ */
+final class ForecastApiTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private int $companyId;
+
+    private int $otherCompanyId;
+
+    private int $connectionId;
+
+    private int $productId;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->seedPermissions();
+        [$connection, $first, $second] = $this->seedCompanies();
+        $this->connectionId = $connection->id;
+        $this->companyId = $first->id;
+        $this->otherCompanyId = $second->id;
+
+        $this->productId = Product::query()->create([
+            'odoo_connection_id' => $connection->id, 'odoo_id' => 901, 'company_id' => null,
+            'name' => 'Dates 1kg', 'default_code' => 'DAT-1K', 'product_type' => 'consu',
+            'is_storable' => true, 'uom_name' => 'Units', 'list_price' => '10.000',
+            'standard_price' => '6.000', 'currency_code' => 'KWD', 'active' => true, 'synced_at' => now(),
+        ])->id;
+
+        // Fourteen months rising by exactly 100 a month in the first company, so the right
+        // answer is known before the engine is asked, and a flat 50 a month in the second so
+        // that a reader who may not see it would get a visibly different line.
+        for ($month = 0; $month < 14; $month++) {
+            $date = sprintf('2025-%02d-15 10:00:00', ($month % 12) + 1);
+            $year = 2025 + intdiv($month, 12);
+            $date = sprintf('%04d-%02d-15 10:00:00', $year, ($month % 12) + 1);
+
+            $this->order($this->companyId, 7000 + $month, (string) (1000 + $month * 100), $date);
+            $this->order($this->otherCompanyId, 7500 + $month, '50.000', $date);
+        }
+    }
+
+    private function order(int $companyId, int $odooId, string $amount, string $date): void
+    {
+        $order = SalesOrder::query()->create([
+            'odoo_connection_id' => $this->connectionId, 'odoo_id' => $odooId, 'company_id' => $companyId,
+            'name' => 'SO/'.$odooId, 'partner_odoo_id' => 900 + $companyId,
+            'commercial_partner_odoo_id' => 900 + $companyId, 'partner_name' => 'Customer '.$companyId,
+            'date_order' => $date, 'state' => 'sale', 'invoice_status' => 'to invoice',
+            'delivery_status' => 'full', 'currency_code' => 'KWD', 'company_currency_code' => 'KWD',
+            'amount_untaxed' => $amount, 'amount_tax' => '0', 'amount_total' => $amount, 'synced_at' => now(),
+        ]);
+
+        SalesOrderItem::query()->create([
+            'odoo_connection_id' => $this->connectionId, 'odoo_id' => $odooId * 10,
+            'sales_order_id' => $order->id, 'order_odoo_id' => $order->odoo_id, 'company_id' => $companyId,
+            'product_id' => $this->productId, 'product_odoo_id' => 901, 'name' => 'Dates 1kg',
+            'product_uom_qty' => '1', 'qty_delivered' => '1', 'qty_invoiced' => '0',
+            'price_unit' => $amount, 'discount' => '0', 'price_subtotal' => $amount,
+            'price_total' => $amount, 'price_tax' => '0', 'purchase_price' => '6.000',
+            'currency_code' => 'KWD', 'sequence' => 10, 'order_date' => $date, 'synced_at' => now(),
+        ]);
+    }
+
+    private function ask(array $extra = []): TestResponse
+    {
+        return $this->getJson('/api/v1/analytics/forecast?'.http_build_query([
+            'metric' => 'revenue',
+            'grain' => 'month',
+            'horizon' => 3,
+            'range' => 'custom',
+            'start' => '2025-01-01',
+            'end' => '2026-02-28',
+            ...$extra,
+        ]));
+    }
+
+    #[Test]
+    public function a_rising_history_is_projected_by_the_method_that_scored_best_on_it(): void
+    {
+        Sanctum::actingAs($this->userWithEverything([$this->companyId]));
+
+        $response = $this->ask()->assertOk();
+        $projection = $response->json('data.projection');
+
+        self::assertTrue($projection['available']);
+        self::assertSame(ForecastMethod::LINEAR_TREND, $projection['method']);
+        self::assertCount(3, $projection['points']);
+
+        // The history is 1,000 … 2,300 rising by 100; the next three months are 2,400, 2,500
+        // and 2,600. Nothing approximate about it: the line through a line is the line.
+        self::assertSame(
+            ['2400.000', '2500.000', '2600.000'],
+            array_map(
+                static fn (array $point): string => (string) BigDecimal::of($point['value'])
+                    ->toScale(3, RoundingMode::HalfUp),
+                $projection['points'],
+            ),
+        );
+
+        // Written the way the engine writes a measured bucket, so the two plot on one axis.
+        self::assertSame(
+            ['2026-03-01 00:00:00', '2026-04-01 00:00:00', '2026-05-01 00:00:00'],
+            array_column($projection['points'], 'bucket'),
+        );
+        self::assertSame(14, $response->json('meta.observations'));
+        self::assertSame(0, $response->json('meta.buckets_not_measured'));
+    }
+
+    #[Test]
+    public function the_history_is_the_one_the_dashboard_would_show(): void
+    {
+        Sanctum::actingAs($this->userWithEverything([$this->companyId]));
+
+        $forecast = $this->ask()->assertOk();
+
+        $query = $this->getJson('/api/v1/analytics/query?'.http_build_query([
+            'metrics' => ['revenue'], 'grain' => 'month', 'direction' => 'asc', 'totals' => 0,
+            'range' => 'custom', 'start' => '2025-01-01', 'end' => '2026-02-28', 'limit' => 500,
+        ]))->assertOk();
+
+        $fromQuery = array_map(
+            static fn (array $row): array => ['bucket' => $row['bucket'], 'value' => $row['metrics']['revenue']['value']],
+            $query->json('data.rows'),
+        );
+
+        // Not merely equal: the same figures, in the same order, to the last digit. A
+        // forecasting module with its own SQL is a second definition of revenue.
+        self::assertSame($fromQuery, $forecast->json('data.history'));
+    }
+
+    #[Test]
+    public function a_company_the_reader_may_not_see_is_not_in_the_line(): void
+    {
+        Sanctum::actingAs($this->userWithEverything([$this->companyId]));
+        $mine = $this->ask()->json('data.history');
+
+        Sanctum::actingAs($this->userWithEverything([$this->companyId, $this->otherCompanyId]));
+        $both = $this->ask()->json('data.history');
+
+        self::assertSame('1000.000', $mine[0]['value']);
+        self::assertSame('1050.000', $both[0]['value'], 'The second company adds its 50 a month.');
+        self::assertNotSame($mine, $both);
+    }
+
+    #[Test]
+    public function a_reader_without_the_dashboard_permission_is_refused(): void
+    {
+        Sanctum::actingAs($this->userWith(['sales.view'], [$this->companyId]));
+
+        $this->ask()->assertForbidden();
+    }
+
+    #[Test]
+    public function a_metric_the_reader_may_not_see_is_refused_by_the_engine(): void
+    {
+        Sanctum::actingAs($this->userWith(['dashboard.view'], [$this->companyId]));
+
+        // `gross_profit` needs a permission this reader does not hold. The refusal comes from
+        // the one engine, not from a check written again for forecasting.
+        $this->ask(['metric' => 'gross_profit'])->assertStatus(403);
+    }
+
+    #[Test]
+    public function too_short_a_window_states_what_it_would_need(): void
+    {
+        Sanctum::actingAs($this->userWithEverything([$this->companyId]));
+
+        $projection = $this->ask(['start' => '2025-01-01', 'end' => '2025-03-31'])->assertOk()->json('data.projection');
+
+        self::assertFalse($projection['available']);
+        self::assertSame(4, $projection['observations_needed']);
+        self::assertSame(3, $projection['observations_available']);
+        self::assertNotNull($projection['reason_ar']);
+    }
+
+    #[Test]
+    public function an_unusual_month_is_reported_beside_the_projection(): void
+    {
+        // One enormous month dropped into an otherwise regular history.
+        $this->order($this->companyId, 7999, '90000.000', '2025-07-20 10:00:00');
+
+        Sanctum::actingAs($this->userWithEverything([$this->companyId]));
+
+        $anomalies = $this->ask()->assertOk()->json('data.anomalies');
+
+        self::assertCount(1, $anomalies);
+        self::assertSame('2025-07-01 00:00:00', $anomalies[0]['bucket']);
+        self::assertSame('unusually_high', $anomalies[0]['direction']);
+        // The gap is stated; no field claims to know why, and none should.
+        self::assertArrayNotHasKey('cause', $anomalies[0]);
+    }
+
+    #[Test]
+    public function the_answer_offers_every_method_with_the_history_each_would_need(): void
+    {
+        Sanctum::actingAs($this->userWithEverything([$this->companyId]));
+
+        $methods = $this->ask()->assertOk()->json('meta.methods');
+
+        self::assertSame(ForecastMethod::ALL, array_column($methods, 'id'));
+        // A monthly season is twelve, so the seasonal methods want two full years — which
+        // this question does not have, and the interface can say so before asking.
+        self::assertSame(24, $methods[1]['minimum_observations']);
+        self::assertSame('الاتجاه الخطي', $methods[3]['ar']);
+    }
+
+    #[Test]
+    public function a_horizon_beyond_the_limit_is_rejected_rather_than_clamped(): void
+    {
+        Sanctum::actingAs($this->userWithEverything([$this->companyId]));
+
+        $this->ask(['horizon' => 60])->assertStatus(422);
+        $this->ask(['method' => 'neural_net'])->assertStatus(422);
+    }
+}
