@@ -103,13 +103,19 @@ Neither of these is a device test. Nothing in this file claims an iOS build: see
 | **Turns hidden by a permission since taken away** | ✅ rendered | ✅ photographed | Counted and named on both, never quietly dropped |
 | **What needs you (Insights Centre)** | ✅ rendered | ✅ photographed | `GET /insights` on both. Severity, the arithmetic behind each finding, the figures, and a separate list of what could not be checked and why |
 | Voice questions and answers | ⬜ open | ⬜ open | Unbuilt on both clients, so not a parity gap. §33 |
-| File attachment and analysis | ⬜ open | ⬜ open | Unbuilt on both clients, so not a parity gap. §34 |
+| **Attaching a file, and what was read out of it** | ✅ rendered | ✅ photographed | `POST /ai/conversations/attachments` on both. The server reads the file and says what it got; neither client decides anything about a file it has not seen. §34 |
+| **A file nothing could be read from says so** | ✅ rendered | ✅ photographed | A scan with no text layer is named, kept, and explained in the server's own sentence. It cannot be carried on a question — there is nothing to carry — and the control for it is disabled rather than silently ignored |
+| **A file carrying instructions for the assistant is flagged** | ✅ rendered | ✅ photographed | The attempt is printed where the reader can see it, in both languages. Contents reach the model as quoted material inside a fence and are never acted on |
+| **Choosing which files a question is about** | ✅ rendered | ✅ photographed | A checkbox on the web, a chip and a sheet on the handset — a phone pattern, the same decision. The server re-checks every id against the reader and the conversation |
+| **The files a past question carried, on the question** | ✅ rendered | ✅ photographed | Under the bubble on both, so an answer drawn partly from a document is not mistaken for one drawn from the ledger alone |
+| **Downloading a stored file** | ✅ rendered | ✅ photographed | Streamed on both; the handset writes it to disk a chunk at a time and hands it to the share sheet, never holding it whole |
+| **Deleting a file deletes the bytes** | ✅ rendered | ✅ photographed | Asked first on both. Deleting the conversation removes its files too |
 | Gateway address, key, switch, timeouts | ✅ | ⛔ **intended exception** | A gateway key is an administrative secret. §41: *"administrative secrets may remain web-only."* |
 | Providers, approvals, models, prices, routing, budgets | ✅ | ⛔ **intended exception** | Same reason: these are the controls that decide what may leave the building |
 | Verifying a model by paying for a generation | ✅ | ⛔ **intended exception** | |
 
 The administrative rows are the exception the brief grants, written down rather than assumed.
-Voice and attachments are open work on both clients and are not counted as parity gaps.
+Voice is open work on both clients and is not counted as a parity gap.
 
 Both assistant surfaces were photographed against the same recorded answers the web tool
 records, so the two clients are judged on identical figures: `mobile/test/shots/insights-*`

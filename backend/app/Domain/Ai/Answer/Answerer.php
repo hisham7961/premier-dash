@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Ai\Answer;
 
 use App\Domain\Access\CompanyContext;
+use App\Domain\Ai\Attachments\Attached;
 use App\Domain\Ai\Budget\BudgetKeeper;
 use App\Domain\Ai\Gateway\AiChat;
 use App\Domain\Ai\Gateway\AiFailure;
@@ -16,6 +17,7 @@ use App\Domain\Ai\Privacy\Classification;
 use App\Domain\Ai\Privacy\Minimiser;
 use App\Domain\Ai\Routing\Choice;
 use App\Domain\Ai\Routing\Router;
+use App\Domain\Ai\Tools\Definitions\AttachmentTool;
 use App\Domain\Ai\Tools\ToolContext;
 use App\Domain\Ai\Tools\ToolRefused;
 use App\Domain\Ai\Tools\ToolRegistry;
@@ -23,6 +25,7 @@ use App\Domain\Ai\Tools\ToolResult;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Support\Figures;
 use App\Domain\Support\Redactor;
+use App\Models\AiAttachment;
 use App\Models\AiMessage;
 use App\Models\AiModel;
 use App\Models\User;
@@ -88,6 +91,7 @@ final class Answerer implements Answers
 
     /**
      * @param  list<array{role: string, content: string}>  $history
+     * @param  list<AiAttachment>  $attachments  files this question carries
      */
     public function answer(
         User $user,
@@ -96,6 +100,7 @@ final class Answerer implements Answers
         array $history = [],
         string $locale = 'en',
         string $profileKey = 'chat',
+        array $attachments = [],
     ): Answer {
         // 1. Who is asking, and over what. Read from the session, never from the conversation
         //    and never from anything the model said.
@@ -123,11 +128,33 @@ final class Answerer implements Answers
         // 2. What will it take to answer? Classified by the tools this reader could use, not
         //    by reading the question — a question that looks harmless can only be answered
         //    with customer names, and the ceiling has to be set before anything is sent.
-        $classification = $this->classify($context);
+        $registry = $this->tools;
+
+        if ($attachments !== []) {
+            // A file's contents reach the model only through a tool, in the same channel as
+            // every other piece of untrusted data, rather than in a prompt beside the
+            // application's own instructions. The tool is built here because it is bound to
+            // *this* question's files: a model cannot name one that was not attached.
+            $registry = (clone $registry)->add(new AttachmentTool($attachments));
+        }
+
+        $classification = $attachments === []
+            ? $this->classify($context)
+            // An uploaded file may hold a customer list, a bank statement or a contract, and
+            // the minimiser cannot pseudonymise what it cannot identify. A question with a
+            // file attached is confidential whatever the reader's permissions say.
+            : Classification::CONFIDENTIAL;
 
         // 3. Which model, with the policy applied to every step of the profile.
         try {
-            $choice = $this->choose($profileKey, $classification);
+            // A question carrying files may not be answered by a model approved for less. The
+            // usual fallback — re-ask one level down and accept it if the data will be
+            // minimised — cannot apply, because nothing here knows which strings inside a PDF
+            // are names, so there is no minimisation to rely on. Where no approved model may
+            // receive file contents, the operation is refused: *"if no approved model can
+            // process the requested data under the configured privacy policy, refuse that AI
+            // operation safely."*
+            $choice = $this->choose($profileKey, $classification, mayReduce: $attachments === []);
         } catch (AiGatewayException $e) {
             return Answer::refused($e->failure, $e->describe(), $context->companyIds(), Redactor::string($e->getMessage()));
         }
@@ -137,7 +164,6 @@ final class Answerer implements Answers
 
         // 4. The tools this reader may use. A reader with no permissions gets an empty list and
         //    the model is told to say it cannot look anything up, rather than guessing.
-        $registry = $this->tools;
         $definitions = $registry->definitions($context);
 
         // 5. Money held before anything leaves.
@@ -149,7 +175,7 @@ final class Answerer implements Answers
             return Answer::refused($e->failure, $e->describe(), $context->companyIds(), Redactor::string($e->getMessage()));
         }
 
-        $messages = $this->opening($question, $history, $minimiser, $definitions === []);
+        $messages = $this->opening($question, $history, $minimiser, $definitions === [], $attachments);
         $figures = new FigureCheck;
         $evidence = [];
         $sources = [];
@@ -282,6 +308,14 @@ final class Answerer implements Answers
             ];
         }
 
+        foreach (Attached::notes($attachments) as $note) {
+            // Said on the answer itself, whatever the model wrote: a scan that was never read,
+            // a file that tried to give instructions, a file longer than what was read. The
+            // model is told these things too, and the reader is not left relying on it to
+            // repeat them.
+            $notes[] = $note;
+        }
+
         if ($answer->filtered()) {
             $notes[] = [
                 'en' => 'The provider’s own filter stopped part of this answer.',
@@ -344,12 +378,12 @@ final class Answerer implements Answers
      *
      * @throws AiGatewayException
      */
-    private function choose(string $profileKey, string $classification): Choice
+    private function choose(string $profileKey, string $classification, bool $mayReduce = true): Choice
     {
         try {
             return $this->router->choose($profileKey, $classification);
         } catch (AiGatewayException $refusal) {
-            if ($classification !== Classification::CONFIDENTIAL) {
+            if (! $mayReduce || $classification !== Classification::CONFIDENTIAL) {
                 throw $refusal;
             }
 
@@ -565,9 +599,18 @@ final class Answerer implements Answers
      * @param  list<array{role: string, content: string}>  $history
      * @return list<array<string, mixed>>
      */
-    private function opening(string $question, array $history, ?Minimiser $minimiser, bool $toolless): array
-    {
+    private function opening(
+        string $question,
+        array $history,
+        ?Minimiser $minimiser,
+        bool $toolless,
+        array $attachments = [],
+    ): array {
         $system = self::SYSTEM;
+
+        if ($attachments !== []) {
+            $system .= Attached::guidance();
+        }
 
         if ($toolless) {
             $system .= "\n\nYou have no tools in this conversation. Say that you cannot look "
@@ -590,7 +633,17 @@ final class Answerer implements Answers
             ];
         }
 
-        $messages[] = ['role' => 'user', 'content' => $minimiser?->apply($question) ?? $question];
+        $question = $minimiser?->apply($question) ?? $question;
+
+        if ($attachments !== []) {
+            // The manifest goes with the question rather than into the system message: it is
+            // a fact about this turn, and the system message is where the application's own
+            // standing rules live. Its text is written here, from file names already stripped
+            // of control characters — no part of a file's contents appears in it.
+            $question = Attached::manifest($attachments)."\n\n".$question;
+        }
+
+        $messages[] = ['role' => 'user', 'content' => $question];
 
         return $messages;
     }

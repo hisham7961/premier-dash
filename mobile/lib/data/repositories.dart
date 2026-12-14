@@ -300,15 +300,67 @@ class AssistantRepository {
     );
   }
 
+  /// What the server will accept as an attachment. Asked for rather than assumed: the
+  /// limits are the server's, and a handset that hard-coded them would start refusing files
+  /// the server would have taken, or taking files it would not.
+  Future<AttachmentLimits> attachmentLimits() async {
+    final body = await _api.get('/ai/capabilities');
+    final data = ((body['data'] as Map?) ?? const {}).cast<String, dynamic>();
+    final node = (data['attachments'] as Map?)?.cast<String, dynamic>();
+
+    return node == null ? AttachmentLimits.none : AttachmentLimits.from(node);
+  }
+
+  /// Sends a file to a conversation, starting one if there is none yet. The file is read
+  /// from disk as it goes — see `ApiClient.upload`.
+  ///
+  /// Returns the conversation the file now belongs to and the server's account of the file,
+  /// including the cases where nothing could be read out of it.
+  Future<({int conversation, Attachment attachment})> attach({
+    required String filePath,
+    required String filename,
+    int? conversation,
+  }) async {
+    final body = await _api.upload(
+      '/ai/conversations/attachments',
+      field: 'file',
+      filePath: filePath,
+      filename: filename,
+      fields: {if (conversation != null) 'conversation_id': '$conversation'},
+    );
+
+    final data = ((body['data'] as Map?) ?? const {}).cast<String, dynamic>();
+    final owner = ((data['conversation'] as Map?) ?? const {}).cast<String, dynamic>();
+
+    return (
+      conversation: owner['id'] is int ? owner['id'] as int : (conversation ?? 0),
+      attachment: Attachment.from(
+        ((data['attachment'] as Map?) ?? const {}).cast<String, dynamic>(),
+      ),
+    );
+  }
+
+  /// Takes a file off a conversation. The server deletes the stored bytes with it.
+  Future<void> detach(int attachment) => _api.delete('/ai/conversations/attachments/$attachment');
+
   /// Asks a question, in an existing conversation or a new one. The answer comes back whole:
   /// the conversation as it now stands, and the turn that was just added to it.
+  ///
+  /// [attachments] are ids of files already on the conversation. The server re-checks every
+  /// one against this reader and this conversation; sending an id here is a request, not a
+  /// grant.
   Future<({Conversation conversation, ChatMessage message})> ask({
     required String question,
     int? conversation,
+    List<int> attachments = const [],
   }) async {
     final body = await _api.post(
       '/ai/conversations/ask',
-      body: {'question': question, 'conversation_id': ?conversation},
+      body: {
+        'question': question,
+        'conversation_id': ?conversation,
+        if (attachments.isNotEmpty) 'attachment_ids': attachments,
+      },
     );
 
     final data = ((body['data'] as Map?) ?? const {}).cast<String, dynamic>();

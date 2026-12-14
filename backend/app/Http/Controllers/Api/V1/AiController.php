@@ -6,6 +6,8 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\Permissions;
+use App\Domain\Ai\Attachments\AcceptedTypes;
+use App\Domain\Ai\Attachments\Limits;
 use App\Domain\Ai\Control\AiStatus;
 use App\Domain\Ai\Gateway\AiGateway;
 use App\Domain\Ai\Tools\ToolContext;
@@ -102,6 +104,21 @@ class AiController extends Controller
                     $registry->definitions($context),
                 ),
                 'call_ceiling' => ToolRegistry::CALL_CEILING,
+                /*
+                | What a file may be, so the clients' own file dialogues offer exactly what
+                | this server will accept rather than a list each of them keeps its own copy
+                | of. `refused` is sent too: the phone can then explain a `.xlsm` before the
+                | upload rather than after the 422.
+                */
+                'attachments' => [
+                    'accepted_extensions' => AcceptedTypes::extensions(),
+                    'refused_extensions' => AcceptedTypes::REFUSED,
+                    'max_bytes' => Limits::bytes(),
+                    'max_per_conversation' => Limits::perConversation(),
+                    'max_per_question' => Limits::perQuestion(),
+                    // Said plainly, because it is the one capability readers assume is there.
+                    'text_recognition' => false,
+                ],
             ],
             'meta' => ['ready' => AiGateway::enabled() && AiGateway::probePassed()],
         ]);

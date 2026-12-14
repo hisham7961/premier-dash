@@ -128,7 +128,14 @@ async function request(method, path, { body = null, params = null, signal = null
 
     const token = getToken();
     if (token) headers.Authorization = `Bearer ${token}`;
-    if (body !== null) headers['Content-Type'] = 'application/json';
+
+    // An upload goes as multipart, and the browser has to set that header itself: the
+    // boundary is part of the content type and only fetch knows what it chose. Setting
+    // `application/json` here, or stringifying a FormData, sends an empty body with a
+    // confident header on it.
+    const isForm = typeof FormData !== 'undefined' && body instanceof FormData;
+
+    if (body !== null && !isForm) headers['Content-Type'] = 'application/json';
 
     let response;
     try {
@@ -137,7 +144,7 @@ async function request(method, path, { body = null, params = null, signal = null
             headers,
             signal,
             credentials: 'same-origin',
-            body: body === null ? undefined : JSON.stringify(body),
+            body: body === null ? undefined : isForm ? body : JSON.stringify(body),
         });
     } catch (cause) {
         if (cause?.name === 'AbortError') throw cause;

@@ -155,6 +155,36 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | AI Core
+    |--------------------------------------------------------------------------
+    |
+    | Only the parts that belong to the machine rather than to the owner's choices.
+    | Which providers are approved, which models are enabled and what the budget is
+    | all live in the database behind `ai.manage`, because they are decisions and not
+    | configuration.
+    */
+    'ai' => [
+        'attachments' => [
+            // Private disk. Nothing uploaded here is ever served from a public path:
+            // the only way back out is the download route, behind the reader's own
+            // ownership check.
+            'disk' => env('AI_ATTACHMENT_DISK', 'local'),
+            'max_bytes' => (int) env('AI_ATTACHMENT_MAX_BYTES', 10 * 1024 * 1024),
+            'max_per_conversation' => (int) env('AI_ATTACHMENT_MAX_PER_CONVERSATION', 20),
+            'max_per_question' => (int) env('AI_ATTACHMENT_MAX_PER_QUESTION', 4),
+            // Kept in the database so the reader can see what was read out of their file.
+            'max_text_characters' => (int) env('AI_ATTACHMENT_MAX_TEXT_CHARACTERS', 200000),
+            // Handed to a model, per file, per answer — much smaller, and when it bites
+            // the answer says so rather than quietly reading the first page only.
+            'max_model_characters' => (int) env('AI_ATTACHMENT_MAX_MODEL_CHARACTERS', 12000),
+            'max_rows' => (int) env('AI_ATTACHMENT_MAX_ROWS', 5000),
+            'max_columns' => (int) env('AI_ATTACHMENT_MAX_COLUMNS', 64),
+            'max_pages' => (int) env('AI_ATTACHMENT_MAX_PAGES', 200),
+        ],
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Dashboard defaults
     |--------------------------------------------------------------------------
     */

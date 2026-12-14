@@ -24,6 +24,17 @@ class AiConversation extends Model
         'is_archived' => false,
     ];
 
+    protected static function booted(): void
+    {
+        // The rows cascade in the database, which never runs a model event, so the uploaded
+        // bytes would survive a deleted conversation as files nothing points at. Deleting a
+        // conversation has to mean deleting what was attached to it — on disk as well as in
+        // the table — or "delete this conversation" is a promise only half kept.
+        static::deleting(function (self $conversation): void {
+            $conversation->attachments()->get()->each->discard();
+        });
+    }
+
     protected function casts(): array
     {
         return [
@@ -41,6 +52,11 @@ class AiConversation extends Model
     public function messages(): HasMany
     {
         return $this->hasMany(AiMessage::class)->orderBy('id');
+    }
+
+    public function attachments(): HasMany
+    {
+        return $this->hasMany(AiAttachment::class)->orderByDesc('id');
     }
 
     /** @return list<int> */

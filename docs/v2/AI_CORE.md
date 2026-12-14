@@ -5,8 +5,9 @@
 > Sections 1 to 9 are the foundation built in Phase 14: the gateway, the contract, the
 > registry, the privacy policy, the tool layer, the budgets and the Control Center. Phase 15
 > added the product on top of it — asking, the answer as blocks, conversation memory, and
-> the evidence behind every figure — on the web and on both handsets. **Voice and file
-> attachments do not exist**, on either client, and are not described here as if they did.
+> the evidence behind every figure — on the web and on both handsets. Phase 16 added file
+> attachments (§34, section 10 below), also on all three clients. **Voice does not exist**
+> (§33), on either client, and is not described here as if it did.
 >
 > *What needs you*, the Insights Centre, is often filed under the AI chapter of the brief
 > and is not an AI feature at all: deterministic detectors, no model, documented separately
@@ -297,10 +298,71 @@ read against the wrong heading; and an English answer poured into an Arabic para
 moves every full stop to the head of the line. The fixtures were re-captured each time rather
 than edited.
 
+## 10a. Files the reader sends in
+
+Supplementary material, never a correction to the ledger. Nothing in this path writes to
+Odoo, and `AttachmentApiTest` counts the rows in `partners`, `products`, `sales_orders`,
+`sales_order_items`, `invoices` and `payments` before and after an upload to keep it that way.
+
+**What is accepted.** `csv`, `tsv`, `txt`, `md`, `json`, `xlsx`, `ods`, `docx`, `pdf`, at
+10 MiB a file, 20 a conversation and 4 a question. `GET /ai/capabilities` reports the list,
+both clients read it from there, and neither hard-codes it.
+
+**What is refused, and why in words.** Macro-enabled formats (`xlsm`, `docm`, …) because
+Premier never runs the code inside one. Legacy binary formats (`xls`, `doc`, …). Archives.
+Images, because there is no text recognition and a photographed invoice would otherwise be
+accepted and silently contribute nothing. Every refusal carries a sentence in both languages
+saying which and what to do instead. The extension is checked, and then the first bytes are
+sniffed: a `.pdf` that is really a zip is refused for what it is.
+
+**Parsing, defensively.** Each reader is a small, dedicated parser — no shell, no external
+converter, no new dependency. The workbook reader checks the compression ratio from the zip
+central directory before inflating anything. The `.docx` reader parses with `LIBXML_NONET`
+and without entity substitution, so an XXE entity resolves to nothing; there is a test that
+feeds it one. The PDF reader inflates `FlateDecode` streams and reads only text-showing
+operators; `/JavaScript`, `/OpenAction`, `/Launch`, `/EmbeddedFile` and `/RichMedia` are
+**detected and reported, never followed**. An encrypted PDF is refused rather than attacked.
+
+**Honest about what it could not read.** A formula cell with no stored value is rendered as
+`(formula, no stored value)` and never as `0` — openspout cannot tell the two apart through
+its public API, so the sheet XML is pre-scanned for `<f>` without `<v>`. A scan with no text
+layer comes back `no_text_layer` with the reason `scanned_pages`, and that is what both
+clients print.
+
+**Document text is quoted material.** Contents reach the model only through the
+`read_attachment` tool, inside a fenced envelope whose framing says so in the application's
+own words. Before that, the text is scanned for attempts to instruct the assistant — override
+phrases, role markers, secret and scope requests, tool requests, exfiltration — in Arabic and
+English, and anything found is recorded and shown to the reader. Marker-shaped text in the
+file is defused so a document cannot forge the fence or a source reference. The first request
+of a turn carries only a manifest of names and shapes: not one character of a file leaves
+until the model asks for it by id.
+
+**It cannot widen anything.** A file is classified `CONFIDENTIAL` outright — the minimiser
+cannot pseudonymise a document, because nothing knows which strings in it are names — so a
+question with a file attached is refused with `no_approved_model` where the policy has no
+model approved for that, while the same question without one is answered. A company id a
+document asks for does not change the answer's company scope; a document cannot unlock a tool
+the reader lacks the permission for. Ownership and company scope are re-checked on every
+read, and a file whose company the reader has since lost is listed as withheld with its
+contents blanked.
+
+**On the clients.** The web shows a tray above the composer: one line a file, a tick for the
+files this question is about, the state of anything that could not be read, and the warning
+for anything that tried to instruct the assistant. The handset shows a chip a file with a
+count, and a sheet with the same detail — a phone pattern for the same decision. Both show,
+under a past question, the files it carried. Photographed in both languages and both themes:
+`tools/screens/shots/assistant-files-*` and `mobile/test/shots/assistant-files-*`.
+
+50 tests across `AttachmentReaderTest`, `AttachmentApiTest` and `AttachmentAnswerTest`, and
+17 on the handset in `mobile/test/assistant_files_test.dart`.
+
 ## 11. What is not here
 
-- **No voice and no attachments.** §33 and §34 are open work, and open on both clients, so
-  neither is a parity gap.
+- **No voice.** §33 is open work, and open on both clients, so it is not a parity gap.
+- **No optical character recognition.** A photograph or a scan of a document is accepted,
+  stored, listed and reported as a file nothing could be read from — never guessed at, and
+  never described as processed. Image formats are refused at upload with that reason.
 - **No real model has ever answered.** Every test runs against `MockChat` or a faked HTTP
   client. The pipeline is proven; no provider has been paid.
 - **No provider credential exists.** The owner holds those.

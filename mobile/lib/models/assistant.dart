@@ -106,6 +106,117 @@ class AnswerSource {
   );
 }
 
+/// A file the reader attached to a conversation, as the server reports it.
+///
+/// Every field here is the server's own account of what it did with the file: whether it
+/// could read it, what it got out of it, and anything the reader needs to be told. The
+/// handset decides nothing about a file — it has not seen the bytes, and a phone that
+/// guessed "probably fine" about a scan nobody could read would be guessing about whether
+/// an answer covered the invoice or not.
+class Attachment {
+  const Attachment({
+    required this.id,
+    required this.name,
+    required this.extension,
+    required this.state,
+    required this.readable,
+    this.bytes = 0,
+    this.rows,
+    this.sheets,
+    this.pages,
+    this.truncated = false,
+    this.detail = '',
+    this.warnings = const [],
+  });
+
+  final int id;
+  final String name;
+  final String extension;
+
+  /// 'extracted' | 'empty' | 'no_text_layer' | 'unreadable_text' | 'unsupported' |
+  /// 'too_large' | 'failed' | 'withheld'. Printed through [detail], never interpreted.
+  final String state;
+
+  /// Whether anything was read out of it. A file that is not readable cannot be carried on
+  /// a question: there would be nothing to carry.
+  final bool readable;
+
+  final int bytes;
+  final int? rows;
+  final int? sheets;
+  final int? pages;
+
+  /// Only part of the file was kept — long documents are cut at a limit, and an answer
+  /// drawn from the first part of a file is not an answer about the whole of it.
+  final bool truncated;
+
+  /// The server's sentence about this file, in the reader's language. Shown as it stands.
+  final String detail;
+
+  /// Anything the reader has to be told: text in the file aimed at the assistant, a
+  /// truncation, formulas with no stored value. Also the server's own words.
+  final List<String> warnings;
+
+  /// A file whose company the reader no longer has access to. It stays listed and named,
+  /// because hiding it would leave a conversation that quietly made less sense.
+  bool get withheld => state == 'withheld';
+
+  factory Attachment.from(Map<String, dynamic> map) => Attachment(
+    id: map['id'] is int ? map['id'] as int : 0,
+    name: '${map['name'] ?? ''}',
+    extension: '${map['extension'] ?? ''}',
+    state: '${map['state'] ?? 'failed'}',
+    readable: map['readable'] == true,
+    bytes: map['bytes'] is int ? map['bytes'] as int : 0,
+    rows: map['rows'] is int ? map['rows'] as int : null,
+    sheets: map['sheets'] is int ? map['sheets'] as int : null,
+    pages: map['pages'] is int ? map['pages'] as int : null,
+    truncated: map['truncated'] == true,
+    detail: '${map['detail'] ?? ''}',
+    warnings: ((map['warnings'] as List?) ?? const []).map((line) => '$line').toList(),
+  );
+}
+
+/// What the server will accept as an attachment, and how much of it.
+class AttachmentLimits {
+  const AttachmentLimits({
+    required this.accepted,
+    required this.maxBytes,
+    required this.perConversation,
+    required this.perQuestion,
+    required this.textRecognition,
+  });
+
+  /// Extensions without the dot, as the server lists them.
+  final List<String> accepted;
+
+  final int maxBytes;
+  final int perConversation;
+  final int perQuestion;
+
+  /// Whether the server can read a scan. False here today, and the screen says so rather
+  /// than letting a reader upload a photograph of an invoice and wait for an answer.
+  final bool textRecognition;
+
+  static const none = AttachmentLimits(
+    accepted: [],
+    maxBytes: 0,
+    perConversation: 0,
+    perQuestion: 0,
+    textRecognition: false,
+  );
+
+  bool get usable => accepted.isNotEmpty && maxBytes > 0;
+
+  factory AttachmentLimits.from(Map<String, dynamic> map) => AttachmentLimits(
+    accepted: ((map['accepted_extensions'] as List?) ?? const []).map((line) => '$line').toList(),
+    maxBytes: map['max_bytes'] is int ? map['max_bytes'] as int : 0,
+    perConversation: map['max_per_conversation'] is int ? map['max_per_conversation'] as int : 0,
+    perQuestion: map['max_per_question'] is int ? map['max_per_question'] as int : 0,
+    textRecognition: map['text_recognition'] == true,
+  );
+}
+
 class ChatMessage {
   const ChatMessage({
     required this.id,
@@ -117,6 +228,7 @@ class ChatMessage {
     this.model,
     this.toolCalls = 0,
     this.failure,
+    this.attachments = const [],
     this.pending = false,
   });
 
@@ -138,6 +250,11 @@ class ChatMessage {
   final int toolCalls;
   final String? failure;
 
+  /// The files this question was about. Shown on the question, because an answer drawn
+  /// partly from a document someone sent in is not the same claim as one drawn from the
+  /// ledger alone, and a reader scrolling back has no other way to tell.
+  final List<Attachment> attachments;
+
   /// Shown optimistically while the request is in flight; replaced by the server's record.
   final bool pending;
 
@@ -158,6 +275,10 @@ class ChatMessage {
     model: map['model'] == null ? null : '${map['model']}',
     toolCalls: map['tool_calls'] is int ? map['tool_calls'] as int : 0,
     failure: map['failure'] == null ? null : '${map['failure']}',
+    attachments: ((map['attachments'] as List?) ?? const [])
+        .whereType<Map>()
+        .map((node) => Attachment.from(node.cast<String, dynamic>()))
+        .toList(),
   );
 }
 
@@ -168,6 +289,7 @@ class Conversation {
     required this.messageCount,
     this.lastMessageAt,
     this.messages = const [],
+    this.attachments = const [],
     this.withheld = 0,
   });
 
@@ -176,6 +298,9 @@ class Conversation {
   final int messageCount;
   final DateTime? lastMessageAt;
   final List<ChatMessage> messages;
+
+  /// Every file on the conversation, not only the ones carried on a given question.
+  final List<Attachment> attachments;
 
   /// Earlier turns covering a company this reader no longer has access to. Counted and
   /// named, never quietly dropped: memory is re-checked against today's permissions on
@@ -190,6 +315,10 @@ class Conversation {
     messages: ((map['messages'] as List?) ?? const [])
         .whereType<Map>()
         .map((node) => ChatMessage.from(node.cast<String, dynamic>()))
+        .toList(),
+    attachments: ((map['attachments'] as List?) ?? const [])
+        .whereType<Map>()
+        .map((node) => Attachment.from(node.cast<String, dynamic>()))
         .toList(),
     withheld: withheld,
   );

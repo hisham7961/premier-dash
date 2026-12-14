@@ -76,6 +76,7 @@ final class AiConversationTest extends TestCase
                 array $history = [],
                 string $locale = 'en',
                 string $profileKey = 'chat',
+                array $attachments = [],
             ): Answer {
                 return new Answer(
                     state: AiMessage::ANSWERED,
@@ -345,6 +346,7 @@ final class AiConversationTest extends TestCase
                 array $history = [],
                 string $locale = 'en',
                 string $profileKey = 'chat',
+                array $attachments = [],
             ): Answer {
                 $this->seen->history = $history;
 

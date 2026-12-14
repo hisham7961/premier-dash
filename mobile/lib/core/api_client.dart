@@ -97,6 +97,11 @@ class ApiClient {
 
   static const _timeout = Duration(seconds: 25);
 
+  /// A file on a handset's network is not a query: ten megabytes over a poor connection
+  /// takes longer than any answer this app waits on, and cutting it off at 25 seconds would
+  /// fail uploads that were going to succeed.
+  static const _uploadTimeout = Duration(minutes: 3);
+
   Future<Map<String, dynamic>> get(String path, {Map<String, dynamic>? query}) =>
       _send('GET', path, query: query);
 
@@ -164,14 +169,65 @@ class ApiClient {
     );
   }
 
+  /// Sends a file to [path] as `multipart/form-data`, reading it from disk as it goes.
+  ///
+  /// `MultipartFile.fromPath` opens the file as a stream, so the bytes travel from disk to
+  /// the socket a chunk at a time and a ten-megabyte workbook never sits in the heap. The
+  /// same rule as a download, for the same reason: the operating system is free to kill an
+  /// app that holds a file whole, and it does.
+  ///
+  /// The file name is sent as the reader's own; the server decides what it is from its
+  /// bytes, and stores it under a name of its own making.
+  Future<Map<String, dynamic>> upload(
+    String path, {
+    required String field,
+    required String filePath,
+    required String filename,
+    Map<String, String> fields = const {},
+  }) async {
+    final token = await readToken();
+
+    final request = http.MultipartRequest('POST', Uri.parse('$baseUrl$path'))
+      ..headers['Accept'] = 'application/json'
+      ..headers['X-Requested-With'] = 'PremierDashboard'
+      ..headers['X-Locale'] = locale
+      ..headers[contractHeader] = '${Env.contract}'
+      ..fields.addAll(fields)
+      ..files.add(await http.MultipartFile.fromPath(field, filePath, filename: filename));
+
+    if (token != null && token.isNotEmpty) request.headers['Authorization'] = 'Bearer $token';
+
+    final http.Response response;
+    try {
+      // Longer than an ordinary call: this is a file over a handset's network, not a query.
+      final streamed = await _http.send(request).timeout(_uploadTimeout);
+      response = await http.Response.fromStream(streamed);
+    } on TimeoutException {
+      throw ApiException(status: 0, code: 'timeout', message: 'timeout');
+    } catch (_) {
+      throw ApiException(status: 0, code: 'network', message: 'network');
+    }
+
+    final reported = int.tryParse(response.headers[contractHeader.toLowerCase()] ?? '');
+    if (reported != null) serverContract = reported;
+
+    return _check(response);
+  }
+
   Future<Map<String, dynamic>> _send(
     String method,
     String path, {
     Map<String, dynamic>? query,
     Map<String, dynamic>? body,
   }) async {
-    final response = await _raw(method, path, query: query, body: body);
+    return _check(await _raw(method, path, query: query, body: body));
+  }
 
+  /// Everything an answer is put through before a caller sees it, whatever sent it: the
+  /// contract comparison, the sign-out hook, the refusal. An upload goes through the same
+  /// door as a JSON call, or a 401 on an upload would leave the reader signed in with a
+  /// token the server has stopped honouring.
+  Map<String, dynamic> _check(http.Response response) {
     if (response.statusCode == 426 || response.statusCode == 409) {
       final failure = _failure(response);
       if (failure.isContractMismatch) {

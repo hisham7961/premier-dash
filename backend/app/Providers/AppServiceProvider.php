@@ -6,6 +6,12 @@ namespace App\Providers;
 
 use App\Domain\Ai\Answer\Answerer;
 use App\Domain\Ai\Answer\Answers;
+use App\Domain\Ai\Attachments\Attachments;
+use App\Domain\Ai\Attachments\Readers\DelimitedReader;
+use App\Domain\Ai\Attachments\Readers\DocumentReader;
+use App\Domain\Ai\Attachments\Readers\PdfReader;
+use App\Domain\Ai\Attachments\Readers\TextReader;
+use App\Domain\Ai\Attachments\Readers\WorkbookReader;
 use App\Domain\Ai\Tools\Definitions\AnalyticsQueryTool;
 use App\Domain\Ai\Tools\Definitions\InsightTool;
 use App\Domain\Ai\Tools\Definitions\MetricCatalogueTool;
@@ -50,6 +56,17 @@ class AppServiceProvider extends ServiceProvider
         // One implementation, named by its interface so the conversation store can be exercised
         // without a gateway behind it.
         $this->app->bind(Answers::class, Answerer::class);
+
+        // The readers that know how to get text out of a file, and nothing that knows how to
+        // run what it read. A format with no reader here is refused at the type gate rather
+        // than passed to a generic one.
+        $this->app->singleton(Attachments::class, static fn (): Attachments => new Attachments([
+            new TextReader,
+            new DelimitedReader,
+            new WorkbookReader,
+            new DocumentReader,
+            new PdfReader,
+        ]));
 
         $this->app->bind(ToolRegistry::class, static fn (): ToolRegistry => new ToolRegistry([
             new MetricCatalogueTool,

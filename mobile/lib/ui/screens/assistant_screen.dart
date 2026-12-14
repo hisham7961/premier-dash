@@ -13,14 +13,18 @@
 /// and says why — rather than taking a question nothing can answer.
 library;
 
+import 'package:file_selector/file_selector.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:share_plus/share_plus.dart';
 
+import '../../core/api_client.dart';
 import '../../l10n/strings.dart';
 import '../../models/assistant.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
 import '../widgets/primitives.dart';
 import '../widgets/states.dart';
+import 'assistant_files.dart';
 import 'customers_screen.dart';
 import 'record_detail_screens.dart';
 import 'suppliers_screen.dart';
@@ -159,11 +163,32 @@ class _ConversationScreenState extends State<ConversationScreen> {
   bool _sending = false;
   String? _failed;
 
+  /// The files on this conversation, and which of them the next question is about.
+  List<Attachment> _files = const [];
+  final Set<int> _carried = {};
+  AttachmentLimits _limits = AttachmentLimits.none;
+  bool _uploading = false;
+
   @override
   void initState() {
     super.initState();
     _id = widget.conversation;
     if (_id != null) _load();
+    _loadLimits();
+  }
+
+  /// What the server will take. Asked once, on open: the answer decides which file types the
+  /// picker offers and whether the paperclip appears at all, and a handset that assumed
+  /// either would start disagreeing with the server after a deployment.
+  Future<void> _loadLimits() async {
+    try {
+      final limits = await widget.auth.assistant.attachmentLimits();
+      if (mounted) setState(() => _limits = limits);
+    } catch (_) {
+      // No limits, no paperclip. A reader cannot usefully be told that the capabilities
+      // endpoint is unreachable; they can be shown a screen that does not offer what it
+      // cannot deliver.
+    }
   }
 
   @override
@@ -184,6 +209,12 @@ class _ConversationScreenState extends State<ConversationScreen> {
       setState(() {
         _messages = conversation.messages;
         _withheld = conversation.withheld;
+        _files = conversation.attachments;
+        // Nothing is carried by default on a conversation opened from the list: the files
+        // belong to the conversation, not to the question about to be asked, and a question
+        // that silently drags in a document the reader forgot about is a question they did
+        // not ask.
+        _carried.removeWhere((id) => !_files.any((file) => file.id == id && file.readable));
         _loading = false;
         _failed = null;
       });
@@ -224,13 +255,20 @@ class _ConversationScreenState extends State<ConversationScreen> {
     _toBottom();
 
     try {
-      final answer = await widget.auth.assistant.ask(question: asked, conversation: _id);
+      final answer = await widget.auth.assistant.ask(
+        question: asked,
+        conversation: _id,
+        attachments: _carried.toList(),
+      );
       if (!mounted) return;
       setState(() {
         _id = answer.conversation.id;
         _messages = answer.conversation.messages.isNotEmpty
             ? answer.conversation.messages
             : [..._messages.where((turn) => !turn.pending), answer.message];
+        // A question is about the files it was asked with. The next one starts clean, so a
+        // document does not follow the reader down a conversation unnoticed.
+        _carried.clear();
         _sending = false;
       });
       _toBottom();
@@ -243,6 +281,188 @@ class _ConversationScreenState extends State<ConversationScreen> {
         _failed = '$cause';
       });
     }
+  }
+
+  /// Picks a file and sends it. The picker is limited to what the server said it accepts,
+  /// which is the only list that can be right: the server refuses by extension and by the
+  /// bytes it finds, and a handset offering more would be offering a refusal.
+  Future<void> _attach() async {
+    if (_uploading || !_limits.usable) return;
+
+    final strings = Strings.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+
+    if (_files.length >= _limits.perConversation) {
+      messenger.showSnackBar(SnackBar(content: Text(strings('assistant.filesFull'))));
+      return;
+    }
+
+    final picked = await openFile(
+      acceptedTypeGroups: [XTypeGroup(label: 'Premier', extensions: _limits.accepted)],
+    );
+    if (picked == null || !mounted) return;
+
+    setState(() => _uploading = true);
+
+    try {
+      final result = await widget.auth.assistant.attach(
+        filePath: picked.path,
+        filename: picked.name,
+        conversation: _id,
+      );
+      if (!mounted) return;
+
+      setState(() {
+        _id = result.conversation;
+        _files = [result.attachment, ..._files.where((f) => f.id != result.attachment.id)];
+        // Attached on purpose, so carried on the next question — but only if anything was
+        // read out of it. A file nothing was read from is listed and explained instead.
+        if (result.attachment.readable) _carried.add(result.attachment.id);
+        _uploading = false;
+      });
+
+      // A file that gave nothing is said out loud, not left to be noticed in the list: the
+      // reader is about to ask a question about a document Premier cannot see.
+      if (!result.attachment.readable) {
+        messenger.showSnackBar(SnackBar(content: Text(result.attachment.detail)));
+      }
+    } on ApiException catch (error) {
+      if (!mounted) return;
+      setState(() => _uploading = false);
+      // The server's own sentence about this file — which extension, and why not. Falling
+      // back to a generic failure would throw away the one thing the reader needs.
+      final said = error.errors['file']?.firstOrNull;
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(said ?? strings('assistant.attachFailed')),
+          backgroundColor: Tone.negative,
+        ),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _uploading = false);
+      messenger.showSnackBar(
+        SnackBar(content: Text(strings('assistant.attachFailed')), backgroundColor: Tone.negative),
+      );
+    }
+  }
+
+  void _carry(Attachment file) {
+    if (!file.readable) return;
+
+    final strings = Strings.of(context);
+
+    setState(() {
+      if (_carried.contains(file.id)) {
+        _carried.remove(file.id);
+      } else if (_carried.length >= _limits.perQuestion) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(strings('assistant.tooManyCarried', {'n': '${_limits.perQuestion}'})),
+          ),
+        );
+      } else {
+        _carried.add(file.id);
+      }
+    });
+  }
+
+  Future<void> _detach(Attachment file) async {
+    final strings = Strings.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+
+    final agreed = await showDialog<bool>(
+      context: context,
+      builder: (dialog) => AlertDialog(
+        content: Text(strings('assistant.fileRemoveAsk', {'name': file.name})),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialog).pop(false),
+            child: Text(strings('app.cancel')),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(dialog).pop(true),
+            style: TextButton.styleFrom(foregroundColor: Tone.negative),
+            child: Text(strings('app.delete')),
+          ),
+        ],
+      ),
+    );
+
+    if (agreed != true || !mounted) return;
+
+    try {
+      await widget.auth.assistant.detach(file.id);
+      if (!mounted) return;
+      setState(() {
+        _files = _files.where((f) => f.id != file.id).toList();
+        _carried.remove(file.id);
+      });
+      messenger.showSnackBar(SnackBar(content: Text(strings('assistant.fileRemoved'))));
+    } catch (_) {
+      if (!mounted) return;
+      messenger.showSnackBar(
+        SnackBar(content: Text(strings('assistant.failed')), backgroundColor: Tone.negative),
+      );
+    }
+  }
+
+  /// Streams the stored file back to the handset and hands it to the share sheet — the same
+  /// path an export takes, for the same reason: nothing is held whole in memory.
+  Future<void> _share(Attachment file) async {
+    final strings = Strings.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+
+    try {
+      final saved = await widget.auth.downloads.fetch(
+        '/ai/conversations/attachments/${file.id}/download',
+        filename: file.name,
+      );
+      if (!mounted) return;
+
+      // iPadOS anchors the share sheet to a rectangle and throws without one.
+      final box = context.findRenderObject() as RenderBox?;
+
+      await SharePlus.instance.share(
+        ShareParams(
+          files: [XFile(saved.path)],
+          fileNameOverrides: [file.name],
+          sharePositionOrigin: box == null ? null : box.localToGlobal(Offset.zero) & box.size,
+        ),
+      );
+    } on ApiException catch (error) {
+      messenger.showSnackBar(
+        SnackBar(content: Text(error.message), backgroundColor: Tone.negative),
+      );
+    } catch (_) {
+      messenger.showSnackBar(
+        SnackBar(content: Text(strings('assistant.failed')), backgroundColor: Tone.negative),
+      );
+    }
+  }
+
+  Future<void> _manage() async {
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (sheet) => StatefulBuilder(
+        builder: (_, redraw) => AttachmentSheet(
+          files: _files,
+          carried: _carried,
+          limits: _limits,
+          onToggle: (file) {
+            _carry(file);
+            redraw(() {});
+          },
+          onRemove: (file) async {
+            Navigator.of(sheet).pop();
+            await _detach(file);
+          },
+          onShare: _share,
+        ),
+      ),
+    );
   }
 
   Future<void> _remove() async {
@@ -358,11 +578,27 @@ class _ConversationScreenState extends State<ConversationScreen> {
                 ),
               ),
 
+            AttachmentBar(files: _files, carried: _carried, onToggle: _carry, onManage: _manage),
+
             Padding(
               padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
+                  // Only where the server accepts files at all. A paperclip that leads to a
+                  // refusal is worse than no paperclip.
+                  if (_limits.usable)
+                    IconButton(
+                      tooltip: strings('assistant.attach'),
+                      onPressed: _sending || _uploading ? null : _attach,
+                      icon: _uploading
+                          ? const SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator.adaptive(strokeWidth: 2),
+                            )
+                          : const Icon(Icons.attach_file_rounded, size: 20),
+                    ),
                   Expanded(
                     child: TextField(
                       controller: _question,
@@ -425,27 +661,66 @@ class _Turn extends StatelessWidget {
     final theme = Theme.of(context);
 
     if (message.isUser) {
-      return Align(
-        alignment: AlignmentDirectional.centerEnd,
-        child: Container(
-          margin: const EdgeInsets.only(bottom: 14),
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-          constraints: const BoxConstraints(maxWidth: 320),
-          decoration: BoxDecoration(
-            color: theme.colorScheme.surfaceContainerHighest,
-            borderRadius: BorderRadius.circular(12),
-          ),
-          // The reader's own words, which may run the other way from the interface: a
-          // question typed in English on an Arabic phone is laid out as English, or its
-          // question mark ends up at the head of the line.
-          child: Text(
-            message.content,
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: message.pending ? colors.muted : colors.text,
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              constraints: const BoxConstraints(maxWidth: 320),
+              decoration: BoxDecoration(
+                color: theme.colorScheme.surfaceContainerHighest,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              // The reader's own words, which may run the other way from the interface: a
+              // question typed in English on an Arabic phone is laid out as English, or its
+              // question mark ends up at the head of the line.
+              child: Text(
+                message.content,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: message.pending ? colors.muted : colors.text,
+                ),
+                textAlign: TextAlign.start,
+                textDirection: directionOf(message.content),
+              ),
             ),
-            textAlign: TextAlign.start,
-            textDirection: directionOf(message.content),
-          ),
+
+            // The files this question was about, under the question. An answer drawn partly
+            // from a document someone sent in is not the same claim as one drawn from the
+            // ledger alone, and scrolling back is the only place a reader can check which
+            // it was.
+            if (message.attachments.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Wrap(
+                  alignment: WrapAlignment.end,
+                  spacing: 8,
+                  runSpacing: 2,
+                  children: [
+                    for (final file in message.attachments)
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(Icons.attach_file_rounded, size: 13, color: colors.muted),
+                          const SizedBox(width: 2),
+                          ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 220),
+                            child: Text(
+                              file.name,
+                              textDirection: TextDirection.ltr,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: file.readable ? colors.muted : Tone.warning,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                  ],
+                ),
+              ),
+          ],
         ),
       );
     }

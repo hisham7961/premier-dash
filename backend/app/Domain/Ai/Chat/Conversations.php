@@ -8,6 +8,7 @@ use App\Domain\Access\CompanyContext;
 use App\Domain\Ai\Answer\Answer;
 use App\Domain\Ai\Answer\Answers;
 use App\Domain\Ai\Answer\Block;
+use App\Models\AiAttachment;
 use App\Models\AiConversation;
 use App\Models\AiMessage;
 use App\Models\User;
@@ -50,6 +51,9 @@ final class Conversations
      * The user's own message is written **before** the model is called, inside its own
      * statement, so a question that crashes the gateway still appears in the conversation. A
      * reader who asked something and sees nothing assumes the application lost it.
+     *
+     * @param  list<AiAttachment>  $attachments  files this question carries, already checked
+     *                                           for ownership and for today's company scope
      */
     public function ask(
         User $user,
@@ -58,6 +62,7 @@ final class Conversations
         string $question,
         string $locale = 'en',
         string $profileKey = 'chat',
+        array $attachments = [],
     ): AiMessage {
         $asked = $this->record($conversation, [
             'role' => AiMessage::USER,
@@ -66,6 +71,16 @@ final class Conversations
             'state' => AiMessage::ANSWERED,
         ]);
 
+        if ($attachments !== []) {
+            // Recorded on the question, not on the conversation. A conversation may hold ten
+            // files and a question be about one of them; without this the read-back cannot say
+            // which, and an audit of how an answer was reached cannot either.
+            $asked->attachments()->sync(array_map(
+                static fn (AiAttachment $attachment): int => $attachment->id,
+                $attachments,
+            ));
+        }
+
         $answer = $this->answerer->answer(
             $user,
             $companies,
@@ -73,6 +88,7 @@ final class Conversations
             $this->context($conversation, $asked, $companies->ids()),
             $locale,
             $profileKey,
+            $attachments,
         );
 
         $reply = $this->record($conversation, [
@@ -113,7 +129,7 @@ final class Conversations
             'profile_key' => $profileKey,
         ])->save();
 
-        return $reply->load('sources', 'model');
+        return $reply->load('sources', 'model', 'attachments');
     }
 
     /**
@@ -141,7 +157,7 @@ final class Conversations
     {
         $out = [];
 
-        foreach ($conversation->messages()->with('sources', 'model')->get() as $message) {
+        foreach ($conversation->messages()->with('sources', 'model', 'attachments')->get() as $message) {
             $out[] = $message->stillReadableBy($allowed) ? $message : $this->withhold($message, $arabic);
         }
 
@@ -178,6 +194,7 @@ final class Conversations
         ]);
         $copy->exists = true;
         $copy->setRelation('sources', collect());
+        $copy->setRelation('attachments', collect());
         $copy->setRelation('model', null);
         $copy->syncOriginal();
 

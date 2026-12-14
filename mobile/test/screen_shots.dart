@@ -139,6 +139,7 @@ String? _fixtureFor(String path, [String locale = 'en']) {
     '/ai/status': 'ai-status-$language',
     '/ai/conversations': 'ai-conversations-$language',
     '/ai/conversations/5': 'ai-conversation-$language',
+    '/ai/capabilities': 'ai-capabilities',
   };
 
   if (exact.containsKey(path)) return exact[path];
@@ -699,6 +700,43 @@ void main() {
         locale: theme.locale,
         brightness: theme.brightness,
         size: const Size(390, 1400),
+      );
+    });
+
+    testWidgets('assistant thread with files ($suffix)', (tester) async {
+      // The one picture that has to show all of it at once: a file nothing was read from, a
+      // file carrying text aimed at the assistant, the files a past question was about, and
+      // the chips the next question is chosen with.
+      await shoot(
+        tester,
+        'assistant-files',
+        ConversationScreen(auth: auth, filters: filters, conversation: 5),
+        locale: theme.locale,
+        brightness: theme.brightness,
+        size: const Size(390, 1700),
+        answers: {'/ai/conversations/5': 'ai-conversation-files-${theme.locale}'},
+      );
+    });
+
+    testWidgets('assistant files sheet ($suffix)', (tester) async {
+      // The sheet is where the server's account of each file lives: what was read out of it,
+      // the sentence for a scan nothing was read from, and the attempt a file made to give
+      // the assistant instructions. None of that is visible from the thread, so none of it
+      // was ever photographed until this.
+      await shoot(
+        tester,
+        'assistant-files-sheet',
+        ConversationScreen(auth: auth, filters: filters, conversation: 5),
+        locale: theme.locale,
+        brightness: theme.brightness,
+        size: const Size(390, 900),
+        answers: {'/ai/conversations/5': 'ai-conversation-files-${theme.locale}'},
+        after: (tester) async {
+          await tester.tap(find.byIcon(Icons.more_horiz_rounded));
+          for (var i = 0; i < 8; i++) {
+            await tester.pump(const Duration(milliseconds: 120));
+          }
+        },
       );
     });
 

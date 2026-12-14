@@ -171,6 +171,11 @@ const routes = {
    */
   '**/api/v1/insights*': (url, request) =>
     fixture(request?.headers()['x-locale'] === 'ar' ? 'insights-ar.json' : 'insights-en.json'),
+  /*
+   * What the server will accept as an attachment. Language-neutral — it is a list of file
+   * extensions and byte limits — so unlike the status payload it is one fixture, not two.
+   */
+  '**/api/v1/ai/capabilities*': () => fixture('ai-capabilities.json'),
   '**/api/v1/ai/conversations': (url, request) =>
     fixture(request?.headers()['x-locale'] === 'ar' ? 'ai-conversations-ar.json' : 'ai-conversations-en.json'),
   // After the line above, deliberately: Playwright hands a request to the LAST pattern that

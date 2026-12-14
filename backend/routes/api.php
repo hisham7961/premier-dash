@@ -195,6 +195,22 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
             Route::prefix('conversations')->name('conversations.')->middleware('permission:ai.use')->group(function (): void {
                 Route::get('/', [AiChatController::class, 'index'])->name('index');
                 Route::post('ask', [AiChatController::class, 'ask'])->middleware('throttle:ai')->name('ask');
+
+                /*
+                | Files the reader attaches to a question. Declared before `{conversation}` so
+                | the literal segment is matched as itself rather than as a conversation id.
+                |
+                | Throttled on the way in: reading a file costs real work — inflating a
+                | workbook, walking a PDF's content streams — and the ceiling is per minute
+                | rather than per conversation, because the per-conversation limit is a
+                | product rule and this is a machine one.
+                */
+                Route::prefix('attachments')->name('attachments.')->group(function (): void {
+                    Route::post('/', [AiChatController::class, 'attach'])->middleware('throttle:ai')->name('store');
+                    Route::get('{attachment}/download', [AiChatController::class, 'download'])->name('download');
+                    Route::delete('{attachment}', [AiChatController::class, 'detach'])->name('destroy');
+                });
+
                 Route::get('{conversation}', [AiChatController::class, 'show'])->name('show');
                 Route::put('{conversation}', [AiChatController::class, 'update'])->name('update');
                 Route::delete('{conversation}', [AiChatController::class, 'destroy'])->name('destroy');

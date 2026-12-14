@@ -61,6 +61,9 @@ const PATHS = {
     insights: ['M6 21V3.5', 'M6 4.6h11.4l-2.2 3.9 2.2 3.9H6'],
     assistant: ['M4 5.2h16v9.6H9.3L5.4 18.4v-3.6H4z', 'M8.6 10h.01', 'M12 10h.01', 'M15.4 10h.01'],
     link: ['M10.6 13.4a3.5 3.5 0 0 0 5.1 0l2.3-2.3a3.5 3.5 0 0 0-5-5l-1 1', 'M13.4 10.6a3.5 3.5 0 0 0-5.1 0L6 12.9a3.5 3.5 0 0 0 5 5l1-1'],
+    // Attach: a paperclip. The one place in this interface where an icon is faster to read
+    // than a word, because every mail client in the world has taught it.
+    attach: ['M19 11.2l-7.6 7.6a4.6 4.6 0 0 1-6.5-6.5l8-8a3.1 3.1 0 0 1 4.4 4.4l-8 8a1.6 1.6 0 0 1-2.2-2.2l7.3-7.3'],
     audit: ['M9 3.6h6v3H9z', 'M7 5.1H6a2 2 0 0 0-2 2V19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.1a2 2 0 0 0-2-2h-1', 'M9 12h6', 'M9 16h4'],
 
     percent: ['M5.5 18.5L18.5 5.5', 'M7.8 10.1a2.3 2.3 0 1 0 0-4.6 2.3 2.3 0 0 0 0 4.6z', 'M16.2 18.5a2.3 2.3 0 1 0 0-4.6 2.3 2.3 0 0 0 0 4.6z'],

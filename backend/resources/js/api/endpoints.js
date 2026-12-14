@@ -190,6 +190,25 @@ export const conversations = {
     ask: (body, signal) => api.post('/ai/conversations/ask', body, { signal }),
     update: (id, body) => api.put(`/ai/conversations/${id}`, body),
     remove: (id) => api.delete(`/ai/conversations/${id}`),
+
+    /*
+     * Files attached to a conversation.
+     *
+     * The upload is multipart and the file is the browser's own `File`, streamed by fetch
+     * rather than read into a string first. What comes back is the server's account of what
+     * it managed to read — which may be "nothing, this is a scan".
+     */
+    attach: (file, conversationId, signal) => {
+        const form = new FormData();
+        form.append('file', file);
+        if (conversationId) form.append('conversation_id', String(conversationId));
+
+        return api.post('/ai/conversations/attachments', form, { signal });
+    },
+    detach: (id) => api.delete(`/ai/conversations/attachments/${id}`),
+    // Through the API client, so the bearer token travels with it: an uploaded file sits on
+    // a private disk and there is no URL that reaches it without one.
+    file: (id) => api.raw(`/ai/conversations/attachments/${id}/download`),
 };
 
 export const ai = {

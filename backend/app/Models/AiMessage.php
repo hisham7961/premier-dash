@@ -6,6 +6,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
@@ -64,6 +65,17 @@ class AiMessage extends Model
     public function sources(): HasMany
     {
         return $this->hasMany(AiMessageSource::class);
+    }
+
+    /**
+     * The files this question carried.
+     *
+     * On the question, not on the answer: the reader attached them to something they asked,
+     * and an answer's relation to them is that it was built while they were on the table.
+     */
+    public function attachments(): BelongsToMany
+    {
+        return $this->belongsToMany(AiAttachment::class, 'ai_message_attachments');
     }
 
     /** @return list<int> */

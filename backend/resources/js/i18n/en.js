@@ -1412,6 +1412,24 @@ export default {
             one: '{n} lookup',
             other: '{n} lookups',
         },
+
+        // Files attached to a question. Every sentence the reader sees about what *happened*
+        // to a file comes from the server, because the seven states and their explanations
+        // are statements about what this application did; only the chrome is translated here.
+        fileRows: { one: '1 row', other: '{n} rows' },
+        fileSheets: { one: '1 sheet', other: '{n} sheets' },
+        filePages: { one: '1 page', other: '{n} pages' },
+        fileTruncated: 'read in part',
+        attach: 'Attach a file',
+        attachHint: 'Attach a file: {types}, up to {mb} MB each.',
+        attachFailed: 'That file could not be attached.',
+        dropHere: 'Drop the file here',
+        filesTitle: 'Files on this conversation',
+        filesHint: 'Tick the ones this question is about — up to {n}.',
+        fileDownload: 'Download',
+        fileRemove: 'Remove',
+        removeFileAsk: 'Remove {name} from this conversation? The file is deleted.',
+        tooManyCarried: 'One question may be about {n} files at most.',
     },
     admin: {
         title: 'Administration',

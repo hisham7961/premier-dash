@@ -24,6 +24,7 @@ import StatusChip from '../components/StatusChip.vue';
 import UiButton from '../components/UiButton.vue';
 import UiIcon from '../components/UiIcon.vue';
 import { ai, conversations as api } from '../api/endpoints.js';
+import { saveResponse } from '../lib/download.js';
 import { useUiStore } from '../stores/ui.js';
 import { useI18n } from '../i18n/index.js';
 
@@ -41,8 +42,174 @@ const failed = ref(false);
 const withheld = ref(0);
 const thread = ref(null);
 
+/*
+ * Files attached to this conversation.
+ *
+ * `files` is every file the conversation holds; `carried` is the subset the next question will
+ * be about. They are separate because a conversation outlives a question: a reader who
+ * uploaded a statement last week should be able to ask about it again without uploading it
+ * twice, and should not have last week's statement silently attached to every question since.
+ *
+ * A newly uploaded file is carried by default — that is why it was just uploaded — and every
+ * older one starts unchecked.
+ */
+const files = ref([]);
+const carried = ref([]);
+const uploading = ref(false);
+const dragging = ref(false);
+const picker = ref(null);
+const limits = ref(null);
+
 const ready = computed(() => status.value?.ready === true);
 const blockers = computed(() => status.value?.blockers ?? []);
+
+/** What the server will accept, as its own capabilities endpoint reports it. */
+const accepts = computed(() => (limits.value?.accepted_extensions ?? []).map((e) => `.${e}`));
+const maxFiles = computed(() => limits.value?.max_per_question ?? 4);
+const maxMegabytes = computed(() => Math.round((limits.value?.max_bytes ?? 0) / (1024 * 1024)));
+/*
+ * Files that need the reader's attention first: one that could not be read at all, then one
+ * carrying a warning, then the rest newest-first as the server returned them. The tray
+ * scrolls once there are more than a handful, and the row that matters must not be the one
+ * below the fold.
+ */
+const sortedFiles = computed(() => {
+    const weight = (file) => (file.readable ? (file.warnings?.length ? 1 : 2) : 0);
+
+    return [...files.value].sort((a, b) => weight(a) - weight(b));
+});
+
+const canAttach = computed(() => ready.value && !uploading.value && files.value.length < (limits.value?.max_per_conversation ?? 20));
+
+function isCarried(id) {
+    return carried.value.includes(id);
+}
+
+/** Include or exclude a file from the next question, within the per-question ceiling. */
+function toggleCarried(file) {
+    if (!file.readable) return;
+
+    if (isCarried(file.id)) {
+        carried.value = carried.value.filter((id) => id !== file.id);
+        return;
+    }
+
+    if (carried.value.length >= maxFiles.value) {
+        ui.toast(t('assistant.tooManyCarried', { n: maxFiles.value }), 'warning');
+        return;
+    }
+
+    carried.value = [...carried.value, file.id];
+}
+
+function choose() {
+    picker.value?.click();
+}
+
+async function onPicked(event) {
+    const chosen = Array.from(event.target.files ?? []);
+    event.target.value = '';
+    await upload(chosen);
+}
+
+async function onDrop(event) {
+    dragging.value = false;
+    if (!canAttach.value) return;
+    await upload(Array.from(event.dataTransfer?.files ?? []));
+}
+
+/**
+ * Send each file, one at a time, and keep whatever the server says about it.
+ *
+ * One at a time rather than in parallel: reading a workbook or walking a PDF is real work on
+ * the server, and four at once is four times the work for a screen that shows them in a row
+ * anyway. A refusal stops that file and not the others.
+ */
+async function upload(chosen) {
+    if (!chosen.length) return;
+
+    uploading.value = true;
+
+    for (const file of chosen) {
+        try {
+            const body = await api.attach(file, current.value?.id);
+            current.value ??= body.data.conversation;
+
+            const attached = body.data.attachment;
+            files.value = [attached, ...files.value];
+
+            if (attached.readable && carried.value.length < maxFiles.value) {
+                carried.value = [...carried.value, attached.id];
+            }
+
+            await loadList();
+        } catch (error) {
+            // The server's own sentence, which says what was wrong and what to do: "macro-enabled
+            // files are not accepted — save it as .xlsx". A generic "upload failed" would throw
+            // that away.
+            ui.toast(
+                error?.body?.errors?.file?.[0] ?? error?.body?.message ?? t('assistant.attachFailed'),
+                'danger',
+            );
+        }
+    }
+
+    uploading.value = false;
+}
+
+async function detach(file) {
+    if (!window.confirm(t('assistant.removeFileAsk', { name: file.name }))) return;
+
+    try {
+        await api.detach(file.id);
+        files.value = files.value.filter((f) => f.id !== file.id);
+        carried.value = carried.value.filter((id) => id !== file.id);
+    } catch {
+        ui.toast(t('assistant.failed'), 'danger');
+    }
+}
+
+async function download(file) {
+    try {
+        await saveResponse(await api.file(file.id), file.name);
+    } catch {
+        ui.toast(t('assistant.failed'), 'danger');
+    }
+}
+
+/**
+ * What was actually read out of a file, for the files that were read: the shape Premier got,
+ * not a sentence saying it went well. A reader comparing `5 rows` against the spreadsheet
+ * they sent can tell at a glance that the last sheet was missed; "this file was read" tells
+ * them nothing they could check.
+ */
+/*
+ * First-strong isolate and pop. A Latin run inside an Arabic line — the extension, `1 KB` —
+ * is wrapped in one so the bidi algorithm cannot take it apart or move its pieces against
+ * the surrounding sentence, and so the browser and the handset lay the same line out the
+ * same way rather than each resolving the separators its own way.
+ */
+const whole = (run) => `\u2068${run}\u2069`;
+
+function fileRead(file) {
+    const parts = [whole(file.extension.toUpperCase())];
+
+    if (file.sheets) parts.push(tn('assistant.fileSheets', file.sheets, { n: file.sheets }));
+    if (file.pages) parts.push(tn('assistant.filePages', file.pages, { n: file.pages }));
+    if (file.rows) parts.push(tn('assistant.fileRows', file.rows, { n: file.rows }));
+
+    parts.push(whole(fileSize(file.bytes)));
+
+    if (file.truncated) parts.push(t('assistant.fileTruncated'));
+
+    return parts.filter(Boolean).join(' · ');
+}
+
+function fileSize(bytes) {
+    if (!bytes) return '';
+    const mb = bytes / (1024 * 1024);
+    return mb >= 0.1 ? `${mb.toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`;
+}
 
 /** A reader who may ask but cannot yet: the gateway is not configured or not verified. */
 const notReady = computed(() => status.value !== null && !ready.value);
@@ -73,6 +240,10 @@ async function open(id) {
         current.value = body.data;
         messages.value = body.data.messages ?? [];
         withheld.value = body.meta?.withheld ?? 0;
+        files.value = body.data.attachments ?? [];
+        // Nothing is carried by opening a conversation: the reader chooses, per question,
+        // which of its files they are asking about.
+        carried.value = [];
         await scroll();
     } catch {
         failed.value = true;
@@ -86,6 +257,8 @@ function startNew() {
     messages.value = [];
     withheld.value = 0;
     question.value = '';
+    files.value = [];
+    carried.value = [];
 }
 
 async function ask() {
@@ -107,6 +280,7 @@ async function ask() {
         const body = await api.ask({
             question: asked,
             ...(current.value ? { conversation_id: current.value.id } : {}),
+            ...(carried.value.length ? { attachment_ids: carried.value } : {}),
         });
 
         current.value = body.data.conversation;
@@ -115,6 +289,9 @@ async function ask() {
             { id: `q-${body.data.message.id}`, role: 'user', state: 'answered', content: asked, blocks: [], sources: [] },
             body.data.message,
         ];
+        // The question has been asked; the files stay on the conversation and stop being
+        // carried, so the next question is not silently about them too.
+        carried.value = [];
         await loadList();
         await scroll();
     } catch (error) {
@@ -166,8 +343,16 @@ function internal(href) {
     return typeof href === 'string' && href.startsWith('/') && !href.startsWith('//');
 }
 
+async function loadLimits() {
+    try {
+        limits.value = (await ai.capabilities()).data?.attachments ?? null;
+    } catch {
+        limits.value = null;
+    }
+}
+
 onMounted(async () => {
-    await Promise.all([loadStatus(), loadList()]);
+    await Promise.all([loadStatus(), loadList(), loadLimits()]);
     loading.value = false;
 });
 
@@ -260,6 +445,27 @@ watch(locale, loadStatus);
                         against its own direction puts its full stop at the wrong end.
                     -->
                     <p v-if="message.role === 'user'" class="turn__asked" dir="auto">{{ message.content }}</p>
+
+                    <!--
+                        Which files a question was about, on the question. Without this a
+                        reader scrolling back through a conversation cannot tell whether an
+                        answer was drawn from the ledger alone or from a document someone
+                        sent in, and the two carry very different weight.
+                    -->
+                    <p
+                        v-if="message.role === 'user' && message.attachments?.length"
+                        class="turn__files"
+                    >
+                        <span
+                            v-for="file in message.attachments"
+                            :key="file.id"
+                            class="turn__file"
+                            :class="{ 'turn__file--unread': !file.readable }"
+                            dir="auto"
+                        >
+                            <UiIcon name="attach" :size="13" />{{ file.name }}
+                        </span>
+                    </p>
 
                             <div v-else class="turn__answer">
                                 <!--
@@ -376,7 +582,87 @@ watch(locale, loadStatus);
                     </template>
                 </div>
 
-                <form class="composer" @submit.prevent="ask">
+                <!--
+                    Files on this conversation.
+
+                    Each row says what happened to its file in a sentence, not in a colour. A
+                    scan that could not be read is not a file with a warning icon on it — it is
+                    a file that says Premier has no text recognition, so nothing in it was
+                    read. A reader not told that will assume the answer covers the invoice.
+
+                    The control is an ordinary checkbox: which files this question is about is
+                    a choice, it has to be keyboard-reachable and announced, and a checkbox is
+                    already both.
+                -->
+                <section v-if="files.length" class="files" :aria-label="t('assistant.filesTitle')">
+                    <h2 class="files__title">
+                        {{ t('assistant.filesTitle') }}
+                        <span class="files__hint">{{ t('assistant.filesHint', { n: maxFiles }) }}</span>
+                    </h2>
+
+                    <ul class="files__list">
+                        <li
+                            v-for="file in sortedFiles"
+                            :key="file.id"
+                            class="file"
+                            :class="{ 'file--unread': !file.readable, 'file--carried': isCarried(file.id) }"
+                        >
+                            <!--
+                                One line for a file that behaved: its name, and what Premier
+                                actually got out of it. The buttons sit on that line rather
+                                than under it, outside the label — a button inside a label
+                                toggles the checkbox when pressed.
+                            -->
+                            <div class="file__row">
+                                <label class="file__pick">
+                                    <input
+                                        type="checkbox"
+                                        :checked="isCarried(file.id)"
+                                        :disabled="!file.readable"
+                                        @change="toggleCarried(file)"
+                                    />
+                                    <span class="file__name" dir="auto">{{ file.name }}</span>
+                                </label>
+
+                                <span class="file__meta">{{ fileRead(file) }}</span>
+
+                                <span class="file__actions">
+                                    <button
+                                        v-if="file.state !== 'withheld'"
+                                        type="button"
+                                        class="file__action"
+                                        @click="download(file)"
+                                    >
+                                        {{ t('assistant.fileDownload') }}
+                                    </button>
+                                    <button type="button" class="file__action" @click="detach(file)">
+                                        {{ t('assistant.fileRemove') }}
+                                    </button>
+                                </span>
+                            </div>
+
+                            <!--
+                                A sentence only where there is something to say. A file that
+                                was read says so by being readable; a scan with no text layer
+                                has to say it in words, because silence reads as success.
+                            -->
+                            <p v-if="!file.readable" class="file__detail">{{ file.detail }}</p>
+
+                            <p v-for="(warning, i) in file.warnings" :key="i" class="file__warning">
+                                {{ warning }}
+                            </p>
+                        </li>
+                    </ul>
+                </section>
+
+                <form
+                    class="composer"
+                    :class="{ 'composer--drop': dragging }"
+                    @submit.prevent="ask"
+                    @dragover.prevent="dragging = canAttach"
+                    @dragleave="dragging = false"
+                    @drop.prevent="onDrop"
+                >
                     <label class="sr-only" for="assistant-question">{{ t('assistant.ask') }}</label>
                     <textarea
                         id="assistant-question"
@@ -384,10 +670,37 @@ watch(locale, loadStatus);
                         class="composer__input"
                         rows="2"
                         maxlength="4000"
-                        :placeholder="t('assistant.placeholder')"
+                        :placeholder="dragging ? t('assistant.dropHere') : t('assistant.placeholder')"
                         :disabled="sending || notReady"
                         @keydown.enter.exact.prevent="ask"
                     ></textarea>
+
+                    <!--
+                        The picker is driven by the server's own list of accepted extensions,
+                        so the dialogue offers exactly what will be accepted. It is a hint,
+                        not the gate: the gate reads the bytes.
+                    -->
+                    <input
+                        ref="picker"
+                        type="file"
+                        class="sr-only"
+                        multiple
+                        :accept="accepts.join(',')"
+                        @change="onPicked"
+                    />
+
+                    <UiButton
+                        variant="ghost"
+                        type="button"
+                        :loading="uploading"
+                        :disabled="!canAttach"
+                        :title="t('assistant.attachHint', { types: accepts.join(' '), mb: maxMegabytes })"
+                        @click="choose"
+                    >
+                        <UiIcon name="attach" :size="16" />
+                        <span class="sr-only">{{ t('assistant.attach') }}</span>
+                    </UiButton>
+
                     <UiButton
                         type="submit"
                         :loading="sending"
@@ -591,9 +904,15 @@ watch(locale, loadStatus);
     font-size: 0.8125rem;
 }
 
+/*
+ * A column, not a row: the question and the files it carried are two lines, both aligned to
+ * the end of the thread. As a row the file names landed beside the bubble instead of under
+ * it, and in Arabic they landed at the opposite edge from it.
+ */
 .turn--user {
     display: flex;
-    justify-content: flex-end;
+    flex-direction: column;
+    align-items: flex-end;
 }
 
 .turn__asked {
@@ -738,6 +1057,181 @@ watch(locale, loadStatus);
     align-items: flex-end;
     padding-top: 0.75rem;
     border-top: 1px solid var(--border);
+}
+
+/* While a file is over the composer, the whole strip says so and the placeholder changes. */
+.composer--drop {
+    border-top-color: var(--brand-500);
+    background: var(--brand-50);
+}
+
+/*
+ * Files on the conversation.
+ *
+ * A bounded region with one quiet heading, as the design standard asks: the rows belong to one
+ * question — which files is this about — and a divider above them beats a gap between cards.
+ */
+.files {
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--border);
+}
+
+.files__title {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: baseline;
+    margin: 0 0 0.5rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+}
+
+.files__hint {
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    font-weight: 400;
+}
+
+.files__list {
+    display: grid;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    /* Four files is the ceiling on a question and twenty on a conversation. A healthy file
+       is one line, so the whole of a question's worth is visible without scrolling; past
+       that the list scrolls rather than pushing the composer off the screen. */
+    max-height: 17rem;
+    overflow-y: auto;
+}
+
+/*
+ * On a narrow screen a file row wraps onto two or three lines, so a fixed ceiling cuts the
+ * last one in half — a clipped row reads as a rendering fault rather than as more to scroll.
+ * Nothing here is pinned to the viewport: the page itself scrolls and the composer sits in
+ * the flow below, so letting the list run to its full height costs a longer page and no lost
+ * control. This has to come after the rule it relaxes, not up with the other narrow-screen
+ * rules, or the later plain selector wins on source order and the ceiling stays.
+ */
+@media (max-width: 56rem) {
+    .files__list {
+        max-height: none;
+        overflow-y: visible;
+    }
+}
+
+.file {
+    padding: 0.5rem 0.625rem;
+    border: 1px solid var(--border);
+    border-radius: 0.375rem;
+    /* The structural marker, on the logical start edge so it mirrors with the page. */
+    border-inline-start-width: 3px;
+    border-inline-start-color: var(--border);
+}
+
+.file--carried {
+    border-inline-start-color: var(--brand-500);
+}
+
+.file--unread {
+    border-inline-start-color: var(--warning);
+}
+
+.file__row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.75rem;
+    align-items: baseline;
+}
+
+.file__pick {
+    display: flex;
+    gap: 0.5rem;
+    align-items: baseline;
+    cursor: pointer;
+    font-size: 0.875rem;
+}
+
+.file__pick input:disabled {
+    cursor: not-allowed;
+}
+
+.file__name {
+    font-weight: 500;
+    overflow-wrap: anywhere;
+}
+
+.file__meta {
+    margin-inline-start: auto;
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    /* Figures that can change between files must not shift width between rows. */
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.file__detail {
+    margin: 0.25rem 0 0;
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    line-height: 1.5;
+}
+
+/*
+ * The files a question carried, under the question. Quiet by design — it is provenance, not
+ * content — but present, because an answer drawn partly from a document someone sent in is
+ * not the same claim as one drawn from the ledger alone.
+ */
+.turn__files {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.25rem 0.5rem;
+    margin: 0.375rem 0 0;
+}
+
+.turn__file {
+    display: inline-flex;
+    gap: 0.25rem;
+    align-items: center;
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    overflow-wrap: anywhere;
+}
+
+.turn__file--unread {
+    color: var(--warning-text);
+}
+
+.file__warning {
+    margin: 0.25rem 0 0;
+    /* The readable value of the pair, not the fill: a warning sentence is body text and
+       #f59e0b on white does not measure 4.5:1. */
+    color: var(--warning-text);
+    font-size: 0.75rem;
+    line-height: 1.5;
+}
+
+.file__actions {
+    display: flex;
+    gap: 0.75rem;
+    margin: 0.375rem 0 0;
+}
+
+.file__action {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--text-muted);
+    font: inherit;
+    font-size: 0.75rem;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.file__action:hover,
+.file__action:focus-visible {
+    color: var(--text);
 }
 
 /*
