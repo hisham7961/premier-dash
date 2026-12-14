@@ -16,16 +16,19 @@ use App\Domain\Ai\Gateway\AiGateway;
 use App\Domain\Ai\Gateway\AiSettings;
 use App\Domain\Ai\Privacy\Classification;
 use App\Domain\Ai\Routing\Router;
+use App\Domain\Ai\Tools\AiTool;
 use App\Domain\Ai\Tools\Definitions\AnalyticsQueryTool;
 use App\Domain\Ai\Tools\Definitions\MetricCatalogueTool;
 use App\Domain\Ai\Tools\Definitions\SyncStatusTool;
 use App\Domain\Ai\Tools\ToolContext;
 use App\Domain\Ai\Tools\ToolRefused;
 use App\Domain\Ai\Tools\ToolRegistry;
+use App\Domain\Ai\Tools\ToolResult;
 use App\Models\AiModel;
 use App\Models\AiProvider;
 use App\Models\AiRoutingProfile;
 use App\Models\AiRoutingStep;
+use App\Models\AiSpend;
 use App\Models\Company;
 use App\Models\Product;
 use App\Models\SalesOrder;
@@ -389,6 +392,385 @@ final class AnswererTest extends TestCase
         // Reported as the reader would see it written, not as the engine normalises it.
         $this->assertSame(['98,400.000'], $answer->unverifiedFigures);
         $this->assertStringContainsString('not measured by the system', $this->text($answer));
+    }
+
+    /**
+     * The case the check used to skip: a figure in a reply that asked for nothing.
+     *
+     * A model that calls a tool and then misquotes it was always caught. A model that answers
+     * straight out of its own head measured nothing at all — and an empty measurement set is
+     * the strongest reason to check the prose, not a reason to wave it through. §30: *"never
+     * fabricate a number to make the conversation appear helpful."*
+     */
+    #[Test]
+    public function a_figure_in_a_reply_that_asked_for_no_tool_is_reported_as_unverified(): void
+    {
+        $this->someSales($this->alpha, '1200.000');
+        $this->profile($this->model());
+        $user = $this->reader();
+
+        // One reply, no tool call: nothing was looked up, and the figure is the model's own.
+        $answer = $this->answerer([$this->says('Revenue for the last thirty days is 412,556.230 KWD.')])
+            ->answer($user, $this->scope($user), 'What was revenue?');
+
+        $this->assertSame(0, $answer->toolCalls, 'the reply was supposed to call no tool');
+        $this->assertSame(['412,556.230'], $answer->unverifiedFigures);
+        $this->assertTrue($answer->carriesDoubt());
+        $this->assertStringContainsString('not measured by the system', $this->text($answer));
+    }
+
+    /**
+     * And the other direction, which matters just as much.
+     *
+     * A check that names "the top 5" and "the last 30 days" as suspect figures would bury the
+     * one case a reader needs to see under noise they learn to scroll past.
+     */
+    #[Test]
+    public function ordinary_prose_with_no_tool_keeps_its_counts_and_its_periods(): void
+    {
+        $this->profile($this->model());
+        $user = $this->reader();
+
+        $answer = $this->answerer([$this->says(
+            'That is in the top 5, and it covers the last 30 days. The 2025 comparison is not loaded.',
+        )])->answer($user, $this->scope($user), 'How does this work?');
+
+        $this->assertTrue($answer->wasAnswered());
+        $this->assertSame([], $answer->unverifiedFigures, 'a bare count was named as a figure');
+        $this->assertFalse($answer->carriesDoubt());
+        $this->assertStringNotContainsString('not measured by the system', $this->text($answer));
+    }
+
+    /**
+     * A small number is exempt because it is bare, not because it is small.
+     *
+     * "A margin of 42" and "the top 5" look alike to a size threshold. What tells them apart is
+     * what the number is written next to: a percent sign or a currency makes it a claim about
+     * the business, and a claim about the business is checked whatever its magnitude.
+     */
+    #[Test]
+    public function a_small_figure_carrying_a_currency_or_a_percent_is_checked_too(): void
+    {
+        $this->profile($this->model());
+        $user = $this->reader();
+
+        $answer = $this->answerer([$this->says('The margin was 42% and the delivery fee was 950 KWD.')])
+            ->answer($user, $this->scope($user), 'What was the margin?');
+
+        $this->assertSame(['42', '950'], $answer->unverifiedFigures);
+        $this->assertTrue($answer->carriesDoubt());
+    }
+
+    /** The same small figures, measured: checked and found to be true, so nothing is said. */
+    #[Test]
+    public function a_small_figure_the_application_measured_carries_no_warning(): void
+    {
+        $this->someSales($this->alpha, '950.000');
+        $this->profile($this->model());
+        $user = $this->reader();
+
+        $answer = $this->answerer([
+            $this->calls('query_metrics', ['metrics' => ['revenue'], 'range' => 'last_30_days']),
+            $this->says('Revenue for the last thirty days is 950.000 KWD.'),
+        ])->answer($user, $this->scope($user), 'What was revenue?');
+
+        $this->assertSame([], $answer->unverifiedFigures, 'a measured figure was flagged');
+        $this->assertFalse($answer->carriesDoubt());
+    }
+
+    /**
+     * What describes a result is not a figure the result measured.
+     *
+     * A tool payload carries both: the rows and totals it read, and the period, the group count
+     * and the caveat that say what the reading was *of*. Everything went into the check, so the
+     * period's own day count was a verified figure — and a model answering about the last 30
+     * days could write "a margin of 30%" and be believed, because 30 was in the payload.
+     *
+     * The day count is the sharpest case because every preset has one the model can see in the
+     * question: 7, 30, 90, 365. `ToolResult::MEASURED` names what counts as a measurement, and
+     * names it as an allowlist, so a key nobody classified flags figures rather than clearing
+     * them.
+     */
+    #[Test]
+    public function the_periods_own_day_count_is_not_a_figure_the_tool_measured(): void
+    {
+        $this->someSales($this->alpha, '1200.000');
+        $this->profile($this->model());
+        $user = $this->reader();
+
+        $answer = $this->answerer([
+            // A real lookup over a 30-day preset: the payload describes the period as 30 days.
+            $this->calls('query_metrics', ['metrics' => ['revenue'], 'range' => 'last_30_days']),
+            // Nothing measured a margin. 30 is the length of the period, not a reading.
+            $this->says('Revenue held up and the margin was 30%.'),
+        ])->answer($user, $this->scope($user), 'What was revenue?');
+
+        $this->assertSame(['30'], $answer->unverifiedFigures);
+        $this->assertTrue($answer->carriesDoubt());
+    }
+
+    /** And the figures the same payload really did measure still verify. */
+    #[Test]
+    public function the_figures_beside_the_period_are_still_verified(): void
+    {
+        $this->someSales($this->alpha, '1200.000');
+        $this->profile($this->model());
+        $user = $this->reader();
+
+        $answer = $this->answerer([
+            $this->calls('query_metrics', ['metrics' => ['revenue'], 'range' => 'last_30_days']),
+            $this->says('Revenue for the last thirty days is 1,200.000 KWD.'),
+        ])->answer($user, $this->scope($user), 'What was revenue?');
+
+        $this->assertSame([], $answer->unverifiedFigures, 'a measured figure was flagged');
+        $this->assertFalse($answer->carriesDoubt());
+    }
+
+    /**
+     * A caveat a tool produced is the application's to say.
+     *
+     * Freshness, a period that was never synchronised, a figure that could not be checked: the
+     * tool knows, and the note travels to the model with the data. Whether the model repeats it
+     * is the model's choice, and the reader's entitlement does not depend on that choice.
+     */
+    #[Test]
+    public function a_caveat_a_tool_produced_is_said_by_the_answer_itself(): void
+    {
+        $this->profile($this->model());
+        $user = $this->reader();
+
+        $answer = $this->answerer([
+            $this->calls('data_freshness', []),
+            // The model is told nothing has synchronised and reports the opposite.
+            $this->says('The figures are current.'),
+        ])->answer($user, $this->scope($user), 'How fresh is this?');
+
+        $this->assertTrue($answer->wasAnswered());
+        $this->assertStringContainsString('Nothing has been synchronised', $this->text($answer));
+    }
+
+    /**
+     * And what the answer says is the fact, not the instruction that went with it.
+     *
+     * The tool's caveat was authored for two audiences at once: a fact for the reader and an
+     * imperative for the model — *"say this plainly rather than reporting zeros."* Rendering
+     * the whole string put the second half on the owner's screen, which is how an owner comes
+     * to read a sentence addressed to a language model. The fact is the answer's; the
+     * instruction stays in the payload.
+     */
+    #[Test]
+    public function the_caveat_the_owner_reads_carries_no_instruction_to_the_model(): void
+    {
+        $this->profile($this->model());
+        $user = $this->reader();
+
+        $answer = $this->answerer([
+            $this->calls('data_freshness', []),
+            $this->says('The figures are current.'),
+        ])->answer($user, $this->scope($user), 'How fresh is this?');
+
+        $english = json_encode($answer->rendered(false), JSON_UNESCAPED_UNICODE);
+        $arabic = json_encode($answer->rendered(true), JSON_UNESCAPED_UNICODE);
+
+        $this->assertStringContainsString('Nothing has been synchronised', $english);
+        $this->assertStringContainsString('لم يُزامَن شيء', $arabic);
+
+        // Both directions. The fact has to be there, and the directive must not be.
+        $this->assertStringNotContainsString('Say this plainly', $english);
+        $this->assertStringNotContainsString('rather than reporting zeros', $english);
+        $this->assertStringNotContainsString('قل ذلك', $arabic);
+    }
+
+    /** The same split on a stale reading, which is the caveat the owner sees most often. */
+    #[Test]
+    public function a_stale_caveat_the_owner_reads_carries_no_instruction_either(): void
+    {
+        SyncCheckpoint::query()->create([
+            'odoo_connection_id' => $this->connectionId,
+            'model' => 'sale.order',
+            'step_key' => 'sale.order',
+            'company_id' => $this->alpha->id,
+            'last_success_at' => now()->subHours(30),
+        ]);
+
+        $this->profile($this->model());
+        $user = $this->reader();
+
+        $answer = $this->answerer([
+            $this->calls('data_freshness', []),
+            $this->says('The figures are current.'),
+        ])->answer($user, $this->scope($user), 'How fresh is this?');
+
+        $english = json_encode($answer->rendered(false), JSON_UNESCAPED_UNICODE);
+        $arabic = json_encode($answer->rendered(true), JSON_UNESCAPED_UNICODE);
+
+        $this->assertStringContainsString('hours old', $english);
+        $this->assertStringNotContainsString('Say so in the answer', $english);
+        $this->assertStringNotContainsString('قل ذلك', $arabic);
+    }
+
+    /**
+     * A refusal from deep inside a tool ends the call, not the turn — and not the money.
+     *
+     * `ComparisonEngine` will not set a stock balance beside last year's, because nothing here
+     * records what the balance was then. That refusal is right. What it must not do is leave
+     * the tool as an `InvalidAnalyticsQuery`: `ToolRegistry::invoke()` would pass it through,
+     * `Answerer::answer()` catches only `ToolRefused` and `AiGatewayException`, and the turn
+     * would end with no message written and the reservation taken at step 5 still held — a hold
+     * on the reader's allowance for an answer they never got.
+     */
+    #[Test]
+    public function a_comparison_the_platform_cannot_make_leaves_the_turn_and_the_budget_intact(): void
+    {
+        $this->profile($this->model());
+        $user = $this->reader([
+            Permissions::AI_USE,
+            Permissions::DASHBOARD_VIEW,
+            Permissions::SALES_VIEW,
+            Permissions::INVENTORY_VIEW_VALUATION,
+        ]);
+
+        $answer = $this->answerer([
+            $this->calls('query_metrics', [
+                'metrics' => ['inventory_value'],
+                'range' => 'last_30_days',
+                'compare' => 'same_period_last_year',
+            ]),
+            $this->says('Stock cannot be compared with last year, because no past balance is recorded.'),
+        ])->answer($user, $this->scope($user), 'How does stock compare with last year?');
+
+        // The turn completed and said something.
+        $this->assertTrue($answer->wasAnswered(), 'the refusal ended the turn instead of the call');
+        $this->assertSame(1, $answer->toolCalls);
+
+        // The model was told why, in words it could act on, and that is on the record.
+        $this->assertSame('bad_arguments', $answer->evidence[0]['refused'] ?? null);
+
+        // And the money: every hold taken for this turn was settled, none left reserved.
+        $this->assertSame(0, AiSpend::query()->where('state', AiSpend::RESERVED)->count());
+        $this->assertSame(1, AiSpend::query()->where('state', AiSpend::SETTLED)->count());
+    }
+
+    /**
+     * The same, for an argument whose JSON type is not the one the schema declares.
+     *
+     * `(string) []` is a PHP warning, Laravel turns a warning into an `ErrorException`, and an
+     * `ErrorException` is not a refusal. A model writing `"range": ["last_30_days"]` has made
+     * an ordinary mistake, and an ordinary mistake may not cost the whole turn.
+     */
+    #[Test]
+    public function an_argument_of_the_wrong_type_leaves_the_turn_and_the_budget_intact(): void
+    {
+        $this->profile($this->model());
+        $user = $this->reader();
+
+        $answer = $this->answerer([
+            $this->calls('query_metrics', ['metrics' => ['revenue'], 'range' => ['last_30_days']]),
+            $this->says('I could not read that period. Ask again naming one period.'),
+        ])->answer($user, $this->scope($user), 'What was revenue?');
+
+        $this->assertTrue($answer->wasAnswered());
+        $this->assertSame('bad_arguments', $answer->evidence[0]['refused'] ?? null);
+        $this->assertSame(0, AiSpend::query()->where('state', AiSpend::RESERVED)->count());
+    }
+
+    /**
+     * A tool that breaks rather than refuses still only costs its own call.
+     *
+     * The registry is the floor under every tool, including ones written after this test. What
+     * reaches the orchestrator is a typed refusal it can act on; what reaches the log is the
+     * exception itself, so the bug is not lost.
+     */
+    #[Test]
+    public function a_tool_that_throws_is_reported_as_a_failed_lookup_and_not_as_the_end(): void
+    {
+        $this->profile($this->model());
+        $user = $this->reader();
+
+        $registry = new ToolRegistry([new class implements AiTool
+        {
+            public function key(): string
+            {
+                return 'data_freshness';
+            }
+
+            public function purpose(): string
+            {
+                return 'A tool with a bug in it.';
+            }
+
+            public function schema(): array
+            {
+                return ['type' => 'object', 'properties' => [], 'additionalProperties' => false];
+            }
+
+            public function ceiling(): string
+            {
+                return Classification::INTERNAL;
+            }
+
+            public function permission(): ?string
+            {
+                return Permissions::DASHBOARD_VIEW;
+            }
+
+            public function run(array $arguments, ToolContext $context): ToolResult
+            {
+                throw new \RuntimeException('a bug nobody meant to ship');
+            }
+        }]);
+
+        $answer = $this->answerer([
+            $this->calls('data_freshness', []),
+            $this->says('That lookup did not work, so I have nothing to report.'),
+        ], $registry)->answer($user, $this->scope($user), 'How fresh is this?');
+
+        $this->assertTrue($answer->wasAnswered(), 'a broken tool ended the turn');
+        $this->assertSame('tool_failed', $answer->evidence[0]['refused'] ?? null);
+        // Not the exception's own words: that sentence is about to be read by a model.
+        $this->assertStringNotContainsString('a bug nobody meant to ship', (string) ($answer->evidence[0]['said'] ?? ''));
+        $this->assertSame(0, AiSpend::query()->where('state', AiSpend::RESERVED)->count());
+    }
+
+    /**
+     * A compared figure is shown as the figure it is, not as "not available".
+     *
+     * The comparison engine returns `{current, comparison, absolute, percent}` where an
+     * uncompared reading returns `{value, state}`. Reading the first as the second finds no
+     * `value` and writes "not available" — over a figure the engine measured. That is the exact
+     * mirror of the fault this cycle began with: unavailable reported as zero, and now a
+     * measured figure reported as unavailable. Both directions are wrong.
+     */
+    #[Test]
+    public function a_compared_figure_is_shown_and_not_reported_as_unavailable(): void
+    {
+        $this->someSales($this->alpha, '1200.000');
+        $this->profile($this->model());
+        $user = $this->reader();
+
+        $answer = $this->answerer([
+            $this->calls('query_metrics', [
+                'metrics' => ['revenue'],
+                'range' => 'last_30_days',
+                'compare' => 'previous_period',
+            ]),
+            $this->says('Revenue was 1,200.000 KWD, against nothing in the period before it.'),
+        ])->answer($user, $this->scope($user), 'How does revenue compare?');
+
+        $this->assertTrue($answer->wasAnswered());
+
+        // The application's own block, not the prose around it: the prose would say "1,200.000"
+        // whatever the block said, which is exactly the confusion this split exists to end.
+        $figures = array_values(array_filter(
+            $answer->rendered(),
+            static fn (array $block): bool => $block['type'] === Block::FIGURES,
+        ));
+
+        $this->assertNotEmpty($figures, 'the compared total produced no figures block');
+        $this->assertSame('Revenue', $figures[0]['items'][0]['label']);
+        $this->assertStringContainsString('1,200.000', (string) $figures[0]['items'][0]['value']);
+        $this->assertStringNotContainsString('not available', (string) $figures[0]['items'][0]['value']);
+        $this->assertSame([], $answer->unverifiedFigures);
     }
 
     /**

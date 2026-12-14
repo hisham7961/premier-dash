@@ -7,6 +7,7 @@ namespace App\Domain\Ai\Tools\Definitions;
 use App\Domain\Access\Permissions;
 use App\Domain\Ai\Privacy\Classification;
 use App\Domain\Ai\Tools\AiTool;
+use App\Domain\Ai\Tools\Argument;
 use App\Domain\Ai\Tools\ToolContext;
 use App\Domain\Ai\Tools\ToolResult;
 use App\Domain\Intelligence\DimensionRegistry;
@@ -64,7 +65,7 @@ final class MetricCatalogueTool implements AiTool
 
     public function run(array $arguments, ToolContext $context): ToolResult
     {
-        $search = mb_strtolower(trim((string) ($arguments['search'] ?? '')));
+        $search = mb_strtolower(trim(Argument::text($arguments, 'search') ?? ''));
         $metrics = [];
 
         foreach (MetricRegistry::permitted($context->user) as $metric) {

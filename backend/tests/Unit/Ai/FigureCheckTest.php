@@ -1,0 +1,217 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Unit\Ai;
+
+use App\Domain\Ai\Answer\FigureCheck;
+use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * The one check that stands between a model's sentence and a figure the owner may act on.
+ *
+ * Two failures are possible and only one of them is survivable. Naming a number that was in
+ * fact measured is noise; letting through a number nothing measured is a fabricated figure
+ * presented as fact. The tests below pin both edges, because a check tuned only against the
+ * first turns into a check nobody reads, and a check tuned only against the second is the
+ * defect it was written to prevent.
+ *
+ * No database and no gateway: this is a value class over text.
+ */
+final class FigureCheckTest extends TestCase
+{
+    // ─── Nothing measured at all ──────────────────────────────────────────────────────────
+
+    #[Test]
+    public function a_figure_is_unmatched_when_nothing_was_measured(): void
+    {
+        $check = new FigureCheck;
+
+        $this->assertTrue($check->isEmpty());
+        $this->assertSame(
+            ['412,556.230'],
+            $check->unmatched('Revenue for the last thirty days is 412,556.230 KWD.'),
+        );
+    }
+
+    #[Test]
+    public function a_measured_figure_is_matched_however_it_is_written(): void
+    {
+        $check = new FigureCheck;
+        $check->measured('412556.230');
+
+        foreach (['412,556.230', '412 556.23', '412556.23', '412,556.2'] as $written) {
+            $this->assertSame([], $check->unmatched('The total is '.$written.' KWD.'), $written);
+        }
+    }
+
+    // ─── Small numbers: bare, and carrying a unit ─────────────────────────────────────────
+
+    /** Counts, ordinals, periods and years. None of these is a claim about money. */
+    #[Test]
+    public function a_bare_small_number_is_not_named(): void
+    {
+        $check = new FigureCheck;
+
+        $this->assertSame([], $check->unmatched('That is in the top 5 customers.'));
+        $this->assertSame([], $check->unmatched('Over the last 30 days, 12 orders shipped.'));
+        $this->assertSame([], $check->unmatched('The 2025 comparison is not loaded.'));
+        $this->assertSame([], $check->unmatched('Quarter 3 closed and 4 branches reported.'));
+    }
+
+    /**
+     * The hole the size threshold used to leave open.
+     *
+     * A margin of "42%" and a fee of "950 KWD" are below the threshold and were waved through
+     * with every other small number. What marks them is not their size: it is the percent sign
+     * and the currency code sitting against them.
+     */
+    #[Test]
+    public function a_small_number_carrying_a_unit_is_named(): void
+    {
+        $check = new FigureCheck;
+
+        $this->assertSame(['42'], $check->unmatched('The margin was 42%.'));
+        $this->assertSame(['7'], $check->unmatched('Growth was 7 percent.'));
+        $this->assertSame(['950'], $check->unmatched('The delivery fee was 950 KWD.'));
+        $this->assertSame(['950'], $check->unmatched('KWD 950 was collected.'));
+        $this->assertSame(['318'], $check->unmatched('Stock is worth 318 USD.'));
+    }
+
+    /**
+     * A zero is a figure like any other, and the most dangerous one in this product.
+     *
+     * "Revenue for the period is 0.000 KWD" is either a measured zero or an unsynchronised
+     * period reported as if it were empty. If nothing measured it, the answer has to say so.
+     */
+    #[Test]
+    public function an_unmeasured_zero_with_a_currency_is_named_and_a_measured_one_is_not(): void
+    {
+        $unmeasured = new FigureCheck;
+        $this->assertSame(['0.000'], $unmeasured->unmatched('Revenue for the period is 0.000 KWD.'));
+
+        $measured = new FigureCheck;
+        $measured->measuredMany(['rows' => [['revenue' => '0.000']]]);
+        $this->assertSame([], $measured->unmatched('Revenue for the period is 0.000 KWD.'));
+    }
+
+    /** A measured small figure is matched; the unit only decides whether it is checked. */
+    #[Test]
+    public function a_measured_small_number_with_a_unit_is_matched(): void
+    {
+        $check = new FigureCheck;
+        $check->measuredMany(['margin_pct' => 42, 'fee' => '950.000']);
+
+        $this->assertSame([], $check->unmatched('The margin was 42% and the fee was 950 KWD.'));
+    }
+
+    /** A four-digit year is exempt only while it is bare. */
+    #[Test]
+    public function a_year_with_a_currency_against_it_is_still_named(): void
+    {
+        $check = new FigureCheck;
+
+        $this->assertSame([], $check->unmatched('Sales in 2025 held steady.'));
+        $this->assertSame(['2025'], $check->unmatched('The adjustment was 2025 KWD.'));
+    }
+
+    // ─── Arabic ───────────────────────────────────────────────────────────────────────────
+
+    #[Test]
+    public function an_arabic_figure_is_read_as_the_number_it_is(): void
+    {
+        $check = new FigureCheck;
+
+        $this->assertSame(
+            ['٤١٢٬٥٥٦٫٢٣٠'],
+            $check->unmatched('بلغت الإيرادات ٤١٢٬٥٥٦٫٢٣٠ د.ك.'),
+        );
+
+        $measured = new FigureCheck;
+        $measured->measured('412556.230');
+        $this->assertSame([], $measured->unmatched('بلغت الإيرادات ٤١٢٬٥٥٦٫٢٣٠ د.ك.'));
+
+        // A bare Arabic count is a count, exactly as a Latin one is.
+        $this->assertSame([], $measured->unmatched('أفضل ٥ عملاء خلال ٣٠ يوماً.'));
+    }
+
+    #[Test]
+    public function an_arabic_percentage_is_named_when_nothing_measured_it(): void
+    {
+        $check = new FigureCheck;
+
+        $this->assertSame(['١٢'], $check->unmatched('ارتفع الهامش ١٢٪.'));
+    }
+
+    // ─── Where a number ends and the punctuation begins ───────────────────────────────────
+
+    /**
+     * A comma that separates clauses is not a thousands separator.
+     *
+     * The pattern used to accept any run of digits, commas and spaces, so "quarter 3, 2025"
+     * read as one figure of `32025` — too large for the small-number exemption and not a
+     * four-digit year, so neither exemption applied and an ordinary sentence listing years was
+     * reported to the owner as a figure nothing measured. That is precisely the noise this
+     * class exists not to produce.
+     */
+    #[Test]
+    public function a_comma_that_is_punctuation_is_not_swallowed_into_the_figure(): void
+    {
+        $check = new FigureCheck;
+
+        $this->assertTrue($check->isEmpty());
+        $this->assertSame([], $check->unmatched('Quarter 3, 2025 closed. It covers 2024, 2025 and 2026.'));
+        $this->assertSame([], $check->unmatched('It covers 2024, 2025 and 2026.'));
+        $this->assertSame([], $check->unmatched('Top 5, quarter 3, 2025, over 30 days.'));
+
+        // The real figure in the same sentence is still named, and named once.
+        $this->assertSame(
+            ['412,556.230'],
+            $check->unmatched('Revenue was 412,556.230 KWD over 30 days, top 5, quarter 3, 2025.'),
+        );
+    }
+
+    /** And the grouped forms are still one figure each, which is why the comma was allowed. */
+    #[Test]
+    public function a_properly_grouped_figure_is_still_read_as_one_number(): void
+    {
+        $this->assertSame(
+            ['412,556.230', '412 556.23', '1,234,567'],
+            FigureCheck::numbersIn('412,556.230 then 412 556.23 then 1,234,567.'),
+        );
+
+        $this->assertSame(['2024', '2025', '2026'], FigureCheck::numbersIn('2024, 2025 and 2026'));
+
+        $measured = new FigureCheck;
+        $measured->measured('412556.230');
+
+        $this->assertSame([], $measured->unmatched('The total is 412,556.230 KWD.'));
+        $this->assertSame([], $measured->unmatched('The total is 412 556.23 KWD.'));
+    }
+
+    // ─── Housekeeping ─────────────────────────────────────────────────────────────────────
+
+    #[Test]
+    public function every_name_comes_back_as_text_and_without_repeats(): void
+    {
+        $check = new FigureCheck;
+
+        $named = $check->unmatched('The fee was 42 KWD, then 42 KWD again, and 1,900.500 KWD in all.');
+
+        $this->assertSame(['42', '1,900.500'], $named);
+
+        foreach ($named as $one) {
+            $this->assertIsString($one);
+        }
+    }
+
+    #[Test]
+    public function prose_with_no_numbers_names_nothing(): void
+    {
+        $check = new FigureCheck;
+
+        $this->assertSame([], $check->unmatched('Revenue is read per period.'));
+        $this->assertSame([], FigureCheck::numbersIn('Revenue is read per period.'));
+    }
+}

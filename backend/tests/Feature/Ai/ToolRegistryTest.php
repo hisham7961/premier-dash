@@ -10,6 +10,7 @@ use App\Domain\Ai\Privacy\Classification;
 use App\Domain\Ai\Privacy\Minimiser;
 use App\Domain\Ai\Tools\AiTool;
 use App\Domain\Ai\Tools\Definitions\AnalyticsQueryTool;
+use App\Domain\Ai\Tools\Definitions\InsightTool;
 use App\Domain\Ai\Tools\Definitions\MetricCatalogueTool;
 use App\Domain\Ai\Tools\Definitions\SyncStatusTool;
 use App\Domain\Ai\Tools\ToolContext;
@@ -17,6 +18,7 @@ use App\Domain\Ai\Tools\ToolRefused;
 use App\Domain\Ai\Tools\ToolRegistry;
 use App\Domain\Ai\Tools\ToolResult;
 use App\Domain\Intelligence\ComparisonEngine;
+use App\Domain\Intelligence\ComparisonMode;
 use App\Domain\Intelligence\QueryEngine;
 use App\Models\Product;
 use App\Models\SalesOrder;
@@ -428,6 +430,226 @@ final class ToolRegistryTest extends TestCase
         }
     }
 
+    #[Test]
+    public function a_comparison_the_platform_cannot_make_is_refused_and_not_thrown(): void
+    {
+        $reader = $this->userWith(
+            [Permissions::DASHBOARD_VIEW, Permissions::INVENTORY_VIEW_VALUATION],
+            [$this->companyId],
+        );
+
+        try {
+            $this->registry()->invoke('query_metrics', [
+                'metrics' => ['inventory_value'],
+                'range' => 'last_30_days',
+                // A comparison the model is entitled to ask for and the platform cannot make:
+                // there is no record of what the balance was a year ago.
+                'compare' => 'same_period_last_year',
+            ], $this->context($reader));
+            $this->fail('expected a refusal the orchestrator can act on');
+        } catch (ToolRefused $e) {
+            $this->assertSame('bad_arguments', $e->reason);
+            $this->assertStringContainsString('not a flow', $e->getMessage());
+        }
+    }
+
+    #[Test]
+    public function a_comparison_mode_that_does_not_exist_is_refused_and_not_thrown(): void
+    {
+        try {
+            $this->registry()->invoke('query_metrics', [
+                'metrics' => ['revenue'],
+                'compare' => 'previous',
+            ], $this->context());
+            $this->fail('expected a refusal the orchestrator can act on');
+        } catch (ToolRefused $e) {
+            $this->assertSame('bad_arguments', $e->reason);
+        }
+    }
+
+    #[Test]
+    public function an_argument_of_the_wrong_json_type_is_refused_and_not_thrown(): void
+    {
+        // A model that writes `"range": ["last_30_days"]` has made an ordinary mistake. What it
+        // must not do is end the turn: an uncaught cast leaves the whole answer unanswered and
+        // the reader's budget holding a reservation for nothing.
+        foreach ([
+            ['range' => ['last_30_days']],
+            ['compare' => ['same_period_last_year']],
+            ['grain' => ['month']],
+            ['sort' => ['revenue']],
+            ['direction' => ['desc']],
+            ['tax' => ['excluded']],
+            ['range' => 'custom', 'start' => ['2026-05-01'], 'end' => '2026-05-31'],
+        ] as $broken) {
+            try {
+                $this->registry()->invoke(
+                    'query_metrics',
+                    ['metrics' => ['revenue'], ...$broken],
+                    $this->context(),
+                );
+                $this->fail('expected a refusal for '.json_encode($broken));
+            } catch (ToolRefused $e) {
+                $this->assertSame('bad_arguments', $e->reason, json_encode($broken));
+            }
+        }
+    }
+
+    /**
+     * And the same for every other tool that reads a declared argument as text.
+     *
+     * `query_metrics` was the one the audit named, but `(string) $argument` on a model-supplied
+     * key was the same defect in three places. Reading it in one place is what makes the next
+     * tool safe by default rather than by remembering.
+     */
+    #[Test]
+    public function the_other_tools_refuse_a_wrong_typed_argument_too(): void
+    {
+        $registry = new ToolRegistry([
+            new MetricCatalogueTool,
+            app(InsightTool::class),
+        ]);
+
+        foreach ([
+            ['list_metrics', ['search' => ['revenue']]],
+            ['business_insights', ['range' => ['last_30_days']]],
+        ] as [$tool, $arguments]) {
+            try {
+                $registry->invoke($tool, $arguments, $this->context());
+                $this->fail('expected a refusal from '.$tool);
+            } catch (ToolRefused $e) {
+                $this->assertSame('bad_arguments', $e->reason, $tool);
+                // Not the registry's generic backstop: the tool named the argument itself.
+                $this->assertStringNotContainsString('failed while running', $e->getMessage(), $tool);
+            }
+        }
+    }
+
+    /**
+     * The floor under all of them: a tool that breaks is a failed lookup, not a dead turn.
+     *
+     * Every tool above validates its own arguments, and this is what happens when one has a bug
+     * anyway. `invoke()` is the only way to reach a tool, so this is the only place a guarantee
+     * about *every* tool — including ones not yet written — can live.
+     */
+    #[Test]
+    public function a_tool_that_throws_is_reported_as_a_typed_failure_and_not_raised(): void
+    {
+        $registry = new ToolRegistry([new class implements AiTool
+        {
+            public function key(): string
+            {
+                return 'probe';
+            }
+
+            public function purpose(): string
+            {
+                return 'test';
+            }
+
+            public function schema(): array
+            {
+                return ['type' => 'object', 'properties' => [], 'additionalProperties' => false];
+            }
+
+            public function ceiling(): string
+            {
+                return Classification::INTERNAL;
+            }
+
+            public function permission(): ?string
+            {
+                return null;
+            }
+
+            public function run(array $arguments, ToolContext $context): ToolResult
+            {
+                throw new \RuntimeException('an internal detail nobody should read');
+            }
+        }]);
+
+        try {
+            $registry->invoke('probe', [], $this->context());
+            $this->fail('a broken tool must not raise past the registry');
+        } catch (ToolRefused $e) {
+            $this->assertSame('tool_failed', $e->reason);
+            // The exception's own words stay in the log. What the model is told is that the
+            // lookup did not work.
+            $this->assertStringNotContainsString('an internal detail', $e->said['en']);
+            $this->assertStringNotContainsString('an internal detail', $e->getMessage());
+        }
+    }
+
+    /**
+     * No schema offers the model a value the tool has no way to serve.
+     *
+     * `compare: "custom"` needs a comparison start and end, and this tool declares neither. A
+     * model that picked it off the enum could only ever be refused for omitting dates it had no
+     * argument to send — a dead end written into the contract.
+     */
+    #[Test]
+    public function the_comparison_enum_offers_only_modes_this_tool_can_serve(): void
+    {
+        $definitions = $this->registry()->definitions($this->context());
+
+        $query = array_values(array_filter(
+            $definitions,
+            static fn (array $one): bool => $one['function']['name'] === 'query_metrics',
+        ))[0];
+
+        $offered = $query['function']['parameters']['properties']['compare']['enum'];
+
+        $this->assertNotContains(ComparisonMode::CUSTOM, $offered);
+        $this->assertContains(ComparisonMode::LAST_YEAR, $offered);
+        $this->assertContains(ComparisonMode::PREVIOUS, $offered);
+    }
+
+    #[Test]
+    public function a_named_period_the_platform_does_not_know_is_refused_not_quietly_replaced(): void
+    {
+        try {
+            $this->registry()->invoke('query_metrics', [
+                'metrics' => ['revenue'],
+                // Answering about the last thirty days would describe a period nobody asked
+                // about, in prose that names the period the model chose.
+                'range' => 'last_fortnight',
+            ], $this->context());
+            $this->fail('expected a refusal rather than a silent substitution');
+        } catch (ToolRefused $e) {
+            $this->assertSame('bad_arguments', $e->reason);
+            $this->assertStringContainsString('last_fortnight', $e->getMessage());
+        }
+    }
+
+    #[Test]
+    public function the_answer_carries_the_period_it_actually_read(): void
+    {
+        $this->order($this->companyId, 'Al-Noor Trading', '412.500');
+
+        $result = $this->registry()->invoke('query_metrics', [
+            'metrics' => ['revenue'], 'range' => 'custom', 'start' => '2026-05-01', 'end' => '2026-05-31',
+        ], $this->context());
+
+        // Not null: a period of `null` beside a figure is a figure with no period at all.
+        $this->assertSame('custom', $result->data['period']['preset'] ?? null);
+        $this->assertSame('2026-05-01', $result->data['period']['start'] ?? null);
+        $this->assertSame('2026-05-31', $result->data['period']['end'] ?? null);
+    }
+
+    #[Test]
+    public function a_compared_answer_carries_both_periods(): void
+    {
+        $this->order($this->companyId, 'Al-Noor Trading', '412.500');
+
+        $result = $this->registry()->invoke('query_metrics', [
+            'metrics' => ['revenue'], 'range' => 'custom', 'start' => '2026-05-01', 'end' => '2026-05-31',
+            'compare' => 'previous_period',
+        ], $this->context());
+
+        $this->assertSame('2026-05-01', $result->data['period']['start'] ?? null);
+        $this->assertNotNull($result->data['comparison'] ?? null);
+    }
+
     // ─── Freshness ────────────────────────────────────────────────────────────────────────
 
     #[Test]
@@ -437,7 +659,35 @@ final class ToolRegistryTest extends TestCase
 
         $this->assertFalse($result->data['synced']);
         $this->assertSame('never_synced', $result->data['state']);
-        $this->assertStringContainsString('rather than reporting zeros', $result->note['en']);
+
+        // The note is the fact, in both languages, because the answer renders it to the owner
+        // verbatim. The instruction to the model rides in the payload and only there.
+        $this->assertSame(
+            'Nothing has been synchronised from the accounting system yet, so there are no figures to read.',
+            $result->note['en'],
+        );
+        $this->assertStringNotContainsString('Say this plainly', $result->note['en']);
+        $this->assertStringNotContainsString('قل ذلك', $result->note['ar']);
+        $this->assertStringContainsString('rather than reporting zeros', $result->payload()['note']);
+    }
+
+    #[Test]
+    public function a_stale_caveat_keeps_its_instruction_out_of_the_fact(): void
+    {
+        SyncCheckpoint::query()->create([
+            'odoo_connection_id' => $this->connectionId,
+            'model' => 'sale.order',
+            'step_key' => 'sale.order',
+            'company_id' => $this->companyId,
+            'last_success_at' => now()->subHours(30),
+        ]);
+
+        $result = $this->registry()->invoke('data_freshness', [], $this->context());
+
+        $this->assertStringContainsString('hours old', (string) $result->note['en']);
+        $this->assertStringNotContainsString('Say so', (string) $result->note['en']);
+        $this->assertStringNotContainsString('قل ذلك', (string) $result->note['ar']);
+        $this->assertStringContainsString('Say so in the answer.', $result->payload()['note']);
     }
 
     #[Test]

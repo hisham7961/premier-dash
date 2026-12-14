@@ -81,10 +81,13 @@ final class SyncStatusTool implements AiTool
                     'state' => 'never_synced',
                 ],
                 classification: Classification::INTERNAL,
+                // The fact, and only the fact: this sentence is rendered on the answer the
+                // owner reads. What the model should do with it travels separately.
                 note: [
-                    'en' => 'Nothing has been synchronised from the accounting system yet, so there are no figures to read. Say this plainly rather than reporting zeros.',
-                    'ar' => 'لم يُزامَن شيء من النظام المحاسبي بعد، فلا أرقام تُقرأ. قل ذلك صراحةً بدل عرض أصفار.',
+                    'en' => 'Nothing has been synchronised from the accounting system yet, so there are no figures to read.',
+                    'ar' => 'لم يُزامَن شيء من النظام المحاسبي بعد، فلا أرقام تُقرأ.',
                 ],
+                direction: 'Say this plainly rather than reporting zeros.',
             );
         }
 
@@ -107,10 +110,11 @@ final class SyncStatusTool implements AiTool
             classification: Classification::INTERNAL,
             note: $stale
                 ? [
-                    'en' => 'These figures are '.($hours === null ? 'of unknown age' : $hours.' hours old').'. Say so in the answer.',
-                    'ar' => 'هذه الأرقام '.($hours === null ? 'مجهولة التاريخ' : 'عمرها '.$hours.' ساعة').'. قل ذلك في الجواب.',
+                    'en' => 'These figures are '.($hours === null ? 'of unknown age' : $hours.' hours old').'.',
+                    'ar' => 'هذه الأرقام '.($hours === null ? 'مجهولة التاريخ' : 'عمرها '.$hours.' ساعة').'.',
                 ]
                 : null,
+            direction: $stale ? 'Say so in the answer.' : null,
         );
     }
 }

@@ -8,6 +8,7 @@ use App\Domain\Access\CompanyContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Ai\Privacy\Classification;
 use App\Domain\Ai\Tools\AiTool;
+use App\Domain\Ai\Tools\Argument;
 use App\Domain\Ai\Tools\ToolContext;
 use App\Domain\Ai\Tools\ToolRefused;
 use App\Domain\Ai\Tools\ToolResult;
@@ -87,7 +88,7 @@ final class InsightTool implements AiTool
 
     public function run(array $arguments, ToolContext $context): ToolResult
     {
-        $preset = (string) ($arguments['range'] ?? 'last_30_days');
+        $preset = Argument::text($arguments, 'range') ?? 'last_30_days';
 
         if (! in_array($preset, DateRange::presets(), true)) {
             throw ToolRefused::badArguments('Unknown period: '.$preset.'.');
@@ -162,10 +163,12 @@ final class InsightTool implements AiTool
             entities: $entities,
             sources: $sources,
             note: $couldNotCheck === [] ? null : [
-                'en' => 'Some checks could not run for this period. Say which, rather than implying '
-                    .'everything was checked.',
-                'ar' => 'تعذّر إجراء بعض الفحوص لهذه الفترة. اذكر أيّها بدل الإيحاء بأن كل شيء فُحص.',
+                'en' => 'Some checks could not run for this period.',
+                'ar' => 'تعذّر إجراء بعض الفحوص لهذه الفترة.',
             ],
+            direction: $couldNotCheck === []
+                ? null
+                : 'Say which, rather than implying everything was checked.',
         );
     }
 }

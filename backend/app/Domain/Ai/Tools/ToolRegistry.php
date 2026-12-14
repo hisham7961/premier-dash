@@ -6,6 +6,8 @@ namespace App\Domain\Ai\Tools;
 
 use App\Domain\Ai\Privacy\Classification;
 use App\Domain\Ai\Privacy\Minimiser;
+use App\Domain\Support\Redactor;
+use Illuminate\Support\Facades\Log;
 
 /**
  * Every tool a model may reach, and the only way to reach one.
@@ -180,7 +182,28 @@ final class ToolRegistry
             throw ToolRefused::noCompanies();
         }
 
-        $result = $tool->run($this->onlyDeclared($arguments, $tool->schema()), $context);
+        try {
+            $result = $tool->run($this->onlyDeclared($arguments, $tool->schema()), $context);
+        } catch (ToolRefused $refusal) {
+            throw $refusal;
+        } catch (\Throwable $e) {
+            // The backstop. A tool is expected to refuse in words; one that throws anything else
+            // would otherwise pass straight through here and out of `Answerer::answer()`, which
+            // catches only `ToolRefused` and `AiGatewayException` — ending the turn with no
+            // assistant message written and the budget reservation taken for it still held. §30
+            // requires bounded execution, and "bounded" has to include the failure.
+            //
+            // Logged in full, here, so the bug is not lost; reported to the orchestrator as a
+            // typed refusal, so the conversation can continue or stop deliberately. This is a
+            // floor under every tool, not a substitute for a tool validating its own arguments.
+            Log::error('An AI tool failed while running.', [
+                'tool' => $name,
+                'exception' => $e::class,
+                'message' => Redactor::string($e->getMessage()),
+            ]);
+
+            throw ToolRefused::failed($name);
+        }
 
         if ($minimiser !== null) {
             foreach ($result->entities as $entity) {

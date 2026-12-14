@@ -9,6 +9,7 @@ use App\Domain\Ai\Attachments\Quoted;
 use App\Domain\Ai\Attachments\Readers\Text;
 use App\Domain\Ai\Privacy\Classification;
 use App\Domain\Ai\Tools\AiTool;
+use App\Domain\Ai\Tools\Argument;
 use App\Domain\Ai\Tools\ToolContext;
 use App\Domain\Ai\Tools\ToolRefused;
 use App\Domain\Ai\Tools\ToolResult;
@@ -132,7 +133,9 @@ final class AttachmentTool implements AiTool
         }
 
         $parts = $this->parts((string) $attachment->text);
-        $index = max(1, (int) ($arguments['part'] ?? 1));
+        // Through the reader, so a `part` of the wrong JSON type is a refusal naming the shape
+        // rather than a silent read of part one.
+        $index = Argument::whole($arguments, 'part', 1, 1, PHP_INT_MAX);
 
         if ($index > count($parts)) {
             throw ToolRefused::badArguments(

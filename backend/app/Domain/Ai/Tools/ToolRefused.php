@@ -25,6 +25,9 @@ final class ToolRefused extends \RuntimeException
 
     public const BUDGET_SPENT = 'tool_budget_spent';
 
+    /** The tool broke rather than refused. A bug here, not a mistake in the arguments. */
+    public const FAILED = 'tool_failed';
+
     public function __construct(
         public readonly string $reason,
         string $message,
@@ -63,6 +66,22 @@ final class ToolRefused extends \RuntimeException
         return new self(self::NO_COMPANIES, 'No company is in scope for this user.', [
             'en' => 'No company is in scope, so there is nothing to read.',
             'ar' => 'لا شركة ضمن النطاق، فلا شيء يُقرأ.',
+        ]);
+    }
+
+    /**
+     * A tool that threw something other than a refusal.
+     *
+     * The orchestrator can act on this — report that the lookup failed, try a different one,
+     * or stop — where an uncaught exception simply ends the turn. What it carries is the tool's
+     * name and nothing else: whatever the exception said belongs in the log, not in a sentence
+     * that is about to be handed to a language model and then to a reader.
+     */
+    public static function failed(string $name): self
+    {
+        return new self(self::FAILED, 'The tool '.$name.' failed while running.', [
+            'en' => 'That lookup could not be completed.',
+            'ar' => 'تعذّر إتمام عملية البحث تلك.',
         ]);
     }
 

@@ -8,6 +8,7 @@ use App\Domain\Access\CompanyContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Ai\Privacy\Classification;
 use App\Domain\Ai\Tools\AiTool;
+use App\Domain\Ai\Tools\Argument;
 use App\Domain\Ai\Tools\ToolContext;
 use App\Domain\Ai\Tools\ToolRefused;
 use App\Domain\Ai\Tools\ToolResult;
@@ -98,7 +99,11 @@ final class AnalyticsQueryTool implements AiTool
                 ],
                 'compare' => [
                     'type' => 'string',
-                    'enum' => ComparisonMode::all(),
+                    // Not `ComparisonMode::all()`. That list includes `custom`, which needs two
+                    // dates of its own, and this tool declares no argument to carry them — so a
+                    // model offered `custom` could only ever be refused for omitting dates it
+                    // had no way to send. A schema may not name a value the tool cannot serve.
+                    'enum' => array_values(array_diff(ComparisonMode::all(), [ComparisonMode::CUSTOM])),
                     'description' => 'Compare the period with an earlier one. Use same_period_last_year for a year-on-year reading.',
                 ],
                 'sort' => ['type' => 'string', 'description' => 'Metric id to order by.'],
@@ -129,62 +134,82 @@ final class AnalyticsQueryTool implements AiTool
         return Permissions::DASHBOARD_VIEW;
     }
 
+    /**
+     * Read the figures, or refuse in words the orchestrator can act on.
+     *
+     * Everything the model wrote is read inside one `try`, and every way that reading can fail
+     * leaves as a `ToolRefused`. The alternative is not a thin answer — it is no answer at all:
+     * an exception thrown here passes straight through `ToolRegistry::invoke()`, which does not
+     * wrap `run()`, and out of `Answerer::answer()`, which catches only `ToolRefused` and
+     * `AiGatewayException`. The turn then ends as a 422 with no assistant message written, and
+     * the budget reservation taken before the first call is neither released nor settled: the
+     * reader's allowance keeps a hold for a turn that produced nothing. §26 requires every
+     * invocation to fail safely, §30 requires the loop to stay bounded, and a refusal the model
+     * can read is also the only outcome that lets it ask for something that exists.
+     */
     public function run(array $arguments, ToolContext $context): ToolResult
     {
-        $range = $this->range($arguments);
-
         try {
+            $range = $this->range($arguments);
+
             // The same validated construction the HTTP endpoint uses, with the *context's* user:
             // metric permissions are checked inside, against the reader, not against anything
             // the model asserted about itself.
             $query = AnalyticsQuery::fromArray([
                 'metrics' => $arguments['metrics'] ?? [],
                 'dimensions' => $arguments['dimensions'] ?? [],
-                'grain' => $arguments['grain'] ?? null,
-                'tax' => $arguments['tax'] ?? null,
-                'sort' => $arguments['sort'] ?? null,
-                'direction' => $arguments['direction'] ?? 'desc',
+                'grain' => Argument::text($arguments, 'grain'),
+                'tax' => Argument::text($arguments, 'tax'),
+                'sort' => Argument::text($arguments, 'sort'),
+                'direction' => Argument::text($arguments, 'direction') ?? 'desc',
                 // A model asking for everything gets a readable page, not a dump that fills the
                 // context window with rows nobody will read.
-                'limit' => min(100, max(1, (int) ($arguments['limit'] ?? 10))),
+                'limit' => Argument::whole($arguments, 'limit', 10, 1, 100),
                 'totals' => true,
             ], $context->user, $range);
+
+            $metricContext = MetricContext::from(
+                app(CompanyContext::class),
+                $range,
+                $context->currency,
+                false,
+            );
+
+            // Inside the try, because this is where the model's own word for a comparison is
+            // read and where the engine decides whether the comparison can honestly be made at
+            // all. A snapshot metric set beside last year, or a mode nobody defined, is a
+            // correctable mistake and not the end of the conversation.
+            $compare = Argument::text($arguments, 'compare') ?? ComparisonMode::NONE;
+
+            if ($compare !== ComparisonMode::NONE) {
+                $paired = $this->comparisons->run($query, $metricContext, $compare, null, null);
+
+                return $this->result($query, $paired['rows'], [
+                    'totals' => $this->plain($paired['totals']),
+                    'total_groups' => $paired['total_groups'],
+                    'period' => $this->plain($paired['current']->meta['range'] ?? null),
+                    'currency' => $paired['current']->meta['currency'] ?? null,
+                    'comparison' => $this->plain($paired['meta']),
+                ]);
+            }
+
+            $result = $this->engine->run($query, $metricContext);
+
+            return $this->result($query, $result->rows, [
+                'totals' => $this->plain($result->totals),
+                'total_groups' => $result->totalGroups,
+                // `range`, which is the key the engine writes. Read as `period` this was `null`
+                // on every answer the assistant has ever given, so the model was handed figures
+                // with no period attached and wrote the period from the question instead.
+                'period' => $this->plain($result->meta['range'] ?? null),
+                'currency' => $result->meta['currency'] ?? null,
+            ]);
         } catch (InvalidAnalyticsQuery $e) {
             // Back to the model as a tool result it can act on: a mistyped metric is a thing it
             // can correct on the next call, and the alternative is an invented figure. Through
             // the redactor on the way, because this sentence reaches further than a log does.
             throw ToolRefused::badArguments(Redactor::string($e->getMessage()));
         }
-
-        $metricContext = MetricContext::from(
-            app(CompanyContext::class),
-            $range,
-            $context->currency,
-            false,
-        );
-
-        $compare = (string) ($arguments['compare'] ?? ComparisonMode::NONE);
-
-        if ($compare !== ComparisonMode::NONE) {
-            $paired = $this->comparisons->run($query, $metricContext, $compare, null, null);
-
-            return $this->result($query, $paired['rows'], [
-                'totals' => $this->plain($paired['totals']),
-                'total_groups' => $paired['total_groups'],
-                'period' => $paired['current']->meta['period'] ?? null,
-                'currency' => $paired['current']->meta['currency'] ?? null,
-                'comparison' => $this->plain($paired['meta']),
-            ]);
-        }
-
-        $result = $this->engine->run($query, $metricContext);
-
-        return $this->result($query, $result->rows, [
-            'totals' => $this->plain($result->totals),
-            'total_groups' => $result->totalGroups,
-            'period' => $result->meta['period'] ?? null,
-            'currency' => $result->meta['currency'] ?? null,
-        ]);
     }
 
     /**
@@ -202,7 +227,8 @@ final class AnalyticsQueryTool implements AiTool
      * strings in finished text, and what makes a citation resolve: the id in a source is the
      * id the engine grouped by.
      *
-     * @param  iterable<ResultRow>  $rows
+     * @param  iterable<ResultRow|array<string, mixed>>  $rows  Engine rows, or the comparison
+     *                                                          engine's already-paired ones.
      * @param  array<string, mixed>  $meta
      */
     private function result(AnalyticsQuery $query, iterable $rows, array $meta): ToolResult
@@ -220,14 +246,30 @@ final class AnalyticsQueryTool implements AiTool
         $sources = [];
 
         foreach ($rows as $row) {
-            $plain = ['metrics' => $this->plain($row->metrics)];
+            // The engine yields `ResultRow` objects; the comparison engine yields rows it has
+            // already paired into plain arrays of the same four parts. Reading only the object
+            // form meant every comparison the model asked for died on `$row->metrics` with
+            // "Attempt to read property on array" — an exception, again, rather than a figure.
+            $metrics = $row instanceof ResultRow ? $row->metrics : (array) ($row['metrics'] ?? []);
+            $bucket = $row instanceof ResultRow ? $row->bucket : ($row['bucket'] ?? null);
+            $labels = $row instanceof ResultRow ? $row->labels : (array) ($row['labels'] ?? []);
+            $keys = $row instanceof ResultRow ? $row->keys : (array) ($row['keys'] ?? []);
 
-            if ($row->bucket !== null) {
-                $plain['period'] = $row->bucket;
+            $plain = ['metrics' => $this->plain($metrics)];
+
+            if ($bucket !== null) {
+                $plain['period'] = $bucket;
             }
 
-            if ($row->labels !== []) {
-                $plain['group'] = $row->labels;
+            if ($labels !== []) {
+                $plain['group'] = $labels;
+            }
+
+            if (! $row instanceof ResultRow && isset($row['present_in'])) {
+                // Which of the two periods this group traded in. A group that appears only in
+                // the earlier one has not shrunk to zero; it has stopped, and the model must be
+                // able to tell those apart.
+                $plain['present_in'] = (string) $row['present_in'];
             }
 
             $flat[] = $plain;
@@ -236,8 +278,8 @@ final class AnalyticsQueryTool implements AiTool
                 continue;
             }
 
-            $id = $row->keys[$dimension] ?? null;
-            $label = $row->labels[$dimension] ?? null;
+            $id = $keys[$dimension] ?? null;
+            $label = $labels[$dimension] ?? null;
 
             if ($id === null) {
                 continue;
@@ -368,16 +410,26 @@ final class AnalyticsQueryTool implements AiTool
     /** @param array<string, mixed> $arguments */
     private function range(array $arguments): DateRange
     {
-        $preset = (string) ($arguments['range'] ?? 'last_30_days');
+        $preset = Argument::text($arguments, 'range') ?? 'last_30_days';
 
         if ($preset !== 'custom') {
-            return in_array($preset, DateRange::presets(), true)
-                ? DateRange::preset($preset)
-                : DateRange::preset('last_30_days');
+            if (! in_array($preset, DateRange::presets(), true)) {
+                // Named, not substituted. Quietly reading the last thirty days for a period the
+                // model called something else produces figures for a period nobody asked about,
+                // under prose that names the period the model asked for — and nothing anywhere
+                // in the answer says the two differ. A refusal it can correct is the only
+                // outcome that keeps the figure and its period the same thing.
+                throw ToolRefused::badArguments(
+                    "'".Redactor::string(mb_substr($preset, 0, 60))."' is not a period this system knows. "
+                    .'Use one of: '.implode(', ', DateRange::presets()).'; or "custom" with start and end.',
+                );
+            }
+
+            return DateRange::preset($preset);
         }
 
-        $start = (string) ($arguments['start'] ?? '');
-        $end = (string) ($arguments['end'] ?? '');
+        $start = Argument::text($arguments, 'start') ?? '';
+        $end = Argument::text($arguments, 'end') ?? '';
 
         if ($start === '' || $end === '') {
             throw ToolRefused::badArguments('A custom range needs both start and end, as YYYY-MM-DD.');

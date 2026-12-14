@@ -47,10 +47,12 @@ use Brick\Math\RoundingMode;
  *  5. money is held against the budget before anything leaves;
  *  6. the loop runs with a hard ceiling on tool calls, so it cannot spin;
  *  7. everything outbound is minimised when the policy says so;
- *  8. tool results are recorded as evidence, and every figure in them is remembered;
+ *  8. tool results are recorded as evidence, every figure in them is remembered, and any
+ *     caveat a tool produced is carried onto the answer rather than left to the prose;
  *  9. names are restored on the way back in, and invented tokens are detected;
  * 10. the prose is flattened to text and parsed into a closed block vocabulary;
- * 11. every number in the prose is checked against what the application measured;
+ * 11. every number in the prose is checked against what the application measured — and
+ *     against nothing, when nothing was measured;
  * 12. the budget is settled with the real cost if the gateway gave one, the estimate if not.
  *
  * What comes back is an `Answer`: blocks, sources the application built, evidence, figures the
@@ -184,6 +186,8 @@ final class Answerer implements Answers
         $notes = [];
         /** @var array<string, mixed>|null The last tabular tool payload, for the answer's own table. */
         $measured = null;
+        /** @var array<string, array{en: string, ar: string}> Caveats the tools produced, by text. */
+        $caveats = [];
         $answer = null;
         $spent = ['prompt' => 0, 'completion' => 0, 'cost' => null, 'known' => false, 'callId' => null];
 
@@ -249,6 +253,20 @@ final class Answerer implements Answers
                         // has refined its question, and the refined answer is the one it wrote
                         // its sentences from.
                         $measured = $outcome->payload();
+
+                        if ($outcome->note !== null) {
+                            // A caveat the tool produced belongs to the answer, not to the
+                            // model's goodwill. It goes out with the payload too, but "these
+                            // figures are three days old" has to reach the reader whether or
+                            // not the prose repeats it. Keyed by its own text: two turns that
+                            // read the same stale stream say it once.
+                            //
+                            // `note` is the fact alone. Whatever the tool wants the *model* to
+                            // do about it rides in `direction`, which `payload()` appends and
+                            // nothing here reads: the owner is not an audience for instructions
+                            // written to a language model.
+                            $caveats[$outcome->note['en']] = $outcome->note;
+                        }
                     }
 
                     $messages[] = [
@@ -300,8 +318,15 @@ final class Answerer implements Answers
         //     rows. The model's prose explains them; it does not supply them.
         $blocks = [...Prose::blocks($text), ...$this->measured($measured, $locale === 'ar')];
 
-        // 11. Every number in the prose, against every number the application measured.
-        $unverified = $figures->isEmpty() ? [] : $figures->unmatched($text);
+        // 11. Every number in the prose, against every number the application measured —
+        //     including, above all, when nothing was measured at all. A reply that asked for
+        //     no tool is exactly the reply whose figures nothing stands behind, so skipping
+        //     the check for an empty measurement set would skip it in the one case that
+        //     matters: *"never fabricate a number to make the conversation appear helpful."*
+        $unverified = $figures->unmatched($text);
+
+        // The tools' own caveats first, before anything said about this particular reply.
+        $notes = [...$notes, ...array_values($caveats)];
 
         if ($answer->truncated()) {
             $notes[] = [
@@ -514,6 +539,20 @@ final class Answerer implements Answers
             return $metric === null ? '' : (string) $metric;
         }
 
+        if (isset($metric['current']) && is_array($metric['current'])) {
+            // A *paired* figure. The comparison engine returns `{current, comparison, absolute,
+            // percent, direction}`, which has no `value` of its own — so reading it as an
+            // ordinary metric wrote "not available" over a figure the engine had measured. That
+            // is the one thing a reader may never be shown, and it is the mirror of the fault
+            // this cycle started from: a measured number reported as missing.
+            $text = $this->cell($metric['current'], $currency, $arabic);
+            $movement = $this->cell($metric['percent'] ?? null, null, $arabic);
+
+            return $movement === '' || $movement === ($arabic ? 'غير متاح' : 'not available')
+                ? $text
+                : $text.' ('.$movement.($arabic ? '٪ عن الفترة المقارنة)' : '% vs. compared period)');
+        }
+
         $state = $metric['state'] ?? null;
         $value = $metric['value'] ?? null;
 
@@ -564,8 +603,12 @@ final class Answerer implements Answers
 
         $payload = $outcome->payload();
 
-        // Every figure the application measured, remembered before the model sees it.
-        $figures->measuredMany($payload);
+        // Every figure the application measured, remembered before the model sees it — and only
+        // those. `payload()` also carries what describes the result rather than measures it: the
+        // period, its day count, a group count, the caveat's own numbers. Feeding those in made
+        // them verified figures, so a model answering about the last 30 days could write "30%"
+        // and the check would pass it. ToolResult::MEASURED names what counts.
+        $figures->measuredMany($outcome->measured());
 
         foreach ($outcome->sources as $source) {
             // Normalised to one shape here, so a stored citation always has the record it
