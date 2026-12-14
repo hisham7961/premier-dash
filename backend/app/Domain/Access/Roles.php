@@ -61,6 +61,7 @@ final class Roles
                     Permissions::TARGETS_MANAGE,
                     Permissions::NOTIFICATIONS_MANAGE_RULES,
                     Permissions::ADMIN_VIEW_SYNC_HEALTH,
+                    Permissions::AI_USE,
                 ],
             ],
 
@@ -90,6 +91,7 @@ final class Roles
                     Permissions::REPORTS_EXPORT,
                     Permissions::REPORTS_VIEW_COMBINED,
                     Permissions::ADMIN_VIEW_SYNC_HEALTH,
+                    Permissions::AI_USE,
                 ],
             ],
 

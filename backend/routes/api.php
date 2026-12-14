@@ -11,6 +11,7 @@ use App\Http\Controllers\Api\V1\Admin\SyncController;
 use App\Http\Controllers\Api\V1\Admin\TargetController;
 use App\Http\Controllers\Api\V1\Admin\ThresholdController;
 use App\Http\Controllers\Api\V1\Admin\UserAdminController;
+use App\Http\Controllers\Api\V1\AiController;
 use App\Http\Controllers\Api\V1\AnalyticsController;
 use App\Http\Controllers\Api\V1\Auth\DeviceController;
 use App\Http\Controllers\Api\V1\Auth\LoginController;
@@ -166,6 +167,24 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
             Route::match(['get', 'post'], 'forecast', [AnalyticsController::class, 'forecast'])
                 ->middleware('throttle:analytics')
                 ->name('forecast');
+        });
+
+        /*
+        | The AI Core. Read-only in this phase: what state it is in, and what it can look up.
+        |
+        | Both routes answer without touching the gateway, so they still answer when the gateway
+        | is stopped — which is the moment somebody is most likely to be looking. Configuring the
+        | gateway, approving a provider and setting a budget come next, behind `ai.manage`, and
+        | stay web-only: a gateway key is an administrative secret, the one exception the brief
+        | grants to full mobile parity.
+        */
+        Route::prefix('ai')->name('ai.')->group(function (): void {
+            Route::get('status', [AiController::class, 'status'])
+                ->middleware('permission:ai.use|ai.manage')
+                ->name('status');
+            Route::get('capabilities', [AiController::class, 'capabilities'])
+                ->middleware('permission:ai.use')
+                ->name('capabilities');
         });
 
         /*

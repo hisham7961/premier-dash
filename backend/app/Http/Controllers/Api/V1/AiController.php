@@ -1,0 +1,109 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers\Api\V1;
+
+use App\Domain\Access\CompanyContext;
+use App\Domain\Access\Permissions;
+use App\Domain\Ai\Control\AiStatus;
+use App\Domain\Ai\Gateway\AiGateway;
+use App\Domain\Ai\Tools\ToolContext;
+use App\Domain\Ai\Tools\ToolRegistry;
+use App\Http\Controllers\Controller;
+use App\Models\User;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+
+/**
+ * The AI Core, over HTTP.
+ *
+ * Two endpoints in this phase, both read-only. `status` is what the Control Center draws, and
+ * `capabilities` is what a client shows a reader who wants to know what the assistant can
+ * actually look up.
+ *
+ * Note what is *not* here: nothing that configures the gateway, approves a provider or sets a
+ * budget. Those come next, behind `ai.manage`, and they stay web-only — the one exception the
+ * brief grants to full mobile parity is administrative secrets, and a gateway key is exactly
+ * that.
+ */
+class AiController extends Controller
+{
+    public function __construct(private readonly AiStatus $status) {}
+
+    /**
+     * What state the AI is in.
+     *
+     * Answers without touching the gateway. A status screen that hangs because the thing it
+     * reports on is down is useless at the only moment it matters.
+     *
+     * Two audiences, one route. A reader who may only *use* the AI gets whether it is ready and
+     * why not; a reader who may *configure* it gets the providers, the models, the routing and
+     * the budgets as well. The masked key is the only form of it that exists on this side of
+     * the application at all.
+     */
+    public function status(Request $request): JsonResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+        $locale = $request->header('X-Locale') === 'ar' ? 'ar' : 'en';
+        $full = $user->hasPermission(Permissions::AI_MANAGE);
+
+        $described = $this->status->describe($user, $locale);
+
+        if (! $full) {
+            // A reader who cannot configure the AI does not need — and does not get — the list
+            // of providers, their approvals or what has been spent.
+            $described = [
+                'gateway' => [
+                    'enabled' => $described['gateway']['enabled'],
+                    'why_not_ready' => $described['gateway']['why_not_ready'],
+                ],
+                'privacy' => [
+                    'protected' => $described['privacy']['protected'],
+                    'explained' => $described['privacy']['explained'],
+                ],
+                'ready' => $described['ready'],
+                'blockers' => $described['blockers'],
+            ];
+        }
+
+        return response()->json([
+            'data' => $described,
+            'meta' => ['scope' => $full ? 'manage' : 'use', 'locale' => $locale],
+        ]);
+    }
+
+    /**
+     * What the assistant can look up on this reader's behalf.
+     *
+     * The same list the model is given, filtered by the same permissions, so what a screen
+     * promises and what the model can actually do cannot drift apart.
+     */
+    public function capabilities(Request $request, ToolRegistry $registry): JsonResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+        $locale = $request->header('X-Locale') === 'ar' ? 'ar' : 'en';
+
+        $context = new ToolContext(
+            $user,
+            app(CompanyContext::class),
+            $locale,
+        );
+
+        return response()->json([
+            'data' => [
+                'tools' => array_map(
+                    static fn (array $definition): array => [
+                        'name' => $definition['function']['name'],
+                        'purpose' => $definition['function']['description'],
+                    ],
+                    $registry->definitions($context),
+                ),
+                'call_ceiling' => ToolRegistry::CALL_CEILING,
+            ],
+            'meta' => ['ready' => AiGateway::enabled() && AiGateway::probePassed()],
+        ]);
+    }
+}

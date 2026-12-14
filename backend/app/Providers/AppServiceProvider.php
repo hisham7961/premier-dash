@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Domain\Ai\Tools\Definitions\AnalyticsQueryTool;
+use App\Domain\Ai\Tools\Definitions\MetricCatalogueTool;
+use App\Domain\Ai\Tools\Definitions\SyncStatusTool;
+use App\Domain\Ai\Tools\ToolRegistry;
 use Carbon\CarbonImmutable;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
@@ -18,7 +22,15 @@ class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        //
+        // One tool registry, built in one place, so the list a screen promises and the list a
+        // model is given cannot drift apart. It is not a singleton: the call allowance is
+        // per-answer, and a shared instance would carry one answer's spent allowance into the
+        // next.
+        $this->app->bind(ToolRegistry::class, static fn (): ToolRegistry => new ToolRegistry([
+            new MetricCatalogueTool,
+            app(AnalyticsQueryTool::class),
+            new SyncStatusTool,
+        ]));
     }
 
     public function boot(): void

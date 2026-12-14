@@ -1949,6 +1949,101 @@
                 "x-rate-limit": "api"
             }
         },
+        "/api/v1/ai/capabilities": {
+            "get": {
+                "operationId": "aiCapabilities",
+                "summary": "What the assistant can look up on this reader's behalf: the same tool list the model is given, filtered by the same permissions, so a screen cannot promise something the model would then refuse. Names and purposes only — no callable schema, because nothing a client sends decides which company a tool reads. The call ceiling is included so a client can say how much work one answer may do, and readiness is reported separately: which tools exist is a fact about the reader's permissions, not about whether a gateway happens to be up.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "ai.use"
+                ],
+                "description": "Requires: ai.use. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
+        "/api/v1/ai/status": {
+            "get": {
+                "operationId": "aiStatus",
+                "summary": "What state the AI Core is in, answered without touching the gateway so that it still answers when the gateway is stopped. The setup states are reported separately rather than as one on/off word, because each has a different next step: whether an address and a key are stored, whether the integration is switched on, whether the connection has been checked since the configuration last changed, and whether any model has ever actually generated something. The key exists on this side only as a mask. A reader who may use the AI but not configure it is told whether it is ready and what is in the way, and nothing about providers, approvals or spend — an administrative secret stays web-only and stays with the administrator.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "ai.use",
+                    "ai.manage"
+                ],
+                "description": "Requires: ai.use, ai.manage. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
         "/api/v1/analytics/coverage": {
             "get": {
                 "operationId": "analyticsCoverage",

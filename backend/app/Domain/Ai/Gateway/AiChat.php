@@ -31,7 +31,7 @@ use Illuminate\Http\Client\Response;
  *   is a failure, not an empty array. A reply it cannot read is `MALFORMED_RESPONSE`, not a
  *   blank answer.
  */
-final class AiChat
+final class AiChat implements ChatClient
 {
     public function __construct(private readonly Factory $http) {}
 

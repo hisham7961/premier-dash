@@ -92,6 +92,16 @@ final class Permissions
 
     public const ADMIN_MANAGE_SETTINGS = 'admin.manage_settings';
 
+    /** Ask the AI questions. Separate from configuring it, which is an owner's decision. */
+    public const AI_USE = 'ai.use';
+
+    /**
+     * Configure the AI Core: the gateway, which providers exist, what each is approved to
+     * receive, and what may be spent. Sensitive — approving a provider decides what leaves the
+     * building.
+     */
+    public const AI_MANAGE = 'ai.manage';
+
     /**
      * key => [group, name, name_ar, sensitive, description]
      *
@@ -142,6 +152,9 @@ final class Permissions
             self::ADMIN_VIEW_SYNC_HEALTH => ['admin', 'View sync health', 'عرض حالة المزامنة', false, 'Sync history, freshness and errors.'],
             self::ADMIN_VIEW_AUDIT_LOG => ['admin', 'View audit log', 'عرض سجل التدقيق', true, 'Who did what, and when.'],
             self::ADMIN_MANAGE_SETTINGS => ['admin', 'Manage settings', 'إدارة الإعدادات', false, 'Application settings and defaults.'],
+
+            self::AI_USE => ['ai', 'Ask the AI', 'سؤال الذكاء الاصطناعي', false, 'Ask business questions in the AI assistant.'],
+            self::AI_MANAGE => ['ai', 'Configure the AI', 'ضبط الذكاء الاصطناعي', true, 'The gateway, the providers, what each may receive, and what may be spent.'],
         ];
     }
 
