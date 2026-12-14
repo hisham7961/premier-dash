@@ -16,6 +16,7 @@ Legend — Implemented: ●  Partial: ◐  Not started: ○  Web-only by design:
 | Biometric lock | — | ▣ | ● | — | photographed | A browser tab has no equivalent. |
 | Server address setup | — | ▣ | ● | — | photographed | The web is served by its own backend. |
 | Dashboard | ● | ● | ● | rendered | photographed | |
+| **Data-honesty banners: demo, never read, sync failing, older than expected** | ● | ● | ● | rendered | widget tests | The row this file was missing, and its absence is how the two clients diverged for a whole cycle: the web drew a danger banner over a response whose data had never been read from Odoo and the handset drew nothing, which no row here could catch because no row here mentioned banners. Both clients now read the named datasets as well as the response-level state, so a response that has never read one dataset and last read another a month ago says *both* — `Freshness::overall()` files every sync step under exactly one of failing / never-read / late, and two populated lists are two different datasets. The web rule is `resources/js/lib/freshness.js` (it lived inside a single-file component, which nothing in this repository can mount, which is how it stayed wrong); the handset's is `FreshnessBanners` in `ui/widgets/metrics.dart`. **Verified differently on the two clients:** the web four-banner case was rendered in Arabic, English, dark and at 414 px with the console read; the handset is covered by `test/freshness_banner_test.dart` feeding the same payloads, and is *not* in the golden screenshots. |
 | Sales analytics | ● | ● | ● | rendered | photographed | One headline, five qualifying figures, the trend, the ranking panel and the calendar. The five fixed top-five lists it used to carry are gone. |
 | **Ranking panel: any figure, any breakdown, seven orders, five page sizes** | ● | ● | ● | rendered | photographed | Identifiers only, to `POST /analytics/query`. Both clients send the same shape, so a ranking on a phone is the ranking in a browser. |
 | **Ranking by movement: largest rise, steepest fall, fastest growth, steepest decline** | ● | ● | ● | rendered | photographed | `change:` and `change_percent:` are two different questions; both are offered, neither stands in for the other. |
@@ -86,7 +87,12 @@ at. The Statistics Centre is photographed on a tall surface rather than a handse
 that the panels below the fold are in the picture: the cycle-1 audit missed defects precisely
 because its screenshots cropped them.
 
-Neither of these is a device test. Nothing in this file claims an iOS build: see
+**Widget tests** — weaker than either, and written here only where it is the truth. The widget
+was built in the Flutter test harness and its output asserted, but no picture was taken and
+nobody looked at one. A row carrying this word is a row where the handset's behaviour is
+pinned but its appearance is not, and that is worth knowing before trusting it.
+
+None of these is a device test. Nothing in this file claims an iOS build: see
 `docs/RELEASE.md` and OWN-08.
 
 ## The AI Core
