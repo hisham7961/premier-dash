@@ -143,7 +143,7 @@ Recomputed as `collections` ÷ `payment_count`.
 
 **`reserved_quantity`** · Stock reserved against orders, as the last sync recorded it.
 
-**`inventory_value`** · The value Odoo records against stock held in internal locations. A snapshot, never added across dates.
+**`inventory_value`** · The value Odoo records against stock held in internal locations, where it records one at all. A snapshot, never added across dates.
 
 ### Products
 
