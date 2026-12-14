@@ -4,6 +4,29 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// Release signing. The keystore and its passwords live in android/key.properties, which is in
+// .gitignore and must stay there: a signing key in version control is a signing key everybody
+// has. docs/RELEASE.md §3 describes how to make both; the property names below are that file's.
+//
+// With no key.properties the release variant is left UNSIGNED on purpose. Signing a release
+// with the debug key — which is what this file used to do — produces an artifact that looks
+// releasable, installs, runs, and can never be uploaded or updated under the app's identity.
+// An unsigned artifact announces the problem instead of hiding it.
+val keystoreProperties = java.util.Properties().apply {
+    val file = rootProject.file("key.properties")
+    if (file.exists()) {
+        file.inputStream().use { load(it) }
+    }
+}
+val releaseStoreFile: String? = keystoreProperties.getProperty("storeFile")
+
+if (releaseStoreFile == null) {
+    logger.warn(
+        "premier: android/key.properties is absent, so the release variant is left UNSIGNED. " +
+            "See docs/RELEASE.md section 3. Do not distribute a release artifact built this way.",
+    )
+}
+
 android {
     namespace = "com.premiercare.premier_dashboard"
     compileSdk = flutter.compileSdkVersion
@@ -29,11 +52,22 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        if (releaseStoreFile != null) {
+            create("release") {
+                storeFile = rootProject.file(releaseStoreFile)
+                storePassword = keystoreProperties.getProperty("storePassword")
+                keyAlias = keystoreProperties.getProperty("keyAlias")
+                keyPassword = keystoreProperties.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            if (releaseStoreFile != null) {
+                signingConfig = signingConfigs.getByName("release")
+            }
         }
     }
 }

@@ -18,6 +18,8 @@
 	<string>Premier Dashboard</string>
 	<key>NSFaceIDUsageDescription</key>
 	<string>Confirm it is you before the dashboard opens.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Premier Dashboard uses the microphone only while you hold the record button, to turn a spoken question into text. Nothing is recorded at any other time.</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>CFBundlePackageType</key>
