@@ -17,6 +17,7 @@ import 'exports_screen.dart';
 import 'list_screens.dart';
 import 'logistics_screens.dart';
 import 'notifications_screen.dart';
+import 'reports_screen.dart';
 import 'purchase_orders_screen.dart';
 import 'search_screen.dart';
 import 'settings_screen.dart';
@@ -141,6 +142,12 @@ class _ShellScreenState extends State<ShellScreen> {
                   ),
                   (
                     Icons.summarize_outlined,
+                    'nav.reports',
+                    'dashboard.view',
+                    () => ReportsScreen(auth: widget.auth, filters: widget.filters),
+                  ),
+                  (
+                    Icons.folder_zip_outlined,
                     'nav.exports',
                     'reports.export',
                     () => ExportsScreen(auth: widget.auth, filters: widget.filters),

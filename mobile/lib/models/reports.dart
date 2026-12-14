@@ -1,0 +1,382 @@
+/// The Reports Centre, as the phone reads it.
+///
+/// A report is a declaration on the server — what it measures, from which records, which
+/// filters it answers to, which permission it needs — and running one goes through the same
+/// engine as the dashboard, so the same figure cannot differ between the two screens. None
+/// of that is decided here: this file only reads what the server declared.
+///
+/// A saved setup is configuration and never an answer, which is why opening one somebody
+/// shared shows the reader their own companies and their own permissions.
+library;
+
+import 'analysis.dart';
+
+/// One report in the catalogue.
+class ReportInfo {
+  const ReportInfo({
+    required this.id,
+    required this.category,
+    required this.label,
+    required this.labelAr,
+    required this.description,
+    required this.descriptionAr,
+    required this.kind,
+    required this.dimensions,
+    required this.optionalDimensions,
+    required this.filters,
+    required this.visualisation,
+    required this.formats,
+    required this.respondsToTax,
+    required this.autoGrain,
+    required this.grain,
+    required this.available,
+    required this.reason,
+    required this.reasonAr,
+  });
+
+  final String id;
+  final String category;
+  final String label;
+  final String labelAr;
+  final String? description;
+  final String? descriptionAr;
+
+  /// `analysis` — a declared question for the engine — or `records`, a table of rows.
+  final String kind;
+
+  final List<String> dimensions;
+  final List<String> optionalDimensions;
+  final List<String> filters;
+  final String visualisation;
+  final List<String> formats;
+  final bool respondsToTax;
+  final bool autoGrain;
+  final String? grain;
+
+  /// False when the records this report reads were never imported. It is still listed, with
+  /// the reason, so the catalogue says what the system cannot yet answer.
+  final bool available;
+  final String? reason;
+  final String? reasonAr;
+
+  bool get isRecords => kind == 'records';
+  bool get takesGrain => filters.contains('grain');
+
+  String name(bool arabic) => arabic ? labelAr : label;
+  String? about(bool arabic) => arabic ? descriptionAr : description;
+  String? why(bool arabic) => arabic ? reasonAr : reason;
+
+  factory ReportInfo.from(Map<String, dynamic> row) => ReportInfo(
+    id: '${row['id']}',
+    category: '${row['category']}',
+    label: '${row['label']}',
+    labelAr: '${row['label_ar']}',
+    description: row['description'] as String?,
+    descriptionAr: row['description_ar'] as String?,
+    kind: '${row['kind']}',
+    dimensions: _strings(row['dimensions']),
+    optionalDimensions: _strings(row['optional_dimensions']),
+    filters: _strings(row['filters']),
+    visualisation: '${row['visualisation'] ?? 'table'}',
+    formats: _strings(row['formats']),
+    respondsToTax: row['responds_to_tax'] == true,
+    autoGrain: row['auto_grain'] == true,
+    grain: row['grain'] as String?,
+    available: row['available'] != false,
+    reason: row['reason'] as String?,
+    reasonAr: row['reason_ar'] as String?,
+  );
+}
+
+/// A heading in the catalogue, with the reports under it.
+class ReportCategory {
+  const ReportCategory({
+    required this.id,
+    required this.label,
+    required this.labelAr,
+    required this.reports,
+  });
+
+  final String id;
+  final String label;
+  final String labelAr;
+  final List<ReportInfo> reports;
+
+  String name(bool arabic) => arabic ? labelAr : label;
+
+  factory ReportCategory.from(Map<String, dynamic> row) => ReportCategory(
+    id: '${row['id']}',
+    label: '${row['label']}',
+    labelAr: '${row['label_ar']}',
+    reports: ((row['reports'] as List?) ?? const [])
+        .whereType<Map>()
+        .map((r) => ReportInfo.from(r.cast<String, dynamic>()))
+        .toList(),
+  );
+}
+
+/// One column of a record report, as the server declared it.
+///
+/// A column needing a permission the reader lacks is not in this list and not in the rows
+/// either: a blank column still discloses that the figure exists.
+class ReportColumn {
+  const ReportColumn({
+    required this.id,
+    required this.label,
+    required this.labelAr,
+    required this.type,
+    required this.currencyFrom,
+    required this.sort,
+    required this.note,
+    required this.noteAr,
+    required this.statusSet,
+  });
+
+  final String id;
+  final String label;
+  final String labelAr;
+
+  /// `text`, `money`, `quantity`, `count`, `percent`, `decimal`, `date`, `status`.
+  final String type;
+
+  /// The column holding this amount's currency, when the report mixes several.
+  final String? currencyFrom;
+  final String? sort;
+  final String? note;
+  final String? noteAr;
+  final String? statusSet;
+
+  bool get isNumeric => const {'money', 'quantity', 'count', 'percent', 'decimal'}.contains(type);
+
+  String name(bool arabic) => arabic ? labelAr : label;
+  String? caveat(bool arabic) => arabic ? noteAr : note;
+
+  factory ReportColumn.from(Map<String, dynamic> row) => ReportColumn(
+    id: '${row['id']}',
+    label: '${row['label']}',
+    labelAr: '${row['label_ar']}',
+    type: '${row['type']}',
+    currencyFrom: row['currency_from'] as String?,
+    sort: row['sort'] as String?,
+    note: row['note'] as String?,
+    noteAr: row['note_ar'] as String?,
+    statusSet: row['status_set'] as String?,
+  );
+}
+
+/// What came back from running one report.
+///
+/// An analytical report carries [analysis]; a record report carries [columns] and [rows].
+/// A report whose source data was never imported carries neither and says why — not an
+/// error, and not a zero.
+class ReportAnswer {
+  const ReportAnswer({
+    required this.report,
+    required this.label,
+    required this.labelAr,
+    required this.kind,
+    required this.available,
+    required this.reason,
+    required this.reasonAr,
+    required this.methodology,
+    required this.methodologyAr,
+    required this.formats,
+    required this.currency,
+    required this.grain,
+    required this.sort,
+    required this.direction,
+    required this.total,
+    required this.currentPage,
+    required this.lastPage,
+    required this.perPage,
+    required this.generatedAt,
+    required this.columns,
+    required this.rows,
+    required this.totals,
+    required this.analysis,
+  });
+
+  final String report;
+  final String label;
+  final String labelAr;
+  final String kind;
+  final bool available;
+  final String? reason;
+  final String? reasonAr;
+  final String? methodology;
+  final String? methodologyAr;
+  final List<String> formats;
+  final String? currency;
+  final String? grain;
+  final String? sort;
+  final String? direction;
+  final int total;
+  final int currentPage;
+  final int lastPage;
+  final int perPage;
+  final String? generatedAt;
+
+  final List<ReportColumn> columns;
+  final List<Map<String, dynamic>> rows;
+  final Map<String, dynamic> totals;
+  final AnalysisResult? analysis;
+
+  bool get isRecords => kind == 'records';
+
+  String name(bool arabic) => arabic ? labelAr : label;
+  String? why(bool arabic) => arabic ? reasonAr : reason;
+  String? how(bool arabic) => arabic ? methodologyAr : methodology;
+
+  /// The caveats the visible columns carry, which is not the same as the report's own.
+  List<String> caveats(bool arabic) =>
+      [for (final column in columns) column.caveat(arabic)].whereType<String>().toList();
+
+  factory ReportAnswer.from(Map<String, dynamic> body) {
+    final data = (body['data'] as Map?)?.cast<String, dynamic>() ?? const {};
+    final meta = (body['meta'] as Map?)?.cast<String, dynamic>() ?? const {};
+    final records = '${meta['kind']}' == 'records';
+
+    return ReportAnswer(
+      report: '${meta['report']}',
+      label: '${meta['label']}',
+      labelAr: '${meta['label_ar']}',
+      kind: '${meta['kind']}',
+      available: meta['available'] != false,
+      reason: meta['unavailable_reason'] as String?,
+      reasonAr: meta['unavailable_reason_ar'] as String?,
+      methodology: meta['methodology'] as String?,
+      methodologyAr: meta['methodology_ar'] as String?,
+      formats: _strings(meta['formats']),
+      currency: meta['currency'] as String?,
+      grain: meta['grain'] as String?,
+      sort: meta['sort'] as String?,
+      direction: meta['direction'] as String?,
+      total: meta['total'] as int? ?? 0,
+      currentPage: meta['current_page'] as int? ?? 1,
+      lastPage: meta['last_page'] as int? ?? 1,
+      perPage: meta['per_page'] as int? ?? 25,
+      generatedAt: meta['generated_at'] as String?,
+      columns: records
+          ? ((data['columns'] as List?) ?? const [])
+                .whereType<Map>()
+                .map((c) => ReportColumn.from(c.cast<String, dynamic>()))
+                .toList()
+          : const [],
+      rows: records
+          ? ((data['rows'] as List?) ?? const [])
+                .whereType<Map>()
+                .map((r) => r.cast<String, dynamic>())
+                .toList()
+          : const [],
+      // An empty totals object arrives as `[]`, because that is what PHP encodes an empty
+      // associative array as. Reading it as a map without checking threw on every record
+      // report that has no totals row.
+      totals: records && data['totals'] is Map
+          ? (data['totals'] as Map).cast<String, dynamic>()
+          : const {},
+      // An analytical answer is handed to the same renderer the Statistics Centre and the
+      // Data Explorer use, so one figure is drawn by one piece of code wherever it appears.
+      analysis: records || data.isEmpty ? null : AnalysisResult.from(body),
+    );
+  }
+}
+
+/// A report kept the way somebody set it up.
+///
+/// [definition] is stored configuration — the report, its groupings, its sort, its page
+/// size, how it is drawn and its period — never a query and never an answer.
+class SavedReportSetup {
+  const SavedReportSetup({
+    required this.id,
+    required this.name,
+    required this.description,
+    required this.definition,
+    required this.shared,
+    required this.mine,
+    required this.author,
+    required this.lastRunAt,
+  });
+
+  final int id;
+  final String name;
+  final String? description;
+  final Map<String, dynamic> definition;
+  final bool shared;
+  final bool mine;
+  final String? author;
+  final String? lastRunAt;
+
+  String get report => '${definition['report']}';
+
+  factory SavedReportSetup.from(Map<String, dynamic> row) => SavedReportSetup(
+    id: row['id'] as int,
+    name: '${row['name']}',
+    description: row['description'] as String?,
+    definition: ((row['definition'] as Map?) ?? const {}).cast<String, dynamic>(),
+    shared: row['shared'] == true,
+    mine: row['mine'] != false,
+    author: row['author'] as String?,
+    lastRunAt: row['last_run_at'] as String?,
+  );
+}
+
+/// A report produced without anybody asking on the day.
+///
+/// Personal: never shared, never listed to anyone else, and revalidated against its owner's
+/// access at every delivery — so a schedule cannot keep reading a report after the access
+/// behind it was withdrawn. [lastStatus] is `delivered`, `skipped` or `failed`, and a
+/// skipped delivery carries the reason in [lastReason].
+class ReportScheduleRow {
+  const ReportScheduleRow({
+    required this.id,
+    required this.name,
+    required this.definition,
+    required this.format,
+    required this.cadence,
+    required this.hour,
+    required this.weekday,
+    required this.dayOfMonth,
+    required this.enabled,
+    required this.lastStatus,
+    required this.lastReason,
+    required this.lastRunAt,
+  });
+
+  final int id;
+  final String name;
+  final Map<String, dynamic> definition;
+  final String format;
+
+  /// `daily`, `weekly` or `monthly`.
+  final String cadence;
+
+  /// The hour of business time it is produced at, 0–23.
+  final int hour;
+
+  /// 0 is Sunday, matching the server's own numbering.
+  final int? weekday;
+  final int? dayOfMonth;
+  final bool enabled;
+  final String? lastStatus;
+  final String? lastReason;
+  final String? lastRunAt;
+
+  String get report => '${definition['report']}';
+
+  factory ReportScheduleRow.from(Map<String, dynamic> row) => ReportScheduleRow(
+    id: row['id'] as int,
+    name: '${row['name']}',
+    definition: ((row['definition'] as Map?) ?? const {}).cast<String, dynamic>(),
+    format: '${row['format']}',
+    cadence: '${row['cadence']}',
+    hour: row['hour'] as int? ?? 7,
+    weekday: row['weekday'] as int?,
+    dayOfMonth: row['day_of_month'] as int?,
+    enabled: row['enabled'] != false,
+    lastStatus: row['last_status'] as String?,
+    lastReason: row['last_reason'] as String?,
+    lastRunAt: row['last_run_at'] as String?,
+  );
+}
+
+List<String> _strings(Object? value) => ((value as List?) ?? const []).map((v) => '$v').toList();

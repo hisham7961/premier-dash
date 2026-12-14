@@ -77,6 +77,7 @@ class AuthController extends ChangeNotifier {
   IntelligenceRepository get intelligence => IntelligenceRepository(api);
   NotificationsRepository get notifications => NotificationsRepository(api);
   ExportsRepository get exports => ExportsRepository(api);
+  ReportsRepository get reports => ReportsRepository(api);
   Downloads get downloads => Downloads(api);
 
   String? get twoFactorChallenge => _twoFactorChallenge;

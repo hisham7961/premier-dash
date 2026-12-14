@@ -1,0 +1,305 @@
+/// The Reports Centre on the phone.
+///
+/// What is worth a test here: that the catalogue's own words survive the trip — including
+/// the reason a report cannot be answered, which has to reach the reader rather than becoming
+/// an empty table; that a record report's columns and a saved setup's stored configuration
+/// read back as what they are; that the setup the phone would send carries the configuration
+/// and no page number; and that the screen actually draws the catalogue, the figures and the
+/// standing deliveries, in both languages.
+///
+/// The fixtures are the ones the web screenshot tool uses, read from the repository rather
+/// than copied, so both clients are judged against identical figures.
+library;
+
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter_localizations/flutter_localizations.dart'
+    hide GlobalCupertinoLocalizations, GlobalMaterialLocalizations;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:material_ui/material_ui.dart';
+import 'package:premier_dashboard/core/api_client.dart' show contractHeader;
+import 'package:premier_dashboard/core/env.dart';
+import 'package:premier_dashboard/core/secure_store.dart';
+import 'package:premier_dashboard/models/reports.dart';
+import 'package:premier_dashboard/state/app_state.dart';
+import 'package:premier_dashboard/theme/app_theme.dart';
+import 'package:premier_dashboard/l10n/strings.dart';
+import 'package:premier_dashboard/ui/screens/reports_screen.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+Map<String, dynamic> _fixture(String name) =>
+    jsonDecode(File('../tools/screens/fixtures/$name.json').readAsStringSync())
+        as Map<String, dynamic>;
+
+class _FakeStore extends SecureStore {
+  @override
+  Future<String?> readToken() async => 'fixture-token';
+
+  @override
+  Future<void> writeToken(String token) async {}
+
+  @override
+  Future<void> clearToken() async {}
+
+  @override
+  Future<String?> readDeviceId() async => 'fixture-device';
+
+  @override
+  Future<void> writeDeviceId(String id) async {}
+}
+
+/// Answers the Reports endpoints from the fixtures and records what was asked, so a test can
+/// assert on the query the screen actually sent.
+class _ReportsClient extends http.BaseClient {
+  final List<Uri> asked = [];
+
+  @override
+  Future<http.StreamedResponse> send(http.BaseRequest request) async {
+    asked.add(request.url);
+    final path = request.url.path.replaceFirst('/api/v1', '');
+
+    final name = switch (path) {
+      '/auth/me' => 'me',
+      '/companies' => 'companies',
+      '/reports' => 'reports',
+      '/reports/saved' => 'reports-saved',
+      '/reports/schedules' => 'reports-schedules',
+      _ when path.startsWith('/reports/') => 'report-${path.split('/').last.replaceAll('_', '-')}',
+      _ => null,
+    };
+
+    if (name == null) {
+      return _json({'data': <dynamic>[], 'meta': <String, dynamic>{}}, request);
+    }
+
+    final file = File('../tools/screens/fixtures/$name.json');
+
+    return _json(
+      file.existsSync()
+          ? jsonDecode(file.readAsStringSync()) as Map<String, dynamic>
+          : jsonDecode(
+              File('../tools/screens/fixtures/report-sales-by-product.json').readAsStringSync(),
+            ) as Map<String, dynamic>,
+      request,
+    );
+  }
+
+  http.StreamedResponse _json(Map<String, dynamic> body, http.BaseRequest request) =>
+      http.StreamedResponse(
+        Stream.value(utf8.encode(jsonEncode(body))),
+        200,
+        headers: {
+          'content-type': 'application/json',
+          contractHeader.toLowerCase(): '${Env.contract}',
+        },
+        request: request,
+      );
+}
+
+void main() {
+  group('the catalogue', () {
+    List<ReportCategory> read(String fixture) => ((_fixture(fixture)['data'] as List))
+        .whereType<Map>()
+        .map((c) => ReportCategory.from(c.cast<String, dynamic>()))
+        .toList();
+
+    test('every report keeps both of its names and what it is for', () {
+      final categories = read('reports');
+
+      expect(categories, isNotEmpty);
+      for (final category in categories) {
+        expect(category.name(false), isNotEmpty);
+        expect(category.name(true), isNot(category.name(false)));
+        for (final report in category.reports) {
+          expect(report.name(false), isNotEmpty);
+          expect(report.name(true), isNotEmpty);
+          expect(report.kind, anyOf('analysis', 'records'));
+        }
+      }
+    });
+
+    test('a report with no imported data carries its reason, not an empty table', () {
+      final reports = [for (final c in read('reports-gap')) ...c.reports];
+      final blocked = reports.where((r) => !r.available).toList();
+
+      // The fixture was captured with the shipments table emptied inside a rolled-back
+      // transaction, which is the only honest way to see this state.
+      expect(blocked, isNotEmpty, reason: 'the gap fixture has no unavailable report');
+      for (final report in blocked) {
+        expect(report.why(false), isNotNull);
+        expect(report.why(true), isNotNull);
+        expect(report.why(true), isNot(report.why(false)));
+      }
+    });
+  });
+
+  group('an answer', () {
+    test('a record report keeps its declared columns and its rows', () {
+      final answer = ReportAnswer.from(_fixture('report-receivables-ageing'));
+
+      expect(answer.isRecords, isTrue);
+      expect(answer.columns, isNotEmpty);
+      expect(answer.rows, isNotEmpty);
+      expect(answer.analysis, isNull);
+
+      final balance = answer.columns.firstWhere((c) => c.type == 'money');
+      expect(balance.isNumeric, isTrue);
+      // The report mixes currencies and says which column holds each row's own.
+      expect(balance.currencyFrom, isNotNull);
+      // Digit for digit as the server rounded it: no parse, no double on the way to screen.
+      expect(answer.rows.first[balance.id], isA<String>());
+    });
+
+    test('an analytical report is handed to the one renderer', () {
+      final answer = ReportAnswer.from(_fixture('report-sales-by-product'));
+
+      expect(answer.isRecords, isFalse);
+      expect(answer.analysis, isNotNull);
+      expect(answer.analysis!.rows, isNotEmpty);
+      expect(answer.columns, isEmpty);
+    });
+
+    test('a report says how it was measured, in both languages', () {
+      final answer = ReportAnswer.from(_fixture('report-receivables-ageing'));
+
+      expect(answer.how(false), isNotNull);
+      expect(answer.how(true), isNotNull);
+      expect(answer.how(true), isNot(answer.how(false)));
+    });
+
+    test('an unanswerable report is not an error and not a zero', () {
+      final answer = ReportAnswer.from(_fixture('report-deliveries'));
+
+      expect(answer.available, isFalse);
+      expect(answer.why(false), isNotNull);
+      expect(answer.why(true), isNotNull);
+      expect(answer.rows, isEmpty);
+    });
+  });
+
+  group('what is kept', () {
+    test('a saved setup is configuration, never a query and never an answer', () {
+      final setups = ((_fixture('reports-saved')['data'] as List))
+          .whereType<Map>()
+          .map((r) => SavedReportSetup.from(r.cast<String, dynamic>()))
+          .toList();
+
+      expect(setups, isNotEmpty);
+      for (final setup in setups) {
+        expect(setup.report, isNotEmpty);
+        expect(setup.definition.containsKey('page'), isFalse);
+        expect(setup.definition.containsKey('sql'), isFalse);
+        expect(setup.definition['range'], isNotNull);
+      }
+    });
+
+    test('a standing delivery carries its cadence and how the last attempt went', () {
+      final rows = ((_fixture('reports-schedules')['data'] as List))
+          .whereType<Map>()
+          .map((r) => ReportScheduleRow.from(r.cast<String, dynamic>()))
+          .toList();
+
+      expect(rows, isNotEmpty);
+      expect(rows.map((r) => r.cadence), everyElement(anyOf('daily', 'weekly', 'monthly')));
+      // The fixture was captured after the delivery command actually ran, so one row is a
+      // real outcome rather than an invented one.
+      expect(rows.any((r) => r.lastStatus == 'delivered'), isTrue);
+      // A schedule that has never run says so rather than claiming success.
+      expect(rows.any((r) => r.lastStatus == null), isTrue);
+      for (final row in rows) {
+        expect(row.hour, inInclusiveRange(0, 23));
+        if (row.cadence == 'monthly') expect(row.dayOfMonth, lessThanOrEqualTo(28));
+      }
+    });
+  });
+
+  group('the screen', () {
+    late AuthController auth;
+    late FiltersController filters;
+    late _ReportsClient client;
+
+    setUp(() async {
+      SharedPreferences.setMockInitialValues({
+        'premier.server_base': 'https://fixtures.test/api/v1',
+        'premier.locale': 'ar',
+      });
+
+      client = _ReportsClient();
+      auth = AuthController(store: _FakeStore(), httpClient: client);
+      filters = FiltersController();
+      await auth.bootstrap(biometricRequired: false);
+    });
+
+    Future<void> open(WidgetTester tester, Widget screen, {String locale = 'en'}) async {
+      tester.view.physicalSize = const Size(900, 3000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light(),
+          locale: Locale(locale),
+          supportedLocales: const [Locale('ar'), Locale('en')],
+          localizationsDelegates: const [
+            Strings.delegate,
+            ...GlobalMaterialLocalizations.delegates,
+            GlobalWidgetsLocalizations.delegate,
+          ],
+          home: screen,
+        ),
+      );
+
+      for (var i = 0; i < 12; i++) {
+        await tester.pump(const Duration(milliseconds: 120));
+      }
+    }
+
+    testWidgets('it opens on the catalogue and asks for nothing until told', (tester) async {
+      await open(tester, ReportsScreen(auth: auth, filters: filters));
+
+      expect(find.text('Reports Centre'), findsOneWidget);
+      expect(find.text('Choose a report'), findsWidgets);
+      expect(client.asked.any((u) => u.path.endsWith('/reports')), isTrue);
+      expect(
+        client.asked.any((u) => RegExp(r'/reports/[a-z_]+$').hasMatch(u.path)),
+        isFalse,
+        reason: 'no report should be run before one is chosen',
+      );
+    });
+
+    testWidgets('a report opened from a link runs under the reader\'s own filters', (tester) async {
+      await open(tester, ReportsScreen(auth: auth, filters: filters, opening: 'sales_by_product'));
+
+      final run = client.asked.where((u) => u.path.endsWith('/reports/sales_by_product'));
+      expect(run, isNotEmpty);
+      expect(run.first.queryParameters['range'], 'last_30_days');
+      expect(run.first.queryParameters['tax'], 'excluding');
+
+      // The figures are drawn, with their names rather than their identifiers.
+      expect(find.text('Revenue'), findsWidgets);
+    });
+
+    testWidgets('a record report is a list of rows, not a table scrolled sideways', (tester) async {
+      await open(
+        tester,
+        ReportsScreen(auth: auth, filters: filters, opening: 'receivables_ageing'),
+      );
+
+      final answer = ReportAnswer.from(_fixture('report-receivables-ageing'));
+      expect(find.text('${answer.rows.first[answer.columns.first.id]}'), findsWidgets);
+    });
+
+    testWidgets('the Centre reads in Arabic too', (tester) async {
+      await open(
+        tester,
+        ReportsScreen(auth: auth, filters: filters),
+        locale: 'ar',
+      );
+
+      expect(find.text('مركز التقارير'), findsOneWidget);
+      expect(find.text('اختر تقريراً'), findsWidgets);
+    });
+  });
+}

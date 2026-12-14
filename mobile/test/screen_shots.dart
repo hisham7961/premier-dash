@@ -44,6 +44,7 @@ import 'package:premier_dashboard/ui/screens/login_screen.dart';
 import 'package:premier_dashboard/ui/screens/notifications_screen.dart';
 import 'package:premier_dashboard/ui/screens/purchase_orders_screen.dart';
 import 'package:premier_dashboard/ui/screens/record_detail_screens.dart';
+import 'package:premier_dashboard/ui/screens/reports_screen.dart';
 import 'package:premier_dashboard/ui/screens/search_screen.dart';
 import 'package:premier_dashboard/ui/screens/explorer_screen.dart';
 import 'package:premier_dashboard/ui/screens/settings_screen.dart';
@@ -101,6 +102,9 @@ String? _fixtureFor(String path) {
     '/analytics/dimensions': 'analytics-dimensions',
     '/saved-analyses': 'saved-analyses',
     '/statistics/explore': 'explore',
+    '/reports': 'reports',
+    '/reports/saved': 'reports-saved',
+    '/reports/schedules': 'reports-schedules',
   };
 
   if (exact.containsKey(path)) return exact[path];
@@ -109,6 +113,13 @@ String? _fixtureFor(String path) {
   // which is a state worth seeing rather than a gap in the set.
   if (path.startsWith('/statistics/panels/')) {
     return 'panel-${path.split('/').last.replaceAll('_', '-')}';
+  }
+
+  // One recorded answer per report where there is one, and the sales ranking otherwise:
+  // the pictures are for the shapes a report takes, not for twenty variations of a table.
+  if (path.startsWith('/reports/')) {
+    final name = 'report-${path.split('/').last.replaceAll('_', '-')}';
+    return File('${_fixtures.path}/$name.json').existsSync() ? name : 'report-sales-by-product';
   }
 
   for (final entry in const {
@@ -457,6 +468,42 @@ void main() {
         // Taller than a handset: the Centre is a scrolling workspace and the panels below
         // the fold are the ones a cropped screenshot would hide. The previous audit missed
         // defects exactly this way.
+        size: const Size(390, 1600),
+      );
+    });
+
+    testWidgets('reports ($suffix)', (tester) async {
+      await shoot(
+        tester,
+        'reports',
+        ReportsScreen(auth: auth, filters: filters),
+        locale: theme.locale,
+        brightness: theme.brightness,
+      );
+    });
+
+    testWidgets('reports answer ($suffix)', (tester) async {
+      await shoot(
+        tester,
+        'reports-answer',
+        // A report already open, so the picture shows figures rather than a chooser.
+        ReportsScreen(auth: auth, filters: filters, opening: 'sales_by_product'),
+        locale: theme.locale,
+        brightness: theme.brightness,
+        // Taller than a handset: the controls, the figures and the methodology are the
+        // whole screen, and the part below the fold is where a cropped shot hides defects.
+        size: const Size(390, 1600),
+      );
+    });
+
+    testWidgets('reports records ($suffix)', (tester) async {
+      await shoot(
+        tester,
+        'reports-records',
+        // A record report: rows as cards rather than a table scrolled sideways.
+        ReportsScreen(auth: auth, filters: filters, opening: 'receivables_ageing'),
+        locale: theme.locale,
+        brightness: theme.brightness,
         size: const Size(390, 1600),
       );
     });

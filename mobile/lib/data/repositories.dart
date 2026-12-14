@@ -9,6 +9,7 @@ library;
 import '../core/api_client.dart';
 import '../models/analysis.dart';
 import '../models/exports.dart';
+import '../models/reports.dart';
 import '../models/records.dart';
 
 class AuthRepository {
@@ -343,6 +344,110 @@ class ExportsRepository {
 
   /// Where a finished export's bytes are, as a path for [Downloads].
   static String downloadPath(ExportRecord export) => '/exports/download/${export.downloadToken}';
+}
+
+/// What the Reports Centre needs before it can offer anything.
+typedef ReportsCatalogue = ({List<ReportCategory> categories, List<String> ranges});
+
+/// The Reports Centre: the catalogue, running one, keeping a setup, and standing deliveries.
+///
+/// Nothing executable crosses this boundary in either direction. A run names a declared
+/// report and sends overrides the report itself decides whether to honour; a saved setup is
+/// the same configuration stored by version. The server resolves the report's permission on
+/// every call, which is why a setup shared by a colleague can stop answering without this
+/// screen knowing anything about roles.
+class ReportsRepository {
+  ReportsRepository(this._api);
+
+  final ApiClient _api;
+
+  /// Every report this reader may run, grouped, each saying whether its records were ever
+  /// imported. A report the reader has no permission for is not in the answer at all.
+  Future<ReportsCatalogue> catalogue(Map<String, dynamic> query) async {
+    final body = await _api.get('/reports', query: query);
+    final meta = (body['meta'] as Map?)?.cast<String, dynamic>() ?? const {};
+
+    return (
+      categories: ((body['data'] as List?) ?? const [])
+          .whereType<Map>()
+          .map((c) => ReportCategory.from(c.cast<String, dynamic>()))
+          .toList(),
+      ranges: ((meta['ranges'] as List?) ?? const []).map((r) => '$r').toList(),
+    );
+  }
+
+  Future<ReportAnswer> run(String report, Map<String, dynamic> query) async =>
+      ReportAnswer.from(await _api.get('/reports/$report', query: query));
+
+  /// This reader's own setups, plus the ones colleagues shared. A setup naming a report
+  /// this reader may not run is left out by the server.
+  Future<List<SavedReportSetup>> saved() async {
+    final body = await _api.get('/reports/saved');
+    return ((body['data'] as List?) ?? const [])
+        .whereType<Map>()
+        .map((r) => SavedReportSetup.from(r.cast<String, dynamic>()))
+        .toList();
+  }
+
+  Future<SavedReportSetup> save({
+    required String name,
+    String? description,
+    bool shared = false,
+    required Map<String, dynamic> definition,
+  }) async {
+    final body = await _api.post(
+      '/reports/saved',
+      body: {'name': name, 'description': ?description, 'shared': shared, ...definition},
+    );
+
+    return SavedReportSetup.from((body['data'] as Map).cast<String, dynamic>());
+  }
+
+  /// Runs a saved setup. The report's permission and each of its figures are resolved again
+  /// for whoever opened it, so sharing shares the question and not the data behind it.
+  Future<ReportAnswer> runSaved(int id, Map<String, dynamic> query) async =>
+      ReportAnswer.from(await _api.get('/reports/saved/$id/run', query: query));
+
+  Future<void> removeSaved(int id) => _api.delete('/reports/saved/$id');
+
+  Future<List<ReportScheduleRow>> schedules() async {
+    final body = await _api.get('/reports/schedules');
+    return ((body['data'] as List?) ?? const [])
+        .whereType<Map>()
+        .map((r) => ReportScheduleRow.from(r.cast<String, dynamic>()))
+        .toList();
+  }
+
+  Future<ReportScheduleRow> schedule({
+    int? id,
+    required String name,
+    required String format,
+    required String cadence,
+    required int hour,
+    int? weekday,
+    int? dayOfMonth,
+    bool enabled = true,
+    required Map<String, dynamic> definition,
+  }) async {
+    final payload = {
+      'name': name,
+      'format': format,
+      'cadence': cadence,
+      'hour': hour,
+      'weekday': ?weekday,
+      'day_of_month': ?dayOfMonth,
+      'enabled': enabled,
+      ...definition,
+    };
+
+    final body = id == null
+        ? await _api.post('/reports/schedules', body: payload)
+        : await _api.put('/reports/schedules/$id', body: payload);
+
+    return ReportScheduleRow.from((body['data'] as Map).cast<String, dynamic>());
+  }
+
+  Future<void> removeSchedule(int id) => _api.delete('/reports/schedules/$id');
 }
 
 class NotificationsRepository {
