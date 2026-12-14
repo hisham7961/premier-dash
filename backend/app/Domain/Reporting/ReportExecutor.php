@@ -10,7 +10,6 @@ use App\Domain\Intelligence\DimensionRegistry;
 use App\Domain\Intelligence\Grain;
 use App\Domain\Intelligence\MetricRegistry;
 use App\Domain\Intelligence\QueryEngine;
-use App\Domain\Intelligence\ResultRow;
 use App\Domain\Intelligence\TaxPresentation;
 use App\Domain\Intelligence\ValueType;
 use App\Domain\Money\CurrencyPrecision;
@@ -134,33 +133,17 @@ final class ReportExecutor
 
         $result = $this->engine->run($resolved['query'], $resolved['context']);
 
-        $rows = array_map(
-            static function (ResultRow $row): array {
-                $cells = [];
-
-                foreach ($row->keys as $dimension => $key) {
-                    $cells[$dimension] = $row->labels[$dimension] ?? ($key === null ? null : (string) $key);
-                    $cells[$dimension.'__key'] = $key;
-                }
-
-                if ($row->bucket !== null) {
-                    $cells['bucket'] = $row->bucket;
-                }
-
-                foreach ($row->metrics as $id => $metric) {
-                    $cells[$id] = $metric;
-                }
-
-                return $cells;
-            },
-            $result->rows,
-        );
-
+        // The engine's own rows, passed through rather than reshaped. The Statistics Centre
+        // and the Data Explorer render this exact envelope, so a report of the same question
+        // cannot show the figure differently — including how it shows an estimate, a total
+        // that was recounted rather than added, and a figure that is simply unavailable.
         return [
             'data' => [
                 'columns' => $this->analysisColumns($report, $effective->dimensions, $result->metrics, $effective->grain),
-                'rows' => $rows,
+                'rows' => $result->rows,
                 'totals' => (object) $result->totals,
+                'metrics' => $result->metrics,
+                'total_groups' => $result->totalGroups,
             ],
             'meta' => $this->meta($report, $resolved['context'], $availability) + [
                 'total' => $result->totalGroups,

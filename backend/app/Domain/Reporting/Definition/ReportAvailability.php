@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Reporting\Definition;
 
 use App\Domain\Access\CompanyContext;
+use App\Models\AccountingEntryLine;
 use App\Models\InventoryBalance;
 use App\Models\InventoryLot;
 use App\Models\Invoice;
@@ -90,6 +91,12 @@ final class ReportAvailability
                 ->where('state', 'posted')
                 ->exists(),
             'payments' => Payment::query()->whereIn('state', Payment::SETTLED_STATES)->exists(),
+
+            // The ageing report reads the ledger, not the invoice documents: a business whose
+            // accountant posts journal entries without mirroring every invoice still has
+            // receivables to age. Asking for invoices here would have called a report
+            // unanswerable while the figures it needs were sitting in the ledger.
+            'receivables' => AccountingEntryLine::query()->receivable()->exists(),
             'purchases' => PurchaseOrder::query()->whereIn('state', ['purchase', 'done'])->exists(),
             'inventory' => InventoryBalance::query()->exists(),
             'shipments' => Shipment::query()->exists(),
@@ -124,6 +131,10 @@ final class ReportAvailability
             'orders' => [
                 'en' => 'No confirmed sales orders have been synchronised yet.',
                 'ar' => 'لم تتم مزامنة أي طلبات بيع مؤكدة بعد.',
+            ],
+            'receivables' => [
+                'en' => 'No receivable ledger lines have been synchronised yet.',
+                'ar' => 'لم تتم مزامنة أي بنود ذمم مدينة بعد.',
             ],
             'invoices' => [
                 'en' => 'No posted customer invoices have been synchronised yet.',

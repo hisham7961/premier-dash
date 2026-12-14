@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Reporting;
 
+use App\Domain\Intelligence\ValueType;
 use Generator;
 use OpenSpout\Common\Entity\Row;
 use OpenSpout\Common\Entity\Style\CellAlignment;
@@ -42,8 +43,8 @@ final class ReportWriter
         array $meta = [],
     ): array {
         return match ($format) {
-            'csv' => $this->csv($absolutePath, $headers, $rows),
-            'xlsx' => $this->xlsx($absolutePath, $title, $headers, $rows),
+            'csv' => $this->csv($absolutePath, $headers, $rows, $meta),
+            'xlsx' => $this->xlsx($absolutePath, $title, $headers, $rows, $meta),
             'pdf' => $this->pdf($absolutePath, $title, $headers, $rows, $meta),
             default => throw new \InvalidArgumentException("Unsupported format '{$format}'."),
         };
@@ -54,7 +55,7 @@ final class ReportWriter
      * @param  Generator<int, list<string|int|null>>  $rows
      * @return array{path: string, bytes: int, rows: int}
      */
-    private function csv(string $path, array $headers, Generator $rows): array
+    private function csv(string $path, array $headers, Generator $rows, array $meta = []): array
     {
         $handle = fopen($path, 'wb');
 
@@ -66,6 +67,16 @@ final class ReportWriter
         // customer name in the file turns into mojibake — which looks like data corruption to
         // the person who opened it.
         fwrite($handle, "\xEF\xBB\xBF");
+
+        // What the figures are, before the figures. A spreadsheet of amounts with no period,
+        // currency or tax basis on it is the file somebody quotes from a year later.
+        foreach ($this->provenance($meta) as $line) {
+            fputcsv($handle, ['# '.$line], escape: '');
+        }
+
+        if ($this->provenance($meta) !== []) {
+            fputcsv($handle, [''], escape: '');
+        }
 
         fputcsv($handle, $headers, escape: '');
         $count = 0;
@@ -85,7 +96,7 @@ final class ReportWriter
      * @param  Generator<int, list<string|int|null>>  $rows
      * @return array{path: string, bytes: int, rows: int}
      */
-    private function xlsx(string $path, string $title, array $headers, Generator $rows): array
+    private function xlsx(string $path, string $title, array $headers, Generator $rows, array $meta = []): array
     {
         $options = new XlsxOptions;
         $options->DEFAULT_COLUMN_WIDTH = 18;
@@ -98,6 +109,16 @@ final class ReportWriter
             ->setFontBold()
             ->setShouldWrapText(false)
             ->setCellAlignment(CellAlignment::LEFT);
+
+        $noteStyle = (new Style)->setFontItalic()->setFontColor('5B6176');
+
+        foreach ($this->provenance($meta) as $line) {
+            $writer->addRow(Row::fromValues([$line], $noteStyle));
+        }
+
+        if ($this->provenance($meta) !== []) {
+            $writer->addRow(Row::fromValues(['']));
+        }
 
         $writer->addRow(Row::fromValues($headers, $headerStyle));
 
@@ -137,13 +158,14 @@ final class ReportWriter
 
         fwrite($handle, $this->pdfHead($title, $headers, $meta));
 
+        $cellClasses = $this->cellClasses($meta);
         $count = 0;
 
         foreach ($rows as $row) {
             $cells = '';
 
-            foreach ($this->stringify($row) as $value) {
-                $cells .= '<td>'.e((string) $value).'</td>';
+            foreach (array_values($this->stringify($row)) as $index => $value) {
+                $cells .= '<td'.($cellClasses[$index] ?? '').'>'.e((string) $value).'</td>';
             }
 
             fwrite($handle, '<tr>'.$cells.'</tr>');
@@ -264,6 +286,46 @@ final class ReportWriter
     }
 
     /**
+     * The sentences that have to travel with every file, in the order a reader needs them.
+     *
+     * Period first — the single thing most likely to be misquoted — then whose figures they
+     * are, the currency, the tax basis, when the file was made, and how fresh the mirrored
+     * data behind it was. Then whatever the report says about its own method and about any
+     * part of its source data that was never imported.
+     *
+     * @param  array<string, mixed>  $meta
+     * @return list<string>
+     */
+    private function provenance(array $meta): array
+    {
+        $arabic = ($meta['locale'] ?? 'en') === 'ar';
+
+        $label = static fn (string $en, string $ar): string => $arabic ? $ar : $en;
+
+        $lines = [];
+
+        foreach ([
+            [$label('Period', 'الفترة'), $meta['period'] ?? null],
+            [$label('Companies', 'الشركات'), $meta['companies'] ?? null],
+            [$label('Currency', 'العملة'), $meta['currency'] ?? null],
+            [$label('Generated', 'تاريخ الإصدار'), $meta['generated'] ?? null],
+            [$label('Data synced', 'آخر مزامنة'), $meta['synced'] ?? null],
+        ] as [$name, $value]) {
+            if ($value !== null && $value !== '') {
+                $lines[] = $name.': '.$value;
+            }
+        }
+
+        foreach ((array) ($meta['notes'] ?? []) as $note) {
+            if (is_string($note) && $note !== '') {
+                $lines[] = $note;
+            }
+        }
+
+        return $lines;
+    }
+
+    /**
      * @param  list<string>  $headers
      * @param  array<string, mixed>  $meta
      */
@@ -272,16 +334,34 @@ final class ReportWriter
         $isRtl = ($meta['locale'] ?? 'en') === 'ar';
         $dir = $isRtl ? 'rtl' : 'ltr';
 
+        // Chromium honours the @page margin boxes, so the page number is real rather than a
+        // repeated line of text that cannot count. Verified on this machine's Chromium:
+        // "Page 1 of 3" through "Page 3 of 3" on a three-page document.
+        $pageWord = $isRtl ? 'صفحة' : 'Page';
+        $ofWord = $isRtl ? 'من' : 'of';
+
         $subtitle = collect([
             $meta['period'] ?? null,
             $meta['companies'] ?? null,
             $meta['currency'] ?? null,
+            $meta['synced'] ?? null,
         ])->filter()->implode(' · ');
 
+        // Method and availability go under the title rather than in a footnote: a reader who
+        // only looks at page one is exactly the reader who needs them.
+        $notes = '';
+
+        foreach ((array) ($meta['notes'] ?? []) as $note) {
+            if (is_string($note) && $note !== '') {
+                $notes .= '<p class="note">'.e($note).'</p>';
+            }
+        }
+
+        $classes = $this->cellClasses($meta);
         $headerCells = '';
 
-        foreach ($headers as $header) {
-            $headerCells .= '<th>'.e($header).'</th>';
+        foreach (array_values($headers) as $index => $header) {
+            $headerCells .= '<th'.($classes[$index] ?? '').'>'.e($header).'</th>';
         }
 
         return <<<HTML
@@ -291,7 +371,14 @@ final class ReportWriter
         <meta charset="utf-8">
         <title>{$title}</title>
         <style>
-          @page { size: A4 landscape; margin: 14mm 10mm 16mm; }
+          @page {
+            size: A4 landscape; margin: 14mm 10mm 16mm;
+            @bottom-center {
+              content: "{$pageWord} " counter(page) " {$ofWord} " counter(pages);
+              font-family: "Noto Sans Arabic", "DejaVu Sans", sans-serif;
+              font-size: 7.5pt; color: #5b6176;
+            }
+          }
           * { box-sizing: border-box; }
           body {
             font-family: "Noto Sans Arabic", "DejaVu Sans", system-ui, sans-serif;
@@ -300,13 +387,27 @@ final class ReportWriter
           header { border-bottom: 2px solid #1e2a5a; padding-bottom: 8px; margin-bottom: 12px; }
           h1 { font-size: 15pt; margin: 0 0 3px; color: #1e2a5a; letter-spacing: -0.01em; }
           .subtitle { font-size: 8pt; color: #5b6176; }
+          .note { font-size: 7.5pt; color: #5b6176; margin: 4px 0 0; max-width: 150mm; }
           table { width: 100%; border-collapse: collapse; }
           thead { display: table-header-group; }
           th {
             background: #1e2a5a; color: #fff; text-align: start; font-weight: 600;
-            padding: 5px 7px; font-size: 8pt; white-space: nowrap;
+            padding: 5px 7px; font-size: 8pt;
+            /*
+             * Headers wrap; cells do not. A report with eleven columns and a header like
+             * "Signed total (company currency)" was forcing the table wider than the page,
+             * and the last column's figures were being cut off at the edge — the leading
+             * digit of a total, gone. Two lines of header is the cheaper cost by far.
+             */
+            white-space: normal;
           }
+          th.num { text-align: end; }
           td { padding: 4px 7px; border-bottom: 1px solid #e6e8ef; vertical-align: top; }
+          .num {
+            text-align: end; white-space: nowrap;
+            font-variant-numeric: tabular-nums; font-feature-settings: "tnum";
+          }
+          .tight { white-space: nowrap; }
           tr { break-inside: avoid; }
           tbody tr:nth-child(even) { background: #f7f8fb; }
           footer { margin-top: 10px; font-size: 7.5pt; color: #5b6176; }
@@ -316,9 +417,34 @@ final class ReportWriter
         <header>
           <h1>{$title}</h1>
           <div class="subtitle">{$subtitle}</div>
+          {$notes}
         </header>
         <table><thead><tr>{$headerCells}</tr></thead><tbody>
         HTML;
+    }
+
+    /**
+     * The class for each column of the PDF table, from the report's own declared types.
+     *
+     * A figure belongs at the end of its column so decimal points line up and the digits
+     * stay the same width between rows. A date must not break in half across two lines
+     * because a hyphen offered somewhere to wrap. Neither is guessed from the text in the
+     * cell — the report declared what each column holds.
+     *
+     * @param  array<string, mixed>  $meta
+     * @return list<string>
+     */
+    private function cellClasses(array $meta): array
+    {
+        return array_map(
+            static fn (mixed $type): string => match ((string) $type) {
+                ValueType::MONEY, ValueType::QUANTITY, ValueType::COUNT,
+                ValueType::PERCENT, ValueType::DECIMAL => ' class="num"',
+                'date' => ' class="tight"',
+                default => '',
+            },
+            array_values((array) ($meta['column_types'] ?? [])),
+        );
     }
 
     private function pdfFoot(int $count): string

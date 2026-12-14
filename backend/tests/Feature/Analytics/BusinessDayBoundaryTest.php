@@ -8,7 +8,8 @@ use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Analytics\Kpi\SalesMetrics;
 use App\Domain\Analytics\Support\DateRange;
-use App\Domain\Reporting\ReportData;
+use App\Domain\Reporting\Definition\ReportCatalogue;
+use App\Domain\Reporting\ReportFile;
 use App\Models\SalesOrder;
 use App\Models\User;
 use Carbon\CarbonImmutable;
@@ -137,16 +138,18 @@ final class BusinessDayBoundaryTest extends TestCase
     {
         $this->contextFor($this->viewer(), [$this->companyId]);
 
-        $report = app(ReportData::class)->build(
-            'sales_orders',
+        $report = app(ReportFile::class)->build(
+            ReportCatalogue::get('sales_orders'),
             ['from' => '2026-06-01', 'to' => '2026-06-30'],
-            [Permissions::SALES_VIEW],
-            isOwner: false,
+            $this->viewer(),
         );
 
         $numbers = array_column(iterator_to_array($report['rows']), 0);
 
-        self::assertSame(['SO-DAWN', 'SO-NOON', 'SO-LAST'], $numbers);
+        // Newest first, which is the order the register itself declares and therefore the
+        // order the screen shows. The file matching the view is the point; what this test
+        // is about is that the last day of the month is in it at all.
+        self::assertSame(['SO-LAST', 'SO-NOON', 'SO-DAWN'], $numbers);
     }
 
     #[Test]

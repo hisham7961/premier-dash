@@ -48,6 +48,9 @@ final class ReportDefinition implements JsonSerializable
     /** How a report may be drawn. The engine ignores it; it is the interface's starting point. */
     public const VISUALISATIONS = ['table', 'bar', 'line', 'area', 'donut'];
 
+    /** The file formats the export engine can write. */
+    public const FORMATS = ['csv', 'xlsx', 'pdf'];
+
     /**
      * @param  list<string>  $metrics  Analysis kind: the figures, by registry identifier.
      * @param  list<string>  $dimensions  Analysis kind: the default grouping.
@@ -80,7 +83,7 @@ final class ReportDefinition implements JsonSerializable
         public readonly ?string $sort = null,
         public readonly string $direction = 'desc',
         public readonly string $visualisation = 'table',
-        public readonly array $formats = ['csv', 'xlsx', 'pdf'],
+        public readonly array $formats = self::FORMATS,
         public readonly bool $respondsToTaxSwitch = false,
         public readonly bool $respondsToCurrency = true,
         public readonly string $methodology = '',

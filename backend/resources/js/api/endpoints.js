@@ -51,6 +51,16 @@ export const intelligence = {
     explore: (payload, signal) => api.post('/statistics/explore', payload, { signal }),
 };
 
+/*
+ * The Reports Centre. The catalogue says which reports this reader may run and which of them
+ * the imported data can actually answer; running one returns either the engine's own answer
+ * envelope (an analytical report) or declared columns and rows (a record report).
+ */
+export const reports = {
+    catalogue: (params, signal) => api.get('/reports', { params, signal }),
+    run: (id, params, signal) => api.get(`/reports/${id}`, { params, signal }),
+};
+
 export const savedAnalyses = {
     list: (params, signal) => api.get('/saved-analyses', { params, signal }),
     show: (id) => api.get(`/saved-analyses/${id}`),

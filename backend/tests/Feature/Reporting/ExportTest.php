@@ -5,7 +5,8 @@ declare(strict_types=1);
 namespace Tests\Feature\Reporting;
 
 use App\Domain\Access\Permissions;
-use App\Domain\Reporting\ReportDefinition;
+use App\Domain\Reporting\Definition\ReportCatalogue;
+use App\Domain\Reporting\Definition\ReportDefinition;
 use App\Domain\Reporting\ReportWriter;
 use App\Models\Product;
 use App\Models\ReportExport;
@@ -224,9 +225,9 @@ final class ExportTest extends TestCase
     #[Test]
     public function every_report_can_be_produced_in_every_format(): void
     {
-        // The catalogue promises three formats for six reports. A format that throws for one
-        // of them is a download button that does nothing, which is only ever discovered by
-        // the person who needed the file.
+        // The catalogue promises three formats for every declared report. A format that
+        // throws for one of them is a download button that does nothing, which is only ever
+        // discovered by the person who needed the file.
         $user = $this->userWith(
             [
                 Permissions::REPORTS_EXPORT,
@@ -235,16 +236,18 @@ final class ExportTest extends TestCase
                 Permissions::FINANCE_VIEW_RECEIVABLES,
                 Permissions::INVENTORY_VIEW,
                 Permissions::PRODUCTS_VIEW,
+                Permissions::PURCHASES_VIEW,
             ],
             [$this->companyId],
         );
 
-        // Six reports in three formats is eighteen requests, and the endpoint allows six a
-        // minute. The limiter is the subject of its own test below; here it is in the way.
+        // Every declared report in three formats is sixty requests, and the endpoint allows
+        // six a minute. The limiter is the subject of its own test below; here it is in the
+        // way.
         $this->withoutMiddleware(ThrottleRequests::class);
 
-        foreach (ReportDefinition::keys() as $report) {
-            foreach (ReportDefinition::formats() as $format) {
+        foreach (ReportCatalogue::ids() as $report) {
+            foreach (ReportDefinition::FORMATS as $format) {
                 $this->app['auth']->forgetGuards();
 
                 $response = $this->actingAs($user)->postJson('/api/v1/exports', [

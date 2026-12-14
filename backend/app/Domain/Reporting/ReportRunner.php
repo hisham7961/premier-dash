@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Reporting;
 
 use App\Domain\Access\AuditLogger;
+use App\Domain\Reporting\Definition\ReportCatalogue;
 use App\Domain\Support\Redactor;
 use App\Models\ReportExport;
 use App\Models\User;
@@ -26,7 +27,7 @@ use Throwable;
 final class ReportRunner
 {
     public function __construct(
-        private readonly ReportData $data,
+        private readonly ReportFile $data,
         private readonly ReportWriter $writer,
         private readonly AuditLogger $audit,
     ) {}
@@ -47,7 +48,20 @@ final class ReportRunner
         ]);
 
         try {
-            $built = $this->data->build($key, $filters, $user->permissionKeys(), (bool) $user->is_owner);
+            $built = $this->data->build(
+                ReportCatalogue::get($key),
+                $filters,
+                $user,
+                (string) ($meta['locale'] ?? 'en'),
+            );
+
+            // The sentences the report declares about itself travel with the file, so a
+            // spreadsheet opened months later still says what it measured and on what basis.
+            $meta['notes'] = $built['notes'];
+
+            // So the writer can align figures to the column's edge and keep a date on one
+            // line, without guessing from the text in the cell.
+            $meta['column_types'] = $built['types'];
 
             $disk = Storage::disk((string) config('premier.exports.disk', 'local'));
             $relative = 'exports/'.$export->id.'-'.Str::random(12).'.'.$format;

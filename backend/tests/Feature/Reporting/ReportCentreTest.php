@@ -157,16 +157,19 @@ final class ReportCentreTest extends TestCase
 
         $rows = $response->json('data.rows');
         $this->assertCount(1, $rows, 'one product was sold');
-        $this->assertSame('Olive Oil 1L', $rows[0]['product']);
+
+        // The engine's own envelope, passed through: the Statistics Centre and the Data
+        // Explorer render this exact shape, so one renderer serves all three.
+        $this->assertSame('Olive Oil 1L', $rows[0]['labels']['product']);
 
         // 20 x 5.000 + 8 x 5.000 = 140.000, across the two companies this reader can see.
-        $this->assertSame('140.000', $rows[0]['revenue']['value']);
-        $this->assertSame('ok', $rows[0]['revenue']['state']);
-        $this->assertSame('28', $rows[0]['qty_ordered']['value']);
+        $this->assertSame('140.000', $rows[0]['metrics']['revenue']['value']);
+        $this->assertSame('ok', $rows[0]['metrics']['revenue']['state']);
+        $this->assertSame('28', $rows[0]['metrics']['qty_ordered']['value']);
 
         // Cost is 3.000 a unit, so profit is 28 x 2.000 = 56.000 and the margin is 40%.
-        $this->assertSame('56.000', $rows[0]['gross_profit']['value']);
-        $this->assertSame('40.00', $rows[0]['margin_percent']['value']);
+        $this->assertSame('56.000', $rows[0]['metrics']['gross_profit']['value']);
+        $this->assertSame('40.00', $rows[0]['metrics']['margin_percent']['value']);
 
         $this->assertSame('140.000', $response->json('data.totals.revenue.value'));
     }
@@ -259,7 +262,7 @@ final class ReportCentreTest extends TestCase
         ]))->assertOk();
 
         $this->assertSame(['brand'], $byBrand->json('meta.dimensions'));
-        $this->assertSame('Olive House', $byBrand->json('data.rows.0.brand'));
+        $this->assertSame('Olive House', $byBrand->json('data.rows.0.labels.brand'));
 
         // `warehouse` is a real dimension of another fact source and is not on this report's
         // optional list. It is dropped, and the report falls back to its declared grouping,

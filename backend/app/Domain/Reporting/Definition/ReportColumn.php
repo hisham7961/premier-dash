@@ -26,6 +26,11 @@ final class ReportColumn implements JsonSerializable
      * @param  string  $currencyFrom  For a money column: the row key holding that row's currency
      *                                code. A file with two currencies in one column and no way to tell which is which is
      *                                how a total gets added across them.
+     * @param  string  $note  A caveat about this figure, stated wherever the column appears and
+     *                        nowhere else. It belongs on the column rather than on the report
+     *                        because a reader who may not see the column must not be told what
+     *                        the column would have said — a note naming a figure discloses that
+     *                        the figure exists just as surely as a blank cell under its header.
      */
     public function __construct(
         public readonly string $id,
@@ -37,6 +42,9 @@ final class ReportColumn implements JsonSerializable
         public readonly ?string $unit = null,
         public readonly bool $sortable = false,
         public readonly ?string $sortKey = null,
+        public readonly ?string $note = null,
+        public readonly ?string $noteAr = null,
+        public readonly ?string $statusSet = null,
     ) {}
 
     public static function text(string $id, string $label, string $labelAr, bool $sortable = false, ?string $sortKey = null): self
@@ -57,13 +65,30 @@ final class ReportColumn implements JsonSerializable
         ?string $permission = null,
         bool $sortable = false,
         ?string $sortKey = null,
+        ?string $note = null,
+        ?string $noteAr = null,
     ): self {
-        return new self($id, $label, $labelAr, ValueType::MONEY, $permission, $currencyFrom, sortable: $sortable, sortKey: $sortKey);
+        return new self(
+            $id, $label, $labelAr, ValueType::MONEY, $permission, $currencyFrom,
+            sortable: $sortable, sortKey: $sortKey, note: $note, noteAr: $noteAr,
+        );
     }
 
     public static function quantity(string $id, string $label, string $labelAr, ?string $unit = null, bool $sortable = false, ?string $sortKey = null): self
     {
         return new self($id, $label, $labelAr, ValueType::QUANTITY, unit: $unit, sortable: $sortable, sortKey: $sortKey);
+    }
+
+    /**
+     * A coded value — an order state, a payment state, a document type.
+     *
+     * The cell still carries Odoo's own code, which is what the apps translate and what a
+     * filter matches on. The set names the vocabulary so that an export, which has no app to
+     * translate it, can write the word instead.
+     */
+    public static function status(string $id, string $label, string $labelAr, string $set, bool $sortable = false, ?string $sortKey = null): self
+    {
+        return new self($id, $label, $labelAr, 'status', sortable: $sortable, sortKey: $sortKey, statusSet: $set);
     }
 
     public static function count(string $id, string $label, string $labelAr, bool $sortable = false, ?string $sortKey = null): self
@@ -95,6 +120,9 @@ final class ReportColumn implements JsonSerializable
             'unit' => $this->unit,
             'sortable' => $this->sortable,
             'sort' => $this->sortsAs(),
+            'note' => $this->note,
+            'note_ar' => $this->noteAr,
+            'status_set' => $this->statusSet,
         ];
     }
 }

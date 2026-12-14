@@ -6,14 +6,17 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\CompanyContext;
+use App\Domain\Reporting\Definition\ReportAvailability;
+use App\Domain\Reporting\Definition\ReportCatalogue;
+use App\Domain\Reporting\Definition\ReportDefinition;
 use App\Domain\Reporting\MissingPdfBrowser;
-use App\Domain\Reporting\ReportDefinition;
 use App\Domain\Reporting\ReportRunner;
 use App\Domain\Reporting\ReportWriter;
 use App\Http\Controllers\Controller;
 use App\Http\Support\RequestedRange;
 use App\Models\Company;
 use App\Models\ReportExport;
+use App\Models\SyncCheckpoint;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -32,22 +35,28 @@ final class ExportController extends Controller
     public function index(Request $request): JsonResponse
     {
         $reports = [];
+        $availability = app(ReportAvailability::class);
+        $user = $request->user();
 
-        foreach (ReportDefinition::catalogue() as $key => $meta) {
-            if (! $request->user()->hasPermission($meta['permission'])) {
-                continue;
-            }
+        // One catalogue for the screen and the file. An export offered here that the Reports
+        // Centre does not list, or the other way round, is how the two drift apart.
+        foreach (ReportCatalogue::permitted($user) as $report) {
+            $check = $availability->check($report->requires);
 
             $reports[] = [
-                'key' => $key,
-                'name' => $meta['name'],
-                'name_ar' => $meta['name_ar'],
-                'description' => $meta['description'],
-                'description_ar' => $meta['description_ar'],
-                'formats' => ReportDefinition::formats(),
-                'includes_sensitive_columns' => $meta['sensitive_permission'] === null
+                'key' => $report->id,
+                'name' => $report->label,
+                'name_ar' => $report->labelAr,
+                'description' => $report->description,
+                'description_ar' => $report->descriptionAr,
+                'category' => $report->category,
+                'formats' => $report->formats,
+                'available' => $check['available'],
+                'unavailable_reason' => $check['reason'],
+                'unavailable_reason_ar' => $check['reason_ar'],
+                'includes_sensitive_columns' => $report->sensitivePermission === null
                     ? null
-                    : $request->user()->hasPermission($meta['sensitive_permission']),
+                    : $user->hasPermission($report->sensitivePermission),
             ];
         }
 
@@ -77,17 +86,17 @@ final class ExportController extends Controller
         RequestedRange::resolve($request);
 
         $data = $request->validate([
-            'report' => ['required', Rule::in(ReportDefinition::keys())],
-            'format' => ['required', Rule::in(ReportDefinition::formats())],
+            'report' => ['required', Rule::in(ReportCatalogue::ids())],
+            'format' => ['required', Rule::in(ReportDefinition::FORMATS)],
             ...RequestedRange::rules(),
             'currency' => ['sometimes', 'string', 'size:3'],
         ]);
 
-        $permission = ReportDefinition::permissionFor($data['report']);
+        $report = ReportCatalogue::get($data['report']);
 
         // The route requires reports.export; this checks the caller may see the subject matter
         // as well. Permission to export is not permission to export everything.
-        if ($permission !== null && ! $request->user()->hasPermission($permission)) {
+        if (! $report->permits($request->user())) {
             return response()->json([
                 'error' => 'not_permitted',
                 'message' => 'Your role does not include the figures in this report.',
@@ -119,7 +128,7 @@ final class ExportController extends Controller
                 // @redaction-exempt — a fixed sentence this application writes about its
                 // own missing capability. It carries no external input.
                 'message' => (new MissingPdfBrowser)->getMessage(),
-                'formats' => array_values(array_diff(ReportDefinition::formats(), ['pdf'])),
+                'formats' => array_values(array_diff($report->formats, ['pdf'])),
             ], 503);
         }
 
@@ -134,9 +143,33 @@ final class ExportController extends Controller
                 ->map(fn (Company $c): string => $c->displayName())
                 ->implode(', '),
             'currency' => $filters['currency'] ?? null,
+            'generated' => CarbonImmutable::now()
+                ->timezone((string) config('premier.business_timezone', 'Asia/Kuwait'))
+                ->format('Y-m-d H:i'),
+            // When the mirrored data behind the file was last refreshed from Odoo. Without
+            // it, a file made ten minutes after a failed sync looks exactly like one made
+            // ten minutes after a good one.
+            'synced' => $this->syncedAt(),
         ]);
 
         return response()->json(['data' => $this->present($export)], 201);
+    }
+
+    /**
+     * When the data behind an export was last pulled from Odoo, in business time.
+     *
+     * Null when nothing has synced yet, which the provenance block then simply omits rather
+     * than printing a date that would be a guess.
+     */
+    private function syncedAt(): ?string
+    {
+        $last = SyncCheckpoint::query()->max('last_success_at');
+
+        return $last === null
+            ? null
+            : CarbonImmutable::parse($last)
+                ->timezone((string) config('premier.business_timezone', 'Asia/Kuwait'))
+                ->format('Y-m-d H:i');
     }
 
     /**

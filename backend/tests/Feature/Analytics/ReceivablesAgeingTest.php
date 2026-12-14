@@ -8,7 +8,8 @@ use App\Domain\Access\CompanyContext;
 use App\Domain\Analytics\Kpi\FinanceMetrics;
 use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Analytics\Support\DateRange;
-use App\Domain\Reporting\ReportData;
+use App\Domain\Reporting\Definition\ReportCatalogue;
+use App\Domain\Reporting\ReportFile;
 use App\Models\AccountingEntry;
 use App\Models\AccountingEntryLine;
 use App\Models\AccountingReconciliation;
@@ -132,28 +133,33 @@ final class ReceivablesAgeingTest extends TestCase
     #[Test]
     public function the_export_lists_the_same_open_lines_as_the_dashboard(): void
     {
-        $report = app(ReportData::class)->build(
-            'receivables_ageing',
+        $report = app(ReportFile::class)->build(
+            ReportCatalogue::get('receivables_ageing'),
             ['to' => '2026-06-30'],
-            [],
-            isOwner: true,
+            $this->userWithEverything([$this->companyId]),
         );
 
         $rows = iterator_to_array($report['rows'], preserve_keys: false);
-        $documents = array_column($rows, 0);
-        $balances = array_map(static fn (array $row): string => (string) $row[6], $rows);
+        // By column name, not by position: the file's columns are declared, and a test that
+        // counts across them breaks on a column added to the middle rather than on a figure
+        // going wrong.
+        $at = static fn (string $column): int => (int) array_search($column, $report['columns'], true);
+        $documents = array_column($rows, $at('document'));
+        $balances = array_map(static fn (array $row): string => (string) $row[$at('balance')], $rows);
 
         // JE-6003 is the settled invoice and JE-6004 its payment. Both used to appear here,
         // one at +10,000 and one at -10,000, so a reader of the export saw a debt that had
         // been paid four days before the date they asked about.
         // Ordered by due date, so the overdue one comes first.
         self::assertSame(['JE-6002', 'JE-6001'], $documents);
-        self::assertSame(['3000.000000', '6000.000000'], $balances);
+        // Three decimals, not the mirror's six: the file now renders each figure at its own
+        // currency's precision, exactly as the table does.
+        self::assertSame(['3000.000', '6000.000'], $balances);
 
         // Counted from the as-of date, not from whenever the report happens to be run:
         // INV-B fell due on 10 June and the question is about 30 June.
-        self::assertSame(20, (int) $rows[0][4]);
-        self::assertSame(0, (int) $rows[1][4]);
+        self::assertSame(20, (int) $rows[0][$at('days_overdue')]);
+        self::assertSame(0, (int) $rows[1][$at('days_overdue')]);
     }
 
     /** @return array<string, string> */
