@@ -65,7 +65,11 @@ new work, and named seven items as incomplete.
 
 | § | Requirement | State | Evidence |
 |---|---|---|---|
-| 11 | Tax Intelligence — recorded tax as the source of truth, no fixed rate | Partial | The engine reads recorded tax and never applies a current rate to history; the fourteen named reports and the company-level tax settings are Phase 13 |
+| 11 | Tax Intelligence — recorded tax as the source of truth, no fixed rate | Verified | The mirror reads `account.tax`, `account.tax.group`, `account.fiscal.position` and the posted tax lines; no rate is ever applied to history. `TaxQueryTest`, `TaxReportsTest`; the Centre rendered in both languages and both themes on web and phone |
+| 11 | The fourteen named tax reports | Verified | `docs/v2/TAX.md`; `ReportCatalogue`: ten analysis reports and four record lists in the `tax` category, each with a bilingual methodology stating it is not a return. `TaxReportsTest` (11 tests); `tax-summary-ar`, `tax-summary-en-dark`, `reports-tax-*` |
+| 11 | Company tax settings that never overrule the books | Verified | `TaxSettingsTest`; declaring a company unregistered does not erase recorded tax — the figure is still reported and the disagreement is listed by `TaxConsistency` in the *Tax settings review* report |
+| 11 | Classifications kept apart from what Odoo recorded | Tested | `tax_classification` is evidence (`rated`, `zero_or_exempt`, `fixed`, `group`, `unknown`); `tax_category` is the owner's own mapping and defaults to `unknown`, never to standard. A zero amount is not read as exempt |
+| 11 | Tax figures reconcile with their own workings | Verified | `tax_net` is declared as a difference of the two figures beside it, each rounded to the presented scale first. `TaxQueryTest` pins the multi-currency pair where summing in SQL reads 40.816 against the 40.817 the columns give |
 | 11 | Tax presentation switch (`excluding`/`including`/`tax_only`/`breakdown`) | Tested | `App\Domain\Intelligence\TaxPresentation`; the switch is refused on statutory metrics |
 | 12 | Statistics Centre | Verified | `GET /statistics`, `/statistics/panels/{panel}`; web and phone; photographed in both languages and themes |
 | 12 | Historical inventory reconstructed, not today's balance | Tested | The snapshot metric refuses an as-of date it has no movement data for, rather than answering with today |
@@ -80,7 +84,7 @@ new work, and named seven items as incomplete.
 | § | Requirement | State |
 |---|---|---|
 | 16–18 | Sales, Product and Customer Intelligence | Not started — Phase 13 |
-| 19–22 | Reports Centre, saved setups, scheduled reports, Export Engine V2 | Verified — `docs/v2/REPORTS.md`. 20 declared reports; the page redraws on a report change without a reload; setups store configuration, never SQL and never an answer, and are re-authorised on every run; one delivery per slot, each revalidating the owner; csv, xlsx and Arabic pdf with formula injection neutralised. Web and phone both photographed |
+| 19–22 | Reports Centre, saved setups, scheduled reports, Export Engine V2 | Verified — `docs/v2/REPORTS.md`. 34 declared reports in five categories; the page redraws on a report change without a reload; setups store configuration, never SQL and never an answer, and are re-authorised on every run; one delivery per slot, each revalidating the owner; csv, xlsx and Arabic pdf with formula injection neutralised. Web and phone both photographed |
 | 23–40 | Premier AI Core | Not started — Phases 14 and 15 |
 | 41 | Web / iOS / Android parity | Partial — `docs/v2/PARITY_MATRIX.md`; administrative secrets stay web-only, which is the brief's own exception |
 | 42–43 | Navigation restructure and redesign | Partial — the existing screens meet `docs/DESIGN_SYSTEM.md`; the restructure is Phase 16 |

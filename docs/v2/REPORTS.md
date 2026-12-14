@@ -14,7 +14,7 @@ the dashboard rather than merely resembling it.
 
 ## 1. A report is a declaration, not a screen
 
-`App\Domain\Reporting\Definition\ReportDefinition` is a readonly object with **26 declared
+`App\Domain\Reporting\Definition\ReportDefinition` is a readonly object with **27 declared
 properties**. Everything the interface needs in order to redraw itself for a different report
 is one of them, in both languages, because the owner reads Arabic.
 
@@ -26,6 +26,7 @@ is one of them, in both languages, because the owner reads Arabic.
 | The question (analysis kind) | `metrics`, `dimensions`, `optionalDimensions`, `grain` |
 | The rows (record kind) | `columns` |
 | What the reader may change | `filters`, `sort`, `direction`, `visualisation` |
+| What the reader may *not* change | `fixedFilters` |
 | What it needs to exist | `requires` |
 | How it may leave | `formats` |
 | How it behaves under the switches | `respondsToTaxSwitch`, `respondsToCurrency` |
@@ -54,14 +55,18 @@ so the reader is never left guessing which day a figure belongs to.
 
 ## 2. The catalogue
 
-Twenty reports in four categories, declared in `ReportCatalogue`.
+Thirty-four reports in five categories, declared in `ReportCatalogue`.
 
 | Category | Reports |
 |---|---|
 | `sales` (7) | `sales_over_time`, `sales_by_customer`, `sales_by_product`, `sales_by_brand`, `sales_by_category`, `sales_by_salesperson`, `sales_orders` |
 | `finance` (7) | `invoiced_over_time`, `invoices`, `receivables_ageing`, `collections_over_time`, `payments`, `returns_and_credits`, `financial_summary` |
+| `tax` (14) | `tax_summary`, `tax_over_time`, `tax_by_rate`, `tax_by_group`, `tax_by_category`, `tax_as_recorded`, `tax_by_customer`, `tax_by_supplier`, `tax_by_fiscal_position`, `zero_rated_sales`, `untaxed_sales`, `tax_documents`, `tax_reconciliation`, `tax_settings_review` |
 | `inventory` (4) | `inventory_balances`, `stock_by_warehouse`, `expiring_lots`, `deliveries` |
 | `catalogue` (2) | `products`, `purchase_orders` |
+
+The tax section is described in full in [`TAX.md`](TAX.md), including why none of its reports
+is a tax return.
 
 A report the reader's role does not permit is **absent from the catalogue and answers 404, not
 403**: which reports exist is itself information.
@@ -71,8 +76,8 @@ A report the reader's role does not permit is **absent from the catalogue and an
 ## 3. Availability — the honest unavailable
 
 `ReportAvailability` resolves each report's `requires` list against what has actually been
-imported, memoised per request and cached for 300 seconds, so a catalogue of twenty cards asks
-once and still notices a sync.
+imported, memoised per request and cached for 300 seconds, so a catalogue of thirty-four cards
+asks once and still notices a sync.
 
 A report whose source data is not in the mirror is **still listed**, because hiding it would
 leave the owner wondering where it went. It is listed as unavailable, with the reason in both

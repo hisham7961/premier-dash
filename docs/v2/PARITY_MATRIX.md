@@ -23,7 +23,9 @@ Legend — Implemented: ●  Partial: ◐  Not started: ○  Web-only by design:
 | **One panel in full, re-sorted and re-bucketed** | ● | ● | ● | rendered | photographed | Web: the Explorer. Mobile: `PanelScreen`. |
 | **Data Explorer** | ● | ● | ● | rendered | photographed | |
 | **Saved analyses: list, open, save, delete** | ● | ● | ● | rendered | photographed | |
-| **Reports Centre: catalogue, run, re-group, re-sort, draw** | ● | ● | ● | rendered | photographed | 20 declared reports in 4 categories. An unavailable report is listed with its reason, not hidden. |
+| **Reports Centre: catalogue, run, re-group, re-sort, draw** | ● | ● | ● | rendered | photographed | 34 declared reports in 5 categories. An unavailable report is listed with its reason, not hidden. |
+| **Tax reports (14)** | ● | ● | ● | rendered | photographed | The whole tax section, behind `finance.view`. A grouping whose values are codes is printed as words in the reader's language on both clients, from the vocabulary the answer carries. |
+| **Company tax settings** | ● | ▣ | — | rendered | — | Web-only by design: a declaration about a company, edited at a desk. The reports it feeds, and the review of where it disagrees with the books, are on both clients. |
 | **Saved report setups: list, open, save, delete** | ● | ● | ● | rendered | photographed | Configuration only — no page number, no SQL. Re-authorised on every run. |
 | **Standing report deliveries: list, create, pause, delete** | ● | ● | ● | rendered | photographed | One file per slot; every delivery revalidates the owner. |
 | Global filters: period, companies, currency | ● | ● | ● | rendered | photographed | |

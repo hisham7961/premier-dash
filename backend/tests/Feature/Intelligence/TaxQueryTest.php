@@ -282,11 +282,13 @@ final class TaxQueryTest extends TestCase
         $excluding = $this->ask(['tax_collected', 'tax_net'], tax: TaxPresentation::EXCLUDING);
         $including = $this->ask(['tax_collected', 'tax_net'], tax: TaxPresentation::INCLUDING);
         $taxOnly = $this->ask(['tax_collected', 'tax_net'], tax: TaxPresentation::TAX_ONLY);
+        $breakdown = $this->ask(['tax_collected', 'tax_net'], tax: TaxPresentation::BREAKDOWN);
 
         foreach (['tax_collected' => '60.000', 'tax_net' => '40.000'] as $metric => $expected) {
             self::assertSame($expected, $this->money($excluding->totals[$metric]));
             self::assertSame($expected, $this->money($including->totals[$metric]), 'Asking to see sales including tax cannot change the tax itself.');
             self::assertSame($expected, $this->money($taxOnly->totals[$metric]));
+            self::assertSame($expected, $this->money($breakdown->totals[$metric]));
         }
     }
 
