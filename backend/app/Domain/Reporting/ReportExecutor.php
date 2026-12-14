@@ -107,9 +107,12 @@ final class ReportExecutor
         $page = max(1, (int) ($options['page'] ?? 1));
         $perPage = $this->perPage($options);
 
+        // Built for this reader: a figure their role does not open is absent from the
+        // question, so the report answers with what they may see instead of refusing.
         $definition = $report->definition(
             $context->range,
             (string) ($options['tax'] ?? TaxPresentation::EXCLUDING),
+            $user,
         );
 
         // The reader may swap the grouping for one the report declares as optional, and

@@ -8,6 +8,7 @@ use App\Domain\Access\CompanyContext;
 use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Analytics\Support\Unavailable;
+use App\Domain\Intelligence\AnalyticsQuery;
 use App\Domain\Intelligence\DimensionRegistry;
 use App\Domain\Intelligence\Grain;
 use App\Domain\Intelligence\MetricRegistry;
@@ -152,10 +153,32 @@ final class ReportFile
     private function analysis(ReportDefinition $report, array $filters, User $user, bool $arabic, string $title, array $check): array
     {
         $range = $this->range($filters);
-        $context = MetricContext::from($user, $this->companies->ids(), $range, (string) ($filters['currency'] ?? $this->baseCurrency()));
+        $context = MetricContext::from(
+            $this->companies,
+            $range,
+            (string) ($filters['currency'] ?? $this->baseCurrency()),
+        );
 
-        $definition = $report->definition($range, (string) ($filters['tax'] ?? TaxPresentation::EXCLUDING));
-        $definition = $definition->with(['limit' => (int) config('premier.exports.max_rows', 100000)]);
+        // Built for the reader the file is for, so a figure their role does not open is
+        // absent from the file as well as from the screen.
+        $definition = $report->definition(
+            $range,
+            (string) ($filters['tax'] ?? TaxPresentation::EXCLUDING),
+            $user,
+        );
+        /*
+         * A file is read in pages, the same as a screen.
+         *
+         * The engine caps a single question at AnalyticsQuery::MAX_LIMIT rows — a cap that
+         * exists so one question cannot scan the whole ledger — so a file of ten thousand
+         * rows is that many questions, walked by offset, not one enormous one. Asking for
+         * the export limit in a single query simply failed, which is how an analysis report
+         * came to be exported as a header and nothing else.
+         */
+        $page = AnalyticsQuery::MAX_LIMIT;
+        $ceiling = max(1, (int) config('premier.exports.max_rows', 100000));
+
+        $definition = $definition->with(['limit' => min($page, $ceiling)]);
 
         $resolved = $definition->resolve($user, $context);
         $effective = $resolved['definition'];
@@ -186,9 +209,32 @@ final class ReportFile
             $headers[] = $arabic ? $metricOf->labelAr : $metricOf->label;
         }
 
-        $rows = (static function () use ($result, $effective, $arabic): Generator {
-            foreach ($result->rows as $row) {
-                yield self::analysisLine($row, $effective->dimensions, $result->metrics, $arabic);
+        $engine = $this->engine;
+
+        $rows = (static function () use (
+            $result, $definition, $effective, $arabic, $user, $context, $engine, $page, $ceiling
+        ): Generator {
+            $written = 0;
+            $batch = $result;
+            $offset = 0;
+
+            while (true) {
+                foreach ($batch->rows as $row) {
+                    yield self::analysisLine($row, $effective->dimensions, $batch->metrics, $arabic);
+
+                    if (++$written >= $ceiling) {
+                        return;
+                    }
+                }
+
+                // A short page is the last page; so is one that lands exactly on the total.
+                if (count($batch->rows) < $page || $written >= $batch->totalGroups) {
+                    return;
+                }
+
+                $offset += $page;
+                $next = $definition->resolve($user, $context, offset: $offset);
+                $batch = $engine->run($next['query'], $next['context']);
             }
         })();
 

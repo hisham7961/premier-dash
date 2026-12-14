@@ -5,11 +5,15 @@ declare(strict_types=1);
 namespace Tests\Feature\Reporting;
 
 use App\Domain\Access\Permissions;
+use App\Domain\Intelligence\AnalyticsQuery;
 use App\Domain\Reporting\Definition\ReportCatalogue;
 use App\Domain\Reporting\Definition\ReportDefinition;
 use App\Domain\Reporting\ReportWriter;
+use App\Models\OdooConnection;
 use App\Models\Product;
 use App\Models\ReportExport;
+use App\Models\SalesOrder;
+use App\Models\SalesOrderItem;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Routing\Middleware\ThrottleRequests;
@@ -27,6 +31,8 @@ final class ExportTest extends TestCase
 
     private int $companyId;
 
+    private OdooConnection $connection;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -37,7 +43,7 @@ final class ExportTest extends TestCase
         [$connection, $first] = $this->seedCompanies();
         $this->companyId = $first->id;
 
-        Product::query()->create([
+        $product = Product::query()->create([
             'odoo_connection_id' => $connection->id,
             'odoo_id' => 7001,
             'name' => 'Test Product',
@@ -50,6 +56,97 @@ final class ExportTest extends TestCase
             'currency_code' => 'KWD',
             'active' => true,
         ]);
+
+        // One confirmed order, so the analysis reports have source data and are actually
+        // produced rather than written as "this cannot be answered yet". Without it every
+        // analysis export is a one-line availability note and the engine path below is
+        // never reached — which is how an analysis export came to fail unnoticed.
+        $this->connection = $connection;
+        $this->seedOrder($product, '2026-06-05', '100.000', '20');
+    }
+
+    private function seedOrder(Product $product, string $date, string $amount, string $qty, int $seed = 0): void
+    {
+        $order = SalesOrder::query()->create([
+            'odoo_connection_id' => $this->connection->id, 'odoo_id' => 9000 + $seed,
+            'company_id' => $this->companyId, 'name' => 'SO/'.(9000 + $seed),
+            'partner_odoo_id' => 901, 'commercial_partner_odoo_id' => 901, 'partner_name' => 'Customer',
+            'date_order' => $date.' 10:00:00', 'state' => 'sale', 'invoice_status' => 'to invoice',
+            'delivery_status' => 'full', 'currency_code' => 'KWD', 'company_currency_code' => 'KWD',
+            'amount_untaxed' => $amount, 'amount_tax' => '0', 'amount_total' => $amount,
+            'salesperson_name' => 'Dana', 'synced_at' => now(),
+        ]);
+
+        SalesOrderItem::query()->create([
+            'odoo_connection_id' => $this->connection->id, 'odoo_id' => 90000 + $seed,
+            'sales_order_id' => $order->id, 'order_odoo_id' => $order->odoo_id,
+            'company_id' => $this->companyId, 'product_id' => $product->id,
+            'product_odoo_id' => $product->odoo_id, 'name' => $product->name,
+            'product_uom_qty' => $qty, 'qty_delivered' => $qty, 'qty_invoiced' => '0',
+            'price_unit' => '5.000', 'discount' => '0', 'price_subtotal' => $amount,
+            'price_total' => $amount, 'price_tax' => '0', 'purchase_price' => '3.000',
+            'currency_code' => 'KWD', 'sequence' => 10, 'order_date' => $order->date_order,
+            'synced_at' => now(),
+        ]);
+    }
+
+    #[Test]
+    public function an_analysis_export_carries_the_engines_figures_and_not_just_a_header(): void
+    {
+        $user = $this->userWith(
+            [Permissions::REPORTS_EXPORT, Permissions::SALES_VIEW],
+            [$this->companyId],
+        );
+
+        $response = $this->actingAs($user)->postJson('/api/v1/exports', [
+            'report' => 'sales_by_product', 'format' => 'csv',
+            'from' => '2026-06-01', 'to' => '2026-06-30',
+        ])->assertCreated();
+
+        $contents = $this->contentsOf($response->json('data.id'));
+
+        self::assertStringContainsString('Test Product', $contents);
+        // 20 units at 5.000 is the order's 100.000, written at the dinar's three decimals.
+        self::assertStringContainsString('100.000', $contents);
+        self::assertStringContainsString('Revenue', $contents);
+    }
+
+    #[Test]
+    public function a_file_longer_than_one_engine_page_is_written_whole(): void
+    {
+        // The engine answers at most AnalyticsQuery::MAX_LIMIT rows to one question, so a
+        // file of more groups than that is several questions walked by offset. This is the
+        // test that fails if the walk is ever replaced by a single enormous query, which is
+        // the shape that silently wrote nothing at all.
+        $groups = AnalyticsQuery::MAX_LIMIT + 20;
+
+        for ($i = 1; $i <= $groups - 1; $i++) {
+            $bulk = Product::query()->create([
+                'odoo_connection_id' => $this->connection->id, 'odoo_id' => 20000 + $i,
+                'name' => 'Bulk Product '.$i, 'default_code' => 'BP-'.$i, 'product_type' => 'consu',
+                'is_storable' => true, 'uom_name' => 'Units', 'list_price' => '5.000',
+                'standard_price' => '3.000', 'currency_code' => 'KWD', 'active' => true,
+            ]);
+
+            $this->seedOrder($bulk, '2026-06-05', '5.000', '1', $i);
+        }
+
+        $user = $this->userWith(
+            [Permissions::REPORTS_EXPORT, Permissions::SALES_VIEW],
+            [$this->companyId],
+        );
+
+        $response = $this->actingAs($user)->postJson('/api/v1/exports', [
+            'report' => 'sales_by_product', 'format' => 'csv',
+            'from' => '2026-06-01', 'to' => '2026-06-30',
+        ])->assertCreated();
+
+        $contents = $this->contentsOf($response->json('data.id'));
+
+        // Every product named once, including the ones that can only be on a second page.
+        self::assertStringContainsString('Bulk Product '.($groups - 1), $contents);
+        self::assertSame($groups - 1, substr_count($contents, 'Bulk Product '));
+        self::assertStringContainsString('Test Product', $contents);
     }
 
     #[Test]

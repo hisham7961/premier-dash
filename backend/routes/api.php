@@ -34,7 +34,9 @@ use App\Http\Controllers\Api\V1\PaymentController;
 use App\Http\Controllers\Api\V1\ProductController;
 use App\Http\Controllers\Api\V1\PurchaseOrderController;
 use App\Http\Controllers\Api\V1\ReportController;
+use App\Http\Controllers\Api\V1\ReportScheduleController;
 use App\Http\Controllers\Api\V1\SavedAnalysisController;
+use App\Http\Controllers\Api\V1\SavedReportController;
 use App\Http\Controllers\Api\V1\SearchController;
 use App\Http\Controllers\Api\V1\StatisticsController;
 use App\Http\Controllers\Api\V1\SupplierController;
@@ -270,6 +272,43 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
         */
         Route::prefix('reports')->name('reports.')->group(function (): void {
             Route::get('/', [ReportController::class, 'index'])->name('index');
+
+            /*
+            | Saved setups, declared before `{report}` because that placeholder would
+            | otherwise swallow the word "saved" and answer "no such report".
+            |
+            | A saved report stores a question, never an answer and never a grant: the
+            | report's permission and the reader's companies are resolved again on every
+            | execution, which is what makes sharing one safe.
+            */
+            Route::prefix('saved')->name('saved.')->group(function (): void {
+                Route::get('/', [SavedReportController::class, 'index'])->name('index');
+                Route::post('/', [SavedReportController::class, 'store'])->name('store');
+                Route::get('{savedReport}', [SavedReportController::class, 'show'])
+                    ->whereNumber('savedReport')->name('show');
+                Route::put('{savedReport}', [SavedReportController::class, 'update'])
+                    ->whereNumber('savedReport')->name('update');
+                Route::delete('{savedReport}', [SavedReportController::class, 'destroy'])
+                    ->whereNumber('savedReport')->name('destroy');
+                Route::match(['get', 'post'], '{savedReport}/run', [SavedReportController::class, 'run'])
+                    ->middleware('throttle:analytics')
+                    ->whereNumber('savedReport')->name('run');
+            });
+
+            /*
+            | Standing instructions to produce a report. A schedule writes a file as its
+            | owner, so it is theirs alone and is never shared; every delivery revalidates
+            | their account, permissions and companies before anything is written.
+            */
+            Route::prefix('schedules')->name('schedules.')->group(function (): void {
+                Route::get('/', [ReportScheduleController::class, 'index'])->name('index');
+                Route::post('/', [ReportScheduleController::class, 'store'])->name('store');
+                Route::put('{reportSchedule}', [ReportScheduleController::class, 'update'])
+                    ->whereNumber('reportSchedule')->name('update');
+                Route::delete('{reportSchedule}', [ReportScheduleController::class, 'destroy'])
+                    ->whereNumber('reportSchedule')->name('destroy');
+            })->middleware('permission:reports.export');
+
             Route::match(['get', 'post'], '{report}', [ReportController::class, 'run'])
                 ->middleware('throttle:analytics')
                 ->where('report', '[a-z_]+')

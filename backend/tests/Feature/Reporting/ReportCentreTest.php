@@ -89,6 +89,36 @@ final class ReportCentreTest extends TestCase
     }
 
     #[Test]
+    public function a_report_leaves_out_the_figures_a_reader_may_not_see(): void
+    {
+        // Sales without the profit permission. The product report declares gross profit and
+        // margin among its figures; the reader did not choose them, the catalogue did, so
+        // the honest answer is the report without them rather than a refusal.
+        Sanctum::actingAs($this->userWith(
+            ['reports.view', 'dashboard.view', 'sales.view'],
+            [$this->companyId],
+        ));
+
+        $response = $this->getJson('/api/v1/reports/sales_by_product?'.http_build_query($this->window()))
+            ->assertOk();
+
+        $metrics = $response->json('data.metrics');
+        $this->assertContains('revenue', $metrics);
+        $this->assertNotContains('gross_profit', $metrics);
+        // Margin is gross profit over revenue: showing the ratio would hand over the profit
+        // in another shape.
+        $this->assertNotContains('margin_percent', $metrics);
+        $this->assertSame('100.000', $response->json('data.rows.0.metrics.revenue.value'));
+
+        // And the column is gone from the description too, not merely from the figures: a
+        // header for a column with no data still discloses that the figure exists.
+        $this->assertNotContains(
+            'gross_profit',
+            array_column((array) $response->json('data.columns'), 'id'),
+        );
+    }
+
+    #[Test]
     public function the_catalogue_offers_only_reports_this_reader_may_run(): void
     {
         Sanctum::actingAs($this->userWith(

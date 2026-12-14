@@ -71,6 +71,62 @@ final class MetricRegistry
     }
 
     /**
+     * Which of these metrics a reader may actually see, in the order they were asked for.
+     *
+     * A ratio is recomputed from its components, so a reader who may not see the components
+     * may not see the ratio either — gross margin is gross profit over revenue, and
+     * presenting the margin to somebody barred from the profit would hand them the profit
+     * in a different shape.
+     *
+     * A declared report uses this to leave out what a reader may not see, the same way a
+     * record report leaves out a sensitive column: the reader did not choose these figures,
+     * the catalogue did, so refusing the whole report would punish them for a choice that
+     * was never theirs.
+     *
+     * @param  list<string>  $ids
+     * @return list<string>
+     */
+    public static function readableBy(User $user, array $ids): array
+    {
+        return array_values(array_filter($ids, static function (string $id) use ($user): bool {
+            if (! self::has($id)) {
+                return false;
+            }
+
+            foreach ([$id, ...self::componentsOf($id)] as $needed) {
+                if (! $user->hasPermission(self::get($needed)->permission)) {
+                    return false;
+                }
+            }
+
+            return true;
+        }));
+    }
+
+    /**
+     * Every metric a ratio is built from, including the components of its components.
+     *
+     * @return list<string>
+     */
+    private static function componentsOf(string $id): array
+    {
+        $ratio = self::get($id)->ratio;
+
+        if ($ratio === null) {
+            return [];
+        }
+
+        $direct = [$ratio['numerator'], $ratio['denominator']];
+        $nested = [];
+
+        foreach ($direct as $component) {
+            $nested = [...$nested, ...self::componentsOf($component)];
+        }
+
+        return array_values(array_unique([...$direct, ...$nested]));
+    }
+
+    /**
      * The tax-switch family of a metric.
      *
      * A metric that responds to the switch has a net form, a gross form and a tax form, all three

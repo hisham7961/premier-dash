@@ -9,6 +9,7 @@ use App\Domain\Intelligence\AnalysisDefinition;
 use App\Domain\Intelligence\FactSource;
 use App\Domain\Intelligence\Grain;
 use App\Domain\Intelligence\InvalidAnalyticsQuery;
+use App\Domain\Intelligence\MetricRegistry;
 use App\Domain\Intelligence\TaxPresentation;
 use App\Models\User;
 use JsonSerializable;
@@ -125,18 +126,25 @@ final class ReportDefinition implements JsonSerializable
      *
      * @throws InvalidAnalyticsQuery
      */
-    public function definition(DateRange $range, string $tax = TaxPresentation::EXCLUDING): AnalysisDefinition
+    public function definition(DateRange $range, string $tax = TaxPresentation::EXCLUDING, ?User $user = null): AnalysisDefinition
     {
         if (! $this->isAnalysis()) {
             throw new InvalidAnalyticsQuery("Report '{$this->id}' lists records and is not an engine question.");
         }
 
+        $metrics = $user === null ? $this->metrics : $this->metricsFor($user);
+        $sort = $this->sort ?? ($this->dimensions === [] ? null : ($metrics[0] ?? null));
+
         return AnalysisDefinition::fromArray([
-            'metrics' => $this->metrics,
+            'metrics' => $metrics,
             'dimensions' => $this->dimensions,
             'grain' => $this->autoGrain() ? Grain::suggest($range) : $this->grain,
             'tax' => $this->respondsToTaxSwitch ? $tax : TaxPresentation::EXCLUDING,
-            'sort' => $this->sort ?? ($this->dimensions === [] ? null : ($this->metrics[0] ?? null)),
+            // A sort on a figure this reader may not see would 403 the whole report; it
+            // falls back to the first figure they can.
+            'sort' => in_array($sort, $metrics, true) || $sort === null || $sort === 'time' || $sort === 'label'
+                ? $sort
+                : ($metrics[0] ?? null),
             'direction' => $this->direction,
             'range' => $range->preset,
             'start' => $range->start->toDateString(),
@@ -161,10 +169,37 @@ final class ReportDefinition implements JsonSerializable
         ));
     }
 
-    /** Whether this reader may run the report at all. The sensitive permission only hides columns. */
+    /**
+     * The figures this reader may see, in the order the report declares them.
+     *
+     * A report is a declaration, not a choice the reader made, so a figure their role does
+     * not open is left out rather than used to refuse the whole report — the same rule a
+     * record report's sensitive columns follow.
+     *
+     * @return list<string>
+     */
+    public function metricsFor(User $user): array
+    {
+        return $user->is_owner
+            ? $this->metrics
+            : MetricRegistry::readableBy($user, $this->metrics);
+    }
+
+    /**
+     * Whether this reader may run the report at all.
+     *
+     * The report's own permission opens it. For an analysis report there is a second
+     * condition: at least one of its figures must be readable, because a report reduced to
+     * no figures at all is not a report with something missing — it is nothing, and
+     * offering it would be offering an empty table under a promising name.
+     */
     public function permits(User $user): bool
     {
-        return (bool) $user->is_owner || in_array($this->permission, $user->permissionKeys(), true);
+        if (! $user->is_owner && ! in_array($this->permission, $user->permissionKeys(), true)) {
+            return false;
+        }
+
+        return ! $this->isAnalysis() || $this->metricsFor($user) !== [];
     }
 
     /** @return array<string, mixed> */

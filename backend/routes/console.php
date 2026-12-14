@@ -92,6 +92,20 @@ Schedule::command('notifications:evaluate --type=daily_summary --type=target_rea
     ->onOneServer()
     ->description('Yesterday\'s summary and where the month\'s targets stand');
 
+/*
+ | Scheduled reports are produced hourly rather than at a fixed minute: each schedule names
+ | the hour it wants, and a delivery claims its slot before doing any work, so an hourly
+ | pass delivers each one once and a missed hour still catches up the same day instead of
+ | skipping it.
+ */
+Schedule::command('premier:deliver-scheduled-reports')
+    ->hourly()
+    ->timezone(config('premier.business_timezone', 'Asia/Kuwait'))
+    ->name('deliver-scheduled-reports')
+    ->withoutOverlapping(30)
+    ->onOneServer()
+    ->description('Produce the reports people have scheduled, once each per slot');
+
 Schedule::command('premier:prune-exports')
     ->dailyAt('02:30')
     ->timezone(config('premier.business_timezone', 'Asia/Kuwait'))
