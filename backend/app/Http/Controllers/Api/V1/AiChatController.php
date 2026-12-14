@@ -10,6 +10,11 @@ use App\Domain\Ai\Attachments\Attachments;
 use App\Domain\Ai\Attachments\AttachmentView;
 use App\Domain\Ai\Attachments\Limits;
 use App\Domain\Ai\Chat\Conversations;
+use App\Domain\Ai\Gateway\AiFailure;
+use App\Domain\Ai\Gateway\AiGatewayException;
+use App\Domain\Ai\Voice\RecordingRefused;
+use App\Domain\Ai\Voice\Recordings;
+use App\Domain\Support\Redactor;
 use App\Http\Controllers\Controller;
 use App\Models\AiAttachment;
 use App\Models\AiConversation;
@@ -45,6 +50,7 @@ class AiChatController extends Controller
         private readonly Conversations $conversations,
         private readonly CompanyContext $companies,
         private readonly Attachments $attachments,
+        private readonly Recordings $recordings,
     ) {}
 
     /** This reader's conversations, newest activity first. */
@@ -250,6 +256,74 @@ class AiChatController extends Controller
                 'attachment' => AttachmentView::present($attachment, $locale === 'ar'),
             ],
         ], 201);
+    }
+
+    /**
+     * Turn a spoken question into words the reader can check.
+     *
+     * This does not ask the question. It hands back a transcript, and the client puts it in
+     * the composer where the reader reads it and presses Ask. A recogniser that hears "Gulf"
+     * as "Gold" would otherwise produce a confident answer about a different customer with no
+     * moment at which anyone could notice — and the whole point of the application is that a
+     * figure can be trusted.
+     *
+     * Nothing is stored. The recording goes from the request's own temporary file to the
+     * gateway and the temporary file is gone at the end of the request, so §33's *minimal
+     * retention* is none at all.
+     */
+    public function transcribe(Request $request): JsonResponse
+    {
+        $locale = $this->locale($request);
+
+        $request->validate([
+            // A ceiling in kilobytes so PHP refuses an oversized body before this runs, and a
+            // second check inside the service for the case where it does not.
+            'recording' => ['required', 'file', 'max:'.(int) ceil(Recordings::maxBytes() / 1024)],
+            // A hint for the recogniser, and the language the refusal is written in. Not the
+            // language of the answer: that follows the question.
+            'language' => ['sometimes', 'nullable', 'string', 'in:ar,en'],
+            // What the client measured while recording. Checked here because a browser knows
+            // the duration and the server would otherwise have to decode audio to learn it.
+            'seconds' => ['sometimes', 'nullable', 'numeric', 'min:0'],
+        ]);
+
+        if ($request->filled('seconds') && (float) $request->input('seconds') > Recordings::maxSeconds()) {
+            throw RecordingRefused::tooLong()->asValidation($locale);
+        }
+
+        try {
+            $transcript = $this->recordings->hear(
+                $request->file('recording'),
+                $request->user(),
+                $request->input('language') ?: $locale,
+            );
+        } catch (RecordingRefused $refused) {
+            throw $refused->asValidation($locale);
+        } catch (AiGatewayException $refusal) {
+            // A refusal with its reason, not a bare failure. NO_APPROVED_MODEL here means the
+            // owner has approved no model that may hear confidential audio, which is a setting
+            // to change rather than a thing to retry — and the sentence says so.
+            return response()->json([
+                'message' => $refusal->describe()[$locale] ?? $refusal->describe()['en'],
+                'data' => [
+                    'failure' => $refusal->failure,
+                    'retryable' => $refusal->worthRetrying(),
+                    'detail' => Redactor::string($refusal->getMessage()),
+                ],
+            ], $refusal->failure === AiFailure::NO_APPROVED_MODEL ? 409 : 502);
+        }
+
+        return response()->json([
+            'data' => [
+                'text' => $transcript->text,
+                // What the model says it heard, which is not always what was asked for. The
+                // client shows it when it differs, because a question transcribed into the
+                // wrong language is the reader's clue that it misheard.
+                'language' => $transcript->language,
+                'seconds' => $transcript->seconds,
+                'model' => $transcript->model,
+            ],
+        ]);
     }
 
     /**

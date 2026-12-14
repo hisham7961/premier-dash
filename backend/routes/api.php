@@ -211,6 +211,18 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                     Route::delete('{attachment}', [AiChatController::class, 'detach'])->name('destroy');
                 });
 
+                /*
+                | A spoken question, turned into words. Also declared before `{conversation}`,
+                | and throttled, because a transcription is a paid call to a model.
+                |
+                | It returns a transcript and nothing else: the client puts it in the composer
+                | and the reader presses Ask. A mis-heard question about money must not be
+                | asked on the reader's behalf without their seeing it.
+                */
+                Route::post('voice/transcribe', [AiChatController::class, 'transcribe'])
+                    ->middleware('throttle:ai')
+                    ->name('voice.transcribe');
+
                 Route::get('{conversation}', [AiChatController::class, 'show'])->name('show');
                 Route::put('{conversation}', [AiChatController::class, 'update'])->name('update');
                 Route::delete('{conversation}', [AiChatController::class, 'destroy'])->name('destroy');

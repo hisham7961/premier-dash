@@ -217,6 +217,85 @@ class AttachmentLimits {
   );
 }
 
+/// What voice can do here, as the server reports it.
+///
+/// Two halves, reported separately because they are not the same kind of thing.
+///
+/// [input] is false until the owner has approved a model that may hear confidential audio. A
+/// recording cannot be minimised — nothing knows which seconds of a waveform are a customer's
+/// name — so it is classified confidential outright, and protected privacy mode caps a hosted
+/// provider below that. In practice this means a transcription model on the owner's own
+/// hardware. Where there is none, the microphone is not offered: a control that is always
+/// there and always refuses is worse than no control.
+///
+/// [output] needs no model and no network. Reading text already on the screen aloud happens on
+/// the handset, so it is true wherever the handset has a voice for the language.
+class VoiceLimits {
+  const VoiceLimits({
+    required this.input,
+    required this.output,
+    required this.maxBytes,
+    required this.maxSeconds,
+    required this.accepted,
+    required this.confirmBeforeAsking,
+  });
+
+  final bool input;
+  final bool output;
+  final int maxBytes;
+  final int maxSeconds;
+
+  /// Containers the server accepts, without the dot.
+  final List<String> accepted;
+
+  /// Whether the transcript is handed to the reader rather than asked. Always true, and read
+  /// from the server rather than assumed, so the screen cannot drift from the contract.
+  final bool confirmBeforeAsking;
+
+  static const none = VoiceLimits(
+    input: false,
+    output: false,
+    maxBytes: 0,
+    maxSeconds: 0,
+    accepted: [],
+    confirmBeforeAsking: true,
+  );
+
+  factory VoiceLimits.from(Map<String, dynamic> map) => VoiceLimits(
+    input: map['input'] == true,
+    output: map['output'] == true,
+    maxBytes: map['max_bytes'] is int ? map['max_bytes'] as int : 0,
+    // A ceiling the server did not state is not "no ceiling": fall back to the same two
+    // minutes the server defaults to rather than letting a phone record without limit.
+    maxSeconds: map['max_seconds'] is int ? map['max_seconds'] as int : 120,
+    accepted: ((map['accepted_extensions'] as List?) ?? const []).map((line) => '$line').toList(),
+    confirmBeforeAsking: map['confirm_before_asking'] != false,
+  );
+}
+
+/// A spoken question as the server heard it.
+class Transcript {
+  const Transcript({required this.text, this.language, this.seconds, this.model});
+
+  final String text;
+
+  /// What the model reported hearing. Shown when it differs from the language asked for,
+  /// because that is the reader's clue that it misheard the whole thing.
+  final String? language;
+
+  final double? seconds;
+  final String? model;
+
+  factory Transcript.from(Map<String, dynamic> map) => Transcript(
+    text: '${map['text'] ?? ''}'.trim(),
+    language: map['language'] == null ? null : '${map['language']}',
+    seconds: map['seconds'] is num ? (map['seconds'] as num).toDouble() : null,
+    model: map['model'] == null ? null : '${map['model']}',
+  );
+
+  bool get empty => text.isEmpty;
+}
+
 class ChatMessage {
   const ChatMessage({
     required this.id,

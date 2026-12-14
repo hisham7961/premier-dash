@@ -33,9 +33,17 @@ final class SecurityHeaders
             // A referrer carries the path, and a path here can name a company or an invoice.
             'Referrer-Policy' => 'strict-origin-when-cross-origin',
 
-            // Nothing in this application uses a camera, a microphone, a location or a
-            // payment handler, so none of them is permitted.
-            'Permissions-Policy' => 'camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()',
+            /*
+             * The microphone is permitted to this origin and to nothing else, because the
+             * assistant records spoken questions. Everything else stays forbidden outright.
+             *
+             * `microphone=(self)` rather than `microphone=*`: a page embedded here could
+             * otherwise record through us, and the whole point of recording server-side is
+             * that the audio goes only where the owner approved. The dashboard is not
+             * embeddable anyway — `frame-ancestors 'none'` — so this is the second lock on a
+             * door that is already shut, which is the right number of locks for a microphone.
+             */
+            'Permissions-Policy' => 'camera=(), microphone=(self), geolocation=(), payment=(), usb=(), interest-cohort=()',
 
             // A private dashboard has no business in a search index or a web archive.
             'X-Robots-Tag' => 'noindex, nofollow, noarchive',

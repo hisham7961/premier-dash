@@ -13,11 +13,15 @@
 /// and says why — rather than taking a question nothing can answer.
 library;
 
+import 'dart:async';
+import 'dart:io';
+
 import 'package:file_selector/file_selector.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../core/api_client.dart';
+import '../../core/voice.dart';
 import '../../l10n/strings.dart';
 import '../../models/assistant.dart';
 import '../../state/app_state.dart';
@@ -25,6 +29,7 @@ import '../../theme/app_theme.dart';
 import '../widgets/primitives.dart';
 import '../widgets/states.dart';
 import 'assistant_files.dart';
+import 'assistant_voice.dart';
 import 'customers_screen.dart';
 import 'record_detail_screens.dart';
 import 'suppliers_screen.dart';
@@ -142,11 +147,19 @@ class ConversationScreen extends StatefulWidget {
     required this.auth,
     required this.filters,
     this.conversation,
+    this.microphone,
+    this.speaker,
   });
 
   final AuthController auth;
   final FiltersController filters;
   final int? conversation;
+
+  /// The microphone and the voice, injectable so the screen can be tested without a device.
+  /// Null means the real ones, built on first use — a recorder is not created until somebody
+  /// presses the button, so a reader who never speaks never has one.
+  final Microphone? microphone;
+  final Speaker? speaker;
 
   @override
   State<ConversationScreen> createState() => _ConversationScreenState();
@@ -169,6 +182,34 @@ class _ConversationScreenState extends State<ConversationScreen> {
   AttachmentLimits _limits = AttachmentLimits.none;
   bool _uploading = false;
 
+  /*
+   * Voice — الصوت.
+   *
+   * A spoken question goes to Premier's own gateway, never to the handset's own recogniser,
+   * which ships audio to Google: the question names a customer and a figure, and that
+   * recogniser is unroutable by construction. The transcript lands in the composer for the
+   * reader to read — it is not asked, because a recogniser that hears one customer's name as
+   * another would otherwise produce a confident answer about the wrong company.
+   *
+   * Reading an answer aloud is the other way round: `flutter_tts` reads text already on the
+   * screen, so nothing leaves the handset and nothing needs approving.
+   */
+  VoiceLimits _voice = VoiceLimits.none;
+  Microphone? _microphone;
+  Speaker? _speaker;
+  bool _listening = false;
+  bool _transcribing = false;
+  bool _canSpeakAloud = false;
+  int _recordedSeconds = 0;
+  double _level = 0;
+
+  /// Set after any transcript, because the caution — read it before you ask — applies to every
+  /// one of them, not only to the ones where the model also heard the wrong language.
+  bool _transcribed = false;
+  String? _heardAs;
+  int? _reading;
+  Timer? _clock;
+
   @override
   void initState() {
     super.initState();
@@ -182,8 +223,19 @@ class _ConversationScreenState extends State<ConversationScreen> {
   /// either would start disagreeing with the server after a deployment.
   Future<void> _loadLimits() async {
     try {
-      final limits = await widget.auth.assistant.attachmentLimits();
-      if (mounted) setState(() => _limits = limits);
+      final capabilities = await widget.auth.assistant.capabilities();
+      if (!mounted) return;
+      setState(() {
+        _limits = capabilities.files;
+        _voice = capabilities.voice;
+      });
+
+      // Whether this handset has a voice for the reader's language. Asked once, and only
+      // where the server says reading aloud is on at all.
+      if (_voice.output) {
+        final speaks = await _voiceOut.speaks(Strings.of(context).locale.languageCode);
+        if (mounted) setState(() => _canSpeakAloud = speaks);
+      }
     } catch (_) {
       // No limits, no paperclip. A reader cannot usefully be told that the capabilities
       // endpoint is unreachable; they can be shown a screen that does not offer what it
@@ -193,9 +245,183 @@ class _ConversationScreenState extends State<ConversationScreen> {
 
   @override
   void dispose() {
+    /*
+     * Leave nothing running. A microphone still live on a screen nobody is looking at keeps
+     * the platform's own recording indicator lit, which tells the reader they are being
+     * listened to when they are not — and a voice still reading an answer they have navigated
+     * away from is the same defect with sound.
+     */
+    _clock?.cancel();
+    _microphone?.cancel();
+    _microphone?.dispose();
+    _speaker?.hush();
     _question.dispose();
     _scroll.dispose();
     super.dispose();
+  }
+
+  Microphone get _voiceIn => _microphone ??= widget.microphone ?? DeviceMicrophone();
+
+  Speaker get _voiceOut => _speaker ??= widget.speaker ?? DeviceSpeaker();
+
+  /// Whether the microphone is offered at all.
+  ///
+  /// Two separate facts the screen must not conflate: the owner's gateway has a model approved
+  /// to hear confidential audio, and nothing is already in flight. A button that is always
+  /// there and always refuses is worse than no button.
+  bool get _canListen => _voice.input && !_sending && !_transcribing && !_uploading;
+
+  /// Start recording, having asked for the microphone.
+  Future<void> _listen() async {
+    if (!_canListen || _listening) return;
+
+    final strings = Strings.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+
+    if (!await _voiceIn.allowed()) {
+      messenger.showSnackBar(SnackBar(content: Text(strings('assistant.speakDenied'))));
+      return;
+    }
+
+    try {
+      await _voiceIn.start(
+        onLevel: (level) {
+          if (mounted) setState(() => _level = level);
+        },
+      );
+    } catch (_) {
+      messenger.showSnackBar(SnackBar(content: Text(strings('assistant.speakDenied'))));
+      return;
+    }
+
+    if (!mounted) return;
+
+    setState(() {
+      _listening = true;
+      _recordedSeconds = 0;
+      _level = 0;
+      _transcribed = false;
+      _heardAs = null;
+    });
+
+    _clock = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (!mounted) return;
+      setState(() => _recordedSeconds += 1);
+      // Stopped at the ceiling rather than refused after the upload: a reader who has spoken
+      // for two minutes should get those two minutes, not an error.
+      if (_recordedSeconds >= _voice.maxSeconds) _stopListening();
+    });
+  }
+
+  /// Stop, upload, and put the words in the composer for the reader to check.
+  Future<void> _stopListening() async {
+    if (!_listening) return;
+
+    _clock?.cancel();
+    _clock = null;
+
+    final strings = Strings.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+
+    setState(() {
+      _listening = false;
+      _level = 0;
+    });
+
+    final recording = await _voiceIn.stop();
+
+    if (recording == null) {
+      messenger.showSnackBar(SnackBar(content: Text(strings('assistant.speakFailed'))));
+      return;
+    }
+
+    setState(() => _transcribing = true);
+
+    try {
+      final transcript = await widget.auth.assistant.transcribe(
+        filePath: recording.path,
+        filename: recordingName(recording.extension),
+        language: strings.locale.languageCode,
+        seconds: recording.seconds,
+      );
+
+      if (!mounted) return;
+
+      if (transcript.empty) {
+        messenger.showSnackBar(SnackBar(content: Text(strings('assistant.speakFailed'))));
+        return;
+      }
+
+      final heard = transcript.text;
+      final typed = _question.text.trim();
+
+      setState(() {
+        // Appended rather than replacing: a reader who typed half a question and then spoke
+        // the rest should keep both.
+        _question.text = typed.isEmpty ? heard : '$typed $heard';
+        _question.selection = TextSelection.collapsed(offset: _question.text.length);
+
+        // Said only when the model heard a different language from the one asked for, which
+        // is the reader's clearest clue that it misheard the whole thing.
+        final reported = (transcript.language ?? '').toLowerCase();
+        final wanted = strings.locale.languageCode == 'ar' ? 'ar' : 'en';
+        _transcribed = true;
+        _heardAs = reported.isNotEmpty && !reported.startsWith(wanted) ? transcript.language : null;
+      });
+    } on ApiException catch (failure) {
+      if (!mounted) return;
+      messenger.showSnackBar(
+        SnackBar(content: Text(failure.fieldError('recording') ?? failure.message)),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      messenger.showSnackBar(SnackBar(content: Text(strings('assistant.speakFailed'))));
+    } finally {
+      // Deleted whatever happened. The recording was never ours to keep: §33 asks for minimal
+      // retention, and none is the minimum.
+      await _discard(recording.path);
+      if (mounted) setState(() => _transcribing = false);
+    }
+  }
+
+  /// Throw the recording away: nothing is uploaded and the file does not survive.
+  Future<void> _cancelListening() async {
+    _clock?.cancel();
+    _clock = null;
+
+    setState(() {
+      _listening = false;
+      _level = 0;
+      _recordedSeconds = 0;
+    });
+
+    await _voiceIn.cancel();
+  }
+
+  Future<void> _discard(String path) async {
+    try {
+      final file = File(path);
+      if (file.existsSync()) await file.delete();
+    } on FileSystemException {
+      // Nothing to report: the reader's question has already been answered or refused.
+    }
+  }
+
+  /// Read one answer aloud, on this handset. Pressing it again stops.
+  Future<void> _readAloud(ChatMessage message) async {
+    if (_reading == message.id) {
+      await _voiceOut.hush();
+      if (mounted) setState(() => _reading = null);
+      return;
+    }
+
+    final words = spokenText(message.blocks);
+    if (words.isEmpty) return;
+
+    final language = Strings.of(context).locale.languageCode;
+
+    setState(() => _reading = message.id);
+    await _voiceOut.say(words, language);
   }
 
   Future<void> _load() async {
@@ -238,6 +464,9 @@ class _ConversationScreenState extends State<ConversationScreen> {
     setState(() {
       _sending = true;
       _failed = null;
+      // The transcript has been read and asked, so the caution has done its job.
+      _transcribed = false;
+      _heardAs = null;
       _question.clear();
       _messages = [
         ..._messages,
@@ -564,7 +793,21 @@ class _ConversationScreenState extends State<ConversationScreen> {
                             ),
                           ),
                         for (final message in _messages)
-                          _Turn(message: message, auth: widget.auth, filters: widget.filters),
+                          _Turn(
+                            message: message,
+                            auth: widget.auth,
+                            filters: widget.filters,
+                            // Offered on an answer with words in it, on a handset that has a
+                            // voice for this language. An answer that is only a table has
+                            // nothing worth hearing, so the control is absent there.
+                            onRead:
+                                !message.isUser &&
+                                    _canSpeakAloud &&
+                                    spokenText(message.blocks).isNotEmpty
+                                ? () => _readAloud(message)
+                                : null,
+                            reading: _reading == message.id,
+                          ),
                       ],
                     ),
             ),
@@ -580,6 +823,39 @@ class _ConversationScreenState extends State<ConversationScreen> {
 
             AttachmentBar(files: _files, carried: _carried, onToggle: _carry, onManage: _manage),
 
+            // While the microphone is live the screen says so, in words, with a clock and a
+            // dot that moves with the reader's own voice.
+            if (_listening)
+              RecordingBar(
+                seconds: _recordedSeconds,
+                level: _level,
+                onStop: _stopListening,
+                onCancel: _cancelListening,
+              )
+            else if (_transcribing)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                child: Row(
+                  children: [
+                    const SizedBox(
+                      width: 14,
+                      height: 14,
+                      child: CircularProgressIndicator.adaptive(strokeWidth: 2),
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      strings('assistant.transcribing'),
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted),
+                    ),
+                  ],
+                ),
+              )
+            // Said after a transcript arrives, because the words in the box were not typed by
+            // the reader and a mis-heard customer name would otherwise be asked about with
+            // full confidence.
+            else if (_transcribed)
+              TranscriptNote(heardAs: _heardAs),
+
             Padding(
               padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
               child: Row(
@@ -590,6 +866,11 @@ class _ConversationScreenState extends State<ConversationScreen> {
                   if (_limits.usable)
                     IconButton(
                       tooltip: strings('assistant.attach'),
+                      // Held to a 44pt tap target but no wider: two icons and a button either
+                      // side of the box left the box itself too narrow to read a question in.
+                      visualDensity: VisualDensity.compact,
+                      constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+                      padding: EdgeInsets.zero,
                       onPressed: _sending || _uploading ? null : _attach,
                       icon: _uploading
                           ? const SizedBox(
@@ -598,6 +879,22 @@ class _ConversationScreenState extends State<ConversationScreen> {
                               child: CircularProgressIndicator.adaptive(strokeWidth: 2),
                             )
                           : const Icon(Icons.attach_file_rounded, size: 20),
+                    ),
+                  // Only where the owner's gateway has a model approved to hear confidential
+                  // audio. A microphone that is always there and always refuses is worse than
+                  // none, so the button is absent rather than disabled.
+                  //
+                  // It starts a recording and never ends one. While the microphone is live the
+                  // strip above owns both ways out, because one recording with two stop
+                  // buttons in two places is how a reader ends up pressing neither.
+                  if (_voice.input && !_listening)
+                    IconButton(
+                      tooltip: strings('assistant.speak'),
+                      visualDensity: VisualDensity.compact,
+                      constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+                      padding: EdgeInsets.zero,
+                      onPressed: _canListen ? _listen : null,
+                      icon: const Icon(Icons.mic_rounded, size: 20),
                     ),
                   Expanded(
                     child: TextField(
@@ -620,7 +917,10 @@ class _ConversationScreenState extends State<ConversationScreen> {
                     // which beside a field means infinite width and no layout at all. Here
                     // the label sizes it and only the tap target is held to a minimum, so a
                     // longer word — or a reader at 1.5× text — still gets a whole button.
-                    style: FilledButton.styleFrom(minimumSize: const Size(72, 50)),
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size(64, 50),
+                      padding: const EdgeInsets.symmetric(horizontal: 14),
+                    ),
                     onPressed: _sending ? null : _ask,
                     child: _sending
                         ? const SizedBox(
@@ -648,11 +948,23 @@ class _ConversationScreenState extends State<ConversationScreen> {
 }
 
 class _Turn extends StatelessWidget {
-  const _Turn({required this.message, required this.auth, required this.filters});
+  const _Turn({
+    required this.message,
+    required this.auth,
+    required this.filters,
+    this.onRead,
+    this.reading = false,
+  });
 
   final ChatMessage message;
   final AuthController auth;
   final FiltersController filters;
+
+  /// Read this answer aloud. Null where the handset has no voice for the reader's language,
+  /// or where the answer has nothing sayable in it — a table alone is not read.
+  final VoidCallback? onRead;
+
+  final bool reading;
 
   @override
   Widget build(BuildContext context) {
@@ -750,17 +1062,43 @@ class _Turn extends StatelessWidget {
             ),
           ],
 
-          if (message.toolCalls > 0 || message.model != null) ...[
-            const SizedBox(height: 8),
-            Text(
-              [
-                if (message.toolCalls > 0)
-                  strings.plural('assistant.lookups', message.toolCalls, {
-                    'n': '${message.toolCalls}',
-                  }),
-                if (message.model != null) message.model!,
-              ].join('   '),
-              style: theme.textTheme.bodySmall?.copyWith(color: colors.subtle, fontSize: 11.5),
+          if (message.toolCalls > 0 || message.model != null || onRead != null) ...[
+            const SizedBox(height: 4),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    [
+                      if (message.toolCalls > 0)
+                        strings.plural('assistant.lookups', message.toolCalls, {
+                          'n': '${message.toolCalls}',
+                        }),
+                      if (message.model != null) message.model!,
+                    ].join('   '),
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: colors.subtle,
+                      fontSize: 11.5,
+                    ),
+                  ),
+                ),
+
+                // Read aloud, on this handset: no model, no network, no approval. The prose
+                // and the figures are read; the table is not, because twelve rows of numbers
+                // with no column names, spoken, is worse than silence.
+                if (onRead != null)
+                  IconButton(
+                    visualDensity: VisualDensity.compact,
+                    tooltip: reading
+                        ? strings('assistant.readAloudStop')
+                        : strings('assistant.readAloud'),
+                    onPressed: onRead,
+                    icon: Icon(
+                      reading ? Icons.stop_circle_outlined : Icons.volume_up_rounded,
+                      size: 18,
+                      color: reading ? Tone.brand : colors.subtle,
+                    ),
+                  ),
+              ],
             ),
           ],
         ],

@@ -60,6 +60,33 @@ final class HardeningTest extends TestCase
     }
 
     #[Test]
+    public function only_the_microphone_is_permitted_and_only_to_this_origin(): void
+    {
+        /*
+         * The assistant records spoken questions, so the microphone had to be permitted. The
+         * value is pinned here because widening it is a security change and should not be
+         * possible to make by accident.
+         *
+         * `(self)` and not `*`: a page embedded in this one could otherwise record through us,
+         * and the entire reason recordings go to Premier's own gateway is that the audio must
+         * reach only a model the owner approved. Everything else stays forbidden outright.
+         */
+        $this->withoutVite();
+
+        $policy = $this->get('/')->headers->get('Permissions-Policy');
+
+        self::assertNotNull($policy);
+        self::assertStringContainsString('microphone=(self)', $policy);
+        self::assertStringContainsString('camera=()', $policy);
+        self::assertStringContainsString('geolocation=()', $policy);
+        self::assertStringContainsString('payment=()', $policy);
+        self::assertStringContainsString('usb=()', $policy);
+        // Not a wildcard, and not granted to any other origin.
+        self::assertStringNotContainsString('microphone=*', $policy);
+        self::assertStringNotContainsString('microphone=(self "', $policy);
+    }
+
+    #[Test]
     public function api_responses_carry_the_headers_too(): void
     {
         $response = $this->getJson('/api/v1/companies');

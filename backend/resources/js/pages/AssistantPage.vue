@@ -16,7 +16,7 @@
  * **Warnings are part of the answer.** A figure the system did not measure, or a reference the
  * model invented, arrives as a note block in the same list. They are not styled away.
  */
-import { computed, nextTick, onMounted, ref, watch } from 'vue';
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
 import PageBody from '../components/PageBody.vue';
 import AlertBanner from '../components/AlertBanner.vue';
 import StateBlock from '../components/StateBlock.vue';
@@ -25,6 +25,7 @@ import UiButton from '../components/UiButton.vue';
 import UiIcon from '../components/UiIcon.vue';
 import { ai, conversations as api } from '../api/endpoints.js';
 import { saveResponse } from '../lib/download.js';
+import { canRecord, canSpeak, elapsed, record, recordingName, speak, spokenText, stopSpeaking } from '../lib/voice.js';
 import { useUiStore } from '../stores/ui.js';
 import { useI18n } from '../i18n/index.js';
 
@@ -59,6 +60,36 @@ const uploading = ref(false);
 const dragging = ref(false);
 const picker = ref(null);
 const limits = ref(null);
+
+/*
+ * Voice — الصوت.
+ *
+ * Two halves that are not symmetrical, and the asymmetry is the point.
+ *
+ * **A spoken question goes to the server.** The browser's own `SpeechRecognition` would have
+ * been three lines, and in Chrome it ships the audio to Google: a customer's name and a figure
+ * sent to a provider the owner never approved, past the outbound policy, invisibly. So the
+ * recording goes to Premier's own gateway, to a model approved for confidential material, and
+ * is kept nowhere.
+ *
+ * **The transcript lands in the composer.** It is not asked. A recogniser that hears one
+ * customer's name as another would otherwise produce a confident answer about the wrong
+ * company with no moment at which the reader could notice, and the figures on this screen are
+ * trusted precisely because every one of them can be traced.
+ *
+ * **An answer is read aloud here, on the device.** `speechSynthesis` reads text already on the
+ * screen, so nothing leaves and nothing needs approving.
+ */
+const listening = ref(false);
+const transcribing = ref(false);
+const level = ref(0);
+const spokenSeconds = ref(0);
+// Set after any transcript, because the caution — read it before you ask — applies to every
+// one of them, not only to the ones where the model also heard the wrong language.
+const transcribed = ref(false);
+const heardAs = ref(null);
+const speaking = ref(null);
+const recorder = ref(null);
 
 const ready = computed(() => status.value?.ready === true);
 const blockers = computed(() => status.value?.blockers ?? []);
@@ -100,6 +131,175 @@ function toggleCarried(file) {
     }
 
     carried.value = [...carried.value, file.id];
+}
+
+/*
+ * Whether the microphone is offered at all.
+ *
+ * Three separate facts, and the screen must not conflate them: the browser can record (a
+ * secure origin with `MediaRecorder`), the owner's gateway has a transcription model approved
+ * for confidential audio, and nothing is in flight. A button that is always there and always
+ * refuses is worse than no button.
+ */
+const canListen = computed(() => ready.value
+    && limits.value?.voice?.input === true
+    && canRecord()
+    && !sending.value
+    && !transcribing.value);
+
+/** Why the microphone is not there, when it is not. Said once, under the composer. */
+const voiceBlocker = computed(() => {
+    if (!ready.value || limits.value === null) return null;
+    if (!canRecord()) return t('assistant.speakNoMicrophone');
+    if (limits.value?.voice?.input !== true) return t('assistant.speakUnavailable');
+
+    return null;
+});
+
+const canReadAloud = computed(() => canSpeak() && limits.value?.voice?.output !== false);
+
+const recordingClock = computed(() => elapsed(spokenSeconds.value));
+
+/*
+ * The language the model reported, made presentable.
+ *
+ * Whisper answers `verbose_json` with a full name in English — "arabic", "english" — and
+ * "Heard as arabic" mid-sentence reads as a typo. The first letter is raised and the whole
+ * run is isolated, because it is a foreign token inside a sentence that may run the other
+ * way. Nothing about the value itself is changed: this is a display, not a claim.
+ */
+const heardLanguage = computed(() => {
+    const said = String(heardAs.value ?? '');
+
+    return said ? `\u2068${said.charAt(0).toUpperCase()}${said.slice(1)}\u2069` : '';
+});
+
+/** Start recording, having asked for the microphone. */
+async function listen() {
+    if (!canListen.value) return;
+
+    transcribed.value = false;
+    heardAs.value = null;
+    spokenSeconds.value = 0;
+    level.value = 0;
+
+    try {
+        recorder.value = await record({
+            maxSeconds: limits.value?.voice?.max_seconds ?? 120,
+            onLevel: (value) => { level.value = value; },
+            onTick: (seconds) => {
+                spokenSeconds.value = seconds;
+                // The recorder stops itself at the ceiling; this is the screen catching up.
+                if (seconds >= (limits.value?.voice?.max_seconds ?? 120)) stopListening();
+            },
+        });
+        listening.value = true;
+    } catch (error) {
+        recorder.value = null;
+        ui.toast(
+            error?.name === 'NotAllowedError' || error?.name === 'SecurityError'
+                ? t('assistant.speakDenied')
+                : t('assistant.speakNoMicrophone'),
+            'warning',
+        );
+    }
+}
+
+/** Stop, upload, and put the words in the composer for the reader to check. */
+async function stopListening() {
+    const handle = recorder.value;
+    if (!handle) return;
+
+    recorder.value = null;
+    listening.value = false;
+    level.value = 0;
+
+    let recording;
+
+    try {
+        recording = await handle.stop();
+    } catch {
+        ui.toast(t('assistant.speakFailed'), 'warning');
+        return;
+    }
+
+    if (!recording?.blob?.size) {
+        ui.toast(t('assistant.speakFailed'), 'warning');
+        return;
+    }
+
+    transcribing.value = true;
+
+    try {
+        const body = await api.transcribe(recording.blob, recordingName(recording.extension), {
+            language: locale.value,
+            seconds: recording.seconds,
+        });
+
+        const heard = String(body.data?.text ?? '').trim();
+
+        if (!heard) {
+            ui.toast(t('assistant.speakFailed'), 'warning');
+            return;
+        }
+
+        // Appended rather than replacing: a reader who typed half a question and then spoke
+        // the rest should keep both.
+        question.value = question.value.trim() ? `${question.value.trim()} ${heard}` : heard;
+
+        // Said only when the model heard a different language from the one asked for, because
+        // that is the reader's clue that it misheard the whole thing.
+        const reported = String(body.data?.language ?? '').toLowerCase();
+        const wanted = locale.value === 'ar' ? 'ar' : 'en';
+
+        transcribed.value = true;
+        heardAs.value = reported && !reported.startsWith(wanted) ? body.data.language : null;
+    } catch (error) {
+        ui.toast(
+            error?.body?.errors?.recording?.[0] ?? error?.body?.message ?? t('assistant.speakFailed'),
+            'warning',
+        );
+    } finally {
+        transcribing.value = false;
+    }
+}
+
+/** Throw the recording away. Nothing is uploaded and nothing reaches the composer. */
+async function cancelListening() {
+    const handle = recorder.value;
+    recorder.value = null;
+    listening.value = false;
+    level.value = 0;
+    spokenSeconds.value = 0;
+    await handle?.cancel();
+}
+
+/**
+ * Is there anything to read aloud on this turn?
+ *
+ * An answer, on a browser with a voice, that has prose or figures in it. An answer that is
+ * only a table has nothing worth hearing — the rows are on the screen the reader is looking
+ * at — so the control is absent rather than present and silent.
+ */
+function sayable(message) {
+    return canReadAloud.value && message.role !== 'user' && spokenText(message.blocks).length > 0;
+}
+
+/** Read one answer aloud, on this device. Pressing it again stops. */
+function readAloud(message) {
+    if (speaking.value === message.id) {
+        stopSpeaking();
+        speaking.value = null;
+        return;
+    }
+
+    const words = spokenText(message.blocks);
+
+    if (!words) return;
+
+    speaking.value = speak(words, locale.value) ? message.id : null;
+
+    if (speaking.value === null) ui.toast(t('assistant.speakUnavailable'), 'warning');
 }
 
 function choose() {
@@ -232,6 +432,11 @@ async function loadList() {
 
 async function open(id) {
     if (!id) return;
+    // Whatever was being read aloud belonged to the conversation being left.
+    stopSpeaking();
+    speaking.value = null;
+    transcribed.value = false;
+    heardAs.value = null;
     loading.value = true;
     failed.value = false;
 
@@ -259,6 +464,10 @@ function startNew() {
     question.value = '';
     files.value = [];
     carried.value = [];
+    transcribed.value = false;
+    heardAs.value = null;
+    stopSpeaking();
+    speaking.value = null;
 }
 
 async function ask() {
@@ -274,6 +483,9 @@ async function ask() {
         { id: 'pending', role: 'user', state: 'answered', content: asked, blocks: [], sources: [] },
     ];
     question.value = '';
+    // The transcript has been read and asked, so the caution has done its job.
+    transcribed.value = false;
+    heardAs.value = null;
     await scroll();
 
     try {
@@ -345,7 +557,11 @@ function internal(href) {
 
 async function loadLimits() {
     try {
-        limits.value = (await ai.capabilities()).data?.attachments ?? null;
+        // The whole capabilities payload now: attachments and voice are reported together and
+        // both drive what the composer offers.
+        const body = (await ai.capabilities()).data ?? null;
+
+        limits.value = body ? { ...(body.attachments ?? {}), voice: body.voice ?? null } : null;
     } catch {
         limits.value = null;
     }
@@ -354,6 +570,17 @@ async function loadLimits() {
 onMounted(async () => {
     await Promise.all([loadStatus(), loadList(), loadLimits()]);
     loading.value = false;
+});
+
+/*
+ * Leave nothing running. A voice still reading an answer the reader has navigated away from,
+ * or a microphone still live on a page nobody is looking at, are both defects — and the second
+ * one leaves the browser's own recording indicator lit, which tells the reader they are being
+ * listened to when they are not.
+ */
+onUnmounted(() => {
+    stopSpeaking();
+    recorder.value?.cancel();
 });
 
 watch(locale, loadStatus);
@@ -467,7 +694,14 @@ watch(locale, loadStatus);
                         </span>
                     </p>
 
-                            <div v-else class="turn__answer">
+                            <!--
+                                A condition of its own, not `v-else`. As the else of the
+                                attachments block above, this rendered for every question
+                                that carried no file — invisibly, until the footer gained a
+                                control and a speaker button appeared under a reader's own
+                                words.
+                            -->
+                            <div v-if="message.role !== 'user'" class="turn__answer">
                                 <!--
                                     Drawn by type, never interpreted. A block the client does not
                                     recognise is skipped rather than guessed at.
@@ -566,7 +800,7 @@ watch(locale, loadStatus);
                                     </li>
                                 </ul>
 
-                                <p v-if="message.model || message.tool_calls" class="turn__foot">
+                                <p v-if="message.model || message.tool_calls || sayable(message)" class="turn__foot">
                                     <StatusChip
                                         v-if="message.state === 'refused'"
                                         tone="warning"
@@ -576,6 +810,27 @@ watch(locale, loadStatus);
                                         {{ tn('assistant.lookups', message.tool_calls, { n: message.tool_calls }) }}
                                     </span>
                                     <span v-if="message.model">{{ message.model }}</span>
+
+                                    <!--
+                                        Read aloud, on this device. No model, no network, no
+                                        approval: `speechSynthesis` reads text already on the
+                                        screen. The prose and the figures are read; the table
+                                        is not, because twelve rows of numbers with no column
+                                        names, spoken, is worse than silence.
+                                    -->
+                                    <button
+                                        v-if="sayable(message)"
+                                        type="button"
+                                        class="turn__speak"
+                                        :class="{ 'turn__speak--on': speaking === message.id }"
+                                        :title="speaking === message.id ? t('assistant.readAloudStop') : t('assistant.readAloud')"
+                                        @click="readAloud(message)"
+                                    >
+                                        <UiIcon :name="speaking === message.id ? 'close' : 'speaker'" :size="13" />
+                                        <span class="sr-only">
+                                            {{ speaking === message.id ? t('assistant.readAloudStop') : t('assistant.readAloud') }}
+                                        </span>
+                                    </button>
                                 </p>
                             </div>
                         </article>
@@ -701,6 +956,23 @@ watch(locale, loadStatus);
                         <span class="sr-only">{{ t('assistant.attach') }}</span>
                     </UiButton>
 
+                    <!--
+                        The microphone. Offered only when the browser can record *and* the
+                        owner's gateway has a model approved to hear confidential audio: a
+                        button that is always there and always refuses is worse than none.
+                    -->
+                    <UiButton
+                        v-if="canListen"
+                        variant="ghost"
+                        type="button"
+                        :loading="transcribing"
+                        :title="t('assistant.speakHint')"
+                        @click="listen"
+                    >
+                        <UiIcon name="microphone" :size="16" />
+                        <span class="sr-only">{{ t('assistant.speak') }}</span>
+                    </UiButton>
+
                     <UiButton
                         type="submit"
                         :loading="sending"
@@ -710,7 +982,51 @@ watch(locale, loadStatus);
                     </UiButton>
                 </form>
 
+                <!--
+                    While the microphone is live the screen says so, in words, with a clock and
+                    a meter that moves. §33 asks for a recording indicator; one that does not
+                    move is indistinguishable from a recording that is not happening, and a
+                    reader has to be able to tell at a glance that they are being listened to.
+                -->
+                <div v-if="listening" class="listening" role="status" aria-live="polite">
+                    <span class="listening__dot" aria-hidden="true"></span>
+                    <span class="listening__label">{{ t('assistant.recording') }}</span>
+                    <span class="listening__clock" dir="ltr">{{ recordingClock }}</span>
+                    <span class="listening__meter" aria-hidden="true">
+                        <span class="listening__fill" :style="{ transform: `scaleX(${Math.max(0.04, level)})` }"></span>
+                    </span>
+                    <UiButton variant="ghost" size="sm" type="button" @click="cancelListening">
+                        {{ t('assistant.recordingCancel') }}
+                    </UiButton>
+                    <!--
+                        Stopping lives here, in the strip, rather than back on the microphone
+                        in the composer. One recording, one place to end it: a reader looking
+                        at a red bar that says they are being listened to should not have to
+                        find the control somewhere else.
+                    -->
+                    <UiButton size="sm" type="button" @click="stopListening">
+                        {{ t('assistant.recordingStop') }}
+                    </UiButton>
+                </div>
+
+                <p v-else-if="transcribing" class="listening" role="status" aria-live="polite">
+                    {{ t('assistant.transcribing') }}
+                </p>
+
+                <!--
+                    Said after a transcript arrives, because the words in the box were not
+                    typed by the reader and a mis-heard customer name would otherwise be asked
+                    about with full confidence.
+                -->
+                <p v-else-if="transcribed" class="listening" :class="{ 'listening--heard': heardAs !== null }">
+                    <template v-if="heardAs !== null">
+                        {{ t('assistant.transcribedOther', { language: heardLanguage }) }}
+                    </template>
+                    {{ t('assistant.transcribed') }}
+                </p>
+
                 <p class="caution">{{ t('assistant.caution') }}</p>
+                <p v-if="voiceBlocker" class="caution">{{ voiceBlocker }}</p>
 
                 <div v-if="current" class="chat__actions">
                     <UiButton variant="ghost" size="sm" @click="remove(current.id)">
@@ -1261,6 +1577,118 @@ watch(locale, loadStatus);
     margin: 0;
     color: var(--text-muted);
     font-size: 0.75rem;
+}
+
+/*
+ * The recording indicator.
+ *
+ * Tinted with `--danger` rather than the brand colour, because every recorder the reader has
+ * ever used is red while it is listening, and this is the one place in the interface where
+ * borrowing a convention is better than being consistent with the rest of it.
+ */
+.listening {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    margin: 0;
+    padding: 0.4375rem 0.75rem;
+    border: 1px solid var(--danger);
+    border-radius: 0.625rem;
+    background: var(--danger-tint);
+    color: var(--danger-text);
+    font-size: 0.8125rem;
+}
+
+.listening--heard {
+    border-color: var(--warning);
+    background: var(--warning-tint);
+    color: var(--warning-text);
+}
+
+.listening__dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: var(--danger);
+    animation: listening-pulse 1.1s ease-in-out infinite;
+}
+
+.listening__label {
+    font-weight: 600;
+}
+
+.listening__clock {
+    font-variant-numeric: tabular-nums;
+}
+
+/*
+ * The meter. Scaled rather than resized so it is a compositor transform, not a layout pass:
+ * this runs on every animation frame while the microphone is live.
+ */
+.listening__meter {
+    flex: 1;
+    min-width: 2.5rem;
+    height: 0.25rem;
+    border-radius: 0.125rem;
+    background: color-mix(in srgb, var(--danger) 22%, transparent);
+    overflow: hidden;
+}
+
+/*
+ * `transform-origin` has no logical keyword — `inline-start` is not a value, and a browser
+ * that is handed one falls back to the centre, which grows the meter outward from its middle
+ * in both directions. So the origin is written for each direction instead, and the Arabic
+ * meter fills from the right as the reader expects.
+ */
+.listening__fill {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 0.125rem;
+    background: var(--danger);
+    transform-origin: left center;
+    transition: transform 90ms linear;
+}
+
+[dir='rtl'] .listening__fill {
+    transform-origin: right center;
+}
+
+@keyframes listening-pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.25; }
+}
+
+/*
+ * A pulsing dot and a sliding meter are exactly what `prefers-reduced-motion` is for. The
+ * indicator still has to say it is recording, so the dot stays and stops moving.
+ */
+@media (prefers-reduced-motion: reduce) {
+    .listening__dot { animation: none; }
+    .listening__fill { transition: none; }
+}
+
+/* Read aloud, in the answer's own footer, quiet until it is doing something. */
+.turn__speak {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.1875rem;
+    border: 0;
+    border-radius: 0.3125rem;
+    background: none;
+    color: var(--text-subtle);
+    cursor: pointer;
+}
+
+.turn__speak:hover {
+    color: var(--text);
+    background: var(--surface-sunken, var(--brand-50));
+}
+
+.turn__speak--on {
+    color: var(--brand-600);
+    background: var(--brand-50);
 }
 
 .chat__actions {

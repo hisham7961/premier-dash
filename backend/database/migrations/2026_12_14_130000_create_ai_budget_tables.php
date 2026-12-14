@@ -88,7 +88,8 @@ return new class extends Migration
             // The gateway's own id for the call, so a figure here can be traced to its logs.
             $table->string('call_id', 120)->nullable();
 
-            // What the request was for: chat | report | insight | classify | summarise | probe.
+            // What the request was for: chat | report | insight | classify | summarise |
+            // probe | voice.
             $table->string('purpose', 32)->nullable();
 
             $table->timestamp('reserved_at');

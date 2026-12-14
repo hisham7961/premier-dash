@@ -64,6 +64,15 @@ const PATHS = {
     // Attach: a paperclip. The one place in this interface where an icon is faster to read
     // than a word, because every mail client in the world has taught it.
     attach: ['M19 11.2l-7.6 7.6a4.6 4.6 0 0 1-6.5-6.5l8-8a3.1 3.1 0 0 1 4.4 4.4l-8 8a1.6 1.6 0 0 1-2.2-2.2l7.3-7.3'],
+    /*
+     * Voice. A microphone, a square stop, and a speaker — three shapes every recorder and
+     * every media player has taught, which is the only reason an icon beats a word here.
+     * `speaker` is drawn without waves so it reads at 13px, where two arcs become a smudge.
+     */
+    microphone: ['M12 3.6a2.6 2.6 0 0 1 2.6 2.6v5.2a2.6 2.6 0 0 1-5.2 0V6.2A2.6 2.6 0 0 1 12 3.6z', 'M6.4 11.2a5.6 5.6 0 0 0 11.2 0', 'M12 16.8V20.4', 'M9 20.4h6'],
+    stop: ['M7.5 7.5h9v9h-9z'],
+    speaker: ['M4.5 9.5h3l4-3.2v11.4l-4-3.2h-3z', 'M15.2 9.4a3.6 3.6 0 0 1 0 5.2', 'M17.8 7a7.2 7.2 0 0 1 0 10'],
+    close: ['M6.5 6.5l11 11', 'M17.5 6.5l-11 11'],
     audit: ['M9 3.6h6v3H9z', 'M7 5.1H6a2 2 0 0 0-2 2V19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.1a2 2 0 0 0-2-2h-1', 'M9 12h6', 'M9 16h4'],
 
     percent: ['M5.5 18.5L18.5 5.5', 'M7.8 10.1a2.3 2.3 0 1 0 0-4.6 2.3 2.3 0 0 0 0 4.6z', 'M16.2 18.5a2.3 2.3 0 1 0 0-4.6 2.3 2.3 0 0 0 0 4.6z'],

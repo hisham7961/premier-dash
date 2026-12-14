@@ -12,6 +12,7 @@ use App\Domain\Ai\Control\AiStatus;
 use App\Domain\Ai\Gateway\AiGateway;
 use App\Domain\Ai\Tools\ToolContext;
 use App\Domain\Ai\Tools\ToolRegistry;
+use App\Domain\Ai\Voice\Recordings;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
@@ -82,7 +83,7 @@ class AiController extends Controller
      * The same list the model is given, filtered by the same permissions, so what a screen
      * promises and what the model can actually do cannot drift apart.
      */
-    public function capabilities(Request $request, ToolRegistry $registry): JsonResponse
+    public function capabilities(Request $request, ToolRegistry $registry, Recordings $recordings): JsonResponse
     {
         /** @var User $user */
         $user = $request->user();
@@ -118,6 +119,29 @@ class AiController extends Controller
                     'max_per_question' => Limits::perQuestion(),
                     // Said plainly, because it is the one capability readers assume is there.
                     'text_recognition' => false,
+                ],
+                /*
+                | Voice, with the two halves reported separately because they are not the same
+                | kind of thing.
+                |
+                | `input` is false until the owner has approved a model that may hear
+                | confidential audio: a recording cannot be minimised, so it is classified
+                | confidential outright and the router refuses it where nothing is approved
+                | for that. The clients hide the microphone rather than offer a button that
+                | always refuses.
+                |
+                | `output` is always true, and needs no model at all: reading text already on
+                | the reader's screen aloud happens on the device, and nothing leaves it.
+                */
+                'voice' => [
+                    'input' => $recordings->available(),
+                    'output' => true,
+                    'max_bytes' => Recordings::maxBytes(),
+                    'max_seconds' => Recordings::maxSeconds(),
+                    'accepted_extensions' => Recordings::ACCEPTED,
+                    // What the transcript is for. The clients put it in the composer; nothing
+                    // here asks the question on the reader's behalf.
+                    'confirm_before_asking' => true,
                 ],
             ],
             'meta' => ['ready' => AiGateway::enabled() && AiGateway::probePassed()],

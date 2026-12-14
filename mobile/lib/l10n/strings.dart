@@ -1117,6 +1117,22 @@ const Map<String, String> _en = {
   'assistant.failed': 'The question could not be sent. Try again.',
 
   // Files on a conversation.
+  // Voice. A recording goes to the owner's own gateway; reading aloud happens on the handset.
+  'assistant.speak': 'Ask by voice',
+  'assistant.speakHint':
+      'Record a spoken question. The recording goes to your own gateway and is not kept.',
+  'assistant.speakUnavailable':
+      'Spoken questions need a transcription model your gateway can reach.',
+  'assistant.speakDenied': 'The microphone was not allowed. Permit it for Premier and try again.',
+  'assistant.speakFailed': 'That recording could not be transcribed.',
+  'assistant.recording': 'Recording',
+  'assistant.recordingStop': 'Stop and transcribe',
+  'assistant.recordingCancel': 'Discard',
+  'assistant.transcribing': 'Transcribing…',
+  'assistant.transcribed': 'Read it before you ask — a recording can be misheard.',
+  'assistant.transcribedOther': 'Heard as {language}, which is not the language you chose.',
+  'assistant.readAloud': 'Read aloud',
+  'assistant.readAloudStop': 'Stop reading',
   'assistant.attach': 'Attach a file',
   'assistant.attachFailed': 'That file could not be attached.',
   'assistant.attaching': 'Sending the file…',
@@ -2306,6 +2322,20 @@ const Map<String, String> _ar = {
   'assistant.failed': 'تعذّر إرسال السؤال. حاول مرة أخرى.',
 
   // ملفات المحادثة.
+  // الصوت. التسجيل يذهب إلى بوابة المالك نفسها، والقراءة بصوت مسموع تجري على الجهاز.
+  'assistant.speak': 'اسأل بصوتك',
+  'assistant.speakHint': 'سجّل سؤالاً منطوقاً. يذهب التسجيل إلى بوابتك أنت ولا يُحفَظ.',
+  'assistant.speakUnavailable': 'يحتاج السؤال المنطوق إلى نموذج تفريغ صوتي تصل إليه بوابتك.',
+  'assistant.speakDenied': 'لم يُسمح باستخدام الميكروفون. اسمح به لبريمير ثم حاول مجدداً.',
+  'assistant.speakFailed': 'تعذّر تفريغ هذا التسجيل.',
+  'assistant.recording': 'يجري التسجيل',
+  'assistant.recordingStop': 'أوقف وفرِّغ',
+  'assistant.recordingCancel': 'تجاهل',
+  'assistant.transcribing': 'يجري التفريغ…',
+  'assistant.transcribed': 'اقرأه قبل أن تسأل — فقد يُسمع التسجيل على غير وجهه.',
+  'assistant.transcribedOther': 'سُمع بوصفه {language}، وهي غير اللغة التي اخترتها.',
+  'assistant.readAloud': 'اقرأ بصوت مسموع',
+  'assistant.readAloudStop': 'أوقف القراءة',
   'assistant.attach': 'أرفق ملفاً',
   'assistant.attachFailed': 'تعذّر إرفاق هذا الملف.',
   'assistant.attaching': 'يُرسَل الملف…',

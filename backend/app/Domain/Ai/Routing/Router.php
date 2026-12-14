@@ -36,8 +36,8 @@ use App\Models\AiRoutingProfile;
 final class Router
 {
     /**
-     * @param  list<string>  $needs  Capabilities the request requires: supports_tools,
-     *                               supports_vision, supports_json.
+     * @param  list<string>  $needs  Capabilities the request requires, from
+     *                               AiModel::CAPABILITIES.
      *
      * @throws AiGatewayException
      */

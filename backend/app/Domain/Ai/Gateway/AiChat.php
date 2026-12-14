@@ -33,6 +33,8 @@ use Illuminate\Http\Client\Response;
  */
 final class AiChat implements ChatClient
 {
+    use SpeaksToGateway;
+
     public function __construct(private readonly Factory $http) {}
 
     /**
@@ -47,35 +49,12 @@ final class AiChat implements ChatClient
      */
     public function complete(string $model, array $messages, array $options = []): AiAnswer
     {
-        if (! AiGateway::configured()) {
-            throw new AiGatewayException(AiFailure::NOT_CONFIGURED, 'No AI gateway is configured.');
-        }
-
-        if (! AiGateway::enabled()) {
-            throw new AiGatewayException(AiFailure::DISABLED, 'The AI integration is switched off.');
-        }
-
-        $url = AiGateway::url('/v1/chat/completions');
-        $allowed = AiGateway::mayCall($url);
-
-        if (! $allowed['ok']) {
-            throw new AiGatewayException(
-                AiFailure::DESTINATION_REFUSED,
-                'Refused to call the AI gateway: '.$allowed['why'].'.',
-            );
-        }
-
+        $url = $this->destination('/v1/chat/completions');
         $timeouts = AiGateway::timeouts();
 
         try {
             $response = $this->http
-                ->withHeaders([
-                    'Authorization' => 'Bearer '.AiGateway::key(),
-                    'Content-Type' => 'application/json',
-                    'Accept' => 'application/json',
-                    // Generic: never the owner, their company or their email.
-                    'User-Agent' => 'PremierDashboard/1.0 (+ai-gateway)',
-                ])
+                ->withHeaders([...$this->headers(), 'Content-Type' => 'application/json'])
                 ->timeout($timeouts['read'])
                 ->connectTimeout($timeouts['connect'])
                 // A redirect could leave the destination mayCall() just approved.
@@ -101,89 +80,6 @@ final class AiChat implements ChatClient
         }
 
         return $this->read($response);
-    }
-
-    /**
-     * Turn a failed response into the failure it actually was.
-     *
-     * The status is a hint. LiteLLM wraps every exception into one envelope —
-     * `{"error": {"message": …, "type": …, "code": …}}` — and sets the HTTP status from the
-     * code, which collapses distinctions that matter:
-     *
-     * - **400** is both a malformed request and a context overflow. Only the message prefix
-     *   `litellm.ContextWindowExceededError:` tells them apart, and reading the status alone
-     *   reports "invalid request" for a question whose only fault was being long.
-     * - **429** is rate limiting, a spent budget, *and* a router with no healthy deployment
-     *   left — LiteLLM forces that last one to 429 explicitly. An outage read as a rate limit
-     *   tells the owner to wait for something that is not coming back on its own.
-     */
-    private function classify(Response $response): AiGatewayException
-    {
-        $status = $response->status();
-        $body = $response->json();
-        $message = is_array($body)
-            ? (string) (data_get($body, 'error.message') ?? data_get($body, 'message') ?? '')
-            : '';
-        $lower = mb_strtolower($message);
-        $retryAfter = $this->retryAfter($response);
-
-        $failure = match (true) {
-            // ① Context overflow hides behind 400. The prefix is the only thing that tells it
-            //    from a request this application built wrong.
-            $status === 400 && str_contains($message, 'litellm.ContextWindowExceededError:') => AiFailure::CONTEXT_WINDOW,
-            $status === 400 && str_contains($message, 'litellm.ContentPolicyViolationError:') => AiFailure::CONTENT_FILTERED,
-            $status === 400 => AiFailure::BAD_REQUEST,
-
-            $status === 401 => AiFailure::UNAUTHORIZED,
-            $status === 403 => AiFailure::FORBIDDEN,
-            $status === 404 => AiFailure::MODEL_NOT_FOUND,
-            $status === 408 => AiFailure::TIMEOUT,
-            $status === 422 => AiFailure::BAD_REQUEST,
-
-            // ② Three different things arrive as 429. Read the body, in this order: an outage
-            //    first, because calling it a rate limit is the error that costs the owner most.
-            $status === 429 && (
-                str_contains($message, 'No healthy deployment available')
-                || str_contains($message, 'No deployments available')
-            ) => AiFailure::PROVIDER_FAILURE,
-            $status === 429 && str_contains($lower, 'budget') => AiFailure::BUDGET_EXCEEDED,
-            $status === 429 => AiFailure::RATE_LIMITED,
-
-            $status === 503 => AiFailure::PROVIDER_FAILURE,
-            $status >= 500 => AiFailure::GATEWAY_ERROR,
-            default => AiFailure::GATEWAY_ERROR,
-        };
-
-        return new AiGatewayException(
-            $failure,
-            'The AI gateway returned '.$status.': '.Redactor::string($this->withoutKey($message !== '' ? $message : 'no message')),
-            $status,
-            $retryAfter,
-        );
-    }
-
-    /**
-     * Strikes Premier's own gateway key out of a message, by value.
-     *
-     * Always wrapped in `Redactor::string()` at the call site — the two do different jobs.
-     * `Redactor` catches credentials by *shape*, which is what catches other people's secrets
-     * in a body this application did not write. This catches *ours*, whatever shape it takes,
-     * because a gateway quotes the key it rejected back in its own error body and this class
-     * is the one place that knows the exact value.
-     */
-    private function withoutKey(string $message): string
-    {
-        $key = AiGateway::key();
-
-        return $key === '' ? $message : str_replace($key, '[redacted]', $message);
-    }
-
-    /** `retry-after` is set when the router cools a deployment down, so it is read when present. */
-    private function retryAfter(Response $response): ?int
-    {
-        $header = $response->header('retry-after');
-
-        return is_numeric($header) ? max(0, (int) $header) : null;
     }
 
     /**
@@ -229,13 +125,6 @@ final class AiChat implements ChatClient
             callId: $response->header('x-litellm-call-id') ?: (is_string($body['id'] ?? null) ? $body['id'] : null),
             unexpectedReason: in_array($reason, AiAnswer::REASONS, true) ? null : $reason,
         );
-    }
-
-    private function cost(Response $response): ?string
-    {
-        $header = $response->header('x-litellm-response-cost');
-
-        return is_numeric($header) ? (string) $header : null;
     }
 
     /**

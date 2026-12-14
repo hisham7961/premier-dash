@@ -206,6 +206,22 @@ export const conversations = {
         return api.post('/ai/conversations/attachments', form, { signal });
     },
     detach: (id) => api.delete(`/ai/conversations/attachments/${id}`),
+
+    /*
+     * A spoken question, turned into words.
+     *
+     * Sent to Premier's own gateway rather than to the browser's `SpeechRecognition`, which
+     * in Chrome ships the audio to Google — past the outbound data policy, with a customer's
+     * name in it. What comes back is text for the composer; nothing here asks the question.
+     */
+    transcribe: (blob, filename, { language, seconds, signal } = {}) => {
+        const form = new FormData();
+        form.append('recording', blob, filename);
+        if (language) form.append('language', language);
+        if (seconds) form.append('seconds', String(Math.round(seconds)));
+
+        return api.post('/ai/conversations/voice/transcribe', form, { signal });
+    },
     // Through the API client, so the bearer token travels with it: an uploaded file sits on
     // a private disk and there is no URL that reaches it without one.
     file: (id) => api.raw(`/ai/conversations/attachments/${id}/download`),

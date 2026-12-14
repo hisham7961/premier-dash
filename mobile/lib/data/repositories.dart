@@ -304,11 +304,67 @@ class AssistantRepository {
   /// limits are the server's, and a handset that hard-coded them would start refusing files
   /// the server would have taken, or taking files it would not.
   Future<AttachmentLimits> attachmentLimits() async {
-    final body = await _api.get('/ai/capabilities');
-    final data = ((body['data'] as Map?) ?? const {}).cast<String, dynamic>();
-    final node = (data['attachments'] as Map?)?.cast<String, dynamic>();
+    final node = (await _capabilities())['attachments'] as Map?;
 
-    return node == null ? AttachmentLimits.none : AttachmentLimits.from(node);
+    return node == null
+        ? AttachmentLimits.none
+        : AttachmentLimits.from(node.cast<String, dynamic>());
+  }
+
+  /// What voice can do here. Read from the same endpoint, in one call where the screen needs
+  /// both — see [capabilities].
+  Future<VoiceLimits> voiceLimits() async {
+    final node = (await _capabilities())['voice'] as Map?;
+
+    return node == null ? VoiceLimits.none : VoiceLimits.from(node.cast<String, dynamic>());
+  }
+
+  /// Attachments and voice together, which is what the assistant screen actually wants: one
+  /// request rather than two for the same payload.
+  Future<({AttachmentLimits files, VoiceLimits voice})> capabilities() async {
+    final data = await _capabilities();
+    final files = data['attachments'] as Map?;
+    final voice = data['voice'] as Map?;
+
+    return (
+      files: files == null
+          ? AttachmentLimits.none
+          : AttachmentLimits.from(files.cast<String, dynamic>()),
+      voice: voice == null ? VoiceLimits.none : VoiceLimits.from(voice.cast<String, dynamic>()),
+    );
+  }
+
+  Future<Map<String, dynamic>> _capabilities() async {
+    final body = await _api.get('/ai/capabilities');
+
+    return ((body['data'] as Map?) ?? const {}).cast<String, dynamic>();
+  }
+
+  /// Sends a recording to Premier's own gateway and returns the words it heard.
+  ///
+  /// Not to the handset's own recogniser, which ships audio to Google: a spoken question here
+  /// names a customer and a figure, so that would put business speech in front of a provider
+  /// the owner never approved. The file is uploaded as it is read from disk — see
+  /// `ApiClient.upload` — and the caller deletes it as soon as this returns.
+  ///
+  /// What comes back goes in the composer. Nothing here asks the question: a recogniser that
+  /// hears one customer's name as another would otherwise produce a confident answer about the
+  /// wrong company with no moment at which the reader could notice.
+  Future<Transcript> transcribe({
+    required String filePath,
+    required String filename,
+    required String language,
+    int? seconds,
+  }) async {
+    final body = await _api.upload(
+      '/ai/conversations/voice/transcribe',
+      field: 'recording',
+      filePath: filePath,
+      filename: filename,
+      fields: {'language': language, if (seconds != null) 'seconds': '$seconds'},
+    );
+
+    return Transcript.from(((body['data'] as Map?) ?? const {}).cast<String, dynamic>());
   }
 
   /// Sends a file to a conversation, starting one if there is none yet. The file is read

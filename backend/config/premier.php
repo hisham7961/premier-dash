@@ -181,6 +181,20 @@ return [
             'max_columns' => (int) env('AI_ATTACHMENT_MAX_COLUMNS', 64),
             'max_pages' => (int) env('AI_ATTACHMENT_MAX_PAGES', 200),
         ],
+
+        'voice' => [
+            // Spoken questions go to Premier's own gateway rather than to the browser's or
+            // the handset's recogniser, because those ship the audio to a third party the
+            // outbound policy never approved. Answers are read aloud on the device, where
+            // nothing leaves it at all.
+            //
+            // Nothing is retained: the recording is streamed from the request's temporary
+            // file and never written to a disk of ours.
+            'max_bytes' => (int) env('AI_VOICE_MAX_BYTES', 25 * 1024 * 1024),
+            // A spoken business question is seconds long. The ceiling exists so a phone left
+            // recording in a pocket cannot turn into a paid transcription of a meeting.
+            'max_seconds' => (int) env('AI_VOICE_MAX_SECONDS', 120),
+        ],
     ],
 
     /*

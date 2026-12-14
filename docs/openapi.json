@@ -2296,6 +2296,55 @@
                 "x-rate-limit": "api"
             }
         },
+        "/api/v1/ai/conversations/voice/transcribe": {
+            "post": {
+                "operationId": "aiConversationsVoiceTranscribe",
+                "summary": "Turn a spoken question into text. Multipart; the field is `recording`. It returns a transcript and does not ask the question: the client puts the words in the composer and the reader presses Ask, because a recogniser that hears one customer's name as another would otherwise produce a confident answer about the wrong company with no moment at which anyone could notice. The recording goes to Premier's own gateway rather than to the browser's or the handset's recogniser, which ship audio to a provider the owner never approved; it is classified confidential outright, because a waveform cannot be minimised, so where no approved model may hear it the request is refused and says so rather than falling back. Nothing is retained: the audio is streamed from the request's own temporary file and no disk of ours is written. Reading an answer aloud needs no endpoint at all — that happens on the device.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [],
+                "responses": {
+                    "201": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "ai.use"
+                ],
+                "description": "Requires: ai.use. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api, ai",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/v1/ai/conversations/{conversation}": {
             "get": {
                 "operationId": "aiConversationsShow",

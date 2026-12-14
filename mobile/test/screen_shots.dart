@@ -29,12 +29,14 @@ import 'package:material_ui/material_ui.dart';
 import 'package:premier_dashboard/core/api_client.dart' show contractHeader;
 import 'package:premier_dashboard/core/env.dart';
 import 'package:premier_dashboard/core/secure_store.dart';
+import 'package:premier_dashboard/core/voice.dart';
 import 'package:premier_dashboard/l10n/strings.dart';
 import 'package:premier_dashboard/models/analysis.dart';
 import 'package:premier_dashboard/models/records.dart';
 import 'package:premier_dashboard/state/app_state.dart';
 import 'package:premier_dashboard/theme/app_theme.dart';
 import 'package:premier_dashboard/ui/screens/assistant_screen.dart';
+import 'package:premier_dashboard/ui/screens/assistant_voice.dart';
 import 'package:premier_dashboard/ui/screens/customers_screen.dart';
 import 'package:premier_dashboard/ui/screens/dashboard_screen.dart';
 import 'package:premier_dashboard/ui/screens/definitions_screen.dart';
@@ -140,6 +142,7 @@ String? _fixtureFor(String path, [String locale = 'en']) {
     '/ai/conversations': 'ai-conversations-$language',
     '/ai/conversations/5': 'ai-conversation-$language',
     '/ai/capabilities': 'ai-capabilities',
+    '/ai/conversations/voice/transcribe': 'ai-transcript-$language',
   };
 
   if (exact.containsKey(path)) return exact[path];
@@ -171,6 +174,53 @@ String? _fixtureFor(String path, [String locale = 'en']) {
   }
 
   return null;
+}
+
+/// A microphone that records nothing.
+///
+/// The real one is a platform plugin, and `flutter test` registers no plugins, so without
+/// this the recording strip could never be photographed at all — which is how a control the
+/// owner is meant to press every day would reach review unseen.
+class _ShotMicrophone implements Microphone {
+  String? _path;
+
+  @override
+  Future<bool> allowed() async => true;
+
+  @override
+  Future<void> start({void Function(double level)? onLevel}) async {
+    // Mid-scale, so the meter in the picture is neither empty nor pinned.
+    onLevel?.call(0.55);
+    final file = File('${Directory.systemTemp.path}/premier-shot.m4a')
+      ..writeAsBytesSync(List<int>.filled(2048, 7));
+    _path = file.path;
+  }
+
+  @override
+  Future<Recording?> stop() async =>
+      _path == null ? null : Recording(path: _path!, extension: 'm4a', seconds: 4);
+
+  @override
+  Future<void> cancel() async {
+    final held = _path;
+    _path = null;
+    if (held != null && File(held).existsSync()) File(held).deleteSync();
+  }
+
+  @override
+  Future<void> dispose() async {}
+}
+
+/// A voice that says nothing: the speaker button belongs in the picture, the sound does not.
+class _ShotSpeaker implements Speaker {
+  @override
+  Future<bool> speaks(String language) async => true;
+
+  @override
+  Future<void> say(String text, String language) async {}
+
+  @override
+  Future<void> hush() async {}
 }
 
 /// A token store that never touches the keychain.
@@ -735,6 +785,66 @@ void main() {
           await tester.tap(find.byIcon(Icons.more_horiz_rounded));
           for (var i = 0; i < 8; i++) {
             await tester.pump(const Duration(milliseconds: 120));
+          }
+        },
+      );
+    });
+
+    testWidgets('assistant recording ($suffix)', (tester) async {
+      // The strip the reader sees while the microphone is live: the word Recording, a clock,
+      // a meter that moves with their voice, and both ways out. §49 asks for voice to be
+      // looked at rather than described, and this is the only state where the microphone is
+      // on — a picture of it is the only way to see that the Arabic meter fills from the
+      // right and that the clock stays left-to-right in both languages.
+      await shoot(
+        tester,
+        'assistant-recording',
+        ConversationScreen(
+          auth: auth,
+          filters: filters,
+          conversation: 5,
+          microphone: _ShotMicrophone(),
+          speaker: _ShotSpeaker(),
+        ),
+        locale: theme.locale,
+        brightness: theme.brightness,
+        size: const Size(390, 900),
+        after: (tester) async {
+          await tester.tap(find.byIcon(Icons.mic_rounded));
+          // Far enough in for the clock to be reading something, which is the point of it.
+          await tester.pump(const Duration(seconds: 7));
+        },
+      );
+    });
+
+    testWidgets('assistant transcribed ($suffix)', (tester) async {
+      // What the reader is left holding: words they did not type, sitting unsent in the box,
+      // under the sentence that says to read them first. The question is never asked on
+      // their behalf, and this picture is where that is visible.
+      await shoot(
+        tester,
+        'assistant-transcribed',
+        ConversationScreen(
+          auth: auth,
+          filters: filters,
+          conversation: 5,
+          microphone: _ShotMicrophone(),
+          speaker: _ShotSpeaker(),
+        ),
+        locale: theme.locale,
+        brightness: theme.brightness,
+        size: const Size(390, 900),
+        after: (tester) async {
+          await tester.tap(find.byIcon(Icons.mic_rounded));
+          await tester.pump();
+          await tester.tap(find.byIcon(Icons.stop_circle_rounded));
+
+          // Sending reads the recording off disk, and disk reads do not complete under the
+          // fake clock a widget test runs on, so real time and fake time are alternated
+          // until the answer has arrived.
+          for (var i = 0; i < 40 && find.byType(TranscriptNote).evaluate().isEmpty; i++) {
+            await tester.pump(const Duration(milliseconds: 16));
+            await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 2)));
           }
         },
       );

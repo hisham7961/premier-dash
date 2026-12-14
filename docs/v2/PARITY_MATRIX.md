@@ -102,7 +102,13 @@ Neither of these is a device test. Nothing in this file claims an iOS build: see
 | **Conversation list, open, delete** | ✅ rendered | ✅ photographed | Deleting asks first on both clients, and takes the turns with it: no endpoint returns a deleted conversation |
 | **Turns hidden by a permission since taken away** | ✅ rendered | ✅ photographed | Counted and named on both, never quietly dropped |
 | **What needs you (Insights Centre)** | ✅ rendered | ✅ photographed | `GET /insights` on both. Severity, the arithmetic behind each finding, the figures, and a separate list of what could not be checked and why |
-| Voice questions and answers | ⬜ open | ⬜ open | Unbuilt on both clients, so not a parity gap. §33 |
+| **Asking out loud** | ✅ rendered | ✅ photographed | `POST /ai/conversations/voice/transcribe` on both. The recording goes to the owner's own gateway; neither client touches the device recogniser, and a test on each side reads its own source and fails if one reappears. §33 |
+| **The transcript is handed over, never asked** | ✅ rendered | ✅ photographed | The words land in the composer unsent, under the sentence that says to read them first. `confirm_before_asking` comes from `GET /ai/capabilities`: the server's decision, not a client's manner |
+| **One recording, one way to end it** | ✅ rendered | ✅ photographed | A strip with the word *Recording*, a clock that stays left-to-right in Arabic, a level that moves with the voice, **Discard** and **Stop**. The control that started the recording does not also end it |
+| **A mis-heard language is said plainly** | ✅ rendered | ✅ photographed | *"Heard as ⁨Arabic⁩, which is not the language you chose"* — capitalised and bidi-isolated the same way on both, so a figure or a code cannot move inside the sentence |
+| **Nothing is kept** | ✅ | ✅ | Streamed from the request's temporary file on the server; deleted on the handset whether the upload succeeded, was refused, or was abandoned. Three tests check the file is gone on disk |
+| **Reading an answer aloud** | ✅ rendered | ✅ photographed | Device speech on both — `speechSynthesis` in the browser, `flutter_tts` on the handset — because the words are already on the screen and sending them out again would disclose them twice. Prose, notes, lists and figures are read; a table is not |
+| **No approved model means no microphone at all** | ✅ | ✅ | `GET /ai/capabilities` decides, and both clients read it from there. A control that is always present and always refuses teaches the reader the feature is broken rather than not configured |
 | **Attaching a file, and what was read out of it** | ✅ rendered | ✅ photographed | `POST /ai/conversations/attachments` on both. The server reads the file and says what it got; neither client decides anything about a file it has not seen. §34 |
 | **A file nothing could be read from says so** | ✅ rendered | ✅ photographed | A scan with no text layer is named, kept, and explained in the server's own sentence. It cannot be carried on a question — there is nothing to carry — and the control for it is disabled rather than silently ignored |
 | **A file carrying instructions for the assistant is flagged** | ✅ rendered | ✅ photographed | The attempt is printed where the reader can see it, in both languages. Contents reach the model as quoted material inside a fence and are never acted on |
@@ -115,7 +121,12 @@ Neither of these is a device test. Nothing in this file claims an iOS build: see
 | Verifying a model by paying for a generation | ✅ | ⛔ **intended exception** | |
 
 The administrative rows are the exception the brief grants, written down rather than assumed.
-Voice is open work on both clients and is not counted as a parity gap.
+
+Voice is built on both clients and is not a parity gap, but it has a prerequisite neither
+client can satisfy: a recording is confidential and cannot be masked, so protected privacy
+mode — the default — keeps it away from every hosted provider. Until a transcription model
+runs on the owner's own hardware, `voice.input` is false and both clients draw no microphone,
+identically. Reading aloud needs nothing and is available on both today.
 
 Both assistant surfaces were photographed against the same recorded answers the web tool
 records, so the two clients are judged on identical figures: `mobile/test/shots/insights-*`

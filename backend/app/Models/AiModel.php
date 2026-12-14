@@ -25,6 +25,17 @@ class AiModel extends Model
 {
     use HasFactory;
 
+    /**
+     * What a model can be asked to do. Each is nullable in the table, and null means nobody
+     * has established it — which `capabilityKnown()` keeps distinct from false.
+     */
+    public const CAPABILITIES = [
+        'supports_tools',
+        'supports_vision',
+        'supports_json',
+        'supports_transcription',
+    ];
+
     protected $guarded = ['id'];
 
     /** The table's own defaults, so a just-created row does not answer null to any of them. */
@@ -40,6 +51,7 @@ class AiModel extends Model
             'supports_tools' => 'boolean',
             'supports_vision' => 'boolean',
             'supports_json' => 'boolean',
+            'supports_transcription' => 'boolean',
             'probe_ok' => 'boolean',
             'generation_ok' => 'boolean',
             'is_enabled' => 'boolean',
@@ -81,7 +93,6 @@ class AiModel extends Model
     /** Is a capability established, as opposed to merely unconfirmed? */
     public function capabilityKnown(string $capability): bool
     {
-        return in_array($capability, ['supports_tools', 'supports_vision', 'supports_json'], true)
-            && $this->{$capability} !== null;
+        return in_array($capability, self::CAPABILITIES, true) && $this->{$capability} !== null;
     }
 }

@@ -357,9 +357,87 @@ under a past question, the files it carried. Photographed in both languages and 
 50 tests across `AttachmentReaderTest`, `AttachmentApiTest` and `AttachmentAnswerTest`, and
 17 on the handset in `mobile/test/assistant_files_test.dart`.
 
+## 10b. Questions asked out loud
+
+§33 asks for voice input and output in Arabic and English, a visible recording indicator, and
+minimal retention. The two halves are answered differently on purpose.
+
+**Hearing goes to the owner's own gateway.** Every handset and browser ships a speech
+recogniser, and every one of them is somebody else's service: Android's `SpeechRecognizer`
+and Chrome's `webkitSpeechRecognition` both send the audio to Google. A spoken question here
+is *"how much does Gulf Trading owe us"* — a customer's name and a figure — so using the
+built-in recogniser would put business speech in front of a provider the owner never approved,
+past the outbound policy, with nothing in Premier able to see it happen. The recording is
+posted to `POST /ai/conversations/voice/transcribe` instead, which routes it through the same
+gateway, the same approvals and the same budget as every other model call. A test on each
+client reads its own source and fails if a device recogniser ever reappears
+(`voice.test.mjs`, `assistant_voice_test.dart`).
+
+**A recording is confidential, and there is no reduction path.** Audio cannot be minimised:
+a name spoken aloud is still a name, and `Minimiser` works on text it can tokenise. So
+`Recordings::hear()` classifies every recording `CONFIDENTIAL` outright and asks the router
+for a model that will take it. Under **protected privacy mode — the default — a hosted
+provider is capped at `internal`, so no hosted provider can hear a recording at all.** This
+is the policy working, not a defect, and it has a consequence the owner has to act on: voice
+input needs a transcription model running on their own hardware. `VoiceTest` pins both halves
+— the hosted refusal names protected mode, and a local provider is accepted.
+
+**Speaking is done by the device.** Reading an answer back is the opposite case: the words
+have already been composed by Premier and shown on the screen, and sending them out again to
+have them read would be a second disclosure for no gain. The browser's `speechSynthesis` and
+the handset's `flutter_tts` do it locally. Prose, notes, lists and figures are read; a table
+is not, because a table read aloud is noise. Both clients compute the spoken text with the
+same rules, and a test on each asserts the same sentence comes out.
+
+**Nothing is kept.** The upload is streamed from the request's temporary file, the transcript
+carries no field that could hold audio, and the handset deletes the recording whether the
+upload succeeded, was refused, or was abandoned before it started. Three tests check the file
+is gone on disk afterwards. A recording never becomes an attachment, never becomes a message,
+and the one row it leaves behind is the `ai_spend` entry with `purpose = 'voice'` — which a
+test reads to confirm it holds no filename.
+
+**The words are handed over, never asked.** The transcript lands in the composer, unsent,
+under a sentence that says to read it first — on both clients, in both languages. A recogniser
+that hears one customer's name as another must not produce a confident answer about the wrong
+company with nobody in a position to notice. `confirm_before_asking` is reported by
+`GET /ai/capabilities`; it is the server's decision, not a client's manner. If the model
+reports a language other than the one the reader chose, that is said plainly — *"Heard as
+⁨Arabic⁩, which is not the language you chose"* — capitalised and bidi-isolated identically on
+both clients.
+
+**Limits and refusals.** 25 MiB and 120 seconds, both reported by `GET /ai/capabilities` and
+read from there by both clients. Ten container formats are accepted, the extension is checked
+and then the first bytes are sniffed, so a `.webm` that is really an executable is refused for
+what it is — before anything is sent anywhere. A recording under 256 bytes, or one the model
+returns nothing for, is refused as silence rather than passed on as an empty question.
+
+**One recording, one way to end it.** The strip says the word *Recording*, carries a clock
+that stays left-to-right in Arabic, a level that moves with the reader's voice, **Discard**
+and **Stop**. The control that started the recording does not also end it: two stop buttons in
+two places is how a reader ends up pressing neither. Photographed in both languages and both
+themes: `tools/screens/shots/assistant-recording-*` and `assistant-transcribed-*`, and
+`mobile/test/shots/assistant-recording-*` and `assistant-transcribed-*`.
+
+**A permissions header had to change.** The browser refuses `getUserMedia` outright when the
+document's permissions policy forbids it, and Premier was sending `microphone=()`. It now
+sends `microphone=(self)` — this origin only, never `*` — and `HardeningTest` pins that
+alongside `camera=()`, `geolocation=()`, `payment=()` and `usb=()`. The screenshot harness
+found this, not a reading of the code.
+
+24 tests on the backend in `VoiceTest`, 18 on the web in `voice.test.mjs`, and 26 on the
+handset in `mobile/test/assistant_voice_test.dart`.
+
 ## 11. What is not here
 
-- **No voice.** §33 is open work, and open on both clients, so it is not a parity gap.
+- **No hosted transcription under protected privacy mode.** A recording is confidential
+  and cannot be minimised, so the default policy keeps it away from every hosted
+  provider. Voice input therefore needs a transcription model on the owner's own
+  hardware, or protected mode deliberately turned off with a provider approved for
+  confidential data. Until one of those exists, `GET /ai/capabilities` reports
+  `voice.input: false` and neither client draws a microphone.
+- **No voice other than the device's own for speaking.** Reading an answer aloud uses
+  the browser or handset voice, so the range of accents and the Arabic pronunciation
+  are whatever that device ships. Premier neither improves nor measures them.
 - **No optical character recognition.** A photograph or a scan of a document is accepted,
   stored, listed and reported as a file nothing could be read from — never guessed at, and
   never described as processed. Image formats are refused at upload with that reason.
@@ -367,7 +445,8 @@ under a past question, the files it carried. Photographed in both languages and 
   client. The pipeline is proven; no provider has been paid.
 - **No provider credential exists.** The owner holds those.
 - **`ai_models.supports_vision` is recorded but nothing reads it yet** beyond the router's
-  capability check.
+  capability check. `supports_transcription`, added beside it, is read: it is how the router
+  finds a model that can hear.
 - **The administrative screens stay on the web**, which is the one exception §41 grants. The
   product surfaces — asking, reading an answer, the conversation list, and what needs you —
   are on all three clients, and `docs/v2/PARITY_MATRIX.md` records which picture proves each.
@@ -385,17 +464,18 @@ under a past question, the files it carried. Photographed in both languages and 
 | 7 | Verify one model by generating — this is charged | nothing else proves a model answers |
 | 8 | Build at least one routing profile and switch it on | |
 | 9 | Set a budget before any paid model is used | |
+| 10 | **For voice input only:** run a transcription model on your own hardware and approve it for confidential data | a recording cannot be masked, so protected privacy mode keeps it away from every hosted provider. Without this, `voice.input` stays false and neither client draws a microphone — which is the policy working, not a fault to fix |
 
 Until step 9, a paid model will run with no ceiling. The system refuses to use an **unpriced**
 model under a budget, but it cannot invent a budget nobody set.
 
 ## 13. The tests
 
-`backend/tests/Feature/Ai/` — **220 tests, 989 assertions**, all passing, all against `MockChat`
-or a faked HTTP client. The insight detectors and their endpoint add 29 more in
-`backend/tests/Feature/Intelligence/`, and the two clients carry their own: 54 on the web
-(`node:test`) and 267 on the handset (`flutter test`), of which 36 are the assistant and the
-Insights Centre.
+`backend/tests/Feature/Ai/` — **294 tests, 1,311 assertions**, all passing, all against
+`MockChat`, `MockTranscribe` or a faked HTTP client. The insight detectors and their endpoint
+add 29 more in `backend/tests/Feature/Intelligence/`, and the two clients carry their own: 72
+on the web (`node:test`) and 332 on the handset (`flutter test`), of which 81 are the
+assistant, voice, files and the Insights Centre.
 
 | File | Tests | Covers |
 |---|---|---|
@@ -410,6 +490,7 @@ Insights Centre.
 | `AnswererTest` | 23 | the twelve steps between a question and an answer: the figures come from the engine, a table says how many groups there were, a refusal is a state rather than a sentence, and no arithmetic is left to the model |
 | `AiConversationTest` | 14 | memory in Premier's own database, re-checked against today's permissions on every read: a company taken away hides the turns that named it, and says how many |
 | `Intelligence/InsightEngineTest` | 19 | each detector's threshold and its arithmetic, the figures as clean strings, and the prose isolated so a currency code cannot move inside an Arabic sentence |
+| `VoiceTest` | 24 | the parts the gateway is actually sent and nothing more, a recording refused to every hosted provider under protected mode, a released reservation when the gateway fails, non-audio bytes refused before anything leaves, silence refused rather than asked, and one spend row that holds no filename |
 | `Intelligence/InsightApiTest` | 10 | an unknown period refused rather than failing, counts that describe what came back, a period total that keeps its own number, and a reader with no company given an explained answer rather than an empty one |
 
 A deliberate falsification run: `AiChat::classify()` rewritten to read the status code alone

@@ -19,7 +19,7 @@
  * language, because that is what the app reads), `theme` ('light' or 'dark'), `routes`
  * (extra answers, keyed by URL pattern — a fixture filename, a literal body, or a function),
  * `fixtures` (replacement fixture files, keyed by URL pattern), `click` (selectors to press
- * before the shot) and
+ * before the shot), `microphone` (grant the microphone, for the recording indicator) and
  * `session` (minutes until the token expires, for the end-of-session warning) for one screen
  * only. A `routes` entry may be `[status, body]` to answer with a refusal.
  */
@@ -224,7 +224,17 @@ const routes = {
 const targets = process.argv.slice(2).map((a) => JSON.parse(a));
 if (targets.length === 0) targets.push(['dashboard', '/']);
 
-const browser = await chromium.launch();
+/*
+ * A fake microphone, so the assistant's recording indicator can actually be photographed.
+ *
+ * Chromium's fake capture device produces a tone, which is all this needs: the indicator is
+ * driven by `MediaRecorder` starting and by the amplitude it reports, and neither cares what
+ * the audio is. Without `--use-fake-ui-for-media-stream` the permission prompt blocks the
+ * page, and the recording screens would be unphotographable.
+ */
+const browser = await chromium.launch({
+  args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'],
+});
 const errors = [];
 
 for (const [name, path, opts = {}] of targets) {
@@ -235,6 +245,10 @@ for (const [name, path, opts = {}] of targets) {
     // Arabic is the default locale of the product, so it is the default here too.
     locale: opts.locale ?? opts.lang ?? 'ar',
   });
+  // Granted only where a shot asks for it, so a screen that should not be able to record is
+  // photographed as a screen that cannot.
+  if (opts.microphone) await context.grantPermissions(['microphone'], { origin: BASE });
+
   const page = await context.newPage();
   page.on('console', (m) => { if (m.type() === 'error') errors.push(`${name}: ${m.text()}`); });
   page.on('pageerror', (e) => errors.push(`${name}: ${e.message}`));
