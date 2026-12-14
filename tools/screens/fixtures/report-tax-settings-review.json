@@ -1,0 +1,110 @@
+{
+    "data": {
+        "columns": [
+            {
+                "id": "severity",
+                "label": "Severity",
+                "label_ar": "الأهمية",
+                "type": "status",
+                "currency_from": null,
+                "unit": null,
+                "sortable": false,
+                "sort": null,
+                "note": null,
+                "note_ar": null,
+                "status_set": "review_severity"
+            },
+            {
+                "id": "company",
+                "label": "Company",
+                "label_ar": "الشركة",
+                "type": "text",
+                "currency_from": null,
+                "unit": null,
+                "sortable": true,
+                "sort": "company",
+                "note": null,
+                "note_ar": null,
+                "status_set": null
+            },
+            {
+                "id": "finding",
+                "label": "Finding",
+                "label_ar": "الملاحظة",
+                "type": "text",
+                "currency_from": null,
+                "unit": null,
+                "sortable": false,
+                "sort": null,
+                "note": null,
+                "note_ar": null,
+                "status_set": null
+            },
+            {
+                "id": "detail",
+                "label": "Detail",
+                "label_ar": "التفصيل",
+                "type": "text",
+                "currency_from": null,
+                "unit": null,
+                "sortable": false,
+                "sort": null,
+                "note": null,
+                "note_ar": null,
+                "status_set": null
+            }
+        ],
+        "rows": [
+            {
+                "severity": "low",
+                "company": "Premier Vital Trading FZ",
+                "finding": "Some taxes have no reporting category yet",
+                "detail": "3 of Premier Vital Trading FZ's taxes have not been assigned a reporting category. Their amounts are reported, grouped as not categorised, until one is chosen."
+            },
+            {
+                "severity": "low",
+                "company": "Premier Vital Trading FZ",
+                "finding": "A zero rate has not been distinguished from an exemption",
+                "detail": "1 of Premier Vital Trading FZ's taxes are recorded at exactly zero. Odoo does not distinguish a zero-rated supply from an exempt one, so this report cannot either until the category is chosen."
+            }
+        ],
+        "totals": []
+    },
+    "meta": {
+        "report": "tax_settings_review",
+        "label": "Tax settings review",
+        "label_ar": "مراجعة إعدادات الضريبة",
+        "kind": "records",
+        "category": "tax",
+        "available": true,
+        "unavailable_reason": null,
+        "unavailable_reason_ar": null,
+        "missing_requirements": [],
+        "range": {
+            "preset": "last_365_days",
+            "start": "2025-12-15",
+            "end": "2026-12-14",
+            "days": 365,
+            "granularity": "week"
+        },
+        "companies": [
+            1,
+            2
+        ],
+        "currency": null,
+        "date_basis": null,
+        "methodology": "A local setting never overrules the books. Declaring a company unregistered does not erase tax Odoo recorded for it: the tax is still reported, and the disagreement is listed here for you to resolve in one place or the other. An empty list means the two agree over this period.",
+        "methodology_ar": "الإعداد المحلي لا يَعلو على الدفاتر أبداً. فإعلان شركة غير مسجَّلة لا يمحو ضريبة سجَّلها أودو لها: تبقى الضريبة معروضة، ويُدرج التعارض هنا لتحسمه في أحد الموضعين. والقائمة الفارغة تعني اتفاقهما خلال هذه الفترة.",
+        "formats": [
+            "csv",
+            "xlsx",
+            "pdf"
+        ],
+        "drilldown": null,
+        "generated_at": "2026-12-14T04:12:48+00:00",
+        "total": 2,
+        "current_page": 1,
+        "per_page": 12,
+        "last_page": 1
+    }
+}

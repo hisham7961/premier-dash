@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Domain\Intelligence;
 
+use App\Domain\Tax\TaxCategory;
+use App\Domain\Tax\TaxClassification;
+
 /**
  * Every dimension the engine can group or filter by.
  *
@@ -60,6 +63,25 @@ final class DimensionRegistry
             'alias' => 'dim_partner',
             'sql' => "left join partners as dim_partner on dim_partner.odoo_id = {$onKey} and dim_partner.removed_at is null",
         ];
+
+        /*
+         * The words for a coded vocabulary, taken from the class that owns it rather than
+         * written out again here. One definition of what `zero_or_exempt` means, used by the
+         * tax settings screen, the reports and this registry alike.
+         *
+         * @param list<string> $codes
+         * @param class-string $vocabulary
+         * @return array<string, array{en: string, ar: string}>
+         */
+        $words = static function (array $codes, string $vocabulary): array {
+            $labels = [];
+
+            foreach ($codes as $code) {
+                $labels[$code] = ['en' => $vocabulary::label($code), 'ar' => $vocabulary::labelAr($code)];
+            }
+
+            return $labels;
+        };
 
         $definitions = [
             new DimensionDefinition(
@@ -252,6 +274,7 @@ final class DimensionRegistry
                         'joins' => [['alias' => 'dim_tax_cat', 'sql' => 'left join tax_category_assignments as dim_tax_cat on dim_tax_cat.tax_id = f.tax_id']],
                     ],
                 ],
+                valueLabels: $words(TaxCategory::ALL, TaxCategory::class),
             ),
             new DimensionDefinition(
                 id: 'tax_classification', label: 'What Odoo recorded', labelAr: 'ما سجَّله أودو', group: 'tax',
@@ -262,6 +285,7 @@ final class DimensionRegistry
                         'joins' => [['alias' => 'dim_tax', 'sql' => 'left join taxes as dim_tax on dim_tax.id = f.tax_id']],
                     ],
                 ],
+                valueLabels: $words(TaxClassification::ALL, TaxClassification::class),
             ),
             new DimensionDefinition(
                 id: 'tax_direction', label: 'Collected or paid', labelAr: 'محصَّلة أم مدفوعة', group: 'tax',
@@ -270,6 +294,32 @@ final class DimensionRegistry
                         'key' => "CASE WHEN f.move_type IN ('out_invoice','out_refund','out_receipt') THEN 'collected' ELSE 'paid' END",
                         'label' => "CASE WHEN f.move_type IN ('out_invoice','out_refund','out_receipt') THEN 'collected' ELSE 'paid' END",
                         'joins' => [],
+                    ],
+                ],
+                valueLabels: [
+                    'collected' => ['en' => 'Collected from customers', 'ar' => 'محصَّلة من العملاء'],
+                    'paid' => ['en' => 'Paid to suppliers', 'ar' => 'مدفوعة للموردين'],
+                ],
+            ),
+            new DimensionDefinition(
+                /*
+                 * One label for both sides of the trade, deliberately.
+                 *
+                 * A tax line belongs to a customer invoice or to a supplier bill, and the
+                 * partner column is the same column in both cases. Offering this as
+                 * `customer` would head a column of suppliers "Customer" the moment somebody
+                 * grouped supplier tax by partner, and offering it twice under two names
+                 * would make the mislabelling available in two places instead of one. The
+                 * reports that are about one side say so in their own title and narrow the
+                 * rows to it; grouped on its own, the column tells the truth about what it
+                 * holds.
+                 */
+                id: 'counterparty', label: 'Customer or supplier', labelAr: 'العميل أو المورّد', group: 'business',
+                expressions: [
+                    FactSource::TAX_LINES => [
+                        'key' => 'coalesce(h.commercial_partner_odoo_id, h.partner_odoo_id)',
+                        'label' => "coalesce(dim_partner.display_name, dim_partner.name, h.partner_name, 'Unnamed')",
+                        'joins' => [$partnerJoin('coalesce(h.commercial_partner_odoo_id, h.partner_odoo_id)')],
                     ],
                 ],
             ),

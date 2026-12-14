@@ -104,19 +104,18 @@ final class MetricRegistry
     }
 
     /**
-     * Every metric a ratio is built from, including the components of its components.
+     * Every metric a derived figure is built from, including the components of its components.
      *
      * @return list<string>
      */
     private static function componentsOf(string $id): array
     {
-        $ratio = self::get($id)->ratio;
+        $direct = self::get($id)->componentIds();
 
-        if ($ratio === null) {
+        if ($direct === []) {
             return [];
         }
 
-        $direct = [$ratio['numerator'], $ratio['denominator']];
         $nested = [];
 
         foreach ($direct as $component) {
@@ -934,7 +933,10 @@ final class MetricRegistry
                 aggregation: Aggregation::ADDITIVE,
                 permission: Permissions::FINANCE_VIEW,
                 group: 'tax',
-                expression: "SUM(CASE WHEN f.move_type IN ('out_invoice','out_refund','out_receipt') THEN f.tax_amount_company * f.sign ELSE -f.tax_amount_company * f.sign END)",
+                // Subtracted from the two figures beside it rather than summed in SQL, so the
+                // three columns of a tax summary always reconcile. See MetricDefinition.
+                expression: '',
+                difference: ['minuend' => 'tax_collected', 'subtrahend' => 'tax_paid'],
                 taxBasis: 'tax',
                 drilldown: 'invoices',
             ),

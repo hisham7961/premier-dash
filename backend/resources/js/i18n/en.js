@@ -265,6 +265,26 @@ export default {
             combo: 'Combo',
             product: 'Storable product',
         },
+        tax_direction: {
+            collected: 'Collected from customers',
+            paid: 'Paid to suppliers',
+        },
+        tax_classification: {
+            rated: 'Charged at a rate',
+            zero_or_exempt: 'Recorded at zero',
+            fixed: 'Fixed amount',
+            group: 'Group of taxes',
+            unknown: 'Not described to this mirror',
+        },
+        line_tax_state: {
+            none: 'None recorded',
+            unread: 'Not read by this mirror',
+        },
+        review_severity: {
+            high: 'Needs a decision',
+            medium: 'Worth checking',
+            low: 'For information',
+        },
     },
     reports: {
         title: 'Reports Centre',
@@ -431,6 +451,13 @@ export default {
         warehouse: 'Warehouse',
         stock_location: 'Stock location',
         sales_channel: 'Sales channel',
+        tax: 'Tax',
+        tax_group: 'Tax group',
+        tax_category: 'Reporting category',
+        tax_classification: 'What Odoo recorded',
+        tax_direction: 'Collected or paid',
+        fiscal_position: 'Fiscal position',
+        counterparty: 'Customer or supplier',
     },
     freshness: {
         lastUpdated: 'Last updated',

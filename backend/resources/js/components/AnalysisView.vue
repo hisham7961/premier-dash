@@ -101,7 +101,7 @@ const tableRows = computed(() =>
     rows.value.map((row, index) => {
         const flat = {
             id: rowKey(row, index),
-            __label: row.bucket ? formatDate(row.bucket, locale.value) : rowLabel(row),
+            __label: row.bucket ? formatDate(row.bucket, locale.value) : rowLabel(row, { meta: props.meta, locale: locale.value }),
             __keys: row.keys && Object.keys(row.keys).length ? row.keys : null,
         };
         Object.entries(row.metrics ?? {}).forEach(([id, metric]) => {
@@ -198,6 +198,7 @@ function onSort(event) {
                 :currency="currency"
                 :currency-decimals="currencyDecimals"
                 :grain="grain"
+                :meta="meta"
                 :label="plottedDefinition ? (locale === 'ar' ? plottedDefinition.label_ar : plottedDefinition.label) : ''"
                 :height="chartHeight"
             />

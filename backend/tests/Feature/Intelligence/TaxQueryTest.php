@@ -14,7 +14,11 @@ use App\Domain\Intelligence\QueryEngine;
 use App\Domain\Intelligence\QueryResult;
 use App\Domain\Intelligence\ResultRow;
 use App\Domain\Intelligence\TaxPresentation;
+use App\Models\Company;
+use App\Models\CurrencyRate;
 use App\Models\User;
+use Brick\Math\BigDecimal;
+use Brick\Math\RoundingMode;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Test;
@@ -140,6 +144,98 @@ final class TaxQueryTest extends TestCase
                 ->toResponseString(),
             'The net position must reconcile to the two sides it is made of.',
         );
+    }
+
+    /**
+     * The same reconciliation where two currencies are converted into one.
+     *
+     * This is the case that made the figure worth deriving rather than summing. Each side is
+     * converted from the currency it was posted in and rounded to the dinar's three places;
+     * a net position summed in the database rounds its own single total once while the two
+     * figures beside it round theirs separately, and the three part company by a thousandth.
+     * An owner reading three columns and subtracting two of them must land on the third.
+     */
+    #[Test]
+    public function the_three_figures_still_reconcile_once_a_second_currency_is_converted(): void
+    {
+        $emirates = Company::query()->where('currency_code', 'AED')->firstOrFail();
+
+        $this->rate('AED', '12.25');
+
+        $group = DB::table('tax_groups')->insertGetId([
+            'odoo_connection_id' => $this->connectionId,
+            'odoo_id' => 500,
+            'company_id' => $emirates->id,
+            'name' => 'VAT (UAE)',
+            'country_code' => 'AE',
+            'sequence' => 1,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        $sale = $this->taxFor($emirates->id, 510, 'VAT 5% (UAE)', 'sale', $group);
+        $purchase = $this->taxFor($emirates->id, 511, 'VAT 5% (UAE purchases)', 'purchase', $group);
+
+        // 1,000.00 AED of output tax and 500.00 AED of input tax, at 12.25 to the dinar:
+        // 81.633 and 40.816 KWD once each is converted and rounded to three places. Their
+        // printed difference is 40.817; the difference of the unrounded internals rounds to
+        // 40.816. This pair is the whole reason the figure is derived rather than summed.
+        $inv = $this->invoiceFor($emirates->id, 9201, 'AE-INV-1', 'out_invoice', '2026-06-03', 'posted', null, 'AED');
+        $this->taxLineFor($emirates->id, $inv, 9201, $sale, $group, 'VAT 5% (UAE)', '20000.00', '1000.00', 'out_invoice', 'posted', '2026-06-03', 1, 'AED');
+
+        $bill = $this->invoiceFor($emirates->id, 9202, 'AE-BILL-1', 'in_invoice', '2026-06-03', 'posted', null, 'AED');
+        $this->taxLineFor($emirates->id, $bill, 9202, $purchase, $group, 'VAT 5% (UAE purchases)', '10000.00', '500.00', 'in_invoice', 'posted', '2026-06-03', 1, 'AED');
+
+        $user = $this->userWithEverything([$this->companyId, $emirates->id]);
+        $this->actingAs($user);
+
+        $result = app(QueryEngine::class)->run(
+            AnalyticsQuery::fromArray([
+                'metrics' => ['tax_collected', 'tax_paid', 'tax_net'],
+                'dimensions' => ['company'],
+                'limit' => 50,
+            ], $user, $this->range()),
+            MetricContext::from(
+                app(CompanyContext::class)->resolve($user, [$this->companyId, $emirates->id]),
+                $this->range(),
+                'KWD',
+            ),
+        );
+
+        // The figures as the reader sees them, which is what has to tie out. Subtracting the
+        // Money objects instead would subtract their unrounded internals and come to 80.816,
+        // which is the very discrepancy this metric is derived to avoid.
+        $collected = BigDecimal::of($this->money($result->totals['tax_collected']));
+        $paid = BigDecimal::of($this->money($result->totals['tax_paid']));
+
+        self::assertSame(['AED', 'KWD'], $this->sorted($result->totals['tax_collected']->meta['currencies'] ?? []));
+
+        // The Emirati company's own row, where the conversion happened.
+        $uae = $this->rowByLabel($result, 'company', $emirates->name);
+        self::assertSame('81.633', $this->money($uae->metrics['tax_collected']));
+        self::assertSame('40.816', $this->money($uae->metrics['tax_paid']));
+        self::assertSame('40.817', $this->money($uae->metrics['tax_net']), 'Summed in the database this row reads 40.816 and does not tie out.');
+
+        self::assertSame(
+            '80.817',
+            (string) $collected->minus($paid),
+            'The two printed figures: 141.633 collected less 60.816 paid.',
+        );
+        self::assertSame(
+            (string) $collected->minus($paid),
+            $this->money($result->totals['tax_net']),
+            'The printed net must be the difference of the two printed figures, not of their unrounded internals.',
+        );
+
+        // And the same has to hold on every row, not only on the totals.
+        foreach ($result->rows as $row) {
+            self::assertSame(
+                (string) BigDecimal::of($this->money($row->metrics['tax_collected']))
+                    ->minus(BigDecimal::of($this->money($row->metrics['tax_paid']))),
+                $this->money($row->metrics['tax_net']),
+                'Row '.($row->labels['company'] ?? '?').' does not reconcile.',
+            );
+        }
     }
 
     #[Test]
@@ -270,6 +366,32 @@ final class TaxQueryTest extends TestCase
     }
 
     #[Test]
+    public function a_coded_grouping_carries_its_own_vocabulary(): void
+    {
+        // `collected` and `zero_or_exempt` are this application's words, not the business's.
+        // A client cannot translate them without a table, and hard-coding that table in two
+        // clients is how the two drift apart, so the answer carries it.
+        $direction = $this->ask(['tax_collected'], dimensions: ['tax_direction']);
+        $words = $direction->meta['dimension_values'] ?? null;
+
+        self::assertIsArray($words);
+        self::assertSame('Collected from customers', $words['tax_direction']['collected']['en']);
+        self::assertSame('مدفوعة للموردين', $words['tax_direction']['paid']['ar']);
+
+        $recorded = $this->ask(['tax_collected'], dimensions: ['tax_classification']);
+        self::assertSame(
+            ['rated', 'zero_or_exempt', 'fixed', 'group', 'unknown'],
+            array_keys($recorded->meta['dimension_values']['tax_classification']),
+        );
+
+        // A grouping whose values are names the business wrote needs no vocabulary, and the
+        // key is left out rather than sent empty: an empty PHP array encodes as a list, and a
+        // client reading it as a dictionary would be handed the wrong type.
+        $byCompany = $this->ask(['tax_collected'], dimensions: ['company']);
+        self::assertArrayNotHasKey('dimension_values', $byCompany->meta);
+    }
+
+    #[Test]
     public function grouping_by_fiscal_position_separates_the_export_documents(): void
     {
         $result = $this->ask(['tax_collected', 'taxable_base'], dimensions: ['fiscal_position']);
@@ -389,6 +511,108 @@ final class TaxQueryTest extends TestCase
         }
 
         self::fail("No row labelled '{$label}' for dimension '{$dimension}'.");
+    }
+
+    /** @param list<string> $values @return list<string> */
+    private function sorted(array $values): array
+    {
+        sort($values);
+
+        return array_values($values);
+    }
+
+    private function rate(string $currency, string $rate): void
+    {
+        foreach ([[$currency, 'KWD', $rate], ['KWD', $currency, (string) BigDecimal::one()->dividedBy($rate, 12, RoundingMode::HalfUp)]] as [$code, $base, $value]) {
+            CurrencyRate::query()->create([
+                'odoo_connection_id' => $this->connectionId,
+                'currency_code' => $code,
+                'base_currency_code' => $base,
+                'rate_date' => '2026-06-01',
+                'rate' => $value,
+                'inverse_rate' => (string) BigDecimal::one()->dividedBy($value, 12, RoundingMode::HalfUp),
+                'source' => 'test',
+            ]);
+        }
+    }
+
+    private function taxFor(int $companyId, int $odooId, string $name, string $use, int $groupId): int
+    {
+        return (int) DB::table('taxes')->insertGetId([
+            'odoo_connection_id' => $this->connectionId,
+            'odoo_id' => $odooId,
+            'company_id' => $companyId,
+            'name' => $name,
+            'type_tax_use' => $use,
+            'amount_type' => 'percent',
+            'amount' => '5.0000',
+            'tax_group_id' => $groupId,
+            'classification' => 'rated',
+            'active' => true,
+            'sequence' => 1,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+    }
+
+    private function invoiceFor(int $companyId, int $odooId, string $name, string $type, string $date, string $state, ?int $position, string $currency): int
+    {
+        return (int) DB::table('invoices')->insertGetId([
+            'odoo_connection_id' => $this->connectionId,
+            'odoo_id' => $odooId,
+            'company_id' => $companyId,
+            'name' => $name,
+            'move_type' => $type,
+            'state' => $state,
+            'currency_code' => $currency,
+            'company_currency_code' => $currency,
+            'invoice_date' => $date,
+            'date' => $date,
+            'fiscal_position_id' => $position,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+    }
+
+    private function taxLineFor(
+        int $companyId,
+        int $invoiceId,
+        int $moveOdooId,
+        int $taxId,
+        int $groupId,
+        string $name,
+        string $base,
+        string $amount,
+        string $moveType,
+        string $moveState,
+        string $date,
+        int $sign,
+        string $currency,
+    ): void {
+        static $odooId = 73000;
+
+        DB::table('invoice_taxes')->insert([
+            'odoo_connection_id' => $this->connectionId,
+            'odoo_id' => ++$odooId,
+            'invoice_id' => $invoiceId,
+            'move_odoo_id' => $moveOdooId,
+            'company_id' => $companyId,
+            'tax_id' => $taxId,
+            'tax_odoo_id' => $taxId,
+            'tax_group_id' => $groupId,
+            'name' => $name,
+            'base_amount_company' => $base,
+            'tax_amount_company' => $amount,
+            'tax_amount' => $amount,
+            'currency_code' => $currency,
+            'company_currency_code' => $currency,
+            'move_type' => $moveType,
+            'move_state' => $moveState,
+            'invoice_date' => $date,
+            'sign' => $sign,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
     }
 
     private function taxGroup(int $odooId, string $name): int

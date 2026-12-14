@@ -34,6 +34,8 @@ const props = defineProps({
     label: { type: String, default: '' },
     height: { type: Number, default: 260 },
     grain: { type: String, default: null },
+    /** The answer's meta, read only for the words it carries for coded groupings. */
+    meta: { type: Object, default: null },
 });
 
 const { locale, t } = useI18n();
@@ -84,8 +86,8 @@ const points = computed(() =>
         const metric = row?.metrics?.[props.metric] ?? null;
         return {
             key: index,
-            label: row?.bucket ? bucketLabel(row.bucket) : rowLabel(row),
-            full: row?.bucket ? formatDate(row.bucket, locale.value) : rowLabel(row),
+            label: row?.bucket ? bucketLabel(row.bucket) : rowLabel(row, { meta: props.meta, locale: locale.value }),
+            full: row?.bucket ? formatDate(row.bucket, locale.value) : rowLabel(row, { meta: props.meta, locale: locale.value }),
             // An unavailable figure plots as a gap, never as a zero.
             value: metric?.state === 'ok' || metric?.state === 'estimated' ? Number(metric.value ?? 0) : null,
             raw: metric,

@@ -210,10 +210,11 @@ class AnalysisRanking extends StatelessWidget {
 
   /// A time bucket reads as a date; everything else reads as the name the engine gave it.
   static String _label(BuildContext context, AnalysisRow row) {
+    final language = Localizations.localeOf(context).languageCode;
     final bucket = row.bucket;
-    if (bucket == null) return row.label ?? '—';
+    if (bucket == null) return row.labelFor(language == 'ar') ?? '—';
 
-    final formats = Formats(Localizations.localeOf(context).languageCode);
+    final formats = Formats(language);
     final asDate = formats.date(bucket.replaceAll(' ', 'T'));
     return asDate == '—' ? bucket : asDate;
   }
@@ -417,14 +418,14 @@ class AnalysisSeries extends StatelessWidget {
 
   /// A bucket key is a date for every grain but the hour; print it as one when it parses.
   static String _axisLabel(Formats formats, AnalysisRow row) {
-    final raw = row.bucket ?? row.label;
+    final raw = row.bucket ?? row.labelFor(formats.arabic);
     if (raw == null) return '';
     final asDate = formats.dateShort(raw.replaceAll(' ', 'T'));
     return asDate == '—' ? raw : asDate;
   }
 
   static String _tooltipLabel(Formats formats, AnalysisRow row) {
-    final raw = row.bucket ?? row.label;
+    final raw = row.bucket ?? row.labelFor(formats.arabic);
     if (raw == null) return '';
     final asDate = formats.date(raw.replaceAll(' ', 'T'));
     return asDate == '—' ? raw : asDate;

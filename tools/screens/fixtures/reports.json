@@ -3,20 +3,20 @@
         {
             "id": "sales",
             "label": "Sales",
-            "label_ar": "المبيعات",
+            "label_ar": "\u0627\u0644\u0645\u0628\u064a\u0639\u0627\u062a",
             "reports": [
                 {
                     "id": "sales_over_time",
                     "category": "sales",
                     "label": "Sales over time",
-                    "label_ar": "المبيعات عبر الزمن",
+                    "label_ar": "\u0627\u0644\u0645\u0628\u064a\u0639\u0627\u062a \u0639\u0628\u0631 \u0627\u0644\u0632\u0645\u0646",
                     "description": "Revenue, order count and average order value, bucketed by period.",
-                    "description_ar": "الإيرادات وعدد الطلبات ومتوسط قيمة الطلب، موزّعة على فترات.",
+                    "description_ar": "\u0627\u0644\u0625\u064a\u0631\u0627\u062f\u0627\u062a \u0648\u0639\u062f\u062f \u0627\u0644\u0637\u0644\u0628\u0627\u062a \u0648\u0645\u062a\u0648\u0633\u0637 \u0642\u064a\u0645\u0629 \u0627\u0644\u0637\u0644\u0628\u060c \u0645\u0648\u0632\u0651\u0639\u0629 \u0639\u0644\u0649 \u0641\u062a\u0631\u0627\u062a.",
                     "kind": "analysis",
                     "source": "sales_lines",
                     "source_description": {
                         "en": "Lines of confirmed sales orders (state Sale or Done), excluding section and note rows, measured on the order date.",
-                        "ar": "بنود طلبات البيع المؤكدة (حالة «مؤكد» أو «منتهٍ»)، باستثناء صفوف الأقسام والملاحظات، ومقاسة على تاريخ الطلب."
+                        "ar": "\u0628\u0646\u0648\u062f \u0637\u0644\u0628\u0627\u062a \u0627\u0644\u0628\u064a\u0639 \u0627\u0644\u0645\u0624\u0643\u062f\u0629 (\u062d\u0627\u0644\u0629 \u00ab\u0645\u0624\u0643\u062f\u00bb \u0623\u0648 \u00ab\u0645\u0646\u062a\u0647\u064d\u00bb)\u060c \u0628\u0627\u0633\u062a\u062b\u0646\u0627\u0621 \u0635\u0641\u0648\u0641 \u0627\u0644\u0623\u0642\u0633\u0627\u0645 \u0648\u0627\u0644\u0645\u0644\u0627\u062d\u0638\u0627\u062a\u060c \u0648\u0645\u0642\u0627\u0633\u0629 \u0639\u0644\u0649 \u062a\u0627\u0631\u064a\u062e \u0627\u0644\u0637\u0644\u0628."
                     },
                     "date_basis": "order_date",
                     "metrics": [
@@ -50,7 +50,7 @@
                     "responds_to_tax": true,
                     "responds_to_currency": true,
                     "methodology": "Lines of confirmed sales orders, measured on the order date. The bucket size follows the period unless you choose one.",
-                    "methodology_ar": "بنود طلبات البيع المؤكدة، مقاسة على تاريخ الطلب. حجم الفترة يتبع المدة المختارة ما لم تحدده بنفسك.",
+                    "methodology_ar": "\u0628\u0646\u0648\u062f \u0637\u0644\u0628\u0627\u062a \u0627\u0644\u0628\u064a\u0639 \u0627\u0644\u0645\u0624\u0643\u062f\u0629\u060c \u0645\u0642\u0627\u0633\u0629 \u0639\u0644\u0649 \u062a\u0627\u0631\u064a\u062e \u0627\u0644\u0637\u0644\u0628. \u062d\u062c\u0645 \u0627\u0644\u0641\u062a\u0631\u0629 \u064a\u062a\u0628\u0639 \u0627\u0644\u0645\u062f\u0629 \u0627\u0644\u0645\u062e\u062a\u0627\u0631\u0629 \u0645\u0627 \u0644\u0645 \u062a\u062d\u062f\u062f\u0647 \u0628\u0646\u0641\u0633\u0643.",
                     "drilldown": null,
                     "requires": [
                         "orders"
@@ -64,14 +64,14 @@
                     "id": "sales_by_customer",
                     "category": "sales",
                     "label": "Sales by customer",
-                    "label_ar": "المبيعات حسب العميل",
+                    "label_ar": "\u0627\u0644\u0645\u0628\u064a\u0639\u0627\u062a \u062d\u0633\u0628 \u0627\u0644\u0639\u0645\u064a\u0644",
                     "description": "What each customer bought, ranked, with profit where cost is recorded.",
-                    "description_ar": "ما اشتراه كل عميل، مرتّباً، مع الربح حيث تكون التكلفة مسجّلة.",
+                    "description_ar": "\u0645\u0627 \u0627\u0634\u062a\u0631\u0627\u0647 \u0643\u0644 \u0639\u0645\u064a\u0644\u060c \u0645\u0631\u062a\u0651\u0628\u0627\u064b\u060c \u0645\u0639 \u0627\u0644\u0631\u0628\u062d \u062d\u064a\u062b \u062a\u0643\u0648\u0646 \u0627\u0644\u062a\u0643\u0644\u0641\u0629 \u0645\u0633\u062c\u0651\u0644\u0629.",
                     "kind": "analysis",
                     "source": "sales_lines",
                     "source_description": {
                         "en": "Lines of confirmed sales orders (state Sale or Done), excluding section and note rows, measured on the order date.",
-                        "ar": "بنود طلبات البيع المؤكدة (حالة «مؤكد» أو «منتهٍ»)، باستثناء صفوف الأقسام والملاحظات، ومقاسة على تاريخ الطلب."
+                        "ar": "\u0628\u0646\u0648\u062f \u0637\u0644\u0628\u0627\u062a \u0627\u0644\u0628\u064a\u0639 \u0627\u0644\u0645\u0624\u0643\u062f\u0629 (\u062d\u0627\u0644\u0629 \u00ab\u0645\u0624\u0643\u062f\u00bb \u0623\u0648 \u00ab\u0645\u0646\u062a\u0647\u064d\u00bb)\u060c \u0628\u0627\u0633\u062a\u062b\u0646\u0627\u0621 \u0635\u0641\u0648\u0641 \u0627\u0644\u0623\u0642\u0633\u0627\u0645 \u0648\u0627\u0644\u0645\u0644\u0627\u062d\u0638\u0627\u062a\u060c \u0648\u0645\u0642\u0627\u0633\u0629 \u0639\u0644\u0649 \u062a\u0627\u0631\u064a\u062e \u0627\u0644\u0637\u0644\u0628."
                     },
                     "date_basis": "order_date",
                     "metrics": [
@@ -114,7 +114,7 @@
                     "responds_to_tax": true,
                     "responds_to_currency": true,
                     "methodology": "Grouped by the commercial partner, so a branch counts towards the company it belongs to rather than as a customer of its own.",
-                    "methodology_ar": "مُجمّعة حسب الشريك التجاري، فيُحتسب الفرع ضمن الشركة التابع لها لا كعميل مستقل.",
+                    "methodology_ar": "\u0645\u064f\u062c\u0645\u0651\u0639\u0629 \u062d\u0633\u0628 \u0627\u0644\u0634\u0631\u064a\u0643 \u0627\u0644\u062a\u062c\u0627\u0631\u064a\u060c \u0641\u064a\u064f\u062d\u062a\u0633\u0628 \u0627\u0644\u0641\u0631\u0639 \u0636\u0645\u0646 \u0627\u0644\u0634\u0631\u0643\u0629 \u0627\u0644\u062a\u0627\u0628\u0639 \u0644\u0647\u0627 \u0644\u0627 \u0643\u0639\u0645\u064a\u0644 \u0645\u0633\u062a\u0642\u0644.",
                     "drilldown": "customer",
                     "requires": [
                         "orders"
@@ -128,14 +128,14 @@
                     "id": "sales_by_product",
                     "category": "sales",
                     "label": "Sales by product",
-                    "label_ar": "المبيعات حسب المنتج",
+                    "label_ar": "\u0627\u0644\u0645\u0628\u064a\u0639\u0627\u062a \u062d\u0633\u0628 \u0627\u0644\u0645\u0646\u062a\u062c",
                     "description": "Revenue, units and margin per product.",
-                    "description_ar": "الإيرادات والكميات وهامش الربح لكل منتج.",
+                    "description_ar": "\u0627\u0644\u0625\u064a\u0631\u0627\u062f\u0627\u062a \u0648\u0627\u0644\u0643\u0645\u064a\u0627\u062a \u0648\u0647\u0627\u0645\u0634 \u0627\u0644\u0631\u0628\u062d \u0644\u0643\u0644 \u0645\u0646\u062a\u062c.",
                     "kind": "analysis",
                     "source": "sales_lines",
                     "source_description": {
                         "en": "Lines of confirmed sales orders (state Sale or Done), excluding section and note rows, measured on the order date.",
-                        "ar": "بنود طلبات البيع المؤكدة (حالة «مؤكد» أو «منتهٍ»)، باستثناء صفوف الأقسام والملاحظات، ومقاسة على تاريخ الطلب."
+                        "ar": "\u0628\u0646\u0648\u062f \u0637\u0644\u0628\u0627\u062a \u0627\u0644\u0628\u064a\u0639 \u0627\u0644\u0645\u0624\u0643\u062f\u0629 (\u062d\u0627\u0644\u0629 \u00ab\u0645\u0624\u0643\u062f\u00bb \u0623\u0648 \u00ab\u0645\u0646\u062a\u0647\u064d\u00bb)\u060c \u0628\u0627\u0633\u062a\u062b\u0646\u0627\u0621 \u0635\u0641\u0648\u0641 \u0627\u0644\u0623\u0642\u0633\u0627\u0645 \u0648\u0627\u0644\u0645\u0644\u0627\u062d\u0638\u0627\u062a\u060c \u0648\u0645\u0642\u0627\u0633\u0629 \u0639\u0644\u0649 \u062a\u0627\u0631\u064a\u062e \u0627\u0644\u0637\u0644\u0628."
                     },
                     "date_basis": "order_date",
                     "metrics": [
@@ -178,7 +178,7 @@
                     "responds_to_tax": true,
                     "responds_to_currency": true,
                     "methodology": "Quantities are only added across products that share a unit of measure; where they do not, the figure says so instead of presenting a combined piece count.",
-                    "methodology_ar": "تُجمع الكميات فقط بين المنتجات التي تشترك في وحدة القياس؛ وحين تختلف الوحدات يُصرَّح بذلك بدل عرض عدد قطع مُجمَّع بلا معنى.",
+                    "methodology_ar": "\u062a\u064f\u062c\u0645\u0639 \u0627\u0644\u0643\u0645\u064a\u0627\u062a \u0641\u0642\u0637 \u0628\u064a\u0646 \u0627\u0644\u0645\u0646\u062a\u062c\u0627\u062a \u0627\u0644\u062a\u064a \u062a\u0634\u062a\u0631\u0643 \u0641\u064a \u0648\u062d\u062f\u0629 \u0627\u0644\u0642\u064a\u0627\u0633\u061b \u0648\u062d\u064a\u0646 \u062a\u062e\u062a\u0644\u0641 \u0627\u0644\u0648\u062d\u062f\u0627\u062a \u064a\u064f\u0635\u0631\u064e\u0651\u062d \u0628\u0630\u0644\u0643 \u0628\u062f\u0644 \u0639\u0631\u0636 \u0639\u062f\u062f \u0642\u0637\u0639 \u0645\u064f\u062c\u0645\u064e\u0651\u0639 \u0628\u0644\u0627 \u0645\u0639\u0646\u0649.",
                     "drilldown": "product",
                     "requires": [
                         "orders"
@@ -192,14 +192,14 @@
                     "id": "sales_by_brand",
                     "category": "sales",
                     "label": "Sales by brand",
-                    "label_ar": "المبيعات حسب العلامة التجارية",
+                    "label_ar": "\u0627\u0644\u0645\u0628\u064a\u0639\u0627\u062a \u062d\u0633\u0628 \u0627\u0644\u0639\u0644\u0627\u0645\u0629 \u0627\u0644\u062a\u062c\u0627\u0631\u064a\u0629",
                     "description": "Revenue and margin by brand, for the brands assigned under Products.",
-                    "description_ar": "الإيرادات وهامش الربح حسب العلامة التجارية، للعلامات المرتبطة من شاشة المنتجات.",
+                    "description_ar": "\u0627\u0644\u0625\u064a\u0631\u0627\u062f\u0627\u062a \u0648\u0647\u0627\u0645\u0634 \u0627\u0644\u0631\u0628\u062d \u062d\u0633\u0628 \u0627\u0644\u0639\u0644\u0627\u0645\u0629 \u0627\u0644\u062a\u062c\u0627\u0631\u064a\u0629\u060c \u0644\u0644\u0639\u0644\u0627\u0645\u0627\u062a \u0627\u0644\u0645\u0631\u062a\u0628\u0637\u0629 \u0645\u0646 \u0634\u0627\u0634\u0629 \u0627\u0644\u0645\u0646\u062a\u062c\u0627\u062a.",
                     "kind": "analysis",
                     "source": "sales_lines",
                     "source_description": {
                         "en": "Lines of confirmed sales orders (state Sale or Done), excluding section and note rows, measured on the order date.",
-                        "ar": "بنود طلبات البيع المؤكدة (حالة «مؤكد» أو «منتهٍ»)، باستثناء صفوف الأقسام والملاحظات، ومقاسة على تاريخ الطلب."
+                        "ar": "\u0628\u0646\u0648\u062f \u0637\u0644\u0628\u0627\u062a \u0627\u0644\u0628\u064a\u0639 \u0627\u0644\u0645\u0624\u0643\u062f\u0629 (\u062d\u0627\u0644\u0629 \u00ab\u0645\u0624\u0643\u062f\u00bb \u0623\u0648 \u00ab\u0645\u0646\u062a\u0647\u064d\u00bb)\u060c \u0628\u0627\u0633\u062a\u062b\u0646\u0627\u0621 \u0635\u0641\u0648\u0641 \u0627\u0644\u0623\u0642\u0633\u0627\u0645 \u0648\u0627\u0644\u0645\u0644\u0627\u062d\u0638\u0627\u062a\u060c \u0648\u0645\u0642\u0627\u0633\u0629 \u0639\u0644\u0649 \u062a\u0627\u0631\u064a\u062e \u0627\u0644\u0637\u0644\u0628."
                     },
                     "date_basis": "order_date",
                     "metrics": [
@@ -240,7 +240,7 @@
                     "responds_to_tax": true,
                     "responds_to_currency": true,
                     "methodology": "Brand is assigned in this application, not read from Odoo. A product with no brand is grouped as unassigned rather than dropped.",
-                    "methodology_ar": "العلامة التجارية تُحدَّد داخل هذا التطبيق لا من أودو. والمنتج بلا علامة يُجمَّع ضمن «غير محدد» بدل استبعاده.",
+                    "methodology_ar": "\u0627\u0644\u0639\u0644\u0627\u0645\u0629 \u0627\u0644\u062a\u062c\u0627\u0631\u064a\u0629 \u062a\u064f\u062d\u062f\u064e\u0651\u062f \u062f\u0627\u062e\u0644 \u0647\u0630\u0627 \u0627\u0644\u062a\u0637\u0628\u064a\u0642 \u0644\u0627 \u0645\u0646 \u0623\u0648\u062f\u0648. \u0648\u0627\u0644\u0645\u0646\u062a\u062c \u0628\u0644\u0627 \u0639\u0644\u0627\u0645\u0629 \u064a\u064f\u062c\u0645\u064e\u0651\u0639 \u0636\u0645\u0646 \u00ab\u063a\u064a\u0631 \u0645\u062d\u062f\u062f\u00bb \u0628\u062f\u0644 \u0627\u0633\u062a\u0628\u0639\u0627\u062f\u0647.",
                     "drilldown": null,
                     "requires": [
                         "orders",
@@ -255,14 +255,14 @@
                     "id": "sales_by_category",
                     "category": "sales",
                     "label": "Sales by category",
-                    "label_ar": "المبيعات حسب التصنيف",
+                    "label_ar": "\u0627\u0644\u0645\u0628\u064a\u0639\u0627\u062a \u062d\u0633\u0628 \u0627\u0644\u062a\u0635\u0646\u064a\u0641",
                     "description": "Revenue and margin by Odoo's own product category.",
-                    "description_ar": "الإيرادات وهامش الربح حسب تصنيف المنتج في أودو.",
+                    "description_ar": "\u0627\u0644\u0625\u064a\u0631\u0627\u062f\u0627\u062a \u0648\u0647\u0627\u0645\u0634 \u0627\u0644\u0631\u0628\u062d \u062d\u0633\u0628 \u062a\u0635\u0646\u064a\u0641 \u0627\u0644\u0645\u0646\u062a\u062c \u0641\u064a \u0623\u0648\u062f\u0648.",
                     "kind": "analysis",
                     "source": "sales_lines",
                     "source_description": {
                         "en": "Lines of confirmed sales orders (state Sale or Done), excluding section and note rows, measured on the order date.",
-                        "ar": "بنود طلبات البيع المؤكدة (حالة «مؤكد» أو «منتهٍ»)، باستثناء صفوف الأقسام والملاحظات، ومقاسة على تاريخ الطلب."
+                        "ar": "\u0628\u0646\u0648\u062f \u0637\u0644\u0628\u0627\u062a \u0627\u0644\u0628\u064a\u0639 \u0627\u0644\u0645\u0624\u0643\u062f\u0629 (\u062d\u0627\u0644\u0629 \u00ab\u0645\u0624\u0643\u062f\u00bb \u0623\u0648 \u00ab\u0645\u0646\u062a\u0647\u064d\u00bb)\u060c \u0628\u0627\u0633\u062a\u062b\u0646\u0627\u0621 \u0635\u0641\u0648\u0641 \u0627\u0644\u0623\u0642\u0633\u0627\u0645 \u0648\u0627\u0644\u0645\u0644\u0627\u062d\u0638\u0627\u062a\u060c \u0648\u0645\u0642\u0627\u0633\u0629 \u0639\u0644\u0649 \u062a\u0627\u0631\u064a\u062e \u0627\u0644\u0637\u0644\u0628."
                     },
                     "date_basis": "order_date",
                     "metrics": [
@@ -318,14 +318,14 @@
                     "id": "sales_by_salesperson",
                     "category": "sales",
                     "label": "Sales by salesperson",
-                    "label_ar": "المبيعات حسب المندوب",
+                    "label_ar": "\u0627\u0644\u0645\u0628\u064a\u0639\u0627\u062a \u062d\u0633\u0628 \u0627\u0644\u0645\u0646\u062f\u0648\u0628",
                     "description": "Revenue, orders and average order value per salesperson.",
-                    "description_ar": "الإيرادات والطلبات ومتوسط قيمة الطلب لكل مندوب.",
+                    "description_ar": "\u0627\u0644\u0625\u064a\u0631\u0627\u062f\u0627\u062a \u0648\u0627\u0644\u0637\u0644\u0628\u0627\u062a \u0648\u0645\u062a\u0648\u0633\u0637 \u0642\u064a\u0645\u0629 \u0627\u0644\u0637\u0644\u0628 \u0644\u0643\u0644 \u0645\u0646\u062f\u0648\u0628.",
                     "kind": "analysis",
                     "source": "sales_lines",
                     "source_description": {
                         "en": "Lines of confirmed sales orders (state Sale or Done), excluding section and note rows, measured on the order date.",
-                        "ar": "بنود طلبات البيع المؤكدة (حالة «مؤكد» أو «منتهٍ»)، باستثناء صفوف الأقسام والملاحظات، ومقاسة على تاريخ الطلب."
+                        "ar": "\u0628\u0646\u0648\u062f \u0637\u0644\u0628\u0627\u062a \u0627\u0644\u0628\u064a\u0639 \u0627\u0644\u0645\u0624\u0643\u062f\u0629 (\u062d\u0627\u0644\u0629 \u00ab\u0645\u0624\u0643\u062f\u00bb \u0623\u0648 \u00ab\u0645\u0646\u062a\u0647\u064d\u00bb)\u060c \u0628\u0627\u0633\u062a\u062b\u0646\u0627\u0621 \u0635\u0641\u0648\u0641 \u0627\u0644\u0623\u0642\u0633\u0627\u0645 \u0648\u0627\u0644\u0645\u0644\u0627\u062d\u0638\u0627\u062a\u060c \u0648\u0645\u0642\u0627\u0633\u0629 \u0639\u0644\u0649 \u062a\u0627\u0631\u064a\u062e \u0627\u0644\u0637\u0644\u0628."
                     },
                     "date_basis": "order_date",
                     "metrics": [
@@ -365,7 +365,7 @@
                     "responds_to_tax": true,
                     "responds_to_currency": true,
                     "methodology": "Orders without a recorded salesperson are grouped as unassigned, so the column still adds up to total revenue.",
-                    "methodology_ar": "الطلبات التي لا تسجّل مندوباً تُجمَّع ضمن «غير محدد»، فيظل مجموع العمود مساوياً لإجمالي الإيرادات.",
+                    "methodology_ar": "\u0627\u0644\u0637\u0644\u0628\u0627\u062a \u0627\u0644\u062a\u064a \u0644\u0627 \u062a\u0633\u062c\u0651\u0644 \u0645\u0646\u062f\u0648\u0628\u0627\u064b \u062a\u064f\u062c\u0645\u064e\u0651\u0639 \u0636\u0645\u0646 \u00ab\u063a\u064a\u0631 \u0645\u062d\u062f\u062f\u00bb\u060c \u0641\u064a\u0638\u0644 \u0645\u062c\u0645\u0648\u0639 \u0627\u0644\u0639\u0645\u0648\u062f \u0645\u0633\u0627\u0648\u064a\u0627\u064b \u0644\u0625\u062c\u0645\u0627\u0644\u064a \u0627\u0644\u0625\u064a\u0631\u0627\u062f\u0627\u062a.",
                     "drilldown": null,
                     "requires": [
                         "orders",
@@ -380,9 +380,9 @@
                     "id": "sales_orders",
                     "category": "sales",
                     "label": "Sales order register",
-                    "label_ar": "سجل طلبات البيع",
+                    "label_ar": "\u0633\u062c\u0644 \u0637\u0644\u0628\u0627\u062a \u0627\u0644\u0628\u064a\u0639",
                     "description": "Every confirmed order in the period, with its customer, state and amounts.",
-                    "description_ar": "كل طلب مؤكد في الفترة، مع العميل والحالة والمبالغ.",
+                    "description_ar": "\u0643\u0644 \u0637\u0644\u0628 \u0645\u0624\u0643\u062f \u0641\u064a \u0627\u0644\u0641\u062a\u0631\u0629\u060c \u0645\u0639 \u0627\u0644\u0639\u0645\u064a\u0644 \u0648\u0627\u0644\u062d\u0627\u0644\u0629 \u0648\u0627\u0644\u0645\u0628\u0627\u0644\u063a.",
                     "kind": "records",
                     "source": "sales_orders",
                     "source_description": null,
@@ -400,7 +400,7 @@
                         {
                             "id": "number",
                             "label": "Order",
-                            "label_ar": "الطلب",
+                            "label_ar": "\u0627\u0644\u0637\u0644\u0628",
                             "type": "text",
                             "currency_from": null,
                             "unit": null,
@@ -413,7 +413,7 @@
                         {
                             "id": "date",
                             "label": "Date",
-                            "label_ar": "التاريخ",
+                            "label_ar": "\u0627\u0644\u062a\u0627\u0631\u064a\u062e",
                             "type": "date",
                             "currency_from": null,
                             "unit": null,
@@ -426,7 +426,7 @@
                         {
                             "id": "customer",
                             "label": "Customer",
-                            "label_ar": "العميل",
+                            "label_ar": "\u0627\u0644\u0639\u0645\u064a\u0644",
                             "type": "text",
                             "currency_from": null,
                             "unit": null,
@@ -439,7 +439,7 @@
                         {
                             "id": "state",
                             "label": "State",
-                            "label_ar": "الحالة",
+                            "label_ar": "\u0627\u0644\u062d\u0627\u0644\u0629",
                             "type": "status",
                             "currency_from": null,
                             "unit": null,
@@ -452,7 +452,7 @@
                         {
                             "id": "invoice_status",
                             "label": "Invoicing",
-                            "label_ar": "الفوترة",
+                            "label_ar": "\u0627\u0644\u0641\u0648\u062a\u0631\u0629",
                             "type": "status",
                             "currency_from": null,
                             "unit": null,
@@ -465,7 +465,7 @@
                         {
                             "id": "currency",
                             "label": "Currency",
-                            "label_ar": "العملة",
+                            "label_ar": "\u0627\u0644\u0639\u0645\u0644\u0629",
                             "type": "text",
                             "currency_from": null,
                             "unit": null,
@@ -478,7 +478,7 @@
                         {
                             "id": "untaxed",
                             "label": "Untaxed",
-                            "label_ar": "قبل الضريبة",
+                            "label_ar": "\u0642\u0628\u0644 \u0627\u0644\u0636\u0631\u064a\u0628\u0629",
                             "type": "money",
                             "currency_from": "currency",
                             "unit": null,
@@ -491,7 +491,7 @@
                         {
                             "id": "tax",
                             "label": "Tax",
-                            "label_ar": "الضريبة",
+                            "label_ar": "\u0627\u0644\u0636\u0631\u064a\u0628\u0629",
                             "type": "money",
                             "currency_from": "currency",
                             "unit": null,
@@ -504,7 +504,7 @@
                         {
                             "id": "total",
                             "label": "Total",
-                            "label_ar": "الإجمالي",
+                            "label_ar": "\u0627\u0644\u0625\u062c\u0645\u0627\u0644\u064a",
                             "type": "money",
                             "currency_from": "currency",
                             "unit": null,
@@ -517,7 +517,7 @@
                         {
                             "id": "salesperson",
                             "label": "Salesperson",
-                            "label_ar": "المندوب",
+                            "label_ar": "\u0627\u0644\u0645\u0646\u062f\u0648\u0628",
                             "type": "text",
                             "currency_from": null,
                             "unit": null,
@@ -541,7 +541,7 @@
                     "responds_to_tax": false,
                     "responds_to_currency": false,
                     "methodology": "Each order is in the currency it was taken in, so the amount columns cannot be added across rows of different currencies. Measured on the order date.",
-                    "methodology_ar": "كل طلب بعملته التي حُرِّر بها، فلا يصح جمع أعمدة المبالغ بين صفوف مختلفة العملات. مقاسة على تاريخ الطلب.",
+                    "methodology_ar": "\u0643\u0644 \u0637\u0644\u0628 \u0628\u0639\u0645\u0644\u062a\u0647 \u0627\u0644\u062a\u064a \u062d\u064f\u0631\u0650\u0651\u0631 \u0628\u0647\u0627\u060c \u0641\u0644\u0627 \u064a\u0635\u062d \u062c\u0645\u0639 \u0623\u0639\u0645\u062f\u0629 \u0627\u0644\u0645\u0628\u0627\u0644\u063a \u0628\u064a\u0646 \u0635\u0641\u0648\u0641 \u0645\u062e\u062a\u0644\u0641\u0629 \u0627\u0644\u0639\u0645\u0644\u0627\u062a. \u0645\u0642\u0627\u0633\u0629 \u0639\u0644\u0649 \u062a\u0627\u0631\u064a\u062e \u0627\u0644\u0637\u0644\u0628.",
                     "drilldown": "order",
                     "requires": [
                         "orders"
@@ -556,20 +556,20 @@
         {
             "id": "finance",
             "label": "Finance",
-            "label_ar": "المالية",
+            "label_ar": "\u0627\u0644\u0645\u0627\u0644\u064a\u0629",
             "reports": [
                 {
                     "id": "invoiced_over_time",
                     "category": "finance",
                     "label": "Invoicing over time",
-                    "label_ar": "الفوترة عبر الزمن",
+                    "label_ar": "\u0627\u0644\u0641\u0648\u062a\u0631\u0629 \u0639\u0628\u0631 \u0627\u0644\u0632\u0645\u0646",
                     "description": "Invoiced totals, counts and what is still outstanding, by period.",
-                    "description_ar": "إجماليات الفوترة وعددها وما زال مستحقاً، حسب الفترة.",
+                    "description_ar": "\u0625\u062c\u0645\u0627\u0644\u064a\u0627\u062a \u0627\u0644\u0641\u0648\u062a\u0631\u0629 \u0648\u0639\u062f\u062f\u0647\u0627 \u0648\u0645\u0627 \u0632\u0627\u0644 \u0645\u0633\u062a\u062d\u0642\u0627\u064b\u060c \u062d\u0633\u0628 \u0627\u0644\u0641\u062a\u0631\u0629.",
                     "kind": "analysis",
                     "source": "invoices",
                     "source_description": {
                         "en": "Posted customer invoices and credit notes, measured on the invoice date.",
-                        "ar": "فواتير العملاء وإشعارات الدائن المرحَّلة، مقاسة على تاريخ الفاتورة."
+                        "ar": "\u0641\u0648\u0627\u062a\u064a\u0631 \u0627\u0644\u0639\u0645\u0644\u0627\u0621 \u0648\u0625\u0634\u0639\u0627\u0631\u0627\u062a \u0627\u0644\u062f\u0627\u0626\u0646 \u0627\u0644\u0645\u0631\u062d\u064e\u0651\u0644\u0629\u060c \u0645\u0642\u0627\u0633\u0629 \u0639\u0644\u0649 \u062a\u0627\u0631\u064a\u062e \u0627\u0644\u0641\u0627\u062a\u0648\u0631\u0629."
                     },
                     "date_basis": "invoice_date",
                     "metrics": [
@@ -603,7 +603,7 @@
                     "responds_to_tax": true,
                     "responds_to_currency": true,
                     "methodology": "Posted customer invoices and credit notes, measured on the invoice date. Outstanding is a balance, so it is not added across periods.",
-                    "methodology_ar": "فواتير العملاء وإشعارات الدائن المرحَّلة، مقاسة على تاريخ الفاتورة. والمستحق رصيد، فلا يُجمع عبر الفترات.",
+                    "methodology_ar": "\u0641\u0648\u0627\u062a\u064a\u0631 \u0627\u0644\u0639\u0645\u0644\u0627\u0621 \u0648\u0625\u0634\u0639\u0627\u0631\u0627\u062a \u0627\u0644\u062f\u0627\u0626\u0646 \u0627\u0644\u0645\u0631\u062d\u064e\u0651\u0644\u0629\u060c \u0645\u0642\u0627\u0633\u0629 \u0639\u0644\u0649 \u062a\u0627\u0631\u064a\u062e \u0627\u0644\u0641\u0627\u062a\u0648\u0631\u0629. \u0648\u0627\u0644\u0645\u0633\u062a\u062d\u0642 \u0631\u0635\u064a\u062f\u060c \u0641\u0644\u0627 \u064a\u064f\u062c\u0645\u0639 \u0639\u0628\u0631 \u0627\u0644\u0641\u062a\u0631\u0627\u062a.",
                     "drilldown": null,
                     "requires": [
                         "invoices"
@@ -617,9 +617,9 @@
                     "id": "invoices",
                     "category": "finance",
                     "label": "Invoice register",
-                    "label_ar": "سجل الفواتير",
+                    "label_ar": "\u0633\u062c\u0644 \u0627\u0644\u0641\u0648\u0627\u062a\u064a\u0631",
                     "description": "Posted invoices and credit notes with what remains outstanding on each.",
-                    "description_ar": "الفواتير وإشعارات الدائن المرحَّلة مع المتبقي على كل منها.",
+                    "description_ar": "\u0627\u0644\u0641\u0648\u0627\u062a\u064a\u0631 \u0648\u0625\u0634\u0639\u0627\u0631\u0627\u062a \u0627\u0644\u062f\u0627\u0626\u0646 \u0627\u0644\u0645\u0631\u062d\u064e\u0651\u0644\u0629 \u0645\u0639 \u0627\u0644\u0645\u062a\u0628\u0642\u064a \u0639\u0644\u0649 \u0643\u0644 \u0645\u0646\u0647\u0627.",
                     "kind": "records",
                     "source": "invoices",
                     "source_description": null,
@@ -637,7 +637,7 @@
                         {
                             "id": "number",
                             "label": "Invoice",
-                            "label_ar": "الفاتورة",
+                            "label_ar": "\u0627\u0644\u0641\u0627\u062a\u0648\u0631\u0629",
                             "type": "text",
                             "currency_from": null,
                             "unit": null,
@@ -650,7 +650,7 @@
                         {
                             "id": "date",
                             "label": "Date",
-                            "label_ar": "التاريخ",
+                            "label_ar": "\u0627\u0644\u062a\u0627\u0631\u064a\u062e",
                             "type": "date",
                             "currency_from": null,
                             "unit": null,
@@ -663,7 +663,7 @@
                         {
                             "id": "due_date",
                             "label": "Due",
-                            "label_ar": "الاستحقاق",
+                            "label_ar": "\u0627\u0644\u0627\u0633\u062a\u062d\u0642\u0627\u0642",
                             "type": "date",
                             "currency_from": null,
                             "unit": null,
@@ -676,7 +676,7 @@
                         {
                             "id": "customer",
                             "label": "Customer",
-                            "label_ar": "العميل",
+                            "label_ar": "\u0627\u0644\u0639\u0645\u064a\u0644",
                             "type": "text",
                             "currency_from": null,
                             "unit": null,
@@ -689,7 +689,7 @@
                         {
                             "id": "type",
                             "label": "Type",
-                            "label_ar": "النوع",
+                            "label_ar": "\u0627\u0644\u0646\u0648\u0639",
                             "type": "status",
                             "currency_from": null,
                             "unit": null,
@@ -702,7 +702,7 @@
                         {
                             "id": "payment_state",
                             "label": "Payment",
-                            "label_ar": "حالة السداد",
+                            "label_ar": "\u062d\u0627\u0644\u0629 \u0627\u0644\u0633\u062f\u0627\u062f",
                             "type": "status",
                             "currency_from": null,
                             "unit": null,
@@ -715,7 +715,7 @@
                         {
                             "id": "currency",
                             "label": "Document currency",
-                            "label_ar": "عملة المستند",
+                            "label_ar": "\u0639\u0645\u0644\u0629 \u0627\u0644\u0645\u0633\u062a\u0646\u062f",
                             "type": "text",
                             "currency_from": null,
                             "unit": null,
@@ -728,7 +728,7 @@
                         {
                             "id": "total",
                             "label": "Total (document)",
-                            "label_ar": "الإجمالي (بعملة المستند)",
+                            "label_ar": "\u0627\u0644\u0625\u062c\u0645\u0627\u0644\u064a (\u0628\u0639\u0645\u0644\u0629 \u0627\u0644\u0645\u0633\u062a\u0646\u062f)",
                             "type": "money",
                             "currency_from": "currency",
                             "unit": null,
@@ -741,7 +741,7 @@
                         {
                             "id": "outstanding",
                             "label": "Outstanding (document)",
-                            "label_ar": "المستحق (بعملة المستند)",
+                            "label_ar": "\u0627\u0644\u0645\u0633\u062a\u062d\u0642 (\u0628\u0639\u0645\u0644\u0629 \u0627\u0644\u0645\u0633\u062a\u0646\u062f)",
                             "type": "money",
                             "currency_from": "currency",
                             "unit": null,
@@ -754,7 +754,7 @@
                         {
                             "id": "company_currency",
                             "label": "Company currency",
-                            "label_ar": "عملة الشركة",
+                            "label_ar": "\u0639\u0645\u0644\u0629 \u0627\u0644\u0634\u0631\u0643\u0629",
                             "type": "text",
                             "currency_from": null,
                             "unit": null,
@@ -767,7 +767,7 @@
                         {
                             "id": "signed_total_company",
                             "label": "Signed total (company)",
-                            "label_ar": "الإجمالي الموقَّع (بعملة الشركة)",
+                            "label_ar": "\u0627\u0644\u0625\u062c\u0645\u0627\u0644\u064a \u0627\u0644\u0645\u0648\u0642\u064e\u0651\u0639 (\u0628\u0639\u0645\u0644\u0629 \u0627\u0644\u0634\u0631\u0643\u0629)",
                             "type": "money",
                             "currency_from": "company_currency",
                             "unit": null,
@@ -791,7 +791,7 @@
                     "responds_to_tax": false,
                     "responds_to_currency": false,
                     "methodology": "The signed company-currency total is the figure that adds up correctly: a credit note is negative. The document total is in the invoice's own currency and must not be summed across currencies.",
-                    "methodology_ar": "الإجمالي الموقَّع بعملة الشركة هو الرقم الذي يُجمع جمعاً صحيحاً: فإشعار الدائن سالب. أما إجمالي المستند فبعملته هو ولا يصح جمعه بين عملات مختلفة.",
+                    "methodology_ar": "\u0627\u0644\u0625\u062c\u0645\u0627\u0644\u064a \u0627\u0644\u0645\u0648\u0642\u064e\u0651\u0639 \u0628\u0639\u0645\u0644\u0629 \u0627\u0644\u0634\u0631\u0643\u0629 \u0647\u0648 \u0627\u0644\u0631\u0642\u0645 \u0627\u0644\u0630\u064a \u064a\u064f\u062c\u0645\u0639 \u062c\u0645\u0639\u0627\u064b \u0635\u062d\u064a\u062d\u0627\u064b: \u0641\u0625\u0634\u0639\u0627\u0631 \u0627\u0644\u062f\u0627\u0626\u0646 \u0633\u0627\u0644\u0628. \u0623\u0645\u0627 \u0625\u062c\u0645\u0627\u0644\u064a \u0627\u0644\u0645\u0633\u062a\u0646\u062f \u0641\u0628\u0639\u0645\u0644\u062a\u0647 \u0647\u0648 \u0648\u0644\u0627 \u064a\u0635\u062d \u062c\u0645\u0639\u0647 \u0628\u064a\u0646 \u0639\u0645\u0644\u0627\u062a \u0645\u062e\u062a\u0644\u0641\u0629.",
                     "drilldown": "invoice",
                     "requires": [
                         "invoices"
@@ -805,9 +805,9 @@
                     "id": "receivables_ageing",
                     "category": "finance",
                     "label": "Receivables ageing",
-                    "label_ar": "أعمار الذمم المدينة",
+                    "label_ar": "\u0623\u0639\u0645\u0627\u0631 \u0627\u0644\u0630\u0645\u0645 \u0627\u0644\u0645\u062f\u064a\u0646\u0629",
                     "description": "Every open receivable line as at the end of the period, with how overdue it was then.",
-                    "description_ar": "كل بند ذمة مدينة مفتوح حتى نهاية الفترة، مع مدة تأخره عند ذلك التاريخ.",
+                    "description_ar": "\u0643\u0644 \u0628\u0646\u062f \u0630\u0645\u0629 \u0645\u062f\u064a\u0646\u0629 \u0645\u0641\u062a\u0648\u062d \u062d\u062a\u0649 \u0646\u0647\u0627\u064a\u0629 \u0627\u0644\u0641\u062a\u0631\u0629\u060c \u0645\u0639 \u0645\u062f\u0629 \u062a\u0623\u062e\u0631\u0647 \u0639\u0646\u062f \u0630\u0644\u0643 \u0627\u0644\u062a\u0627\u0631\u064a\u062e.",
                     "kind": "records",
                     "source": "accounting_entry_lines",
                     "source_description": null,
@@ -825,7 +825,7 @@
                         {
                             "id": "document",
                             "label": "Document",
-                            "label_ar": "المستند",
+                            "label_ar": "\u0627\u0644\u0645\u0633\u062a\u0646\u062f",
                             "type": "text",
                             "currency_from": null,
                             "unit": null,
@@ -838,7 +838,7 @@
                         {
                             "id": "customer",
                             "label": "Customer",
-                            "label_ar": "العميل",
+                            "label_ar": "\u0627\u0644\u0639\u0645\u064a\u0644",
                             "type": "text",
                             "currency_from": null,
                             "unit": null,
@@ -851,7 +851,7 @@
                         {
                             "id": "date",
                             "label": "Date",
-                            "label_ar": "التاريخ",
+                            "label_ar": "\u0627\u0644\u062a\u0627\u0631\u064a\u062e",
                             "type": "date",
                             "currency_from": null,
                             "unit": null,
@@ -864,7 +864,7 @@
                         {
                             "id": "due_date",
                             "label": "Due",
-                            "label_ar": "الاستحقاق",
+                            "label_ar": "\u0627\u0644\u0627\u0633\u062a\u062d\u0642\u0627\u0642",
                             "type": "date",
                             "currency_from": null,
                             "unit": null,
@@ -877,7 +877,7 @@
                         {
                             "id": "days_overdue",
                             "label": "Days overdue",
-                            "label_ar": "أيام التأخر",
+                            "label_ar": "\u0623\u064a\u0627\u0645 \u0627\u0644\u062a\u0623\u062e\u0631",
                             "type": "count",
                             "currency_from": null,
                             "unit": null,
@@ -890,7 +890,7 @@
                         {
                             "id": "currency",
                             "label": "Currency",
-                            "label_ar": "العملة",
+                            "label_ar": "\u0627\u0644\u0639\u0645\u0644\u0629",
                             "type": "text",
                             "currency_from": null,
                             "unit": null,
@@ -903,7 +903,7 @@
                         {
                             "id": "balance",
                             "label": "Balance",
-                            "label_ar": "الرصيد",
+                            "label_ar": "\u0627\u0644\u0631\u0635\u064a\u062f",
                             "type": "money",
                             "currency_from": "currency",
                             "unit": null,
@@ -926,8 +926,8 @@
                     ],
                     "responds_to_tax": false,
                     "responds_to_currency": false,
-                    "methodology": "The balance is each line's residual as at the end of the period, and days overdue are counted from that date — not from today. A report about March describes March.",
-                    "methodology_ar": "الرصيد هو المتبقي على كل بند حتى نهاية الفترة، وأيام التأخر تُحسب من ذلك التاريخ لا من اليوم. فتقرير مارس يصف مارس.",
+                    "methodology": "The balance is each line's residual as at the end of the period, and days overdue are counted from that date \u2014 not from today. A report about March describes March.",
+                    "methodology_ar": "\u0627\u0644\u0631\u0635\u064a\u062f \u0647\u0648 \u0627\u0644\u0645\u062a\u0628\u0642\u064a \u0639\u0644\u0649 \u0643\u0644 \u0628\u0646\u062f \u062d\u062a\u0649 \u0646\u0647\u0627\u064a\u0629 \u0627\u0644\u0641\u062a\u0631\u0629\u060c \u0648\u0623\u064a\u0627\u0645 \u0627\u0644\u062a\u0623\u062e\u0631 \u062a\u064f\u062d\u0633\u0628 \u0645\u0646 \u0630\u0644\u0643 \u0627\u0644\u062a\u0627\u0631\u064a\u062e \u0644\u0627 \u0645\u0646 \u0627\u0644\u064a\u0648\u0645. \u0641\u062a\u0642\u0631\u064a\u0631 \u0645\u0627\u0631\u0633 \u064a\u0635\u0641 \u0645\u0627\u0631\u0633.",
                     "drilldown": null,
                     "requires": [
                         "receivables"
@@ -941,14 +941,14 @@
                     "id": "collections_over_time",
                     "category": "finance",
                     "label": "Collections over time",
-                    "label_ar": "التحصيلات عبر الزمن",
+                    "label_ar": "\u0627\u0644\u062a\u062d\u0635\u064a\u0644\u0627\u062a \u0639\u0628\u0631 \u0627\u0644\u0632\u0645\u0646",
                     "description": "Money actually received, by period, excluding transfers between your own accounts.",
-                    "description_ar": "المبالغ المقبوضة فعلاً حسب الفترة، باستثناء التحويلات بين حسابات المنشأة.",
+                    "description_ar": "\u0627\u0644\u0645\u0628\u0627\u0644\u063a \u0627\u0644\u0645\u0642\u0628\u0648\u0636\u0629 \u0641\u0639\u0644\u0627\u064b \u062d\u0633\u0628 \u0627\u0644\u0641\u062a\u0631\u0629\u060c \u0628\u0627\u0633\u062a\u062b\u0646\u0627\u0621 \u0627\u0644\u062a\u062d\u0648\u064a\u0644\u0627\u062a \u0628\u064a\u0646 \u062d\u0633\u0627\u0628\u0627\u062a \u0627\u0644\u0645\u0646\u0634\u0623\u0629.",
                     "kind": "analysis",
                     "source": "payments",
                     "source_description": {
                         "en": "Settled inbound customer payments, excluding internal transfers, measured on the payment date.",
-                        "ar": "مدفوعات العملاء الواردة المسوّاة، باستثناء التحويلات الداخلية، مقاسة على تاريخ الدفع."
+                        "ar": "\u0645\u062f\u0641\u0648\u0639\u0627\u062a \u0627\u0644\u0639\u0645\u0644\u0627\u0621 \u0627\u0644\u0648\u0627\u0631\u062f\u0629 \u0627\u0644\u0645\u0633\u0648\u0651\u0627\u0629\u060c \u0628\u0627\u0633\u062a\u062b\u0646\u0627\u0621 \u0627\u0644\u062a\u062d\u0648\u064a\u0644\u0627\u062a \u0627\u0644\u062f\u0627\u062e\u0644\u064a\u0629\u060c \u0645\u0642\u0627\u0633\u0629 \u0639\u0644\u0649 \u062a\u0627\u0631\u064a\u062e \u0627\u0644\u062f\u0641\u0639."
                     },
                     "date_basis": "payment_date",
                     "metrics": [
@@ -983,7 +983,7 @@
                     "responds_to_tax": false,
                     "responds_to_currency": true,
                     "methodology": "Settled inbound customer payments on the payment date. Internal transfers are excluded: moving money between your own accounts is not a receipt from anyone.",
-                    "methodology_ar": "مدفوعات العملاء الواردة المسوّاة على تاريخ الدفع. والتحويلات الداخلية مستبعدة: فنقل المال بين حسابات المنشأة ليس قبضاً من أحد.",
+                    "methodology_ar": "\u0645\u062f\u0641\u0648\u0639\u0627\u062a \u0627\u0644\u0639\u0645\u0644\u0627\u0621 \u0627\u0644\u0648\u0627\u0631\u062f\u0629 \u0627\u0644\u0645\u0633\u0648\u0651\u0627\u0629 \u0639\u0644\u0649 \u062a\u0627\u0631\u064a\u062e \u0627\u0644\u062f\u0641\u0639. \u0648\u0627\u0644\u062a\u062d\u0648\u064a\u0644\u0627\u062a \u0627\u0644\u062f\u0627\u062e\u0644\u064a\u0629 \u0645\u0633\u062a\u0628\u0639\u062f\u0629: \u0641\u0646\u0642\u0644 \u0627\u0644\u0645\u0627\u0644 \u0628\u064a\u0646 \u062d\u0633\u0627\u0628\u0627\u062a \u0627\u0644\u0645\u0646\u0634\u0623\u0629 \u0644\u064a\u0633 \u0642\u0628\u0636\u0627\u064b \u0645\u0646 \u0623\u062d\u062f.",
                     "drilldown": null,
                     "requires": [
                         "payments"
@@ -997,9 +997,9 @@
                     "id": "payments",
                     "category": "finance",
                     "label": "Payment register",
-                    "label_ar": "سجل الدفعات",
+                    "label_ar": "\u0633\u062c\u0644 \u0627\u0644\u062f\u0641\u0639\u0627\u062a",
                     "description": "Settled payments received and paid out, each in the currency it was paid in.",
-                    "description_ar": "الدفعات المسوّاة المقبوضة والمدفوعة، كل منها بالعملة التي دُفعت بها.",
+                    "description_ar": "\u0627\u0644\u062f\u0641\u0639\u0627\u062a \u0627\u0644\u0645\u0633\u0648\u0651\u0627\u0629 \u0627\u0644\u0645\u0642\u0628\u0648\u0636\u0629 \u0648\u0627\u0644\u0645\u062f\u0641\u0648\u0639\u0629\u060c \u0643\u0644 \u0645\u0646\u0647\u0627 \u0628\u0627\u0644\u0639\u0645\u0644\u0629 \u0627\u0644\u062a\u064a \u062f\u064f\u0641\u0639\u062a \u0628\u0647\u0627.",
                     "kind": "records",
                     "source": "payments",
                     "source_description": null,
@@ -1017,7 +1017,7 @@
                         {
                             "id": "number",
                             "label": "Payment",
-                            "label_ar": "الدفعة",
+                            "label_ar": "\u0627\u0644\u062f\u0641\u0639\u0629",
                             "type": "text",
                             "currency_from": null,
                             "unit": null,
@@ -1030,7 +1030,7 @@
                         {
                             "id": "date",
                             "label": "Date",
-                            "label_ar": "التاريخ",
+                            "label_ar": "\u0627\u0644\u062a\u0627\u0631\u064a\u062e",
                             "type": "date",
                             "currency_from": null,
                             "unit": null,
@@ -1043,7 +1043,7 @@
                         {
                             "id": "partner",
                             "label": "Paid by / paid to",
-                            "label_ar": "المدفوع منه / إليه",
+                            "label_ar": "\u0627\u0644\u0645\u062f\u0641\u0648\u0639 \u0645\u0646\u0647 / \u0625\u0644\u064a\u0647",
                             "type": "text",
                             "currency_from": null,
                             "unit": null,
@@ -1056,7 +1056,7 @@
                         {
                             "id": "direction",
                             "label": "Direction",
-                            "label_ar": "الاتجاه",
+                            "label_ar": "\u0627\u0644\u0627\u062a\u062c\u0627\u0647",
                             "type": "text",
                             "currency_from": null,
                             "unit": null,
@@ -1069,7 +1069,7 @@
                         {
                             "id": "state",
                             "label": "State",
-                            "label_ar": "الحالة",
+                            "label_ar": "\u0627\u0644\u062d\u0627\u0644\u0629",
                             "type": "status",
                             "currency_from": null,
                             "unit": null,
@@ -1082,7 +1082,7 @@
                         {
                             "id": "journal",
                             "label": "Journal",
-                            "label_ar": "اليومية",
+                            "label_ar": "\u0627\u0644\u064a\u0648\u0645\u064a\u0629",
                             "type": "text",
                             "currency_from": null,
                             "unit": null,
@@ -1095,7 +1095,7 @@
                         {
                             "id": "currency",
                             "label": "Currency",
-                            "label_ar": "العملة",
+                            "label_ar": "\u0627\u0644\u0639\u0645\u0644\u0629",
                             "type": "text",
                             "currency_from": null,
                             "unit": null,
@@ -1108,7 +1108,7 @@
                         {
                             "id": "amount",
                             "label": "Amount",
-                            "label_ar": "المبلغ",
+                            "label_ar": "\u0627\u0644\u0645\u0628\u0644\u063a",
                             "type": "money",
                             "currency_from": "currency",
                             "unit": null,
@@ -1121,7 +1121,7 @@
                         {
                             "id": "reconciled",
                             "label": "Matched in Odoo",
-                            "label_ar": "مطابَقة في أودو",
+                            "label_ar": "\u0645\u0637\u0627\u0628\u064e\u0642\u0629 \u0641\u064a \u0623\u0648\u062f\u0648",
                             "type": "text",
                             "currency_from": null,
                             "unit": null,
@@ -1145,7 +1145,7 @@
                     "responds_to_tax": false,
                     "responds_to_currency": false,
                     "methodology": "Transfers between the business's own accounts are excluded. Each amount is in the currency it was paid in, so amounts here cannot be added together; the converted collections total is in \"Collections over time\".",
-                    "methodology_ar": "التحويلات بين حسابات المنشأة نفسها مستبعدة. وكل مبلغ بالعملة التي دُفع بها، فلا تُجمع المبالغ هنا؛ أما الإجمالي المحوَّل فهو في «التحصيلات عبر الزمن».",
+                    "methodology_ar": "\u0627\u0644\u062a\u062d\u0648\u064a\u0644\u0627\u062a \u0628\u064a\u0646 \u062d\u0633\u0627\u0628\u0627\u062a \u0627\u0644\u0645\u0646\u0634\u0623\u0629 \u0646\u0641\u0633\u0647\u0627 \u0645\u0633\u062a\u0628\u0639\u062f\u0629. \u0648\u0643\u0644 \u0645\u0628\u0644\u063a \u0628\u0627\u0644\u0639\u0645\u0644\u0629 \u0627\u0644\u062a\u064a \u062f\u064f\u0641\u0639 \u0628\u0647\u0627\u060c \u0641\u0644\u0627 \u062a\u064f\u062c\u0645\u0639 \u0627\u0644\u0645\u0628\u0627\u0644\u063a \u0647\u0646\u0627\u061b \u0623\u0645\u0627 \u0627\u0644\u0625\u062c\u0645\u0627\u0644\u064a \u0627\u0644\u0645\u062d\u0648\u064e\u0651\u0644 \u0641\u0647\u0648 \u0641\u064a \u00ab\u0627\u0644\u062a\u062d\u0635\u064a\u0644\u0627\u062a \u0639\u0628\u0631 \u0627\u0644\u0632\u0645\u0646\u00bb.",
                     "drilldown": "payment",
                     "requires": [
                         "payments"
@@ -1159,14 +1159,14 @@
                     "id": "returns_and_credits",
                     "category": "finance",
                     "label": "Returns and credit notes",
-                    "label_ar": "المرتجعات وإشعارات الدائن",
+                    "label_ar": "\u0627\u0644\u0645\u0631\u062a\u062c\u0639\u0627\u062a \u0648\u0625\u0634\u0639\u0627\u0631\u0627\u062a \u0627\u0644\u062f\u0627\u0626\u0646",
                     "description": "What was credited back, against what was invoiced, by product.",
-                    "description_ar": "ما تم رده دائناً مقابل ما تمت فوترته، حسب المنتج.",
+                    "description_ar": "\u0645\u0627 \u062a\u0645 \u0631\u062f\u0647 \u062f\u0627\u0626\u0646\u0627\u064b \u0645\u0642\u0627\u0628\u0644 \u0645\u0627 \u062a\u0645\u062a \u0641\u0648\u062a\u0631\u062a\u0647\u060c \u062d\u0633\u0628 \u0627\u0644\u0645\u0646\u062a\u062c.",
                     "kind": "analysis",
                     "source": "invoice_lines",
                     "source_description": {
                         "en": "Lines of posted customer invoices and credit notes, measured on the invoice date.",
-                        "ar": "بنود فواتير العملاء وإشعارات الدائن المرحَّلة، مقاسة على تاريخ الفاتورة."
+                        "ar": "\u0628\u0646\u0648\u062f \u0641\u0648\u0627\u062a\u064a\u0631 \u0627\u0644\u0639\u0645\u0644\u0627\u0621 \u0648\u0625\u0634\u0639\u0627\u0631\u0627\u062a \u0627\u0644\u062f\u0627\u0626\u0646 \u0627\u0644\u0645\u0631\u062d\u064e\u0651\u0644\u0629\u060c \u0645\u0642\u0627\u0633\u0629 \u0639\u0644\u0649 \u062a\u0627\u0631\u064a\u062e \u0627\u0644\u0641\u0627\u062a\u0648\u0631\u0629."
                     },
                     "date_basis": "invoice_date",
                     "metrics": [
@@ -1205,7 +1205,7 @@
                     "responds_to_tax": false,
                     "responds_to_currency": true,
                     "methodology": "The return rate is recomputed from the two totals, never averaged across rows. It is credited value over invoiced value gross of credits, on the invoice date.",
-                    "methodology_ar": "نسبة الإرجاع يُعاد حسابها من الإجماليَين ولا تُحسب كمتوسط للصفوف. وهي قيمة الإشعارات الدائنة إلى قيمة الفوترة قبل خصمها، على تاريخ الفاتورة.",
+                    "methodology_ar": "\u0646\u0633\u0628\u0629 \u0627\u0644\u0625\u0631\u062c\u0627\u0639 \u064a\u064f\u0639\u0627\u062f \u062d\u0633\u0627\u0628\u0647\u0627 \u0645\u0646 \u0627\u0644\u0625\u062c\u0645\u0627\u0644\u064a\u064e\u064a\u0646 \u0648\u0644\u0627 \u062a\u064f\u062d\u0633\u0628 \u0643\u0645\u062a\u0648\u0633\u0637 \u0644\u0644\u0635\u0641\u0648\u0641. \u0648\u0647\u064a \u0642\u064a\u0645\u0629 \u0627\u0644\u0625\u0634\u0639\u0627\u0631\u0627\u062a \u0627\u0644\u062f\u0627\u0626\u0646\u0629 \u0625\u0644\u0649 \u0642\u064a\u0645\u0629 \u0627\u0644\u0641\u0648\u062a\u0631\u0629 \u0642\u0628\u0644 \u062e\u0635\u0645\u0647\u0627\u060c \u0639\u0644\u0649 \u062a\u0627\u0631\u064a\u062e \u0627\u0644\u0641\u0627\u062a\u0648\u0631\u0629.",
                     "drilldown": null,
                     "requires": [
                         "invoices"
@@ -1219,9 +1219,9 @@
                     "id": "financial_summary",
                     "category": "finance",
                     "label": "Financial summary",
-                    "label_ar": "الملخص المالي",
+                    "label_ar": "\u0627\u0644\u0645\u0644\u062e\u0635 \u0627\u0644\u0645\u0627\u0644\u064a",
                     "description": "The dashboard's finance figures for a period, including the ones that are unavailable and the reason each is.",
-                    "description_ar": "أرقام المالية في اللوحة لفترة محددة، بما فيها الأرقام غير المتاحة وسبب عدم توفر كل منها.",
+                    "description_ar": "\u0623\u0631\u0642\u0627\u0645 \u0627\u0644\u0645\u0627\u0644\u064a\u0629 \u0641\u064a \u0627\u0644\u0644\u0648\u062d\u0629 \u0644\u0641\u062a\u0631\u0629 \u0645\u062d\u062f\u062f\u0629\u060c \u0628\u0645\u0627 \u0641\u064a\u0647\u0627 \u0627\u0644\u0623\u0631\u0642\u0627\u0645 \u063a\u064a\u0631 \u0627\u0644\u0645\u062a\u0627\u062d\u0629 \u0648\u0633\u0628\u0628 \u0639\u062f\u0645 \u062a\u0648\u0641\u0631 \u0643\u0644 \u0645\u0646\u0647\u0627.",
                     "kind": "records",
                     "source": "kpi",
                     "source_description": null,
@@ -1240,7 +1240,7 @@
                         {
                             "id": "figure",
                             "label": "Figure",
-                            "label_ar": "الرقم",
+                            "label_ar": "\u0627\u0644\u0631\u0642\u0645",
                             "type": "text",
                             "currency_from": null,
                             "unit": null,
@@ -1253,7 +1253,7 @@
                         {
                             "id": "state",
                             "label": "State",
-                            "label_ar": "الحالة",
+                            "label_ar": "\u0627\u0644\u062d\u0627\u0644\u0629",
                             "type": "text",
                             "currency_from": null,
                             "unit": null,
@@ -1266,7 +1266,7 @@
                         {
                             "id": "value",
                             "label": "Value",
-                            "label_ar": "القيمة",
+                            "label_ar": "\u0627\u0644\u0642\u064a\u0645\u0629",
                             "type": "money",
                             "currency_from": "currency",
                             "unit": null,
@@ -1279,7 +1279,7 @@
                         {
                             "id": "currency",
                             "label": "Currency",
-                            "label_ar": "العملة",
+                            "label_ar": "\u0627\u0644\u0639\u0645\u0644\u0629",
                             "type": "text",
                             "currency_from": null,
                             "unit": null,
@@ -1292,7 +1292,7 @@
                         {
                             "id": "reason",
                             "label": "If unavailable, why",
-                            "label_ar": "سبب عدم التوفر",
+                            "label_ar": "\u0633\u0628\u0628 \u0639\u062f\u0645 \u0627\u0644\u062a\u0648\u0641\u0631",
                             "type": "text",
                             "currency_from": null,
                             "unit": null,
@@ -1316,7 +1316,1185 @@
                     "responds_to_tax": false,
                     "responds_to_currency": true,
                     "methodology": "Every figure the finance screen computes, including the unavailable ones. A figure that could not be computed is listed with its reason rather than omitted, because an export that drops them reads as a complete picture.",
-                    "methodology_ar": "كل رقم تحسبه شاشة المالية، بما فيها غير المتاح. والرقم الذي تعذّر حسابه يُدرج مع سببه بدل حذفه، لأن تقريراً يحذفها يبدو صورة كاملة وليس كذلك.",
+                    "methodology_ar": "\u0643\u0644 \u0631\u0642\u0645 \u062a\u062d\u0633\u0628\u0647 \u0634\u0627\u0634\u0629 \u0627\u0644\u0645\u0627\u0644\u064a\u0629\u060c \u0628\u0645\u0627 \u0641\u064a\u0647\u0627 \u063a\u064a\u0631 \u0627\u0644\u0645\u062a\u0627\u062d. \u0648\u0627\u0644\u0631\u0642\u0645 \u0627\u0644\u0630\u064a \u062a\u0639\u0630\u0651\u0631 \u062d\u0633\u0627\u0628\u0647 \u064a\u064f\u062f\u0631\u062c \u0645\u0639 \u0633\u0628\u0628\u0647 \u0628\u062f\u0644 \u062d\u0630\u0641\u0647\u060c \u0644\u0623\u0646 \u062a\u0642\u0631\u064a\u0631\u0627\u064b \u064a\u062d\u0630\u0641\u0647\u0627 \u064a\u0628\u062f\u0648 \u0635\u0648\u0631\u0629 \u0643\u0627\u0645\u0644\u0629 \u0648\u0644\u064a\u0633 \u0643\u0630\u0644\u0643.",
+                    "drilldown": null,
+                    "requires": [],
+                    "available": true,
+                    "missing": [],
+                    "reason": null,
+                    "reason_ar": null
+                }
+            ]
+        },
+        {
+            "id": "tax",
+            "label": "Tax",
+            "label_ar": "\u0627\u0644\u0636\u0631\u064a\u0628\u0629",
+            "reports": [
+                {
+                    "id": "tax_summary",
+                    "category": "tax",
+                    "label": "Tax summary",
+                    "label_ar": "\u0645\u0644\u062e\u0635 \u0627\u0644\u0636\u0631\u064a\u0628\u0629",
+                    "description": "Tax collected, tax paid on purchases and the arithmetic position between them, with the base each was charged on.",
+                    "description_ar": "\u0627\u0644\u0636\u0631\u064a\u0628\u0629 \u0627\u0644\u0645\u062d\u0635\u064e\u0651\u0644\u0629 \u0648\u0627\u0644\u0636\u0631\u064a\u0628\u0629 \u0627\u0644\u0645\u062f\u0641\u0648\u0639\u0629 \u0639\u0644\u0649 \u0627\u0644\u0645\u0634\u062a\u0631\u064a\u0627\u062a \u0648\u0627\u0644\u0645\u0631\u0643\u0632 \u0627\u0644\u062d\u0633\u0627\u0628\u064a \u0628\u064a\u0646\u0647\u0645\u0627\u060c \u0645\u0639 \u0627\u0644\u0648\u0639\u0627\u0621 \u0627\u0644\u0630\u064a \u0627\u062d\u062a\u064f\u0633\u0628\u062a \u0639\u0644\u064a\u0647 \u0643\u0644 \u0645\u0646\u0647\u0645\u0627.",
+                    "kind": "analysis",
+                    "source": "tax_lines",
+                    "source_description": {
+                        "en": "The tax lines Odoo posted on posted customer and supplier documents \u2014 one per tax per document, carrying the tax's own base and amount in the company's currency \u2014 measured on the document date.",
+                        "ar": "\u0627\u0644\u0633\u0637\u0648\u0631 \u0627\u0644\u0636\u0631\u064a\u0628\u064a\u0629 \u0627\u0644\u062a\u064a \u0631\u062d\u064e\u0651\u0644\u0647\u0627 \u0623\u0648\u062f\u0648 \u0639\u0644\u0649 \u0645\u0633\u062a\u0646\u062f\u0627\u062a \u0627\u0644\u0639\u0645\u0644\u0627\u0621 \u0648\u0627\u0644\u0645\u0648\u0631\u062f\u064a\u0646 \u0627\u0644\u0645\u0631\u062d\u064e\u0651\u0644\u0629 \u2014 \u0633\u0637\u0631 \u0644\u0643\u0644 \u0636\u0631\u064a\u0628\u0629 \u0641\u064a \u0643\u0644 \u0645\u0633\u062a\u0646\u062f\u060c \u064a\u062d\u0645\u0644 \u0648\u0639\u0627\u0621 \u0627\u0644\u0636\u0631\u064a\u0628\u0629 \u0648\u0645\u0628\u0644\u063a\u0647\u0627 \u0628\u0639\u0645\u0644\u0629 \u0627\u0644\u0634\u0631\u0643\u0629 \u2014 \u0648\u0645\u0642\u0627\u0633\u0629 \u0639\u0644\u0649 \u062a\u0627\u0631\u064a\u062e \u0627\u0644\u0645\u0633\u062a\u0646\u062f."
+                    },
+                    "date_basis": "invoice_date",
+                    "metrics": [
+                        "tax_collected",
+                        "tax_paid",
+                        "tax_net",
+                        "taxable_base",
+                        "tax_line_count"
+                    ],
+                    "dimensions": [
+                        "tax_direction"
+                    ],
+                    "optional_dimensions": [
+                        "company",
+                        "tax",
+                        "tax_group",
+                        "tax_category",
+                        "fiscal_position"
+                    ],
+                    "grain": null,
+                    "auto_grain": false,
+                    "filters": [
+                        "period",
+                        "companies",
+                        "currency",
+                        "sort"
+                    ],
+                    "columns": [],
+                    "permission": "finance.view",
+                    "sensitive_permission": null,
+                    "sort": "taxable_base",
+                    "direction": "desc",
+                    "visualisation": "table",
+                    "formats": [
+                        "csv",
+                        "xlsx",
+                        "pdf"
+                    ],
+                    "responds_to_tax": false,
+                    "responds_to_currency": true,
+                    "methodology": "The tax lines Odoo posted on posted documents, measured on the document date and read in the company currency. The net position is collected less paid; it is not a return, because it does not know which input tax your jurisdiction allows you to recover.",
+                    "methodology_ar": "\u0627\u0644\u0633\u0637\u0648\u0631 \u0627\u0644\u0636\u0631\u064a\u0628\u064a\u0629 \u0627\u0644\u062a\u064a \u0631\u062d\u064e\u0651\u0644\u0647\u0627 \u0623\u0648\u062f\u0648 \u0639\u0644\u0649 \u0627\u0644\u0645\u0633\u062a\u0646\u062f\u0627\u062a \u0627\u0644\u0645\u0631\u062d\u064e\u0651\u0644\u0629\u060c \u0645\u0642\u0627\u0633\u0629 \u0639\u0644\u0649 \u062a\u0627\u0631\u064a\u062e \u0627\u0644\u0645\u0633\u062a\u0646\u062f \u0648\u0645\u0642\u0631\u0648\u0621\u0629 \u0628\u0639\u0645\u0644\u0629 \u0627\u0644\u0634\u0631\u0643\u0629. \u0648\u0635\u0627\u0641\u064a \u0627\u0644\u0645\u0631\u0643\u0632 \u0647\u0648 \u0627\u0644\u0645\u062d\u0635\u064e\u0651\u0644 \u0646\u0627\u0642\u0635 \u0627\u0644\u0645\u062f\u0641\u0648\u0639\u061b \u0648\u0644\u064a\u0633 \u0625\u0642\u0631\u0627\u0631\u0627\u064b \u0636\u0631\u064a\u0628\u064a\u0627\u064b \u0644\u0623\u0646\u0647 \u0644\u0627 \u064a\u0639\u0631\u0641 \u0623\u064a \u0636\u0631\u064a\u0628\u0629 \u0645\u062f\u062e\u0644\u0627\u062a \u062a\u0633\u0645\u062d \u062c\u0647\u062a\u0643 \u0628\u0627\u0633\u062a\u0631\u062f\u0627\u062f\u0647\u0627.",
+                    "drilldown": null,
+                    "requires": [
+                        "tax_lines"
+                    ],
+                    "available": true,
+                    "missing": [],
+                    "reason": null,
+                    "reason_ar": null
+                },
+                {
+                    "id": "tax_over_time",
+                    "category": "tax",
+                    "label": "Tax over time",
+                    "label_ar": "\u0627\u0644\u0636\u0631\u064a\u0628\u0629 \u0639\u0628\u0631 \u0627\u0644\u0632\u0645\u0646",
+                    "description": "The same three figures bucketed by period, so a filing period can be read off directly.",
+                    "description_ar": "\u0627\u0644\u0623\u0631\u0642\u0627\u0645 \u0627\u0644\u062b\u0644\u0627\u062b\u0629 \u0646\u0641\u0633\u0647\u0627 \u0645\u0648\u0632\u0651\u0639\u0629 \u0639\u0644\u0649 \u0641\u062a\u0631\u0627\u062a\u060c \u0644\u064a\u0645\u0643\u0646 \u0642\u0631\u0627\u0621\u0629 \u0641\u062a\u0631\u0629 \u0627\u0644\u062a\u0642\u062f\u064a\u0645 \u0645\u0628\u0627\u0634\u0631\u0629.",
+                    "kind": "analysis",
+                    "source": "tax_lines",
+                    "source_description": {
+                        "en": "The tax lines Odoo posted on posted customer and supplier documents \u2014 one per tax per document, carrying the tax's own base and amount in the company's currency \u2014 measured on the document date.",
+                        "ar": "\u0627\u0644\u0633\u0637\u0648\u0631 \u0627\u0644\u0636\u0631\u064a\u0628\u064a\u0629 \u0627\u0644\u062a\u064a \u0631\u062d\u064e\u0651\u0644\u0647\u0627 \u0623\u0648\u062f\u0648 \u0639\u0644\u0649 \u0645\u0633\u062a\u0646\u062f\u0627\u062a \u0627\u0644\u0639\u0645\u0644\u0627\u0621 \u0648\u0627\u0644\u0645\u0648\u0631\u062f\u064a\u0646 \u0627\u0644\u0645\u0631\u062d\u064e\u0651\u0644\u0629 \u2014 \u0633\u0637\u0631 \u0644\u0643\u0644 \u0636\u0631\u064a\u0628\u0629 \u0641\u064a \u0643\u0644 \u0645\u0633\u062a\u0646\u062f\u060c \u064a\u062d\u0645\u0644 \u0648\u0639\u0627\u0621 \u0627\u0644\u0636\u0631\u064a\u0628\u0629 \u0648\u0645\u0628\u0644\u063a\u0647\u0627 \u0628\u0639\u0645\u0644\u0629 \u0627\u0644\u0634\u0631\u0643\u0629 \u2014 \u0648\u0645\u0642\u0627\u0633\u0629 \u0639\u0644\u0649 \u062a\u0627\u0631\u064a\u062e \u0627\u0644\u0645\u0633\u062a\u0646\u062f."
+                    },
+                    "date_basis": "invoice_date",
+                    "metrics": [
+                        "tax_collected",
+                        "tax_paid",
+                        "tax_net",
+                        "taxable_base"
+                    ],
+                    "dimensions": [],
+                    "optional_dimensions": [],
+                    "grain": "auto",
+                    "auto_grain": true,
+                    "filters": [
+                        "period",
+                        "companies",
+                        "currency",
+                        "grain"
+                    ],
+                    "columns": [],
+                    "permission": "finance.view",
+                    "sensitive_permission": null,
+                    "sort": null,
+                    "direction": "asc",
+                    "visualisation": "line",
+                    "formats": [
+                        "csv",
+                        "xlsx",
+                        "pdf"
+                    ],
+                    "responds_to_tax": false,
+                    "responds_to_currency": true,
+                    "methodology": "Bucketed on the document date, which is the date Odoo posted the tax on. A document posted in one month for a supply made in another sits in the month it was posted.",
+                    "methodology_ar": "\u0645\u0648\u0632\u0651\u0639\u0629 \u0639\u0644\u0649 \u062a\u0627\u0631\u064a\u062e \u0627\u0644\u0645\u0633\u062a\u0646\u062f\u060c \u0648\u0647\u0648 \u0627\u0644\u062a\u0627\u0631\u064a\u062e \u0627\u0644\u0630\u064a \u0631\u062d\u064e\u0651\u0644 \u0623\u0648\u062f\u0648 \u0627\u0644\u0636\u0631\u064a\u0628\u0629 \u0641\u064a\u0647. \u0648\u0627\u0644\u0645\u0633\u062a\u0646\u062f \u0627\u0644\u0645\u0631\u062d\u064e\u0651\u0644 \u0641\u064a \u0634\u0647\u0631 \u0639\u0646 \u062a\u0648\u0631\u064a\u062f \u062a\u0645 \u0641\u064a \u0634\u0647\u0631 \u0622\u062e\u0631 \u064a\u0642\u0639 \u0641\u064a \u0634\u0647\u0631 \u062a\u0631\u062d\u064a\u0644\u0647.",
+                    "drilldown": null,
+                    "requires": [
+                        "tax_lines"
+                    ],
+                    "available": true,
+                    "missing": [],
+                    "reason": null,
+                    "reason_ar": null
+                },
+                {
+                    "id": "tax_by_rate",
+                    "category": "tax",
+                    "label": "Tax by rate",
+                    "label_ar": "\u0627\u0644\u0636\u0631\u064a\u0628\u0629 \u062d\u0633\u0628 \u0627\u0644\u0646\u0633\u0628\u0629",
+                    "description": "Each tax Odoo charged, with its base and its amount. A tax with no rate \u2014 a fixed amount, or a container of other taxes \u2014 appears as itself.",
+                    "description_ar": "\u0643\u0644 \u0636\u0631\u064a\u0628\u0629 \u0627\u062d\u062a\u0633\u0628\u0647\u0627 \u0623\u0648\u062f\u0648\u060c \u0645\u0639 \u0648\u0639\u0627\u0626\u0647\u0627 \u0648\u0645\u0628\u0644\u063a\u0647\u0627. \u0648\u0627\u0644\u0636\u0631\u064a\u0628\u0629 \u0628\u0644\u0627 \u0646\u0633\u0628\u0629 \u2014 \u0645\u0628\u0644\u063a \u062b\u0627\u0628\u062a \u0623\u0648 \u062d\u0627\u0648\u064a\u0629 \u0644\u0636\u0631\u0627\u0626\u0628 \u0623\u062e\u0631\u0649 \u2014 \u062a\u0638\u0647\u0631 \u0643\u0645\u0627 \u0647\u064a.",
+                    "kind": "analysis",
+                    "source": "tax_lines",
+                    "source_description": {
+                        "en": "The tax lines Odoo posted on posted customer and supplier documents \u2014 one per tax per document, carrying the tax's own base and amount in the company's currency \u2014 measured on the document date.",
+                        "ar": "\u0627\u0644\u0633\u0637\u0648\u0631 \u0627\u0644\u0636\u0631\u064a\u0628\u064a\u0629 \u0627\u0644\u062a\u064a \u0631\u062d\u064e\u0651\u0644\u0647\u0627 \u0623\u0648\u062f\u0648 \u0639\u0644\u0649 \u0645\u0633\u062a\u0646\u062f\u0627\u062a \u0627\u0644\u0639\u0645\u0644\u0627\u0621 \u0648\u0627\u0644\u0645\u0648\u0631\u062f\u064a\u0646 \u0627\u0644\u0645\u0631\u062d\u064e\u0651\u0644\u0629 \u2014 \u0633\u0637\u0631 \u0644\u0643\u0644 \u0636\u0631\u064a\u0628\u0629 \u0641\u064a \u0643\u0644 \u0645\u0633\u062a\u0646\u062f\u060c \u064a\u062d\u0645\u0644 \u0648\u0639\u0627\u0621 \u0627\u0644\u0636\u0631\u064a\u0628\u0629 \u0648\u0645\u0628\u0644\u063a\u0647\u0627 \u0628\u0639\u0645\u0644\u0629 \u0627\u0644\u0634\u0631\u0643\u0629 \u2014 \u0648\u0645\u0642\u0627\u0633\u0629 \u0639\u0644\u0649 \u062a\u0627\u0631\u064a\u062e \u0627\u0644\u0645\u0633\u062a\u0646\u062f."
+                    },
+                    "date_basis": "invoice_date",
+                    "metrics": [
+                        "taxable_base",
+                        "tax_collected",
+                        "tax_paid",
+                        "tax_line_count"
+                    ],
+                    "dimensions": [
+                        "tax"
+                    ],
+                    "optional_dimensions": [
+                        "tax_direction",
+                        "tax_group",
+                        "tax_category",
+                        "company"
+                    ],
+                    "grain": null,
+                    "auto_grain": false,
+                    "filters": [
+                        "period",
+                        "companies",
+                        "currency",
+                        "sort",
+                        "limit"
+                    ],
+                    "columns": [],
+                    "permission": "finance.view",
+                    "sensitive_permission": null,
+                    "sort": "taxable_base",
+                    "direction": "desc",
+                    "visualisation": "bar",
+                    "formats": [
+                        "csv",
+                        "xlsx",
+                        "pdf"
+                    ],
+                    "responds_to_tax": false,
+                    "responds_to_currency": true,
+                    "methodology": "Grouped by the tax on the journal item, not by the rate written on the tax today: a rate that changed since the document was posted would otherwise regroup history. A line whose tax Odoo did not name is grouped as unidentified rather than dropped.",
+                    "methodology_ar": "\u0645\u062c\u0645\u064e\u0651\u0639\u0629 \u062d\u0633\u0628 \u0627\u0644\u0636\u0631\u064a\u0628\u0629 \u0627\u0644\u0645\u0633\u062c\u064e\u0651\u0644\u0629 \u0641\u064a \u0627\u0644\u0642\u064a\u062f \u0644\u0627 \u062d\u0633\u0628 \u0627\u0644\u0646\u0633\u0628\u0629 \u0627\u0644\u0645\u062f\u0648\u064e\u0651\u0646\u0629 \u0639\u0644\u0649 \u0627\u0644\u0636\u0631\u064a\u0628\u0629 \u0627\u0644\u064a\u0648\u0645: \u0641\u0646\u0633\u0628\u0629 \u062a\u063a\u064a\u064e\u0651\u0631\u062a \u0628\u0639\u062f \u062a\u0631\u062d\u064a\u0644 \u0627\u0644\u0645\u0633\u062a\u0646\u062f \u0643\u0627\u0646\u062a \u0633\u062a\u0639\u064a\u062f \u062a\u062c\u0645\u064a\u0639 \u0627\u0644\u062a\u0627\u0631\u064a\u062e. \u0648\u0627\u0644\u0633\u0637\u0631 \u0627\u0644\u0630\u064a \u0644\u0645 \u064a\u0633\u0645\u0650\u0651 \u0623\u0648\u062f\u0648 \u0636\u0631\u064a\u0628\u062a\u0647 \u064a\u064f\u062c\u0645\u064e\u0651\u0639 \u0636\u0645\u0646 \u00ab\u063a\u064a\u0631 \u0645\u062d\u062f\u062f\u0629\u00bb \u0628\u062f\u0644 \u0627\u0633\u062a\u0628\u0639\u0627\u062f\u0647.",
+                    "drilldown": null,
+                    "requires": [
+                        "tax_lines"
+                    ],
+                    "available": true,
+                    "missing": [],
+                    "reason": null,
+                    "reason_ar": null
+                },
+                {
+                    "id": "tax_by_group",
+                    "category": "tax",
+                    "label": "Tax by group",
+                    "label_ar": "\u0627\u0644\u0636\u0631\u064a\u0628\u0629 \u062d\u0633\u0628 \u0627\u0644\u0645\u062c\u0645\u0648\u0639\u0629",
+                    "description": "Odoo's own tax groups, which are usually the lines a return is filed on.",
+                    "description_ar": "\u0645\u062c\u0645\u0648\u0639\u0627\u062a \u0627\u0644\u0636\u0631\u064a\u0628\u0629 \u0641\u064a \u0623\u0648\u062f\u0648 \u0646\u0641\u0633\u0647\u060c \u0648\u0647\u064a \u0639\u0627\u062f\u0629\u064b \u0628\u0646\u0648\u062f \u0627\u0644\u0625\u0642\u0631\u0627\u0631 \u0627\u0644\u0636\u0631\u064a\u0628\u064a.",
+                    "kind": "analysis",
+                    "source": "tax_lines",
+                    "source_description": {
+                        "en": "The tax lines Odoo posted on posted customer and supplier documents \u2014 one per tax per document, carrying the tax's own base and amount in the company's currency \u2014 measured on the document date.",
+                        "ar": "\u0627\u0644\u0633\u0637\u0648\u0631 \u0627\u0644\u0636\u0631\u064a\u0628\u064a\u0629 \u0627\u0644\u062a\u064a \u0631\u062d\u064e\u0651\u0644\u0647\u0627 \u0623\u0648\u062f\u0648 \u0639\u0644\u0649 \u0645\u0633\u062a\u0646\u062f\u0627\u062a \u0627\u0644\u0639\u0645\u0644\u0627\u0621 \u0648\u0627\u0644\u0645\u0648\u0631\u062f\u064a\u0646 \u0627\u0644\u0645\u0631\u062d\u064e\u0651\u0644\u0629 \u2014 \u0633\u0637\u0631 \u0644\u0643\u0644 \u0636\u0631\u064a\u0628\u0629 \u0641\u064a \u0643\u0644 \u0645\u0633\u062a\u0646\u062f\u060c \u064a\u062d\u0645\u0644 \u0648\u0639\u0627\u0621 \u0627\u0644\u0636\u0631\u064a\u0628\u0629 \u0648\u0645\u0628\u0644\u063a\u0647\u0627 \u0628\u0639\u0645\u0644\u0629 \u0627\u0644\u0634\u0631\u0643\u0629 \u2014 \u0648\u0645\u0642\u0627\u0633\u0629 \u0639\u0644\u0649 \u062a\u0627\u0631\u064a\u062e \u0627\u0644\u0645\u0633\u062a\u0646\u062f."
+                    },
+                    "date_basis": "invoice_date",
+                    "metrics": [
+                        "taxable_base",
+                        "tax_collected",
+                        "tax_paid",
+                        "tax_net",
+                        "tax_line_count"
+                    ],
+                    "dimensions": [
+                        "tax_group"
+                    ],
+                    "optional_dimensions": [
+                        "tax_direction",
+                        "tax",
+                        "company"
+                    ],
+                    "grain": null,
+                    "auto_grain": false,
+                    "filters": [
+                        "period",
+                        "companies",
+                        "currency",
+                        "sort"
+                    ],
+                    "columns": [],
+                    "permission": "finance.view",
+                    "sensitive_permission": null,
+                    "sort": "taxable_base",
+                    "direction": "desc",
+                    "visualisation": "table",
+                    "formats": [
+                        "csv",
+                        "xlsx",
+                        "pdf"
+                    ],
+                    "responds_to_tax": false,
+                    "responds_to_currency": true,
+                    "methodology": "A tax that belongs to no group is reported as having none rather than being folded into the largest group.",
+                    "methodology_ar": "\u0627\u0644\u0636\u0631\u064a\u0628\u0629 \u0627\u0644\u062a\u064a \u0644\u0627 \u062a\u0646\u062a\u0645\u064a \u0625\u0644\u0649 \u0645\u062c\u0645\u0648\u0639\u0629 \u062a\u064f\u0639\u0631\u0636 \u0628\u0644\u0627 \u0645\u062c\u0645\u0648\u0639\u0629 \u0628\u062f\u0644 \u0636\u0645\u0651\u0647\u0627 \u0625\u0644\u0649 \u0623\u0643\u0628\u0631 \u0645\u062c\u0645\u0648\u0639\u0629.",
+                    "drilldown": null,
+                    "requires": [
+                        "tax_lines"
+                    ],
+                    "available": true,
+                    "missing": [],
+                    "reason": null,
+                    "reason_ar": null
+                },
+                {
+                    "id": "tax_by_category",
+                    "category": "tax",
+                    "label": "Tax by reporting category",
+                    "label_ar": "\u0627\u0644\u0636\u0631\u064a\u0628\u0629 \u062d\u0633\u0628 \u0627\u0644\u0641\u0626\u0629 \u0627\u0644\u062a\u0642\u0631\u064a\u0631\u064a\u0629",
+                    "description": "Grouped by the category you assigned each tax under Tax settings \u2014 standard, reduced, zero-rated, exempt, out of scope, recoverable, non-recoverable, reverse charge or withholding.",
+                    "description_ar": "\u0645\u062c\u0645\u064e\u0651\u0639\u0629 \u062d\u0633\u0628 \u0627\u0644\u0641\u0626\u0629 \u0627\u0644\u062a\u064a \u0623\u0633\u0646\u062f\u062a\u0647\u0627 \u0644\u0643\u0644 \u0636\u0631\u064a\u0628\u0629 \u0645\u0646 \u0625\u0639\u062f\u0627\u062f\u0627\u062a \u0627\u0644\u0636\u0631\u064a\u0628\u0629 \u2014 \u0623\u0633\u0627\u0633\u064a\u0629 \u0623\u0648 \u0645\u062e\u0641\u064e\u0651\u0636\u0629 \u0623\u0648 \u0628\u0646\u0633\u0628\u0629 \u0635\u0641\u0631 \u0623\u0648 \u0645\u0639\u0641\u0627\u0629 \u0623\u0648 \u062e\u0627\u0631\u062c \u0627\u0644\u0646\u0637\u0627\u0642 \u0623\u0648 \u0642\u0627\u0628\u0644\u0629 \u0644\u0644\u0627\u0633\u062a\u0631\u062f\u0627\u062f \u0623\u0648 \u063a\u064a\u0631 \u0642\u0627\u0628\u0644\u0629 \u0623\u0648 \u0639\u0643\u0633\u064a\u0629 \u0623\u0648 \u0627\u0633\u062a\u0642\u0637\u0627\u0639.",
+                    "kind": "analysis",
+                    "source": "tax_lines",
+                    "source_description": {
+                        "en": "The tax lines Odoo posted on posted customer and supplier documents \u2014 one per tax per document, carrying the tax's own base and amount in the company's currency \u2014 measured on the document date.",
+                        "ar": "\u0627\u0644\u0633\u0637\u0648\u0631 \u0627\u0644\u0636\u0631\u064a\u0628\u064a\u0629 \u0627\u0644\u062a\u064a \u0631\u062d\u064e\u0651\u0644\u0647\u0627 \u0623\u0648\u062f\u0648 \u0639\u0644\u0649 \u0645\u0633\u062a\u0646\u062f\u0627\u062a \u0627\u0644\u0639\u0645\u0644\u0627\u0621 \u0648\u0627\u0644\u0645\u0648\u0631\u062f\u064a\u0646 \u0627\u0644\u0645\u0631\u062d\u064e\u0651\u0644\u0629 \u2014 \u0633\u0637\u0631 \u0644\u0643\u0644 \u0636\u0631\u064a\u0628\u0629 \u0641\u064a \u0643\u0644 \u0645\u0633\u062a\u0646\u062f\u060c \u064a\u062d\u0645\u0644 \u0648\u0639\u0627\u0621 \u0627\u0644\u0636\u0631\u064a\u0628\u0629 \u0648\u0645\u0628\u0644\u063a\u0647\u0627 \u0628\u0639\u0645\u0644\u0629 \u0627\u0644\u0634\u0631\u0643\u0629 \u2014 \u0648\u0645\u0642\u0627\u0633\u0629 \u0639\u0644\u0649 \u062a\u0627\u0631\u064a\u062e \u0627\u0644\u0645\u0633\u062a\u0646\u062f."
+                    },
+                    "date_basis": "invoice_date",
+                    "metrics": [
+                        "taxable_base",
+                        "tax_collected",
+                        "tax_paid",
+                        "tax_net",
+                        "tax_line_count"
+                    ],
+                    "dimensions": [
+                        "tax_category"
+                    ],
+                    "optional_dimensions": [
+                        "tax_direction",
+                        "tax",
+                        "company"
+                    ],
+                    "grain": null,
+                    "auto_grain": false,
+                    "filters": [
+                        "period",
+                        "companies",
+                        "currency",
+                        "sort"
+                    ],
+                    "columns": [],
+                    "permission": "finance.view",
+                    "sensitive_permission": null,
+                    "sort": "taxable_base",
+                    "direction": "desc",
+                    "visualisation": "table",
+                    "formats": [
+                        "csv",
+                        "xlsx",
+                        "pdf"
+                    ],
+                    "responds_to_tax": false,
+                    "responds_to_currency": true,
+                    "methodology": "The categories are your mapping, not Odoo's. A tax you have not categorised is reported as unknown \u2014 it is not assumed to be standard, and it is not left out.",
+                    "methodology_ar": "\u0627\u0644\u0641\u0626\u0627\u062a \u0625\u0633\u0646\u0627\u062f\u0643 \u0623\u0646\u062a \u0644\u0627 \u0625\u0633\u0646\u0627\u062f \u0623\u0648\u062f\u0648. \u0648\u0627\u0644\u0636\u0631\u064a\u0628\u0629 \u0627\u0644\u062a\u064a \u0644\u0645 \u062a\u064f\u0633\u0646\u0650\u062f \u0644\u0647\u0627 \u0641\u0626\u0629 \u062a\u064f\u0639\u0631\u0636 \u0628\u0648\u0635\u0641\u0647\u0627 \u00ab\u063a\u064a\u0631 \u0645\u0639\u0631\u0648\u0641\u0629\u00bb \u2014 \u0644\u0627 \u062a\u064f\u0641\u062a\u0631\u0636 \u0623\u0633\u0627\u0633\u064a\u0629 \u0648\u0644\u0627 \u062a\u064f\u0633\u062a\u0628\u0639\u062f.",
+                    "drilldown": null,
+                    "requires": [
+                        "tax_lines"
+                    ],
+                    "available": true,
+                    "missing": [],
+                    "reason": null,
+                    "reason_ar": null
+                },
+                {
+                    "id": "tax_as_recorded",
+                    "category": "tax",
+                    "label": "Tax as Odoo recorded it",
+                    "label_ar": "\u0627\u0644\u0636\u0631\u064a\u0628\u0629 \u0643\u0645\u0627 \u0633\u062c\u064e\u0651\u0644\u0647\u0627 \u0623\u0648\u062f\u0648",
+                    "description": "Grouped by what the tax record itself says: a rate, a zero rate, a fixed amount, a container of other taxes, or nothing this mirror could read.",
+                    "description_ar": "\u0645\u062c\u0645\u064e\u0651\u0639\u0629 \u062d\u0633\u0628 \u0645\u0627 \u064a\u0642\u0648\u0644\u0647 \u0633\u062c\u0644 \u0627\u0644\u0636\u0631\u064a\u0628\u0629 \u0646\u0641\u0633\u0647: \u0646\u0633\u0628\u0629\u060c \u0623\u0648 \u0646\u0633\u0628\u0629 \u0635\u0641\u0631\u064a\u0629\u060c \u0623\u0648 \u0645\u0628\u0644\u063a \u062b\u0627\u0628\u062a\u060c \u0623\u0648 \u062d\u0627\u0648\u064a\u0629 \u0644\u0636\u0631\u0627\u0626\u0628 \u0623\u062e\u0631\u0649\u060c \u0623\u0648 \u0645\u0627 \u0644\u0645 \u062a\u0633\u062a\u0637\u0639 \u0647\u0630\u0647 \u0627\u0644\u0646\u0633\u062e\u0629 \u0642\u0631\u0627\u0621\u062a\u0647.",
+                    "kind": "analysis",
+                    "source": "tax_lines",
+                    "source_description": {
+                        "en": "The tax lines Odoo posted on posted customer and supplier documents \u2014 one per tax per document, carrying the tax's own base and amount in the company's currency \u2014 measured on the document date.",
+                        "ar": "\u0627\u0644\u0633\u0637\u0648\u0631 \u0627\u0644\u0636\u0631\u064a\u0628\u064a\u0629 \u0627\u0644\u062a\u064a \u0631\u062d\u064e\u0651\u0644\u0647\u0627 \u0623\u0648\u062f\u0648 \u0639\u0644\u0649 \u0645\u0633\u062a\u0646\u062f\u0627\u062a \u0627\u0644\u0639\u0645\u0644\u0627\u0621 \u0648\u0627\u0644\u0645\u0648\u0631\u062f\u064a\u0646 \u0627\u0644\u0645\u0631\u062d\u064e\u0651\u0644\u0629 \u2014 \u0633\u0637\u0631 \u0644\u0643\u0644 \u0636\u0631\u064a\u0628\u0629 \u0641\u064a \u0643\u0644 \u0645\u0633\u062a\u0646\u062f\u060c \u064a\u062d\u0645\u0644 \u0648\u0639\u0627\u0621 \u0627\u0644\u0636\u0631\u064a\u0628\u0629 \u0648\u0645\u0628\u0644\u063a\u0647\u0627 \u0628\u0639\u0645\u0644\u0629 \u0627\u0644\u0634\u0631\u0643\u0629 \u2014 \u0648\u0645\u0642\u0627\u0633\u0629 \u0639\u0644\u0649 \u062a\u0627\u0631\u064a\u062e \u0627\u0644\u0645\u0633\u062a\u0646\u062f."
+                    },
+                    "date_basis": "invoice_date",
+                    "metrics": [
+                        "taxable_base",
+                        "tax_collected",
+                        "tax_paid",
+                        "tax_line_count"
+                    ],
+                    "dimensions": [
+                        "tax_classification"
+                    ],
+                    "optional_dimensions": [
+                        "tax_direction",
+                        "tax",
+                        "tax_category"
+                    ],
+                    "grain": null,
+                    "auto_grain": false,
+                    "filters": [
+                        "period",
+                        "companies",
+                        "currency",
+                        "sort"
+                    ],
+                    "columns": [],
+                    "permission": "finance.view",
+                    "sensitive_permission": null,
+                    "sort": "taxable_base",
+                    "direction": "desc",
+                    "visualisation": "table",
+                    "formats": [
+                        "csv",
+                        "xlsx",
+                        "pdf"
+                    ],
+                    "responds_to_tax": false,
+                    "responds_to_currency": true,
+                    "methodology": "This is evidence, not interpretation. A zero rate recorded in Odoo is reported as a zero rate; whether that supply is exempt, zero-rated or out of scope is the reporting category you assign, and the two are deliberately kept apart.",
+                    "methodology_ar": "\u0647\u0630\u0627 \u062f\u0644\u064a\u0644 \u0644\u0627 \u062a\u0641\u0633\u064a\u0631. \u0641\u0627\u0644\u0646\u0633\u0628\u0629 \u0627\u0644\u0635\u0641\u0631\u064a\u0629 \u0627\u0644\u0645\u0633\u062c\u064e\u0651\u0644\u0629 \u0641\u064a \u0623\u0648\u062f\u0648 \u062a\u064f\u0639\u0631\u0636 \u0646\u0633\u0628\u0629\u064b \u0635\u0641\u0631\u064a\u0629\u061b \u0623\u0645\u0627 \u0643\u0648\u0646 \u0627\u0644\u062a\u0648\u0631\u064a\u062f \u0645\u0639\u0641\u0649 \u0623\u0648 \u0628\u0646\u0633\u0628\u0629 \u0635\u0641\u0631 \u0623\u0648 \u062e\u0627\u0631\u062c \u0627\u0644\u0646\u0637\u0627\u0642 \u0641\u0647\u0648 \u0627\u0644\u0641\u0626\u0629 \u0627\u0644\u062a\u0642\u0631\u064a\u0631\u064a\u0629 \u0627\u0644\u062a\u064a \u062a\u0633\u0646\u062f\u0647\u0627 \u0623\u0646\u062a\u060c \u0648\u0627\u0644\u0627\u062b\u0646\u0627\u0646 \u0645\u0641\u0635\u0648\u0644\u0627\u0646 \u0639\u0645\u062f\u0627\u064b.",
+                    "drilldown": null,
+                    "requires": [
+                        "tax_lines"
+                    ],
+                    "available": true,
+                    "missing": [],
+                    "reason": null,
+                    "reason_ar": null
+                },
+                {
+                    "id": "tax_by_customer",
+                    "category": "tax",
+                    "label": "Tax collected by customer",
+                    "label_ar": "\u0627\u0644\u0636\u0631\u064a\u0628\u0629 \u0627\u0644\u0645\u062d\u0635\u064e\u0651\u0644\u0629 \u062d\u0633\u0628 \u0627\u0644\u0639\u0645\u064a\u0644",
+                    "description": "Output tax by the customer it was charged to, net of their credit notes.",
+                    "description_ar": "\u0636\u0631\u064a\u0628\u0629 \u0627\u0644\u0645\u062e\u0631\u062c\u0627\u062a \u062d\u0633\u0628 \u0627\u0644\u0639\u0645\u064a\u0644 \u0627\u0644\u0630\u064a \u0627\u062d\u062a\u064f\u0633\u0628\u062a \u0639\u0644\u064a\u0647\u060c \u0635\u0627\u0641\u064a\u0629 \u0645\u0646 \u0625\u0634\u0639\u0627\u0631\u0627\u062a \u0627\u0644\u062f\u0627\u0626\u0646 \u0627\u0644\u062e\u0627\u0635\u0629 \u0628\u0647.",
+                    "kind": "analysis",
+                    "source": "tax_lines",
+                    "source_description": {
+                        "en": "The tax lines Odoo posted on posted customer and supplier documents \u2014 one per tax per document, carrying the tax's own base and amount in the company's currency \u2014 measured on the document date.",
+                        "ar": "\u0627\u0644\u0633\u0637\u0648\u0631 \u0627\u0644\u0636\u0631\u064a\u0628\u064a\u0629 \u0627\u0644\u062a\u064a \u0631\u062d\u064e\u0651\u0644\u0647\u0627 \u0623\u0648\u062f\u0648 \u0639\u0644\u0649 \u0645\u0633\u062a\u0646\u062f\u0627\u062a \u0627\u0644\u0639\u0645\u0644\u0627\u0621 \u0648\u0627\u0644\u0645\u0648\u0631\u062f\u064a\u0646 \u0627\u0644\u0645\u0631\u062d\u064e\u0651\u0644\u0629 \u2014 \u0633\u0637\u0631 \u0644\u0643\u0644 \u0636\u0631\u064a\u0628\u0629 \u0641\u064a \u0643\u0644 \u0645\u0633\u062a\u0646\u062f\u060c \u064a\u062d\u0645\u0644 \u0648\u0639\u0627\u0621 \u0627\u0644\u0636\u0631\u064a\u0628\u0629 \u0648\u0645\u0628\u0644\u063a\u0647\u0627 \u0628\u0639\u0645\u0644\u0629 \u0627\u0644\u0634\u0631\u0643\u0629 \u2014 \u0648\u0645\u0642\u0627\u0633\u0629 \u0639\u0644\u0649 \u062a\u0627\u0631\u064a\u062e \u0627\u0644\u0645\u0633\u062a\u0646\u062f."
+                    },
+                    "date_basis": "invoice_date",
+                    "metrics": [
+                        "taxable_base",
+                        "tax_collected",
+                        "tax_line_count"
+                    ],
+                    "dimensions": [
+                        "counterparty"
+                    ],
+                    "optional_dimensions": [
+                        "tax",
+                        "tax_group",
+                        "tax_category",
+                        "fiscal_position"
+                    ],
+                    "grain": null,
+                    "auto_grain": false,
+                    "filters": [
+                        "period",
+                        "companies",
+                        "currency",
+                        "sort",
+                        "limit"
+                    ],
+                    "columns": [],
+                    "permission": "finance.view",
+                    "sensitive_permission": null,
+                    "sort": "tax_collected",
+                    "direction": "desc",
+                    "visualisation": "bar",
+                    "formats": [
+                        "csv",
+                        "xlsx",
+                        "pdf"
+                    ],
+                    "responds_to_tax": false,
+                    "responds_to_currency": true,
+                    "methodology": "Customer documents only \u2014 this report is the customer side of the tax ledger and cannot be widened to both. Grouped by the commercial entity, so a branch and its head office are one customer rather than two.",
+                    "methodology_ar": "\u0645\u0633\u062a\u0646\u062f\u0627\u062a \u0627\u0644\u0639\u0645\u0644\u0627\u0621 \u0648\u062d\u062f\u0647\u0627 \u2014 \u0647\u0630\u0627 \u0627\u0644\u062a\u0642\u0631\u064a\u0631 \u0647\u0648 \u062c\u0627\u0646\u0628 \u0627\u0644\u0639\u0645\u0644\u0627\u0621 \u0645\u0646 \u062f\u0641\u062a\u0631 \u0627\u0644\u0636\u0631\u064a\u0628\u0629 \u0648\u0644\u0627 \u064a\u0645\u0643\u0646 \u062a\u0648\u0633\u064a\u0639\u0647 \u0644\u0644\u062c\u0627\u0646\u0628\u064a\u0646. \u0648\u0627\u0644\u062a\u062c\u0645\u064a\u0639 \u062d\u0633\u0628 \u0627\u0644\u0643\u064a\u0627\u0646 \u0627\u0644\u062a\u062c\u0627\u0631\u064a\u060c \u0641\u0627\u0644\u0641\u0631\u0639 \u0648\u0645\u0642\u0631\u0651\u0647 \u0627\u0644\u0631\u0626\u064a\u0633\u064a \u0639\u0645\u064a\u0644 \u0648\u0627\u062d\u062f \u0644\u0627 \u0627\u062b\u0646\u0627\u0646.",
+                    "drilldown": null,
+                    "requires": [
+                        "tax_lines"
+                    ],
+                    "available": true,
+                    "missing": [],
+                    "reason": null,
+                    "reason_ar": null
+                },
+                {
+                    "id": "tax_by_supplier",
+                    "category": "tax",
+                    "label": "Tax paid by supplier",
+                    "label_ar": "\u0627\u0644\u0636\u0631\u064a\u0628\u0629 \u0627\u0644\u0645\u062f\u0641\u0648\u0639\u0629 \u062d\u0633\u0628 \u0627\u0644\u0645\u0648\u0631\u0651\u062f",
+                    "description": "Input tax by the supplier that charged it, net of their credit notes. Whether any of it is recoverable is a category you assign, not something Odoo records.",
+                    "description_ar": "\u0636\u0631\u064a\u0628\u0629 \u0627\u0644\u0645\u062f\u062e\u0644\u0627\u062a \u062d\u0633\u0628 \u0627\u0644\u0645\u0648\u0631\u0651\u062f \u0627\u0644\u0630\u064a \u0627\u062d\u062a\u0633\u0628\u0647\u0627\u060c \u0635\u0627\u0641\u064a\u0629 \u0645\u0646 \u0625\u0634\u0639\u0627\u0631\u0627\u062a \u0627\u0644\u062f\u0627\u0626\u0646 \u0627\u0644\u062e\u0627\u0635\u0629 \u0628\u0647. \u0648\u0643\u0648\u0646 \u0623\u064a \u0645\u0646\u0647\u0627 \u0642\u0627\u0628\u0644\u0627\u064b \u0644\u0644\u0627\u0633\u062a\u0631\u062f\u0627\u062f \u0641\u0626\u0629 \u062a\u0633\u0646\u062f\u0647\u0627 \u0623\u0646\u062a \u0648\u0644\u0627 \u064a\u0633\u062c\u0644\u0647\u0627 \u0623\u0648\u062f\u0648.",
+                    "kind": "analysis",
+                    "source": "tax_lines",
+                    "source_description": {
+                        "en": "The tax lines Odoo posted on posted customer and supplier documents \u2014 one per tax per document, carrying the tax's own base and amount in the company's currency \u2014 measured on the document date.",
+                        "ar": "\u0627\u0644\u0633\u0637\u0648\u0631 \u0627\u0644\u0636\u0631\u064a\u0628\u064a\u0629 \u0627\u0644\u062a\u064a \u0631\u062d\u064e\u0651\u0644\u0647\u0627 \u0623\u0648\u062f\u0648 \u0639\u0644\u0649 \u0645\u0633\u062a\u0646\u062f\u0627\u062a \u0627\u0644\u0639\u0645\u0644\u0627\u0621 \u0648\u0627\u0644\u0645\u0648\u0631\u062f\u064a\u0646 \u0627\u0644\u0645\u0631\u062d\u064e\u0651\u0644\u0629 \u2014 \u0633\u0637\u0631 \u0644\u0643\u0644 \u0636\u0631\u064a\u0628\u0629 \u0641\u064a \u0643\u0644 \u0645\u0633\u062a\u0646\u062f\u060c \u064a\u062d\u0645\u0644 \u0648\u0639\u0627\u0621 \u0627\u0644\u0636\u0631\u064a\u0628\u0629 \u0648\u0645\u0628\u0644\u063a\u0647\u0627 \u0628\u0639\u0645\u0644\u0629 \u0627\u0644\u0634\u0631\u0643\u0629 \u2014 \u0648\u0645\u0642\u0627\u0633\u0629 \u0639\u0644\u0649 \u062a\u0627\u0631\u064a\u062e \u0627\u0644\u0645\u0633\u062a\u0646\u062f."
+                    },
+                    "date_basis": "invoice_date",
+                    "metrics": [
+                        "taxable_base",
+                        "tax_paid",
+                        "tax_line_count"
+                    ],
+                    "dimensions": [
+                        "counterparty"
+                    ],
+                    "optional_dimensions": [
+                        "tax",
+                        "tax_group",
+                        "tax_category"
+                    ],
+                    "grain": null,
+                    "auto_grain": false,
+                    "filters": [
+                        "period",
+                        "companies",
+                        "currency",
+                        "sort",
+                        "limit"
+                    ],
+                    "columns": [],
+                    "permission": "finance.view",
+                    "sensitive_permission": null,
+                    "sort": "tax_paid",
+                    "direction": "desc",
+                    "visualisation": "bar",
+                    "formats": [
+                        "csv",
+                        "xlsx",
+                        "pdf"
+                    ],
+                    "responds_to_tax": false,
+                    "responds_to_currency": true,
+                    "methodology": "Supplier documents only. A bill posted without tax contributes nothing here and is not evidence that no tax was charged \u2014 it is evidence that none was recorded.",
+                    "methodology_ar": "\u0645\u0633\u062a\u0646\u062f\u0627\u062a \u0627\u0644\u0645\u0648\u0631\u062f\u064a\u0646 \u0648\u062d\u062f\u0647\u0627. \u0648\u0627\u0644\u0641\u0627\u062a\u0648\u0631\u0629 \u0627\u0644\u0645\u0631\u062d\u064e\u0651\u0644\u0629 \u0628\u0644\u0627 \u0636\u0631\u064a\u0628\u0629 \u0644\u0627 \u062a\u0633\u0627\u0647\u0645 \u0647\u0646\u0627\u060c \u0648\u0644\u064a\u0633\u062a \u062f\u0644\u064a\u0644\u0627\u064b \u0639\u0644\u0649 \u0623\u0646 \u0644\u0627 \u0636\u0631\u064a\u0628\u0629 \u0627\u062d\u062a\u064f\u0633\u0628\u062a\u060c \u0628\u0644 \u062f\u0644\u064a\u0644 \u0639\u0644\u0649 \u0623\u0646 \u0644\u0627 \u0636\u0631\u064a\u0628\u0629 \u0633\u064f\u062c\u0650\u0651\u0644\u062a.",
+                    "drilldown": null,
+                    "requires": [
+                        "tax_lines",
+                        "supplier_tax"
+                    ],
+                    "available": true,
+                    "missing": [],
+                    "reason": null,
+                    "reason_ar": null
+                },
+                {
+                    "id": "tax_by_fiscal_position",
+                    "category": "tax",
+                    "label": "Tax by fiscal position",
+                    "label_ar": "\u0627\u0644\u0636\u0631\u064a\u0628\u0629 \u062d\u0633\u0628 \u0627\u0644\u0648\u0636\u0639 \u0627\u0644\u0636\u0631\u064a\u0628\u064a",
+                    "description": "The fiscal position Odoo applied to each document \u2014 domestic, export, a foreign registration \u2014 with the tax that followed from it.",
+                    "description_ar": "\u0627\u0644\u0648\u0636\u0639 \u0627\u0644\u0636\u0631\u064a\u0628\u064a \u0627\u0644\u0630\u064a \u0637\u0628\u064e\u0651\u0642\u0647 \u0623\u0648\u062f\u0648 \u0639\u0644\u0649 \u0643\u0644 \u0645\u0633\u062a\u0646\u062f \u2014 \u0645\u062d\u0644\u064a \u0623\u0648 \u062a\u0635\u062f\u064a\u0631 \u0623\u0648 \u062a\u0633\u062c\u064a\u0644 \u0623\u062c\u0646\u0628\u064a \u2014 \u0645\u0639 \u0627\u0644\u0636\u0631\u064a\u0628\u0629 \u0627\u0644\u0646\u0627\u062a\u062c\u0629 \u0639\u0646\u0647.",
+                    "kind": "analysis",
+                    "source": "tax_lines",
+                    "source_description": {
+                        "en": "The tax lines Odoo posted on posted customer and supplier documents \u2014 one per tax per document, carrying the tax's own base and amount in the company's currency \u2014 measured on the document date.",
+                        "ar": "\u0627\u0644\u0633\u0637\u0648\u0631 \u0627\u0644\u0636\u0631\u064a\u0628\u064a\u0629 \u0627\u0644\u062a\u064a \u0631\u062d\u064e\u0651\u0644\u0647\u0627 \u0623\u0648\u062f\u0648 \u0639\u0644\u0649 \u0645\u0633\u062a\u0646\u062f\u0627\u062a \u0627\u0644\u0639\u0645\u0644\u0627\u0621 \u0648\u0627\u0644\u0645\u0648\u0631\u062f\u064a\u0646 \u0627\u0644\u0645\u0631\u062d\u064e\u0651\u0644\u0629 \u2014 \u0633\u0637\u0631 \u0644\u0643\u0644 \u0636\u0631\u064a\u0628\u0629 \u0641\u064a \u0643\u0644 \u0645\u0633\u062a\u0646\u062f\u060c \u064a\u062d\u0645\u0644 \u0648\u0639\u0627\u0621 \u0627\u0644\u0636\u0631\u064a\u0628\u0629 \u0648\u0645\u0628\u0644\u063a\u0647\u0627 \u0628\u0639\u0645\u0644\u0629 \u0627\u0644\u0634\u0631\u0643\u0629 \u2014 \u0648\u0645\u0642\u0627\u0633\u0629 \u0639\u0644\u0649 \u062a\u0627\u0631\u064a\u062e \u0627\u0644\u0645\u0633\u062a\u0646\u062f."
+                    },
+                    "date_basis": "invoice_date",
+                    "metrics": [
+                        "taxable_base",
+                        "tax_collected",
+                        "tax_paid",
+                        "tax_line_count"
+                    ],
+                    "dimensions": [
+                        "fiscal_position"
+                    ],
+                    "optional_dimensions": [
+                        "tax_direction",
+                        "tax",
+                        "counterparty"
+                    ],
+                    "grain": null,
+                    "auto_grain": false,
+                    "filters": [
+                        "period",
+                        "companies",
+                        "currency",
+                        "sort"
+                    ],
+                    "columns": [],
+                    "permission": "finance.view",
+                    "sensitive_permission": null,
+                    "sort": "taxable_base",
+                    "direction": "desc",
+                    "visualisation": "table",
+                    "formats": [
+                        "csv",
+                        "xlsx",
+                        "pdf"
+                    ],
+                    "responds_to_tax": false,
+                    "responds_to_currency": true,
+                    "methodology": "A document with no fiscal position is reported as having none. That is common and usually means the domestic default; it is not read as an export.",
+                    "methodology_ar": "\u0627\u0644\u0645\u0633\u062a\u0646\u062f \u0628\u0644\u0627 \u0648\u0636\u0639 \u0636\u0631\u064a\u0628\u064a \u064a\u064f\u0639\u0631\u0636 \u0628\u0644\u0627 \u0648\u0636\u0639. \u0648\u0647\u0630\u0627 \u0634\u0627\u0626\u0639 \u0648\u064a\u0639\u0646\u064a \u0639\u0627\u062f\u0629\u064b \u0627\u0644\u0648\u0636\u0639 \u0627\u0644\u0645\u062d\u0644\u064a \u0627\u0644\u0627\u0641\u062a\u0631\u0627\u0636\u064a\u060c \u0648\u0644\u0627 \u064a\u064f\u0642\u0631\u0623 \u062a\u0635\u062f\u064a\u0631\u0627\u064b.",
+                    "drilldown": null,
+                    "requires": [
+                        "tax_lines"
+                    ],
+                    "available": true,
+                    "missing": [],
+                    "reason": null,
+                    "reason_ar": null
+                },
+                {
+                    "id": "zero_rated_sales",
+                    "category": "tax",
+                    "label": "Zero-rated and exempt sales",
+                    "label_ar": "\u0627\u0644\u0645\u0628\u064a\u0639\u0627\u062a \u0628\u0646\u0633\u0628\u0629 \u0635\u0641\u0631 \u0648\u0627\u0644\u0645\u0639\u0641\u0627\u0629",
+                    "description": "Customer supplies that carry a tax recorded at zero \u2014 a return asks for their value even though no tax was charged.",
+                    "description_ar": "\u062a\u0648\u0631\u064a\u062f\u0627\u062a \u0627\u0644\u0639\u0645\u0644\u0627\u0621 \u0627\u0644\u062a\u064a \u062a\u062d\u0645\u0644 \u0636\u0631\u064a\u0628\u0629 \u0645\u0633\u062c\u064e\u0651\u0644\u0629 \u0628\u0635\u0641\u0631 \u2014 \u0641\u0627\u0644\u0625\u0642\u0631\u0627\u0631 \u064a\u0637\u0644\u0628 \u0642\u064a\u0645\u062a\u0647\u0627 \u0648\u0625\u0646 \u0644\u0645 \u062a\u064f\u062d\u062a\u0633\u0628 \u0639\u0644\u064a\u0647\u0627 \u0636\u0631\u064a\u0628\u0629.",
+                    "kind": "analysis",
+                    "source": "tax_lines",
+                    "source_description": {
+                        "en": "The tax lines Odoo posted on posted customer and supplier documents \u2014 one per tax per document, carrying the tax's own base and amount in the company's currency \u2014 measured on the document date.",
+                        "ar": "\u0627\u0644\u0633\u0637\u0648\u0631 \u0627\u0644\u0636\u0631\u064a\u0628\u064a\u0629 \u0627\u0644\u062a\u064a \u0631\u062d\u064e\u0651\u0644\u0647\u0627 \u0623\u0648\u062f\u0648 \u0639\u0644\u0649 \u0645\u0633\u062a\u0646\u062f\u0627\u062a \u0627\u0644\u0639\u0645\u0644\u0627\u0621 \u0648\u0627\u0644\u0645\u0648\u0631\u062f\u064a\u0646 \u0627\u0644\u0645\u0631\u062d\u064e\u0651\u0644\u0629 \u2014 \u0633\u0637\u0631 \u0644\u0643\u0644 \u0636\u0631\u064a\u0628\u0629 \u0641\u064a \u0643\u0644 \u0645\u0633\u062a\u0646\u062f\u060c \u064a\u062d\u0645\u0644 \u0648\u0639\u0627\u0621 \u0627\u0644\u0636\u0631\u064a\u0628\u0629 \u0648\u0645\u0628\u0644\u063a\u0647\u0627 \u0628\u0639\u0645\u0644\u0629 \u0627\u0644\u0634\u0631\u0643\u0629 \u2014 \u0648\u0645\u0642\u0627\u0633\u0629 \u0639\u0644\u0649 \u062a\u0627\u0631\u064a\u062e \u0627\u0644\u0645\u0633\u062a\u0646\u062f."
+                    },
+                    "date_basis": "invoice_date",
+                    "metrics": [
+                        "taxable_base",
+                        "tax_collected",
+                        "tax_line_count"
+                    ],
+                    "dimensions": [
+                        "tax"
+                    ],
+                    "optional_dimensions": [
+                        "counterparty",
+                        "fiscal_position",
+                        "tax_category",
+                        "company"
+                    ],
+                    "grain": null,
+                    "auto_grain": false,
+                    "filters": [
+                        "period",
+                        "companies",
+                        "currency",
+                        "sort"
+                    ],
+                    "columns": [],
+                    "permission": "finance.view",
+                    "sensitive_permission": null,
+                    "sort": "taxable_base",
+                    "direction": "desc",
+                    "visualisation": "table",
+                    "formats": [
+                        "csv",
+                        "xlsx",
+                        "pdf"
+                    ],
+                    "responds_to_tax": false,
+                    "responds_to_currency": true,
+                    "methodology": "A supply with a zero-rated tax on it is not the same thing as a supply with no tax on it, and this report holds only the first. The second is \"Sales with no tax recorded\", kept separate on purpose: one is a decision Odoo recorded, the other is the absence of one.",
+                    "methodology_ar": "\u0627\u0644\u062a\u0648\u0631\u064a\u062f \u0627\u0644\u0630\u064a \u0639\u0644\u064a\u0647 \u0636\u0631\u064a\u0628\u0629 \u0628\u0646\u0633\u0628\u0629 \u0635\u0641\u0631 \u0644\u064a\u0633 \u0643\u0627\u0644\u062a\u0648\u0631\u064a\u062f \u0627\u0644\u0630\u064a \u0644\u0627 \u0636\u0631\u064a\u0628\u0629 \u0639\u0644\u064a\u0647\u060c \u0648\u0647\u0630\u0627 \u0627\u0644\u062a\u0642\u0631\u064a\u0631 \u064a\u0636\u0645 \u0627\u0644\u0623\u0648\u0644 \u0648\u062d\u062f\u0647. \u0623\u0645\u0627 \u0627\u0644\u062b\u0627\u0646\u064a \u0641\u0641\u064a \u00ab\u0627\u0644\u0645\u0628\u064a\u0639\u0627\u062a \u0628\u0644\u0627 \u0636\u0631\u064a\u0628\u0629 \u0645\u0633\u062c\u064e\u0651\u0644\u0629\u00bb\u060c \u0648\u0642\u062f \u0641\u064f\u0635\u0644\u0627 \u0639\u0645\u062f\u0627\u064b: \u0627\u0644\u0623\u0648\u0644 \u0642\u0631\u0627\u0631 \u0633\u062c\u064e\u0651\u0644\u0647 \u0623\u0648\u062f\u0648\u060c \u0648\u0627\u0644\u062b\u0627\u0646\u064a \u063a\u064a\u0627\u0628 \u0642\u0631\u0627\u0631.",
+                    "drilldown": null,
+                    "requires": [
+                        "tax_lines"
+                    ],
+                    "available": true,
+                    "missing": [],
+                    "reason": null,
+                    "reason_ar": null
+                },
+                {
+                    "id": "untaxed_sales",
+                    "category": "tax",
+                    "label": "Sales with no tax recorded",
+                    "label_ar": "\u0627\u0644\u0645\u0628\u064a\u0639\u0627\u062a \u0628\u0644\u0627 \u0636\u0631\u064a\u0628\u0629 \u0645\u0633\u062c\u064e\u0651\u0644\u0629",
+                    "description": "Invoice lines Odoo recorded no tax on at all, and lines whose taxes this mirror has not read. Neither is a zero-rated supply.",
+                    "description_ar": "\u0628\u0646\u0648\u062f \u0627\u0644\u0641\u0648\u0627\u062a\u064a\u0631 \u0627\u0644\u062a\u064a \u0644\u0645 \u064a\u0633\u062c\u0651\u0644 \u0623\u0648\u062f\u0648 \u0639\u0644\u064a\u0647\u0627 \u0623\u064a \u0636\u0631\u064a\u0628\u0629\u060c \u0648\u0627\u0644\u0628\u0646\u0648\u062f \u0627\u0644\u062a\u064a \u0644\u0645 \u062a\u0642\u0631\u0623 \u0647\u0630\u0647 \u0627\u0644\u0646\u0633\u062e\u0629 \u0636\u0631\u0627\u0626\u0628\u0647\u0627. \u0648\u0644\u064a\u0633 \u0623\u064a\u064c\u0651 \u0645\u0646\u0647\u0645\u0627 \u062a\u0648\u0631\u064a\u062f\u0627\u064b \u0628\u0646\u0633\u0628\u0629 \u0635\u0641\u0631.",
+                    "kind": "records",
+                    "source": "invoice_items",
+                    "source_description": null,
+                    "date_basis": null,
+                    "metrics": [],
+                    "dimensions": [],
+                    "optional_dimensions": [],
+                    "grain": null,
+                    "auto_grain": false,
+                    "filters": [
+                        "period",
+                        "companies"
+                    ],
+                    "columns": [
+                        {
+                            "id": "document",
+                            "label": "Document",
+                            "label_ar": "\u0627\u0644\u0645\u0633\u062a\u0646\u062f",
+                            "type": "text",
+                            "currency_from": null,
+                            "unit": null,
+                            "sortable": true,
+                            "sort": "document",
+                            "note": null,
+                            "note_ar": null,
+                            "status_set": null
+                        },
+                        {
+                            "id": "date",
+                            "label": "Date",
+                            "label_ar": "\u0627\u0644\u062a\u0627\u0631\u064a\u062e",
+                            "type": "date",
+                            "currency_from": null,
+                            "unit": null,
+                            "sortable": true,
+                            "sort": "date",
+                            "note": null,
+                            "note_ar": null,
+                            "status_set": null
+                        },
+                        {
+                            "id": "customer",
+                            "label": "Customer",
+                            "label_ar": "\u0627\u0644\u0639\u0645\u064a\u0644",
+                            "type": "text",
+                            "currency_from": null,
+                            "unit": null,
+                            "sortable": true,
+                            "sort": "customer",
+                            "note": null,
+                            "note_ar": null,
+                            "status_set": null
+                        },
+                        {
+                            "id": "type",
+                            "label": "Type",
+                            "label_ar": "\u0627\u0644\u0646\u0648\u0639",
+                            "type": "status",
+                            "currency_from": null,
+                            "unit": null,
+                            "sortable": false,
+                            "sort": null,
+                            "note": null,
+                            "note_ar": null,
+                            "status_set": "document_type"
+                        },
+                        {
+                            "id": "product",
+                            "label": "Line",
+                            "label_ar": "\u0627\u0644\u0628\u0646\u062f",
+                            "type": "text",
+                            "currency_from": null,
+                            "unit": null,
+                            "sortable": false,
+                            "sort": null,
+                            "note": null,
+                            "note_ar": null,
+                            "status_set": null
+                        },
+                        {
+                            "id": "currency",
+                            "label": "Currency",
+                            "label_ar": "\u0627\u0644\u0639\u0645\u0644\u0629",
+                            "type": "text",
+                            "currency_from": null,
+                            "unit": null,
+                            "sortable": false,
+                            "sort": null,
+                            "note": null,
+                            "note_ar": null,
+                            "status_set": null
+                        },
+                        {
+                            "id": "net",
+                            "label": "Net",
+                            "label_ar": "\u0627\u0644\u0635\u0627\u0641\u064a",
+                            "type": "money",
+                            "currency_from": "currency",
+                            "unit": null,
+                            "sortable": true,
+                            "sort": "net",
+                            "note": null,
+                            "note_ar": null,
+                            "status_set": null
+                        },
+                        {
+                            "id": "tax_state",
+                            "label": "Tax on the line",
+                            "label_ar": "\u0627\u0644\u0636\u0631\u064a\u0628\u0629 \u0639\u0644\u0649 \u0627\u0644\u0628\u0646\u062f",
+                            "type": "status",
+                            "currency_from": null,
+                            "unit": null,
+                            "sortable": false,
+                            "sort": null,
+                            "note": null,
+                            "note_ar": null,
+                            "status_set": "line_tax_state"
+                        }
+                    ],
+                    "permission": "finance.view",
+                    "sensitive_permission": null,
+                    "sort": "date",
+                    "direction": "desc",
+                    "visualisation": "table",
+                    "formats": [
+                        "csv",
+                        "xlsx",
+                        "pdf"
+                    ],
+                    "responds_to_tax": false,
+                    "responds_to_currency": false,
+                    "methodology": "Two different things in one list, told apart by the last column. \"None recorded\" is a line Odoo holds no tax on. \"Not read\" is a line synchronised before this mirror began reading tax references, and its tax is unknown rather than absent. Amounts are in each document's own currency and must not be summed across them.",
+                    "methodology_ar": "\u0634\u064a\u0626\u0627\u0646 \u0645\u062e\u062a\u0644\u0641\u0627\u0646 \u0641\u064a \u0642\u0627\u0626\u0645\u0629 \u0648\u0627\u062d\u062f\u0629\u060c \u064a\u0641\u0631\u0651\u0642 \u0628\u064a\u0646\u0647\u0645\u0627 \u0627\u0644\u0639\u0645\u0648\u062f \u0627\u0644\u0623\u062e\u064a\u0631. \u00ab\u0644\u0627 \u0636\u0631\u064a\u0628\u0629 \u0645\u0633\u062c\u064e\u0651\u0644\u0629\u00bb \u0628\u0646\u062f \u0644\u0627 \u064a\u062d\u0645\u0644 \u0623\u0648\u062f\u0648 \u0639\u0644\u064a\u0647 \u0636\u0631\u064a\u0628\u0629. \u0648\u00ab\u0644\u0645 \u062a\u064f\u0642\u0631\u0623\u00bb \u0628\u0646\u062f \u062a\u0645\u062a \u0645\u0632\u0627\u0645\u0646\u062a\u0647 \u0642\u0628\u0644 \u0623\u0646 \u062a\u0628\u062f\u0623 \u0647\u0630\u0647 \u0627\u0644\u0646\u0633\u062e\u0629 \u0628\u0642\u0631\u0627\u0621\u0629 \u0645\u0631\u0627\u062c\u0639 \u0627\u0644\u0636\u0631\u064a\u0628\u0629\u060c \u0641\u0636\u0631\u064a\u0628\u062a\u0647 \u0645\u062c\u0647\u0648\u0644\u0629 \u0644\u0627 \u0645\u0639\u062f\u0648\u0645\u0629. \u0648\u0627\u0644\u0645\u0628\u0627\u0644\u063a \u0628\u0639\u0645\u0644\u0629 \u0643\u0644 \u0645\u0633\u062a\u0646\u062f \u0648\u0644\u0627 \u064a\u0635\u062d \u062c\u0645\u0639\u0647\u0627 \u0628\u064a\u0646 \u0627\u0644\u0639\u0645\u0644\u0627\u062a.",
+                    "drilldown": "invoice",
+                    "requires": [
+                        "invoices"
+                    ],
+                    "available": true,
+                    "missing": [],
+                    "reason": null,
+                    "reason_ar": null
+                },
+                {
+                    "id": "tax_documents",
+                    "category": "tax",
+                    "label": "Tax line register",
+                    "label_ar": "\u0633\u062c\u0644 \u0627\u0644\u0633\u0637\u0648\u0631 \u0627\u0644\u0636\u0631\u064a\u0628\u064a\u0629",
+                    "description": "Every tax line Odoo posted in the period \u2014 one row per tax per document, which is the accounting record itself.",
+                    "description_ar": "\u0643\u0644 \u0633\u0637\u0631 \u0636\u0631\u064a\u0628\u064a \u0631\u062d\u064e\u0651\u0644\u0647 \u0623\u0648\u062f\u0648 \u0641\u064a \u0627\u0644\u0641\u062a\u0631\u0629 \u2014 \u0633\u0637\u0631 \u0644\u0643\u0644 \u0636\u0631\u064a\u0628\u0629 \u0641\u064a \u0643\u0644 \u0645\u0633\u062a\u0646\u062f\u060c \u0648\u0647\u0648 \u0627\u0644\u0633\u062c\u0644 \u0627\u0644\u0645\u062d\u0627\u0633\u0628\u064a \u0646\u0641\u0633\u0647.",
+                    "kind": "records",
+                    "source": "invoice_taxes",
+                    "source_description": null,
+                    "date_basis": null,
+                    "metrics": [],
+                    "dimensions": [],
+                    "optional_dimensions": [],
+                    "grain": null,
+                    "auto_grain": false,
+                    "filters": [
+                        "period",
+                        "companies"
+                    ],
+                    "columns": [
+                        {
+                            "id": "document",
+                            "label": "Document",
+                            "label_ar": "\u0627\u0644\u0645\u0633\u062a\u0646\u062f",
+                            "type": "text",
+                            "currency_from": null,
+                            "unit": null,
+                            "sortable": true,
+                            "sort": "document",
+                            "note": null,
+                            "note_ar": null,
+                            "status_set": null
+                        },
+                        {
+                            "id": "date",
+                            "label": "Date",
+                            "label_ar": "\u0627\u0644\u062a\u0627\u0631\u064a\u062e",
+                            "type": "date",
+                            "currency_from": null,
+                            "unit": null,
+                            "sortable": true,
+                            "sort": "date",
+                            "note": null,
+                            "note_ar": null,
+                            "status_set": null
+                        },
+                        {
+                            "id": "counterparty",
+                            "label": "Customer or supplier",
+                            "label_ar": "\u0627\u0644\u0639\u0645\u064a\u0644 \u0623\u0648 \u0627\u0644\u0645\u0648\u0631\u0651\u062f",
+                            "type": "text",
+                            "currency_from": null,
+                            "unit": null,
+                            "sortable": true,
+                            "sort": "counterparty",
+                            "note": null,
+                            "note_ar": null,
+                            "status_set": null
+                        },
+                        {
+                            "id": "direction",
+                            "label": "Direction",
+                            "label_ar": "\u0627\u0644\u0627\u062a\u062c\u0627\u0647",
+                            "type": "status",
+                            "currency_from": null,
+                            "unit": null,
+                            "sortable": false,
+                            "sort": null,
+                            "note": null,
+                            "note_ar": null,
+                            "status_set": "tax_direction"
+                        },
+                        {
+                            "id": "tax",
+                            "label": "Tax",
+                            "label_ar": "\u0627\u0644\u0636\u0631\u064a\u0628\u0629",
+                            "type": "text",
+                            "currency_from": null,
+                            "unit": null,
+                            "sortable": true,
+                            "sort": "tax",
+                            "note": null,
+                            "note_ar": null,
+                            "status_set": null
+                        },
+                        {
+                            "id": "tax_group",
+                            "label": "Group",
+                            "label_ar": "\u0627\u0644\u0645\u062c\u0645\u0648\u0639\u0629",
+                            "type": "text",
+                            "currency_from": null,
+                            "unit": null,
+                            "sortable": false,
+                            "sort": null,
+                            "note": null,
+                            "note_ar": null,
+                            "status_set": null
+                        },
+                        {
+                            "id": "classification",
+                            "label": "As recorded",
+                            "label_ar": "\u0643\u0645\u0627 \u0633\u064f\u062c\u0650\u0651\u0644\u062a",
+                            "type": "status",
+                            "currency_from": null,
+                            "unit": null,
+                            "sortable": false,
+                            "sort": null,
+                            "note": null,
+                            "note_ar": null,
+                            "status_set": "tax_classification"
+                        },
+                        {
+                            "id": "company_currency",
+                            "label": "Company currency",
+                            "label_ar": "\u0639\u0645\u0644\u0629 \u0627\u0644\u0634\u0631\u0643\u0629",
+                            "type": "text",
+                            "currency_from": null,
+                            "unit": null,
+                            "sortable": false,
+                            "sort": null,
+                            "note": null,
+                            "note_ar": null,
+                            "status_set": null
+                        },
+                        {
+                            "id": "base",
+                            "label": "Base (company)",
+                            "label_ar": "\u0627\u0644\u0648\u0639\u0627\u0621 (\u0628\u0639\u0645\u0644\u0629 \u0627\u0644\u0634\u0631\u0643\u0629)",
+                            "type": "money",
+                            "currency_from": "company_currency",
+                            "unit": null,
+                            "sortable": true,
+                            "sort": "base",
+                            "note": null,
+                            "note_ar": null,
+                            "status_set": null
+                        },
+                        {
+                            "id": "tax_amount",
+                            "label": "Tax (company)",
+                            "label_ar": "\u0627\u0644\u0636\u0631\u064a\u0628\u0629 (\u0628\u0639\u0645\u0644\u0629 \u0627\u0644\u0634\u0631\u0643\u0629)",
+                            "type": "money",
+                            "currency_from": "company_currency",
+                            "unit": null,
+                            "sortable": true,
+                            "sort": "tax_amount",
+                            "note": null,
+                            "note_ar": null,
+                            "status_set": null
+                        }
+                    ],
+                    "permission": "finance.view",
+                    "sensitive_permission": null,
+                    "sort": "date",
+                    "direction": "desc",
+                    "visualisation": "table",
+                    "formats": [
+                        "csv",
+                        "xlsx",
+                        "pdf"
+                    ],
+                    "responds_to_tax": false,
+                    "responds_to_currency": false,
+                    "methodology": "The signed figures: a credit note is negative here, so the column adds up to the period's tax rather than to the gross of charges and reversals. Both amounts are in the company's own currency, which is the currency Odoo records a taxable base in.",
+                    "methodology_ar": "\u0627\u0644\u0623\u0631\u0642\u0627\u0645 \u0645\u0648\u0642\u064e\u0651\u0639\u0629: \u0641\u0625\u0634\u0639\u0627\u0631 \u0627\u0644\u062f\u0627\u0626\u0646 \u0633\u0627\u0644\u0628 \u0647\u0646\u0627\u060c \u0644\u064a\u062c\u0645\u0639 \u0627\u0644\u0639\u0645\u0648\u062f \u0636\u0631\u064a\u0628\u0629 \u0627\u0644\u0641\u062a\u0631\u0629 \u0644\u0627 \u0645\u062c\u0645\u0648\u0639 \u0627\u0644\u0627\u062d\u062a\u0633\u0627\u0628\u0627\u062a \u0648\u0627\u0644\u0639\u0643\u0648\u0633\u0627\u062a. \u0648\u0643\u0644\u0627 \u0627\u0644\u0645\u0628\u0644\u063a\u064a\u0646 \u0628\u0639\u0645\u0644\u0629 \u0627\u0644\u0634\u0631\u0643\u0629\u060c \u0648\u0647\u064a \u0627\u0644\u0639\u0645\u0644\u0629 \u0627\u0644\u062a\u064a \u064a\u0633\u062c\u0644 \u0623\u0648\u062f\u0648 \u0627\u0644\u0648\u0639\u0627\u0621 \u0627\u0644\u062e\u0627\u0636\u0639 \u0628\u0647\u0627.",
+                    "drilldown": "invoice",
+                    "requires": [
+                        "tax_lines"
+                    ],
+                    "available": true,
+                    "missing": [],
+                    "reason": null,
+                    "reason_ar": null
+                },
+                {
+                    "id": "tax_reconciliation",
+                    "category": "tax",
+                    "label": "Document tax reconciliation",
+                    "label_ar": "\u0645\u0637\u0627\u0628\u0642\u0629 \u0636\u0631\u064a\u0628\u0629 \u0627\u0644\u0645\u0633\u062a\u0646\u062f\u0627\u062a",
+                    "description": "Each posted document's own tax total against the tax lines posted under it, and the difference where they disagree.",
+                    "description_ar": "\u0625\u062c\u0645\u0627\u0644\u064a \u0627\u0644\u0636\u0631\u064a\u0628\u0629 \u0627\u0644\u0645\u0633\u062c\u064e\u0651\u0644 \u0639\u0644\u0649 \u0643\u0644 \u0645\u0633\u062a\u0646\u062f \u0645\u0631\u062d\u064e\u0651\u0644 \u0645\u0642\u0627\u0628\u0644 \u0627\u0644\u0633\u0637\u0648\u0631 \u0627\u0644\u0636\u0631\u064a\u0628\u064a\u0629 \u0627\u0644\u0645\u0631\u062d\u064e\u0651\u0644\u0629 \u062a\u062d\u062a\u0647\u060c \u0648\u0627\u0644\u0641\u0631\u0642 \u062d\u064a\u062b \u064a\u062e\u062a\u0644\u0641\u0627\u0646.",
+                    "kind": "records",
+                    "source": "invoices",
+                    "source_description": null,
+                    "date_basis": null,
+                    "metrics": [],
+                    "dimensions": [],
+                    "optional_dimensions": [],
+                    "grain": null,
+                    "auto_grain": false,
+                    "filters": [
+                        "period",
+                        "companies"
+                    ],
+                    "columns": [
+                        {
+                            "id": "document",
+                            "label": "Document",
+                            "label_ar": "\u0627\u0644\u0645\u0633\u062a\u0646\u062f",
+                            "type": "text",
+                            "currency_from": null,
+                            "unit": null,
+                            "sortable": true,
+                            "sort": "document",
+                            "note": null,
+                            "note_ar": null,
+                            "status_set": null
+                        },
+                        {
+                            "id": "date",
+                            "label": "Date",
+                            "label_ar": "\u0627\u0644\u062a\u0627\u0631\u064a\u062e",
+                            "type": "date",
+                            "currency_from": null,
+                            "unit": null,
+                            "sortable": true,
+                            "sort": "date",
+                            "note": null,
+                            "note_ar": null,
+                            "status_set": null
+                        },
+                        {
+                            "id": "counterparty",
+                            "label": "Customer or supplier",
+                            "label_ar": "\u0627\u0644\u0639\u0645\u064a\u0644 \u0623\u0648 \u0627\u0644\u0645\u0648\u0631\u0651\u062f",
+                            "type": "text",
+                            "currency_from": null,
+                            "unit": null,
+                            "sortable": true,
+                            "sort": "counterparty",
+                            "note": null,
+                            "note_ar": null,
+                            "status_set": null
+                        },
+                        {
+                            "id": "type",
+                            "label": "Type",
+                            "label_ar": "\u0627\u0644\u0646\u0648\u0639",
+                            "type": "status",
+                            "currency_from": null,
+                            "unit": null,
+                            "sortable": false,
+                            "sort": null,
+                            "note": null,
+                            "note_ar": null,
+                            "status_set": "document_type"
+                        },
+                        {
+                            "id": "currency",
+                            "label": "Document currency",
+                            "label_ar": "\u0639\u0645\u0644\u0629 \u0627\u0644\u0645\u0633\u062a\u0646\u062f",
+                            "type": "text",
+                            "currency_from": null,
+                            "unit": null,
+                            "sortable": false,
+                            "sort": null,
+                            "note": null,
+                            "note_ar": null,
+                            "status_set": null
+                        },
+                        {
+                            "id": "header_tax",
+                            "label": "Tax on the document",
+                            "label_ar": "\u0627\u0644\u0636\u0631\u064a\u0628\u0629 \u0639\u0644\u0649 \u0627\u0644\u0645\u0633\u062a\u0646\u062f",
+                            "type": "money",
+                            "currency_from": "currency",
+                            "unit": null,
+                            "sortable": true,
+                            "sort": "header_tax",
+                            "note": null,
+                            "note_ar": null,
+                            "status_set": null
+                        },
+                        {
+                            "id": "line_tax",
+                            "label": "Tax posted in lines",
+                            "label_ar": "\u0627\u0644\u0636\u0631\u064a\u0628\u0629 \u0627\u0644\u0645\u0631\u062d\u064e\u0651\u0644\u0629 \u0641\u064a \u0627\u0644\u0633\u0637\u0648\u0631",
+                            "type": "money",
+                            "currency_from": "currency",
+                            "unit": null,
+                            "sortable": true,
+                            "sort": "line_tax",
+                            "note": null,
+                            "note_ar": null,
+                            "status_set": null
+                        },
+                        {
+                            "id": "difference",
+                            "label": "Difference",
+                            "label_ar": "\u0627\u0644\u0641\u0631\u0642",
+                            "type": "money",
+                            "currency_from": "currency",
+                            "unit": null,
+                            "sortable": true,
+                            "sort": "difference",
+                            "note": null,
+                            "note_ar": null,
+                            "status_set": null
+                        }
+                    ],
+                    "permission": "finance.view",
+                    "sensitive_permission": null,
+                    "sort": "difference",
+                    "direction": "desc",
+                    "visualisation": "table",
+                    "formats": [
+                        "csv",
+                        "xlsx",
+                        "pdf"
+                    ],
+                    "responds_to_tax": false,
+                    "responds_to_currency": false,
+                    "methodology": "Both figures are in the document's own currency: the header total Odoo wrote, and the sum of the tax lines it posted. They should be equal, and a difference is a synchronisation gap or a document Odoo itself holds inconsistently \u2014 either way it is shown rather than reconciled away. Rows are ordered by the largest difference first.",
+                    "methodology_ar": "\u0643\u0644\u0627 \u0627\u0644\u0631\u0642\u0645\u064a\u0646 \u0628\u0639\u0645\u0644\u0629 \u0627\u0644\u0645\u0633\u062a\u0646\u062f: \u0627\u0644\u0625\u062c\u0645\u0627\u0644\u064a \u0627\u0644\u0630\u064a \u0643\u062a\u0628\u0647 \u0623\u0648\u062f\u0648 \u0641\u064a \u0627\u0644\u062a\u0631\u0648\u064a\u0633\u0629\u060c \u0648\u0645\u062c\u0645\u0648\u0639 \u0627\u0644\u0633\u0637\u0648\u0631 \u0627\u0644\u0636\u0631\u064a\u0628\u064a\u0629 \u0627\u0644\u062a\u064a \u0631\u062d\u064e\u0651\u0644\u0647\u0627. \u0648\u064a\u064f\u0641\u062a\u0631\u0636 \u062a\u0633\u0627\u0648\u064a\u0647\u0645\u0627\u060c \u0648\u0627\u0644\u0641\u0631\u0642 \u0625\u0645\u0627 \u0641\u062c\u0648\u0629 \u0645\u0632\u0627\u0645\u0646\u0629 \u0623\u0648 \u0645\u0633\u062a\u0646\u062f \u064a\u062d\u0645\u0644\u0647 \u0623\u0648\u062f\u0648 \u0646\u0641\u0633\u0647 \u0645\u062a\u0639\u0627\u0631\u0636\u0627\u064b \u2014 \u0648\u0641\u064a \u0627\u0644\u062d\u0627\u0644\u064a\u0646 \u064a\u064f\u0639\u0631\u0636 \u0628\u062f\u0644 \u062a\u0633\u0648\u064a\u062a\u0647. \u0648\u0627\u0644\u0633\u0637\u0648\u0631 \u0645\u0631\u062a\u064e\u0651\u0628\u0629 \u0628\u0627\u0644\u0623\u0643\u0628\u0631 \u0641\u0631\u0642\u0627\u064b \u0623\u0648\u0644\u0627\u064b.",
+                    "drilldown": "invoice",
+                    "requires": [
+                        "invoices"
+                    ],
+                    "available": true,
+                    "missing": [],
+                    "reason": null,
+                    "reason_ar": null
+                },
+                {
+                    "id": "tax_settings_review",
+                    "category": "tax",
+                    "label": "Tax settings review",
+                    "label_ar": "\u0645\u0631\u0627\u062c\u0639\u0629 \u0625\u0639\u062f\u0627\u062f\u0627\u062a \u0627\u0644\u0636\u0631\u064a\u0628\u0629",
+                    "description": "Where what you have declared about a company's tax registration disagrees with what Odoo actually posted, and which taxes still have no reporting category.",
+                    "description_ar": "\u0627\u0644\u0645\u0648\u0627\u0636\u0639 \u0627\u0644\u062a\u064a \u064a\u062e\u062a\u0644\u0641 \u0641\u064a\u0647\u0627 \u0645\u0627 \u0623\u0639\u0644\u0646\u062a\u0647 \u0639\u0646 \u062a\u0633\u062c\u064a\u0644 \u0627\u0644\u0634\u0631\u0643\u0629 \u0627\u0644\u0636\u0631\u064a\u0628\u064a \u0639\u0645\u0651\u0627 \u0631\u062d\u064e\u0651\u0644\u0647 \u0623\u0648\u062f\u0648 \u0641\u0639\u0644\u0627\u064b\u060c \u0648\u0627\u0644\u0636\u0631\u0627\u0626\u0628 \u0627\u0644\u062a\u064a \u0644\u0627 \u062a\u0632\u0627\u0644 \u0628\u0644\u0627 \u0641\u0626\u0629 \u062a\u0642\u0631\u064a\u0631\u064a\u0629.",
+                    "kind": "records",
+                    "source": "company_tax_settings",
+                    "source_description": null,
+                    "date_basis": null,
+                    "metrics": [],
+                    "dimensions": [],
+                    "optional_dimensions": [],
+                    "grain": null,
+                    "auto_grain": false,
+                    "filters": [
+                        "period",
+                        "companies"
+                    ],
+                    "columns": [
+                        {
+                            "id": "severity",
+                            "label": "Severity",
+                            "label_ar": "\u0627\u0644\u0623\u0647\u0645\u064a\u0629",
+                            "type": "status",
+                            "currency_from": null,
+                            "unit": null,
+                            "sortable": false,
+                            "sort": null,
+                            "note": null,
+                            "note_ar": null,
+                            "status_set": "review_severity"
+                        },
+                        {
+                            "id": "company",
+                            "label": "Company",
+                            "label_ar": "\u0627\u0644\u0634\u0631\u0643\u0629",
+                            "type": "text",
+                            "currency_from": null,
+                            "unit": null,
+                            "sortable": true,
+                            "sort": "company",
+                            "note": null,
+                            "note_ar": null,
+                            "status_set": null
+                        },
+                        {
+                            "id": "finding",
+                            "label": "Finding",
+                            "label_ar": "\u0627\u0644\u0645\u0644\u0627\u062d\u0638\u0629",
+                            "type": "text",
+                            "currency_from": null,
+                            "unit": null,
+                            "sortable": false,
+                            "sort": null,
+                            "note": null,
+                            "note_ar": null,
+                            "status_set": null
+                        },
+                        {
+                            "id": "detail",
+                            "label": "Detail",
+                            "label_ar": "\u0627\u0644\u062a\u0641\u0635\u064a\u0644",
+                            "type": "text",
+                            "currency_from": null,
+                            "unit": null,
+                            "sortable": false,
+                            "sort": null,
+                            "note": null,
+                            "note_ar": null,
+                            "status_set": null
+                        }
+                    ],
+                    "permission": "finance.view",
+                    "sensitive_permission": null,
+                    "sort": "severity",
+                    "direction": "desc",
+                    "visualisation": "table",
+                    "formats": [
+                        "csv",
+                        "xlsx",
+                        "pdf"
+                    ],
+                    "responds_to_tax": false,
+                    "responds_to_currency": false,
+                    "methodology": "A local setting never overrules the books. Declaring a company unregistered does not erase tax Odoo recorded for it: the tax is still reported, and the disagreement is listed here for you to resolve in one place or the other. An empty list means the two agree over this period.",
+                    "methodology_ar": "\u0627\u0644\u0625\u0639\u062f\u0627\u062f \u0627\u0644\u0645\u062d\u0644\u064a \u0644\u0627 \u064a\u064e\u0639\u0644\u0648 \u0639\u0644\u0649 \u0627\u0644\u062f\u0641\u0627\u062a\u0631 \u0623\u0628\u062f\u0627\u064b. \u0641\u0625\u0639\u0644\u0627\u0646 \u0634\u0631\u0643\u0629 \u063a\u064a\u0631 \u0645\u0633\u062c\u064e\u0651\u0644\u0629 \u0644\u0627 \u064a\u0645\u062d\u0648 \u0636\u0631\u064a\u0628\u0629 \u0633\u062c\u064e\u0651\u0644\u0647\u0627 \u0623\u0648\u062f\u0648 \u0644\u0647\u0627: \u062a\u0628\u0642\u0649 \u0627\u0644\u0636\u0631\u064a\u0628\u0629 \u0645\u0639\u0631\u0648\u0636\u0629\u060c \u0648\u064a\u064f\u062f\u0631\u062c \u0627\u0644\u062a\u0639\u0627\u0631\u0636 \u0647\u0646\u0627 \u0644\u062a\u062d\u0633\u0645\u0647 \u0641\u064a \u0623\u062d\u062f \u0627\u0644\u0645\u0648\u0636\u0639\u064a\u0646. \u0648\u0627\u0644\u0642\u0627\u0626\u0645\u0629 \u0627\u0644\u0641\u0627\u0631\u063a\u0629 \u062a\u0639\u0646\u064a \u0627\u062a\u0641\u0627\u0642\u0647\u0645\u0627 \u062e\u0644\u0627\u0644 \u0647\u0630\u0647 \u0627\u0644\u0641\u062a\u0631\u0629.",
                     "drilldown": null,
                     "requires": [],
                     "available": true,
@@ -1329,15 +2507,15 @@
         {
             "id": "inventory",
             "label": "Inventory",
-            "label_ar": "المخزون",
+            "label_ar": "\u0627\u0644\u0645\u062e\u0632\u0648\u0646",
             "reports": [
                 {
                     "id": "inventory_balances",
                     "category": "inventory",
                     "label": "Stock on hand",
-                    "label_ar": "المخزون المتوفر",
+                    "label_ar": "\u0627\u0644\u0645\u062e\u0632\u0648\u0646 \u0627\u0644\u0645\u062a\u0648\u0641\u0631",
                     "description": "Quantities by product, warehouse and batch, as the last synchronisation recorded them.",
-                    "description_ar": "الكميات حسب المنتج والمستودع والدفعة، كما سجّلتها آخر مزامنة.",
+                    "description_ar": "\u0627\u0644\u0643\u0645\u064a\u0627\u062a \u062d\u0633\u0628 \u0627\u0644\u0645\u0646\u062a\u062c \u0648\u0627\u0644\u0645\u0633\u062a\u0648\u062f\u0639 \u0648\u0627\u0644\u062f\u0641\u0639\u0629\u060c \u0643\u0645\u0627 \u0633\u062c\u0651\u0644\u062a\u0647\u0627 \u0622\u062e\u0631 \u0645\u0632\u0627\u0645\u0646\u0629.",
                     "kind": "records",
                     "source": "inventory_balances",
                     "source_description": null,
@@ -1355,7 +2533,7 @@
                         {
                             "id": "sku",
                             "label": "SKU",
-                            "label_ar": "رمز المنتج",
+                            "label_ar": "\u0631\u0645\u0632 \u0627\u0644\u0645\u0646\u062a\u062c",
                             "type": "text",
                             "currency_from": null,
                             "unit": null,
@@ -1368,7 +2546,7 @@
                         {
                             "id": "product",
                             "label": "Product",
-                            "label_ar": "المنتج",
+                            "label_ar": "\u0627\u0644\u0645\u0646\u062a\u062c",
                             "type": "text",
                             "currency_from": null,
                             "unit": null,
@@ -1381,7 +2559,7 @@
                         {
                             "id": "warehouse",
                             "label": "Warehouse",
-                            "label_ar": "المستودع",
+                            "label_ar": "\u0627\u0644\u0645\u0633\u062a\u0648\u062f\u0639",
                             "type": "text",
                             "currency_from": null,
                             "unit": null,
@@ -1394,7 +2572,7 @@
                         {
                             "id": "lot",
                             "label": "Batch",
-                            "label_ar": "الدفعة",
+                            "label_ar": "\u0627\u0644\u062f\u0641\u0639\u0629",
                             "type": "text",
                             "currency_from": null,
                             "unit": null,
@@ -1407,7 +2585,7 @@
                         {
                             "id": "expiry",
                             "label": "Expiry",
-                            "label_ar": "انتهاء الصلاحية",
+                            "label_ar": "\u0627\u0646\u062a\u0647\u0627\u0621 \u0627\u0644\u0635\u0644\u0627\u062d\u064a\u0629",
                             "type": "date",
                             "currency_from": null,
                             "unit": null,
@@ -1420,7 +2598,7 @@
                         {
                             "id": "quantity",
                             "label": "Quantity",
-                            "label_ar": "الكمية",
+                            "label_ar": "\u0627\u0644\u0643\u0645\u064a\u0629",
                             "type": "quantity",
                             "currency_from": null,
                             "unit": null,
@@ -1433,7 +2611,7 @@
                         {
                             "id": "reserved",
                             "label": "Reserved",
-                            "label_ar": "المحجوز",
+                            "label_ar": "\u0627\u0644\u0645\u062d\u062c\u0648\u0632",
                             "type": "quantity",
                             "currency_from": null,
                             "unit": null,
@@ -1446,7 +2624,7 @@
                         {
                             "id": "available",
                             "label": "Available",
-                            "label_ar": "المتاح",
+                            "label_ar": "\u0627\u0644\u0645\u062a\u0627\u062d",
                             "type": "quantity",
                             "currency_from": null,
                             "unit": null,
@@ -1459,7 +2637,7 @@
                         {
                             "id": "value",
                             "label": "Value",
-                            "label_ar": "القيمة",
+                            "label_ar": "\u0627\u0644\u0642\u064a\u0645\u0629",
                             "type": "money",
                             "currency_from": "value_currency",
                             "unit": null,
@@ -1472,7 +2650,7 @@
                         {
                             "id": "value_currency",
                             "label": "Value currency",
-                            "label_ar": "عملة القيمة",
+                            "label_ar": "\u0639\u0645\u0644\u0629 \u0627\u0644\u0642\u064a\u0645\u0629",
                             "type": "text",
                             "currency_from": null,
                             "unit": null,
@@ -1496,7 +2674,7 @@
                     "responds_to_tax": false,
                     "responds_to_currency": false,
                     "methodology": "A balance has no period, so the reporting dates do not apply to it. Internal storage locations only: stock sitting in a customer or supplier location has already moved.",
-                    "methodology_ar": "الرصيد لا فترة له، فلا تنطبق عليه تواريخ التقرير. ومواقع التخزين الداخلية فقط: فالمخزون في مواقع العملاء أو الموردين قد خرج فعلاً.",
+                    "methodology_ar": "\u0627\u0644\u0631\u0635\u064a\u062f \u0644\u0627 \u0641\u062a\u0631\u0629 \u0644\u0647\u060c \u0641\u0644\u0627 \u062a\u0646\u0637\u0628\u0642 \u0639\u0644\u064a\u0647 \u062a\u0648\u0627\u0631\u064a\u062e \u0627\u0644\u062a\u0642\u0631\u064a\u0631. \u0648\u0645\u0648\u0627\u0642\u0639 \u0627\u0644\u062a\u062e\u0632\u064a\u0646 \u0627\u0644\u062f\u0627\u062e\u0644\u064a\u0629 \u0641\u0642\u0637: \u0641\u0627\u0644\u0645\u062e\u0632\u0648\u0646 \u0641\u064a \u0645\u0648\u0627\u0642\u0639 \u0627\u0644\u0639\u0645\u0644\u0627\u0621 \u0623\u0648 \u0627\u0644\u0645\u0648\u0631\u062f\u064a\u0646 \u0642\u062f \u062e\u0631\u062c \u0641\u0639\u0644\u0627\u064b.",
                     "drilldown": null,
                     "requires": [
                         "inventory"
@@ -1510,14 +2688,14 @@
                     "id": "stock_by_warehouse",
                     "category": "inventory",
                     "label": "Stock by warehouse",
-                    "label_ar": "المخزون حسب المستودع",
+                    "label_ar": "\u0627\u0644\u0645\u062e\u0632\u0648\u0646 \u062d\u0633\u0628 \u0627\u0644\u0645\u0633\u062a\u0648\u062f\u0639",
                     "description": "Quantity, what is reserved and what it is worth, totalled per warehouse.",
-                    "description_ar": "الكمية والمحجوز والقيمة، مجمّعة لكل مستودع.",
+                    "description_ar": "\u0627\u0644\u0643\u0645\u064a\u0629 \u0648\u0627\u0644\u0645\u062d\u062c\u0648\u0632 \u0648\u0627\u0644\u0642\u064a\u0645\u0629\u060c \u0645\u062c\u0645\u0651\u0639\u0629 \u0644\u0643\u0644 \u0645\u0633\u062a\u0648\u062f\u0639.",
                     "kind": "analysis",
                     "source": "inventory",
                     "source_description": {
                         "en": "Stock held in internal locations, as the last synchronisation recorded it. Not filtered by the reporting period, because a balance has no period.",
-                        "ar": "المخزون الموجود في المواقع الداخلية كما سجَّلته آخر مزامنة. لا يُرشَّح بفترة التقرير، لأن الرصيد لا فترة له."
+                        "ar": "\u0627\u0644\u0645\u062e\u0632\u0648\u0646 \u0627\u0644\u0645\u0648\u062c\u0648\u062f \u0641\u064a \u0627\u0644\u0645\u0648\u0627\u0642\u0639 \u0627\u0644\u062f\u0627\u062e\u0644\u064a\u0629 \u0643\u0645\u0627 \u0633\u062c\u064e\u0651\u0644\u062a\u0647 \u0622\u062e\u0631 \u0645\u0632\u0627\u0645\u0646\u0629. \u0644\u0627 \u064a\u064f\u0631\u0634\u064e\u0651\u062d \u0628\u0641\u062a\u0631\u0629 \u0627\u0644\u062a\u0642\u0631\u064a\u0631\u060c \u0644\u0623\u0646 \u0627\u0644\u0631\u0635\u064a\u062f \u0644\u0627 \u0641\u062a\u0631\u0629 \u0644\u0647."
                     },
                     "date_basis": "as_of_last_sync",
                     "metrics": [
@@ -1557,7 +2735,7 @@
                     "responds_to_tax": false,
                     "responds_to_currency": true,
                     "methodology": "Stock is a snapshot, not a flow: it may be added across warehouses but never across dates, and the reporting period does not filter it.",
-                    "methodology_ar": "المخزون لقطة لا تدفّق: يصح جمعه بين المستودعات لا عبر التواريخ، ولا تُرشِّحه فترة التقرير.",
+                    "methodology_ar": "\u0627\u0644\u0645\u062e\u0632\u0648\u0646 \u0644\u0642\u0637\u0629 \u0644\u0627 \u062a\u062f\u0641\u0651\u0642: \u064a\u0635\u062d \u062c\u0645\u0639\u0647 \u0628\u064a\u0646 \u0627\u0644\u0645\u0633\u062a\u0648\u062f\u0639\u0627\u062a \u0644\u0627 \u0639\u0628\u0631 \u0627\u0644\u062a\u0648\u0627\u0631\u064a\u062e\u060c \u0648\u0644\u0627 \u062a\u064f\u0631\u0634\u0650\u0651\u062d\u0647 \u0641\u062a\u0631\u0629 \u0627\u0644\u062a\u0642\u0631\u064a\u0631.",
                     "drilldown": null,
                     "requires": [
                         "inventory"
@@ -1571,9 +2749,9 @@
                     "id": "expiring_lots",
                     "category": "inventory",
                     "label": "Batches by expiry",
-                    "label_ar": "الدفعات حسب الصلاحية",
+                    "label_ar": "\u0627\u0644\u062f\u0641\u0639\u0627\u062a \u062d\u0633\u0628 \u0627\u0644\u0635\u0644\u0627\u062d\u064a\u0629",
                     "description": "Batches that still hold stock, soonest expiry first.",
-                    "description_ar": "الدفعات التي ما زالت تحمل رصيداً، الأقرب انتهاءً أولاً.",
+                    "description_ar": "\u0627\u0644\u062f\u0641\u0639\u0627\u062a \u0627\u0644\u062a\u064a \u0645\u0627 \u0632\u0627\u0644\u062a \u062a\u062d\u0645\u0644 \u0631\u0635\u064a\u062f\u0627\u064b\u060c \u0627\u0644\u0623\u0642\u0631\u0628 \u0627\u0646\u062a\u0647\u0627\u0621\u064b \u0623\u0648\u0644\u0627\u064b.",
                     "kind": "records",
                     "source": "inventory_lots",
                     "source_description": null,
@@ -1591,7 +2769,7 @@
                         {
                             "id": "lot",
                             "label": "Batch",
-                            "label_ar": "الدفعة",
+                            "label_ar": "\u0627\u0644\u062f\u0641\u0639\u0629",
                             "type": "text",
                             "currency_from": null,
                             "unit": null,
@@ -1604,7 +2782,7 @@
                         {
                             "id": "sku",
                             "label": "SKU",
-                            "label_ar": "رمز المنتج",
+                            "label_ar": "\u0631\u0645\u0632 \u0627\u0644\u0645\u0646\u062a\u062c",
                             "type": "text",
                             "currency_from": null,
                             "unit": null,
@@ -1617,7 +2795,7 @@
                         {
                             "id": "product",
                             "label": "Product",
-                            "label_ar": "المنتج",
+                            "label_ar": "\u0627\u0644\u0645\u0646\u062a\u062c",
                             "type": "text",
                             "currency_from": null,
                             "unit": null,
@@ -1630,7 +2808,7 @@
                         {
                             "id": "quantity",
                             "label": "Quantity",
-                            "label_ar": "الكمية",
+                            "label_ar": "\u0627\u0644\u0643\u0645\u064a\u0629",
                             "type": "quantity",
                             "currency_from": null,
                             "unit": null,
@@ -1643,7 +2821,7 @@
                         {
                             "id": "expiry",
                             "label": "Expiry",
-                            "label_ar": "انتهاء الصلاحية",
+                            "label_ar": "\u0627\u0646\u062a\u0647\u0627\u0621 \u0627\u0644\u0635\u0644\u0627\u062d\u064a\u0629",
                             "type": "date",
                             "currency_from": null,
                             "unit": null,
@@ -1656,7 +2834,7 @@
                         {
                             "id": "days_remaining",
                             "label": "Days remaining",
-                            "label_ar": "الأيام المتبقية",
+                            "label_ar": "\u0627\u0644\u0623\u064a\u0627\u0645 \u0627\u0644\u0645\u062a\u0628\u0642\u064a\u0629",
                             "type": "count",
                             "currency_from": null,
                             "unit": null,
@@ -1680,7 +2858,7 @@
                     "responds_to_tax": false,
                     "responds_to_currency": false,
                     "methodology": "Only batches that still hold stock. Days remaining go negative for a batch already past its date, because that is the case this report exists for.",
-                    "methodology_ar": "الدفعات التي ما زالت تحمل رصيداً فقط. والأيام المتبقية تصبح سالبة للدفعة التي تجاوزت تاريخها، فهذه هي الحالة التي وُجد التقرير من أجلها.",
+                    "methodology_ar": "\u0627\u0644\u062f\u0641\u0639\u0627\u062a \u0627\u0644\u062a\u064a \u0645\u0627 \u0632\u0627\u0644\u062a \u062a\u062d\u0645\u0644 \u0631\u0635\u064a\u062f\u0627\u064b \u0641\u0642\u0637. \u0648\u0627\u0644\u0623\u064a\u0627\u0645 \u0627\u0644\u0645\u062a\u0628\u0642\u064a\u0629 \u062a\u0635\u0628\u062d \u0633\u0627\u0644\u0628\u0629 \u0644\u0644\u062f\u0641\u0639\u0629 \u0627\u0644\u062a\u064a \u062a\u062c\u0627\u0648\u0632\u062a \u062a\u0627\u0631\u064a\u062e\u0647\u0627\u060c \u0641\u0647\u0630\u0647 \u0647\u064a \u0627\u0644\u062d\u0627\u0644\u0629 \u0627\u0644\u062a\u064a \u0648\u064f\u062c\u062f \u0627\u0644\u062a\u0642\u0631\u064a\u0631 \u0645\u0646 \u0623\u062c\u0644\u0647\u0627.",
                     "drilldown": null,
                     "requires": [
                         "lot_expiry"
@@ -1694,9 +2872,9 @@
                     "id": "deliveries",
                     "category": "inventory",
                     "label": "Delivery performance",
-                    "label_ar": "أداء التسليم",
+                    "label_ar": "\u0623\u062f\u0627\u0621 \u0627\u0644\u062a\u0633\u0644\u064a\u0645",
                     "description": "Deliveries, receipts and internal transfers against the date each was scheduled for.",
-                    "description_ar": "التسليمات والاستلامات والتحويلات الداخلية مقابل التاريخ المجدول لكل منها.",
+                    "description_ar": "\u0627\u0644\u062a\u0633\u0644\u064a\u0645\u0627\u062a \u0648\u0627\u0644\u0627\u0633\u062a\u0644\u0627\u0645\u0627\u062a \u0648\u0627\u0644\u062a\u062d\u0648\u064a\u0644\u0627\u062a \u0627\u0644\u062f\u0627\u062e\u0644\u064a\u0629 \u0645\u0642\u0627\u0628\u0644 \u0627\u0644\u062a\u0627\u0631\u064a\u062e \u0627\u0644\u0645\u062c\u062f\u0648\u0644 \u0644\u0643\u0644 \u0645\u0646\u0647\u0627.",
                     "kind": "records",
                     "source": "shipments",
                     "source_description": null,
@@ -1715,7 +2893,7 @@
                         {
                             "id": "number",
                             "label": "Reference",
-                            "label_ar": "المرجع",
+                            "label_ar": "\u0627\u0644\u0645\u0631\u062c\u0639",
                             "type": "text",
                             "currency_from": null,
                             "unit": null,
@@ -1728,7 +2906,7 @@
                         {
                             "id": "kind",
                             "label": "Kind",
-                            "label_ar": "النوع",
+                            "label_ar": "\u0627\u0644\u0646\u0648\u0639",
                             "type": "status",
                             "currency_from": null,
                             "unit": null,
@@ -1741,7 +2919,7 @@
                         {
                             "id": "partner",
                             "label": "Customer / supplier",
-                            "label_ar": "العميل / المورّد",
+                            "label_ar": "\u0627\u0644\u0639\u0645\u064a\u0644 / \u0627\u0644\u0645\u0648\u0631\u0651\u062f",
                             "type": "text",
                             "currency_from": null,
                             "unit": null,
@@ -1754,7 +2932,7 @@
                         {
                             "id": "state",
                             "label": "State",
-                            "label_ar": "الحالة",
+                            "label_ar": "\u0627\u0644\u062d\u0627\u0644\u0629",
                             "type": "status",
                             "currency_from": null,
                             "unit": null,
@@ -1767,7 +2945,7 @@
                         {
                             "id": "scheduled",
                             "label": "Scheduled",
-                            "label_ar": "المجدول",
+                            "label_ar": "\u0627\u0644\u0645\u062c\u062f\u0648\u0644",
                             "type": "date",
                             "currency_from": null,
                             "unit": null,
@@ -1780,7 +2958,7 @@
                         {
                             "id": "completed",
                             "label": "Completed",
-                            "label_ar": "المنفَّذ",
+                            "label_ar": "\u0627\u0644\u0645\u0646\u0641\u064e\u0651\u0630",
                             "type": "date",
                             "currency_from": null,
                             "unit": null,
@@ -1793,7 +2971,7 @@
                         {
                             "id": "days_late",
                             "label": "Days late",
-                            "label_ar": "أيام التأخر",
+                            "label_ar": "\u0623\u064a\u0627\u0645 \u0627\u0644\u062a\u0623\u062e\u0631",
                             "type": "count",
                             "currency_from": null,
                             "unit": null,
@@ -1806,7 +2984,7 @@
                         {
                             "id": "source_document",
                             "label": "Source document",
-                            "label_ar": "المستند المصدر",
+                            "label_ar": "\u0627\u0644\u0645\u0633\u062a\u0646\u062f \u0627\u0644\u0645\u0635\u062f\u0631",
                             "type": "text",
                             "currency_from": null,
                             "unit": null,
@@ -1830,7 +3008,7 @@
                     "responds_to_tax": false,
                     "responds_to_currency": false,
                     "methodology": "Filtered and sorted by the date the movement was scheduled for, which is the only date a pending movement has. A finished or cancelled movement is never late.",
-                    "methodology_ar": "التصفية والترتيب بالتاريخ المجدول للحركة، وهو التاريخ الوحيد المتاح لحركة لم تُنفَّذ بعد. والحركة المنفَّذة أو الملغاة لا تُعد متأخرة.",
+                    "methodology_ar": "\u0627\u0644\u062a\u0635\u0641\u064a\u0629 \u0648\u0627\u0644\u062a\u0631\u062a\u064a\u0628 \u0628\u0627\u0644\u062a\u0627\u0631\u064a\u062e \u0627\u0644\u0645\u062c\u062f\u0648\u0644 \u0644\u0644\u062d\u0631\u0643\u0629\u060c \u0648\u0647\u0648 \u0627\u0644\u062a\u0627\u0631\u064a\u062e \u0627\u0644\u0648\u062d\u064a\u062f \u0627\u0644\u0645\u062a\u0627\u062d \u0644\u062d\u0631\u0643\u0629 \u0644\u0645 \u062a\u064f\u0646\u0641\u064e\u0651\u0630 \u0628\u0639\u062f. \u0648\u0627\u0644\u062d\u0631\u0643\u0629 \u0627\u0644\u0645\u0646\u0641\u064e\u0651\u0630\u0629 \u0623\u0648 \u0627\u0644\u0645\u0644\u063a\u0627\u0629 \u0644\u0627 \u062a\u064f\u0639\u062f \u0645\u062a\u0623\u062e\u0631\u0629.",
                     "drilldown": "delivery",
                     "requires": [
                         "shipments"
@@ -1845,15 +3023,15 @@
         {
             "id": "catalogue",
             "label": "Products and purchasing",
-            "label_ar": "المنتجات والمشتريات",
+            "label_ar": "\u0627\u0644\u0645\u0646\u062a\u062c\u0627\u062a \u0648\u0627\u0644\u0645\u0634\u062a\u0631\u064a\u0627\u062a",
             "reports": [
                 {
                     "id": "products",
                     "category": "catalogue",
                     "label": "Product catalogue",
-                    "label_ar": "قائمة المنتجات",
+                    "label_ar": "\u0642\u0627\u0626\u0645\u0629 \u0627\u0644\u0645\u0646\u062a\u062c\u0627\u062a",
                     "description": "Active products with their price, and their cost where you may see it.",
-                    "description_ar": "المنتجات الفعّالة مع أسعارها، وتكلفتها لمن له صلاحية رؤيتها.",
+                    "description_ar": "\u0627\u0644\u0645\u0646\u062a\u062c\u0627\u062a \u0627\u0644\u0641\u0639\u0651\u0627\u0644\u0629 \u0645\u0639 \u0623\u0633\u0639\u0627\u0631\u0647\u0627\u060c \u0648\u062a\u0643\u0644\u0641\u062a\u0647\u0627 \u0644\u0645\u0646 \u0644\u0647 \u0635\u0644\u0627\u062d\u064a\u0629 \u0631\u0624\u064a\u062a\u0647\u0627.",
                     "kind": "records",
                     "source": "products",
                     "source_description": null,
@@ -1870,7 +3048,7 @@
                         {
                             "id": "sku",
                             "label": "SKU",
-                            "label_ar": "رمز المنتج",
+                            "label_ar": "\u0631\u0645\u0632 \u0627\u0644\u0645\u0646\u062a\u062c",
                             "type": "text",
                             "currency_from": null,
                             "unit": null,
@@ -1883,7 +3061,7 @@
                         {
                             "id": "name",
                             "label": "Product",
-                            "label_ar": "المنتج",
+                            "label_ar": "\u0627\u0644\u0645\u0646\u062a\u062c",
                             "type": "text",
                             "currency_from": null,
                             "unit": null,
@@ -1896,7 +3074,7 @@
                         {
                             "id": "brand",
                             "label": "Brand",
-                            "label_ar": "العلامة التجارية",
+                            "label_ar": "\u0627\u0644\u0639\u0644\u0627\u0645\u0629 \u0627\u0644\u062a\u062c\u0627\u0631\u064a\u0629",
                             "type": "text",
                             "currency_from": null,
                             "unit": null,
@@ -1909,7 +3087,7 @@
                         {
                             "id": "type",
                             "label": "Type",
-                            "label_ar": "النوع",
+                            "label_ar": "\u0627\u0644\u0646\u0648\u0639",
                             "type": "status",
                             "currency_from": null,
                             "unit": null,
@@ -1922,7 +3100,7 @@
                         {
                             "id": "unit",
                             "label": "Unit",
-                            "label_ar": "الوحدة",
+                            "label_ar": "\u0627\u0644\u0648\u062d\u062f\u0629",
                             "type": "text",
                             "currency_from": null,
                             "unit": null,
@@ -1935,7 +3113,7 @@
                         {
                             "id": "list_price",
                             "label": "Price",
-                            "label_ar": "السعر",
+                            "label_ar": "\u0627\u0644\u0633\u0639\u0631",
                             "type": "money",
                             "currency_from": "currency",
                             "unit": null,
@@ -1948,7 +3126,7 @@
                         {
                             "id": "currency",
                             "label": "Currency",
-                            "label_ar": "العملة",
+                            "label_ar": "\u0627\u0644\u0639\u0645\u0644\u0629",
                             "type": "text",
                             "currency_from": null,
                             "unit": null,
@@ -1961,14 +3139,14 @@
                         {
                             "id": "cost",
                             "label": "Cost",
-                            "label_ar": "التكلفة",
+                            "label_ar": "\u0627\u0644\u062a\u0643\u0644\u0641\u0629",
                             "type": "money",
                             "currency_from": "currency",
                             "unit": null,
                             "sortable": false,
                             "sort": null,
                             "note": "Cost is the product's current standard price, not the cost of any past sale. It must not be read as a historical cost.",
-                            "note_ar": "التكلفة هي السعر المعياري الحالي للمنتج، لا تكلفة أي بيع سابق. ولا يصح قراءتها كتكلفة تاريخية.",
+                            "note_ar": "\u0627\u0644\u062a\u0643\u0644\u0641\u0629 \u0647\u064a \u0627\u0644\u0633\u0639\u0631 \u0627\u0644\u0645\u0639\u064a\u0627\u0631\u064a \u0627\u0644\u062d\u0627\u0644\u064a \u0644\u0644\u0645\u0646\u062a\u062c\u060c \u0644\u0627 \u062a\u0643\u0644\u0641\u0629 \u0623\u064a \u0628\u064a\u0639 \u0633\u0627\u0628\u0642. \u0648\u0644\u0627 \u064a\u0635\u062d \u0642\u0631\u0627\u0621\u062a\u0647\u0627 \u0643\u062a\u0643\u0644\u0641\u0629 \u062a\u0627\u0631\u064a\u062e\u064a\u0629.",
                             "status_set": null
                         }
                     ],
@@ -1985,7 +3163,7 @@
                     "responds_to_tax": false,
                     "responds_to_currency": false,
                     "methodology": "Prices are the list prices recorded against each product, in the currency that product is priced in.",
-                    "methodology_ar": "الأسعار هي أسعار القائمة المسجّلة لكل منتج، بعملة تسعير ذلك المنتج.",
+                    "methodology_ar": "\u0627\u0644\u0623\u0633\u0639\u0627\u0631 \u0647\u064a \u0623\u0633\u0639\u0627\u0631 \u0627\u0644\u0642\u0627\u0626\u0645\u0629 \u0627\u0644\u0645\u0633\u062c\u0651\u0644\u0629 \u0644\u0643\u0644 \u0645\u0646\u062a\u062c\u060c \u0628\u0639\u0645\u0644\u0629 \u062a\u0633\u0639\u064a\u0631 \u0630\u0644\u0643 \u0627\u0644\u0645\u0646\u062a\u062c.",
                     "drilldown": "product",
                     "requires": [],
                     "available": true,
@@ -1997,9 +3175,9 @@
                     "id": "purchase_orders",
                     "category": "catalogue",
                     "label": "Purchase order register",
-                    "label_ar": "سجل طلبات الشراء",
+                    "label_ar": "\u0633\u062c\u0644 \u0637\u0644\u0628\u0627\u062a \u0627\u0644\u0634\u0631\u0627\u0621",
                     "description": "Confirmed purchase orders with their supplier, receipt and invoicing state.",
-                    "description_ar": "طلبات الشراء المؤكدة مع المورّد وحالة الاستلام والفوترة.",
+                    "description_ar": "\u0637\u0644\u0628\u0627\u062a \u0627\u0644\u0634\u0631\u0627\u0621 \u0627\u0644\u0645\u0624\u0643\u062f\u0629 \u0645\u0639 \u0627\u0644\u0645\u0648\u0631\u0651\u062f \u0648\u062d\u0627\u0644\u0629 \u0627\u0644\u0627\u0633\u062a\u0644\u0627\u0645 \u0648\u0627\u0644\u0641\u0648\u062a\u0631\u0629.",
                     "kind": "records",
                     "source": "purchase_orders",
                     "source_description": null,
@@ -2017,7 +3195,7 @@
                         {
                             "id": "number",
                             "label": "Order",
-                            "label_ar": "الطلب",
+                            "label_ar": "\u0627\u0644\u0637\u0644\u0628",
                             "type": "text",
                             "currency_from": null,
                             "unit": null,
@@ -2030,7 +3208,7 @@
                         {
                             "id": "date",
                             "label": "Date",
-                            "label_ar": "التاريخ",
+                            "label_ar": "\u0627\u0644\u062a\u0627\u0631\u064a\u062e",
                             "type": "date",
                             "currency_from": null,
                             "unit": null,
@@ -2043,7 +3221,7 @@
                         {
                             "id": "supplier",
                             "label": "Supplier",
-                            "label_ar": "المورّد",
+                            "label_ar": "\u0627\u0644\u0645\u0648\u0631\u0651\u062f",
                             "type": "text",
                             "currency_from": null,
                             "unit": null,
@@ -2056,7 +3234,7 @@
                         {
                             "id": "state",
                             "label": "State",
-                            "label_ar": "الحالة",
+                            "label_ar": "\u0627\u0644\u062d\u0627\u0644\u0629",
                             "type": "status",
                             "currency_from": null,
                             "unit": null,
@@ -2069,7 +3247,7 @@
                         {
                             "id": "receipt_status",
                             "label": "Receipts",
-                            "label_ar": "الاستلام",
+                            "label_ar": "\u0627\u0644\u0627\u0633\u062a\u0644\u0627\u0645",
                             "type": "status",
                             "currency_from": null,
                             "unit": null,
@@ -2082,7 +3260,7 @@
                         {
                             "id": "invoice_status",
                             "label": "Invoicing",
-                            "label_ar": "الفوترة",
+                            "label_ar": "\u0627\u0644\u0641\u0648\u062a\u0631\u0629",
                             "type": "status",
                             "currency_from": null,
                             "unit": null,
@@ -2095,7 +3273,7 @@
                         {
                             "id": "currency",
                             "label": "Currency",
-                            "label_ar": "العملة",
+                            "label_ar": "\u0627\u0644\u0639\u0645\u0644\u0629",
                             "type": "text",
                             "currency_from": null,
                             "unit": null,
@@ -2108,7 +3286,7 @@
                         {
                             "id": "untaxed",
                             "label": "Untaxed",
-                            "label_ar": "قبل الضريبة",
+                            "label_ar": "\u0642\u0628\u0644 \u0627\u0644\u0636\u0631\u064a\u0628\u0629",
                             "type": "money",
                             "currency_from": "currency",
                             "unit": null,
@@ -2121,7 +3299,7 @@
                         {
                             "id": "tax",
                             "label": "Tax",
-                            "label_ar": "الضريبة",
+                            "label_ar": "\u0627\u0644\u0636\u0631\u064a\u0628\u0629",
                             "type": "money",
                             "currency_from": "currency",
                             "unit": null,
@@ -2134,7 +3312,7 @@
                         {
                             "id": "total",
                             "label": "Total",
-                            "label_ar": "الإجمالي",
+                            "label_ar": "\u0627\u0644\u0625\u062c\u0645\u0627\u0644\u064a",
                             "type": "money",
                             "currency_from": "currency",
                             "unit": null,
@@ -2158,7 +3336,7 @@
                     "responds_to_tax": false,
                     "responds_to_currency": false,
                     "methodology": "Each order is in the currency it was placed in. Measured on the order date.",
-                    "methodology_ar": "كل طلب بالعملة التي حُرِّر بها. مقاسة على تاريخ الطلب.",
+                    "methodology_ar": "\u0643\u0644 \u0637\u0644\u0628 \u0628\u0627\u0644\u0639\u0645\u0644\u0629 \u0627\u0644\u062a\u064a \u062d\u064f\u0631\u0650\u0651\u0631 \u0628\u0647\u0627. \u0645\u0642\u0627\u0633\u0629 \u0639\u0644\u0649 \u062a\u0627\u0631\u064a\u062e \u0627\u0644\u0637\u0644\u0628.",
                     "drilldown": "purchase_order",
                     "requires": [
                         "purchases"
@@ -2172,8 +3350,8 @@
         }
     ],
     "meta": {
-        "total_reports": 20,
-        "of": 20,
+        "total_reports": 34,
+        "of": 34,
         "ranges": [
             "today",
             "yesterday",
@@ -2199,54 +3377,54 @@
             {
                 "id": "hour",
                 "en": "Hourly",
-                "ar": "كل ساعة"
+                "ar": "\u0643\u0644 \u0633\u0627\u0639\u0629"
             },
             {
                 "id": "day",
                 "en": "Daily",
-                "ar": "يومي"
+                "ar": "\u064a\u0648\u0645\u064a"
             },
             {
                 "id": "week",
                 "en": "Weekly",
-                "ar": "أسبوعي"
+                "ar": "\u0623\u0633\u0628\u0648\u0639\u064a"
             },
             {
                 "id": "month",
                 "en": "Monthly",
-                "ar": "شهري"
+                "ar": "\u0634\u0647\u0631\u064a"
             },
             {
                 "id": "quarter",
                 "en": "Quarterly",
-                "ar": "ربع سنوي"
+                "ar": "\u0631\u0628\u0639 \u0633\u0646\u0648\u064a"
             },
             {
                 "id": "year",
                 "en": "Yearly",
-                "ar": "سنوي"
+                "ar": "\u0633\u0646\u0648\u064a"
             }
         ],
         "tax_presentations": [
             {
                 "id": "excluding",
                 "en": "Excluding tax",
-                "ar": "بدون الضريبة"
+                "ar": "\u0628\u062f\u0648\u0646 \u0627\u0644\u0636\u0631\u064a\u0628\u0629"
             },
             {
                 "id": "including",
                 "en": "Including tax",
-                "ar": "شاملاً الضريبة"
+                "ar": "\u0634\u0627\u0645\u0644\u0627\u064b \u0627\u0644\u0636\u0631\u064a\u0628\u0629"
             },
             {
                 "id": "tax_only",
                 "en": "Tax only",
-                "ar": "الضريبة فقط"
+                "ar": "\u0627\u0644\u0636\u0631\u064a\u0628\u0629 \u0641\u0642\u0637"
             },
             {
                 "id": "breakdown",
                 "en": "Full breakdown",
-                "ar": "تفصيل كامل"
+                "ar": "\u062a\u0641\u0635\u064a\u0644 \u0643\u0627\u0645\u0644"
             }
         ],
         "formats": [

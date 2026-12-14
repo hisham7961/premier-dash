@@ -12,6 +12,9 @@ class Formats {
 
   final String locale;
 
+  /// Arabic needs the Arabic side of every bilingual label the server sends.
+  bool get arabic => locale.startsWith('ar');
+
   /// Kuwait is UTC+3 year round; there is no daylight saving to track.
   static const Duration businessOffset = Duration(hours: 3);
   static const String businessZone = 'Asia/Kuwait';

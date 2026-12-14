@@ -156,8 +156,8 @@ final class QueryEngine
             $selects[] = "{$bucket} as time_bucket";
         }
 
-        $money = array_filter($definitions, static fn (MetricDefinition $d): bool => $d->isMoney() && ! $d->isRatio());
-        $scalar = array_filter($definitions, static fn (MetricDefinition $d): bool => ! $d->isMoney() && ! $d->isRatio());
+        $money = array_filter($definitions, static fn (MetricDefinition $d): bool => $d->isMoney() && ! $d->isDerived());
+        $scalar = array_filter($definitions, static fn (MetricDefinition $d): bool => ! $d->isMoney() && ! $d->isDerived());
         $convert = $money !== [] && $this->needsConversion($base, $source, $context);
 
         if ($this->groupCount($base, $groupExpressions, $convert ? $source : null) > AnalyticsQuery::MAX_GROUPS) {
@@ -529,7 +529,7 @@ final class QueryEngine
         $metrics = [];
 
         foreach ($definitions as $id => $definition) {
-            if ($definition->isRatio()) {
+            if ($definition->isDerived()) {
                 continue;
             }
 
@@ -639,7 +639,7 @@ final class QueryEngine
         foreach ($computed as $id) {
             $definition = MetricRegistry::get($id);
 
-            if ($definition->isRatio()) {
+            if ($definition->isDerived()) {
                 continue;
             }
 
@@ -651,10 +651,73 @@ final class QueryEngine
 
             if ($definition->isRatio()) {
                 $metrics[$id] = $this->ratio($definition, $metrics, $context);
+            } elseif ($definition->difference !== null) {
+                $metrics[$id] = $this->difference($definition, $metrics, $context);
             }
         }
 
         return $metrics;
+    }
+
+    /**
+     * A figure that is one metric less another, taken from this group's own two figures.
+     *
+     * Subtracted here rather than in SQL so that the answer always reconciles with the two
+     * figures shown beside it. Summed in the database it would convert its own single total
+     * once while its components convert theirs separately, and across currencies the two
+     * roundings part company by a thousandth — enough for an owner subtracting two columns to
+     * get a different number from the one printed in the third.
+     *
+     * @param  array<string, Metric>  $metrics
+     */
+    private function difference(MetricDefinition $definition, array $metrics, MetricContext $context): Metric
+    {
+        $minuend = $metrics[$definition->difference['minuend']] ?? null;
+        $subtrahend = $metrics[$definition->difference['subtrahend']] ?? null;
+
+        if ($minuend === null || $subtrahend === null) {
+            return Metric::unavailable(Unavailable::DATA_NOT_AVAILABLE);
+        }
+
+        foreach ([$minuend, $subtrahend] as $side) {
+            if (! $side->isAvailable()) {
+                return Metric::unavailable((string) $side->reason, $side->detail);
+            }
+        }
+
+        $left = $this->decimalOf($minuend);
+        $right = $this->decimalOf($subtrahend);
+
+        if ($left === null || $right === null) {
+            return Metric::unavailable(Unavailable::DATA_NOT_AVAILABLE);
+        }
+
+        // Each side is rounded to the presented scale *before* the subtraction, so the answer
+        // is the difference of the two figures the reader can actually see. Subtracting the
+        // unrounded internals would be a shade more accurate and would not tie out: on this
+        // dataset it reads 12,240.980 against the 12,240.981 anyone gets from the columns
+        // beside it, and a figure a return is prepared from has to agree with its own
+        // workings.
+        if ($definition->isMoney()) {
+            $scale = CurrencyPrecision::for($context->reportingCurrency);
+            $left = $left->toScale($scale, RoundingMode::HalfUp);
+            $right = $right->toScale($scale, RoundingMode::HalfUp);
+        }
+
+        $value = $left->minus($right);
+
+        $result = $definition->isMoney()
+            ? Metric::ok(Money::of($value, $context->reportingCurrency))
+            : Metric::ok($value);
+
+        // As sound as its parts, exactly like a ratio: an estimate on either side carries over.
+        if ($minuend->isEstimated() || $subtrahend->isEstimated()) {
+            $from = $minuend->isEstimated() ? $minuend : $subtrahend;
+
+            return Metric::estimated($result->value, (string) $from->basis, [], $from->basisAr);
+        }
+
+        return $result;
     }
 
     /**
@@ -961,6 +1024,8 @@ final class QueryEngine
             $sources[$source] = FactSource::describe($source);
         }
 
+        $words = $this->dimensionValues($query->dimensions);
+
         return [
             'companies' => $context->companyIds,
             'range' => $context->range,
@@ -969,11 +1034,40 @@ final class QueryEngine
             'tax' => $query->taxPresentation,
             'grain' => $query->grain,
             'dimensions' => $query->dimensions,
+            // The words for any grouping whose values are codes rather than names, so a row
+            // headed `zero_or_exempt` can be read by a person in either language. Left out
+            // entirely when nothing is coded — grouping by customer needs no vocabulary —
+            // because an empty PHP array encodes as `[]`, and a client that reads this key
+            // as a dictionary would be handed a list.
+            ...($words === [] ? [] : ['dimension_values' => $words]),
             'sources' => $sources,
             'definitions' => array_map(
                 static fn (string $id): MetricDefinition => MetricRegistry::get($id),
                 array_values(array_filter($display, static fn (string $id): bool => MetricRegistry::has($id))),
             ),
         ];
+    }
+
+    /**
+     * @param  list<string>  $dimensions
+     * @return array<string, array<string, array{en: string, ar: string}>>
+     */
+    private function dimensionValues(array $dimensions): array
+    {
+        $values = [];
+
+        foreach ($dimensions as $dimension) {
+            if (! DimensionRegistry::has($dimension)) {
+                continue;
+            }
+
+            $labels = DimensionRegistry::get($dimension)->valueLabels;
+
+            if ($labels !== []) {
+                $values[$dimension] = $labels;
+            }
+        }
+
+        return $values;
     }
 }

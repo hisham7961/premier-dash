@@ -40,6 +40,14 @@ final class StatusLabels
 
     public const PRODUCT_TYPE = 'product_type';
 
+    public const TAX_DIRECTION = 'tax_direction';
+
+    public const TAX_CLASSIFICATION = 'tax_classification';
+
+    public const LINE_TAX_STATE = 'line_tax_state';
+
+    public const REVIEW_SEVERITY = 'review_severity';
+
     /** @return array<string, array<string, array{en: string, ar: string}>> */
     public static function sets(): array
     {
@@ -110,6 +118,26 @@ final class StatusLabels
                 'purchase' => ['en' => 'Purchase order', 'ar' => 'طلب شراء'],
                 'done' => ['en' => 'Locked', 'ar' => 'مقفل'],
                 'cancel' => ['en' => 'Cancelled', 'ar' => 'ملغى'],
+            ],
+            self::TAX_DIRECTION => [
+                'collected' => ['en' => 'Collected from customers', 'ar' => 'محصَّلة من العملاء'],
+                'paid' => ['en' => 'Paid to suppliers', 'ar' => 'مدفوعة للموردين'],
+            ],
+            self::TAX_CLASSIFICATION => [
+                'rated' => ['en' => 'Charged at a rate', 'ar' => 'محتسبة بنسبة'],
+                'zero_or_exempt' => ['en' => 'Recorded at zero', 'ar' => 'مسجَّلة بصفر'],
+                'fixed' => ['en' => 'Fixed amount', 'ar' => 'مبلغ ثابت'],
+                'group' => ['en' => 'Group of taxes', 'ar' => 'مجموعة ضرائب'],
+                'unknown' => ['en' => 'Not described to this mirror', 'ar' => 'غير موصوفة لهذه النسخة'],
+            ],
+            self::LINE_TAX_STATE => [
+                'none' => ['en' => 'None recorded', 'ar' => 'لا ضريبة مسجَّلة'],
+                'unread' => ['en' => 'Not read by this mirror', 'ar' => 'لم تقرأها هذه النسخة'],
+            ],
+            self::REVIEW_SEVERITY => [
+                'high' => ['en' => 'Needs a decision', 'ar' => 'تحتاج قراراً'],
+                'medium' => ['en' => 'Worth checking', 'ar' => 'تستحق المراجعة'],
+                'low' => ['en' => 'For information', 'ar' => 'للعلم'],
             ],
             self::PRODUCT_TYPE => [
                 'consu' => ['en' => 'Goods', 'ar' => 'سلعة'],

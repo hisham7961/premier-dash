@@ -9,6 +9,7 @@ use App\Models\AccountingEntryLine;
 use App\Models\InventoryBalance;
 use App\Models\InventoryLot;
 use App\Models\Invoice;
+use App\Models\InvoiceTax;
 use App\Models\Payment;
 use App\Models\Product;
 use App\Models\PurchaseOrder;
@@ -106,6 +107,16 @@ final class ReportAvailability
             // table of lots with an empty date column is not one.
             'lot_expiry' => InventoryLot::query()->whereNotNull('expiration_date')->exists(),
 
+            // Not "is the company taxable", which is a local setting and a matter of fact
+            // about the business, but "did Odoo post any tax at all". A company that is not
+            // registered anywhere has no tax lines and its tax reports say so, rather than
+            // showing empty tables that look like a synchronisation fault.
+            'tax_lines' => InvoiceTax::query()->where('move_state', 'posted')->exists(),
+            'supplier_tax' => InvoiceTax::query()
+                ->where('move_state', 'posted')
+                ->whereIn('move_type', ['in_invoice', 'in_refund', 'in_receipt'])
+                ->exists(),
+
             'brands' => Product::query()->whereNotNull('product_brand_id')->exists(),
             'categories' => Product::query()->whereNotNull('category_odoo_id')->exists(),
 
@@ -159,6 +170,14 @@ final class ReportAvailability
             'lot_expiry' => [
                 'en' => 'No batch carries an expiry date, so there is nothing to age.',
                 'ar' => 'لا توجد دفعة تحمل تاريخ انتهاء صلاحية، فلا شيء يمكن تتبّع أعماره.',
+            ],
+            'tax_lines' => [
+                'en' => 'Odoo has posted no tax on any synchronised document, so there is no tax to report.',
+                'ar' => 'لم يُرحِّل أودو أي ضريبة على أي مستند متزامن، فلا توجد ضريبة لعرضها.',
+            ],
+            'supplier_tax' => [
+                'en' => 'No supplier bill carries tax, so there is no input tax to report.',
+                'ar' => 'لا توجد فاتورة مورّد تحمل ضريبة، فلا توجد ضريبة مدخلات لعرضها.',
             ],
             'brands' => [
                 'en' => 'No product is assigned to a brand. Assign brands under Products to use this report.',

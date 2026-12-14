@@ -13,7 +13,7 @@ import assert from 'node:assert/strict';
 
 globalThis.window = {};
 
-const { metricColumns, metricKind, decimalsFor, totalIsASum } = await import('./analysis.js');
+const { metricColumns, metricKind, decimalsFor, totalIsASum, rowLabel } = await import('./analysis.js');
 
 const meta = {
     currency: 'KWD',
@@ -79,4 +79,45 @@ test('definitions are read from meta even when the answer carries none of its ow
     // The answer envelope has no `meta` of its own: this is exactly the shape every page
     // passes, and the one that used to lose the definitions.
     assert.equal(metricColumns(result, meta, 'en')[0].definition.id, 'revenue');
+});
+
+/*
+ * A grouping whose values are codes.
+ *
+ * Most groupings carry a name the business wrote: a company, a customer, a product. A few
+ * carry a code the accounting system chose — `collected`, `zero_or_exempt`, `unknown` — and
+ * a table headed with one of those is a table a reader has to decode. The engine sends the
+ * words for exactly those dimensions; these tests hold that they are used, in the reader's
+ * language, and that a named grouping is left alone.
+ */
+const taxMeta = {
+    engine: {
+        dimension_values: {
+            tax_direction: {
+                collected: { en: 'Collected from customers', ar: 'محصَّلة من العملاء' },
+                paid: { en: 'Paid to suppliers', ar: 'مدفوعة للموردين' },
+            },
+        },
+    },
+};
+
+test('a coded grouping is printed as words, in the reader\'s language', () => {
+    const row = { labels: { tax_direction: 'collected' } };
+
+    assert.equal(rowLabel(row, { meta: taxMeta, locale: 'en' }), 'Collected from customers');
+    assert.equal(rowLabel(row, { meta: taxMeta, locale: 'ar' }), 'محصَّلة من العملاء');
+});
+
+test('a code the engine sent no word for is printed as it stands', () => {
+    // Better an identifier on screen than a blank cell: the row still has figures in it.
+    const row = { labels: { tax_direction: 'withheld' } };
+
+    assert.equal(rowLabel(row, { meta: taxMeta, locale: 'ar' }), 'withheld');
+});
+
+test('a grouping that carries a real name is never looked up', () => {
+    const row = { labels: { customer: 'collected' } };
+
+    assert.equal(rowLabel(row, { meta: taxMeta, locale: 'ar' }), 'collected');
+    assert.equal(rowLabel({ labels: { company: 'Premier Care' } }, { meta, locale: 'ar' }), 'Premier Care');
 });

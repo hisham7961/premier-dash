@@ -508,6 +508,19 @@ void main() {
       );
     });
 
+    testWidgets('reports tax ($suffix)', (tester) async {
+      await shoot(
+        tester,
+        'reports-tax',
+        // A tax report, whose grouping values are codes the accounting system chose. The
+        // picture is the check that the phone prints the words and not `collected`.
+        ReportsScreen(auth: auth, filters: filters, opening: 'tax_summary'),
+        locale: theme.locale,
+        brightness: theme.brightness,
+        size: const Size(390, 1600),
+      );
+    });
+
     testWidgets('explorer ($suffix)', (tester) async {
       await shoot(
         tester,

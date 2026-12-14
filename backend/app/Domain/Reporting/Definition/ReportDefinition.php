@@ -59,6 +59,12 @@ final class ReportDefinition implements JsonSerializable
      * @param  list<string>  $filters  Filter identifiers this report offers. A report that cannot
      *                                 honour a filter must not offer it: an ignored filter reads as a filter that found
      *                                 nothing.
+     * @param  array<string, list<scalar>>  $fixedFilters  Narrowing the report *is*, rather than
+     *                                                     narrowing the reader asked for. "Tax collected from customers" is
+     *                                                     the customer side of the tax ledger, and a reader who could widen it
+     *                                                     back to both sides would be reading a report whose title no longer
+     *                                                     describes it. These are applied on every run, including exports and
+     *                                                     scheduled deliveries, and are not offered as chips.
      * @param  list<ReportColumn>  $columns  Record kind: the columns, in order.
      * @param  list<string>  $requires  Availability requirements, resolved by ReportAvailability.
      * @param  list<string>  $formats  Export formats this report can be written to.
@@ -78,6 +84,7 @@ final class ReportDefinition implements JsonSerializable
         public readonly array $optionalDimensions = [],
         public readonly ?string $grain = null,
         public readonly array $filters = [],
+        public readonly array $fixedFilters = [],
         public readonly array $columns = [],
         public readonly array $requires = [],
         public readonly ?string $sensitivePermission = null,
@@ -138,6 +145,7 @@ final class ReportDefinition implements JsonSerializable
         return AnalysisDefinition::fromArray([
             'metrics' => $metrics,
             'dimensions' => $this->dimensions,
+            'filters' => $this->fixedFilters,
             'grain' => $this->autoGrain() ? Grain::suggest($range) : $this->grain,
             'tax' => $this->respondsToTaxSwitch ? $tax : TaxPresentation::EXCLUDING,
             // A sort on a figure this reader may not see would 403 the whole report; it

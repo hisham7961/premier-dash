@@ -169,6 +169,33 @@ void main() {
       expect(answer.how(true), isNot(answer.how(false)));
     });
 
+    test('a grouping whose values are codes is read as words, in either language', () {
+      // The tax reports group by things the accounting system named, not the business:
+      // `collected`, `zero_or_exempt`, `unknown`. The engine sends the words for exactly
+      // those groupings, nested under the report's own meta, and the phone must read them
+      // from there — a second copy of this vocabulary in Dart is a copy that drifts.
+      final answer = ReportAnswer.from(_fixture('report-tax-summary'));
+      final rows = answer.analysis!.rows;
+
+      expect(answer.analysis!.conditions.dimensionValues, contains('tax_direction'));
+      expect(rows.map((r) => r.labelFor(false)), contains('Collected from customers'));
+      expect(rows.map((r) => r.labelFor(true)), contains('محصَّلة من العملاء'));
+      // Never the raw code, in either language.
+      expect(rows.map((r) => r.labelFor(false)), isNot(contains('collected')));
+      expect(rows.map((r) => r.labelFor(true)), isNot(contains('collected')));
+    });
+
+    test('a grouping that carries a real name is left exactly as the server wrote it', () {
+      final answer = ReportAnswer.from(_fixture('report-tax-by-rate'));
+
+      // No vocabulary is sent for this one, and none is needed: the labels are tax names.
+      expect(answer.analysis!.conditions.dimensionValues, isEmpty);
+      expect(
+        answer.analysis!.rows.first.labelFor(true),
+        answer.analysis!.rows.first.labelFor(false),
+      );
+    });
+
     test('an unanswerable report is not an error and not a zero', () {
       final answer = ReportAnswer.from(_fixture('report-deliveries'));
 

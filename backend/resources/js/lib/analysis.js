@@ -66,12 +66,27 @@ export function decimalsFor(metric, definition, fallbackDecimals) {
  * than as arrays.
  */
 
-/** The label of one row: the dimension labels joined, or the time bucket for a series. */
-export function rowLabel(row, { bucketFormatter = null, unnamed = '—' } = {}) {
-    const labels = Object.values(row?.labels ?? {});
-    if (labels.length) {
+/**
+ * The label of one row: the dimension labels joined, or the time bucket for a series.
+ *
+ * Most groups are already names — a customer, a product, a brand. A few are codes, because
+ * what they group by has no name of its own: `zero_or_exempt`, `collected`. For those the
+ * engine sends the words in `meta.dimension_values`, and they are used here so a row never
+ * reaches the reader as an identifier.
+ */
+export function rowLabel(row, { bucketFormatter = null, unnamed = '—', meta = null, locale = 'en' } = {}) {
+    const words = meta?.dimension_values ?? meta?.engine?.dimension_values ?? {};
+    const entries = Object.entries(row?.labels ?? {});
+    if (entries.length) {
         // A group whose name was never recorded still has to be nameable on the axis.
-        return labels.map((label) => (label === null || label === '' ? unnamed : label)).join(' · ');
+        return entries
+            .map(([dimension, label]) => {
+                if (label === null || label === '') return unnamed;
+                const word = words?.[dimension]?.[label];
+                if (!word) return label;
+                return (locale === 'ar' ? word.ar : word.en) || label;
+            })
+            .join(' · ');
     }
     if (row?.bucket) return bucketFormatter ? bucketFormatter(row.bucket) : row.bucket;
     return '';

@@ -275,6 +275,26 @@ export default {
             combo: 'حزمة',
             product: 'منتج قابل للتخزين',
         },
+        tax_direction: {
+            collected: 'محصَّلة من العملاء',
+            paid: 'مدفوعة للموردين',
+        },
+        tax_classification: {
+            rated: 'محتسبة بنسبة',
+            zero_or_exempt: 'مسجَّلة بصفر',
+            fixed: 'مبلغ ثابت',
+            group: 'مجموعة ضرائب',
+            unknown: 'غير موصوفة لهذه النسخة',
+        },
+        line_tax_state: {
+            none: 'لا ضريبة مسجَّلة',
+            unread: 'لم تقرأها هذه النسخة',
+        },
+        review_severity: {
+            high: 'تحتاج قراراً',
+            medium: 'تستحق المراجعة',
+            low: 'للعلم',
+        },
     },
     reports: {
         title: 'مركز التقارير',
@@ -441,6 +461,13 @@ export default {
         warehouse: 'المستودع',
         stock_location: 'موقع التخزين',
         sales_channel: 'قناة البيع',
+        tax: 'الضريبة',
+        tax_group: 'مجموعة الضريبة',
+        tax_category: 'الفئة التقريرية',
+        tax_classification: 'ما سجَّله أودو',
+        tax_direction: 'محصَّلة أم مدفوعة',
+        fiscal_position: 'الوضع الضريبي',
+        counterparty: 'العميل أو المورّد',
     },
     freshness: {
         lastUpdated: 'آخر تحديث',

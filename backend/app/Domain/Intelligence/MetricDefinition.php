@@ -32,6 +32,12 @@ final class MetricDefinition implements JsonSerializable
      *                                                          expressions, deduplicated against the dimensions' joins by alias.
      * @param  array{numerator: string, denominator: string, scale?: int}|null  $ratio  For RATIO metrics:
      *                                                                                  the two metrics it is recomputed from. A ratio is never summed and never averaged.
+     * @param  array{minuend: string, subtrahend: string}|null  $difference  For a figure that is one
+     *                                                                       metric less another. It is still additive — its rows do add to its total — but it is
+     *                                                                       subtracted from the two converted figures at every level rather than summed in SQL,
+     *                                                                       so the three always reconcile. Computed in SQL it would round its own conversion
+     *                                                                       once while its components round theirs twice, and a reader subtracting the two
+     *                                                                       columns shown beside it would land a thousandth away from the answer printed.
      * @param  Closure(Metric, array<string, mixed>): Metric|null  $stateResolver  Downgrades a figure to
      *                                                                             estimated or unavailable based on its companions.
      * @param  list<string>|null  $dimensions  Dimensions this metric may be cut by; null means every
@@ -51,6 +57,7 @@ final class MetricDefinition implements JsonSerializable
         public readonly array $companions = [],
         public readonly array $joins = [],
         public readonly ?array $ratio = null,
+        public readonly ?array $difference = null,
         public readonly ?Closure $stateResolver = null,
         public readonly ?array $dimensions = null,
         public readonly string $group = 'sales',
@@ -70,6 +77,30 @@ final class MetricDefinition implements JsonSerializable
     public function isRatio(): bool
     {
         return $this->aggregation === Aggregation::RATIO;
+    }
+
+    /** Whether this figure is recomputed from other figures rather than read from the records. */
+    public function isDerived(): bool
+    {
+        return $this->isRatio() || $this->difference !== null;
+    }
+
+    /**
+     * The metrics this one is recomputed from, if any.
+     *
+     * @return list<string>
+     */
+    public function componentIds(): array
+    {
+        if ($this->ratio !== null) {
+            return [$this->ratio['numerator'], $this->ratio['denominator']];
+        }
+
+        if ($this->difference !== null) {
+            return [$this->difference['minuend'], $this->difference['subtrahend']];
+        }
+
+        return [];
     }
 
     public function dateBasis(): string

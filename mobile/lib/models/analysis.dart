@@ -104,7 +104,13 @@ class DimensionInfo {
 
 /// One row of an answer: what it is grouped by, and the figures for that group.
 class AnalysisRow {
-  const AnalysisRow({required this.keys, required this.labels, required this.metrics, this.bucket});
+  const AnalysisRow({
+    required this.keys,
+    required this.labels,
+    required this.metrics,
+    this.bucket,
+    this.words = const {},
+  });
 
   /// The grouping values, keyed by dimension — `{"company": 1}`. Absent on a row that is
   /// not grouped by anything.
@@ -119,16 +125,26 @@ class AnalysisRow {
   /// apart from a breakdown row.
   final String? bucket;
 
+  /// The answer's own words for coded groupings, copied onto the row so a row can be printed
+  /// without the caller having to carry the conditions around with it.
+  final Map<String, Map<String, Map<String, String>>> words;
+
   /// A row grouped by nothing at all: one figure for the whole period. Drawn as figures
   /// rather than as a ranked row, because a rank of one and a label of nothing is noise.
   bool get isUngrouped => bucket == null && keys.isEmpty;
 
   /// What to print at the head of the row, or null when there is nothing to print.
-  String? get label {
+  String? get label => labelFor(false);
+
+  /// The same, in the reader's language where the grouping is a code rather than a name.
+  String? labelFor(bool arabic) {
     if (bucket != null) return bucket;
-    for (final value in labels.values) {
-      final text = '$value';
-      if (text.isNotEmpty && text != 'null') return text;
+    for (final entry in labels.entries) {
+      final text = '${entry.value}';
+      if (text.isEmpty || text == 'null') continue;
+      final word = words[entry.key]?[text];
+      final said = word == null ? null : word[arabic ? 'ar' : 'en'];
+      return (said != null && said.isNotEmpty) ? said : text;
     }
     for (final value in keys.values) {
       final text = '$value';
@@ -137,10 +153,14 @@ class AnalysisRow {
     return null;
   }
 
-  factory AnalysisRow.from(Map<String, dynamic> node) => AnalysisRow(
+  factory AnalysisRow.from(
+    Map<String, dynamic> node, {
+    Map<String, Map<String, Map<String, String>>> words = const {},
+  }) => AnalysisRow(
     keys: (node['keys'] as Map?)?.cast<String, dynamic>() ?? const {},
     labels: (node['labels'] as Map?)?.cast<String, dynamic>() ?? const {},
     bucket: node['bucket'] as String?,
+    words: words,
     metrics: {
       for (final entry in ((node['metrics'] as Map?) ?? const {}).entries)
         '${entry.key}': Metric.from(entry.value),
@@ -162,6 +182,7 @@ class AnalysisConditions {
     required this.dimensions,
     required this.sources,
     required this.definitions,
+    this.dimensionValues = const {},
   });
 
   final String? currency;
@@ -177,6 +198,12 @@ class AnalysisConditions {
 
   /// The declaration of each figure in the answer, keyed by metric id.
   final Map<String, MetricInfo> definitions;
+
+  /// The words for a grouping whose values are codes rather than names, keyed by dimension
+  /// and then by code: `{"tax_direction": {"collected": {"en": ..., "ar": ...}}}`. Grouping
+  /// by customer needs none of this; grouping by what Odoo recorded about a tax produces
+  /// `zero_or_exempt`, which is not a word in either language, so the engine sends both.
+  final Map<String, Map<String, Map<String, String>>> dimensionValues;
 
   static const AnalysisConditions none = AnalysisConditions(
     currency: null,
@@ -200,6 +227,11 @@ class AnalysisConditions {
     if (node is! Map) return AnalysisConditions.none;
     final map = node.cast<String, dynamic>();
     final range = (map['range'] as Map?)?.cast<String, dynamic>() ?? const {};
+    // A report answer wraps the engine's own meta under `engine`, so the words for a coded
+    // grouping arrive one level down there and at the top level everywhere else.
+    final engine = (map['engine'] as Map?)?.cast<String, dynamic>() ?? const {};
+    final offered = map['dimension_values'] ?? engine['dimension_values'];
+    final said = offered is Map ? offered : const {};
 
     return AnalysisConditions(
       currency: map['currency'] as String?,
@@ -219,6 +251,16 @@ class AnalysisConditions {
       definitions: {
         for (final node in ((map['definitions'] as List?) ?? const []).whereType<Map>())
           '${node['id']}': MetricInfo.from(node.cast<String, dynamic>()),
+      },
+      dimensionValues: {
+        for (final entry in said.entries)
+          '${entry.key}': {
+            for (final code in ((entry.value as Map?) ?? const {}).entries)
+              '${code.key}': {
+                'en': '${(code.value as Map?)?['en'] ?? ''}',
+                'ar': '${(code.value as Map?)?['ar'] ?? ''}',
+              },
+          },
       },
     );
   }
@@ -267,10 +309,14 @@ class AnalysisResult {
     final data = (body['data'] as Map?)?.cast<String, dynamic>() ?? body;
     final metrics = ((data['metrics'] as List?) ?? const []).map((m) => '$m').toList();
 
+    final conditions = AnalysisConditions.from(data['meta'] ?? body['meta']);
+
     return AnalysisResult(
       rows: ((data['rows'] as List?) ?? const [])
           .whereType<Map>()
-          .map((r) => AnalysisRow.from(r.cast<String, dynamic>()))
+          .map(
+            (r) => AnalysisRow.from(r.cast<String, dynamic>(), words: conditions.dimensionValues),
+          )
           .toList(),
       totals: {
         for (final entry in ((data['totals'] as Map?) ?? const {}).entries)
@@ -278,7 +324,7 @@ class AnalysisResult {
       },
       metrics: metrics,
       totalGroups: data['total_groups'] as int? ?? (data['rows'] as List?)?.length ?? 0,
-      conditions: AnalysisConditions.from(data['meta'] ?? body['meta']),
+      conditions: conditions,
     );
   }
 }

@@ -21,6 +21,13 @@ final class DimensionDefinition implements JsonSerializable
      *                                                                                                                                                  Keyed by fact source id.
      * @param  array{en: string, ar: string}|null  $unavailable
      *                                                           Why this dimension is offered but cannot be used yet, when the mirror lacks the field.
+     * @param  array<string, array{en: string, ar: string}>  $valueLabels
+     *                                                                     For a dimension whose groups are codes rather than names. Grouping by customer
+     *                                                                     produces "Gulf Trading", which needs no translating; grouping by what Odoo
+     *                                                                     recorded about a tax produces `zero_or_exempt`, which is not a word in either
+     *                                                                     language. The words travel with the answer so that the screen, the phone, an
+     *                                                                     export and anything else reading the same envelope all say the same thing,
+     *                                                                     and so that the vocabulary stays defined in one place rather than three.
      */
     public function __construct(
         public readonly string $id,
@@ -30,6 +37,7 @@ final class DimensionDefinition implements JsonSerializable
         public readonly array $expressions,
         public readonly bool $multiSelect = true,
         public readonly ?array $unavailable = null,
+        public readonly array $valueLabels = [],
     ) {}
 
     public function supports(string $source): bool
@@ -63,6 +71,10 @@ final class DimensionDefinition implements JsonSerializable
         if ($this->unavailable !== null) {
             $payload['unavailable_reason'] = $this->unavailable['en'];
             $payload['unavailable_reason_ar'] = $this->unavailable['ar'];
+        }
+
+        if ($this->valueLabels !== []) {
+            $payload['value_labels'] = $this->valueLabels;
         }
 
         return $payload;

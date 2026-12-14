@@ -9,10 +9,13 @@ use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Analytics\KpiService;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Analytics\Support\DateRange;
+use App\Domain\Tax\TaxConsistency;
 use App\Models\AccountingEntryLine;
 use App\Models\InventoryBalance;
 use App\Models\InventoryLot;
 use App\Models\Invoice;
+use App\Models\InvoiceItem;
+use App\Models\InvoiceTax;
 use App\Models\Payment;
 use App\Models\Product;
 use App\Models\PurchaseOrder;
@@ -71,6 +74,10 @@ final class RecordSource
             'deliveries' => $this->deliveries($filters),
             'expiring_lots' => $this->expiringLots($filters),
             'financial_summary' => $this->financialSummary($filters),
+            'untaxed_sales' => $this->untaxedSales($filters),
+            'tax_documents' => $this->taxDocuments($filters),
+            'tax_reconciliation' => $this->taxReconciliation($filters),
+            'tax_settings_review' => $this->taxSettingsReview($filters),
             default => throw new \InvalidArgumentException("Report '{$report->id}' is not a record report."),
         };
     }
@@ -168,6 +175,210 @@ final class RecordSource
                 'outstanding' => 'amount_residual',
             ],
             'date',
+        );
+    }
+
+    /**
+     * Invoice lines Odoo charged no tax on, and lines whose taxes were never read.
+     *
+     * The two are different and the column says which. `tax_odoo_ids` holds `[]` for a line
+     * Odoo posted with no tax — a real, recorded decision — and null for a line synchronised
+     * before this mirror began reading tax references at all, where the honest answer is that
+     * nobody knows. Folding null into "no tax" would turn a gap in our own history into a
+     * statement about the owner's business.
+     *
+     * Neither is a zero-rated supply: a zero-rated supply carries a tax recorded at zero and
+     * is in its own report.
+     */
+    private function untaxedSales(array $filters): array
+    {
+        $query = InvoiceItem::query()
+            ->whereIn('invoice_items.move_type', ['out_invoice', 'out_refund'])
+            ->where('invoice_items.move_state', 'posted')
+            ->where(fn (Builder $q) => $q
+                ->whereNull('invoice_items.tax_odoo_ids')
+                ->orWhereRaw("invoice_items.tax_odoo_ids::text = '[]'"))
+            ->when($filters['from'] ?? null, fn ($q, $from) => $q->where('invoice_items.invoice_date', '>=', $from))
+            ->when($filters['to'] ?? null, fn ($q, $to) => $q->where('invoice_items.invoice_date', '<=', $to))
+            ->leftJoin('invoices', 'invoices.id', '=', 'invoice_items.invoice_id')
+            ->select([
+                'invoice_items.*',
+                'invoices.name as document_name',
+                'invoices.partner_name as counterparty_name',
+            ]);
+
+        return $this->shape(
+            $query,
+            static fn (InvoiceItem $line): array => [
+                'document' => $line->document_name,
+                'date' => $line->invoice_date?->toDateString(),
+                'customer' => $line->counterparty_name,
+                'type' => $line->move_type === 'out_refund' ? 'credit_note' : 'invoice',
+                'product' => $line->name,
+                'currency' => $line->currency_code,
+                'net' => (string) $line->price_subtotal,
+                'tax_state' => $line->getRawOriginal('tax_odoo_ids') === null ? 'unread' : 'none',
+            ],
+            [
+                'date' => 'invoice_items.invoice_date',
+                'document' => 'invoices.name',
+                'customer' => 'invoices.partner_name',
+                'net' => 'invoice_items.price_subtotal',
+            ],
+            'date',
+            'desc',
+            'invoice_items.id',
+        );
+    }
+
+    /**
+     * The posted tax lines themselves — the accounting record, not a reconstruction of it.
+     *
+     * Both amounts are signed by `sign`, so a credit note subtracts here and the column adds
+     * up to the period's tax rather than to the gross of charges and reversals. They are in
+     * the company's own currency because that is the only currency Odoo records a taxable
+     * base in.
+     */
+    private function taxDocuments(array $filters): array
+    {
+        $query = InvoiceTax::query()
+            ->where('invoice_taxes.move_state', 'posted')
+            ->when($filters['from'] ?? null, fn ($q, $from) => $q->where('invoice_taxes.invoice_date', '>=', $from))
+            ->when($filters['to'] ?? null, fn ($q, $to) => $q->where('invoice_taxes.invoice_date', '<=', $to))
+            ->leftJoin('invoices', 'invoices.id', '=', 'invoice_taxes.invoice_id')
+            ->leftJoin('taxes', 'taxes.id', '=', 'invoice_taxes.tax_id')
+            ->leftJoin('tax_groups', 'tax_groups.id', '=', 'invoice_taxes.tax_group_id')
+            ->select([
+                'invoice_taxes.*',
+                'invoices.name as document_name',
+                'invoices.partner_name as counterparty_name',
+                'taxes.name as tax_name',
+                'taxes.classification as tax_classification',
+                'tax_groups.name as tax_group_name',
+            ]);
+
+        return $this->shape(
+            $query,
+            static fn (InvoiceTax $line): array => [
+                'document' => $line->document_name,
+                'date' => $line->invoice_date?->toDateString(),
+                'counterparty' => $line->counterparty_name,
+                'direction' => in_array($line->move_type, ['out_invoice', 'out_refund', 'out_receipt'], true) ? 'collected' : 'paid',
+                'tax' => $line->tax_name ?? $line->name,
+                'tax_group' => $line->tax_group_name,
+                'classification' => $line->tax_classification ?? 'unknown',
+                'company_currency' => $line->company_currency_code,
+                'base' => (string) BigDecimal::of((string) $line->base_amount_company)->multipliedBy((int) $line->sign),
+                'tax_amount' => (string) BigDecimal::of((string) $line->tax_amount_company)->multipliedBy((int) $line->sign),
+            ],
+            [
+                'date' => 'invoice_taxes.invoice_date',
+                'document' => 'invoices.name',
+                'counterparty' => 'invoices.partner_name',
+                'tax' => 'taxes.name',
+                'base' => 'invoice_taxes.base_amount_company',
+                'tax_amount' => 'invoice_taxes.tax_amount_company',
+            ],
+            'date',
+            'desc',
+            'invoice_taxes.id',
+        );
+    }
+
+    /**
+     * Each document's own tax total against the tax lines posted under it.
+     *
+     * Both sides are in the document's currency: `amount_tax` as Odoo wrote it on the header,
+     * and the sum of `tax_amount` on the lines. They are expected to be equal, and where they
+     * are not the difference is shown rather than explained away — it is either a document
+     * this mirror has not fully synchronised or one Odoo itself holds inconsistently, and
+     * both are worth knowing before a return is prepared from these figures.
+     *
+     * The subquery sums unsigned amounts on purpose. `amount_tax` is Odoo's own unsigned
+     * header figure, so comparing it with a signed sum would report every credit note in the
+     * period as a discrepancy of twice its tax.
+     */
+    private function taxReconciliation(array $filters): array
+    {
+        $lines = DB::table('invoice_taxes')
+            ->selectRaw('invoice_id, sum(tax_amount) as posted_tax')
+            ->whereNull('removed_at')
+            ->where('move_state', 'posted')
+            ->groupBy('invoice_id');
+
+        $query = Invoice::query()
+            ->where('invoices.state', 'posted')
+            ->whereIn('invoices.move_type', ['out_invoice', 'out_refund', 'in_invoice', 'in_refund'])
+            ->when($filters['from'] ?? null, fn ($q, $from) => $q->where('invoices.invoice_date', '>=', $from))
+            ->when($filters['to'] ?? null, fn ($q, $to) => $q->where('invoices.invoice_date', '<=', $to))
+            ->leftJoinSub($lines, 'posted', 'posted.invoice_id', '=', 'invoices.id')
+            ->select([
+                'invoices.*',
+                DB::raw('coalesce(posted.posted_tax, 0) as posted_tax'),
+                DB::raw('abs(invoices.amount_tax - coalesce(posted.posted_tax, 0)) as tax_difference'),
+            ]);
+
+        return $this->shape(
+            $query,
+            static fn (Invoice $invoice): array => [
+                'document' => $invoice->name,
+                'date' => $invoice->invoice_date?->toDateString(),
+                'counterparty' => $invoice->partner_name,
+                'type' => in_array($invoice->move_type, ['out_refund', 'in_refund'], true) ? 'credit_note' : 'invoice',
+                'currency' => $invoice->currency_code,
+                'header_tax' => (string) $invoice->amount_tax,
+                'line_tax' => (string) $invoice->posted_tax,
+                'difference' => (string) BigDecimal::of((string) $invoice->amount_tax)
+                    ->minus(BigDecimal::of((string) $invoice->posted_tax)),
+            ],
+            [
+                'date' => 'invoices.invoice_date',
+                'document' => 'invoices.name',
+                'counterparty' => 'invoices.partner_name',
+                'header_tax' => 'invoices.amount_tax',
+                'line_tax' => 'posted.posted_tax',
+                'difference' => 'tax_difference',
+            ],
+            'difference',
+            'desc',
+            'invoices.id',
+        );
+    }
+
+    /**
+     * Where the owner's declared tax settings and Odoo's posted tax disagree.
+     *
+     * The findings come from the same engine the Tax settings screen reads, so the report and
+     * the screen cannot tell different stories. An empty list is a real answer here — the two
+     * agree over this period — and the report says so rather than looking broken.
+     */
+    private function taxSettingsReview(array $filters): array
+    {
+        return $this->shape(
+            null,
+            static fn (array $row): array => $row,
+            [],
+            null,
+            'asc',
+            'id',
+            function () use ($filters): array {
+                $range = DateRange::of($filters['from'] ?? now()->startOfYear(), $filters['to'] ?? now());
+                $rank = ['high' => 0, 'medium' => 1, 'low' => 2];
+
+                $findings = app(TaxConsistency::class)->findings($range);
+
+                usort(
+                    $findings,
+                    static fn (array $a, array $b): int => ($rank[$a['severity']] ?? 3) <=> ($rank[$b['severity']] ?? 3),
+                );
+
+                return array_map(static fn (array $finding): array => [
+                    'severity' => $finding['severity'],
+                    'company' => $finding['company'],
+                    'finding' => $finding['title'],
+                    'detail' => $finding['detail'],
+                ], $findings);
+            },
         );
     }
 

@@ -53,7 +53,7 @@ Can be cut by: `company`, `customer`, `currency`
 
 > السطور الضريبية التي رحَّلها أودو على مستندات العملاء والموردين المرحَّلة — سطر لكل ضريبة في كل مستند، يحمل وعاء الضريبة ومبلغها بعملة الشركة — ومقاسة على تاريخ المستند.
 
-Can be cut by: `company`, `tax`, `tax_group`, `tax_category`, `tax_classification`, `tax_direction`, `fiscal_position`
+Can be cut by: `company`, `tax`, `tax_group`, `tax_category`, `tax_classification`, `tax_direction`, `counterparty`, `fiscal_position`
 
 **`inventory`** — Stock held in internal locations, as the last synchronisation recorded it. Not filtered by the reporting period, because a balance has no period.
 
@@ -297,6 +297,7 @@ Recomputed as `discount_amount` ÷ `gross_sales` × 100.
 | `tax_category` — Reporting category | الفئة التقريرية | tax | yes | `tax_lines` |
 | `tax_classification` — What Odoo recorded | ما سجَّله أودو | tax | yes | `tax_lines` |
 | `tax_direction` — Collected or paid | محصَّلة أم مدفوعة | tax | yes | `tax_lines` |
+| `counterparty` — Customer or supplier | العميل أو المورّد | business | yes | `tax_lines` |
 | `fiscal_position` — Fiscal position | الوضع الضريبي | tax | yes | `tax_lines`, `invoice_lines` |
 | `sales_channel` — Sales channel | قناة البيع | business | no | — |
 
@@ -310,4 +311,4 @@ filter that silently returns nothing.
 
 ---
 
-48 metrics across 8 groups, 24 dimensions, 7 record sets, 4 aggregation classes.
+48 metrics across 8 groups, 25 dimensions, 7 record sets, 4 aggregation classes.

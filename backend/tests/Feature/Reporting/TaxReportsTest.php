@@ -1,0 +1,450 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature\Reporting;
+
+use App\Domain\Reporting\Definition\StatusLabels;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Testing\TestResponse;
+use Laravel\Sanctum\Sanctum;
+use PHPUnit\Framework\Attributes\Test;
+use Tests\TestCase;
+
+/**
+ * The tax section of the Reports Centre, over a ledger small enough to add up by hand.
+ *
+ * One company, KWD, three decimals. Four posted documents in June 2026 and one line that was
+ * synchronised before this mirror read tax references at all:
+ *
+ *   INV-1  out_invoice  5 Jun  Gulf Trading   VAT 5%           base 1,000.000  tax 50.000
+ *   INV-2  out_invoice  9 Jun  Desert Markets VAT 0% (Export)  base   600.000  tax  0.000
+ *   CN-1   out_refund  14 Jun  Gulf Trading   VAT 5%           base   200.000  tax 10.000
+ *   BILL-1 in_invoice  11 Jun  Harbour Supply VAT 5% Purchases base   500.000  tax 25.000
+ *
+ *   INV-3  out_invoice 16 Jun  Gulf Trading   — one line with no tax recorded (net 300.000)
+ *                                             — one line whose taxes were never read (120.000)
+ *
+ *   Tax collected  50 + 0 - 10 = 40.000      Tax paid  25.000      Net  15.000
+ *
+ * INV-1's header deliberately says 55.000 where its tax line says 50.000, so the
+ * reconciliation report has something real to report.
+ */
+final class TaxReportsTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private int $companyId;
+
+    private int $connectionId;
+
+    private int $standardTax;
+
+    private int $zeroTax;
+
+    private int $purchaseTax;
+
+    private User $owner;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->seedPermissions();
+        [$connection, $first] = $this->seedCompanies();
+        $this->companyId = $first->id;
+        $this->connectionId = $connection->id;
+
+        $group = $this->taxGroup(400, 'VAT');
+        $this->standardTax = $this->tax(410, 'VAT 5%', 'sale', 'rated', $group);
+        $this->zeroTax = $this->tax(411, 'VAT 0% (Export)', 'sale', 'zero_or_exempt', $group);
+        $this->purchaseTax = $this->tax(412, 'VAT 5% (Purchases)', 'purchase', 'rated', $group);
+
+        // A header that disagrees with its own tax line, on purpose.
+        $inv1 = $this->invoice(9101, 'INV-1', 'out_invoice', '2026-06-05', 'Gulf Trading', 901, headerTax: '55.000');
+        $this->taxLine($inv1, 9101, $this->standardTax, $group, 'VAT 5%', '1000.000000', '50.000000', 'out_invoice', '2026-06-05', 1);
+
+        $inv2 = $this->invoice(9102, 'INV-2', 'out_invoice', '2026-06-09', 'Desert Markets', 902, headerTax: '0.000');
+        $this->taxLine($inv2, 9102, $this->zeroTax, $group, 'VAT 0% (Export)', '600.000000', '0.000000', 'out_invoice', '2026-06-09', 1);
+
+        $cn1 = $this->invoice(9103, 'CN-1', 'out_refund', '2026-06-14', 'Gulf Trading', 901, headerTax: '10.000');
+        $this->taxLine($cn1, 9103, $this->standardTax, $group, 'VAT 5%', '200.000000', '10.000000', 'out_refund', '2026-06-14', -1);
+
+        $bill = $this->invoice(9104, 'BILL-1', 'in_invoice', '2026-06-11', 'Harbour Supply', 903, headerTax: '25.000');
+        $this->taxLine($bill, 9104, $this->purchaseTax, $group, 'VAT 5% (Purchases)', '500.000000', '25.000000', 'in_invoice', '2026-06-11', 1);
+
+        $inv3 = $this->invoice(9105, 'INV-3', 'out_invoice', '2026-06-16', 'Gulf Trading', 901, headerTax: '0.000');
+        $this->invoiceLine($inv3, 9105, 'Consultancy', '300.000', '2026-06-16', taxes: '[]');
+        $this->invoiceLine($inv3, 9105, 'Delivery charge', '120.000', '2026-06-16', taxes: null);
+
+        $this->owner = $this->userWithEverything([$this->companyId]);
+        Sanctum::actingAs($this->owner);
+    }
+
+    // --------------------------------------------------------------- catalogue
+
+    #[Test]
+    public function the_tax_section_is_offered_with_its_reports(): void
+    {
+        $response = $this->getJson('/api/v1/reports')->assertOk();
+
+        $section = collect($response->json('data'))->firstWhere('id', 'tax');
+
+        self::assertNotNull($section, 'The Centre must offer a tax section.');
+        self::assertSame('الضريبة', $section['label_ar']);
+
+        $ids = array_column($section['reports'], 'id');
+
+        foreach ([
+            'tax_summary', 'tax_over_time', 'tax_by_rate', 'tax_by_group', 'tax_by_category',
+            'tax_as_recorded', 'tax_by_customer', 'tax_by_supplier', 'tax_by_fiscal_position',
+            'zero_rated_sales', 'untaxed_sales', 'tax_documents', 'tax_reconciliation',
+            'tax_settings_review',
+        ] as $id) {
+            self::assertContains($id, $ids, "The tax section must offer '{$id}'.");
+        }
+    }
+
+    #[Test]
+    public function a_reader_without_the_finance_permission_is_not_shown_the_tax_section(): void
+    {
+        Sanctum::actingAs($this->userWith(['reports.view', 'dashboard.view', 'sales.view'], [$this->companyId]));
+
+        $ids = collect($this->getJson('/api/v1/reports')->assertOk()->json('data'))
+            ->flatMap(static fn (array $section): array => array_column($section['reports'], 'id'))
+            ->all();
+
+        self::assertNotContains('tax_summary', $ids);
+        self::assertNotContains('tax_documents', $ids);
+    }
+
+    // ----------------------------------------------------------------- figures
+
+    #[Test]
+    public function the_summary_adds_up_the_tax_odoo_posted(): void
+    {
+        $totals = $this->report('tax_summary')->json('data.totals');
+
+        self::assertSame('40.000', $totals['tax_collected']['value']);
+        self::assertSame('25.000', $totals['tax_paid']['value']);
+        self::assertSame('15.000', $totals['tax_net']['value']);
+        // 1,000 + 600 - 200 on the sales side and 500 on the purchase side.
+        self::assertSame('1900.000', $totals['taxable_base']['value']);
+        self::assertSame(4, $totals['tax_line_count']['value']);
+    }
+
+    #[Test]
+    public function the_customer_report_is_the_customer_side_and_cannot_be_widened(): void
+    {
+        $response = $this->report('tax_by_customer');
+
+        $names = array_map(static fn (array $row): string => (string) $row['labels']['counterparty'], $response->json('data.rows'));
+
+        self::assertContains('Gulf Trading', $names);
+        self::assertContains('Desert Markets', $names);
+        self::assertNotContains('Harbour Supply', $names, 'A supplier has no place in the customer side of the tax ledger.');
+
+        // The narrowing is part of the report, not a chip the reader set, so it travels with
+        // the definition the answer was produced from — including into exports and deliveries.
+        self::assertSame(['collected'], $response->json('meta.definition.filters.tax_direction'));
+
+        // Gulf Trading: 50.000 charged less the 10.000 reversed.
+        $gulf = $this->rowFor($response->json('data.rows'), 'counterparty', 'Gulf Trading');
+        self::assertSame('40.000', $gulf['metrics']['tax_collected']['value']);
+        self::assertSame('800.000', $gulf['metrics']['taxable_base']['value']);
+    }
+
+    #[Test]
+    public function the_supplier_report_is_the_other_side(): void
+    {
+        $response = $this->report('tax_by_supplier');
+
+        $names = array_map(static fn (array $row): string => (string) $row['labels']['counterparty'], $response->json('data.rows'));
+
+        self::assertSame(['Harbour Supply'], $names);
+        self::assertSame(['paid'], $response->json('meta.definition.filters.tax_direction'));
+        self::assertSame('25.000', $response->json('data.rows.0.metrics.tax_paid.value'));
+    }
+
+    #[Test]
+    public function a_zero_rated_supply_and_a_supply_with_no_tax_are_different_reports(): void
+    {
+        $zeroRated = $this->report('zero_rated_sales');
+
+        self::assertSame(['VAT 0% (Export)'], array_map(
+            static fn (array $row): string => (string) $row['labels']['tax'],
+            $zeroRated->json('data.rows'),
+        ));
+        self::assertSame('600.000', $zeroRated->json('data.rows.0.metrics.taxable_base.value'));
+        self::assertSame('0.000', $zeroRated->json('data.rows.0.metrics.tax_collected.value'));
+
+        $untaxed = $this->report('untaxed_sales');
+        $lines = $untaxed->json('data.rows');
+
+        self::assertCount(2, $lines, "INV-3's two lines, and nothing from the zero-rated invoice.");
+
+        $documents = array_column($lines, 'document');
+        self::assertSame(['INV-3', 'INV-3'], $documents);
+        self::assertNotContains('INV-2', $documents, 'A zero-rated supply carries a tax; it is not an untaxed supply.');
+    }
+
+    #[Test]
+    public function a_line_whose_taxes_were_never_read_is_not_reported_as_untaxed(): void
+    {
+        $lines = collect($this->report('untaxed_sales')->json('data.rows'))
+            ->keyBy(static fn (array $row): string => (string) $row['product'])
+            ->all();
+
+        self::assertSame('none', $lines['Consultancy']['tax_state']);
+        self::assertSame('unread', $lines['Delivery charge']['tax_state']);
+
+        // The code is what the row carries; the words come from the shared table that the
+        // web, the phone and the export files all read, so all three say the same thing.
+        self::assertSame('None recorded', StatusLabels::label(StatusLabels::LINE_TAX_STATE, 'none', false));
+        self::assertSame('لم تقرأها هذه النسخة', StatusLabels::label(StatusLabels::LINE_TAX_STATE, 'unread', true));
+    }
+
+    // ------------------------------------------------------------- the register
+
+    #[Test]
+    public function the_register_signs_a_credit_note_so_the_column_adds_to_the_periods_tax(): void
+    {
+        $rows = collect($this->report('tax_documents')->json('data.rows'))
+            ->keyBy(static fn (array $row): string => (string) $row['document'])
+            ->all();
+
+        self::assertSame('50.000', $rows['INV-1']['tax_amount']);
+        self::assertSame('-10.000', $rows['CN-1']['tax_amount'], 'A credit note subtracts here.');
+        self::assertSame('-200.000', $rows['CN-1']['base']);
+
+        self::assertSame('collected', $rows['INV-1']['direction']);
+        self::assertSame('paid', $rows['BILL-1']['direction']);
+        self::assertSame('zero_or_exempt', $rows['INV-2']['classification']);
+
+        self::assertSame('Paid to suppliers', StatusLabels::label(StatusLabels::TAX_DIRECTION, 'paid', false));
+        self::assertSame('مسجَّلة بصفر', StatusLabels::label(StatusLabels::TAX_CLASSIFICATION, 'zero_or_exempt', true));
+    }
+
+    // ------------------------------------------------------- the reconciliation
+
+    #[Test]
+    public function the_reconciliation_shows_a_document_whose_header_and_lines_disagree(): void
+    {
+        $rows = $this->report('tax_reconciliation')->json('data.rows');
+
+        // Largest difference first, and INV-1 is the only disagreement: 55.000 against 50.000.
+        self::assertSame('INV-1', $rows[0]['document']);
+        self::assertSame('55.000', $rows[0]['header_tax']);
+        self::assertSame('50.000', $rows[0]['line_tax']);
+        self::assertSame('5.000', $rows[0]['difference']);
+
+        $others = collect($rows)->keyBy(static fn (array $row): string => (string) $row['document']);
+        self::assertSame('0.000', $others['CN-1']['difference'], 'An unsigned header against an unsigned sum: a credit note is not a discrepancy.');
+        self::assertSame('0.000', $others['BILL-1']['difference']);
+    }
+
+    // ------------------------------------------------------------- the review
+
+    #[Test]
+    public function the_settings_review_reports_a_disagreement_and_nothing_when_they_agree(): void
+    {
+        DB::table('company_tax_settings')->insert([
+            'company_id' => $this->companyId,
+            'registration_state' => 'not_registered',
+            'presentation' => 'excluding',
+            'show_tax_columns' => true,
+            'reports_visible' => true,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        $rows = $this->report('tax_settings_review')->json('data.rows');
+
+        self::assertNotEmpty($rows, 'A company declared unregistered while Odoo posted tax for it is a disagreement.');
+        self::assertSame('high', $rows[0]['severity'], 'The worst finding is reported first.');
+        self::assertStringContainsString('tax', strtolower(implode(' ', array_column($rows, 'finding'))));
+
+        // And the tax is still reported, because a local setting does not overrule the books.
+        self::assertSame('40.000', $this->report('tax_summary')->json('data.totals.tax_collected.value'));
+
+        DB::table('company_tax_settings')->where('company_id', $this->companyId)->update([
+            'registration_state' => 'registered',
+            'registered_from' => '2020-01-01',
+        ]);
+
+        $agreed = array_column($this->report('tax_settings_review')->json('data.rows'), 'severity');
+
+        self::assertNotContains('high', $agreed, 'Once the declaration matches the books there is nothing to decide.');
+    }
+
+    // ------------------------------------------------------------ availability
+
+    #[Test]
+    public function a_company_with_no_posted_tax_is_told_why_rather_than_shown_an_empty_table(): void
+    {
+        DB::table('invoice_taxes')->delete();
+        Cache::flush();
+
+        $response = $this->report('tax_summary');
+
+        self::assertFalse($response->json('meta.available'));
+        self::assertSame([], $response->json('data.rows'));
+        self::assertSame(['tax_lines'], $response->json('meta.missing_requirements'));
+        self::assertStringContainsString('no tax', strtolower((string) $response->json('meta.unavailable_reason')));
+        self::assertNotSame('', (string) $response->json('meta.unavailable_reason_ar'));
+
+        // The columns still come back, so the reader sees what the report would have held.
+        self::assertNotEmpty($response->json('data.columns'));
+    }
+
+    // --------------------------------------------------------------- helpers
+
+    private function report(string $report): TestResponse
+    {
+        return $this->getJson('/api/v1/reports/'.$report.'?'.http_build_query([
+            'start' => '2026-06-01',
+            'end' => '2026-06-30',
+            'range' => 'custom',
+        ]))->assertOk();
+    }
+
+    /**
+     * @param  list<array<string, mixed>>  $rows
+     * @return array<string, mixed>
+     */
+    private function rowFor(array $rows, string $dimension, string $label): array
+    {
+        foreach ($rows as $row) {
+            if (($row['labels'][$dimension] ?? null) === $label) {
+                return $row;
+            }
+        }
+
+        self::fail("No row labelled '{$label}'.");
+    }
+
+    private function taxGroup(int $odooId, string $name): int
+    {
+        return (int) DB::table('tax_groups')->insertGetId([
+            'odoo_connection_id' => $this->connectionId,
+            'odoo_id' => $odooId,
+            'company_id' => $this->companyId,
+            'name' => $name,
+            'country_code' => 'KW',
+            'sequence' => 1,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+    }
+
+    private function tax(int $odooId, string $name, string $use, string $classification, int $groupId): int
+    {
+        return (int) DB::table('taxes')->insertGetId([
+            'odoo_connection_id' => $this->connectionId,
+            'odoo_id' => $odooId,
+            'company_id' => $this->companyId,
+            'name' => $name,
+            'type_tax_use' => $use,
+            'amount_type' => 'percent',
+            'amount' => $classification === 'rated' ? '5.0000' : '0.0000',
+            'tax_group_id' => $groupId,
+            'tax_group_odoo_id' => $odooId,
+            'classification' => $classification,
+            'active' => true,
+            'sequence' => 1,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+    }
+
+    private function invoice(int $odooId, string $name, string $type, string $date, string $partner, int $partnerOdooId, string $headerTax): int
+    {
+        return (int) DB::table('invoices')->insertGetId([
+            'odoo_connection_id' => $this->connectionId,
+            'odoo_id' => $odooId,
+            'company_id' => $this->companyId,
+            'name' => $name,
+            'move_type' => $type,
+            'state' => 'posted',
+            'partner_odoo_id' => $partnerOdooId,
+            'commercial_partner_odoo_id' => $partnerOdooId,
+            'partner_name' => $partner,
+            'currency_code' => 'KWD',
+            'company_currency_code' => 'KWD',
+            'amount_tax' => $headerTax,
+            'invoice_date' => $date,
+            'date' => $date,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+    }
+
+    private function taxLine(
+        int $invoiceId,
+        int $moveOdooId,
+        int $taxId,
+        int $groupId,
+        string $name,
+        string $base,
+        string $amount,
+        string $moveType,
+        string $date,
+        int $sign,
+    ): void {
+        static $odooId = 71000;
+
+        DB::table('invoice_taxes')->insert([
+            'odoo_connection_id' => $this->connectionId,
+            'odoo_id' => ++$odooId,
+            'invoice_id' => $invoiceId,
+            'move_odoo_id' => $moveOdooId,
+            'company_id' => $this->companyId,
+            'tax_id' => $taxId,
+            'tax_odoo_id' => $taxId,
+            'tax_group_id' => $groupId,
+            'tax_group_odoo_id' => 400,
+            'name' => $name,
+            'base_amount_company' => $base,
+            'tax_amount_company' => $amount,
+            'tax_amount' => $amount,
+            'currency_code' => 'KWD',
+            'company_currency_code' => 'KWD',
+            'move_type' => $moveType,
+            'move_state' => 'posted',
+            'invoice_date' => $date,
+            'sign' => $sign,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+    }
+
+    private function invoiceLine(int $invoiceId, int $moveOdooId, string $name, string $net, string $date, ?string $taxes): void
+    {
+        static $odooId = 72000;
+
+        DB::table('invoice_items')->insert([
+            'odoo_connection_id' => $this->connectionId,
+            'odoo_id' => ++$odooId,
+            'invoice_id' => $invoiceId,
+            'move_odoo_id' => $moveOdooId,
+            'company_id' => $this->companyId,
+            'name' => $name,
+            'quantity' => '1',
+            'price_unit' => $net,
+            'discount' => '0',
+            'price_subtotal' => $net,
+            'price_total' => $net,
+            'currency_code' => 'KWD',
+            'move_type' => 'out_invoice',
+            'move_state' => 'posted',
+            'invoice_date' => $date,
+            'sign' => 1,
+            'tax_odoo_ids' => $taxes,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+    }
+}

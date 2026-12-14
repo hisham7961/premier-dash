@@ -263,11 +263,12 @@ final class AnalyticsQuery implements JsonSerializable
     /** @return list<string> */
     private static function componentsOf(MetricDefinition $definition): array
     {
-        if ($definition->ratio === null) {
+        $components = $definition->componentIds();
+
+        if ($components === []) {
             return [];
         }
 
-        $components = [$definition->ratio['numerator'], $definition->ratio['denominator']];
         $nested = [];
 
         foreach ($components as $component) {
