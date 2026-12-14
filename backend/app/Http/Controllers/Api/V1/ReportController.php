@@ -1,0 +1,115 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers\Api\V1;
+
+use App\Domain\Analytics\Support\DateRange;
+use App\Domain\Intelligence\Grain;
+use App\Domain\Intelligence\TaxPresentation;
+use App\Domain\Reporting\Definition\ReportAvailability;
+use App\Domain\Reporting\Definition\ReportCatalogue;
+use App\Domain\Reporting\Definition\ReportDefinition;
+use App\Domain\Reporting\ReportExecutor;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\AnalyticsRequest;
+use App\Http\Requests\ReportRunRequest;
+use Illuminate\Http\JsonResponse;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+
+/**
+ * The Reports Centre.
+ *
+ * Two endpoints, deliberately: what can be produced, and one report's answer. The catalogue
+ * carries everything the interface needs to redraw itself for a different report — the
+ * filters it offers, the columns it has, how it is sorted and drawn — so changing report
+ * changes the page without reloading it and without a second round trip to find out what
+ * the new report looks like.
+ *
+ * Reports the reader may not run are not in the catalogue at all. Reports whose source data
+ * was never imported *are*, marked unavailable with the reason, because a report that
+ * silently vanishes leaves the owner wondering where it went.
+ */
+class ReportController extends Controller
+{
+    public function __construct(
+        private readonly ReportExecutor $executor,
+        private readonly ReportAvailability $availability,
+    ) {}
+
+    /** The catalogue: every report this reader may run, by category, with its availability. */
+    public function index(AnalyticsRequest $request): JsonResponse
+    {
+        $reports = ReportCatalogue::permitted($request->user());
+        $categories = [];
+
+        foreach (ReportCatalogue::categories() as $id => $category) {
+            $inCategory = [];
+
+            foreach ($reports as $report) {
+                if ($report->category !== $id) {
+                    continue;
+                }
+
+                $inCategory[] = [
+                    ...$report->jsonSerialize(),
+                    ...$this->availability->check($report->requires),
+                ];
+            }
+
+            // A category with nothing in it for this reader is not shown as an empty shelf.
+            if ($inCategory !== []) {
+                $categories[] = ['id' => $id, ...$category, 'reports' => $inCategory];
+            }
+        }
+
+        return response()->json([
+            'data' => $categories,
+            'meta' => [
+                'total_reports' => count($reports),
+                'of' => count(ReportCatalogue::all()),
+                'ranges' => DateRange::presets(),
+                'grains' => array_map(
+                    static fn (string $g): array => ['id' => $g, ...Grain::labels()[$g]],
+                    Grain::all(),
+                ),
+                'tax_presentations' => array_map(
+                    static fn (string $t): array => ['id' => $t, ...TaxPresentation::labels()[$t]],
+                    TaxPresentation::all(),
+                ),
+                'formats' => ReportDefinition::VISUALISATIONS,
+                'per_page' => ReportExecutor::DEFAULT_PER_PAGE,
+                'max_per_page' => ReportExecutor::MAX_PER_PAGE,
+            ],
+        ]);
+    }
+
+    /**
+     * Run one report.
+     *
+     * Permission is checked here and again inside the engine for every metric: a report is a
+     * named question, not a grant. A reader who may not run this report gets 404 rather than
+     * 403, because the list of reports that exist is itself information.
+     */
+    public function run(ReportRunRequest $request, string $report): JsonResponse
+    {
+        if (! ReportCatalogue::has($report)) {
+            throw new NotFoundHttpException("Unknown report '{$report}'.");
+        }
+
+        $definition = ReportCatalogue::get($report);
+
+        if (! $definition->permits($request->user())) {
+            throw new NotFoundHttpException("Unknown report '{$report}'.");
+        }
+
+        $answer = $this->executor->run(
+            $definition,
+            $request->user(),
+            $request->metricContext(),
+            $request->options(),
+        );
+
+        return response()->json($answer);
+    }
+}

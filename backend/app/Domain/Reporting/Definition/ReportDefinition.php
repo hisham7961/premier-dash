@@ -1,0 +1,204 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Reporting\Definition;
+
+use App\Domain\Analytics\Support\DateRange;
+use App\Domain\Intelligence\AnalysisDefinition;
+use App\Domain\Intelligence\FactSource;
+use App\Domain\Intelligence\Grain;
+use App\Domain\Intelligence\InvalidAnalyticsQuery;
+use App\Domain\Intelligence\TaxPresentation;
+use App\Models\User;
+use JsonSerializable;
+
+/**
+ * One report, declared in full.
+ *
+ * The brief's rule for the Reports Centre is that the report drives the page: change the
+ * report and the filters, the columns, the sort and the view all change with it, without a
+ * reload. That only works if a report is a description rather than a screen, so everything
+ * the interface needs to redraw itself is a property here — in both languages, because the
+ * owner reads Arabic.
+ *
+ * There are two kinds, and the difference is where the numbers come from.
+ *
+ * **Analysis** reports are questions for the Business Intelligence engine: a list of metric
+ * identifiers and the dimensions they are cut by. They own no arithmetic of their own. This
+ * is section 8's rule — one engine, not a calculation per screen — and it is why a figure in
+ * a report equals the same figure on the dashboard rather than merely resembling it.
+ *
+ * **Record** reports list rows of the mirror: an order register, a stock position, a
+ * delivery log. There is no aggregation to get wrong, but there are columns a reader may not
+ * be allowed to see, so each column declares its own permission.
+ *
+ * `requires` is what keeps the catalogue honest. A report whose source data is not in the
+ * mirror is still listed — hiding it would leave the owner wondering where it went — but it
+ * is listed as unavailable, with the reason, and it cannot be run. The brief: *reports with
+ * insufficient or unsupported source data must clearly state their availability limitations;
+ * do not create fake working reports.*
+ */
+final class ReportDefinition implements JsonSerializable
+{
+    public const KIND_ANALYSIS = 'analysis';
+
+    public const KIND_RECORDS = 'records';
+
+    /** How a report may be drawn. The engine ignores it; it is the interface's starting point. */
+    public const VISUALISATIONS = ['table', 'bar', 'line', 'area', 'donut'];
+
+    /**
+     * @param  list<string>  $metrics  Analysis kind: the figures, by registry identifier.
+     * @param  list<string>  $dimensions  Analysis kind: the default grouping.
+     * @param  list<string>  $optionalDimensions  Dimensions the reader may add or swap in.
+     * @param  list<string>  $filters  Filter identifiers this report offers. A report that cannot
+     *                                 honour a filter must not offer it: an ignored filter reads as a filter that found
+     *                                 nothing.
+     * @param  list<ReportColumn>  $columns  Record kind: the columns, in order.
+     * @param  list<string>  $requires  Availability requirements, resolved by ReportAvailability.
+     * @param  list<string>  $formats  Export formats this report can be written to.
+     */
+    public function __construct(
+        public readonly string $id,
+        public readonly string $category,
+        public readonly string $label,
+        public readonly string $labelAr,
+        public readonly string $description,
+        public readonly string $descriptionAr,
+        public readonly string $kind,
+        public readonly string $source,
+        public readonly string $permission,
+        public readonly array $metrics = [],
+        public readonly array $dimensions = [],
+        public readonly array $optionalDimensions = [],
+        public readonly ?string $grain = null,
+        public readonly array $filters = [],
+        public readonly array $columns = [],
+        public readonly array $requires = [],
+        public readonly ?string $sensitivePermission = null,
+        public readonly ?string $sort = null,
+        public readonly string $direction = 'desc',
+        public readonly string $visualisation = 'table',
+        public readonly array $formats = ['csv', 'xlsx', 'pdf'],
+        public readonly bool $respondsToTaxSwitch = false,
+        public readonly bool $respondsToCurrency = true,
+        public readonly string $methodology = '',
+        public readonly string $methodologyAr = '',
+        public readonly ?string $drilldown = null,
+    ) {}
+
+    public function isAnalysis(): bool
+    {
+        return $this->kind === self::KIND_ANALYSIS;
+    }
+
+    /** Whether the bucket size should follow the period rather than be fixed. */
+    public function autoGrain(): bool
+    {
+        return $this->grain === 'auto';
+    }
+
+    /**
+     * The date this report measures on, named so the reader is not left guessing.
+     *
+     * For an analysis report the fact source decides it — order date, invoice date, payment
+     * date — and the registry already knows. A record report declares it in its methodology.
+     */
+    public function dateBasis(): ?string
+    {
+        return $this->isAnalysis() && FactSource::valid($this->source)
+            ? FactSource::dateBasis($this->source)
+            : null;
+    }
+
+    /**
+     * The report as a question for the engine.
+     *
+     * The reader's own period and tax presentation win over the declaration; the figures and
+     * the grouping come from it. The result is the same structured configuration a saved
+     * analysis uses, which is how a report can be opened in the Data Explorer and taken
+     * further without changing engine.
+     *
+     * @throws InvalidAnalyticsQuery
+     */
+    public function definition(DateRange $range, string $tax = TaxPresentation::EXCLUDING): AnalysisDefinition
+    {
+        if (! $this->isAnalysis()) {
+            throw new InvalidAnalyticsQuery("Report '{$this->id}' lists records and is not an engine question.");
+        }
+
+        return AnalysisDefinition::fromArray([
+            'metrics' => $this->metrics,
+            'dimensions' => $this->dimensions,
+            'grain' => $this->autoGrain() ? Grain::suggest($range) : $this->grain,
+            'tax' => $this->respondsToTaxSwitch ? $tax : TaxPresentation::EXCLUDING,
+            'sort' => $this->sort ?? ($this->dimensions === [] ? null : ($this->metrics[0] ?? null)),
+            'direction' => $this->direction,
+            'range' => $range->preset,
+            'start' => $range->start->toDateString(),
+            'end' => $range->end->toDateString(),
+            'visualisation' => $this->visualisation,
+        ]);
+    }
+
+    /**
+     * The columns this reader is allowed to see, in order.
+     *
+     * @return list<ReportColumn>
+     */
+    public function columnsFor(User $user): array
+    {
+        $permissions = $user->permissionKeys();
+        $isOwner = (bool) $user->is_owner;
+
+        return array_values(array_filter(
+            $this->columns,
+            static fn (ReportColumn $column): bool => $column->visibleTo($permissions, $isOwner),
+        ));
+    }
+
+    /** Whether this reader may run the report at all. The sensitive permission only hides columns. */
+    public function permits(User $user): bool
+    {
+        return (bool) $user->is_owner || in_array($this->permission, $user->permissionKeys(), true);
+    }
+
+    /** @return array<string, mixed> */
+    public function jsonSerialize(): array
+    {
+        return [
+            'id' => $this->id,
+            'category' => $this->category,
+            'label' => $this->label,
+            'label_ar' => $this->labelAr,
+            'description' => $this->description,
+            'description_ar' => $this->descriptionAr,
+            'kind' => $this->kind,
+            'source' => $this->source,
+            'source_description' => $this->isAnalysis() && FactSource::valid($this->source)
+                ? FactSource::describe($this->source)
+                : null,
+            'date_basis' => $this->dateBasis(),
+            'metrics' => $this->metrics,
+            'dimensions' => $this->dimensions,
+            'optional_dimensions' => $this->optionalDimensions,
+            'grain' => $this->grain,
+            'auto_grain' => $this->autoGrain(),
+            'filters' => $this->filters,
+            'columns' => $this->columns,
+            'permission' => $this->permission,
+            'sensitive_permission' => $this->sensitivePermission,
+            'sort' => $this->sort,
+            'direction' => $this->direction,
+            'visualisation' => $this->visualisation,
+            'formats' => $this->formats,
+            'responds_to_tax' => $this->respondsToTaxSwitch,
+            'responds_to_currency' => $this->respondsToCurrency,
+            'methodology' => $this->methodology,
+            'methodology_ar' => $this->methodologyAr,
+            'drilldown' => $this->drilldown,
+            'requires' => $this->requires,
+        ];
+    }
+}

@@ -1,0 +1,495 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Reporting;
+
+use App\Domain\Analytics\Kpi\MetricContext;
+use App\Domain\Intelligence\AnalysisDefinition;
+use App\Domain\Intelligence\DimensionRegistry;
+use App\Domain\Intelligence\Grain;
+use App\Domain\Intelligence\MetricRegistry;
+use App\Domain\Intelligence\QueryEngine;
+use App\Domain\Intelligence\ResultRow;
+use App\Domain\Intelligence\TaxPresentation;
+use App\Domain\Intelligence\ValueType;
+use App\Domain\Money\CurrencyPrecision;
+use App\Domain\Reporting\Definition\RecordSource;
+use App\Domain\Reporting\Definition\ReportAvailability;
+use App\Domain\Reporting\Definition\ReportColumn;
+use App\Domain\Reporting\Definition\ReportDefinition;
+use App\Models\User;
+use Brick\Math\BigDecimal;
+use Brick\Math\Exception\MathException;
+use Brick\Math\RoundingMode;
+use Carbon\CarbonImmutable;
+
+/**
+ * Runs one report, for one reader, and returns it in one shape.
+ *
+ * Two kinds of report go in and a single envelope comes out: a list of columns with their
+ * own metadata, a page of rows keyed by column id, a total count, and the conditions the
+ * figures were produced under. The screen draws that envelope without caring which kind it
+ * came from, and so does the export writer — which is the only way the brief's rule about an
+ * export matching its view exactly can be kept true as reports are added.
+ *
+ * Nothing here computes a business figure. An analysis report is handed to the Business
+ * Intelligence engine; a record report is a query against the mirror. This class decides
+ * pagination, sorting and presentation, and nothing else.
+ */
+final class ReportExecutor
+{
+    /** A page nobody asked a size for. Matches the record lists. */
+    public const DEFAULT_PER_PAGE = 25;
+
+    /** Above this, a page stops being a page. The export is the way to take the whole set. */
+    public const MAX_PER_PAGE = 200;
+
+    public function __construct(
+        private readonly QueryEngine $engine,
+        private readonly RecordSource $records,
+        private readonly ReportAvailability $availability,
+    ) {}
+
+    /**
+     * @param  array<string, mixed>  $options  page, per_page, sort, direction, dimensions, grain,
+     *                                         tax, limit — all optional, all already validated by the request.
+     * @return array{data: array<string, mixed>, meta: array<string, mixed>}
+     */
+    public function run(ReportDefinition $report, User $user, MetricContext $context, array $options = []): array
+    {
+        $availability = $this->availability->check($report->requires);
+
+        if (! $availability['available']) {
+            return $this->unavailable($report, $user, $context, $availability);
+        }
+
+        return $report->isAnalysis()
+            ? $this->runAnalysis($report, $user, $context, $options, $availability)
+            : $this->runRecords($report, $user, $context, $options, $availability);
+    }
+
+    /**
+     * A report whose source data was never imported.
+     *
+     * It returns its columns and no rows, with the reason, rather than an error: the reader
+     * asked a legitimate question and the honest answer is "this cannot be produced, and
+     * here is why", not a stack trace and not an empty table that reads as a real zero.
+     *
+     * @param  array{available: bool, missing: list<string>, reason: ?string, reason_ar: ?string}  $availability
+     * @return array{data: array<string, mixed>, meta: array<string, mixed>}
+     */
+    private function unavailable(ReportDefinition $report, User $user, MetricContext $context, array $availability): array
+    {
+        return [
+            'data' => [
+                'columns' => $report->isAnalysis()
+                    ? $this->analysisColumns($report, $report->dimensions, $report->metrics)
+                    : array_map(static fn (ReportColumn $c): array => $c->jsonSerialize(), $report->columnsFor($user)),
+                'rows' => [],
+                'totals' => (object) [],
+            ],
+            'meta' => $this->meta($report, $context, $availability) + [
+                'total' => 0,
+                'current_page' => 1,
+                'per_page' => 0,
+                'last_page' => 1,
+            ],
+        ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $options
+     * @param  array{available: bool, missing: list<string>, reason: ?string, reason_ar: ?string}  $availability
+     * @return array{data: array<string, mixed>, meta: array<string, mixed>}
+     */
+    private function runAnalysis(ReportDefinition $report, User $user, MetricContext $context, array $options, array $availability): array
+    {
+        $page = max(1, (int) ($options['page'] ?? 1));
+        $perPage = $this->perPage($options);
+
+        $definition = $report->definition(
+            $context->range,
+            (string) ($options['tax'] ?? TaxPresentation::EXCLUDING),
+        );
+
+        // The reader may swap the grouping for one the report declares as optional, and
+        // nothing else. An arbitrary dimension would be a query builder wearing a report's
+        // name, and the permission checks would have nothing to attach to.
+        $dimensions = $this->chosenDimensions($report, $options);
+
+        $definition = $definition->with(array_filter([
+            'dimensions' => $dimensions,
+            'grain' => $options['grain'] ?? null,
+            'sort' => $options['sort'] ?? null,
+            'direction' => $options['direction'] ?? null,
+            // The engine's limit is the page; the offset walks it. Sorting still happens in
+            // the database over the whole filtered set, never over the fetched page.
+            'limit' => $perPage,
+        ], static fn (mixed $v): bool => $v !== null && $v !== '' && $v !== []));
+
+        $resolved = $definition->resolve($user, $context, offset: ($page - 1) * $perPage);
+        /** @var AnalysisDefinition $effective */
+        $effective = $resolved['definition'];
+
+        $result = $this->engine->run($resolved['query'], $resolved['context']);
+
+        $rows = array_map(
+            static function (ResultRow $row): array {
+                $cells = [];
+
+                foreach ($row->keys as $dimension => $key) {
+                    $cells[$dimension] = $row->labels[$dimension] ?? ($key === null ? null : (string) $key);
+                    $cells[$dimension.'__key'] = $key;
+                }
+
+                if ($row->bucket !== null) {
+                    $cells['bucket'] = $row->bucket;
+                }
+
+                foreach ($row->metrics as $id => $metric) {
+                    $cells[$id] = $metric;
+                }
+
+                return $cells;
+            },
+            $result->rows,
+        );
+
+        return [
+            'data' => [
+                'columns' => $this->analysisColumns($report, $effective->dimensions, $result->metrics, $effective->grain),
+                'rows' => $rows,
+                'totals' => (object) $result->totals,
+            ],
+            'meta' => $this->meta($report, $resolved['context'], $availability) + [
+                'total' => $result->totalGroups,
+                'current_page' => $page,
+                'per_page' => $perPage,
+                'last_page' => max(1, (int) ceil($result->totalGroups / max(1, $perPage))),
+                'definition' => $effective,
+                'grain' => $effective->grain,
+                'sort' => $effective->sort,
+                'direction' => $effective->direction,
+                'tax' => $effective->tax,
+                'dimensions' => $effective->dimensions,
+                'engine' => $result->meta,
+            ],
+        ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $options
+     * @param  array{available: bool, missing: list<string>, reason: ?string, reason_ar: ?string}  $availability
+     * @return array{data: array<string, mixed>, meta: array<string, mixed>}
+     */
+    private function runRecords(ReportDefinition $report, User $user, MetricContext $context, array $options, array $availability): array
+    {
+        $page = max(1, (int) ($options['page'] ?? 1));
+        $perPage = $this->perPage($options);
+        $columns = $report->columnsFor($user);
+
+        $shape = $this->records->for($report, $this->recordFilters($report, $context, $options), $user);
+
+        // The one report with no query: a handful of computed figures, paged in memory.
+        if ($shape['query'] === null) {
+            $all = ($shape['rows'])();
+            $total = count($all);
+            $slice = array_slice($all, ($page - 1) * $perPage, $perPage);
+
+            return [
+                'data' => [
+                    'columns' => array_map(static fn (ReportColumn $c): array => $c->jsonSerialize(), $columns),
+                    'rows' => array_map(
+                        fn (array $row): array => $this->cells($row, $columns, $context->reportingCurrency),
+                        $slice,
+                    ),
+                    'totals' => (object) [],
+                ],
+                'meta' => $this->meta($report, $context, $availability) + [
+                    'total' => $total,
+                    'current_page' => $page,
+                    'per_page' => $perPage,
+                    'last_page' => max(1, (int) ceil($total / max(1, $perPage))),
+                ],
+            ];
+        }
+
+        [$sort, $direction] = $this->recordSort($report, $shape, $options);
+
+        $query = clone $shape['query'];
+        $total = (clone $query)->toBase()->getCountForPagination();
+
+        $query->orderBy($shape['sorts'][$sort] ?? $shape['key'], $direction);
+
+        // A second, unique ordering column. Without it two rows with the same date can swap
+        // between page one and page two, so a row is shown twice and another never.
+        if (($shape['sorts'][$sort] ?? null) !== $shape['key']) {
+            $query->orderBy($shape['key'], 'asc');
+        }
+
+        $models = $query->forPage($page, $perPage)->get();
+        $map = $shape['map'];
+
+        return [
+            'data' => [
+                'columns' => array_map(static fn (ReportColumn $c): array => $c->jsonSerialize(), $columns),
+                'rows' => $models
+                    ->map(fn ($model): array => $this->cells($map($model), $columns, $context->reportingCurrency))
+                    ->values()
+                    ->all(),
+                'totals' => (object) [],
+            ],
+            'meta' => $this->meta($report, $context, $availability) + [
+                'total' => $total,
+                'current_page' => $page,
+                'per_page' => $perPage,
+                'last_page' => max(1, (int) ceil($total / max(1, $perPage))),
+                'sort' => $sort,
+                'direction' => $direction,
+                'sortable' => array_values(array_filter(array_map(
+                    static fn (ReportColumn $c): ?string => $c->sortsAs(),
+                    $columns,
+                ))),
+            ],
+        ];
+    }
+
+    /**
+     * The filters a record report is given.
+     *
+     * The period comes from the reader's own filter, resolved once, so the dates a report
+     * was built from are the dates its header prints.
+     *
+     * @param  array<string, mixed>  $options
+     * @return array<string, mixed>
+     */
+    private function recordFilters(ReportDefinition $report, MetricContext $context, array $options): array
+    {
+        return [
+            'from' => $context->range->start->toDateString(),
+            'to' => $context->range->end->toDateString(),
+            'currency' => $context->reportingCurrency,
+            'warehouse_id' => $options['warehouse_id'] ?? null,
+            'kind' => $options['kind'] ?? null,
+        ];
+    }
+
+    /**
+     * @param  array{sorts: array<string, string>, default_sort: ?string, default_direction: string}  $shape
+     * @param  array<string, mixed>  $options
+     * @return array{0: string, 1: string}
+     */
+    private function recordSort(ReportDefinition $report, array $shape, array $options): array
+    {
+        $asked = $options['sort'] ?? null;
+        $sort = is_string($asked) && isset($shape['sorts'][$asked])
+            ? $asked
+            : ($shape['default_sort'] ?? array_key_first($shape['sorts']) ?? '');
+
+        $direction = strtolower((string) ($options['direction'] ?? '')) === 'asc' ? 'asc' : null;
+        $direction ??= strtolower((string) ($options['direction'] ?? '')) === 'desc'
+            ? 'desc'
+            : $shape['default_direction'];
+
+        return [$sort, $direction];
+    }
+
+    /**
+     * One record row, as the reader is allowed to see it and at the precision its currency uses.
+     *
+     * Two jobs, deliberately in one place. It drops every column the reader may not see — from
+     * the row as well as the header, because a blank cell still discloses that the figure
+     * exists. And it renders each figure at the scale of the currency it is in: the mirror
+     * stores six decimals, so a Kuwaiti dinar total read straight out of the column arrives as
+     * 100.000000 and an AED one would arrive the same way, which is wrong for both.
+     *
+     * The export walks these same rows through this same method, so the file cannot disagree
+     * with the table it was asked for.
+     *
+     * @param  array<string, mixed>  $row
+     * @param  list<ReportColumn>  $columns
+     * @param  string  $fallbackCurrency  For a row whose own currency column is absent or empty.
+     * @return array<string, mixed>
+     */
+    public function cells(array $row, array $columns, string $fallbackCurrency): array
+    {
+        $cells = [];
+
+        foreach ($columns as $column) {
+            if (! array_key_exists($column->id, $row)) {
+                continue;
+            }
+
+            $value = $row[$column->id];
+
+            $cells[$column->id] = match (true) {
+                $value === null || $value === '' => $value,
+                $column->type === ValueType::MONEY => $this->atCurrencyScale(
+                    $value,
+                    (string) ($row[$column->currencyFrom ?? ''] ?? $fallbackCurrency),
+                    $fallbackCurrency,
+                ),
+                $column->type === ValueType::QUANTITY => $this->withoutTrailingZeros((string) $value),
+                default => $value,
+            };
+        }
+
+        return $cells;
+    }
+
+    /** A money string at its own currency's number of decimals: three for KWD, two for AED. */
+    private function atCurrencyScale(mixed $value, string $currency, string $fallbackCurrency): string
+    {
+        $scale = CurrencyPrecision::for($currency === '' ? $fallbackCurrency : $currency);
+
+        try {
+            return (string) BigDecimal::of((string) $value)->toScale($scale, RoundingMode::HalfUp);
+        } catch (MathException) {
+            // Not a number at all — a placeholder or a note in a money column. Pass it through
+            // rather than turn a readable value into a zero. Narrowly MathException on purpose:
+            // a broader catch here hides a coding mistake as if it were a data problem.
+            return (string) $value;
+        }
+    }
+
+    /**
+     * A quantity without the mirror's padding: 20.000000 reads 20, and 2.500000 reads 2.5.
+     *
+     * Quantities have no currency to take a scale from, and the stored scale is a storage
+     * decision rather than a business one.
+     */
+    private function withoutTrailingZeros(string $value): string
+    {
+        if (! str_contains($value, '.')) {
+            return $value;
+        }
+
+        $trimmed = rtrim(rtrim($value, '0'), '.');
+
+        return $trimmed === '' || $trimmed === '-' ? '0' : $trimmed;
+    }
+
+    /**
+     * The columns of an analytical answer: its groupings, then its figures.
+     *
+     * Every label comes from the metric and dimension registries, so a report cannot name a
+     * figure differently from the dashboard that shows the same one.
+     *
+     * @param  list<string>  $dimensions
+     * @param  list<string>  $metrics
+     * @return list<array<string, mixed>>
+     */
+    private function analysisColumns(ReportDefinition $report, array $dimensions, array $metrics, ?string $grain = null): array
+    {
+        $columns = [];
+
+        if ($grain !== null && Grain::valid($grain)) {
+            $labels = Grain::labels()[$grain] ?? ['en' => 'Period', 'ar' => 'الفترة'];
+            $columns[] = [
+                'id' => 'bucket',
+                'label' => $labels['en'],
+                'label_ar' => $labels['ar'],
+                'type' => 'period',
+                'sortable' => false,
+                'sort' => null,
+            ];
+        }
+
+        foreach ($dimensions as $dimension) {
+            $definition = DimensionRegistry::get($dimension);
+            $columns[] = [
+                'id' => $dimension,
+                'label' => $definition->label,
+                'label_ar' => $definition->labelAr,
+                'type' => 'dimension',
+                'sortable' => false,
+                'sort' => null,
+            ];
+        }
+
+        foreach ($metrics as $id) {
+            if (! MetricRegistry::has($id)) {
+                continue;
+            }
+
+            $metric = MetricRegistry::get($id);
+            $columns[] = [
+                'id' => $id,
+                'label' => $metric->label,
+                'label_ar' => $metric->labelAr,
+                'type' => $metric->valueType,
+                'unit' => $metric->unit,
+                'aggregation' => $metric->aggregation,
+                'sortable' => $metric->sortable,
+                'sort' => $metric->sortable ? $id : null,
+            ];
+        }
+
+        return $columns;
+    }
+
+    /**
+     * The dimensions this run is grouped by.
+     *
+     * @param  array<string, mixed>  $options
+     * @return list<string>
+     */
+    private function chosenDimensions(ReportDefinition $report, array $options): array
+    {
+        $asked = $options['dimensions'] ?? null;
+
+        if (! is_array($asked) || $asked === []) {
+            return $report->dimensions;
+        }
+
+        $allowed = [...$report->dimensions, ...$report->optionalDimensions];
+
+        return array_values(array_unique(array_filter(
+            array_map(static fn (mixed $d): string => (string) $d, $asked),
+            static fn (string $d): bool => in_array($d, $allowed, true),
+        )));
+    }
+
+    /** @param array<string, mixed> $options */
+    private function perPage(array $options): int
+    {
+        $asked = (int) ($options['per_page'] ?? self::DEFAULT_PER_PAGE);
+
+        return max(1, min(self::MAX_PER_PAGE, $asked ?: self::DEFAULT_PER_PAGE));
+    }
+
+    /**
+     * The conditions the figures were produced under, carried with them.
+     *
+     * A number without its period, its currency and its tax presentation is a number
+     * somebody will quote out of context. These travel with the answer to the screen and
+     * into the header of every exported file.
+     *
+     * @param  array{available: bool, missing: list<string>, reason: ?string, reason_ar: ?string}  $availability
+     * @return array<string, mixed>
+     */
+    private function meta(ReportDefinition $report, MetricContext $context, array $availability): array
+    {
+        return [
+            'report' => $report->id,
+            'label' => $report->label,
+            'label_ar' => $report->labelAr,
+            'kind' => $report->kind,
+            'category' => $report->category,
+            'available' => $availability['available'],
+            'unavailable_reason' => $availability['reason'],
+            'unavailable_reason_ar' => $availability['reason_ar'],
+            'missing_requirements' => $availability['missing'],
+            'range' => $context->range->jsonSerialize(),
+            'companies' => $context->companyIds,
+            'currency' => $report->respondsToCurrency ? $context->reportingCurrency : null,
+            'date_basis' => $report->dateBasis(),
+            'methodology' => $report->methodology,
+            'methodology_ar' => $report->methodologyAr,
+            'formats' => $report->formats,
+            'drilldown' => $report->drilldown,
+            'generated_at' => CarbonImmutable::now()->toIso8601String(),
+        ];
+    }
+}

@@ -33,6 +33,7 @@ use App\Http\Controllers\Api\V1\OrderController;
 use App\Http\Controllers\Api\V1\PaymentController;
 use App\Http\Controllers\Api\V1\ProductController;
 use App\Http\Controllers\Api\V1\PurchaseOrderController;
+use App\Http\Controllers\Api\V1\ReportController;
 use App\Http\Controllers\Api\V1\SavedAnalysisController;
 use App\Http\Controllers\Api\V1\SearchController;
 use App\Http\Controllers\Api\V1\StatisticsController;
@@ -258,6 +259,22 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
         | never describes a number their role hides.
         */
         Route::get('kpis/definitions', KpiDefinitionController::class)->name('kpis.definitions');
+
+        /*
+        | The Reports Centre: what can be produced, and one report's answer. Every report is
+        | a declared question, so the page redraws itself for a different report from the
+        | catalogue it already holds, and a figure here is the engine's figure.
+        |
+        | A report the reader may not run is absent from the catalogue and answers 404, not
+        | 403: which reports exist is itself information.
+        */
+        Route::prefix('reports')->name('reports.')->group(function (): void {
+            Route::get('/', [ReportController::class, 'index'])->name('index');
+            Route::match(['get', 'post'], '{report}', [ReportController::class, 'run'])
+                ->middleware('throttle:analytics')
+                ->where('report', '[a-z_]+')
+                ->name('run');
+        })->middleware('permission:reports.view');
 
         /*
         | Exports. Two gates: reports.export to produce a file at all, then the permission for

@@ -4817,6 +4817,146 @@
                 "x-rate-limit": "api"
             }
         },
+        "/api/v1/reports": {
+            "get": {
+                "operationId": "reportsIndex",
+                "summary": "The Reports Centre: every report this reader may run, grouped into categories, each with both labels, what it is for, how it is drawn, which filters it answers to, and whether the data behind it was ever imported. A report whose source records are absent is still listed, marked unavailable with the reason in both languages, so the catalogue says what the system cannot yet answer instead of offering a report that would come back empty. A report the reader has no permission for is not listed at all.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-rate-limit": "api"
+            }
+        },
+        "/api/v1/reports/{report}": {
+            "get": {
+                "operationId": "reportsRun",
+                "summary": "Run one report. An analytical report is a declared question for the same engine the dashboard and the Statistics Centre use, so the same figure cannot differ between them; a record report reads rows out of the mirror through a declared column set. Sorting and totalling happen across the whole filtered set rather than across the page. Columns needing a permission the reader lacks are dropped from the rows and from the header, since a blank column still discloses that the figure exists. A report whose source data was never imported answers with its columns, no rows and the reason — not an error and not a zero. An unknown report, and one this reader may not run, both answer 404, so the catalogue cannot be mapped by probing it.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "report",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-rate-limit": "api, analytics"
+            },
+            "post": {
+                "operationId": "reportsRun",
+                "summary": "Run one report. An analytical report is a declared question for the same engine the dashboard and the Statistics Centre use, so the same figure cannot differ between them; a record report reads rows out of the mirror through a declared column set. Sorting and totalling happen across the whole filtered set rather than across the page. Columns needing a permission the reader lacks are dropped from the rows and from the header, since a blank column still discloses that the figure exists. A report whose source data was never imported answers with its columns, no rows and the reason — not an error and not a zero. An unknown report, and one this reader may not run, both answer 404, so the catalogue cannot be mapped by probing it.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "report",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-rate-limit": "api, analytics"
+            }
+        },
         "/api/v1/sales": {
             "get": {
                 "operationId": "sales",

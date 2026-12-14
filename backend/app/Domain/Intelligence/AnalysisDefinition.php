@@ -151,7 +151,7 @@ final class AnalysisDefinition implements JsonSerializable
      *
      * @throws InvalidAnalyticsQuery
      */
-    public function resolve(User $user, MetricContext $context, array $overrides = []): array
+    public function resolve(User $user, MetricContext $context, array $overrides = [], int $offset = 0): array
     {
         $effective = $this->with($overrides);
         $range = $effective->dateRange();
@@ -170,6 +170,9 @@ final class AnalysisDefinition implements JsonSerializable
             'sort' => $effective->sort,
             'direction' => $effective->direction,
             'limit' => $effective->limit,
+            // Where the page starts. Deliberately not part of the stored definition: a
+            // saved question is a question, not a question plus "page three".
+            'offset' => $offset,
             'filters' => $effective->filters,
         ], $user, $range);
 
