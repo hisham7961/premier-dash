@@ -56,6 +56,9 @@ final class Redactor
     {
         $patterns = [
             '/\bBearer\s+[A-Za-z0-9._\-]{8,}/i' => 'Bearer '.self::MASK,
+            // Gateway and provider keys in the `sk-…` shape. A gateway quotes the key it
+            // rejected back in its own error body, and that body ends up in a log line.
+            '/\bsk-[A-Za-z0-9._\-]{8,}/i' => self::MASK,
             '/\b[a-f0-9]{32,}\b/i' => self::MASK,            // long hex blobs
             '/(["\']?(?:api[_-]?key|password|secret|token)["\']?\s*[:=]\s*)["\']?[^\s"\',}]{6,}/i' => '$1'.self::MASK,
             '/https?:\/\/[^\/\s:]+:[^@\s]+@/i' => 'https://'.self::MASK.'@',

@@ -6,6 +6,14 @@
 #   docker compose -f infrastructure/docker-compose.dev.yml up -d
 #
 # The backend's .env then points at 127.0.0.1:5432 and 127.0.0.1:6379.
+#
+# The model gateway is behind the `ai` profile and does not start with the rest:
+#
+#   docker compose -f infrastructure/docker-compose.dev.yml --profile ai up -d
+#
+# Development needs two secrets of its own for it. They are not in this file and must not be:
+#
+#   LITELLM_MASTER_KEY=sk-dev-...  LITELLM_SALT_KEY=...  (an .env beside this file, gitignored)
 
 name: premier-dev
 
@@ -41,6 +49,50 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
+
+  # ─── The model gateway, when it is wanted ─────────────────────────────────────────────
+  #
+  # Behind the `ai` profile, so the usual `up -d` starts Postgres and Redis and nothing else.
+  # The dashboard has to work without this, and the fastest way to keep that true is to
+  # develop most days with it stopped.
+  #
+  # One container here, not two: development keeps the gateway's own tables in a `litellm`
+  # database on the Postgres above, which is a convenience this file can afford and the
+  # production file cannot — there the gateway gets a database of its own. Create it once:
+  #
+  #   docker compose -f infrastructure/docker-compose.dev.yml exec postgres \
+  #     psql -U premier -d premier_dashboard -c 'CREATE DATABASE litellm OWNER premier'
+  litellm:
+    profiles: [ai]
+    # Pinned by digest, same as production. See infrastructure/litellm/README.md.
+    image: ghcr.io/berriai/litellm:v1.83.14-stable.patch.3@sha256:f12d528d4a05add56cb09e54c5126088f2edc6bdf3a2f943bcd3a32b08769da2
+    restart: unless-stopped
+    depends_on:
+      postgres: {condition: service_healthy}
+    # Literally 127.0.0.1, never 0.0.0.0: PHP runs on the host in development, so the port has
+    # to be published — but a box holding every provider key the owner owns is published to
+    # loopback and nothing else. The application's own outbound guard refuses anything but a
+    # literal loopback address, so this is the one binding it will accept.
+    ports:
+      - '127.0.0.1:4000:4000'
+    environment:
+      LITELLM_MASTER_KEY: ${LITELLM_MASTER_KEY:?set LITELLM_MASTER_KEY before starting the ai profile}
+      LITELLM_SALT_KEY: ${LITELLM_SALT_KEY:?set LITELLM_SALT_KEY before starting the ai profile}
+      DATABASE_URL: postgresql://premier:premier@postgres:5432/litellm
+    volumes:
+      - ./litellm/config.yaml:/app/config.yaml:ro
+    command: ['--config', '/app/config.yaml', '--port', '4000']
+    # No curl, wget or nc in this image — measured. python3 and urllib are there.
+    healthcheck:
+      test:
+        - CMD
+        - /usr/bin/python3
+        - '-c'
+        - "import sys,urllib.request;sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:4000/health/liveliness',timeout=5).status==200 else 1)"
+      interval: 20s
+      timeout: 10s
+      retries: 6
+      start_period: 90s
 
 volumes:
   postgres-data:

@@ -1,0 +1,34 @@
+# Premier's own LiteLLM gateway — configuration.
+#
+# Mounted read-only. It is committed, so there is not one secret in it and there must never
+# be one: the master key, the salt key and the database URL all arrive as environment
+# variables, and provider credentials are added through the gateway's own API and stored
+# encrypted in its database.
+#
+# `model_list` is deliberately empty. A gateway with no provider is a legitimate state and
+# Premier's AI Control Center says so out loud — "models declared: 0" — rather than
+# pretending a model exists. Providers are added by the owner once they have credentials to
+# add; nothing here guesses at a provider they may not have.
+
+model_list: []
+
+general_settings:
+  # Models and provider credentials live in the gateway's database rather than in this file,
+  # which is what lets the owner add a provider from a screen without a redeploy — and what
+  # keeps provider keys out of Git. They are encrypted with LITELLM_SALT_KEY.
+  store_model_in_db: true
+
+litellm_settings:
+  # Providers disagree about which parameters they accept. Dropping an unsupported one beats
+  # failing the whole request over it.
+  drop_params: true
+
+  # Quiet logs in production. Verbose output prints request bodies, which here means business
+  # figures and whatever text the owner asked about.
+  set_verbose: false
+
+  # Prompts and completions are kept out of the gateway's logs and spend records. The gateway
+  # still records what a call cost and which model served it — that is what the budget needs —
+  # but the text of the question and the answer belongs in Premier's own database, under
+  # Premier's own permission rules, not in a second copy inside the gateway.
+  turn_off_message_logging: true

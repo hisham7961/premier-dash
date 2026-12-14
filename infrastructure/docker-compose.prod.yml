@@ -28,6 +28,9 @@ x-app: &app
   volumes:
     - app-storage:/var/www/html/storage/app
     - app-logs:/var/www/html/storage/logs
+  # `default` for the business stack, `ai` to reach the model gateway when it is running. The
+  # gateway publishes no port; this network is the only way to it.
+  networks: [default, ai]
 
 services:
   nginx:
@@ -96,9 +99,99 @@ services:
       timeout: 5s
       retries: 5
 
+  # ─── The model gateway ────────────────────────────────────────────────────────────────
+  #
+  # Both services sit behind the `ai` profile, so the ordinary `up -d` does not start them and
+  # the dashboard does not wait on them. Add `--profile ai` to run the gateway.
+  #
+  # The dashboard must work with the gateway stopped, absent or broken. That is why nothing in
+  # the business stack lists it under `depends_on`, and why `php` does not fail to start
+  # without it: an unreachable gateway makes the AI unavailable and changes nothing else.
+  #
+  # See infrastructure/litellm/README.md — in particular the warning about LITELLM_SALT_KEY.
+
+  litellm:
+    profiles: [ai]
+    # The tag is there to be read; the digest is what decides. It is an OCI *index* digest
+    # (amd64 + arm64), measured, not one platform's manifest — pinning a platform digest would
+    # make this file work on one machine and fail on the next.
+    image: ghcr.io/berriai/litellm:v1.83.14-stable.patch.3@sha256:f12d528d4a05add56cb09e54c5126088f2edc6bdf3a2f943bcd3a32b08769da2
+    restart: unless-stopped
+    depends_on:
+      litellm-db: {condition: service_healthy}
+    # No `ports:`. In production the gateway is reached as http://litellm:4000 from inside the
+    # `ai` network and from nowhere else. A box holding every provider key the owner owns does
+    # not get published to an interface.
+    environment:
+      LITELLM_MASTER_KEY: ${LITELLM_MASTER_KEY}
+      # Encrypts provider credentials in the gateway's database. Set before the first provider
+      # is added, backed up, never changed. See the README.
+      LITELLM_SALT_KEY: ${LITELLM_SALT_KEY}
+      DATABASE_URL: postgresql://litellm:${LITELLM_DB_PASSWORD}@litellm-db:5432/litellm
+    volumes:
+      - ./litellm/config.yaml:/app/config.yaml:ro
+    # The entrypoint ends in `exec litellm "$$@"`, so this replaces the image's own CMD. The
+    # CLI defaults to 4000 as well, but a published port bound to an undocumented default is
+    # not a pin.
+    command: ['--config', '/app/config.yaml', '--port', '4000']
+    # Measured on this image: no curl, no wget, no nc in any layer. /usr/bin/python3 is there,
+    # with urllib in its standard library. The absolute path avoids the app's virtualenv.
+    healthcheck:
+      test:
+        - CMD
+        - /usr/bin/python3
+        - '-c'
+        - "import sys,urllib.request;sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:4000/health/liveliness',timeout=5).status==200 else 1)"
+      interval: 20s
+      timeout: 10s
+      retries: 6
+      # The first boot applies the gateway's own database migrations before it listens.
+      start_period: 90s
+    security_opt: [no-new-privileges:true]
+    logging:
+      driver: json-file
+      options: {max-size: '10m', max-file: '3'}
+    networks: [default, ai]
+
+  # The gateway's own database: its keys, its model definitions, its spend records. It shares
+  # nothing with the business database, and it sits on the `ai` network alone — no published
+  # port, and no route out to the internet either.
+  litellm-db:
+    profiles: [ai]
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: litellm
+      POSTGRES_USER: litellm
+      POSTGRES_PASSWORD: ${LITELLM_DB_PASSWORD}
+    volumes:
+      - litellm-data:/var/lib/postgresql/data
+    # `-h 127.0.0.1` is not decoration: the entrypoint brings up a temporary server on the
+    # socket alone while it initialises, so a socket check goes green before the database is
+    # ready and lets the gateway start against a half-built one.
+    healthcheck:
+      test: ['CMD', 'pg_isready', '-U', 'litellm', '-d', 'litellm', '-h', '127.0.0.1', '-q']
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    security_opt: [no-new-privileges:true]
+    logging:
+      driver: json-file
+      options: {max-size: '10m', max-file: '3'}
+    networks: [ai]
+
+networks:
+  default:
+  # Not `internal: true`: the gateway has to reach the providers it fronts. It is private
+  # because it publishes no port, not because the network is sealed. litellm-db is on this
+  # network only and so reaches nothing at all.
+  ai:
+
 volumes:
   postgres-data:
   redis-data:
   app-storage:
   app-logs:
   app-public:
+  litellm-data:
