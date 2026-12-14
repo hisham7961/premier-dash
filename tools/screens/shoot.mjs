@@ -172,16 +172,28 @@ const routes = {
   '**/api/v1/insights*': (url, request) =>
     fixture(request?.headers()['x-locale'] === 'ar' ? 'insights-ar.json' : 'insights-en.json'),
   /*
-   * What the server will accept as an attachment. Language-neutral — it is a list of file
-   * extensions and byte limits — so unlike the status payload it is one fixture, not two.
+   * What the server will accept, and what this reader may ask about.
+   *
+   * The attachment half is language-neutral — extensions and byte limits. The `ask_about`
+   * half is not: the action labels and the word for each kind are written on the server in
+   * the reader's language, which is the whole point of them being there rather than in each
+   * client's own translation file. So this follows `X-Locale` too.
    */
-  '**/api/v1/ai/capabilities*': () => fixture('ai-capabilities.json'),
+  '**/api/v1/ai/capabilities*': (url, request) =>
+    fixture(request?.headers()['x-locale'] === 'ar' ? 'ai-capabilities-ar.json' : 'ai-capabilities.json'),
   '**/api/v1/ai/conversations': (url, request) =>
     fixture(request?.headers()['x-locale'] === 'ar' ? 'ai-conversations-ar.json' : 'ai-conversations-en.json'),
   // After the line above, deliberately: Playwright hands a request to the LAST pattern that
   // matches, so the single-conversation path has to be registered after the list.
   '**/api/v1/ai/conversations/*': (url, request) =>
     fixture(request?.headers()['x-locale'] === 'ar' ? 'ai-conversation-ar.json' : 'ai-conversation-en.json'),
+  /*
+   * One asked question. Registered after the two above so it wins the path it shares with
+   * them, and it answers in the reader's language because the question itself was composed
+   * on the server — a contextual question has no client-side text to fall back on.
+   */
+  '**/api/v1/ai/conversations/ask': (url, request) =>
+    fixture(request?.headers()['x-locale'] === 'ar' ? 'ai-ask-ar.json' : 'ai-ask-en.json'),
 
   // The Business Intelligence engine.
   '**/api/v1/statistics': () => fixture('statistics.json'),

@@ -3,6 +3,7 @@ import { computed, onMounted } from 'vue';
 import { useRoute } from 'vue-router';
 import PageBody from '../components/PageBody.vue';
 import PageHeader from '../components/PageHeader.vue';
+import AskButton from '../components/AskButton.vue';
 import UiCard from '../components/UiCard.vue';
 import StatusChip from '../components/StatusChip.vue';
 import MoneyText from '../components/MoneyText.vue';
@@ -46,6 +47,7 @@ onMounted(load);
         <template v-else>
             <PageHeader :title="order.number" :subtitle="order.customer?.name">
                 <template #actions>
+                    <AskButton kind="order" :id="order.id" :label="order.number" />
                     <StatusChip :tone="STATE_TONES[order.state] ?? 'neutral'" :label="t(`orders.states.${order.state}`, {}, order.state)" />
                 </template>
             </PageHeader>

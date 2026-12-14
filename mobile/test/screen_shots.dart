@@ -142,7 +142,10 @@ String? _fixtureFor(String path, [String locale = 'en']) {
     '/ai/status': 'ai-status-$language',
     '/ai/conversations': 'ai-conversations-$language',
     '/ai/conversations/5': 'ai-conversation-$language',
-    '/ai/capabilities': 'ai-capabilities',
+    // The catalogue of what can be asked about is composed per language: the action
+    // labels and the word for the record are the reader's own.
+    '/ai/capabilities': language == 'ar' ? 'ai-capabilities-ar' : 'ai-capabilities',
+    '/ai/conversations/ask': 'ai-ask-$language',
     '/ai/conversations/voice/transcribe': 'ai-transcript-$language',
   };
 
@@ -510,7 +513,7 @@ void main() {
       await shoot(
         tester,
         'invoices',
-        InvoicesScreen(auth: auth),
+        InvoicesScreen(auth: auth, filters: filters),
         locale: theme.locale,
         brightness: theme.brightness,
       );
@@ -923,6 +926,41 @@ void main() {
         // Tall enough to photograph the whole page: how it sells, what it earns, the
         // trend, who buys it, where the stock is, and the catalogue at the foot.
         size: const Size(390, 1920),
+      );
+    });
+
+    testWidgets('ask sheet ($suffix)', (tester) async {
+      // §42 asks for the assistant to open over what the reader is looking at, and §41 asks
+      // that the handset have it too. This is that sheet, over the product page it was
+      // opened from, with one of the offered actions already pressed.
+      //
+      // The picture exists for the line above the question: the record the server resolved,
+      // its reference, and the period the answer was computed over. That line is the only
+      // evidence the reader has that the assistant was asked about the thing on their
+      // screen and not about something else, so it is the part that has to be looked at.
+      final detail = (_fixture('product')['data'] as Map).cast<String, dynamic>();
+
+      await shoot(
+        tester,
+        'ask-sheet',
+        RecordDetailScreen.product(
+          auth: auth,
+          id: detail['id'] as int,
+          title: detail['name'] as String,
+          filters: filters,
+        ),
+        locale: theme.locale,
+        brightness: theme.brightness,
+        // Tall enough that the whole exchange is on the sheet at once. The thread scrolls to
+        // the newest turn as it arrives, so on a shorter view the question and the line
+        // above it would be off the top — and this picture exists for that line.
+        size: const Size(390, 1500),
+        after: (tester) async {
+          await tester.tap(find.byIcon(Icons.auto_awesome_outlined));
+          await tester.pumpAndSettle();
+          await tester.tap(find.byType(ActionChip).first);
+          await tester.pumpAndSettle();
+        },
       );
     });
 

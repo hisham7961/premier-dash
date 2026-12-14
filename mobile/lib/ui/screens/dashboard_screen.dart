@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/formats.dart';
 import '../../l10n/strings.dart';
+import '../../models/ask_about.dart';
 import '../../models/freshness.dart';
 import '../../models/metric.dart';
 import '../../state/app_state.dart';
@@ -16,6 +17,7 @@ import '../../theme/app_theme.dart';
 import '../widgets/metrics.dart';
 import '../widgets/primitives.dart';
 import '../widgets/states.dart';
+import 'ask_sheet.dart';
 import 'assistant_screen.dart';
 import 'filter_sheet.dart';
 import 'search_screen.dart';
@@ -92,7 +94,25 @@ class _DashboardScreenState extends State<DashboardScreen> {
           ),
         FreshnessBanners(meta.freshness),
         _Hero(series: primary, meta: meta),
-        const SizedBox(height: 14),
+        const SizedBox(height: 10),
+
+        /*
+         * The dashboard's own question, under the figure it is about.
+         *
+         * Labelled rather than an icon in the app bar: there is already an assistant icon up
+         * there, and two of them differing only in what they are about is the kind of thing
+         * a reader presses once and never again. Aligned to the end, so it sits under the
+         * date pill rather than under the figure.
+         */
+        Align(
+          alignment: AlignmentDirectional.centerEnd,
+          child: AskAboutButton(
+            auth: widget.auth,
+            filters: widget.filters,
+            subject: AskSubject(kind: AskSubject.dashboard, label: strings('dashboard.title')),
+          ),
+        ),
+        const SizedBox(height: 10),
         MetricGrid(
           children: [
             for (final key in const [

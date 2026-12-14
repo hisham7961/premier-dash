@@ -19,6 +19,7 @@ import { computed, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import PageBody from '../components/PageBody.vue';
 import PageHeader from '../components/PageHeader.vue';
+import AskButton from '../components/AskButton.vue';
 import DateFilterSheet from '../components/DateFilterSheet.vue';
 import AnalysisView from '../components/AnalysisView.vue';
 import AlertBanner from '../components/AlertBanner.vue';
@@ -652,6 +653,17 @@ watch(() => filters.analyticsQuery, () => {
                 <template v-else>
                     <UiCard :title="label(report)" :subtitle="inLocale(report, 'description')">
                         <template #actions>
+                            <!--
+                              Asked about the report that is open, not about the page. A report
+                              with no data behind it here is not worth asking about, so the
+                              button goes when the availability banner appears.
+                            -->
+                            <AskButton
+                                v-if="meta?.available !== false"
+                                kind="report"
+                                :id="chosen"
+                                :label="label(report)"
+                            />
                             <UiButton
                                 variant="ghost"
                                 size="sm"

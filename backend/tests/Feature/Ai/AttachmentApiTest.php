@@ -9,6 +9,7 @@ use App\Domain\Access\Permissions;
 use App\Domain\Ai\Answer\Answer;
 use App\Domain\Ai\Answer\Answers;
 use App\Domain\Ai\Answer\Block;
+use App\Domain\Ai\Chat\AskedAbout;
 use App\Domain\Ai\Gateway\AiGateway;
 use App\Domain\Ai\Gateway\AiSettings;
 use App\Models\AiAttachment;
@@ -99,6 +100,7 @@ final class AttachmentApiTest extends TestCase
                 string $locale = 'en',
                 string $profileKey = 'chat',
                 array $attachments = [],
+                ?AskedAbout $about = null,
             ): Answer {
                 $this->seen->attachments = $attachments;
 

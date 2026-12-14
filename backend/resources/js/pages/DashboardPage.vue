@@ -18,6 +18,7 @@ import FreshnessBanners from '../components/FreshnessBanners.vue';
 import MetricGrid from '../components/MetricGrid.vue';
 import MetricTile from '../components/MetricTile.vue';
 import MoneyText from '../components/MoneyText.vue';
+import AskButton from '../components/AskButton.vue';
 import ChangeBadge from '../components/ChangeBadge.vue';
 import TargetCard from '../components/TargetCard.vue';
 import UiCard from '../components/UiCard.vue';
@@ -93,7 +94,15 @@ watch(() => filters.query, () => load(), { deep: true });
                     <p class="t-overline hero__scope">{{ companyLabel }}</p>
                     <p class="t-overline hero__label">{{ t('dashboard.heroLabel') }}</p>
                 </div>
-                <DateRangePill on-dark @open="filterOpen = true" />
+                <div class="hero__controls">
+                    <!--
+                        The dashboard's own question, next to the period it is asked over.
+                        This row is already where the scope of the figures is set, which makes
+                        it the one place an "ask about this" belongs on this screen.
+                    -->
+                    <AskButton kind="dashboard" :label="t('nav.dashboard')" on-dark />
+                    <DateRangePill on-dark @open="filterOpen = true" />
+                </div>
             </div>
 
             <div v-if="state === 'loading' && !payload" class="hero__skeleton">
@@ -221,6 +230,14 @@ watch(() => filters.query, () => load(), { deep: true });
     gap: 12px;
     margin-block-end: 18px;
 }
+.hero__controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.5rem;
+}
+
 .hero__scope {
     margin: 0 0 4px;
     color: rgba(255, 255, 255, 0.55);

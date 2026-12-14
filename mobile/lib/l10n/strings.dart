@@ -1121,6 +1121,18 @@ const Map<String, String> _en = {
       'number carries the records it came from, and a question your data cannot answer is '
       'refused rather than guessed.',
   'assistant.placeholder': 'Ask about revenue, customers, stock or receivables…',
+  // The contextual assistant — the sheet that opens over a record. The action labels and the
+  // question text are not here: the server writes both, once, so that the handset and the
+  // browser ask the model the same thing.
+  'ask.open': 'Ask about this',
+  'ask.title': 'Ask about',
+  'ask.openFull': 'Open the full conversation',
+  'ask.emptyTitle': 'Ask about what is on this screen',
+  'ask.emptyBody':
+      'Pick one of the questions above, or type your own. The answer covers this record over '
+      'the period and currency currently set.',
+  'ask.placeholder': 'Ask about this record…',
+  'ask.thinking': 'Reading the figures…',
   'assistant.send': 'Ask',
   'assistant.caution':
       'Answers come from your own synchronised data. Check anything you intend to act on '
@@ -2333,6 +2345,15 @@ const Map<String, String> _ar = {
       'الإجابات مبنية على أرقام قاسها النظام، لا على نص كتبه نموذج. كل رقم يحمل السجلات التي '
       'جاء منها، والسؤال الذي لا تكفيه بياناتك يُرفض بدل أن يُخمَّن.',
   'assistant.placeholder': 'اسأل عن الإيراد أو العملاء أو المخزون أو الذمم…',
+  'ask.open': 'اسأل عن هذا',
+  'ask.title': 'اسأل عن',
+  'ask.openFull': 'افتح المحادثة كاملة',
+  'ask.emptyTitle': 'اسأل عمّا هو أمامك على هذه الشاشة',
+  'ask.emptyBody':
+      'اختر أحد الأسئلة أعلاه، أو اكتب سؤالك. تغطي الإجابة هذا السجل خلال الفترة والعملة '
+      'المضبوطتين حاليًا.',
+  'ask.placeholder': 'اسأل عن هذا السجل…',
+  'ask.thinking': 'نقرأ الأرقام…',
   'assistant.send': 'اسأل',
   'assistant.caution': 'الإجابات من بياناتك المزامَنة. تحقّق من أودو قبل التصرف بناءً على أي رقم.',
   'assistant.failed': 'تعذّر إرسال السؤال. حاول مرة أخرى.',

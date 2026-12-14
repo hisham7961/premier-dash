@@ -46,6 +46,7 @@ class AiMessage extends Model
         return [
             'blocks' => 'array',
             'company_ids' => 'array',
+            'asked_about' => 'array',
             'evidence' => 'array',
             'cost_known' => 'boolean',
             'created_at' => 'datetime',

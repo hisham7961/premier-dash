@@ -12,12 +12,14 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/formats.dart';
 import '../../l10n/strings.dart';
+import '../../models/ask_about.dart';
 import '../../models/metric.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
 import '../../core/money.dart';
 import '../widgets/metrics.dart';
 import '../widgets/performance.dart';
+import 'ask_sheet.dart';
 import 'filter_sheet.dart';
 import '../widgets/primitives.dart';
 import '../widgets/states.dart';
@@ -38,13 +40,27 @@ class RecordDetailScreen extends StatefulWidget {
     required AuthController auth,
     required int id,
     required String title,
-  }) => RecordDetailScreen._(auth: auth, id: id, title: title, kind: RecordKind.order);
+    FiltersController? filters,
+  }) => RecordDetailScreen._(
+    auth: auth,
+    id: id,
+    title: title,
+    kind: RecordKind.order,
+    filters: filters,
+  );
 
   factory RecordDetailScreen.invoice({
     required AuthController auth,
     required int id,
     required String title,
-  }) => RecordDetailScreen._(auth: auth, id: id, title: title, kind: RecordKind.invoice);
+    FiltersController? filters,
+  }) => RecordDetailScreen._(
+    auth: auth,
+    id: id,
+    title: title,
+    kind: RecordKind.invoice,
+    filters: filters,
+  );
 
   /// A product, and how it has sold over the global filter's period where one is given.
   factory RecordDetailScreen.product({
@@ -77,8 +93,19 @@ class RecordDetailScreen extends StatefulWidget {
   final String title;
   final RecordKind kind;
 
-  /// The global period, where this record's figures depend on one. Only the product does.
+  /// The global period. The product's own figures depend on it; an order's and an invoice's
+  /// do not, but a question asked from their screen is still asked under the scope the rest
+  /// of the app is reading under, so it is carried here too.
   final FiltersController? filters;
+
+  /// Which of these records the assistant can be asked about. Payments and deliveries are
+  /// not subjects the server offers, so their screens draw no button.
+  String? get askKind => switch (kind) {
+    RecordKind.order => AskSubject.order,
+    RecordKind.invoice => AskSubject.invoice,
+    RecordKind.product => AskSubject.product,
+    RecordKind.payment || RecordKind.delivery => null,
+  };
 
   @override
   State<RecordDetailScreen> createState() => _RecordDetailScreenState();
@@ -115,6 +142,13 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
       appBar: AppBar(
         title: Text(widget.title, maxLines: 1, overflow: TextOverflow.ellipsis),
         actions: [
+          if (widget.filters != null && widget.askKind != null)
+            AskAboutButton(
+              auth: auth,
+              filters: widget.filters!,
+              subject: AskSubject(kind: widget.askKind!, id: '$id', label: widget.title),
+              compact: true,
+            ),
           if (widget.filters != null && kind == RecordKind.product)
             FilterButton(filters: widget.filters!),
         ],

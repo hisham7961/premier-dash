@@ -8,6 +8,7 @@ library;
 
 import '../core/api_client.dart';
 import '../models/analysis.dart';
+import '../models/ask_about.dart';
 import '../models/assistant.dart';
 import '../models/definitions.dart';
 import '../models/exports.dart';
@@ -321,17 +322,29 @@ class AssistantRepository {
 
   /// Attachments and voice together, which is what the assistant screen actually wants: one
   /// request rather than two for the same payload.
-  Future<({AttachmentLimits files, VoiceLimits voice})> capabilities() async {
+  Future<({AttachmentLimits files, VoiceLimits voice, AskCapability ask})> capabilities() async {
     final data = await _capabilities();
     final files = data['attachments'] as Map?;
     final voice = data['voice'] as Map?;
+    final ask = data['ask_about'] as Map?;
 
     return (
       files: files == null
           ? AttachmentLimits.none
           : AttachmentLimits.from(files.cast<String, dynamic>()),
       voice: voice == null ? VoiceLimits.none : VoiceLimits.from(voice.cast<String, dynamic>()),
+      ask: ask == null ? AskCapability.none : AskCapability.from(ask.cast<String, dynamic>()),
     );
+  }
+
+  /// Which record kinds this reader may ask about, and what each offers.
+  ///
+  /// Asked for by the record screens so a button is never drawn on a module the reader cannot
+  /// open. An action that always fails teaches the reader to ignore the row it sits in.
+  Future<AskCapability> askCapability() async {
+    final node = (await _capabilities())['ask_about'] as Map?;
+
+    return node == null ? AskCapability.none : AskCapability.from(node.cast<String, dynamic>());
   }
 
   Future<Map<String, dynamic>> _capabilities() async {
@@ -405,15 +418,27 @@ class AssistantRepository {
   /// [attachments] are ids of files already on the conversation. The server re-checks every
   /// one against this reader and this conversation; sending an id here is a request, not a
   /// grant.
-  Future<({Conversation conversation, ChatMessage message})> ask({
-    required String question,
+  /// [context] is the subject the question was asked from, built by [askContext]: a kind, an
+  /// id, and the period, currency and tax basis on screen. The server resolves it to a record
+  /// it has confirmed this reader may open, and refuses the question otherwise.
+  ///
+  /// [intent] names one of the actions the server offered for that kind, instead of a typed
+  /// question. The sentence is then written on the server, which is what keeps this handset
+  /// and the browser asking the model the same thing — and means no prose composed here is
+  /// ever handed to a model.
+  Future<({Conversation conversation, ChatMessage question, ChatMessage message})> ask({
+    String? question,
+    Map<String, dynamic>? context,
+    String? intent,
     int? conversation,
     List<int> attachments = const [],
   }) async {
     final body = await _api.post(
       '/ai/conversations/ask',
       body: {
-        'question': question,
+        'question': ?question,
+        'context': ?context,
+        'intent': ?intent,
         'conversation_id': ?conversation,
         if (attachments.isNotEmpty) 'attachment_ids': attachments,
       },
@@ -425,6 +450,10 @@ class AssistantRepository {
       conversation: Conversation.from(
         ((data['conversation'] as Map?) ?? const {}).cast<String, dynamic>(),
       ),
+      // The server's own record of the question, which carries the subject it resolved and
+      // the wording it composed. Not rebuilt from the text in the composer: a question asked
+      // by pressing a button has no text in the composer to rebuild it from.
+      question: ChatMessage.from(((data['question'] as Map?) ?? const {}).cast<String, dynamic>()),
       message: ChatMessage.from(((data['message'] as Map?) ?? const {}).cast<String, dynamic>()),
     );
   }

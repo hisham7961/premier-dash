@@ -18,11 +18,13 @@ import '../../core/formats.dart';
 import '../../l10n/strings.dart';
 import '../../models/metric.dart';
 import '../../models/records.dart' hide Page;
+import '../../models/ask_about.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
 import '../widgets/metrics.dart';
 import '../widgets/primitives.dart';
 import '../widgets/states.dart';
+import 'ask_sheet.dart';
 import 'filter_sheet.dart';
 import 'list_screens.dart';
 import 'purchase_orders_screen.dart';
@@ -211,7 +213,17 @@ class SupplierDetailScreen extends StatelessWidget {
     final strings = Strings.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis)),
+      appBar: AppBar(
+        title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
+        actions: [
+          AskAboutButton(
+            auth: auth,
+            filters: filters,
+            subject: AskSubject(kind: AskSubject.supplier, id: '$id', label: title),
+            compact: true,
+          ),
+        ],
+      ),
       body: AsyncView<Map<String, dynamic>>(
         load: () => auth.records.supplier(id, filters.query),
         builder: (context, data, state) {

@@ -1,0 +1,156 @@
+{
+  "data": {
+    "conversation": {
+      "id": 9,
+      "title": "Nitrile Examination Gloves, Powder-Free, Large",
+      "locale": "en",
+      "profile": "chat",
+      "message_count": 2,
+      "last_message_at": "2026-12-14T11:52:10+00:00",
+      "is_archived": false,
+      "created_at": "2026-12-14T11:52:08+00:00"
+    },
+    "question": {
+      "id": 30,
+      "role": "user",
+      "state": "answered",
+      "failure": null,
+      "blocks": [],
+      "content": "Analyse the product on my screen over the same period: what do the figures actually say, and what is worth a decision? Use measured figures and do not estimate anything you cannot measure.",
+      "sources": [],
+      "model": null,
+      "tool_calls": 0,
+      "asked_about": {
+        "kind": "product",
+        "id": "5964",
+        "label": "Nitrile Examination Gloves, Powder-Free, Large",
+        "reference": "GLV-NIT-PF-L",
+        "range": {
+          "preset": "last_30_days",
+          "start": "2026-11-15",
+          "end": "2026-12-14"
+        },
+        "currency": "KWD",
+        "tax": "excluding",
+        "company_ids": [
+          1,
+          2
+        ]
+      },
+      "created_at": "2026-12-14T11:52:08+00:00"
+    },
+    "message": {
+      "id": 17,
+      "role": "assistant",
+      "state": "answered",
+      "failure": null,
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Here are the five customers with the highest revenue over the last ninety days, read from the sales ledger for both companies."
+        },
+        {
+          "type": "paragraph",
+          "text": "The top customer alone accounts for a noticeable share of the period, so it is worth checking their payment position before the next order goes out."
+        },
+        {
+          "type": "figures",
+          "items": [
+            {
+              "label": "Revenue",
+              "value": "1,874,083.311 KWD"
+            },
+            {
+              "label": "Orders",
+              "value": "130"
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            {
+              "key": "customer",
+              "label": "Customer",
+              "kind": "dimension"
+            },
+            {
+              "key": "revenue",
+              "label": "Revenue",
+              "kind": "metric"
+            },
+            {
+              "key": "order_count",
+              "label": "Orders",
+              "kind": "metric"
+            }
+          ],
+          "rows": [
+            {
+              "customer": "مريم العنزي",
+              "revenue": "85,320.393 KWD",
+              "order_count": "5"
+            },
+            {
+              "customer": "لطيفة السالم",
+              "revenue": "78,949.306 KWD",
+              "order_count": "4"
+            },
+            {
+              "customer": "Delta Care Pharmacy",
+              "revenue": "77,808.613 KWD",
+              "order_count": "4"
+            },
+            {
+              "customer": "Gulfline Wellness",
+              "revenue": "69,870.084 KWD",
+              "order_count": "5"
+            },
+            {
+              "customer": "Pearl Bay Polyclinic",
+              "revenue": "59,842.557 KWD",
+              "order_count": "3"
+            }
+          ],
+          "total_rows": 76
+        }
+      ],
+      "content": null,
+      "sources": [
+        {
+          "kind": "customer",
+          "record_id": "1032",
+          "label": "مريم العنزي",
+          "href": "/customers/1032"
+        },
+        {
+          "kind": "customer",
+          "record_id": "1023",
+          "label": "لطيفة السالم",
+          "href": "/customers/1023"
+        },
+        {
+          "kind": "customer",
+          "record_id": "1030",
+          "label": "Delta Care Pharmacy",
+          "href": "/customers/1030"
+        },
+        {
+          "kind": "customer",
+          "record_id": "1007",
+          "label": "Gulfline Wellness",
+          "href": "/customers/1007"
+        },
+        {
+          "kind": "customer",
+          "record_id": "1003",
+          "label": "Pearl Bay Polyclinic",
+          "href": "/customers/1003"
+        }
+      ],
+      "model": "Capture model",
+      "tool_calls": 1,
+      "created_at": "2026-12-14T11:40:50+00:00"
+    }
+  }
+}

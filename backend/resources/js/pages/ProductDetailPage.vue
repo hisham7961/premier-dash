@@ -20,6 +20,7 @@ import { computed, onMounted, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import PageBody from '../components/PageBody.vue';
 import PageHeader from '../components/PageHeader.vue';
+import AskButton from '../components/AskButton.vue';
 import DateFilterSheet from '../components/DateFilterSheet.vue';
 import UiCard from '../components/UiCard.vue';
 import MoneyText from '../components/MoneyText.vue';
@@ -229,6 +230,7 @@ watch(() => route.params.id, () => load());
         <template v-else>
             <PageHeader :title="product.name" :subtitle="product.sku" show-range @open-filters="filterOpen = true">
                 <template #actions>
+                    <AskButton kind="product" :id="product.id" :label="product.name" />
                     <StatusChip v-if="product.brand" tone="brand" :label="product.brand.name" />
                     <StatusChip
                         :tone="product.active ? 'positive' : 'neutral'"

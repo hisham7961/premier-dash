@@ -7,6 +7,7 @@ namespace App\Domain\Ai\Answer;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Ai\Attachments\Attached;
 use App\Domain\Ai\Budget\BudgetKeeper;
+use App\Domain\Ai\Chat\AskedAbout;
 use App\Domain\Ai\Gateway\AiChat;
 use App\Domain\Ai\Gateway\AiFailure;
 use App\Domain\Ai\Gateway\AiGateway;
@@ -101,6 +102,7 @@ final class Answerer implements Answers
         string $locale = 'en',
         string $profileKey = 'chat',
         array $attachments = [],
+        ?AskedAbout $about = null,
     ): Answer {
         // 1. Who is asking, and over what. Read from the session, never from the conversation
         //    and never from anything the model said.
@@ -175,7 +177,7 @@ final class Answerer implements Answers
             return Answer::refused($e->failure, $e->describe(), $context->companyIds(), Redactor::string($e->getMessage()));
         }
 
-        $messages = $this->opening($question, $history, $minimiser, $definitions === [], $attachments);
+        $messages = $this->opening($question, $history, $minimiser, $definitions === [], $attachments, $about, $context->isArabic());
         $figures = new FigureCheck;
         $evidence = [];
         $sources = [];
@@ -605,6 +607,8 @@ final class Answerer implements Answers
         ?Minimiser $minimiser,
         bool $toolless,
         array $attachments = [],
+        ?AskedAbout $about = null,
+        bool $arabic = false,
     ): array {
         $system = self::SYSTEM;
 
@@ -641,6 +645,21 @@ final class Answerer implements Answers
             // standing rules live. Its text is written here, from file names already stripped
             // of control characters — no part of a file's contents appears in it.
             $question = Attached::manifest($attachments)."\n\n".$question;
+        }
+
+        if ($about !== null) {
+            /*
+             * Where the question came from, in front of the question itself and in the same
+             * channel the attachment manifest uses: a fact about this turn, written by the
+             * application out of values it resolved and re-authorised, never out of the
+             * client's own caption.
+             *
+             * It is run through the minimiser like everything else. A customer's name is a
+             * customer's name whether it arrived in a question or in a screen's title, and a
+             * model that may not receive identities does not receive this one either.
+             */
+            $manifest = $minimiser?->apply($about->manifest($arabic)) ?? $about->manifest($arabic);
+            $question = $manifest."\n\n".$question;
         }
 
         $messages[] = ['role' => 'user', 'content' => $question];

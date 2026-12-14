@@ -11,11 +11,13 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/formats.dart';
 import '../../l10n/strings.dart';
 import '../../models/analysis.dart';
+import '../../models/ask_about.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
 import '../widgets/analysis.dart';
 import '../widgets/primitives.dart';
 import '../widgets/states.dart';
+import 'ask_sheet.dart';
 import 'explorer_screen.dart';
 import 'filter_sheet.dart';
 
@@ -116,6 +118,12 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                 builder: (_) => ExplorerScreen(auth: widget.auth, filters: widget.filters),
               ),
             ),
+          ),
+          AskAboutButton(
+            auth: widget.auth,
+            filters: widget.filters,
+            subject: AskSubject(kind: AskSubject.dashboard, label: strings('statistics.title')),
+            compact: true,
           ),
           FilterButton(filters: widget.filters),
         ],

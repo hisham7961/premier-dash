@@ -8,6 +8,9 @@ use App\Domain\Access\CompanyContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Ai\Attachments\AcceptedTypes;
 use App\Domain\Ai\Attachments\Limits;
+use App\Domain\Ai\Chat\AskedAbout;
+use App\Domain\Ai\Chat\Intents;
+use App\Domain\Ai\Chat\Subjects;
 use App\Domain\Ai\Control\AiStatus;
 use App\Domain\Ai\Gateway\AiGateway;
 use App\Domain\Ai\Tools\ToolContext;
@@ -142,6 +145,32 @@ class AiController extends Controller
                     // What the transcript is for. The clients put it in the composer; nothing
                     // here asks the question on the reader's behalf.
                     'confirm_before_asking' => true,
+                ],
+                /*
+                | The questions each module offers, and the words on each button.
+                |
+                | Sent rather than held in each client's own catalogue so the two clients
+                | cannot drift: §41 asks for the same behaviour on web and on both handsets,
+                | and a button whose wording differs is a question that differs. The clients
+                | draw whatever is here and send back the key, never the sentence.
+                |
+                | Filtered to what this reader may actually open, so a module they cannot
+                | reach never offers them a question about it.
+                */
+                'ask_about' => [
+                    'kinds' => array_values(array_filter(
+                        AskedAbout::kinds(),
+                        static fn (string $kind): bool => Subjects::readableBy($user, $kind),
+                    )),
+                    'intents' => Intents::byKind(),
+                    'labels' => array_map(
+                        static fn (array $pair): string => $pair[$locale === 'ar' ? 'ar' : 'en'],
+                        Intents::labels(),
+                    ),
+                    'nouns' => array_map(
+                        static fn (array $pair): string => $pair[$locale === 'ar' ? 'ar' : 'en'],
+                        AskedAbout::nouns(),
+                    ),
                 ],
             ],
             'meta' => ['ready' => AiGateway::enabled() && AiGateway::probePassed()],

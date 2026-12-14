@@ -1380,6 +1380,22 @@ export default {
             hours: 'Hours since',
         },
     },
+    /*
+     * The contextual assistant — the panel that opens beside a record.
+     *
+     * The action labels and the question text are not here: the server writes both, once, so
+     * that the browser and the handset ask the model the same thing. What is here is the
+     * furniture around them.
+     */
+    ask: {
+        title: 'Ask about',
+        open: 'Ask about this',
+        openFull: 'Open the full conversation',
+        emptyTitle: 'Ask about what is on this screen',
+        emptyBody: 'Pick one of the questions above, or type your own. The answer covers this record over the period and currency currently set.',
+        placeholder: 'Ask about this record…',
+        thinking: 'Reading the figures…',
+    },
     assistant: {
         conversations: 'Earlier',
         new: 'New',

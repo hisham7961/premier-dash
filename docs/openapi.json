@@ -2001,7 +2001,7 @@
         "/api/v1/ai/capabilities": {
             "get": {
                 "operationId": "aiCapabilities",
-                "summary": "What the assistant can look up on this reader's behalf: the same tool list the model is given, filtered by the same permissions, so a screen cannot promise something the model would then refuse. Names and purposes only — no callable schema, because nothing a client sends decides which company a tool reads. The call ceiling is included so a client can say how much work one answer may do, and readiness is reported separately: which tools exist is a fact about the reader's permissions, not about whether a gateway happens to be up.",
+                "summary": "What the assistant can look up on this reader's behalf: the same tool list the model is given, filtered by the same permissions, so a screen cannot promise something the model would then refuse. Names and purposes only — no callable schema, because nothing a client sends decides which company a tool reads. The call ceiling is included so a client can say how much work one answer may do, and readiness is reported separately: which tools exist is a fact about the reader's permissions, not about whether a gateway happens to be up. `ask_about` reports which record kinds this reader may ask the assistant about, which questions each kind offers, and the label for each in the reader's language — so a client never draws an action a module it cannot open would refuse, and both clients send a key rather than a sentence.",
                 "tags": [
                     "Analytics"
                 ],
@@ -2095,7 +2095,7 @@
         "/api/v1/ai/conversations/ask": {
             "post": {
                 "operationId": "aiConversationsAsk",
-                "summary": "Ask a business question. Creates a conversation when none is named. Both turns are stored before the answer is returned, and the answer comes back as blocks in a closed vocabulary — paragraph, list, figures, table, note — never as raw model text, so no client has to render anything a model wrote.",
+                "summary": "Ask a business question. Creates a conversation when none is named. Both turns are stored before the answer is returned, and the answer comes back as blocks in a closed vocabulary — paragraph, list, figures, table, note — never as raw model text, so no client has to render anything a model wrote. Send `question` for a typed question, or `context` plus `intent` to ask one of the questions a record's screen offers: `context` is `{kind, id, range, currency, tax}` and the server resolves it to a record it has confirmed the reader may open, writes the question itself, and returns it as `data.question` with the label it read off the record. A subject the reader cannot open is refused with one message for every reason it could be refused for, deliberately: a wording that distinguished them would say which record ids exist.",
                 "tags": [
                     "Analytics"
                 ],

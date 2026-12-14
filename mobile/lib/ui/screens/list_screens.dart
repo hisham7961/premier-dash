@@ -311,8 +311,12 @@ class _OrdersScreenState extends State<OrdersScreen> {
             ),
             onTap: () => Navigator.of(context).push(
               MaterialPageRoute(
-                builder: (_) =>
-                    RecordDetailScreen.order(auth: widget.auth, id: order.id, title: order.name),
+                builder: (_) => RecordDetailScreen.order(
+                  auth: widget.auth,
+                  id: order.id,
+                  title: order.name,
+                  filters: widget.filters,
+                ),
               ),
             ),
           ),
@@ -323,9 +327,13 @@ class _OrdersScreenState extends State<OrdersScreen> {
 }
 
 class InvoicesScreen extends StatefulWidget {
-  const InvoicesScreen({super.key, required this.auth});
+  const InvoicesScreen({super.key, required this.auth, required this.filters});
 
   final AuthController auth;
+
+  /// Carried through to an invoice's own screen, so a question asked from there is asked
+  /// under the scope the rest of the app is reading under.
+  final FiltersController filters;
 
   @override
   State<InvoicesScreen> createState() => _InvoicesScreenState();
@@ -452,6 +460,7 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
                   auth: widget.auth,
                   id: invoice.id,
                   title: invoice.name,
+                  filters: widget.filters,
                 ),
               ),
             ),

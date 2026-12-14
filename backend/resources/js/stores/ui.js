@@ -13,6 +13,18 @@ export const useUiStore = defineStore('ui', {
         navOpen: false,
         toasts: [],
         online: navigator.onLine,
+        /*
+         * What the contextual assistant is open about, or null.
+         *
+         * `{ kind, id, label }` — the kind and id are what gets sent; the label is the page's
+         * own heading, used for the panel's heading only. The server reads the authoritative
+         * label off the record and returns it on the stored question.
+         *
+         * It lives here rather than in each page because the panel is mounted once, in the
+         * shell: a panel per page would be a panel that closes when the reader follows a
+         * source link out of the answer they just read.
+         */
+        askSubject: null,
     }),
 
     getters: {
@@ -40,6 +52,18 @@ export const useUiStore = defineStore('ui', {
 
         toggleNav(open = null) {
             this.navOpen = open === null ? !this.navOpen : open;
+        },
+
+        /** Open the assistant beside the screen, about one record. */
+        openAsk(subject) {
+            this.askSubject = subject;
+            // On a handset the panel is a sheet over the page; the navigation drawer behind it
+            // would otherwise still be open underneath.
+            this.navOpen = false;
+        },
+
+        closeAsk() {
+            this.askSubject = null;
         },
 
         toast(message, tone = 'info', ttl = 5000) {

@@ -21,11 +21,13 @@ import '../../core/formats.dart';
 import '../../data/repositories.dart';
 import '../../l10n/strings.dart';
 import '../../models/reports.dart';
+import '../../models/ask_about.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
 import '../widgets/analysis.dart';
 import '../widgets/primitives.dart';
 import '../widgets/states.dart';
+import 'ask_sheet.dart';
 import 'filter_sheet.dart';
 
 class ReportsScreen extends StatefulWidget {
@@ -758,6 +760,25 @@ class _ReportsScreenState extends State<ReportsScreen> {
                   Text(
                     report.about(arabic)!,
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted),
+                  ),
+                ],
+
+                // Asked about the report that is open, not about the page. A report with no
+                // data behind it here is not worth asking about, so the button goes with the
+                // availability warning.
+                if (answer?.available != false) ...[
+                  const SizedBox(height: 10),
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: AskAboutButton(
+                      auth: widget.auth,
+                      filters: widget.filters,
+                      subject: AskSubject(
+                        kind: AskSubject.report,
+                        id: report.id,
+                        label: report.name(arabic),
+                      ),
+                    ),
                   ),
                 ],
 

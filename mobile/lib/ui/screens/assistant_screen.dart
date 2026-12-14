@@ -793,7 +793,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
                             ),
                           ),
                         for (final message in _messages)
-                          _Turn(
+                          AnswerTurn(
                             message: message,
                             auth: widget.auth,
                             filters: widget.filters,
@@ -947,8 +947,15 @@ class _ConversationScreenState extends State<ConversationScreen> {
   }
 }
 
-class _Turn extends StatelessWidget {
-  const _Turn({
+/// One turn of a conversation — the question, or the answer to one.
+///
+/// Public, because there are two places a conversation is read: the full screen, and the sheet
+/// that opens over a record ([showAskSheet]). A second copy of this widget would be a second
+/// copy of the block vocabulary, and the next block type added would be drawn in one surface
+/// and silently skipped in the other.
+class AnswerTurn extends StatelessWidget {
+  const AnswerTurn({
+    super.key,
     required this.message,
     required this.auth,
     required this.filters,
@@ -973,11 +980,88 @@ class _Turn extends StatelessWidget {
     final theme = Theme.of(context);
 
     if (message.isUser) {
+      final about = message.askedAbout;
+
       return Padding(
         padding: const EdgeInsets.only(bottom: 14),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
+            // What the reader was looking at when they asked, above the question.
+            //
+            // Quiet, and read as one line: the record's own name, then the period the answer
+            // was computed over. Both came off the server — the label from the record, the
+            // period from the scope actually used — so this is provenance, not a caption the
+            // handset wrote.
+            if (about != null)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 4),
+                child: Wrap(
+                  alignment: WrapAlignment.end,
+                  spacing: 8,
+                  runSpacing: 2,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    ConstrainedBox(
+                      // The width of the question it sits above, so a long record name wraps
+                      // where the question wraps. Capped at 240 it was cut after four words
+                      // and took the reference with it — and the reference is the half of
+                      // this line that is exact.
+                      constraints: const BoxConstraints(maxWidth: 320),
+                      child: Text.rich(
+                        TextSpan(
+                          children: [
+                            TextSpan(text: about.label),
+                            if (about.reference != null) ...[
+                              const TextSpan(text: ' · '),
+                              // Inline, but one object: a reference is a single token and
+                              // line-breaking does not know that. Left as text, GLV-NIT-PF-L
+                              // broke at its own hyphens and read as two different codes.
+                              WidgetSpan(
+                                alignment: PlaceholderAlignment.baseline,
+                                baseline: TextBaseline.alphabetic,
+                                child: Text(
+                                  about.reference!,
+                                  textDirection: TextDirection.ltr,
+                                  style: theme.textTheme.bodySmall?.copyWith(color: colors.muted),
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.end,
+                        textDirection: directionOf(about.label),
+                        style: theme.textTheme.bodySmall?.copyWith(color: colors.muted),
+                      ),
+                    ),
+                    if (about.period != null)
+                      Text(
+                        about.period!,
+                        textDirection: TextDirection.ltr,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: colors.subtle,
+                          fontSize: 11.5,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                      ),
+                    // The currency the answer was computed in, for the same reason as the
+                    // period: a figure read in one currency and quoted in another is the
+                    // kind of mistake this line exists to prevent.
+                    if (about.currency != null)
+                      Text(
+                        about.currency!,
+                        textDirection: TextDirection.ltr,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: colors.subtle,
+                          fontSize: 11.5,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               constraints: const BoxConstraints(maxWidth: 320),

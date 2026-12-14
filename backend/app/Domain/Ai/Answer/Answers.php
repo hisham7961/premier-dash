@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Ai\Answer;
 
 use App\Domain\Access\CompanyContext;
+use App\Domain\Ai\Chat\AskedAbout;
 use App\Models\AiAttachment;
 use App\Models\User;
 
@@ -23,6 +24,8 @@ interface Answers
      * @param  list<array{role: string, content: string}>  $history
      * @param  list<AiAttachment>  $attachments  files this question carries, already
      *                                           checked for ownership and scope
+     * @param  ?AskedAbout  $about  the screen the question came from, already resolved and
+     *                              re-authorised against this reader
      */
     public function answer(
         User $user,
@@ -32,5 +35,6 @@ interface Answers
         string $locale = 'en',
         string $profileKey = 'chat',
         array $attachments = [],
+        ?AskedAbout $about = null,
     ): Answer;
 }

@@ -1,6 +1,7 @@
 <script setup>
 import { computed, onMounted, onBeforeUnmount, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+import AskPanel from './components/AskPanel.vue';
 import SideNav from './components/SideNav.vue';
 import TopBar from './components/TopBar.vue';
 import ToastHost from './components/ToastHost.vue';
@@ -80,6 +81,13 @@ onBeforeUnmount(() => stopSessionWatch?.());
                 </router-view>
             </main>
         </div>
+
+        <!--
+            The contextual assistant, mounted once in the shell rather than per page: a reader
+            who follows a source link out of an answer should still have the answer open when
+            they arrive.
+        -->
+        <AskPanel v-if="!bare" />
 
         <ToastHost />
         <ReauthDialog v-if="auth.isAuthenticated" />

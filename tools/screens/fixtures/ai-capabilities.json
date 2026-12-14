@@ -86,6 +86,76 @@
         "flac"
       ],
       "confirm_before_asking": true
+    },
+    "ask_about": {
+      "kinds": [
+        "product",
+        "customer",
+        "supplier",
+        "order",
+        "invoice",
+        "dashboard",
+        "metric",
+        "report"
+      ],
+      "intents": {
+        "product": [
+          "analyse",
+          "explain_change",
+          "compare_year",
+          "risks"
+        ],
+        "customer": [
+          "analyse",
+          "explain_change",
+          "compare_year",
+          "risks"
+        ],
+        "supplier": [
+          "analyse",
+          "compare_year",
+          "risks"
+        ],
+        "order": [
+          "analyse",
+          "risks"
+        ],
+        "invoice": [
+          "analyse",
+          "risks"
+        ],
+        "dashboard": [
+          "analyse",
+          "explain_change",
+          "compare_year",
+          "risks"
+        ],
+        "metric": [
+          "explain_change",
+          "compare_year",
+          "analyse"
+        ],
+        "report": [
+          "analyse",
+          "explain_change"
+        ]
+      },
+      "labels": {
+        "analyse": "Analyse this",
+        "explain_change": "Explain the change",
+        "risks": "What should worry me?",
+        "compare_year": "Against last year"
+      },
+      "nouns": {
+        "product": "product",
+        "customer": "customer",
+        "supplier": "supplier",
+        "order": "sales order",
+        "invoice": "invoice",
+        "dashboard": "dashboard",
+        "metric": "metric",
+        "report": "report"
+      }
     }
   },
   "meta": {

@@ -6,8 +6,9 @@
 > registry, the privacy policy, the tool layer, the budgets and the Control Center. Phase 15
 > added the product on top of it — asking, the answer as blocks, conversation memory, and
 > the evidence behind every figure — on the web and on both handsets. Phase 16 added file
-> attachments (§34, section 10 below), also on all three clients. **Voice does not exist**
-> (§33), on either client, and is not described here as if it did.
+> attachments (§34, section 10a), questions asked out loud (§33, section 10b) and the
+> contextual assistant (§33 and §42, section 10c), all three on all three clients. Voice
+> input has a prerequisite only the owner can meet, recorded in section 11.
 >
 > *What needs you*, the Insights Centre, is often filed under the AI chapter of the brief
 > and is not an AI feature at all: deterministic detectors, no model, documented separately
@@ -426,6 +427,55 @@ found this, not a reading of the code.
 
 24 tests on the backend in `VoiceTest`, 18 on the web in `voice.test.mjs`, and 26 on the
 handset in `mobile/test/assistant_voice_test.dart`.
+
+## 10c. Asking about what is on the screen
+
+§33 asks for "Analyze this product", "Explain this sales decline", "Analyze this customer" to
+exist inside the modules; §42 asks for the assistant to open as a contextual side panel as
+well as a full page. **Ask about this** sits on product, customer, supplier, order and invoice
+detail, on the Statistics Centre, on a report and on the dashboard hero.
+
+**The client sends a context, not a question.**
+
+```
+POST /ai/conversations/ask
+{ "context": { "kind": "product", "id": "412",
+               "range": { "preset": "last_30_days" },
+               "currency": "KWD", "tax": "excluding" },
+  "intent": "analyse" }
+```
+
+What it does not send is the point: no label, no reference, no question text and no company
+list. `Subjects::resolve()` reads the record itself under the reader's own `CompanyContext`,
+`Intents::question()` composes the sentence in the reader's language, and
+`AskedAbout::manifest()` puts a server-authored description of the subject in front of the
+model. A client that sent its own label could name a record the reader cannot open; a client
+that sent its own question could ask for something the intent catalogue does not offer.
+`askAbout.js` and `ask_about.dart` are mirrors, and a test on each side fails if either
+starts sending any of the three.
+
+**Every refusal says the same thing.** A kind that does not exist, a record in another
+company, a record that does not exist, a module the role cannot open, and a metric behind a
+permission the reader lacks all return one sentence on `errors.context`. Distinguishing them
+would make the panel an existence oracle: *"no such record"* and *"not yours"* are different
+answers, and the difference is information.
+
+**The subject is stored, not reconstructed.** `ai_messages.asked_about` is written on the
+question turn, and both clients draw the line above the question — record, reference, period,
+currency — from the server's own reply rather than from what they happened to have on screen.
+`POST /ai/conversations/ask` returns `data.question` as well as `data.message` for exactly
+this reason.
+
+**Bounded like any other question.** The range is capped at 1,830 days, the id must be
+digits, the intent must be one the catalogue offers for that kind, and the whole thing goes
+through the same budget reservation, the same outbound policy and the same tool registry as a
+typed question. Nothing new reaches the model: the manifest is prose about a record the
+reader may already read.
+
+18 tests in `backend/tests/Feature/Ai/AskedAboutTest.php` (175 assertions), 11 on the web in
+`askAbout.test.mjs`, and 22 on the handset across `ask_about_test.dart` and
+`ask_sheet_test.dart`. Rendered on both: `tools/screens/shots/panel-*` and
+`mobile/test/shots/ask-sheet-*`.
 
 ## 11. What is not here
 

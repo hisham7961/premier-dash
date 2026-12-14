@@ -10,6 +10,8 @@
 /// meeting a newer server shows less than it could and never shows nonsense.
 library;
 
+import 'ask_about.dart';
+
 class AnswerBlock {
   const AnswerBlock({
     required this.type,
@@ -308,6 +310,7 @@ class ChatMessage {
     this.toolCalls = 0,
     this.failure,
     this.attachments = const [],
+    this.askedAbout,
     this.pending = false,
   });
 
@@ -334,6 +337,13 @@ class ChatMessage {
   /// ledger alone, and a reader scrolling back has no other way to tell.
   final List<Attachment> attachments;
 
+  /// What the reader was looking at when they asked, as the server resolved it.
+  ///
+  /// Shown on the question, not on the answer: it is part of what was asked. A reader
+  /// scrolling back needs to see that "how is this selling?" came from one product's screen,
+  /// which product, and over which period.
+  final AskedAboutChip? askedAbout;
+
   /// Shown optimistically while the request is in flight; replaced by the server's record.
   final bool pending;
 
@@ -354,6 +364,7 @@ class ChatMessage {
     model: map['model'] == null ? null : '${map['model']}',
     toolCalls: map['tool_calls'] is int ? map['tool_calls'] as int : 0,
     failure: map['failure'] == null ? null : '${map['failure']}',
+    askedAbout: AskedAboutChip.from(map['asked_about']),
     attachments: ((map['attachments'] as List?) ?? const [])
         .whereType<Map>()
         .map((node) => Attachment.from(node.cast<String, dynamic>()))

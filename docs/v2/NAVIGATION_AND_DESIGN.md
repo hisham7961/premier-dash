@@ -70,6 +70,44 @@ this part of it is not theirs.
 It is also still in the Tools group of both menus, because a reader looking for it in a list
 should find it where the web keeps it, not only where it follows them.
 
+### Asking about what is on the screen (§33, §42)
+
+A second entry point, next to the record itself: **Ask about this** on product, customer,
+supplier, order and invoice detail, on the Statistics Centre, on a report, and on the
+dashboard hero. It is drawn only where `GET /ai/capabilities` offered that kind — absent
+rather than disabled, because a control that is always there and always refuses teaches the
+reader to stop reading the row it sits in.
+
+| | What opens | Width |
+|---|---|---|
+| Web | A panel pinned to the inline-end edge, over the page it was opened from | `min(26rem, 100vw)`; a sheet at `78vh` under 640px |
+| Handset | A modal sheet at 82% of the screen, the same place the filters open | Full width |
+
+Four things make this different from opening the assistant and typing:
+
+1. **The client sends a context, not a question.** `{kind, id, range, currency, tax}` and an
+   `intent` key. It deliberately sends no label, no question text and no company list — the
+   server reads the record itself, applies the reader's own company scope, and composes the
+   question in the reader's language. `askAbout.js` and `ask_about.dart` are mirrors of each
+   other and a test on each side fails if either starts sending any of the three.
+2. **Every subject is re-authorised.** A record in a company the reader cannot see, a module
+   their role cannot open, and a record that does not exist all return the same sentence, so
+   the panel cannot be used to find out whether a record exists.
+3. **The subject is drawn from the stored turn.** `asked_about` is written on the question
+   as it is stored and read back from the server's own reply, so the line above the question
+   — record, reference, period, currency — is provenance rather than a caption the client
+   wrote from what it happened to have on screen.
+4. **One renderer.** The panel and the full page draw a turn with the same component
+   (`AnswerTurn.vue`, `AnswerTurn` in Flutter), so the block vocabulary, the source chips and
+   the evidence line cannot drift apart between the two.
+
+Two defects came out of looking at it rather than reading it. The subject chip was laid out
+as a flex row, so a long product name took the whole width and pushed the reference to the
+far edge: it read as a small table instead of a phrase. And once it was a phrase, the
+reference broke at its own hyphens on a narrow panel — `GLV-NIT-PF-L` over two lines reads as
+two different codes. On the web the reference is now `white-space: nowrap`; on the handset it
+is a `WidgetSpan`, which line-breaking treats as one object.
+
 ---
 
 ## 3. Large text
@@ -220,14 +258,6 @@ mirrors has to be ruled on rather than discovered in a language nobody photograp
 
 ## 6. What is still open
 
-- **The assistant is reachable from everywhere but knows nothing about where it was opened
-  from.** §42 asks for a contextual side panel and §33 for "Analyze this product", "Explain
-  this sales decline", "Analyze this customer" to exist inside the modules themselves, with
-  the company scope, entity, date range, currency and tax mode handed over as structured
-  context and revalidated on the server. What exists today is the persistent entry point:
-  both clients open the assistant from anywhere, and it opens empty. Neither client has the
-  contextual action, and no part of the API accepts an entity context. This is the next
-  milestone, not a limitation being accepted.
 - **No build has run on a device.** "Rendered and inspected" is what the mobile pictures
   prove: layout, direction, theme, text and state. It is not a claim that the application
   runs on a phone. `OWN-08`.

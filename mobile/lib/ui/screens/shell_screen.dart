@@ -138,7 +138,7 @@ class _ShellScreenState extends State<ShellScreen> {
             Icons.request_quote_outlined,
             'nav.invoices',
             'finance.view',
-            () => InvoicesScreen(auth: widget.auth),
+            () => InvoicesScreen(auth: widget.auth, filters: widget.filters),
           ),
           (
             Icons.account_balance_wallet_outlined,

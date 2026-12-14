@@ -12,6 +12,7 @@ import { computed, onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import PageBody from '../components/PageBody.vue';
 import PageHeader from '../components/PageHeader.vue';
+import AskButton from '../components/AskButton.vue';
 import DateFilterSheet from '../components/DateFilterSheet.vue';
 import SegmentedTabs from '../components/SegmentedTabs.vue';
 import StateBlock from '../components/StateBlock.vue';
@@ -87,6 +88,7 @@ watch(() => filters.analyticsQuery, () => load(), { deep: true });
     <PageBody>
         <PageHeader :title="t('statistics.title')" :subtitle="t('statistics.subtitle')" show-range @open-filters="filterOpen = true">
             <template #actions>
+                <AskButton kind="dashboard" :label="t('statistics.title')" />
                 <RouterLink class="explorer-link" :to="{ name: 'explorer' }">{{ t('statistics.explorer') }}</RouterLink>
             </template>
         </PageHeader>

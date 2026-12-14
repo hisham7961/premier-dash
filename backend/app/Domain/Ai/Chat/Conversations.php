@@ -54,6 +54,8 @@ final class Conversations
      *
      * @param  list<AiAttachment>  $attachments  files this question carries, already checked
      *                                           for ownership and for today's company scope
+     * @param  ?AskedAbout  $about  the screen it was asked from, already resolved against this
+     *                              reader's own companies and permissions
      */
     public function ask(
         User $user,
@@ -63,12 +65,17 @@ final class Conversations
         string $locale = 'en',
         string $profileKey = 'chat',
         array $attachments = [],
-    ): AiMessage {
+        ?AskedAbout $about = null,
+    ): AskedTurn {
         $asked = $this->record($conversation, [
             'role' => AiMessage::USER,
             'content' => $question,
             'company_ids' => $companies->ids(),
             'state' => AiMessage::ANSWERED,
+            // Stored on the turn, not the conversation: a conversation that starts on a
+            // product screen may carry on about the brand, and reading it back should show
+            // which screen each question came from.
+            'asked_about' => $about?->toArray(),
         ]);
 
         if ($attachments !== []) {
@@ -89,6 +96,7 @@ final class Conversations
             $locale,
             $profileKey,
             $attachments,
+            $about,
         );
 
         $reply = $this->record($conversation, [
@@ -129,7 +137,10 @@ final class Conversations
             'profile_key' => $profileKey,
         ])->save();
 
-        return $reply->load('sources', 'model', 'attachments');
+        return new AskedTurn(
+            $asked->load('attachments'),
+            $reply->load('sources', 'model', 'attachments'),
+        );
     }
 
     /**
@@ -185,6 +196,10 @@ final class Conversations
             'evidence' => null,
             'failure' => $message->failure,
             'company_ids' => $message->company_ids,
+            // Named explicitly rather than left out: the subject of a withheld question is
+            // the name of a customer, product or order belonging to the company the reader
+            // has lost. The chips go with the answer.
+            'asked_about' => null,
             'tool_calls' => $message->tool_calls,
             'created_at' => $message->created_at,
             'blocks' => [Block::note($arabic

@@ -14,6 +14,7 @@ import { computed, onMounted, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import PageBody from '../components/PageBody.vue';
 import PageHeader from '../components/PageHeader.vue';
+import AskButton from '../components/AskButton.vue';
 import DateFilterSheet from '../components/DateFilterSheet.vue';
 import MetricGrid from '../components/MetricGrid.vue';
 import MetricTile from '../components/MetricTile.vue';
@@ -115,7 +116,16 @@ watch(() => route.params.id, () => load());
         <StateBlock v-else-if="!customer" state="loading" :rows="6" />
 
         <template v-else>
-            <PageHeader :title="customer.name" :subtitle="[customer.city, customer.country_name].filter(Boolean).join(' · ') || null" show-range @open-filters="filterOpen = true" />
+            <PageHeader
+                :title="customer.name"
+                :subtitle="[customer.city, customer.country_name].filter(Boolean).join(' · ') || null"
+                show-range
+                @open-filters="filterOpen = true"
+            >
+                <template #actions>
+                    <AskButton kind="customer" :id="customer.id" :label="customer.name" />
+                </template>
+            </PageHeader>
 
             <UiCard>
                 <dl class="facts">

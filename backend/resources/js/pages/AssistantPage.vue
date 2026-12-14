@@ -19,6 +19,7 @@
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
 import PageBody from '../components/PageBody.vue';
 import AlertBanner from '../components/AlertBanner.vue';
+import AnswerTurn from '../components/AnswerTurn.vue';
 import StateBlock from '../components/StateBlock.vue';
 import StatusChip from '../components/StatusChip.vue';
 import UiButton from '../components/UiButton.vue';
@@ -281,10 +282,6 @@ async function cancelListening() {
  * only a table has nothing worth hearing — the rows are on the screen the reader is looking
  * at — so the control is absent rather than present and silent.
  */
-function sayable(message) {
-    return canReadAloud.value && message.role !== 'user' && spokenText(message.blocks).length > 0;
-}
-
 /** Read one answer aloud, on this device. Pressing it again stops. */
 function readAloud(message) {
     if (speaking.value === message.id) {
@@ -496,9 +493,14 @@ async function ask() {
         });
 
         current.value = body.data.conversation;
+        /*
+         * The server's own record of both halves. The question is not rebuilt from the text
+         * in the composer: it carries what the server resolved — the files it accepted, and
+         * the subject, where the question came from a record's screen.
+         */
         messages.value = [
             ...messages.value.filter((m) => m.id !== 'pending'),
-            { id: `q-${body.data.message.id}`, role: 'user', state: 'answered', content: asked, blocks: [], sources: [] },
+            body.data.question,
             body.data.message,
         ];
         // The question has been asked; the files stay on the conversation and stop being
@@ -657,183 +659,14 @@ watch(locale, loadStatus);
 
                     <template v-else>
                         <p v-if="withheld" class="withheld">{{ tn('assistant.withheld', withheld, { n: withheld }) }}</p>
-
-                        <article
+                        <AnswerTurn
                             v-for="message in messages"
                             :key="message.id"
-                            class="turn"
-                            :class="`turn--${message.role}`"
-                        >
-                            <!-- The reader's own words, as text. -->
-                            <!--
-                        `dir="auto"` on every piece of text in a turn. The interface language
-                        and the language of the conversation are not the same choice: an owner
-                        reading an Arabic dashboard may ask in English, and a sentence set
-                        against its own direction puts its full stop at the wrong end.
-                    -->
-                    <p v-if="message.role === 'user'" class="turn__asked" dir="auto">{{ message.content }}</p>
-
-                    <!--
-                        Which files a question was about, on the question. Without this a
-                        reader scrolling back through a conversation cannot tell whether an
-                        answer was drawn from the ledger alone or from a document someone
-                        sent in, and the two carry very different weight.
-                    -->
-                    <p
-                        v-if="message.role === 'user' && message.attachments?.length"
-                        class="turn__files"
-                    >
-                        <span
-                            v-for="file in message.attachments"
-                            :key="file.id"
-                            class="turn__file"
-                            :class="{ 'turn__file--unread': !file.readable }"
-                            dir="auto"
-                        >
-                            <UiIcon name="attach" :size="13" />{{ file.name }}
-                        </span>
-                    </p>
-
-                            <!--
-                                A condition of its own, not `v-else`. As the else of the
-                                attachments block above, this rendered for every question
-                                that carried no file — invisibly, until the footer gained a
-                                control and a speaker button appeared under a reader's own
-                                words.
-                            -->
-                            <div v-if="message.role !== 'user'" class="turn__answer">
-                                <!--
-                                    Drawn by type, never interpreted. A block the client does not
-                                    recognise is skipped rather than guessed at.
-                                -->
-                                <template v-for="(block, i) in message.blocks" :key="i">
-                                    <p v-if="block.type === 'paragraph'" class="block-p" dir="auto">
-                                        {{ block.text }}
-                                    </p>
-
-                                    <ul v-else-if="block.type === 'list'" class="block-list" dir="auto">
-                                        <li v-for="(line, j) in block.items" :key="j">{{ line }}</li>
-                                    </ul>
-
-                                    <dl v-else-if="block.type === 'figures'" class="block-figures">
-                                        <div v-for="(figure, j) in block.items" :key="j" class="block-figures__pair">
-                                            <dt>{{ figure.label }}</dt>
-                                            <dd dir="ltr">{{ figure.value }}</dd>
-                                        </div>
-                                    </dl>
-
-                                    <div v-else-if="block.type === 'table'" class="block-table-wrap">
-                                        <!--
-                                            Rows the engine measured, drawn against the columns
-                                            the metric registry named. Read by key, never by
-                                            position: a column the client does not know about
-                                            is simply not drawn.
-                                        -->
-                                        <table class="block-table">
-                                            <thead>
-                                                <tr>
-                                                    <th v-for="column in block.columns" :key="column.key">
-                                                        {{ column.label }}
-                                                    </th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                <tr v-for="(row, j) in block.rows" :key="j">
-                                                    <!--
-                                                        A measured column is set left-to-right
-                                                        and aligned to the end of the cell
-                                                        whichever way the page runs: without
-                                                        the isolation a minus sign or a
-                                                        currency code jumps to the wrong end
-                                                        of an Arabic row.
-                                                    -->
-                                                    <td
-                                                        v-for="column in block.columns"
-                                                        :key="column.key"
-                                                        :class="{ 'block-table__num': column.kind === 'metric' }"
-                                                    >
-                                                        <!--
-                                                            `dir` on the span, not the cell: a
-                                                            cell marked `auto` takes the
-                                                            direction of its own text, and an
-                                                            Arabic customer name then aligns
-                                                            against the opposite edge from the
-                                                            Latin one above it. The column
-                                                            should line up with the page; only
-                                                            the text inside needs isolating.
-                                                        -->
-                                                        <span dir="auto">{{ row[column.key] }}</span>
-                                                    </td>
-                                                </tr>
-                                            </tbody>
-                                        </table>
-                                        <p
-                                            v-if="block.total_rows > block.rows.length"
-                                            class="block-table__note"
-                                        >
-                                            {{ tn('assistant.tableTruncated', block.total_rows, {
-                                                shown: block.rows.length,
-                                                total: block.total_rows,
-                                            }) }}
-                                        </p>
-                                    </div>
-
-                                    <AlertBanner
-                                        v-else-if="block.type === 'note'"
-                                        :tone="noteTone(block)"
-                                        :body="block.text"
-                                    />
-                                </template>
-
-                                <!-- Citations the application built from records it read. -->
-                                <ul v-if="message.sources && message.sources.length" class="sources">
-                                    <li v-for="(source, i) in message.sources" :key="i">
-                                        <router-link
-                                            v-if="internal(source.href)"
-                                            :to="source.href"
-                                            class="sources__item sources__item--link"
-                                        >
-                                            <UiIcon name="link" :size="12" />
-                                            <span dir="auto">{{ source.label }}</span>
-                                        </router-link>
-                                        <span v-else class="sources__item" dir="auto">{{ source.label }}</span>
-                                    </li>
-                                </ul>
-
-                                <p v-if="message.model || message.tool_calls || sayable(message)" class="turn__foot">
-                                    <StatusChip
-                                        v-if="message.state === 'refused'"
-                                        tone="warning"
-                                        :label="t('assistant.refused')"
-                                    />
-                                    <span v-if="message.tool_calls">
-                                        {{ tn('assistant.lookups', message.tool_calls, { n: message.tool_calls }) }}
-                                    </span>
-                                    <span v-if="message.model">{{ message.model }}</span>
-
-                                    <!--
-                                        Read aloud, on this device. No model, no network, no
-                                        approval: `speechSynthesis` reads text already on the
-                                        screen. The prose and the figures are read; the table
-                                        is not, because twelve rows of numbers with no column
-                                        names, spoken, is worse than silence.
-                                    -->
-                                    <button
-                                        v-if="sayable(message)"
-                                        type="button"
-                                        class="turn__speak"
-                                        :class="{ 'turn__speak--on': speaking === message.id }"
-                                        :title="speaking === message.id ? t('assistant.readAloudStop') : t('assistant.readAloud')"
-                                        @click="readAloud(message)"
-                                    >
-                                        <UiIcon :name="speaking === message.id ? 'close' : 'speaker'" :size="13" />
-                                        <span class="sr-only">
-                                            {{ speaking === message.id ? t('assistant.readAloudStop') : t('assistant.readAloud') }}
-                                        </span>
-                                    </button>
-                                </p>
-                            </div>
-                        </article>
+                            :message="message"
+                            :speaking="speaking"
+                            :can-read-aloud="canReadAloud"
+                            @speak="readAloud"
+                        />
                     </template>
                 </div>
 
@@ -1220,153 +1053,6 @@ watch(locale, loadStatus);
     font-size: 0.8125rem;
 }
 
-/*
- * A column, not a row: the question and the files it carried are two lines, both aligned to
- * the end of the thread. As a row the file names landed beside the bubble instead of under
- * it, and in Arabic they landed at the opposite edge from it.
- */
-.turn--user {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-}
-
-.turn__asked {
-    margin: 0;
-    padding: 0.5rem 0.75rem;
-    border-radius: 0.5rem;
-    background: var(--surface-2, rgba(127, 127, 127, 0.1));
-    max-width: 85%;
-    line-height: 1.55;
-}
-
-.turn__answer {
-    display: grid;
-    gap: 0.625rem;
-    max-width: 48rem;
-}
-
-.block-p {
-    margin: 0;
-    line-height: 1.65;
-    font-variant-numeric: tabular-nums;
-}
-
-.block-list {
-    margin: 0;
-    padding-inline-start: 1.25rem;
-    line-height: 1.65;
-    font-variant-numeric: tabular-nums;
-}
-
-.block-figures {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.625rem 1.5rem;
-    margin: 0;
-    padding: 0.625rem 0;
-    border-block: 1px solid var(--border);
-}
-
-.block-figures__pair {
-    display: flex;
-    flex-direction: column;
-    gap: 0.125rem;
-}
-
-.block-figures dt {
-    font-size: 0.6875rem;
-    color: var(--text-muted);
-}
-
-.block-figures dd {
-    margin: 0;
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
-}
-
-.block-table-wrap {
-    overflow-x: auto;
-}
-
-.block-table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 0.875rem;
-}
-
-.block-table th,
-.block-table td {
-    padding: 0.375rem 0.625rem;
-    border-bottom: 1px solid var(--border);
-    text-align: start;
-    font-variant-numeric: tabular-nums;
-}
-
-.block-table th {
-    color: var(--text-muted);
-    font-size: 0.75rem;
-    font-weight: 600;
-}
-
-/* Specific enough to beat `.block-table td` above, which sets `text-align: start`. */
-.block-table td.block-table__num {
-    text-align: end;
-}
-
-.block-table td.block-table__num span {
-    direction: ltr;
-    unicode-bidi: isolate;
-}
-
-.block-table__note {
-    margin: 0.375rem 0 0;
-    color: var(--text-muted);
-    font-size: 0.75rem;
-}
-
-.sources {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.375rem;
-}
-
-.sources__item--link {
-    color: inherit;
-    text-decoration: none;
-}
-
-.sources__item--link:hover,
-.sources__item--link:focus-visible {
-    border-color: var(--hero);
-    color: var(--text);
-}
-
-.sources__item {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.25rem;
-    padding: 0.1875rem 0.4375rem;
-    border: 1px solid var(--border);
-    border-radius: 0.25rem;
-    color: var(--text-muted);
-    font-size: 0.75rem;
-}
-
-.turn__foot {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.5rem;
-    margin: 0;
-    color: var(--text-muted);
-    font-size: 0.6875rem;
-    font-variant-numeric: tabular-nums;
-}
-
 .composer {
     display: flex;
     gap: 0.5rem;
@@ -1491,32 +1177,6 @@ watch(locale, loadStatus);
     color: var(--text-muted);
     font-size: 0.75rem;
     line-height: 1.5;
-}
-
-/*
- * The files a question carried, under the question. Quiet by design — it is provenance, not
- * content — but present, because an answer drawn partly from a document someone sent in is
- * not the same claim as one drawn from the ledger alone.
- */
-.turn__files {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-    gap: 0.25rem 0.5rem;
-    margin: 0.375rem 0 0;
-}
-
-.turn__file {
-    display: inline-flex;
-    gap: 0.25rem;
-    align-items: center;
-    color: var(--text-muted);
-    font-size: 0.75rem;
-    overflow-wrap: anywhere;
-}
-
-.turn__file--unread {
-    color: var(--warning-text);
 }
 
 .file__warning {
@@ -1666,29 +1326,6 @@ watch(locale, loadStatus);
 @media (prefers-reduced-motion: reduce) {
     .listening__dot { animation: none; }
     .listening__fill { transition: none; }
-}
-
-/* Read aloud, in the answer's own footer, quiet until it is doing something. */
-.turn__speak {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0.1875rem;
-    border: 0;
-    border-radius: 0.3125rem;
-    background: none;
-    color: var(--text-subtle);
-    cursor: pointer;
-}
-
-.turn__speak:hover {
-    color: var(--text);
-    background: var(--surface-sunken, var(--brand-50));
-}
-
-.turn__speak--on {
-    color: var(--brand-600);
-    background: var(--brand-50);
 }
 
 .chat__actions {

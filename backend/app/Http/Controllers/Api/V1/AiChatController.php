@@ -9,7 +9,11 @@ use App\Domain\Ai\Attachments\AttachmentRefused;
 use App\Domain\Ai\Attachments\Attachments;
 use App\Domain\Ai\Attachments\AttachmentView;
 use App\Domain\Ai\Attachments\Limits;
+use App\Domain\Ai\Chat\AskedAbout;
 use App\Domain\Ai\Chat\Conversations;
+use App\Domain\Ai\Chat\Intents;
+use App\Domain\Ai\Chat\SubjectRefused;
+use App\Domain\Ai\Chat\Subjects;
 use App\Domain\Ai\Gateway\AiFailure;
 use App\Domain\Ai\Gateway\AiGatewayException;
 use App\Domain\Ai\Voice\RecordingRefused;
@@ -22,6 +26,7 @@ use App\Models\AiMessage;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -51,6 +56,7 @@ class AiChatController extends Controller
         private readonly CompanyContext $companies,
         private readonly Attachments $attachments,
         private readonly Recordings $recordings,
+        private readonly Subjects $subjects,
     ) {}
 
     /** This reader's conversations, newest activity first. */
@@ -117,9 +123,20 @@ class AiChatController extends Controller
     public function ask(Request $request): JsonResponse
     {
         $validated = $request->validate([
-            'question' => ['required', 'string', 'min:2', 'max:'.Conversations::MAX_QUESTION],
+            // Required unless the reader pressed one of the module's own buttons, in which
+            // case the server writes the question and the client sends only which button.
+            'question' => ['required_without:intent', 'nullable', 'string', 'min:2', 'max:'.Conversations::MAX_QUESTION],
             'conversation_id' => ['sometimes', 'nullable', 'integer'],
             'profile' => ['sometimes', 'string', 'max:64'],
+            // The screen the question came from. Shape-checked here; resolved, re-authorised
+            // and read off the record in `Subjects`, which is where the real work is.
+            'context' => ['sometimes', 'nullable', 'array'],
+            'context.kind' => ['required_with:context', 'string'],
+            'context.id' => ['sometimes', 'nullable', 'string', 'max:64'],
+            'context.range' => ['sometimes', 'array'],
+            'context.currency' => ['sometimes', 'nullable', 'string', 'max:3'],
+            'context.tax' => ['sometimes', 'string', 'max:16'],
+            'intent' => ['sometimes', 'string', Rule::in(array_keys(Intents::labels()))],
             // Which of this conversation's files the question is about. Validated as integers
             // here and as *this reader's files on this conversation* below, because a list of
             // integers from a client says nothing about whose files they are.
@@ -141,6 +158,24 @@ class AiChatController extends Controller
             ]);
         }
 
+        /*
+         * The screen the question came from. Resolved before the conversation is started, so
+         * a refused subject does not leave an empty conversation behind — and resolved on
+         * *every* ask rather than once, because a reader whose company access is withdrawn
+         * mid-conversation must stop being able to ask about its records at the next question.
+         */
+        $about = null;
+
+        if (is_array($validated['context'] ?? null) && $validated['context'] !== []) {
+            try {
+                $about = $this->subjects->resolve($validated['context'], $user, $companies);
+            } catch (SubjectRefused $refused) {
+                throw $refused->asValidation($locale);
+            }
+        }
+
+        $question = $this->questionFrom($validated, $about, $locale);
+
         $conversation = isset($validated['conversation_id'])
             ? $this->mine($request, AiConversation::query()->findOrFail($validated['conversation_id']))
             : $this->conversations->start($user, $companies, $locale);
@@ -160,20 +195,25 @@ class AiChatController extends Controller
             throw $refused->asValidation($locale);
         }
 
-        $reply = $this->conversations->ask(
+        $turn = $this->conversations->ask(
             $user,
             $companies,
             $conversation,
-            $validated['question'],
+            $question,
             $locale,
             (string) ($validated['profile'] ?? 'chat'),
             $attached,
+            $about,
         );
 
         return response()->json([
             'data' => [
                 'conversation' => $this->summary($conversation->fresh()),
-                'message' => $this->message($reply),
+                // Both halves of the exchange. The question is the server's record of it, so
+                // the client draws the subject that was actually resolved and the wording that
+                // was actually sent, rather than the text it happened to have locally.
+                'question' => $this->message($turn->question),
+                'message' => $this->message($turn->reply),
             ],
         ], 201);
     }
@@ -416,6 +456,45 @@ class AiChatController extends Controller
     }
 
     /** @return array<string, mixed> */
+    /**
+     * The words that go to the model.
+     *
+     * Either the reader's own, or — when they pressed one of the module's buttons — the
+     * product's, written here in their language. A client sends which button, never the
+     * sentence: see `Intents` for why.
+     *
+     * @param  array<string, mixed>  $validated
+     */
+    private function questionFrom(array $validated, ?AskedAbout $about, string $locale): string
+    {
+        $intent = is_string($validated['intent'] ?? null) ? $validated['intent'] : null;
+
+        if ($intent === null) {
+            return (string) $validated['question'];
+        }
+
+        if ($about === null) {
+            throw ValidationException::withMessages([
+                'intent' => $locale === 'ar'
+                    ? 'هذا السؤال يحتاج إلى الشاشة التي سُئل منها.'
+                    : 'That question needs the screen it was asked from.',
+            ]);
+        }
+
+        if (! Intents::offeredFor($about->kind, $intent)) {
+            // A button this subject does not offer. Refused rather than answered, because an
+            // intent the catalogue never showed for this kind did not come from a reader
+            // pressing anything.
+            throw ValidationException::withMessages([
+                'intent' => $locale === 'ar'
+                    ? 'لا يُطرح هذا السؤال على هذا النوع.'
+                    : 'That question is not offered for this kind of record.',
+            ]);
+        }
+
+        return Intents::question($intent, $about, $locale === 'ar');
+    }
+
     private function message(AiMessage $message): array
     {
         return [
@@ -444,6 +523,10 @@ class AiChatController extends Controller
                     'readable' => $a->hasText(),
                 ])->all()
                 : [],
+            // What the reader was looking at, so the client can draw the chips over the
+            // question rather than guess from the text — and so a conversation read back
+            // tomorrow still says which screen each question came from.
+            'asked_about' => $message->asked_about,
             'model' => $message->relationLoaded('model') ? $message->model?->name : null,
             'tool_calls' => (int) $message->tool_calls,
             'created_at' => $message->created_at?->toIso8601String(),

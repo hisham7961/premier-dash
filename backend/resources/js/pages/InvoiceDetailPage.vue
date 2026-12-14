@@ -3,6 +3,7 @@ import { computed, onMounted } from 'vue';
 import { useRoute } from 'vue-router';
 import PageBody from '../components/PageBody.vue';
 import PageHeader from '../components/PageHeader.vue';
+import AskButton from '../components/AskButton.vue';
 import UiCard from '../components/UiCard.vue';
 import StatusChip from '../components/StatusChip.vue';
 import MoneyText from '../components/MoneyText.vue';
@@ -58,6 +59,7 @@ onMounted(load);
         <template v-else>
             <PageHeader :title="invoice.number" :subtitle="invoice.customer?.name">
                 <template #actions>
+                    <AskButton kind="invoice" :id="invoice.id" :label="invoice.number" />
                     <StatusChip tone="neutral" :label="t(`invoices.types.${invoice.move_type}`, {}, invoice.move_type)" />
                     <StatusChip
                         :tone="PAYMENT_TONES[invoice.payment_state] ?? 'neutral'"
