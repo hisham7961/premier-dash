@@ -1,0 +1,195 @@
+{
+    "data": {
+        "columns": [
+            {
+                "id": "figure",
+                "label": "Figure",
+                "label_ar": "الرقم",
+                "type": "text",
+                "currency_from": null,
+                "unit": null,
+                "sortable": false,
+                "sort": null,
+                "note": null,
+                "note_ar": null,
+                "status_set": null
+            },
+            {
+                "id": "state",
+                "label": "State",
+                "label_ar": "الحالة",
+                "type": "text",
+                "currency_from": null,
+                "unit": null,
+                "sortable": false,
+                "sort": null,
+                "note": null,
+                "note_ar": null,
+                "status_set": null
+            },
+            {
+                "id": "value",
+                "label": "Value",
+                "label_ar": "القيمة",
+                "type": "money",
+                "currency_from": "currency",
+                "unit": null,
+                "sortable": false,
+                "sort": null,
+                "note": null,
+                "note_ar": null,
+                "status_set": null
+            },
+            {
+                "id": "currency",
+                "label": "Currency",
+                "label_ar": "العملة",
+                "type": "text",
+                "currency_from": null,
+                "unit": null,
+                "sortable": false,
+                "sort": null,
+                "note": null,
+                "note_ar": null,
+                "status_set": null
+            },
+            {
+                "id": "reason",
+                "label": "If unavailable, why",
+                "label_ar": "سبب عدم التوفر",
+                "type": "text",
+                "currency_from": null,
+                "unit": null,
+                "sortable": false,
+                "sort": null,
+                "note": null,
+                "note_ar": null,
+                "status_set": null
+            }
+        ],
+        "rows": [
+            {
+                "figure": "revenue / net_invoiced_sales",
+                "state": "ok",
+                "value": "14455384.811",
+                "currency": "KWD",
+                "reason": null
+            },
+            {
+                "figure": "revenue / credit_notes",
+                "state": "ok",
+                "value": "519858.633",
+                "currency": "KWD",
+                "reason": null
+            },
+            {
+                "figure": "revenue / ledger_revenue",
+                "state": "ok",
+                "value": "10907109.726",
+                "currency": "KWD",
+                "reason": null
+            },
+            {
+                "figure": "profitability / cost_of_sales",
+                "state": "ok",
+                "value": "4740534.978",
+                "currency": "KWD",
+                "reason": null
+            },
+            {
+                "figure": "profitability / gross_profit",
+                "state": "ok",
+                "value": "6166574.748",
+                "currency": "KWD",
+                "reason": null
+            },
+            {
+                "figure": "profitability / gross_margin_percent",
+                "state": "ok",
+                "value": "56.540",
+                "currency": null,
+                "reason": null
+            },
+            {
+                "figure": "profitability / operating_expenses",
+                "state": "ok",
+                "value": "1036495.380",
+                "currency": "KWD",
+                "reason": null
+            },
+            {
+                "figure": "profitability / net_profit",
+                "state": "ok",
+                "value": "5130079.368",
+                "currency": "KWD",
+                "reason": null
+            },
+            {
+                "figure": "cash / collections",
+                "state": "ok",
+                "value": "8357613.174",
+                "currency": "KWD",
+                "reason": null
+            },
+            {
+                "figure": "cash / cash_position",
+                "state": "ok",
+                "value": "2317408.272",
+                "currency": "KWD",
+                "reason": null
+            },
+            {
+                "figure": "working_capital / receivables",
+                "state": "ok",
+                "value": "4558530.354",
+                "currency": "KWD",
+                "reason": null
+            },
+            {
+                "figure": "working_capital / payables",
+                "state": "ok",
+                "value": "5520632.731",
+                "currency": "KWD",
+                "reason": null
+            }
+        ],
+        "totals": []
+    },
+    "meta": {
+        "report": "financial_summary",
+        "label": "Financial summary",
+        "label_ar": "الملخص المالي",
+        "kind": "records",
+        "category": "finance",
+        "available": true,
+        "unavailable_reason": null,
+        "unavailable_reason_ar": null,
+        "missing_requirements": [],
+        "range": {
+            "preset": "last_365_days",
+            "start": "2025-12-15",
+            "end": "2026-12-14",
+            "days": 365,
+            "granularity": "week"
+        },
+        "companies": [
+            1,
+            2
+        ],
+        "currency": "KWD",
+        "date_basis": null,
+        "methodology": "Every figure the finance screen computes, including the unavailable ones. A figure that could not be computed is listed with its reason rather than omitted, because an export that drops them reads as a complete picture.",
+        "methodology_ar": "كل رقم تحسبه شاشة المالية، بما فيها غير المتاح. والرقم الذي تعذّر حسابه يُدرج مع سببه بدل حذفه، لأن تقريراً يحذفها يبدو صورة كاملة وليس كذلك.",
+        "formats": [
+            "csv",
+            "xlsx",
+            "pdf"
+        ],
+        "drilldown": null,
+        "generated_at": "2026-12-14T01:52:20+00:00",
+        "total": 26,
+        "current_page": 1,
+        "per_page": 12,
+        "last_page": 3
+    }
+}

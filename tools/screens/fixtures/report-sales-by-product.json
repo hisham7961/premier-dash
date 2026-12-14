@@ -1,0 +1,1512 @@
+{
+    "data": {
+        "columns": [
+            {
+                "id": "product",
+                "label": "Product",
+                "label_ar": "المنتج",
+                "type": "dimension",
+                "sortable": false,
+                "sort": null
+            },
+            {
+                "id": "revenue",
+                "label": "Revenue",
+                "label_ar": "الإيراد",
+                "type": "money",
+                "unit": null,
+                "aggregation": "additive",
+                "sortable": true,
+                "sort": "revenue"
+            },
+            {
+                "id": "qty_ordered",
+                "label": "Ordered quantity",
+                "label_ar": "الكمية المطلوبة",
+                "type": "quantity",
+                "unit": "uom",
+                "aggregation": "additive",
+                "sortable": true,
+                "sort": "qty_ordered"
+            },
+            {
+                "id": "order_count",
+                "label": "Orders",
+                "label_ar": "عدد الطلبات",
+                "type": "count",
+                "unit": null,
+                "aggregation": "non_additive",
+                "sortable": true,
+                "sort": "order_count"
+            },
+            {
+                "id": "gross_profit",
+                "label": "Gross profit",
+                "label_ar": "إجمالي الربح",
+                "type": "money",
+                "unit": null,
+                "aggregation": "additive",
+                "sortable": true,
+                "sort": "gross_profit"
+            },
+            {
+                "id": "margin_percent",
+                "label": "Gross margin",
+                "label_ar": "هامش الربح",
+                "type": "percent",
+                "unit": null,
+                "aggregation": "ratio",
+                "sortable": true,
+                "sort": "margin_percent"
+            },
+            {
+                "id": "average_selling_price",
+                "label": "Average selling price",
+                "label_ar": "متوسط سعر البيع",
+                "type": "money",
+                "unit": null,
+                "aggregation": "ratio",
+                "sortable": true,
+                "sort": "average_selling_price"
+            }
+        ],
+        "rows": [
+            {
+                "metrics": {
+                    "revenue": {
+                        "state": "ok",
+                        "value": "375301.280",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "meta": {
+                            "records": 43,
+                            "currencies": [
+                                "AED",
+                                "KWD",
+                                "SAR",
+                                "OMR",
+                                "USD"
+                            ]
+                        }
+                    },
+                    "qty_ordered": {
+                        "state": "ok",
+                        "value": "940",
+                        "meta": {
+                            "units": [
+                                "Units"
+                            ]
+                        }
+                    },
+                    "order_count": {
+                        "state": "ok",
+                        "value": 41
+                    },
+                    "gross_profit": {
+                        "state": "ok",
+                        "value": "109693.094",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "meta": {
+                            "records": 43,
+                            "currencies": [
+                                "AED",
+                                "KWD",
+                                "SAR",
+                                "OMR",
+                                "USD"
+                            ],
+                            "lines_with_cost": 43,
+                            "lines_without_cost": 0
+                        }
+                    },
+                    "margin_percent": {
+                        "state": "ok",
+                        "value": "29.23"
+                    },
+                    "average_selling_price": {
+                        "state": "ok",
+                        "value": "399.257",
+                        "currency": "KWD",
+                        "decimals": 3
+                    }
+                },
+                "keys": {
+                    "product": 5782
+                },
+                "labels": {
+                    "product": "Crescent BP Monitor Medium"
+                }
+            },
+            {
+                "metrics": {
+                    "revenue": {
+                        "state": "ok",
+                        "value": "364939.130",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "meta": {
+                            "records": 42,
+                            "currencies": [
+                                "OMR",
+                                "KWD",
+                                "AED",
+                                "USD",
+                                "SAR"
+                            ]
+                        }
+                    },
+                    "qty_ordered": {
+                        "state": "ok",
+                        "value": "921",
+                        "meta": {
+                            "units": [
+                                "Units"
+                            ]
+                        }
+                    },
+                    "order_count": {
+                        "state": "ok",
+                        "value": 41
+                    },
+                    "gross_profit": {
+                        "state": "ok",
+                        "value": "127548.259",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "meta": {
+                            "records": 42,
+                            "currencies": [
+                                "OMR",
+                                "KWD",
+                                "AED",
+                                "USD",
+                                "SAR"
+                            ],
+                            "lines_with_cost": 42,
+                            "lines_without_cost": 0
+                        }
+                    },
+                    "margin_percent": {
+                        "state": "ok",
+                        "value": "34.95"
+                    },
+                    "average_selling_price": {
+                        "state": "ok",
+                        "value": "396.242",
+                        "currency": "KWD",
+                        "decimals": 3
+                    }
+                },
+                "keys": {
+                    "product": 5799
+                },
+                "labels": {
+                    "product": "Crescent BP Monitor 50ct"
+                }
+            },
+            {
+                "metrics": {
+                    "revenue": {
+                        "state": "ok",
+                        "value": "361631.804",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "meta": {
+                            "records": 44,
+                            "currencies": [
+                                "KWD",
+                                "AED",
+                                "USD",
+                                "SAR"
+                            ]
+                        }
+                    },
+                    "qty_ordered": {
+                        "state": "ok",
+                        "value": "942",
+                        "meta": {
+                            "units": [
+                                "Units"
+                            ]
+                        }
+                    },
+                    "order_count": {
+                        "state": "ok",
+                        "value": 43
+                    },
+                    "gross_profit": {
+                        "state": "ok",
+                        "value": "184272.027",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "meta": {
+                            "records": 44,
+                            "currencies": [
+                                "KWD",
+                                "AED",
+                                "USD",
+                                "SAR"
+                            ],
+                            "lines_with_cost": 44,
+                            "lines_without_cost": 0
+                        }
+                    },
+                    "margin_percent": {
+                        "state": "ok",
+                        "value": "50.96"
+                    },
+                    "average_selling_price": {
+                        "state": "ok",
+                        "value": "383.898",
+                        "currency": "KWD",
+                        "decimals": 3
+                    }
+                },
+                "keys": {
+                    "product": 5768
+                },
+                "labels": {
+                    "product": "Crescent Nitrile Glove 50ct"
+                }
+            },
+            {
+                "metrics": {
+                    "revenue": {
+                        "state": "ok",
+                        "value": "348408.569",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "meta": {
+                            "records": 42,
+                            "currencies": [
+                                "AED",
+                                "KWD",
+                                "USD",
+                                "SAR",
+                                "OMR"
+                            ]
+                        }
+                    },
+                    "qty_ordered": {
+                        "state": "ok",
+                        "value": "919",
+                        "meta": {
+                            "units": [
+                                "Units"
+                            ]
+                        }
+                    },
+                    "order_count": {
+                        "state": "ok",
+                        "value": 42
+                    },
+                    "gross_profit": {
+                        "state": "ok",
+                        "value": "180589.535",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "meta": {
+                            "records": 42,
+                            "currencies": [
+                                "AED",
+                                "KWD",
+                                "USD",
+                                "SAR",
+                                "OMR"
+                            ],
+                            "lines_with_cost": 42,
+                            "lines_without_cost": 0
+                        }
+                    },
+                    "margin_percent": {
+                        "state": "ok",
+                        "value": "51.83"
+                    },
+                    "average_selling_price": {
+                        "state": "ok",
+                        "value": "379.117",
+                        "currency": "KWD",
+                        "decimals": 3
+                    }
+                },
+                "keys": {
+                    "product": 5732
+                },
+                "labels": {
+                    "product": "Medora Hand Sanitiser 100ct"
+                }
+            },
+            {
+                "metrics": {
+                    "revenue": {
+                        "state": "ok",
+                        "value": "344746.760",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "meta": {
+                            "records": 32,
+                            "currencies": [
+                                "SAR",
+                                "KWD",
+                                "AED",
+                                "USD"
+                            ]
+                        }
+                    },
+                    "qty_ordered": {
+                        "state": "ok",
+                        "value": "863",
+                        "meta": {
+                            "units": [
+                                "Units"
+                            ]
+                        }
+                    },
+                    "order_count": {
+                        "state": "ok",
+                        "value": 31
+                    },
+                    "gross_profit": {
+                        "state": "ok",
+                        "value": "111126.684",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "meta": {
+                            "records": 32,
+                            "currencies": [
+                                "SAR",
+                                "KWD",
+                                "AED",
+                                "USD"
+                            ],
+                            "lines_with_cost": 32,
+                            "lines_without_cost": 0
+                        }
+                    },
+                    "margin_percent": {
+                        "state": "ok",
+                        "value": "32.23"
+                    },
+                    "average_selling_price": {
+                        "state": "ok",
+                        "value": "399.475",
+                        "currency": "KWD",
+                        "decimals": 3
+                    }
+                },
+                "keys": {
+                    "product": 5786
+                },
+                "labels": {
+                    "product": "NordMed Zinc Complex 500ml"
+                }
+            },
+            {
+                "metrics": {
+                    "revenue": {
+                        "state": "ok",
+                        "value": "307660.465",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "meta": {
+                            "records": 43,
+                            "currencies": [
+                                "AED",
+                                "OMR",
+                                "KWD",
+                                "USD",
+                                "SAR"
+                            ]
+                        }
+                    },
+                    "qty_ordered": {
+                        "state": "ok",
+                        "value": "875",
+                        "meta": {
+                            "units": [
+                                "Units"
+                            ]
+                        }
+                    },
+                    "order_count": {
+                        "state": "ok",
+                        "value": 43
+                    },
+                    "gross_profit": {
+                        "state": "ok",
+                        "value": "160231.367",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "meta": {
+                            "records": 43,
+                            "currencies": [
+                                "AED",
+                                "OMR",
+                                "KWD",
+                                "USD",
+                                "SAR"
+                            ],
+                            "lines_with_cost": 43,
+                            "lines_without_cost": 0
+                        }
+                    },
+                    "margin_percent": {
+                        "state": "ok",
+                        "value": "52.08"
+                    },
+                    "average_selling_price": {
+                        "state": "ok",
+                        "value": "351.612",
+                        "currency": "KWD",
+                        "decimals": 3
+                    }
+                },
+                "keys": {
+                    "product": 5762
+                },
+                "labels": {
+                    "product": "Zenith Saline Spray Paediatric"
+                }
+            },
+            {
+                "metrics": {
+                    "revenue": {
+                        "state": "ok",
+                        "value": "306145.078",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "meta": {
+                            "records": 48,
+                            "currencies": [
+                                "OMR",
+                                "KWD",
+                                "AED",
+                                "SAR",
+                                "USD"
+                            ]
+                        }
+                    },
+                    "qty_ordered": {
+                        "state": "ok",
+                        "value": "950",
+                        "meta": {
+                            "units": [
+                                "Units"
+                            ]
+                        }
+                    },
+                    "order_count": {
+                        "state": "ok",
+                        "value": 48
+                    },
+                    "gross_profit": {
+                        "state": "ok",
+                        "value": "94431.615",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "meta": {
+                            "records": 48,
+                            "currencies": [
+                                "OMR",
+                                "KWD",
+                                "AED",
+                                "SAR",
+                                "USD"
+                            ],
+                            "lines_with_cost": 48,
+                            "lines_without_cost": 0
+                        }
+                    },
+                    "margin_percent": {
+                        "state": "ok",
+                        "value": "30.85"
+                    },
+                    "average_selling_price": {
+                        "state": "ok",
+                        "value": "322.258",
+                        "currency": "KWD",
+                        "decimals": 3
+                    }
+                },
+                "keys": {
+                    "product": 5735
+                },
+                "labels": {
+                    "product": "Medora Thermometer Medium"
+                }
+            },
+            {
+                "metrics": {
+                    "revenue": {
+                        "state": "ok",
+                        "value": "305860.190",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "meta": {
+                            "records": 46,
+                            "currencies": [
+                                "KWD",
+                                "AED",
+                                "USD",
+                                "SAR",
+                                "OMR"
+                            ]
+                        }
+                    },
+                    "qty_ordered": {
+                        "state": "ok",
+                        "value": "887",
+                        "meta": {
+                            "units": [
+                                "Units"
+                            ]
+                        }
+                    },
+                    "order_count": {
+                        "state": "ok",
+                        "value": 46
+                    },
+                    "gross_profit": {
+                        "state": "ok",
+                        "value": "119311.729",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "meta": {
+                            "records": 46,
+                            "currencies": [
+                                "KWD",
+                                "AED",
+                                "USD",
+                                "SAR",
+                                "OMR"
+                            ],
+                            "lines_with_cost": 46,
+                            "lines_without_cost": 0
+                        }
+                    },
+                    "margin_percent": {
+                        "state": "ok",
+                        "value": "39.01"
+                    },
+                    "average_selling_price": {
+                        "state": "ok",
+                        "value": "344.825",
+                        "currency": "KWD",
+                        "decimals": 3
+                    }
+                },
+                "keys": {
+                    "product": 5733
+                },
+                "labels": {
+                    "product": "Zenith Antigen Kit 250ml"
+                }
+            },
+            {
+                "metrics": {
+                    "revenue": {
+                        "state": "ok",
+                        "value": "297134.707",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "meta": {
+                            "records": 37,
+                            "currencies": [
+                                "AED",
+                                "SAR",
+                                "KWD",
+                                "USD",
+                                "OMR"
+                            ]
+                        }
+                    },
+                    "qty_ordered": {
+                        "state": "ok",
+                        "value": "748",
+                        "meta": {
+                            "units": [
+                                "Units"
+                            ]
+                        }
+                    },
+                    "order_count": {
+                        "state": "ok",
+                        "value": 36
+                    },
+                    "gross_profit": {
+                        "state": "ok",
+                        "value": "136834.584",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "meta": {
+                            "records": 37,
+                            "currencies": [
+                                "AED",
+                                "SAR",
+                                "KWD",
+                                "USD",
+                                "OMR"
+                            ],
+                            "lines_with_cost": 37,
+                            "lines_without_cost": 0
+                        }
+                    },
+                    "margin_percent": {
+                        "state": "ok",
+                        "value": "46.05"
+                    },
+                    "average_selling_price": {
+                        "state": "ok",
+                        "value": "397.239",
+                        "currency": "KWD",
+                        "decimals": 3
+                    }
+                },
+                "keys": {
+                    "product": 5794
+                },
+                "labels": {
+                    "product": "Vitalis Gauze Roll 60 Caps"
+                }
+            },
+            {
+                "metrics": {
+                    "revenue": {
+                        "state": "ok",
+                        "value": "288493.867",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "meta": {
+                            "records": 51,
+                            "currencies": [
+                                "KWD",
+                                "AED",
+                                "OMR",
+                                "SAR",
+                                "USD"
+                            ]
+                        }
+                    },
+                    "qty_ordered": {
+                        "state": "ok",
+                        "value": "1105",
+                        "meta": {
+                            "units": [
+                                "Units"
+                            ]
+                        }
+                    },
+                    "order_count": {
+                        "state": "ok",
+                        "value": 48
+                    },
+                    "gross_profit": {
+                        "state": "ok",
+                        "value": "111270.480",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "meta": {
+                            "records": 51,
+                            "currencies": [
+                                "KWD",
+                                "AED",
+                                "OMR",
+                                "SAR",
+                                "USD"
+                            ],
+                            "lines_with_cost": 51,
+                            "lines_without_cost": 0
+                        }
+                    },
+                    "margin_percent": {
+                        "state": "ok",
+                        "value": "38.57"
+                    },
+                    "average_selling_price": {
+                        "state": "ok",
+                        "value": "261.080",
+                        "currency": "KWD",
+                        "decimals": 3
+                    }
+                },
+                "keys": {
+                    "product": 5790
+                },
+                "labels": {
+                    "product": "Zenith Gauze Roll Paediatric"
+                }
+            },
+            {
+                "metrics": {
+                    "revenue": {
+                        "state": "ok",
+                        "value": "270409.803",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "meta": {
+                            "records": 35,
+                            "currencies": [
+                                "KWD",
+                                "AED",
+                                "USD",
+                                "SAR"
+                            ]
+                        }
+                    },
+                    "qty_ordered": {
+                        "state": "ok",
+                        "value": "716",
+                        "meta": {
+                            "units": [
+                                "Units"
+                            ]
+                        }
+                    },
+                    "order_count": {
+                        "state": "ok",
+                        "value": 33
+                    },
+                    "gross_profit": {
+                        "state": "ok",
+                        "value": "154023.363",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "meta": {
+                            "records": 35,
+                            "currencies": [
+                                "KWD",
+                                "AED",
+                                "USD",
+                                "SAR"
+                            ],
+                            "lines_with_cost": 35,
+                            "lines_without_cost": 0
+                        }
+                    },
+                    "margin_percent": {
+                        "state": "ok",
+                        "value": "56.96"
+                    },
+                    "average_selling_price": {
+                        "state": "ok",
+                        "value": "377.667",
+                        "currency": "KWD",
+                        "decimals": 3
+                    }
+                },
+                "keys": {
+                    "product": 5757
+                },
+                "labels": {
+                    "product": "Medora Vitamin D3 Medium"
+                }
+            },
+            {
+                "metrics": {
+                    "revenue": {
+                        "state": "ok",
+                        "value": "269263.752",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "meta": {
+                            "records": 38,
+                            "currencies": [
+                                "KWD",
+                                "AED",
+                                "USD",
+                                "SAR",
+                                "OMR"
+                            ]
+                        }
+                    },
+                    "qty_ordered": {
+                        "state": "ok",
+                        "value": "897",
+                        "meta": {
+                            "units": [
+                                "Units"
+                            ]
+                        }
+                    },
+                    "order_count": {
+                        "state": "ok",
+                        "value": 38
+                    },
+                    "gross_profit": {
+                        "state": "ok",
+                        "value": "76745.545",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "meta": {
+                            "records": 38,
+                            "currencies": [
+                                "KWD",
+                                "AED",
+                                "USD",
+                                "SAR",
+                                "OMR"
+                            ],
+                            "lines_with_cost": 38,
+                            "lines_without_cost": 0
+                        }
+                    },
+                    "margin_percent": {
+                        "state": "ok",
+                        "value": "28.50"
+                    },
+                    "average_selling_price": {
+                        "state": "ok",
+                        "value": "300.183",
+                        "currency": "KWD",
+                        "decimals": 3
+                    }
+                },
+                "keys": {
+                    "product": 5802
+                },
+                "labels": {
+                    "product": "Zenith Probiotic 50ct"
+                }
+            }
+        ],
+        "totals": {
+            "revenue": {
+                "state": "ok",
+                "value": "14466387.112",
+                "currency": "KWD",
+                "decimals": 3,
+                "meta": {
+                    "records": 3285,
+                    "currencies": [
+                        "AED",
+                        "SAR",
+                        "OMR",
+                        "KWD",
+                        "USD"
+                    ]
+                }
+            },
+            "qty_ordered": {
+                "state": "ok",
+                "value": "67323",
+                "meta": {
+                    "units": [
+                        "Units"
+                    ]
+                }
+            },
+            "order_count": {
+                "state": "ok",
+                "value": 956
+            },
+            "gross_profit": {
+                "state": "estimated",
+                "value": "5412362.747",
+                "currency": "KWD",
+                "decimals": 3,
+                "basis": "Computed over the 3000 of 3285 lines (91%) that carry a cost recorded at the time of sale. The remaining 285 are excluded rather than treated as costless.",
+                "basis_ar": "محسوب على 3000 من 3285 بنداً (91%) تحمل تكلفة مسجّلة وقت البيع. البنود الـ285 الباقية مستبعَدة ولم تُعامل على أنها بلا تكلفة.",
+                "meta": {
+                    "records": 3273,
+                    "currencies": [
+                        "AED",
+                        "SAR",
+                        "OMR",
+                        "KWD",
+                        "USD"
+                    ],
+                    "lines_with_cost": 3000,
+                    "lines_without_cost": 285,
+                    "cost_coverage_percent": 91
+                }
+            },
+            "margin_percent": {
+                "state": "estimated",
+                "value": "40.17",
+                "basis": "Computed over the 3000 of 3285 lines (91%) that carry a cost recorded at the time of sale. The remaining 285 are excluded rather than treated as costless.",
+                "basis_ar": "محسوب على 3000 من 3285 بنداً (91%) تحمل تكلفة مسجّلة وقت البيع. البنود الـ285 الباقية مستبعَدة ولم تُعامل على أنها بلا تكلفة."
+            },
+            "average_selling_price": {
+                "state": "ok",
+                "value": "214.880",
+                "currency": "KWD",
+                "decimals": 3
+            }
+        },
+        "metrics": [
+            "revenue",
+            "qty_ordered",
+            "order_count",
+            "gross_profit",
+            "margin_percent",
+            "average_selling_price"
+        ],
+        "total_groups": 90
+    },
+    "meta": {
+        "companies": [
+            1,
+            2
+        ],
+        "range": {
+            "preset": "last_365_days",
+            "start": "2025-12-15",
+            "end": "2026-12-14",
+            "days": 365,
+            "granularity": "week"
+        },
+        "currency": "KWD",
+        "currency_decimals": 3,
+        "tax": "excluding",
+        "grain": null,
+        "dimensions": [
+            "product"
+        ],
+        "sources": {
+            "sales_lines": {
+                "en": "Lines of confirmed sales orders (state Sale or Done), excluding section and note rows, measured on the order date.",
+                "ar": "بنود طلبات البيع المؤكدة (حالة «مؤكد» أو «منتهٍ»)، باستثناء صفوف الأقسام والملاحظات، ومقاسة على تاريخ الطلب."
+            }
+        },
+        "definitions": [
+            {
+                "id": "revenue",
+                "label": "Revenue",
+                "label_ar": "الإيراد",
+                "description": "The value of confirmed order lines, net of tax, converted to the reporting currency at each order's own date.",
+                "description_ar": "قيمة بنود الطلبات المؤكدة بدون الضريبة، محوَّلة إلى عملة التقارير بسعر الصرف في تاريخ كل طلب.",
+                "group": "sales",
+                "source": "sales_lines",
+                "source_description": "Lines of confirmed sales orders (state Sale or Done), excluding section and note rows, measured on the order date.",
+                "source_description_ar": "بنود طلبات البيع المؤكدة (حالة «مؤكد» أو «منتهٍ»)، باستثناء صفوف الأقسام والملاحظات، ومقاسة على تاريخ الطلب.",
+                "value_type": "money",
+                "aggregation": "additive",
+                "unit": null,
+                "currency_behaviour": "converted_at_transaction_date",
+                "tax_basis": "net",
+                "responds_to_tax_switch": true,
+                "date_basis": "order_date",
+                "permission": "sales.view",
+                "dimensions": [
+                    "company",
+                    "product",
+                    "brand",
+                    "category",
+                    "customer",
+                    "salesperson",
+                    "sales_team",
+                    "country",
+                    "city",
+                    "currency",
+                    "invoice_status",
+                    "delivery_status",
+                    "order_status"
+                ],
+                "sortable": true,
+                "higher_is_better": true,
+                "drilldown": "orders",
+                "totals_by_sum": true
+            },
+            {
+                "id": "qty_ordered",
+                "label": "Ordered quantity",
+                "label_ar": "الكمية المطلوبة",
+                "description": "Quantity ordered on confirmed order lines, in each line's own unit of measure.",
+                "description_ar": "الكمية المطلوبة في بنود الطلبات المؤكدة، بوحدة القياس الخاصة بكل بند.",
+                "group": "quantity",
+                "source": "sales_lines",
+                "source_description": "Lines of confirmed sales orders (state Sale or Done), excluding section and note rows, measured on the order date.",
+                "source_description_ar": "بنود طلبات البيع المؤكدة (حالة «مؤكد» أو «منتهٍ»)، باستثناء صفوف الأقسام والملاحظات، ومقاسة على تاريخ الطلب.",
+                "value_type": "quantity",
+                "aggregation": "additive",
+                "unit": "uom",
+                "currency_behaviour": "not_applicable",
+                "tax_basis": "none",
+                "responds_to_tax_switch": false,
+                "date_basis": "order_date",
+                "permission": "sales.view",
+                "dimensions": [
+                    "company",
+                    "product",
+                    "brand",
+                    "category",
+                    "customer",
+                    "salesperson",
+                    "sales_team",
+                    "country",
+                    "city",
+                    "currency",
+                    "invoice_status",
+                    "delivery_status",
+                    "order_status"
+                ],
+                "sortable": true,
+                "higher_is_better": true,
+                "drilldown": "orders",
+                "totals_by_sum": true
+            },
+            {
+                "id": "order_count",
+                "label": "Orders",
+                "label_ar": "عدد الطلبات",
+                "description": "The number of distinct confirmed orders. Counted distinctly rather than summed, because one order appears on as many lines as it has products.",
+                "description_ar": "عدد الطلبات المؤكدة المتمايزة. يُحسب بالتمايز لا بالجمع، لأن الطلب الواحد يظهر في عدد من البنود بقدر ما يحوي من منتجات.",
+                "group": "sales",
+                "source": "sales_lines",
+                "source_description": "Lines of confirmed sales orders (state Sale or Done), excluding section and note rows, measured on the order date.",
+                "source_description_ar": "بنود طلبات البيع المؤكدة (حالة «مؤكد» أو «منتهٍ»)، باستثناء صفوف الأقسام والملاحظات، ومقاسة على تاريخ الطلب.",
+                "value_type": "count",
+                "aggregation": "non_additive",
+                "unit": null,
+                "currency_behaviour": "not_applicable",
+                "tax_basis": "none",
+                "responds_to_tax_switch": false,
+                "date_basis": "order_date",
+                "permission": "sales.view",
+                "dimensions": [
+                    "company",
+                    "product",
+                    "brand",
+                    "category",
+                    "customer",
+                    "salesperson",
+                    "sales_team",
+                    "country",
+                    "city",
+                    "currency",
+                    "invoice_status",
+                    "delivery_status",
+                    "order_status"
+                ],
+                "sortable": true,
+                "higher_is_better": true,
+                "drilldown": "orders",
+                "totals_by_sum": false
+            },
+            {
+                "id": "gross_profit",
+                "label": "Gross profit",
+                "label_ar": "إجمالي الربح",
+                "description": "Net revenue less the cost Odoo recorded on the line at the time of sale. Lines with no recorded cost are excluded and counted, never treated as costless.",
+                "description_ar": "صافي الإيراد ناقص التكلفة التي سجَّلها أودو على البند وقت البيع. تُستبعَد البنود التي بلا تكلفة مسجَّلة وتُحصى، ولا تُعامَل أبداً كأنها بلا تكلفة.",
+                "group": "profit",
+                "source": "sales_lines",
+                "source_description": "Lines of confirmed sales orders (state Sale or Done), excluding section and note rows, measured on the order date.",
+                "source_description_ar": "بنود طلبات البيع المؤكدة (حالة «مؤكد» أو «منتهٍ»)، باستثناء صفوف الأقسام والملاحظات، ومقاسة على تاريخ الطلب.",
+                "value_type": "money",
+                "aggregation": "additive",
+                "unit": null,
+                "currency_behaviour": "converted_at_transaction_date",
+                "tax_basis": "none",
+                "responds_to_tax_switch": false,
+                "date_basis": "order_date",
+                "permission": "finance.view_profit",
+                "dimensions": [
+                    "company",
+                    "product",
+                    "brand",
+                    "category",
+                    "customer",
+                    "salesperson",
+                    "sales_team",
+                    "country",
+                    "city",
+                    "currency",
+                    "invoice_status",
+                    "delivery_status",
+                    "order_status"
+                ],
+                "sortable": true,
+                "higher_is_better": true,
+                "drilldown": "orders",
+                "totals_by_sum": true
+            },
+            {
+                "id": "margin_percent",
+                "label": "Gross margin",
+                "label_ar": "هامش الربح",
+                "description": "Gross profit as a percentage of the revenue of the lines it was earned on, recomputed from both totals at every level of grouping rather than averaged.",
+                "description_ar": "إجمالي الربح كنسبة من إيراد البنود التي تحقق عليها، يُعاد حسابه من المجموعين عند كل مستوى تجميع بدل أخذ المتوسط.",
+                "group": "profit",
+                "source": "sales_lines",
+                "source_description": "Lines of confirmed sales orders (state Sale or Done), excluding section and note rows, measured on the order date.",
+                "source_description_ar": "بنود طلبات البيع المؤكدة (حالة «مؤكد» أو «منتهٍ»)، باستثناء صفوف الأقسام والملاحظات، ومقاسة على تاريخ الطلب.",
+                "value_type": "percent",
+                "aggregation": "ratio",
+                "unit": null,
+                "currency_behaviour": "not_applicable",
+                "tax_basis": "none",
+                "responds_to_tax_switch": false,
+                "date_basis": "order_date",
+                "permission": "finance.view_profit",
+                "dimensions": [
+                    "company",
+                    "product",
+                    "brand",
+                    "category",
+                    "customer",
+                    "salesperson",
+                    "sales_team",
+                    "country",
+                    "city",
+                    "currency",
+                    "invoice_status",
+                    "delivery_status",
+                    "order_status"
+                ],
+                "sortable": true,
+                "higher_is_better": true,
+                "drilldown": null,
+                "totals_by_sum": false
+            },
+            {
+                "id": "average_selling_price",
+                "label": "Average selling price",
+                "label_ar": "متوسط سعر البيع",
+                "description": "Net revenue divided by ordered quantity. Meaningful only where the quantities share a unit of measure.",
+                "description_ar": "صافي الإيراد مقسوماً على الكمية المطلوبة. لا معنى له إلا عندما تشترك الكميات في وحدة قياس واحدة.",
+                "group": "sales",
+                "source": "sales_lines",
+                "source_description": "Lines of confirmed sales orders (state Sale or Done), excluding section and note rows, measured on the order date.",
+                "source_description_ar": "بنود طلبات البيع المؤكدة (حالة «مؤكد» أو «منتهٍ»)، باستثناء صفوف الأقسام والملاحظات، ومقاسة على تاريخ الطلب.",
+                "value_type": "money",
+                "aggregation": "ratio",
+                "unit": null,
+                "currency_behaviour": "converted_at_transaction_date",
+                "tax_basis": "none",
+                "responds_to_tax_switch": false,
+                "date_basis": "order_date",
+                "permission": "sales.view",
+                "dimensions": [
+                    "company",
+                    "product",
+                    "brand",
+                    "category",
+                    "customer",
+                    "salesperson",
+                    "sales_team",
+                    "country",
+                    "city",
+                    "currency",
+                    "invoice_status",
+                    "delivery_status",
+                    "order_status"
+                ],
+                "sortable": true,
+                "higher_is_better": true,
+                "drilldown": null,
+                "totals_by_sum": false
+            }
+        ],
+        "report": "sales_by_product",
+        "label": "Sales by product",
+        "label_ar": "المبيعات حسب المنتج",
+        "kind": "analysis",
+        "category": "sales",
+        "available": true,
+        "unavailable_reason": null,
+        "unavailable_reason_ar": null,
+        "missing_requirements": [],
+        "date_basis": "order_date",
+        "methodology": "Quantities are only added across products that share a unit of measure; where they do not, the figure says so instead of presenting a combined piece count.",
+        "methodology_ar": "تُجمع الكميات فقط بين المنتجات التي تشترك في وحدة القياس؛ وحين تختلف الوحدات يُصرَّح بذلك بدل عرض عدد قطع مُجمَّع بلا معنى.",
+        "formats": [
+            "csv",
+            "xlsx",
+            "pdf"
+        ],
+        "drilldown": "product",
+        "generated_at": "2026-12-14T01:52:20+00:00",
+        "total": 90,
+        "current_page": 1,
+        "per_page": 12,
+        "last_page": 8,
+        "definition": {
+            "metrics": [
+                "revenue",
+                "qty_ordered",
+                "order_count",
+                "gross_profit",
+                "margin_percent",
+                "average_selling_price"
+            ],
+            "dimensions": [
+                "product"
+            ],
+            "grain": null,
+            "tax": "excluding",
+            "sort": "revenue",
+            "direction": "desc",
+            "limit": 12,
+            "filters": [],
+            "range": "last_365_days",
+            "start": "2025-12-15",
+            "end": "2026-12-14",
+            "currency": null,
+            "companies": [],
+            "compare": "none",
+            "compare_start": null,
+            "compare_end": null,
+            "visualisation": "bar"
+        },
+        "sort": "revenue",
+        "direction": "desc",
+        "engine": {
+            "companies": [
+                1,
+                2
+            ],
+            "range": {
+                "preset": "last_365_days",
+                "start": "2025-12-15",
+                "end": "2026-12-14",
+                "days": 365,
+                "granularity": "week"
+            },
+            "currency": "KWD",
+            "currency_decimals": 3,
+            "tax": "excluding",
+            "grain": null,
+            "dimensions": [
+                "product"
+            ],
+            "sources": {
+                "sales_lines": {
+                    "en": "Lines of confirmed sales orders (state Sale or Done), excluding section and note rows, measured on the order date.",
+                    "ar": "بنود طلبات البيع المؤكدة (حالة «مؤكد» أو «منتهٍ»)، باستثناء صفوف الأقسام والملاحظات، ومقاسة على تاريخ الطلب."
+                }
+            },
+            "definitions": [
+                {
+                    "id": "revenue",
+                    "label": "Revenue",
+                    "label_ar": "الإيراد",
+                    "description": "The value of confirmed order lines, net of tax, converted to the reporting currency at each order's own date.",
+                    "description_ar": "قيمة بنود الطلبات المؤكدة بدون الضريبة، محوَّلة إلى عملة التقارير بسعر الصرف في تاريخ كل طلب.",
+                    "group": "sales",
+                    "source": "sales_lines",
+                    "source_description": "Lines of confirmed sales orders (state Sale or Done), excluding section and note rows, measured on the order date.",
+                    "source_description_ar": "بنود طلبات البيع المؤكدة (حالة «مؤكد» أو «منتهٍ»)، باستثناء صفوف الأقسام والملاحظات، ومقاسة على تاريخ الطلب.",
+                    "value_type": "money",
+                    "aggregation": "additive",
+                    "unit": null,
+                    "currency_behaviour": "converted_at_transaction_date",
+                    "tax_basis": "net",
+                    "responds_to_tax_switch": true,
+                    "date_basis": "order_date",
+                    "permission": "sales.view",
+                    "dimensions": [
+                        "company",
+                        "product",
+                        "brand",
+                        "category",
+                        "customer",
+                        "salesperson",
+                        "sales_team",
+                        "country",
+                        "city",
+                        "currency",
+                        "invoice_status",
+                        "delivery_status",
+                        "order_status"
+                    ],
+                    "sortable": true,
+                    "higher_is_better": true,
+                    "drilldown": "orders",
+                    "totals_by_sum": true
+                },
+                {
+                    "id": "qty_ordered",
+                    "label": "Ordered quantity",
+                    "label_ar": "الكمية المطلوبة",
+                    "description": "Quantity ordered on confirmed order lines, in each line's own unit of measure.",
+                    "description_ar": "الكمية المطلوبة في بنود الطلبات المؤكدة، بوحدة القياس الخاصة بكل بند.",
+                    "group": "quantity",
+                    "source": "sales_lines",
+                    "source_description": "Lines of confirmed sales orders (state Sale or Done), excluding section and note rows, measured on the order date.",
+                    "source_description_ar": "بنود طلبات البيع المؤكدة (حالة «مؤكد» أو «منتهٍ»)، باستثناء صفوف الأقسام والملاحظات، ومقاسة على تاريخ الطلب.",
+                    "value_type": "quantity",
+                    "aggregation": "additive",
+                    "unit": "uom",
+                    "currency_behaviour": "not_applicable",
+                    "tax_basis": "none",
+                    "responds_to_tax_switch": false,
+                    "date_basis": "order_date",
+                    "permission": "sales.view",
+                    "dimensions": [
+                        "company",
+                        "product",
+                        "brand",
+                        "category",
+                        "customer",
+                        "salesperson",
+                        "sales_team",
+                        "country",
+                        "city",
+                        "currency",
+                        "invoice_status",
+                        "delivery_status",
+                        "order_status"
+                    ],
+                    "sortable": true,
+                    "higher_is_better": true,
+                    "drilldown": "orders",
+                    "totals_by_sum": true
+                },
+                {
+                    "id": "order_count",
+                    "label": "Orders",
+                    "label_ar": "عدد الطلبات",
+                    "description": "The number of distinct confirmed orders. Counted distinctly rather than summed, because one order appears on as many lines as it has products.",
+                    "description_ar": "عدد الطلبات المؤكدة المتمايزة. يُحسب بالتمايز لا بالجمع، لأن الطلب الواحد يظهر في عدد من البنود بقدر ما يحوي من منتجات.",
+                    "group": "sales",
+                    "source": "sales_lines",
+                    "source_description": "Lines of confirmed sales orders (state Sale or Done), excluding section and note rows, measured on the order date.",
+                    "source_description_ar": "بنود طلبات البيع المؤكدة (حالة «مؤكد» أو «منتهٍ»)، باستثناء صفوف الأقسام والملاحظات، ومقاسة على تاريخ الطلب.",
+                    "value_type": "count",
+                    "aggregation": "non_additive",
+                    "unit": null,
+                    "currency_behaviour": "not_applicable",
+                    "tax_basis": "none",
+                    "responds_to_tax_switch": false,
+                    "date_basis": "order_date",
+                    "permission": "sales.view",
+                    "dimensions": [
+                        "company",
+                        "product",
+                        "brand",
+                        "category",
+                        "customer",
+                        "salesperson",
+                        "sales_team",
+                        "country",
+                        "city",
+                        "currency",
+                        "invoice_status",
+                        "delivery_status",
+                        "order_status"
+                    ],
+                    "sortable": true,
+                    "higher_is_better": true,
+                    "drilldown": "orders",
+                    "totals_by_sum": false
+                },
+                {
+                    "id": "gross_profit",
+                    "label": "Gross profit",
+                    "label_ar": "إجمالي الربح",
+                    "description": "Net revenue less the cost Odoo recorded on the line at the time of sale. Lines with no recorded cost are excluded and counted, never treated as costless.",
+                    "description_ar": "صافي الإيراد ناقص التكلفة التي سجَّلها أودو على البند وقت البيع. تُستبعَد البنود التي بلا تكلفة مسجَّلة وتُحصى، ولا تُعامَل أبداً كأنها بلا تكلفة.",
+                    "group": "profit",
+                    "source": "sales_lines",
+                    "source_description": "Lines of confirmed sales orders (state Sale or Done), excluding section and note rows, measured on the order date.",
+                    "source_description_ar": "بنود طلبات البيع المؤكدة (حالة «مؤكد» أو «منتهٍ»)، باستثناء صفوف الأقسام والملاحظات، ومقاسة على تاريخ الطلب.",
+                    "value_type": "money",
+                    "aggregation": "additive",
+                    "unit": null,
+                    "currency_behaviour": "converted_at_transaction_date",
+                    "tax_basis": "none",
+                    "responds_to_tax_switch": false,
+                    "date_basis": "order_date",
+                    "permission": "finance.view_profit",
+                    "dimensions": [
+                        "company",
+                        "product",
+                        "brand",
+                        "category",
+                        "customer",
+                        "salesperson",
+                        "sales_team",
+                        "country",
+                        "city",
+                        "currency",
+                        "invoice_status",
+                        "delivery_status",
+                        "order_status"
+                    ],
+                    "sortable": true,
+                    "higher_is_better": true,
+                    "drilldown": "orders",
+                    "totals_by_sum": true
+                },
+                {
+                    "id": "margin_percent",
+                    "label": "Gross margin",
+                    "label_ar": "هامش الربح",
+                    "description": "Gross profit as a percentage of the revenue of the lines it was earned on, recomputed from both totals at every level of grouping rather than averaged.",
+                    "description_ar": "إجمالي الربح كنسبة من إيراد البنود التي تحقق عليها، يُعاد حسابه من المجموعين عند كل مستوى تجميع بدل أخذ المتوسط.",
+                    "group": "profit",
+                    "source": "sales_lines",
+                    "source_description": "Lines of confirmed sales orders (state Sale or Done), excluding section and note rows, measured on the order date.",
+                    "source_description_ar": "بنود طلبات البيع المؤكدة (حالة «مؤكد» أو «منتهٍ»)، باستثناء صفوف الأقسام والملاحظات، ومقاسة على تاريخ الطلب.",
+                    "value_type": "percent",
+                    "aggregation": "ratio",
+                    "unit": null,
+                    "currency_behaviour": "not_applicable",
+                    "tax_basis": "none",
+                    "responds_to_tax_switch": false,
+                    "date_basis": "order_date",
+                    "permission": "finance.view_profit",
+                    "dimensions": [
+                        "company",
+                        "product",
+                        "brand",
+                        "category",
+                        "customer",
+                        "salesperson",
+                        "sales_team",
+                        "country",
+                        "city",
+                        "currency",
+                        "invoice_status",
+                        "delivery_status",
+                        "order_status"
+                    ],
+                    "sortable": true,
+                    "higher_is_better": true,
+                    "drilldown": null,
+                    "totals_by_sum": false
+                },
+                {
+                    "id": "average_selling_price",
+                    "label": "Average selling price",
+                    "label_ar": "متوسط سعر البيع",
+                    "description": "Net revenue divided by ordered quantity. Meaningful only where the quantities share a unit of measure.",
+                    "description_ar": "صافي الإيراد مقسوماً على الكمية المطلوبة. لا معنى له إلا عندما تشترك الكميات في وحدة قياس واحدة.",
+                    "group": "sales",
+                    "source": "sales_lines",
+                    "source_description": "Lines of confirmed sales orders (state Sale or Done), excluding section and note rows, measured on the order date.",
+                    "source_description_ar": "بنود طلبات البيع المؤكدة (حالة «مؤكد» أو «منتهٍ»)، باستثناء صفوف الأقسام والملاحظات، ومقاسة على تاريخ الطلب.",
+                    "value_type": "money",
+                    "aggregation": "ratio",
+                    "unit": null,
+                    "currency_behaviour": "converted_at_transaction_date",
+                    "tax_basis": "none",
+                    "responds_to_tax_switch": false,
+                    "date_basis": "order_date",
+                    "permission": "sales.view",
+                    "dimensions": [
+                        "company",
+                        "product",
+                        "brand",
+                        "category",
+                        "customer",
+                        "salesperson",
+                        "sales_team",
+                        "country",
+                        "city",
+                        "currency",
+                        "invoice_status",
+                        "delivery_status",
+                        "order_status"
+                    ],
+                    "sortable": true,
+                    "higher_is_better": true,
+                    "drilldown": null,
+                    "totals_by_sum": false
+                }
+            ]
+        }
+    }
+}

@@ -88,9 +88,14 @@ export function rowKey(row, index) {
 /**
  * The columns a table should show: one per metric the answer actually returned, in the
  * order the question asked for them.
+ *
+ * The labels, units and sort rules come from `meta.definitions`, which the engine sends
+ * alongside every answer. The metric identifier is a fallback for a definition the server
+ * did not describe, never the intended heading: a reader should see "Gross profit", not
+ * `gross_profit`.
  */
-export function metricColumns(result, locale) {
-    const definitions = definitionsOf(result?.meta);
+export function metricColumns(result, meta, locale) {
+    const definitions = definitionsOf(meta ?? result?.meta);
     return (result?.metrics ?? []).map((id) => {
         const definition = definitions[id];
         return {

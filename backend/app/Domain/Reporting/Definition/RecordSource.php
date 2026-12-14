@@ -418,7 +418,10 @@ final class RecordSource
                 'products.default_code as product_sku',
             ]);
 
-        $today = BusinessTime::localDate();
+        // Days-to-expiry is counted from today in business time, not from the server's UTC
+        // clock: at 02:00 in Kuwait, UTC is still the previous day and every batch would be
+        // reported with one day more of life than it has.
+        $today = BusinessTime::today();
 
         return $this->shape(
             $query,

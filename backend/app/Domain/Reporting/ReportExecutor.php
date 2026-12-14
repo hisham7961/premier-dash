@@ -145,7 +145,12 @@ final class ReportExecutor
                 'metrics' => $result->metrics,
                 'total_groups' => $result->totalGroups,
             ],
-            'meta' => $this->meta($report, $resolved['context'], $availability) + [
+            // The engine's own meta first — the metric definitions, the currency and its
+            // decimals, the sources, the tax presentation. The same renderer draws this
+            // answer on the Statistics Centre and in the Data Explorer, and it reads the
+            // figures' labels and units from here; building a report's meta without it was
+            // how a column came out headed `margin_percent`.
+            'meta' => $result->meta + $this->meta($report, $resolved['context'], $availability) + [
                 'total' => $result->totalGroups,
                 'current_page' => $page,
                 'per_page' => $perPage,

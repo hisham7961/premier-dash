@@ -62,7 +62,35 @@ const labelColumn = computed(() => ({
     align: 'start',
 }));
 
-const columns = computed(() => [labelColumn.value, ...metricColumns(props.result, locale.value)]);
+/*
+ * The currency, said once.
+ *
+ * Every money figure in an answer is converted to one reporting currency, so repeating the
+ * code on each of a hundred cells is ink that carries no information — and it costs enough
+ * width to push the last column out of view. The code moves into the column heading instead,
+ * where it is read once and still read before any figure under it. Where an answer somehow
+ * mixes currencies the per-cell code comes back, because then it is information again.
+ */
+const uniformCurrency = computed(() => {
+    const codes = new Set();
+    const collect = (metrics) => Object.values(metrics ?? {}).forEach((metric) => {
+        if (metric?.currency) codes.add(metric.currency);
+    });
+    rows.value.forEach((row) => collect(row.metrics));
+    collect(props.result?.totals);
+
+    if (codes.size > 1) return null;
+
+    return codes.values().next().value ?? currency.value ?? null;
+});
+
+const columns = computed(() =>
+    [labelColumn.value, ...metricColumns(props.result, props.meta, locale.value)].map((column) =>
+        column.kind === 'money' && uniformCurrency.value
+            ? { ...column, label: `${column.label} (${uniformCurrency.value})` }
+            : column,
+    ),
+);
 
 /*
  * DataTable takes flat rows keyed by column, so the engine's rows are adapted here rather
@@ -104,6 +132,22 @@ const plottedDefinition = computed(() =>
     (props.meta?.definitions ?? []).find((definition) => definition.id === plotted.value) ?? null,
 );
 
+/*
+ * What the chart is a chart of.
+ *
+ * A line with no caption is a shape, not a figure: the axis prints 1.8M and leaves the
+ * reader to guess whether that is dinars, orders or units. The measure is named above the
+ * plot, with its currency where it has one, so the chart can be read on its own — and
+ * screenshotted, printed or quoted on its own.
+ */
+const plottedLabel = computed(() => {
+    if (!plottedDefinition.value) return '';
+    const label = locale.value === 'ar' ? plottedDefinition.value.label_ar : plottedDefinition.value.label;
+    const money = plottedDefinition.value.value_type === 'money';
+
+    return money && uniformCurrency.value ? `${label} · ${uniformCurrency.value}` : label;
+});
+
 const notes = computed(() => estimateNotes(props.result, locale.value));
 
 /** Columns whose total was recounted over the whole set rather than added up. */
@@ -143,6 +187,8 @@ function onSort(event) {
         <StateBlock v-else-if="loading && !result" state="loading" :rows="5" />
 
         <template v-else-if="result">
+            <p v-if="view !== 'table' && plotted && plottedLabel" class="t-label plotted">{{ plottedLabel }}</p>
+
             <AnalysisChart
                 v-if="view !== 'table' && plotted"
                 :kind="view"
@@ -185,6 +231,7 @@ function onSort(event) {
                         :metric="row[column.key]"
                         :currency="row[column.key]?.currency ?? currency"
                         :decimals="decimalsFor(row[column.key], column.definition, currencyDecimals)"
+                        :show-currency="!uniformCurrency"
                     />
                     <span v-else class="figure" :class="{ 'figure--missing': !isAvailable(row[column.key]) }">
                         {{ cellText(row[column.key], column) }}
@@ -229,6 +276,11 @@ function onSort(event) {
 </template>
 
 <style scoped>
+.plotted {
+    margin: 0 0 6px;
+    padding-inline-start: 2px;
+    color: var(--text-muted);
+}
 .analysis {
     display: flex;
     flex-direction: column;

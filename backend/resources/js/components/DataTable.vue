@@ -154,7 +154,14 @@ function ariaSort(column) {
     padding: 10px 12px;
     border-bottom: 1px solid var(--border);
     background: var(--surface-sunken);
-    white-space: nowrap;
+    /*
+     * Headings wrap; figures do not. A heading held on one line is what pushes the last
+     * column of a wide report off the card — "Average selling price (KWD)" alone demands
+     * about 190px — and a column a reader cannot see reads as a column that is missing.
+     * Two lines of heading cost one row of height once; a clipped column costs every row.
+     */
+    white-space: normal;
+    text-wrap: balance;
 }
 .table td {
     padding: 11px 12px;

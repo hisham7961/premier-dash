@@ -41,6 +41,14 @@ const text = computed(() =>
 const reason = computed(() => unavailableText(props.metric, t, locale.value));
 
 /*
+ * A negative amount is coloured as well as signed. On a dense row a minus sign is one glyph
+ * wide and easy to read past — a credit note sitting among debits looks like a debit — and
+ * colour alone would fail a reader who cannot see it, so the sign stays and the colour is
+ * added to it.
+ */
+const negative = computed(() => available.value && String(amount.value ?? '').trim().startsWith('-'));
+
+/*
  * An estimate is shown, never hidden — and never without saying so. The basis the server
  * states is the title, so hovering says what the estimate was built from.
  */
@@ -62,7 +70,7 @@ const basis = computed(() => {
 </script>
 
 <template>
-    <span v-if="available" class="money num">
+    <span v-if="available" class="money num" :class="{ 'money--negative': negative }">
         <span class="money__value">{{ text }}</span>
         <span v-if="showCurrency && code" class="money__code">{{ code }}</span>
         <abbr v-if="estimated" class="money__estimate" :title="basis">{{ t('metric.estimate') }}</abbr>
@@ -78,6 +86,9 @@ const basis = computed(() => {
     align-items: baseline;
     gap: 5px;
     white-space: nowrap;
+}
+.money--negative {
+    color: var(--danger);
 }
 .money__code {
     font-size: 0.72em;

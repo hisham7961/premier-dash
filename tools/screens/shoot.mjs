@@ -58,6 +58,21 @@ const panelFixture = (url) => {
 };
 
 /*
+ * A report is answered from `report-<id>.json` when one was captured, and from the sales
+ * ranking otherwise. The pictures are for the shapes a report can take — a series, a
+ * ranking, a register, a list of figures with their reasons — not for twenty variations of
+ * the same table.
+ */
+const reportFixture = (url) => {
+  const id = (url.split('/reports/')[1] ?? '').split('?')[0];
+  try {
+    return fixture(`report-${id.replace(/_/g, '-')}.json`);
+  } catch {
+    return fixture('report-sales-by-product.json');
+  }
+};
+
+/*
  * The app reads its language from the signed-in user's preferences, not from the browser's
  * Accept-Language, so `locale` on the context is not enough to photograph the English
  * screens: without this every "en" shot came back in Arabic.
@@ -104,6 +119,11 @@ const routes = {
   '**/api/v1/deliveries?*': () => fixture('deliveries.json'),
   '**/api/v1/deliveries': () => fixture('deliveries.json'),
   '**/api/v1/deliveries/*': () => fixture('delivery.json'),
+  '**/api/v1/reports': () => fixture('reports.json'),
+  '**/api/v1/reports?*': () => fixture('reports.json'),
+  // After the two above, deliberately: Playwright gives the last matching route the
+  // request, so the narrower path has to be registered later to win.
+  '**/api/v1/reports/*': (url) => reportFixture(url),
   '**/api/v1/targets*': () => fixture('targets.json'),
   '**/api/v1/exports': () => fixture('exports.json'),
   '**/api/v1/exports?*': () => fixture('exports.json'),
@@ -155,9 +175,19 @@ for (const [name, path, opts = {}] of targets) {
 
   const lang = opts.lang ?? opts.locale ?? 'ar';
 
+  /*
+   * `fixtures` swaps one captured answer for another by name, so a screen can be photographed
+   * in a state the demo dataset does not happen to be in — a report whose source is empty,
+   * for instance. The replacement is still a captured answer, never a hand-written one.
+   */
+  const swapped = Object.fromEntries(
+    Object.entries(opts.fixtures ?? {}).map(([pattern, file]) => [pattern, () => fixture(file)]),
+  );
+
   for (const [pattern, body] of Object.entries({
     ...routes,
     '**/api/v1/auth/me': () => meAs(lang),
+    ...swapped,
     ...(opts.routes ?? {}),
   })) {
     await page.route(pattern, (route) => {
@@ -231,6 +261,17 @@ for (const [name, path, opts = {}] of targets) {
     await locator.click();
     await page.waitForTimeout(target.settle ?? 600);
   }
+  /*
+   * `measure` reads the rendered DOM rather than the picture. A screenshot cannot tell you
+   * that a table is wider than its container — the clipped column simply is not in the
+   * frame — so a layout claim is checked here with the numbers the browser itself holds.
+   * Each entry is a name and an expression evaluated in the page.
+   */
+  for (const [label, expression] of Object.entries(opts.measure ?? {})) {
+    const value = await page.evaluate(`(() => (${expression}))()`);
+    console.log(`${name} · ${label}:`, JSON.stringify(value));
+  }
+
   await page.screenshot({ path: join(OUT, `${name}.png`), fullPage: true });
   console.log(name, '->', join(OUT, `${name}.png`));
   await context.close();

@@ -53,6 +53,13 @@ const routes = [
     { path: '/products/:id', name: 'product', component: () => import('./pages/ProductDetailPage.vue'), meta: { permission: 'products.view' } },
     { path: '/stock', name: 'stock', component: () => import('./pages/StockPage.vue'), meta: { permission: 'inventory.view' } },
 
+    {
+        path: '/reports',
+        name: 'reports',
+        component: () => import('./pages/ReportsPage.vue'),
+        meta: { permission: 'reports.view' },
+    },
+
     { path: '/targets', name: 'targets', component: () => import('./pages/TargetsPage.vue'), meta: { permission: 'targets.view' } },
     { path: '/exports', name: 'exports', component: () => import('./pages/ExportsPage.vue'), meta: { permission: 'reports.export' } },
     { path: '/notifications', name: 'notifications', component: () => import('./pages/NotificationsPage.vue') },

@@ -35,6 +35,10 @@ const PATHS = {
     products: ['M20.4 13.2L13 20.6a1.9 1.9 0 0 1-2.7 0l-7-7V3.6h10l7.1 7.1a1.9 1.9 0 0 1 0 2.5z', 'M7.6 7.6h.01'],
     stock: ['M3.5 4h17v6h-17z', 'M3.5 14h17v6h-17z', 'M8.5 4v6', 'M15.5 14v6'],
     targets: ['M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z', 'M12 16.8a4.8 4.8 0 1 0 0-9.6 4.8 4.8 0 0 0 0 9.6z', 'M12 13.4a1.4 1.4 0 1 0 0-2.8 1.4 1.4 0 0 0 0 2.8z'],
+    // Reports: a bound sheaf with a ruled table in it. Deliberately not the single folded
+    // document that marks Invoices, nor the arrow-out that marks Exports — a report is a
+    // shelf of tables, and one of them is the thing you came for.
+    reports: ['M5 3.5h14v17H5z', 'M8.5 3.5v17', 'M11.5 8h4.5', 'M11.5 12h4.5', 'M11.5 16h3'],
     exports: ['M12 3.5v11.5', 'M8 11.5l4 4 4-4', 'M4.5 20h15'],
     notifications: ['M6.2 9.5a5.8 5.8 0 1 1 11.6 0c0 4.6 1.9 5.6 1.9 5.6H4.3s1.9-1 1.9-5.6z', 'M10 19a2 2 0 0 0 4 0'],
     definitions: ['M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z', 'M9.6 9.3a2.5 2.5 0 1 1 3 2.5c-.7.2-1 .8-1 1.5v.5', 'M11.9 17h.01'],
