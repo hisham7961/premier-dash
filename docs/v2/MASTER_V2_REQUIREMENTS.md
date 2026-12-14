@@ -1,0 +1,119 @@
+# V2 requirements — what is built, what is not, and how each claim is checked
+
+Premier Dashboard · branch `claude/affectionate-cray-1vk336` · 2026-12-14
+
+This is the compliance matrix for the V2 brief. One row per requirement cluster, with the
+state of that cluster and where the evidence is. It exists so that a claim in any other
+document can be checked against one place, and so that "done" never means "the endpoint
+exists".
+
+## The six words
+
+The V2 brief asks for a clear distinction between these, and nothing in this file uses
+"done", "complete" or a score.
+
+| | Means |
+|---|---|
+| **Verified** | Built, covered by a test that fails on the old code, and *looked at* — rendered interfaces inspected, or figures re-derived by hand |
+| **Tested** | Built and covered by an executed test, but not visually or manually re-derived |
+| **Implemented** | Built, and the code is exercised, but without a test written for this requirement specifically |
+| **Partial** | Some of the cluster is built; the row says which part is not |
+| **Blocked** | Cannot be done from this repository; the row names what unblocks it |
+| **Not started** | Belongs to a phase that has not begun |
+
+A figure, a chart or a build is never **Verified** on the strength of a passing unit test
+alone.
+
+---
+
+## 1. The original Master Prompt (§4) — the first priority
+
+The V2 brief required the original prompt's completion to be independently re-checked before
+new work, and named seven items as incomplete.
+
+| § | Requirement | State | Evidence |
+|---|---|---|---|
+| 4 | Payments list and payment details | **Partial** | The data is there and is read: `App\Models\Payment`, synced with amount, currency, the rate to company currency, the internal-transfer and reconciled flags, and consumed by `FactSource`, `CustomerDirectory`, `SupplierDirectory` and `LargePaymentDetector`. There is **no list endpoint, no detail endpoint and no screen**. Next in line |
+| 4 | Warehouse filtering and warehouse-level stock | **Partial** | `GET /inventory` takes `warehouse_id` and returns the warehouse on every row; `warehouse` is a dimension of the inventory fact source in `DimensionRegistry` and is correctly marked unavailable for sales, because the mirror does not carry `sale.order.warehouse_id`. The **web stock table shows the warehouse as a column but offers no picker, and the phone has nothing**. Next in line |
+| 4 | Delivery and shipment information | **Partial** | `App\Models\Shipment` is synced by `PickingMapper` — picking type, state, scheduled date, completion date, origin, and the sale or purchase order it belongs to — and **nothing reads it**. A synced table with no reader. Next in line |
+| 4 | Mobile Firebase messaging | **Blocked** | `REL-02` → `OWN-07`. Server side built and tested; the device cannot obtain a token |
+| 4 | Live Odoo validation | **Blocked** | `OWN-01`–`OWN-04`. Every figure in this repository is computed from fixtures |
+| 4 | Actual iOS build verification | **Blocked** | `OWN-08`. Nothing here has ever compiled for iOS, and a source review is not a build |
+| 4 | Release preparation | Partial | Icon and privacy policy built (`REL-01`); store screenshots and signing keys need a device and a secret |
+| 4 | Re-check the sixteen open P2/P3 findings | Verified | `docs/audit/REMEDIATION_TRACKER.md` — eleven fixed, three accepted with a reopening condition, one blocked, one open |
+
+---
+
+## 2. Architecture and the Business Intelligence Engine (§8–§10)
+
+| § | Requirement | State | Evidence |
+|---|---|---|---|
+| 8 | One engine, not per-screen calculations | Verified | `docs/v2/BI_ENGINE.md`; `tests/Architecture/` fails if a controller computes money |
+| 8 | Metric Registry with the full declaration per metric | Verified | `docs/v2/METRIC_REGISTRY.md` is generated from the registry, so it cannot drift |
+| 8 | Additive / semi-additive / non-additive / ratio distinction | Verified | `Aggregation`, declared per metric in `MetricRegistry`; `tests/Feature/Intelligence/QueryEngineTest.php` asserts a ratio is recomputed from totals and that an inventory snapshot is not summed across dates |
+| 8 | Dimension, filter and query registries; server-side validated definitions | Verified | `GET /analytics/dimensions`; an unknown metric, dimension or filter is a 422, never a passthrough. No SQL reaches the client |
+| 9 | Metric switching across the mandatory list | Partial | The registry carries the metrics; the switchers are on the dashboard, Statistics Centre and Explorer. Reports Centre (Phase 12) has none yet |
+| 9 | Sorting across the whole filtered set, not the page | Tested | `meta.sort`, `meta.sortable`, `sort_fallback`; `QueryEngineTest::sorting_ascending_returns_the_other_end_of_the_same_ranking` and `a_ranking_sorted_by_revenue_follows_the_tax_switch` |
+| 9 | Units of measure read from Odoo, converted only when compatible | Tested, with a stated limit | `MetricRegistry::unitState()`. The mirror carries each line's unit **name** but not Odoo's unit categories or their ratios, so nothing is converted at all. A bucket spanning more than one unit is returned as `estimated`, naming the units it mixed and saying it is not a piece count. Carrying `uom.uom` would let compatible units convert; that is a sync change nobody has needed yet |
+| 10 | Global Filter Engine V2 — the full time and dimension list | Partial | Time presets, companies, and the dimensions the mirror actually holds. Unavailable dimensions are marked unavailable with a reason rather than offered — see `DimensionRegistry`'s note on warehouse — and `GET /analytics/coverage` says how far back each reaches |
+| 10 | One definition of a calendar range everywhere | Verified | `ARC-05`, fixed `b8df342`; `BusinessDayBoundaryTest` holds the list and figure paths equal |
+| 10 | Shareable links with server-side authorisation | Not started | Phase 12 |
+
+---
+
+## 3. Tax, Statistics, Comparison, Explorer (§11–§15)
+
+| § | Requirement | State | Evidence |
+|---|---|---|---|
+| 11 | Tax Intelligence — recorded tax as the source of truth, no fixed rate | Partial | The engine reads recorded tax and never applies a current rate to history; the fourteen named reports and the company-level tax settings are Phase 13 |
+| 11 | Tax presentation switch (`excluding`/`including`/`tax_only`/`breakdown`) | Tested | `App\Domain\Intelligence\TaxPresentation`; the switch is refused on statutory metrics |
+| 12 | Statistics Centre | Verified | `GET /statistics`, `/statistics/panels/{panel}`; web and phone; photographed in both languages and themes |
+| 12 | Historical inventory reconstructed, not today's balance | Tested | The snapshot metric refuses an as-of date it has no movement data for, rather than answering with today |
+| 13 | Comparison Engine | Tested | `App\Domain\Intelligence\ComparisonEngine`: row alignment with `present_in`, comparable elapsed windows, `meta.comparable_length`, a withheld percentage from a negative baseline |
+| 14 | Data Explorer with saved analyses | Verified | `GET /statistics/explore`, `saved-analyses` routes; definitions stored as versioned structured configuration, never SQL |
+| 15 | Forecasting and anomaly detection | Not started | Phase 13 |
+
+---
+
+## 4. Reports, AI, parity, delivery (§16–§43)
+
+| § | Requirement | State |
+|---|---|---|
+| 16–18 | Sales, Product and Customer Intelligence | Not started — Phase 13 |
+| 19–22 | Reports Centre, custom builder, scheduled reports, Export Engine V2 | Not started — Phase 12 |
+| 23–40 | Premier AI Core | Not started — Phases 14 and 15 |
+| 41 | Web / iOS / Android parity | Partial — `docs/v2/PARITY_MATRIX.md`; administrative secrets stay web-only, which is the brief's own exception |
+| 42–43 | Navigation restructure and redesign | Partial — the existing screens meet `docs/DESIGN_SYSTEM.md`; the restructure is Phase 16 |
+
+---
+
+## 5. The standing constraints
+
+These are not phases. They are the rules every phase is checked against, and each has a test
+that fails if it is broken.
+
+| Rule | How it is enforced |
+|---|---|
+| Odoo is read-only | `ReadOnlyGuaranteeTest` — 58 tests; only the approved read methods exist, and no generic RPC proxy is reachable from any client |
+| No Odoo credential leaves the backend | The same suite walks the response shapes and the built bundle |
+| No exception text escapes unredacted | `no_exception_message_is_kept_without_passing_through_the_redactor` walks `app/` |
+| Company isolation fails closed | `CompanyScope`; `AuthorizationTest`, `HardeningTest` |
+| No float arithmetic on money | `tests/Architecture/LayeringTest.php::money_never_passes_through_a_float` walks the domain |
+| Unavailable is never zero | The `Metric` envelope has `unavailable` as a state with a reason, and the clients render it as a reason |
+| Nothing is marked complete on an endpoint alone | This file, and `docs/v2/PARITY_MATRIX.md`. Every file and test named here was opened before it was named: the first draft of this table cited four that do not exist |
+
+---
+
+## 6. What this file does not claim
+
+- No figure here has been reconciled against Odoo's own reports. Every number this product
+  computes is computed from fixtures, and will stay that way until `OWN-03` and `OWN-04`.
+- No build exists for iOS or Android. "Verified" in the mobile rows means rendered in the
+  widget harness and inspected, which checks layout, direction, theme and text, and does not
+  check that the application runs on a phone.
+- No performance figure in any V2 document is measured against real volumes. The benchmark in
+  `docs/audit/DATABASE_PERFORMANCE_AUDIT.md` §2 names its dataset, its environment and its
+  cache state, and those are demo conditions.
+- No human reviewer, external auditor or third-party specialist has taken part. The agent
+  definitions under `.claude/agents/` are review roles worked through one at a time, not
+  people.
