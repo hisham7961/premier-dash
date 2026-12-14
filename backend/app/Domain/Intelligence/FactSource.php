@@ -39,6 +39,22 @@ final class FactSource
     public const PAYMENTS = 'payments';
 
     /**
+     * The tax lines Odoo posted, one per tax per document.
+     *
+     * Unlike every other source here, this one carries both sides of the trade: output tax on
+     * customer documents and input tax on supplier ones. A tax return needs both, and keeping
+     * them in separate sources would mean a figure could never be netted without summing
+     * across two queries. The `tax_direction` dimension tells them apart, and each metric
+     * says which side it counts.
+     *
+     * Its money is read in the company's own currency, not the document's. A return is filed
+     * in the company's currency by definition, and Odoo records the taxable base in that
+     * currency alone — deriving a document-currency base would mean recomputing an exchange
+     * rate Odoo already applied.
+     */
+    public const TAX_LINES = 'tax_lines';
+
+    /**
      * Stock as the last sync left it. This source deliberately ignores the date range: a balance
      * has no period, and filtering a snapshot by "last month" would silently answer a different
      * question from the one asked.
@@ -48,7 +64,7 @@ final class FactSource
     /** @return list<string> */
     public static function all(): array
     {
-        return [self::SALES_LINES, self::SALES_ORDERS, self::INVOICE_LINES, self::INVOICES, self::PAYMENTS, self::INVENTORY];
+        return [self::SALES_LINES, self::SALES_ORDERS, self::INVOICE_LINES, self::INVOICES, self::PAYMENTS, self::TAX_LINES, self::INVENTORY];
     }
 
     public static function valid(string $source): bool
@@ -70,6 +86,8 @@ final class FactSource
     {
         return match ($source) {
             self::SALES_LINES, self::SALES_ORDERS, self::INVOICE_LINES, self::INVOICES, self::PAYMENTS, self::INVENTORY => 'f.currency_code',
+            // The company's currency, not the document's: see the constant's own note.
+            self::TAX_LINES => 'f.company_currency_code',
             default => throw new \InvalidArgumentException("Unknown fact source '{$source}'."),
         };
     }
@@ -89,6 +107,7 @@ final class FactSource
             self::INVOICE_LINES => 'f.invoice_date',
             self::INVOICES => 'f.invoice_date',
             self::PAYMENTS => 'f.date',
+            self::TAX_LINES => 'f.invoice_date',
             self::INVENTORY => 'f.inventory_date',
             default => throw new \InvalidArgumentException("Unknown fact source '{$source}'."),
         };
@@ -128,7 +147,7 @@ final class FactSource
     {
         return match ($source) {
             self::SALES_LINES, self::SALES_ORDERS => 'order_date',
-            self::INVOICE_LINES, self::INVOICES => 'invoice_date',
+            self::INVOICE_LINES, self::INVOICES, self::TAX_LINES => 'invoice_date',
             self::PAYMENTS => 'payment_date',
             self::INVENTORY => 'as_of_last_sync',
             default => throw new \InvalidArgumentException("Unknown fact source '{$source}'."),
@@ -152,6 +171,7 @@ final class FactSource
             self::INVOICE_LINES => 'invoice_items as f inner join invoices as h on h.id = f.invoice_id',
             self::INVOICES => 'invoices as f',
             self::PAYMENTS => 'payments as f',
+            self::TAX_LINES => 'invoice_taxes as f inner join invoices as h on h.id = f.invoice_id',
             self::INVENTORY => 'inventory_balances as f',
             default => throw new \InvalidArgumentException("Unknown fact source '{$source}'."),
         };
@@ -222,6 +242,16 @@ final class FactSource
                 ->where('f.date', '>=', $range->startDate())
                 ->where('f.date', '<=', $range->endDate()),
 
+            // Both sides of the trade, and posted documents only: a draft bill has charged
+            // nobody anything, and a return filed from drafts would be a forecast.
+            self::TAX_LINES => $query
+                ->whereNull('f.removed_at')
+                ->whereNull('h.removed_at')
+                ->where('f.move_state', 'posted')
+                ->whereNotNull('f.invoice_date')
+                ->where('f.invoice_date', '>=', $range->startDate())
+                ->where('f.invoice_date', '<=', $range->endDate()),
+
             self::INVENTORY => $query
                 ->whereNull('f.removed_at')
                 ->where('f.location_usage', 'internal'),
@@ -246,6 +276,10 @@ final class FactSource
             self::SALES_ORDERS => [
                 'en' => 'Confirmed sales orders (state Sale or Done), measured on the order date.',
                 'ar' => 'طلبات البيع المؤكدة (حالة «مؤكد» أو «منتهٍ»)، مقاسة على تاريخ الطلب.',
+            ],
+            self::TAX_LINES => [
+                'en' => 'The tax lines Odoo posted on posted customer and supplier documents — one per tax per document, carrying the tax\'s own base and amount in the company\'s currency — measured on the document date.',
+                'ar' => 'السطور الضريبية التي رحَّلها أودو على مستندات العملاء والموردين المرحَّلة — سطر لكل ضريبة في كل مستند، يحمل وعاء الضريبة ومبلغها بعملة الشركة — ومقاسة على تاريخ المستند.',
             ],
             self::INVOICE_LINES => [
                 'en' => 'Lines of posted customer invoices and credit notes, measured on the invoice date.',

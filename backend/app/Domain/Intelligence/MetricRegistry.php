@@ -880,6 +880,93 @@ final class MetricRegistry
                 expression: 'SUM(f.value)',
                 drilldown: 'stock',
             ),
+
+            /*
+             * Tax, read from the lines Odoo posted.
+             *
+             * Every figure here is a sum of amounts Odoo wrote when it posted a document. No
+             * rate is applied to anything, now or historically: the brief forbids it, and it
+             * would be wrong anyway, because a rate changes, a fiscal position overrides it,
+             * and a document rounds per line or per document by company setting.
+             *
+             * The money is in the company's own currency, which is the currency a return is
+             * filed in. `sign` carries the credit-note direction, so a refund subtracts the
+             * tax it reversed exactly once.
+             */
+            new MetricDefinition(
+                id: 'tax_collected',
+                label: 'Tax collected',
+                labelAr: 'الضريبة المحصَّلة',
+                description: 'Tax charged on posted customer documents, net of credit notes. Read from the tax lines Odoo posted; never derived by applying a rate.',
+                descriptionAr: 'الضريبة المحتسبة على مستندات العملاء المرحَّلة، صافية من إشعارات الدائن. تُقرأ من السطور الضريبية التي رحَّلها أودو ولا تُشتق بتطبيق نسبة.',
+                source: FactSource::TAX_LINES,
+                valueType: ValueType::MONEY,
+                aggregation: Aggregation::ADDITIVE,
+                permission: Permissions::FINANCE_VIEW,
+                group: 'tax',
+                expression: "SUM(CASE WHEN f.move_type IN ('out_invoice','out_refund','out_receipt') THEN f.tax_amount_company * f.sign ELSE 0 END)",
+                taxBasis: 'tax',
+                drilldown: 'invoices',
+            ),
+            new MetricDefinition(
+                id: 'tax_paid',
+                label: 'Tax paid on purchases',
+                labelAr: 'الضريبة المدفوعة على المشتريات',
+                description: 'Tax charged to the business on posted supplier documents, net of supplier credit notes. Whether it is recoverable is a reporting category the owner assigns, not something Odoo records.',
+                descriptionAr: 'الضريبة المحتسبة على المنشأة في مستندات الموردين المرحَّلة، صافية من إشعارات الدائن. وكونها قابلة للاسترداد فئة تقريرية يحدّدها المالك ولا يسجّلها أودو.',
+                source: FactSource::TAX_LINES,
+                valueType: ValueType::MONEY,
+                aggregation: Aggregation::ADDITIVE,
+                permission: Permissions::FINANCE_VIEW,
+                group: 'tax',
+                expression: "SUM(CASE WHEN f.move_type IN ('in_invoice','in_refund','in_receipt') THEN f.tax_amount_company * f.sign ELSE 0 END)",
+                taxBasis: 'tax',
+                drilldown: 'invoices',
+            ),
+            new MetricDefinition(
+                id: 'tax_net',
+                label: 'Net tax position',
+                labelAr: 'صافي المركز الضريبي',
+                description: 'Tax collected less tax paid on purchases, over the period. It is an arithmetic position from the posted lines, not a filed return, and it does not know which input tax a jurisdiction allows to be recovered.',
+                descriptionAr: 'الضريبة المحصَّلة ناقص الضريبة المدفوعة على المشتريات خلال الفترة. وهو مركز حسابي من السطور المرحَّلة، لا إقرار ضريبي، ولا يعرف أي ضريبة مدخلات تسمح الجهة باستردادها.',
+                source: FactSource::TAX_LINES,
+                valueType: ValueType::MONEY,
+                aggregation: Aggregation::ADDITIVE,
+                permission: Permissions::FINANCE_VIEW,
+                group: 'tax',
+                expression: "SUM(CASE WHEN f.move_type IN ('out_invoice','out_refund','out_receipt') THEN f.tax_amount_company * f.sign ELSE -f.tax_amount_company * f.sign END)",
+                taxBasis: 'tax',
+                drilldown: 'invoices',
+            ),
+            new MetricDefinition(
+                id: 'taxable_base',
+                label: 'Taxable base',
+                labelAr: 'الوعاء الخاضع للضريبة',
+                description: 'The amount each tax was charged on, as Odoo recorded it on the tax line. It is not the document total: a document can carry several taxes on different bases, and one base can be taxed twice.',
+                descriptionAr: 'المبلغ الذي احتُسبت عليه كل ضريبة كما سجّله أودو في السطر الضريبي. وهو ليس إجمالي المستند: قد يحمل المستند ضرائب عدّة على أوعية مختلفة، وقد يُحتسب الوعاء الواحد مرتين.',
+                source: FactSource::TAX_LINES,
+                valueType: ValueType::MONEY,
+                aggregation: Aggregation::ADDITIVE,
+                permission: Permissions::FINANCE_VIEW,
+                group: 'tax',
+                expression: 'SUM(f.base_amount_company * f.sign)',
+                taxBasis: 'net',
+                drilldown: 'invoices',
+            ),
+            new MetricDefinition(
+                id: 'tax_line_count',
+                label: 'Tax lines',
+                labelAr: 'عدد السطور الضريبية',
+                description: 'How many tax lines Odoo posted. A document with two taxes posts two, so this counts postings rather than documents.',
+                descriptionAr: 'عدد السطور الضريبية التي رحَّلها أودو. المستند الذي يحمل ضريبتين يُرحَّل له سطران، فالعدّ هنا للسطور لا للمستندات.',
+                source: FactSource::TAX_LINES,
+                valueType: ValueType::COUNT,
+                aggregation: Aggregation::ADDITIVE,
+                permission: Permissions::FINANCE_VIEW,
+                group: 'tax',
+                expression: 'COUNT(*)',
+                drilldown: 'invoices',
+            ),
         ];
 
         $keyed = [];

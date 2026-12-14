@@ -35,7 +35,7 @@ Can be cut by: `company`, `customer`, `salesperson`, `sales_team`, `country`, `c
 
 > بنود فواتير العملاء وإشعارات الدائن المرحَّلة، مقاسة على تاريخ الفاتورة.
 
-Can be cut by: `company`, `product`, `brand`, `customer`, `currency`, `payment_status`, `document_type`
+Can be cut by: `company`, `product`, `brand`, `customer`, `currency`, `payment_status`, `document_type`, `fiscal_position`
 
 **`invoices`** — Posted customer invoices and credit notes, measured on the invoice date.
 
@@ -48,6 +48,12 @@ Can be cut by: `company`, `customer`, `country`, `currency`, `payment_status`, `
 > مدفوعات العملاء الواردة المسوّاة، باستثناء التحويلات الداخلية، مقاسة على تاريخ الدفع.
 
 Can be cut by: `company`, `customer`, `currency`
+
+**`tax_lines`** — The tax lines Odoo posted on posted customer and supplier documents — one per tax per document, carrying the tax's own base and amount in the company's currency — measured on the document date.
+
+> السطور الضريبية التي رحَّلها أودو على مستندات العملاء والموردين المرحَّلة — سطر لكل ضريبة في كل مستند، يحمل وعاء الضريبة ومبلغها بعملة الشركة — ومقاسة على تاريخ المستند.
+
+Can be cut by: `company`, `tax`, `tax_group`, `tax_category`, `tax_classification`, `tax_direction`, `fiscal_position`
 
 **`inventory`** — Stock held in internal locations, as the last synchronisation recorded it. Not filtered by the reporting period, because a balance has no period.
 
@@ -245,16 +251,31 @@ Recomputed as `discount_amount` ÷ `gross_sales` × 100.
 | --- | --- | --- | --- | --- | --- |
 | `sales_tax` — Recorded sales tax | ضريبة المبيعات المسجَّلة | money | `additive` | order_date | `sales.view` |
 | `invoice_tax` — Recorded invoice tax | ضريبة الفواتير المسجَّلة | money | `additive` | invoice_date | `finance.view` |
+| `tax_collected` — Tax collected | الضريبة المحصَّلة | money | `additive` | invoice_date | `finance.view` |
+| `tax_paid` — Tax paid on purchases | الضريبة المدفوعة على المشتريات | money | `additive` | invoice_date | `finance.view` |
+| `tax_net` — Net tax position | صافي المركز الضريبي | money | `additive` | invoice_date | `finance.view` |
+| `taxable_base` — Taxable base | الوعاء الخاضع للضريبة | money | `additive` | invoice_date | `finance.view` |
+| `tax_line_count` — Tax lines | عدد السطور الضريبية | count | `additive` | invoice_date | `finance.view` |
 
 **`sales_tax`** · The tax amount Odoo recorded on confirmed order lines. Read from the transaction; never derived by applying a rate.
 
 **`invoice_tax`** · Tax recorded on posted customer documents, taken as the difference between the signed gross and signed net so credit-note tax is subtracted rather than added.
 
+**`tax_collected`** · Tax charged on posted customer documents, net of credit notes. Read from the tax lines Odoo posted; never derived by applying a rate.
+
+**`tax_paid`** · Tax charged to the business on posted supplier documents, net of supplier credit notes. Whether it is recoverable is a reporting category the owner assigns, not something Odoo records.
+
+**`tax_net`** · Tax collected less tax paid on purchases, over the period. It is an arithmetic position from the posted lines, not a filed return, and it does not know which input tax a jurisdiction allows to be recovered.
+
+**`taxable_base`** · The amount each tax was charged on, as Odoo recorded it on the tax line. It is not the document total: a document can carry several taxes on different bases, and one base can be taxed twice.
+
+**`tax_line_count`** · How many tax lines Odoo posted. A document with two taxes posts two, so this counts postings rather than documents.
+
 ## Dimensions
 
 | Dimension | Arabic | Group | Available | Record sets |
 | --- | --- | --- | --- | --- |
-| `company` — Company | الشركة | business | yes | `sales_lines`, `sales_orders`, `invoice_lines`, `invoices`, `payments`, `inventory` |
+| `company` — Company | الشركة | business | yes | `sales_lines`, `sales_orders`, `invoice_lines`, `invoices`, `payments`, `tax_lines`, `inventory` |
 | `product` — Product | المنتج | catalogue | yes | `sales_lines`, `invoice_lines`, `inventory` |
 | `brand` — Brand | العلامة التجارية | catalogue | yes | `sales_lines`, `invoice_lines`, `inventory` |
 | `category` — Product category | فئة المنتج | catalogue | yes | `sales_lines`, `inventory` |
@@ -271,6 +292,12 @@ Recomputed as `discount_amount` ÷ `gross_sales` × 100.
 | `document_type` — Document type | نوع المستند | status | yes | `invoices`, `invoice_lines` |
 | `warehouse` — Warehouse | المستودع | operations | yes | `inventory` |
 | `stock_location` — Stock location | موقع التخزين | operations | yes | `inventory` |
+| `tax` — Tax | الضريبة | tax | yes | `tax_lines` |
+| `tax_group` — Tax group | مجموعة الضريبة | tax | yes | `tax_lines` |
+| `tax_category` — Reporting category | الفئة التقريرية | tax | yes | `tax_lines` |
+| `tax_classification` — What Odoo recorded | ما سجَّله أودو | tax | yes | `tax_lines` |
+| `tax_direction` — Collected or paid | محصَّلة أم مدفوعة | tax | yes | `tax_lines` |
+| `fiscal_position` — Fiscal position | الوضع الضريبي | tax | yes | `tax_lines`, `invoice_lines` |
 | `sales_channel` — Sales channel | قناة البيع | business | no | — |
 
 ### Offered but not yet supported
@@ -283,4 +310,4 @@ filter that silently returns nothing.
 
 ---
 
-43 metrics across 8 groups, 18 dimensions, 6 record sets, 4 aggregation classes.
+48 metrics across 8 groups, 24 dimensions, 7 record sets, 4 aggregation classes.

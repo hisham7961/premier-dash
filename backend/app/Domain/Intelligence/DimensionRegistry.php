@@ -70,6 +70,7 @@ final class DimensionRegistry
                     FactSource::INVOICE_LINES => ['key' => 'f.company_id', 'label' => 'dim_company.name', 'joins' => [['alias' => 'dim_company', 'sql' => 'left join companies as dim_company on dim_company.id = f.company_id']]],
                     FactSource::INVOICES => ['key' => 'f.company_id', 'label' => 'dim_company.name', 'joins' => [['alias' => 'dim_company', 'sql' => 'left join companies as dim_company on dim_company.id = f.company_id']]],
                     FactSource::PAYMENTS => ['key' => 'f.company_id', 'label' => 'dim_company.name', 'joins' => [['alias' => 'dim_company', 'sql' => 'left join companies as dim_company on dim_company.id = f.company_id']]],
+                    FactSource::TAX_LINES => ['key' => 'f.company_id', 'label' => 'dim_company.name', 'joins' => [['alias' => 'dim_company', 'sql' => 'left join companies as dim_company on dim_company.id = f.company_id']]],
                     FactSource::INVENTORY => ['key' => 'f.company_id', 'label' => 'dim_company.name', 'joins' => [['alias' => 'dim_company', 'sql' => 'left join companies as dim_company on dim_company.id = f.company_id']]],
                 ],
             ),
@@ -212,6 +213,79 @@ final class DimensionRegistry
                 id: 'stock_location', label: 'Stock location', labelAr: 'موقع التخزين', group: 'operations',
                 expressions: [
                     FactSource::INVENTORY => ['key' => 'f.inventory_location_id', 'label' => 'coalesce(dim_loc.complete_name, dim_loc.name)', 'joins' => [['alias' => 'dim_loc', 'sql' => 'left join inventory_locations as dim_loc on dim_loc.id = f.inventory_location_id']]],
+                ],
+            ),
+            /*
+             * Tax dimensions. Each one answers a different question about the same posted
+             * line, and the three are not interchangeable: a rate says what was charged, a
+             * group says which line of a return it is filed on, and a category says what the
+             * owner has declared it to be.
+             */
+            new DimensionDefinition(
+                id: 'tax', label: 'Tax', labelAr: 'الضريبة', group: 'tax',
+                expressions: [
+                    FactSource::TAX_LINES => [
+                        'key' => 'f.tax_id',
+                        'label' => "coalesce(dim_tax.name, f.name, 'Unidentified tax')",
+                        'joins' => [['alias' => 'dim_tax', 'sql' => 'left join taxes as dim_tax on dim_tax.id = f.tax_id']],
+                    ],
+                ],
+            ),
+            new DimensionDefinition(
+                id: 'tax_group', label: 'Tax group', labelAr: 'مجموعة الضريبة', group: 'tax',
+                expressions: [
+                    FactSource::TAX_LINES => [
+                        'key' => 'f.tax_group_id',
+                        'label' => "coalesce(dim_tax_group.name, 'No group')",
+                        'joins' => [['alias' => 'dim_tax_group', 'sql' => 'left join tax_groups as dim_tax_group on dim_tax_group.id = f.tax_group_id']],
+                    ],
+                ],
+            ),
+            new DimensionDefinition(
+                id: 'tax_category', label: 'Reporting category', labelAr: 'الفئة التقريرية', group: 'tax',
+                expressions: [
+                    FactSource::TAX_LINES => [
+                        // A tax the owner has not categorised groups under `unknown` rather
+                        // than being folded into whichever category would look tidiest.
+                        'key' => "coalesce(dim_tax_cat.category, 'unknown')",
+                        'label' => "coalesce(dim_tax_cat.category, 'unknown')",
+                        'joins' => [['alias' => 'dim_tax_cat', 'sql' => 'left join tax_category_assignments as dim_tax_cat on dim_tax_cat.tax_id = f.tax_id']],
+                    ],
+                ],
+            ),
+            new DimensionDefinition(
+                id: 'tax_classification', label: 'What Odoo recorded', labelAr: 'ما سجَّله أودو', group: 'tax',
+                expressions: [
+                    FactSource::TAX_LINES => [
+                        'key' => "coalesce(dim_tax.classification, 'unknown')",
+                        'label' => "coalesce(dim_tax.classification, 'unknown')",
+                        'joins' => [['alias' => 'dim_tax', 'sql' => 'left join taxes as dim_tax on dim_tax.id = f.tax_id']],
+                    ],
+                ],
+            ),
+            new DimensionDefinition(
+                id: 'tax_direction', label: 'Collected or paid', labelAr: 'محصَّلة أم مدفوعة', group: 'tax',
+                expressions: [
+                    FactSource::TAX_LINES => [
+                        'key' => "CASE WHEN f.move_type IN ('out_invoice','out_refund','out_receipt') THEN 'collected' ELSE 'paid' END",
+                        'label' => "CASE WHEN f.move_type IN ('out_invoice','out_refund','out_receipt') THEN 'collected' ELSE 'paid' END",
+                        'joins' => [],
+                    ],
+                ],
+            ),
+            new DimensionDefinition(
+                id: 'fiscal_position', label: 'Fiscal position', labelAr: 'الوضع الضريبي', group: 'tax',
+                expressions: [
+                    FactSource::TAX_LINES => [
+                        'key' => 'h.fiscal_position_id',
+                        'label' => "coalesce(dim_fiscal.name, 'None recorded')",
+                        'joins' => [['alias' => 'dim_fiscal', 'sql' => 'left join fiscal_positions as dim_fiscal on dim_fiscal.id = h.fiscal_position_id']],
+                    ],
+                    FactSource::INVOICE_LINES => [
+                        'key' => 'h.fiscal_position_id',
+                        'label' => "coalesce(dim_fiscal.name, 'None recorded')",
+                        'joins' => [['alias' => 'dim_fiscal', 'sql' => 'left join fiscal_positions as dim_fiscal on dim_fiscal.id = h.fiscal_position_id']],
+                    ],
                 ],
             ),
             new DimensionDefinition(
