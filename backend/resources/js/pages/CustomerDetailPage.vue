@@ -23,6 +23,7 @@ import SegmentedTabs from '../components/SegmentedTabs.vue';
 import DataTable from '../components/DataTable.vue';
 import StatusChip from '../components/StatusChip.vue';
 import MoneyText from '../components/MoneyText.vue';
+import CustomerStanding from '../components/CustomerStanding.vue';
 import { records } from '../api/endpoints.js';
 import { useResource } from '../composables/useResource.js';
 import { useFilterStore } from '../stores/filters.js';
@@ -135,6 +136,8 @@ watch(() => route.params.id, () => load());
                 <MetricTile :label="t('customers.openBalance')" :metric="customer.open_balance" icon="●" accent="warning" inverted compact />
                 <MetricTile :label="t('customers.lifetimeOrders')" :metric="{ state: 'ok', value: String(lifetime.orders ?? 0) }" kind="count" icon="≡" accent="brand" compact />
             </MetricGrid>
+
+            <CustomerStanding :segment="customer.segment" :behaviour="customer.payment_behaviour" />
 
             <UiCard v-if="aging" :title="t('customers.aging')">
                 <ul class="aging">

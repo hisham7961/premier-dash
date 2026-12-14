@@ -3006,10 +3006,153 @@
                 "x-rate-limit": "api"
             }
         },
+        "/api/v1/customers/payment-behaviour": {
+            "get": {
+                "operationId": "customersPaymentBehaviour",
+                "summary": "How long customers actually take to pay, measured from the due date to the reconciliation that closed each fully settled invoice. An open invoice is not counted as late, an invoice with no due date produces no delay, and one closed by a credit note is counted apart from the ones that were paid; each exclusion is reported with its reason. Customers below the minimum number of settled invoices carry measurements without averages and are left out of the ranking. These are recorded settlement dates, not a credit assessment.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "finance.view_receivables"
+                ],
+                "description": "Requires: finance.view_receivables. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
+        "/api/v1/customers/segments": {
+            "get": {
+                "operationId": "customersSegments",
+                "summary": "Recency, frequency and monetary segmentation over the configured window, which is its own and does not follow the page filter. Every answer carries the thresholds it used, the full ordered rule table, and per customer the three measurements, the band each fell into and the rule that fired, so a label can be argued with. Revenue is folded into the currency the thresholds are declared in; a customer whose revenue cannot be converted, or who has no contact record, is counted in coverage rather than scored as nothing. Nothing is stored per customer: changing a threshold re-segments on the next read.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "sales.view_customers"
+                ],
+                "description": "Requires: sales.view_customers. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
+        "/api/v1/customers/segments/thresholds": {
+            "put": {
+                "operationId": "customersSegmentsThresholds",
+                "summary": "Change the segmentation cut points: the window, four ascending day counts for recency, four ascending order counts for frequency, four ascending amounts for monetary value, and the currency those amounts are in. A set that does not rise is refused by field and nothing is written.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "admin.manage_settings"
+                ],
+                "description": "Requires: admin.manage_settings. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/v1/customers/{customer}": {
             "get": {
                 "operationId": "customersShow",
-                "summary": "One customer by Odoo commercial partner id: profile, ageing and recent orders, invoices and payments.",
+                "summary": "One customer by Odoo commercial partner id: profile, ageing and recent orders, invoices and payments, plus their segment and their settlement history, each carrying the rule or the caveat that produced it.",
                 "tags": [
                     "Analytics"
                 ],

@@ -208,6 +208,22 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
         // trades with both companies has one id and one page, not one per company.
         Route::get('customers', [CustomerController::class, 'index'])
             ->middleware('permission:sales.view_customers')->name('customers.index');
+
+        /*
+        | Customer intelligence. Declared before the {customer} route so the words are not
+        | read as ids; the numeric constraint below would reject them anyway, but ordering
+        | says the intent.
+        |
+        | Segments carry their own rule table and thresholds. Payment behaviour is receivables
+        | information and asks for the receivables permission, not the customer one: how
+        | slowly someone pays is a finance fact about them.
+        */
+        Route::get('customers/segments', [CustomerController::class, 'segments'])
+            ->middleware('permission:sales.view_customers')->name('customers.segments');
+        Route::put('customers/segments/thresholds', [CustomerController::class, 'updateThresholds'])
+            ->middleware('permission:admin.manage_settings')->name('customers.segments.thresholds');
+        Route::get('customers/payment-behaviour', [CustomerController::class, 'paymentBehaviour'])
+            ->middleware('permission:finance.view_receivables')->name('customers.payment_behaviour');
         Route::get('customers/{customer}', [CustomerController::class, 'show'])
             ->middleware('permission:sales.view_customers')->whereNumber('customer')->name('customers.show');
 

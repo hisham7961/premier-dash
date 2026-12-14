@@ -94,6 +94,10 @@ const routes = {
   '**/api/v1/notifications': () => fixture('notifications.json'),
   '**/api/v1/customers?*': () => fixture('customers.json'),
   '**/api/v1/customers/*': () => fixture('customer.json'),
+  // After the line above, deliberately: Playwright hands a request to the LAST pattern that
+  // matches it, and `customers/*` matches both of these.
+  '**/api/v1/customers/segments*': () => fixture('customer-segments.json'),
+  '**/api/v1/customers/payment-behaviour*': () => fixture('payment-behaviour.json'),
   '**/api/v1/suppliers?*': () => fixture('suppliers.json'),
   '**/api/v1/suppliers/*': () => fixture('supplier.json'),
   '**/api/v1/purchase-orders?*': () => fixture('purchase-orders.json'),

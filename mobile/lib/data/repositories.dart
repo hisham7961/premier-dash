@@ -10,6 +10,7 @@ import '../core/api_client.dart';
 import '../models/analysis.dart';
 import '../models/exports.dart';
 import '../models/forecast.dart';
+import '../models/segmentation.dart';
 import '../models/reports.dart';
 import '../models/records.dart';
 
@@ -220,6 +221,15 @@ class RecordsRepository {
 
   Future<Map<String, dynamic>> customer(int id, Map<String, dynamic> query) async =>
       (await _api.get('/customers/$id', query: query))['data'] as Map<String, dynamic>? ?? const {};
+
+  /// Segments are measured over their own window, so the page filter is not sent: only the
+  /// company narrowing, which decides which companies' orders are read at all.
+  Future<Segmentation> customerSegments(Map<String, dynamic> query) async =>
+      Segmentation.from(await _api.get('/customers/segments', query: query));
+
+  /// Settlement history over every settled invoice in the mirror, not the selected period.
+  Future<SlowPayers> paymentBehaviour(Map<String, dynamic> query) async =>
+      SlowPayers.from(await _api.get('/customers/payment-behaviour', query: query));
 
   /// The id is the Odoo commercial partner id, not a local key: the same supplier must be
   /// one record whichever company bought from it.

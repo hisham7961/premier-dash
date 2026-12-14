@@ -101,6 +101,8 @@ export const records = {
     // analytics range: the figures against a customer are period figures, not totals.
     customers: (params, signal) => api.get('/customers', { params, signal }),
     customer: (id, params, signal) => api.get(`/customers/${id}`, { params, signal }),
+    customerSegments: (params, signal) => api.get('/customers/segments', { params, signal }),
+    paymentBehaviour: (params, signal) => api.get('/customers/payment-behaviour', { params, signal }),
     // Purchase orders carry no analytics range: a list is for recognising a document, and
     // each amount is the order's own currency as Odoo recorded it.
     purchaseOrders: (params, signal) => api.get('/purchase-orders', { params, signal }),

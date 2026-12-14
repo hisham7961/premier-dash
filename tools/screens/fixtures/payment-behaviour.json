@@ -1,0 +1,219 @@
+{
+    "data": {
+        "state": "ok",
+        "reason": null,
+        "rows": [
+            {
+                "id": 1079,
+                "name": "Crescent Distribution",
+                "invoices": 3,
+                "average_days": "44.0",
+                "median_days": "38.0",
+                "worst_days": 59,
+                "on_time": 0,
+                "late": 3
+            },
+            {
+                "id": 1102,
+                "name": "فاطمة الصباح",
+                "invoices": 3,
+                "average_days": "44.0",
+                "median_days": "61.0",
+                "worst_days": 71,
+                "on_time": 1,
+                "late": 2
+            },
+            {
+                "id": 1066,
+                "name": "محمد الشمري",
+                "invoices": 4,
+                "average_days": "41.0",
+                "median_days": "49.5",
+                "worst_days": 67,
+                "on_time": 1,
+                "late": 3
+            },
+            {
+                "id": 1044,
+                "name": "Orion Pharmacy",
+                "invoices": 6,
+                "average_days": "34.5",
+                "median_days": "45.0",
+                "worst_days": 61,
+                "on_time": 1,
+                "late": 5
+            },
+            {
+                "id": 1028,
+                "name": "Pearl Bay Hospital",
+                "invoices": 5,
+                "average_days": "31.6",
+                "median_days": "46.0",
+                "worst_days": 56,
+                "on_time": 1,
+                "late": 4
+            },
+            {
+                "id": 1099,
+                "name": "محمد الصباح",
+                "invoices": 4,
+                "average_days": "31.5",
+                "median_days": "49.5",
+                "worst_days": 60,
+                "on_time": 1,
+                "late": 3
+            },
+            {
+                "id": 1100,
+                "name": "Gulfline Trading Co.",
+                "invoices": 4,
+                "average_days": "30.3",
+                "median_days": "46.5",
+                "worst_days": 75,
+                "on_time": 1,
+                "late": 3
+            },
+            {
+                "id": 1108,
+                "name": "طارق الحربي",
+                "invoices": 5,
+                "average_days": "27.6",
+                "median_days": "15.0",
+                "worst_days": 70,
+                "on_time": 0,
+                "late": 5
+            },
+            {
+                "id": 1070,
+                "name": "Gulfline Distribution",
+                "invoices": 5,
+                "average_days": "24.2",
+                "median_days": "35.0",
+                "worst_days": 74,
+                "on_time": 2,
+                "late": 3
+            },
+            {
+                "id": 1024,
+                "name": "Delta Care Distribution",
+                "invoices": 8,
+                "average_days": "23.8",
+                "median_days": "40.0",
+                "worst_days": 73,
+                "on_time": 3,
+                "late": 5
+            },
+            {
+                "id": 1002,
+                "name": "NordMed Trading Co.",
+                "invoices": 7,
+                "average_days": "23.3",
+                "median_days": "37.0",
+                "worst_days": 55,
+                "on_time": 1,
+                "late": 6
+            },
+            {
+                "id": 1088,
+                "name": "بدر الرشيد",
+                "invoices": 7,
+                "average_days": "23.1",
+                "median_days": "34.0",
+                "worst_days": 60,
+                "on_time": 2,
+                "late": 5
+            },
+            {
+                "id": 1052,
+                "name": "Gulfline Pharmacy",
+                "invoices": 8,
+                "average_days": "23.1",
+                "median_days": "24.5",
+                "worst_days": 60,
+                "on_time": 1,
+                "late": 7
+            },
+            {
+                "id": 1023,
+                "name": "لطيفة السالم",
+                "invoices": 6,
+                "average_days": "22.2",
+                "median_days": "19.0",
+                "worst_days": 68,
+                "on_time": 1,
+                "late": 5
+            },
+            {
+                "id": 1109,
+                "name": "Zenith Distribution",
+                "invoices": 3,
+                "average_days": "22.0",
+                "median_days": "12.0",
+                "worst_days": 67,
+                "on_time": 1,
+                "late": 2
+            },
+            {
+                "id": 1074,
+                "name": "هدى القحطاني",
+                "invoices": 5,
+                "average_days": "20.6",
+                "median_days": "24.0",
+                "worst_days": 58,
+                "on_time": 1,
+                "late": 4
+            },
+            {
+                "id": 1040,
+                "name": "طارق الصباح",
+                "invoices": 3,
+                "average_days": "19.3",
+                "median_days": "21.0",
+                "worst_days": 31,
+                "on_time": 0,
+                "late": 3
+            },
+            {
+                "id": 1041,
+                "name": "عبدالله القحطاني",
+                "invoices": 4,
+                "average_days": "18.5",
+                "median_days": "32.0",
+                "worst_days": 44,
+                "on_time": 1,
+                "late": 3
+            },
+            {
+                "id": 1081,
+                "name": "سلطان العنزي",
+                "invoices": 3,
+                "average_days": "18.0",
+                "median_days": "-3.0",
+                "worst_days": 64,
+                "on_time": 2,
+                "late": 1
+            },
+            {
+                "id": 1037,
+                "name": "مريم السالم",
+                "invoices": 8,
+                "average_days": "16.9",
+                "median_days": "12.5",
+                "worst_days": 51,
+                "on_time": 2,
+                "late": 6
+            }
+        ],
+        "minimum_invoices": 3,
+        "excluded_too_few": 13,
+        "caveat": "Settlement dates recorded in the ledger, not a credit assessment. Open invoices are not counted as late, and invoices closed by a credit note are counted apart.",
+        "caveat_ar": "تواريخ سداد مسجَّلة في القيود، وليست تقييمًا ائتمانيًا. الفواتير المفتوحة لا تُحسب متأخرة، والفواتير التي أُغلقت بإشعار دائن تُحسب على حدة."
+    },
+    "meta": {
+        "company_scope": [
+            1,
+            2
+        ],
+        "range_note": "Every settled invoice in the mirror, not only the selected period."
+    }
+}

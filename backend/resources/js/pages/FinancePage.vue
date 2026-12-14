@@ -19,15 +19,17 @@ import UiCard from '../components/UiCard.vue';
 import MoneyText from '../components/MoneyText.vue';
 import ProgressBar from '../components/ProgressBar.vue';
 import StateBlock from '../components/StateBlock.vue';
-import { analytics } from '../api/endpoints.js';
+import DataTable from '../components/DataTable.vue';
+import { analytics, records } from '../api/endpoints.js';
 import { useResource } from '../composables/useResource.js';
 import { useFilterStore } from '../stores/filters.js';
 import { useAuthStore } from '../stores/auth.js';
 import { useI18n } from '../i18n/index.js';
+import { formatNumber } from '../lib/format.js';
 
 const filters = useFilterStore();
 const auth = useAuthStore();
-const { t } = useI18n();
+const { t, tn, locale } = useI18n();
 
 const filterOpen = ref(false);
 const { data, state, load, blocked } = useResource((signal) => analytics.finance(filters.query, signal));
@@ -35,6 +37,41 @@ const { data, state, load, blocked } = useResource((signal) => analytics.finance
 const payload = computed(() => data.value?.data ?? null);
 const meta = computed(() => payload.value?.meta ?? null);
 const ageing = computed(() => payload.value?.working_capital?.receivables_ageing ?? null);
+
+/*
+ * Who settles late, measured from the ledger rather than read off the ageing buckets. Ageing
+ * says what is owed now; this says what happened to everything already settled, which the
+ * ageing table cannot show at all. It is not scoped to the selected period, because a habit
+ * is not a month.
+ */
+const slowest = useResource((signal) => records.paymentBehaviour({}, signal));
+
+const slowestRows = computed(() => slowest.data.value?.data?.rows ?? []);
+const slowestMeta = computed(() => slowest.data.value?.data ?? null);
+
+const slowestColumns = computed(() => [
+    { key: 'name', label: t('customers.name') },
+    { key: 'invoices', label: t('finance.invoices'), align: 'end', numeric: true },
+    { key: 'average_days', label: t('payment.averageDays'), align: 'end', numeric: true },
+    { key: 'worst_days', label: t('payment.worstDays'), align: 'end', numeric: true },
+    { key: 'on_time', label: t('payment.onTime'), align: 'end', numeric: true },
+]);
+
+/** A signed day count written as a direction and a word, never as a colour alone. */
+function delayText(days) {
+    const value = Number(days);
+    if (!Number.isFinite(value)) return '—';
+    if (value === 0) return t('payment.sameDay');
+
+    const size = formatNumber(Math.abs(value).toFixed(Number.isInteger(value) ? 0 : 1), {
+        locale: locale.value,
+        decimals: Number.isInteger(value) ? 0 : 1,
+    });
+
+    return value < 0
+        ? `▲ ${t('payment.daysEarly', { count: size })}`
+        : `▼ ${t('payment.daysLate', { count: size })}`;
+}
 
 const AGEING_ROWS = [
     { key: 'current', label: 'ageingCurrent', tone: 'positive' },
@@ -52,7 +89,14 @@ function share(key) {
     return (value / total) * 100;
 }
 
-onMounted(load);
+onMounted(() => {
+    load();
+
+    // Settlement history is not scoped to the period, so it is fetched once rather than on
+    // every filter change.
+    if (auth.can('finance.view_receivables')) slowest.load();
+});
+
 watch(() => filters.query, () => load(), { deep: true });
 </script>
 
@@ -134,6 +178,39 @@ watch(() => filters.query, () => load(), { deep: true });
                     </tfoot>
                 </table>
             </UiCard>
+
+            <UiCard v-if="auth.can('finance.view_receivables')" :title="t('payment.slowest')" padded="false">
+                <DataTable
+                    :columns="slowestColumns"
+                    :rows="slowestRows"
+                    row-key="id"
+                    :loading="slowest.isLoading.value && !slowestRows.length"
+                    :error="slowest.blocked.value"
+                    :empty-text="t('payment.rankEmpty')"
+                    :row-to="(row) => `/customers/${row.id}`"
+                    @retry="slowest.load()"
+                >
+                    <template #cell-name="{ row }">
+                        <span class="slowest__name" dir="auto">{{ row.name }}</span>
+                    </template>
+                    <template #cell-invoices="{ row }">{{ formatNumber(row.invoices, { locale, decimals: 0 }) }}</template>
+                    <template #cell-average_days="{ row }">{{ delayText(row.average_days) }}</template>
+                    <template #cell-worst_days="{ row }">{{ delayText(row.worst_days) }}</template>
+                    <template #cell-on_time="{ row }">
+                        {{ formatNumber(row.on_time, { locale, decimals: 0 }) }}
+                        <small class="slowest__late">{{ t('payment.late') }} {{ formatNumber(row.late, { locale, decimals: 0 }) }}</small>
+                    </template>
+                </DataTable>
+
+                <template #footer>
+                    <p class="slowest__note">
+                        <span v-if="slowestMeta?.excluded_too_few">
+                            {{ tn('payment.excludedTooFew', slowestMeta.excluded_too_few, { count: slowestMeta.excluded_too_few }) }}
+                        </span>
+                        {{ locale === 'ar' ? slowestMeta?.caveat_ar : slowestMeta?.caveat }}
+                    </p>
+                </template>
+            </UiCard>
         </template>
 
         <DateFilterSheet :open="filterOpen" @close="filterOpen = false" />
@@ -142,6 +219,18 @@ watch(() => filters.query, () => load(), { deep: true });
 
 <style scoped>
 .heading { margin: 0 0 10px; }
+.slowest__name { font-weight: 600; }
+.slowest__late {
+    display: block;
+    font-size: 11px;
+    color: var(--text-muted);
+}
+.slowest__note {
+    margin: 0;
+    font-size: 12px;
+    color: var(--text-muted);
+}
+.slowest__note span { display: block; }
 .ageing {
     width: 100%;
     border-collapse: collapse;

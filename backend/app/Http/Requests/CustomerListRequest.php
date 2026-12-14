@@ -30,6 +30,10 @@ class CustomerListRequest extends AnalyticsRequest
             'company_id' => ['sometimes', 'integer', 'min:1'],
             'page' => ['sometimes', 'integer', 'min:1'],
             'per_page' => ['sometimes', 'integer', 'min:1', 'max:200'],
+            // Overrides the analytics default of 100. The segmentation answer carries one row
+            // per scored customer rather than a page of them, because the panel filters by
+            // segment in the browser; the cap is what the engine will actually fold.
+            'limit' => ['sometimes', 'integer', 'min:1', 'max:500'],
         ];
     }
 }

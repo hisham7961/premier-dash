@@ -81,6 +81,10 @@ String? _fixtureFor(String path) {
     '/inventory': 'inventory',
     '/orders': 'orders',
     '/customers': 'customers',
+    // Before the `/customers/` prefix rule below, which would otherwise answer the
+    // segmentation with one customer's profile.
+    '/customers/segments': 'customer-segments',
+    '/customers/payment-behaviour': 'payment-behaviour',
     '/suppliers': 'suppliers',
     '/purchase-orders': 'purchase-orders',
     '/invoices': 'invoices',
@@ -399,6 +403,9 @@ void main() {
         FinanceScreen(auth: auth, filters: filters),
         locale: theme.locale,
         brightness: theme.brightness,
+        // Tall enough to reach the settlement ranking at the foot of the screen: a picture
+        // cropped at the first viewport is how a review passes a card it never saw.
+        size: const Size(390, 2400),
       );
     });
 
@@ -755,6 +762,38 @@ void main() {
         CustomerDetailScreen(auth: auth, filters: filters, id: row.id, title: row.name),
         locale: theme.locale,
         brightness: theme.brightness,
+        // The whole profile, down past the settlement card and the documents.
+        size: const Size(390, 3000),
+      );
+    });
+
+    testWidgets('customer segments ($suffix)', (tester) async {
+      await shoot(
+        tester,
+        'customer-segments',
+        CustomersScreen(auth: auth, filters: filters),
+        locale: theme.locale,
+        brightness: theme.brightness,
+        // Past the ten bars and into the drilldown they open.
+        size: const Size(390, 2200),
+        // The segmentation is the second view of this screen, so it has to be switched to
+        // and then a segment chosen: the drilldown is the half worth looking at, and an
+        // untouched picture would only show ten bars.
+        after: (tester) async {
+          // By label, not by widget type: a ChoiceChip is itself an InkWell, so tapping
+          // the first InkWell on the page switches the view straight back to the list.
+          final labels = Strings(Locale(theme.locale));
+          await tester.tap(find.text(labels('segments.viewSegments')));
+          for (var i = 0; i < 6; i++) {
+            await tester.pump(const Duration(milliseconds: 120));
+          }
+
+          // The segment names come from the server, so the row to open is named by the
+          // same recording the screen is drawing.
+          final champions =
+              ((_fixture('customer-segments')['data'] as Map)['segments'] as List).first as Map;
+          await tester.tap(find.text('${champions[labels.isArabic ? 'label_ar' : 'label']}').first);
+        },
       );
     });
   }

@@ -10,11 +10,14 @@ import '../../core/formats.dart';
 import '../../l10n/strings.dart';
 import '../../models/freshness.dart';
 import '../../models/metric.dart';
+import '../../models/segmentation.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
 import '../widgets/metrics.dart';
 import '../widgets/primitives.dart';
+import '../widgets/standing.dart';
 import '../widgets/states.dart';
+import 'customers_screen.dart';
 import 'filter_sheet.dart';
 import 'search_screen.dart';
 
@@ -248,7 +251,170 @@ class _FinanceState extends _AnalyticsState<FinanceScreen> {
           ),
         ),
       ],
+      // Settlement history answers "who makes me wait", which the ageing buckets above
+      // cannot: a customer can owe nothing today and still have taken sixty days over
+      // every invoice they ever paid. It is not scoped to the period, so it loads itself
+      // once rather than on every filter change.
+      if (widget.auth.user?.can('finance.view_receivables') ?? false) ...[
+        const SizedBox(height: 14),
+        _SlowPayers(auth: widget.auth, filters: widget.filters),
+      ],
     ];
+  }
+}
+
+/// The customers who take longest to settle, each with the figures behind the average.
+class _SlowPayers extends StatelessWidget {
+  const _SlowPayers({required this.auth, required this.filters});
+
+  final AuthController auth;
+  final FiltersController filters;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final formats = Formats(Localizations.localeOf(context).languageCode);
+    final colors = PremierColors.of(context);
+    final theme = Theme.of(context);
+
+    return AsyncView<SlowPayers>(
+      load: () => auth.records.paymentBehaviour({
+        if (filters.query['company_id'] != null) 'company_id': filters.query['company_id'],
+      }),
+      skeleton: SectionCard(
+        title: strings('payment.slowest'),
+        child: Column(
+          children: [
+            for (var i = 0; i < 3; i++)
+              const Padding(
+                padding: EdgeInsets.symmetric(vertical: 8),
+                child: Skeleton(height: 18),
+              ),
+          ],
+        ),
+      ),
+      builder: (context, payers, state) {
+        if (!payers.isAvailable) {
+          return SectionCard(
+            title: strings('payment.slowest'),
+            child: Text(
+              strings('payment.notPermitted'),
+              style: theme.textTheme.bodySmall?.copyWith(color: colors.muted),
+            ),
+          );
+        }
+
+        final note = [
+          if (payers.excludedTooFew > 0)
+            strings.plural('payment.excludedTooFew', payers.excludedTooFew, {
+              'count': formats.count(payers.excludedTooFew),
+            }),
+          payers.caveatText(strings.isArabic),
+        ].join(' ');
+
+        return SectionCard(
+          title: strings('payment.slowest'),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (payers.rows.isEmpty)
+                Text(
+                  strings('payment.rankEmpty'),
+                  style: theme.textTheme.bodySmall?.copyWith(color: colors.muted),
+                )
+              else
+                for (final payer in payers.rows)
+                  _SlowPayerRow(payer: payer, auth: auth, filters: filters),
+              const SizedBox(height: 8),
+              Text(
+                note,
+                style: theme.textTheme.bodySmall?.copyWith(color: colors.subtle, fontSize: 11),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _SlowPayerRow extends StatelessWidget {
+  const _SlowPayerRow({required this.payer, required this.auth, required this.filters});
+
+  final SlowPayer payer;
+  final AuthController auth;
+  final FiltersController filters;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final formats = Formats(Localizations.localeOf(context).languageCode);
+    final colors = PremierColors.of(context);
+    final theme = Theme.of(context);
+    final name = payer.name ?? '—';
+
+    final average = delayText(strings, formats, num.tryParse(payer.averageDays));
+
+    // One line of meta rather than a second delay phrase per fact: the headline above
+    // already says "late", so the worst case only needs its day count. A worst case that
+    // is still early keeps the full wording, because there the direction is the news.
+    final worst = payer.worstDays < 0
+        ? delayText(strings, formats, payer.worstDays).text
+        : strings.plural('payment.days', payer.worstDays, {
+            'count': formats.count(payer.worstDays),
+          });
+
+    return InkWell(
+      onTap: () => Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (_) =>
+              CustomerDetailScreen(auth: auth, filters: filters, id: payer.id, title: name),
+        ),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 7),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
+              children: [
+                Expanded(
+                  child: Text(
+                    isolated(name),
+                    style: theme.textTheme.titleSmall,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Text(
+                  '${average.arrow} ${average.text}'.trim(),
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                    // Every row in a list of the slowest payers is late, so colouring them
+                    // all red says nothing and makes the card hard to read. The colour is
+                    // kept for the row that is not late, which is the one worth noticing.
+                    color: average.tone == Tone.negative ? null : average.tone,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 2),
+            Text(
+              strings('payment.rowSummary', {
+                'invoices': formats.count(payer.invoices),
+                'onTime': formats.count(payer.onTime),
+                'worst': worst,
+              }),
+              style: theme.textTheme.bodySmall?.copyWith(color: colors.muted, fontSize: 11),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }
 

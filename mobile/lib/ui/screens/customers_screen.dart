@@ -8,6 +8,11 @@
 /// Revenue and the open balance arrive as metrics, not numbers. A customer who buys in
 /// dirhams from one company and dinars from another has no total on a day with no rate on
 /// file, and the row says so rather than showing a figure that is not true.
+///
+/// The second view is the segmentation, which deliberately does NOT follow the page filter:
+/// a segment describes the customer, and "who are my champions" should not change meaning
+/// because somebody narrowed the screen to last week. It is a view of this screen rather
+/// than a module of its own, because it answers a question about the same list.
 library;
 
 import 'package:material_ui/material_ui.dart';
@@ -16,10 +21,12 @@ import '../../core/formats.dart';
 import '../../l10n/strings.dart';
 import '../../models/metric.dart';
 import '../../models/records.dart' hide Page;
+import '../../models/segmentation.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
 import '../widgets/metrics.dart';
 import '../widgets/primitives.dart';
+import '../widgets/standing.dart';
 import '../widgets/states.dart';
 import 'filter_sheet.dart';
 import 'list_screens.dart';
@@ -36,9 +43,12 @@ class CustomersScreen extends StatefulWidget {
 
 class _CustomersScreenState extends State<CustomersScreen> {
   final _list = GlobalKey<PagedListState<CustomerRow>>();
+  final _segments = GlobalKey<AsyncViewState<Segmentation>>();
   final _search = TextEditingController();
 
   String _term = '';
+  String _view = 'list';
+  String? _chosen;
 
   @override
   void initState() {
@@ -65,110 +75,261 @@ class _CustomersScreenState extends State<CustomersScreen> {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final formats = Formats(Localizations.localeOf(context).languageCode);
-    final colors = PremierColors.of(context);
-    final canSeeBalances = widget.auth.user?.can('finance.view_receivables') ?? false;
 
     return Scaffold(
       appBar: AppBar(
         title: Text(strings('customers.title')),
-        actions: [FilterButton(filters: widget.filters)],
+        actions: [if (_view == 'list') FilterButton(filters: widget.filters)],
       ),
-      body: PagedList<CustomerRow>(
-        key: _list,
-        emptyText: strings('customers.empty'),
-        header: Padding(
-          padding: const EdgeInsets.only(bottom: 12),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              TextField(
-                controller: _search,
-                textInputAction: TextInputAction.search,
-                decoration: InputDecoration(
-                  hintText: strings('customers.searchPlaceholder'),
-                  prefixIcon: const Icon(Icons.search_rounded),
-                  isDense: true,
-                ),
-                onSubmitted: _onSearch,
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(14, 10, 14, 0),
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: _Toggle(
+                options: [
+                  (id: 'list', label: strings('segments.viewList')),
+                  (id: 'segments', label: strings('segments.viewSegments')),
+                ],
+                selected: _view,
+                onSelect: (value) => setState(() => _view = value),
               ),
-              const SizedBox(height: 8),
-              Text(
-                strings('customers.scopeNote'),
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted),
-              ),
-            ],
-          ),
-        ),
-        fetch: (page) => widget.auth.records.customers({
-          'page': page,
-          'per_page': 25,
-          'sort': 'revenue',
-          'direction': 'desc',
-          if (_term.isNotEmpty) 'search': _term,
-          ...widget.filters.query,
-        }),
-        itemBuilder: (context, customer) => Card(
-          child: ListTile(
-            contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-            title: Text(
-              customer.name,
-              // A Latin company name inside an Arabic layout otherwise has its trailing
-              // punctuation moved to the other end: "AlNahda Trading Co." reads as
-              // ".AlNahda Trading Co". The direction is taken from the name itself.
-              textDirection: directionOf(customer.name),
-              style: Theme.of(context).textTheme.titleMedium,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
             ),
-            subtitle: Padding(
-              padding: const EdgeInsets.only(top: 4),
+          ),
+          Expanded(child: _view == 'segments' ? _segmentsView(context) : _listView(context)),
+        ],
+      ),
+    );
+  }
+
+  Widget _segmentsView(BuildContext context) {
+    final strings = Strings.of(context);
+    final arabic = strings.isArabic;
+    final formats = Formats(Localizations.localeOf(context).languageCode);
+
+    return AsyncView<Segmentation>(
+      key: _segments,
+      load: () => widget.auth.records.customerSegments({
+        if (widget.filters.query['company_id'] != null)
+          'company_id': widget.filters.query['company_id'],
+      }),
+      builder: (context, segmentation, state) {
+        if (!segmentation.isAvailable) {
+          return StateBlock(state: LoadState.empty, body: strings('segments.notPermitted'));
+        }
+
+        if (segmentation.coverage.withOrders == 0) {
+          return StateBlock(state: LoadState.empty, body: strings('segments.empty'));
+        }
+
+        final members = _chosen == null
+            ? const <ScoredCustomer>[]
+            : segmentation.inSegment(_chosen!);
+        final chosenLabel = segmentation.segments
+            .where((row) => row.id == _chosen)
+            .map((row) => row.labelText(arabic))
+            .firstOrNull;
+
+        return ListView(
+          padding: const EdgeInsets.fromLTRB(14, 12, 14, 28),
+          children: [
+            SectionCard(
+              // Not "Segments" again: the chip above already says which view this is, and
+              // a card headed with the same word tells the reader nothing twice.
+              title: strings('segments.distribution'),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    customer.place ?? '—',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context).textTheme.bodySmall,
+                  SegmentBars(
+                    segmentation: segmentation,
+                    chosen: _chosen,
+                    onChoose: (value) => setState(() => _chosen = value),
                   ),
-                  const SizedBox(height: 4),
-                  Row(
-                    children: [
-                      MetricText(customer.revenue, strong: true),
-                      const Spacer(),
-                      Text(
-                        // "1 orders" is not English and "1 طلب" is not Arabic.
-                        strings.plural('customers.ordersCount', customer.orders, {
-                          'count': formats.count(customer.orders),
-                        }),
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 11.5),
-                      ),
-                    ],
-                  ),
-                  if (canSeeBalances && customer.openBalance.isAvailable) ...[
-                    const SizedBox(height: 2),
-                    Row(
-                      children: [
-                        Text(
-                          '${strings('customers.openBalance')} ',
-                          style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 11.5),
-                        ),
-                        MetricText(customer.openBalance),
-                      ],
-                    ),
-                  ],
+                  SegmentRulesPanel(segmentation: segmentation),
                 ],
               ),
             ),
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (_) => CustomerDetailScreen(
-                  auth: widget.auth,
-                  filters: widget.filters,
-                  id: customer.id,
-                  title: customer.name,
+            if (chosenLabel != null) ...[
+              const SizedBox(height: 12),
+              SectionCard(
+                title: strings('segments.inSegment', {'segment': chosenLabel}),
+                child: Column(
+                  children: [
+                    for (final member in members)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 6),
+                        child: InkWell(
+                          onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (_) => CustomerDetailScreen(
+                                auth: widget.auth,
+                                filters: widget.filters,
+                                id: member.id,
+                                title: member.name ?? '',
+                              ),
+                            ),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                crossAxisAlignment: CrossAxisAlignment.baseline,
+                                textBaseline: TextBaseline.alphabetic,
+                                children: [
+                                  Expanded(
+                                    child: Text(
+                                      isolated(member.name ?? '—'),
+                                      style: Theme.of(context).textTheme.titleSmall,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 10),
+                                  MoneyText(
+                                    member.revenue,
+                                    currency: member.currency,
+                                    decimals: 3,
+                                    style: Theme.of(context).textTheme.bodyMedium,
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 2),
+                              // The two measurements behind the first two scores. The scores
+                              // themselves are not repeated here: three bare digits need a
+                              // legend, and the figures they came from do not.
+                              Text(
+                                '${member.daysSinceOrder == 0 ? strings('segments.orderedToday') : strings.plural('segments.daysAgo', member.daysSinceOrder, {'count': formats.count(member.daysSinceOrder)})}'
+                                ' · '
+                                '${strings.plural('customers.ordersCount', member.orders, {'count': formats.count(member.orders)})}',
+                                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                  color: PremierColors.of(context).muted,
+                                  fontSize: 11,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                  ],
                 ),
+              ),
+            ] else
+              Padding(
+                padding: const EdgeInsets.only(top: 12),
+                child: Text(
+                  strings('segments.selectHint'),
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _listView(BuildContext context) {
+    final strings = Strings.of(context);
+    final formats = Formats(Localizations.localeOf(context).languageCode);
+    final colors = PremierColors.of(context);
+    final canSeeBalances = widget.auth.user?.can('finance.view_receivables') ?? false;
+
+    return PagedList<CustomerRow>(
+      key: _list,
+      emptyText: strings('customers.empty'),
+      header: Padding(
+        padding: const EdgeInsets.only(bottom: 12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            TextField(
+              controller: _search,
+              textInputAction: TextInputAction.search,
+              decoration: InputDecoration(
+                hintText: strings('customers.searchPlaceholder'),
+                prefixIcon: const Icon(Icons.search_rounded),
+                isDense: true,
+              ),
+              onSubmitted: _onSearch,
+            ),
+            const SizedBox(height: 8),
+            Text(
+              strings('customers.scopeNote'),
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted),
+            ),
+          ],
+        ),
+      ),
+      fetch: (page) => widget.auth.records.customers({
+        'page': page,
+        'per_page': 25,
+        'sort': 'revenue',
+        'direction': 'desc',
+        if (_term.isNotEmpty) 'search': _term,
+        ...widget.filters.query,
+      }),
+      itemBuilder: (context, customer) => Card(
+        child: ListTile(
+          contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+          title: Text(
+            customer.name,
+            // A Latin company name inside an Arabic layout otherwise has its trailing
+            // punctuation moved to the other end: "AlNahda Trading Co." reads as
+            // ".AlNahda Trading Co". The direction is taken from the name itself.
+            textDirection: directionOf(customer.name),
+            style: Theme.of(context).textTheme.titleMedium,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+          subtitle: Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  customer.place ?? '—',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+                const SizedBox(height: 4),
+                Row(
+                  children: [
+                    MetricText(customer.revenue, strong: true),
+                    const Spacer(),
+                    Text(
+                      // "1 orders" is not English and "1 طلب" is not Arabic.
+                      strings.plural('customers.ordersCount', customer.orders, {
+                        'count': formats.count(customer.orders),
+                      }),
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 11.5),
+                    ),
+                  ],
+                ),
+                if (canSeeBalances && customer.openBalance.isAvailable) ...[
+                  const SizedBox(height: 2),
+                  Row(
+                    children: [
+                      Text(
+                        '${strings('customers.openBalance')} ',
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 11.5),
+                      ),
+                      MetricText(customer.openBalance),
+                    ],
+                  ),
+                ],
+              ],
+            ),
+          ),
+          onTap: () => Navigator.of(context).push(
+            MaterialPageRoute(
+              builder: (_) => CustomerDetailScreen(
+                auth: widget.auth,
+                filters: widget.filters,
+                id: customer.id,
+                title: customer.name,
               ),
             ),
           ),
@@ -178,7 +339,34 @@ class _CustomersScreenState extends State<CustomersScreen> {
   }
 }
 
-/// One customer: lifetime beside the period, then aging, then what they last did.
+/// Two words and a choice, for a screen that answers two questions about the same list.
+class _Toggle extends StatelessWidget {
+  const _Toggle({required this.options, required this.selected, required this.onSelect});
+
+  final List<({String id, String label})> options;
+  final String selected;
+  final void Function(String) onSelect;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      for (final option in options)
+        Padding(
+          padding: const EdgeInsetsDirectional.only(end: 8),
+          child: ChoiceChip(
+            label: Text(option.label),
+            selected: option.id == selected,
+            onSelected: (_) => onSelect(option.id),
+          ),
+        ),
+    ],
+  );
+}
+
+/// One customer: lifetime beside the period, then where they stand, then aging, then what
+/// they last did. The segment and the settlement history both print their own working, so
+/// neither is a verdict the reader has to take on faith.
 class CustomerDetailScreen extends StatelessWidget {
   const CustomerDetailScreen({
     super.key,
@@ -253,6 +441,14 @@ class CustomerDetailScreen extends StatelessWidget {
                   ),
                 ],
               ),
+              if (data['segment'] != null) ...[
+                const SizedBox(height: 12),
+                SegmentCard(body: (data['segment'] as Map).cast<String, dynamic>()),
+              ],
+              if (data['payment_behaviour'] != null) ...[
+                const SizedBox(height: 12),
+                PaymentCard(body: (data['payment_behaviour'] as Map).cast<String, dynamic>()),
+              ],
               if (aging != null) ...[
                 const SizedBox(height: 12),
                 SectionCard(

@@ -19,6 +19,16 @@ import '../../theme/app_theme.dart';
 TextDirection directionOf(String text) =>
     Bidi.detectRtlDirectionality(text) ? TextDirection.rtl : TextDirection.ltr;
 
+/// A name laid out in its own direction, but aligned with the column it sits in.
+///
+/// `directionOf` on a `Text` fixes the glyph order and keeps "AlNahda Trading Co." from
+/// losing its full stop to the other end — but it also hands the paragraph its own
+/// alignment, so one Arabic name in a list of Latin ones jumps to the far side and the
+/// column turns ragged. Wrapping the string in a first-strong isolate gets the first
+/// without the second: the run is shaped by its own direction, and the line is still laid
+/// out, and aligned, by the direction of the screen.
+String isolated(String text) => '\u2068$text\u2069';
+
 /// A figure, written so it cannot be mistaken for something else.
 ///
 /// Always left-to-right and always isolated from the text around it. Without the isolation

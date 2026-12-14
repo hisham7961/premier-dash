@@ -80,7 +80,8 @@ void main() {
 /// The string tables are hand-written and private, so this reads the source rather than
 /// the maps: a key added to one table and forgotten in the other shows the owner English
 /// text on an Arabic screen, which is the exact failure this suite exists to catch.
-/// Arabic alone carries the dual and the 3-to-10 plural, so `Two` and `Few` are expected
+/// Arabic alone carries the zero, the dual and the 3-to-10 plural, so `Zero`, `Two` and `Few`
+/// are expected
 /// to be missing from English.
 void _parityTests() {
   test('every key is in both tables', () {
@@ -100,7 +101,7 @@ void _parityTests() {
     final arabic = keysOf('_ar');
     final arabicOnly = arabic
         .difference(english)
-        .where((key) => !key.endsWith('Two') && !key.endsWith('Few'));
+        .where((key) => !key.endsWith('Zero') && !key.endsWith('Two') && !key.endsWith('Few'));
 
     expect(english, isNotEmpty);
     expect(english.difference(arabic), isEmpty, reason: 'missing from the Arabic table');

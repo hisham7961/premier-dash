@@ -6,6 +6,10 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Kpi\CustomerDirectory;
+use App\Domain\Intelligence\Receivables\PaymentBehaviour;
+use App\Domain\Intelligence\Segmentation\InvalidThresholds;
+use App\Domain\Intelligence\Segmentation\RfmSegmentation;
+use App\Domain\Intelligence\Segmentation\RfmSettings;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\CustomerListRequest;
 use App\Http\Support\ListQuery;
@@ -13,6 +17,7 @@ use App\Models\Invoice;
 use App\Models\Payment;
 use App\Models\SalesOrder;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 /**
  * Customers.
@@ -30,7 +35,11 @@ use Illuminate\Http\JsonResponse;
  */
 final class CustomerController extends Controller
 {
-    public function __construct(private readonly CustomerDirectory $directory) {}
+    public function __construct(
+        private readonly CustomerDirectory $directory,
+        private readonly RfmSegmentation $segmentation,
+        private readonly PaymentBehaviour $behaviour,
+    ) {}
 
     public function index(CustomerListRequest $request): JsonResponse
     {
@@ -114,11 +123,98 @@ final class CustomerController extends Controller
                 'payments_unavailable_reason' => $request->user()->hasPermission(Permissions::FINANCE_VIEW_RECEIVABLES)
                     ? null
                     : 'not_permitted',
+                // Where this customer stands and how they settle, both carrying the rule or
+                // the caveat that produced them rather than a bare label.
+                'segment' => $this->segmentation->forCustomer($context, $customer),
+                'payment_behaviour' => $this->behaviour->forCustomer($context, $customer),
             ],
             'meta' => [
                 'currency' => $context->reportingCurrency,
                 'range' => $context->range,
                 'company_scope' => $context->companyIds,
+            ],
+        ]);
+    }
+
+    /**
+     * The segmentation: the distribution, the rule table, the thresholds, and who is where.
+     *
+     * The rules and thresholds are part of the answer, not a separate settings call, because a
+     * segment name without its rule is an opinion with no working shown.
+     */
+    public function segments(CustomerListRequest $request): JsonResponse
+    {
+        $context = $request->metricContext();
+        $limit = min(max($request->integer('limit', 200), 1), 500);
+        $result = $this->segmentation->run($context, limit: $limit);
+
+        return response()->json([
+            'data' => [
+                'state' => $result['state'],
+                'reason' => $result['reason'],
+                'window' => $result['window'],
+                'segments' => $result['segments'],
+                'rules' => $result['rules'],
+                'customers' => $result['customers'],
+                'coverage' => $result['coverage'],
+            ],
+            'meta' => [
+                'thresholds' => $result['settings'],
+                'thresholds_are_default' => $result['settings']->isDefault(),
+                // The segmentation window is its own; it does not follow the page filter, and
+                // saying so is cheaper than fielding the question.
+                'window_note' => 'Segments describe the customer over the configured window, not the selected date range.',
+                'currency' => $result['settings']->currency,
+                'company_scope' => $context->companyIds,
+            ],
+        ]);
+    }
+
+    /** Change the thresholds. Nothing is stored per customer, so the next read re-segments. */
+    public function updateThresholds(Request $request): JsonResponse
+    {
+        $request->validate([
+            'window_days' => ['sometimes', 'integer'],
+            'recency_days' => ['sometimes', 'array', 'size:4'],
+            'recency_days.*' => ['numeric'],
+            'frequency_orders' => ['sometimes', 'array', 'size:4'],
+            'frequency_orders.*' => ['numeric'],
+            'monetary_amounts' => ['sometimes', 'array', 'size:4'],
+            'monetary_amounts.*' => ['numeric'],
+            'currency' => ['sometimes', 'string', 'size:3'],
+        ]);
+
+        try {
+            $settings = RfmSettings::fromArray($request->all(), RfmSettings::current())
+                ->save($request->user()?->email);
+        } catch (InvalidThresholds $invalid) {
+            // InvalidThresholds is thrown only by this application's own threshold validation,
+            // and its message is a sentence written here about the value the caller just sent
+            // ("recency_days must ascend"). It reaches no driver, no connection string and no
+            // third-party library, and the owner needs to read which rule their own input
+            // broke. Shaped as a Laravel validation error so the clients can key it to a field.
+            return response()->json([
+                // @redaction-exempt — this application's own validation sentence, as above.
+                'message' => $invalid->getMessage(),
+                // @redaction-exempt — the same sentence, under the field it is about.
+                'errors' => [$invalid->field => [$invalid->getMessage()]],
+            ], 422);
+        }
+
+        return response()->json(['data' => $settings, 'meta' => ['thresholds_are_default' => $settings->isDefault()]]);
+    }
+
+    /** Who settles late, measured from the ledger. */
+    public function paymentBehaviour(CustomerListRequest $request): JsonResponse
+    {
+        $context = $request->metricContext();
+        $result = $this->behaviour->ranking($context, min(max($request->integer('limit', 20), 1), 100));
+
+        return response()->json([
+            'data' => $result,
+            'meta' => [
+                'company_scope' => $context->companyIds,
+                'range_note' => 'Every settled invoice in the mirror, not only the selected period.',
             ],
         ]);
     }

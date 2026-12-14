@@ -37,6 +37,13 @@ Legend — Implemented: ●  Partial: ◐  Not started: ○  Web-only by design:
 | Invoices list and invoice detail | ● | ● | ● | rendered | photographed | |
 | Products list and product detail | ● | ● | ● | rendered | photographed | |
 | Customers list and customer profile | ● | ● | ● | rendered | photographed | |
+| **Segment distribution, ten rows with counts and revenue** | ● | ● | ● | rendered | photographed | A second view of the customers page on both clients, not a module of its own. Its window is its own and both clients say so. |
+| **Drilldown into one segment's members** | ● | ● | ● | rendered | photographed | Web: a table under the distribution. Phone: a card under the bars. |
+| **Band table and the full rule table** | ● | ● | ● | rendered | photographed | Web: a `<details>` disclosure. Phone: an `ExpansionTile`. Both read the rules out of the answer rather than hard-coding them. |
+| **Segment and its evidence on one customer** | ● | ● | ● | rendered | photographed | The label, the rule that fired, and one line per dimension with its measurement and band. |
+| **Settlement history on one customer** | ● | ● | ● | rendered | photographed | Average, median, earliest, latest, on-time, the four unmeasured counts, and the caveat the server sends. |
+| **Slowest to settle, ranked** | ● | ● | ● | rendered | photographed | Web: a table on the finance page. Phone: a card on the finance screen. Neither client asks for it without `finance.view_receivables`. |
+| **Segmentation thresholds** | ● | ▣ | — | — | — | API only so far on both clients: `PUT /customers/segments/thresholds`, behind `admin.manage_settings`. No editing screen on either client yet; the thresholds in force are printed on both. |
 | Suppliers list and supplier profile | ● | ● | ● | rendered | photographed | |
 | Purchase orders list and detail | ● | ● | ● | rendered | photographed | |
 | **Stock balances, by warehouse** | ● | ● | ● | rendered | photographed | A warehouse picker on both, fed by `GET /inventory/warehouses`. The phone had no balances screen at all before this pass. |
@@ -82,6 +89,10 @@ Neither of these is a device test. Nothing in this file claims an iOS build: see
 - **The KPI definitions reference is web-only.** Mobile states each figure's basis beside the
   figure instead, which covers the same ground in a different shape; the full catalogue page
   is still only on the web.
+- **Segmentation thresholds have no editing screen.** The thresholds in force are printed on
+  both clients and changed through `PUT /customers/segments/thresholds` behind
+  `admin.manage_settings`. A screen for them is open work, and the gap is the same on both
+  clients rather than a mobile shortfall.
 - **Push is built but unproven.** The transport, the payload and the device registration are
   implemented and tested against fakes. Nothing has been delivered to a real handset, because
   that needs a Firebase project and an APNs key the owner has not yet created.

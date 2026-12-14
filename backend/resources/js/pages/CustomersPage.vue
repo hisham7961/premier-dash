@@ -11,6 +11,11 @@
  * The list is scoped to the global period, like every analytics screen. A customer who
  * bought nothing in the selected period is not here — said plainly under the heading, so an
  * owner with three hundred customers who sees forty does not conclude the sync is broken.
+ *
+ * The second view is the segmentation, which deliberately does NOT follow the period: a
+ * segment describes the customer, and "who are my champions" should not change meaning
+ * because somebody narrowed the page to last week. It is a view of this page rather than a
+ * module of its own, because it answers a question about the same list.
  */
 import { computed, onMounted, ref, watch } from 'vue';
 import PageBody from '../components/PageBody.vue';
@@ -21,6 +26,8 @@ import UiInput from '../components/UiInput.vue';
 import DataTable from '../components/DataTable.vue';
 import TablePager from '../components/TablePager.vue';
 import MoneyText from '../components/MoneyText.vue';
+import SegmentedTabs from '../components/SegmentedTabs.vue';
+import CustomerSegments from '../components/CustomerSegments.vue';
 import { records } from '../api/endpoints.js';
 import { useResource } from '../composables/useResource.js';
 import { useListQuery } from '../composables/useListQuery.js';
@@ -35,6 +42,12 @@ const auth = useAuthStore();
 const { t, locale } = useI18n();
 
 const filterOpen = ref(false);
+const view = ref('list');
+
+const views = computed(() => [
+    { value: 'list', label: t('segments.viewList') },
+    { value: 'segments', label: t('segments.viewSegments') },
+]);
 
 const { query, params, setPage, setPerPage, setSort, setFilter } = useListQuery({
     defaults: { sort: 'revenue', direction: 'desc' },
@@ -47,6 +60,16 @@ const { data, state, load, blocked } = useResource((signal) =>
 
 const rows = computed(() => data.value?.data ?? []);
 const meta = computed(() => data.value?.meta ?? null);
+
+/*
+ * Loaded on first switch to the segments view and not before: an owner who only ever uses
+ * the list should not pay for a scan of every customer's history on every visit.
+ */
+const segments = useResource((signal) => records.customerSegments({ company_id: filters.query.company_id }, signal));
+
+watch(view, (next) => {
+    if (next === 'segments' && segments.state.value === 'idle') segments.load();
+});
 
 /*
  * Every figure in these columns is converted to one reporting currency, so the currency is
@@ -89,8 +112,26 @@ watch(() => filters.query, () => load(), { deep: true });
 
 <template>
     <PageBody>
-        <PageHeader :title="t('customers.title')" show-range @open-filters="filterOpen = true" />
+        <PageHeader
+            :title="t('customers.title')"
+            :show-range="view === 'list'"
+            @open-filters="filterOpen = true"
+        >
+            <template #actions>
+                <SegmentedTabs v-model="view" :options="views" :aria-label="t('customers.title')" />
+            </template>
+        </PageHeader>
 
+        <CustomerSegments
+            v-if="view === 'segments'"
+            :data="segments.data.value?.data ?? null"
+            :meta="segments.data.value?.meta ?? null"
+            :loading="segments.isLoading.value"
+            :blocked-state="segments.blocked.value ? segments.state.value : null"
+            @retry="segments.load()"
+        />
+
+        <template v-else>
         <UiCard padded>
             <UiInput
                 :model-value="query.search ?? ''"
@@ -149,6 +190,7 @@ watch(() => filters.query, () => load(), { deep: true });
                 <TablePager :meta="meta" @page="setPage" @per-page="setPerPage" />
             </template>
         </UiCard>
+        </template>
 
         <DateFilterSheet :open="filterOpen" @close="filterOpen = false" />
     </PageBody>
