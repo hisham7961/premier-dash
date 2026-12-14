@@ -23,6 +23,9 @@ Legend — Implemented: ●  Partial: ◐  Not started: ○  Web-only by design:
 | **One panel in full, re-sorted and re-bucketed** | ● | ● | ● | rendered | photographed | Web: the Explorer. Mobile: `PanelScreen`. |
 | **Data Explorer** | ● | ● | ● | rendered | photographed | |
 | **Saved analyses: list, open, save, delete** | ● | ● | ● | rendered | photographed | |
+| **Reports Centre: catalogue, run, re-group, re-sort, draw** | ● | ● | ● | rendered | photographed | 20 declared reports in 4 categories. An unavailable report is listed with its reason, not hidden. |
+| **Saved report setups: list, open, save, delete** | ● | ● | ● | rendered | photographed | Configuration only — no page number, no SQL. Re-authorised on every run. |
+| **Standing report deliveries: list, create, pause, delete** | ● | ● | ● | rendered | photographed | One file per slot; every delivery revalidates the owner. |
 | Global filters: period, companies, currency | ● | ● | ● | rendered | photographed | |
 | **Tax presentation (4 forms)** | ● | ● | ● | rendered | photographed | |
 | Orders list and order detail | ● | ● | ● | rendered | photographed | |
@@ -37,7 +40,7 @@ Legend — Implemented: ●  Partial: ◐  Not started: ○  Web-only by design:
 | **Deliveries list and delivery detail** | ● | ● | ● | rendered | photographed | Kind filtered by permission; the date basis is named on both clients. |
 | Targets | ● | ● | ○ | rendered | — | Target-driven figures appear everywhere; the target screen is web-only. |
 | Global search | ● | ● | ● | rendered | photographed | |
-| Report exports: run, history, download | ● | ● | ● | rendered | photographed | Mobile streams to disk and shares natively. |
+| Report exports: run, history, download | ● | ● | ● | rendered | photographed | csv, xlsx and Arabic pdf, from the Centre and from the exports screen. Mobile streams to disk and shares natively; its exports screen is now named *Exported files*, the word *Reports* having gone to the Centre. |
 | Notifications list and read state | ● | ● | ● | rendered | photographed | |
 | Push delivery | ● | — | ◐ | — | — | Blocked on OWN-07 (Firebase project and APNs key). |
 | KPI definitions reference | ● | ● | ○ | rendered | — | Mobile states each figure's basis beside the figure instead of listing the catalogue. |

@@ -52,12 +52,12 @@ new work, and named seven items as incomplete.
 | 8 | Metric Registry with the full declaration per metric | Verified | `docs/v2/METRIC_REGISTRY.md` is generated from the registry, so it cannot drift |
 | 8 | Additive / semi-additive / non-additive / ratio distinction | Verified | `Aggregation`, declared per metric in `MetricRegistry`; `tests/Feature/Intelligence/QueryEngineTest.php` asserts a ratio is recomputed from totals and that an inventory snapshot is not summed across dates |
 | 8 | Dimension, filter and query registries; server-side validated definitions | Verified | `GET /analytics/dimensions`; an unknown metric, dimension or filter is a 422, never a passthrough. No SQL reaches the client |
-| 9 | Metric switching across the mandatory list | Partial | The registry carries the metrics; the switchers are on the dashboard, Statistics Centre and Explorer. Reports Centre (Phase 12) has none yet |
+| 9 | Metric switching across the mandatory list | Partial | The registry carries the metrics; the switchers are on the dashboard, Statistics Centre, Explorer and now the Reports Centre, where each report declares the groupings, sorts and drawings it offers. What is still partial is the mandatory list itself, not the switching |
 | 9 | Sorting across the whole filtered set, not the page | Tested | `meta.sort`, `meta.sortable`, `sort_fallback`; `QueryEngineTest::sorting_ascending_returns_the_other_end_of_the_same_ranking` and `a_ranking_sorted_by_revenue_follows_the_tax_switch` |
 | 9 | Units of measure read from Odoo, converted only when compatible | Tested, with a stated limit | `MetricRegistry::unitState()`. The mirror carries each line's unit **name** but not Odoo's unit categories or their ratios, so nothing is converted at all. A bucket spanning more than one unit is returned as `estimated`, naming the units it mixed and saying it is not a piece count. Carrying `uom.uom` would let compatible units convert; that is a sync change nobody has needed yet |
 | 10 | Global Filter Engine V2 — the full time and dimension list | Partial | Time presets, companies, and the dimensions the mirror actually holds. Unavailable dimensions are marked unavailable with a reason rather than offered — see `DimensionRegistry`'s note on warehouse — and `GET /analytics/coverage` says how far back each reaches |
 | 10 | One definition of a calendar range everywhere | Verified | `ARC-05`, fixed `b8df342`; `BusinessDayBoundaryTest` holds the list and figure paths equal |
-| 10 | Shareable links with server-side authorisation | Not started | Phase 12 |
+| 10 | Shareable links with server-side authorisation | Tested | A saved setup is a link (`?report=…&saved=…`) that carries no grant: `POST /reports/saved/{id}/run` resolves the report's permission and the reader's companies again on every execution |
 
 ---
 
@@ -80,7 +80,7 @@ new work, and named seven items as incomplete.
 | § | Requirement | State |
 |---|---|---|
 | 16–18 | Sales, Product and Customer Intelligence | Not started — Phase 13 |
-| 19–22 | Reports Centre, custom builder, scheduled reports, Export Engine V2 | Not started — Phase 12 |
+| 19–22 | Reports Centre, saved setups, scheduled reports, Export Engine V2 | Verified — `docs/v2/REPORTS.md`. 20 declared reports; the page redraws on a report change without a reload; setups store configuration, never SQL and never an answer, and are re-authorised on every run; one delivery per slot, each revalidating the owner; csv, xlsx and Arabic pdf with formula injection neutralised. Web and phone both photographed |
 | 23–40 | Premier AI Core | Not started — Phases 14 and 15 |
 | 41 | Web / iOS / Android parity | Partial — `docs/v2/PARITY_MATRIX.md`; administrative secrets stay web-only, which is the brief's own exception |
 | 42–43 | Navigation restructure and redesign | Partial — the existing screens meet `docs/DESIGN_SYSTEM.md`; the restructure is Phase 16 |
