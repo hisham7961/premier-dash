@@ -1982,10 +1982,17 @@
                     "401": {
                         "$ref": "#/components/responses/Unauthenticated"
                     },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
                     "429": {
                         "$ref": "#/components/responses/TooManyRequests"
                     }
                 },
+                "x-required-permissions": [
+                    "dashboard.view"
+                ],
+                "description": "Requires: dashboard.view. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api"
             }
         },
@@ -2022,10 +2029,17 @@
                     "401": {
                         "$ref": "#/components/responses/Unauthenticated"
                     },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
                     "429": {
                         "$ref": "#/components/responses/TooManyRequests"
                     }
                 },
+                "x-required-permissions": [
+                    "dashboard.view"
+                ],
+                "description": "Requires: dashboard.view. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api"
             }
         },
@@ -2062,10 +2076,17 @@
                     "401": {
                         "$ref": "#/components/responses/Unauthenticated"
                     },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
                     "429": {
                         "$ref": "#/components/responses/TooManyRequests"
                     }
                 },
+                "x-required-permissions": [
+                    "dashboard.view"
+                ],
+                "description": "Requires: dashboard.view. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api"
             }
         },
@@ -2102,10 +2123,17 @@
                     "401": {
                         "$ref": "#/components/responses/Unauthenticated"
                     },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
                     "429": {
                         "$ref": "#/components/responses/TooManyRequests"
                     }
                 },
+                "x-required-permissions": [
+                    "dashboard.view"
+                ],
+                "description": "Requires: dashboard.view. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api, analytics"
             },
             "post": {
@@ -2140,10 +2168,17 @@
                     "401": {
                         "$ref": "#/components/responses/Unauthenticated"
                     },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
                     "429": {
                         "$ref": "#/components/responses/TooManyRequests"
                     }
                 },
+                "x-required-permissions": [
+                    "dashboard.view"
+                ],
+                "description": "Requires: dashboard.view. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api, analytics"
             }
         },
@@ -4850,10 +4885,17 @@
                     "401": {
                         "$ref": "#/components/responses/Unauthenticated"
                     },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
                     "429": {
                         "$ref": "#/components/responses/TooManyRequests"
                     }
                 },
+                "x-required-permissions": [
+                    "reports.view"
+                ],
+                "description": "Requires: reports.view. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api"
             }
         },
@@ -4890,10 +4932,17 @@
                     "401": {
                         "$ref": "#/components/responses/Unauthenticated"
                     },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
                     "429": {
                         "$ref": "#/components/responses/TooManyRequests"
                     }
                 },
+                "x-required-permissions": [
+                    "reports.view"
+                ],
+                "description": "Requires: reports.view. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api"
             },
             "post": {
@@ -4917,6 +4966,9 @@
                     "401": {
                         "$ref": "#/components/responses/Unauthenticated"
                     },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
                     "422": {
                         "$ref": "#/components/responses/ValidationFailed"
                     },
@@ -4924,6 +4976,10 @@
                         "$ref": "#/components/responses/TooManyRequests"
                     }
                 },
+                "x-required-permissions": [
+                    "reports.view"
+                ],
+                "description": "Requires: reports.view. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api",
                 "requestBody": {
                     "required": true,
@@ -4978,6 +5034,9 @@
                     "401": {
                         "$ref": "#/components/responses/Unauthenticated"
                     },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
                     "404": {
                         "$ref": "#/components/responses/NotFound"
                     },
@@ -4985,6 +5044,10 @@
                         "$ref": "#/components/responses/TooManyRequests"
                     }
                 },
+                "x-required-permissions": [
+                    "reports.view"
+                ],
+                "description": "Requires: reports.view. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api"
             },
             "put": {
@@ -5017,6 +5080,9 @@
                     "401": {
                         "$ref": "#/components/responses/Unauthenticated"
                     },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
                     "404": {
                         "$ref": "#/components/responses/NotFound"
                     },
@@ -5027,6 +5093,10 @@
                         "$ref": "#/components/responses/TooManyRequests"
                     }
                 },
+                "x-required-permissions": [
+                    "reports.view"
+                ],
+                "description": "Requires: reports.view. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api",
                 "requestBody": {
                     "required": true,
@@ -5069,6 +5139,9 @@
                     "401": {
                         "$ref": "#/components/responses/Unauthenticated"
                     },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
                     "404": {
                         "$ref": "#/components/responses/NotFound"
                     },
@@ -5076,6 +5149,10 @@
                         "$ref": "#/components/responses/TooManyRequests"
                     }
                 },
+                "x-required-permissions": [
+                    "reports.view"
+                ],
+                "description": "Requires: reports.view. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api"
             }
         },
@@ -5120,6 +5197,9 @@
                     "401": {
                         "$ref": "#/components/responses/Unauthenticated"
                     },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
                     "404": {
                         "$ref": "#/components/responses/NotFound"
                     },
@@ -5127,6 +5207,10 @@
                         "$ref": "#/components/responses/TooManyRequests"
                     }
                 },
+                "x-required-permissions": [
+                    "reports.view"
+                ],
+                "description": "Requires: reports.view. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api, analytics"
             },
             "post": {
@@ -5169,6 +5253,9 @@
                     "401": {
                         "$ref": "#/components/responses/Unauthenticated"
                     },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
                     "404": {
                         "$ref": "#/components/responses/NotFound"
                     },
@@ -5176,6 +5263,10 @@
                         "$ref": "#/components/responses/TooManyRequests"
                     }
                 },
+                "x-required-permissions": [
+                    "reports.view"
+                ],
+                "description": "Requires: reports.view. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api, analytics"
             }
         },
@@ -5212,10 +5303,18 @@
                     "401": {
                         "$ref": "#/components/responses/Unauthenticated"
                     },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
                     "429": {
                         "$ref": "#/components/responses/TooManyRequests"
                     }
                 },
+                "x-required-permissions": [
+                    "reports.view",
+                    "reports.export"
+                ],
+                "description": "Requires: reports.view, reports.export. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api"
             },
             "post": {
@@ -5239,6 +5338,9 @@
                     "401": {
                         "$ref": "#/components/responses/Unauthenticated"
                     },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
                     "422": {
                         "$ref": "#/components/responses/ValidationFailed"
                     },
@@ -5246,6 +5348,11 @@
                         "$ref": "#/components/responses/TooManyRequests"
                     }
                 },
+                "x-required-permissions": [
+                    "reports.view",
+                    "reports.export"
+                ],
+                "description": "Requires: reports.view, reports.export. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api",
                 "requestBody": {
                     "required": true,
@@ -5290,6 +5397,9 @@
                     "401": {
                         "$ref": "#/components/responses/Unauthenticated"
                     },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
                     "404": {
                         "$ref": "#/components/responses/NotFound"
                     },
@@ -5300,6 +5410,11 @@
                         "$ref": "#/components/responses/TooManyRequests"
                     }
                 },
+                "x-required-permissions": [
+                    "reports.view",
+                    "reports.export"
+                ],
+                "description": "Requires: reports.view, reports.export. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api",
                 "requestBody": {
                     "required": true,
@@ -5342,6 +5457,9 @@
                     "401": {
                         "$ref": "#/components/responses/Unauthenticated"
                     },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
                     "404": {
                         "$ref": "#/components/responses/NotFound"
                     },
@@ -5349,6 +5467,11 @@
                         "$ref": "#/components/responses/TooManyRequests"
                     }
                 },
+                "x-required-permissions": [
+                    "reports.view",
+                    "reports.export"
+                ],
+                "description": "Requires: reports.view, reports.export. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api"
             }
         },
@@ -5393,6 +5516,9 @@
                     "401": {
                         "$ref": "#/components/responses/Unauthenticated"
                     },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
                     "404": {
                         "$ref": "#/components/responses/NotFound"
                     },
@@ -5400,6 +5526,10 @@
                         "$ref": "#/components/responses/TooManyRequests"
                     }
                 },
+                "x-required-permissions": [
+                    "reports.view"
+                ],
+                "description": "Requires: reports.view. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api, analytics"
             },
             "post": {
@@ -5442,6 +5572,9 @@
                     "401": {
                         "$ref": "#/components/responses/Unauthenticated"
                     },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
                     "404": {
                         "$ref": "#/components/responses/NotFound"
                     },
@@ -5449,6 +5582,10 @@
                         "$ref": "#/components/responses/TooManyRequests"
                     }
                 },
+                "x-required-permissions": [
+                    "reports.view"
+                ],
+                "description": "Requires: reports.view. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api, analytics"
             }
         },
@@ -5572,10 +5709,17 @@
                     "401": {
                         "$ref": "#/components/responses/Unauthenticated"
                     },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
                     "429": {
                         "$ref": "#/components/responses/TooManyRequests"
                     }
                 },
+                "x-required-permissions": [
+                    "dashboard.view"
+                ],
+                "description": "Requires: dashboard.view. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api"
             },
             "post": {
@@ -5599,6 +5743,9 @@
                     "401": {
                         "$ref": "#/components/responses/Unauthenticated"
                     },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
                     "422": {
                         "$ref": "#/components/responses/ValidationFailed"
                     },
@@ -5606,6 +5753,10 @@
                         "$ref": "#/components/responses/TooManyRequests"
                     }
                 },
+                "x-required-permissions": [
+                    "dashboard.view"
+                ],
+                "description": "Requires: dashboard.view. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api",
                 "requestBody": {
                     "required": true,
@@ -5660,6 +5811,9 @@
                     "401": {
                         "$ref": "#/components/responses/Unauthenticated"
                     },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
                     "404": {
                         "$ref": "#/components/responses/NotFound"
                     },
@@ -5667,6 +5821,10 @@
                         "$ref": "#/components/responses/TooManyRequests"
                     }
                 },
+                "x-required-permissions": [
+                    "dashboard.view"
+                ],
+                "description": "Requires: dashboard.view. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api"
             },
             "put": {
@@ -5699,6 +5857,9 @@
                     "401": {
                         "$ref": "#/components/responses/Unauthenticated"
                     },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
                     "404": {
                         "$ref": "#/components/responses/NotFound"
                     },
@@ -5709,6 +5870,10 @@
                         "$ref": "#/components/responses/TooManyRequests"
                     }
                 },
+                "x-required-permissions": [
+                    "dashboard.view"
+                ],
+                "description": "Requires: dashboard.view. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api",
                 "requestBody": {
                     "required": true,
@@ -5751,6 +5916,9 @@
                     "401": {
                         "$ref": "#/components/responses/Unauthenticated"
                     },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
                     "404": {
                         "$ref": "#/components/responses/NotFound"
                     },
@@ -5758,6 +5926,10 @@
                         "$ref": "#/components/responses/TooManyRequests"
                     }
                 },
+                "x-required-permissions": [
+                    "dashboard.view"
+                ],
+                "description": "Requires: dashboard.view. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api"
             }
         },
@@ -5802,6 +5974,9 @@
                     "401": {
                         "$ref": "#/components/responses/Unauthenticated"
                     },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
                     "404": {
                         "$ref": "#/components/responses/NotFound"
                     },
@@ -5809,6 +5984,10 @@
                         "$ref": "#/components/responses/TooManyRequests"
                     }
                 },
+                "x-required-permissions": [
+                    "dashboard.view"
+                ],
+                "description": "Requires: dashboard.view. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api, analytics"
             },
             "post": {
@@ -5851,6 +6030,9 @@
                     "401": {
                         "$ref": "#/components/responses/Unauthenticated"
                     },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
                     "404": {
                         "$ref": "#/components/responses/NotFound"
                     },
@@ -5858,6 +6040,10 @@
                         "$ref": "#/components/responses/TooManyRequests"
                     }
                 },
+                "x-required-permissions": [
+                    "dashboard.view"
+                ],
+                "description": "Requires: dashboard.view. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api, analytics"
             }
         },
@@ -5934,10 +6120,17 @@
                     "401": {
                         "$ref": "#/components/responses/Unauthenticated"
                     },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
                     "429": {
                         "$ref": "#/components/responses/TooManyRequests"
                     }
                 },
+                "x-required-permissions": [
+                    "dashboard.view"
+                ],
+                "description": "Requires: dashboard.view. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api"
             }
         },
@@ -5974,10 +6167,17 @@
                     "401": {
                         "$ref": "#/components/responses/Unauthenticated"
                     },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
                     "429": {
                         "$ref": "#/components/responses/TooManyRequests"
                     }
                 },
+                "x-required-permissions": [
+                    "dashboard.view"
+                ],
+                "description": "Requires: dashboard.view. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api, analytics"
             },
             "post": {
@@ -6012,10 +6212,17 @@
                     "401": {
                         "$ref": "#/components/responses/Unauthenticated"
                     },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
                     "429": {
                         "$ref": "#/components/responses/TooManyRequests"
                     }
                 },
+                "x-required-permissions": [
+                    "dashboard.view"
+                ],
+                "description": "Requires: dashboard.view. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api, analytics"
             }
         },
@@ -6060,6 +6267,9 @@
                     "401": {
                         "$ref": "#/components/responses/Unauthenticated"
                     },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
                     "404": {
                         "$ref": "#/components/responses/NotFound"
                     },
@@ -6067,6 +6277,10 @@
                         "$ref": "#/components/responses/TooManyRequests"
                     }
                 },
+                "x-required-permissions": [
+                    "dashboard.view"
+                ],
+                "description": "Requires: dashboard.view. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api, analytics"
             },
             "post": {
@@ -6109,6 +6323,9 @@
                     "401": {
                         "$ref": "#/components/responses/Unauthenticated"
                     },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
                     "404": {
                         "$ref": "#/components/responses/NotFound"
                     },
@@ -6116,6 +6333,10 @@
                         "$ref": "#/components/responses/TooManyRequests"
                     }
                 },
+                "x-required-permissions": [
+                    "dashboard.view"
+                ],
+                "description": "Requires: dashboard.view. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api, analytics"
             }
         },

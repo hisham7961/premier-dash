@@ -146,21 +146,21 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
         | a figure cannot differ between them. Nothing executable crosses this boundary: the client
         | names metrics and dimensions, and the SQL is written from the registries alone.
         */
-        Route::prefix('analytics')->name('analytics.')->group(function (): void {
+        Route::prefix('analytics')->name('analytics.')->middleware('permission:dashboard.view')->group(function (): void {
             Route::get('metrics', [AnalyticsController::class, 'metrics'])->name('metrics');
             Route::get('dimensions', [AnalyticsController::class, 'dimensions'])->name('dimensions');
             Route::get('coverage', [AnalyticsController::class, 'coverage'])->name('coverage');
             Route::match(['get', 'post'], 'query', [AnalyticsController::class, 'query'])
                 ->middleware('throttle:analytics')
                 ->name('query');
-        })->middleware('permission:dashboard.view');
+        });
 
         /*
         | The Statistics Centre and the Data Explorer. Both are the same engine: a panel is a
         | question declared in the registry, an exploration is one built in the browser, and
         | each is validated against the registries before any SQL exists.
         */
-        Route::prefix('statistics')->name('statistics.')->group(function (): void {
+        Route::prefix('statistics')->name('statistics.')->middleware('permission:dashboard.view')->group(function (): void {
             Route::get('/', [StatisticsController::class, 'index'])->name('index');
             Route::match(['get', 'post'], 'explore', [StatisticsController::class, 'explore'])
                 ->middleware('throttle:analytics')
@@ -168,14 +168,14 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
             Route::match(['get', 'post'], 'panels/{panel}', [StatisticsController::class, 'panel'])
                 ->middleware('throttle:analytics')
                 ->name('panel');
-        })->middleware('permission:dashboard.view');
+        });
 
         /*
         | Saved questions. The row holds a question, never an answer: running one revalidates
         | every metric, dimension and company against whoever is running it, which is why a
         | shared analysis can be shared safely.
         */
-        Route::prefix('saved-analyses')->name('saved-analyses.')->group(function (): void {
+        Route::prefix('saved-analyses')->name('saved-analyses.')->middleware('permission:dashboard.view')->group(function (): void {
             Route::get('/', [SavedAnalysisController::class, 'index'])->name('index');
             Route::post('/', [SavedAnalysisController::class, 'store'])->name('store');
             Route::get('{savedAnalysis}', [SavedAnalysisController::class, 'show'])
@@ -187,7 +187,7 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
             Route::match(['get', 'post'], '{savedAnalysis}/run', [SavedAnalysisController::class, 'run'])
                 ->middleware('throttle:analytics')
                 ->whereNumber('savedAnalysis')->name('run');
-        })->middleware('permission:dashboard.view');
+        });
 
         /*
         | Record lists. Each is company-scoped by the model's own global scope, sorted only by
@@ -291,7 +291,7 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
         | A report the reader may not run is absent from the catalogue and answers 404, not
         | 403: which reports exist is itself information.
         */
-        Route::prefix('reports')->name('reports.')->group(function (): void {
+        Route::prefix('reports')->name('reports.')->middleware('permission:reports.view')->group(function (): void {
             Route::get('/', [ReportController::class, 'index'])->name('index');
 
             /*
@@ -321,20 +321,20 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
             | owner, so it is theirs alone and is never shared; every delivery revalidates
             | their account, permissions and companies before anything is written.
             */
-            Route::prefix('schedules')->name('schedules.')->group(function (): void {
+            Route::prefix('schedules')->name('schedules.')->middleware('permission:reports.export')->group(function (): void {
                 Route::get('/', [ReportScheduleController::class, 'index'])->name('index');
                 Route::post('/', [ReportScheduleController::class, 'store'])->name('store');
                 Route::put('{reportSchedule}', [ReportScheduleController::class, 'update'])
                     ->whereNumber('reportSchedule')->name('update');
                 Route::delete('{reportSchedule}', [ReportScheduleController::class, 'destroy'])
                     ->whereNumber('reportSchedule')->name('destroy');
-            })->middleware('permission:reports.export');
+            });
 
             Route::match(['get', 'post'], '{report}', [ReportController::class, 'run'])
                 ->middleware('throttle:analytics')
                 ->where('report', '[a-z_]+')
                 ->name('run');
-        })->middleware('permission:reports.view');
+        });
 
         /*
         | Exports. Two gates: reports.export to produce a file at all, then the permission for
