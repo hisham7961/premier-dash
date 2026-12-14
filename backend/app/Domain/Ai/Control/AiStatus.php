@@ -69,9 +69,12 @@ final class AiStatus
                 'mode' => AiSettings::string(AiSettings::PRIVACY_MODE, AiSettings::PRIVACY_PROTECTED),
                 'protected' => OutboundPolicy::protectedMode(),
                 'hosted_ceiling' => OutboundPolicy::PROTECTED_CEILING,
-                'explained' => $this->privacySentence($arabic),
+                // One sentence, in the language asked for. Handing a screen both and letting it
+                // choose is how a raw object ends up rendered on the page.
+                'explained' => $this->privacySentence($arabic)[$arabic ? 'ar' : 'en'],
             ],
             'providers' => $providers->map(fn (AiProvider $provider): array => [
+                'id' => $provider->id,
                 'key' => $provider->key,
                 'name' => $arabic ? $provider->name_ar : $provider->name,
                 'kind' => $provider->kind,
@@ -84,9 +87,13 @@ final class AiStatus
                 'approved_at' => $provider->approved_at?->toIso8601String(),
             ])->all(),
             'models' => $models->map(fn (AiModel $model): array => [
+                'id' => $model->id,
                 'gateway_name' => $model->gateway_name,
                 'name' => $arabic ? $model->name_ar : $model->name,
                 'provider' => $model->provider?->key,
+                // A mock model is verified without ceremony and charges nothing, and the screen
+                // needs to know which dialog to show before it asks.
+                'mock' => $model->provider?->isMock() ?? false,
                 'enabled' => (bool) $model->is_enabled,
                 // Listed, checked and verified are three facts and stay three.
                 'listed' => $model->listed_at !== null,
@@ -98,6 +105,7 @@ final class AiStatus
             ])->all(),
             'profiles' => AiRoutingProfile::query()->withCount('steps')->get()->map(
                 fn (AiRoutingProfile $profile): array => [
+                    'id' => $profile->id,
                     'key' => $profile->key,
                     'name' => $arabic ? $profile->name_ar : $profile->name,
                     'purpose' => $profile->purpose,
@@ -185,17 +193,27 @@ final class AiStatus
         return $out;
     }
 
+    /** A sentence turned back into a clause: no capital at the front, no full stop at the end. */
+    private function clause(string $sentence): string
+    {
+        $trimmed = rtrim(trim($sentence), '.。');
+
+        return mb_strtolower(mb_substr($trimmed, 0, 1)).mb_substr($trimmed, 1);
+    }
+
     /** @return array{en: string, ar: string} */
     private function privacySentence(bool $arabic): array
     {
         $said = OutboundPolicy::protectedMode()
             ? [
-                'en' => 'Protected mode: a hosted provider receives '
-                    .mb_strtolower(Classification::describe(OutboundPolicy::PROTECTED_CEILING)['en'])
-                    .' at most, and names are replaced with references before anything is sent.',
+                // The ceiling's own description is written as a sentence, so its full stop
+                // and its capital have to go before it is spliced into the middle of this one.
+                'en' => 'Protected mode: a hosted provider receives at most '
+                    .$this->clause(Classification::describe(OutboundPolicy::PROTECTED_CEILING)['en'])
+                    .', and names are replaced with references before anything is sent.',
                 'ar' => 'الوضع المحمي: المزوّد الخارجي لا يتلقّى أكثر من '
-                    .Classification::describe(OutboundPolicy::PROTECTED_CEILING)['ar']
-                    .' وتُستبدل الأسماء بمراجع قبل الإرسال.',
+                    .$this->clause(Classification::describe(OutboundPolicy::PROTECTED_CEILING)['ar'])
+                    .'، وتُستبدل الأسماء بمراجع قبل الإرسال.',
             ]
             : [
                 'en' => 'Approved mode: each provider receives up to what it has been approved for.',

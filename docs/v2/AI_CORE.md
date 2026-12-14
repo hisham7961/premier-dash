@@ -1,0 +1,325 @@
+# Premier AI Core — the foundation
+
+> What exists, what it refuses to do, and what the owner still has to decide.
+>
+> This describes Phase 14: the gateway, the contract, the registry, the privacy policy, the
+> tool layer, the budgets and the Control Center. The conversational product — chat, voice,
+> attachments, agents, insights — is Phase 15 and is **not** described here as if it existed.
+
+## 1. The shape of it
+
+```
+Vue / Flutter          ──►  /api/v1/ai/*            (Laravel, authorised per request)
+                                 │
+                       ┌─────────┴─────────┐
+                       │  Router           │  which model, for which question
+                       │  OutboundPolicy   │  may this data reach that provider at all
+                       │  Minimiser        │  names out, references in
+                       │  ToolRegistry     │  what a model may ask the application for
+                       │  BudgetKeeper     │  money held before the request leaves
+                       └─────────┬─────────┘
+                                 │  ChatClient  (AiChat, or MockChat)
+                                 ▼
+                       LiteLLM gateway, private network only
+                                 │
+                                 ▼
+                       OpenAI / Anthropic / Gemini / Ollama / …
+```
+
+Nothing in the business dashboard depends on any of it. The gateway runs behind a Docker
+Compose profile (`--profile ai`) with no `depends_on` from the application services, so the
+whole stack starts, serves and answers with the gateway stopped. That is a requirement, not a
+convenience: *"the core business dashboard must remain functional when the AI gateway is
+disabled or unavailable."*
+
+## 2. The gateway
+
+**It is Premier's own.** Not a shared instance, not the Hub's. `infrastructure/litellm/`
+carries a config with an empty `model_list` and `store_model_in_db: true`, and the compose
+files pin the image by tag **and** index digest:
+
+```
+ghcr.io/berriai/litellm:v1.83.14-stable.patch.3
+sha256:f12d528d4a05add56cb09e54c5126088f2edc6bdf3a2f943bcd3a32b08769da2
+```
+
+That digest was verified against ghcr.io as an OCI image index covering linux/amd64 and
+linux/arm64. `v1.83.14-stable.patch.3` was the newest `-stable` tag in BerriAI/litellm at the
+time of writing.
+
+Three secrets, none of them in Git:
+
+| Variable | What it is | If you lose it |
+|---|---|---|
+| `LITELLM_MASTER_KEY` | the gateway's own admin key | rotate it; see the salt-key warning |
+| `LITELLM_SALT_KEY` | encrypts provider credentials at rest | **every stored provider credential becomes unrecoverable.** Back it up off-server. |
+| `LITELLM_DB_PASSWORD` | the gateway's own Postgres | restore from backup |
+
+If `LITELLM_SALT_KEY` is unset, LiteLLM encrypts with the master key, which makes master-key
+rotation destructive. Set both, once, and keep the salt key.
+
+The healthcheck uses `python3 -c` rather than `curl`, because the image has no `curl`, `wget`
+or `nc` in any layer — checked, not assumed. `start_period` is 90 seconds because the first
+boot applies database migrations.
+
+### Where the gateway may be
+
+`AiGateway::mayCall()` is the outbound guard. In order:
+
+1. a gateway must be configured;
+2. the address must parse;
+3. the scheme must be `http` or `https`;
+4. the destination must equal the configured gateway — scheme, host **and** port, compared
+   component by component. This is the real defence: a model, a tool argument or a redirect
+   cannot send a request anywhere else, and redirects are not followed at all;
+5. the host must be private — loopback, an RFC1918 or unique-local literal, a single-label
+   name such as a container name, or a private-use suffix (`.local`, `.internal`,
+   `.localdomain`, `.home.arpa`, `.lan`, `.intranet`). Link-local is **excluded**:
+   `169.254.169.254` is cloud instance metadata;
+6. the port must not be one of twenty-odd infrastructure ports (22, 5432, 6379, 2375, 8200, …),
+   so the gateway cannot be pointed at the database.
+
+The same judgement runs against a proposed address when the owner saves one, so a public
+address is refused while they are looking at the field.
+
+> An earlier version of this guard demanded a literal loopback address and would have refused
+> this repository's own deployment, which reaches the gateway as `http://litellm:4000`. The
+> loopback rule was a deployment opinion wearing a security rule's clothes. It is gone; rule 4
+> is what was doing the work.
+
+### Four states, never one
+
+| Fact | Means |
+|---|---|
+| configured | an address and a key are stored |
+| enabled | the owner has switched the integration on |
+| connection checked | `/health/liveliness` answered **since the configuration last changed** |
+| generation verified | a model actually produced an answer |
+
+Each check is bound to an HMAC fingerprint of the configuration it passed against
+(`hash_hmac('sha256', url|key, app.key)`), so changing the address or the key withdraws both
+ticks rather than carrying a tick earned against one gateway over to another. Generation also
+requires a passing probe beneath it: a probe failure withdraws the generation tick.
+
+The Control Center reports all four separately plus a derived `ready`, and never a score.
+
+## 3. The chat contract
+
+`AiChat` implements `ChatClient` against `POST /v1/chat/completions`. The contract was read
+from LiteLLM's own source and from the Hub's `docs/ai-hub/24-litellm-chat-contract.md`, and
+the parts that bite are these.
+
+**Responses are serialised with `exclude_unset=True`**, so `usage`, `tool_calls` and
+`system_fingerprint` may simply be absent. Absent is read as **unknown**, never as zero.
+
+**`finish_reason` is a closed nine-value vocabulary** — `stop, content_filter, function_call,
+tool_calls, length, guardrail_intervened, eos, finish_reason_unspecified,
+malformed_function_call`. A tenth value is mapped to `stop` and recorded in
+`unexpectedReason` rather than crashing or being believed.
+
+**Two traps**, both tested:
+
+- *A context overflow is HTTP 400*, told apart from a malformed request only by the message
+  prefix `litellm.ContextWindowExceededError:`. Classifying by status alone silently reports a
+  too-long conversation as a bug in the request.
+- *A provider outage arrives as 429.* LiteLLM forces that code when `No healthy deployment
+  available` or `No deployments available` appears, so a rate-limit reading would tell the
+  owner to slow down when the right answer is to try another provider.
+
+A test that classifies on status alone was run deliberately and fails three cases. The
+discrimination is real, not incidental.
+
+**Cost comes from the `x-litellm-response-cost` header**, not the body, and only when it is
+numeric. `'0'` is a measured zero; a missing header is unknown.
+
+## 4. Providers, models and routing
+
+Four tables: `ai_providers`, `ai_models`, `ai_routing_profiles`, `ai_routing_steps`.
+
+A provider arrives **approved for nothing**. Raising what it may receive stamps who approved it
+and when; lowering it does not, so an old approval date cannot be refreshed by narrowing a
+grant.
+
+A model carries three separate facts — **listed**, **connection checked**, **generation
+verified** — and reading the gateway's catalogue sets only the first. *"Do not claim a model is
+verified simply because it appears in a provider catalog."*
+
+Prices, context windows and capabilities are **nullable**. Null means nobody has established
+the figure:
+
+- an unpriced model is **refused** under a budget rather than treated as free;
+- a capability nobody has established is **not** treated as supported — `supports_tools === null`
+  fails a question that needs tools, exactly as `false` would.
+
+A routing profile is an ordered list. A fallback is an ordinary step, so the classification
+ceiling binds it structurally: the policy is applied to every step, and a model not approved
+for the data in the question is passed over rather than used because the first choice failed.
+*"Never send protected data to a fallback provider that is not approved for that
+classification."*
+
+## 5. What may leave
+
+Three ceilings apply to every outbound request and **the lowest wins**:
+
+1. what the provider has been approved for;
+2. what the routing profile carries;
+3. in protected mode, `internal` for any provider that is not local.
+
+Protected mode is the default and is on unless the stored setting reads exactly `approved`.
+A local provider is exempt from ceiling 3, because nothing leaves the building.
+
+A request is as sensitive as its most sensitive part (`Classification::highest`), an
+unrecognised classification ranks `PHP_INT_MAX`, and an unrecognised **ceiling** refuses
+everything. Both fail closed.
+
+If no model in the profile clears the policy, the operation is **refused**, with a sentence
+saying so. It is never quietly downgraded. *"If no approved model can process the requested
+data under the configured privacy policy, refuse that AI operation safely."*
+
+### Minimisation
+
+`Minimiser` replaces names with opaque tokens — `[[C1]]` for a customer, `[[P3]]` for a product
+— learned from the records a tool actually returned, applied longest-name-first, and restored
+exactly on the way back. A token the model invents is detectable (`invented()`) because it was
+never issued. `scrubContacts()` removes e-mail addresses and telephone numbers; it was checked
+against eight positives and eleven negatives, including money figures (`412,556.230 KWD`) and
+ISO dates (`2026-05-01`), which an obvious phone pattern eats.
+
+Minimisation is required in protected mode for any non-local provider. It is **not** presented
+as making the data safe: *"masking personal identifiers does not make confidential business
+information public or risk-free."*
+
+## 6. What a model may ask for
+
+`ToolRegistry` holds typed tools and nothing else. There is no SQL, no shell, no filesystem, no
+Odoo credential, and no generic query. Three tools exist in this phase:
+
+| Tool | Permission | Answers |
+|---|---|---|
+| `list_metrics` | `dashboard.view` | the metrics this user may ask for, and the dimensions each supports |
+| `query_metrics` | `dashboard.view` | figures, through the same `QueryEngine` the dashboard uses |
+| `data_freshness` | `dashboard.view` | when the data was last synchronised, and whether it is stale |
+
+Five properties, each tested:
+
+- **No tool declares a company, a user, a table or a query.** The company scope comes from
+  `ToolContext`, built server-side from the session. A model-supplied `company_id` is dropped
+  before the tool runs, not refused — it never reaches the tool at all.
+- **Permission is re-read from the user on every invocation**, not once per conversation.
+- **Undeclared arguments are dropped**; every schema is `additionalProperties: false`.
+- **A refusal names the permission, never the record**, so a refusal cannot be used to probe.
+- **Twelve tool calls per answer**, after which the registry refuses. Bounded by construction,
+  not by asking the model to stop.
+
+Arithmetic is the application's. `query_metrics` says so in its own description: *"all
+arithmetic is done by the application — read the figures it returns and do not recompute
+them."* *"Do not rely on LLM arithmetic for authoritative financial results."*
+
+## 7. Money
+
+`BudgetKeeper` holds money **before** the request leaves, inside a transaction, with the budget
+row locked. A reservation counts against the limit exactly as settled spend does, so two
+concurrent requests cannot both fit into the same last dollar. Stale holds are swept after
+fifteen minutes.
+
+Settlement uses the gateway's own cost header when it is numeric. When the gateway priced
+nothing, the call settles **at the estimate** with `cost_known` false, and the Control Center
+reports that figure separately as "of which unpriced". *"Do not treat missing cost metadata as a
+known zero-cost request."*
+
+Estimates round **up** at six decimals. The house never wins by rounding.
+
+The mock provider holds nothing and charges nothing, so development and the test suite never
+need a budget configured and never spend anything.
+
+## 8. Verifying a model costs money, and says so
+
+`POST /api/v1/ai/models/{id}/verify` is the only call in this application that deliberately
+spends the owner's money at a provider. It requires `authorised: true` **and** the model's own
+gateway name typed back, so verifying the wrong model is an act rather than a slip. It goes
+through the budget keeper like any other call, asks for sixteen tokens, and stores that a model
+answered, when, and on whose authority — never the answer.
+
+A mock provider is verified without the ceremony, charges nothing, and the reply says so.
+
+## 9. The Control Center
+
+`/admin/ai`, behind `ai.manage`, web only.
+
+Reading the status needs `ai.use` **or** `ai.manage`. A reader who may use the assistant but
+not configure it receives four keys — whether it is enabled, why it is not ready, whether
+protected mode is on, and what that means — and nothing about providers, approvals, models or
+spend. No address. No key, not even masked.
+
+The key is write-only everywhere. It is posted once, stored encrypted, and comes back only as
+`••••••••1234`; the mask is a fixed eight dots regardless of the key's length, so the mask does
+not publish it.
+
+## 10. Rendered and looked at
+
+`tools/screens/shots/` (not committed) was produced by the real application under its real
+CSP, with the API answered from captured fixtures:
+
+| Shot | What it shows |
+|---|---|
+| `ai-fresh-ar`, `ai-fresh-en` | nothing configured: not ready, four chips in the "no" state, four blockers named, four empty states each saying what would fill it |
+| `ai-ar` | a working stack in Arabic |
+| `ai-en-dark` | the same in English, dark |
+| `ai-verify-en` | the paid-generation dialog, naming the model and the provider, confirm disabled until the name matches |
+| `ai-editor-ar` | the provider editor |
+| `ai-phone-ar` | 414 px |
+
+Four defects were found by looking rather than by testing, and fixed: the privacy sentence was
+rendered as a raw `{en, ar}` object; the masked key read backwards under RTL; a sentence was
+spliced into another mid-clause with its full stop intact; and the gateway reported that no
+model had answered while showing verified models. The fixtures were re-captured each time
+rather than edited.
+
+## 11. What is not here
+
+- **No chat, no voice, no attachments, no agents, no insight detection.** Phase 15.
+- **No real model has ever answered.** Every test runs against `MockChat` or a faked HTTP
+  client. The pipeline is proven; no provider has been paid.
+- **No provider credential exists.** The owner holds those.
+- **`ai_models.supports_vision` is recorded but nothing reads it yet** beyond the router's
+  capability check.
+- **Mobile carries none of this**, by design. The AI's availability will reach mobile with the
+  chat surface in Phase 15; the administrative screens stay on the web, which is the one
+  exception §41 grants.
+
+## 12. What the owner has to do
+
+| # | Step | Why only you can |
+|---|---|---|
+| 1 | Generate `LITELLM_MASTER_KEY` and `LITELLM_SALT_KEY`, back the salt key up off-server | they are secrets and must not enter Git |
+| 2 | Start the gateway: `docker compose --profile ai up -d` | |
+| 3 | Add provider credentials **in LiteLLM**, not in Premier | Premier never holds a provider key; the gateway does |
+| 4 | Save the gateway address and key in `/admin/ai`, switch it on, check the connection | |
+| 5 | Add each provider and say what it may receive | an approval is a decision, and the record keeps your name against it |
+| 6 | Read the gateway's catalogue, then price and enable the models you want | an unpriced model cannot be budgeted |
+| 7 | Verify one model by generating — this is charged | nothing else proves a model answers |
+| 8 | Build at least one routing profile and switch it on | |
+| 9 | Set a budget before any paid model is used | |
+
+Until step 9, a paid model will run with no ceiling. The system refuses to use an **unpriced**
+model under a budget, but it cannot invent a budget nobody set.
+
+## 13. The tests
+
+`backend/tests/Feature/Ai/` — **183 tests, 803 assertions**, all passing, all against `MockChat`
+or a faked HTTP client.
+
+| File | Tests | Covers |
+|---|---|---|
+| `AiGatewayTest` | 30 | the key at rest and masked, the four states and their fingerprints, and the `mayCall` matrix: another port on the same host, `127.0.0.1.attacker.test`, `127.0.0.1@attacker.test`, `attacker.test/127.0.0.1:4000`, a container name, the private ranges, a public address, the metadata address, non-http schemes, infrastructure ports |
+| `AiChatTest` | 27 | the request shape, nothing sent while disabled or refused, absent usage and absent cost read as unknown, the context-overflow and out-of-deployments traps, the rest of the status map, tool-argument parsing, and the key never reaching a message |
+| `OutboundPolicyTest` | 25 | ceilings, protected mode, a local provider's exemption, and the case that matters most: a fallback not approved for the data is refused while the same profile still answers a lower-classified question |
+| `MinimiserTest` | 16 | tokenisation, restoration, invented tokens, and `scrubContacts` against money figures and ISO dates |
+| `ToolRegistryTest` | 21 | no company argument reaching a tool, permission read from the user, the call ceiling, closed schemas, figures from the engine, never-synced and stale |
+| `BudgetKeeperTest` | 22 | holds under lock, a hold counting like spend, an unpriced call settling at the estimate, rounding up, the tighter of two budgets, stale sweeping |
+| `AiControlStatusTest` | 17 | off by default, each blocker named, a narrow reader's four keys and the absence of the rest, the masked key, and `capabilities` filtered by permission |
+| `AiAdministrationTest` | 25 | a public gateway refused before storage, a tick withdrawn when the address changes, discovery recording only "listed", an approval stamped, and a paid test refused twice over |
+
+A deliberate falsification run: `AiChat::classify()` rewritten to read the status code alone
+fails three tests — context overflow, the router out of deployments, and a spent budget. The
+distinctions are load-bearing.

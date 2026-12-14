@@ -167,6 +167,30 @@ export const targets = {
     remove: (id) => api.delete(`/targets/${id}`),
 };
 
+/*
+ * The AI Core.
+ *
+ * `status` and `capabilities` are readable by anyone who may use the assistant; everything
+ * else needs `ai.manage` and exists only here, on the web. A gateway key is an administrative
+ * secret and the mobile app never sees one.
+ */
+export const ai = {
+    status: () => api.get('/ai/status'),
+    capabilities: () => api.get('/ai/capabilities'),
+
+    saveGateway: (payload) => api.put('/ai/gateway', payload),
+    probeGateway: () => api.post('/ai/gateway/probe'),
+    discoverModels: (payload) => api.post('/ai/gateway/discover', payload),
+    savePrivacy: (payload) => api.put('/ai/privacy', payload),
+    createProvider: (payload) => api.post('/ai/providers', payload),
+    updateProvider: (id, payload) => api.put(`/ai/providers/${id}`, payload),
+    updateModel: (id, payload) => api.put(`/ai/models/${id}`, payload),
+    verifyModel: (id, payload) => api.post(`/ai/models/${id}/verify`, payload),
+    createProfile: (payload) => api.post('/ai/profiles', payload),
+    updateProfile: (id, payload) => api.put(`/ai/profiles/${id}`, payload),
+    saveBudget: (payload) => api.put('/ai/budgets', payload),
+};
+
 export const admin = {
     users: (params) => api.get('/admin/users', { params }),
     createUser: (payload) => api.post('/admin/users', payload),

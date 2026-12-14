@@ -1,0 +1,155 @@
+{
+    "data": {
+        "gateway": {
+            "configured": true,
+            "enabled": true,
+            "connection_checked": true,
+            "checked_at": "2026-12-14T10:09:53+00:00",
+            "generation_verified": true,
+            "generated_at": "2026-12-14T10:09:53+00:00",
+            "address": "http://litellm:4000",
+            "key": "••••••••7421",
+            "on_loopback": false,
+            "on_private_network": true,
+            "why_not_ready": null
+        },
+        "privacy": {
+            "mode": "protected",
+            "protected": true,
+            "hosted_ceiling": "internal",
+            "explained": "Protected mode: a hosted provider receives at most the company’s own figures, naming nobody, and names are replaced with references before anything is sent."
+        },
+        "providers": [
+            {
+                "id": 10,
+                "key": "openai",
+                "name": "OpenAI",
+                "kind": "openai",
+                "local": false,
+                "enabled": true,
+                "approved_for": "internal",
+                "approved_for_nothing": false,
+                "effective_ceiling": "internal",
+                "models": 2,
+                "approved_at": "2026-12-11T10:09:53+00:00"
+            },
+            {
+                "id": 11,
+                "key": "ollama",
+                "name": "Ollama (on this machine)",
+                "kind": "ollama",
+                "local": true,
+                "enabled": true,
+                "approved_for": "confidential",
+                "approved_for_nothing": false,
+                "effective_ceiling": "confidential",
+                "models": 1,
+                "approved_at": "2026-12-11T10:09:53+00:00"
+            },
+            {
+                "id": 12,
+                "key": "gemini",
+                "name": "Google Gemini",
+                "kind": "gemini",
+                "local": false,
+                "enabled": false,
+                "approved_for": "none",
+                "approved_for_nothing": true,
+                "effective_ceiling": "none",
+                "models": 0,
+                "approved_at": null
+            }
+        ],
+        "models": [
+            {
+                "id": 10,
+                "gateway_name": "premier-fast",
+                "name": "Fast",
+                "provider": "openai",
+                "mock": false,
+                "enabled": true,
+                "listed": true,
+                "connection_checked": true,
+                "generation_verified": true,
+                "price_known": true,
+                "context_window": 128000,
+                "supports_tools": true
+            },
+            {
+                "id": 11,
+                "gateway_name": "premier-deep",
+                "name": "Deep",
+                "provider": "openai",
+                "mock": false,
+                "enabled": true,
+                "listed": true,
+                "connection_checked": false,
+                "generation_verified": false,
+                "price_known": true,
+                "context_window": 200000,
+                "supports_tools": true
+            },
+            {
+                "id": 12,
+                "gateway_name": "premier-local",
+                "name": "Local",
+                "provider": "ollama",
+                "mock": false,
+                "enabled": true,
+                "listed": true,
+                "connection_checked": true,
+                "generation_verified": true,
+                "price_known": false,
+                "context_window": 32768,
+                "supports_tools": null
+            }
+        ],
+        "profiles": [
+            {
+                "id": 10,
+                "key": "chat",
+                "name": "Conversation",
+                "purpose": "chat",
+                "enabled": true,
+                "carries_up_to": "internal",
+                "models": 2
+            },
+            {
+                "id": 11,
+                "key": "report",
+                "name": "Reports",
+                "purpose": "report",
+                "enabled": false,
+                "carries_up_to": "internal",
+                "models": 2
+            },
+            {
+                "id": 12,
+                "key": "private",
+                "name": "Confidential questions",
+                "purpose": "insight",
+                "enabled": true,
+                "carries_up_to": "confidential",
+                "models": 1
+            }
+        ],
+        "budgets": [
+            {
+                "scope": "global",
+                "period": "monthly",
+                "limit": "40.000000",
+                "committed": "33.570000",
+                "remaining": "6.430000",
+                "fraction": 0.83925,
+                "unmeasured": "0.450000",
+                "warn": true
+            }
+        ],
+        "ready": true,
+        "blockers": []
+    },
+    "meta": {
+        "scope": "manage",
+        "locale": "en"
+    }
+}

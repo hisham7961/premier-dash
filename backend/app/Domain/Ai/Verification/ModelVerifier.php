@@ -6,6 +6,7 @@ namespace App\Domain\Ai\Verification;
 
 use App\Domain\Ai\Budget\BudgetKeeper;
 use App\Domain\Ai\Gateway\AiChat;
+use App\Domain\Ai\Gateway\AiGateway;
 use App\Domain\Ai\Gateway\AiGatewayException;
 use App\Domain\Ai\Gateway\ChatClient;
 use App\Domain\Ai\Gateway\MockChat;
@@ -98,6 +99,13 @@ final class ModelVerifier
         // A refusal or a content filter is still the pipe working. What is being established
         // here is that a request reaches a model and a reply comes back — not that the model
         // is agreeable.
+        // A model generating through the gateway is the gateway generating. Without this the
+        // Control Center would show verified models beside a gateway that claims none has ever
+        // answered, which is a contradiction rather than a nuance.
+        if (! $mock) {
+            AiGateway::rememberGeneration(true);
+        }
+
         $model->forceFill([
             'generation_ok' => true,
             'generation_at' => now(),

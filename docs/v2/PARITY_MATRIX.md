@@ -89,6 +89,21 @@ because its screenshots cropped them.
 Neither of these is a device test. Nothing in this file claims an iOS build: see
 `docs/RELEASE.md` and OWN-08.
 
+## The AI Core
+
+| Surface | Web | iOS / Android | Note |
+|---|---|---|---|
+| Is the assistant available, and why not | ✅ `/admin/ai` and `GET /ai/status` | ⬜ Phase 15 | The narrow reading — enabled, why not ready, protected mode, ready, blockers — is already served to anyone with `ai.use`, so mobile has an endpoint to read when the chat surface arrives |
+| What the assistant can look up | ✅ `GET /ai/capabilities` | ⬜ Phase 15 | Same endpoint, same permission filter |
+| Gateway address, key, switch, timeouts | ✅ | ⛔ **intended exception** | A gateway key is an administrative secret. §41: *"administrative secrets may remain web-only."* |
+| Providers, approvals, models, prices, routing, budgets | ✅ | ⛔ **intended exception** | Same reason: these are the controls that decide what may leave the building |
+| Verifying a model by paying for a generation | ✅ | ⛔ **intended exception** | |
+| Chat, voice, attachments, agents, insights | ⬜ Phase 15 | ⬜ Phase 15 | Nothing of the conversational product exists yet on either client, so this is not a parity gap — it is unbuilt on both |
+
+The administrative rows are the exception the brief grants, written down rather than assumed.
+The Phase 15 rows are open work and are not counted as parity gaps, because neither client has
+them.
+
 ## Known limitations
 
 - **Targets cannot be edited on mobile.** The figures a target drives are shown everywhere;

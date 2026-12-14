@@ -230,7 +230,11 @@ final class AiControlStatusTest extends TestCase
         $this->assertSame('protected', $privacy['mode']);
         $this->assertTrue($privacy['protected']);
         $this->assertSame(Classification::INTERNAL, $privacy['hosted_ceiling']);
-        $this->assertStringContainsString('names are replaced with references', $privacy['explained']['en']);
+        $this->assertSame(
+            'Protected mode: a hosted provider receives at most the company’s own figures, naming nobody, '
+                .'and names are replaced with references before anything is sent.',
+            $privacy['explained'],
+        );
     }
 
     #[Test]

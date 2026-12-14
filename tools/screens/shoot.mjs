@@ -85,6 +85,13 @@ const meAs = (lang) => {
 
 const routes = {
   '**/api/v1/auth/me': () => fixture('me.json'),
+  /*
+   * The Control Center answers in the language the client asked for, so the fixture follows
+   * the request's own `X-Locale` rather than a fixed file. A screen photographed in Arabic
+   * with an English payload would hide exactly the defect this harness is for.
+   */
+  '**/api/v1/ai/status*': (url, request) =>
+    fixture(request?.headers()['x-locale'] === 'ar' ? 'ai-status-ar.json' : 'ai-status-en.json'),
   '**/api/v1/dashboard*': () => fixture('dashboard.json'),
   '**/api/v1/sales*': () => fixture('sales.json'),
   '**/api/v1/finance*': () => fixture('finance.json'),

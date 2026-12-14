@@ -79,6 +79,7 @@ const routes = [
     { path: '/admin/sync', name: 'admin.sync', component: () => import('./pages/admin/SyncPage.vue'), meta: { permission: 'admin.view_sync_health' } },
     { path: '/admin/brands', name: 'admin.brands', component: () => import('./pages/admin/BrandsPage.vue'), meta: { permission: 'products.manage_brands' } },
     { path: '/admin/thresholds', name: 'admin.thresholds', component: () => import('./pages/admin/ThresholdsPage.vue'), meta: { permission: 'inventory.manage_thresholds' } },
+    { path: '/admin/ai', name: 'admin.ai', component: () => import('./pages/admin/AiPage.vue'), meta: { permission: 'ai.manage' } },
     { path: '/admin/audit', name: 'admin.audit', component: () => import('./pages/admin/AuditLogPage.vue'), meta: { permission: 'admin.view_audit_log' } },
 
     { path: '/:pathMatch(.*)*', name: 'not-found', component: () => import('./pages/NotFoundPage.vue') },
