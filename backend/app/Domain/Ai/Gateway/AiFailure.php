@@ -72,6 +72,21 @@ final class AiFailure
     public const MALFORMED_RESPONSE = 'malformed_response';
 
     /**
+     * No model the owner has approved can handle this request under the privacy policy.
+     *
+     * A refusal, not a fallback. The brief is explicit that the alternative — quietly using a
+     * provider that is not approved for the data, or dropping the sensitive part and answering
+     * the rest — is worse than no answer.
+     */
+    public const NO_APPROVED_MODEL = 'no_approved_model';
+
+    /** A model is configured but nothing has ever been generated through it. */
+    public const NOT_VERIFIED = 'not_verified';
+
+    /** The routing profile asked for does not exist, or is switched off. */
+    public const NO_PROFILE = 'no_profile';
+
+    /**
      * One sentence per failure, in both languages.
      *
      * Each says what happened and, where there is one, what to do — including saying plainly
@@ -145,6 +160,18 @@ final class AiFailure
             self::MALFORMED_RESPONSE => [
                 'en' => 'The gateway answered with something this application could not read.',
                 'ar' => 'ردّت البوابة بما لا يستطيع التطبيق قراءته.',
+            ],
+            self::NO_APPROVED_MODEL => [
+                'en' => 'No approved model may handle this request under the current privacy settings.',
+                'ar' => 'لا نموذج مخوَّل يستطيع تولّي هذا الطلب بإعدادات الخصوصية الحالية.',
+            ],
+            self::NOT_VERIFIED => [
+                'en' => 'This model has never produced an answer here, so it is not in use yet.',
+                'ar' => 'لم يُنتج هذا النموذج جواباً هنا قط، فهو ليس قيد الاستعمال بعد.',
+            ],
+            self::NO_PROFILE => [
+                'en' => 'That routing profile does not exist or is switched off.',
+                'ar' => 'ملف التوجيه هذا غير موجود أو مُطفأ.',
             ],
             default => [
                 'en' => 'The AI request did not complete.',

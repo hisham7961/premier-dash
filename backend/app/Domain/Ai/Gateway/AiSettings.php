@@ -45,6 +45,17 @@ final class AiSettings
 
     public const GENERATION_AT = 'ai.generation_at';
 
+    /**
+     * Protected or approved. Protected is the default and the restrictive one: a hosted
+     * provider sees nothing above internal figures, whatever it is approved for, and
+     * identifying detail is pseudonymised before it goes out.
+     */
+    public const PRIVACY_MODE = 'ai.privacy_mode';
+
+    public const PRIVACY_PROTECTED = 'protected';
+
+    public const PRIVACY_APPROVED = 'approved';
+
     /** Seconds. Bounded on read rather than trusted. */
     public const CONNECT_TIMEOUT = 'ai.timeout_connect';
 

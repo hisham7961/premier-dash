@@ -1,0 +1,156 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Ai\Routing;
+
+use App\Domain\Ai\Gateway\AiFailure;
+use App\Domain\Ai\Gateway\AiGatewayException;
+use App\Domain\Ai\Privacy\OutboundPolicy;
+use App\Models\AiModel;
+use App\Models\AiRoutingProfile;
+
+/**
+ * Picks the model a request goes to — or refuses, and says why.
+ *
+ * A profile is an ordered preference, and this walks it from the top. Every step has to clear
+ * the same four gates, the primary and the fallbacks alike:
+ *
+ * 1. **It is switched on**, model and provider both.
+ * 2. **Something has actually come back from it.** A model nobody has ever generated through
+ *    is not a model this will route to, because the alternative is discovering at the worst
+ *    moment that a catalogue entry was all it ever was. The mock provider is exempt: it
+ *    answers from fixtures and is labelled as doing so.
+ * 3. **It can do what was asked.** A request that needs tool calling does not go to a model
+ *    whose tool support is unknown — unknown is not yes.
+ * 4. **The privacy policy allows it**, which is the gate a fallback would otherwise slip
+ *    past. *"Never send protected data to a fallback provider that is not approved for that
+ *    classification."* Modelling fallbacks as ordinary steps is what makes that structurally
+ *    true rather than a thing to remember.
+ *
+ * When nothing clears all four, it throws. It does not take the nearest model, and it does not
+ * answer the unsensitive part of the question: *"Do not silently relax privacy restrictions."*
+ * The exception carries the reason each candidate was passed over, so the Control Center can
+ * tell the owner which switch to look at rather than reporting a generic failure.
+ */
+final class Router
+{
+    /**
+     * @param  list<string>  $needs  Capabilities the request requires: supports_tools,
+     *                               supports_vision, supports_json.
+     *
+     * @throws AiGatewayException
+     */
+    public function choose(string $profileKey, string $classification, array $needs = []): Choice
+    {
+        $profile = AiRoutingProfile::query()
+            ->where('key', $profileKey)
+            ->where('is_enabled', true)
+            ->first();
+
+        if (! $profile instanceof AiRoutingProfile) {
+            throw new AiGatewayException(
+                AiFailure::NO_PROFILE,
+                'No enabled routing profile named '.$profileKey.'.',
+            );
+        }
+
+        $steps = $profile->steps()->with('model.provider')->get();
+        $passedOver = [];
+
+        foreach ($steps as $step) {
+            $model = $step->model;
+
+            if (! $model instanceof AiModel) {
+                $passedOver[] = ['position' => $step->position, 'why' => 'the model is no longer on record'];
+
+                continue;
+            }
+
+            $why = $this->whyNot($model, $needs, $profile);
+
+            if ($why !== null) {
+                $passedOver[] = ['position' => $step->position, 'model' => $model->name, 'why' => $why];
+
+                continue;
+            }
+
+            $decision = OutboundPolicy::decide($classification, $model, (string) $profile->max_classification);
+
+            if (! $decision->allowed) {
+                $passedOver[] = [
+                    'position' => $step->position,
+                    'model' => $model->name,
+                    'why' => $decision->said['en'] ?? 'the privacy policy refused it',
+                    'reason' => $decision->reason,
+                ];
+
+                continue;
+            }
+
+            return new Choice($model, $profile, $decision, (int) $step->position, $passedOver);
+        }
+
+        throw new AiGatewayException(
+            AiFailure::NO_APPROVED_MODEL,
+            $steps->isEmpty()
+                ? 'The routing profile '.$profileKey.' has no models in it.'
+                : 'No model in '.$profileKey.' could take this request: '
+                    .implode('; ', array_map(
+                        static fn (array $skip): string => ($skip['model'] ?? 'step '.$skip['position']).' — '.$skip['why'],
+                        $passedOver,
+                    )),
+        );
+    }
+
+    /**
+     * Why this model cannot take the request — or null when it can.
+     *
+     * Everything except the privacy decision, which is made separately because its refusal
+     * carries a sentence of its own.
+     *
+     * @param  list<string>  $needs
+     */
+    private function whyNot(AiModel $model, array $needs, AiRoutingProfile $profile): ?string
+    {
+        if (! $model->is_enabled) {
+            return 'it is switched off';
+        }
+
+        $provider = $model->provider;
+
+        if ($provider === null) {
+            return 'its provider is no longer on record';
+        }
+
+        if (! $provider->is_enabled) {
+            return 'its provider '.$provider->name.' is switched off';
+        }
+
+        // A catalogue entry is not evidence. The mock provider is the one exception: it answers
+        // from fixtures, so there is nothing to verify and nothing to pass off as real.
+        if (! $provider->isMock() && ! $model->generationVerified()) {
+            return 'nothing has ever been generated through it';
+        }
+
+        foreach ($needs as $need) {
+            if (! $model->capabilityKnown($need)) {
+                // Unknown is not yes. Routing a tool-calling request to a model whose tool
+                // support nobody established is how a conversation ends in a shrug.
+                return 'whether it supports '.str_replace('supports_', '', $need).' is not established';
+            }
+
+            if ($model->{$need} !== true) {
+                return 'it does not support '.str_replace('supports_', '', $need);
+            }
+        }
+
+        // A per-request ceiling cannot be honoured against a price nobody has recorded. Absent
+        // is not zero, so the model is passed over rather than charged at nothing.
+        if ($profile->per_request_ceiling !== null && ! $provider->isMock() && ! $model->costKnown()) {
+            return 'its price is not recorded, so a per-request ceiling cannot be applied';
+        }
+
+        return null;
+    }
+}
