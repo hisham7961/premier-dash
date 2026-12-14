@@ -7,9 +7,17 @@ namespace App\Providers;
 use App\Domain\Ai\Answer\Answerer;
 use App\Domain\Ai\Answer\Answers;
 use App\Domain\Ai\Tools\Definitions\AnalyticsQueryTool;
+use App\Domain\Ai\Tools\Definitions\InsightTool;
 use App\Domain\Ai\Tools\Definitions\MetricCatalogueTool;
 use App\Domain\Ai\Tools\Definitions\SyncStatusTool;
 use App\Domain\Ai\Tools\ToolRegistry;
+use App\Domain\Intelligence\Insights\Detectors\AnomalousPeriod;
+use App\Domain\Intelligence\Insights\Detectors\Concentration;
+use App\Domain\Intelligence\Insights\Detectors\MarginCompression;
+use App\Domain\Intelligence\Insights\Detectors\Receivables;
+use App\Domain\Intelligence\Insights\Detectors\RevenueShift;
+use App\Domain\Intelligence\Insights\Detectors\StaleData;
+use App\Domain\Intelligence\Insights\InsightEngine;
 use Carbon\CarbonImmutable;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
@@ -28,6 +36,17 @@ class AppServiceProvider extends ServiceProvider
         // model is given cannot drift apart. It is not a singleton: the call allowance is
         // per-answer, and a shared instance would carry one answer's spent allowance into the
         // next.
+        // Every detector, in the order they are registered; the engine sorts by severity and
+        // size afterwards, so this list is a registry and not a ranking.
+        $this->app->bind(InsightEngine::class, static fn ($app): InsightEngine => new InsightEngine([
+            $app->make(StaleData::class),
+            $app->make(RevenueShift::class),
+            $app->make(MarginCompression::class),
+            $app->make(Receivables::class),
+            $app->make(Concentration::class),
+            $app->make(AnomalousPeriod::class),
+        ]));
+
         // One implementation, named by its interface so the conversation store can be exercised
         // without a gateway behind it.
         $this->app->bind(Answers::class, Answerer::class);
@@ -36,6 +55,7 @@ class AppServiceProvider extends ServiceProvider
             new MetricCatalogueTool,
             app(AnalyticsQueryTool::class),
             new SyncStatusTool,
+            app(InsightTool::class),
         ]));
     }
 

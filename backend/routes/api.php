@@ -27,6 +27,7 @@ use App\Http\Controllers\Api\V1\CustomerController;
 use App\Http\Controllers\Api\V1\DashboardController;
 use App\Http\Controllers\Api\V1\DeliveryController;
 use App\Http\Controllers\Api\V1\ExportController;
+use App\Http\Controllers\Api\V1\InsightController;
 use App\Http\Controllers\Api\V1\InventoryController;
 use App\Http\Controllers\Api\V1\InvoiceController;
 use App\Http\Controllers\Api\V1\KpiDefinitionController;
@@ -229,6 +230,11 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
         | question declared in the registry, an exploration is one built in the browser, and
         | each is validated against the registries before any SQL exists.
         */
+        // What the owner should know, computed by detectors rather than written by a model.
+        Route::get('insights', [InsightController::class, 'index'])
+            ->middleware(['permission:dashboard.view', 'throttle:analytics'])
+            ->name('insights');
+
         Route::prefix('statistics')->name('statistics.')->middleware('permission:dashboard.view')->group(function (): void {
             Route::get('/', [StatisticsController::class, 'index'])->name('index');
             Route::match(['get', 'post'], 'explore', [StatisticsController::class, 'explore'])

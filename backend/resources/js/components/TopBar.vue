@@ -6,6 +6,7 @@ import { useUiStore } from '../stores/ui.js';
 import { useI18n, LOCALES } from '../i18n/index.js';
 import SearchBox from './SearchBox.vue';
 import StatusChip from './StatusChip.vue';
+import UiIcon from './UiIcon.vue';
 
 const auth = useAuthStore();
 const ui = useUiStore();
@@ -47,6 +48,11 @@ async function signOut() {
         <div class="top__spacer" />
 
         <StatusChip v-if="auth.demoMode" tone="warning" :label="t('freshness.demo')" dot />
+
+        <router-link v-if="auth.can('ai.use')" to="/assistant" class="top__assistant">
+            <UiIcon name="assistant" :size="16" />
+            <span class="top__assistant-label">{{ t('nav.assistant') }}</span>
+        </router-link>
 
         <div class="top__themes" role="group" :aria-label="t('app.theme')">
             <button
@@ -124,6 +130,32 @@ async function signOut() {
 }
 @media (min-width: 900px) {
     .top__burger { display: none; }
+}
+.top__assistant {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 34px;
+    padding: 0 10px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--text);
+    text-decoration: none;
+    font-size: 13px;
+}
+.top__assistant:hover,
+.top__assistant:focus-visible {
+    border-color: var(--hero);
+}
+.top__assistant.router-link-active {
+    border-color: var(--hero);
+    font-weight: 600;
+}
+/* On a phone the bar is already two rows; the glyph alone carries it. */
+@media (max-width: 640px) {
+    .top__assistant-label { display: none; }
 }
 .top__themes {
     display: inline-flex;

@@ -37,6 +37,12 @@ const routes = [
         component: () => import('./pages/OutlookPage.vue'),
         meta: { permission: 'dashboard.view' },
     },
+    {
+        path: '/insights',
+        name: 'insights',
+        component: () => import('./pages/InsightsPage.vue'),
+        meta: { permission: 'dashboard.view' },
+    },
     { path: '/sales', name: 'sales', component: () => import('./pages/SalesPage.vue'), meta: { permission: 'sales.view' } },
     { path: '/finance', name: 'finance', component: () => import('./pages/FinancePage.vue'), meta: { permission: 'finance.view' } },
     { path: '/inventory', name: 'inventory', component: () => import('./pages/InventoryPage.vue'), meta: { permission: 'inventory.view' } },
@@ -68,6 +74,12 @@ const routes = [
 
     { path: '/targets', name: 'targets', component: () => import('./pages/TargetsPage.vue'), meta: { permission: 'targets.view' } },
     { path: '/exports', name: 'exports', component: () => import('./pages/ExportsPage.vue'), meta: { permission: 'reports.export' } },
+    {
+        path: '/assistant',
+        name: 'assistant',
+        component: () => import('./pages/AssistantPage.vue'),
+        meta: { permission: 'ai.use' },
+    },
     { path: '/notifications', name: 'notifications', component: () => import('./pages/NotificationsPage.vue') },
     { path: '/definitions', name: 'definitions', component: () => import('./pages/DefinitionsPage.vue') },
     { path: '/settings', name: 'settings', component: () => import('./pages/SettingsPage.vue') },

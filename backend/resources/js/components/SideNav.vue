@@ -21,6 +21,7 @@ const groups = computed(() => [
             { to: '/statistics', label: t('nav.statistics'), icon: 'statistics', permission: 'dashboard.view' },
             { to: '/explorer', label: t('nav.explorer'), icon: 'explorer', permission: 'dashboard.view' },
             { to: '/outlook', label: t('nav.outlook'), icon: 'outlook', permission: 'dashboard.view' },
+            { to: '/insights', label: t('nav.insights'), icon: 'insights', permission: 'dashboard.view' },
             { to: '/sales', label: t('nav.sales'), icon: 'sales', permission: 'sales.view' },
             { to: '/finance', label: t('nav.finance'), icon: 'finance', permission: 'finance.view' },
             { to: '/inventory', label: t('nav.inventory'), icon: 'inventory', permission: 'inventory.view' },
@@ -43,6 +44,7 @@ const groups = computed(() => [
     {
         key: 'groupTools',
         items: [
+            { to: '/assistant', label: t('nav.assistant'), icon: 'assistant', permission: 'ai.use' },
             { to: '/reports', label: t('nav.reports'), icon: 'reports', permission: 'reports.view' },
             { to: '/targets', label: t('nav.targets'), icon: 'targets', permission: 'targets.view' },
             { to: '/exports', label: t('nav.exports'), icon: 'exports', permission: 'reports.export' },

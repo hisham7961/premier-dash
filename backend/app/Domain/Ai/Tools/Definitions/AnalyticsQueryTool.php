@@ -16,8 +16,10 @@ use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Intelligence\AnalyticsQuery;
 use App\Domain\Intelligence\ComparisonEngine;
 use App\Domain\Intelligence\ComparisonMode;
+use App\Domain\Intelligence\DimensionRegistry;
 use App\Domain\Intelligence\Grain;
 use App\Domain\Intelligence\InvalidAnalyticsQuery;
+use App\Domain\Intelligence\MetricRegistry;
 use App\Domain\Intelligence\QueryEngine;
 use App\Domain\Intelligence\ResultRow;
 use App\Domain\Intelligence\TaxPresentation;
@@ -242,18 +244,83 @@ final class AnalyticsQueryTool implements AiTool
             }
 
             $entities[] = ['kind' => $kind, 'id' => $id, 'name' => $label === null ? null : (string) $label];
-            // Built here, from the record's own identifier. The model never composes one.
-            $sources[] = ['kind' => $kind, 'id' => $id, 'label' => (string) ($label ?? $id)];
+            // Built here, from the record's own identifier. The model never composes one — and
+            // the link is this application's own route, resolved from the kind, so a citation
+            // opens the record it names and cannot be made to point anywhere else.
+            $sources[] = [
+                'kind' => $kind,
+                'id' => $id,
+                'label' => (string) ($label ?? $id),
+                'href' => $this->route($kind, $id),
+            ];
         }
 
         return new ToolResult(
-            data: ['rows' => $flat, ...$meta],
+            // `columns` names what each number in `rows` is, in both languages, from the same
+            // registries the dashboard reads. It is for the model — a column list stops it
+            // guessing what "revenue" was measured in — and it is what lets the answer carry
+            // the measured rows as a table the application built rather than as prose the
+            // model wrote about them.
+            data: ['columns' => $this->columns($query, $flat), 'rows' => $flat, ...$meta],
             // Derived from what was actually read rather than declared once, so a new dimension
             // cannot accidentally widen what leaves the building.
             classification: $dimension === null ? Classification::INTERNAL : Classification::CONFIDENTIAL,
             entities: $entities,
             sources: $sources,
         );
+    }
+
+    /**
+     * One entry per column in `rows`, in the order a table would show them.
+     *
+     * Labels come from the metric and dimension registries, so the assistant and the Statistics
+     * Centre cannot disagree about what a column is called. *"Maintain one authoritative source
+     * for metric definitions."*
+     *
+     * @param  list<array<string, mixed>>  $flat
+     * @return list<array<string, mixed>>
+     */
+    private function columns(AnalyticsQuery $query, array $flat): array
+    {
+        $columns = [];
+
+        if (isset($flat[0]['period'])) {
+            $columns[] = ['key' => 'period', 'kind' => 'period', 'label' => 'Period', 'label_ar' => 'الفترة'];
+        }
+
+        foreach ($query->dimensions as $dimension) {
+            if (! DimensionRegistry::has($dimension)) {
+                continue;
+            }
+
+            $definition = DimensionRegistry::get($dimension);
+
+            $columns[] = [
+                'key' => $dimension,
+                'kind' => 'dimension',
+                'label' => $definition->label,
+                'label_ar' => $definition->labelAr,
+            ];
+        }
+
+        foreach ($query->metrics as $metric) {
+            if (! MetricRegistry::has($metric)) {
+                continue;
+            }
+
+            $definition = MetricRegistry::get($metric);
+
+            $columns[] = [
+                'key' => $metric,
+                'kind' => 'metric',
+                'label' => $definition->label,
+                'label_ar' => $definition->labelAr,
+                'value_type' => $definition->valueType,
+                'unit' => $definition->unit,
+            ];
+        }
+
+        return $columns;
     }
 
     /** Engine value objects as plain data. */
@@ -268,6 +335,23 @@ final class AnalyticsQueryTool implements AiTool
         }
 
         return $value;
+    }
+
+    /**
+     * Where a cited record lives in this application, or null when it has no page of its own.
+     *
+     * Only the kinds with a real detail screen get a link. A brand or a sales team is a
+     * grouping, not a record, and a citation that opened a 404 would be worse than one that
+     * stayed a label.
+     */
+    private function route(string $kind, mixed $id): ?string
+    {
+        return match ($kind) {
+            'customer' => '/customers/'.$id,
+            'product' => '/products/'.$id,
+            'supplier' => '/suppliers/'.$id,
+            default => null,
+        };
     }
 
     private function kindOf(string $dimension): string

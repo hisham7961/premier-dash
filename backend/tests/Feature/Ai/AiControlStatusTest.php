@@ -399,7 +399,7 @@ final class AiControlStatusTest extends TestCase
         $none = $this->actingAs($narrow)->getJson('/api/v1/ai/capabilities')->assertOk()->json('data');
 
         $this->assertSame(
-            ['list_metrics', 'query_metrics', 'data_freshness'],
+            ['list_metrics', 'query_metrics', 'data_freshness', 'business_insights'],
             array_column($all['tools'], 'name'),
         );
         // Every tool in this phase reads the dashboard. Without that permission the assistant

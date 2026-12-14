@@ -58,17 +58,21 @@ final class Block
     }
 
     /**
-     * @param  list<array{key: string, label: string}>  $columns
+     * @param  list<array{key: string, label: string, kind: string}>  $columns
      * @param  list<array<string, mixed>>  $rows
-     * @return array{type: string, columns: list<array{key: string, label: string}>, rows: list<array<string, mixed>>, truncated: bool}
+     * @return array{type: string, columns: list<array{key: string, label: string, kind: string}>, rows: list<array<string, mixed>>, total_rows: int|null}
      */
-    public static function table(array $columns, array $rows, bool $truncated = false): array
+    public static function table(array $columns, array $rows, ?int $totalRows = null): array
     {
         return [
             'type' => self::TABLE,
             'columns' => array_values($columns),
             'rows' => array_values($rows),
-            'truncated' => $truncated,
+            // How many rows there were, not merely that there were more. A reader deciding
+            // on five customers is in a different position depending on whether the sixth
+            // exists or the two thousandth does, and "some rows are hidden" does not say
+            // which. Null where the count is unknown; never a guess.
+            'total_rows' => $totalRows,
         ];
     }
 

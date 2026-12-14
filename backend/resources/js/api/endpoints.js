@@ -63,6 +63,16 @@ export const intelligence = {
  * the imported data can actually answer; running one returns either the engine's own answer
  * envelope (an analytical report) or declared columns and rows (a record report).
  */
+/*
+ * What stands out this period. Computed server-side by detectors, so the list is the same for
+ * the same data and every item arrives with the figures it was built from. The three parts of
+ * the reply matter equally: findings, what could not be checked, and what this reader may not
+ * see — a screen that renders only the first cannot tell the owner which of those it is.
+ */
+export const insights = {
+    list: (params, signal) => api.get('/insights', { params, signal }),
+};
+
 export const reports = {
     catalogue: (params, signal) => api.get('/reports', { params, signal }),
     run: (id, params, signal) => api.get(`/reports/${id}`, { params, signal }),
@@ -174,6 +184,14 @@ export const targets = {
  * else needs `ai.manage` and exists only here, on the web. A gateway key is an administrative
  * secret and the mobile app never sees one.
  */
+export const conversations = {
+    list: (params, signal) => api.get('/ai/conversations', { params, signal }),
+    show: (id, signal) => api.get(`/ai/conversations/${id}`, { signal }),
+    ask: (body, signal) => api.post('/ai/conversations/ask', body, { signal }),
+    update: (id, body) => api.put(`/ai/conversations/${id}`, body),
+    remove: (id) => api.delete(`/ai/conversations/${id}`),
+};
+
 export const ai = {
     status: () => api.get('/ai/status'),
     capabilities: () => api.get('/ai/capabilities'),

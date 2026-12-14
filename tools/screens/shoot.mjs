@@ -17,7 +17,9 @@
  * With no arguments it shoots the dashboard. Each argument is JSON: [name, path, options?],
  * where options may carry `viewport`, `locale` (which also sets the signed-in user's
  * language, because that is what the app reads), `theme` ('light' or 'dark'), `routes`
- * (extra fixtures, keyed by URL pattern), `click` (selectors to press before the shot) and
+ * (extra answers, keyed by URL pattern — a fixture filename, a literal body, or a function),
+ * `fixtures` (replacement fixture files, keyed by URL pattern), `click` (selectors to press
+ * before the shot) and
  * `session` (minutes until the token expires, for the end-of-session warning) for one screen
  * only. A `routes` entry may be `[status, body]` to answer with a refusal.
  */
@@ -162,6 +164,20 @@ const routes = {
   '**/api/v1/admin/thresholds*': () => fixture('admin-thresholds.json'),
   '**/api/v1/admin/audit-log*': () => fixture('admin-audit-log.json'),
 
+  /*
+   * The Insights Centre and the assistant. Both answer in the language the client asked for —
+   * the detector sentences and the answer blocks are resolved server-side — so the fixture
+   * follows `X-Locale` rather than a fixed file, the same way the Control Center's does.
+   */
+  '**/api/v1/insights*': (url, request) =>
+    fixture(request?.headers()['x-locale'] === 'ar' ? 'insights-ar.json' : 'insights-en.json'),
+  '**/api/v1/ai/conversations': (url, request) =>
+    fixture(request?.headers()['x-locale'] === 'ar' ? 'ai-conversations-ar.json' : 'ai-conversations-en.json'),
+  // After the line above, deliberately: Playwright hands a request to the LAST pattern that
+  // matches, so the single-conversation path has to be registered after the list.
+  '**/api/v1/ai/conversations/*': (url, request) =>
+    fixture(request?.headers()['x-locale'] === 'ar' ? 'ai-conversation-ar.json' : 'ai-conversation-en.json'),
+
   // The Business Intelligence engine.
   '**/api/v1/statistics': () => fixture('statistics.json'),
   '**/api/v1/statistics?*': () => fixture('statistics.json'),
@@ -237,7 +253,13 @@ for (const [name, path, opts = {}] of targets) {
   })) {
     await page.route(pattern, (route) => {
       // The URL is handed to the handler so one pattern can answer a family of paths.
-      const answer = typeof body === 'function' ? body(route.request().url(), route.request()) : body;
+      // A bare string is the name of a fixture, not a body: every answer here is JSON, and
+      // `{"**/api/v1/insights*": "insights-quiet.json"}` used to serve the *filename* as the
+      // response. The page then rendered an empty screen with no console error, which looked
+      // exactly like a product defect and cost an afternoon.
+      const answer = typeof body === 'function'
+        ? body(route.request().url(), route.request())
+        : (typeof body === 'string' ? fixture(body) : body);
       // `[status, body]` answers with a refusal; anything else is a 200.
       const [status, payload] = Array.isArray(answer) && typeof answer[0] === 'number'
         ? answer

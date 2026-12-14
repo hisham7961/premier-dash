@@ -20,6 +20,8 @@ use App\Domain\Ai\Tools\ToolContext;
 use App\Domain\Ai\Tools\ToolRefused;
 use App\Domain\Ai\Tools\ToolRegistry;
 use App\Domain\Ai\Tools\ToolResult;
+use App\Domain\Analytics\Support\Metric;
+use App\Domain\Support\Figures;
 use App\Domain\Support\Redactor;
 use App\Models\AiMessage;
 use App\Models\AiModel;
@@ -152,6 +154,8 @@ final class Answerer implements Answers
         $evidence = [];
         $sources = [];
         $notes = [];
+        /** @var array<string, mixed>|null The last tabular tool payload, for the answer's own table. */
+        $measured = null;
         $answer = null;
         $spent = ['prompt' => 0, 'completion' => 0, 'cost' => null, 'known' => false, 'callId' => null];
 
@@ -211,6 +215,14 @@ final class Answerer implements Answers
                     [$payload, $record] = $this->readTool($call, $outcome, $figures, $sources, $minimiser);
                     $evidence[] = $record;
 
+                    if ($outcome instanceof ToolResult) {
+                        // Kept so the answer can show what was measured rather than only what
+                        // the model said about it. The last one wins: a model that reads twice
+                        // has refined its question, and the refined answer is the one it wrote
+                        // its sentences from.
+                        $measured = $outcome->payload();
+                    }
+
                     $messages[] = [
                         'role' => 'tool',
                         'tool_call_id' => $call['id'],
@@ -255,8 +267,10 @@ final class Answerer implements Answers
             $text = $minimiser->restore($text);
         }
 
-        // 10. Words only, in a vocabulary a client renders by type.
-        $blocks = Prose::blocks($text);
+        // 10. Words only, in a vocabulary a client renders by type — and then the figures the
+        //     application itself measured, appended as blocks it built from the tool's own
+        //     rows. The model's prose explains them; it does not supply them.
+        $blocks = [...Prose::blocks($text), ...$this->measured($measured, $locale === 'ar')];
 
         // 11. Every number in the prose, against every number the application measured.
         $unverified = $figures->isEmpty() ? [] : $figures->unmatched($text);
@@ -354,6 +368,136 @@ final class Answerer implements Answers
         return ($model->provider?->isMock() ?? false)
             ? new MockChat(MockChat::businessFixtures())
             : $this->chat;
+    }
+
+    /**
+     * The figures as blocks, built here from the tool's own rows.
+     *
+     * This is the half of the evidence rule that is easy to skip. The model reads the rows and
+     * writes sentences about them; if the answer carried only those sentences, every number a
+     * reader sees would be a number a model retyped. *"Do not rely on LLM arithmetic for
+     * authoritative financial results."* So the rows travel to the screen as the engine
+     * measured them, with the column names the metric registry gives, and the prose sits above
+     * them as commentary.
+     *
+     * A figure the engine could not measure is written as its state — "no data", "no rate" —
+     * and never as a zero. *"Never mark unavailable data as zero."*
+     *
+     * @param  array<string, mixed>|null  $payload
+     * @return list<array<string, mixed>>
+     */
+    private function measured(?array $payload, bool $arabic): array
+    {
+        if ($payload === null) {
+            return [];
+        }
+
+        $columns = is_array($payload['columns'] ?? null) ? $payload['columns'] : [];
+
+        if ($columns === []) {
+            return [];
+        }
+
+        $blocks = [];
+        $currency = is_string($payload['currency'] ?? null) ? $payload['currency'] : null;
+
+        // The period total first, when the query asked for one: the headline before the detail.
+        $totals = is_array($payload['totals'] ?? null) ? $payload['totals'] : [];
+
+        if ($totals !== []) {
+            $items = [];
+
+            foreach ($columns as $column) {
+                if (($column['kind'] ?? null) !== 'metric' || ! isset($totals[$column['key']])) {
+                    continue;
+                }
+
+                $items[] = [
+                    'label' => $arabic ? (string) $column['label_ar'] : (string) $column['label'],
+                    'value' => $this->cell($totals[$column['key']], $currency, $arabic),
+                ];
+            }
+
+            if ($items !== []) {
+                $blocks[] = Block::figures($items);
+            }
+        }
+
+        $rows = is_array($payload['rows'] ?? null) ? $payload['rows'] : [];
+
+        // One row is the total said twice. The figures block above already said it.
+        if (count($rows) < 2) {
+            return $blocks;
+        }
+
+        $drawn = [];
+
+        foreach ($rows as $row) {
+            $cells = [];
+
+            foreach ($columns as $column) {
+                $key = (string) $column['key'];
+
+                $cells[$key] = match ($column['kind'] ?? '') {
+                    'period' => (string) ($row['period'] ?? ''),
+                    'dimension' => (string) ($row['group'][$key] ?? ''),
+                    'metric' => $this->cell($row['metrics'][$key] ?? null, $currency, $arabic),
+                    default => '',
+                };
+            }
+
+            $drawn[] = $cells;
+        }
+
+        $blocks[] = Block::table(
+            array_map(static fn (array $column): array => [
+                'key' => (string) $column['key'],
+                'label' => $arabic ? (string) $column['label_ar'] : (string) $column['label'],
+                // Carried so a client can align and isolate a measured column without keeping
+                // its own list of which column names are numbers.
+                'kind' => (string) ($column['kind'] ?? 'metric'),
+            ], $columns),
+            $drawn,
+            // The tool caps a model's request at 100 rows. The engine counted the groups
+            // before the cap applied, so the table can say five of how many.
+            is_int($payload['total_groups'] ?? null) ? $payload['total_groups'] : null,
+        );
+
+        return $blocks;
+    }
+
+    /**
+     * One measured value as the text of a cell.
+     *
+     * The engine hands back `{value, state}`. An unavailable metric has no value, and writing
+     * an empty cell for it reads as a zero, so the state is written out instead.
+     */
+    private function cell(mixed $metric, ?string $currency, bool $arabic): string
+    {
+        if (! is_array($metric)) {
+            return $metric === null ? '' : (string) $metric;
+        }
+
+        $state = $metric['state'] ?? null;
+        $value = $metric['value'] ?? null;
+
+        if ($value === null || $state === Metric::UNAVAILABLE) {
+            return $arabic ? 'غير متاح' : 'not available';
+        }
+
+        $text = Figures::group((string) $value);
+
+        if (($metric['unit'] ?? null) === 'currency' || ($metric['currency'] ?? null) !== null) {
+            $text .= ' '.(string) ($metric['currency'] ?? $currency);
+        } elseif ($currency !== null && ($metric['is_money'] ?? false) === true) {
+            $text .= ' '.$currency;
+        }
+
+        if ($state === Metric::ESTIMATED) {
+            $text .= $arabic ? ' (تقديري)' : ' (estimated)';
+        }
+
+        return $text;
     }
 
     /**

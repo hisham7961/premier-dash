@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Console\Commands;
 
 use App\Domain\Analytics\Support\DateRange;
+use App\Domain\Intelligence\Insights\Insight;
 use Illuminate\Console\Command;
 use Illuminate\Routing\Route as RoutingRoute;
 use Illuminate\Support\Facades\Route;
@@ -292,12 +293,15 @@ final class GenerateOpenApi extends Command
             'schema' => ['type' => 'string', 'example' => '1,2'],
         ];
 
-        if (Str::contains($route->uri(), ['dashboard', 'sales', 'finance', 'inventory', 'kpis'])) {
+        if (Str::contains($route->uri(), ['dashboard', 'sales', 'finance', 'inventory', 'kpis', 'insights'])) {
             $parameters[] = [
                 'name' => 'range',
                 'in' => 'query',
                 'required' => false,
-                'schema' => ['type' => 'string', 'enum' => array_keys(DateRange::presets())],
+                // `presets()` is a list, so `array_keys()` published the enum as 0, 1, 2 …
+                // for every analytics endpoint. A client generated from that document could
+                // not name a single range the server accepts.
+                'schema' => ['type' => 'string', 'enum' => DateRange::presets()],
             ];
             $parameters[] = [
                 'name' => 'currency',
@@ -305,6 +309,28 @@ final class GenerateOpenApi extends Command
                 'required' => false,
                 'description' => 'Reporting currency. A figure whose rate is missing comes back unavailable, never converted at parity.',
                 'schema' => ['type' => 'string', 'minLength' => 3, 'maxLength' => 3],
+            ];
+        }
+
+        if (Str::endsWith($route->uri(), 'insights')) {
+            foreach (['start', 'end'] as $bound) {
+                $parameters[] = [
+                    'name' => $bound,
+                    'in' => 'query',
+                    'required' => false,
+                    'description' => 'A custom window, in the business timezone. Required together, '
+                        .'and required when range is custom. A named range wins over both.',
+                    'schema' => ['type' => 'string', 'format' => 'date'],
+                ];
+            }
+
+            $parameters[] = [
+                'name' => 'severity',
+                'in' => 'query',
+                'required' => false,
+                'description' => 'Narrows the findings returned. meta.counts then describes what came '
+                    .'back and meta.found what the period holds, so a filtered screen can say both.',
+                'schema' => ['type' => 'string', 'enum' => Insight::SEVERITIES],
             ];
         }
 
@@ -636,6 +662,7 @@ final class GenerateOpenApi extends Command
         'api.v1.tax.settings.update' => 'Record what the owner says about one company\'s tax: whether it is registered and between which dates, its registration number, how tax should be presented by default, whether prices are quoted tax-inclusive, the reporting currency, which categories it files under, and whether the tax reports are offered at all. Stored locally and never written to Odoo. Marking a company as not registered does not erase the tax Odoo recorded for it: the amounts stand and the disagreement is reported instead.',
         'api.v1.tax.category.assign' => 'Declare which line of a return one tax is reported on, or withdraw the declaration by sending a null category. Only a category Odoo\'s own record leaves open is accepted — a tax recorded at five per cent cannot be filed here as zero-rated, because that would contradict the books rather than describe them. A tax recorded at exactly zero may be called zero-rated, exempt or out of scope, since Odoo does not distinguish those.',
         'api.v1.ai.status' => 'What state the AI Core is in, answered without touching the gateway so that it still answers when the gateway is stopped. The setup states are reported separately rather than as one on/off word, because each has a different next step: whether an address and a key are stored, whether the integration is switched on, whether the connection has been checked since the configuration last changed, and whether any model has ever actually generated something. The key exists on this side only as a mask. A reader who may use the AI but not configure it is told whether it is ready and what is in the way, and nothing about providers, approvals or spend — an administrative secret stays web-only and stays with the administrator.',
+        'api.v1.insights' => 'What stands out about the business this period, computed by deterministic detectors rather than written by a model: significant changes against the preceding period, statistical anomalies, customer concentration, receivables growth and data freshness. Each finding carries the figures it was computed from, the method that decided it, and where to look. The response has three parts and a client needs all three: data is what was found, meta.unavailable is what could not be checked and why, meta.withheld is what this reader\'s permissions do not open. An empty data with both of those empty means nothing is wrong; an empty data with entries in them means we did not look.',
         'api.v1.ai.capabilities' => 'What the assistant can look up on this reader\'s behalf: the same tool list the model is given, filtered by the same permissions, so a screen cannot promise something the model would then refuse. Names and purposes only — no callable schema, because nothing a client sends decides which company a tool reads. The call ceiling is included so a client can say how much work one answer may do, and readiness is reported separately: which tools exist is a fact about the reader\'s permissions, not about whether a gateway happens to be up.',
         'api.v1.ai.conversations.index' => 'The signed-in reader\'s own AI conversations, newest activity first. Scoped by ownership, not by permission: another reader\'s conversation is not listed and not findable.',
         'api.v1.ai.conversations.ask' => 'Ask a business question. Creates a conversation when none is named. Both turns are stored before the answer is returned, and the answer comes back as blocks in a closed vocabulary — paragraph, list, figures, table, note — never as raw model text, so no client has to render anything a model wrote.',

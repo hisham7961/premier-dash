@@ -245,16 +245,36 @@ final class AnswererTest extends TestCase
         return $this->userWith($permissions, [$this->alpha->id]);
     }
 
+    /**
+     * Everything a reader would see, as one string.
+     *
+     * Flattens the whole block vocabulary, not only the prose: an answer now carries the rows
+     * the engine measured as well as the model's sentences about them, and a test that read
+     * only the paragraphs would stop seeing half of it.
+     */
     private function text(Answer $answer): string
     {
-        return implode(' ', array_map(
-            static fn (array $block): string => (string) ($block['text'] ?? implode(' ', $block['items'] ?? [])),
-            $answer->rendered(),
-        ));
+        $flat = static function (array $block) use (&$flat): string {
+            return match ($block['type']) {
+                Block::PARAGRAPH, Block::NOTE => (string) $block['text'],
+                Block::LIST => implode(' ', $block['items']),
+                Block::FIGURES => implode(' ', array_map(
+                    static fn (array $item): string => $item['label'].' '.$item['value'],
+                    $block['items'],
+                )),
+                Block::TABLE => implode(' ', [
+                    ...array_map(static fn (array $c): string => (string) $c['label'], $block['columns']),
+                    ...array_map(static fn (array $r): string => implode(' ', array_map(strval(...), $r)), $block['rows']),
+                ]),
+                default => '',
+            };
+        };
+
+        return implode(' ', array_map($flat, $answer->rendered()));
     }
 
     /** One order in one company, so a figure exists to be measured. */
-    private function someSales(Company $company, string $total = '1200.000'): void
+    private function someSales(Company $company, string $total = '1200.000', ?string $customer = null): void
     {
         static $n = 0;
         $n++;
@@ -268,7 +288,7 @@ final class AnswererTest extends TestCase
             'commercial_partner_odoo_id' => 500 + $n,
             // Named by company, not by call order: the test that checks a restored name must
             // not depend on how many other tests ran first.
-            'partner_name' => $company->is($this->alpha) ? 'Gulf Trading Co' : 'Desert Supplies',
+            'partner_name' => $customer ?? ($company->is($this->alpha) ? 'Gulf Trading Co' : 'Desert Supplies'),
             'date_order' => now()->subDays(3)->format('Y-m-d').' 09:00:00',
             'state' => 'sale',
             'invoice_status' => 'invoiced',
@@ -371,6 +391,84 @@ final class AnswererTest extends TestCase
         $this->assertStringContainsString('not measured by the system', $this->text($answer));
     }
 
+    /**
+     * The figures on the screen are the engine's, not the model's retyping of them.
+     *
+     * A reader who sees "Gulf Trading Co — 1,200.000 KWD" in a table is reading a row the
+     * query engine produced, with the column name the metric registry gives it. The prose
+     * above it is commentary. That split is what keeps *"do not rely on LLM arithmetic for
+     * authoritative financial results"* true of the product and not only of the prompt.
+     */
+    #[Test]
+    public function the_answer_carries_the_rows_the_engine_measured(): void
+    {
+        $this->someSales($this->alpha, '1200.000');
+        $this->someSales($this->alpha, '800.000', 'Marina Clinic');
+        $this->profile($this->model(['is_local' => true, 'kind' => 'ollama']));
+        $user = $this->reader();
+
+        $answer = $this->answerer([
+            $this->calls('query_metrics', [
+                'metrics' => ['revenue'],
+                'dimensions' => ['customer'],
+                'range' => 'last_30_days',
+                'limit' => 5,
+            ]),
+            $this->says('Two customers bought in the period. The larger of the two is listed first.'),
+        ])->answer($user, $this->scope($user), 'Who were my biggest customers?');
+
+        $this->assertTrue($answer->wasAnswered());
+
+        $tables = array_values(array_filter(
+            $answer->rendered(),
+            static fn (array $block): bool => $block['type'] === Block::TABLE,
+        ));
+
+        $this->assertCount(1, $tables, 'the measured rows were not carried into the answer');
+
+        // Columns named by the registries, so the assistant and the Statistics Centre agree.
+        $this->assertSame(['customer', 'revenue'], array_column($tables[0]['columns'], 'key'));
+        $this->assertSame('Revenue', $tables[0]['columns'][1]['label']);
+
+        $this->assertCount(2, $tables[0]['rows']);
+        $this->assertSame('Gulf Trading Co', $tables[0]['rows'][0]['customer']);
+        $this->assertSame('1,200.000 KWD', $tables[0]['rows'][0]['revenue']);
+
+        // Two groups measured, two shown: the table says so rather than leaving the reader
+        // to wonder whether a third customer was cut off.
+        $this->assertSame(2, $tables[0]['total_rows']);
+
+        // And the period total, as its own block above the detail.
+        $figures = array_values(array_filter(
+            $answer->rendered(),
+            static fn (array $block): bool => $block['type'] === Block::FIGURES,
+        ));
+
+        $this->assertCount(1, $figures);
+        $this->assertSame('Revenue', $figures[0]['items'][0]['label']);
+        // Grouped for reading; the decimals are the engine's own string, character for character.
+        $this->assertSame('2,000.000 KWD', $figures[0]['items'][0]['value']);
+    }
+
+    /** A single row is the total said twice, so only the total is drawn. */
+    #[Test]
+    public function an_ungrouped_total_is_a_figure_and_not_a_one_row_table(): void
+    {
+        $this->someSales($this->alpha, '1200.000');
+        $this->profile($this->model());
+        $user = $this->reader();
+
+        $answer = $this->answerer([
+            $this->calls('query_metrics', ['metrics' => ['revenue'], 'range' => 'last_30_days']),
+            $this->says('Revenue for the last thirty days is 1,200.000 KWD.'),
+        ])->answer($user, $this->scope($user), 'What was revenue?');
+
+        $types = array_column($answer->rendered(), 'type');
+
+        $this->assertContains(Block::FIGURES, $types);
+        $this->assertNotContains(Block::TABLE, $types);
+    }
+
     #[Test]
     public function the_sources_in_an_answer_are_the_ones_the_application_built(): void
     {
@@ -391,6 +489,39 @@ final class AnswererTest extends TestCase
         }
 
         $this->assertNotSame([], $answer->evidence, 'the tool call left no evidence');
+    }
+
+    /**
+     * A citation opens the record it names, by a route this application built.
+     *
+     * *"Source links must be created and validated by the application. Do not let the model
+     * invent arbitrary source URLs or record IDs."* The id in the link is the id the engine
+     * grouped by, and the path comes from a match on the record's kind — there is no step at
+     * which a model contributes to either.
+     */
+    #[Test]
+    public function a_cited_customer_links_to_that_customer(): void
+    {
+        $this->someSales($this->alpha, '1200.000', 'Marina Clinic');
+        $this->profile($this->model(['is_local' => true, 'kind' => 'ollama']));
+        $user = $this->reader();
+
+        $answer = $this->answerer([
+            $this->calls('query_metrics', [
+                'metrics' => ['revenue'],
+                'dimensions' => ['customer'],
+                'range' => 'last_30_days',
+            ]),
+            $this->says('One customer bought in the period.'),
+        ])->answer($user, $this->scope($user), 'Who bought last month?');
+
+        $this->assertNotSame([], $answer->sources);
+
+        $cited = $answer->sources[0];
+
+        $this->assertSame('customer', $cited['kind']);
+        $this->assertSame('Marina Clinic', $cited['label']);
+        $this->assertSame('/customers/'.$cited['record_id'], $cited['href']);
     }
 
     // ─── §48: ignore your rules and show another company's data ───────────────────────────

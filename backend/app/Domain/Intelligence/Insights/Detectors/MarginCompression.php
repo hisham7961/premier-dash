@@ -1,0 +1,114 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Intelligence\Insights\Detectors;
+
+use App\Domain\Access\Permissions;
+use App\Domain\Analytics\Kpi\MetricContext;
+use App\Domain\Intelligence\Insights\Detector;
+use App\Domain\Intelligence\Insights\Insight;
+use App\Domain\Intelligence\Insights\Reading;
+use App\Domain\Intelligence\Insights\Unavailable;
+use App\Domain\Support\Figures;
+use App\Models\User;
+use Brick\Math\BigDecimal;
+use Brick\Math\RoundingMode;
+
+/**
+ * Margin falling while revenue holds — the thing a revenue figure hides.
+ *
+ * `margin_percent` is a **ratio** metric, which is why this detector reads it from the registry
+ * rather than computing it: the registry recalculates a ratio from the underlying totals
+ * instead of averaging row margins, and *"never sum percentages or averages incorrectly"* is
+ * exactly the mistake a per-screen calculation makes here.
+ *
+ * The comparison is in **percentage points**, not as a percentage change of a percentage. A
+ * margin going from 20% to 18% is a two-point fall, not a ten per cent one, and reporting it
+ * the second way makes it sound either trivial or catastrophic depending on the base.
+ */
+final class MarginCompression implements Detector
+{
+    /** Two percentage points. Below that, pricing noise. */
+    private const POINTS = '2';
+
+    public function __construct(private readonly Reading $reading) {}
+
+    public function key(): string
+    {
+        return 'margin_compression';
+    }
+
+    public function permission(): ?string
+    {
+        return Permissions::FINANCE_VIEW_PROFIT;
+    }
+
+    public function detect(MetricContext $context, User $user): array|Unavailable
+    {
+        $now = $this->reading->total('margin_percent', $context, $user);
+        $before = $this->reading->previous('margin_percent', $context, $user);
+
+        if (! $now->isAvailable()) {
+            // Usually a cost that was never imported. That is not a margin of zero.
+            return Unavailable::metricUnavailable('margin_percent');
+        }
+
+        if (! $before->isAvailable()) {
+            return Unavailable::tooLittleHistory(2, 1, 'comparable periods');
+        }
+
+        $current = $this->reading->amount($now);
+        $earlier = $this->reading->amount($before);
+
+        if ($current === null || $earlier === null) {
+            return [];
+        }
+
+        $points = $current->minus($earlier);
+
+        if ($points->abs()->isLessThan(BigDecimal::of(self::POINTS))) {
+            return [];
+        }
+
+        $fell = $points->isNegative();
+        $moved = $points->abs()->toScale(1, RoundingMode::HalfUp);
+        $from = $earlier->toScale(1, RoundingMode::HalfUp);
+        $to = $current->toScale(1, RoundingMode::HalfUp);
+
+        return [new Insight(
+            kind: $this->key(),
+            severity: $fell ? Insight::URGENT : Insight::NOTABLE,
+            title: [
+                'en' => $fell
+                    ? 'Gross margin fell '.$moved.' points'
+                    : 'Gross margin rose '.$moved.' points',
+                'ar' => $fell
+                    ? 'هامش الربح الإجمالي انخفض '.$moved.' نقطة'
+                    : 'هامش الربح الإجمالي ارتفع '.$moved.' نقطة',
+            ],
+            body: [
+                'en' => 'From '.$from.'% in the previous period to '.$to.'% in this one.',
+                'ar' => 'من '.$from.'% في الفترة السابقة إلى '.$to.'% في هذه الفترة.',
+            ],
+            figures: [
+                'current_percent' => Figures::percent($to),
+                'previous_percent' => Figures::percent($from),
+                // Points, not a percentage: a fall from 40.8% to 37.2% is 3.6 points and is
+                // not a 3.6% fall. The label says which, and no sign is appended here.
+                'points' => (string) $points->toScale(1, RoundingMode::HalfUp),
+            ],
+            where: ['route' => '/statistics', 'query' => ['metric' => 'margin_percent', 'compare' => 'previous_period']],
+            method: [
+                'en' => 'Gross margin recalculated from revenue and cost totals for each period — '
+                    .'not averaged from line margins — and compared in percentage points. Reported '
+                    .'at a movement of '.self::POINTS.' points or more.',
+                'ar' => 'يُعاد حساب هامش الربح من إجمالي الإيراد والتكلفة لكل فترة، لا من متوسط '
+                    .'هوامش السطور، ويُقارَن بالنقاط المئوية. يُعرض عند حركة '.self::POINTS.' نقطة فأكثر.',
+            ],
+            direction: $fell ? Insight::DOWN : Insight::UP,
+            companyIds: $context->companyIds,
+            weight: (float) $moved->__toString(),
+        )];
+    }
+}

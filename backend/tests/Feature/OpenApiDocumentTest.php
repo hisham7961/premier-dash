@@ -33,6 +33,53 @@ final class OpenApiDocumentTest extends TestCase
         );
     }
 
+    /**
+     * Every enumerated query value in the document is a value the server accepts.
+     *
+     * `range` was published as `type: string` with an enum of 0, 1, 2 … on every analytics
+     * endpoint, because the generator called `array_keys()` on a list. A client generated
+     * from that document could not name a single range the server would take, and a contract
+     * validator would have rejected every real request.
+     */
+    #[Test]
+    public function an_enumerated_query_value_is_one_the_server_accepts(): void
+    {
+        $document = json_decode(
+            (string) file_get_contents(base_path('../docs/openapi.json')),
+            associative: true,
+        );
+
+        $checked = 0;
+
+        foreach ($document['paths'] as $path => $operations) {
+            foreach ($operations as $operation) {
+                foreach ($operation['parameters'] ?? [] as $parameter) {
+                    $enum = $parameter['schema']['enum'] ?? null;
+
+                    if ($enum === null) {
+                        continue;
+                    }
+
+                    $checked++;
+
+                    foreach ($enum as $value) {
+                        self::assertIsString(
+                            $value,
+                            $path.' declares '.$parameter['name'].' as a string and enumerates a '
+                                .get_debug_type($value).'.',
+                        );
+                    }
+
+                    if ($parameter['name'] === 'range') {
+                        self::assertContains('last_30_days', $enum, $path.' does not offer last_30_days.');
+                    }
+                }
+            }
+        }
+
+        self::assertGreaterThan(0, $checked, 'no enumerated parameter was found to check');
+    }
+
     #[Test]
     public function the_meta_every_list_shares_is_described_in_the_document(): void
     {
