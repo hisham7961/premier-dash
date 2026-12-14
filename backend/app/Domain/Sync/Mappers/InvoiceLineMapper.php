@@ -99,11 +99,55 @@ final class InvoiceLineMapper extends BaseMapper
             'price_total' => OdooValue::decimal($record['price_total'] ?? null),
             'currency_code' => OdooValue::currencyCode($record['currency_id'] ?? null, $invoice['currency']) ?? 'KWD',
             'account_odoo_id' => OdooValue::id($record['account_id'] ?? null),
+            'tax_odoo_ids' => self::taxIds($record),
             'move_type' => $invoice['type'],
             'move_state' => $invoice['state'],
             'invoice_date' => $invoice['date'],
             'sign' => $sign,
         ];
+    }
+
+    /**
+     * Which taxes Odoo applied to this line, as a JSON array of Odoo ids.
+     *
+     * Null and `[]` are different answers and are kept apart: null means the instance did
+     * not serve `tax_ids`, `[]` means Odoo applied no tax to this line. Neither is a
+     * zero-rated supply, and a report that treats them as one would invent an exemption.
+     *
+     * How much each of those taxes came to is not here — a line's tax is apportioned by
+     * Odoo's own engine, and `invoice_taxes` carries what it posted.
+     *
+     * The sync runner writes through the query builder, which has no model casts, so the
+     * value is encoded here rather than handed over as a PHP array.
+     *
+     * @param  array<string, mixed>  $record
+     */
+    private static function taxIds(array $record): ?string
+    {
+        if (! array_key_exists('tax_ids', $record)) {
+            return null;
+        }
+
+        $ids = $record['tax_ids'];
+
+        if (! is_array($ids)) {
+            // Odoo sends `false` for an unset to-many on some transports.
+            return $ids === false ? '[]' : null;
+        }
+
+        $clean = [];
+
+        foreach ($ids as $id) {
+            if (is_int($id) && $id > 0) {
+                $clean[] = $id;
+            } elseif (is_string($id) && ctype_digit($id)) {
+                $clean[] = (int) $id;
+            }
+        }
+
+        sort($clean);
+
+        return json_encode(array_values(array_unique($clean))) ?: null;
     }
 
     /**

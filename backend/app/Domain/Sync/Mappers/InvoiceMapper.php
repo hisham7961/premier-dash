@@ -36,6 +36,7 @@ final class InvoiceMapper extends BaseMapper
     {
         $resolver->preload('companies', $this->idsOf($records, 'company_id'));
         $resolver->preload('partners', $this->idsOf($records, 'partner_id'));
+        $resolver->preload('fiscal_positions', $this->idsOf($records, 'fiscal_position_id'));
     }
 
     public function map(array $record, OdooConnection $connection, ReferenceResolver $resolver): ?array
@@ -84,6 +85,10 @@ final class InvoiceMapper extends BaseMapper
             'amount_residual_signed' => OdooValue::decimal($record['amount_residual_signed'] ?? null),
             'company_currency_code' => $this->currencyFor($companyId),
             'journal_odoo_id' => OdooValue::id($record['journal_id'] ?? null),
+            // Why this document was taxed the way it was: an export, another jurisdiction,
+            // a registered counterparty. A tax figure without it cannot be explained.
+            'fiscal_position_id' => $resolver->resolve('fiscal_positions', OdooValue::id($record['fiscal_position_id'] ?? null)),
+            'fiscal_position_odoo_id' => OdooValue::id($record['fiscal_position_id'] ?? null),
             'invoice_origin' => OdooValue::string($record['invoice_origin'] ?? null),
             'ref' => OdooValue::string($record['ref'] ?? null),
             'reversed_entry_odoo_id' => OdooValue::id($record['reversed_entry_id'] ?? null),

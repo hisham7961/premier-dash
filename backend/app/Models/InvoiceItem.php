@@ -32,6 +32,9 @@ class InvoiceItem extends Model
             'price_subtotal' => 'decimal:6',
             'price_total' => 'decimal:6',
             'sign' => 'integer',
+            // Null is "the instance did not serve tax_ids"; [] is "Odoo applied no tax to
+            // this line". They are different answers and neither is an exemption.
+            'tax_odoo_ids' => 'array',
             'invoice_date' => 'date',
             'odoo_write_date' => 'datetime',
             'synced_at' => 'datetime',

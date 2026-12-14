@@ -145,6 +145,38 @@ final class ModelRegistry
                 'tier' => 'core',
                 'company_field' => 'company_id',
             ],
+            'account.tax.group' => [
+                'required' => ['id', 'name', 'company_id'],
+                'optional' => ['sequence', 'country_id', 'country_code', 'write_date'],
+                'order' => 'id asc',
+                'tier' => 'core',
+                'company_field' => 'company_id',
+            ],
+            'account.tax' => [
+                'required' => ['id', 'name', 'company_id', 'amount_type', 'type_tax_use'],
+                'optional' => [
+                    'amount', 'tax_group_id', 'invoice_label', 'tax_scope', 'active',
+                    'sequence', 'country_id', 'country_code', 'include_base_amount',
+                    // Odoo 19 computes `price_include` from the tax's own override and the
+                    // company default. Both are read: an instance that serves neither leaves
+                    // the question open rather than being answered as "excluded".
+                    'price_include', 'price_include_override',
+                    'write_date',
+                ],
+                'order' => 'id asc',
+                'tier' => 'core',
+                'company_field' => 'company_id',
+            ],
+            'account.fiscal.position' => [
+                'required' => ['id', 'name', 'company_id'],
+                'optional' => [
+                    'country_id', 'country_code', 'foreign_vat', 'auto_apply',
+                    'vat_required', 'active', 'sequence', 'write_date',
+                ],
+                'order' => 'id asc',
+                'tier' => 'core',
+                'company_field' => 'company_id',
+            ],
             'account.move' => [
                 'required' => ['id', 'company_id', 'move_type', 'state', 'date', 'currency_id'],
                 'optional' => [
@@ -153,6 +185,7 @@ final class ModelRegistry
                     'amount_total', 'amount_residual', 'amount_untaxed_signed',
                     'amount_total_signed', 'amount_residual_signed', 'journal_id',
                     'invoice_origin', 'ref', 'reversed_entry_id', 'invoice_user_id',
+                    'fiscal_position_id',
                     'create_date', 'write_date',
                 ],
                 'order' => 'write_date asc, id asc',
@@ -172,6 +205,10 @@ final class ModelRegistry
                     // five: without them Odoo simply omits the keys and every mirrored
                     // invoice line was written with a quantity and a price of zero.
                     'quantity', 'price_unit', 'discount', 'price_subtotal', 'price_total',
+                    // The tax half. `tax_ids` says which taxes applied to a product line;
+                    // `tax_line_id` marks a line that *is* a tax, and carries the base and
+                    // amount Odoo actually posted for it.
+                    'tax_ids', 'tax_line_id', 'tax_group_id', 'tax_base_amount',
                 ],
                 'order' => 'write_date asc, id asc',
                 'tier' => 'transaction',
@@ -333,6 +370,7 @@ final class ModelRegistry
         return [
             'res.company', 'res.currency', 'res.currency.rate',
             'account.account', 'account.journal',
+            'account.tax.group', 'account.tax', 'account.fiscal.position',
             'res.partner', 'product.category', 'product.template', 'product.product',
             'stock.warehouse', 'stock.location', 'stock.lot',
             'sale.order', 'sale.order.line',

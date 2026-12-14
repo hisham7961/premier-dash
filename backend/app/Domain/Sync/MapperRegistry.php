@@ -10,8 +10,10 @@ use App\Domain\Sync\Mappers\AccountMapper;
 use App\Domain\Sync\Mappers\CompanyMapper;
 use App\Domain\Sync\Mappers\CurrencyMapper;
 use App\Domain\Sync\Mappers\CurrencyRateMapper;
+use App\Domain\Sync\Mappers\FiscalPositionMapper;
 use App\Domain\Sync\Mappers\InvoiceLineMapper;
 use App\Domain\Sync\Mappers\InvoiceMapper;
+use App\Domain\Sync\Mappers\InvoiceTaxMapper;
 use App\Domain\Sync\Mappers\JournalMapper;
 use App\Domain\Sync\Mappers\LocationMapper;
 use App\Domain\Sync\Mappers\LotMapper;
@@ -28,6 +30,8 @@ use App\Domain\Sync\Mappers\ReconciliationMapper;
 use App\Domain\Sync\Mappers\SalesOrderLineMapper;
 use App\Domain\Sync\Mappers\SalesOrderMapper;
 use App\Domain\Sync\Mappers\StockMoveMapper;
+use App\Domain\Sync\Mappers\TaxGroupMapper;
+use App\Domain\Sync\Mappers\TaxMapper;
 use App\Domain\Sync\Mappers\WarehouseMapper;
 
 /**
@@ -35,8 +39,8 @@ use App\Domain\Sync\Mappers\WarehouseMapper;
  *
  * A "step" is one mapper pass over one Odoo model. Two models here are read twice by
  * different mappers writing different tables (account.move -> invoices + accounting_entries;
- * account.move.line -> the ledger + invoice_items). Each pass carries a disjoint domain, so
- * no Odoo record is ever written to the same table twice.
+ * account.move.line -> the ledger, invoice_items and invoice_taxes). Each pass carries a
+ * disjoint domain, so no Odoo record is ever written to the same table twice.
  */
 final class MapperRegistry
 {
@@ -51,6 +55,12 @@ final class MapperRegistry
             ['key' => 'currency_rates', 'model' => 'res.currency.rate', 'mapper' => CurrencyRateMapper::class, 'domain' => [], 'tier' => 'core'],
             ['key' => 'accounts', 'model' => 'account.account', 'mapper' => AccountMapper::class, 'domain' => [], 'tier' => 'core'],
             ['key' => 'journals', 'model' => 'account.journal', 'mapper' => JournalMapper::class, 'domain' => [], 'tier' => 'core'],
+
+            // The tax configuration, before anything that references it. A group is read
+            // first because a tax points at one.
+            ['key' => 'tax_groups', 'model' => 'account.tax.group', 'mapper' => TaxGroupMapper::class, 'domain' => [], 'tier' => 'core'],
+            ['key' => 'taxes', 'model' => 'account.tax', 'mapper' => TaxMapper::class, 'domain' => [], 'tier' => 'core'],
+            ['key' => 'fiscal_positions', 'model' => 'account.fiscal.position', 'mapper' => FiscalPositionMapper::class, 'domain' => [], 'tier' => 'core'],
 
             ['key' => 'partners', 'model' => 'res.partner', 'mapper' => PartnerMapper::class, 'domain' => [], 'tier' => 'master'],
             ['key' => 'product_categories', 'model' => 'product.category', 'mapper' => ProductCategoryMapper::class, 'domain' => [], 'tier' => 'master'],
@@ -89,6 +99,14 @@ final class MapperRegistry
                 'model' => 'account.move.line',
                 'mapper' => InvoiceLineMapper::class,
                 'domain' => [['product_id', '!=', false]],
+                'tier' => 'transaction',
+            ],
+            // The third disjoint slice of account.move.line: the lines Odoo posted as a tax.
+            [
+                'key' => 'invoice_taxes',
+                'model' => 'account.move.line',
+                'mapper' => InvoiceTaxMapper::class,
+                'domain' => [['tax_line_id', '!=', false]],
                 'tier' => 'transaction',
             ],
 

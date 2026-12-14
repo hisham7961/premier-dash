@@ -55,6 +55,7 @@ final class DemoDatasetGenerator
         $this->companies();
         $this->currencies();
         $this->accountsAndJournals();
+        $this->taxConfiguration();
         $this->partners();
         $this->productCatalogue();
         $this->warehousesAndLocations();
@@ -235,6 +236,110 @@ final class DemoDatasetGenerator
     }
 
     // ── Master data ──────────────────────────────────────────────────────────────
+
+    /**
+     * The tax configuration, and deliberately not the same one twice.
+     *
+     * Kuwait has no value added tax, so Premier Care has no sales taxes at all and its
+     * invoices carry none: `amount_tax` is zero because nothing was taxable, not because a
+     * rate of zero was applied. The UAE company does charge 5%, and zero-rates its exports —
+     * which is a tax, applied, at a rate of zero, and a different statement entirely.
+     *
+     * That difference is the point. A dataset where both companies charge a flat 5% can
+     * never show a report confusing *no tax* with *zero-rated*, nor catch a figure that
+     * applied one country's rate to another country's sales. This one can.
+     */
+    private function taxConfiguration(): void
+    {
+        $now = CarbonImmutable::now();
+
+        // Only the UAE company files a return, so only it has a group to file it on.
+        $this->out['account.tax.group'] = [
+            [
+                'id' => 400,
+                'name' => 'VAT',
+                'company_id' => [2, 'Company 2'],
+                'country_id' => [233, 'United Arab Emirates'],
+                'country_code' => 'AE',
+                'sequence' => 10,
+                'write_date' => $this->ts($now->subMonths(18)),
+            ],
+        ];
+
+        $tax = static fn (int $id, string $name, string $use, string $amount, string $label): array => [
+            'id' => $id,
+            'name' => $name,
+            'company_id' => [2, 'Company 2'],
+            'type_tax_use' => $use,
+            'amount_type' => 'percent',
+            'amount' => $amount,
+            'invoice_label' => $label,
+            'tax_group_id' => [400, 'VAT'],
+            'tax_scope' => false,
+            'price_include' => false,
+            'price_include_override' => 'tax_excluded',
+            'include_base_amount' => false,
+            'country_id' => [233, 'United Arab Emirates'],
+            'country_code' => 'AE',
+            'active' => true,
+        ];
+
+        $this->out['account.tax'] = [
+            ['sequence' => 1, ...$tax(410, 'VAT 5%', 'sale', '5.0', 'VAT 5%'), 'write_date' => $this->ts($now->subMonths(18))],
+            ['sequence' => 2, ...$tax(411, 'VAT 0% (Export)', 'sale', '0.0', 'VAT 0%'), 'write_date' => $this->ts($now->subMonths(18))],
+            ['sequence' => 3, ...$tax(412, 'VAT 5% (Purchases)', 'purchase', '5.0', 'VAT 5%'), 'write_date' => $this->ts($now->subMonths(18))],
+        ];
+
+        $this->out['account.fiscal.position'] = [
+            [
+                'id' => 420,
+                'name' => 'Domestic (UAE)',
+                'company_id' => [2, 'Company 2'],
+                'country_id' => [233, 'United Arab Emirates'],
+                'country_code' => 'AE',
+                // The registration itself, which is the only evidence the mirror holds that
+                // this company is registered anywhere.
+                'foreign_vat' => 'AE-DEMO-200002',
+                'auto_apply' => true,
+                'vat_required' => false,
+                'active' => true,
+                'sequence' => 1,
+                'write_date' => $this->ts($now->subMonths(18)),
+            ],
+            [
+                'id' => 421,
+                'name' => 'Export — outside the UAE',
+                'company_id' => [2, 'Company 2'],
+                'country_id' => false,
+                'country_code' => false,
+                'foreign_vat' => false,
+                'auto_apply' => false,
+                'vat_required' => false,
+                'active' => true,
+                'sequence' => 2,
+                'write_date' => $this->ts($now->subMonths(18)),
+            ],
+        ];
+    }
+
+    /**
+     * Which sales tax applies, as a rate and the tax that carries it.
+     *
+     * Returns `null` for the tax id where no tax applies at all. A caller must not read that
+     * as a rate of zero: the two produce different records and must keep producing them.
+     *
+     * @return array{tax:?int, group:?int, rate:string, position:int|false}
+     */
+    private function salesTax(int $companyId, bool $export): array
+    {
+        if ($companyId !== 2) {
+            return ['tax' => null, 'group' => null, 'rate' => '0', 'position' => false];
+        }
+
+        return $export
+            ? ['tax' => 411, 'group' => 400, 'rate' => '0', 'position' => 421]
+            : ['tax' => 410, 'group' => 400, 'rate' => '0.05', 'position' => 420];
+    }
 
     private function partners(): void
     {
@@ -593,6 +698,11 @@ final class DemoDatasetGenerator
                     : $this->pick($companyId === 1 ? ['AED', 'USD', 'SAR'] : ['USD', 'SAR', 'OMR']);
                 $dp = $this->decimals($currency);
 
+                // A sale in a currency other than the company's own stands in for an
+                // export here: zero-rated for the UAE company, and untaxed for the
+                // Kuwaiti one, which has no sales tax to apply in the first place.
+                $tax = $this->salesTax($companyId, $currency !== $base);
+
                 // 6% quotations, 5% cancelled — both must be excluded from KPIs.
                 $roll = $this->int(0, 100);
                 $state = $roll < 6 ? $this->pick(['draft', 'sent']) : ($roll < 11 ? 'cancel' : 'sale');
@@ -616,10 +726,10 @@ final class DemoDatasetGenerator
 
                     $gross = $unit->multipliedBy((string) $qty);
                     $subtotal = $gross->multipliedBy((string) ((100 - $discount) / 100))->toScale($dp, RoundingMode::HalfUp);
-                    $tax = $subtotal->multipliedBy('0.05')->toScale($dp, RoundingMode::HalfUp);
+                    $lineTax = $subtotal->multipliedBy($tax['rate'])->toScale($dp, RoundingMode::HalfUp);
 
                     $untaxed = $untaxed->plus($subtotal);
-                    $taxTotal = $taxTotal->plus($tax);
+                    $taxTotal = $taxTotal->plus($lineTax);
 
                     $cost = $this->ids['product_cost.'.$productId];
 
@@ -635,11 +745,14 @@ final class DemoDatasetGenerator
                         'price_unit' => (string) $unit,
                         'discount' => (string) $discount,
                         'price_subtotal' => (string) $subtotal,
-                        'price_total' => (string) $subtotal->plus($tax),
-                        'price_tax' => (string) $tax,
+                        'price_total' => (string) $subtotal->plus($lineTax),
+                        'price_tax' => (string) $lineTax,
                         'currency_id' => [$this->currencyId($currency), $currency],
                         'sequence' => 10 + $l * 10,
                         'display_type' => false,
+                        // [] is "no tax applied", which for the Kuwaiti company is the
+                        // truth rather than a gap. A zero-rated export still names its tax.
+                        'tax_id' => $tax['tax'] === null ? [] : [$tax['tax']],
                         // sale_margin's captured cost. Null where the product has no cost,
                         // which drives the "estimated / unavailable gross profit" paths.
                         'purchase_price' => $cost !== null ? $this->money(BigDecimal::of($cost)->multipliedBy($fx), 4) : false,
@@ -731,6 +844,11 @@ final class DemoDatasetGenerator
                         'amount_total_signed' => (string) $companyTotal,
                         'amount_residual_signed' => (string) $companyTotal,
                         'journal_id' => [$saleJournal, 'Customer Invoices'],
+                        // Why this document was taxed the way it was. False where the
+                        // company has no fiscal positions at all, which is itself the answer.
+                        'fiscal_position_id' => $tax['position'] === false
+                            ? false
+                            : [$tax['position'], $tax['position'] === 421 ? 'Export — outside the UAE' : 'Domestic (UAE)'],
                         'invoice_origin' => $orders[count($orders) - 1]['name'],
                         'ref' => false,
                         'reversed_entry_id' => false,
@@ -769,6 +887,7 @@ final class DemoDatasetGenerator
                                 'discount' => $tl['discount'],
                                 'price_subtotal' => $tl['price_subtotal'],
                                 'price_total' => $tl['price_total'],
+                                'tax_ids' => $tax['tax'] === null ? [] : [$tax['tax']],
                             ],
                         );
                     }
@@ -786,12 +905,25 @@ final class DemoDatasetGenerator
                         $moveLines[] = $rl;
                     }
 
-                    $moveLines[] = $this->ledgerLine(
-                        $mlId++, $invoiceMoveId, $invoiceName, 'out_invoice', $moveState, $companyId,
-                        $taxAcc, 'liability_current', 'liability', $saleJournal, 'sale', $partnerId,
-                        $invDate, null, 'Output tax 5%',
-                        BigDecimal::zero(), $companyTax, $taxTotal->negated(), $currency, $base, false,
-                    );
+                    // Odoo posts a tax line for the tax it charged, and none at all where
+                    // nothing was charged — a zero-rated export leaves the tax named on the
+                    // product line and no tax line behind it. Writing a zero line here would
+                    // make an export look like a 0.000 collection rather than no collection.
+                    if (! $companyTax->isZero()) {
+                        $moveLines[] = $this->ledgerLine(
+                            $mlId++, $invoiceMoveId, $invoiceName, 'out_invoice', $moveState, $companyId,
+                            $taxAcc, 'liability_current', 'liability', $saleJournal, 'sale', $partnerId,
+                            $invDate, null, 'VAT 5%',
+                            BigDecimal::zero(), $companyTax, $taxTotal->negated(), $currency, $base, false,
+                            [
+                                'tax_line_id' => [$tax['tax'], 'VAT 5%'],
+                                'tax_group_id' => [$tax['group'], 'VAT'],
+                                // Odoo signs the base the same way it signs the balance of
+                                // the line that carries it, so a sale's base is a credit.
+                                'tax_base_amount' => (string) $companyUntaxed->negated(),
+                            ],
+                        );
+                    }
 
                     // Keep the document header consistent with the ledger it produced.
                     $companyTotal = $creditTotal;
@@ -998,7 +1130,7 @@ final class DemoDatasetGenerator
                             if ($cnDate->lessThanOrEqualTo($end)) {
                                 $cnFraction = (string) ($this->int(15, 100) / 100);
                                 $cnUntaxed = $untaxed->multipliedBy($cnFraction)->toScale($dp, RoundingMode::HalfUp);
-                                $cnTax = $cnUntaxed->multipliedBy('0.05')->toScale($dp, RoundingMode::HalfUp);
+                                $cnTax = $cnUntaxed->multipliedBy($tax['rate'])->toScale($dp, RoundingMode::HalfUp);
                                 $cnTotal = $cnUntaxed->plus($cnTax);
                                 $cnUntaxedCo = $cnUntaxed->multipliedBy($rate)->toScale(6, RoundingMode::HalfUp);
                                 $cnTaxCo = $cnTax->multipliedBy($rate)->toScale(6, RoundingMode::HalfUp);
@@ -1029,6 +1161,9 @@ final class DemoDatasetGenerator
                                     'amount_total_signed' => (string) $cnTotalCo->negated(),
                                     'amount_residual_signed' => (string) $cnTotalCo->negated(),
                                     'journal_id' => [$saleJournal, 'Customer Invoices'],
+                                    'fiscal_position_id' => $tax['position'] === false
+                                        ? false
+                                        : [$tax['position'], $tax['position'] === 421 ? 'Export — outside the UAE' : 'Domestic (UAE)'],
                                     'invoice_origin' => $invoiceName,
                                     'ref' => 'Credit note for '.$invoiceName,
                                     'reversed_entry_id' => [$invoiceMoveId, $invoiceName],
@@ -1049,13 +1184,21 @@ final class DemoDatasetGenerator
                                     $salesAcc, 'income', 'income', $saleJournal, 'sale', $partnerId,
                                     $cnDate, null, 'Sales return',
                                     $cnUntaxedCo, BigDecimal::zero(), $cnUntaxed, $currency, $base, false,
+                                    ['tax_ids' => $tax['tax'] === null ? [] : [$tax['tax']]],
                                 );
-                                $moveLines[] = $this->ledgerLine(
-                                    $mlId++, $cnMoveId, $cnName, 'out_refund', 'posted', $companyId,
-                                    $taxAcc, 'liability_current', 'liability', $saleJournal, 'sale', $partnerId,
-                                    $cnDate, null, 'Output tax reversal',
-                                    $cnTaxCo, BigDecimal::zero(), $cnTax, $currency, $base, false,
-                                );
+                                if (! $cnTaxCo->isZero()) {
+                                    $moveLines[] = $this->ledgerLine(
+                                        $mlId++, $cnMoveId, $cnName, 'out_refund', 'posted', $companyId,
+                                        $taxAcc, 'liability_current', 'liability', $saleJournal, 'sale', $partnerId,
+                                        $cnDate, null, 'VAT 5%',
+                                        $cnTaxCo, BigDecimal::zero(), $cnTax, $currency, $base, false,
+                                        [
+                                            'tax_line_id' => [$tax['tax'], 'VAT 5%'],
+                                            'tax_group_id' => [$tax['group'], 'VAT'],
+                                            'tax_base_amount' => (string) $cnUntaxedCo,
+                                        ],
+                                    );
+                                }
 
                                 $this->ids['credit_notes'][] = [
                                     'company_id' => $companyId,
@@ -1222,6 +1365,12 @@ final class DemoDatasetGenerator
                 $poLines = [];
                 $lines = $this->int(1, 5);
 
+                // Input tax follows the same rule as output tax: the UAE company recovers
+                // 5% on what it buys, and the Kuwaiti company has no tax to recover.
+                $purchaseTax = $companyId === 2
+                    ? ['tax' => 412, 'group' => 400, 'rate' => '0.05']
+                    : ['tax' => null, 'group' => null, 'rate' => '0'];
+
                 // Whether this order has been billed is settled before the lines are
                 // drawn, so that the quantities on the lines and the status on the
                 // header tell the same story — Odoo derives both from the same figures.
@@ -1241,7 +1390,7 @@ final class DemoDatasetGenerator
                         ->multipliedBy((string) ($this->int(88, 112) / 100))
                         ->toScale($dp, RoundingMode::HalfUp);
                     $subtotal = $unit->multipliedBy((string) $qty)->toScale($dp, RoundingMode::HalfUp);
-                    $tax = $subtotal->multipliedBy('0.05')->toScale($dp, RoundingMode::HalfUp);
+                    $tax = $subtotal->multipliedBy($purchaseTax['rate'])->toScale($dp, RoundingMode::HalfUp);
                     $untaxed = $untaxed->plus($subtotal);
                     $taxTotal = $taxTotal->plus($tax);
 
@@ -1266,6 +1415,7 @@ final class DemoDatasetGenerator
                         'price_total' => (string) $subtotal->plus($tax),
                         'price_tax' => (string) $tax,
                         'currency_id' => [$this->currencyId($currency), $currency],
+                        'taxes_id' => $purchaseTax['tax'] === null ? [] : [$purchaseTax['tax']],
                         'date_planned' => $this->ts($date->addDays($this->int(5, 45))),
                         'write_date' => $this->ts($date),
                     ];
@@ -1375,14 +1525,20 @@ final class DemoDatasetGenerator
                             $inventoryAcc, 'asset_current', 'asset', $billJournal, 'purchase', $supplierId,
                             $billDate, null, 'Goods received',
                             $untaxedCompany, BigDecimal::zero(), $untaxed, $currency, $base, false,
+                            ['tax_ids' => $purchaseTax['tax'] === null ? [] : [$purchaseTax['tax']]],
                         );
 
                         if ($taxCompany->isPositive()) {
                             $moveLines[] = $this->ledgerLine(
                                 $mlId++, $billMoveId, $billName, 'in_invoice', $billState, $companyId,
                                 $taxAcc, 'liability_current', 'liability', $billJournal, 'purchase', $supplierId,
-                                $billDate, null, 'Input tax',
+                                $billDate, null, 'VAT 5% (Purchases)',
                                 $taxCompany, BigDecimal::zero(), $taxTotal, $currency, $base, false,
+                                [
+                                    'tax_line_id' => [$purchaseTax['tax'], 'VAT 5% (Purchases)'],
+                                    'tax_group_id' => [$purchaseTax['group'], 'VAT'],
+                                    'tax_base_amount' => (string) $untaxedCompany,
+                                ],
                             );
                         }
 
@@ -1497,10 +1653,12 @@ final class DemoDatasetGenerator
         string $baseCurrency,
         int|false $productId,
         /**
-         * The sale figures Odoo keeps on a product line of an invoice: quantity, unit price,
-         * discount and the line subtotal. Only product lines carry them; a receivable, tax or
-         * payable line of the same move has none, which is exactly how the mapper tells them
-         * apart. Keys are merged over the defaults below.
+         * Whatever this particular line carries beyond the ledger columns: the sale figures
+         * of a product line (quantity, unit price, discount, subtotal) and the taxes that
+         * applied to it, or, on a tax line, the tax it was posted for and the base it was
+         * charged on. A receivable or payable line of the same move carries neither, which is
+         * exactly how the mappers tell the three apart. Keys are merged over the defaults
+         * below.
          *
          * @var array<string, string>
          */
@@ -1541,6 +1699,13 @@ final class DemoDatasetGenerator
             'discount' => '0',
             'price_subtotal' => '0',
             'price_total' => '0',
+            // The tax half of a line. A product line names the taxes that applied to it; a
+            // tax line is identified by `tax_line_id` and carries the base Odoo taxed. The
+            // defaults say "no taxes, not a tax line", which is what every other line is.
+            'tax_ids' => [],
+            'tax_line_id' => false,
+            'tax_group_id' => false,
+            'tax_base_amount' => '0',
             ...$sale,
             'write_date' => $this->ts($date),
         ];
