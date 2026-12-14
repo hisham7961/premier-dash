@@ -47,6 +47,7 @@ import 'package:premier_dashboard/ui/screens/record_detail_screens.dart';
 import 'package:premier_dashboard/ui/screens/reports_screen.dart';
 import 'package:premier_dashboard/ui/screens/search_screen.dart';
 import 'package:premier_dashboard/ui/screens/explorer_screen.dart';
+import 'package:premier_dashboard/ui/screens/outlook_screen.dart';
 import 'package:premier_dashboard/ui/screens/settings_screen.dart';
 import 'package:premier_dashboard/ui/screens/statistics_screen.dart';
 import 'package:premier_dashboard/ui/screens/suppliers_screen.dart';
@@ -99,6 +100,9 @@ String? _fixtureFor(String path) {
     '/search': 'search',
     '/statistics': 'statistics',
     '/analytics/metrics': 'analytics-metrics',
+    // The weekly answer, deliberately: it is the one whose history is long enough for
+    // every method to be scored and for the detector to have something to report.
+    '/analytics/forecast': 'analytics-forecast-weekly',
     '/analytics/dimensions': 'analytics-dimensions',
     '/saved-analyses': 'saved-analyses',
     '/statistics/explore': 'explore',
@@ -562,6 +566,17 @@ void main() {
         after: (tester) async {
           await tester.tap(find.byType(FilledButton).first);
         },
+      );
+    });
+
+    testWidgets('outlook ($suffix)', (tester) async {
+      await shoot(
+        tester,
+        'outlook',
+        OutlookScreen(auth: auth, filters: filters),
+        locale: theme.locale,
+        brightness: theme.brightness,
+        size: const Size(390, 1700),
       );
     });
 

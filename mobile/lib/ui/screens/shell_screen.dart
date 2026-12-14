@@ -13,6 +13,7 @@ import 'analytics_screens.dart';
 import 'customers_screen.dart';
 import 'dashboard_screen.dart';
 import 'explorer_screen.dart';
+import 'outlook_screen.dart';
 import 'exports_screen.dart';
 import 'list_screens.dart';
 import 'logistics_screens.dart';
@@ -85,6 +86,12 @@ class _ShellScreenState extends State<ShellScreen> {
                     'nav.explorer',
                     'dashboard.view',
                     () => ExplorerScreen(auth: widget.auth, filters: widget.filters),
+                  ),
+                  (
+                    Icons.trending_up_rounded,
+                    'nav.outlook',
+                    'dashboard.view',
+                    () => OutlookScreen(auth: widget.auth, filters: widget.filters),
                   ),
                   (
                     Icons.receipt_long_outlined,

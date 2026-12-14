@@ -202,6 +202,27 @@ final class ForecastApiTest extends TestCase
     }
 
     #[Test]
+    public function a_bucket_that_has_not_finished_is_kept_out_of_the_history(): void
+    {
+        Sanctum::actingAs($this->userWithEverything([$this->companyId]));
+
+        // The same question asked out to the middle of March. The engine still measures a
+        // March bucket — it fills the window — but March is half a month, and half a month
+        // fitted as a whole one reads the missing fortnight as a collapse.
+        $response = $this->ask(['end' => '2026-03-15'])->assertOk();
+        $history = $response->json('data.history');
+
+        self::assertSame(1, $response->json('meta.buckets_incomplete'));
+        self::assertSame(14, $response->json('meta.observations'));
+        self::assertSame('2026-02-01 00:00:00', $history[array_key_last($history)]['bucket']);
+
+        // And the projection picks up where the measured history stopped, not where the
+        // window did: the first projected month is the one that was set aside.
+        self::assertSame('2026-03-01 00:00:00', $response->json('data.projection.points.0.bucket'));
+        self::assertSame(ForecastMethod::LINEAR_TREND, $response->json('data.projection.method'));
+    }
+
+    #[Test]
     public function an_unusual_month_is_reported_beside_the_projection(): void
     {
         // One enormous month dropped into an otherwise regular history.

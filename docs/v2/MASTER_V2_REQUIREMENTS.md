@@ -75,7 +75,11 @@ new work, and named seven items as incomplete.
 | 12 | Historical inventory reconstructed, not today's balance | Tested | The snapshot metric refuses an as-of date it has no movement data for, rather than answering with today |
 | 13 | Comparison Engine | Tested | `App\Domain\Intelligence\ComparisonEngine`: row alignment with `present_in`, comparable elapsed windows, `meta.comparable_length`, a withheld percentage from a negative baseline |
 | 14 | Data Explorer with saved analyses | Verified | `GET /statistics/explore`, `saved-analyses` routes; definitions stored as versioned structured configuration, never SQL |
-| 15 | Forecasting and anomaly detection | Not started | Phase 13 |
+| 15 | Deterministic forecasting, backtested | Verified | `GET /analytics/forecast`; five methods in `app/Domain/Intelligence/Forecast/`, chosen by rolling-origin backtest on the reader's own series; `docs/v2/FORECASTING.md`; `ForecastEngineTest`, `ForecastApiTest`, `GrainTest`, `mobile/test/outlook_test.dart` |
+| 15 | Minimum data, error measurement, insufficient-data states | Verified | Below four measured buckets nothing is projected: `available: false` with `observations_needed` and `observations_available` in both languages. MAE, MAPE and RMSE are reported for every candidate, not only the winner |
+| 15 | Confidence ranges where methodologically valid | Verified | ±1.96·RMSE·√step from the backtest's own errors, widening with distance; withheld entirely where no error was measured, because a ribbon of zero width reads as certainty |
+| 15 | Anomaly detection | Verified | Median-and-MAD modified z-score against a deseasonalised baseline, with a mean-absolute-deviation fallback where the MAD is zero; `AnomalyDetectorTest`. Reports the gap and never a cause |
+| 15 | No forecast is presented as a guaranteed outcome | Verified | `Projection::caveat` travels with every answer in both languages and both clients print it under the chart; the band is described as the spread of past errors, not a probability |
 
 ---
 

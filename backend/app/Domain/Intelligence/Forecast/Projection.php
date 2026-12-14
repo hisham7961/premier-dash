@@ -89,7 +89,7 @@ final class Projection implements JsonSerializable
                 ? 'Roughly 95% of backtested buckets fell inside a band this wide, widening with distance. It is the spread of past errors, not a probability about the future.'
                 : null,
             'interval_basis_ar' => $this->intervalShown
-                ? 'نحو ٩٥٪ من الفترات المختبَرة تاريخياً وقعت داخل نطاق بهذا الاتساع، ويتسع كلما بعُدت الفترة. وهو تشتّت الأخطاء السابقة لا احتمال عن المستقبل.'
+                ? 'نحو 95% من الفترات المختبَرة تاريخياً وقعت داخل نطاق بهذا الاتساع، ويتسع كلما بعُدت الفترة. وهو تشتّت الأخطاء السابقة لا احتمال عن المستقبل.'
                 : null,
             'points' => array_map(static fn (array $point): array => [
                 'bucket' => $point['bucket'],

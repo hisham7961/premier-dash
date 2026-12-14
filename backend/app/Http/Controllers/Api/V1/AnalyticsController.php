@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1;
 
 use App\Domain\Access\Permissions;
+use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Intelligence\Aggregation;
 use App\Domain\Intelligence\ComparisonEngine;
@@ -26,6 +27,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\AnalyticsQueryRequest;
 use App\Http\Requests\AnalyticsRequest;
 use App\Http\Requests\ForecastRequest;
+use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 
 /**
@@ -166,6 +168,29 @@ class AnalyticsController extends Controller
             $measured[$row->bucket] = $value->decimal();
         }
 
+        /*
+         * A bucket that has not finished is not comparable to the ones before it. The window
+         * may stop mid-month, or the month may simply be today's; either way the figure in it
+         * is a part-figure, and a method fitted on it reads the missing days as a fall and
+         * projects the fall forward. So the trailing incomplete buckets come off the series —
+         * and the answer says how many came off, rather than quietly shortening the history.
+         */
+        $complete = CarbonImmutable::now(BusinessTime::zone());
+        $windowEnd = $context->range->end->endOfDay();
+        $usableTo = $windowEnd->lessThan($complete) ? $windowEnd : $complete;
+        $incomplete = 0;
+
+        while ($measured !== []) {
+            $last = array_key_last($measured);
+
+            if (Grain::bucketEnd($grain, (string) $last)->lessThanOrEqualTo($usableTo)) {
+                break;
+            }
+
+            unset($measured[$last]);
+            $incomplete++;
+        }
+
         $series = Series::of($measured);
         $projection = $this->forecasts->project($series, $grain, $request->horizon(), $request->method());
 
@@ -188,6 +213,8 @@ class AnalyticsController extends Controller
                 // Said out loud rather than hidden: a window where some buckets could not be
                 // measured is a window the projection has holes in, and the reader is owed that.
                 'buckets_not_measured' => $gaps,
+                // Trailing buckets still filling up, left out of both the fit and the chart.
+                'buckets_incomplete' => $incomplete,
                 'anomaly_threshold' => $request->threshold() ?? AnomalyDetector::THRESHOLD,
                 'methods' => array_map(
                     static fn (string $id): array => [

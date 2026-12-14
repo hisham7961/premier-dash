@@ -52,6 +52,8 @@ const PATHS = {
     statistics: ['M4 20.5h16', 'M7 20.5V13', 'M11.6 20.5V8.5', 'M16.2 20.5V15.5', 'M20.8 20.5V4.5'],
     // Explorer: a plotted field with one point picked out, for building a question by hand.
     explorer: ['M4 4v16h16', 'M8 15.5h.01', 'M12.5 11h.01', 'M17 13.5h.01', 'M8 15.5L12.5 11l4.5 2.5L21 7'],
+    // Outlook: a measured line that carries on as a dotted one past the present.
+    outlook: ['M4 4v16h16', 'M7 15l3.5-4 3 2L17 8', 'M18 7.5h.01', 'M20.5 10.5h.01', 'M21 14h.01'],
     // Reports: a sheet with a small chart on it.
     reports: ['M7 3h7l5 5v13H7z', 'M14 3v5h5', 'M10 17.5V14', 'M13 17.5v-6', 'M16 17.5V15.5'],
     thresholds: ['M4 18.2a8 8 0 1 1 16 0', 'M12 14.2l3.6-3.8', 'M4 18.2h3', 'M17 18.2h3'],

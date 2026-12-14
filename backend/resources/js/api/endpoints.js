@@ -45,6 +45,7 @@ export const intelligence = {
     dimensions: () => api.get('/analytics/dimensions'),
     coverage: (params, signal) => api.get('/analytics/coverage', { params, signal }),
     query: (payload, signal) => api.post('/analytics/query', payload, { signal }),
+    forecast: (payload, signal) => api.post('/analytics/forecast', payload, { signal }),
 
     statistics: (params, signal) => api.get('/statistics', { params, signal }),
     panel: (id, params, signal) => api.get(`/statistics/panels/${id}`, { params, signal }),

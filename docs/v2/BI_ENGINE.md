@@ -82,7 +82,8 @@ metric to its net, gross or tax-only sibling (`MetricRegistry::underTax()`), so 
 column that comes back is a real recorded figure with its own label, never the same
 number relabelled. Statutory metrics that the switch has no business touching simply
 declare that they do not respond to it. Tax amounts come from what Odoo recorded; no
-rate is assumed anywhere in this engine.
+rate is assumed anywhere in this engine. How tax is read, stored, presented and reported in
+full is in `docs/v2/TAX.md`.
 
 ## Honest answers
 
@@ -127,12 +128,25 @@ and `meta.comparable_length` says whether the two windows are the same length. A
 from zero is reported as new activity rather than an infinite percentage, and a change
 from a negative baseline withholds the percentage instead of printing a misleading one.
 
+## Projection
+
+`ForecastEngine` extends one metric's measured history forward with deterministic arithmetic
+— five methods, the one used chosen by rolling-origin backtesting on that very series — and
+`AnomalyDetector` reports the buckets the surrounding history does not explain. Both read the
+history through this engine, so a projection of revenue starts from the revenue the dashboard
+shows; neither computes a figure of its own, and no model is involved anywhere in the path.
+
+Every answer carries the method, how wrong it has been, what the other methods scored, and a
+sentence saying what a projection is not. The full account, including why the band is drawn
+from past errors rather than presented as a probability, is in `docs/v2/FORECASTING.md`.
+
 ## Asking
 
 ```
 GET  /api/v1/analytics/metrics      the catalogue the reader is permitted to see
 GET  /api/v1/analytics/dimensions   dimensions, grains, tax presentations, periods
 GET  /api/v1/analytics/query        run a question
+GET  /api/v1/analytics/forecast     extend one figure forward, and flag what stands out
 POST /api/v1/analytics/query        run a longer question
 GET  /api/v1/analytics/coverage     how far back the data reaches, and how fresh
 ```

@@ -1,0 +1,340 @@
+{
+    "data": {
+        "history": [
+            {
+                "bucket": "2024-10-01 00:00:00",
+                "value": "817667.583"
+            },
+            {
+                "bucket": "2024-11-01 00:00:00",
+                "value": "571426.453"
+            },
+            {
+                "bucket": "2024-12-01 00:00:00",
+                "value": "790906.996"
+            },
+            {
+                "bucket": "2025-01-01 00:00:00",
+                "value": "656711.778"
+            },
+            {
+                "bucket": "2025-02-01 00:00:00",
+                "value": "659557.206"
+            },
+            {
+                "bucket": "2025-03-01 00:00:00",
+                "value": "788779.009"
+            },
+            {
+                "bucket": "2025-04-01 00:00:00",
+                "value": "564971.940"
+            },
+            {
+                "bucket": "2025-05-01 00:00:00",
+                "value": "572573.067"
+            },
+            {
+                "bucket": "2025-06-01 00:00:00",
+                "value": "797619.229"
+            },
+            {
+                "bucket": "2025-07-01 00:00:00",
+                "value": "832837.028"
+            },
+            {
+                "bucket": "2025-08-01 00:00:00",
+                "value": "540028.980"
+            },
+            {
+                "bucket": "2025-09-01 00:00:00",
+                "value": "712808.367"
+            },
+            {
+                "bucket": "2025-10-01 00:00:00",
+                "value": "668081.604"
+            },
+            {
+                "bucket": "2025-11-01 00:00:00",
+                "value": "626923.787"
+            },
+            {
+                "bucket": "2025-12-01 00:00:00",
+                "value": "556684.513"
+            },
+            {
+                "bucket": "2026-01-01 00:00:00",
+                "value": "560278.080"
+            },
+            {
+                "bucket": "2026-02-01 00:00:00",
+                "value": "589844.509"
+            },
+            {
+                "bucket": "2026-03-01 00:00:00",
+                "value": "466300.549"
+            },
+            {
+                "bucket": "2026-04-01 00:00:00",
+                "value": "452741.351"
+            },
+            {
+                "bucket": "2026-05-01 00:00:00",
+                "value": "553827.133"
+            },
+            {
+                "bucket": "2026-06-01 00:00:00",
+                "value": "653654.511"
+            },
+            {
+                "bucket": "2026-07-01 00:00:00",
+                "value": "649778.026"
+            },
+            {
+                "bucket": "2026-08-01 00:00:00",
+                "value": "541325.605"
+            },
+            {
+                "bucket": "2026-09-01 00:00:00",
+                "value": "739371.229"
+            },
+            {
+                "bucket": "2026-10-01 00:00:00",
+                "value": "738824.355"
+            },
+            {
+                "bucket": "2026-11-01 00:00:00",
+                "value": "475497.046"
+            }
+        ],
+        "projection": {
+            "available": true,
+            "method": "naive",
+            "method_label": "Last value repeated",
+            "method_label_ar": "تكرار آخر قيمة",
+            "methodology": "Every future bucket is the last measured one. It assumes nothing changes, and it is kept as the baseline any other method has to beat on this history before it is used.",
+            "methodology_ar": "كل فترة قادمة تساوي آخر فترة مقاسة. يفترض ألا شيء يتغيّر، ويُبقى أساساً يجب أن تتفوّق عليه أي طريقة أخرى على هذا التاريخ قبل استخدامها.",
+            "season": null,
+            "accuracy": {
+                "mae": "113720.3643",
+                "mape": "18.00",
+                "rmse": "132817.9919",
+                "folds": 3,
+                "buckets_scored": 18,
+                "buckets_without_percentage": 0
+            },
+            "caveat": "A projection extends the shape of measured history. It knows nothing of promotions, holidays, price changes, a lost customer or a won tender, and it is not a commitment.",
+            "caveat_ar": "الإسقاط يمدّ شكل التاريخ المقاس. لا يعرف شيئاً عن العروض أو الأعياد أو تغيّر الأسعار أو فقدان عميل أو ترسية مناقصة، وليس التزاماً.",
+            "interval_shown": true,
+            "interval_basis": "Roughly 95% of backtested buckets fell inside a band this wide, widening with distance. It is the spread of past errors, not a probability about the future.",
+            "interval_basis_ar": "نحو 95% من الفترات المختبَرة تاريخياً وقعت داخل نطاق بهذا الاتساع، ويتسع كلما بعُدت الفترة. وهو تشتّت الأخطاء السابقة لا احتمال عن المستقبل.",
+            "points": [
+                {
+                    "bucket": "2026-12-01 00:00:00",
+                    "value": "475497.046",
+                    "lower": "215173.7819",
+                    "upper": "735820.3101"
+                },
+                {
+                    "bucket": "2027-01-01 00:00:00",
+                    "value": "475497.046",
+                    "lower": "107344.3553",
+                    "upper": "843649.7367"
+                },
+                {
+                    "bucket": "2027-02-01 00:00:00",
+                    "value": "475497.046",
+                    "lower": "24603.9261",
+                    "upper": "926390.1659"
+                },
+                {
+                    "bucket": "2027-03-01 00:00:00",
+                    "value": "475497.046",
+                    "lower": "-45149.4822",
+                    "upper": "996143.5742"
+                },
+                {
+                    "bucket": "2027-04-01 00:00:00",
+                    "value": "475497.046",
+                    "lower": "-106603.4687",
+                    "upper": "1057597.5607"
+                },
+                {
+                    "bucket": "2027-05-01 00:00:00",
+                    "value": "475497.046",
+                    "lower": "-162162.1193",
+                    "upper": "1113156.2113"
+                }
+            ],
+            "considered": [
+                {
+                    "method": "naive",
+                    "label": "Last value repeated",
+                    "label_ar": "تكرار آخر قيمة",
+                    "accuracy": {
+                        "mae": "113720.3643",
+                        "mape": "18.00",
+                        "rmse": "132817.9919",
+                        "folds": 3,
+                        "buckets_scored": 18,
+                        "buckets_without_percentage": 0
+                    }
+                },
+                {
+                    "method": "seasonal_naive",
+                    "label": "Same period last cycle",
+                    "label_ar": "الفترة نفسها من الدورة السابقة",
+                    "accuracy": {
+                        "mae": null,
+                        "mape": null,
+                        "rmse": null,
+                        "folds": 0,
+                        "buckets_scored": 0,
+                        "buckets_without_percentage": 0
+                    }
+                },
+                {
+                    "method": "moving_average",
+                    "label": "Moving average",
+                    "label_ar": "المتوسط المتحرك",
+                    "accuracy": {
+                        "mae": "126653.3408",
+                        "mape": "20.66",
+                        "rmse": "146586.7734",
+                        "folds": 3,
+                        "buckets_scored": 18,
+                        "buckets_without_percentage": 0
+                    }
+                },
+                {
+                    "method": "linear_trend",
+                    "label": "Straight-line trend",
+                    "label_ar": "الاتجاه الخطي",
+                    "accuracy": {
+                        "mae": "140917.9041",
+                        "mape": "21.97",
+                        "rmse": "162495.4238",
+                        "folds": 3,
+                        "buckets_scored": 18,
+                        "buckets_without_percentage": 0
+                    }
+                },
+                {
+                    "method": "seasonal_trend",
+                    "label": "Trend with season",
+                    "label_ar": "الاتجاه مع الموسمية",
+                    "accuracy": {
+                        "mae": null,
+                        "mape": null,
+                        "rmse": null,
+                        "folds": 0,
+                        "buckets_scored": 0,
+                        "buckets_without_percentage": 0
+                    }
+                }
+            ]
+        },
+        "anomalies": []
+    },
+    "meta": {
+        "companies": [
+            1,
+            2
+        ],
+        "range": {
+            "preset": "custom",
+            "start": "2024-10-01",
+            "end": "2026-12-14",
+            "days": 805,
+            "granularity": "month"
+        },
+        "currency": "KWD",
+        "currency_decimals": 3,
+        "tax": "excluding",
+        "grain": "month",
+        "dimensions": [],
+        "sources": {
+            "sales_lines": {
+                "en": "Lines of confirmed sales orders (state Sale or Done), excluding section and note rows, measured on the order date.",
+                "ar": "بنود طلبات البيع المؤكدة (حالة «مؤكد» أو «منتهٍ»)، باستثناء صفوف الأقسام والملاحظات، ومقاسة على تاريخ الطلب."
+            }
+        },
+        "definitions": [
+            {
+                "id": "revenue",
+                "label": "Revenue",
+                "label_ar": "الإيراد",
+                "description": "The value of confirmed order lines, net of tax, converted to the reporting currency at each order's own date.",
+                "description_ar": "قيمة بنود الطلبات المؤكدة بدون الضريبة، محوَّلة إلى عملة التقارير بسعر الصرف في تاريخ كل طلب.",
+                "group": "sales",
+                "source": "sales_lines",
+                "source_description": "Lines of confirmed sales orders (state Sale or Done), excluding section and note rows, measured on the order date.",
+                "source_description_ar": "بنود طلبات البيع المؤكدة (حالة «مؤكد» أو «منتهٍ»)، باستثناء صفوف الأقسام والملاحظات، ومقاسة على تاريخ الطلب.",
+                "value_type": "money",
+                "aggregation": "additive",
+                "unit": null,
+                "currency_behaviour": "converted_at_transaction_date",
+                "tax_basis": "net",
+                "responds_to_tax_switch": true,
+                "date_basis": "order_date",
+                "permission": "sales.view",
+                "dimensions": [
+                    "company",
+                    "product",
+                    "brand",
+                    "category",
+                    "customer",
+                    "salesperson",
+                    "sales_team",
+                    "country",
+                    "city",
+                    "currency",
+                    "invoice_status",
+                    "delivery_status",
+                    "order_status"
+                ],
+                "sortable": true,
+                "higher_is_better": true,
+                "drilldown": "orders",
+                "totals_by_sum": true
+            }
+        ],
+        "metric": "revenue",
+        "horizon": 6,
+        "observations": 26,
+        "buckets_not_measured": 0,
+        "buckets_incomplete": 1,
+        "anomaly_threshold": "3.5",
+        "methods": [
+            {
+                "id": "naive",
+                "en": "Last value repeated",
+                "ar": "تكرار آخر قيمة",
+                "minimum_observations": 2
+            },
+            {
+                "id": "seasonal_naive",
+                "en": "Same period last cycle",
+                "ar": "الفترة نفسها من الدورة السابقة",
+                "minimum_observations": 24
+            },
+            {
+                "id": "moving_average",
+                "en": "Moving average",
+                "ar": "المتوسط المتحرك",
+                "minimum_observations": 4
+            },
+            {
+                "id": "linear_trend",
+                "en": "Straight-line trend",
+                "ar": "الاتجاه الخطي",
+                "minimum_observations": 4
+            },
+            {
+                "id": "seasonal_trend",
+                "en": "Trend with season",
+                "ar": "الاتجاه مع الموسمية",
+                "minimum_observations": 26
+            }
+        ]
+    }
+}

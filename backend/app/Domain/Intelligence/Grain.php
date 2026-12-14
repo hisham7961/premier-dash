@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Domain\Intelligence;
 
+use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Analytics\Support\DateRange;
+use Carbon\CarbonImmutable;
 
 /**
  * The time bucket a series is grouped into.
@@ -92,6 +94,30 @@ final class Grain
             self::YEAR => 'year',
             default => throw new \InvalidArgumentException("Unknown grain '{$grain}'."),
         };
+    }
+
+    /**
+     * The last moment a bucket covers, in the business timezone.
+     *
+     * Used to tell a finished bucket from one still filling up. A projection built on a
+     * half-elapsed month reads the half as a collapse and carries that collapse forward, so
+     * the series has to know where its own last complete bucket is.
+     */
+    public static function bucketEnd(string $grain, string $bucket): CarbonImmutable
+    {
+        $start = CarbonImmutable::parse($bucket, BusinessTime::zone());
+
+        $next = match ($grain) {
+            self::HOUR => $start->addHour(),
+            self::DAY => $start->addDay(),
+            self::WEEK => $start->addWeek(),
+            self::MONTH => $start->addMonthNoOverflow(),
+            self::QUARTER => $start->addMonthsNoOverflow(3),
+            self::YEAR => $start->addYear(),
+            default => throw new \InvalidArgumentException("Unknown grain '{$grain}'."),
+        };
+
+        return $next->subMicrosecond();
     }
 
     /** @return array<string, array{en: string, ar: string}> */

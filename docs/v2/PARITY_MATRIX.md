@@ -28,6 +28,9 @@ Legend — Implemented: ●  Partial: ◐  Not started: ○  Web-only by design:
 | **Company tax settings** | ● | ▣ | — | rendered | — | Web-only by design: a declaration about a company, edited at a desk. The reports it feeds, and the review of where it disagrees with the books, are on both clients. |
 | **Saved report setups: list, open, save, delete** | ● | ● | ● | rendered | photographed | Configuration only — no page number, no SQL. Re-authorised on every run. |
 | **Standing report deliveries: list, create, pause, delete** | ● | ● | ● | rendered | photographed | One file per slot; every delivery revalidates the owner. |
+| **Outlook: projection, its method and its measured error** | ● | ● | ● | rendered | photographed | `/outlook` and `OutlookScreen`. Deterministic arithmetic, no model. See `docs/v2/FORECASTING.md`. |
+| **Outlook: the methods that were beaten, with their errors** | ● | ● | ● | rendered | photographed | Web shows MAE, MAPE and RMSE in a table; the phone shows MAE and MAPE in a list, same figures. |
+| **Unusual periods, with the gap and no claimed cause** | ● | ● | ● | rendered | photographed | Rings on the measured line on both clients, then the figures. |
 | Global filters: period, companies, currency | ● | ● | ● | rendered | photographed | |
 | **Tax presentation (4 forms)** | ● | ● | ● | rendered | photographed | |
 | Orders list and order detail | ● | ● | ● | rendered | photographed | |

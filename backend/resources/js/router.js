@@ -31,6 +31,12 @@ const routes = [
         component: () => import('./pages/ExplorerPage.vue'),
         meta: { permission: 'dashboard.view' },
     },
+    {
+        path: '/outlook',
+        name: 'outlook',
+        component: () => import('./pages/OutlookPage.vue'),
+        meta: { permission: 'dashboard.view' },
+    },
     { path: '/sales', name: 'sales', component: () => import('./pages/SalesPage.vue'), meta: { permission: 'sales.view' } },
     { path: '/finance', name: 'finance', component: () => import('./pages/FinancePage.vue'), meta: { permission: 'finance.view' } },
     { path: '/inventory', name: 'inventory', component: () => import('./pages/InventoryPage.vue'), meta: { permission: 'inventory.view' } },

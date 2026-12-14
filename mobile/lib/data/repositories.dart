@@ -9,6 +9,7 @@ library;
 import '../core/api_client.dart';
 import '../models/analysis.dart';
 import '../models/exports.dart';
+import '../models/forecast.dart';
 import '../models/reports.dart';
 import '../models/records.dart';
 
@@ -140,6 +141,13 @@ class IntelligenceRepository {
   /// it runs.
   Future<AnalysisResult> explore(Map<String, dynamic> definition) async =>
       AnalysisResult.from(await _api.post('/statistics/explore', body: definition));
+
+  /// What the measured history of one figure suggests comes next, and which of its buckets
+  /// the engine could not explain. The server reads the history through the same engine as
+  /// every other question, so a projection of revenue starts from the revenue the dashboard
+  /// shows — this client never computes a figure of its own.
+  Future<Forecast> forecast(Map<String, dynamic> query) async =>
+      Forecast.from(await _api.get('/analytics/forecast', query: query));
 
   Future<List<MetricInfo>> metrics(Map<String, dynamic> query) async {
     final body = await _api.get('/analytics/metrics', query: query);

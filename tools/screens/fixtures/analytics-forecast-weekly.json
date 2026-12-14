@@ -1,0 +1,705 @@
+{
+    "data": {
+        "history": [
+            {
+                "bucket": "2024-09-28 00:00:00",
+                "value": "95085.718"
+            },
+            {
+                "bucket": "2024-10-05 00:00:00",
+                "value": "231184.256"
+            },
+            {
+                "bucket": "2024-10-12 00:00:00",
+                "value": "108029.856"
+            },
+            {
+                "bucket": "2024-10-19 00:00:00",
+                "value": "253352.336"
+            },
+            {
+                "bucket": "2024-10-26 00:00:00",
+                "value": "133535.209"
+            },
+            {
+                "bucket": "2024-11-02 00:00:00",
+                "value": "234487.607"
+            },
+            {
+                "bucket": "2024-11-09 00:00:00",
+                "value": "194546.963"
+            },
+            {
+                "bucket": "2024-11-16 00:00:00",
+                "value": "58638.268"
+            },
+            {
+                "bucket": "2024-11-23 00:00:00",
+                "value": "61557.929"
+            },
+            {
+                "bucket": "2024-11-30 00:00:00",
+                "value": "139778.776"
+            },
+            {
+                "bucket": "2024-12-07 00:00:00",
+                "value": "256575.000"
+            },
+            {
+                "bucket": "2024-12-14 00:00:00",
+                "value": "226769.105"
+            },
+            {
+                "bucket": "2024-12-21 00:00:00",
+                "value": "46403.053"
+            },
+            {
+                "bucket": "2024-12-28 00:00:00",
+                "value": "267774.575"
+            },
+            {
+                "bucket": "2025-01-04 00:00:00",
+                "value": "89897.289"
+            },
+            {
+                "bucket": "2025-01-11 00:00:00",
+                "value": "132756.730"
+            },
+            {
+                "bucket": "2025-01-18 00:00:00",
+                "value": "136553.511"
+            },
+            {
+                "bucket": "2025-01-25 00:00:00",
+                "value": "169786.628"
+            },
+            {
+                "bucket": "2025-02-01 00:00:00",
+                "value": "177753.592"
+            },
+            {
+                "bucket": "2025-02-08 00:00:00",
+                "value": "199263.404"
+            },
+            {
+                "bucket": "2025-02-15 00:00:00",
+                "value": "179184.582"
+            },
+            {
+                "bucket": "2025-02-22 00:00:00",
+                "value": "103355.630"
+            },
+            {
+                "bucket": "2025-03-01 00:00:00",
+                "value": "213207.630"
+            },
+            {
+                "bucket": "2025-03-08 00:00:00",
+                "value": "143072.628"
+            },
+            {
+                "bucket": "2025-03-15 00:00:00",
+                "value": "187307.176"
+            },
+            {
+                "bucket": "2025-03-22 00:00:00",
+                "value": "177075.910"
+            },
+            {
+                "bucket": "2025-03-29 00:00:00",
+                "value": "168235.975"
+            },
+            {
+                "bucket": "2025-04-05 00:00:00",
+                "value": "67058.624"
+            },
+            {
+                "bucket": "2025-04-12 00:00:00",
+                "value": "183782.693"
+            },
+            {
+                "bucket": "2025-04-19 00:00:00",
+                "value": "155812.999"
+            },
+            {
+                "bucket": "2025-04-26 00:00:00",
+                "value": "117600.389"
+            },
+            {
+                "bucket": "2025-05-03 00:00:00",
+                "value": "188361.559"
+            },
+            {
+                "bucket": "2025-05-10 00:00:00",
+                "value": "26785.324"
+            },
+            {
+                "bucket": "2025-05-17 00:00:00",
+                "value": "123776.227"
+            },
+            {
+                "bucket": "2025-05-24 00:00:00",
+                "value": "141384.199"
+            },
+            {
+                "bucket": "2025-05-31 00:00:00",
+                "value": "119574.010"
+            },
+            {
+                "bucket": "2025-06-07 00:00:00",
+                "value": "170850.321"
+            },
+            {
+                "bucket": "2025-06-14 00:00:00",
+                "value": "370185.787"
+            },
+            {
+                "bucket": "2025-06-21 00:00:00",
+                "value": "74003.008"
+            },
+            {
+                "bucket": "2025-06-28 00:00:00",
+                "value": "270050.677"
+            },
+            {
+                "bucket": "2025-07-05 00:00:00",
+                "value": "92325.562"
+            },
+            {
+                "bucket": "2025-07-12 00:00:00",
+                "value": "134733.766"
+            },
+            {
+                "bucket": "2025-07-19 00:00:00",
+                "value": "196035.425"
+            },
+            {
+                "bucket": "2025-07-26 00:00:00",
+                "value": "235560.383"
+            },
+            {
+                "bucket": "2025-08-02 00:00:00",
+                "value": "79824.991"
+            },
+            {
+                "bucket": "2025-08-09 00:00:00",
+                "value": "149681.575"
+            },
+            {
+                "bucket": "2025-08-16 00:00:00",
+                "value": "135095.166"
+            },
+            {
+                "bucket": "2025-08-23 00:00:00",
+                "value": "160270.975"
+            },
+            {
+                "bucket": "2025-08-30 00:00:00",
+                "value": "123653.730"
+            },
+            {
+                "bucket": "2025-09-06 00:00:00",
+                "value": "179318.490"
+            },
+            {
+                "bucket": "2025-09-13 00:00:00",
+                "value": "174051.750"
+            },
+            {
+                "bucket": "2025-09-20 00:00:00",
+                "value": "180999.497"
+            },
+            {
+                "bucket": "2025-09-27 00:00:00",
+                "value": "158571.659"
+            },
+            {
+                "bucket": "2025-10-04 00:00:00",
+                "value": "109837.675"
+            },
+            {
+                "bucket": "2025-10-11 00:00:00",
+                "value": "211054.885"
+            },
+            {
+                "bucket": "2025-10-18 00:00:00",
+                "value": "210088.448"
+            },
+            {
+                "bucket": "2025-10-25 00:00:00",
+                "value": "48470.110"
+            },
+            {
+                "bucket": "2025-11-01 00:00:00",
+                "value": "83511.222"
+            },
+            {
+                "bucket": "2025-11-08 00:00:00",
+                "value": "159542.560"
+            },
+            {
+                "bucket": "2025-11-15 00:00:00",
+                "value": "197899.774"
+            },
+            {
+                "bucket": "2025-11-22 00:00:00",
+                "value": "137022.721"
+            },
+            {
+                "bucket": "2025-11-29 00:00:00",
+                "value": "156322.430"
+            },
+            {
+                "bucket": "2025-12-06 00:00:00",
+                "value": "70551.359"
+            },
+            {
+                "bucket": "2025-12-13 00:00:00",
+                "value": "87801.514"
+            },
+            {
+                "bucket": "2025-12-20 00:00:00",
+                "value": "149145.107"
+            },
+            {
+                "bucket": "2025-12-27 00:00:00",
+                "value": "182390.837"
+            },
+            {
+                "bucket": "2026-01-03 00:00:00",
+                "value": "181442.721"
+            },
+            {
+                "bucket": "2026-01-10 00:00:00",
+                "value": "150234.645"
+            },
+            {
+                "bucket": "2026-01-17 00:00:00",
+                "value": "39458.651"
+            },
+            {
+                "bucket": "2026-01-24 00:00:00",
+                "value": "148562.839"
+            },
+            {
+                "bucket": "2026-01-31 00:00:00",
+                "value": "159487.403"
+            },
+            {
+                "bucket": "2026-02-07 00:00:00",
+                "value": "150922.952"
+            },
+            {
+                "bucket": "2026-02-14 00:00:00",
+                "value": "157077.322"
+            },
+            {
+                "bucket": "2026-02-21 00:00:00",
+                "value": "113184.514"
+            },
+            {
+                "bucket": "2026-02-28 00:00:00",
+                "value": "112766.506"
+            },
+            {
+                "bucket": "2026-03-07 00:00:00",
+                "value": "117601.782"
+            },
+            {
+                "bucket": "2026-03-14 00:00:00",
+                "value": "82472.748"
+            },
+            {
+                "bucket": "2026-03-21 00:00:00",
+                "value": "110975.654"
+            },
+            {
+                "bucket": "2026-03-28 00:00:00",
+                "value": "135357.718"
+            },
+            {
+                "bucket": "2026-04-04 00:00:00",
+                "value": "159908.838"
+            },
+            {
+                "bucket": "2026-04-11 00:00:00",
+                "value": "85110.970"
+            },
+            {
+                "bucket": "2026-04-18 00:00:00",
+                "value": "74220.453"
+            },
+            {
+                "bucket": "2026-04-25 00:00:00",
+                "value": "55721.967"
+            },
+            {
+                "bucket": "2026-05-02 00:00:00",
+                "value": "72083.883"
+            },
+            {
+                "bucket": "2026-05-09 00:00:00",
+                "value": "117180.471"
+            },
+            {
+                "bucket": "2026-05-16 00:00:00",
+                "value": "150592.191"
+            },
+            {
+                "bucket": "2026-05-23 00:00:00",
+                "value": "208048.170"
+            },
+            {
+                "bucket": "2026-05-30 00:00:00",
+                "value": "104873.161"
+            },
+            {
+                "bucket": "2026-06-06 00:00:00",
+                "value": "116171.854"
+            },
+            {
+                "bucket": "2026-06-13 00:00:00",
+                "value": "132436.387"
+            },
+            {
+                "bucket": "2026-06-20 00:00:00",
+                "value": "106573.168"
+            },
+            {
+                "bucket": "2026-06-27 00:00:00",
+                "value": "245381.376"
+            },
+            {
+                "bucket": "2026-07-04 00:00:00",
+                "value": "162467.102"
+            },
+            {
+                "bucket": "2026-07-11 00:00:00",
+                "value": "89951.976"
+            },
+            {
+                "bucket": "2026-07-18 00:00:00",
+                "value": "131551.914"
+            },
+            {
+                "bucket": "2026-07-25 00:00:00",
+                "value": "214025.598"
+            },
+            {
+                "bucket": "2026-08-01 00:00:00",
+                "value": "126464.689"
+            },
+            {
+                "bucket": "2026-08-08 00:00:00",
+                "value": "115253.850"
+            },
+            {
+                "bucket": "2026-08-15 00:00:00",
+                "value": "196132.009"
+            },
+            {
+                "bucket": "2026-08-22 00:00:00",
+                "value": "101822.711"
+            },
+            {
+                "bucket": "2026-08-29 00:00:00",
+                "value": "80919.385"
+            },
+            {
+                "bucket": "2026-09-05 00:00:00",
+                "value": "229090.553"
+            },
+            {
+                "bucket": "2026-09-12 00:00:00",
+                "value": "222863.736"
+            },
+            {
+                "bucket": "2026-09-19 00:00:00",
+                "value": "98673.248"
+            },
+            {
+                "bucket": "2026-09-26 00:00:00",
+                "value": "141104.724"
+            },
+            {
+                "bucket": "2026-10-03 00:00:00",
+                "value": "181805.437"
+            },
+            {
+                "bucket": "2026-10-10 00:00:00",
+                "value": "196979.861"
+            },
+            {
+                "bucket": "2026-10-17 00:00:00",
+                "value": "111362.601"
+            },
+            {
+                "bucket": "2026-10-24 00:00:00",
+                "value": "188464.677"
+            },
+            {
+                "bucket": "2026-10-31 00:00:00",
+                "value": "118650.179"
+            },
+            {
+                "bucket": "2026-11-07 00:00:00",
+                "value": "101120.456"
+            },
+            {
+                "bucket": "2026-11-14 00:00:00",
+                "value": "78723.718"
+            },
+            {
+                "bucket": "2026-11-21 00:00:00",
+                "value": "131195.453"
+            },
+            {
+                "bucket": "2026-11-28 00:00:00",
+                "value": "170862.404"
+            },
+            {
+                "bucket": "2026-12-05 00:00:00",
+                "value": "260056.913"
+            }
+        ],
+        "projection": {
+            "available": true,
+            "method": "linear_trend",
+            "method_label": "Straight-line trend",
+            "method_label_ar": "الاتجاه الخطي",
+            "methodology": "A least-squares straight line through every measured bucket, extended forward. It assumes the rate of change holds, which it does not do indefinitely: the further out a bucket is, the less the line is worth.",
+            "methodology_ar": "خط مستقيم بطريقة المربعات الصغرى عبر كل الفترات المقاسة، ممتداً إلى الأمام. يفترض ثبات معدّل التغيّر، وهو ما لا يدوم: كلما بعُدت الفترة قلّت قيمة الخط.",
+            "season": null,
+            "accuracy": {
+                "mae": "49080.7298",
+                "mape": "30.21",
+                "rmse": "61251.2931",
+                "folds": 4,
+                "buckets_scored": 24,
+                "buckets_without_percentage": 0
+            },
+            "caveat": "A projection extends the shape of measured history. It knows nothing of promotions, holidays, price changes, a lost customer or a won tender, and it is not a commitment.",
+            "caveat_ar": "الإسقاط يمدّ شكل التاريخ المقاس. لا يعرف شيئاً عن العروض أو الأعياد أو تغيّر الأسعار أو فقدان عميل أو ترسية مناقصة، وليس التزاماً.",
+            "interval_shown": true,
+            "interval_basis": "Roughly 95% of backtested buckets fell inside a band this wide, widening with distance. It is the spread of past errors, not a probability about the future.",
+            "interval_basis_ar": "نحو 95% من الفترات المختبَرة تاريخياً وقعت داخل نطاق بهذا الاتساع، ويتسع كلما بعُدت الفترة. وهو تشتّت الأخطاء السابقة لا احتمال عن المستقبل.",
+            "points": [
+                {
+                    "bucket": "2026-12-12 00:00:00",
+                    "value": "135233.839107551490000000000000",
+                    "lower": "15181.304607551490000000000000",
+                    "upper": "255286.373607551490000000000000"
+                },
+                {
+                    "bucket": "2026-12-19 00:00:00",
+                    "value": "135026.394309255901000000000000",
+                    "lower": "-34753.528190744099000000000000",
+                    "upper": "304806.316809255901000000000000"
+                },
+                {
+                    "bucket": "2026-12-26 00:00:00",
+                    "value": "134818.949510960312000000000000",
+                    "lower": "-73118.139789039688000000000000",
+                    "upper": "342756.038810960312000000000000"
+                },
+                {
+                    "bucket": "2027-01-02 00:00:00",
+                    "value": "134611.504712664723000000000000",
+                    "lower": "-105493.564287335277000000000000",
+                    "upper": "374716.573712664723000000000000"
+                },
+                {
+                    "bucket": "2027-01-09 00:00:00",
+                    "value": "134404.059914369134000000000000",
+                    "lower": "-134041.568085630866000000000000",
+                    "upper": "402849.687914369134000000000000"
+                },
+                {
+                    "bucket": "2027-01-16 00:00:00",
+                    "value": "134196.615116073545000000000000",
+                    "lower": "-159870.836683926455000000000000",
+                    "upper": "428264.066916073545000000000000"
+                }
+            ],
+            "considered": [
+                {
+                    "method": "naive",
+                    "label": "Last value repeated",
+                    "label_ar": "تكرار آخر قيمة",
+                    "accuracy": {
+                        "mae": "64412.1526",
+                        "mape": "46.34",
+                        "rmse": "74738.4306",
+                        "folds": 4,
+                        "buckets_scored": 24,
+                        "buckets_without_percentage": 0
+                    }
+                },
+                {
+                    "method": "seasonal_naive",
+                    "label": "Same period last cycle",
+                    "label_ar": "الفترة نفسها من الدورة السابقة",
+                    "accuracy": {
+                        "mae": "70434.9855",
+                        "mape": "54.10",
+                        "rmse": "95750.1469",
+                        "folds": 1,
+                        "buckets_scored": 6,
+                        "buckets_without_percentage": 0
+                    }
+                },
+                {
+                    "method": "moving_average",
+                    "label": "Moving average",
+                    "label_ar": "المتوسط المتحرك",
+                    "accuracy": {
+                        "mae": "50624.8965",
+                        "mape": "37.51",
+                        "rmse": "60004.0037",
+                        "folds": 4,
+                        "buckets_scored": 24,
+                        "buckets_without_percentage": 0
+                    }
+                },
+                {
+                    "method": "linear_trend",
+                    "label": "Straight-line trend",
+                    "label_ar": "الاتجاه الخطي",
+                    "accuracy": {
+                        "mae": "49080.7298",
+                        "mape": "30.21",
+                        "rmse": "61251.2931",
+                        "folds": 4,
+                        "buckets_scored": 24,
+                        "buckets_without_percentage": 0
+                    }
+                },
+                {
+                    "method": "seasonal_trend",
+                    "label": "Trend with season",
+                    "label_ar": "الاتجاه مع الموسمية",
+                    "accuracy": {
+                        "mae": "53248.9768",
+                        "mape": "37.83",
+                        "rmse": "60575.1078",
+                        "folds": 1,
+                        "buckets_scored": 6,
+                        "buckets_without_percentage": 0
+                    }
+                }
+            ]
+        },
+        "anomalies": [
+            {
+                "bucket": "2025-12-06 00:00:00",
+                "direction": "unusually_low",
+                "observed": "70551.359",
+                "expected": "256575.0000",
+                "deviation": "-186023.6410",
+                "score": "-4.59"
+            }
+        ]
+    },
+    "meta": {
+        "companies": [
+            1,
+            2
+        ],
+        "range": {
+            "preset": "custom",
+            "start": "2024-10-01",
+            "end": "2026-12-14",
+            "days": 805,
+            "granularity": "month"
+        },
+        "currency": "KWD",
+        "currency_decimals": 3,
+        "tax": "excluding",
+        "grain": "week",
+        "dimensions": [],
+        "sources": {
+            "sales_lines": {
+                "en": "Lines of confirmed sales orders (state Sale or Done), excluding section and note rows, measured on the order date.",
+                "ar": "بنود طلبات البيع المؤكدة (حالة «مؤكد» أو «منتهٍ»)، باستثناء صفوف الأقسام والملاحظات، ومقاسة على تاريخ الطلب."
+            }
+        },
+        "definitions": [
+            {
+                "id": "revenue",
+                "label": "Revenue",
+                "label_ar": "الإيراد",
+                "description": "The value of confirmed order lines, net of tax, converted to the reporting currency at each order's own date.",
+                "description_ar": "قيمة بنود الطلبات المؤكدة بدون الضريبة، محوَّلة إلى عملة التقارير بسعر الصرف في تاريخ كل طلب.",
+                "group": "sales",
+                "source": "sales_lines",
+                "source_description": "Lines of confirmed sales orders (state Sale or Done), excluding section and note rows, measured on the order date.",
+                "source_description_ar": "بنود طلبات البيع المؤكدة (حالة «مؤكد» أو «منتهٍ»)، باستثناء صفوف الأقسام والملاحظات، ومقاسة على تاريخ الطلب.",
+                "value_type": "money",
+                "aggregation": "additive",
+                "unit": null,
+                "currency_behaviour": "converted_at_transaction_date",
+                "tax_basis": "net",
+                "responds_to_tax_switch": true,
+                "date_basis": "order_date",
+                "permission": "sales.view",
+                "dimensions": [
+                    "company",
+                    "product",
+                    "brand",
+                    "category",
+                    "customer",
+                    "salesperson",
+                    "sales_team",
+                    "country",
+                    "city",
+                    "currency",
+                    "invoice_status",
+                    "delivery_status",
+                    "order_status"
+                ],
+                "sortable": true,
+                "higher_is_better": true,
+                "drilldown": "orders",
+                "totals_by_sum": true
+            }
+        ],
+        "metric": "revenue",
+        "horizon": 6,
+        "observations": 115,
+        "buckets_not_measured": 0,
+        "buckets_incomplete": 1,
+        "anomaly_threshold": "3.5",
+        "methods": [
+            {
+                "id": "naive",
+                "en": "Last value repeated",
+                "ar": "تكرار آخر قيمة",
+                "minimum_observations": 2
+            },
+            {
+                "id": "seasonal_naive",
+                "en": "Same period last cycle",
+                "ar": "الفترة نفسها من الدورة السابقة",
+                "minimum_observations": 104
+            },
+            {
+                "id": "moving_average",
+                "en": "Moving average",
+                "ar": "المتوسط المتحرك",
+                "minimum_observations": 4
+            },
+            {
+                "id": "linear_trend",
+                "en": "Straight-line trend",
+                "ar": "الاتجاه الخطي",
+                "minimum_observations": 4
+            },
+            {
+                "id": "seasonal_trend",
+                "en": "Trend with season",
+                "ar": "الاتجاه مع الموسمية",
+                "minimum_observations": 106
+            }
+        ]
+    }
+}
