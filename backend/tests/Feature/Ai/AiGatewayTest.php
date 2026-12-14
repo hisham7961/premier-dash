@@ -291,27 +291,60 @@ final class AiGatewayTest extends TestCase
     }
 
     #[Test]
-    public function localhost_is_refused_even_when_it_resolves_to_loopback(): void
+    public function the_gateway_may_be_a_container_name_because_that_is_how_it_is_deployed(): void
     {
-        $this->configure(url: 'http://localhost:4000');
+        // `docker-compose.prod.yml` reaches the gateway as `http://litellm:4000` over a private
+        // Docker network. An earlier version of this guard demanded a literal loopback address
+        // and would have refused the repository's own deployment.
+        $this->configure(url: 'http://litellm:4000');
 
-        // A name is resolved again when the connection is made, and the window between the
-        // check and the connection is where DNS rebinding lives. A literal address has no
-        // such window — so a gateway configured by name cannot be called at all, and the
-        // Control Center says to write the address instead.
-        $answer = AiGateway::mayCall('http://localhost:4000/v1/models');
-
-        $this->assertFalse($answer['ok']);
-        $this->assertSame('the gateway must be a literal loopback address', $answer['why']);
+        $this->assertTrue(AiGateway::mayCall('http://litellm:4000/v1/chat/completions')['ok']);
+        $this->assertTrue(AiGateway::onPrivateNetwork());
+        // Still reported as not a literal address, because a name is resolved again at
+        // connection time and the owner should be able to see which kind they configured.
+        $this->assertFalse(AiGateway::isLoopback());
     }
 
     #[Test]
-    public function a_gateway_configured_off_loopback_is_refused_and_flagged(): void
+    public function private_addresses_and_private_suffixes_are_accepted(): void
     {
-        $this->configure(url: 'http://10.0.0.5:4000');
+        foreach ([
+            'http://127.0.0.1:4000',
+            'http://127.0.0.53:4000',
+            'http://localhost:4000',
+            'http://10.0.0.5:4000',
+            'http://172.16.4.9:4000',
+            'http://192.168.1.20:4000',
+            'http://ai.premier.internal:4000',
+            'http://gateway.lan:4000',
+        ] as $url) {
+            $this->configure(url: $url);
+            $this->assertTrue(AiGateway::mayCall($url.'/v1/models')['ok'], $url);
+            $this->assertTrue(AiGateway::onPrivateNetwork(), $url);
+        }
+    }
 
-        $this->assertFalse(AiGateway::isLoopback());
-        $this->assertFalse(AiGateway::mayCall('http://10.0.0.5:4000/v1/models')['ok']);
+    #[Test]
+    public function a_gateway_configured_at_a_public_address_is_refused_and_flagged(): void
+    {
+        // A LiteLLM instance holds every provider key the owner owns. One on the open internet
+        // puts the lot behind a single password.
+        foreach ([
+            'http://203.0.113.9:4000',
+            'http://gateway.example.com:4000',
+            // The cloud metadata address, which is link-local rather than private, and is the
+            // first thing anyone probing a server-side fetcher reaches for.
+            'http://169.254.169.254:4000',
+        ] as $url) {
+            $this->configure(url: $url);
+
+            $answer = AiGateway::mayCall($url.'/v1/models');
+
+            $this->assertFalse($answer['ok'], $url);
+            $this->assertSame('the gateway must be on a private network', $answer['why']);
+            $this->assertFalse(AiGateway::onPrivateNetwork(), $url);
+            $this->assertFalse(AiGateway::isLoopback(), $url);
+        }
     }
 
     #[Test]

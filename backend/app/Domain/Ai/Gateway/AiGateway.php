@@ -55,6 +55,14 @@ final class AiGateway
      *
      * @var list<int>
      */
+    /**
+     * Name suffixes that cannot be registered publicly, so a gateway behind one is internal.
+     *
+     * `.local` is mDNS, `.internal` and `.home.arpa` are reserved for private use, and `.lan`,
+     * `.intranet` and `.localdomain` are conventional. None resolves on the public internet.
+     */
+    public const PRIVATE_SUFFIXES = ['.local', '.internal', '.localdomain', '.home.arpa', '.lan', '.intranet'];
+
     public const SENSITIVE_PORTS = [
         22, 23, 25, 111, 135, 139, 445,          // remote administration and file sharing
         1433, 1521, 3306, 5432, 27017, 6379,     // databases and Redis
@@ -267,7 +275,21 @@ final class AiGateway
      */
     public static function mayCall(string $url): array
     {
-        $base = self::baseUrl();
+        return self::mayCallFrom(self::baseUrl(), $url);
+    }
+
+    /**
+     * The same judgement against an address that has not been saved yet.
+     *
+     * The Control Center calls this before storing a gateway address, so a mistyped or public
+     * one is refused while the owner is still looking at the field rather than an hour later,
+     * from an answer that failed.
+     *
+     * @return array{ok: bool, why: string}
+     */
+    public static function mayCallFrom(string $base, string $url): array
+    {
+        $base = rtrim(trim($base), '/');
 
         if ($base === '') {
             return ['ok' => false, 'why' => 'no gateway is configured'];
@@ -288,16 +310,21 @@ final class AiGateway
             return ['ok' => false, 'why' => 'only http and https are allowed'];
         }
 
-        $sameTarget = $scheme === mb_strtolower((string) ($configured['scheme'] ?? ''))
+        $configuredScheme = mb_strtolower((string) ($configured['scheme'] ?? ''));
+        $configuredPort = isset($configured['port'])
+            ? (int) $configured['port']
+            : ($configuredScheme === 'https' ? 443 : 80);
+
+        $sameTarget = $scheme === $configuredScheme
             && $host === (string) ($configured['host'] ?? '')
-            && $port === self::port();
+            && $port === $configuredPort;
 
         if (! $sameTarget) {
             return ['ok' => false, 'why' => 'that is not the configured gateway'];
         }
 
-        if (! in_array($host, ['127.0.0.1', '::1', '[::1]'], true)) {
-            return ['ok' => false, 'why' => 'the gateway must be a literal loopback address'];
+        if (! self::privateHost($host)) {
+            return ['ok' => false, 'why' => 'the gateway must be on a private network'];
         }
 
         if (in_array($port, self::SENSITIVE_PORTS, true)) {
@@ -336,6 +363,79 @@ final class AiGateway
     {
         $host = parse_url(self::baseUrl(), PHP_URL_HOST);
 
-        return is_string($host) && in_array(mb_strtolower($host), ['127.0.0.1', '::1', '[::1]'], true);
+        return is_string($host) && self::loopbackHost(mb_strtolower($host));
+    }
+
+    /** Is the configured gateway somewhere a public network can reach? Reported, not guessed at. */
+    public static function onPrivateNetwork(): bool
+    {
+        $host = parse_url(self::baseUrl(), PHP_URL_HOST);
+
+        return is_string($host) && self::privateHost($host);
+    }
+
+    private static function loopbackHost(string $host): bool
+    {
+        $bare = trim($host, '[]');
+
+        return $bare === '::1' || str_starts_with($bare, '127.');
+    }
+
+    /**
+     * Is this host one only a private network can reach?
+     *
+     * The real defence against an outbound call going somewhere it should not is the exact
+     * match above: the destination must be the gateway the owner configured, scheme, host and
+     * port, and redirects are not followed. This test is a second, blunter one — it refuses to
+     * configure the gateway at a *public* address at all, because a LiteLLM instance holds
+     * every provider key the owner owns and an instance on the open internet puts the lot
+     * behind one password.
+     *
+     * An earlier version of this demanded a literal loopback address. That was wrong, and the
+     * repository's own deployment proved it: `docker-compose.prod.yml` reaches the gateway as
+     * `http://litellm:4000` over a private Docker network, which loopback-only refuses. So a
+     * single-label name is accepted — a container or service name has no public DNS to resolve
+     * to — along with the private address ranges and the private-use suffixes.
+     *
+     * What this does not do is resolve the name. A name is resolved again when the connection
+     * is made, so checking where it points now proves nothing about where it will point then.
+     * Which resolver answers for `litellm` is the deployment's business, and the Control Center
+     * reports whether the address is a literal one so the owner can see the difference.
+     */
+    private static function privateHost(string $host): bool
+    {
+        $host = mb_strtolower(trim($host));
+
+        if ($host === '') {
+            return false;
+        }
+
+        if (self::loopbackHost($host)) {
+            return true;
+        }
+
+        $bare = trim($host, '[]');
+
+        if (filter_var($bare, FILTER_VALIDATE_IP) !== false) {
+            // A literal address: the private ranges and nothing else. Link-local
+            // (169.254.0.0/16) is deliberately not among them — PHP files it as reserved
+            // rather than private, and 169.254.169.254 is where cloud instance metadata
+            // lives, the first address anyone probing a server-side fetcher reaches for.
+            return filter_var($bare, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE) === false;
+        }
+
+        if (! str_contains($host, '.')) {
+            // A single label: a container name, a Compose service, a Kubernetes service. There
+            // is no public DNS for a name without a dot in it.
+            return true;
+        }
+
+        foreach (self::PRIVATE_SUFFIXES as $suffix) {
+            if (str_ends_with($host, $suffix)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

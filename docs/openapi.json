@@ -1949,6 +1949,55 @@
                 "x-rate-limit": "api"
             }
         },
+        "/api/v1/ai/budgets": {
+            "put": {
+                "operationId": "aiBudgetsSave",
+                "summary": "Set a spending limit, globally or for one person, by day or by month, with an optional fraction at which to start warning. A limit is checked before a request leaves rather than after it returns, under a row lock, and a reservation counts exactly like settled spend — a budget that is checked after the money is gone is not a budget. One limit per scope and period: saving again replaces it.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "ai.manage"
+                ],
+                "description": "Requires: ai.manage. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/v1/ai/capabilities": {
             "get": {
                 "operationId": "aiCapabilities",
@@ -1994,6 +2043,544 @@
                 ],
                 "description": "Requires: ai.use. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api"
+            }
+        },
+        "/api/v1/ai/gateway": {
+            "put": {
+                "operationId": "aiGatewaySave",
+                "summary": "Save the gateway address, the key and the switch. The key is write-only: it goes in here and comes back, from anywhere, only as a mask. An address on a public network is refused before it is stored, because a LiteLLM instance holds every provider key the owner owns and one on the open internet puts the lot behind a single password; a container name, a private address or a private-use suffix is accepted, which is how the shipped deployment reaches it. Changing either the address or the key withdraws both the connection check and the generation tick, since a gateway that answered yesterday is not evidence about the one configured today. The key may be omitted to leave the stored one alone while the address changes.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "ai.manage"
+                ],
+                "description": "Requires: ai.manage. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/ai/gateway/discover": {
+            "post": {
+                "operationId": "aiGatewayDiscover",
+                "summary": "Record the models the gateway lists, under a provider the owner names. Each one is stored as listed and nothing more: disabled, unverified, unpriced, with its capabilities unknown rather than assumed. A catalogue entry is a claim by a provider, not evidence that a model works. Discovering twice adds nothing and quietly disables nothing. An empty catalogue is an answer — nothing is configured in the gateway yet — and is not reported as an error.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [],
+                "responses": {
+                    "201": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "ai.manage"
+                ],
+                "description": "Requires: ai.manage. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/ai/gateway/probe": {
+            "post": {
+                "operationId": "aiGatewayProbe",
+                "summary": "Ask the gateway whether it is alive. Free: it reaches LiteLLM itself and no provider, so it cannot cost the owner anything, which is exactly why it is separate from verifying a model. A success records the check against a fingerprint of the configuration it was obtained with and says in the reply that no model has been verified by it. A failure is reported as what it was — a refused destination, unreachable, a rejected key, an error from the gateway — because each has a different fix.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [],
+                "responses": {
+                    "201": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "ai.manage"
+                ],
+                "description": "Requires: ai.manage. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/ai/models/{model}": {
+            "put": {
+                "operationId": "aiModelsUpdate",
+                "summary": "Change what is recorded about one model: its names, its context window, its capabilities and its price. Prices and capabilities are nullable on purpose — null means nobody has established the figure, which is neither zero nor no. An unpriced model is refused under a budget rather than treated as free, and a capability nobody has established is not treated as supported.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "model",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "ai.manage"
+                ],
+                "description": "Requires: ai.manage. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/ai/models/{model}/verify": {
+            "post": {
+                "operationId": "aiModelsVerify",
+                "summary": "Ask a model to generate something, to establish that it can. This is the one call in the application that deliberately spends the owner's money at a provider, so it asks for that in writing: an explicit authorisation and the model's own gateway name typed back, which makes verifying the wrong model an act rather than a slip. It goes through the budget like any other call, asks for a few tokens rather than an essay, and stores that a model answered, when, and on whose authority — never the answer itself. A mock provider costs nothing, is verified without the ceremony, and says in the reply that nothing was sent.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "model",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "ai.manage"
+                ],
+                "description": "Requires: ai.manage. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/ai/privacy": {
+            "put": {
+                "operationId": "aiPrivacySave",
+                "summary": "Choose between protected and approved mode. Protected is the default and the floor: a hosted provider receives internal data at most and names are replaced with references before anything is sent. Approved mode lets each provider receive up to what it has separately been approved for, which is a decision the audit trail records with the person who made it.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "ai.manage"
+                ],
+                "description": "Requires: ai.manage. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/ai/profiles": {
+            "post": {
+                "operationId": "aiProfilesStore",
+                "summary": "Create a routing profile: which models answer which kind of question, and in what order they are tried. The order is the fallback order, and a fallback is an ordinary step rather than an exception, so the classification ceiling binds it structurally — a model that is not approved for the data at hand is passed over rather than used. A profile arrives switched off. A repeated model is dropped: a fallback to the model that just failed is not a fallback.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [],
+                "responses": {
+                    "201": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "ai.manage"
+                ],
+                "description": "Requires: ai.manage. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/ai/profiles/{profile}": {
+            "put": {
+                "operationId": "aiProfilesUpdate",
+                "summary": "Redefine a routing profile and the order its models are tried in. Replacing the list replaces the order wholesale, in one transaction, so a profile is never left half-rewritten.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "profile",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "ai.manage"
+                ],
+                "description": "Requires: ai.manage. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/ai/providers": {
+            "post": {
+                "operationId": "aiProvidersStore",
+                "summary": "Add a provider. It arrives approved for nothing by default, which means no question can reach it until somebody says what it may receive. A provider marked local is exempt from protected mode's ceiling, because nothing leaves the building.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [],
+                "responses": {
+                    "201": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "ai.manage"
+                ],
+                "description": "Requires: ai.manage. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/ai/providers/{provider}": {
+            "put": {
+                "operationId": "aiProvidersUpdate",
+                "summary": "Change what a provider is, and what it is approved to receive. Raising the ceiling is an approval and is stamped with the person who gave it and when; lowering it is not, so an old approval date cannot be refreshed by narrowing the grant.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "provider",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "ai.manage"
+                ],
+                "description": "Requires: ai.manage. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
             }
         },
         "/api/v1/ai/status": {

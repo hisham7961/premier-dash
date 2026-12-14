@@ -11,6 +11,7 @@ use App\Http\Controllers\Api\V1\Admin\SyncController;
 use App\Http\Controllers\Api\V1\Admin\TargetController;
 use App\Http\Controllers\Api\V1\Admin\ThresholdController;
 use App\Http\Controllers\Api\V1\Admin\UserAdminController;
+use App\Http\Controllers\Api\V1\AiAdminController;
 use App\Http\Controllers\Api\V1\AiController;
 use App\Http\Controllers\Api\V1\AnalyticsController;
 use App\Http\Controllers\Api\V1\Auth\DeviceController;
@@ -185,6 +186,30 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
             Route::get('capabilities', [AiController::class, 'capabilities'])
                 ->middleware('permission:ai.use')
                 ->name('capabilities');
+
+            /*
+            | Configuring the AI. Behind `ai.manage`, which is a sensitive permission, and
+            | web-only: a gateway key is an administrative secret, the single exception the
+            | brief grants to otherwise complete mobile parity.
+            |
+            | Nothing here turns anything on by itself. A provider arrives approved for
+            | nothing, a model arrives disabled and unverified, a profile arrives switched
+            | off, and the one call that spends the owner's money at a provider asks for
+            | that in writing.
+            */
+            Route::middleware('permission:ai.manage')->group(function (): void {
+                Route::put('gateway', [AiAdminController::class, 'saveGateway'])->name('gateway.save');
+                Route::post('gateway/probe', [AiAdminController::class, 'probeGateway'])->name('gateway.probe');
+                Route::post('gateway/discover', [AiAdminController::class, 'discoverModels'])->name('gateway.discover');
+                Route::put('privacy', [AiAdminController::class, 'savePrivacy'])->name('privacy.save');
+                Route::post('providers', [AiAdminController::class, 'saveProvider'])->name('providers.store');
+                Route::put('providers/{provider}', [AiAdminController::class, 'saveProvider'])->name('providers.update');
+                Route::put('models/{model}', [AiAdminController::class, 'saveModel'])->name('models.update');
+                Route::post('models/{model}/verify', [AiAdminController::class, 'verifyModel'])->name('models.verify');
+                Route::post('profiles', [AiAdminController::class, 'saveProfile'])->name('profiles.store');
+                Route::put('profiles/{profile}', [AiAdminController::class, 'saveProfile'])->name('profiles.update');
+                Route::put('budgets', [AiAdminController::class, 'saveBudget'])->name('budgets.save');
+            });
         });
 
         /*

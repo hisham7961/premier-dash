@@ -154,16 +154,16 @@ final class AiChatTest extends TestCase
     #[Test]
     public function a_gateway_configured_somewhere_it_may_not_be_called_is_not_called(): void
     {
-        // Saved by name rather than by address: resolved again at connection time, so the
-        // guard refuses it. Nothing leaves the process.
-        AiSettings::put(AiSettings::URL, 'http://localhost:4000');
+        // A gateway on the open internet holds every provider key the owner owns behind one
+        // password. The guard refuses the destination and nothing leaves the process.
+        AiSettings::put(AiSettings::URL, 'http://gateway.example.com:4000');
 
         try {
             $this->chat()->complete('premier-balanced', [['role' => 'user', 'content' => 'hi']]);
             $this->fail('A destination the guard refuses must not be called.');
         } catch (AiGatewayException $e) {
             $this->assertSame(AiFailure::DESTINATION_REFUSED, $e->failure);
-            $this->assertStringContainsString('literal loopback', $e->getMessage());
+            $this->assertStringContainsString('private network', $e->getMessage());
         }
 
         $this->http->assertNothingSent();

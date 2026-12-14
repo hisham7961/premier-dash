@@ -62,6 +62,7 @@ final class AiStatus
                 // A gateway not on loopback holds every provider key the owner owns and listens
                 // on a network. Said out loud rather than left to be noticed.
                 'on_loopback' => AiGateway::isLoopback(),
+                'on_private_network' => AiGateway::onPrivateNetwork(),
                 'why_not_ready' => $why === null ? null : $why[$arabic ? 'ar' : 'en'],
             ],
             'privacy' => [
