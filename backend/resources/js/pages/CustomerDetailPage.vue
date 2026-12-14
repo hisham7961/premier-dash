@@ -80,14 +80,14 @@ const tabs = computed(() => {
 });
 
 const orderColumns = computed(() => [
-    { key: 'number', label: t('orders.number'), mono: true },
+    { key: 'number', label: t('orders.number'), mono: true, primary: true },
     { key: 'date', label: t('orders.date'), nowrap: true },
     { key: 'state', label: t('orders.state'), align: 'center' },
     { key: 'amount_total', label: t('orders.amount'), align: 'end', numeric: true },
 ]);
 
 const invoiceColumns = computed(() => [
-    { key: 'number', label: t('invoices.number'), mono: true },
+    { key: 'number', label: t('invoices.number'), mono: true, primary: true },
     { key: 'invoice_date', label: t('invoices.date'), nowrap: true },
     { key: 'due_date', label: t('invoices.dueDate'), nowrap: true },
     { key: 'payment_state', label: t('invoices.paymentState'), align: 'center' },
@@ -96,7 +96,7 @@ const invoiceColumns = computed(() => [
 ]);
 
 const paymentColumns = computed(() => [
-    { key: 'reference', label: t('customers.paymentReference'), mono: true },
+    { key: 'reference', label: t('customers.paymentReference'), mono: true, primary: true },
     { key: 'date', label: t('orders.date'), nowrap: true },
     { key: 'amount', label: t('orders.amount'), align: 'end', numeric: true },
 ]);

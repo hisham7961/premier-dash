@@ -1,0 +1,312 @@
+/// How a reader gets from one part of the product to another on a handset.
+///
+/// §42 asks for the navigation to be restructured and §43 for the assistant to have a
+/// persistent entry point. Both are claims about what a reader can reach from where they
+/// already are, so both are tested that way rather than by reading the widget tree.
+///
+///  - **The four tabs are four.** A bottom bar with six destinations is a bar nobody can
+///    hit, so everything else lives behind More — grouped the way the web groups it, under
+///    the same three headings in the same order, so learning one client teaches the other.
+///  - **A destination the role cannot open is absent, not refused.** And a group left with
+///    nothing in it takes its heading away with it, rather than standing as an empty label.
+///  - **The assistant follows the reader.** It is in the app bar of every main tab, and it
+///    is absent — not disabled — for a reader without `ai.use`.
+library;
+
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter_localizations/flutter_localizations.dart'
+    hide GlobalCupertinoLocalizations, GlobalMaterialLocalizations;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:material_ui/material_ui.dart';
+import 'package:premier_dashboard/core/api_client.dart' show contractHeader;
+import 'package:premier_dashboard/core/env.dart';
+import 'package:premier_dashboard/core/secure_store.dart';
+import 'package:premier_dashboard/l10n/strings.dart';
+import 'package:premier_dashboard/state/app_state.dart';
+import 'package:premier_dashboard/theme/app_theme.dart';
+import 'package:premier_dashboard/ui/screens/assistant_screen.dart';
+import 'package:premier_dashboard/ui/screens/shell_screen.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'fonts.dart';
+
+Map<String, dynamic> _fixture(String name) =>
+    jsonDecode(File('../tools/screens/fixtures/$name.json').readAsStringSync())
+        as Map<String, dynamic>;
+
+class _FakeStore extends SecureStore {
+  @override
+  Future<String?> readToken() async => 'fixture-token';
+
+  @override
+  Future<void> writeToken(String token) async {}
+
+  @override
+  Future<void> clearToken() async {}
+
+  @override
+  Future<String?> readDeviceId() async => 'fixture-device';
+
+  @override
+  Future<void> writeDeviceId(String id) async {}
+}
+
+/// Answers from the recorded fixtures, with the reader's permissions under this test's
+/// control: the whole point of several of these is what a narrower role is shown.
+class _NavClient extends http.BaseClient {
+  _NavClient({this.without = const []});
+
+  /// Permissions to take away from the recorded owner before answering `/auth/me`.
+  final List<String> without;
+
+  @override
+  Future<http.StreamedResponse> send(http.BaseRequest request) async {
+    final path = request.url.path.replaceFirst('/api/v1', '');
+
+    Map<String, dynamic> body;
+    if (path == '/auth/me') {
+      body = _fixture('me');
+      final user = (body['user'] as Map).cast<String, dynamic>();
+      user['permissions'] = [
+        for (final permission in (user['permissions'] as List).cast<String>())
+          if (!without.contains(permission)) permission,
+      ];
+      body = {...body, 'user': user};
+    } else if (path == '/companies') {
+      body = _fixture('companies');
+    } else if (path == '/dashboard') {
+      body = _fixture('dashboard');
+    } else {
+      body = {'data': <dynamic>[], 'meta': <String, dynamic>{}};
+    }
+
+    return http.StreamedResponse(
+      Stream.value(utf8.encode(jsonEncode(body))),
+      200,
+      headers: {
+        'content-type': 'application/json',
+        contractHeader.toLowerCase(): '${Env.contract}',
+      },
+      request: request,
+    );
+  }
+}
+
+/// The sheet's own list. There are two scrollables on screen once More is open — the tab
+/// behind it is still there — so the one being scrolled has to be named.
+Finder get sheetList => find
+    .descendant(of: find.byType(DraggableScrollableSheet), matching: find.byType(Scrollable))
+    .first;
+
+/// A row of the More sheet, and only the sheet.
+///
+/// The tab the reader came from is still mounted behind it, and the dashboard carries tiles
+/// with the same words on them — Orders, Customers — so an unscoped `find.text` reads the
+/// screen underneath and reports a destination that is not there.
+Finder inSheet(String text) =>
+    find.descendant(of: find.byType(DraggableScrollableSheet), matching: find.text(text));
+
+void main() {
+  // Real fonts, because this file makes claims about layout: the runner's own glyphs are
+  // fixed-width boxes and report overflows a reader would never see.
+  setUpAll(loadTestFonts);
+
+  late AuthController auth;
+  late FiltersController filters;
+  late SettingsController settings;
+
+  Future<void> open(
+    WidgetTester tester, {
+    List<String> without = const [],
+    String locale = 'en',
+    double textScale = 1,
+    Size size = const Size(390, 1200),
+  }) async {
+    SharedPreferences.setMockInitialValues({
+      'premier.server_base': 'https://fixtures.test/api/v1',
+      'premier.locale': locale,
+    });
+
+    tester.view.physicalSize = size;
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    auth = AuthController(
+      store: _FakeStore(),
+      httpClient: _NavClient(without: without),
+    );
+    filters = FiltersController();
+    settings = SettingsController();
+    await auth.bootstrap(biometricRequired: false);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: withTestFont(AppTheme.light()),
+        locale: Locale(locale),
+        supportedLocales: const [Locale('ar'), Locale('en')],
+        localizationsDelegates: const [
+          Strings.delegate,
+          ...GlobalMaterialLocalizations.delegates,
+          GlobalWidgetsLocalizations.delegate,
+        ],
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(textScale)),
+          child: child!,
+        ),
+        home: ShellScreen(auth: auth, filters: filters, settings: settings),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+  }
+
+  Future<void> openMore(WidgetTester tester) async {
+    await tester.tap(find.byIcon(Icons.more_horiz_rounded));
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 80));
+    }
+  }
+
+  group('The bottom bar', () {
+    testWidgets('offers four places and a way to everything else', (tester) async {
+      await open(tester);
+
+      expect(find.byType(NavigationDestination), findsNWidgets(5));
+      for (final label in ['Home', 'Sales', 'Finance', 'Inventory', 'More']) {
+        expect(find.text(label), findsWidgets, reason: '$label is not on the bar');
+      }
+    });
+
+    testWidgets('names every destination in Arabic when the reader reads Arabic', (tester) async {
+      await open(tester, locale: 'ar');
+
+      for (final label in ['الرئيسية', 'المبيعات', 'المالية', 'المخزون', 'المزيد']) {
+        expect(find.text(label), findsWidgets, reason: '$label is not on the bar');
+      }
+    });
+
+    testWidgets('keeps all five labels at one and a half times the text size', (tester) async {
+      // A finance app is read by people who have turned the text up. A bar whose labels
+      // disappear at 1.5× is a bar that works only for the person who built it.
+      await open(tester, textScale: 1.5);
+
+      expect(find.byType(NavigationDestination), findsNWidgets(5));
+      for (final label in ['Home', 'Sales', 'Finance', 'Inventory', 'More']) {
+        expect(find.text(label), findsWidgets, reason: '$label vanished at 1.5×');
+      }
+      expect(tester.takeException(), isNull);
+    });
+  });
+
+  group('More', () {
+    testWidgets('is grouped under the same three headings the web uses, in order', (tester) async {
+      await open(tester);
+      await openMore(tester);
+
+      final headings = ['Overview', 'Records', 'Tools'];
+      for (final heading in headings) {
+        expect(inSheet(heading), findsOneWidget, reason: '$heading is not a group');
+      }
+
+      double topOf(String text) => tester.getTopLeft(inSheet(text)).dy;
+      expect(topOf('Overview'), lessThan(topOf('Records')));
+      expect(topOf('Records'), lessThan(topOf('Tools')));
+    });
+
+    testWidgets('holds every destination that is not a tab', (tester) async {
+      await open(tester);
+      await openMore(tester);
+
+      // Scrolled through rather than asserted on one screenful: the sheet is taller than the
+      // phone, and a destination below the fold is still a destination.
+      for (final label in [
+        'Statistics Centre',
+        'Data Explorer',
+        'Outlook',
+        'What needs you',
+        'Targets',
+        'Orders',
+        'Customers',
+        'Purchases',
+        'Suppliers',
+        'Invoices',
+        'Payments',
+        'Products',
+        'Stock',
+        'Deliveries',
+        'Assistant',
+        'Search',
+        'Reports Centre',
+        'Exported files',
+        'Alerts',
+        'How figures work',
+        'Settings',
+      ]) {
+        await tester.scrollUntilVisible(inSheet(label), 120, scrollable: sheetList, maxScrolls: 40);
+        expect(inSheet(label), findsOneWidget, reason: '$label is not reachable from More');
+      }
+    });
+
+    testWidgets('a destination the role cannot open is absent rather than refused', (tester) async {
+      await open(tester, without: ['sales.view', 'purchases.view', 'ai.use']);
+      await openMore(tester);
+
+      expect(inSheet('Orders'), findsNothing);
+      expect(inSheet('Purchases'), findsNothing);
+      expect(inSheet('Suppliers'), findsNothing);
+      expect(inSheet('Assistant'), findsNothing);
+
+      // And what the role may still open is untouched.
+      await tester.scrollUntilVisible(
+        inSheet('Customers'),
+        120,
+        scrollable: sheetList,
+        maxScrolls: 40,
+      );
+      expect(inSheet('Customers'), findsOneWidget);
+    });
+
+    testWidgets('a group with nothing left in it takes its heading away', (tester) async {
+      // Everything under Overview at once. An empty "Overview" standing over nothing reads
+      // as a section that failed to load rather than as one this reader has no business in.
+      await open(tester, without: ['dashboard.view', 'targets.view']);
+      await openMore(tester);
+
+      expect(inSheet('Overview'), findsNothing);
+      expect(inSheet('Records'), findsOneWidget);
+      expect(inSheet('Tools'), findsOneWidget);
+    });
+  });
+
+  group('The assistant follows the reader', () {
+    testWidgets('is in the app bar of the tab they are on', (tester) async {
+      await open(tester);
+
+      expect(find.widgetWithIcon(IconButton, Icons.auto_awesome_outlined), findsOneWidget);
+    });
+
+    testWidgets('opens the assistant from there', (tester) async {
+      await open(tester);
+
+      await tester.tap(find.widgetWithIcon(IconButton, Icons.auto_awesome_outlined));
+      for (var i = 0; i < 10; i++) {
+        await tester.pump(const Duration(milliseconds: 80));
+      }
+
+      expect(find.byType(AssistantScreen), findsOneWidget);
+    });
+
+    testWidgets('is absent, not disabled, for a reader without ai.use', (tester) async {
+      // A control that is always there and always refuses teaches the reader that the
+      // product is broken rather than that this part of it is not theirs.
+      await open(tester, without: ['ai.use']);
+
+      expect(find.widgetWithIcon(IconButton, Icons.auto_awesome_outlined), findsNothing);
+      // The rest of the app bar is untouched.
+      expect(find.widgetWithIcon(IconButton, Icons.search_rounded), findsOneWidget);
+    });
+  });
+}

@@ -920,6 +920,18 @@ watch(() => filters.analyticsQuery, () => {
     max-height: calc(100vh - 32px);
     overflow-y: auto;
 }
+/*
+ * Narrower than two columns, the catalogue sits above the report rather than beside it, and a
+ * full-height list means that choosing a report leaves you looking at the list: measured at
+ * 390×844 the rail was 812 points tall and the report began at 1,093, a whole screen down.
+ * Capped, the report it opened is on the screen that opened it; the catalogue keeps its own
+ * scroll, so nothing is out of reach.
+ */
+@media (max-width: 1039px) {
+    .rail {
+        max-height: 42vh;
+    }
+}
 .rail__group + .rail__group { margin-top: 4px; border-top: 1px solid var(--border); padding-top: 4px; }
 .rail__heading {
     color: var(--text-muted);

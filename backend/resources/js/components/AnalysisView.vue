@@ -338,11 +338,20 @@ function onSort(event) {
 .conditions > div {
     display: flex;
     gap: 6px;
+    align-items: baseline;
+    /* On a phone the longest pair is a whole sentence; it takes its own line rather than
+       squeezing the three short ones into columns. */
+    max-width: 100%;
 }
 .conditions dt {
     font-weight: 600;
+    /* "Calculated on" is two words in Arabic, and at 390px the flex row squeezed the label
+       until it broke between them — a lone "على" under "محسوب", reading as a stray word in
+       the sentence beside it. The label never wraps; the value does. */
+    white-space: nowrap;
 }
 .conditions dd {
     margin: 0;
+    min-width: 0;
 }
 </style>

@@ -17,9 +17,7 @@ library;
 
 import 'dart:convert';
 import 'dart:io';
-import 'dart:typed_data';
 
-import 'package:flutter/services.dart' show FontLoader;
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_localizations/flutter_localizations.dart'
     hide GlobalCupertinoLocalizations, GlobalMaterialLocalizations;
@@ -55,9 +53,12 @@ import 'package:premier_dashboard/ui/screens/explorer_screen.dart';
 import 'package:premier_dashboard/ui/screens/insights_screen.dart';
 import 'package:premier_dashboard/ui/screens/outlook_screen.dart';
 import 'package:premier_dashboard/ui/screens/settings_screen.dart';
+import 'package:premier_dashboard/ui/screens/shell_screen.dart';
 import 'package:premier_dashboard/ui/screens/statistics_screen.dart';
 import 'package:premier_dashboard/ui/screens/suppliers_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import 'fonts.dart';
 
 /// The fixtures the web screenshot tool records, read from the repository, not copied:
 /// one set of figures for both clients.
@@ -275,97 +276,13 @@ class _FixtureClient extends http.BaseClient {
   }
 }
 
-/// Where the Flutter SDK keeps the icon font it ships with every real build.
-///
-/// `flutter test` does not load it, so without this every `Icon` in every picture drew as an
-/// empty box — the filter button, the refresh, the bookmark, the icon in every empty state.
-/// Judging an interface on pictures where a tenth of the glyphs are missing is how a review
-/// concludes a screen is fine when a reader cannot tell what a button does (MOB-03).
-String? _materialIcons() {
-  final flutterRoot = Platform.environment['FLUTTER_ROOT'] ?? _flutterRootFromPath();
-  if (flutterRoot == null) return null;
-
-  final font = File('$flutterRoot/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
-  return font.existsSync() ? font.path : null;
-}
-
-/// The SDK root worked out from `flutter` on PATH, for a machine that does not set
-/// FLUTTER_ROOT.
-String? _flutterRootFromPath() {
-  for (final directory in (Platform.environment['PATH'] ?? '').split(':')) {
-    if (File('$directory/flutter').existsSync() && directory.endsWith('/bin')) {
-      return directory.substring(0, directory.length - 4);
-    }
-  }
-  return null;
-}
-
-Future<void> _loadFonts() async {
-  // DejaVu covers Latin and Arabic, which is the whole of what this app renders. Without a
-  // real font the test runner draws every glyph as a filled box and the pictures are useless.
-  final icons = _materialIcons();
-  final faces = {
-    'DejaVu': ['/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'],
-    'DejaVuMono': ['/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf'],
-    if (icons != null) 'MaterialIcons': [icons],
-  };
-
-  for (final face in faces.entries) {
-    final loader = FontLoader(face.key);
-    for (final path in face.value) {
-      loader.addFont(
-        File(path).readAsBytes().then((bytes) => ByteData.view(Uint8List.fromList(bytes).buffer)),
-      );
-    }
-    await loader.load();
-  }
-
-  if (icons == null) {
-    // Said out loud rather than discovered later in a picture.
-    // ignore: avoid_print
-    print('WARNING: MaterialIcons-Regular.otf was not found; icons will photograph as boxes.');
-  }
-}
-
-/// The test runner ships no fonts, so anything left on the default family draws as empty
-/// boxes. `textTheme.apply` reaches the body text but not the styles the theme spells out
-/// itself — the app bar title, the button label, the navigation bar label — so those are
-/// re-stated here. On a real device all of them inherit the platform font and none of this
-/// applies; it is the photograph that needs the help, not the app.
-ThemeData _withFont(ThemeData base) {
-  TextStyle? named(TextStyle? style) => style?.copyWith(fontFamily: _font);
-
-  return base.copyWith(
-    textTheme: base.textTheme.apply(fontFamily: _font),
-    primaryTextTheme: base.primaryTextTheme.apply(fontFamily: _font),
-    appBarTheme: base.appBarTheme.copyWith(
-      titleTextStyle: named(base.appBarTheme.titleTextStyle),
-      toolbarTextStyle: named(base.appBarTheme.toolbarTextStyle),
-    ),
-    navigationBarTheme: base.navigationBarTheme.copyWith(
-      labelTextStyle: WidgetStatePropertyAll(
-        named(base.navigationBarTheme.labelTextStyle?.resolve({})),
-      ),
-    ),
-    filledButtonTheme: FilledButtonThemeData(
-      style: (base.filledButtonTheme.style ?? const ButtonStyle()).copyWith(
-        textStyle: WidgetStatePropertyAll(
-          named(base.filledButtonTheme.style?.textStyle?.resolve({})),
-        ),
-      ),
-    ),
-  );
-}
-
-const _font = 'DejaVu';
-
 void main() {
   late AuthController auth;
   late _FixtureClient client;
   late FiltersController filters;
   late SettingsController settings;
 
-  setUpAll(_loadFonts);
+  setUpAll(loadTestFonts);
 
   setUp(() async {
     SharedPreferences.setMockInitialValues({
@@ -396,6 +313,9 @@ void main() {
     Future<void> Function(WidgetTester)? after,
     // Path to recorded answer, for a state the usual fixture does not hold.
     Map<String, String> answers = const {},
+    // The reader's own text size. A finance app is read by people who have turned it up, and
+    // a layout that only holds at 1.0 is a layout that has never been looked at.
+    double textScale = 1,
   }) async {
     client.instead.addAll(answers);
     addTearDown(client.instead.clear);
@@ -415,7 +335,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         debugShowCheckedModeBanner: false,
-        theme: _withFont(brightness == Brightness.dark ? AppTheme.dark() : AppTheme.light()),
+        theme: withTestFont(brightness == Brightness.dark ? AppTheme.dark() : AppTheme.light()),
         locale: Locale(locale),
         supportedLocales: const [Locale('ar'), Locale('en')],
         localizationsDelegates: const [
@@ -424,6 +344,10 @@ void main() {
           GlobalWidgetsLocalizations.delegate,
           GlobalCupertinoLocalizations.delegate,
         ],
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(textScale)),
+          child: child!,
+        ),
         home: screen,
       ),
     );
@@ -477,6 +401,51 @@ void main() {
         locale: theme.locale,
         brightness: theme.brightness,
         after: (tester) async => tester.enterText(find.byType(TextField), 'al-man'),
+      );
+    });
+
+    testWidgets('the shell, bar and all ($suffix)', (tester) async {
+      // Never photographed until now: the bar the reader lives on, and the assistant beside
+      // the search and the filter in every tab's app bar (§43).
+      await shoot(
+        tester,
+        'shell',
+        ShellScreen(auth: auth, filters: filters, settings: settings),
+        locale: theme.locale,
+        brightness: theme.brightness,
+      );
+    });
+
+    testWidgets('the shell at one and a half times the text ($suffix)', (tester) async {
+      // §43 asks for large text to work, which is a claim about a picture, not about a
+      // widget tree. Arabic at 1.5× is the hardest case: longer words and looser leading.
+      await shoot(
+        tester,
+        'shell-large',
+        ShellScreen(auth: auth, filters: filters, settings: settings),
+        locale: theme.locale,
+        brightness: theme.brightness,
+        textScale: 1.5,
+      );
+    });
+
+    testWidgets('everything that is not a tab ($suffix)', (tester) async {
+      // Twenty-one destinations under the same three headings the web uses. The sheet is
+      // taller than the phone on purpose, so the picture is taken tall enough to read all
+      // of it rather than cropped at the fold — which is how MOB-03 happened.
+      await shoot(
+        tester,
+        'shell-more',
+        ShellScreen(auth: auth, filters: filters, settings: settings),
+        locale: theme.locale,
+        brightness: theme.brightness,
+        size: const Size(390, 1500),
+        after: (tester) async {
+          await tester.tap(find.byIcon(Icons.more_horiz_rounded));
+          for (var i = 0; i < 10; i++) {
+            await tester.pump(const Duration(milliseconds: 100));
+          }
+        },
       );
     });
 

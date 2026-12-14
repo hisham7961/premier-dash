@@ -79,8 +79,8 @@ const reportFixture = (url) => {
  * Accept-Language, so `locale` on the context is not enough to photograph the English
  * screens: without this every "en" shot came back in Arabic.
  */
-const meAs = (lang) => {
-  const me = fixture('me.json');
+const meAs = (lang, file = 'me.json') => {
+  const me = fixture(file);
   if (lang && me.user?.preferences) me.user.preferences.locale = lang;
   return me;
 };
@@ -261,7 +261,12 @@ for (const [name, path, opts = {}] of targets) {
    * for instance. The replacement is still a captured answer, never a hand-written one.
    */
   const swapped = Object.fromEntries(
-    Object.entries(opts.fixtures ?? {}).map(([pattern, file]) => [pattern, () => fixture(file)]),
+    Object.entries(opts.fixtures ?? {}).map(([pattern, file]) => [
+      pattern,
+      // A swapped `me` still has to answer in the language being photographed. Without this
+      // every picture of a narrower role came back in whatever language its fixture carried.
+      pattern.endsWith('/auth/me') ? () => meAs(lang, file) : () => fixture(file),
+    ]),
   );
 
   for (const [pattern, body] of Object.entries({

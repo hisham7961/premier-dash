@@ -1,0 +1,557 @@
+{
+    "data": {
+        "rows": [
+            {
+                "metrics": {
+                    "revenue": {
+                        "state": "ok",
+                        "value": "385064652.474",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "meta": {
+                            "records": 27,
+                            "currencies": [
+                                "AED",
+                                "KWD",
+                                "SAR",
+                                "USD"
+                            ]
+                        }
+                    },
+                    "order_count": {
+                        "state": "ok",
+                        "value": 20
+                    },
+                    "margin_percent": {
+                        "state": "estimated",
+                        "value": "43.75",
+                        "basis": "Computed over the 22 of 27 lines (81%) that carry a cost recorded at the time of sale. The remaining 5 are excluded rather than treated as costless.",
+                        "basis_ar": "محسوب على 22 من 27 بنداً (81%) تحمل تكلفة مسجّلة وقت البيع. البنود الـ5 الباقية مستبعَدة ولم تُعامل على أنها بلا تكلفة."
+                    }
+                },
+                "keys": {
+                    "brand": 6
+                },
+                "labels": {
+                    "brand": "Medora Advanced Hydrocolloid Wound Dressing, Sterile, 10cm × 10cm, Box of 10 — Paediatric"
+                }
+            },
+            {
+                "metrics": {
+                    "revenue": {
+                        "state": "ok",
+                        "value": "299929934.185",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "meta": {
+                            "records": 25,
+                            "currencies": [
+                                "AED",
+                                "KWD",
+                                "SAR",
+                                "USD"
+                            ]
+                        }
+                    },
+                    "order_count": {
+                        "state": "ok",
+                        "value": 20
+                    },
+                    "margin_percent": {
+                        "state": "estimated",
+                        "value": "32.75",
+                        "basis": "Computed over the 20 of 25 lines (80%) that carry a cost recorded at the time of sale. The remaining 5 are excluded rather than treated as costless.",
+                        "basis_ar": "محسوب على 20 من 25 بنداً (80%) تحمل تكلفة مسجّلة وقت البيع. البنود الـ5 الباقية مستبعَدة ولم تُعامل على أنها بلا تكلفة."
+                    }
+                },
+                "keys": {
+                    "brand": 1
+                },
+                "labels": {
+                    "brand": "ضمادة ميدورا الطبية المتقدمة للجروح المزمنة والحروق مقاس ١٠×١٠ سم عبوة ١٠ قطع معقّمة"
+                }
+            },
+            {
+                "metrics": {
+                    "revenue": {
+                        "state": "ok",
+                        "value": "259421710.459",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "meta": {
+                            "records": 27,
+                            "currencies": [
+                                "AED",
+                                "KWD",
+                                "SAR"
+                            ]
+                        }
+                    },
+                    "order_count": {
+                        "state": "ok",
+                        "value": 22
+                    },
+                    "margin_percent": {
+                        "state": "estimated",
+                        "value": "41.37",
+                        "basis": "Computed over the 24 of 27 lines (89%) that carry a cost recorded at the time of sale. The remaining 3 are excluded rather than treated as costless.",
+                        "basis_ar": "محسوب على 24 من 27 بنداً (89%) تحمل تكلفة مسجّلة وقت البيع. البنود الـ3 الباقية مستبعَدة ولم تُعامل على أنها بلا تكلفة."
+                    }
+                },
+                "keys": {
+                    "brand": 2
+                },
+                "labels": {
+                    "brand": "Medora Probiotic Multi-Strain Capsules 50ct — Refrigerated Supply Chain Required"
+                }
+            },
+            {
+                "metrics": {
+                    "revenue": {
+                        "state": "ok",
+                        "value": "242140910.997",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "meta": {
+                            "records": 23,
+                            "currencies": [
+                                "AED",
+                                "KWD",
+                                "SAR",
+                                "USD"
+                            ]
+                        }
+                    },
+                    "order_count": {
+                        "state": "ok",
+                        "value": 18
+                    },
+                    "margin_percent": {
+                        "state": "estimated",
+                        "value": "27.96",
+                        "basis": "Computed over the 18 of 23 lines (78%) that carry a cost recorded at the time of sale. The remaining 5 are excluded rather than treated as costless.",
+                        "basis_ar": "محسوب على 18 من 23 بنداً (78%) تحمل تكلفة مسجّلة وقت البيع. البنود الـ5 الباقية مستبعَدة ولم تُعامل على أنها بلا تكلفة."
+                    }
+                },
+                "keys": {
+                    "brand": 3
+                },
+                "labels": {
+                    "brand": "محلول ميدورا الوريدي المتوازن للأملاح والمعادن ٥٠٠ مل زجاجة قابلة للطي"
+                }
+            },
+            {
+                "metrics": {
+                    "revenue": {
+                        "state": "ok",
+                        "value": "221909239.909",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "meta": {
+                            "records": 21,
+                            "currencies": [
+                                "AED",
+                                "KWD",
+                                "SAR",
+                                "USD"
+                            ]
+                        }
+                    },
+                    "order_count": {
+                        "state": "ok",
+                        "value": 18
+                    },
+                    "margin_percent": {
+                        "state": "estimated",
+                        "value": "34.47",
+                        "basis": "Computed over the 16 of 21 lines (76%) that carry a cost recorded at the time of sale. The remaining 5 are excluded rather than treated as costless.",
+                        "basis_ar": "محسوب على 16 من 21 بنداً (76%) تحمل تكلفة مسجّلة وقت البيع. البنود الـ5 الباقية مستبعَدة ولم تُعامل على أنها بلا تكلفة."
+                    }
+                },
+                "keys": {
+                    "brand": 5
+                },
+                "labels": {
+                    "brand": "Medora Advanced Hydrocolloid Wound Dressing, Sterile, 10cm × 10cm, Box of 10 — Paediatric"
+                }
+            },
+            {
+                "metrics": {
+                    "revenue": {
+                        "state": "ok",
+                        "value": "158171069.131",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "meta": {
+                            "records": 18,
+                            "currencies": [
+                                "AED",
+                                "KWD",
+                                "SAR",
+                                "USD"
+                            ]
+                        }
+                    },
+                    "order_count": {
+                        "state": "ok",
+                        "value": 17
+                    },
+                    "margin_percent": {
+                        "state": "estimated",
+                        "value": "27.75",
+                        "basis": "Computed over the 12 of 18 lines (67%) that carry a cost recorded at the time of sale. The remaining 6 are excluded rather than treated as costless.",
+                        "basis_ar": "محسوب على 12 من 18 بنداً (67%) تحمل تكلفة مسجّلة وقت البيع. البنود الـ6 الباقية مستبعَدة ولم تُعامل على أنها بلا تكلفة."
+                    }
+                },
+                "keys": {
+                    "brand": 4
+                },
+                "labels": {
+                    "brand": "ضمادة ميدورا الطبية المتقدمة للجروح المزمنة والحروق مقاس ١٠×١٠ سم عبوة ١٠ قطع معقّمة"
+                }
+            }
+        ],
+        "totals": {
+            "revenue": {
+                "state": "ok",
+                "value": "1566637519.772",
+                "currency": "KWD",
+                "decimals": 3,
+                "meta": {
+                    "records": 141,
+                    "currencies": [
+                        "AED",
+                        "KWD",
+                        "SAR",
+                        "USD"
+                    ]
+                }
+            },
+            "order_count": {
+                "state": "ok",
+                "value": 38
+            },
+            "margin_percent": {
+                "state": "estimated",
+                "value": "35.91",
+                "basis": "Computed over the 112 of 141 lines (79%) that carry a cost recorded at the time of sale. The remaining 29 are excluded rather than treated as costless.",
+                "basis_ar": "محسوب على 112 من 141 بنداً (79%) تحمل تكلفة مسجّلة وقت البيع. البنود الـ29 الباقية مستبعَدة ولم تُعامل على أنها بلا تكلفة."
+            }
+        },
+        "metrics": [
+            "revenue",
+            "order_count",
+            "margin_percent"
+        ],
+        "total_groups": 6,
+        "meta": {
+            "companies": [
+                1,
+                2
+            ],
+            "range": {
+                "preset": "last_30_days",
+                "start": "2026-11-15",
+                "end": "2026-12-14",
+                "days": 30,
+                "granularity": "day"
+            },
+            "currency": "KWD",
+            "currency_decimals": 3,
+            "tax": "excluding",
+            "grain": null,
+            "dimensions": [
+                "brand"
+            ],
+            "sources": {
+                "sales_lines": {
+                    "en": "Lines of confirmed sales orders (state Sale or Done), excluding section and note rows, measured on the order date.",
+                    "ar": "بنود طلبات البيع المؤكدة (حالة «مؤكد» أو «منتهٍ»)، باستثناء صفوف الأقسام والملاحظات، ومقاسة على تاريخ الطلب."
+                }
+            },
+            "definitions": [
+                {
+                    "id": "revenue",
+                    "label": "Revenue",
+                    "label_ar": "الإيراد",
+                    "description": "The value of confirmed order lines, net of tax, converted to the reporting currency at each order's own date.",
+                    "description_ar": "قيمة بنود الطلبات المؤكدة بدون الضريبة، محوَّلة إلى عملة التقارير بسعر الصرف في تاريخ كل طلب.",
+                    "group": "sales",
+                    "source": "sales_lines",
+                    "source_description": "Lines of confirmed sales orders (state Sale or Done), excluding section and note rows, measured on the order date.",
+                    "source_description_ar": "بنود طلبات البيع المؤكدة (حالة «مؤكد» أو «منتهٍ»)، باستثناء صفوف الأقسام والملاحظات، ومقاسة على تاريخ الطلب.",
+                    "value_type": "money",
+                    "aggregation": "additive",
+                    "unit": null,
+                    "currency_behaviour": "converted_at_transaction_date",
+                    "tax_basis": "net",
+                    "responds_to_tax_switch": true,
+                    "date_basis": "order_date",
+                    "permission": "sales.view",
+                    "dimensions": [
+                        "company",
+                        "product",
+                        "brand",
+                        "category",
+                        "customer",
+                        "salesperson",
+                        "sales_team",
+                        "country",
+                        "city",
+                        "currency",
+                        "invoice_status",
+                        "delivery_status",
+                        "order_status"
+                    ],
+                    "sortable": true,
+                    "higher_is_better": true,
+                    "drilldown": "orders",
+                    "totals_by_sum": true
+                },
+                {
+                    "id": "order_count",
+                    "label": "Orders",
+                    "label_ar": "عدد الطلبات",
+                    "description": "The number of distinct confirmed orders. Counted distinctly rather than summed, because one order appears on as many lines as it has products.",
+                    "description_ar": "عدد الطلبات المؤكدة المتمايزة. يُحسب بالتمايز لا بالجمع، لأن الطلب الواحد يظهر في عدد من البنود بقدر ما يحوي من منتجات.",
+                    "group": "sales",
+                    "source": "sales_lines",
+                    "source_description": "Lines of confirmed sales orders (state Sale or Done), excluding section and note rows, measured on the order date.",
+                    "source_description_ar": "بنود طلبات البيع المؤكدة (حالة «مؤكد» أو «منتهٍ»)، باستثناء صفوف الأقسام والملاحظات، ومقاسة على تاريخ الطلب.",
+                    "value_type": "count",
+                    "aggregation": "non_additive",
+                    "unit": null,
+                    "currency_behaviour": "not_applicable",
+                    "tax_basis": "none",
+                    "responds_to_tax_switch": false,
+                    "date_basis": "order_date",
+                    "permission": "sales.view",
+                    "dimensions": [
+                        "company",
+                        "product",
+                        "brand",
+                        "category",
+                        "customer",
+                        "salesperson",
+                        "sales_team",
+                        "country",
+                        "city",
+                        "currency",
+                        "invoice_status",
+                        "delivery_status",
+                        "order_status"
+                    ],
+                    "sortable": true,
+                    "higher_is_better": true,
+                    "drilldown": "orders",
+                    "totals_by_sum": false
+                },
+                {
+                    "id": "margin_percent",
+                    "label": "Gross margin",
+                    "label_ar": "هامش الربح",
+                    "description": "Gross profit as a percentage of the revenue of the lines it was earned on, recomputed from both totals at every level of grouping rather than averaged.",
+                    "description_ar": "إجمالي الربح كنسبة من إيراد البنود التي تحقق عليها، يُعاد حسابه من المجموعين عند كل مستوى تجميع بدل أخذ المتوسط.",
+                    "group": "profit",
+                    "source": "sales_lines",
+                    "source_description": "Lines of confirmed sales orders (state Sale or Done), excluding section and note rows, measured on the order date.",
+                    "source_description_ar": "بنود طلبات البيع المؤكدة (حالة «مؤكد» أو «منتهٍ»)، باستثناء صفوف الأقسام والملاحظات، ومقاسة على تاريخ الطلب.",
+                    "value_type": "percent",
+                    "aggregation": "ratio",
+                    "unit": null,
+                    "currency_behaviour": "not_applicable",
+                    "tax_basis": "none",
+                    "responds_to_tax_switch": false,
+                    "date_basis": "order_date",
+                    "permission": "finance.view_profit",
+                    "dimensions": [
+                        "company",
+                        "product",
+                        "brand",
+                        "category",
+                        "customer",
+                        "salesperson",
+                        "sales_team",
+                        "country",
+                        "city",
+                        "currency",
+                        "invoice_status",
+                        "delivery_status",
+                        "order_status"
+                    ],
+                    "sortable": true,
+                    "higher_is_better": true,
+                    "drilldown": null,
+                    "totals_by_sum": false
+                }
+            ]
+        }
+    },
+    "meta": {
+        "companies": [
+            1,
+            2
+        ],
+        "range": {
+            "preset": "last_30_days",
+            "start": "2026-11-15",
+            "end": "2026-12-14",
+            "days": 30,
+            "granularity": "day"
+        },
+        "currency": "KWD",
+        "currency_decimals": 3,
+        "tax": "excluding",
+        "grain": null,
+        "dimensions": [
+            "brand"
+        ],
+        "sources": {
+            "sales_lines": {
+                "en": "Lines of confirmed sales orders (state Sale or Done), excluding section and note rows, measured on the order date.",
+                "ar": "بنود طلبات البيع المؤكدة (حالة «مؤكد» أو «منتهٍ»)، باستثناء صفوف الأقسام والملاحظات، ومقاسة على تاريخ الطلب."
+            }
+        },
+        "definitions": [
+            {
+                "id": "revenue",
+                "label": "Revenue",
+                "label_ar": "الإيراد",
+                "description": "The value of confirmed order lines, net of tax, converted to the reporting currency at each order's own date.",
+                "description_ar": "قيمة بنود الطلبات المؤكدة بدون الضريبة، محوَّلة إلى عملة التقارير بسعر الصرف في تاريخ كل طلب.",
+                "group": "sales",
+                "source": "sales_lines",
+                "source_description": "Lines of confirmed sales orders (state Sale or Done), excluding section and note rows, measured on the order date.",
+                "source_description_ar": "بنود طلبات البيع المؤكدة (حالة «مؤكد» أو «منتهٍ»)، باستثناء صفوف الأقسام والملاحظات، ومقاسة على تاريخ الطلب.",
+                "value_type": "money",
+                "aggregation": "additive",
+                "unit": null,
+                "currency_behaviour": "converted_at_transaction_date",
+                "tax_basis": "net",
+                "responds_to_tax_switch": true,
+                "date_basis": "order_date",
+                "permission": "sales.view",
+                "dimensions": [
+                    "company",
+                    "product",
+                    "brand",
+                    "category",
+                    "customer",
+                    "salesperson",
+                    "sales_team",
+                    "country",
+                    "city",
+                    "currency",
+                    "invoice_status",
+                    "delivery_status",
+                    "order_status"
+                ],
+                "sortable": true,
+                "higher_is_better": true,
+                "drilldown": "orders",
+                "totals_by_sum": true
+            },
+            {
+                "id": "order_count",
+                "label": "Orders",
+                "label_ar": "عدد الطلبات",
+                "description": "The number of distinct confirmed orders. Counted distinctly rather than summed, because one order appears on as many lines as it has products.",
+                "description_ar": "عدد الطلبات المؤكدة المتمايزة. يُحسب بالتمايز لا بالجمع، لأن الطلب الواحد يظهر في عدد من البنود بقدر ما يحوي من منتجات.",
+                "group": "sales",
+                "source": "sales_lines",
+                "source_description": "Lines of confirmed sales orders (state Sale or Done), excluding section and note rows, measured on the order date.",
+                "source_description_ar": "بنود طلبات البيع المؤكدة (حالة «مؤكد» أو «منتهٍ»)، باستثناء صفوف الأقسام والملاحظات، ومقاسة على تاريخ الطلب.",
+                "value_type": "count",
+                "aggregation": "non_additive",
+                "unit": null,
+                "currency_behaviour": "not_applicable",
+                "tax_basis": "none",
+                "responds_to_tax_switch": false,
+                "date_basis": "order_date",
+                "permission": "sales.view",
+                "dimensions": [
+                    "company",
+                    "product",
+                    "brand",
+                    "category",
+                    "customer",
+                    "salesperson",
+                    "sales_team",
+                    "country",
+                    "city",
+                    "currency",
+                    "invoice_status",
+                    "delivery_status",
+                    "order_status"
+                ],
+                "sortable": true,
+                "higher_is_better": true,
+                "drilldown": "orders",
+                "totals_by_sum": false
+            },
+            {
+                "id": "margin_percent",
+                "label": "Gross margin",
+                "label_ar": "هامش الربح",
+                "description": "Gross profit as a percentage of the revenue of the lines it was earned on, recomputed from both totals at every level of grouping rather than averaged.",
+                "description_ar": "إجمالي الربح كنسبة من إيراد البنود التي تحقق عليها، يُعاد حسابه من المجموعين عند كل مستوى تجميع بدل أخذ المتوسط.",
+                "group": "profit",
+                "source": "sales_lines",
+                "source_description": "Lines of confirmed sales orders (state Sale or Done), excluding section and note rows, measured on the order date.",
+                "source_description_ar": "بنود طلبات البيع المؤكدة (حالة «مؤكد» أو «منتهٍ»)، باستثناء صفوف الأقسام والملاحظات، ومقاسة على تاريخ الطلب.",
+                "value_type": "percent",
+                "aggregation": "ratio",
+                "unit": null,
+                "currency_behaviour": "not_applicable",
+                "tax_basis": "none",
+                "responds_to_tax_switch": false,
+                "date_basis": "order_date",
+                "permission": "finance.view_profit",
+                "dimensions": [
+                    "company",
+                    "product",
+                    "brand",
+                    "category",
+                    "customer",
+                    "salesperson",
+                    "sales_team",
+                    "country",
+                    "city",
+                    "currency",
+                    "invoice_status",
+                    "delivery_status",
+                    "order_status"
+                ],
+                "sortable": true,
+                "higher_is_better": true,
+                "drilldown": null,
+                "totals_by_sum": false
+            }
+        ],
+        "definition": {
+            "metrics": [
+                "revenue",
+                "order_count",
+                "margin_percent"
+            ],
+            "dimensions": [
+                "brand"
+            ],
+            "grain": null,
+            "tax": "excluding",
+            "sort": null,
+            "direction": "desc",
+            "limit": 20,
+            "filters": [],
+            "range": "last_30_days",
+            "start": null,
+            "end": null,
+            "currency": null,
+            "companies": [],
+            "compare": "none",
+            "compare_start": null,
+            "compare_end": null,
+            "visualisation": "table"
+        }
+    }
+}

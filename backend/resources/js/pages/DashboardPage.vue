@@ -81,7 +81,13 @@ watch(() => filters.query, () => load(), { deep: true });
 
 <template>
     <div class="page">
-        <HeroPanel>
+        <!--
+            Not drawn at all when the figure behind it could not be fetched. A hero that keeps
+            its label, its scope and its date pill while the number is missing reads as a
+            figure the product failed to print, which is the one thing it must never look
+            like; the refusal below is the page in that case.
+        -->
+        <HeroPanel v-if="!blocked">
             <div class="hero__top">
                 <div>
                     <p class="t-overline hero__scope">{{ companyLabel }}</p>
@@ -226,6 +232,14 @@ watch(() => filters.query, () => load(), { deep: true });
 .hero__value {
     margin: 0 0 8px;
     color: #fff;
+}
+/*
+ * The currency code may drop below the digits when there is no room for both. The digits
+ * themselves never break — a figure split across two lines is a figure read wrong — but the
+ * code is a label, and a label on its own line is better than a page that scrolls sideways.
+ */
+.hero__value .money {
+    flex-wrap: wrap;
 }
 .hero__meta {
     display: flex;

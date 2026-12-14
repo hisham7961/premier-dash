@@ -11,6 +11,7 @@
  * and the row cell is rendered by a named slot `cell-<key>` when the page needs more than
  * plain text.
  */
+import { computed } from 'vue';
 import { useI18n } from '../i18n/index.js';
 import StateBlock from './StateBlock.vue';
 
@@ -36,6 +37,18 @@ const props = defineProps({
 const emit = defineEmits(['sort', 'retry']);
 
 const { t } = useI18n();
+
+/*
+ * On a phone this table is not a table: each row is a card, and one column is the card's
+ * heading rather than another label-and-value line. The page may say which with
+ * `primary: true`; otherwise it is the first column that holds a name rather than a
+ * reference or a figure, which is the column a reader scans for.
+ */
+const primaryKey = computed(() => {
+    const declared = props.columns.find((column) => column.primary);
+    const named = props.columns.find((column) => !column.mono && !column.numeric);
+    return (declared ?? named ?? props.columns[0])?.key ?? null;
+});
 
 function onSort(column) {
     if (!column.sortable) return;
@@ -87,9 +100,15 @@ function ariaSort(column) {
                     <td
                         v-for="column in columns"
                         :key="column.key"
+                        :data-label="column.label"
                         :class="[
                             `align-${column.align ?? 'start'}`,
-                            { mono: column.mono, num: column.numeric, 'td--nowrap': column.nowrap || column.numeric },
+                            {
+                                mono: column.mono,
+                                num: column.numeric,
+                                'td--nowrap': column.nowrap || column.numeric,
+                                'td--primary': column.key === primaryKey,
+                            },
                         ]"
                     >
                         <slot :name="`cell-${column.key}`" :row="row" :value="row[column.key]">
@@ -104,9 +123,15 @@ function ariaSort(column) {
                     <td
                         v-for="(column, index) in columns"
                         :key="column.key"
+                        :data-label="column.label"
                         :class="[
                             `align-${column.align ?? 'start'}`,
-                            { mono: column.mono, num: column.numeric, 'td--nowrap': column.nowrap || column.numeric },
+                            {
+                                mono: column.mono,
+                                num: column.numeric,
+                                'td--nowrap': column.nowrap || column.numeric,
+                                'td--primary': index === 0 && totalsLabel,
+                            },
                         ]"
                     >
                         <template v-if="index === 0 && totalsLabel">{{ totalsLabel }}</template>
@@ -203,5 +228,121 @@ function ariaSort(column) {
 .th__arrow {
     font-size: 11px;
     color: var(--brand-600);
+}
+
+/*
+ * A phone is not a narrow desktop.
+ *
+ * A seven-column table on a 390-pixel screen gives a product name about 170 pixels, so one
+ * name becomes nine lines, a reference breaks mid-token as "CRS-" and "0131", and the figure
+ * the reader came for sits past the right edge behind a horizontal scroll. Every value is
+ * technically present and none of it is readable.
+ *
+ * So below 640 the same markup is read as a list of cards: one row per record, its name as
+ * the heading, and every other column as a labelled line. The labels come from `data-label`,
+ * which is the column heading the table would have shown — the header row is hidden rather
+ * than dropped, so sorting is still reachable above it and nothing leaves the document.
+ *
+ * Figures keep their tabular digits and sit at the end of their line, where they can still be
+ * compared down the card stack.
+ */
+@media (max-width: 640px) {
+    .table-wrap {
+        overflow-x: visible;
+        background: none;
+    }
+    .table,
+    .table tbody,
+    .table tfoot,
+    .table tr,
+    .table td {
+        display: block;
+    }
+    .table thead {
+        /* Hidden from sight, kept for the accessibility tree and the sort controls. */
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+    .table tr {
+        /* A column, so the record's name can be lifted to the top of its own card whatever
+           position its column holds in the table. A reference printed above the thing it
+           refers to is a card read backwards. */
+        display: flex;
+        flex-direction: column;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 12px 14px;
+        margin-block-end: 10px;
+        background: var(--surface);
+    }
+    .table tbody tr:last-child {
+        margin-block-end: 0;
+    }
+    .table td {
+        padding: 4px 0;
+        border-bottom: 0;
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 14px;
+        text-align: start;
+        min-width: 0;
+    }
+    .table td::before {
+        content: attr(data-label);
+        /*
+         * The page's own text face, not the cell's. A reference column is monospace because
+         * an identifier should be read a character at a time — but a monospace face has no
+         * Arabic cursive, so the label naming that cell came out as "ا لـفا تورة": the joins
+         * broken and the letters pushed apart. The value keeps its monospace; the word for it
+         * does not.
+         */
+        font-family: var(--font-sans);
+        flex: 0 0 auto;
+        max-width: 45%;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--text-muted);
+    }
+    html[lang^='ar'] .table td::before {
+        font-family: var(--font-arabic);
+    }
+    /* The record's name is the card's heading: no label, full width, a little larger. */
+    .table td.td--primary {
+        order: -1;
+        display: block;
+        font-size: 15px;
+        font-weight: 600;
+        padding-block-end: 8px;
+        margin-block-end: 6px;
+        border-bottom: 1px solid var(--border);
+    }
+    .table td.td--primary::before {
+        content: none;
+    }
+    /*
+     * A reference is one token. Shrink it before breaking it — unless it is the card's
+     * heading, which on a customer's own page it is: every row there belongs to that
+     * customer, so the order number is what tells the rows apart.
+     */
+    .table td.mono:not(.td--primary) {
+        font-size: 12.5px;
+        word-break: normal;
+        overflow-wrap: normal;
+    }
+    .table td.td--nowrap {
+        white-space: normal;
+    }
+    .table td.td--nowrap > * {
+        white-space: nowrap;
+    }
+    .table tfoot tr {
+        border-color: var(--text-muted);
+        background: var(--surface-sunken);
+    }
 }
 </style>

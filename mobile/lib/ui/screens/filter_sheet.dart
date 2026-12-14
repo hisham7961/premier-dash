@@ -186,12 +186,20 @@ class _FilterSheetState extends State<_FilterSheet> {
                 Wrap(
                   spacing: 8,
                   children: [
+                    // No override is a choice, and it needs a chip of its own. Without one the
+                    // row showed nothing selected in the normal case, and a reader who had
+                    // picked a currency could only get back by tapping that chip a second
+                    // time, which nothing on the screen suggests.
+                    ChoiceChip(
+                      label: Text(strings('filters.currencyDefault')),
+                      selected: _currency == null,
+                      onSelected: (_) => setState(() => _currency = null),
+                    ),
                     for (final code in currencies)
                       ChoiceChip(
                         label: Text(code),
                         selected: _currency == code,
-                        onSelected: (_) =>
-                            setState(() => _currency = _currency == code ? null : code),
+                        onSelected: (_) => setState(() => _currency = code),
                       ),
                   ],
                 ),

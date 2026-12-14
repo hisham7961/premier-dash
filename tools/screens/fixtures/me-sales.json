@@ -1,0 +1,45 @@
+{
+    "user": {
+        "id": 14,
+        "name": "Sales manager",
+        "email": "sales@example.test",
+        "is_owner": false,
+        "role": {
+            "key": "sales",
+            "name": "Sales manager",
+            "name_ar": "مدير المبيعات"
+        },
+        "permissions": [
+            "dashboard.view",
+            "sales.view",
+            "sales.view_order_detail",
+            "sales.view_customers",
+            "products.view",
+            "reports.view",
+            "targets.view"
+        ],
+        "preferences": {
+            "locale": "ar",
+            "timezone": "Asia/Kuwait",
+            "theme": "system",
+            "reporting_currency": "KWD"
+        },
+        "security": {
+            "two_factor_enabled": false,
+            "must_change_password": false,
+            "last_login_at": "2026-12-13T11:43:56+00:00"
+        },
+        "companies": [
+            {
+                "id": 1,
+                "name": "Premier Care Medical Supplies",
+                "odoo_name": "Premier Care Medical Supplies",
+                "currency_code": "KWD",
+                "accent_color": null,
+                "is_active": true
+            }
+        ]
+    },
+    "server_time": "2026-12-13T13:05:50+00:00",
+    "demo_mode": true
+}

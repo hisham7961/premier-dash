@@ -20,6 +20,7 @@ import '../widgets/ranking.dart';
 import '../widgets/standing.dart';
 import '../widgets/states.dart';
 import 'customers_screen.dart';
+import 'assistant_screen.dart';
 import 'filter_sheet.dart';
 import 'search_screen.dart';
 
@@ -64,6 +65,8 @@ abstract class _AnalyticsState<T extends _AnalyticsScreen> extends State<T> {
         actions: [
           SearchButton(auth: widget.auth, filters: widget.filters),
           FilterButton(filters: widget.filters),
+          // §43: the assistant is reachable from every main tab, not only from a menu.
+          AskButton(auth: widget.auth, filters: widget.filters),
         ],
       ),
       body: AsyncView<Map<String, dynamic>>(

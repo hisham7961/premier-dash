@@ -36,7 +36,7 @@ const reason = computed(() => (locale.value === 'ar'
     : payment.value?.settles_reason));
 
 const columns = computed(() => [
-    { key: 'number', label: t('payments.settledInvoice'), mono: true },
+    { key: 'number', label: t('payments.settledInvoice'), mono: true, primary: true },
     { key: 'invoice_date', label: t('invoices.date'), nowrap: true },
     { key: 'due_date', label: t('invoices.dueDate'), nowrap: true },
     { key: 'allocated_company', label: t('payments.allocated'), align: 'end', numeric: true },

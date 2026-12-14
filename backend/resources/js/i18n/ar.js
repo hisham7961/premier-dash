@@ -155,6 +155,7 @@ export default {
         range: 'الفترة',
         companies: 'الشركات',
         currency: 'عملة التقارير',
+        currencyDefault: 'الافتراضية — {code}',
         taxBasis: 'أساس الضريبة',
         includingTax: 'شامل الضريبة',
         excludingTax: 'غير شامل الضريبة',

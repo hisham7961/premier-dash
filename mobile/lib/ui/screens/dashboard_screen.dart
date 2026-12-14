@@ -16,6 +16,7 @@ import '../../theme/app_theme.dart';
 import '../widgets/metrics.dart';
 import '../widgets/primitives.dart';
 import '../widgets/states.dart';
+import 'assistant_screen.dart';
 import 'filter_sheet.dart';
 import 'search_screen.dart';
 
@@ -56,6 +57,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
         actions: [
           SearchButton(auth: widget.auth, filters: widget.filters),
           FilterButton(filters: widget.filters),
+          // §43: the assistant is reachable from every main tab, not only from a menu.
+          AskButton(auth: widget.auth, filters: widget.filters),
         ],
       ),
       body: AsyncView<Map<String, dynamic>>(

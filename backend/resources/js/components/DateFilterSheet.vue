@@ -48,7 +48,11 @@ const presets = computed(() => [...RANGE_PRESETS, 'custom'].map((key) => ({ valu
 
 /* Currencies on offer are the ones the companies in scope actually use, plus the user's own
    reporting currency — not a hardcoded list, which would go stale the moment a company is
-   added in Odoo. */
+   added in Odoo.
+
+   No override is the normal state, and `null` matches no option, so the select rendered as an
+   empty box under a label: a control that looks like a value the page failed to load. The
+   placeholder names what no override means, so the default is a reading rather than a gap. */
 const currencyOptions = computed(() => {
     const codes = new Set([auth.reportingCurrency]);
     auth.companies.forEach((company) => {
@@ -146,7 +150,12 @@ function apply() {
 
             <div class="sheet__row">
                 <UiField :label="t('filters.currency')" for-id="range-currency">
-                    <UiSelect id="range-currency" v-model="currency" :options="currencyOptions" />
+                    <UiSelect
+                        id="range-currency"
+                        v-model="currency"
+                        :options="currencyOptions"
+                        :placeholder="t('filters.currencyDefault', { code: auth.reportingCurrency })"
+                    />
                 </UiField>
                 <UiField :label="t('filters.taxBasis')">
                     <SegmentedTabs v-model="taxBasis" :options="taxOptions" :aria-label="t('filters.taxBasis')" />

@@ -106,10 +106,20 @@ const Map<String, String> _en = {
   'app.settings': 'Settings',
 
   'nav.dashboard': 'Dashboard',
+  // The bottom bar only. "Dashboard" is nine characters in a fifth of a phone, and at the
+  // text sizes this product's readers use it broke after "Dashboar" and dropped a lone "d"
+  // onto a second line. The screen it opens still calls itself Dashboard; the Arabic word
+  // was already "the main one", so the two languages now agree rather than diverge.
+  'nav.home': 'Home',
   'nav.sales': 'Sales',
   'nav.finance': 'Finance',
   'nav.inventory': 'Inventory',
   'nav.more': 'More',
+  // The three headings the More sheet is grouped under. The same three the web side
+  // navigation uses, so a reader who learns one client has learned the other.
+  'nav.groupAnalytics': 'Overview',
+  'nav.groupRecords': 'Records',
+  'nav.groupTools': 'Tools',
   'nav.orders': 'Orders',
   'nav.customers': 'Customers',
   'nav.suppliers': 'Suppliers',
@@ -241,6 +251,7 @@ const Map<String, String> _en = {
   'filters.period': 'Period',
   'filters.companies': 'Companies',
   'filters.currency': 'Reporting currency',
+  'filters.currencyDefault': 'Default',
   'filters.taxBasis': 'Tax basis',
   'filters.includingTax': 'Including tax',
   'filters.excludingTax': 'Excluding tax',
@@ -1270,10 +1281,14 @@ const Map<String, String> _ar = {
   'app.settings': 'الإعدادات',
 
   'nav.dashboard': 'الرئيسية',
+  'nav.home': 'الرئيسية',
   'nav.sales': 'المبيعات',
   'nav.finance': 'المالية',
   'nav.inventory': 'المخزون',
   'nav.more': 'المزيد',
+  'nav.groupAnalytics': 'نظرة عامة',
+  'nav.groupRecords': 'السجلات',
+  'nav.groupTools': 'أدوات',
   'nav.orders': 'الطلبات',
   'nav.customers': 'العملاء',
   'nav.suppliers': 'الموردون',
@@ -1402,6 +1417,7 @@ const Map<String, String> _ar = {
   'filters.period': 'الفترة',
   'filters.companies': 'الشركات',
   'filters.currency': 'عملة التقارير',
+  'filters.currencyDefault': 'الافتراضية',
   'filters.taxBasis': 'أساس الضريبة',
   'filters.includingTax': 'شامل الضريبة',
   'filters.excludingTax': 'غير شامل الضريبة',

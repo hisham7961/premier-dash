@@ -31,6 +31,28 @@ TextDirection directionOf(String text) =>
 /// out, and aligned, by the direction of the screen.
 String isolated(String text) => '\u2068$text\u2069';
 
+/// An icon whose shape carries its meaning, drawn the same way in both languages.
+///
+/// Flutter marks a few icons `matchTextDirection: true`, so they are mirrored in an Arabic
+/// layout. For a chevron that is right: "onward" is leftward here. For a glyph that depicts
+/// something, it is not. `Icons.trending_up` mirrored is a line that falls, on a tab that
+/// leads to charts still plotting time left to right; `Icons.functions` mirrored is a
+/// backwards Σ, which is not a sigma. Pinning the direction keeps the shape it means.
+///
+/// Use it for an icon that depicts a thing or a direction in the data. Leave navigation
+/// chevrons and back arrows alone — those are about the reader, and the reader is mirrored.
+class UprightIcon extends StatelessWidget {
+  const UprightIcon(this.icon, {super.key, this.size, this.color});
+
+  final IconData icon;
+  final double? size;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) =>
+      Icon(icon, size: size, color: color, textDirection: TextDirection.ltr);
+}
+
 /// A figure, written so it cannot be mistaken for something else.
 ///
 /// Always left-to-right and always isolated from the text around it. Without the isolation

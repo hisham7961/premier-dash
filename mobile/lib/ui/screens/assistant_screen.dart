@@ -1427,3 +1427,33 @@ class _SourceChip extends StatelessWidget {
     Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => screen));
   }
 }
+
+/// The way to the assistant from wherever the reader already is.
+///
+/// §43 asks for a persistent entry point rather than one more line in a menu. It sits in the
+/// app bar of every main tab, so a question about the figures on the screen is one tap from
+/// the figures themselves — and it is absent, not disabled, for a reader without `ai.use`,
+/// because a control that is always there and always refuses teaches the wrong thing.
+class AskButton extends StatelessWidget {
+  const AskButton({super.key, required this.auth, required this.filters});
+
+  final AuthController auth;
+  final FiltersController filters;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!(auth.user?.can('ai.use') ?? false)) return const SizedBox.shrink();
+
+    final strings = Strings.of(context);
+
+    return IconButton(
+      icon: const Icon(Icons.auto_awesome_outlined),
+      tooltip: strings('nav.assistant'),
+      onPressed: () => Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => AssistantScreen(auth: auth, filters: filters),
+        ),
+      ),
+    );
+  }
+}

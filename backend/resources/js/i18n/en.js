@@ -151,6 +151,7 @@ export default {
         range: 'Period',
         companies: 'Companies',
         currency: 'Reporting currency',
+        currencyDefault: 'Default — {code}',
         taxBasis: 'Tax basis',
         includingTax: 'Including tax',
         excludingTax: 'Excluding tax',

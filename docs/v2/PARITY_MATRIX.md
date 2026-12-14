@@ -116,11 +116,14 @@ Neither of these is a device test. Nothing in this file claims an iOS build: see
 | **The files a past question carried, on the question** | ✅ rendered | ✅ photographed | Under the bubble on both, so an answer drawn partly from a document is not mistaken for one drawn from the ledger alone |
 | **Downloading a stored file** | ✅ rendered | ✅ photographed | Streamed on both; the handset writes it to disk a chunk at a time and hands it to the share sheet, never holding it whole |
 | **Deleting a file deletes the bytes** | ✅ rendered | ✅ photographed | Asked first on both. Deleting the conversation removes its files too |
+| **Opening the assistant from inside a module, about the thing on the screen** | ○ | ○ | The persistent entry point exists on both clients and opens an empty conversation. "Analyze this product", "Explain this sales decline", "Analyze this customer" (§33) do not exist on either, and no endpoint accepts an entity context. Open on both — not a mobile gap |
 | Gateway address, key, switch, timeouts | ✅ | ⛔ **intended exception** | A gateway key is an administrative secret. §41: *"administrative secrets may remain web-only."* |
 | Providers, approvals, models, prices, routing, budgets | ✅ | ⛔ **intended exception** | Same reason: these are the controls that decide what may leave the building |
 | Verifying a model by paying for a generation | ✅ | ⛔ **intended exception** | |
 
 The administrative rows are the exception the brief grants, written down rather than assumed.
+How a reader reaches any of these — the groups, the bottom bar, the persistent way to the
+assistant — is `docs/v2/NAVIGATION_AND_DESIGN.md`.
 
 Voice is built on both clients and is not a parity gap, but it has a prerequisite neither
 client can satisfy: a recording is confidential and cannot be masked, so protected privacy
