@@ -32,7 +32,7 @@ const router = useRouter();
 const filterOpen = ref(false);
 const openMethod = ref(null);
 
-const { data, state, load, blocked } = useResource((signal) =>
+const { data, state, load } = useResource((signal) =>
     insightsApi.list({ ...filters.query, currency: filters.currency ?? undefined }, signal),
 );
 
@@ -109,9 +109,10 @@ watch(() => filters.analyticsQuery, load, { deep: true });
             @open-filters="filterOpen = true"
         />
 
-        <StateBlock v-if="state !== 'ready'" :state="state" :retryable="true" :rows="4" @retry="load">
-            <template v-if="blocked" #default>{{ t('errors.forbidden') }}</template>
-        </StateBlock>
+        <!-- StateBlock writes its own title and body from `state`, which is how every other
+             page spells this. It renders no default slot, so the override that used to sit
+             here asked for a phrase no dictionary holds and then threw it away. -->
+        <StateBlock v-if="state !== 'ready'" :state="state" :retryable="true" :rows="4" @retry="load" />
 
         <template v-else>
             <!-- What was looked at. Said before the findings, because it is the frame they sit in. -->

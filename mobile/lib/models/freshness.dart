@@ -1,9 +1,14 @@
 /// How much the figures on screen can be trusted right now.
 ///
-/// Three things can be wrong with a dashboard and none of them is visible in the numbers
-/// themselves: the data may be demo fixtures, the sync may be failing, or the last good sync
-/// may be old. Each is surfaced as a banner that cannot be dismissed. Silence here would mean
-/// presenting fixtures as the business, which is the one thing this app must never do.
+/// Four things can be wrong with a dashboard and none of them is visible in the numbers
+/// themselves: the data may be demo fixtures, the sync may be failing, the last good sync may
+/// be old, or a dataset may never have been read from Odoo at all. Each is surfaced as a
+/// banner that cannot be dismissed. Silence here would mean presenting fixtures as the
+/// business, which is the one thing this app must never do.
+///
+/// The fourth is the quietest and the worst. A figure over a mirror that was never read sums
+/// to zero, and a zero in a money column is a claim: nothing owed, nothing owing, no cash.
+/// `never_synced` is how the server says it never measured, and it is not a kind of "stale".
 library;
 
 class Freshness {
@@ -14,15 +19,21 @@ class Freshness {
     this.ageSeconds,
     this.staleModels = const [],
     this.failingModels = const [],
+    this.neverSyncedModels = const [],
   });
 
-  /// 'fresh' | 'stale' | 'failing' | 'unknown', as the API states it.
+  /// 'fresh' | 'stale' | 'failing' | 'never_synced' | 'unknown', as the API states it.
   final String state;
   final bool demo;
   final DateTime? dataAsOf;
   final int? ageSeconds;
   final List<String> staleModels;
   final List<String> failingModels;
+
+  /// The datasets that have never completed a synchronisation. Kept apart from
+  /// [staleModels] because "older than expected" and "never read" are different sentences,
+  /// and the server reports them separately for exactly that reason.
+  final List<String> neverSyncedModels;
 
   static const Freshness unknown = Freshness(state: 'unknown', demo: false);
 
@@ -36,11 +47,24 @@ class Freshness {
       ageSeconds: map['age_seconds'] is int ? map['age_seconds'] as int : null,
       staleModels: ((map['stale_models'] as List?) ?? const []).map((m) => '$m').toList(),
       failingModels: ((map['failing_models'] as List?) ?? const []).map((m) => '$m').toList(),
+      neverSyncedModels: ((map['never_synced_models'] as List?) ?? const [])
+          .map((m) => '$m')
+          .toList(),
     );
   }
 
   bool get isFailing => state == 'failing' || failingModels.isNotEmpty;
   bool get isStale => state == 'stale' || staleModels.isNotEmpty;
+
+  /// Nothing has ever been read for at least one dataset behind these figures.
+  ///
+  /// Matched by none of the getters above, which is how a screen whose numbers had never
+  /// been measured drew no banner at all.
+  bool get isNeverSynced => state == 'never_synced' || neverSyncedModels.isNotEmpty;
+
+  /// How many datasets have never been read, when the server named them; null when it only
+  /// said the state. Never written as zero — an unnamed count is not a count of none.
+  int? get neverSyncedCount => neverSyncedModels.isEmpty ? null : neverSyncedModels.length;
 }
 
 /// The rest of the envelope every analytics response carries.

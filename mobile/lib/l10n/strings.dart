@@ -448,6 +448,15 @@ const Map<String, String> _en = {
   'freshness.failingBody': 'The last sync did not finish. What you see is the last good copy, and it is not being updated.',
   'freshness.staleTitle': 'Data is older than expected',
   'freshness.staleBody': 'The figures were last refreshed {age}.',
+  'freshness.neverSyncedTitle': 'Not yet read from Odoo',
+  'freshness.neverSyncedBodyOne':
+      'One data set has never been synchronised. Figures that rest on it are blank rather '
+      'than zero, because nothing has been measured.',
+  'freshness.neverSyncedBody':
+      '{n} data sets have never been synchronised. Figures that rest on them are blank '
+      'rather than zero, because nothing has been measured.',
+  'freshness.neverSyncedBodyAll':
+      'Nothing has been read from Odoo yet, so the figures here are blank rather than zero.',
 
   'metric.unavailable': 'Not available',
   'metric.unavailableBody': 'The backend could not work this figure out for the period you chose.',
@@ -1640,6 +1649,13 @@ const Map<String, String> _ar = {
   'freshness.failingBody': 'آخر مزامنة لم تكتمل. ما تراه هو آخر نسخة سليمة، ولا يجري تحديثها.',
   'freshness.staleTitle': 'البيانات أقدم من المتوقع',
   'freshness.staleBody': 'آخر تحديث للأرقام كان {age}.',
+  'freshness.neverSyncedTitle': 'لم تُقرأ من أودو بعد',
+  'freshness.neverSyncedBodyOne': 'مجموعة بيانات واحدة لم تُزامَن قط. الأرقام المبنية عليها فارغة وليست صفراً، لأنه لم يُقَس شيء.',
+  'freshness.neverSyncedBodyTwo':
+      'مجموعتا بيانات لم تُزامَنا قط. الأرقام المبنية عليهما فارغة وليست صفراً، لأنه لم يُقَس شيء.',
+  'freshness.neverSyncedBodyFew': '{n} مجموعات بيانات لم تُزامَن قط. الأرقام المبنية عليها فارغة وليست صفراً، لأنه لم يُقَس شيء.',
+  'freshness.neverSyncedBody': '{n} مجموعة بيانات لم تُزامَن قط. الأرقام المبنية عليها فارغة وليست صفراً، لأنه لم يُقَس شيء.',
+  'freshness.neverSyncedBodyAll': 'لم يُقرأ شيء من أودو بعد، لذلك الأرقام هنا فارغة وليست صفراً.',
 
   'metric.unavailable': 'غير متاح',
   'metric.unavailableBody': 'تعذّر على النظام احتساب هذا الرقم للفترة المختارة.',

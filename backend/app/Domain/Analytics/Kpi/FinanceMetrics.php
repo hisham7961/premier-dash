@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Analytics\Kpi;
 
 use App\Domain\Access\Permissions;
+use App\Domain\Analytics\Support\Freshness;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Money\Money;
@@ -27,9 +28,30 @@ use Illuminate\Database\Eloquent\Builder;
  *
  * All ledger amounts are in the company's own currency, which is why conversion keys on
  * `company_currency_code` rather than the line's transaction currency.
+ *
+ * Every figure here is guarded twice: once for permission, and once for whether the table it
+ * reads has ever been synchronised at all. The second guard exists because a sum over an
+ * empty mirror is 0.000, and 0.000 is a claim about the business. See neverSynced().
  */
 class FinanceMetrics
 {
+    /** The synchronisation step that fills `accounting_entry_lines`. */
+    private const LEDGER_STEP = 'ledger_lines';
+
+    /** The synchronisation step that fills `invoices`. */
+    private const INVOICE_STEP = 'invoices';
+
+    /**
+     * Per-instance memo for neverSynced(), keyed by company scope and step.
+     *
+     * One finance view asks the same question of the ledger eight times. The answer cannot
+     * change inside a single request — the sync runs in another process — so it is looked up
+     * once.
+     *
+     * @var array<string, bool>
+     */
+    private array $mirrored = [];
+
     public function __construct(private readonly MoneyAggregator $aggregator) {}
 
     /**
@@ -43,6 +65,10 @@ class FinanceMetrics
     {
         if (($guard = $this->guard($context, Permissions::FINANCE_VIEW)) !== null) {
             return $guard;
+        }
+
+        if (($missing = $this->neverSynced($context, self::INVOICE_STEP)) !== null) {
+            return $missing;
         }
 
         return $this->aggregator->sum(
@@ -59,6 +85,10 @@ class FinanceMetrics
     {
         if (($guard = $this->guard($context, Permissions::FINANCE_VIEW)) !== null) {
             return $guard;
+        }
+
+        if (($missing = $this->neverSynced($context, self::INVOICE_STEP)) !== null) {
+            return $missing;
         }
 
         return $this->aggregator->sum(
@@ -81,6 +111,10 @@ class FinanceMetrics
     {
         if (($guard = $this->guard($context, Permissions::FINANCE_VIEW)) !== null) {
             return $guard;
+        }
+
+        if (($missing = $this->neverSynced($context, self::LEDGER_STEP)) !== null) {
+            return $missing;
         }
 
         return $this->aggregator->sum(
@@ -107,6 +141,10 @@ class FinanceMetrics
     {
         if (($guard = $this->guard($context, Permissions::FINANCE_VIEW_PROFIT)) !== null) {
             return $guard;
+        }
+
+        if (($missing = $this->neverSynced($context, self::LEDGER_STEP)) !== null) {
+            return $missing;
         }
 
         $query = $this->ledgerQuery($context)->cogs();
@@ -206,6 +244,10 @@ class FinanceMetrics
             return $guard;
         }
 
+        if (($missing = $this->neverSynced($context, self::LEDGER_STEP)) !== null) {
+            return $missing;
+        }
+
         return $this->aggregator->sum(
             $this->ledgerQuery($context)
                 ->expense()
@@ -266,6 +308,10 @@ class FinanceMetrics
             return $guard;
         }
 
+        if (($missing = $this->neverSynced($context, self::LEDGER_STEP)) !== null) {
+            return $missing;
+        }
+
         return $this->aggregator->sum(
             $this->ledgerQuery($context)->liquidity()->fromOutside()->where('debit', '>', 0),
             'debit',
@@ -299,6 +345,10 @@ class FinanceMetrics
             return $guard;
         }
 
+        if (($missing = $this->neverSynced($context, self::LEDGER_STEP)) !== null) {
+            return $missing;
+        }
+
         $asOf ??= $context->range->end;
 
         return $this->aggregator->sum(
@@ -315,6 +365,10 @@ class FinanceMetrics
     {
         if (($guard = $this->guard($context, Permissions::FINANCE_VIEW_PAYABLES)) !== null) {
             return $guard;
+        }
+
+        if (($missing = $this->neverSynced($context, self::LEDGER_STEP)) !== null) {
+            return $missing;
         }
 
         $asOf ??= $context->range->end;
@@ -341,6 +395,10 @@ class FinanceMetrics
     {
         if (($guard = $this->guard($context, Permissions::FINANCE_VIEW_BANK_BALANCES)) !== null) {
             return $guard;
+        }
+
+        if (($missing = $this->neverSynced($context, self::LEDGER_STEP)) !== null) {
+            return $missing;
         }
 
         $asOf ??= $context->range->end;
@@ -391,6 +449,20 @@ class FinanceMetrics
     {
         if (($guard = $this->guard($context, Permissions::FINANCE_VIEW_RECEIVABLES)) !== null) {
             return ['current' => $guard];
+        }
+
+        // Every bucket, and the total, rather than one: an ageing table with five zeros and
+        // a zero total is a statement that nothing is overdue, and over a ledger that has
+        // never been read it is a statement nobody made.
+        if (($missing = $this->neverSynced($context, self::LEDGER_STEP)) !== null) {
+            return [
+                'current' => $missing,
+                'overdue_1_30' => $missing,
+                'overdue_31_60' => $missing,
+                'overdue_61_90' => $missing,
+                'overdue_90_plus' => $missing,
+                'total' => $missing,
+            ];
         }
 
         $asOf ??= $context->range->end;
@@ -520,5 +592,50 @@ class FinanceMetrics
         }
 
         return null;
+    }
+
+    /**
+     * Unavailable when the table this figure reads has never been synchronised from Odoo.
+     *
+     * The distinction this draws is the whole point of the guard, and it is not a formality:
+     *
+     *   - "No invoices were posted in this period" is a verified zero. A business that
+     *     invoiced nothing in a week invoiced nothing, and that zero must stay a zero.
+     *   - "The ledger has never been read from Odoo" is not a measurement. A sum over an
+     *     empty mirror produces 0.000, and printing it next to a currency code states that
+     *     the business holds no cash, is owed nothing and owes nothing.
+     *
+     * The sync checkpoint is what tells the two apart, which is why it, and not the row
+     * count alone, decides. The probe is deliberately the WHOLE mirror for the companies in
+     * scope rather than this metric's own filtered query: a company with sales but no
+     * receivables has a real zero receivable, and the ledger plainly arrived.
+     *
+     * @param  'ledger_lines'|'invoices'  $stepKey
+     */
+    private function neverSynced(MetricContext $context, string $stepKey): ?Metric
+    {
+        $ids = $context->companyIds;
+        sort($ids);
+        $memo = $stepKey.'|'.implode(',', $ids);
+
+        $this->mirrored[$memo] ??= $this->mirrorExists($context, $stepKey)
+            || Freshness::hasEverSynced([$stepKey], $context->companyIds);
+
+        return $this->mirrored[$memo]
+            ? null
+            : Metric::unavailable(Unavailable::NEVER_SYNCED);
+    }
+
+    /** Has anything at all landed in this mirror for the companies in scope? */
+    private function mirrorExists(MetricContext $context, string $stepKey): bool
+    {
+        $query = $stepKey === self::INVOICE_STEP
+            ? Invoice::query()
+            : AccountingEntryLine::query();
+
+        return $query
+            ->withoutGlobalScope(CompanyScope::class)
+            ->whereIn('company_id', $context->companyIds)
+            ->exists();
     }
 }

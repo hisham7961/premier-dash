@@ -233,10 +233,17 @@ class MetricGrid extends StatelessWidget {
   );
 }
 
-/// The honesty banners: demo data, a failing sync, data older than expected.
+/// The honesty banners: demo data, a dataset never read, a failing sync, data older than
+/// expected.
 ///
 /// None of them can be dismissed. A reader who has swiped away "these are demo figures" is
 /// a reader who will quote demo figures in a meeting.
+///
+/// The never-read banner is the one this widget was missing. `never_synced` is matched by
+/// neither [Freshness.isFailing] nor [Freshness.isStale], so a screen whose figures had never
+/// been measured drew nothing at all while the web client drew a danger banner over the same
+/// response. A zero in a money column is a claim — nothing owed, nothing owing, no cash — and
+/// a handset is exactly where that claim gets read and repeated.
 class FreshnessBanners extends StatelessWidget {
   const FreshnessBanners(this.freshness, {super.key});
 
@@ -257,6 +264,22 @@ class FreshnessBanners extends StatelessWidget {
         ),
       );
     }
+    if (freshness.isNeverSynced) {
+      // The count is stated only when the server named the datasets. `never_synced` with no
+      // names at all means nothing has been read whatsoever, which is a different sentence
+      // from "two of them" and must never be written as "0 data sets".
+      final count = freshness.neverSyncedCount;
+      banners.add(
+        _Banner(
+          tone: Tone.negative,
+          icon: Icons.visibility_off_outlined,
+          title: strings('freshness.neverSyncedTitle'),
+          body: count == null
+              ? strings('freshness.neverSyncedBodyAll')
+              : strings.plural('freshness.neverSyncedBody', count),
+        ),
+      );
+    }
     if (freshness.isFailing) {
       banners.add(
         _Banner(
@@ -267,7 +290,15 @@ class FreshnessBanners extends StatelessWidget {
         ),
       );
     }
-    if (freshness.isStale && !freshness.isFailing) {
+    // "Older than expected" is a statement about data that exists, and the server names the
+    // datasets it means. A named one earns this banner whatever the headline above it says:
+    // Freshness::overall() files every step under exactly one of failing / never-read / late,
+    // so two lists with names in them describe two different datasets and both facts are owed
+    // to the reader. Only when nothing was named — `state` alone — is there no second dataset
+    // to speak for, and then the banner stands down for the two that say more about the same
+    // silence.
+    if (freshness.staleModels.isNotEmpty ||
+        (freshness.state == 'stale' && !freshness.isFailing && !freshness.isNeverSynced)) {
       banners.add(
         _Banner(
           tone: Tone.info,

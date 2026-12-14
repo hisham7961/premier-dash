@@ -201,6 +201,48 @@ void main() {
       expect(Freshness.from(null).state, 'unknown');
       expect(Freshness.from(null).demo, isFalse);
     });
+
+    test('never synced is its own state and not a kind of stale', () {
+      final freshness = Freshness.from({
+        'state': 'never_synced',
+        'demo': false,
+        'never_synced_models': ['ledger_lines', 'invoices'],
+      });
+
+      // It used to match none of the getters, so the screen drew no banner over figures
+      // nobody had ever measured.
+      expect(freshness.isNeverSynced, isTrue);
+      expect(freshness.isStale, isFalse);
+      expect(freshness.isFailing, isFalse);
+      expect(freshness.neverSyncedModels, ['ledger_lines', 'invoices']);
+      expect(freshness.neverSyncedCount, 2);
+    });
+
+    test('a named dataset says so even while the state reads fresh', () {
+      // The server can be current on one dataset and have never read another.
+      final freshness = Freshness.from({
+        'state': 'fresh',
+        'never_synced_models': ['payments'],
+      });
+
+      expect(freshness.isNeverSynced, isTrue);
+      expect(freshness.neverSyncedCount, 1);
+    });
+
+    test('an unnamed count is absent rather than zero', () {
+      final freshness = Freshness.from({'state': 'never_synced'});
+
+      expect(freshness.isNeverSynced, isTrue);
+      expect(freshness.neverSyncedCount, isNull);
+      expect(freshness.neverSyncedModels, isEmpty);
+    });
+
+    test('a response without the field at all is not reported as never synced', () {
+      final freshness = Freshness.from({'state': 'fresh', 'demo': false});
+
+      expect(freshness.isNeverSynced, isFalse);
+      expect(freshness.neverSyncedModels, isEmpty);
+    });
   });
 }
 

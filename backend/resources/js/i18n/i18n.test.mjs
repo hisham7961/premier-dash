@@ -8,6 +8,9 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 import en from './en.js';
 import ar from './ar.js';
@@ -45,6 +48,57 @@ test('no phrase is left blank', () => {
         ...arabic.filter((key) => String(read(ar, key)).trim() === ''),
     ];
     assert.deepEqual(blank, []);
+});
+
+/*
+ * Parity between the two dictionaries is only half the problem. A key a page asks for and
+ * NEITHER dictionary holds falls all the way through to the key itself, so the heading on the
+ * finance table read the literal string "finance.invoices" in both languages — a dotted
+ * identifier where a column name belongs. Parity could not catch it, because the key was
+ * equally absent from both sides.
+ *
+ * So the sources are read as well: every `t('a.b')` and `tn('a.b', …)` written with a literal
+ * key must resolve. Keys built at runtime (`t(`metric.reason.${reason}`)` and friends) are not
+ * literals and are not checked here; the dictionaries carry those families whole.
+ */
+const SOURCE_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+
+/**
+ * Literal keys this suite knows are unresolved because the page, not the dictionary, is what
+ * needs changing. Empty, and meant to stay that way: it exists so that a case which genuinely
+ * cannot be fixed today is written down with its reason rather than quietly deleting the test.
+ *
+ * @type {string[]}
+ */
+const KNOWN_UNRESOLVED = [];
+
+function sourceFiles(dir, out = []) {
+    for (const name of readdirSync(dir)) {
+        const full = join(dir, name);
+        if (statSync(full).isDirectory()) sourceFiles(full, out);
+        else if (/\.(vue|js)$/.test(full)) out.push(full);
+    }
+    return out;
+}
+
+test('every phrase a page asks for by name exists in the dictionaries', () => {
+    const read = (dictionary, key) => key.split('.').reduce((value, part) => value?.[part], dictionary);
+    const asked = new Map();
+
+    for (const file of sourceFiles(SOURCE_ROOT)) {
+        for (const [, key] of readFileSync(file, 'utf8').matchAll(/\bt\(\s*'([A-Za-z]\w*(?:\.\w+)+)'/g)) {
+            if (!asked.has(key)) asked.set(key, file.slice(SOURCE_ROOT.length));
+        }
+    }
+
+    assert.ok(asked.size > 500, `only ${asked.size} keys were scanned — the scan is not reaching the sources`);
+
+    const unresolved = [...asked]
+        .filter(([key]) => read(en, key) === undefined && read(ar, key) === undefined)
+        .filter(([key]) => !KNOWN_UNRESOLVED.includes(key))
+        .map(([key, where]) => `${key} (${where})`);
+
+    assert.deepEqual(unresolved, [], 'these would print as a raw dotted key on the page');
 });
 
 test('the audit log can name the actions the backend records', () => {

@@ -536,6 +536,12 @@ export default {
         },
         demo: 'Demo data',
         demoBody: 'These are generated figures for demonstration, not your business data.',
+        neverSynced: 'Not yet read from Odoo',
+        neverSyncedBody: {
+            one: 'One data set has never been synchronised. Figures that rest on it are blank rather than zero, because nothing has been measured.',
+            other: '{n} data sets have never been synchronised. Figures that rest on them are blank rather than zero, because nothing has been measured.',
+        },
+        neverSyncedBodyAll: 'Nothing has been read from Odoo yet, so the figures here are blank rather than zero.',
     },
     metric: {
         unavailable: 'Not available',
@@ -672,6 +678,10 @@ export default {
         overdue_61_90: '61–90 days',
         overdue_90_plus: 'Over 90 days',
         ageingTotal: 'Total',
+        // The count of settled invoices behind a customer's payment habit, in the slowest
+        // payers table. Written as "finance.invoices" on the page and missing from both
+        // dictionaries, so the heading printed the dotted key itself.
+        invoices: 'Invoices settled',
     },
     inventory: {
         excludedWithoutCost: {
@@ -744,6 +754,9 @@ export default {
         email: 'Email',
         phone: 'Phone',
         vat: 'Tax number',
+        // The payment's own reference, on the customer and supplier detail pages. Missing
+        // from both dictionaries, so the column heading printed the dotted key itself.
+        paymentReference: 'Payment reference',
         contacts: 'Contacts on file',
         lifetimeRevenue: 'Lifetime revenue',
         lifetimeOrders: 'Lifetime orders',
@@ -1138,6 +1151,9 @@ export default {
         editTarget: 'Edit target',
         amount: 'Amount',
         empty: 'No target has been set for this period.',
+        // A target whose achievement could not be computed. The card must say this instead of
+        // drawing an empty bar at 0.00%, which claims nothing was achieved.
+        achievementUnknown: 'Progress cannot be measured yet',
         daysElapsed: { one: '{elapsed} of {total} day', other: '{elapsed} of {total} days' },
     },
     notifications: {
