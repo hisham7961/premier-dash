@@ -1,0 +1,36 @@
+{
+    "data": [
+        {
+            "id": 34,
+            "company_id": 1,
+            "name": "Cold Store",
+            "code": "WH2"
+        },
+        {
+            "id": 35,
+            "company_id": 2,
+            "name": "Jebel Ali DC",
+            "code": "DXB"
+        },
+        {
+            "id": 33,
+            "company_id": 1,
+            "name": "Main Warehouse",
+            "code": "WH1"
+        },
+        {
+            "id": 36,
+            "company_id": 2,
+            "name": "Sharjah Hub",
+            "code": "SHJ"
+        }
+    ],
+    "meta": {
+        "company_scope": [
+            1,
+            2
+        ],
+        "scope_note": "Warehouses that currently hold a stock position. One that holds nothing is not offered, because filtering by it would always return an empty list.",
+        "scope_note_ar": "المستودعات التي تحتفظ حالياً برصيد مخزون. ولا يُعرض مستودع فارغ، لأن التصفية به ستعيد قائمة فارغة دائماً."
+    }
+}

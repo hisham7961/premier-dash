@@ -8,6 +8,7 @@
 
 import { reactive, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+import { adoptQuery } from '../lib/listState.js';
 
 export function useListQuery({ defaults = {}, onChange = null } = {}) {
     const route = useRoute();
@@ -15,17 +16,7 @@ export function useListQuery({ defaults = {}, onChange = null } = {}) {
 
     const base = { page: 1, per_page: 25, sort: null, direction: null, ...defaults };
 
-    const query = reactive({ ...base, ...coerce(route.query, base) });
-
-    function coerce(source, shape) {
-        const out = {};
-        Object.keys(shape).forEach((key) => {
-            if (!(key in source)) return;
-            const value = source[key];
-            out[key] = typeof shape[key] === 'number' ? Number(value) || shape[key] : value;
-        });
-        return out;
-    }
+    const query = reactive({ ...base, ...adoptQuery(route.query, base) });
 
     function push() {
         const next = {};

@@ -11,6 +11,7 @@ import PageBody from '../components/PageBody.vue';
 import PageHeader from '../components/PageHeader.vue';
 import UiCard from '../components/UiCard.vue';
 import UiInput from '../components/UiInput.vue';
+import UiSelect from '../components/UiSelect.vue';
 import UiSwitch from '../components/UiSwitch.vue';
 import SegmentedTabs from '../components/SegmentedTabs.vue';
 import DataTable from '../components/DataTable.vue';
@@ -43,6 +44,22 @@ const rows = computed(() => data.value?.data ?? []);
 const meta = computed(() => data.value?.meta ?? null);
 const valuationVisible = computed(() => Boolean(meta.value?.valuation_visible));
 
+/* The server writes the scope sentence in both languages; show the reader's own. */
+const scopeNote = computed(() => (locale.value === 'ar' ? meta.value?.scope_note_ar : meta.value?.scope_note));
+
+/*
+ * The warehouse picker is fed by the API rather than by the rows on screen: a filter built
+ * from the current page would only ever offer the warehouses already visible, which is the
+ * one thing a filter is for getting past. The endpoint returns only warehouses that hold a
+ * position, so the list cannot offer a choice that is certain to come back empty.
+ *
+ * It appears on balances only. A lot's expiry is a property of the batch, not of where the
+ * batch is sitting, and `/inventory/lots` has no warehouse to filter on — a picker there
+ * would show a selection the list had quietly ignored.
+ */
+const warehouses = useResource((signal) => records.warehouses({}, signal));
+const warehouseRows = computed(() => warehouses.data.value?.data ?? []);
+
 /*
  * Two companies can hold the same product in a warehouse of the same name, and the rows
  * then read as duplicates of one another. Where that happens the table says which company
@@ -50,6 +67,23 @@ const valuationVisible = computed(() => Boolean(meta.value?.valuation_visible));
  */
 const companyName = (id) => auth.companies.find((company) => company.id === id)?.name ?? '—';
 const manyCompanies = computed(() => new Set(rows.value.map((row) => row.company_id)).size > 1);
+
+/*
+ * Two companies can own a warehouse of the same name, so the label names the company where
+ * the list would otherwise read as the same warehouse twice.
+ */
+const warehouseOptions = computed(() => {
+    const names = warehouseRows.value.map((row) => row.name);
+    const ambiguous = new Set(names.filter((name, index) => names.indexOf(name) !== index));
+
+    return [
+        { value: '', label: t('stock.allWarehouses') },
+        ...warehouseRows.value.map((row) => ({
+            value: String(row.id),
+            label: ambiguous.has(row.name) ? `${row.name} — ${companyName(row.company_id)}` : row.name,
+        })),
+    ];
+});
 
 // One currency across the page goes in the heading; a mixed page says it on every row.
 const pageCurrency = computed(() => sharedCurrency(rows.value, 'value_currency'));
@@ -91,6 +125,9 @@ const lotColumns = computed(() => [
 
 function switchTab(next) {
     tab.value = next;
+    // Dropped rather than remembered: carrying it to a tab that cannot honour it would show
+    // a warehouse in the filter and every warehouse in the table.
+    if (next !== 'balances' && query.warehouse_id) setFilter('warehouse_id', null);
     setSort(next === 'balances' ? { sort: 'quantity', direction: 'desc' } : { sort: 'expiry', direction: 'asc' });
 }
 
@@ -101,23 +138,33 @@ function expiryTone(days) {
     return 'neutral';
 }
 
-onMounted(load);
+onMounted(() => {
+    load();
+    warehouses.load();
+});
 </script>
 
 <template>
     <PageBody>
-        <PageHeader :title="t('stock.title')" :subtitle="meta?.scope_note">
+        <PageHeader :title="t('stock.title')" :subtitle="scopeNote">
             <template #actions>
                 <SegmentedTabs :model-value="tab" :options="tabs" @update:model-value="switchTab" />
             </template>
         </PageHeader>
 
         <UiCard padded>
-            <div class="filters">
+            <div class="filters" :class="{ 'filters--wide': tab === 'balances' && warehouseOptions.length > 1 }">
                 <UiInput
                     :model-value="query.search ?? ''"
                     :placeholder="t('app.search')"
                     @update:model-value="setFilter('search', $event)"
+                />
+                <UiSelect
+                    v-if="tab === 'balances' && warehouseOptions.length > 1"
+                    :model-value="query.warehouse_id ?? ''"
+                    :options="warehouseOptions"
+                    :aria-label="t('stock.warehouse')"
+                    @update:model-value="setFilter('warehouse_id', $event || null)"
                 />
                 <UiSwitch
                     v-if="tab === 'balances'"
@@ -189,6 +236,7 @@ onMounted(load);
 }
 @media (min-width: 900px) {
     .filters { grid-template-columns: 2fr auto; }
+    .filters--wide { grid-template-columns: 2fr 1fr auto; }
 }
 .cell { display: flex; flex-direction: column; }
 .cell__sub { color: var(--text-subtle); font-size: 11.5px; }

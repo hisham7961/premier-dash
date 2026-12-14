@@ -95,6 +95,15 @@ const routes = {
   '**/api/v1/products/*': () => fixture('product.json'),
   '**/api/v1/inventory/balances*': () => fixture('inventory-balances.json'),
   '**/api/v1/inventory/lots*': () => fixture('inventory-lots.json'),
+  // After the broader `inventory*` pattern above, deliberately: Playwright gives the last
+  // matching route the request, so a narrower path has to be registered later to win.
+  '**/api/v1/inventory/warehouses*': () => fixture('inventory-warehouses.json'),
+  '**/api/v1/payments?*': () => fixture('payments.json'),
+  '**/api/v1/payments': () => fixture('payments.json'),
+  '**/api/v1/payments/*': () => fixture('payment.json'),
+  '**/api/v1/deliveries?*': () => fixture('deliveries.json'),
+  '**/api/v1/deliveries': () => fixture('deliveries.json'),
+  '**/api/v1/deliveries/*': () => fixture('delivery.json'),
   '**/api/v1/targets*': () => fixture('targets.json'),
   '**/api/v1/exports': () => fixture('exports.json'),
   '**/api/v1/exports?*': () => fixture('exports.json'),

@@ -1,0 +1,262 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers\Api\V1;
+
+use App\Domain\Access\CompanyContext;
+use App\Domain\Access\Permissions;
+use App\Domain\Analytics\Support\BusinessTime;
+use App\Http\Controllers\Controller;
+use App\Http\Support\ListQuery;
+use App\Http\Support\RequestedRange;
+use App\Models\InventoryMovement;
+use App\Models\PurchaseOrder;
+use App\Models\SalesOrder;
+use App\Models\Shipment;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+
+/**
+ * Deliveries, receipts and internal transfers — Odoo's stock pickings.
+ *
+ * A picking has two dates and they answer different questions. `scheduled_date` is when it
+ * was meant to happen and is the only date a pending delivery has; `date_done` is when it
+ * actually did and is null until then. Filtering a date range against one and displaying the
+ * other is how a list of "this month's deliveries" ends up containing last month's. The
+ * basis is therefore chosen explicitly, defaults to the scheduled date, and is named in
+ * `meta` — and asking for the completed basis excludes everything that has not completed,
+ * because a row with no completion date cannot be inside a range of completion dates.
+ *
+ * The three kinds of picking are three different disclosures. An outgoing delivery says what
+ * a customer received, a receipt says what a supplier sent, and an internal transfer is
+ * warehouse movement. They are permitted separately, by `sales.view`, `purchases.view` and
+ * `inventory.view`.
+ */
+final class DeliveryController extends Controller
+{
+    private const SORTABLE = [
+        'scheduled' => 'scheduled_date',
+        'completed' => 'date_done',
+        'number' => 'name',
+        'partner' => 'partner_name',
+        'state' => 'state',
+        'synced_at' => 'synced_at',
+    ];
+
+    /** Odoo's own picking states. `done` is the only one that moved stock. */
+    private const STATES = ['draft', 'waiting', 'confirmed', 'assigned', 'done', 'cancel'];
+
+    private const KINDS = ['outgoing', 'incoming', 'internal'];
+
+    public function __construct(private readonly CompanyContext $companies) {}
+
+    public function index(Request $request): JsonResponse
+    {
+        RequestedRange::resolve($request);
+
+        $request->validate([
+            ...ListQuery::rules(self::SORTABLE),
+            'search' => ['sometimes', 'string', 'max:120'],
+            'kind' => ['sometimes', Rule::in(self::KINDS)],
+            'state' => ['sometimes', 'array'],
+            'state.*' => [Rule::in(self::STATES)],
+            'date_basis' => ['sometimes', Rule::in(['scheduled', 'completed'])],
+            'late' => ['sometimes', 'boolean'],
+            'partner_id' => ['sometimes', 'integer'],
+            'sale_order_id' => ['sometimes', 'integer'],
+            ...RequestedRange::rules(),
+            'company_id' => ['sometimes', 'integer'],
+        ]);
+
+        $allowed = $this->allowedKinds($request);
+
+        if ($allowed === []) {
+            return response()->json([
+                'error' => 'not_permitted',
+                'message' => 'Viewing deliveries requires permission to view sales, purchases or inventory.',
+            ], 403);
+        }
+
+        $asked = $request->string('kind')->value();
+
+        if ($asked !== '' && ! in_array($asked, $allowed, true)) {
+            return response()->json([
+                'error' => 'not_permitted',
+                'message' => 'That kind of movement is behind a permission this account does not hold.',
+            ], 403);
+        }
+
+        $kinds = $asked === '' ? $allowed : [$asked];
+        $basis = $request->string('date_basis')->value() ?: 'scheduled';
+        $column = $basis === 'completed' ? 'date_done' : 'scheduled_date';
+
+        $query = Shipment::query()
+            ->whereIn('picking_type_code', $kinds)
+            ->when($request->filled('state'), fn ($q) => $q->whereIn('state', $request->array('state')))
+            ->when($request->filled('company_id'), fn ($q) => $q->where('company_id', $request->integer('company_id')))
+            ->when($request->filled('partner_id'), fn ($q) => $q->where('partner_id', $request->integer('partner_id')))
+            ->when($request->boolean('late'), function ($q): void {
+                // Late means it was due before today and has not happened. A picking already
+                // completed is not late however badly it ran over, because the question this
+                // filter answers is "what is still outstanding".
+                $q->whereNotNull('scheduled_date')
+                    ->where('scheduled_date', '<', BusinessTime::today()->toDateString())
+                    ->whereNotIn('state', ['done', 'cancel']);
+            })
+            ->when($request->filled('from'), fn ($q) => $q->where($column, '>=', $request->date('from')->startOfDay()))
+            ->when($request->filled('to'), fn ($q) => $q->where($column, '<=', $request->date('to')->endOfDay()))
+            ->when($request->filled('search'), function ($q) use ($request): void {
+                $term = '%'.$request->string('search')->trim()->value().'%';
+                $q->where(fn ($inner) => $inner
+                    ->where('name', 'ilike', $term)
+                    ->orWhere('partner_name', 'ilike', $term)
+                    ->orWhere('origin', 'ilike', $term));
+            });
+
+        if ($request->filled('sale_order_id')) {
+            $order = SalesOrder::query()->find($request->integer('sale_order_id'));
+            // An unreadable order narrows to nothing rather than to everything. Dropping an
+            // unresolvable filter would answer a different question than the one asked.
+            $query->where('sale_order_odoo_id', $order?->odoo_id ?? -1);
+        }
+
+        $page = ListQuery::apply($query, $request, self::SORTABLE, $basis === 'completed' ? 'completed' : 'scheduled');
+
+        return response()->json([
+            'data' => collect($page->items())->map(fn (Shipment $shipment): array => $this->present($shipment))->all(),
+            'meta' => [
+                ...ListQuery::meta($page, $request, self::SORTABLE, $basis === 'completed' ? 'completed' : 'scheduled'),
+                'company_scope' => $this->companies->ids(),
+                'kinds' => $kinds,
+                'date_basis' => $basis,
+                'date_basis_note' => $basis === 'completed'
+                    ? 'Filtered and sorted by the date the movement actually completed. Anything not yet completed has no such date and is therefore absent.'
+                    : 'Filtered and sorted by the date the movement was scheduled for, which is the only date a pending movement has.',
+                'date_basis_note_ar' => $basis === 'completed'
+                    ? 'التصفية والترتيب بتاريخ تنفيذ الحركة فعلياً. وما لم يُنفَّذ بعد لا تاريخ تنفيذ له، فلا يظهر هنا.'
+                    : 'التصفية والترتيب بالتاريخ المجدول للحركة، وهو التاريخ الوحيد المتاح لحركة لم تُنفَّذ بعد.',
+            ],
+        ]);
+    }
+
+    public function show(Request $request, Shipment $shipment): JsonResponse
+    {
+        abort_unless($this->companies->allows((int) $shipment->company_id), 404);
+        abort_unless(in_array($shipment->picking_type_code, $this->allowedKinds($request), true), 404);
+
+        $detail = $this->present($shipment);
+        $detail['lines'] = $this->lines($shipment);
+        $detail['order'] = $this->order($request, $shipment);
+
+        return response()->json(['data' => $detail]);
+    }
+
+    /**
+     * The kinds of movement this caller may see.
+     *
+     * @return list<string>
+     */
+    private function allowedKinds(Request $request): array
+    {
+        $user = $request->user();
+
+        return array_values(array_filter([
+            $user->hasPermission(Permissions::SALES_VIEW) ? 'outgoing' : null,
+            $user->hasPermission(Permissions::PURCHASES_VIEW) ? 'incoming' : null,
+            $user->hasPermission(Permissions::INVENTORY_VIEW) ? 'internal' : null,
+        ]));
+    }
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    private function lines(Shipment $shipment): array
+    {
+        return InventoryMovement::query()
+            ->where('shipment_id', $shipment->id)
+            ->with('product:id,name,default_code')
+            ->orderBy('id')
+            ->get()
+            ->map(fn (InventoryMovement $move): array => [
+                'id' => $move->id,
+                'product_id' => $move->product_id,
+                'product' => $move->product?->name,
+                'sku' => $move->product?->default_code,
+                // `quantity` is what moved; `product_uom_qty` is what was asked for. They
+                // differ on a partial delivery, and showing only one hides the shortfall.
+                'quantity_done' => (string) $move->quantity,
+                'quantity_demanded' => (string) $move->product_uom_qty,
+                'state' => $move->state,
+                'is_return' => (bool) $move->is_return,
+            ])->all();
+    }
+
+    /**
+     * The order this movement belongs to, when the caller may see that kind of order.
+     *
+     * @return array<string, mixed>|null
+     */
+    private function order(Request $request, Shipment $shipment): ?array
+    {
+        $user = $request->user();
+
+        if ($shipment->sale_order_odoo_id !== null && $user->hasPermission(Permissions::SALES_VIEW)) {
+            $order = SalesOrder::query()->where('odoo_id', $shipment->sale_order_odoo_id)->first();
+
+            if ($order !== null) {
+                return ['kind' => 'sale', 'id' => $order->id, 'number' => $order->name, 'state' => $order->state];
+            }
+        }
+
+        if ($shipment->purchase_order_odoo_id !== null && $user->hasPermission(Permissions::PURCHASES_VIEW)) {
+            $order = PurchaseOrder::query()->where('odoo_id', $shipment->purchase_order_odoo_id)->first();
+
+            if ($order !== null) {
+                return ['kind' => 'purchase', 'id' => $order->id, 'number' => $order->name, 'state' => $order->state];
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function present(Shipment $shipment): array
+    {
+        $scheduled = $shipment->scheduled_date;
+        $done = $shipment->date_done;
+        $open = ! in_array($shipment->state, ['done', 'cancel'], true);
+
+        // Lateness is counted between calendar days in the business timezone, not between
+        // timestamps. A delivery due at 08:00 on the 13th is seven days late on the 20th
+        // whatever o'clock it is now; subtracting instants makes it six and a half, which
+        // truncates to six and reads as a different week.
+        $dueOn = $scheduled === null ? null : BusinessTime::dayStart($scheduled->setTimezone(BusinessTime::zone()));
+        $today = BusinessTime::dayStart(BusinessTime::today());
+        $late = $open && $dueOn !== null && $dueOn->isBefore($today);
+
+        return [
+            'id' => $shipment->id,
+            'number' => $shipment->name,
+            'company_id' => $shipment->company_id,
+            'kind' => $shipment->picking_type_code,
+            'state' => $shipment->state,
+            'partner' => [
+                'partner_id' => $shipment->partner_id,
+                'name' => $shipment->partner_name,
+            ],
+            'scheduled_at' => $scheduled?->toIso8601String(),
+            'completed_at' => $done?->toIso8601String(),
+            'is_late' => $late,
+            // Only ever measured between two dates that exist. A completed picking, or one
+            // with no scheduled date, has no lateness to report, and zero would read as "on
+            // time" rather than "not applicable".
+            'days_late' => $late ? (int) $dueOn->diffInDays($today) : null,
+            'source_document' => $shipment->origin,
+            'synced_at' => $shipment->synced_at?->toIso8601String(),
+        ];
+    }
+}

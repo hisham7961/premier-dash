@@ -22,6 +22,7 @@ use App\Http\Controllers\Api\V1\Auth\TwoFactorSetupController;
 use App\Http\Controllers\Api\V1\CompanyController;
 use App\Http\Controllers\Api\V1\CustomerController;
 use App\Http\Controllers\Api\V1\DashboardController;
+use App\Http\Controllers\Api\V1\DeliveryController;
 use App\Http\Controllers\Api\V1\ExportController;
 use App\Http\Controllers\Api\V1\InventoryController;
 use App\Http\Controllers\Api\V1\InvoiceController;
@@ -29,6 +30,7 @@ use App\Http\Controllers\Api\V1\KpiDefinitionController;
 use App\Http\Controllers\Api\V1\NotificationController;
 use App\Http\Controllers\Api\V1\NotificationRuleController;
 use App\Http\Controllers\Api\V1\OrderController;
+use App\Http\Controllers\Api\V1\PaymentController;
 use App\Http\Controllers\Api\V1\ProductController;
 use App\Http\Controllers\Api\V1\PurchaseOrderController;
 use App\Http\Controllers\Api\V1\SavedAnalysisController;
@@ -219,6 +221,26 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
         Route::get('invoices/{invoice}', [InvoiceController::class, 'show'])
             ->middleware('permission:finance.view')->whereNumber('invoice')->name('invoices.show');
 
+        /*
+        | Payments. `finance.view` opens the endpoint; which payments it returns depends on
+        | whether the caller may see receivables, payables or both, so an account with
+        | neither gets a 403 rather than an empty list that reads like "there are none".
+        */
+        Route::get('payments', [PaymentController::class, 'index'])
+            ->middleware('permission:finance.view')->name('payments.index');
+        Route::get('payments/{payment}', [PaymentController::class, 'show'])
+            ->middleware('permission:finance.view')->whereNumber('payment')->name('payments.show');
+
+        /*
+        | Deliveries, receipts and internal transfers. No single permission covers all three:
+        | the controller narrows to the kinds the caller holds sales, purchases or inventory
+        | permission for. `inventory.view` is the loosest of the three and opens the door.
+        */
+        Route::get('deliveries', [DeliveryController::class, 'index'])
+            ->middleware('permission:inventory.view')->name('deliveries.index');
+        Route::get('deliveries/{shipment}', [DeliveryController::class, 'show'])
+            ->middleware('permission:inventory.view')->whereNumber('shipment')->name('deliveries.show');
+
         Route::get('products', [ProductController::class, 'index'])
             ->middleware('permission:products.view')->name('products.index');
         Route::get('products/{product}', [ProductController::class, 'show'])
@@ -226,6 +248,8 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
 
         Route::get('inventory/balances', [InventoryController::class, 'index'])
             ->middleware('permission:inventory.view')->name('inventory.balances');
+        Route::get('inventory/warehouses', [InventoryController::class, 'warehouses'])
+            ->middleware('permission:inventory.view')->name('inventory.warehouses');
         Route::get('inventory/lots', [InventoryController::class, 'lots'])
             ->middleware('permission:inventory.view')->name('inventory.lots');
 

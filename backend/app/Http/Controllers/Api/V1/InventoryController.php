@@ -11,6 +11,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Support\ListQuery;
 use App\Models\InventoryBalance;
 use App\Models\InventoryLot;
+use App\Models\Warehouse;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -118,6 +119,38 @@ final class InventoryController extends Controller
                 'valuation_visible' => $canSeeValue,
                 'valuation_unavailable_reason' => $canSeeValue ? null : 'not_permitted',
                 'scope_note' => 'Internal storage locations only, leaf locations only. Stock in customer or supplier locations has already moved.',
+                'scope_note_ar' => 'مواقع التخزين الداخلية فقط، والمواقع الطرفية منها فقط. أما المخزون في مواقع العملاء أو الموردين فقد خرج فعلاً.',
+            ],
+        ]);
+    }
+
+    /**
+     * The warehouses stock is actually held in, for the filter picker.
+     *
+     * Only warehouses this caller's companies own, and only those with a balance row — a
+     * picker offering a warehouse that can never return anything is a picker that teaches
+     * people the filter is broken. Not paginated: a business has warehouses, not thousands
+     * of them, and a picker that pages is worse than one that scrolls.
+     */
+    public function warehouses(Request $request): JsonResponse
+    {
+        $rows = Warehouse::query()
+            ->when($request->filled('company_id'), fn ($q) => $q->where('company_id', $request->integer('company_id')))
+            ->whereIn('id', InventoryBalance::query()->select('warehouse_id')->whereNotNull('warehouse_id'))
+            ->orderBy('name')
+            ->get(['id', 'company_id', 'name', 'code']);
+
+        return response()->json([
+            'data' => $rows->map(fn (Warehouse $warehouse): array => [
+                'id' => $warehouse->id,
+                'company_id' => $warehouse->company_id,
+                'name' => $warehouse->name,
+                'code' => $warehouse->code,
+            ])->all(),
+            'meta' => [
+                'company_scope' => $this->companies->ids(),
+                'scope_note' => 'Warehouses that currently hold a stock position. One that holds nothing is not offered, because filtering by it would always return an empty list.',
+                'scope_note_ar' => 'المستودعات التي تحتفظ حالياً برصيد مخزون. ولا يُعرض مستودع فارغ، لأن التصفية به ستعيد قائمة فارغة دائماً.',
             ],
         ]);
     }

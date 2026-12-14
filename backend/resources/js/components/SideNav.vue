@@ -33,8 +33,10 @@ const groups = computed(() => [
             { to: '/purchase-orders', label: t('nav.purchases'), icon: 'purchases', permission: 'purchases.view' },
             { to: '/suppliers', label: t('nav.suppliers'), icon: 'suppliers', permission: 'purchases.view' },
             { to: '/invoices', label: t('nav.invoices'), icon: 'invoices', permission: 'finance.view' },
+            { to: '/payments', label: t('nav.payments'), icon: 'payments', permission: 'finance.view' },
             { to: '/products', label: t('nav.products'), icon: 'products', permission: 'products.view' },
             { to: '/stock', label: t('nav.stock'), icon: 'stock', permission: 'inventory.view' },
+            { to: '/deliveries', label: t('nav.deliveries'), icon: 'deliveries', permission: 'inventory.view' },
         ],
     },
     {

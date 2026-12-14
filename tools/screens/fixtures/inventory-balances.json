@@ -293,6 +293,7 @@
         ],
         "valuation_visible": true,
         "valuation_unavailable_reason": null,
-        "scope_note": "Internal storage locations only, leaf locations only. Stock in customer or supplier locations has already moved."
+        "scope_note": "Internal storage locations only, leaf locations only. Stock in customer or supplier locations has already moved.",
+        "scope_note_ar": "مواقع التخزين الداخلية فقط، والمواقع الطرفية منها فقط. أما المخزون في مواقع العملاء أو الموردين فقد خرج فعلاً."
     }
 }

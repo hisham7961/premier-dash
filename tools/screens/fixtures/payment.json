@@ -1,0 +1,39 @@
+{
+    "data": {
+        "id": 26741,
+        "number": "CUST.IN/2026/00095",
+        "company_id": 1,
+        "payment_type": "inbound",
+        "partner_type": "customer",
+        "partner": {
+            "partner_id": 3006,
+            "name": "Orion Medical Centre"
+        },
+        "date": "2026-12-12",
+        "state": "paid",
+        "is_settled": true,
+        "is_internal_transfer": false,
+        "is_reconciled": true,
+        "currency": "KWD",
+        "amount": "6457.878000",
+        "company_currency": "KWD",
+        "journal_type": "bank",
+        "memo": "INV/2026/00280",
+        "synced_at": "2026-12-13T18:26:17+00:00",
+        "settles": [
+            {
+                "invoice_id": 59813,
+                "number": "INV/2026/00280",
+                "move_type": "out_invoice",
+                "invoice_date": "2026-11-08",
+                "due_date": "2026-12-08",
+                "state": "ok",
+                "allocated_company": "6457.878000",
+                "company_currency": "KWD"
+            }
+        ],
+        "settles_state": "ok",
+        "settles_reason": null,
+        "settles_reason_ar": null
+    }
+}

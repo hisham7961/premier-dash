@@ -77,9 +77,21 @@ export const records = {
     supplier: (id, params, signal) => api.get(`/suppliers/${id}`, { params, signal }),
     invoices: (params, signal) => api.get('/invoices', { params, signal }),
     invoice: (id) => api.get(`/invoices/${id}`),
+    // Payments are the money that actually moved. The list leaves out transfers between the
+    // business's own accounts by default and says so in `meta`; the detail adds what the
+    // payment settled, walked out of Odoo's own reconciliation records.
+    payments: (params, signal) => api.get('/payments', { params, signal }),
+    payment: (id) => api.get(`/payments/${id}`),
+    // Deliveries, receipts and internal transfers. `date_basis` decides which of a picking's
+    // two dates a range filters against, and the server names the choice it made in `meta`.
+    deliveries: (params, signal) => api.get('/deliveries', { params, signal }),
+    delivery: (id) => api.get(`/deliveries/${id}`),
     products: (params, signal) => api.get('/products', { params, signal }),
     product: (id) => api.get(`/products/${id}`),
     balances: (params, signal) => api.get('/inventory/balances', { params, signal }),
+    // Only warehouses that actually hold a stock position, so the picker cannot offer a
+    // filter that is guaranteed to return nothing.
+    warehouses: (params, signal) => api.get('/inventory/warehouses', { params, signal }),
     lots: (params, signal) => api.get('/inventory/lots', { params, signal }),
 };
 
