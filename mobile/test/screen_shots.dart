@@ -539,6 +539,22 @@ void main() {
       );
     });
 
+    testWidgets('settings about ($suffix)', (tester) async {
+      // The About card sits below the fold, so the shot above never showed it and the
+      // policy address it now carries would have gone unphotographed.
+      await shoot(
+        tester,
+        'settings-about',
+        SettingsScreen(auth: auth, settings: settings),
+        locale: theme.locale,
+        brightness: theme.brightness,
+        after: (t) async {
+          await t.drag(find.byType(ListView), const Offset(0, -900));
+          await t.pumpAndSettle();
+        },
+      );
+    });
+
     testWidgets('order detail ($suffix)', (tester) async {
       final row = OrderRow.from(
         (_fixture('orders')['data'] as List<dynamic>).first as Map<String, dynamic>,

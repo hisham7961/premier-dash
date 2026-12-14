@@ -287,13 +287,21 @@ class ExportsRepository {
   Future<ExportRecord> run({
     required String report,
     required String format,
+    String? range,
     String? from,
     String? to,
     String? currency,
   }) async {
     final body = await _api.post(
       '/exports',
-      body: {'report': report, 'format': format, 'from': ?from, 'to': ?to, 'currency': ?currency},
+      body: {
+        'report': report,
+        'format': format,
+        'range': ?range,
+        'from': ?from,
+        'to': ?to,
+        'currency': ?currency,
+      },
     );
 
     return ExportRecord.from((body['data'] as Map).cast<String, dynamic>());

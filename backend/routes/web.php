@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\LegalController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -20,6 +21,11 @@ use Illuminate\Support\Facades\Route;
 | JSON rather than the HTML shell.
 |
 */
+
+// The privacy policy, which both app stores require at a URL their reviewer can open
+// without an account. Declared before the shell so it is served as a page in its own
+// right, with no bundle to download and no JavaScript to run.
+Route::get('/legal/privacy', [LegalController::class, 'privacy'])->name('legal.privacy');
 
 Route::get('/{any?}', fn () => view('app', [
     // The boot payload carries no business data and no identity — only what the shell

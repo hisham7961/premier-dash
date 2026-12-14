@@ -20,6 +20,9 @@ const router = useRouter();
 const route = useRoute();
 const { t, locale, setLocale } = useI18n();
 
+/** The page the reader was on when the session ended, which the router kept in `next`. */
+const returning = computed(() => typeof route.query.next === 'string' && route.query.next !== '');
+
 const email = ref('');
 const password = ref('');
 const code = ref('');
@@ -102,6 +105,11 @@ async function submitTwoFactor() {
 
         <form v-if="stage === 'password'" class="login__card" @submit.prevent="submitPassword">
             <h1 class="t-h2 login__title">{{ t('auth.signIn') }}</h1>
+
+            <!-- Why you are looking at this screen rather than the page you were on. -->
+            <p v-if="auth.endedReason === 'expired'" class="t-body-sm login__note" role="status">
+                {{ returning ? t('auth.sessionEndedReturning') : t('auth.sessionEnded') }}
+            </p>
 
             <UiField :label="t('auth.email')" for-id="email" :error="fieldErrors.email" required>
                 <UiInput id="email" v-model="email" type="email" autocomplete="username" :invalid="Boolean(fieldErrors.email)" />
@@ -255,6 +263,14 @@ async function submitTwoFactor() {
 .login__error {
     margin: 0;
     color: var(--danger);
+}
+.login__note {
+    margin: 0;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface-sunken);
+    color: var(--text-muted);
 }
 .login__link {
     border: 0;

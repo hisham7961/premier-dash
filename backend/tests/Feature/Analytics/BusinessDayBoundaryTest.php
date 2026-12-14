@@ -149,6 +149,62 @@ final class BusinessDayBoundaryTest extends TestCase
         self::assertSame(['SO-DAWN', 'SO-NOON', 'SO-LAST'], $numbers);
     }
 
+    #[Test]
+    public function a_preset_names_the_same_days_to_a_list_as_it_does_to_a_figure(): void
+    {
+        // The record lists took only explicit dates, so every client worked the preset out
+        // for itself — and the phone did, from the handset's clock (ARC-05). The preset now
+        // resolves here, with the same DateRange the figures use. June is the fixture's
+        // month, so "last month" on the 3rd of July has to be June's three orders.
+        $this->travelTo(CarbonImmutable::parse('2026-07-03 10:00:00', 'Asia/Kuwait'));
+
+        $viewer = $this->viewer();
+
+        $byPreset = $this->actingAs($viewer)
+            ->getJson('/api/v1/orders?range=last_month&per_page=50&sort=date&direction=asc');
+        $byDates = $this->actingAs($viewer)
+            ->getJson('/api/v1/orders?from=2026-06-01&to=2026-06-30&per_page=50&sort=date&direction=asc');
+
+        $byPreset->assertOk();
+        $byDates->assertOk();
+
+        self::assertSame(
+            ['SO-DAWN', 'SO-NOON', 'SO-LAST'],
+            array_column($byPreset->json('data'), 'number'),
+        );
+        self::assertSame(
+            array_column($byDates->json('data'), 'number'),
+            array_column($byPreset->json('data'), 'number'),
+        );
+    }
+
+    #[Test]
+    public function an_unknown_preset_is_refused_rather_than_quietly_meaning_something_else(): void
+    {
+        $this->actingAs($this->viewer())
+            ->getJson('/api/v1/orders?range=since_the_beginning_of_time')
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['range']);
+    }
+
+    #[Test]
+    public function explicit_dates_still_work_and_a_preset_wins_where_both_are_sent(): void
+    {
+        $this->travelTo(CarbonImmutable::parse('2026-07-03 10:00:00', 'Asia/Kuwait'));
+
+        // A preset and a contradictory pair of dates: the preset is the one that was chosen
+        // from the filter sheet, so it is the one that decides.
+        $response = $this->actingAs($this->viewer())->getJson(
+            '/api/v1/orders?range=last_month&from=2026-01-01&to=2026-01-31&per_page=50&sort=date&direction=asc',
+        );
+
+        $response->assertOk();
+        self::assertSame(
+            ['SO-DAWN', 'SO-NOON', 'SO-LAST'],
+            array_column($response->json('data'), 'number'),
+        );
+    }
+
     private function june(): MetricContext
     {
         return MetricContext::from(

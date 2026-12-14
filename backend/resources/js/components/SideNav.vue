@@ -70,6 +70,8 @@ const visibleGroups = computed(() =>
 
 <template>
     <nav class="nav" :class="{ 'nav--open': ui.navOpen }" :aria-label="t('nav.dashboard')">
+      <!-- The column runs the height of the page; this is the part that sticks (UI-12). -->
+      <div class="nav__inner">
         <div class="nav__brand">
             <span class="nav__mark" aria-hidden="true">P</span>
             <span class="nav__name">{{ t('app.name') }}</span>
@@ -92,6 +94,7 @@ const visibleGroups = computed(() =>
                 </router-link>
             </div>
         </div>
+      </div>
     </nav>
 </template>
 
@@ -101,6 +104,16 @@ const visibleGroups = computed(() =>
     flex-shrink: 0;
     background: var(--surface);
     border-inline-end: 1px solid var(--border);
+    /*
+     * The column is as tall as the page; `.nav__inner` is the viewport-height part that
+     * sticks. It used to be `height: 100vh` on the column itself, which is right in a
+     * browser and wrong on paper: a full-page capture of a long route showed the sidebar's
+     * surface and border stopping partway down with the page background below it (UI-12).
+     * A printed or exported view of a page is a real view of it.
+     */
+    align-self: stretch;
+}
+.nav__inner {
     display: flex;
     flex-direction: column;
     height: 100vh;
@@ -183,6 +196,11 @@ const visibleGroups = computed(() =>
     }
     html[dir='rtl'] .nav {
         transform: translateX(100%);
+    }
+    /* Fixed to the viewport already: nothing inside it needs to stick as well. */
+    .nav__inner {
+        position: static;
+        height: 100%;
     }
     .nav--open {
         transform: translateX(0) !important;

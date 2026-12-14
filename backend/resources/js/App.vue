@@ -1,6 +1,6 @@
 <script setup>
-import { computed, onMounted } from 'vue';
-import { useRoute } from 'vue-router';
+import { computed, onMounted, onBeforeUnmount, watch } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
 import SideNav from './components/SideNav.vue';
 import TopBar from './components/TopBar.vue';
 import ToastHost from './components/ToastHost.vue';
@@ -9,19 +9,45 @@ import AlertBanner from './components/AlertBanner.vue';
 import { useAuthStore } from './stores/auth.js';
 import { useUiStore } from './stores/ui.js';
 import { useI18n, applyDocumentLocale } from './i18n/index.js';
+import { isEnding, minutesLeft } from './lib/session.js';
 
 const auth = useAuthStore();
 const ui = useUiStore();
 const route = useRoute();
-const { t } = useI18n();
+const router = useRouter();
+const { t, tn } = useI18n();
 
 const bare = computed(() => route.meta.layout === 'bare' || !auth.isAuthenticated);
+
+const sessionEnding = computed(() => auth.isAuthenticated && isEnding(auth.sessionRemainingMs));
+const minutes = computed(() => minutesLeft(auth.sessionRemainingMs));
+
+/*
+ * The route guard only runs on navigation, so a session that ends while the reader is sitting
+ * on a page left them there, signed out, looking at figures they could no longer refresh
+ * (SEC-09). This takes them to the sign-in screen and remembers where they were.
+ */
+watch(
+    () => auth.status,
+    (status) => {
+        if (status !== 'guest' || route.meta.guest) return;
+        router.replace({
+            name: 'login',
+            query: route.fullPath === '/' ? {} : { next: route.fullPath },
+        });
+    },
+);
+
+let stopSessionWatch = null;
 
 onMounted(() => {
     ui.applyTheme();
     ui.watchConnectivity();
     applyDocumentLocale();
+    stopSessionWatch = auth.watchSession();
 });
+
+onBeforeUnmount(() => stopSessionWatch?.());
 </script>
 
 <template>
@@ -38,6 +64,14 @@ onMounted(() => {
                 icon="!"
                 :title="t('states.offlineTitle')"
                 :body="t('states.offlineBody')"
+            />
+
+            <AlertBanner
+                v-else-if="sessionEnding"
+                tone="warning"
+                icon="!"
+                :title="tn('session.endingTitle', minutes)"
+                :body="t('session.endingBody')"
             />
 
             <main class="shell__content">

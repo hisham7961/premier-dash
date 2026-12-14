@@ -460,29 +460,29 @@ class FiltersController extends ChangeNotifier {
 
   /// The same window as [query], written the way the record endpoints read it.
   ///
-  /// The analytics endpoints take a preset by name and resolve it themselves; the record
-  /// lists — orders, purchase orders — take explicit dates. Both have to mean the same days,
-  /// or a list opened from a figure holds different records from the figure.
+  /// The preset goes by name, and the server resolves it with the same `DateRange` the
+  /// figures use. It used to be resolved here instead, because the record lists took only
+  /// explicit dates — which put a second definition of "this month" on a handset whose clock
+  /// and timezone the business does not control (ARC-05). A list opened from a figure has to
+  /// be that figure's records, and the only way to be sure of that is to ask the same
+  /// question in the same words.
   ///
-  /// This is the arithmetic in the API's own DateRange::preset(), day for day. The list
-  /// screens used to translate the preset themselves, as a count of days back from today,
-  /// which was adrift by one on every "last N days" window and simply wrong on the calendar
-  /// ones: "this month" on the 3rd listed the previous 30 days, and "this quarter" and
-  /// "last month" listed 30 days too. A list under a figure has to be that figure's records.
-  Map<String, dynamic> get recordQuery {
-    final (start, end) = window();
-    return {
-      'from': _iso(start),
-      'to': _iso(end),
-      if (companyIds.isNotEmpty) 'companies': companyIds.toList()..sort(),
-    };
-  }
+  /// `custom` is the exception, and the honest one: the dates are the reader's own.
+  Map<String, dynamic> get recordQuery => {
+    'range': preset,
+    if (preset == 'custom' && customStart != null) 'from': _iso(customStart!),
+    if (preset == 'custom' && customEnd != null) 'to': _iso(customEnd!),
+    if (companyIds.isNotEmpty) 'companies': companyIds.toList()..sort(),
+  };
 
   /// The first and last day the current preset covers, inclusive. [today] is for tests.
   ///
-  /// Today is the business day, not the handset's: the API resolves its presets in Asia/
-  /// Kuwait, so a reader in London at 22:00 is already on tomorrow's figures and their list
-  /// has to be tomorrow's records too.
+  /// For display only — a period line, a date picker's starting point. Nothing sent to the
+  /// server is computed here any more: every query names its preset and the server resolves
+  /// it, so there is one definition of a calendar month and it is not on this device.
+  ///
+  /// Today is still the business day rather than the handset's, because a reader in London
+  /// at 22:00 is already on tomorrow's figures and the line above their list has to say so.
   (DateTime, DateTime) window([DateTime? today]) {
     final now = today ?? Formats.toBusiness(DateTime.now());
     final t = DateTime(now.year, now.month, now.day);

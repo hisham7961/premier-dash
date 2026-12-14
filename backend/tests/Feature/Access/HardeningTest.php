@@ -275,4 +275,47 @@ final class HardeningTest extends TestCase
             }
         }
     }
+
+    #[Test]
+    public function the_privacy_policy_is_the_only_page_served_without_a_token(): void
+    {
+        // Both app stores require a policy at a URL their reviewer can open, and a
+        // reviewer has no account here. It is a page of its own rather than a route in
+        // the single-page application, so it works with no bundle and no API call.
+        foreach (['ar' => 'سياسة الخصوصية', 'en' => 'Privacy policy'] as $language => $heading) {
+            $response = $this->get('/legal/privacy?lang='.$language);
+
+            $response->assertOk();
+            $response->assertSee($heading, false);
+            $response->assertSee('dir="'.($language === 'ar' ? 'rtl' : 'ltr').'"', false);
+        }
+    }
+
+    #[Test]
+    public function the_privacy_page_reads_only_the_two_documents_it_knows_about(): void
+    {
+        // The language picks a filename, so it has to come off a list rather than out of
+        // the query string. Without that, `?lang=../../.env` is a file read.
+        foreach (['../../backend/.env', '../../../etc/passwd', 'ar/../../README', 'fr'] as $attempt) {
+            $response = $this->get('/legal/privacy?lang='.urlencode($attempt));
+
+            $response->assertOk();
+            $response->assertDontSee('APP_KEY', false);
+            $response->assertDontSee('root:', false);
+        }
+    }
+
+    #[Test]
+    public function the_privacy_page_carries_no_data_and_no_identity(): void
+    {
+        $this->seedPermissions();
+        $this->actingAs($this->userWithEverything());
+
+        $body = $this->get('/legal/privacy')->assertOk()->getContent();
+
+        // The shell hands the client a boot payload; this page is a document and should
+        // hand it nothing at all, signed in or not.
+        $this->assertStringNotContainsString('apiBase', (string) $body);
+        $this->assertStringNotContainsString('<script', (string) $body);
+    }
 }

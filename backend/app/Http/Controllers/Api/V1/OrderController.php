@@ -9,6 +9,7 @@ use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Http\Controllers\Controller;
 use App\Http\Support\ListQuery;
+use App\Http\Support\RequestedRange;
 use App\Models\SalesOrder;
 use App\Models\SalesOrderItem;
 use Illuminate\Http\JsonResponse;
@@ -43,14 +44,17 @@ final class OrderController extends Controller
 
     public function index(Request $request): JsonResponse
     {
+        // A preset resolves on the server, in the business timezone, exactly as the figures'
+        // own range does. Without this the phone worked the calendar out for itself (ARC-05).
+        RequestedRange::resolve($request);
+
         $request->validate([
             ...ListQuery::rules(self::SORTABLE),
             'search' => ['sometimes', 'string', 'max:120'],
             'state' => ['sometimes', 'array'],
             'state.*' => [Rule::in(['draft', 'sent', 'sale', 'done', 'cancel'])],
             'invoice_status' => ['sometimes', Rule::in(['upselling', 'invoiced', 'to invoice', 'no'])],
-            'from' => ['sometimes', 'date'],
-            'to' => ['sometimes', 'date', 'after_or_equal:from'],
+            ...RequestedRange::rules(),
             'min_amount' => ['sometimes', 'numeric', 'min:0'],
             'company_id' => ['sometimes', 'integer'],
             'salesperson_odoo_id' => ['sometimes', 'integer'],

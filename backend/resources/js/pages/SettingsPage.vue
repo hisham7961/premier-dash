@@ -245,6 +245,15 @@ onMounted(sessions.load);
             </ul>
         </UiCard>
 
+        <UiCard :title="t('settings.about')">
+            <p class="t-body-sm about__body">{{ t('settings.aboutBody') }}</p>
+            <!-- Served by this installation as a page of its own, so it opens whether or
+                 not the bundle is working, and so an app-store reviewer can read it. -->
+            <a class="about__link" href="/legal/privacy" target="_blank" rel="noopener">
+                {{ t('settings.privacy') }}
+            </a>
+        </UiCard>
+
         <UiModal :open="disableOpen" :title="t('settings.disableTwoFactor')" size="sm" @close="disableOpen = false">
             <UiField :label="t('auth.currentPassword')" :error="twoFactorErrors.current_password" required>
                 <UiInput v-model="disablePassword" type="password" autocomplete="current-password" />
@@ -258,6 +267,14 @@ onMounted(sessions.load);
 </template>
 
 <style scoped>
+.about__body {
+    color: var(--text-muted);
+    margin: 0 0 10px;
+}
+.about__link {
+    color: var(--brand-600);
+    text-underline-offset: 3px;
+}
 .facts {
     display: grid;
     gap: 14px;

@@ -610,6 +610,9 @@ const Map<String, String> _en = {
   'state.forbidden': 'Not permitted',
   'state.forbiddenBody': 'Your account does not have access to this.',
   'settings.contract': 'API contract',
+  'settings.privacy': 'Privacy policy',
+  'settings.timezone': 'Timezone',
+  'settings.privacyCopied': 'Address copied.',
   'update.appTitle': 'Update required',
   'update.appBody':
       'This version of the app is older than the server and would show figures incorrectly. '
@@ -1156,6 +1159,9 @@ const Map<String, String> _ar = {
   'state.forbidden': 'غير مسموح',
   'state.forbiddenBody': 'حسابك لا يملك صلاحية الوصول إلى هذا.',
   'settings.contract': 'عقد الواجهة',
+  'settings.privacy': 'سياسة الخصوصية',
+  'settings.timezone': 'المنطقة الزمنية',
+  'settings.privacyCopied': 'نُسخ العنوان.',
   'update.appTitle': 'مطلوب تحديث',
   'update.appBody':
       'هذه النسخة من التطبيق أقدم من الخادم وستعرض الأرقام بشكل غير صحيح. '

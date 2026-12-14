@@ -2,6 +2,7 @@
 /// signed in. Nothing about the business lives here.
 library;
 
+import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import 'package:material_ui/material_ui.dart';
 import 'package:local_auth/local_auth.dart';
 
@@ -232,9 +233,78 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       'server': widget.auth.api.serverContract ?? '—',
                     }),
                   ),
-                  _Line(label: 'Timezone', value: Formats.businessZone),
+                  _Line(label: strings('settings.timezone'), value: Formats.businessZone),
+                  const SizedBox(height: 12),
+                  // Every installation serves its own policy, so the address depends on
+                  // which server this device is pointed at. Tapping copies it, because
+                  // reading a URL off a phone screen and typing it elsewhere is worse.
+                  _CopyLine(
+                    label: strings('settings.privacy'),
+                    value: _privacyUrl(widget.auth.serverBase),
+                  ),
                 ],
               ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The address this installation publishes its privacy policy at, or null when no
+/// server has been chosen yet. `serverBase` carries the API path; the policy is a page
+/// on the same host rather than an endpoint, so that suffix comes off.
+String? _privacyUrl(String? serverBase) {
+  if (serverBase == null || serverBase.isEmpty) return null;
+
+  return '${serverBase.replaceFirst(RegExp(r'/api/v1/?$'), '')}/legal/privacy';
+}
+
+class _CopyLine extends StatelessWidget {
+  const _CopyLine({required this.label, required this.value});
+
+  final String label;
+  final String? value;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final address = value;
+
+    if (address == null) return _Line(label: label, value: '\u2014');
+
+    return InkWell(
+      onTap: () async {
+        await Clipboard.setData(ClipboardData(text: address));
+        if (!context.mounted) return;
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(strings('settings.privacyCopied'))));
+      },
+      borderRadius: BorderRadius.circular(8),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 6),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(label, style: Theme.of(context).textTheme.bodySmall),
+            const SizedBox(height: 2),
+            Row(
+              children: [
+                Icon(Icons.copy_rounded, size: 15, color: Theme.of(context).colorScheme.primary),
+                const SizedBox(width: 6),
+                // An address reads left to right whichever way the page runs, and
+                // without this the scheme and the path swap ends in Arabic.
+                Expanded(
+                  child: Text(
+                    address,
+                    textDirection: TextDirection.ltr,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.bodySmall
+                        ?.copyWith(color: Theme.of(context).colorScheme.primary),
+                  ),
+                ),
+              ],
             ),
           ],
         ),

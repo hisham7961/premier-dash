@@ -17,8 +17,9 @@
  * With no arguments it shoots the dashboard. Each argument is JSON: [name, path, options?],
  * where options may carry `viewport`, `locale` (which also sets the signed-in user's
  * language, because that is what the app reads), `theme` ('light' or 'dark'), `routes`
- * (extra fixtures, keyed by URL pattern) and `click` (selectors to press before the shot)
- * for one screen only. A `routes` entry may be `[status, body]` to answer with a refusal.
+ * (extra fixtures, keyed by URL pattern), `click` (selectors to press before the shot) and
+ * `session` (minutes until the token expires, for the end-of-session warning) for one screen
+ * only. A `routes` entry may be `[status, body]` to answer with a refusal.
  */
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -183,10 +184,18 @@ for (const [name, path, opts = {}] of targets) {
   // The theme is set before the app boots, because switching it afterwards would photograph
   // the transition rather than the screen.
   const theme = opts.theme ?? 'light';
-  await page.addInitScript(({ chosen, signedOut }) => {
+  await page.addInitScript(({ chosen, signedOut, endsInMinutes }) => {
     if (!signedOut) sessionStorage.setItem('premier.token', 'fixture-token');
+    // `session` photographs the end-of-session warning, which exists only when the token's
+    // own expiry is close: minutes from now, the way the sign-in response writes it.
+    if (endsInMinutes !== undefined) {
+      sessionStorage.setItem(
+        'premier.token_expires_at',
+        new Date(Date.now() + endsInMinutes * 60000).toISOString(),
+      );
+    }
     localStorage.setItem('premier.theme', chosen);
-  }, { chosen: theme, signedOut: Boolean(opts.signedOut) });
+  }, { chosen: theme, signedOut: Boolean(opts.signedOut), endsInMinutes: opts.session });
 
   await page.goto(BASE + path, { waitUntil: 'networkidle' });
   // Charts animate in. Without this the picture catches them halfway.

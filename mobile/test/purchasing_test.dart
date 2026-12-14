@@ -192,8 +192,19 @@ void main() {
     test('a custom range is sent as the two days chosen', () {
       final filters = FiltersController()..setCustom(DateTime(2026, 2, 14), DateTime(2026, 2, 28));
 
+      expect(filters.recordQuery['range'], 'custom');
       expect(filters.recordQuery['from'], '2026-02-14');
       expect(filters.recordQuery['to'], '2026-02-28');
+    });
+
+    test('a preset is sent by name, not as dates this device worked out', () {
+      // The server resolves `range` with the same DateRange the figures use. Sending dates
+      // instead put a second definition of a calendar month on the handset (ARC-05).
+      final filters = FiltersController()..setPreset('this_month');
+
+      expect(filters.recordQuery['range'], 'this_month');
+      expect(filters.recordQuery.containsKey('from'), isFalse);
+      expect(filters.recordQuery.containsKey('to'), isFalse);
     });
 
     test('the window names the company parameter the API reads', () {

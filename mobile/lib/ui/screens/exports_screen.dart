@@ -74,14 +74,20 @@ class _ExportsScreenState extends State<ExportsScreen> {
 
     final strings = Strings.of(context);
     final messenger = ScaffoldMessenger.of(context);
-    final (from, to) = widget.filters.window();
 
     try {
+      // The preset by name, resolved by the server, so the file covers the same days as the
+      // figure it was run from rather than this handset's idea of them (ARC-05).
       await widget.auth.exports.run(
         report: report.key,
         format: format,
-        from: _iso(from),
-        to: _iso(to),
+        range: widget.filters.preset,
+        from: widget.filters.preset == 'custom' && widget.filters.customStart != null
+            ? _iso(widget.filters.customStart!)
+            : null,
+        to: widget.filters.preset == 'custom' && widget.filters.customEnd != null
+            ? _iso(widget.filters.customEnd!)
+            : null,
         currency: widget.filters.currency,
       );
       messenger.showSnackBar(SnackBar(content: Text(strings('exports.started'))));

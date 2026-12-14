@@ -11,6 +11,7 @@ use App\Domain\Reporting\ReportDefinition;
 use App\Domain\Reporting\ReportRunner;
 use App\Domain\Reporting\ReportWriter;
 use App\Http\Controllers\Controller;
+use App\Http\Support\RequestedRange;
 use App\Models\Company;
 use App\Models\ReportExport;
 use Carbon\CarbonImmutable;
@@ -70,11 +71,15 @@ final class ExportController extends Controller
 
     public function store(Request $request, ReportRunner $runner): JsonResponse
     {
+        // An export has to cover the same days as the figure it was run from, so it takes a
+        // preset by name and resolves it here rather than trusting a client's arithmetic
+        // (ARC-05). Explicit dates still work, and win nothing: `range` is resolved onto them.
+        RequestedRange::resolve($request);
+
         $data = $request->validate([
             'report' => ['required', Rule::in(ReportDefinition::keys())],
             'format' => ['required', Rule::in(ReportDefinition::formats())],
-            'from' => ['sometimes', 'date'],
-            'to' => ['sometimes', 'date', 'after_or_equal:from'],
+            ...RequestedRange::rules(),
             'currency' => ['sometimes', 'string', 'size:3'],
         ]);
 

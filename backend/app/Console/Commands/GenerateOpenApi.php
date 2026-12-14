@@ -418,10 +418,79 @@ final class GenerateOpenApi extends Command
                     'description' => 'Every successful response is { data, meta }. meta carries pagination, '
                         .'the company scope actually applied, and how fresh the underlying data is.',
                     'properties' => [
-                        'data' => ['description' => 'The payload.'],
-                        'meta' => ['type' => 'object'],
+                        'data' => ['description' => 'A record, a list of records, or a map of metrics.'],
+                        'meta' => ['$ref' => '#/components/schemas/Meta'],
                     ],
                     'required' => ['data'],
+                ],
+                'Meta' => [
+                    'type' => 'object',
+                    'description' => 'What was actually asked and answered. Present on every list and every '
+                        .'analytics response; absent where there is nothing to say about scope or freshness. '
+                        .'`company_scope` is the companies the server applied, which is not always the set the '
+                        .'caller asked for: a company the caller may not see is dropped, silently to the query '
+                        .'and visibly here.',
+                    'properties' => [
+                        'total' => ['type' => 'integer', 'description' => 'Rows matching the filter, across every page.'],
+                        'per_page' => ['type' => 'integer'],
+                        'current_page' => ['type' => 'integer'],
+                        'last_page' => ['type' => 'integer'],
+                        'from' => ['type' => ['integer', 'null'], 'description' => 'Index of the first row on this page, 1-based.'],
+                        'to' => ['type' => ['integer', 'null']],
+                        'sort' => ['type' => 'string', 'description' => 'The column actually sorted on.'],
+                        'direction' => ['type' => 'string', 'enum' => ['asc', 'desc']],
+                        'sortable' => [
+                            'type' => 'array',
+                            'items' => ['type' => 'string'],
+                            'description' => 'Every column this endpoint will sort by. A `sort` outside this '
+                                .'list is refused, never interpolated.',
+                        ],
+                        'sort_fallback' => [
+                            'type' => ['string', 'null'],
+                            'description' => 'Set when the requested sort was not available to this caller — a '
+                                .'cost column without the permission for it — and names what was used instead.',
+                        ],
+                        'company_scope' => ['type' => 'array', 'items' => ['type' => 'integer']],
+                        'range' => ['$ref' => '#/components/schemas/Range'],
+                        'reporting_currency' => ['type' => 'string'],
+                        'freshness' => ['$ref' => '#/components/schemas/Freshness'],
+                    ],
+                ],
+                'Range' => [
+                    'type' => 'object',
+                    'description' => 'The days a figure covers, resolved by the server in the business '
+                        .'timezone. A client sends `range` by name and reads the resolved dates back from here; '
+                        .'it does not work them out for itself.',
+                    'properties' => [
+                        'preset' => ['type' => 'string', 'description' => 'e.g. last_30_days, this_month, custom.'],
+                        'start' => ['type' => 'string', 'format' => 'date'],
+                        'end' => ['type' => 'string', 'format' => 'date', 'description' => 'Inclusive.'],
+                        'days' => ['type' => 'integer'],
+                        'granularity' => ['type' => 'string', 'description' => 'The bucket a series is grouped into.'],
+                    ],
+                ],
+                'Freshness' => [
+                    'type' => 'object',
+                    'description' => 'When the mirror this answer was computed from last caught up with Odoo. '
+                        .'A figure is only as current as its sync, and saying so is the difference between a '
+                        .'stale number and a wrong one.',
+                    'properties' => [
+                        'synced_at' => ['type' => ['string', 'null'], 'format' => 'date-time'],
+                        'age_minutes' => ['type' => ['integer', 'null']],
+                        'is_stale' => ['type' => 'boolean'],
+                    ],
+                ],
+                'Money' => [
+                    'type' => 'object',
+                    'description' => 'An amount and the currency it is in. The amount is a DECIMAL STRING, '
+                        .'never a number: JSON numbers are doubles in JavaScript and Dart, and a fils is lost '
+                        .'in the rounding.',
+                    'properties' => [
+                        'amount' => ['type' => 'string', 'examples' => ['665756.004']],
+                        'currency' => ['type' => 'string', 'examples' => ['KWD']],
+                        'decimals' => ['type' => 'integer', 'description' => 'KWD, BHD and OMR are 3; JPY is 0; most are 2.'],
+                    ],
+                    'required' => ['amount', 'currency'],
                 ],
                 'Metric' => [
                     'type' => 'object',
@@ -440,6 +509,17 @@ final class GenerateOpenApi extends Command
                         'reason' => ['type' => ['string', 'null']],
                         'detail' => ['type' => ['string', 'null']],
                         'detail_ar' => ['type' => ['string', 'null']],
+                        'basis' => [
+                            'type' => ['string', 'null'],
+                            'description' => 'How an `estimated` figure was arrived at, in English — the '
+                                .'substitution that was made, so the reader can judge the number.',
+                        ],
+                        'basis_ar' => ['type' => ['string', 'null']],
+                        'meta' => [
+                            'type' => ['object', 'null'],
+                            'description' => 'Whatever this particular figure needs to be read honestly: the '
+                                .'record count behind it, the currencies that went into it, its unit.',
+                        ],
                     ],
                     'required' => ['state'],
                 ],

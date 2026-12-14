@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 8 and later mask the launcher icon to whatever shape the device uses, so
+     the artwork is supplied in layers rather than as a finished square. The mark is
+     drawn well inside the 72dp the system guarantees is visible. `monochrome` is the
+     same silhouette; Android 13 tints it to match the wallpaper. -->
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@drawable/ic_launcher_background" />
+    <foreground android:drawable="@mipmap/ic_launcher_foreground" />
+    <monochrome android:drawable="@mipmap/ic_launcher_foreground" />
+</adaptive-icon>

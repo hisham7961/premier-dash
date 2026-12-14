@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
@@ -18,6 +19,8 @@ use Tests\TestCase;
  */
 final class OpenApiDocumentTest extends TestCase
 {
+    use RefreshDatabase;
+
     #[Test]
     public function the_committed_document_matches_the_current_routes(): void
     {
@@ -28,6 +31,94 @@ final class OpenApiDocumentTest extends TestCase
             $exitCode,
             "docs/openapi.json is out of date. Run: php artisan premier:openapi\n".Artisan::output(),
         );
+    }
+
+    #[Test]
+    public function the_meta_every_list_shares_is_described_in_the_document(): void
+    {
+        // The document used to describe `meta` as "object" and nothing else, so a consumer
+        // learned that it exists and not one thing about it (ARC-04). Now it is declared —
+        // and a declaration nobody checks drifts, so this compares it against real responses.
+        // Keys an endpoint adds for itself are its own business; the ones EVERY list returns
+        // are the shared shape, and those have to be in the schema.
+        $this->seedPermissions();
+        $this->seedCompanies();
+        $user = $this->userWithEverything();
+
+        $metas = [];
+
+        foreach (['/api/v1/orders', '/api/v1/invoices', '/api/v1/products'] as $path) {
+            $response = $this->actingAs($user)->getJson($path);
+            $response->assertOk();
+
+            $meta = $response->json('meta');
+            self::assertIsArray($meta, "{$path} returned no meta");
+            $metas[$path] = array_keys($meta);
+        }
+
+        $shared = array_values(array_intersect(...array_values($metas)));
+        self::assertNotEmpty($shared, 'the list endpoints share no meta at all');
+
+        $declared = array_keys($this->document()['components']['schemas']['Meta']['properties']);
+        $undocumented = array_values(array_diff($shared, $declared));
+
+        self::assertSame([], $undocumented, sprintf(
+            'every list returns %s and the Meta schema does not mention %s',
+            implode(', ', $shared),
+            implode(', ', $undocumented),
+        ));
+    }
+
+    #[Test]
+    public function a_real_metric_carries_only_the_fields_the_document_declares(): void
+    {
+        $this->seedPermissions();
+        $this->seedCompanies();
+
+        $response = $this->actingAs($this->userWithEverything())->getJson('/api/v1/dashboard');
+        $response->assertOk();
+
+        $declared = array_keys($this->document()['components']['schemas']['Metric']['properties']);
+
+        $seen = [];
+        $walk = function (mixed $node) use (&$walk, &$seen): void {
+            if (! is_array($node)) {
+                return;
+            }
+
+            // A metric is the thing with a `state` of its own.
+            if (isset($node['state']) && is_string($node['state']) && array_key_exists('value', $node)) {
+                $seen = array_unique([...$seen, ...array_keys($node)]);
+
+                return;
+            }
+
+            foreach ($node as $child) {
+                $walk($child);
+            }
+        };
+        $walk($response->json('data'));
+
+        self::assertNotEmpty($seen, 'the dashboard returned no metric to check the schema against');
+        self::assertSame([], array_values(array_diff($seen, $declared)), sprintf(
+            'a metric carries %s; the Metric schema declares %s',
+            implode(', ', $seen),
+            implode(', ', $declared),
+        ));
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function document(): array
+    {
+        $raw = file_get_contents(base_path('../docs/openapi.json'));
+        self::assertIsString($raw, 'docs/openapi.json is unreadable');
+
+        $document = json_decode($raw, true, flags: JSON_THROW_ON_ERROR);
+        self::assertIsArray($document);
+
+        return $document;
     }
 
     #[Test]

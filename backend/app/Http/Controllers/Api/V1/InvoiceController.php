@@ -9,6 +9,7 @@ use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Http\Controllers\Controller;
 use App\Http\Support\ListQuery;
+use App\Http\Support\RequestedRange;
 use App\Models\Invoice;
 use App\Models\InvoiceItem;
 use Carbon\CarbonImmutable;
@@ -49,6 +50,10 @@ final class InvoiceController extends Controller
 
     public function index(Request $request): JsonResponse
     {
+        // A preset resolves on the server, in the business timezone, exactly as the figures'
+        // own range does. Without this the phone worked the calendar out for itself (ARC-05).
+        RequestedRange::resolve($request);
+
         $request->validate([
             ...ListQuery::rules(self::SORTABLE),
             'search' => ['sometimes', 'string', 'max:120'],
@@ -59,8 +64,7 @@ final class InvoiceController extends Controller
             'payment_state.*' => [Rule::in(['not_paid', 'in_payment', 'paid', 'partial', 'reversed', 'invoicing_legacy'])],
             'state' => ['sometimes', Rule::in(['draft', 'posted', 'cancel'])],
             'overdue' => ['sometimes', 'boolean'],
-            'from' => ['sometimes', 'date'],
-            'to' => ['sometimes', 'date', 'after_or_equal:from'],
+            ...RequestedRange::rules(),
             'company_id' => ['sometimes', 'integer'],
         ]);
 

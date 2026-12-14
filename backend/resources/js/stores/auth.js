@@ -8,8 +8,9 @@
 
 import { defineStore } from 'pinia';
 import { auth as authApi } from '../api/endpoints.js';
-import { setToken, getToken, setUnauthenticatedHandler } from '../api/client.js';
+import { setToken, getToken, setUnauthenticatedHandler, tokenExpiresAt } from '../api/client.js';
 import { setLocale } from '../i18n/index.js';
+import { remainingMs } from '../lib/session.js';
 
 export const useAuthStore = defineStore('auth', {
     state: () => ({
@@ -19,6 +20,17 @@ export const useAuthStore = defineStore('auth', {
         status: 'unknown', // unknown | loading | authenticated | guest
         twoFactorChallenge: null, // { token, expiresIn }
         lastError: null,
+
+        /*
+         * The session's own end, which the server told us at sign-in and nothing read (SEC-09).
+         * A token lasts a week and cannot be renewed, so there is nothing to offer but honest
+         * notice: the owner gets a quarter of an hour's warning to finish what they are doing,
+         * and if it runs out anyway they are told why rather than silently returned to the
+         * sign-in screen. `endedReason` is what the sign-in screen reads to explain itself.
+         */
+        endsAt: null,
+        now: Date.now(),
+        endedReason: null,
     }),
 
     getters: {
@@ -39,12 +51,16 @@ export const useAuthStore = defineStore('auth', {
             if (state.user.is_owner) return true;
             return list.some((p) => (state.user.permissions ?? []).includes(p));
         },
+
+        /** Milliseconds left in this session, or null when the server named no end. */
+        sessionRemainingMs: (state) => remainingMs(state.endsAt, state.now),
     },
 
     actions: {
         /** Called once at boot: resume an existing token, or fall back to the login screen. */
         async bootstrap() {
-            setUnauthenticatedHandler(() => this.forceSignOut());
+            setUnauthenticatedHandler(() => this.forceSignOut('expired'));
+            this.endsAt = tokenExpiresAt();
 
             if (!getToken()) {
                 this.status = 'guest';
@@ -100,7 +116,25 @@ export const useAuthStore = defineStore('auth', {
             setToken(payload.token, payload.expires_at ?? null);
             this.user = payload.user;
             this.status = 'authenticated';
+            this.endsAt = payload.expires_at ?? null;
+            this.endedReason = null;
+            this.now = Date.now();
             if (this.user?.preferences?.locale) setLocale(this.user.preferences.locale);
+        },
+
+        /**
+         * Keep `now` moving so the countdown is live.
+         *
+         * Half a minute, because the banner is read to the minute and a tighter tick would
+         * wake the tab for nothing. Returns the stop function; the shell owns the timer.
+         */
+        watchSession(everyMs = 30_000) {
+            this.now = Date.now();
+            const handle = setInterval(() => {
+                this.now = Date.now();
+            }, everyMs);
+
+            return () => clearInterval(handle);
         },
 
         async signOut() {
@@ -112,11 +146,13 @@ export const useAuthStore = defineStore('auth', {
             this.forceSignOut();
         },
 
-        forceSignOut() {
+        forceSignOut(reason = null) {
             setToken(null);
             this.user = null;
             this.status = 'guest';
             this.twoFactorChallenge = null;
+            this.endsAt = null;
+            this.endedReason = reason;
         },
     },
 });

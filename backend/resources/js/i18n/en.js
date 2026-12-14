@@ -16,6 +16,13 @@ export default {
             product: 'Products',
         },
     },
+    session: {
+        endingTitle: {
+            one: 'This session ends in a minute',
+            other: 'This session ends in {n} minutes',
+        },
+        endingBody: 'Sessions last a week and cannot be extended. Finish what you are doing and sign in again — you will come back to this page.',
+    },
     reauth: {
         title: 'Confirm it is you',
         why: 'This change affects who can see what, so your password is needed again before it goes through.',
@@ -97,6 +104,8 @@ export default {
     },
     auth: {
         lead: 'Every figure from your companies, in one place.',
+        sessionEnded: 'Your session ended, so you were signed out. Sign in to carry on.',
+        sessionEndedReturning: 'Your session ended, so you were signed out. Sign in and you will come back to the page you were on.',
         signIn: 'Sign in',
         signingIn: 'Signing in…',
         email: 'Email address',
@@ -683,6 +692,9 @@ export default {
         unread: { one: '{n} unread', other: '{n} unread' },
     },
     settings: {
+        about: 'About',
+        aboutBody: 'A private dashboard for the owner. Not a product, and not for sale.',
+        privacy: 'Privacy policy',
         title: 'My account',
         profile: 'Profile',
         name: 'Name',
