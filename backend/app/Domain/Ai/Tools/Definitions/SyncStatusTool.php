@@ -49,6 +49,13 @@ final class SyncStatusTool implements AiTool
         return ['type' => 'object', 'properties' => [], 'required' => [], 'additionalProperties' => false];
     }
 
+    public function ceiling(): string
+    {
+        // When each dataset was last read from Odoo. The owner's own operational facts, and
+        // nobody's personal information.
+        return Classification::INTERNAL;
+    }
+
     public function permission(): ?string
     {
         return Permissions::DASHBOARD_VIEW;

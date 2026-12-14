@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Ai\Tools;
 
+use App\Domain\Ai\Privacy\Classification;
 use App\Domain\Ai\Privacy\Minimiser;
 
 /**
@@ -92,6 +93,48 @@ final class ToolRegistry
         }
 
         return $out;
+    }
+
+    /**
+     * The most sensitive thing any tool this reader may use could hand back.
+     *
+     * Read from the tools' own declarations rather than from the question. The question does
+     * not say which tool the model will reach for, and by the time it reaches for one the
+     * model has already been chosen — so the ceiling has to be set from what is *reachable*,
+     * which is the set of tools this reader's permissions unlock.
+     *
+     * A reader with no tools at all gets `none`: there is nothing to look up, so there is
+     * nothing of the business in the request beyond the words the reader typed.
+     *
+     * @return Classification::*
+     */
+    public function ceiling(ToolContext $context): string
+    {
+        $levels = [];
+
+        foreach ($this->tools as $tool) {
+            $permission = $tool->permission();
+
+            if ($permission !== null && ! $context->user->hasPermission($permission)) {
+                continue;
+            }
+
+            $levels[] = $tool->ceiling();
+        }
+
+        return $levels === [] ? Classification::NONE : Classification::highest($levels);
+    }
+
+    /**
+     * Could an answer for this reader end up containing somebody's name?
+     *
+     * This is the question the privacy policy actually turns on, and it is deliberately
+     * answered pessimistically: a reader who *can* group by customer is treated as one who
+     * *will*, because the alternative is discovering otherwise after the name has left.
+     */
+    public function couldReturnIdentities(ToolContext $context): bool
+    {
+        return Classification::exceeds($this->ceiling($context), Classification::INTERNAL);
     }
 
     public function callsMade(): int

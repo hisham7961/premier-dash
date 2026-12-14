@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Domain\Ai\Answer\Answerer;
+use App\Domain\Ai\Answer\Answers;
 use App\Domain\Ai\Tools\Definitions\AnalyticsQueryTool;
 use App\Domain\Ai\Tools\Definitions\MetricCatalogueTool;
 use App\Domain\Ai\Tools\Definitions\SyncStatusTool;
@@ -26,6 +28,10 @@ class AppServiceProvider extends ServiceProvider
         // model is given cannot drift apart. It is not a singleton: the call allowance is
         // per-answer, and a shared instance would carry one answer's spent allowance into the
         // next.
+        // One implementation, named by its interface so the conversation store can be exercised
+        // without a gateway behind it.
+        $this->app->bind(Answers::class, Answerer::class);
+
         $this->app->bind(ToolRegistry::class, static fn (): ToolRegistry => new ToolRegistry([
             new MetricCatalogueTool,
             app(AnalyticsQueryTool::class),
@@ -94,6 +100,13 @@ class AppServiceProvider extends ServiceProvider
             ->by('user:'.($request->user()?->id ?? $request->ip())));
 
         RateLimiter::for('search', fn (Request $request) => Limit::perMinute(60)
+            ->by('user:'.($request->user()?->getAuthIdentifier() ?? $request->ip())));
+
+        // Every question costs money and holds a database connection while the gateway thinks.
+        // Twelve a minute is faster than anybody reads an answer, and slow enough that a stuck
+        // client retrying in a loop spends a few cents rather than the month's budget. The
+        // budget keeper is the real limit; this is the one that applies before any money moves.
+        RateLimiter::for('ai', static fn (Request $request): Limit => Limit::perMinute(12)
             ->by('user:'.($request->user()?->getAuthIdentifier() ?? $request->ip())));
 
         // A manual sync hits the owner's Odoo instance, which has its own rate budget.

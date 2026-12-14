@@ -515,6 +515,11 @@ final class ToolRegistryTest extends TestCase
                 return ['type' => 'object', 'properties' => ['kept' => ['type' => 'string']], 'additionalProperties' => false];
             }
 
+            public function ceiling(): string
+            {
+                return Classification::INTERNAL;
+            }
+
             public function permission(): ?string
             {
                 return null;

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Domain\Ai\Tools;
 
+use App\Domain\Ai\Privacy\Classification;
+
 /**
  * One thing a model may ask the application to do.
  *
@@ -34,6 +36,19 @@ interface AiTool
 
     /** The permission the caller must hold. Null means any signed-in reader may use it. */
     public function permission(): ?string;
+
+    /**
+     * The most sensitive thing this tool can hand back, whatever the arguments.
+     *
+     * Declared rather than discovered, because the privacy ceiling for a whole conversation
+     * has to be chosen before the first token leaves — and at that point nobody knows which
+     * tool the model will reach for, or with which arguments. A tool that can name a customer
+     * in *some* call declares `confidential` for *every* call. Erring upward costs a routing
+     * step; erring downward sends a name to a model that was never approved for one.
+     *
+     * @return Classification::* One of the classification levels.
+     */
+    public function ceiling(): string;
 
     /**
      * Do it.

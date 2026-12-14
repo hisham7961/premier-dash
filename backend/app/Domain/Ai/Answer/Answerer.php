@@ -1,0 +1,467 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Ai\Answer;
+
+use App\Domain\Access\CompanyContext;
+use App\Domain\Ai\Budget\BudgetKeeper;
+use App\Domain\Ai\Gateway\AiChat;
+use App\Domain\Ai\Gateway\AiFailure;
+use App\Domain\Ai\Gateway\AiGateway;
+use App\Domain\Ai\Gateway\AiGatewayException;
+use App\Domain\Ai\Gateway\ChatClient;
+use App\Domain\Ai\Gateway\MockChat;
+use App\Domain\Ai\Privacy\Classification;
+use App\Domain\Ai\Privacy\Minimiser;
+use App\Domain\Ai\Routing\Choice;
+use App\Domain\Ai\Routing\Router;
+use App\Domain\Ai\Tools\ToolContext;
+use App\Domain\Ai\Tools\ToolRefused;
+use App\Domain\Ai\Tools\ToolRegistry;
+use App\Domain\Ai\Tools\ToolResult;
+use App\Domain\Support\Redactor;
+use App\Models\AiMessage;
+use App\Models\AiModel;
+use App\Models\User;
+use Brick\Math\BigDecimal;
+use Brick\Math\RoundingMode;
+
+/**
+ * One question, one answer, and everything that has to happen in between.
+ *
+ * The order is the design. Each step either narrows what can go wrong or produces the evidence
+ * the next step needs, and none of them trusts the model:
+ *
+ *  1. the company scope is resolved from the session, now, not from the conversation;
+ *  2. the question is classified by what it will take to answer, not by what it looks like;
+ *  3. a model is chosen by the router, which applies the privacy policy to every step of the
+ *     profile — so a model that may not receive this data is never the fallback;
+ *  4. the tools this reader may use are built, filtered by this reader's permissions;
+ *  5. money is held against the budget before anything leaves;
+ *  6. the loop runs with a hard ceiling on tool calls, so it cannot spin;
+ *  7. everything outbound is minimised when the policy says so;
+ *  8. tool results are recorded as evidence, and every figure in them is remembered;
+ *  9. names are restored on the way back in, and invented tokens are detected;
+ * 10. the prose is flattened to text and parsed into a closed block vocabulary;
+ * 11. every number in the prose is checked against what the application measured;
+ * 12. the budget is settled with the real cost if the gateway gave one, the estimate if not.
+ *
+ * What comes back is an `Answer`: blocks, sources the application built, evidence, figures the
+ * model used that nothing measured, and the cost. Never raw text straight from a model.
+ */
+final class Answerer implements Answers
+{
+    /** Enough to look something up, check how fresh it is, and look up one more thing. */
+    private const MAX_TURNS = 6;
+
+    private const SYSTEM = <<<'TEXT'
+        You are the analyst inside Premier Dashboard, a private executive dashboard for one
+        owner's companies. You answer questions about their business.
+
+        How to work:
+        - Use the tools to get figures. Never calculate a figure yourself and never estimate
+          one. The application does the arithmetic; you read what it returns.
+        - Call data_freshness before answering anything about today or the last few days, and
+          say how old the figures are if they are stale.
+        - If a tool says a figure is unavailable, say that it is unavailable and why. A period
+          that was never synchronised is not a period with no sales.
+        - If you do not have a figure, say so. Do not produce a number to be helpful.
+        - Names may arrive as references like [[C1]] or [[P2]]. Use them exactly as given. Never
+          invent one.
+
+        How to answer:
+        - Plain sentences and short lists. The application draws the tables and the figures; do
+          not try to draw them yourself, and do not write HTML, scripts or chart code.
+        - Answer in the language of the question.
+        - Be brief. Two or three sentences and a list is a good answer.
+        TEXT;
+
+    public function __construct(
+        private readonly Router $router,
+        private readonly BudgetKeeper $budgets,
+        private readonly AiChat $chat,
+        private readonly ToolRegistry $tools,
+    ) {}
+
+    /**
+     * @param  list<array{role: string, content: string}>  $history
+     */
+    public function answer(
+        User $user,
+        CompanyContext $companies,
+        string $question,
+        array $history = [],
+        string $locale = 'en',
+        string $profileKey = 'chat',
+    ): Answer {
+        // 1. Who is asking, and over what. Read from the session, never from the conversation
+        //    and never from anything the model said.
+        $context = new ToolContext($user, $companies, $locale);
+
+        if (! AiGateway::enabled() || ! AiGateway::probePassed()) {
+            return Answer::refused(
+                AiFailure::NOT_VERIFIED,
+                AiFailure::describe(AiFailure::NOT_VERIFIED),
+                $context->companyIds(),
+            );
+        }
+
+        if ($companies->isEmpty()) {
+            return Answer::refused(
+                ToolRefused::NO_COMPANIES,
+                [
+                    'en' => 'No company is in scope for you, so there is nothing to report on.',
+                    'ar' => 'لا توجد شركة ضمن نطاقك، فلا شيء يمكن تقديم تقرير عنه.',
+                ],
+                [],
+            );
+        }
+
+        // 2. What will it take to answer? Classified by the tools this reader could use, not
+        //    by reading the question — a question that looks harmless can only be answered
+        //    with customer names, and the ceiling has to be set before anything is sent.
+        $classification = $this->classify($context);
+
+        // 3. Which model, with the policy applied to every step of the profile.
+        try {
+            $choice = $this->choose($profileKey, $classification);
+        } catch (AiGatewayException $e) {
+            return Answer::refused($e->failure, $e->describe(), $context->companyIds(), Redactor::string($e->getMessage()));
+        }
+
+        $minimiser = $choice->mustMinimise() ? new Minimiser : null;
+        $client = $this->client($choice->model);
+
+        // 4. The tools this reader may use. A reader with no permissions gets an empty list and
+        //    the model is told to say it cannot look anything up, rather than guessing.
+        $registry = $this->tools;
+        $definitions = $registry->definitions($context);
+
+        // 5. Money held before anything leaves.
+        $estimateIn = $this->roughTokens($question, $history) + 600;
+
+        try {
+            $reservation = $this->budgets->reserve($choice->model, $user, $estimateIn, 800, 'chat');
+        } catch (AiGatewayException $e) {
+            return Answer::refused($e->failure, $e->describe(), $context->companyIds(), Redactor::string($e->getMessage()));
+        }
+
+        $messages = $this->opening($question, $history, $minimiser, $definitions === []);
+        $figures = new FigureCheck;
+        $evidence = [];
+        $sources = [];
+        $notes = [];
+        $answer = null;
+        $spent = ['prompt' => 0, 'completion' => 0, 'cost' => null, 'known' => false, 'callId' => null];
+
+        try {
+            // 6. The loop, bounded twice: by turns here and by the registry's own call ceiling.
+            for ($turn = 0; $turn < self::MAX_TURNS; $turn++) {
+                $reply = $client->complete($choice->model->gateway_name, $messages, [
+                    'temperature' => 0,
+                    ...($definitions === [] ? [] : ['tools' => $definitions]),
+                ]);
+
+                $spent['prompt'] += $reply->promptTokens ?? 0;
+                $spent['completion'] += $reply->completionTokens ?? 0;
+                $spent['callId'] ??= $reply->callId;
+
+                if ($reply->cost !== null) {
+                    // Costs add across turns; one unpriced turn makes the total an estimate,
+                    // and that is recorded rather than rounded away.
+                    $spent['cost'] = (string) BigDecimal::of($spent['cost'] ?? '0')
+                        ->plus($reply->cost)
+                        ->toScale(6, RoundingMode::Up);
+                    $spent['known'] = true;
+                }
+
+                if (! $reply->wantsTools()) {
+                    $answer = $reply;
+
+                    break;
+                }
+
+                $messages[] = [
+                    'role' => 'assistant',
+                    'content' => $reply->content,
+                    'tool_calls' => array_map(static fn (array $call): array => [
+                        'id' => $call['id'],
+                        'type' => 'function',
+                        'function' => [
+                            'name' => $call['name'],
+                            'arguments' => json_encode($call['arguments'], JSON_THROW_ON_ERROR),
+                        ],
+                    ], $reply->toolCalls),
+                ];
+
+                foreach ($reply->toolCalls as $call) {
+                    try {
+                        // 7–8. The registry re-authorises, runs, and teaches the minimiser the
+                        //      names it saw. Nothing the model sent decides the company scope.
+                        $outcome = $registry->invoke($call['name'], $call['arguments'], $context, $minimiser);
+                    } catch (ToolRefused $refusal) {
+                        // A refusal is the tool's result, not the end of the answer. The model
+                        // is told what went wrong in words it can act on — "there is no such
+                        // tool", "that metric does not exist" — and gets another turn to ask
+                        // for something that does exist. A model told nothing invents instead.
+                        $outcome = $refusal;
+                    }
+
+                    [$payload, $record] = $this->readTool($call, $outcome, $figures, $sources, $minimiser);
+                    $evidence[] = $record;
+
+                    $messages[] = [
+                        'role' => 'tool',
+                        'tool_call_id' => $call['id'],
+                        'content' => $payload,
+                    ];
+                }
+            }
+        } catch (AiGatewayException $e) {
+            $this->budgets->release($reservation);
+
+            return Answer::refused($e->failure, $e->describe(), $context->companyIds(), Redactor::string($e->getMessage()), $evidence);
+        }
+
+        // 12. Settle first: the money was spent whether or not the answer is usable.
+        $this->budgets->settle(
+            $reservation,
+            $spent['known'] ? $spent['cost'] : null,
+            $spent['prompt'] ?: null,
+            $spent['completion'] ?: null,
+            $spent['callId'],
+        );
+
+        if ($answer === null) {
+            return Answer::refused(
+                AiFailure::GATEWAY_ERROR,
+                [
+                    'en' => 'The assistant kept asking for more data and did not reach an answer.',
+                    'ar' => 'ظلّ المساعد يطلب مزيداً من البيانات ولم يصل إلى جواب.',
+                ],
+                $context->companyIds(),
+                null,
+                $evidence,
+            );
+        }
+
+        // 9. Names back, and a token the model made up is a token nothing issued.
+        $text = $answer->content;
+        $invented = [];
+
+        if ($minimiser !== null) {
+            $invented = $minimiser->invented($text);
+            $text = $minimiser->restore($text);
+        }
+
+        // 10. Words only, in a vocabulary a client renders by type.
+        $blocks = Prose::blocks($text);
+
+        // 11. Every number in the prose, against every number the application measured.
+        $unverified = $figures->isEmpty() ? [] : $figures->unmatched($text);
+
+        if ($answer->truncated()) {
+            $notes[] = [
+                'en' => 'The answer was cut short by the model’s output limit.',
+                'ar' => 'انقطع الجواب عند حد الإخراج الخاص بالنموذج.',
+            ];
+        }
+
+        if ($answer->filtered()) {
+            $notes[] = [
+                'en' => 'The provider’s own filter stopped part of this answer.',
+                'ar' => 'أوقف مُرشِّح المزوّد جزءاً من هذا الجواب.',
+            ];
+        }
+
+        return new Answer(
+            state: $blocks === [] ? AiMessage::FAILED : AiMessage::ANSWERED,
+            blocks: $blocks,
+            text: $text,
+            sources: array_values($sources),
+            evidence: $evidence,
+            notes: $notes,
+            unverifiedFigures: $unverified,
+            inventedReferences: $invented,
+            companyIds: $context->companyIds(),
+            model: $choice->model,
+            classification: $choice->decision->classification,
+            minimised: $minimiser !== null,
+            promptTokens: $spent['prompt'] ?: null,
+            completionTokens: $spent['completion'] ?: null,
+            cost: $spent['known'] ? $spent['cost'] : null,
+            costKnown: $spent['known'],
+            callId: $spent['callId'],
+            toolCalls: count($evidence),
+        );
+    }
+
+    /**
+     * What the most sensitive thing this reader could get back would be.
+     *
+     * Set from the reader's permissions rather than from the question, because the ceiling has
+     * to be chosen before the first token leaves and the question does not say which tool the
+     * model will reach for. A reader who can see customers could ask something that returns
+     * customer names in one turn, so the conversation is classified as if it will.
+     */
+    private function classify(ToolContext $context): string
+    {
+        return $this->tools->couldReturnIdentities($context)
+            ? Classification::CONFIDENTIAL
+            : Classification::INTERNAL;
+    }
+
+    /**
+     * Find a model for this request, and only reduce the request if reducing it is real.
+     *
+     * The first attempt is at the full classification — the data as the application reads it,
+     * names and all. A local model, or a provider the owner has approved for customer detail
+     * in approved mode, takes it as it is.
+     *
+     * When nothing may carry the names themselves, there is a second, narrower question: can
+     * it be answered from *references* instead? Protected mode exists to make that the normal
+     * case — a hosted provider receives at most internal data, with identities replaced before
+     * anything is sent. So the request is re-asked one level down, and the answer only counts
+     * if the policy's decision for that model actually minimises. A model that would be
+     * *allowed* internal data but not minimised for would receive the real names under an
+     * internal label, which is the quiet relaxation the brief forbids: *"Do not silently relax
+     * privacy restrictions."* That one is rethrown as the original refusal.
+     *
+     * @throws AiGatewayException
+     */
+    private function choose(string $profileKey, string $classification): Choice
+    {
+        try {
+            return $this->router->choose($profileKey, $classification);
+        } catch (AiGatewayException $refusal) {
+            if ($classification !== Classification::CONFIDENTIAL) {
+                throw $refusal;
+            }
+
+            $reduced = $this->router->choose($profileKey, Classification::INTERNAL);
+
+            if (! $reduced->mustMinimise()) {
+                throw $refusal;
+            }
+
+            return $reduced;
+        }
+    }
+
+    private function client(AiModel $model): ChatClient
+    {
+        return ($model->provider?->isMock() ?? false)
+            ? new MockChat(MockChat::businessFixtures())
+            : $this->chat;
+    }
+
+    /**
+     * @param  array{id: string, name: string, arguments: array<string, mixed>}  $call
+     * @param  list<array<string, mixed>>  $sources
+     * @return array{0: string, 1: array<string, mixed>}
+     */
+    private function readTool(
+        array $call,
+        ToolResult|ToolRefused $outcome,
+        FigureCheck $figures,
+        array &$sources,
+        ?Minimiser $minimiser,
+    ): array {
+        if ($outcome instanceof ToolRefused) {
+            return [
+                json_encode(['refused' => $outcome->reason, 'why' => $outcome->said['en']], JSON_THROW_ON_ERROR),
+                [
+                    'tool' => $call['name'],
+                    'arguments' => $call['arguments'],
+                    'refused' => $outcome->reason,
+                    // What the model was told, kept with the call: a reader looking at why an
+                    // answer is thin should see the same sentence the model saw.
+                    'said' => $outcome->said['en'],
+                ],
+            ];
+        }
+
+        $payload = $outcome->payload();
+
+        // Every figure the application measured, remembered before the model sees it.
+        $figures->measuredMany($payload);
+
+        foreach ($outcome->sources as $source) {
+            // Normalised to one shape here, so a stored citation always has the record it
+            // points at. A tool reports `id` because that is what it grouped by; a source
+            // carries `record_id` because that is what a client resolves. De-duplicated by
+            // kind and record, because two turns asking the same thing cite it once.
+            $kind = (string) ($source['kind'] ?? 'record');
+            $record = $source['record_id'] ?? $source['id'] ?? null;
+
+            $sources[$kind.':'.($record ?? ($source['label'] ?? ''))] = [
+                'kind' => $kind,
+                'record_id' => $record === null ? null : (string) $record,
+                'label' => (string) ($source['label'] ?? $record ?? ''),
+                'href' => isset($source['href']) ? (string) $source['href'] : null,
+                'company_id' => isset($source['company_id']) ? (int) $source['company_id'] : null,
+            ];
+        }
+
+        $encoded = json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
+
+        return [
+            $minimiser === null ? $encoded : $minimiser->apply($encoded),
+            [
+                'tool' => $call['name'],
+                'arguments' => $call['arguments'],
+                'classification' => $outcome->classification,
+                'rows' => is_array($payload['rows'] ?? null) ? count($payload['rows']) : null,
+            ],
+        ];
+    }
+
+    /**
+     * @param  list<array{role: string, content: string}>  $history
+     * @return list<array<string, mixed>>
+     */
+    private function opening(string $question, array $history, ?Minimiser $minimiser, bool $toolless): array
+    {
+        $system = self::SYSTEM;
+
+        if ($toolless) {
+            $system .= "\n\nYou have no tools in this conversation. Say that you cannot look "
+                .'anything up for this reader, and do not answer from memory.';
+        }
+
+        if ($minimiser !== null) {
+            $system .= "\n\nNames in this conversation are replaced with references. Use them as "
+                .'given and never invent one.';
+        }
+
+        $messages = [['role' => 'system', 'content' => $system]];
+
+        // The last few turns, not the whole conversation: an unbounded history is an unbounded
+        // prompt, and the oldest turns are the least useful.
+        foreach (array_slice($history, -8) as $earlier) {
+            $messages[] = [
+                'role' => $earlier['role'] === 'assistant' ? 'assistant' : 'user',
+                'content' => $minimiser?->apply($earlier['content']) ?? $earlier['content'],
+            ];
+        }
+
+        $messages[] = ['role' => 'user', 'content' => $minimiser?->apply($question) ?? $question];
+
+        return $messages;
+    }
+
+    /** @param list<array{role: string, content: string}> $history */
+    private function roughTokens(string $question, array $history): int
+    {
+        $characters = mb_strlen($question) + mb_strlen(self::SYSTEM);
+
+        foreach (array_slice($history, -8) as $earlier) {
+            $characters += mb_strlen($earlier['content']);
+        }
+
+        // Four characters to a token is the usual rough figure, and this is a reservation
+        // rather than a bill: it is replaced by the gateway's own count at settlement.
+        return (int) ceil($characters / 3);
+    }
+}

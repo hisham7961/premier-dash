@@ -15,6 +15,16 @@ namespace App\Domain\Ai\Tools;
  */
 final class ToolRefused extends \RuntimeException
 {
+    public const UNKNOWN_TOOL = 'unknown_tool';
+
+    public const NOT_PERMITTED = 'not_permitted';
+
+    public const BAD_ARGUMENTS = 'bad_arguments';
+
+    public const NO_COMPANIES = 'no_companies';
+
+    public const BUDGET_SPENT = 'tool_budget_spent';
+
     public function __construct(
         public readonly string $reason,
         string $message,
@@ -26,7 +36,7 @@ final class ToolRefused extends \RuntimeException
 
     public static function unknownTool(string $name): self
     {
-        return new self('unknown_tool', 'There is no tool named '.$name.'.', [
+        return new self(self::UNKNOWN_TOOL, 'There is no tool named '.$name.'.', [
             'en' => 'There is no such tool.',
             'ar' => 'لا توجد أداة بهذا الاسم.',
         ]);
@@ -34,7 +44,7 @@ final class ToolRefused extends \RuntimeException
 
     public static function notPermitted(string $permission): self
     {
-        return new self('not_permitted', 'The signed-in user does not hold '.$permission.'.', [
+        return new self(self::NOT_PERMITTED, 'The signed-in user does not hold '.$permission.'.', [
             'en' => 'You do not have permission for that.',
             'ar' => 'لا تملك صلاحية لذلك.',
         ]);
@@ -42,7 +52,7 @@ final class ToolRefused extends \RuntimeException
 
     public static function badArguments(string $detail): self
     {
-        return new self('bad_arguments', $detail, [
+        return new self(self::BAD_ARGUMENTS, $detail, [
             'en' => 'The request to that tool was not valid: '.$detail,
             'ar' => 'الطلب إلى تلك الأداة غير صالح: '.$detail,
         ]);
@@ -50,7 +60,7 @@ final class ToolRefused extends \RuntimeException
 
     public static function noCompanies(): self
     {
-        return new self('no_companies', 'No company is in scope for this user.', [
+        return new self(self::NO_COMPANIES, 'No company is in scope for this user.', [
             'en' => 'No company is in scope, so there is nothing to read.',
             'ar' => 'لا شركة ضمن النطاق، فلا شيء يُقرأ.',
         ]);
@@ -58,7 +68,7 @@ final class ToolRefused extends \RuntimeException
 
     public static function budgetSpent(): self
     {
-        return new self('tool_budget_spent', 'This conversation has used its tool-call allowance.', [
+        return new self(self::BUDGET_SPENT, 'This conversation has used its tool-call allowance.', [
             'en' => 'This answer has already used its allowance of lookups.',
             'ar' => 'استنفد هذا الجواب حصّته من عمليات البحث.',
         ]);

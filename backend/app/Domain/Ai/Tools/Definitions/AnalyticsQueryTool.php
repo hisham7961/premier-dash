@@ -114,6 +114,14 @@ final class AnalyticsQueryTool implements AiTool
         ];
     }
 
+    public function ceiling(): string
+    {
+        // Grouped by customer, supplier or salesperson, this returns names. It does not always
+        // — an ungrouped total names nobody — but the declaration is for every call, because
+        // the model picks the grouping after the model has already been chosen.
+        return Classification::CONFIDENTIAL;
+    }
+
     public function permission(): ?string
     {
         return Permissions::DASHBOARD_VIEW;

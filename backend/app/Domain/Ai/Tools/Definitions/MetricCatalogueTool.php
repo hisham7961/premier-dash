@@ -51,6 +51,12 @@ final class MetricCatalogueTool implements AiTool
         ];
     }
 
+    public function ceiling(): string
+    {
+        // Definitions only: which metrics exist and what they mean. No figures, no names.
+        return Classification::PUBLIC;
+    }
+
     public function permission(): ?string
     {
         return Permissions::DASHBOARD_VIEW;

@@ -1,0 +1,132 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Ai\Answer;
+
+use App\Models\AiMessage;
+use App\Models\AiModel;
+
+/**
+ * What came back, with everything needed to judge it.
+ *
+ * Deliberately not just text. An answer carries the blocks a client may render, the sources
+ * **the application** built from records it read, the evidence of which tools ran, and two
+ * admissions the reader is entitled to:
+ *
+ * - `unverifiedFigures`: numbers the model wrote that nothing measured;
+ * - `inventedReferences`: pseudonym tokens the model produced that were never issued.
+ *
+ * Both are usually empty. When they are not, the answer says so instead of reading as
+ * confident. *"Never fabricate a number to make the conversation appear helpful."*
+ */
+final class Answer
+{
+    /**
+     * @param  list<array<string, mixed>>  $blocks
+     * @param  list<array<string, mixed>>  $sources
+     * @param  list<array<string, mixed>>  $evidence
+     * @param  list<array{en: string, ar: string}>  $notes
+     * @param  list<string>  $unverifiedFigures
+     * @param  list<string>  $inventedReferences
+     * @param  list<int>  $companyIds
+     */
+    public function __construct(
+        public readonly string $state,
+        public readonly array $blocks,
+        public readonly ?string $text,
+        public readonly array $sources,
+        public readonly array $evidence,
+        public readonly array $notes,
+        public readonly array $unverifiedFigures,
+        public readonly array $inventedReferences,
+        public readonly array $companyIds,
+        public readonly ?AiModel $model = null,
+        public readonly ?string $classification = null,
+        public readonly bool $minimised = false,
+        public readonly ?int $promptTokens = null,
+        public readonly ?int $completionTokens = null,
+        public readonly ?string $cost = null,
+        public readonly bool $costKnown = false,
+        public readonly ?string $callId = null,
+        public readonly int $toolCalls = 0,
+        public readonly ?string $failure = null,
+        /** @var array{en: string, ar: string}|null */
+        public readonly ?array $said = null,
+        public readonly ?string $detail = null,
+    ) {}
+
+    /**
+     * @param  array{en: string, ar: string}  $said
+     * @param  list<int>  $companyIds
+     * @param  list<array<string, mixed>>  $evidence
+     */
+    public static function refused(
+        string $failure,
+        array $said,
+        array $companyIds,
+        ?string $detail = null,
+        array $evidence = [],
+    ): self {
+        return new self(
+            state: AiMessage::REFUSED,
+            blocks: [Block::note($said['en'], 'warning')],
+            text: null,
+            sources: [],
+            evidence: $evidence,
+            notes: [$said],
+            unverifiedFigures: [],
+            inventedReferences: [],
+            companyIds: $companyIds,
+            failure: $failure,
+            said: $said,
+            detail: $detail,
+        );
+    }
+
+    public function wasAnswered(): bool
+    {
+        return $this->state === AiMessage::ANSWERED;
+    }
+
+    /** Did anything about this answer fall short of what it appears to claim? */
+    public function carriesDoubt(): bool
+    {
+        return $this->unverifiedFigures !== [] || $this->inventedReferences !== [];
+    }
+
+    /**
+     * The blocks a client should draw, with the application's own notes appended.
+     *
+     * The doubts go last and in words, because a reader who stops reading at the figures is
+     * exactly the reader they are for.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function rendered(bool $arabic = false): array
+    {
+        $blocks = $this->blocks;
+
+        foreach ($this->notes as $note) {
+            $blocks[] = Block::note($arabic ? $note['ar'] : $note['en'], 'info');
+        }
+
+        if ($this->unverifiedFigures !== []) {
+            $blocks[] = Block::note($arabic
+                ? 'هذه الأرقام وردت في الجواب ولم يقِسها النظام: '.implode('، ', $this->unverifiedFigures)
+                    .'. تحقّق منها قبل الاعتماد عليها.'
+                : 'These figures appear in the answer and were not measured by the system: '
+                    .implode(', ', $this->unverifiedFigures).'. Check them before relying on them.',
+                'warning');
+        }
+
+        if ($this->inventedReferences !== []) {
+            $blocks[] = Block::note($arabic
+                ? 'أشار الجواب إلى مراجع غير صادرة عن النظام، وقد حُذفت.'
+                : 'The answer referred to records the system did not provide. Those references were dropped.',
+                'warning');
+        }
+
+        return $blocks;
+    }
+}

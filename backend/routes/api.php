@@ -12,6 +12,7 @@ use App\Http\Controllers\Api\V1\Admin\TargetController;
 use App\Http\Controllers\Api\V1\Admin\ThresholdController;
 use App\Http\Controllers\Api\V1\Admin\UserAdminController;
 use App\Http\Controllers\Api\V1\AiAdminController;
+use App\Http\Controllers\Api\V1\AiChatController;
 use App\Http\Controllers\Api\V1\AiController;
 use App\Http\Controllers\Api\V1\AnalyticsController;
 use App\Http\Controllers\Api\V1\Auth\DeviceController;
@@ -186,6 +187,17 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
             Route::get('capabilities', [AiController::class, 'capabilities'])
                 ->middleware('permission:ai.use')
                 ->name('capabilities');
+
+            // Asking, and the conversations the answers live in. Every one of these is scoped
+            // to the signed-in reader by ownership, not by permission: `ai.use` says you may
+            // ask, and `user_id` says whose conversation this is.
+            Route::prefix('conversations')->name('conversations.')->middleware('permission:ai.use')->group(function (): void {
+                Route::get('/', [AiChatController::class, 'index'])->name('index');
+                Route::post('ask', [AiChatController::class, 'ask'])->middleware('throttle:ai')->name('ask');
+                Route::get('{conversation}', [AiChatController::class, 'show'])->name('show');
+                Route::put('{conversation}', [AiChatController::class, 'update'])->name('update');
+                Route::delete('{conversation}', [AiChatController::class, 'destroy'])->name('destroy');
+            });
 
             /*
             | Configuring the AI. Behind `ai.manage`, which is a sensitive permission, and
