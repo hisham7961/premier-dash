@@ -211,7 +211,13 @@ defineExpose({ focusField });
 <style scoped>
 .search {
     position: relative;
-    flex: 1;
+    /*
+     * It takes the slack, but it asks for a usable width first. With a plain `flex: 1` the
+     * top bar squeezed it to 26px on a 414px phone — a search box too narrow to show a
+     * single character — and pushed the rest of the bar off the side of the page.
+     */
+    flex: 1 1 180px;
+    min-width: 0;
     max-width: 420px;
 }
 .search__label {

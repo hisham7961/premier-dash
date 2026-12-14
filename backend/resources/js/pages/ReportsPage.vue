@@ -31,13 +31,21 @@ import UiCard from '../components/UiCard.vue';
 import UiButton from '../components/UiButton.vue';
 import UiField from '../components/UiField.vue';
 import UiSelect from '../components/UiSelect.vue';
-import { exportsApi, reports as reportsApi } from '../api/endpoints.js';
+import UiInput from '../components/UiInput.vue';
+import UiModal from '../components/UiModal.vue';
+import {
+    exportsApi,
+    reports as reportsApi,
+    reportSchedules as schedulesApi,
+    savedReports as savedApi,
+} from '../api/endpoints.js';
 import { useResource } from '../composables/useResource.js';
 import { useFilterStore, TAX_PRESENTATIONS } from '../stores/filters.js';
 import { useAuthStore } from '../stores/auth.js';
 import { useUiStore } from '../stores/ui.js';
 import { useI18n } from '../i18n/index.js';
 import { formatDate } from '../lib/format.js';
+import { definitionFrom, stateFrom } from '../lib/savedReport.js';
 
 const { t, locale } = useI18n();
 const filters = useFilterStore();
@@ -57,8 +65,38 @@ const grain = ref(null);
 const view = ref('table');
 const exporting = ref(null);
 
+const saveOpen = ref(false);
+const saveName = ref('');
+const saveDescription = ref('');
+const saveShared = ref(false);
+const saving = ref(false);
+
+const scheduleOpen = ref(false);
+const scheduleName = ref('');
+const scheduleFormat = ref('pdf');
+const scheduleCadence = ref('monthly');
+const scheduleHour = ref(7);
+const scheduleWeekday = ref(0);
+const scheduleDay = ref(1);
+const schedulingId = ref(null);
+const scheduling = ref(false);
+
+/*
+ * The saved setup being read, if any.
+ *
+ * A saved setup stays open until a plain report is picked, so paging and re-sorting inside
+ * one keep going through the saved endpoint — which resolves the report's permission again
+ * on every call. A setup somebody shared therefore stops answering the moment the access
+ * behind it is withdrawn, rather than at the next reload.
+ */
+const openedSaved = ref(null);
+
 const catalogue = useResource((signal) => reportsApi.catalogue(filters.analyticsQuery, signal));
-const answer = useResource((signal, options) => reportsApi.run(chosen.value, options, signal));
+const answer = useResource((signal, options) => (openedSaved.value
+    ? savedApi.run(openedSaved.value, options, signal)
+    : reportsApi.run(chosen.value, options, signal)));
+const savedSetups = useResource((signal) => savedApi.list(null, signal));
+const schedules = useResource((signal) => schedulesApi.list(null, signal));
 
 const categories = computed(() => catalogue.data.value?.data ?? []);
 const everyReport = computed(() => categories.value.flatMap((category) => category.reports));
@@ -192,6 +230,56 @@ const viewOptions = computed(() => {
         : [...options, { value: declared, label: t(`explorer.view.${declared}`, {}, declared) }];
 });
 
+const savedList = computed(() => savedSetups.data.value?.data ?? []);
+const scheduleList = computed(() => schedules.data.value?.data ?? []);
+const canSchedule = computed(() => auth.can('reports.export'));
+
+const formatOptions = computed(() =>
+    (meta.value?.formats ?? ['pdf', 'xlsx', 'csv']).map((id) => ({ value: id, label: id.toUpperCase() })),
+);
+
+const cadenceOptions = computed(() =>
+    ['daily', 'weekly', 'monthly'].map((id) => ({ value: id, label: t(`reports.cadence.${id}`) })),
+);
+
+/* Business time, not the reader's own clock: the server delivers on Kuwait hours. */
+const hourOptions = computed(() =>
+    Array.from({ length: 24 }, (_, hour) => ({
+        value: hour,
+        label: `${String(hour).padStart(2, '0')}:00`,
+    })),
+);
+
+const weekdayOptions = computed(() =>
+    [0, 1, 2, 3, 4, 5, 6].map((day) => ({ value: day, label: t(`weekday.${day}`) })),
+);
+
+/* Capped at the 28th, because a schedule set for the 31st would skip February in silence. */
+const dayOptions = computed(() =>
+    Array.from({ length: 28 }, (_, index) => ({ value: index + 1, label: String(index + 1) })),
+);
+
+/** What a schedule says about itself in one line: when it runs, and in what. */
+function cadenceText(row) {
+    const at = `${String(row.hour).padStart(2, '0')}:00`;
+
+    if (row.cadence === 'daily') return t('reports.cadenceDaily', { at });
+    if (row.cadence === 'weekly') {
+        return t('reports.cadenceWeekly', { day: t(`weekday.${row.weekday ?? 0}`), at });
+    }
+
+    return t('reports.cadenceMonthly', { day: row.day_of_month ?? 1, at });
+}
+
+/** The report a stored definition names, in the reader's language. */
+function reportNameOf(definition) {
+    const entry = everyReport.value.find((candidate) => candidate.id === definition?.report);
+
+    return entry ? label(entry) : (definition?.report ?? '');
+}
+
+const deliveryTone = { delivered: 'positive', skipped: 'warning', failed: 'danger' };
+
 function options() {
     return {
         ...filters.analyticsQuery,
@@ -209,8 +297,9 @@ async function run() {
 }
 
 function open(entry) {
-    if (chosen.value === entry.id) return;
+    if (chosen.value === entry.id && !openedSaved.value) return;
 
+    openedSaved.value = null;
     chosen.value = entry.id;
     page.value = 1;
     sort.value = null;
@@ -227,7 +316,7 @@ function open(entry) {
 
     // The report is in the address, so a link to "receivables ageing, last quarter" opens on
     // that report rather than on whatever the recipient last looked at.
-    router.replace({ name: 'reports', query: { ...route.query, report: entry.id } });
+    router.replace({ name: 'reports', query: { ...route.query, report: entry.id, saved: undefined } });
     run();
 }
 
@@ -248,6 +337,190 @@ function setPerPage(size) {
     perPage.value = size;
     page.value = 1;
     run();
+}
+
+/*
+ * The setup on screen, as the server stores one: the report, how it is cut, its sort, its
+ * page size, how it is drawn and its period. Not the page number — a page is where the
+ * reader got to, not what they asked — and not the answer.
+ */
+function definitionFor() {
+    return definitionFrom({
+        report: chosen.value,
+        grouping: grouping.value,
+        grain: grain.value,
+        metaGrain: meta.value?.grain,
+        respondsToTax: Boolean(report.value?.responds_to_tax),
+        tax: filters.tax,
+        sort: sort.value,
+        direction: direction.value,
+        perPage: perPage.value,
+        visualisation: view.value,
+        range: filters.range,
+        start: filters.start,
+        end: filters.end,
+    });
+}
+
+/** Put a stored setup back on the page — including its period, so the pill above agrees. */
+function applyDefinition(definition) {
+    const entry = everyReport.value.find((candidate) => candidate.id === definition.report);
+    if (!entry) return false;
+
+    const state = stateFrom(definition, entry);
+
+    chosen.value = state.report;
+    page.value = 1;
+    grouping.value = state.grouping;
+    grain.value = state.grain;
+    sort.value = state.sort;
+    direction.value = state.direction;
+    perPage.value = state.perPage;
+    view.value = state.visualisation;
+
+    if (state.tax) filters.setTax(state.tax);
+
+    if (state.range === 'custom' && state.start && state.end) {
+        filters.setCustomRange(state.start, state.end);
+    } else if (state.range) {
+        filters.setRange(state.range);
+    }
+
+    return true;
+}
+
+async function openSaved(entry) {
+    if (!applyDefinition(entry.definition ?? {})) {
+        ui.toast(t('reports.savedGone'), 'danger');
+
+        return;
+    }
+
+    openedSaved.value = entry.id;
+    answer.data.value = null;
+    router.replace({ name: 'reports', query: { ...route.query, report: chosen.value, saved: entry.id } });
+    await run();
+}
+
+async function save() {
+    if (!chosen.value || !saveName.value.trim()) return;
+    saving.value = true;
+
+    try {
+        await savedApi.create({
+            ...definitionFor(),
+            name: saveName.value.trim(),
+            description: saveDescription.value.trim() || null,
+            shared: saveShared.value,
+        });
+        ui.toast(t('reports.savedOk'), 'success');
+        saveOpen.value = false;
+        saveName.value = '';
+        saveDescription.value = '';
+        saveShared.value = false;
+        savedSetups.load();
+    } catch (cause) {
+        ui.toast(cause?.message ?? t('reports.saveFailed'), 'danger');
+    } finally {
+        saving.value = false;
+    }
+}
+
+async function removeSaved(entry) {
+    try {
+        await savedApi.remove(entry.id);
+        if (openedSaved.value === entry.id) openedSaved.value = null;
+        ui.toast(t('reports.savedRemoved'), 'success');
+        savedSetups.load();
+    } catch (cause) {
+        ui.toast(cause?.message ?? t('reports.saveFailed'), 'danger');
+    }
+}
+
+/*
+ * A standing delivery, opened either empty for the report on screen or filled from one that
+ * already exists. Editing one re-sends its whole definition, so what arrives next month is
+ * what the dialog showed and not a half-updated row.
+ */
+function openSchedule(row = null) {
+    schedulingId.value = row?.id ?? null;
+    scheduleName.value = row?.name ?? (chosen.value ? label(report.value) : '');
+    // PDF unless the report cannot produce one: a delivered file is read rather than
+    // re-opened in a spreadsheet, and only the PDF carries the period, the currency and
+    // the methodology on the page with the figures.
+    const offered = meta.value?.formats ?? ['pdf'];
+    scheduleFormat.value = row?.format ?? (offered.includes('pdf') ? 'pdf' : offered[0]);
+    scheduleCadence.value = row?.cadence ?? 'monthly';
+    scheduleHour.value = row?.hour ?? 7;
+    scheduleWeekday.value = row?.weekday ?? 0;
+    scheduleDay.value = row?.day_of_month ?? 1;
+
+    if (row) applyDefinition(row.definition ?? {});
+
+    scheduleOpen.value = true;
+}
+
+async function saveSchedule() {
+    if (!chosen.value || !scheduleName.value.trim()) return;
+    scheduling.value = true;
+
+    const payload = {
+        ...definitionFor(),
+        name: scheduleName.value.trim(),
+        format: scheduleFormat.value,
+        cadence: scheduleCadence.value,
+        hour: Number(scheduleHour.value),
+        weekday: scheduleCadence.value === 'weekly' ? Number(scheduleWeekday.value) : null,
+        day_of_month: scheduleCadence.value === 'monthly' ? Number(scheduleDay.value) : null,
+        enabled: true,
+    };
+
+    // The saved setup it came from, recorded for the list to show. The schedule delivers its
+    // own stored definition regardless, so this cannot change what arrives.
+    if (openedSaved.value) payload.saved_report_id = openedSaved.value;
+
+    try {
+        if (schedulingId.value) {
+            await schedulesApi.update(schedulingId.value, payload);
+        } else {
+            await schedulesApi.create(payload);
+        }
+        ui.toast(t('reports.scheduleSaved'), 'success');
+        scheduleOpen.value = false;
+        schedules.load();
+    } catch (cause) {
+        ui.toast(cause?.message ?? t('reports.scheduleFailed'), 'danger');
+    } finally {
+        scheduling.value = false;
+    }
+}
+
+async function toggleSchedule(row) {
+    try {
+        await schedulesApi.update(row.id, {
+            ...(row.definition ?? {}),
+            name: row.name,
+            format: row.format,
+            cadence: row.cadence,
+            hour: row.hour,
+            weekday: row.weekday,
+            day_of_month: row.day_of_month,
+            enabled: !row.enabled,
+        });
+        schedules.load();
+    } catch (cause) {
+        ui.toast(cause?.message ?? t('reports.scheduleFailed'), 'danger');
+    }
+}
+
+async function removeSchedule(row) {
+    try {
+        await schedulesApi.remove(row.id);
+        ui.toast(t('reports.scheduleRemoved'), 'success');
+        schedules.load();
+    } catch (cause) {
+        ui.toast(cause?.message ?? t('reports.scheduleFailed'), 'danger');
+    }
 }
 
 async function exportAs(format) {
@@ -271,7 +544,23 @@ async function exportAs(format) {
 }
 
 onMounted(async () => {
-    await catalogue.load();
+    await Promise.all([
+        catalogue.load(),
+        savedSetups.load(),
+        auth.can('reports.export') ? schedules.load() : Promise.resolve(),
+    ]);
+
+    // A link can name a saved setup, which carries its own period and groupings; otherwise
+    // it names a plain report, run over whatever period the reader is already on.
+    const setup = route.query.saved
+        ? savedList.value.find((candidate) => String(candidate.id) === String(route.query.saved))
+        : null;
+
+    if (setup) {
+        await openSaved(setup);
+
+        return;
+    }
 
     const wanted = route.query.report ? String(route.query.report) : null;
     const entry = everyReport.value.find((candidate) => candidate.id === wanted);
@@ -298,6 +587,39 @@ watch(() => filters.analyticsQuery, () => {
         <div v-else class="layout">
             <!-- The catalogue. A list, not a grid of cards: twenty reports in one glance. -->
             <nav class="rail" :aria-label="t('reports.catalogue')">
+                <!--
+                  Saved setups sit at the top of the same list as the reports, because from
+                  where the reader stands that is what they are: a report, already set up.
+                -->
+                <section v-if="savedList.length" class="rail__group">
+                    <h2 class="t-overline rail__heading">{{ t('reports.savedTitle') }}</h2>
+                    <ul class="rail__list">
+                        <li v-for="entry in savedList" :key="`saved-${entry.id}`" class="rail__saved">
+                            <button
+                                type="button"
+                                class="rail__item"
+                                :class="{ 'rail__item--on': entry.id === openedSaved }"
+                                :aria-current="entry.id === openedSaved ? 'true' : undefined"
+                                @click="openSaved(entry)"
+                            >
+                                <span class="rail__name">
+                                    <bdi>{{ entry.name }}</bdi>
+                                    <small class="rail__sub">
+                                        {{ reportNameOf(entry.definition) }}<template v-if="!entry.mine && entry.author"> · {{ entry.author }}</template>
+                                    </small>
+                                </span>
+                            </button>
+                            <button
+                                v-if="entry.mine"
+                                type="button"
+                                class="rail__drop"
+                                :aria-label="t('reports.savedRemove', { name: entry.name })"
+                                @click="removeSaved(entry)"
+                            >&times;</button>
+                        </li>
+                    </ul>
+                </section>
+
                 <section v-for="category in categories" :key="category.id" class="rail__group">
                     <h2 class="t-overline rail__heading">{{ inLocale(category, 'label') }}</h2>
                     <ul class="rail__list">
@@ -330,18 +652,42 @@ watch(() => filters.analyticsQuery, () => {
                 <template v-else>
                     <UiCard :title="label(report)" :subtitle="inLocale(report, 'description')">
                         <template #actions>
-                            <span class="t-label export-label">{{ t('reports.export') }}</span>
                             <UiButton
-                                v-for="format in (meta?.formats ?? [])"
-                                :key="format"
                                 variant="ghost"
                                 size="sm"
-                                :disabled="!auth.can('reports.export') || meta?.available === false"
-                                :loading="exporting === format"
-                                @click="exportAs(format)"
+                                :disabled="meta?.available === false"
+                                @click="saveOpen = true"
                             >
-                                {{ format.toUpperCase() }}
+                                {{ t('reports.saveSetup') }}
                             </UiButton>
+                            <UiButton
+                                v-if="canSchedule"
+                                variant="ghost"
+                                size="sm"
+                                :disabled="meta?.available === false"
+                                @click="openSchedule()"
+                            >
+                                {{ t('reports.deliver') }}
+                            </UiButton>
+                            <!--
+                              The export choices travel together, so a narrow card wraps the
+                              whole group onto its own line rather than leaving one format
+                              stranded below the other three.
+                            -->
+                            <span class="export-group">
+                                <span class="t-label export-label">{{ t('reports.export') }}</span>
+                                <UiButton
+                                    v-for="format in (meta?.formats ?? [])"
+                                    :key="format"
+                                    variant="ghost"
+                                    size="sm"
+                                    :disabled="!auth.can('reports.export') || meta?.available === false"
+                                    :loading="exporting === format"
+                                    @click="exportAs(format)"
+                                >
+                                    {{ format.toUpperCase() }}
+                                </UiButton>
+                            </span>
                         </template>
 
                         <AlertBanner
@@ -443,8 +789,108 @@ watch(() => filters.analyticsQuery, () => {
                         {{ t('reports.generated', { at: formatDate(meta.generated_at, locale) }) }}
                     </p>
                 </template>
+
+                <!--
+                  Standing deliveries. A list rather than a card each: four schedules as four
+                  cards is a screen of scrolling to read four sentences. Each row says when it
+                  runs and how the last attempt went — a skipped delivery states its reason,
+                  because a report that stopped arriving without explanation reads as broken.
+                -->
+                <UiCard v-if="canSchedule && scheduleList.length" :title="t('reports.deliveriesTitle')">
+                    <ul class="deliveries">
+                        <li v-for="row in scheduleList" :key="row.id" class="delivery">
+                            <div class="delivery__what">
+                                <p class="delivery__name"><bdi>{{ row.name }}</bdi></p>
+                                <p class="t-body-sm delivery__meta">
+                                    {{ reportNameOf(row.definition) }} · {{ row.format.toUpperCase() }} · {{ cadenceText(row) }}
+                                </p>
+                                <p v-if="row.last_status" class="t-body-sm delivery__last">
+                                    <StatusChip
+                                        :tone="deliveryTone[row.last_status] ?? 'neutral'"
+                                        :label="t(`reports.delivery.${row.last_status}`, {}, row.last_status)"
+                                    />
+                                    <span v-if="row.last_run_at">{{ formatDate(row.last_run_at, locale) }}</span>
+                                    <span v-if="row.last_reason" class="delivery__reason"><bdi>{{ row.last_reason }}</bdi></span>
+                                </p>
+                                <p v-else class="t-body-sm delivery__last">{{ t('reports.deliveryPending') }}</p>
+                            </div>
+                            <div class="delivery__do">
+                                <UiButton variant="ghost" size="sm" @click="toggleSchedule(row)">
+                                    {{ row.enabled ? t('reports.pause') : t('reports.resume') }}
+                                </UiButton>
+                                <UiButton variant="ghost" size="sm" @click="openSchedule(row)">{{ t('app.edit') }}</UiButton>
+                                <UiButton variant="ghost" size="sm" @click="removeSchedule(row)">{{ t('app.delete') }}</UiButton>
+                            </div>
+                        </li>
+                    </ul>
+                </UiCard>
             </div>
         </div>
+
+        <!-- Keeping a setup. -->
+        <UiModal :open="saveOpen" :title="t('reports.saveTitle')" @close="saveOpen = false">
+            <p class="t-body-sm dialog-note">{{ t('reports.saveNote') }}</p>
+            <div class="dialog-stack">
+                <UiField :label="t('reports.saveName')">
+                    <UiInput v-model="saveName" maxlength="120" />
+                </UiField>
+                <UiField :label="t('reports.saveDescription')">
+                    <UiInput v-model="saveDescription" maxlength="500" />
+                </UiField>
+            </div>
+            <label class="share">
+                <input v-model="saveShared" type="checkbox" />
+                <span>
+                    {{ t('reports.shareIt') }}
+                    <small>{{ t('reports.shareNote') }}</small>
+                </span>
+            </label>
+
+            <template #footer>
+                <UiButton variant="ghost" @click="saveOpen = false">{{ t('app.cancel') }}</UiButton>
+                <UiButton variant="primary" :loading="saving" :disabled="!saveName.trim()" @click="save">
+                    {{ t('app.save') }}
+                </UiButton>
+            </template>
+        </UiModal>
+
+        <!-- Asking for it to arrive. -->
+        <UiModal :open="scheduleOpen" :title="t('reports.scheduleTitle')" @close="scheduleOpen = false">
+            <p class="t-body-sm dialog-note">{{ t('reports.scheduleNote', { report: label(report) }) }}</p>
+            <UiField :label="t('reports.saveName')">
+                <UiInput v-model="scheduleName" maxlength="120" />
+            </UiField>
+            <div class="dialog-grid dialog-stack__after">
+                <UiField :label="t('reports.format')">
+                    <UiSelect v-model="scheduleFormat" :options="formatOptions" />
+                </UiField>
+                <UiField :label="t('reports.cadenceLabel')">
+                    <UiSelect v-model="scheduleCadence" :options="cadenceOptions" />
+                </UiField>
+                <UiField v-if="scheduleCadence === 'weekly'" :label="t('reports.weekdayLabel')">
+                    <UiSelect v-model="scheduleWeekday" :options="weekdayOptions" />
+                </UiField>
+                <UiField v-if="scheduleCadence === 'monthly'" :label="t('reports.dayLabel')">
+                    <UiSelect v-model="scheduleDay" :options="dayOptions" />
+                </UiField>
+                <UiField :label="t('reports.hourLabel')">
+                    <UiSelect v-model="scheduleHour" :options="hourOptions" />
+                </UiField>
+            </div>
+            <p class="t-body-sm dialog-note dialog-note--after">{{ t('reports.scheduleTimezone') }}</p>
+
+            <template #footer>
+                <UiButton variant="ghost" @click="scheduleOpen = false">{{ t('app.cancel') }}</UiButton>
+                <UiButton
+                    variant="primary"
+                    :loading="scheduling"
+                    :disabled="!scheduleName.trim() || !chosen"
+                    @click="saveSchedule"
+                >
+                    {{ t('app.save') }}
+                </UiButton>
+            </template>
+        </UiModal>
 
         <DateFilterSheet :open="filterOpen" @close="filterOpen = false" />
     </PageBody>
@@ -529,5 +975,83 @@ watch(() => filters.analyticsQuery, () => {
     max-width: 92ch;
 }
 .stamp { color: var(--text-muted); margin: 0; }
+.export-group { display: inline-flex; align-items: center; gap: 8px; }
 .export-label { color: var(--text-muted); align-self: center; margin-inline-end: 2px; }
+
+/* A saved setup carries its report's name under its own, so two setups of the same report
+ * are told apart by what the reader called them rather than by opening both. */
+.rail__saved { display: flex; align-items: stretch; }
+.rail__saved .rail__item { flex: 1; min-width: 0; }
+.rail__name { display: grid; min-width: 0; }
+.rail__sub {
+    color: var(--text-muted);
+    font-size: 0.72rem;
+    font-weight: 400;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.rail__drop {
+    flex: none;
+    border: 0;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 1.1rem;
+    line-height: 1;
+    padding: 0 8px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+}
+.rail__drop:hover { color: var(--danger); background: var(--surface-muted); }
+.rail__drop:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+
+.deliveries { list-style: none; margin: 0; padding: 0; }
+.delivery {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: start;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+}
+.delivery:first-child { padding-top: 0; }
+.delivery:last-child { border-bottom: 0; padding-bottom: 0; }
+.delivery__what { min-width: 0; }
+.delivery__name { margin: 0; font-weight: 600; }
+.delivery__meta { color: var(--text-muted); margin: 2px 0 0; }
+.delivery__last {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    color: var(--text-muted);
+    margin: 6px 0 0;
+}
+.delivery__reason { max-width: 60ch; }
+.delivery__do { display: flex; flex-wrap: wrap; gap: 2px; }
+
+.dialog-note { color: var(--text-muted); margin: 0 0 14px; }
+.dialog-note--after { margin: 14px 0 0; }
+.dialog-stack { display: grid; gap: 14px; }
+.dialog-stack__after { margin-top: 14px; }
+.dialog-grid {
+    display: grid;
+    gap: 14px;
+    grid-template-columns: 1fr;
+}
+@media (min-width: 560px) {
+    .dialog-grid { grid-template-columns: 1fr 1fr; }
+}
+
+/* Sharing is a sentence, not a toggle with a label: what it shares, and what it does not. */
+.share {
+    display: flex;
+    gap: 8px;
+    align-items: start;
+    margin-top: 12px;
+    cursor: pointer;
+}
+.share span { display: grid; gap: 2px; }
+.share small { color: var(--text-muted); }
 </style>

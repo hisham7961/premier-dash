@@ -124,6 +124,14 @@ const routes = {
   // After the two above, deliberately: Playwright gives the last matching route the
   // request, so the narrower path has to be registered later to win.
   '**/api/v1/reports/*': (url) => reportFixture(url),
+  // And after that one, for the same reason: `reports/*` would otherwise answer the saved
+  // list and the schedule list with a report.
+  '**/api/v1/reports/saved': () => fixture('reports-saved.json'),
+  '**/api/v1/reports/saved?*': () => fixture('reports-saved.json'),
+  '**/api/v1/reports/schedules': () => fixture('reports-schedules.json'),
+  '**/api/v1/reports/schedules?*': () => fixture('reports-schedules.json'),
+  // Running a saved setup answers with a report, like running the report itself does.
+  '**/api/v1/reports/saved/*/run*': () => fixture('report-sales-by-product.json'),
   '**/api/v1/targets*': () => fixture('targets.json'),
   '**/api/v1/exports': () => fixture('exports.json'),
   '**/api/v1/exports?*': () => fixture('exports.json'),
@@ -272,7 +280,17 @@ for (const [name, path, opts = {}] of targets) {
     console.log(`${name} · ${label}:`, JSON.stringify(value));
   }
 
-  await page.screenshot({ path: join(OUT, `${name}.png`), fullPage: true });
+  /*
+   * The whole scrollable page by default, because a cropped shot is how the previous audit
+   * missed defects below the fold. `clip` narrows it to one element when the page is long
+   * and the question is about a particular card; the element photographs itself, so this
+   * stays correct in a right-to-left layout where page coordinates do not.
+   */
+  if (opts.clip) {
+    await page.locator(opts.clip).first().screenshot({ path: join(OUT, `${name}.png`) });
+  } else {
+    await page.screenshot({ path: join(OUT, `${name}.png`), fullPage: true });
+  }
   console.log(name, '->', join(OUT, `${name}.png`));
   await context.close();
 }

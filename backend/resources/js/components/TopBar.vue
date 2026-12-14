@@ -93,6 +93,12 @@ async function signOut() {
 <style scoped>
 .top {
     display: flex;
+    /*
+     * Everything in the bar stays reachable on a phone: the theme and language switches have
+     * no other home, so on a narrow viewport the bar becomes two rows rather than shrinking
+     * each control past the point of use.
+     */
+    flex-wrap: wrap;
     align-items: center;
     gap: 10px;
     padding: 10px 16px;
@@ -107,6 +113,7 @@ async function signOut() {
    where the box is hidden. */
 .top__spacer { flex: 0 1 auto; }
 .top__burger {
+    flex: none;
     border: 1px solid var(--border-strong);
     background: var(--surface);
     border-radius: var(--radius-sm);

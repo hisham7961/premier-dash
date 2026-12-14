@@ -61,6 +61,29 @@ export const reports = {
     run: (id, params, signal) => api.get(`/reports/${id}`, { params, signal }),
 };
 
+/*
+ * A report kept the way somebody set it up. What travels is the setup, never the answer, so
+ * a setup shared with a colleague is answered against that colleague's own companies and
+ * permissions — see the saved-report controller, which resolves both again on every run.
+ */
+export const savedReports = {
+    list: (params, signal) => api.get('/reports/saved', { params, signal }),
+    show: (id) => api.get(`/reports/saved/${id}`),
+    create: (payload) => api.post('/reports/saved', payload),
+    update: (id, payload) => api.put(`/reports/saved/${id}`, payload),
+    remove: (id) => api.delete(`/reports/saved/${id}`),
+    run: (id, params, signal) => api.get(`/reports/saved/${id}/run`, { params, signal }),
+};
+
+/* A report produced without anybody asking on the day. Personal: never shared, never listed
+ * to anyone else, and revalidated against its owner's access at each delivery. */
+export const reportSchedules = {
+    list: (params, signal) => api.get('/reports/schedules', { params, signal }),
+    create: (payload) => api.post('/reports/schedules', payload),
+    update: (id, payload) => api.put(`/reports/schedules/${id}`, payload),
+    remove: (id) => api.delete(`/reports/schedules/${id}`),
+};
+
 export const savedAnalyses = {
     list: (params, signal) => api.get('/saved-analyses', { params, signal }),
     show: (id) => api.get(`/saved-analyses/${id}`),

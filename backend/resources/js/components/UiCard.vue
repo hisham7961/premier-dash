@@ -37,15 +37,18 @@ defineProps({
 }
 .card__head {
     display: flex;
+    flex-wrap: wrap;
     align-items: flex-start;
     justify-content: space-between;
     gap: 12px;
     padding: 16px 20px 0;
 }
 /* The title column takes the width the actions leave, so a filter row dropped into the
-   header spreads across the card instead of stacking in a narrow left-hand strip. */
+   header spreads across the card instead of stacking in a narrow left-hand strip — but it
+   asks for a readable width first, so on a phone a header carrying five buttons drops them
+   onto their own line rather than squeezing the title into a one-word column behind them. */
 .card__lead {
-    flex: 1;
+    flex: 1 1 14rem;
     min-width: 0;
 }
 .card__title {
@@ -58,9 +61,15 @@ defineProps({
 }
 .card__actions {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 8px;
-    flex-shrink: 0;
+    /*
+     * Shrinkable, so that once the header has wrapped and the actions have the card's full
+     * width to themselves, six buttons wrap onto a second row instead of running off the
+     * edge of the card — which is what a phone did with Export, Save and Deliver together.
+     */
+    min-width: 0;
 }
 .card__body {
     padding: 16px 20px 20px;
