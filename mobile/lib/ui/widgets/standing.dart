@@ -460,11 +460,7 @@ class SegmentRulesPanel extends StatelessWidget {
                     ),
                     Text(
                       rule.conditionText(arabic),
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: colors.muted,
-                        fontSize: 11,
-                        fontFamily: 'monospace',
-                      ),
+                      style: theme.textTheme.bodySmall?.copyWith(color: colors.muted, fontSize: 11),
                     ),
                   ],
                 ),

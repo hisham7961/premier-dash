@@ -383,6 +383,13 @@ class _DeliveriesScreenState extends State<DeliveriesScreen> {
 
 // --------------------------------------------------------------------- stock
 
+/// What the stock screen is showing: a position, or a batch and its date.
+///
+/// Two questions, not two screens. "How much is on the shelf" and "what is about to go out
+/// of date" are asked by the same person in the same minute, and the web has them as two
+/// tabs of one page for that reason.
+enum _StockView { balances, lots }
+
 class StockScreen extends StatefulWidget {
   const StockScreen({super.key, required this.auth});
 
@@ -393,13 +400,30 @@ class StockScreen extends StatefulWidget {
 }
 
 class _StockScreenState extends State<StockScreen> {
+  final _search = TextEditingController();
+
   List<WarehouseOption> _warehouses = const [];
   int? _warehouseId;
+  _StockView _view = _StockView.balances;
+  String _query = '';
+
+  /// Balances: whether to hide the products that are at zero. The server defaults this to
+  /// true, so the screen starts where the server starts.
+  bool _inStockOnly = true;
+
+  /// Lots: whether to show only the batches that are already past their date.
+  bool _expiredOnly = false;
 
   @override
   void initState() {
     super.initState();
     _loadWarehouses();
+  }
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
   }
 
   /// The picker is fed by the API, not by the rows on screen: a filter built from the
@@ -427,50 +451,226 @@ class _StockScreenState extends State<StockScreen> {
     return company == null ? warehouse.name : '${warehouse.name} — ${company.displayName}';
   }
 
+  void _switchTo(_StockView next) {
+    setState(() {
+      _view = next;
+      // Dropped rather than remembered. A lot's expiry belongs to the batch, not to the
+      // shelf it stands on, and `/inventory/lots` has no warehouse to filter by: carrying
+      // the choice over would show a warehouse in the filter and every warehouse in the
+      // list.
+      if (next == _StockView.lots) _warehouseId = null;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final formats = Formats(Localizations.localeOf(context).languageCode);
+    final balances = _view == _StockView.balances;
 
     return Scaffold(
-      appBar: AppBar(title: Text(strings('stock.title'))),
-      body: PagedList<StockRow>(
-        key: ValueKey(_warehouseId),
-        emptyText: strings('stock.empty'),
-        header: _warehouses.length < 2
-            ? null
-            : _ChipRail(
-                children: [
-                  ChoiceChip(
-                    label: Text(strings('stock.allWarehouses')),
-                    selected: _warehouseId == null,
-                    onSelected: (_) => setState(() => _warehouseId = null),
-                  ),
-                  for (final warehouse in _warehouses)
-                    ChoiceChip(
-                      label: Text(_label(warehouse)),
-                      selected: _warehouseId == warehouse.id,
-                      onSelected: (_) => setState(() => _warehouseId = warehouse.id),
-                    ),
-                ],
+      appBar: AppBar(
+        title: Text(strings(balances ? 'stock.title' : 'stock.lotsTitle')),
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(52),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+            child: SegmentedButton<_StockView>(
+              segments: [
+                ButtonSegment(value: _StockView.balances, label: Text(strings('nav.stock'))),
+                ButtonSegment(value: _StockView.lots, label: Text(strings('nav.lots'))),
+              ],
+              showSelectedIcon: false,
+              selected: {_view},
+              onSelectionChanged: (value) => _switchTo(value.first),
+            ),
+          ),
+        ),
+      ),
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+            child: TextField(
+              controller: _search,
+              textInputAction: TextInputAction.search,
+              decoration: InputDecoration(
+                hintText: strings(balances ? 'stock.searchHint' : 'stock.searchLotsHint'),
+                prefixIcon: const Icon(Icons.search_rounded, size: 20),
+                isDense: true,
               ),
-        fetch: (page) => widget.auth.records.stock({
-          'page': page,
-          'per_page': 25,
-          'sort': 'quantity',
-          'direction': 'desc',
-          if (_warehouseId != null) 'warehouse_id': _warehouseId,
-        }),
-        metaHeader: (context, meta) {
-          final note = _note(context, meta, 'scope_note');
-          return note == null ? null : _MetaNote(note);
-        },
-        itemBuilder: (context, row) => Card(
+              onSubmitted: (value) => setState(() => _query = value.trim()),
+            ),
+          ),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(8, 4, 8, 0),
+              child: balances
+                  ? FilterChip(
+                      label: Text(strings('stock.inStockOnly')),
+                      selected: _inStockOnly,
+                      onSelected: (value) => setState(() => _inStockOnly = value),
+                    )
+                  : FilterChip(
+                      label: Text(strings('stock.expiredOnly')),
+                      selected: _expiredOnly,
+                      onSelected: (value) => setState(() => _expiredOnly = value),
+                    ),
+            ),
+          ),
+          Expanded(child: balances ? _balances(context) : _lots(context)),
+        ],
+      ),
+    );
+  }
+
+  Widget _balances(BuildContext context) {
+    final strings = Strings.of(context);
+    final formats = Formats(Localizations.localeOf(context).languageCode);
+
+    return PagedList<StockRow>(
+      key: ValueKey(('balances', _warehouseId, _query, _inStockOnly)),
+      emptyText: strings('stock.empty'),
+      header: _warehouses.length < 2
+          ? null
+          : _ChipRail(
+              children: [
+                ChoiceChip(
+                  label: Text(strings('stock.allWarehouses')),
+                  selected: _warehouseId == null,
+                  onSelected: (_) => setState(() => _warehouseId = null),
+                ),
+                for (final warehouse in _warehouses)
+                  ChoiceChip(
+                    label: Text(_label(warehouse)),
+                    selected: _warehouseId == warehouse.id,
+                    onSelected: (_) => setState(() => _warehouseId = warehouse.id),
+                  ),
+              ],
+            ),
+      fetch: (page) => widget.auth.records.stock({
+        'page': page,
+        'per_page': 25,
+        'sort': 'quantity',
+        'direction': 'desc',
+        'in_stock_only': _inStockOnly ? 1 : 0,
+        if (_warehouseId != null) 'warehouse_id': _warehouseId,
+        if (_query.isNotEmpty) 'search': _query,
+      }),
+      metaHeader: (context, meta) {
+        final note = _note(context, meta, 'scope_note');
+        return note == null ? null : _MetaNote(note);
+      },
+      itemBuilder: (context, row) => Card(
+        child: ListTile(
+          contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+          title: Text(
+            row.product,
+            textDirection: directionOf(row.product),
+            style: Theme.of(context).textTheme.titleMedium,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+          ),
+          subtitle: Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  [
+                    row.sku,
+                    row.warehouse,
+                    row.lot,
+                  ].whereType<String>().where((part) => part.isNotEmpty).join(' · '),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+                const SizedBox(height: 4),
+                // A Wrap, not a Row with a Spacer. Four digits of stock beside eight of
+                // valuation is wider than a handset, and a Row answers that by clipping the
+                // end of the line: a quantity and a value are both figures, and neither may
+                // be the one that gets cut. Here the value drops to its own line instead.
+                Wrap(
+                  spacing: 12,
+                  runSpacing: 2,
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Text(
+                      strings('stock.onHandIs', {
+                        'n': formats.count(double.tryParse(row.quantity)),
+                      }),
+                      style: Theme.of(context).textTheme.bodyLarge
+                          ?.copyWith(fontSize: 14, fontWeight: FontWeight.w700),
+                    ),
+                    // Valuation is a separate permission. Where it is withheld the row
+                    // says so; a zero would read as worthless stock.
+                    if (row.value != null)
+                      MoneyText(
+                        row.value,
+                        currency: row.valueCurrency,
+                        decimals: 3,
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 11.5),
+                      )
+                    else
+                      Text(
+                        strings('stock.valueHidden'),
+                        style: Theme.of(context).textTheme.bodySmall
+                            ?.copyWith(fontSize: 11.5, color: PremierColors.of(context).subtle),
+                      ),
+                  ],
+                ),
+                if (row.available != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: Text(
+                      strings('stock.reservedAndAvailable', {
+                        'reserved': formats.count(double.tryParse(row.reserved ?? '0')),
+                        'available': formats.count(double.tryParse(row.available ?? '0')),
+                      }),
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 11.5),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Batches, soonest to expire first.
+  ///
+  /// Only batches that carry an expiry date at all — the endpoint does not return the rest,
+  /// because a batch with no date has nothing to say on this screen. The days remaining are
+  /// signed: a negative number is stock that is past its date and still somewhere, which is
+  /// the only row on the screen that needs acting on today.
+  Widget _lots(BuildContext context) {
+    final strings = Strings.of(context);
+    final formats = Formats(Localizations.localeOf(context).languageCode);
+
+    return PagedList<LotRow>(
+      key: ValueKey(('lots', _query, _expiredOnly)),
+      emptyText: strings('stock.lotsEmpty'),
+      fetch: (page) => widget.auth.records.lots({
+        'page': page,
+        'per_page': 25,
+        'sort': 'expiry',
+        'direction': 'asc',
+        if (_expiredOnly) 'expired_only': 1,
+        if (_query.isNotEmpty) 'search': _query,
+      }),
+      itemBuilder: (context, row) {
+        final days = row.daysRemaining;
+        final product = row.product ?? '—';
+
+        return Card(
           child: ListTile(
             contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
             title: Text(
-              row.product,
-              textDirection: directionOf(row.product),
+              product,
+              textDirection: directionOf(product),
               style: Theme.of(context).textTheme.titleMedium,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
@@ -480,61 +680,73 @@ class _StockScreenState extends State<StockScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    [
-                      row.sku,
-                      row.warehouse,
-                      row.lot,
-                    ].whereType<String>().where((part) => part.isNotEmpty).join(' · '),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context).textTheme.bodySmall,
+                  // The batch number is an identifier, so it is set left to right and in the
+                  // face identifiers are set in, whichever way the page runs.
+                  Directionality(
+                    textDirection: TextDirection.ltr,
+                    child: Text(
+                      [row.lot, row.sku].where((part) => part?.isNotEmpty ?? false).join(' · '),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 11.5),
+                    ),
                   ),
-                  const SizedBox(height: 4),
-                  Row(
+                  const SizedBox(height: 6),
+                  // Same rule as the balances row: the quantity and the date both stay
+                  // whole, and the second one moves down a line rather than being clipped.
+                  Wrap(
+                    spacing: 12,
+                    runSpacing: 2,
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
                       Text(
-                        strings('stock.onHandIs', {
+                        // The batch's own quantity, said as such. "On hand" is a position
+                        // on a shelf and belongs to the other view of this screen.
+                        strings('stock.inThisBatch', {
                           'n': formats.count(double.tryParse(row.quantity)),
                         }),
                         style: Theme.of(context).textTheme.bodyLarge
                             ?.copyWith(fontSize: 14, fontWeight: FontWeight.w700),
                       ),
-                      const Spacer(),
-                      // Valuation is a separate permission. Where it is withheld the row
-                      // says so; a zero would read as worthless stock.
-                      if (row.value != null)
-                        MoneyText(
-                          row.value,
-                          currency: row.valueCurrency,
-                          decimals: 3,
-                          style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 11.5),
-                        )
-                      else
-                        Text(
-                          strings('stock.valueHidden'),
-                          style: Theme.of(context).textTheme.bodySmall
-                              ?.copyWith(fontSize: 11.5, color: PremierColors.of(context).subtle),
-                        ),
+                      Text(
+                        // The month name is already in the reader's language, so forcing
+                        // the line left to right threw the year across to the day.
+                        formats.date(row.expiryDate?.toIso8601String()),
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 11.5),
+                      ),
                     ],
                   ),
-                  if (row.available != null)
+                  if (days != null)
                     Padding(
-                      padding: const EdgeInsets.only(top: 4),
-                      child: Text(
-                        strings('stock.reservedAndAvailable', {
-                          'reserved': formats.count(double.tryParse(row.reserved ?? '0')),
-                          'available': formats.count(double.tryParse(row.available ?? '0')),
-                        }),
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 11.5),
+                      padding: const EdgeInsets.only(top: 6),
+                      child: StatusChip(
+                        // Said in words, not only in a colour: an export may be printed and a
+                        // reader may not separate red from amber.
+                        // "Expires today" is written out rather than left to the plural
+                        // table: the Zero form only exists in Arabic, so English fell
+                        // through to the base and said "0 days left" on the one row that
+                        // needed acting on this morning.
+                        days < 0
+                            ? strings.plural('stock.expiredDaysAgo', -days, {'n': '${-days}'})
+                            : days == 0
+                            ? strings('stock.expiresToday')
+                            : strings.plural('stock.daysLeft', days, {'n': '$days'}),
+                        // A batch with weeks left is not news, so it gets the quiet
+                        // default rather than a third colour competing for attention.
+                        tone: days < 0
+                            ? Tone.negative
+                            : days <= 14
+                            ? Tone.warning
+                            : null,
                       ),
                     ),
                 ],
               ),
             ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }

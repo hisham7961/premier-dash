@@ -60,7 +60,16 @@ const metricOptions = computed(() =>
 const periodOptions = computed(() =>
     ['month', 'quarter', 'year'].map((key) => ({ value: key, label: t(`targets.${key}`) })),
 );
+/*
+ * The codes the server will accept, read from the answer rather than assembled here. The
+ * store rule validates against the currencies table; a list built from the companies in
+ * scope could offer a code that rule then refuses, which is a form that only fails once it
+ * has been filled in. The old list is kept as the fallback for a server without the field.
+ */
 const currencyOptions = computed(() => {
+    const served = data.value?.meta?.currencies ?? [];
+    if (served.length) return served.map((code) => ({ value: code, label: code }));
+
     const codes = new Set([auth.reportingCurrency]);
     auth.companies.forEach((c) => c.currency_code && codes.add(c.currency_code));
     return [...codes].sort().map((code) => ({ value: code, label: code }));

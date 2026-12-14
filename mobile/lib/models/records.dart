@@ -695,3 +695,50 @@ class SearchAnswer {
     );
   }
 }
+
+/// One batch of stock and how long it has left.
+///
+/// [daysRemaining] is signed on purpose. A negative value is stock that passed its date and
+/// is still on a shelf somewhere, which is exactly the case worth seeing; clamping it to
+/// zero would turn the only urgent row on the screen into an ordinary one.
+class LotRow {
+  const LotRow({
+    required this.id,
+    required this.lot,
+    required this.quantity,
+    this.product,
+    this.sku,
+    this.expiryDate,
+    this.daysRemaining,
+    this.removalDate,
+    this.companyId,
+  });
+
+  final int id;
+  final String lot;
+  final String quantity;
+  final String? product;
+  final String? sku;
+  final DateTime? expiryDate;
+  final int? daysRemaining;
+  final DateTime? removalDate;
+  final int? companyId;
+
+  bool get expired => daysRemaining != null && daysRemaining! < 0;
+
+  factory LotRow.from(Map<String, dynamic> map) {
+    final product = (map['product'] as Map?)?.cast<String, dynamic>();
+
+    return LotRow(
+      id: map['id'] as int,
+      lot: '${map['lot'] ?? ''}',
+      quantity: '${map['quantity'] ?? '0'}',
+      product: product?['name'] as String?,
+      sku: product?['sku'] as String?,
+      expiryDate: DateTime.tryParse('${map['expiry_date'] ?? ''}'),
+      daysRemaining: map['days_remaining'] as int?,
+      removalDate: DateTime.tryParse('${map['removal_date'] ?? ''}'),
+      companyId: map['company_id'] as int?,
+    );
+  }
+}

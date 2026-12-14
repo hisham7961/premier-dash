@@ -9,10 +9,12 @@ library;
 import '../core/api_client.dart';
 import '../models/analysis.dart';
 import '../models/assistant.dart';
+import '../models/definitions.dart';
 import '../models/exports.dart';
 import '../models/forecast.dart';
 import '../models/insights.dart';
 import '../models/segmentation.dart';
+import '../models/targets.dart';
 import '../models/reports.dart';
 import '../models/records.dart';
 
@@ -117,6 +119,13 @@ class AnalyticsRepository {
       (await _api.get('/inventory', query: query))['data'] as Map<String, dynamic>? ?? const {};
 
   Future<Map<String, dynamic>> definitions() => _api.get('/kpis/definitions');
+
+  /// The same catalogue, read into objects for the screen that lists it.
+  ///
+  /// The raw form above is still used where only one entry is wanted beside a figure; this
+  /// one is for the reference screen, which needs every entry and needs to search them.
+  Future<DefinitionsAnswer> definitionCatalogue() async =>
+      DefinitionsAnswer.from(await _api.get('/kpis/definitions'));
 }
 
 /// The Business Intelligence engine: the Statistics Centre, the Data Explorer and the
@@ -388,6 +397,14 @@ class RecordsRepository {
   Future<Page<StockRow>> stock(Map<String, dynamic> query) async =>
       Page.from(await _api.get('/inventory/balances', query: query), StockRow.from);
 
+  /// Batches with an expiry date, soonest first by default.
+  ///
+  /// Not warehouse-scoped, and deliberately: an expiry belongs to the batch, not to the
+  /// shelf it is standing on, and `/inventory/lots` has no warehouse to filter by. A
+  /// picker here would show a selection the list had quietly ignored.
+  Future<Page<LotRow>> lots(Map<String, dynamic> query) async =>
+      Page.from(await _api.get('/inventory/lots', query: query), LotRow.from);
+
   /// The warehouses that actually hold stock, for the filter. Not paginated.
   Future<List<WarehouseOption>> warehouses() async {
     final body = await _api.get('/inventory/warehouses');
@@ -422,6 +439,64 @@ typedef ExportCatalogue = ({
   List<ExportRecord> recent,
   int retentionHours,
 });
+
+/// Targets: the owner's own goals, and the only place in the app that writes a business
+/// figure anywhere.
+///
+/// It writes to Premier's own database and never to Odoo, which has no target to write to.
+/// Viewing and setting are separate permissions on the server — `targets.view` and
+/// `targets.manage` — so a manager can watch progress without being able to move the
+/// goalposts, and this repository does not pretend otherwise: the write calls will be
+/// refused for a reader who only has the first.
+class TargetsRepository {
+  TargetsRepository(this._api);
+
+  final ApiClient _api;
+
+  Future<TargetsAnswer> list() async => TargetsAnswer.from(await _api.get('/targets'));
+
+  /// A new target. The server snaps the start date to the real boundary of its period, so a
+  /// target entered on the 14th still covers the whole month.
+  Future<int> create({
+    required int companyId,
+    required String metric,
+    required String periodType,
+    required String periodStart,
+    required String amount,
+    required String currency,
+    String? note,
+  }) async {
+    final body = await _api.post(
+      '/targets',
+      body: {
+        'company_id': companyId,
+        'metric': metric,
+        'period_type': periodType,
+        'period_start': periodStart,
+        'target_amount': amount,
+        'currency_code': currency,
+        if (note != null && note.isNotEmpty) 'note': note,
+      },
+    );
+
+    return ((body['data'] as Map?)?['id'] as int?) ?? 0;
+  }
+
+  /// The amount, the currency and the note. Not the metric and not the period: those two are
+  /// what a target *is*, and the server refuses to change them for the same reason the form
+  /// does not offer them.
+  Future<void> update(int id, {required String amount, required String currency, String? note}) =>
+      _api.patch(
+        '/targets/$id',
+        body: {
+          'target_amount': amount,
+          'currency_code': currency,
+          'note': (note?.isEmpty ?? true) ? null : note,
+        },
+      );
+
+  Future<void> remove(int id) => _api.delete('/targets/$id');
+}
 
 /// Reports: what may be run, running one, and the history of runs.
 ///

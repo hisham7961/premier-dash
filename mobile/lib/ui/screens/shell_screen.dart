@@ -13,6 +13,7 @@ import 'analytics_screens.dart';
 import 'assistant_screen.dart';
 import 'customers_screen.dart';
 import 'dashboard_screen.dart';
+import 'definitions_screen.dart';
 import 'explorer_screen.dart';
 import 'insights_screen.dart';
 import 'outlook_screen.dart';
@@ -25,6 +26,7 @@ import 'purchase_orders_screen.dart';
 import 'search_screen.dart';
 import 'settings_screen.dart';
 import 'statistics_screen.dart';
+import 'targets_screen.dart';
 import 'suppliers_screen.dart';
 
 class ShellScreen extends StatefulWidget {
@@ -94,6 +96,12 @@ class _ShellScreenState extends State<ShellScreen> {
                     'nav.outlook',
                     'dashboard.view',
                     () => OutlookScreen(auth: widget.auth, filters: widget.filters),
+                  ),
+                  (
+                    Icons.adjust_rounded,
+                    'nav.targets',
+                    'targets.view',
+                    () => TargetsScreen(auth: widget.auth, filters: widget.filters),
                   ),
                   (
                     Icons.flag_outlined,
@@ -178,6 +186,12 @@ class _ShellScreenState extends State<ShellScreen> {
                     'nav.notifications',
                     null,
                     () => NotificationsScreen(auth: widget.auth),
+                  ),
+                  (
+                    Icons.functions_rounded,
+                    'nav.definitions',
+                    null,
+                    () => DefinitionsScreen(auth: widget.auth),
                   ),
                   (
                     Icons.settings_outlined,

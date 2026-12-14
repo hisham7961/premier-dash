@@ -37,12 +37,14 @@ import 'package:premier_dashboard/theme/app_theme.dart';
 import 'package:premier_dashboard/ui/screens/assistant_screen.dart';
 import 'package:premier_dashboard/ui/screens/customers_screen.dart';
 import 'package:premier_dashboard/ui/screens/dashboard_screen.dart';
+import 'package:premier_dashboard/ui/screens/definitions_screen.dart';
 import 'package:premier_dashboard/ui/screens/analytics_screens.dart';
 import 'package:premier_dashboard/ui/screens/exports_screen.dart';
 import 'package:premier_dashboard/ui/screens/list_screens.dart';
 import 'package:premier_dashboard/ui/screens/logistics_screens.dart';
 import 'package:premier_dashboard/ui/screens/login_screen.dart';
 import 'package:premier_dashboard/ui/screens/notifications_screen.dart';
+import 'package:premier_dashboard/ui/screens/targets_screen.dart';
 import 'package:premier_dashboard/ui/screens/purchase_orders_screen.dart';
 import 'package:premier_dashboard/ui/screens/record_detail_screens.dart';
 import 'package:premier_dashboard/ui/screens/reports_screen.dart';
@@ -847,6 +849,76 @@ void main() {
         StockScreen(auth: auth),
         locale: theme.locale,
         brightness: theme.brightness,
+      );
+    });
+
+    testWidgets('batches ($suffix)', (tester) async {
+      await shoot(
+        tester,
+        'stock-lots',
+        StockScreen(auth: auth),
+        locale: theme.locale,
+        brightness: theme.brightness,
+        // The batch list is the second view of the stock screen, so it has to be switched
+        // to. An untouched picture would be the balances again under a different name.
+        after: (tester) async {
+          final labels = Strings(Locale(theme.locale));
+          await tester.tap(find.text(labels('nav.lots')));
+          for (var i = 0; i < 6; i++) {
+            await tester.pump(const Duration(milliseconds: 120));
+          }
+        },
+      );
+    });
+
+    testWidgets('targets ($suffix)', (tester) async {
+      await shoot(
+        tester,
+        'targets',
+        TargetsScreen(auth: auth, filters: filters),
+        locale: theme.locale,
+        brightness: theme.brightness,
+        // Five targets: company, brand and salesperson scopes, three figures, three period
+        // lengths and two currencies, so every branch of the card is in the picture.
+        size: const Size(390, 1100),
+      );
+    });
+
+    testWidgets('setting a target ($suffix)', (tester) async {
+      await shoot(
+        tester,
+        'targets-new',
+        TargetsScreen(auth: auth, filters: filters),
+        locale: theme.locale,
+        brightness: theme.brightness,
+        size: const Size(390, 1100),
+        // The form, which is the half of this screen a list cannot show: the company, the
+        // figure, the period, the date it is snapped to, the amount and its currency.
+        after: (tester) async {
+          await tester.tap(find.byType(FloatingActionButton));
+          for (var i = 0; i < 10; i++) {
+            await tester.pump(const Duration(milliseconds: 120));
+          }
+        },
+      );
+    });
+
+    testWidgets('how figures are calculated ($suffix)', (tester) async {
+      await shoot(
+        tester,
+        'definitions',
+        DefinitionsScreen(auth: auth),
+        locale: theme.locale,
+        brightness: theme.brightness,
+        size: const Size(390, 1400),
+        // Opened on one entry, because a list of closed cards shows the index and not the
+        // thing the screen exists for: the source, the formula and the caution.
+        after: (tester) async {
+          await tester.tap(find.byType(ExpansionTile).first);
+          for (var i = 0; i < 8; i++) {
+            await tester.pump(const Duration(milliseconds: 120));
+          }
+        },
       );
     });
 

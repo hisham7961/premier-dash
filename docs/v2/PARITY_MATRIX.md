@@ -58,16 +58,16 @@ Legend — Implemented: ●  Partial: ◐  Not started: ○  Web-only by design:
 | **Segmentation thresholds** | ● | ▣ | — | — | — | API only so far on both clients: `PUT /customers/segments/thresholds`, behind `admin.manage_settings`. No editing screen on either client yet; the thresholds in force are printed on both. |
 | Suppliers list and supplier profile | ● | ● | ● | rendered | photographed | |
 | Purchase orders list and detail | ● | ● | ● | rendered | photographed | |
-| **Stock balances, by warehouse** | ● | ● | ● | rendered | photographed | A warehouse picker on both, fed by `GET /inventory/warehouses`. The phone had no balances screen at all before this pass. |
-| Lot and expiry list | ● | ● | ◐ | rendered | photographed | Mobile shows expiring lots inside Inventory; the searchable lot list is web-only. Lots are not warehouse-scoped, so there is no picker on either client. |
+| **Stock balances, by warehouse** | ● | ● | ● | rendered | photographed | A warehouse picker on both, fed by `GET /inventory/warehouses`, and on both a search and an on-hand-only switch. |
+| **Lot and expiry list** | ● | ● | ● | rendered | photographed | A second view of the stock screen on both clients, with its own search and an already-expired filter. Lots are not warehouse-scoped, so neither client offers a picker there, and the phone drops the warehouse choice when the view changes rather than ignoring it. A date already past is said in words — *Expired 24 days ago* — not only in red. |
 | **Payments list and payment detail** | ● | ● | ● | rendered | photographed | Internal transfers excluded by default, named on screen, switchable. The detail says what each payment settled, or why that cannot be shown. |
 | **Deliveries list and delivery detail** | ● | ● | ● | rendered | photographed | Kind filtered by permission; the date basis is named on both clients. |
-| Targets | ● | ● | ○ | rendered | — | Target-driven figures appear everywhere; the target screen is web-only. |
+| **Targets: list, set, edit, delete** | ● | ● | ● | rendered | photographed | The whole screen, not a reader's copy of it: setting and deleting are on the phone, behind `targets.manage`, and a reader with only `targets.view` is offered nothing to press. Editing offers the amount, the currency and the note on both clients, and reads the figure and the period back, because the server refuses to change either. Progress stays on the dashboard, measured once. |
 | Global search | ● | ● | ● | rendered | photographed | |
 | Report exports: run, history, download | ● | ● | ● | rendered | photographed | csv, xlsx and Arabic pdf, from the Centre and from the exports screen. Mobile streams to disk and shares natively; its exports screen is now named *Exported files*, the word *Reports* having gone to the Centre. |
 | Notifications list and read state | ● | ● | ● | rendered | photographed | |
 | Push delivery | ● | — | ◐ | — | — | Blocked on OWN-07 (Firebase project and APNs key). |
-| KPI definitions reference | ● | ● | ○ | rendered | — | Mobile states each figure's basis beside the figure instead of listing the catalogue. |
+| **KPI definitions reference** | ● | ● | ● | rendered | photographed | The whole catalogue on both clients, searchable in either language and filtered server-side to what the role may see. Mobile also states each figure's basis beside the figure, which it did before; the catalogue is the page that answers "and what does that one mean". |
 | Settings: language, theme, sessions, devices | ● | ● | ● | rendered | photographed | |
 | Admin: users, roles, companies, brands, thresholds | ● | ▣ | — | rendered | — | Web-only by design. |
 | Admin: Odoo connection and sync | ● | ▣ | — | rendered | — | Web-only by design: handles the API key. |
@@ -121,20 +121,16 @@ paragraph.
 
 ## Known limitations
 
-- **Targets cannot be edited on mobile.** The figures a target drives are shown everywhere;
-  setting one is a web screen. This is a gap against §41 rather than an intended exception
-  and is open work.
-- **The searchable stock balance and lot lists are web-only.** Mobile's Inventory screen
-  carries the position, the low-stock list and the expiring lots that the analytics endpoint
-  returns; the full balance and lot lists, with their own search and filters, are not there.
-  Open work.
-- **The KPI definitions reference is web-only.** Mobile states each figure's basis beside the
-  figure instead, which covers the same ground in a different shape; the full catalogue page
-  is still only on the web.
 - **Segmentation thresholds have no editing screen.** The thresholds in force are printed on
   both clients and changed through `PUT /customers/segments/thresholds` behind
   `admin.manage_settings`. A screen for them is open work, and the gap is the same on both
   clients rather than a mobile shortfall.
+- **A target's progress is on the dashboard, not on the targets screen.** The screen lists
+  and sets goals; how one is going is read on the dashboard, from the one engine. Showing
+  progress per target would mean measuring a brand-scoped or salesperson-scoped goal through
+  the BI query engine while the company-scoped one is measured through the KPI service —
+  two vocabularies for one figure, which §8 forbids. Reconciling them is open work and is
+  the same gap on both clients.
 - **Push is built but unproven.** The transport, the payload and the device registration are
   implemented and tested against fakes. Nothing has been delivered to a real handset, because
   that needs a Firebase project and an APNs key the owner has not yet created.

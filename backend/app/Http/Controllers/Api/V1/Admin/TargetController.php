@@ -8,6 +8,7 @@ use App\Domain\Access\AuditLogger;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Analytics\KpiCacheVersion;
 use App\Http\Controllers\Controller;
+use App\Models\Currency;
 use App\Models\SalesTarget;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
@@ -72,6 +73,15 @@ final class TargetController extends Controller
             'meta' => [
                 'metrics' => self::METRICS,
                 'period_types' => self::PERIOD_TYPES,
+                // The codes a target may actually be set in, read from the same table the
+                // store rule validates against. Both clients used to build this list from
+                // the companies in scope, which could offer a code the save would then
+                // refuse — a form that fails only once it has been filled in.
+                'currencies' => Currency::query()
+                    ->where('is_active', true)
+                    ->orderBy('code')
+                    ->pluck('code')
+                    ->all(),
                 'note' => 'Targets are stored here only. Nothing is written to Odoo.',
                 'note_ar' => 'الأهداف محفوظة هنا فقط. لا يُكتب أي شيء إلى أودو.',
             ],
@@ -80,6 +90,8 @@ final class TargetController extends Controller
 
     public function store(Request $request): JsonResponse
     {
+        $this->upperCaseCurrency($request);
+
         $data = $request->validate([
             'company_id' => ['required', Rule::in($this->companies->ids())],
             'product_brand_id' => ['nullable', Rule::exists('product_brands', 'id')],
@@ -126,7 +138,6 @@ final class TargetController extends Controller
         $target->fill($data);
         $target->period_start = $start;
         $target->period_end = $end;
-        $target->currency_code = mb_strtoupper($data['currency_code']);
         $target->created_by = $request->user()->id;
         $target->save();
 
@@ -146,6 +157,8 @@ final class TargetController extends Controller
     {
         abort_unless($this->companies->allows((int) $target->company_id), 403);
 
+        $this->upperCaseCurrency($request);
+
         $data = $request->validate([
             'target_amount' => ['sometimes', 'numeric', 'gt:0', 'max:999999999999'],
             'currency_code' => ['sometimes', 'string', 'size:3', Rule::exists('currencies', 'code')],
@@ -158,11 +171,6 @@ final class TargetController extends Controller
         $before = $target->getAttributes();
 
         $target->fill($data);
-
-        if (array_key_exists('currency_code', $data)) {
-            $target->currency_code = mb_strtoupper($data['currency_code']);
-        }
-
         $target->save();
 
         KpiCacheVersion::bump();
@@ -186,6 +194,23 @@ final class TargetController extends Controller
         KpiCacheVersion::bump();
 
         return response()->json(['data' => ['deleted' => true]]);
+    }
+
+    /**
+     * Upper-case the currency code before the rules read it.
+     *
+     * `currencies.code` holds ISO codes in upper case and Postgres compares them exactly, so
+     * a client sending `kwd` used to be told its own currency "is invalid" — the controller
+     * upper-cased the value, but only after validation had already refused it. Normalising
+     * first means the code is checked and stored in the one form the table keeps.
+     */
+    private function upperCaseCurrency(Request $request): void
+    {
+        if ($request->filled('currency_code')) {
+            $request->merge([
+                'currency_code' => mb_strtoupper($request->string('currency_code')->trim()->value()),
+            ]);
+        }
     }
 
     /**

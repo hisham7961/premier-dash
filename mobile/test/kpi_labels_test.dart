@@ -44,7 +44,34 @@ Set<String> _metricKeys(Object? node) {
   return found;
 }
 
+/// No screen may name a typeface the app does not ship.
+///
+/// `pubspec.yaml` declares no fonts: the app uses the platform's own face through
+/// `fontFamilyFallback`, which is why Arabic and Latin both render on a handset without a
+/// 4 MB asset. A `fontFamily:` written into a widget asks for a family by name instead, and
+/// a name the platform does not have is drawn as a row of empty boxes. Three screens had
+/// asked for `monospace` that way; it is absent on iOS and it rendered as boxes in our own
+/// screenshot harness, which is to say nobody could have verified it.
+void _fontFamilyTests() {
+  test('no screen names a typeface the app does not ship', () {
+    final offenders = <String>[];
+
+    for (final file in Directory('lib').listSync(recursive: true).whereType<File>()) {
+      if (!file.path.endsWith('.dart')) continue;
+
+      final source = file.readAsStringSync();
+      for (final match in RegExp(r"fontFamily:\s*'([^']+)'").allMatches(source)) {
+        offenders.add('${file.path}: ${match.group(1)}');
+      }
+    }
+
+    expect(offenders, isEmpty, reason: 'a named family the platform may not have');
+  });
+}
+
 void main() {
+  _fontFamilyTests();
+
   _parityTests();
   _keysExistTests();
   const english = Strings(Locale('en'));
