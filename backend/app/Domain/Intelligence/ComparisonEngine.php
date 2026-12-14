@@ -42,6 +42,8 @@ final class ComparisonEngine
             throw new InvalidAnalyticsQuery('compare', 'No comparison was asked for.');
         }
 
+        $this->refuseSnapshots($query);
+
         // A ranking is paired over every group and ordered afterwards. Paging each period on
         // its own and pairing what survives is the difference between "this customer grew by a
         // hundredfold" and "this customer is new", and between "this one shrank by a fifth" and
@@ -85,6 +87,39 @@ final class ComparisonEngine
                 'comparison_days' => $comparisonRange->days(),
             ],
         ];
+    }
+
+    /**
+     * Refuse a comparison the platform has no second period for.
+     *
+     * A snapshot source — stock as the last synchronisation left it — takes no date filter at
+     * all: `FactSource::query()` applies none, so running the same question over a shifted range
+     * reads exactly the same rows a second time. The answer that comes back is not "the balance
+     * has not moved"; it is today's balance printed twice, reported as a movement of zero on a
+     * date for which the mirror holds no balance. §12 puts it plainly: today's inventory balance
+     * is not a historical balance.
+     *
+     * So the comparison is refused before either period is read, in the same voice
+     * `AnalyticsQuery` refuses a time grain over the same kind of figure. Until a past balance
+     * can be reconstructed from inventory movements, there is no honest number to return.
+     */
+    private function refuseSnapshots(AnalyticsQuery $query): void
+    {
+        foreach ($query->computedMetrics() as $metricId) {
+            if (! MetricRegistry::has($metricId)) {
+                continue;
+            }
+
+            $definition = MetricRegistry::get($metricId);
+
+            if (FactSource::isSnapshot($definition->source)) {
+                throw new InvalidAnalyticsQuery(
+                    'compare',
+                    "'{$definition->label}' is stock as it stands now, not a flow. It cannot be set beside "
+                    .'another period, because nothing here records what the balance was on a past date.',
+                );
+            }
+        }
     }
 
     /**

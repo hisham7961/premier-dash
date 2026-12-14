@@ -233,6 +233,54 @@ final class MetricRegistry
         };
     }
 
+    /**
+     * Valuation honesty for the stock-value figure.
+     *
+     * `inventory_balances.value` is written only when Odoo exposes valuation to the integration
+     * user; otherwise it is null on every row. PostgreSQL answers `SUM` over an all-null column
+     * with null, not zero, and §59 does not permit a figure the platform does not hold being
+     * shown as nothing — the home dashboard already reports this same data as unavailable with
+     * reason `valuation_not_available`, and the two must not disagree.
+     *
+     * Where only some rows carry a value the sum is still shown, because the owner asked for it,
+     * but it is badged as an estimate that names how much of the stock it covers. The rows it
+     * could not read are excluded, never valued at nothing.
+     */
+    private static function valuationState(): \Closure
+    {
+        return static function (Metric $metric, array $companions): Metric {
+            $valued = (int) ($companions['valued_rows'] ?? 0);
+            $unvalued = (int) ($companions['unvalued_rows'] ?? 0);
+
+            if ($valued === 0) {
+                // Nothing on hand at all is a genuine zero; the engine has already said so.
+                if ($unvalued === 0) {
+                    return $metric;
+                }
+
+                return Metric::unavailable(
+                    Unavailable::VALUATION_NOT_AVAILABLE,
+                    "None of the {$unvalued} stock record".($unvalued === 1 ? '' : 's').' in scope carries a value.',
+                    ['valued_rows' => 0, 'unvalued_rows' => $unvalued],
+                );
+            }
+
+            if ($unvalued === 0 || ! $metric->isAvailable()) {
+                return $metric->withMeta(['valued_rows' => $valued, 'unvalued_rows' => $unvalued]);
+            }
+
+            $total = $valued + $unvalued;
+            $percent = (int) round($valued / $total * 100);
+
+            return Metric::estimated(
+                $metric->value,
+                "Covers the {$valued} of {$total} stock records ({$percent}%) Odoo records a value against. The remaining {$unvalued} are excluded rather than valued at nothing.",
+                [...$metric->meta, 'valued_rows' => $valued, 'unvalued_rows' => $unvalued, 'valuation_coverage_percent' => $percent],
+                "يغطي {$valued} من {$total} سجل مخزون ({$percent}%) يسجّل أودو قيمة لها. السجلات الـ{$unvalued} الباقية مستبعَدة ولم تُقيَّم بصفر.",
+            );
+        };
+    }
+
     /** @return array<string, MetricDefinition> */
     private static function build(): array
     {
@@ -869,14 +917,21 @@ final class MetricRegistry
                 id: 'inventory_value',
                 label: 'Inventory value',
                 labelAr: 'قيمة المخزون',
-                description: 'The value Odoo records against stock held in internal locations. A snapshot, never added across dates.',
-                descriptionAr: 'القيمة التي يسجلها أودو مقابل المخزون في المواقع الداخلية. لقطة لحظية لا تُجمع عبر التواريخ.',
+                description: 'The value Odoo records against stock held in internal locations, where it records one at all. A snapshot, never added across dates.',
+                descriptionAr: 'القيمة التي يسجلها أودو مقابل المخزون في المواقع الداخلية، حيثما سجَّل قيمة أصلاً. لقطة لحظية لا تُجمع عبر التواريخ.',
                 source: FactSource::INVENTORY,
                 valueType: ValueType::MONEY,
                 aggregation: Aggregation::SEMI_ADDITIVE,
                 permission: Permissions::INVENTORY_VIEW_VALUATION,
                 group: 'inventory',
                 expression: 'SUM(f.value)',
+                companions: ['valued_rows' => 'COUNT(f.value)', 'unvalued_rows' => 'COUNT(*) - COUNT(f.value)'],
+                stateResolver: self::valuationState(),
+                // The one money column in this mirror that is nullable: `inventory_balances.value`
+                // is written only where Odoo exposes valuation. A null sum over quants that exist
+                // is therefore stock whose worth the platform does not hold, not stock worth
+                // nothing — see `MetricDefinition::$nullableMeasure`.
+                nullableMeasure: true,
                 drilldown: 'stock',
             ),
 

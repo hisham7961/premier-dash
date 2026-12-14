@@ -85,7 +85,15 @@ final class FactSource
     public static function currencyColumn(string $source): string
     {
         return match ($source) {
-            self::SALES_LINES, self::SALES_ORDERS, self::INVOICE_LINES, self::INVOICES, self::PAYMENTS, self::INVENTORY => 'f.currency_code',
+            self::SALES_LINES, self::SALES_ORDERS, self::INVOICE_LINES, self::PAYMENTS, self::INVENTORY => 'f.currency_code',
+            /*
+             * The company's currency, not the document's. Every money metric on the invoice
+             * header reads an `amount_*_signed` column, and Odoo writes those in the company's
+             * own currency — `InvoiceMapper` says so where it maps them. Reading them under
+             * `f.currency_code` labels a figure that is already in dinars with the dirham the
+             * document happened to be raised in, and then converts it again at that rate.
+             */
+            self::INVOICES => 'f.company_currency_code',
             // The company's currency, not the document's: see the constant's own note.
             self::TAX_LINES => 'f.company_currency_code',
             default => throw new \InvalidArgumentException("Unknown fact source '{$source}'."),

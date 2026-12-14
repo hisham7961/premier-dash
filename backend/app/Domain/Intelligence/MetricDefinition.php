@@ -40,6 +40,15 @@ final class MetricDefinition implements JsonSerializable
      *                                                                       columns shown beside it would land a thousandth away from the answer printed.
      * @param  Closure(Metric, array<string, mixed>): Metric|null  $stateResolver  Downgrades a figure to
      *                                                                             estimated or unavailable based on its companions.
+     * @param  bool  $nullableMeasure  This metric's availability requirement: whether the column it
+     *                                 measures is nullable in the mirror. `SUM` answers null both when nothing matched and
+     *                                 when everything that matched was itself null, and only the metric knows which of the
+     *                                 two its own null means. True here — stock valuation Odoo never exposed — makes a null
+     *                                 sum over rows that exist mean "held, but not measured", so the engine reports it
+     *                                 unavailable instead of as a figure of nothing. False, the default, means the column
+     *                                 is NOT NULL, so a null sum can only be the absence of a matching row: a true zero.
+     *                                 It is never set for a metric that is merely filtered — a `FILTER` that matched no row
+     *                                 is exactly the clean month whose honest answer is zero.
      * @param  list<string>|null  $dimensions  Dimensions this metric may be cut by; null means every
      *                                         dimension its fact source supports.
      */
@@ -59,6 +68,7 @@ final class MetricDefinition implements JsonSerializable
         public readonly ?array $ratio = null,
         public readonly ?array $difference = null,
         public readonly ?Closure $stateResolver = null,
+        public readonly bool $nullableMeasure = false,
         public readonly ?array $dimensions = null,
         public readonly string $group = 'sales',
         public readonly bool $respondsToTaxSwitch = false,
@@ -154,6 +164,7 @@ final class MetricDefinition implements JsonSerializable
             'responds_to_tax_switch' => $this->respondsToTaxSwitch,
             'date_basis' => $this->dateBasis(),
             'permission' => $this->permission,
+            'nullable_measure' => $this->nullableMeasure,
             'dimensions' => $this->supportedDimensions(),
             'sortable' => $this->sortable,
             'higher_is_better' => $this->higherIsBetter,

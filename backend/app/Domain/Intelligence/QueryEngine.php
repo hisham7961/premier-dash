@@ -188,6 +188,12 @@ final class QueryEngine
                 $select[] = "({$expression}) as {$alias}";
             }
 
+            // How many fact rows the group was folded from, which is how a metric that declares a
+            // nullable measure tells its two kinds of null apart — see `moneyFromRecord`. The count
+            // alone never decides it: a filtered metric is null precisely when its filter matched
+            // none of the rows this very count is counting.
+            $select[] = 'count(*) as agg_count';
+
             $records = $this->fetch($base, $select, $groupExpressions);
 
             foreach ($records as $record) {
@@ -259,7 +265,7 @@ final class QueryEngine
             $metrics = [];
 
             foreach ($money as $id => $definition) {
-                $metrics[$id] = $this->foldMoney($byGroup[$key] ?? [], $id, $context->reportingCurrency);
+                $metrics[$id] = $this->foldMoney($byGroup[$key] ?? [], $definition, $context->reportingCurrency);
             }
 
             $companionRecord = $scalarByGroup[$key] ?? null;
@@ -329,6 +335,11 @@ final class QueryEngine
      * When everything is already in the reporting currency — the usual case for a single-company
      * question — the amounts can be summed in the database and the per-date grouping that
      * conversion requires is skipped entirely.
+     *
+     * A blank or missing code does not count as "already in the reporting currency". That would be
+     * an exchange rate of 1.0 asserted on no evidence, which is the one thing `CurrencyConverter`
+     * never does. Such a row is sent down the converting path instead, where `foldMoney` can
+     * report it as the rate it does not have.
      */
     private function needsConversion(Builder $base, string $source, MetricContext $context): bool
     {
@@ -338,11 +349,11 @@ final class QueryEngine
             ->selectRaw("distinct {$column} as c")
             ->limit(5)
             ->pluck('c')
-            ->map(static fn ($c): string => strtoupper((string) $c))
+            ->map(static fn ($c): string => strtoupper(trim((string) $c)))
             ->all();
 
         foreach ($currencies as $currency) {
-            if ($currency !== '' && $currency !== $context->reportingCurrency) {
+            if ($currency !== $context->reportingCurrency) {
                 return true;
             }
         }
@@ -353,22 +364,46 @@ final class QueryEngine
     /**
      * Fold one metric's per-currency, per-date subtotals into a single converted figure.
      *
+     * Two things are refused here rather than smoothed over, for the reasons set out on
+     * `moneyFromRecord` and `needsConversion`: a subtotal that is null across rows the platform
+     * does hold *and* whose measure the metric declares nullable, and an amount whose currency
+     * nobody recorded.
+     *
      * @param  list<object>  $records
      */
-    private function foldMoney(array $records, string $metricId, string $reportingCurrency): Metric
+    private function foldMoney(array $records, MetricDefinition $definition, string $reportingCurrency): Metric
     {
-        $alias = 'm_'.$metricId;
+        $alias = 'm_'.$definition->id;
         $rows = [];
+        $factRows = 0;
+        $uncurrenced = 0;
+        $zeroOnly = false;
 
         foreach ($records as $record) {
+            $factRows += (int) ($record->agg_count ?? 0);
             $amount = $record->{$alias} ?? null;
 
             if ($amount === null) {
                 continue;
             }
 
+            $currency = strtoupper(trim((string) ($record->agg_currency ?? '')));
+
+            if (strlen($currency) !== 3) {
+                // Zero is zero in every currency and needs no rate to be added.
+                if (BigDecimal::of((string) $amount)->isZero()) {
+                    $zeroOnly = true;
+
+                    continue;
+                }
+
+                $uncurrenced++;
+
+                continue;
+            }
+
             $rows[] = (object) [
-                'agg_currency' => $record->agg_currency,
+                'agg_currency' => $currency,
                 'agg_date' => $record->agg_date,
                 'agg_amount' => $amount,
                 'agg_company' => $record->agg_company ?? null,
@@ -376,8 +411,24 @@ final class QueryEngine
             ];
         }
 
+        // An amount with no currency code cannot be added to one that has a different code, and
+        // a part-converted total is a wrong number in a right number's clothing.
+        if ($uncurrenced > 0) {
+            return Metric::unavailable(
+                Unavailable::MISSING_EXCHANGE_RATE,
+                "{$uncurrenced} subtotal".($uncurrenced === 1 ? '' : 's').' in scope carry no currency code, so there is no rate to convert them at.',
+                ['records' => $factRows, 'uncurrenced_groups' => $uncurrenced],
+            );
+        }
+
         if ($rows === []) {
-            return Metric::ok(Money::zero($reportingCurrency), ['records' => 0]);
+            return $definition->nullableMeasure && $factRows > 0 && ! $zeroOnly
+                ? Metric::unavailable(
+                    Unavailable::DATA_NOT_AVAILABLE,
+                    "None of the {$factRows} record".($factRows === 1 ? '' : 's')." in scope carries a figure for '{$definition->label}'.",
+                    ['records' => $factRows],
+                )
+                : Metric::ok(Money::zero($reportingCurrency), ['records' => $factRows]);
         }
 
         return $this->aggregator->fold($rows, $reportingCurrency);
@@ -555,15 +606,47 @@ final class QueryEngine
         );
     }
 
+    /**
+     * One money figure, read straight from a grouped record.
+     *
+     * `SUM` answers null in two situations that mean opposite things, and treating them alike is
+     * exactly how an unmeasured figure turns into a measured zero:
+     *
+     * - Nothing was added. For a flow this is a real zero — nothing was invoiced that week, no
+     *   credit note was raised that month — and it is reported as `ok` with a value of zero.
+     * - Rows that do exist, every one of them null in the column being summed. Here the platform
+     *   holds the records and does not hold the figure. Stock whose valuation Odoo never exposed
+     *   to the integration user is the live case: `inventory_balances.value` is null on every row,
+     *   and §59 does not permit that being shown as nothing. It is `unavailable`, and a metric
+     *   with a state resolver may name a more precise reason than this generic one.
+     *
+     * Which of the two a given null is cannot be read off `count(*)`. A money metric whose
+     * expression carries a `FILTER` is null exactly when the filter matched none of the rows the
+     * count is counting: a month of two ordinary invoices and no credit note has two rows in the
+     * group and a null `SUM(f.price_subtotal) FILTER (WHERE f.move_type = 'out_refund')`, and the
+     * honest answer there is zero returns. So the metric declares it instead — `nullableMeasure`
+     * is the availability requirement §8 asks every metric to carry, set only where the measured
+     * column itself is nullable in the mirror, never for a metric that is merely filtered. The row
+     * count still decides the empty case for a declared nullable measure: no quants at all is an
+     * empty warehouse, which really is worth nothing.
+     */
     private function moneyFromRecord(MetricDefinition $definition, object $record, MetricContext $context): Metric
     {
         $value = $record->{'m_'.$definition->id} ?? null;
 
-        return Metric::ok(
-            $value === null
-                ? Money::zero($context->reportingCurrency)
-                : Money::of((string) $value, $context->reportingCurrency),
-        );
+        if ($value !== null) {
+            return Metric::ok(Money::of((string) $value, $context->reportingCurrency));
+        }
+
+        $records = (int) ($record->agg_count ?? 0);
+
+        return $definition->nullableMeasure && $records > 0
+            ? Metric::unavailable(
+                Unavailable::DATA_NOT_AVAILABLE,
+                "None of the {$records} record".($records === 1 ? '' : 's')." in scope carries a figure for '{$definition->label}'.",
+                ['records' => $records],
+            )
+            : Metric::ok(Money::zero($context->reportingCurrency), ['records' => $records]);
     }
 
     private function scalarMetric(MetricDefinition $definition, object $record): Metric
