@@ -110,6 +110,7 @@ class AnalysisRow {
     required this.metrics,
     this.bucket,
     this.words = const {},
+    this.series = const {},
   });
 
   /// The grouping values, keyed by dimension — `{"company": 1}`. Absent on a row that is
@@ -119,6 +120,11 @@ class AnalysisRow {
   /// The same, written for a reader — `{"company": "Premier Care"}`.
   final Map<String, dynamic> labels;
   final Map<String, Metric> metrics;
+
+  /// Where the answer paired two periods, each figure's pair: what it did in this period,
+  /// what it did in the one compared against, and the movement between them. Empty on an
+  /// answer that asked for no comparison.
+  final Map<String, MetricSeries> series;
 
   /// The start of the time bucket this row covers, when the question asked for one. It
   /// arrives beside the keys rather than inside them, which is how a series row is told
@@ -153,19 +159,36 @@ class AnalysisRow {
     return null;
   }
 
+  /// A figure arrives either on its own or as a pair of periods. Both are unpacked here,
+  /// and [metrics] always holds the figure for the period that was asked about, so every
+  /// screen that reads a row keeps working when a comparison is added to its question.
   factory AnalysisRow.from(
     Map<String, dynamic> node, {
     Map<String, Map<String, Map<String, String>>> words = const {},
-  }) => AnalysisRow(
-    keys: (node['keys'] as Map?)?.cast<String, dynamic>() ?? const {},
-    labels: (node['labels'] as Map?)?.cast<String, dynamic>() ?? const {},
-    bucket: node['bucket'] as String?,
-    words: words,
-    metrics: {
-      for (final entry in ((node['metrics'] as Map?) ?? const {}).entries)
-        '${entry.key}': Metric.from(entry.value),
-    },
-  );
+  }) {
+    final figures = <String, Metric>{};
+    final paired = <String, MetricSeries>{};
+
+    for (final entry in ((node['metrics'] as Map?) ?? const {}).entries) {
+      final id = '${entry.key}';
+      final value = entry.value;
+      if (value is Map && value.containsKey('current')) {
+        paired[id] = MetricSeries.from(value);
+        figures[id] = paired[id]!.current;
+      } else {
+        figures[id] = Metric.from(value);
+      }
+    }
+
+    return AnalysisRow(
+      keys: (node['keys'] as Map?)?.cast<String, dynamic>() ?? const {},
+      labels: (node['labels'] as Map?)?.cast<String, dynamic>() ?? const {},
+      bucket: node['bucket'] as String?,
+      words: words,
+      metrics: figures,
+      series: paired,
+    );
+  }
 }
 
 /// The window, currency and tax presentation an answer was computed under, plus the record

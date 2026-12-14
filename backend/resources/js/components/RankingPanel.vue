@@ -1,0 +1,631 @@
+<script setup>
+/*
+ * What is driving the period — ranked, re-sorted and drilled into without leaving the page.
+ *
+ * Section 9 of the brief asks for rankings by any of the headline figures, over any of the
+ * business dimensions, ordered highest, lowest, alphabetically or by how far the figure
+ * moved, in pages of five to a hundred, "across the entire filtered dataset, not merely the
+ * current pagination page". None of that is computed here: the panel sends identifiers to
+ * /analytics/query, which assembles the question from its own registries, ranks the whole
+ * filtered set and returns the page. The comparison is always asked for, so every row
+ * carries what it did in the period before — a ranking without the movement answers half
+ * the question.
+ *
+ * A row leads wherever there is more to see. Customers and products have pages of their own
+ * — built in sections 17 and 18 — so those rows open them. A brand, a category, a city or a
+ * salesperson has no page, so those rows open *here*: the panel ranks what is inside the row
+ * and keeps it as a chip, and the chips are the way back. The trail is sent as ordinary
+ * filters, so a drilled ranking is the same validated question as an undrilled one.
+ */
+import { computed, onMounted, ref, watch } from 'vue';
+import UiCard from './UiCard.vue';
+import UiSelect from './UiSelect.vue';
+import ChangeBadge from './ChangeBadge.vue';
+import MoneyText from './MoneyText.vue';
+import StateBlock from './StateBlock.vue';
+import { intelligence } from '../api/endpoints.js';
+import { useResource } from '../composables/useResource.js';
+import { useFilterStore } from '../stores/filters.js';
+import { metricLabel, metricKind, decimalsFor, rowLabel } from '../lib/analysis.js';
+import { isAvailable, unavailableText } from '../lib/metric.js';
+import { formatNumber } from '../lib/format.js';
+import { formatPercent } from '../lib/money.js';
+import { useI18n } from '../i18n/index.js';
+
+const props = defineProps({
+    /** Dimension identifiers this page offers, in the order they should be listed. */
+    dimensions: { type: Array, required: true },
+    /** Metric identifiers this page offers, in the order they should be listed. */
+    metrics: { type: Array, required: true },
+    /** Where the reader's choice is remembered. */
+    storageKey: { type: String, required: true },
+    title: { type: String, default: null },
+});
+
+const { t, locale } = useI18n();
+const filters = useFilterStore();
+
+/** Which record page a drilled row can be opened on, where there is one. */
+const RECORDS = { product: '/products', customer: '/customers', company: null };
+
+const SIZES = [5, 10, 20, 50, 100];
+
+/*
+ * An order is a sort key and a direction together, because "largest rise" and "steepest
+ * fall" are the same key read from opposite ends. The four movement orders are only
+ * offered with a comparison, which this panel always asks for.
+ */
+const ORDERS = {
+    highest: (metric) => ({ sort: metric, direction: 'desc' }),
+    lowest: (metric) => ({ sort: metric, direction: 'asc' }),
+    rising: (metric) => ({ sort: `change:${metric}`, direction: 'desc' }),
+    falling: (metric) => ({ sort: `change:${metric}`, direction: 'asc' }),
+    growing: (metric) => ({ sort: `change_percent:${metric}`, direction: 'desc' }),
+    shrinking: (metric) => ({ sort: `change_percent:${metric}`, direction: 'asc' }),
+    alphabetical: () => ({ sort: 'label', direction: 'asc' }),
+};
+
+function remembered() {
+    try {
+        return JSON.parse(window.localStorage.getItem(props.storageKey) ?? 'null') ?? {};
+    } catch {
+        return {};
+    }
+}
+
+const saved = remembered();
+const dimension = ref(props.dimensions.includes(saved.dimension) ? saved.dimension : props.dimensions[0]);
+const metric = ref(props.metrics.includes(saved.metric) ? saved.metric : props.metrics[0]);
+const order = ref(Object.keys(ORDERS).includes(saved.order) ? saved.order : 'highest');
+const size = ref(SIZES.includes(saved.size) ? saved.size : 10);
+
+/** The drill trail: [{ dimension, key, label }], outermost first. */
+const trail = ref([]);
+
+const catalogue = useResource(() => intelligence.metrics());
+const dimensionCatalogue = useResource(() => intelligence.dimensions());
+const { data: answer, state, load: ask, blocked } = useResource(
+    (signal, payload) => intelligence.query(payload, signal),
+);
+
+const definitions = computed(() => {
+    const map = new Map();
+    (catalogue.data.value?.data ?? []).forEach((definition) => map.set(definition.id, definition));
+    return map;
+});
+
+const dimensionDefinitions = computed(() => {
+    const map = new Map();
+    (dimensionCatalogue.data.value?.data ?? []).forEach((definition) => map.set(definition.id, definition));
+    return map;
+});
+
+/*
+ * Only what this reader may actually ask for. The catalogues already exclude a metric whose
+ * components are out of reach and a dimension the mirror cannot supply, so an option that
+ * would only ever answer "not permitted" is never offered.
+ */
+const metricOptions = computed(() =>
+    props.metrics
+        .filter((id) => definitions.value.has(id))
+        .map((id) => ({ value: id, label: metricLabel(definitions.value.get(id), locale.value) })),
+);
+
+const dimensionOptions = computed(() =>
+    props.dimensions
+        .filter((id) => dimensionDefinitions.value.get(id)?.available !== false)
+        .filter((id) => dimensionDefinitions.value.has(id))
+        .map((id) => ({ value: id, label: dimensionLabel(id) })),
+);
+
+const orderOptions = computed(() =>
+    Object.keys(ORDERS).map((key) => ({ value: key, label: t(`ranking.${key}`) })),
+);
+
+const sizeOptions = computed(() =>
+    SIZES.map((value) => ({ value, label: formatNumber(value, { locale: locale.value }) })),
+);
+
+function dimensionLabel(id) {
+    const definition = dimensionDefinitions.value.get(id);
+    if (!definition) return id;
+    return (locale.value === 'ar' ? definition.label_ar : definition.label) || definition.label;
+}
+
+const definition = computed(() => definitions.value.get(metric.value) ?? null);
+const kind = computed(() => metricKind(definition.value));
+const result = computed(() => answer.value?.data ?? null);
+const meta = computed(() => answer.value?.meta ?? null);
+const rows = computed(() => result.value?.rows ?? []);
+const total = computed(() => result.value?.total_groups ?? 0);
+const currency = computed(() => meta.value?.currency ?? null);
+
+/** The bar behind each row is a share of the largest, so one giant does not flatten the rest. */
+const largest = computed(() => {
+    let max = 0;
+    rows.value.forEach((row) => {
+        const value = Math.abs(Number(figure(row)?.value ?? 0));
+        if (Number.isFinite(value) && value > max) max = value;
+    });
+    return max;
+});
+
+function figure(row) {
+    return row?.metrics?.[metric.value]?.current ?? null;
+}
+
+function movement(row) {
+    return row?.metrics?.[metric.value] ?? null;
+}
+
+/*
+ * Whether a row's movement can be drawn, and what to say when it cannot.
+ *
+ * A customer who bought nothing in the period before has no percentage — dividing by zero
+ * is not a very large rise, it is no answer — so the engine sends the figure as
+ * unavailable with the reason `new_activity`. Leaving that cell empty made the column
+ * ragged and read as an oversight, so the common case is given its word, "New", and every
+ * other reason a muted dash carrying the server's own sentence on hover.
+ */
+function moved(row) {
+    return isAvailable(movement(row)?.percent);
+}
+
+function note(row) {
+    const percent = movement(row)?.percent;
+    if (!percent || isAvailable(percent)) return null;
+    return percent.reason === 'new_activity' ? t('ranking.new') : '—';
+}
+
+function noteDetail(row) {
+    const percent = movement(row)?.percent;
+    return percent && !isAvailable(percent) ? unavailableText(percent, t, locale.value) : '';
+}
+
+function share(row) {
+    if (largest.value <= 0) return 0;
+    const value = Math.abs(Number(figure(row)?.value ?? 0));
+    if (!Number.isFinite(value) || value <= 0) return 0;
+    return Math.max(2, Math.round((value / largest.value) * 100));
+}
+
+/*
+ * The row's name. A few dimensions group by codes rather than names — what Odoo recorded
+ * about a tax, whether a payment was collected or paid — and the engine sends the words for
+ * those with the answer, which `rowLabel` reads, so no row ever reaches the reader as an
+ * identifier.
+ */
+function label(row) {
+    return rowLabel(row, { meta: meta.value, locale: locale.value, unnamed: '—' });
+}
+
+function reading(row) {
+    const value = figure(row);
+    if (!isAvailable(value)) return null;
+    const decimals = decimalsFor(value, definition.value, 2);
+    if (kind.value === 'percent') return formatPercent(value.value, { locale: locale.value, decimals });
+    if (kind.value === 'money') return null; // drawn by MoneyText, which carries the code
+    return formatNumber(value.value, { locale: locale.value, decimals });
+}
+
+/** Where a drilled row leads next, so the trail reads like a question being narrowed. */
+const NEXT = {
+    company: 'customer',
+    brand: 'product',
+    category: 'product',
+    customer: 'product',
+    salesperson: 'customer',
+    sales_team: 'salesperson',
+    country: 'customer',
+    city: 'customer',
+    warehouse: 'product',
+    product: 'customer',
+};
+
+/*
+ * A row drills only where it does not already lead somewhere better. Offering both from one
+ * click is not possible, and a hint that promised a drilldown while the row navigated to a
+ * record page was simply untrue.
+ */
+const canDrill = computed(() => {
+    const next = NEXT[dimension.value];
+    return Boolean(next) && props.dimensions.includes(next) && !RECORDS[dimension.value];
+});
+
+/** Whether rows on this dimension open a record page instead. */
+const opensRecord = computed(() => Boolean(RECORDS[dimension.value]));
+
+function recordLink(row) {
+    const base = RECORDS[dimension.value];
+    const key = row?.keys?.[dimension.value];
+    return base && key ? `${base}/${key}` : null;
+}
+
+function drill(row) {
+    if (!canDrill.value) return;
+    const key = row?.keys?.[dimension.value];
+    if (key === null || key === undefined) return;
+    trail.value = [...trail.value, { dimension: dimension.value, key, label: label(row) }];
+    dimension.value = NEXT[dimension.value];
+}
+
+function backTo(index) {
+    trail.value = trail.value.slice(0, index);
+    dimension.value = index === 0
+        ? (trail.value[0]?.dimension ?? props.dimensions[0])
+        : NEXT[trail.value[index - 1].dimension];
+    if (index === 0) dimension.value = props.dimensions.includes(saved.dimension) ? saved.dimension : props.dimensions[0];
+}
+
+const drillFilters = computed(() => {
+    const out = {};
+    trail.value.forEach((step) => {
+        out[step.dimension] = [step.key];
+    });
+    return out;
+});
+
+const question = computed(() => {
+    const { sort, direction } = ORDERS[order.value](metric.value);
+    return {
+        ...filters.query,
+        metrics: [metric.value],
+        dimensions: [dimension.value],
+        filters: { ...(filters.query.filters ?? {}), ...drillFilters.value },
+        sort,
+        direction,
+        limit: size.value,
+        totals: true,
+        // Always, whatever the order: a ranking that cannot say which way each row moved
+        // answers half the question, and the engine pairs both periods before it pages.
+        compare: 'previous_period',
+    };
+});
+
+/** The sentence under the list, so nobody has to infer what they are looking at. */
+const summary = computed(() => {
+    if (!result.value) return null;
+    return t('ranking.summary', {
+        shown: formatNumber(rows.value.length, { locale: locale.value }),
+        total: formatNumber(total.value, { locale: locale.value }),
+        group: dimensionLabel(dimension.value),
+        order: t(`ranking.${order.value}`),
+        metric: definition.value ? metricLabel(definition.value, locale.value) : metric.value,
+    });
+});
+
+/*
+ * The currency and the comparison period are named under the list rather than repeated on
+ * every row: ten rows each carrying "KWD" is ten times the ink for one fact.
+ */
+const currencyNote = computed(() => {
+    if (kind.value !== 'money' || !currency.value) return null;
+    const days = meta.value?.range?.days ?? null;
+    if (!days) return null;
+    return t('ranking.currencyNote', {
+        currency: currency.value,
+        days: formatNumber(days, { locale: locale.value }),
+    });
+});
+
+function run() {
+    ask(question.value);
+}
+
+watch([dimension, metric, order, size], () => {
+    window.localStorage.setItem(
+        props.storageKey,
+        JSON.stringify({ dimension: dimension.value, metric: metric.value, order: order.value, size: size.value }),
+    );
+});
+
+watch(question, run, { deep: true });
+onMounted(() => {
+    catalogue.load();
+    dimensionCatalogue.load();
+    run();
+});
+</script>
+
+<template>
+    <UiCard :title="title ?? t('ranking.title')">
+        <template #actions>
+            <div class="controls">
+                <label class="controls__field">
+                    <span class="t-label controls__label">{{ t('ranking.group') }}</span>
+                    <UiSelect v-model="dimension" :options="dimensionOptions" />
+                </label>
+                <label class="controls__field">
+                    <span class="t-label controls__label">{{ t('ranking.by') }}</span>
+                    <UiSelect v-model="metric" :options="metricOptions" />
+                </label>
+                <label class="controls__field">
+                    <span class="t-label controls__label">{{ t('ranking.order') }}</span>
+                    <UiSelect v-model="order" :options="orderOptions" />
+                </label>
+                <label class="controls__field controls__field--narrow">
+                    <span class="t-label controls__label">{{ t('ranking.size') }}</span>
+                    <UiSelect
+                        :model-value="size"
+                        :options="sizeOptions"
+                        @update:model-value="size = Number($event)"
+                    />
+                </label>
+            </div>
+        </template>
+
+        <nav v-if="trail.length" class="trail" :aria-label="t('ranking.trail')">
+            <button type="button" class="trail__step" @click="backTo(0)">{{ t('ranking.everything') }}</button>
+            <template v-for="(step, index) in trail" :key="`${step.dimension}-${step.key}`">
+                <span class="trail__divider" aria-hidden="true">›</span>
+                <button
+                    type="button"
+                    class="trail__step"
+                    :disabled="index === trail.length - 1"
+                    @click="backTo(index + 1)"
+                >
+                    <bdi>{{ step.label }}</bdi>
+                </button>
+            </template>
+        </nav>
+
+        <StateBlock v-if="blocked" :state="state" @retry="run" />
+        <StateBlock v-else-if="state === 'loading' && !result" state="loading" :rows="5" />
+        <StateBlock
+            v-else-if="!rows.length"
+            state="empty"
+            :retryable="false"
+            :body="t('ranking.nothing', { group: dimensionLabel(dimension) })"
+        />
+
+        <template v-else>
+            <ol class="rank">
+                <li v-for="(row, index) in rows" :key="row.keys?.[dimension] ?? index" class="rank__row">
+                    <span class="rank__index num" aria-hidden="true">{{ index + 1 }}</span>
+
+                    <!--
+                        The bar is a cell of the grid, not a wash across the row, so it can
+                        never stop halfway through a digit: it measures the name track and
+                        the figures always sit on clean ground.
+                    -->
+                    <span class="rank__fill" :style="{ width: `${share(row)}%` }" aria-hidden="true" />
+
+                    <router-link v-if="recordLink(row)" :to="recordLink(row)" class="rank__name">
+                        <bdi>{{ label(row) }}</bdi>
+                    </router-link>
+                    <button v-else-if="canDrill" type="button" class="rank__name" @click="drill(row)">
+                        <bdi>{{ label(row) }}</bdi>
+                    </button>
+                    <span v-else class="rank__name"><bdi>{{ label(row) }}</bdi></span>
+
+                    <span class="rank__value num">
+                        <MoneyText
+                            v-if="kind === 'money'"
+                            :value="figure(row)?.value"
+                            :currency="figure(row)?.currency ?? currency"
+                            :decimals="decimalsFor(figure(row), definition, 2)"
+                            :show-currency="false"
+                        />
+                        <template v-else-if="reading(row)">{{ reading(row) }}</template>
+                        <template v-else>{{ t('metric.unavailable') }}</template>
+                    </span>
+
+                    <span class="rank__move">
+                        <ChangeBadge
+                            v-if="moved(row)"
+                            :percent="movement(row).percent"
+                            :direction="movement(row).direction"
+                            :inverted="definition?.higher_is_better === false"
+                            compact
+                        />
+                        <span v-else-if="note(row)" class="rank__note" :title="noteDetail(row)">
+                            {{ note(row) }}
+                        </span>
+                    </span>
+                </li>
+            </ol>
+
+            <p v-if="summary" class="t-body-sm rank__summary">{{ summary }}</p>
+            <p v-if="currencyNote" class="t-body-sm rank__hint">{{ currencyNote }}</p>
+            <p v-if="canDrill" class="t-body-sm rank__hint">
+                {{ t('ranking.drillHint', { group: dimensionLabel(NEXT[dimension]) }) }}
+            </p>
+            <p v-else-if="opensRecord" class="t-body-sm rank__hint">
+                {{ t('ranking.openHint') }}
+            </p>
+        </template>
+    </UiCard>
+</template>
+
+<style scoped>
+.controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: end;
+}
+.controls__field {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 140px;
+}
+.controls__field--narrow {
+    min-width: 84px;
+}
+.controls__label {
+    color: var(--text-muted);
+}
+.trail {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 10px;
+}
+.trail__step {
+    border: 0;
+    background: none;
+    padding: 2px 4px;
+    border-radius: var(--radius-sm);
+    font: inherit;
+    font-size: 13px;
+    color: var(--brand-600);
+    cursor: pointer;
+}
+.trail__step:disabled {
+    color: var(--text);
+    cursor: default;
+    font-weight: 600;
+}
+.trail__divider {
+    color: var(--text-subtle);
+}
+.rank {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+.rank__row {
+    /*
+     * One grid for every row, so the figures and the movement stand in columns of the same
+     * width down the list. Laid out as a flex row they shifted by a few pixels wherever a
+     * badge was present, which reads as a misprint on a page of numbers.
+     */
+    display: grid;
+    grid-template-columns: 20px minmax(0, 1fr) auto auto;
+    align-items: center;
+    column-gap: 10px;
+    padding: 9px 10px;
+    border-radius: var(--radius-sm);
+    min-height: 40px;
+}
+.rank__row > * {
+    grid-row: 1;
+}
+.rank__fill {
+    grid-column: 1 / 3;
+    align-self: stretch;
+    justify-self: start;
+    margin-block: -9px;
+    margin-inline: -10px -5px;
+    background: var(--brand-50);
+    border-radius: var(--radius-sm);
+    transition: width 320ms var(--enter);
+}
+.rank__index {
+    position: relative;
+    grid-column: 1;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-subtle);
+}
+.rank__name {
+    /*
+     * The same bidirectional recipe as the other ranked lists: <bdi> so a Latin name keeps
+     * its full stop and an Arabic one its order, and align-self so neither is stranded at
+     * the far edge of the row by a stretched box taking its own direction's alignment.
+     */
+    position: relative;
+    grid-column: 2;
+    min-width: 0;
+    align-self: center;
+    text-align: start;
+    border: 0;
+    background: none;
+    padding: 0;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text);
+    text-decoration: none;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.rank__name:is(a, button) {
+    cursor: pointer;
+}
+.rank__name:is(a, button):hover,
+.rank__name:is(a, button):focus-visible {
+    text-decoration: underline;
+}
+.rank__value {
+    position: relative;
+    grid-column: 3;
+    justify-self: end;
+    font-weight: 700;
+    font-size: 14px;
+    color: var(--text);
+}
+.rank__move {
+    position: relative;
+    grid-column: 4;
+    justify-self: start;
+    min-width: 64px;
+}
+.rank__note {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--text-subtle);
+}
+/*
+ * On a phone the four columns leave the name perhaps a third of the row, and a Latin name
+ * in a right-to-left layout is then clipped at its front — "…ra Trading Co." — which is the
+ * half a reader needs. Below the breakpoint the name takes the whole line and the figures
+ * move underneath it, where they are still both visible without opening anything.
+ */
+@media (max-width: 560px) {
+    .rank__row {
+        grid-template-columns: 20px minmax(0, 1fr) auto;
+        row-gap: 1px;
+        padding-block: 7px;
+    }
+    /*
+     * The share becomes a rule under the row rather than a wash behind it. A pale block
+     * sitting behind one of two lines reads as a selected row, not as a measurement.
+     */
+    .rank__fill {
+        grid-row: 3;
+        grid-column: 1 / 4;
+        height: 3px;
+        align-self: end;
+        margin-block: 5px -7px;
+        margin-inline: -10px -5px;
+        border-radius: 2px;
+        background: var(--brand-300);
+    }
+    .rank__index {
+        grid-row: 1 / 3;
+        grid-column: 1;
+        align-self: center;
+    }
+    .rank__name {
+        grid-row: 1;
+        grid-column: 2 / 4;
+    }
+    .rank__value {
+        grid-row: 2;
+        grid-column: 2;
+        justify-self: start;
+    }
+    .rank__move {
+        grid-row: 2;
+        grid-column: 3;
+        justify-self: end;
+        min-width: 0;
+    }
+}
+.rank__summary,
+.rank__hint {
+    margin: 10px 0 0;
+    color: var(--text-muted);
+}
+.rank__hint {
+    margin-top: 2px;
+    color: var(--text-subtle);
+}
+</style>

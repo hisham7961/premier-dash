@@ -13,8 +13,10 @@ import '../../models/metric.dart';
 import '../../models/segmentation.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../widgets/calendar.dart';
 import '../widgets/metrics.dart';
 import '../widgets/primitives.dart';
+import '../widgets/ranking.dart';
 import '../widgets/standing.dart';
 import '../widgets/states.dart';
 import 'customers_screen.dart';
@@ -149,36 +151,60 @@ class _SalesState extends _AnalyticsState<SalesScreen> {
           ),
         ),
       ],
-      for (final (key, titleKey) in const [
-        ('by_company', 'sales.byCompany'),
-        ('by_salesperson', 'sales.byProduct'),
-        ('top_brands', 'sales.byBrand'),
-        ('top_products', 'sales.byProduct'),
-        ('top_customers', 'sales.byCustomer'),
-      ])
-        if ((data[key] as List?)?.isNotEmpty ?? false) ...[
-          const SizedBox(height: 14),
-          SectionCard(
-            title: strings(titleKey),
-            subtitle: meta.reportingCurrency,
-            child: BarList(
-              rows: (data[key] as List)
-                  .whereType<Map>()
-                  .map(
-                    (row) => {
-                      ...row.cast<String, dynamic>(),
-                      // The breakdown endpoints name the dimension differently per block;
-                      // the list only needs something to print.
-                      'label': row['label'] ?? row['name'] ?? row['key'],
-                    },
-                  )
-                  .toList(),
-              decimals: 3,
-            ),
-          ),
-        ],
+      /*
+       * One ranking panel in place of the five fixed lists this screen used to carry.
+       *
+       * Those were the top five by revenue, by company, salesperson, brand, product and
+       * customer, and nothing else: they could not be re-sorted, lengthened, ranked by
+       * anything but revenue, or opened. Section 16 asks for rankings, drilldowns and
+       * heatmaps on the existing screens rather than new modules, and section 9 for a
+       * ranking by any of the headline figures over any business dimension. The panel
+       * answers all of that from the same door the web asks, so the two clients rank
+       * identically.
+       */
+      const SizedBox(height: 14),
+      RankingPanel(
+        auth: widget.auth,
+        filters: widget.filters,
+        dimensions: _groupings,
+        metrics: _rankable,
+        storageKey: 'premier.sales.ranking',
+      ),
+      const SizedBox(height: 14),
+      TradingCalendar(auth: widget.auth, filters: widget.filters),
     ];
   }
+
+  /// What a ranking on this screen may be grouped by and ranked on. Both lists are filtered
+  /// against the server's own catalogues before anything is offered, so a breakdown the
+  /// mirror cannot supply or a figure this reader may not see never reaches the picker.
+  static const _groupings = [
+    'customer',
+    'product',
+    'brand',
+    'category',
+    'salesperson',
+    'sales_team',
+    'country',
+    'city',
+    'company',
+    'warehouse',
+    'currency',
+  ];
+
+  static const _rankable = [
+    'revenue',
+    'qty_delivered',
+    'order_count',
+    'customer_count',
+    'average_order_value',
+    'gross_profit',
+    'margin_percent',
+    'average_selling_price',
+    'discount_amount',
+    'returned_value',
+    'return_rate',
+  ];
 }
 
 class FinanceScreen extends _AnalyticsScreen {

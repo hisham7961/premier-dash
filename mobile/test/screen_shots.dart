@@ -69,6 +69,22 @@ Map<String, dynamic> _recordedOrEmpty(String? name) {
   return <String, dynamic>{'data': <dynamic>[], 'meta': <String, dynamic>{}};
 }
 
+/// One door, two questions: the ranking panel asks for a breakdown and the calendar for a
+/// daily grain, and both arrive at /analytics/query. The request itself is read to tell them
+/// apart, and the ranking is answered for the breakdown it asked for — keys that do not match
+/// the breakdown are keys a drilled row cannot drill on.
+String _queryFixture(http.BaseRequest request) {
+  final asked = request is http.Request
+      ? jsonDecode(request.body) as Map<String, dynamic>
+      : const <String, dynamic>{};
+
+  if (asked['grain'] == 'day') return 'analytics-daily';
+
+  final dimension = ((asked['dimensions'] as List?) ?? const []).firstOrNull;
+  final named = 'analytics-ranking-$dimension';
+  return File('${_fixtures.path}/$named.json').existsSync() ? named : 'analytics-ranking';
+}
+
 /// Which recorded answer each request gets. Longest path first, so `/customers/1004`
 /// does not match the list.
 String? _fixtureFor(String path) {
@@ -170,7 +186,9 @@ class _FixtureClient extends http.BaseClient {
   @override
   Future<http.StreamedResponse> send(http.BaseRequest request) async {
     final path = request.url.path.replaceFirst('/api/v1', '');
-    final body = _recordedOrEmpty(_fixtureFor(path));
+    final body = _recordedOrEmpty(
+      path == '/analytics/query' ? _queryFixture(request) : _fixtureFor(path),
+    );
 
     return http.StreamedResponse(
       Stream.value(utf8.encode(jsonEncode(body))),
@@ -393,6 +411,10 @@ void main() {
         SalesScreen(auth: auth, filters: filters),
         locale: theme.locale,
         brightness: theme.brightness,
+        // Tall enough to reach the ranking panel and the calendar under the trend: the
+        // screen is three questions deep now, and a picture cropped at the first viewport
+        // is how a review passes a card it never saw.
+        size: const Size(390, 2460),
       );
     });
 
@@ -787,7 +809,7 @@ void main() {
         locale: theme.locale,
         brightness: theme.brightness,
         // Past the ten bars and into the drilldown they open.
-        size: const Size(390, 2200),
+        size: const Size(390, 2460),
         // The segmentation is the second view of this screen, so it has to be switched to
         // and then a segment chosen: the drilldown is the half worth looking at, and an
         // untouched picture would only show ten bars.

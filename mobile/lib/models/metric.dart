@@ -132,6 +132,7 @@ class MetricSeries {
     required this.previous,
     required this.change,
     required this.percent,
+    this.direction,
   });
 
   final Metric current;
@@ -139,13 +140,26 @@ class MetricSeries {
   final Metric change;
   final Metric percent;
 
+  /// 'up' | 'down' | 'flat', where the producer states it beside the percentage rather than
+  /// inside the percentage's own meta. The comparison engine does; the headline blocks do
+  /// not, and [ChangeBadge] reads whichever is there.
+  final String? direction;
+
+  /// True where a figure was worked out for both periods.
+  bool get isPaired => current.isAvailable || previous.isAvailable;
+
+  /// Two producers, one shape. The headline blocks send `previous` and `change`; the
+  /// comparison engine — which is what a ranked question is answered by — sends the same two
+  /// figures under `comparison` and `absolute`. Reading only the first pair of names made
+  /// every ranked comparison arrive on the phone as a figure that was not there.
   factory MetricSeries.from(Object? node) {
     final map = node is Map ? node.cast<String, dynamic>() : const <String, dynamic>{};
     return MetricSeries(
       current: Metric.from(map['current']),
-      previous: Metric.from(map['previous']),
-      change: Metric.from(map['change']),
+      previous: Metric.from(map['previous'] ?? map['comparison']),
+      change: Metric.from(map['change'] ?? map['absolute']),
       percent: Metric.from(map['percent']),
+      direction: map['direction'] as String?,
     );
   }
 }

@@ -163,6 +163,29 @@ const routes = {
   '**/api/v1/analytics/metrics*': () => fixture('analytics-metrics.json'),
   '**/api/v1/analytics/dimensions*': () => fixture('analytics-dimensions.json'),
   '**/api/v1/analytics/coverage*': () => fixture('statistics.json'),
+  /*
+   * One door, two questions: the ranking panel asks for a dimension and the calendar for a
+   * daily grain, and both arrive at /analytics/query. The request itself is read to tell
+   * them apart, which is why a handler takes the request as well as the URL.
+   */
+  '**/api/v1/analytics/query*': (url, request) => {
+    const body = request?.postDataJSON?.() ?? {};
+    if (body?.grain === 'day') return fixture('analytics-daily.json');
+    /*
+     * A ranking is answered from the dimension it asked for where one was captured. Keys
+     * have to match the dimension or a drilled row has nothing to drill on, which is how a
+     * drilldown can appear to work in a picture and do nothing in a browser.
+     */
+    const dimension = body?.dimensions?.[0];
+    if (dimension) {
+      try {
+        return fixture(`analytics-ranking-${dimension.replace(/_/g, '-')}.json`);
+      } catch {
+        // Fall through to the customer ranking, which is the shape they all share.
+      }
+    }
+    return fixture('analytics-ranking.json');
+  },
   // One pattern, not two: a trailing `*` matches the bare path as well as a query, and a
   // second exact entry registered after it would quietly win over a `fixtures` swap.
   '**/api/v1/analytics/forecast*': () => fixture('analytics-forecast.json'),
@@ -207,7 +230,7 @@ for (const [name, path, opts = {}] of targets) {
   })) {
     await page.route(pattern, (route) => {
       // The URL is handed to the handler so one pattern can answer a family of paths.
-      const answer = typeof body === 'function' ? body(route.request().url()) : body;
+      const answer = typeof body === 'function' ? body(route.request().url(), route.request()) : body;
       // `[status, body]` answers with a refusal; anything else is a 200.
       const [status, payload] = Array.isArray(answer) && typeof answer[0] === 'number'
         ? answer
@@ -263,6 +286,16 @@ for (const [name, path, opts = {}] of targets) {
   if (opts.type) {
     await page.fill(opts.type.selector, opts.type.text);
     await page.waitForTimeout(opts.type.settle ?? 600);
+  }
+
+  /*
+   * `select` photographs a state behind a dropdown. The ranking panel is a different
+   * question for every choice of grouping, and a screenshot of its default says nothing
+   * about whether the other choices work. Each entry is a selector and the value to pick.
+   */
+  for (const step of opts.select ?? []) {
+    await page.selectOption(step.selector, String(step.value));
+    await page.waitForTimeout(step.settle ?? 900);
   }
 
   /*

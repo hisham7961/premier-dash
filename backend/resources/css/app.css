@@ -37,6 +37,17 @@
     --brand-800: #312e81;
     --brand-900: #1e1b4b;
 
+    /*
+     * The calendar heatmap's four steps, ascending. They are stated per theme rather than
+     * taken off the brand ramp because the ramp is not monotonic in lightness in the dark
+     * theme — 500 is brighter there than 600 — and a scale whose top step is dimmer than
+     * the one below it reads the busiest day as a quiet one.
+     */
+    --heat-1: #e0e7ff;
+    --heat-2: #a5b4fc;
+    --heat-3: #6366f1;
+    --heat-4: #4338ca;
+
     --bg: #f8fafc;
     --surface: #ffffff;
     --surface-raised: #ffffff;
@@ -94,6 +105,12 @@
     --brand-600: #6366f1;
     --brand-800: #312e81;
     --brand-900: #17153b;
+
+    /* Ascending in this theme's own terms: darkest indigo to the brightest. */
+    --heat-1: #312e81;
+    --heat-2: #4f46e5;
+    --heat-3: #6366f1;
+    --heat-4: #a5b4fc;
 
     --bg: #0b1120;
     --surface: #111a2e;

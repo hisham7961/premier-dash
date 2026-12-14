@@ -138,6 +138,13 @@ class IntelligenceRepository {
   Future<AnalysisResult> panel(String id, Map<String, dynamic> query) async =>
       AnalysisResult.from(await _api.get('/statistics/panels/$id', query: query));
 
+  /// A ranked or bucketed question, asked at the same door the web asks it: identifiers
+  /// only — which figures, which breakdown, which order, how many rows — never a query. The
+  /// server assembles it from its own registries, ranks the whole filtered set and returns
+  /// the page, so a ranking on the phone is the ranking on the web.
+  Future<AnalysisResult> query(Map<String, dynamic> body) async =>
+      AnalysisResult.from(await _api.post('/analytics/query', body: body));
+
   /// An answer to a question assembled in the Explorer, which the server validates before
   /// it runs.
   Future<AnalysisResult> explore(Map<String, dynamic> definition) async =>

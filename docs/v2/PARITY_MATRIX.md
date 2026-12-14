@@ -16,7 +16,13 @@ Legend — Implemented: ●  Partial: ◐  Not started: ○  Web-only by design:
 | Biometric lock | — | ▣ | ● | — | photographed | A browser tab has no equivalent. |
 | Server address setup | — | ▣ | ● | — | photographed | The web is served by its own backend. |
 | Dashboard | ● | ● | ● | rendered | photographed | |
-| Sales analytics | ● | ● | ● | rendered | photographed | |
+| Sales analytics | ● | ● | ● | rendered | photographed | One headline, five qualifying figures, the trend, the ranking panel and the calendar. The five fixed top-five lists it used to carry are gone. |
+| **Ranking panel: any figure, any breakdown, seven orders, five page sizes** | ● | ● | ● | rendered | photographed | Identifiers only, to `POST /analytics/query`. Both clients send the same shape, so a ranking on a phone is the ranking in a browser. |
+| **Ranking by movement: largest rise, steepest fall, fastest growth, steepest decline** | ● | ● | ● | rendered | photographed | `change:` and `change_percent:` are two different questions; both are offered, neither stands in for the other. |
+| **Drilldown with a trail, and a row that opens its own record** | ● | ● | ● | rendered | photographed | Web: breadcrumb buttons, verified by driving a real browser. Mobile: chips. A breakdown whose rows have a page of their own says so instead of promising a drilldown. |
+| **Trading calendar: a square a day, quantile scale** | ● | ● | ● | rendered | photographed | Time runs left to right in both languages. A day with no trade is an outline, never a fill. |
+| **Busiest and quietest trading day, days with no trade, share by weekday** | ● | ● | ● | rendered | photographed | The weekday share is withheld below 28 days; only the proportion is printed, never a total. |
+| Export of an ad-hoc ranking as displayed | ○ | ○ | ○ | — | — | Section 16. The Export Engine takes a declared report identifier, not an ad-hoc analytics question. Open on all three clients. |
 | Finance analytics | ● | ● | ● | rendered | photographed | |
 | Inventory analytics | ● | ● | ● | rendered | photographed | |
 | **Statistics Centre** | ● | ● | ● | rendered | photographed | 26 declared panels, 8 sections. |
