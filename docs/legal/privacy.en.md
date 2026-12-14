@@ -1,6 +1,6 @@
 # Privacy policy
 
-**Premier Dashboard** · last updated 13 December 2026
+**Premier Dashboard** · last updated 14 December 2026
 
 Premier Dashboard is a private management tool. It is not a public service: there is no
 sign-up, no trial, and no way to create an account. Every account is created by the
@@ -54,6 +54,9 @@ setting or an export, and when.
   light or dark appearance, in ordinary app preferences.
 * Report files you export, in the app's own temporary storage, until you remove them or the
   operating system reclaims the space.
+* A spoken question, while it is being recorded, as a single file in the app's own temporary
+  storage. It is sent for transcription and deleted immediately afterwards, whether that
+  succeeded or failed; a recording you cancel is deleted without being sent anywhere.
 
 If your device supports Face ID, Touch ID or a fingerprint, the app can ask for it before
 unlocking. That check happens inside the operating system. The app is told only whether it
@@ -67,21 +70,69 @@ A push notification says that something happened — a sync finished, a figure c
 threshold you configured. It does not carry amounts, customer names or any other business
 detail. Those are shown only inside the app, after you have authenticated.
 
+## The AI assistant
+
+The app can answer questions about the business in ordinary language, in writing or spoken.
+This part arrives switched off, and what it does depends on whether the operator has switched
+it on.
+
+**While it is off.** There is nothing to ask, no question leaves the installation, and the
+microphone is never opened. The rest of this document is then the whole picture: the
+installation talks to the operator's Odoo system and to nothing else.
+
+**Once the operator switches it on.** Answering a question means sending it to a language
+model, and that model is the one part of this app that need not be the operator's own system.
+Requests leave through a gateway the operator runs themselves; the provider's key lives in
+that gateway and the app itself never holds one. What a model receives is the question you
+asked, the earlier questions and answers in the same conversation, the figures from the
+operator's data that are needed to answer it, the text read out of any file you attached,
+and — if you asked by speaking rather than by typing — the recording itself.
+
+What a provider does with a request after it arrives is governed by that provider's own terms,
+not by this document. The operator chooses the provider and is the person to ask about it. A
+model running on the operator's own hardware is a supported choice too, and nothing leaves
+their systems in that case.
+
+**Names are replaced before a request leaves.** In the default setting, which the app calls
+protected mode, a provider that is not on the operator's own hardware receives the operator's
+own figures and nothing more. Customers, suppliers, products and people are replaced by
+references — `[[C1]]`, `[[S2]]` — and the list of what each reference stands for stays in the
+installation's database and is never part of a request. "Which customer owes the most" leaves
+as a question about `[[C1]]` and `[[C2]]` and comes back to you as a real name, because the
+installation holds the mapping and the model does not.
+
+Under that same default, a file you attach and a question you speak are not sent to such a
+provider at all. Neither can be rewritten into references — nothing here knows which words in
+a document are names, and nothing can rewrite a recording — so the request is refused rather
+than answered by something approved for less. That is also why the microphone is not offered
+at all unless the operator has approved a model that may hear a recording.
+
+**What that does not cover.** Replacing names is not anonymity: "`[[C1]]` owes 412,000" still
+says what the business is owed. A telephone number or an email address written into the free
+text of a record is not a name, and nothing strips it out of a request before it leaves. And
+the operator can switch protected mode off and approve a provider for named records, or for
+personal details, instead. Every provider starts approved for nothing until the operator
+raises it, and that choice is theirs; the contact above is the place to ask what it is set to.
+
 ## What the app does not do
 
 * It contains no advertising, and no advertising identifier is read or sent.
 * It contains no analytics, tracking or attribution software. Nothing about your use of
   the app is sent to the authors or to any third party.
-* It does not read your contacts, your photos, your location, your calendar or your
-  microphone.
-* It does not sell, rent or share data with anyone. There is nobody to share it with: the
-  installation talks to the operator's Odoo system and to nothing else.
+* It does not read your contacts, your photos, your location or your calendar.
+* It opens the microphone only while you are recording a question yourself, and only where the
+  assistant above is switched on and the operator has approved a model that may hear one. It
+  does not listen at any other time, there is no wake word, and the recording indicator moves
+  while it is listening so you can tell at a glance.
+* It does not sell or rent data, and it shares none of it for anybody else's purposes. With
+  the assistant switched off there is nobody to share it with at all: the installation talks
+  to the operator's Odoo system and to nothing else. With the assistant switched on, what
+  reaches a model provider is what the section above describes, and nothing beyond it.
 * It does not profile you or make automated decisions about you.
 
 ## Where data goes
 
-Nowhere outside the operator's own systems, with two exceptions, both of which you start
-yourself:
+Nowhere outside the operator's own systems, with three exceptions:
 
 1. **Push notifications.** If the operator enables them, the text described above passes
    through Apple's and Google's notification services, because that is the only way a
@@ -89,6 +140,12 @@ yourself:
 2. **Sharing an export.** When you share a report you have generated, the file goes to
    whichever app you pick in the share sheet. What happens to it then is governed by that
    app.
+3. **A question to the AI assistant**, if the operator has switched it on and the model
+   answering is not running on their own hardware. What is sent, and what is replaced by a
+   reference first, is described above. With the assistant off, or with the model on the
+   operator's own machine, this exception does not arise.
+
+The first is the operator's setting; the other two happen only when you ask for them.
 
 ## How long data is kept
 
@@ -97,6 +154,20 @@ is replaced by each synchronisation. Audit records and sign-in history are kept 
 operator can answer questions about who did what. Session tokens expire on their own and
 are deleted when you sign out. The operator can delete any account and its records at any
 time.
+
+For the AI assistant, four different answers:
+
+* **Conversations.** Your questions and the answers to them are kept in the installation's
+  own database until you delete the conversation, together with the list of what each
+  reference stood for, so that an old answer can still be read back with real names in it.
+* **Recordings.** Not kept. The audio is streamed from the request's own temporary file to
+  the gateway and is never written to a disk of the installation's; on the handset the file
+  is deleted as soon as the transcription returns.
+* **Files you attach.** Kept on the installation's private storage, reachable only through a
+  download that checks it is yours, until you remove the file or delete the conversation it
+  belongs to — either of which deletes the stored bytes. There is no automatic expiry.
+* **The record of a request.** Which model answered, what it cost and what it was for. Not
+  its contents.
 
 ## Security
 

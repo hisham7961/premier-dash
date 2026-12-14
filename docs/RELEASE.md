@@ -7,6 +7,13 @@ How to get the mobile app onto the owner's phones.
 > has no Android SDK and no macOS, so `flutter analyze` and `flutter test` are the only
 > verification that exists. Every step below is a step for the owner or their developer to
 > carry out on their own machines.
+>
+> What *is* in the repository is the wiring for it. Android release signing reads
+> `mobile/android/key.properties`, which is git-ignored, and `key.properties.example` shows the
+> four property names. With no `key.properties` the release variant is left **unsigned** — it
+> is not signed with the debug key — and Gradle prints a warning saying so. An unsigned bundle
+> is a build that announces the problem instead of one that looks releasable and can never be
+> updated under the app's identity. Nobody here has run that build either way.
 
 ---
 
@@ -53,7 +60,10 @@ keytool -genkey -v -keystore premier-release.jks \
   -keyalg RSA -keysize 2048 -validity 10000 -alias premier
 ```
 
-`mobile/android/key.properties` — already in `.gitignore`, and it must stay there:
+`mobile/android/key.properties` — already in `.gitignore`, and it must stay there. Copy
+`mobile/android/key.properties.example` and fill in the four values; `storeFile` is resolved
+relative to `mobile/android/`, so `../premier-release.jks` is where the `keytool` command
+above writes:
 
 ```properties
 storeFile=../premier-release.jks
@@ -61,6 +71,17 @@ storePassword=…
 keyAlias=premier
 keyPassword=…
 ```
+
+`mobile/android/app/build.gradle.kts` reads that file at configuration time and behaves in one
+of two ways, which is worth knowing before the first build:
+
+* **The file is there and names a `storeFile`** — a `release` signing config is created from it
+  and the release build type uses it.
+* **The file is absent, or names no `storeFile`** — no signing config is created, the release
+  variant is left **unsigned**, and Gradle logs `premier: android/key.properties is absent, so
+  the release variant is left UNSIGNED.` The build still succeeds. An unsigned `.aab` cannot be uploaded
+  to Play, which is the intended outcome: the alternative, a release signed with the debug
+  key, installs and runs and can never be updated under the app's own identity.
 
 Then:
 
@@ -70,8 +91,16 @@ flutter build appbundle --release \
   --build-number=1
 ```
 
-The bundle lands at `build/app/outputs/bundle/release/app-release.aab`. Upload it to an
-**internal testing** track and add the owner's Google account.
+The bundle lands at `build/app/outputs/bundle/release/app-release.aab`. Before uploading it,
+check that it is signed at all — the build does not fail when it is not:
+
+```bash
+# Expect the release key, not "CN=Android Debug", and not "jar is unsigned". This container has
+# neither the JDK tooling nor the artifact, so the command has never been run here.
+jarsigner -verify -verbose -certs build/app/outputs/bundle/release/app-release.aab | head
+```
+
+Then upload it to an **internal testing** track and add the owner's Google account.
 
 Keep the keystore and `key.properties` in the owner's password manager, not on the build
 machine and not in the repository. Losing the keystore means the app can never be updated
@@ -100,6 +129,17 @@ Things Xcode will ask for that are not in this repository:
 - The **Face ID usage string**, which *is* set (`NSFaceIDUsageDescription` in
   `ios/Runner/Info.plist`). Without it the app terminates the moment it asks for a biometric,
   so do not remove it.
+- The **microphone usage string**, which *is* also set (`NSMicrophoneUsageDescription`, the
+  next key in the same plist). The assistant records a spoken question, and without this key
+  iOS terminates the app the first time it opens the microphone. Do not remove it, and if the
+  assistant's recording behaviour changes, change this sentence with it — Apple reads it as the
+  app's own account of why it listens.
+- A **privacy manifest**, which is *not* in this repository: there is no
+  `ios/Runner/PrivacyInfo.xcprivacy`. App Store Connect expects one, and the app's own
+  dependencies — `shared_preferences`, `path_provider`, `file_selector`, `record` among them —
+  are what decide which required-reason API categories it has to declare. Nobody has resolved
+  that list here, and it cannot be resolved without Xcode. Work it out on the Mac before the
+  first upload; §5 below covers the collection side of it, not the API categories.
 - An answer to the export-compliance question. `ITSAppUsesNonExemptEncryption` is set to
   `false` in the plist: the app uses HTTPS and the platform keychain, and nothing else.
 
@@ -117,11 +157,17 @@ Both stores ask what the app collects. The honest answers, which are also short:
 | Tracking across apps? | No. No IDFA, no ad identifier, nothing to request App Tracking Transparency for. |
 | Data linked to the user? | The account's email and name, held on the owner's own server, used to sign in. |
 | Data stored on the device? | A session token in the Keychain / Android's encrypted store, plus the chosen theme, language and server address. |
-| Third-party sharing? | None. The app talks to exactly one host: the owner's server. |
+| Microphone / audio? | **Yes, optionally.** The assistant records a spoken question while the reader is recording it, uploads it to the owner's server for transcription, and deletes it — on the handset and on the server both. No recording is stored. The microphone is not offered at all unless the operator has approved a model that may hear one. Declare *Audio → Voice or sound recordings* on Play's Data Safety form, collected and not stored, and give the same purpose on Apple's privacy questions. |
+| Android permissions? | `INTERNET` and `USE_BIOMETRIC` are declared in `mobile/android/app/src/main/AndroidManifest.xml`. `RECORD_AUDIO` is **not** declared there but is contributed to the merged manifest by the `record` plugin (`record_android-2.3.0/android/src/main/AndroidManifest.xml`). Check the merged manifest on a machine with the SDK before the first upload; it has not been generated here. |
+| Third-party sharing? | **Depends on one setting.** The app itself talks to exactly one host: the owner's server. With the AI assistant switched off — how the app ships — nothing goes anywhere else. With it on, the owner's server sends questions, the text of attached files and recordings through the owner's own gateway to the model provider the owner approved, unless that model runs on the owner's hardware, in which case nothing leaves. Declare it according to how the installation is actually configured, and say so in the listing rather than claiming "no sharing" generically. |
 | Encryption in transit? | HTTPS only. Cleartext is refused except for three development addresses. |
 
-Android's Data Safety form wants a privacy policy URL even for an internal app. A single
-page on the owner's own domain stating the table above is enough.
+Android's Data Safety form wants a privacy policy URL even for an internal app, and Apple asks
+for one too. `docs/legal/privacy.en.md` and `docs/legal/privacy.ar.md` are the published text;
+each installation serves them at `/legal/privacy`. Publish that page on the owner's domain and
+use its URL. Check before submitting that the page's account of the assistant matches how the
+installation is configured — the document describes both the off and the on state, and the
+reviewer will read whichever one the listing claims.
 
 ---
 
@@ -163,9 +209,20 @@ release that changes a response shape.
 - [ ] Icon produced
 - [ ] `version:` and build number raised
 - [ ] `flutter analyze` clean, `flutter test` passing
+- [ ] `mobile/android/key.properties` present on the build machine, from
+      `key.properties.example`, and the keystore it names in place
 - [ ] Release build produced on a machine with the right SDK
+- [ ] Gradle printed no `key.properties is absent` warning, and the artifact verifies as
+      signed with the release key — an unsigned build succeeds silently otherwise (§3)
 - [ ] Signed with a key that is backed up outside the build machine
-- [ ] Privacy declarations filled in per §5
+- [ ] `ios/Runner/Info.plist` carries both usage strings: `NSFaceIDUsageDescription` and
+      `NSMicrophoneUsageDescription`, each still describing what the app actually does
+- [ ] `ios/Runner/PrivacyInfo.xcprivacy` added — it is not in the repository (§4)
+- [ ] Merged Android manifest checked for `RECORD_AUDIO` and the Play permissions
+      declaration filled in accordingly (§5)
+- [ ] Privacy declarations filled in per §5, including the microphone and the AI assistant
+- [ ] Published privacy policy URL matches `docs/legal/privacy.*.md` and matches how the
+      installation is configured
 - [ ] Reviewer note explaining that credentials are issued by the business
 - [ ] Installed on the owner's own phone and actually used against the real server before
       anyone calls it done
