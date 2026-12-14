@@ -1,10 +1,16 @@
-# Premier AI Core — the foundation
+# Premier AI Core
 
 > What exists, what it refuses to do, and what the owner still has to decide.
 >
-> This describes Phase 14: the gateway, the contract, the registry, the privacy policy, the
-> tool layer, the budgets and the Control Center. The conversational product — chat, voice,
-> attachments, agents, insights — is Phase 15 and is **not** described here as if it existed.
+> Sections 1 to 9 are the foundation built in Phase 14: the gateway, the contract, the
+> registry, the privacy policy, the tool layer, the budgets and the Control Center. Phase 15
+> added the product on top of it — asking, the answer as blocks, conversation memory, and
+> the evidence behind every figure — on the web and on both handsets. **Voice and file
+> attachments do not exist**, on either client, and are not described here as if they did.
+>
+> *What needs you*, the Insights Centre, is often filed under the AI chapter of the brief
+> and is not an AI feature at all: deterministic detectors, no model, documented separately
+> in `docs/v2/INSIGHTS.md`.
 
 ## 1. The shape of it
 
@@ -268,24 +274,41 @@ CSP, with the API answered from captured fixtures:
 | `ai-verify-en` | the paid-generation dialog, naming the model and the provider, confirm disabled until the name matches |
 | `ai-editor-ar` | the provider editor |
 | `ai-phone-ar` | 414 px |
+| `insights-ar`, `insights-en`, `insights-dark`, `insights-phone` | what needs the owner, in both languages and both themes |
+| `insights-limited-en` | the same period read by a narrower role: fewer checks, and the withheld ones named |
+| `insights-partial-en`, `insights-partial-ar` | nothing found *and* two checks that could not run — the two sentences that must never be drawn as one |
+| `insights-allclear` | a quiet period, with the number of checks that finished |
+| `assistant-thread-dark`, `assistant-phone` | a conversation: blocks, a shortened table, sources, a refusal |
+| `assistant-notready` | the assistant switched off: the blockers named and the box disabled, measured in the DOM rather than judged by eye |
 
-Four defects were found by looking rather than by testing, and fixed: the privacy sentence was
-rendered as a raw `{en, ar}` object; the masked key read backwards under RTL; a sentence was
-spliced into another mid-clause with its full stop intact; and the gateway reported that no
-model had answered while showing verified models. The fixtures were re-captured each time
-rather than edited.
+The mobile half is `mobile/test/shots/`: `insights-*`, `assistant-*` and `assistant-thread-*`,
+each in Arabic and English, light and dark, against the same recorded answers.
+
+Defects found by looking rather than by testing, and fixed. From Phase 14: the privacy
+sentence rendered as a raw `{en, ar}` object; the masked key read backwards under RTL; a
+sentence spliced into another mid-clause with its full stop intact; and the gateway reporting
+that no model had answered while showing verified models. From Phase 15: a figure printed
+without its thousands; a currency code landing at the wrong end of an Arabic sentence
+(measured in the browser, and again with a `TextPainter` on the handset, rather than judged
+from a screenshot); a ledger reading "2 urgent" over an empty list because the counts
+described the period while the list had been filtered; a composer that was disabled but
+looked enabled; an answer table behind a sideways scroll on a phone, where a figure can be
+read against the wrong heading; and an English answer poured into an Arabic paragraph, which
+moves every full stop to the head of the line. The fixtures were re-captured each time rather
+than edited.
 
 ## 11. What is not here
 
-- **No chat, no voice, no attachments, no agents, no insight detection.** Phase 15.
+- **No voice and no attachments.** §33 and §34 are open work, and open on both clients, so
+  neither is a parity gap.
 - **No real model has ever answered.** Every test runs against `MockChat` or a faked HTTP
   client. The pipeline is proven; no provider has been paid.
 - **No provider credential exists.** The owner holds those.
 - **`ai_models.supports_vision` is recorded but nothing reads it yet** beyond the router's
   capability check.
-- **Mobile carries none of this**, by design. The AI's availability will reach mobile with the
-  chat surface in Phase 15; the administrative screens stay on the web, which is the one
-  exception §41 grants.
+- **The administrative screens stay on the web**, which is the one exception §41 grants. The
+  product surfaces — asking, reading an answer, the conversation list, and what needs you —
+  are on all three clients, and `docs/v2/PARITY_MATRIX.md` records which picture proves each.
 
 ## 12. What the owner has to do
 
@@ -306,8 +329,11 @@ model under a budget, but it cannot invent a budget nobody set.
 
 ## 13. The tests
 
-`backend/tests/Feature/Ai/` — **183 tests, 803 assertions**, all passing, all against `MockChat`
-or a faked HTTP client.
+`backend/tests/Feature/Ai/` — **220 tests, 989 assertions**, all passing, all against `MockChat`
+or a faked HTTP client. The insight detectors and their endpoint add 29 more in
+`backend/tests/Feature/Intelligence/`, and the two clients carry their own: 54 on the web
+(`node:test`) and 267 on the handset (`flutter test`), of which 36 are the assistant and the
+Insights Centre.
 
 | File | Tests | Covers |
 |---|---|---|
@@ -319,6 +345,10 @@ or a faked HTTP client.
 | `BudgetKeeperTest` | 22 | holds under lock, a hold counting like spend, an unpriced call settling at the estimate, rounding up, the tighter of two budgets, stale sweeping |
 | `AiControlStatusTest` | 17 | off by default, each blocker named, a narrow reader's four keys and the absence of the rest, the masked key, and `capabilities` filtered by permission |
 | `AiAdministrationTest` | 25 | a public gateway refused before storage, a tick withdrawn when the address changes, discovery recording only "listed", an approval stamped, and a paid test refused twice over |
+| `AnswererTest` | 23 | the twelve steps between a question and an answer: the figures come from the engine, a table says how many groups there were, a refusal is a state rather than a sentence, and no arithmetic is left to the model |
+| `AiConversationTest` | 14 | memory in Premier's own database, re-checked against today's permissions on every read: a company taken away hides the turns that named it, and says how many |
+| `Intelligence/InsightEngineTest` | 19 | each detector's threshold and its arithmetic, the figures as clean strings, and the prose isolated so a currency code cannot move inside an Arabic sentence |
+| `Intelligence/InsightApiTest` | 10 | an unknown period refused rather than failing, counts that describe what came back, a period total that keeps its own number, and a reader with no company given an explained answer rather than an empty one |
 
 A deliberate falsification run: `AiChat::classify()` rewritten to read the status code alone
 fails three tests — context overflow, the router out of deployments, and a spent budget. The

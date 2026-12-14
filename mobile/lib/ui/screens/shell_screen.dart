@@ -10,9 +10,11 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/strings.dart';
 import '../../state/app_state.dart';
 import 'analytics_screens.dart';
+import 'assistant_screen.dart';
 import 'customers_screen.dart';
 import 'dashboard_screen.dart';
 import 'explorer_screen.dart';
+import 'insights_screen.dart';
 import 'outlook_screen.dart';
 import 'exports_screen.dart';
 import 'list_screens.dart';
@@ -92,6 +94,18 @@ class _ShellScreenState extends State<ShellScreen> {
                     'nav.outlook',
                     'dashboard.view',
                     () => OutlookScreen(auth: widget.auth, filters: widget.filters),
+                  ),
+                  (
+                    Icons.flag_outlined,
+                    'nav.insights',
+                    'dashboard.view',
+                    () => InsightsScreen(auth: widget.auth, filters: widget.filters),
+                  ),
+                  (
+                    Icons.chat_bubble_outline_rounded,
+                    'nav.assistant',
+                    'ai.use',
+                    () => AssistantScreen(auth: widget.auth, filters: widget.filters),
                   ),
                   (
                     Icons.receipt_long_outlined,

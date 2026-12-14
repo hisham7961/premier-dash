@@ -59,7 +59,7 @@ final class RevenueShift implements Detector
         }
 
         if (! $before->isAvailable()) {
-            return Unavailable::tooLittleHistory(2, 1, 'comparable periods');
+            return Unavailable::tooLittleHistory(2, 1, 'comparable periods', 'فترة قابلة للمقارنة');
         }
 
         $current = $this->reading->amount($now);

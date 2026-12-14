@@ -127,6 +127,10 @@ async function ask() {
 }
 
 async function remove(id) {
+    // Asked first. The turns go with the conversation and no endpoint returns them: there
+    // is no archive behind this, which is the point of it and the reason for the question.
+    if (!window.confirm(t('assistant.deleteAsk'))) return;
+
     try {
         await api.remove(id);
         if (current.value?.id === id) startNew();

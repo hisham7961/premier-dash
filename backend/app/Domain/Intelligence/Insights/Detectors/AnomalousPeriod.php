@@ -11,6 +11,7 @@ use App\Domain\Intelligence\AnalyticsQuery;
 use App\Domain\Intelligence\Forecast\Anomaly;
 use App\Domain\Intelligence\Forecast\AnomalyDetector;
 use App\Domain\Intelligence\Forecast\Series;
+use App\Domain\Intelligence\Grain;
 use App\Domain\Intelligence\Insights\Detector;
 use App\Domain\Intelligence\Insights\Insight;
 use App\Domain\Intelligence\Insights\Reading;
@@ -37,6 +38,21 @@ use Brick\Math\RoundingMode;
  */
 final class AnomalousPeriod implements Detector
 {
+    /**
+     * The bucket, as a noun rather than as an adjective: the sentence counts buckets, so
+     * "8 days with sales are needed" and not "8 daily".
+     *
+     * @var array<string, string>
+     */
+    private const GRAINS_AR = [
+        Grain::HOUR => 'ساعة',
+        Grain::DAY => 'يوم',
+        Grain::WEEK => 'أسبوع',
+        Grain::MONTH => 'شهر',
+        Grain::QUARTER => 'ربع سنة',
+        Grain::YEAR => 'سنة',
+    ];
+
     public function __construct(
         private readonly QueryEngine $engine,
         private readonly AnomalyDetector $detector,
@@ -101,6 +117,7 @@ final class AnomalousPeriod implements Detector
                 AnomalyDetector::FLOOR,
                 $withSales,
                 $grain.' buckets with sales',
+                self::GRAINS_AR[$grain].' فيه مبيعات',
             );
         }
 

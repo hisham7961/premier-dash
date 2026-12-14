@@ -55,7 +55,7 @@ final class Receivables implements Detector
         $before = $this->reading->previous('outstanding_balance', $context, $user);
 
         if (! $before->isAvailable()) {
-            return Unavailable::tooLittleHistory(2, 1, 'comparable periods');
+            return Unavailable::tooLittleHistory(2, 1, 'comparable periods', 'فترة قابلة للمقارنة');
         }
 
         $current = $this->reading->amount($now);

@@ -93,16 +93,31 @@ Neither of these is a device test. Nothing in this file claims an iOS build: see
 
 | Surface | Web | iOS / Android | Note |
 |---|---|---|---|
-| Is the assistant available, and why not | ✅ `/admin/ai` and `GET /ai/status` | ⬜ Phase 15 | The narrow reading — enabled, why not ready, protected mode, ready, blockers — is already served to anyone with `ai.use`, so mobile has an endpoint to read when the chat surface arrives |
-| What the assistant can look up | ✅ `GET /ai/capabilities` | ⬜ Phase 15 | Same endpoint, same permission filter |
+| Is the assistant available, and why not | ✅ `/admin/ai` and `GET /ai/status` | ✅ `AssistantScreen` | The same narrow reading on both — ready, and the blockers as sentences the server wrote. Neither client decides what counts as ready, and neither offers a box to type in until it is |
+| What the assistant can look up | ✅ `GET /ai/capabilities` | ✅ | Same endpoint, same permission filter |
+| **Asking, and the answer as blocks** | ✅ rendered | ✅ photographed | Paragraph, list, figures, table and note on both. A block type a client does not know is dropped rather than guessed at |
+| **A shortened table says five of how many** | ✅ rendered | ✅ photographed | `total_rows` is the count of groups before the cap, so both clients can say it |
+| **Sources that open the record they cite** | ✅ rendered | ✅ photographed | The application builds and validates every link; a path the model invented opens nothing. Mobile pushes the customer, product or supplier screen; the web routes to the same page |
+| **A refusal is drawn as a refusal** | ✅ rendered | ✅ photographed | Chip plus the server's own sentence, not a silent empty answer |
+| **Conversation list, open, delete** | ✅ rendered | ✅ photographed | Deleting asks first on both clients, and takes the turns with it: no endpoint returns a deleted conversation |
+| **Turns hidden by a permission since taken away** | ✅ rendered | ✅ photographed | Counted and named on both, never quietly dropped |
+| **What needs you (Insights Centre)** | ✅ rendered | ✅ photographed | `GET /insights` on both. Severity, the arithmetic behind each finding, the figures, and a separate list of what could not be checked and why |
+| Voice questions and answers | ⬜ open | ⬜ open | Unbuilt on both clients, so not a parity gap. §33 |
+| File attachment and analysis | ⬜ open | ⬜ open | Unbuilt on both clients, so not a parity gap. §34 |
 | Gateway address, key, switch, timeouts | ✅ | ⛔ **intended exception** | A gateway key is an administrative secret. §41: *"administrative secrets may remain web-only."* |
 | Providers, approvals, models, prices, routing, budgets | ✅ | ⛔ **intended exception** | Same reason: these are the controls that decide what may leave the building |
 | Verifying a model by paying for a generation | ✅ | ⛔ **intended exception** | |
-| Chat, voice, attachments, agents, insights | ⬜ Phase 15 | ⬜ Phase 15 | Nothing of the conversational product exists yet on either client, so this is not a parity gap — it is unbuilt on both |
 
 The administrative rows are the exception the brief grants, written down rather than assumed.
-The Phase 15 rows are open work and are not counted as parity gaps, because neither client has
-them.
+Voice and attachments are open work on both clients and are not counted as parity gaps.
+
+Both assistant surfaces were photographed against the same recorded answers the web tool
+records, so the two clients are judged on identical figures: `mobile/test/shots/insights-*`
+and `assistant-*`, and `tools/screens/shots/` for the browser. The mobile pictures are taken
+in both languages and both themes, and the request is made in the picture's own language —
+a stored answer is a record of what was said, so an English answer read on an Arabic phone
+keeps its English wording and is laid out left to right rather than poured into an Arabic
+paragraph.
 
 ## Known limitations
 

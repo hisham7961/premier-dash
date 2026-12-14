@@ -1397,6 +1397,7 @@ export default {
         failed: 'The question could not be sent. Try again.',
         delete: 'Delete this conversation',
         deleted: 'Conversation deleted.',
+        deleteAsk: 'Delete this conversation and every turn in it? This cannot be undone.',
         refused: 'Refused',
         notReady: 'The assistant is not switched on yet',
         tableTruncated: {

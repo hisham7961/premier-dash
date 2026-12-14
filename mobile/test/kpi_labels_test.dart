@@ -46,6 +46,7 @@ Set<String> _metricKeys(Object? node) {
 
 void main() {
   _parityTests();
+  _keysExistTests();
   const english = Strings(Locale('en'));
   const arabic = Strings(Locale('ar'));
 
@@ -77,6 +78,49 @@ void main() {
 
 /// Both tables name the same things.
 ///
+/// Every literal key a screen asks for is one the table answers.
+///
+/// `Strings.call` falls back to the key itself when it is missing, so a typo — or a key
+/// added to the web dictionary and forgotten here — renders as `app.delete` on a button
+/// instead of "Delete". Nothing else catches that: it analyses, it builds, it ships, and it
+/// is only visible to whoever happens to look at that control (which is how
+/// `app.delete` reached two delete buttons in the Reports Centre).
+void _keysExistTests() {
+  test('every key a screen names is in the table', () {
+    final source = File('lib/l10n/strings.dart').readAsStringSync();
+    final declared = RegExp(
+      r"^  '([^']+)':",
+      multiLine: true,
+    ).allMatches(source).map((match) => match.group(1)!).toSet();
+
+    // The plural variants are reached by suffix, so the base key is what a screen names.
+    const suffixes = ['Zero', 'One', 'Two', 'Few'];
+    final asked = <String, String>{};
+
+    for (final file in Directory('lib').listSync(recursive: true).whereType<File>()) {
+      if (!file.path.endsWith('.dart') || file.path.endsWith('strings.dart')) continue;
+      final text = file.readAsStringSync();
+
+      for (final call in RegExp(
+        r"strings(?:\.or|\.plural)?\(\s*'([a-z][A-Za-z0-9_]*(?:\.[A-Za-z0-9_]+)+)'",
+      ).allMatches(text)) {
+        asked[call.group(1)!] = file.path;
+      }
+    }
+
+    expect(asked, isNotEmpty, reason: 'the scan found no keys at all, so it proves nothing');
+
+    final missing = {
+      for (final entry in asked.entries)
+        if (!declared.contains(entry.key) &&
+            !suffixes.any((suffix) => declared.contains('${entry.key}$suffix')))
+          entry.key: entry.value,
+    };
+
+    expect(missing, isEmpty, reason: 'named by a screen but absent from the tables');
+  });
+}
+
 /// The string tables are hand-written and private, so this reads the source rather than
 /// the maps: a key added to one table and forgotten in the other shows the owner English
 /// text on an Arabic screen, which is the exact failure this suite exists to catch.

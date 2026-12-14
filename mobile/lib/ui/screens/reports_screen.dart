@@ -400,7 +400,13 @@ class _ReportsScreenState extends State<ReportsScreen> {
                   ),
                   const SizedBox(width: 8),
                   FilledButton(
-                    style: FilledButton.styleFrom(backgroundColor: Tone.brand),
+                    // The theme makes filled buttons full-width, which beside another
+                    // button means infinite width and no layout at all. The label sizes
+                    // this one; only the tap target keeps a floor.
+                    style: FilledButton.styleFrom(
+                      backgroundColor: Tone.brand,
+                      minimumSize: const Size(72, 50),
+                    ),
                     onPressed: () => Navigator.of(context).pop(true),
                     child: Text(strings('app.save')),
                   ),
@@ -609,7 +615,11 @@ class _ReportsScreenState extends State<ReportsScreen> {
                     ),
                     const SizedBox(width: 8),
                     FilledButton(
-                      style: FilledButton.styleFrom(backgroundColor: Tone.brand),
+                      // Bounded for the same reason as the sheet above.
+                      style: FilledButton.styleFrom(
+                        backgroundColor: Tone.brand,
+                        minimumSize: const Size(72, 50),
+                      ),
                       onPressed: () => Navigator.of(context).pop(true),
                       child: Text(strings('app.save')),
                     ),

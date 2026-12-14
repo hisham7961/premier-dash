@@ -75,6 +75,7 @@ class AuthController extends ChangeNotifier {
   AnalyticsRepository get analytics => AnalyticsRepository(api);
   RecordsRepository get records => RecordsRepository(api);
   IntelligenceRepository get intelligence => IntelligenceRepository(api);
+  AssistantRepository get assistant => AssistantRepository(api);
   NotificationsRepository get notifications => NotificationsRepository(api);
   ExportsRepository get exports => ExportsRepository(api);
   ReportsRepository get reports => ReportsRepository(api);

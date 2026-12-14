@@ -318,6 +318,22 @@ void main() {
       expect(find.text('${answer.rows.first[answer.columns.first.id]}'), findsWidgets);
     });
 
+    testWidgets('the sheet that keeps a setup opens and can be used', (tester) async {
+      // It could not, before: the app's filled buttons are full-width by theme, and a
+      // full-width button beside another in a Row is asked to lay out at infinite width,
+      // which throws. The sheet is the only way to save a setup, so this is the whole
+      // feature rather than a detail of it.
+      await open(tester, ReportsScreen(auth: auth, filters: filters, opening: 'sales_by_product'));
+
+      await tester.tap(find.text('Save setup'));
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(find.text('Keep this setup'), findsOneWidget);
+      expect(find.text('Save'), findsOneWidget);
+      expect(find.text('Cancel'), findsOneWidget);
+    });
+
     testWidgets('the Centre reads in Arabic too', (tester) async {
       await open(
         tester,

@@ -390,6 +390,12 @@ final class InsightEngineTest extends TestCase
         $this->assertSame(3, $why->has);
         $this->assertStringContainsString('Not enough history', $why->said['en']);
         $this->assertMatchesRegularExpression('/\p{Arabic}/u', $why->said['ar']);
+
+        // Eight of what. The English sentence names the unit, so the Arabic one does too:
+        // "8 are needed" on its own leaves the reader to guess at the bucket.
+        $this->assertStringContainsString('day buckets with sales', $why->said['en']);
+        $this->assertStringContainsString('يوم', $why->said['ar']);
+        $this->assertStringContainsString('مبيعات', $why->said['ar']);
     }
 
     #[Test]

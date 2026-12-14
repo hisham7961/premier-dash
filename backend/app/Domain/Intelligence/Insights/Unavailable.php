@@ -38,11 +38,21 @@ final class Unavailable implements JsonSerializable
         public readonly ?int $has = null,
     ) {}
 
-    public static function tooLittleHistory(int $needs, int $has, string $what = 'periods'): self
-    {
+    /**
+     * @param  string  $what  what is being counted, in English
+     * @param  string|null  $whatAr  the same noun in Arabic. Without it the Arabic sentence
+     *                               says "8 are needed" and leaves the reader to guess eight
+     *                               of what, which the English sentence never does.
+     */
+    public static function tooLittleHistory(
+        int $needs,
+        int $has,
+        string $what = 'periods',
+        ?string $whatAr = null,
+    ): self {
         return new self(self::TOO_LITTLE_HISTORY, [
             'en' => 'Not enough history: '.$needs.' '.$what.' are needed and '.$has.' are available.',
-            'ar' => 'التاريخ غير كافٍ: المطلوب '.$needs.' والمتاح '.$has.'.',
+            'ar' => 'التاريخ غير كافٍ: المطلوب '.$needs.' '.($whatAr ?? 'فترة').' والمتاح '.$has.'.',
         ], $needs, $has);
     }
 

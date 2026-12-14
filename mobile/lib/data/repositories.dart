@@ -8,8 +8,10 @@ library;
 
 import '../core/api_client.dart';
 import '../models/analysis.dart';
+import '../models/assistant.dart';
 import '../models/exports.dart';
 import '../models/forecast.dart';
+import '../models/insights.dart';
 import '../models/segmentation.dart';
 import '../models/reports.dart';
 import '../models/records.dart';
@@ -247,6 +249,70 @@ class IntelligenceRepository {
       AnalysisResult.from(await _api.get('/saved-analyses/$id/run', query: query));
 
   Future<void> remove(int id) => _api.delete('/saved-analyses/$id');
+
+  /// What stands out about the period, and what could not be looked at.
+  ///
+  /// Detectors, not a model: the same six checks the web dashboard runs, computed from the
+  /// same registry, so a finding read on the phone is the finding read at the desk.
+  Future<InsightsAnswer> insights(Map<String, dynamic> query) async =>
+      InsightsAnswer.from(await _api.get('/insights', query: query));
+}
+
+/// The assistant: conversations, and whether there is one to have.
+///
+/// Every call is re-authorised on the server against today's permissions, including reads of
+/// conversations this reader wrote themselves. A company taken away is a company whose
+/// figures stop coming back through old turns too, which is why `withheld` exists.
+class AssistantRepository {
+  AssistantRepository(this._api);
+
+  final ApiClient _api;
+
+  /// Whether the owner has configured and switched the assistant on, and what is missing.
+  /// The blockers arrive as sentences; the handset prints them rather than deciding what
+  /// counts as ready.
+  Future<AssistantStatus> status() async => AssistantStatus.from(await _api.get('/ai/status'));
+
+  Future<List<Conversation>> conversations() async {
+    final body = await _api.get('/ai/conversations');
+    return ((body['data'] as List?) ?? const [])
+        .whereType<Map>()
+        .map((row) => Conversation.from(row.cast<String, dynamic>()))
+        .toList();
+  }
+
+  Future<Conversation> conversation(int id) async {
+    final body = await _api.get('/ai/conversations/$id');
+    final meta = (body['meta'] as Map?)?.cast<String, dynamic>() ?? const {};
+
+    return Conversation.from(
+      ((body['data'] as Map?) ?? const {}).cast<String, dynamic>(),
+      withheld: meta['withheld'] is int ? meta['withheld'] as int : 0,
+    );
+  }
+
+  /// Asks a question, in an existing conversation or a new one. The answer comes back whole:
+  /// the conversation as it now stands, and the turn that was just added to it.
+  Future<({Conversation conversation, ChatMessage message})> ask({
+    required String question,
+    int? conversation,
+  }) async {
+    final body = await _api.post(
+      '/ai/conversations/ask',
+      body: {'question': question, 'conversation_id': ?conversation},
+    );
+
+    final data = ((body['data'] as Map?) ?? const {}).cast<String, dynamic>();
+
+    return (
+      conversation: Conversation.from(
+        ((data['conversation'] as Map?) ?? const {}).cast<String, dynamic>(),
+      ),
+      message: ChatMessage.from(((data['message'] as Map?) ?? const {}).cast<String, dynamic>()),
+    );
+  }
+
+  Future<void> remove(int id) => _api.delete('/ai/conversations/$id');
 }
 
 class RecordsRepository {

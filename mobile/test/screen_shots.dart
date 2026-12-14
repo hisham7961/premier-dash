@@ -34,6 +34,7 @@ import 'package:premier_dashboard/models/analysis.dart';
 import 'package:premier_dashboard/models/records.dart';
 import 'package:premier_dashboard/state/app_state.dart';
 import 'package:premier_dashboard/theme/app_theme.dart';
+import 'package:premier_dashboard/ui/screens/assistant_screen.dart';
 import 'package:premier_dashboard/ui/screens/customers_screen.dart';
 import 'package:premier_dashboard/ui/screens/dashboard_screen.dart';
 import 'package:premier_dashboard/ui/screens/analytics_screens.dart';
@@ -47,6 +48,7 @@ import 'package:premier_dashboard/ui/screens/record_detail_screens.dart';
 import 'package:premier_dashboard/ui/screens/reports_screen.dart';
 import 'package:premier_dashboard/ui/screens/search_screen.dart';
 import 'package:premier_dashboard/ui/screens/explorer_screen.dart';
+import 'package:premier_dashboard/ui/screens/insights_screen.dart';
 import 'package:premier_dashboard/ui/screens/outlook_screen.dart';
 import 'package:premier_dashboard/ui/screens/settings_screen.dart';
 import 'package:premier_dashboard/ui/screens/statistics_screen.dart';
@@ -87,8 +89,10 @@ String _queryFixture(http.BaseRequest request) {
 
 /// Which recorded answer each request gets. Longest path first, so `/customers/1004`
 /// does not match the list.
-String? _fixtureFor(String path) {
-  const exact = {
+String? _fixtureFor(String path, [String locale = 'en']) {
+  final language = locale.startsWith('ar') ? 'ar' : 'en';
+
+  final exact = {
     '/auth/me': 'me',
     '/companies': 'companies',
     '/dashboard': 'dashboard',
@@ -129,6 +133,10 @@ String? _fixtureFor(String path) {
     '/reports': 'reports',
     '/reports/saved': 'reports-saved',
     '/reports/schedules': 'reports-schedules',
+    '/insights': 'insights-$language',
+    '/ai/status': 'ai-status-$language',
+    '/ai/conversations': 'ai-conversations-$language',
+    '/ai/conversations/5': 'ai-conversation-$language',
   };
 
   if (exact.containsKey(path)) return exact[path];
@@ -183,11 +191,21 @@ class _FakeStore extends SecureStore {
 /// Answers every request from the recorded fixtures; anything unrecorded comes back as an
 /// empty page, which is what the screen would show for a genuinely empty data set.
 class _FixtureClient extends http.BaseClient {
+  /// Path to recorded answer, for a picture that wants a state the usual fixture does not
+  /// hold — a period where nothing was found, an assistant nobody has switched on.
+  final Map<String, String> instead = {};
+
   @override
   Future<http.StreamedResponse> send(http.BaseRequest request) async {
     final path = request.url.path.replaceFirst('/api/v1', '');
+    // Some answers are composed by the server in the reader's own language — a finding's
+    // title and sentence, an assistant's stored turns — so the recorded one has to be
+    // picked by the same locale the app is asking in, or the Arabic pictures would show
+    // English prose that no Arabic reader would ever be served.
+    final locale = request.headers['X-Locale'] ?? 'en';
     final body = _recordedOrEmpty(
-      path == '/analytics/query' ? _queryFixture(request) : _fixtureFor(path),
+      instead[path] ??
+          (path == '/analytics/query' ? _queryFixture(request) : _fixtureFor(path, locale)),
     );
 
     return http.StreamedResponse(
@@ -290,6 +308,7 @@ const _font = 'DejaVu';
 
 void main() {
   late AuthController auth;
+  late _FixtureClient client;
   late FiltersController filters;
   late SettingsController settings;
 
@@ -302,7 +321,8 @@ void main() {
       'premier.locale': 'ar',
     });
 
-    auth = AuthController(store: _FakeStore(), httpClient: _FixtureClient());
+    client = _FixtureClient();
+    auth = AuthController(store: _FakeStore(), httpClient: client);
     filters = FiltersController();
     settings = SettingsController();
 
@@ -321,10 +341,23 @@ void main() {
     // box is empty on arrival by design, so photographing it untouched would photograph a
     // hint and nothing else.
     Future<void> Function(WidgetTester)? after,
+    // Path to recorded answer, for a state the usual fixture does not hold.
+    Map<String, String> answers = const {},
   }) async {
+    client.instead.addAll(answers);
+    addTearDown(client.instead.clear);
+
     tester.view.physicalSize = size * 3;
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
+
+    // The app asks the server in the reader's language, and some answers — a finding's
+    // sentence, a stored turn — come back composed in it. In the real app the two move
+    // together when the language is switched; here the picture sets the interface
+    // language, so the request has to be told as well, or the English pictures show the
+    // Arabic answers with English chrome around them.
+    auth.setApiLocale(locale);
+    addTearDown(() => auth.setApiLocale('ar'));
 
     await tester.pumpWidget(
       MaterialApp(
@@ -606,6 +639,64 @@ void main() {
         locale: theme.locale,
         brightness: theme.brightness,
         size: const Size(390, 1700),
+      );
+    });
+
+    testWidgets('insights ($suffix)', (tester) async {
+      await shoot(
+        tester,
+        'insights',
+        InsightsScreen(auth: auth, filters: filters),
+        locale: theme.locale,
+        brightness: theme.brightness,
+        // Tall enough for the ledger, every finding and the list of what was not checked:
+        // a picture cropped before the last of those is a picture of a different screen.
+        size: const Size(390, 2000),
+      );
+    });
+
+    testWidgets('assistant ($suffix)', (tester) async {
+      await shoot(
+        tester,
+        'assistant',
+        AssistantScreen(auth: auth, filters: filters),
+        locale: theme.locale,
+        brightness: theme.brightness,
+      );
+    });
+
+    testWidgets('insights, nothing found ($suffix)', (tester) async {
+      // The state the screen exists to tell apart: nothing was found, *and* two checks
+      // could not run. Both sentences have to be on the picture.
+      await shoot(
+        tester,
+        'insights-partial',
+        InsightsScreen(auth: auth, filters: filters),
+        locale: theme.locale,
+        brightness: theme.brightness,
+        answers: {'/insights': 'insights-partial-${theme.locale}'},
+      );
+    });
+
+    testWidgets('assistant, not switched on ($suffix)', (tester) async {
+      await shoot(
+        tester,
+        'assistant-notready',
+        AssistantScreen(auth: auth, filters: filters),
+        locale: theme.locale,
+        brightness: theme.brightness,
+        answers: {'/ai/status': theme.locale == 'ar' ? 'ai-status-fresh-ar' : 'ai-status-fresh'},
+      );
+    });
+
+    testWidgets('assistant thread ($suffix)', (tester) async {
+      await shoot(
+        tester,
+        'assistant-thread',
+        ConversationScreen(auth: auth, filters: filters, conversation: 5),
+        locale: theme.locale,
+        brightness: theme.brightness,
+        size: const Size(390, 1400),
       );
     });
 
