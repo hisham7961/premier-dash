@@ -73,6 +73,7 @@ class MetricTile extends StatelessWidget {
     final strings = Strings.of(context);
     final colors = PremierColors.of(context);
     final theme = Theme.of(context);
+    final basisNote = metric.basisText(strings.isArabic, strings.or, strings('metric.estimate'));
 
     return InkWell(
       onTap: onTap,
@@ -122,11 +123,11 @@ class MetricTile extends StatelessWidget {
             if (metric.isEstimate) ...[
               const SizedBox(height: 6),
               StatusChip(strings('metric.estimate')),
-              if (metric.basis != null)
+              if (basisNote != null)
                 Padding(
                   padding: const EdgeInsets.only(top: 2),
                   child: Text(
-                    strings('metric.basis.${metric.basis}'),
+                    basisNote,
                     style: theme.textTheme.bodySmall?.copyWith(color: colors.subtle, fontSize: 11),
                   ),
                 ),

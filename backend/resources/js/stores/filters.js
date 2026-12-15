@@ -167,6 +167,14 @@ export const useFilterStore = defineStore('filters', {
 
         setTaxBasis(basis) {
             this.taxBasis = basis === 'including_tax' ? 'including_tax' : 'excluding_tax';
+            // And the engine's own switch with it. These two say the same thing to two
+            // generations of endpoint — `tax_basis` to the dashboard and the customer list,
+            // `tax` to the BI engine — and `setTax` below has always kept them in step in one
+            // direction. This direction was missed, so a reader who moved the basis in the
+            // filter sheet left the engine on the old one, and the Customers list printed
+            // revenue including VAT beside a Statistics ranking that excluded it, both under a
+            // column headed Revenue. Flutter's `setTaxBasis` has always set both.
+            this.tax = this.taxBasis === 'including_tax' ? 'including' : 'excluding';
             this.persist();
         },
 

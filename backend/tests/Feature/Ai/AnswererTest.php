@@ -767,7 +767,7 @@ final class AnswererTest extends TestCase
         ));
 
         $this->assertNotEmpty($figures, 'the compared total produced no figures block');
-        $this->assertSame('Revenue', $figures[0]['items'][0]['label']);
+        $this->assertSame('Revenue (orders)', $figures[0]['items'][0]['label']);
         $this->assertStringContainsString('1,200.000', (string) $figures[0]['items'][0]['value']);
         $this->assertStringNotContainsString('not available', (string) $figures[0]['items'][0]['value']);
         $this->assertSame([], $answer->unverifiedFigures);
@@ -810,7 +810,7 @@ final class AnswererTest extends TestCase
 
         // Columns named by the registries, so the assistant and the Statistics Centre agree.
         $this->assertSame(['customer', 'revenue'], array_column($tables[0]['columns'], 'key'));
-        $this->assertSame('Revenue', $tables[0]['columns'][1]['label']);
+        $this->assertSame('Revenue (orders)', $tables[0]['columns'][1]['label']);
 
         $this->assertCount(2, $tables[0]['rows']);
         $this->assertSame('Gulf Trading Co', $tables[0]['rows'][0]['customer']);
@@ -827,7 +827,7 @@ final class AnswererTest extends TestCase
         ));
 
         $this->assertCount(1, $figures);
-        $this->assertSame('Revenue', $figures[0]['items'][0]['label']);
+        $this->assertSame('Revenue (orders)', $figures[0]['items'][0]['label']);
         // Grouped for reading; the decimals are the engine's own string, character for character.
         $this->assertSame('2,000.000 KWD', $figures[0]['items'][0]['value']);
     }

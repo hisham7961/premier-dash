@@ -376,7 +376,9 @@ void main() {
       expect(find.text('4 checks finished and found nothing past its threshold.'), findsOneWidget);
 
       expect(find.text('Not checked'), findsOneWidget);
-      expect(find.text('Gross margin'), findsOneWidget);
+      // The kind names its basis: this check reads the BI engine's margin, on ordered
+      // quantities, which is not the margin the dashboard card shows. See docs/v2/PROFIT.md.
+      expect(find.text('Gross margin (orders)'), findsOneWidget);
       expect(find.textContaining('margin_percent) is not available'), findsOneWidget);
     });
 

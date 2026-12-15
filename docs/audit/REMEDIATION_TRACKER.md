@@ -2000,6 +2000,212 @@ was rewritten.
 
 ---
 
+## Second cycle, fourth pass — 2026-12-15
+
+The audit's C3 — "two financial engines, one label" — and what looking into it turned up. Two of
+the six findings here were on nobody's list, and one of those is a P0.
+
+### MET-02 · Two different metrics published one label, in both languages
+
+| | |
+|---|---|
+| **Agent** | cfo, bi-director, auditor, accountant, data-analyst |
+| **Severity** | P1 |
+| **Status** | **Fixed** |
+
+Five reviewers read §8 and §59's "never introduce duplicate financial calculation engines"
+and recommended merging `FinanceMetrics::grossProfit()` into the BI engine's `gross_profit`.
+Measured, that recommendation was wrong and the finding underneath it was right.
+
+The two are not duplicate arithmetic. One reads posted journal entries, the other confirmed
+sales order lines; they attribute a trade to different dates, read different currency columns,
+and only the second can be grouped by product, brand, category, customer or salesperson — which
+§9's rankings require. The first cannot be grouped below the company at all, because `FactSource`
+declares seven fact sources and `accounting_entry_lines` is not one of them. Merging them would
+have deleted a required capability.
+
+What was real is that **both published `Gross profit` and `إجمالي الربح`, byte for byte**, while the
+dashboard drew one and the Sales screen drew the other. Each label now names its basis —
+*(books)* / *(حسب الدفاتر)* against the ledger figure, *(orders)* /
+*(حسب أوامر البيع)* against the sales-line figure — in `KpiDefinitions`, in `MetricRegistry`,
+in both web locale files and in the Flutter strings, which is every place either reaches a screen.
+
+The sales-line label first went out as *(items sold)*, which an adversarial check on the fact
+source showed was still wrong: the expression multiplies `purchase_price` by `product_uom_qty`,
+the quantity **ordered**. `qty_delivered` and `qty_invoiced` are separate columns that the sync
+carries and the registry publishes as separate metrics, and neither enters this one. An order
+confirmed in June and shipped in July is wholly in June here and wholly in July in the books,
+which is the largest of the divergences and was not on the original finding. The label and both
+descriptions now say ordered.
+
+`docs/v2/PROFIT.md` is the single authoritative source §8 asks for, and states plainly that the
+two **cannot be reconciled from this mirror**: a cost-of-goods journal entry keeps no link back
+to the document it came from, and the two engines book the same trade in different months.
+
+**Verified.** `tests/Feature/Analytics/ProfitBasisTest.php` — 8 tests, 52 assertions. One trade
+entered both ways agrees at 7,500.000 on both engines, and all five metric ids the two registries
+share agree on it. Four tests then add one ordinary business event each and show which figure
+moves: an uncosted line, a cost posted a month late (12,800.000 against 8,300.000), a write-off to
+cost of goods (7,000.000 against 7,500.000), and a period whose only cost entry slipped out of it,
+which the books **refuse** rather than overstate.
+`the_two_figures_do_not_publish_under_one_label` failed against the code as it stood and passes now.
+
+### FIN-06 · A foreign-currency invoice was read as if its amount were in the customer's currency
+
+| | |
+|---|---|
+| **Agent** | auditor (while checking an unrelated claim), currency-specialist |
+| **Severity** | **P0** |
+| **Status** | **Fixed** |
+
+The accounting mirror's `*_signed` columns are in the **company's** currency — the migration says
+so in as many words. Six aggregations in the customer and supplier directories summed them while
+naming `currency_code`, the **document's** currency, as the currency to convert from. Where the two
+differ, every receivable, payable, invoiced total and ageing bucket on those pages was wrong by the
+exchange rate, in whichever direction the rate ran.
+
+Measured, before the fix, on one invoice a company that books in dirhams raised on a customer
+in dinars: asked in dinars the customer page said **1,225.000** where the truth is **100.000**;
+asked in dirhams it said **15,006.25** where the truth is **1,225.00**. The figure was not off by
+rounding. It was the rate applied a second time.
+
+All six sites now name `company_currency_code`, each with the migration cited beside it.
+`moneyByIdentity()` takes the column as a parameter rather than assuming it.
+
+**Verified.** `tests/Feature/Analytics/SignedAmountCurrencyTest.php` — 4 tests, 28 assertions, over
+the customer detail page, the customer list, the dashboard's own revenue figure and the supplier
+list. All four **failed against the code as it stood**, with the wrong figures above in the failure
+output, and pass now. The full backend suite — 1,284 tests — passes with them.
+
+This one was found by pulling on an audit claim that was overstated in a different direction, and
+it is the strongest argument in this tracker for checking a finding rather than filing it.
+
+### UI-16 · On the web, moving the tax basis left the engine's tax presentation behind
+
+| | |
+|---|---|
+| **Agent** | web-designer, tax-specialist |
+| **Severity** | P2 |
+| **Status** | **Fixed** |
+
+The filter store keeps two related fields: `tax`, which the BI engine reads, and `taxBasis`, which
+the KPI endpoints read. `setTax()` always kept `taxBasis` in step. `setTaxBasis()` did not keep
+`tax` in step — and the global filter sheet, which is the control a person actually uses, calls
+`setTaxBasis()`. So changing the basis moved the cards and left every table and chart drawn by the
+BI engine on the previous presentation, with nothing on screen to say they disagreed. Flutter always
+set both and was never affected, which is how the asymmetry survived.
+
+One line, plus the reason it is there.
+
+**Verified.** Two tests in `resources/js/stores/filters.test.mjs`, one per direction, the second
+looping all four presentations. Reverting the line fails the pair; the file was restored
+byte-identical afterwards (md5 `d554f995024ac6c74dda4d009be808b3`). 114 web tests pass.
+
+### MOB-04 · A basis sentence printed as a dictionary key on the handset
+
+| | |
+|---|---|
+| **Agent** | mobile-designer |
+| **Severity** | P2 |
+| **Status** | **Fixed** |
+
+A metric's basis arrives as one of two shapes: a short code such as `current_standard_cost`, which
+the client is meant to translate, or a whole sentence already written in the reader's language,
+such as *"Computed over the 112 of 141 lines that carry a cost (79%)."* `MoneyText.vue` has always
+handled both and says so in a comment — a code has no spaces in it, which is the whole distinction.
+
+Flutter handled one shape per widget, and picked a different one in each. The KPI tile looked every
+basis up as a key, so a sentence rendered as `metric.basis.Computed over the 112 of 141…` — in
+English, in both locales, because the lookup fell through to returning its own key. The analysis
+table printed every basis raw, so a code rendered as `current_standard_cost`. Both were wrong, in
+opposite directions, on the same data.
+
+The rule now lives once, in `Metric.basisText()`, and both widgets call it.
+
+**Verified.** `test/statistics_test.dart` — a sentence passes through unchanged in both languages
+with no `metric.basis.` prefix, a code resolves through the dictionary, an unknown code degrades to
+the generic note, and an absent basis renders nothing. Removing the space rule fails it with
+`Expected: 'Computed over the 112 of 141 lines (79%)…' Actual: 'Estimate'`; the file was restored
+byte-identical (md5 `21523e932cf58601828f8c96c94ba892`). 417 Flutter tests pass.
+
+### MET-03 · A three-tier cost basis was documented for two cycles and never built
+
+| | |
+|---|---|
+| **Agent** | cfo, inventory-accountant, qa |
+| **Severity** | P2 |
+| **Status** | **Fixed by withdrawing the promise** |
+
+`docs/KPI_DEFINITIONS.md` promised that the cost behind gross profit resolved through three tiers
+— posted COGS, then stock valuation layers, then the product's current standard cost — with "the
+method actually used returned with the value", a `verified`/`estimated` flag, and an **Estimated**
+badge with a tooltip on the third. One tier is built. No endpoint returns a method, no card renders
+that badge, and none ever will.
+
+The promise has been deleted rather than implemented, and the reasoning written down:
+
+* **Tier 2 is not built, and is not unbuildable.** `stock.valuation.layer` is named in
+  `config/odoo.php`'s optional-model list, which the capability probe reads — an earlier draft of
+  this finding said the model was unavailable, which was wrong. Nothing maps it, syncs it or stores
+  it. Building it is a sync change nobody has needed.
+* **Tier 3 is refused on purpose.** `product_company_costs` holds one row per product per company
+  and the sync upserts `standard_price` over it every run. It has no history at all, so tier 3
+  would be today's cost wearing a historical label — the one substitution §16 names outright.
+  `FinanceMetrics` says so in the code and returns `no_cost_basis` instead.
+
+The same section also wrote the formula over `net_invoiced_sales`, a revenue base **neither** engine
+uses: the ledger figure is credits less debits on income-classified accounts. That is corrected too.
+
+A document promising a badge that will never render is the same defect as two figures sharing a
+label, and deleting a promise you have decided not to keep is a legitimate answer to it. What is
+**not** closed is whether `sale.order.line.purchase_price` is still the cost as at the sale; that is
+a property of the Odoo instance, now stated as open in `docs/v2/PROFIT.md` §6 and listed under the
+owner's side below. Three other documents repeating the stronger claim were corrected with it.
+
+### MET-04 · The most-used metric in the product was an order figure wearing an accounting word
+
+| | |
+|---|---|
+| **Agent** | bi-director, cfo, accountant |
+| **Severity** | P1 |
+| **Status** | **Fixed** |
+
+Found while fixing MET-02, by asking whether anything else was labelled the way gross profit had
+been. The BI engine's `revenue` — behind every chart, ranking, export column and AI answer in the
+product that mentions money — is `SUM(price_subtotal)` over **confirmed order lines**, and it was
+labelled `Revenue` / الإيراد. Beside it, `invoiced_total`, which reads posted invoices, was
+labelled `Invoiced total`. The order figure wore the accounting word; the accounting figure did
+not.
+
+`docs/KPI_DEFINITIONS.md` has said since the first cycle that confirmed order value is "an
+operational measure, not revenue" and that the two must never be added. **The registry's own
+description said so too** — "the value of confirmed order lines" — and the label contradicted it.
+A description that has been right for two cycles and changed nothing is worth recording as its
+own lesson: a reader of an exported column header never sees a description.
+
+Fixed in three places. Six registry labels name the basis — `revenue`, `revenue_incl_tax`,
+`sales_tax`, `gross_sales`, `revenue_with_cost`, `revenue_per_customer` — in both languages. On
+the Customers page, where an order figure sat directly beside an invoiced one, the clients' own
+labels changed with them, and so did the RFM monetary dimension, which reads the same orders.
+And `collections`, published by both engines from two genuinely different sources — the bank and
+cash accounts on one side, the payments register on the other — now says *(books)* on the ledger
+side, matching the profit convention.
+
+Two shared ids were examined and deliberately **not** relabelled. `order_count` is counted by both
+engines over the same orders, so one label over it is honest. `average_order_value` is computed by
+both from the same orders on the same dates, at different grains, which makes it the one place in
+this product where §8's charge of a *duplicated* calculation is arguably right rather than a
+misreading — and the answer to a duplicate is a test that the two agree, not a longer label.
+
+**Verified.** `tests/Unit/Intelligence/MetricBasisLabelTest.php` — 3 tests, 23 assertions, written
+as properties rather than lists so a metric added next year is held to them: every money or
+per-cent figure read from order lines names its basis; the Arabic label names it whenever the
+English one does; and no money figure is published by both engines under one label, with the one
+exemption named in the code and tied to the test that covers it. Each rule was reverted in turn and
+each failed as it should; both files were restored byte-identical afterwards. Nine export, AI and
+report assertions moved with the labels, which is itself the evidence that those labels reach a
+spreadsheet column and an AI answer.
+
 ## Blocked — the owner's side
 
 Nothing in this repository can close these. They are listed so the board decision can be read
@@ -2016,6 +2222,7 @@ Odoo provider.
 | ~~OWN-06~~ | ~~Make the repository private~~ | **Withdrawn 2026-12-13.** The owner instructed that the project stay public and that every privacy-related GitHub blocker be removed. Not a blocker. |
 | OWN-07 | Create the Firebase project and upload an APNs key | Needs an Apple Developer account |
 | OWN-08 | Build for iOS and Android | Needs macOS with Xcode, and an Android SDK |
+| OWN-09 | Confirm on a real instance whether `sale.order.line.purchase_price` is still the cost as at the sale | Odoo writes it at line creation but allows editing and recomputes on change; a mirrored row cannot tell the two apart. Open an order from several months ago and compare — see `docs/v2/PROFIT.md` §6 |
 
 ---
 

@@ -348,7 +348,16 @@ class CustomerDirectory
                         ->where('invoice_date', '>=', $context->range->startDate())
                         ->where('invoice_date', '<=', $context->range->endDate()),
                     'amount_total_signed',
-                    'currency_code',
+                    // `company_currency_code`, not `currency_code`. Odoo keeps two totals on
+                    // every invoice and the `*_signed` one is already in the company's own
+                    // books — the migration says so at
+                    // `2026_01_01_000600_create_accounting_tables.php:78`. Pairing it with the
+                    // document's currency told the converter a dirham figure was dinars and
+                    // then converted it from dinars again: a Dubai entity billing a Kuwaiti
+                    // hospital 100.000 KWD showed 1,225.000 KWD here, and 15,006.25 AED when
+                    // the same page was asked in dirhams. `FinanceMetrics` has always paired
+                    // these columns correctly, so the finance screen and this one disagreed.
+                    'company_currency_code',
                     'invoice_date',
                     $context->reportingCurrency,
                 ),
@@ -435,7 +444,9 @@ class CustomerDirectory
             $out[$key] = $this->aggregator->sum(
                 $query,
                 'amount_residual_signed',
-                'currency_code',
+                // The company's own currency, because that is what Odoo's `*_signed` columns
+                // are already in. See the note on `invoiced` above.
+                'company_currency_code',
                 // The rate on the day the debt was raised, not today's. Re-pricing an old
                 // debt at today's rate would make the aging move when no money did.
                 'invoice_date',
@@ -488,12 +499,13 @@ class CustomerDirectory
         string $amountExpression,
         string $dateExpression,
         MetricContext $context,
+        string $currencyColumn = 'currency_code',
     ): array {
         // Not models: five columns of a GROUP BY, read once and thrown away. Hydrating them as
         // Eloquent models cost 503ms against 138ms for the same 48,000 rows as plain objects.
         $query = $base->toBase();
 
-        if (! $this->aggregator->needsConversion($query, 'currency_code', $context->reportingCurrency)) {
+        if (! $this->aggregator->needsConversion($query, $currencyColumn, $context->reportingCurrency)) {
             $rows = (clone $query)
                 ->selectRaw(self::IDENTITY.' as identity, SUM('.$amountExpression.') as agg_amount, COUNT(*) as agg_count')
                 ->groupBy('identity')
@@ -513,7 +525,7 @@ class CustomerDirectory
         }
 
         $groups = (clone $query)
-            ->selectRaw(self::IDENTITY.' as identity, currency_code as agg_currency, '.$dateExpression.' as agg_date, company_id as agg_company, SUM('.$amountExpression.') as agg_amount, COUNT(*) as agg_count')
+            ->selectRaw(self::IDENTITY.' as identity, '.$currencyColumn.' as agg_currency, '.$dateExpression.' as agg_date, company_id as agg_company, SUM('.$amountExpression.') as agg_amount, COUNT(*) as agg_count')
             ->groupBy('identity', 'agg_currency', 'agg_date', 'agg_company')
             ->get()
             ->groupBy('identity');
@@ -538,7 +550,10 @@ class CustomerDirectory
             ->when($identity !== null, fn (Builder $q) => $q->whereRaw(self::IDENTITY.' = ?', [$identity]))
             ->when($only !== null, fn (Builder $q) => $q->whereIn(DB::raw(self::IDENTITY), $only ?? []));
 
-        return $this->moneyByIdentity($base, 'amount_residual_signed', 'invoice_date::date', $context);
+        // The residual signed into the company's books, so the fold has to be told that is
+        // the currency it is in. The orders path above leaves the default, because an order's
+        // `amount_untaxed` really is in the document's currency.
+        return $this->moneyByIdentity($base, 'amount_residual_signed', 'invoice_date::date', $context, 'company_currency_code');
     }
 
     /**

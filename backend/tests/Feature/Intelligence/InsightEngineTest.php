@@ -376,6 +376,32 @@ final class InsightEngineTest extends TestCase
     }
 
     #[Test]
+    public function the_margin_insight_names_which_of_the_two_margins_moved(): void
+    {
+        $this->synced();
+
+        $this->order('2026-06-05', '1000.000', cost: '3.000');
+        $this->order('2026-06-15', '100.000', cost: '50.000');
+
+        $user = $this->owner();
+        $found = $this->engine()->detect($this->context($user, '2026-06-11', '2026-06-20'), $user);
+        $insight = $this->only($found, 'margin_compression');
+
+        // This detector reads `margin_percent`, which is the BI engine's margin â revenue and
+        // cost on confirmed sales lines. The dashboard's own margin is the ledger's, and the two
+        // legitimately differ (docs/v2/PROFIT.md). The title has to say which one moved, because
+        // the title is what a push notification carries: a reader who is told "gross margin fell"
+        // and then finds the dashboard's margin unchanged has been given two figures under one
+        // name, which is the defect MET-02 was about.
+        $this->assertStringContainsString('(orders)', $insight->title['en']);
+        $this->assertStringContainsString("\u{0623}\u{0648}\u{0627}\u{0645}\u{0631} \u{0627}\u{0644}\u{0628}\u{064a}\u{0639}", $insight->title['ar']);
+
+        // And the method block says it in full, in both languages.
+        $this->assertStringContainsString('confirmed sales lines', $insight->method['en']);
+        $this->assertStringContainsString("\u{0633}\u{0637}\u{0648}\u{0631} \u{0627}\u{0644}\u{0645}\u{0628}\u{064a}\u{0639}\u{0627}\u{062a}", $insight->method['ar']);
+    }
+
+    #[Test]
     public function a_reader_who_may_not_see_margin_is_not_told_what_it_is(): void
     {
         $this->synced();

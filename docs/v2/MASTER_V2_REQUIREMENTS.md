@@ -48,7 +48,7 @@ new work, and named seven items as incomplete.
 
 | § | Requirement | State | Evidence |
 |---|---|---|---|
-| 8 | One engine, not per-screen calculations | Verified | `docs/v2/BI_ENGINE.md`; `tests/Architecture/` fails if a controller computes money |
+| 8 | One engine, not per-screen calculations | Partially verified | `docs/v2/BI_ENGINE.md`. This row said the evidence was that "`tests/Architecture/` fails if a controller computes money". **That test did not exist when the row was written**; it does now — `tests/Architecture/FinancialEngineTest.php`, which fails if a money column is aggregated outside the five declared engine directories, and which also took over the float rule from `LayeringTest` so it covers `Domain/Intelligence` rather than only the two layers the older file named. What stays *partial*, and is the honest part of this row, is that a structural test cannot tell whether two engines compute the same business quantity by different arithmetic. Gross profit does: see `docs/v2/PROFIT.md` |
 | 8 | Metric Registry with the full declaration per metric | Verified | `docs/v2/METRIC_REGISTRY.md` is generated from the registry, so it cannot drift |
 | 8 | Additive / semi-additive / non-additive / ratio distinction | Verified | `Aggregation`, declared per metric in `MetricRegistry`; `tests/Feature/Intelligence/QueryEngineTest.php` asserts a ratio is recomputed from totals and that an inventory snapshot is not summed across dates |
 | 8 | Dimension, filter and query registries; server-side validated definitions | Verified | `GET /analytics/dimensions`; an unknown metric, dimension or filter is a 422, never a passthrough. No SQL reaches the client |

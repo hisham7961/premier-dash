@@ -247,11 +247,13 @@ are described in the generated OpenAPI document.
   called risky. The ledger says how long invoices took; that is all it says.
 - It does not **store a label**. Segments are computed on read, so a threshold change takes
   effect immediately and there is no second place for a stale answer to live.
-- It does not **re-derive cost or profit**. §17's "never present current cost as verified
-  historical cost" is already satisfied by the BI engine's `gross_profit`, which filters on
-  `purchase_price IS NOT NULL` — Odoo's margin-module cost recorded at order time — and reports
-  `lines_with_cost` / `lines_without_cost` beside the figure. This module reuses it and adds no
-  second calculation.
+- It does not **re-derive cost or profit**. It reuses the BI engine's `gross_profit`, which
+  filters on `purchase_price IS NOT NULL` — the cost carried on the order line — and reports
+  `lines_with_cost` / `lines_without_cost` beside the figure, and it adds no second
+  calculation. That keeps this module clear of §17's "never present current cost as verified
+  historical cost" by never reaching for a current cost; whether the line's own cost is
+  historical is a question about the Odoo instance, open in `docs/v2/PROFIT.md` §6, and no
+  screen here claims it is verified.
 
 ---
 

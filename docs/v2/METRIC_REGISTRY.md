@@ -68,7 +68,7 @@ Can be cut by: `company`, `product`, `brand`, `category`, `warehouse`, `stock_lo
 | Metric | Arabic | Type | Combines | Measured on | Permission |
 | --- | --- | --- | --- | --- | --- |
 | `customer_count` — Distinct customers | عدد العملاء | count | `non_additive` | order_date | `sales.view_customers` |
-| `revenue_per_customer` — Revenue per customer | الإيراد لكل عميل | money | `ratio` | order_date | `sales.view_customers` |
+| `revenue_per_customer` — Revenue per customer (orders) | الإيراد لكل عميل (حسب أوامر البيع) | money | `ratio` | order_date | `sales.view_customers` |
 
 **`customer_count`** · How many different customers bought, keyed on the Odoo commercial partner so a delivery contact is not counted as a separate buyer.
 
@@ -157,14 +157,14 @@ Recomputed as `collections` ÷ `payment_count`.
 
 | Metric | Arabic | Type | Combines | Measured on | Permission |
 | --- | --- | --- | --- | --- | --- |
-| `gross_profit` — Gross profit | إجمالي الربح | money | `additive` | order_date | `finance.view_profit` |
-| `cost_of_sales` — Cost of goods sold | تكلفة البضاعة المباعة | money | `additive` | order_date | `finance.view_profit` |
-| `revenue_with_cost` — Revenue of costed lines | إيراد البنود ذات التكلفة | money | `additive` | order_date | `finance.view_profit` |
-| `margin_percent` — Gross margin | هامش الربح | percent | `ratio` | order_date | `finance.view_profit` |
+| `gross_profit` — Gross profit (orders) | إجمالي الربح (حسب أوامر البيع) | money | `additive` | order_date | `finance.view_profit` |
+| `cost_of_sales` — Cost of sales (orders) | تكلفة المبيعات (حسب أوامر البيع) | money | `additive` | order_date | `finance.view_profit` |
+| `revenue_with_cost` — Revenue of costed lines (orders) | إيراد البنود ذات التكلفة (حسب أوامر البيع) | money | `additive` | order_date | `finance.view_profit` |
+| `margin_percent` — Gross margin (orders) | هامش الربح (حسب أوامر البيع) | percent | `ratio` | order_date | `finance.view_profit` |
 
-**`gross_profit`** · Net revenue less the cost Odoo recorded on the line at the time of sale. Lines with no recorded cost are excluded and counted, never treated as costless.
+**`gross_profit`** · Net revenue less the cost carried on the sales line itself — Odoo's `purchase_price`, which it writes when the line is created. Measured on the quantity **ordered** on a confirmed order, not the quantity delivered or invoiced, so an order confirmed in one month and shipped in the next lands here in the month it was confirmed. Lines with no cost are excluded and counted, never treated as costless. Whether that cost is still the one recorded at the time of sale is a property of the Odoo instance, not of this application: Odoo lets a user edit the field and recomputes it when the line changes, and nothing here can tell a line that was never touched from one that was. See docs/v2/PROFIT.md.
 
-**`cost_of_sales`** · The recorded cost of what was sold, over the lines that carry a cost.
+**`cost_of_sales`** · The cost carried on the sold lines, over the lines that carry one. The same caveat as gross profit applies to how historical that cost is — see docs/v2/PROFIT.md.
 
 **`revenue_with_cost`** · Net revenue restricted to the lines that carry a cost recorded at the time of sale. This is the denominator of gross margin: dividing profit earned on costed lines by revenue that includes uncosted ones would understate the margin by the share of revenue whose cost is simply unknown.
 
@@ -209,17 +209,17 @@ Recomputed as `qty_delivered` ÷ `qty_ordered` × 100.
 
 | Metric | Arabic | Type | Combines | Measured on | Permission |
 | --- | --- | --- | --- | --- | --- |
-| `revenue` — Revenue | الإيراد | money | `additive` | order_date | `sales.view` |
-| `revenue_incl_tax` — Revenue including tax | الإيراد شاملاً الضريبة | money | `additive` | order_date | `sales.view` |
+| `revenue` — Revenue (orders) | الإيراد (حسب أوامر البيع) | money | `additive` | order_date | `sales.view` |
+| `revenue_incl_tax` — Revenue including tax (orders) | الإيراد شاملاً الضريبة (حسب أوامر البيع) | money | `additive` | order_date | `sales.view` |
 | `line_count` — Order lines | بنود الطلبات | count | `additive` | order_date | `sales.view` |
 | `order_count` — Orders | عدد الطلبات | count | `non_additive` | order_date | `sales.view` |
 | `discount_amount` — Discounts | الخصومات | money | `additive` | order_date | `sales.view` |
-| `gross_sales` — Gross sales before discount | المبيعات قبل الخصم | money | `additive` | order_date | `sales.view` |
+| `gross_sales` — Gross sales before discount (orders) | المبيعات قبل الخصم (حسب أوامر البيع) | money | `additive` | order_date | `sales.view` |
 | `average_selling_price` — Average selling price | متوسط سعر البيع | money | `ratio` | order_date | `sales.view` |
 | `average_order_value` — Average order value | متوسط قيمة الطلب | money | `ratio` | order_date | `sales.view` |
 | `discount_rate` — Discount rate | نسبة الخصم | percent | `ratio` | order_date | `sales.view` |
 
-**`revenue`** · The value of confirmed order lines, net of tax, converted to the reporting currency at each order's own date.
+**`revenue`** · The value of confirmed order lines, net of tax, converted to the reporting currency at each order's own date. An operational measure, not accounting revenue: the quantity is the one ordered, and an order confirmed this month may be shipped and invoiced in the next. `invoiced_total` is the invoiced figure, and the two must never be added — see docs/KPI_DEFINITIONS.md and docs/v2/PROFIT.md.
 
 Follows the tax switch: including tax becomes `revenue_incl_tax`, tax alone becomes `sales_tax`.
 
@@ -249,7 +249,7 @@ Recomputed as `discount_amount` ÷ `gross_sales` × 100.
 
 | Metric | Arabic | Type | Combines | Measured on | Permission |
 | --- | --- | --- | --- | --- | --- |
-| `sales_tax` — Recorded sales tax | ضريبة المبيعات المسجَّلة | money | `additive` | order_date | `sales.view` |
+| `sales_tax` — Recorded sales tax (orders) | ضريبة المبيعات المسجَّلة (حسب أوامر البيع) | money | `additive` | order_date | `sales.view` |
 | `invoice_tax` — Recorded invoice tax | ضريبة الفواتير المسجَّلة | money | `additive` | invoice_date | `finance.view` |
 | `tax_collected` — Tax collected | الضريبة المحصَّلة | money | `additive` | invoice_date | `finance.view` |
 | `tax_paid` — Tax paid on purchases | الضريبة المدفوعة على المشتريات | money | `additive` | invoice_date | `finance.view` |

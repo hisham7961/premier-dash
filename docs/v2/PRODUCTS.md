@@ -75,9 +75,11 @@ in red with an upward arrow on both clients.
 
 ## 3. Cost, and the clause about it
 
-`gross_profit` is computed over `sales_order_items.purchase_price`, which is the cost Odoo's
-margin module recorded **on the order, at the time of the order**. The metric counts only the
-lines that carry one:
+`gross_profit` is computed over `sales_order_items.purchase_price`, the cost Odoo's margin
+module **carries on the order line**. Odoo writes it when the line is created, but it is
+editable and recomputed when the line changes, so nothing here establishes it as the cost as
+at the time of the order — see `docs/v2/PROFIT.md` §6. The metric counts only the lines that
+carry one:
 
 ```sql
 SUM(...) FILTER (WHERE f.purchase_price IS NOT NULL)

@@ -69,9 +69,13 @@ the reason stated — never a total that silently omits part of the business.
 
 ## Cost and profit
 
-Gross profit uses the cost Odoo recorded on the line at the time of sale. Lines carrying
-no cost are excluded rather than treated as costless, and the metric comes back marked
-`estimated` naming how many lines of how many carry a cost. Margin divides by
+Gross profit uses the cost carried on the sales line itself — Odoo's `purchase_price`,
+written when the line is created. Whether it is still the cost as at the sale is a property
+of the Odoo instance and not of this application: the field is editable and Odoo recomputes
+it when the line changes, and a mirrored row cannot tell a line that was never touched from
+one that was. `docs/v2/PROFIT.md` §6 says what that leaves open and whose check closes it.
+Lines carrying no cost are excluded rather than treated as costless, and the metric comes
+back marked `estimated` naming how many lines of how many carry a cost. Margin divides by
 `revenue_with_cost`, the revenue of those same lines, so the percentage describes the
 lines it was actually computed from.
 

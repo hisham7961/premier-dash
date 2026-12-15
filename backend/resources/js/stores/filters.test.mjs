@@ -54,3 +54,48 @@ test('a period in the link beats the one saved from an earlier page', () => {
     setActivePinia(createPinia());
     assert.equal(useFilterStore().range, 'last_7_days');
 });
+
+/*
+ * One switch, two parameters, and they must never disagree.
+ *
+ * The older endpoints — the dashboard, the customer list, the exports — take `tax_basis`
+ * with two values. The BI engine takes `tax` with four. They are the same question asked of
+ * two generations of API, and a reader turns one control. If the store lets them drift, two
+ * screens print revenue on opposite sides of VAT under the same heading, which is the kind of
+ * defect an owner finds by not trusting the product any more.
+ */
+test('moving the tax basis moves the engine presentation with it', () => {
+    const filters = storeFor('');
+
+    filters.setTaxBasis('including_tax');
+    assert.equal(filters.taxBasis, 'including_tax');
+    assert.equal(filters.tax, 'including');
+
+    filters.setTaxBasis('excluding_tax');
+    assert.equal(filters.taxBasis, 'excluding_tax');
+    assert.equal(filters.tax, 'excluding');
+
+    // Anything that is not the inclusive value is the exclusive one, including nonsense from
+    // a pasted link, and the engine follows that too rather than keeping a stale presentation.
+    filters.setTaxBasis('including_tax');
+    filters.setTaxBasis('nonsense');
+    assert.equal(filters.taxBasis, 'excluding_tax');
+    assert.equal(filters.tax, 'excluding');
+});
+
+test('moving the engine presentation moves the basis with it', () => {
+    const filters = storeFor('');
+
+    // The direction that always worked. `tax_only` and `breakdown` are questions about the tax
+    // itself, so neither asks for figures that include it.
+    for (const [presentation, basis] of [
+        ['including', 'including_tax'],
+        ['excluding', 'excluding_tax'],
+        ['tax_only', 'excluding_tax'],
+        ['breakdown', 'excluding_tax'],
+    ]) {
+        filters.setTax(presentation);
+        assert.equal(filters.tax, presentation, presentation);
+        assert.equal(filters.taxBasis, basis, presentation + ' basis');
+    }
+});

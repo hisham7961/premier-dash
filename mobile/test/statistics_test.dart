@@ -155,6 +155,57 @@ void main() {
       expect(profit.basisIn(false), profit.basis);
     });
 
+    /*
+     * The server sends a basis one of two ways, and the handset has to read both.
+     *
+     * A short code — `current_standard_cost` — is a dictionary key and has to be looked up.
+     * A sentence the server already wrote in both languages has to be printed as it stands.
+     * A code has no spaces in it and that is the whole distinction, the same rule the web
+     * client applies.
+     *
+     * This is pinned because the two widgets that draw a basis each had half of it: the KPI
+     * tile looked every basis up as a key, so a partly-costed gross profit printed as
+     * "metric.basis.Computed over the 8 of 10 lines…" — the prefix on screen, in English,
+     * whichever language the reader had chosen. The analysis table printed every basis raw,
+     * so a code would have printed as "current_standard_cost".
+     */
+    test('a basis is looked up when it is a code and printed when it is a sentence', () {
+      final result = AnalysisResult.from(_fixture('panel-company-comparison'));
+      final profit = result.totals['gross_profit']!;
+
+      String lookup(String key, String ifUnknown) => key == 'metric.basis.current_standard_cost'
+          ? "Today's cost, not the cost it was bought at."
+          : ifUnknown;
+
+      // The sentence the server wrote, in each language, with nothing added to the front.
+      expect(profit.basisText(false, lookup, 'Estimate'), profit.basis);
+      expect(profit.basisText(true, lookup, 'Estimate'), profit.basisAr);
+      expect(profit.basisText(false, lookup, 'Estimate'), isNot(contains('metric.basis.')));
+
+      // And a code, resolved through the dictionary rather than printed.
+      const coded = Metric(
+        state: MetricState.estimated,
+        raw: '100.000',
+        basis: 'current_standard_cost',
+      );
+      expect(
+        coded.basisText(false, lookup, 'Estimate'),
+        "Today's cost, not the cost it was bought at.",
+      );
+
+      // A code this build has no sentence for degrades to the generic note, never to a key.
+      const unknown = Metric(
+        state: MetricState.estimated,
+        raw: '100.000',
+        basis: 'some_future_basis',
+      );
+      expect(unknown.basisText(false, lookup, 'Estimate'), 'Estimate');
+
+      // No basis at all is no note, rather than an empty line under the figure.
+      const bare = Metric(state: MetricState.estimated, raw: '100.000');
+      expect(bare.basisText(false, lookup, 'Estimate'), isNull);
+    });
+
     test('states the conditions the answer holds under', () {
       final result = AnalysisResult.from(_fixture('panel-company-comparison'));
 

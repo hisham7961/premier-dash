@@ -92,6 +92,33 @@ class Metric {
   /// How an estimate was worked out, in the reader's own language.
   String? basisIn(bool arabic) => arabic && (basisAr?.isNotEmpty ?? false) ? basisAr : basis;
 
+  /// The same, as a reader should actually see it.
+  ///
+  /// The server sends one of two things here: a short code that a dictionary names, or the
+  /// sentence itself in both languages. A code has no spaces in it, and that is the whole
+  /// distinction — the same rule `MoneyText.vue` applies on the web.
+  ///
+  /// It lives here because two widgets draw this and each had half the rule. The KPI tile
+  /// looked every basis up as a key, so a sentence printed with `metric.basis.` still on the
+  /// front of it, in English, in both locales — which is what a partly-costed gross profit
+  /// showed on the handset. The analysis table printed every basis raw, so a code would have
+  /// printed as `current_standard_cost`. One rule, one place, both widgets.
+  ///
+  /// [lookup] resolves a dictionary key and returns [ifUnknown] when nothing names it, so a
+  /// code this build has no sentence for degrades to the generic estimate note rather than to
+  /// a key on screen.
+  String? basisText(
+    bool arabic,
+    String Function(String key, String ifUnknown) lookup,
+    String ifUnknown,
+  ) {
+    final basis = basisIn(arabic);
+
+    if (basis == null || basis.isEmpty) return null;
+
+    return basis.contains(' ') ? basis : lookup('metric.basis.$basis', ifUnknown);
+  }
+
   Decimal? get decimal => raw == null ? null : Decimal.tryParse(raw);
 
   /// How many decimals to draw when the envelope did not say.

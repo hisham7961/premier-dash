@@ -14,13 +14,17 @@ use SplFileInfo;
 /**
  * The rules ARCHITECTURE.md states, enforced rather than described.
  *
- * A layering rule that lives only in a document is a rule until the first hurry. These four
+ * A layering rule that lives only in a document is a rule until the first hurry. These three
  * are the ones that keep the parts of this application from growing into each other: the
- * business layer must not know Odoo exists, the HTTP layer must never call Odoo itself, only
- * the Odoo layer speaks to the Odoo host, and money must never pass through a float.
+ * business layer must not know Odoo exists, the HTTP layer must never call Odoo itself, and
+ * only the Odoo layer speaks to the Odoo host.
+ *
+ * A fourth rule lived here — money must never pass through a float — and has moved to
+ * `FinancialEngineTest`, which enforces it over all five layers that compute money rather
+ * than the two this file happened to name. One rule, one place.
  *
  * Deliberately a plain static scan over the source, with no architecture-testing package:
- * one more dependency to keep a four-rule check honest is not a trade worth making.
+ * one more dependency to keep a three-rule check honest is not a trade worth making.
  */
 final class LayeringTest extends TestCase
 {
@@ -137,31 +141,6 @@ final class LayeringTest extends TestCase
     }
 
     /**
-     * Rule 4: no float anywhere near money.
-     *
-     * 0.1 + 0.2 is not 0.3, and a dashboard that is out by a fraction of a fils on every
-     * line is a dashboard nobody can reconcile against Odoo. Money is decimal from the API
-     * response to the rendered string.
-     */
-    #[Test]
-    public function money_never_passes_through_a_float(): void
-    {
-        $offenders = [];
-
-        foreach (['Domain/Money', 'Domain/Analytics'] as $directory) {
-            foreach (self::sourcesIn($directory) as $path => $source) {
-                $stripped = self::withoutComments($source);
-
-                if (preg_match('/\(float\)|\bfloatval\s*\(|(?<![\w$])float\s+\$|:\s*\??float\b/', $stripped) === 1) {
-                    $offenders[] = self::relative($path);
-                }
-            }
-        }
-
-        self::assertSame([], $offenders, 'these layers compute money, and a float cannot hold it');
-    }
-
-    /**
      * @return iterable<string, string>
      */
     private static function sourcesIn(string $directory): iterable
@@ -188,21 +167,6 @@ final class LayeringTest extends TestCase
         preg_match_all('/^use\s+([^\s;(]+)/m', $source, $matches);
 
         return $matches[1];
-    }
-
-    private static function withoutComments(string $source): string
-    {
-        $out = '';
-
-        foreach (token_get_all($source) as $token) {
-            if (is_array($token) && in_array($token[0], [T_COMMENT, T_DOC_COMMENT], true)) {
-                continue;
-            }
-
-            $out .= is_array($token) ? $token[1] : $token;
-        }
-
-        return $out;
     }
 
     private static function relative(string $path): string

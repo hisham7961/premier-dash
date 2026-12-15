@@ -147,12 +147,12 @@ final class AdHocExportTest extends TestCase
     public function the_order_is_stated_in_the_file_rather_than_left_to_be_inferred(): void
     {
         self::assertStringContainsString(
-            'Ordered by percentage change in Revenue (descending).',
+            'Ordered by percentage change in Revenue (orders) (descending).',
             $this->contents($this->take(limit: 4, sort: 'change_percent:revenue')),
         );
 
         self::assertStringContainsString(
-            'Ordered by Revenue (descending).',
+            'Ordered by Revenue (orders) (descending).',
             $this->contents($this->take(limit: 4)),
         );
     }
@@ -165,7 +165,7 @@ final class AdHocExportTest extends TestCase
         $file = $this->take(limit: 4);
 
         self::assertSame(
-            ['Customer', 'Revenue', 'Revenue (Previous period)', 'Revenue change', 'Revenue change %'],
+            ['Customer', 'Revenue (orders)', 'Revenue (orders) (Previous period)', 'Revenue (orders) change', 'Revenue (orders) change %'],
             $this->headers($file),
         );
 
@@ -201,7 +201,7 @@ final class AdHocExportTest extends TestCase
     {
         $file = $this->take(limit: 4, compare: 'none');
 
-        self::assertSame(['Customer', 'Revenue'], $this->headers($file));
+        self::assertSame(['Customer', 'Revenue (orders)'], $this->headers($file));
         self::assertStringNotContainsString('Compared against', $this->contents($file));
     }
 
@@ -231,11 +231,11 @@ final class AdHocExportTest extends TestCase
         $file = $this->take(limit: 4, locale: 'ar');
 
         self::assertSame(
-            ['العميل', 'الإيراد', 'الإيراد (الفترة السابقة)', 'التغير في الإيراد', 'نسبة التغير في الإيراد'],
+            ['العميل', 'الإيراد (حسب أوامر البيع)', 'الإيراد (حسب أوامر البيع) (الفترة السابقة)', 'التغير في الإيراد (حسب أوامر البيع)', 'نسبة التغير في الإيراد (حسب أوامر البيع)'],
             $this->headers($file),
         );
 
-        self::assertStringContainsString('مرتب حسب الإيراد', $this->contents($file));
+        self::assertStringContainsString('مرتب حسب الإيراد (حسب أوامر البيع)', $this->contents($file));
         self::assertStringContainsString('المقارنة: الفترة السابقة', $this->contents($file));
     }
 

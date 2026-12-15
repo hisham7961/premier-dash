@@ -81,28 +81,49 @@ Excludes tax. Excludes `out_receipt` unless the company's configuration maps it 
 
 ---
 
-## Gross profit
+## Gross profit (books)
 
-**Source** posted customer invoice lines + recognised cost.
+**Source** posted journal entries (`accounting_entry_lines`) joined to
+`accounting_accounts`, using each company's own account classification. Not invoice lines.
+**Date basis** the accounting date.
+**Currency** the company's own, converted to the reporting currency at the entry's date.
 
 ```
-gross_profit = net_invoiced_sales − cogs_recognised
-gross_margin_pct = gross_profit / net_invoiced_sales × 100      (unavailable if denominator = 0)
+ledger_revenue   = Σ (credit − debit)   over accounts with internal_group = 'income'
+cost_of_sales    = Σ (debit − credit)   over accounts with account_type = 'expense_direct_cost'
+gross_profit     = ledger_revenue − cost_of_sales
+gross_margin_pct = gross_profit / ledger_revenue × 100       (unavailable if revenue = 0)
 ```
 
-`cogs_recognised` is resolved in this order, and the **method actually used is returned with
-the value** and displayed on the card:
+The revenue base is **ledger revenue, not net invoiced sales.** The two are close and are not
+the same: revenue posted by anything other than a customer invoice reaches the first and not
+the second, which is the reason both are reported. An earlier version of this section wrote
+the formula over `net_invoiced_sales`, which no code has ever computed.
 
-1. `anglo_saxon` — sum of postings to accounts classified as cost-of-revenue on the
-   company's chart of accounts, within the period. Flagged `verified`.
-2. `stock_valuation` — COGS from stock valuation layers linked to the invoiced moves,
-   where Odoo 19 exposes them and the capability probe confirmed the model. Flagged `verified`.
-3. `current_standard_cost` — invoiced quantity × the product's **current** cost.
-   Flagged **`estimated`**, and the UI renders the value with an "Estimated" badge and a
-   tooltip stating that current cost is not historical cost.
+If no cost-of-revenue entry was posted in the period, gross profit and margin are both
+returned **`unavailable`** with reason `no_cost_basis` — never zero, because a cost of zero
+reads as a 100% margin. The same holds when revenue is available and cost is not.
 
-If none of the three is available, gross profit is returned **`unavailable`** with reason
-`no_cost_basis`. It is never silently zero and never fabricated.
+> This section once promised that the cost would be resolved through three tiers — posted
+> COGS, then stock valuation layers, then the product's current standard cost — with the
+> method returned alongside the value and an "Estimated" badge on the third. Only the first
+> tier was ever built, and the other two have been **withdrawn rather than implemented**:
+> tier 2 needs a sync that does not exist, and tier 3 would present today's cost as the cost
+> of goods that left the warehouse months ago, which §16 forbids outright. No card renders
+> an estimated-cost badge, and none should be expected to.
+> `docs/v2/PROFIT.md` §5 has the reasoning.
+
+### The other gross profit
+
+The BI engine publishes a **separate** metric, `gross_profit`, labelled **Gross profit
+(orders)**: net revenue on confirmed sales order lines less the cost carried on those lines,
+at the quantity **ordered** — not delivered, not invoiced. It is the only one of the two that can be broken down by product, brand, category,
+customer or salesperson, and it is what the Sales, Products, Statistics Centre, Explorer and
+Reports surfaces show.
+
+The two are different metrics, not two implementations of one. They agree on an ordinary
+costed trade and separate on four ordinary business events. **They cannot be reconciled to the
+fils from this mirror** — see `docs/v2/PROFIT.md`, which is authoritative for both.
 
 ---
 

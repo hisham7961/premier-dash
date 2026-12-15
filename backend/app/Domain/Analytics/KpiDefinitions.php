@@ -124,8 +124,8 @@ final class KpiDefinitions
             ],
 
             'cost_of_sales' => [
-                'name' => 'Cost of sales',
-                'name_ar' => 'تكلفة المبيعات',
+                'name' => 'Cost of sales (books)',
+                'name_ar' => 'تكلفة المبيعات (حسب الدفاتر)',
                 'source' => 'Posted journal lines on cost-of-revenue accounts.',
                 'source_ar' => 'بنود القيود المرحَّلة على حسابات تكلفة الإيراد.',
                 'formula' => 'Debits less credits on cost-of-revenue accounts.',
@@ -142,8 +142,8 @@ final class KpiDefinitions
             ],
 
             'gross_profit' => [
-                'name' => 'Gross profit',
-                'name_ar' => 'إجمالي الربح',
+                'name' => 'Gross profit (books)',
+                'name_ar' => 'إجمالي الربح (حسب الدفاتر)',
                 'source' => 'Ledger revenue and cost of sales.',
                 'source_ar' => 'الإيراد في دفتر الأستاذ وتكلفة المبيعات.',
                 'formula' => 'Revenue in the ledger less cost of sales.',
@@ -160,8 +160,8 @@ final class KpiDefinitions
             ],
 
             'gross_margin_percent' => [
-                'name' => 'Gross margin',
-                'name_ar' => 'هامش الربح الإجمالي',
+                'name' => 'Gross margin (books)',
+                'name_ar' => 'هامش الربح (حسب الدفاتر)',
                 'source' => 'Gross profit and ledger revenue.',
                 'source_ar' => 'إجمالي الربح والإيراد في دفتر الأستاذ.',
                 'formula' => 'Gross profit divided by revenue, as a percentage.',
@@ -214,8 +214,8 @@ final class KpiDefinitions
             ],
 
             'collections' => [
-                'name' => 'Cash collected',
-                'name_ar' => 'المبالغ المحصلة',
+                'name' => 'Cash collected (books)',
+                'name_ar' => 'المبالغ المحصلة (حسب الدفاتر)',
                 'source' => 'Posted journal lines on bank and cash accounts.',
                 'source_ar' => 'بنود القيود المرحَّلة على حسابات البنوك والنقد.',
                 'formula' => 'Money received into bank and cash accounts.',

@@ -1,0 +1,231 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Architecture;
+
+use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\TestCase;
+use RecursiveDirectoryIterator;
+use RecursiveIteratorIterator;
+use SplFileInfo;
+
+/**
+ * Section 8 and section 59: "never introduce duplicate financial calculation engines".
+ *
+ * The compliance matrix claimed this was verified by "`tests/Architecture/` fails if a
+ * controller computes money". That test did not exist. This is it, and it is deliberately
+ * narrow about what it promises, because a rule that overstates its reach is worse than no
+ * rule: it stops anyone looking.
+ *
+ * What it does NOT claim. It cannot tell whether two engines compute the same business
+ * quantity by different arithmetic — that is a question about meaning, and `docs/v2/PROFIT.md`
+ * answers it in prose with `ProfitBasisTest` behind it. What this file enforces is the
+ * structural half: money is only ever added up inside the declared engine, and a money value
+ * never passes through a float on the way out.
+ */
+final class FinancialEngineTest extends TestCase
+{
+    private const ROOT = __DIR__.'/../../app';
+
+    /**
+     * The directories allowed to compute money.
+     *
+     * Each is one of the services section 8 names. `Money` holds the decimal type itself;
+     * `Analytics` is the dashboard KPI layer; `Intelligence` is the V2 query engine and its
+     * registries; `Reporting` is the report execution engine; `Tax` is the tax presentation
+     * engine. A sixth would need an argument, which is the point of the list.
+     */
+    private const ENGINE = [
+        'Domain/Money',
+        'Domain/Analytics',
+        'Domain/Intelligence',
+        'Domain/Reporting',
+        'Domain/Tax',
+    ];
+
+    /**
+     * Columns that hold money, as the migrations spell them.
+     *
+     * Quantities and counts are deliberately absent: summing `product_uom_qty` outside the
+     * engine is untidy but it is not a financial calculation, and a rule that fires on it
+     * would be argued with until it was deleted.
+     */
+    private const MONEY_COLUMNS = [
+        'amount_total', 'amount_untaxed', 'amount_tax', 'amount_residual',
+        'amount_total_signed', 'amount_untaxed_signed', 'amount_residual_signed',
+        'price_subtotal', 'price_unit', 'price_total', 'purchase_price',
+        'debit', 'credit', 'balance',
+        'tax_amount', 'tax_amount_company',
+        'standard_price', 'list_price', 'inventory_value',
+    ];
+
+    /**
+     * Rule 1: money is added up inside the engine, and nowhere else.
+     *
+     * A controller that writes its own `sum(amount_total)` has made a second definition of
+     * revenue — one with no metric id, no tax basis, no currency conversion and no
+     * permission check, which will disagree with the first one on the day a credit note is
+     * posted. The whole of section 8 is an argument against that single line.
+     *
+     * The scan is for an aggregate over a money column in raw SQL, which is how such a thing
+     * is actually written here. It does not catch money arithmetic done in PHP; rule 2 and
+     * the `Money` type between them make that hard to do by accident.
+     */
+    #[Test]
+    public function money_is_only_aggregated_inside_the_engine(): void
+    {
+        $columns = implode('|', self::MONEY_COLUMNS);
+        $aggregate = '/\b(?:sum|avg|min|max)\s*\(\s*[^()]{0,80}?\b(?:'.$columns.')\b/i';
+
+        $offenders = [];
+
+        foreach (self::sourcesOutsideTheEngine() as $path => $source) {
+            if (preg_match($aggregate, self::withoutComments($source), $match) === 1) {
+                $offenders[self::relative($path)] = trim($match[0]);
+            }
+        }
+
+        self::assertSame(
+            [],
+            $offenders,
+            'a financial total belongs to a declared metric, not to the screen that wanted it',
+        );
+    }
+
+    /**
+     * Rule 2: no money value passes through a float, in any layer that computes money.
+     *
+     * `LayeringTest` has enforced this over `Domain/Money` and `Domain/Analytics` since the
+     * first cycle. It never covered `Domain/Intelligence`, which is where V2 moved the
+     * arithmetic — so the rule was guarding the room the work had left. This covers all five,
+     * and the two older directories stay absolute: they have no allowance below.
+     *
+     * The allowance exists because three quantities in these layers genuinely are not money,
+     * and writing them in decimal would be a cost with no reader. Each entry says which, and
+     * the test fails if an entry stops being true, so the list cannot rot into a blanket
+     * permission.
+     */
+    #[Test]
+    public function money_never_passes_through_a_float(): void
+    {
+        $float = '/\(float\)|\bfloatval\s*\(|(?<![\w$])float\s+\$|:\s*\??float\b/';
+
+        $unexplained = [];
+        $stale = [];
+
+        foreach (self::ENGINE as $directory) {
+            foreach (self::sourcesIn($directory) as $path => $source) {
+                $relative = self::relative($path);
+                $hasFloat = preg_match($float, self::withoutComments($source)) === 1;
+                $allowed = array_key_exists($relative, self::FLOAT_IS_NOT_MONEY);
+
+                if ($hasFloat && ! $allowed) {
+                    $unexplained[] = $relative;
+                }
+
+                if ($allowed && ! $hasFloat) {
+                    $stale[] = $relative;
+                }
+            }
+        }
+
+        self::assertSame([], $unexplained, 'these layers compute money, and a float cannot hold it');
+
+        // The other direction, which is what stops the list becoming a habit: an entry whose
+        // float has since gone is an exception nobody needs, and it goes.
+        self::assertSame([], $stale, 'these entries no longer have a float in them — delete them');
+    }
+
+    /**
+     * The floats in the engine that are not money, and what each one is instead.
+     *
+     * @var array<string, string>
+     */
+    private const FLOAT_IS_NOT_MONEY = [
+        // An insight's rank among other insights. It orders a list for a reader; it is never
+        // shown, exported or added to anything. The figures the insight reports are decimal
+        // strings alongside it.
+        'Domain/Intelligence/Insights/Insight.php' => 'a ranking weight',
+        'Domain/Intelligence/Insights/Detectors/AnomalousPeriod.php' => 'a ranking weight',
+        'Domain/Intelligence/Insights/Detectors/Concentration.php' => 'a ranking weight',
+        'Domain/Intelligence/Insights/Detectors/MarginCompression.php' => 'a ranking weight',
+        'Domain/Intelligence/Insights/Detectors/Receivables.php' => 'a ranking weight',
+        'Domain/Intelligence/Insights/Detectors/RevenueShift.php' => 'a ranking weight',
+        'Domain/Intelligence/Insights/Detectors/StaleData.php' => 'a ranking weight, and hours',
+
+        // Days between invoice and payment, sorted on and printed to one decimal. A day is
+        // not divisible into fils and nobody reconciles against it.
+        'Domain/Intelligence/Receivables/PaymentBehaviour.php' => 'days to pay',
+
+        // A tax *rate* as Odoo serves it — `account.tax.amount`, four decimals, arriving as a
+        // JSON number. It is already a float when it reaches this method, and the question
+        // asked of it is whether the rate recorded was zero. Rewriting the comparison in
+        // decimal would move the conversion, not remove it.
+        'Domain/Tax/TaxClassification.php' => 'a tax rate off the wire',
+    ];
+
+    /**
+     * Every PHP source under `app/` that is not part of the engine.
+     *
+     * @return iterable<string, string>
+     */
+    private static function sourcesOutsideTheEngine(): iterable
+    {
+        $engine = array_map(
+            static fn (string $directory): string => realpath(self::ROOT.'/'.$directory) ?: '',
+            self::ENGINE,
+        );
+
+        foreach (self::sourcesIn('') as $path => $source) {
+            $real = realpath($path) ?: $path;
+
+            foreach ($engine as $inside) {
+                if ($inside !== '' && str_starts_with($real, $inside.DIRECTORY_SEPARATOR)) {
+                    continue 2;
+                }
+            }
+
+            yield $path => $source;
+        }
+    }
+
+    /**
+     * @return iterable<string, string>
+     */
+    private static function sourcesIn(string $directory): iterable
+    {
+        $base = rtrim(self::ROOT.'/'.$directory, '/');
+
+        if (! is_dir($base)) {
+            return;
+        }
+
+        /** @var SplFileInfo $file */
+        foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($base, RecursiveDirectoryIterator::SKIP_DOTS)) as $file) {
+            if ($file->isFile() && $file->getExtension() === 'php') {
+                yield $file->getPathname() => (string) file_get_contents($file->getPathname());
+            }
+        }
+    }
+
+    private static function withoutComments(string $source): string
+    {
+        $out = '';
+
+        foreach (token_get_all($source) as $token) {
+            if (is_array($token) && in_array($token[0], [T_COMMENT, T_DOC_COMMENT], true)) {
+                continue;
+            }
+
+            $out .= is_array($token) ? $token[1] : $token;
+        }
+
+        return $out;
+    }
+
+    private static function relative(string $path): string
+    {
+        return ltrim(str_replace(realpath(self::ROOT) ?: self::ROOT, '', realpath($path) ?: $path), '/');
+    }
+}

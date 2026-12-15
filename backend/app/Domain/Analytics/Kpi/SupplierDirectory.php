@@ -186,7 +186,10 @@ class SupplierDirectory
                         ->where('invoice_date', '<=', $context->range->endDate()),
                     // Negated once, at the aggregate: see the note on this class.
                     '-amount_total_signed',
-                    'currency_code',
+                    // And read in the company's own currency, because that is what Odoo's
+                    // `*_signed` columns hold — see `CustomerDirectory`, where the same pairing
+                    // was wrong in the same way and by the same exchange rate.
+                    'company_currency_code',
                     'invoice_date',
                     $context->reportingCurrency,
                 ),
@@ -460,7 +463,9 @@ class SupplierDirectory
             ->when($identity !== null, fn (Builder $q) => $q->whereRaw(self::INVOICE_IDENTITY.' = ?', [$identity]))
             ->when($only !== null, fn (Builder $q) => $q->whereIn(DB::raw(self::INVOICE_IDENTITY), $only ?? []))
             ->selectRaw(
-                self::INVOICE_IDENTITY.' as identity, currency_code as agg_currency, invoice_date::date as agg_date, '
+                // `company_currency_code`, because the amount being summed is the signed
+                // residual and Odoo signs it into the company's books, not the document's.
+                self::INVOICE_IDENTITY.' as identity, company_currency_code as agg_currency, invoice_date::date as agg_date, '
                 .'company_id as agg_company, SUM(-amount_residual_signed) as agg_amount, COUNT(*) as agg_count'
             )
             ->groupBy('identity', 'agg_currency', 'agg_date', 'agg_company')
@@ -517,7 +522,7 @@ class SupplierDirectory
             $out[$key] = $this->aggregator->sum(
                 $query,
                 '-amount_residual_signed',
-                'currency_code',
+                'company_currency_code',
                 // The rate on the day the bill was raised, not today's. Re-pricing an old
                 // debt at today's rate would make the ageing move when no money did.
                 'invoice_date',

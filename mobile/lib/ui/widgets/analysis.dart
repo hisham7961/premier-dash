@@ -559,7 +559,7 @@ class AnalysisConditionsNote extends StatelessWidget {
     // The server writes this sentence and leaves its percentage bare, so in Arabic
     // "(79%)" is drawn "(%79)". Same pair of isolates, applied only where the line is
     // actually laid out right to left.
-    final rawEstimate = _estimateNote(arabic);
+    final rawEstimate = _estimateNote(arabic, strings);
     final estimate = rawEstimate == null
         ? null
         : (Directionality.of(context) == TextDirection.rtl
@@ -613,19 +613,22 @@ class AnalysisConditionsNote extends StatelessWidget {
 
   /// One note, not one per row. The totals carry the same basis as the rows they came from,
   /// so the sentence is taken from there when it is there.
-  String? _estimateNote(bool arabic) {
+  ///
+  /// Through `basisText` rather than `basisIn`, so a basis the server sends as a short code
+  /// is resolved to its sentence here as well. This read it raw and would have printed
+  /// `current_standard_cost` under a table.
+  String? _estimateNote(bool arabic, Strings strings) {
+    String? noteFor(Metric metric) =>
+        metric.isEstimate ? metric.basisText(arabic, strings.or, strings('metric.estimate')) : null;
+
     for (final metric in result.totals.values) {
-      if (metric.isEstimate) {
-        final basis = metric.basisIn(arabic);
-        if (basis != null && basis.isNotEmpty) return basis;
-      }
+      final basis = noteFor(metric);
+      if (basis != null && basis.isNotEmpty) return basis;
     }
     for (final row in result.rows) {
       for (final metric in row.metrics.values) {
-        if (metric.isEstimate) {
-          final basis = metric.basisIn(arabic);
-          if (basis != null && basis.isNotEmpty) return basis;
-        }
+        final basis = noteFor(metric);
+        if (basis != null && basis.isNotEmpty) return basis;
       }
     }
     return null;

@@ -80,12 +80,16 @@ final class MarginCompression implements Detector
             kind: $this->key(),
             severity: $fell ? Insight::URGENT : Insight::NOTABLE,
             title: [
+                // The basis is in the title because the title is what travels into a push
+                // notification, where there is no category chip and no method block to carry
+                // it. A reader who sees a margin move on their phone and then finds the
+                // dashboard's own margin unchanged has been told two things under one name.
                 'en' => $fell
-                    ? 'Gross margin fell '.$moved.' points'
-                    : 'Gross margin rose '.$moved.' points',
+                    ? 'Gross margin (orders) fell '.$moved.' points'
+                    : 'Gross margin (orders) rose '.$moved.' points',
                 'ar' => $fell
-                    ? 'هامش الربح الإجمالي انخفض '.Figures::inline((string) $moved).' نقطة'
-                    : 'هامش الربح الإجمالي ارتفع '.Figures::inline((string) $moved).' نقطة',
+                    ? 'هامش الربح (حسب أوامر البيع) انخفض '.Figures::inline((string) $moved).' نقطة'
+                    : 'هامش الربح (حسب أوامر البيع) ارتفع '.Figures::inline((string) $moved).' نقطة',
             ],
             body: [
                 'en' => 'From '.$from.'% in the previous period to '.$to.'% in this one.',
@@ -101,12 +105,15 @@ final class MarginCompression implements Detector
             ],
             where: ['route' => '/statistics', 'query' => ['metric' => 'margin_percent', 'compare' => 'previous_period']],
             method: [
-                'en' => 'Gross margin recalculated from revenue and cost totals for each period — '
-                    .'not averaged from line margins — and compared in percentage points. Reported '
-                    .'at a movement of '.self::POINTS.' points or more.',
-                'ar' => 'يُعاد حساب هامش الربح من إجمالي الإيراد والتكلفة لكل فترة، لا من متوسط '
-                    .'هوامش السطور، ويُقارَن بالنقاط المئوية. يُعرض عند حركة '
-                    .Figures::inline((string) self::POINTS).' نقطة فأكثر.',
+                'en' => 'Gross margin on confirmed sales lines, at ordered quantities — not the '
+                    .'ledger\'s — recalculated '
+                    .'from revenue and cost totals for each period, not averaged from line margins, '
+                    .'and compared in percentage points. Reported at a movement of '.self::POINTS
+                    .' points or more. See docs/v2/PROFIT.md for how this differs from the '
+                    .'dashboard\'s margin.',
+                'ar' => 'هامش الربح على سطور المبيعات المؤكّدة لا على دفتر الأستاذ؛ يُعاد حسابه من '
+                    .'إجمالي الإيراد والتكلفة لكل فترة، لا من متوسط هوامش السطور، ويُقارَن بالنقاط '
+                    .'المئوية. يُعرض عند حركة '.Figures::inline((string) self::POINTS).' نقطة فأكثر.',
             ],
             direction: $fell ? Insight::DOWN : Insight::UP,
             companyIds: $context->companyIds,
