@@ -177,6 +177,33 @@ jobs:
       - name: Check formatting
         run: dart format --output=none --set-exit-if-changed .
 
+      # Every platform resource and manifest must at least be well-formed XML. This takes a
+      # second and the Android job takes ten minutes to reach the same answer: a malformed
+      # drawable fails at `:app:parseReleaseLocalResources`, a long way into the build and a
+      # long way from the file. It is here rather than there because an iOS plist is checked
+      # by the same line and no runner here builds for iOS at all.
+      #
+      # Written after ic_launcher_background.xml turned out to be unparseable. Its comment
+      # named a CSS custom property, `--hero`, and XML forbids a double hyphen inside a
+      # comment — so the app's launcher icon had never been buildable, and nothing said so
+      # because no job had ever parsed it.
+      - name: Platform resources and manifests are well-formed XML
+        shell: bash
+        run: |
+          set -eo pipefail
+          mapfile -t files < <(find android ios \( -name '*.xml' -o -name '*.plist' \) \
+            -not -path '*/build/*' | sort)
+          # A list that matched nothing would otherwise walk the loop zero times and pass.
+          test "${#files[@]}" -gt 0
+          for f in "${files[@]}"; do
+            if ! python3 -c 'import sys,xml.etree.ElementTree as ET; ET.parse(sys.argv[1])' "$f"; then
+              echo "::error file=mobile/$f::not well-formed XML"
+              exit 1
+            fi
+            echo "    ok: $f"
+          done
+          echo "${#files[@]} files parsed"
+
       - run: flutter analyze
 
       # compile_test.dart imports the widget tree, so this compiles every screen rather than

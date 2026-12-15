@@ -1,7 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The dashboard's `--hero` surface (backend/resources/css/app.css), expressed with
-     the three stops Android allows. 315 degrees is top-left towards bottom-right,
-     which is what the web's `linear-gradient(135deg, ...)` describes. -->
+<!-- The dashboard's hero surface (the `hero` custom property in
+     backend/resources/css/app.css), expressed with the three stops Android allows. 315
+     degrees is top-left towards bottom-right, which is what the web's
+     `linear-gradient(135deg, ...)` describes.
+
+     The property's real name carries two leading hyphens, and they are left out above on
+     purpose: XML forbids a double hyphen anywhere inside a comment, so writing it here made
+     this file unparseable. Nothing noticed, because parsing it needs an Android build and
+     there was no CI job that ran one until this cycle. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
     <gradient
