@@ -4,6 +4,8 @@ gradle-wrapper.jar
 /gradlew
 /gradlew.bat
 /local.properties
+# Gradle writes the root project's problems report here on every build.
+/build/
 GeneratedPluginRegistrant.java
 .cxx/
 
