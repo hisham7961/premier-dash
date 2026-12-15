@@ -8,9 +8,12 @@ use App\Domain\Access\CompanyContext;
 use App\Domain\Analytics\Kpi\InventoryMetrics;
 use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Analytics\Support\DateRange;
+use App\Domain\Money\CurrencyConverter;
+use App\Domain\Money\MoneySum;
 use App\Models\InventoryBalance;
 use App\Models\InventoryLocation;
 use App\Models\Product;
+use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
@@ -95,6 +98,59 @@ final class StockValuationTest extends TestCase
 
         self::assertFalse($metric->isAvailable());
         self::assertSame(3, $metric->meta['products_without_cost']);
+    }
+
+    #[Test]
+    public function a_costed_product_with_no_currency_is_excluded_and_counted_rather_than_fatal(): void
+    {
+        // `products.currency_code` is nullable, and one row out of eight thousand with nothing
+        // in it used to reach `Money::of('')` through the aggregator and throw — turning the
+        // whole inventory view into a 500 and taking the on-hand quantity and the low-stock
+        // figures down with the valuation.
+        Product::query()->where('default_code', 'CST-B')->update(['currency_code' => null]);
+
+        $metric = app(InventoryMetrics::class)->estimatedStockValue($this->context);
+
+        // 12 × 2.500 only: B is costed, so it is not counted among the products with no cost,
+        // and it is excluded on its own ground and counted on its own ground.
+        self::assertTrue($metric->isAvailable());
+        self::assertSame('30.000', $metric->money()->toResponseString());
+        self::assertSame(1, $metric->meta['products_without_cost']);
+        self::assertSame(1, $metric->meta['products_without_currency']);
+    }
+
+    #[Test]
+    public function a_valued_balance_with_no_currency_is_named_on_the_authoritative_figure(): void
+    {
+        // The same silence on the other method. `stockValue()` has always guarded for a missing
+        // currency and said nothing about what the guard removed, so the figure Odoo itself
+        // priced read as the whole warehouse while being short by those balances.
+        InventoryBalance::query()->update(['value' => '100.000000']);
+        InventoryBalance::query()
+            ->whereIn('product_id', Product::query()->where('default_code', 'UNC-C')->pluck('id'))
+            ->update(['currency_code' => null]);
+
+        $metric = app(InventoryMetrics::class)->stockValue($this->context);
+
+        self::assertTrue($metric->isAvailable());
+        self::assertSame('200.000', $metric->money()->toResponseString());
+        self::assertSame(1, $metric->meta['balances_without_currency']);
+    }
+
+    #[Test]
+    public function an_amount_with_no_currency_withholds_the_figure_instead_of_throwing(): void
+    {
+        // The defence underneath both of them: `MoneySum` used to catch only a missing rate, so
+        // an unreadable currency code escaped as an InvalidArgumentException from four frames
+        // down. It is the same kind of ignorance and is now counted and named.
+        $sum = new MoneySum('KWD', app(CurrencyConverter::class));
+        $sum->add('10.000', 'KWD', CarbonImmutable::parse('2026-06-15'), $this->companyId);
+        $sum->add('5.000', '', CarbonImmutable::parse('2026-06-15'), $this->companyId);
+
+        self::assertFalse($sum->isComplete());
+        self::assertSame(1, $sum->withoutCurrency());
+        self::assertSame(1, $sum->contributions());
+        self::assertSame('1 amount carries no currency code.', $sum->failureSummary());
     }
 
     private function stock(string $sku, string $cost, string $quantity): void

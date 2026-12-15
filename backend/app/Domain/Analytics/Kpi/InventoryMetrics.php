@@ -66,15 +66,28 @@ class InventoryMetrics
             );
         }
 
+        // The guard above drops a valued balance that carries no currency, and a figure that
+        // drops rows has to say how many — the same reasoning the estimate below applies to
+        // products with no cost. Without this the authoritative valuation is short by exactly
+        // the balances Odoo priced in a currency it did not name, and reads as whole.
+        $valuedWithoutCurrency = (int) $this->onHandQuery($context)
+            ->whereNotNull('value')
+            ->whereNull('currency_code')
+            ->count();
+
         // Valuation has no transaction date of its own: it is a position as at now, so
         // today's rate is the right one to convert it at.
-        return $this->aggregator->sum(
+        $metric = $this->aggregator->sum(
             $query,
             'value',
             'currency_code',
             'CURRENT_DATE',
             $context->reportingCurrency,
         );
+
+        return $valuedWithoutCurrency === 0
+            ? $metric
+            : $metric->withMeta(['balances_without_currency' => $valuedWithoutCurrency]);
     }
 
     /**
@@ -110,8 +123,14 @@ class InventoryMetrics
                     ->on('product_company_costs.company_id', '=', 'inventory_balances.company_id');
             });
 
+        // `products.currency_code` is nullable, and a cost with no currency is not a cost this
+        // can price. Left in, it reached `Money::of('')` through the aggregator and threw, so
+        // one product out of eight thousand turned the whole inventory view into a 500. Left
+        // out silently, the total would present itself as whole while being short by them. So
+        // they are excluded and counted, exactly like the products with no cost above.
         $rows = $base()
             ->whereRaw($usable)
+            ->whereNotNull('products.currency_code')
             ->selectRaw("products.currency_code as agg_currency, CURRENT_DATE as agg_date, inventory_balances.company_id as agg_company, SUM(inventory_balances.quantity * {$cost}) as agg_amount, COUNT(*) as agg_count")
             ->groupBy('agg_currency', 'agg_company')
             ->get();
@@ -121,11 +140,20 @@ class InventoryMetrics
             ->distinct()
             ->count('inventory_balances.product_id');
 
+        $withoutCurrency = (int) $base()
+            ->whereRaw($usable)
+            ->whereNull('products.currency_code')
+            ->distinct()
+            ->count('inventory_balances.product_id');
+
         if ($rows->isEmpty()) {
             return Metric::unavailable(
                 Unavailable::NO_COST_BASIS,
                 'No product costs are recorded for the stock on hand.',
-                ['products_without_cost' => $withoutCost],
+                [
+                    'products_without_cost' => $withoutCost,
+                    'products_without_currency' => $withoutCurrency,
+                ],
             );
         }
 
@@ -142,6 +170,7 @@ class InventoryMetrics
             : Metric::estimated($money, 'current_standard_cost', [
                 ...$metric->meta,
                 'products_without_cost' => $withoutCost,
+                'products_without_currency' => $withoutCurrency,
             ]);
     }
 
