@@ -1,9 +1,16 @@
 # Continuous integration.
 #
-# Three jobs, one per surface, run in parallel. None of them publishes anything: there is no
-# server to deploy to and no store account to upload to, so a build artefact here would be a
-# file nobody collects. When there is somewhere to send a release, that belongs in its own
-# workflow with its own approval.
+# Seven jobs, run in parallel. None of them publishes anything: there is no server to deploy
+# to and no store account to upload to, so a build artefact here would be a file nobody
+# collects. When there is somewhere to send a release, that belongs in its own workflow with
+# its own approval.
+#
+# Three of the jobs cover a surface — backend, dashboard, mobile. Four cover the things that
+# only fail once, on the day they matter: a secret in the history, an advisory published after
+# the last commit, an Android release build, and the production image and compose file. Every
+# one of those four was missing when the deployment audit looked, which is why a key in three
+# web-facing containers and a front end frozen at release 1 both survived to be found by
+# reading rather than by a red build.
 
 name: CI
 
@@ -13,6 +20,12 @@ on:
   push:
     branches: [main]
   pull_request:
+  # An advisory published tomorrow is not caught by a scan run today, and nothing else here
+  # will notice. 04:12 rather than the hour, because the hour is when everyone else's cron
+  # fires. `dependencies` is the only job that runs on this schedule; the rest answer a
+  # question about a commit, and the commit has not changed.
+  schedule:
+    - cron: '12 4 * * 1'
   workflow_dispatch:
 
 concurrency:
@@ -27,6 +40,7 @@ jobs:
   backend:
     name: Backend — PHP 8.3
     runs-on: ubuntu-latest
+    if: github.event_name != 'schedule'
 
     services:
       postgres:
@@ -118,6 +132,7 @@ jobs:
   frontend:
     name: Dashboard — Vue 3
     runs-on: ubuntu-latest
+    if: github.event_name != 'schedule'
     defaults:
       run:
         working-directory: backend
@@ -143,6 +158,7 @@ jobs:
   mobile:
     name: Mobile — Flutter
     runs-on: ubuntu-latest
+    if: github.event_name != 'schedule'
     defaults:
       run:
         working-directory: mobile
@@ -166,3 +182,301 @@ jobs:
       # compile_test.dart imports the widget tree, so this compiles every screen rather than
       # only the libraries the unit tests happen to touch.
       - run: flutter test
+
+  # ─── Android release build ──────────────────────────────────────────────────────────────
+  #
+  # `flutter analyze` and `flutter test` never invoke Gradle, so until this job existed no
+  # change to android/app/build.gradle.kts was compiled anywhere: the signing configuration
+  # was rewritten in this cycle and CI could not have caught a mistake in it.
+  #
+  # The bundle this produces is deliberately **unsigned**. `key.properties` is git-ignored and
+  # the keystore stays with the owner, so the release variant has no signing config here —
+  # which is the behaviour the job asserts, because the alternative Gradle used to have was
+  # signing a release with the debug key, producing an artefact that installs, runs, and can
+  # never be updated under the app's identity. Nothing is uploaded; the bundle is discarded
+  # with the runner.
+  android:
+    name: Mobile — Android release bundle
+    runs-on: ubuntu-latest
+    if: github.event_name != 'schedule'
+    defaults:
+      run:
+        working-directory: mobile
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.3'
+          channel: stable
+          cache: true
+
+      - run: flutter pub get
+
+      - name: Build the release bundle
+        shell: bash
+        run: |
+          set -eo pipefail
+          test ! -f android/key.properties  # the keystore must never reach a runner
+          flutter build appbundle --release 2>&1 | tee ../gradle.log
+
+      - name: The bundle exists, and it is unsigned on purpose
+        shell: bash
+        run: |
+          set -eo pipefail
+          aab=build/app/outputs/bundle/release/app-release.aab
+          test -f "$aab"
+          ls -l "$aab"
+
+          # build.gradle.kts warns when key.properties is absent. If that warning stops
+          # appearing, either the file is being read from somewhere it should not be or the
+          # release variant has quietly gone back to being signed with the debug key.
+          grep -q 'left UNSIGNED' ../gradle.log
+
+          # And the artefact itself: an app bundle signed by jarsigner carries a signature
+          # block under META-INF. There must not be one.
+          if unzip -l "$aab" | grep -Eq 'META-INF/.*\.(RSA|DSA|EC)$'; then
+            echo "::error::app-release.aab is signed — this runner has no key that should sign it"
+            exit 1
+          fi
+          echo "app-release.aab built, unsigned, not uploaded."
+
+  # ─── Secret scanning ────────────────────────────────────────────────────────────────────
+  #
+  # `.gitleaks.toml` has been committed since the security audit and was run by hand exactly
+  # once. A scan that depends on somebody remembering to run it is a scan that reports the
+  # state of the repository on the day they last remembered.
+  secrets:
+    name: Secrets — gitleaks
+    runs-on: ubuntu-latest
+    if: github.event_name != 'schedule'
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # `gitleaks git` walks the history; the default shallow clone would hide every
+          # commit but the last, which is where a leaked credential is most likely to be.
+          fetch-depth: 0
+
+      - name: Scan the history and the working tree
+        # Pinned by tag rather than installed from a release archive so the version is
+        # readable here. Two modes, because they answer different questions: `git` reads the
+        # commits, `dir` reads the files as they stand — including files that are ignored and
+        # so never appear in a commit at all.
+        run: |
+          set -e
+          gitleaks() {
+            docker run --rm -v "$PWD:/repo" -w /repo ghcr.io/gitleaks/gitleaks:v8.30.0 "$@"
+          }
+          gitleaks git --redact -v --config .gitleaks.toml .
+          gitleaks dir --redact -v --config .gitleaks.toml .
+
+  # ─── Published advisories ───────────────────────────────────────────────────────────────
+  #
+  # The only job that also runs on a schedule. A dependency that was clean when it was
+  # committed is not clean forever, and nothing about the commit changes when an advisory is
+  # published against it.
+  dependencies:
+    name: Dependencies — published advisories
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, intl
+          coverage: none
+
+      - name: Audit the PHP lock file
+        shell: bash
+        working-directory: backend
+        # `--locked` is load-bearing. Without it `composer audit` audits the *installed*
+        # packages, and with no vendor/ on a fresh runner that is none of them: it prints
+        # "No packages - skipping audit" and exits 0. A check that passes by examining
+        # nothing is worse than no check, so the skip is treated as a failure.
+        run: |
+          set -eo pipefail
+          composer audit --locked --no-interaction 2>&1 | tee audit.log
+          if grep -q 'skipping audit' audit.log; then
+            echo "::error::composer audited no packages — the result is meaningless"
+            exit 1
+          fi
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Audit the npm lock file
+        working-directory: backend
+        # No `npm ci` first: `npm audit` reads package-lock.json and asks the registry.
+        # `high` and above fails the job; `moderate` and below is reported and read.
+        run: |
+          npm audit --audit-level=high
+          npm audit || true
+
+  # ─── The deployment itself ──────────────────────────────────────────────────────────────
+  #
+  # The production image and compose file were never built or started anywhere before a
+  # deployment, so every defect in them was a defect discovered on deployment day. Two of the
+  # findings this job exists to prevent were exactly that: the model gateway's master key in
+  # the environment of php, worker and scheduler, and the compiled dashboard parked in a named
+  # volume that Docker fills only while it is empty — which froze the front end at the first
+  # release deployed.
+  #
+  # This job renders the compose file, asserts what each container receives, builds both
+  # images and looks inside them. It does not start the stack: that needs a host, TLS material
+  # and an Odoo connection, none of which belong in CI.
+  deployment:
+    name: Deployment — image and compose
+    runs-on: ubuntu-latest
+    if: github.event_name != 'schedule'
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Render the compose file and check what each container is given
+        shell: bash
+        run: |
+          set -eo pipefail
+
+          # Every variable the example declares, with a placeholder value. The gateway's three
+          # get a distinctive one so the check below catches the key arriving under another
+          # name as well as under its own. Written to the runner's temp directory, which is
+          # outside the build context.
+          envfile="$RUNNER_TEMP/.env.prod"
+          sed -E -e 's/^(LITELLM_[A-Z_]*)=$/\1=ci-gateway-secret/' \
+                 -e 's/^([A-Z][A-Z0-9_]*)=$/\1=ci-placeholder/' \
+                 infrastructure/.env.prod.example > "$envfile"
+          echo "ENVFILE=$envfile" >> "$GITHUB_ENV"
+
+          render="$RUNNER_TEMP/rendered.json"
+          docker compose -f infrastructure/docker-compose.prod.yml --env-file "$envfile" \
+            --profile ai config --format json > "$render"
+
+          fail=0
+
+          echo '1. the gateway credentials reach the gateway and nothing else'
+          for s in nginx php worker scheduler postgres redis; do
+            leaked=$(jq -r --arg s "$s" '.services[$s].environment // {} | to_entries[]
+              | select((.key | startswith("LITELLM")) or ((.value // "") | tostring | contains("ci-gateway-secret")))
+              | .key' "$render" | sort -u | tr '\n' ' ')
+            if [ -n "${leaked// }" ]; then
+              echo "::error::service $s receives gateway credentials: $leaked"
+              fail=1
+            fi
+          done
+
+          echo '2. every variable the example declares is handed to the application'
+          for v in $(grep -oE '^[A-Z][A-Z0-9_]*=' infrastructure/.env.prod.example | sed 's/=$//'); do
+            case "$v" in LITELLM_*) continue ;; esac
+            for s in php worker scheduler; do
+              if ! jq -e --arg s "$s" --arg v "$v" '.services[$s].environment | has($v)' "$render" >/dev/null; then
+                echo "::error::$v is in infrastructure/.env.prod.example but $s does not receive it"
+                fail=1
+              fi
+            done
+          done
+
+          echo '3. no release parks its assets in a named volume'
+          mounted=$(jq -r '.services | to_entries[] | select(.value.volumes != null) | . as $e
+            | .value.volumes[] | select(.target == "/var/www/html/public") | $e.key' "$render" | tr '\n' ' ')
+          if [ -n "${mounted// }" ]; then
+            echo "::error::$mounted mount a volume over public/; Docker fills a named volume from the image only while it is empty, so later releases would serve the first release's front end"
+            fail=1
+          fi
+
+          echo '4. the image tag names this release, not one that overwrites the last'
+          for s in php nginx; do
+            tag=$(jq -r --arg s "$s" '.services[$s].image' "$render")
+            case "$tag" in
+              *:latest|*:) echo "::error::$s is tagged '$tag'; an overwritten tag is one you cannot roll back to"; fail=1 ;;
+              *) echo "   $s -> $tag" ;;
+            esac
+          done
+
+          exit "$fail"
+
+      - name: Build the production images
+        run: |
+          docker compose -f infrastructure/docker-compose.prod.yml --env-file "$ENVFILE" \
+            build php nginx
+
+      - name: What the image carries, and what it must not
+        shell: bash
+        run: |
+          set -eo pipefail
+          v=$(grep '^APP_VERSION=' "$ENVFILE" | cut -d= -f2-)
+          app="premier-dashboard:$v"
+          web="premier-dashboard-web:$v"
+
+          in_app() { docker run --rm --entrypoint sh "$app" -c "$1"; }
+
+          # Before looking inside an image, establish that there is one to look inside. Every
+          # check below reads the exit status of a `docker run`, and a `docker run` that never
+          # started — no such image, daemon gone — is indistinguishable to an `if` from one
+          # that ran and found the file absent. Without this the step reports "absent:" five
+          # times over an image that was never built and passes having examined nothing. That
+          # is the same trap the `dependencies` job spends its `--locked` flag on, and this
+          # step walked into it: the failure was found by running the step against a build
+          # that had failed, and watching it congratulate itself.
+          for i in "$app" "$web"; do
+            if ! docker image inspect "$i" >/dev/null 2>&1; then
+              echo "::error::$i does not exist — the build step did not produce it"
+              exit 1
+            fi
+          done
+
+          echo '--- what must not be there ---'
+          # /.dockerignore is the only thing keeping these out, and it is one line away from
+          # not doing so. The development .env is the sharp one: it carries an APP_KEY, a
+          # database password and the Odoo settings of whichever machine built the image.
+          for p in .env .env.example node_modules tests phpunit.xml; do
+            # Three outcomes, not two. `test -e` answers 0 present and 1 absent; `docker run`
+            # answers 125/126/127 when the container could not be started or the shell could
+            # not exec. Only 1 is a pass.
+            in_app "test -e /var/www/html/$p" && rc=0 || rc=$?
+            case "$rc" in
+              0) echo "::error::the image contains $p"; exit 1 ;;
+              1) echo "    absent: $p" ;;
+              *) echo "::error::could not inspect the image for $p (docker exited $rc)"; exit 1 ;;
+            esac
+          done
+          if in_app 'env | grep -qi litellm'; then
+            echo "::error::a gateway variable is baked into the image"; exit 1
+          fi
+          echo '    absent: any LITELLM_* variable'
+
+          echo '--- what must be there ---'
+          for p in public/index.php public/build/manifest.json vendor/autoload.php \
+                   storage/framework/views bootstrap/cache; do
+            in_app "test -e /var/www/html/$p"
+            echo "    present: $p"
+          done
+          # LegalController reads the privacy policy from base_path('../docs/legal'), which is
+          # /var/www/docs/legal in the image. The route is unauthenticated and the app stores'
+          # reviewers open it, and no test in the repository notices its absence because the
+          # directory is simply there when the suite runs.
+          in_app 'test -f /var/www/docs/legal/privacy.ar.md'
+          in_app 'test -f /var/www/docs/legal/privacy.en.md'
+          echo '    present: docs/legal/privacy.{ar,en}.md'
+
+          echo '--- nginx serves this build, not an older one ---'
+          # The two images are built from the same commit in the same `docker compose build`,
+          # so the asset manifest nginx serves has to be byte-identical to the one the
+          # application generated its URLs from. If it is not, a deployment has shipped a
+          # front end and an API that disagree.
+          a=$(in_app 'sha256sum /var/www/html/public/build/manifest.json' | cut -d' ' -f1)
+          b=$(docker run --rm --entrypoint sh "$web" -c 'sha256sum /var/www/html/public/build/manifest.json' | cut -d' ' -f1)
+          echo "    application: $a"
+          echo "    nginx:       $b"
+          test "$a" = "$b"

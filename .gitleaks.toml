@@ -21,6 +21,13 @@ keywords = ["key", "api", "token", "secret", "password"]
   description = """
   Fixtures and test doubles. Each of these is a string chosen to look like a credential so
   that a test can prove it never reaches a log line, an API response or a database column.
+
+  The last entry is a different case and worth reading twice. `abcd0123456789efgh` is the
+  dummy key that this scanner found in ReadOnlyGuaranteeTest.php during the security audit;
+  it was removed in 4550a35, and docs/audit/REMEDIATION_TRACKER.md then quoted it as the
+  evidence for that finding. So the scan now reports the record of its own earlier report.
+  Excluding the string rather than the file keeps the audit history readable without
+  blinding the rule across a directory that will hold future findings.
   """
   paths = [
     '''backend/tests/.*\.php$''',
@@ -31,6 +38,7 @@ keywords = ["key", "api", "token", "secret", "password"]
     '''THIS-IS-NOT-A-REAL-KEY''',
     '''JBSWY3DPEHPK3PXP''',
     '''hunter2''',
+    '''abcd0123456789efgh''',
   ]
 
 [allowlist]

@@ -1,8 +1,14 @@
-# One image, four roles: php-fpm, the Horizon worker, the scheduler, and the public assets
-# nginx serves out of a shared volume.
+# One image for the four PHP roles — php-fpm, the Horizon worker, the scheduler and the
+# artisan commands an operator runs — and a second, built from it, that is nginx carrying
+# this release's compiled dashboard.
 #
-# Two stages so the compiled assets and the vendor tree are built with tools that do not ship
-# in the runtime image.
+# Four stages so the compiled assets and the vendor tree are built with tools that do not
+# ship in the runtime image, and so nginx serves assets that belong to the same commit as
+# the API they talk to. What reaches any of them is bounded by /.dockerignore.
+#
+# The application stage is `runtime` and the nginx stage is `web`. Both are named in
+# infrastructure/docker-compose.prod.yml as `target:`, and they have to be: `runtime` is no
+# longer the last stage in this file, and a build with no target builds the last one.
 
 # ─── Stage 1: PHP dependencies ────────────────────────────────────────────────
 FROM composer:2 AS vendor
@@ -39,6 +45,12 @@ COPY backend/ ./
 COPY --from=vendor /app/vendor ./vendor
 COPY --from=assets /app/public/build ./public/build
 
+# The privacy policy is served unauthenticated, to the app stores' reviewers among others,
+# and LegalController reads it from base_path('../docs/legal/') — which resolves to
+# /var/www/docs/legal here. Without this copy the route answers 404 in the image while
+# passing every test in the repository, where the directory is simply there.
+COPY docs/legal /var/www/docs/legal
+
 RUN composer dump-autoload --optimize --no-dev --classmap-authoritative \
  && chown -R www-data:www-data storage bootstrap/cache \
  && chmod -R 775 storage bootstrap/cache
@@ -51,3 +63,17 @@ RUN chmod +x /usr/local/bin/entrypoint
 USER www-data
 ENTRYPOINT ["/usr/local/bin/entrypoint"]
 CMD ["php-fpm", "-F"]
+
+# ─── Stage 4: the web server ──────────────────────────────────────────────────
+#
+# nginx carries its own copy of this release's `public/`, taken from the stage above, rather
+# than reading a named volume shared with php. A named volume is filled from the image only
+# while it is empty: the first deployment populated it and every deployment after that found
+# it non-empty and left release 1's JavaScript in place, served against a newer API, with
+# nothing anywhere reporting a fault. An image rebuilt per release cannot do that.
+#
+# The nginx configuration itself stays a bind mount from infrastructure/nginx/, because it is
+# edited and reloaded independently of a release.
+FROM nginx:1.27-alpine AS web
+
+COPY --from=runtime /var/www/html/public /var/www/html/public

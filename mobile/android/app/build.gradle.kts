@@ -21,7 +21,12 @@ val keystoreProperties = java.util.Properties().apply {
 val releaseStoreFile: String? = keystoreProperties.getProperty("storeFile")
 
 if (releaseStoreFile == null) {
-    logger.warn(
+    // `println`, not `logger.warn`. `flutter build appbundle` runs Gradle with `-q`
+    // (flutter_tools/lib/src/android/gradle.dart, buildGradleApp), and Gradle's QUIET level
+    // suppresses WARNING — so a logger.warn here reached nobody, which defeated the whole
+    // point of announcing it. Gradle maps System.out to QUIET, which `-q` still shows.
+    // Verified by running both forms under `gradle -q`: only this one came through.
+    println(
         "premier: android/key.properties is absent, so the release variant is left UNSIGNED. " +
             "See docs/RELEASE.md section 3. Do not distribute a release artifact built this way.",
     )

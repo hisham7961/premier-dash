@@ -47,6 +47,21 @@ every stored provider credential — there is no recovery and no in-place rotati
 left unset, LiteLLM encrypts with the master key instead, and rotating the master key then
 destroys those credentials; setting it explicitly is what keeps the master key rotatable.
 
+All three are named by the gateway's own two services in
+`infrastructure/docker-compose.prod.yml` and by nothing else. That is a change: until this
+cycle the production file carried a blanket `env_file: [../.env.prod]` on the anchor shared by
+php, the worker and the scheduler, so every one of the three variables above sat in the
+environment of three web-facing processes — the master key that mints virtual keys and reads
+back provider credentials among them. The table said "never given to the application" while
+the compose file gave it to the application. `docker compose config` is what settles the
+question, and the `deployment` job in CI now asks it on every pull request:
+
+```
+docker compose -f infrastructure/docker-compose.prod.yml --env-file .env.prod --profile ai config
+```
+
+Read `services.php.environment` in the output. None of the three belongs there.
+
 ## Two containers, one private network
 
 `litellm-db` is a Postgres of its own. It publishes no port, sits on the `ai` network alone,

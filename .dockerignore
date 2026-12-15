@@ -1,0 +1,125 @@
+# What never enters the build context.
+#
+# The Dockerfile copies `backend/` wholesale, so without this file the image carried the
+# developer's own `.env` — APP_KEY, DB_PASSWORD and the Odoo settings of whatever machine
+# built it — along with `.git`, two installed dependency trees and 447 MB of screenshots.
+# A build context is not a private channel: everything in it is sent to the daemon, and
+# everything a COPY reaches lands in a layer that anyone who can pull the image can read.
+#
+# Docker reads only the `.dockerignore` beside the build context root, and the context root
+# here is the repository root (`context: ..` in infrastructure/docker-compose.prod.yml), so
+# this file belongs at the top of the repository rather than next to the Dockerfile.
+#
+# The rule for adding to this list: exclude what the four build stages do not read. Between
+# them they read `backend/`, `infrastructure/php/`, `infrastructure/entrypoint.sh` and
+# `docs/legal/`, and nothing else.
+
+# ── Secrets and local configuration ──────────────────────────────────────────
+# `.env` is the sharp one. Laravel does not need it in a container — the entrypoint's
+# `config:cache` reads the process environment, which compose supplies — and if a stale one
+# is present it silently fills in every variable the container's own environment omits.
+**/.env
+**/.env.*
+**/*.pem
+**/*.key
+**/*-service-account.json
+**/auth.json
+mobile/android/key.properties
+mobile/android/app/*.jks
+mobile/android/app/*.keystore
+
+# ── History and tooling metadata ─────────────────────────────────────────────
+# `.git` is the whole history of the repository, including every file ever deleted from it.
+.git
+.gitignore
+.gitattributes
+.github
+.gitleaks.toml
+.claude
+.vite
+.editorconfig
+.idea
+.vscode
+
+# ── Dependency trees, which the build installs itself ────────────────────────
+# The vendor stage runs `composer install` and the assets stage runs `npm ci`, both from the
+# lockfiles. Copying the host's trees in would ship whatever that machine happened to have,
+# including dev-only packages that `--no-dev` exists to keep out.
+**/node_modules
+backend/vendor
+
+# ── Build output, which the build produces itself ────────────────────────────
+# `COPY --from=assets /app/public/build` is the only copy of the compiled dashboard that
+# should reach the image. A host copy here would be overwritten by it on a good day and
+# shadow it on a bad one.
+backend/public/build
+backend/public/hot
+backend/public/storage
+mobile/build
+mobile/.dart_tool
+
+# ── Runtime state from the machine that happens to be building ───────────────
+# Logs name internal hosts and users; the caches are keyed to another machine's paths. The
+# directories themselves stay, because `.gitignore` is tracked inside each of them and the
+# application expects them to exist.
+backend/storage/logs/*.log
+backend/storage/framework/cache/data/*
+backend/storage/framework/sessions/*
+backend/storage/framework/views/*
+backend/storage/framework/testing/*
+backend/storage/app/public/*
+backend/storage/app/private/*
+# Each of those directories is kept in Git by a tracked `.gitignore`, and the application
+# expects to find them: the entrypoint's `view:cache` writes into storage/framework/views and
+# exits non-zero if it is not there, which stops the container before php-fpm ever starts.
+# Excluding the contents has to spare the one file that makes the directory exist.
+!backend/storage/**/.gitignore
+# The package manifest Laravel writes into bootstrap/cache names the service providers of
+# every installed package, dev packages included. The image's vendor tree is installed with
+# --no-dev, so a manifest copied in from a working checkout points the framework at classes
+# the image does not contain: `composer dump-autoload` then fails on its package:discover
+# script, and if it did not, every container would die at boot looking for Collision. The
+# build regenerates both files and must not inherit them — but the directory itself stays,
+# because the Dockerfile chowns it and the regenerated manifest is written into it.
+backend/bootstrap/cache/*
+!backend/bootstrap/cache/.gitignore
+backend/.phpunit.result.cache
+backend/.phpunit.cache
+backend/database/*.sqlite
+dump.rdb
+
+# The demo dataset is generated, not committed — 22 MB of JSON written by
+# `php artisan premier:generate-demo`. Shipping one developer's copy makes the image
+# non-reproducible; an operator who wants demo mode runs that command in the container.
+backend/storage/app/demo
+
+# ── Everything the image has no use for ──────────────────────────────────────
+# The test suite is run in CI against the repository, not inside the production image, and
+# the fixtures under tests/ are deliberately credential-shaped (see .gitleaks.toml).
+backend/tests
+backend/phpunit.xml
+mobile
+tools
+scripts
+*.md
+backend/README.md
+
+# `docs/` is for readers, not for the image — with one exception. LegalController serves the
+# privacy policy out of docs/legal/, so the Dockerfile copies that directory and only that
+# directory; excluding it here would leave the unauthenticated /privacy route answering 404
+# in production while every test in the repository passed.
+docs
+!docs/legal
+
+# The compose files, the nginx configuration and the TLS material are mounted at run time
+# or read by the daemon, never copied into a layer. `infrastructure/backups` is a complete
+# encrypted copy of the financial database.
+infrastructure/docker-compose.*.yml
+infrastructure/.env.prod.example
+infrastructure/nginx
+infrastructure/backups
+infrastructure/litellm
+
+# ── OS litter ────────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
