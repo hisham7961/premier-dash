@@ -2396,6 +2396,156 @@ the committed copy fails the drift test. Refreshing the fixture broke the two st
 assertions, which is the evidence that they were stale; both now assert the label the registry
 actually serves, and the mobile suite is back to 418 passing.
 
+## Second cycle, sixth pass — 2026-12-15
+
+The audit's C9 — security. Its three findings arrived numbered SEC-01, SEC-02 and SEC-03, which
+are three different findings from the first cycle already recorded above; they are SEC-10, SEC-11
+and SEC-12 here, with the audit's own numbering named in each so the two documents can be read
+together. One of the three was already fixed and had no test; one was real and is fixed now; one
+was never a defect on its own.
+
+### SEC-10 · The two person-written strings in a PDF, and nothing holding their escaping in place
+
+*(cycle-2 audit: SEC-01, P1, live-proven)*
+
+| | |
+|---|---|
+| **Agent** | security, qa |
+| **Severity** | P1 |
+| **Status** | **Fixed earlier; tested now** |
+
+A report's title can be one a reader typed for an ad-hoc view, and the companies line under it is
+built from `Company::displayName()`, which returns `display_name_override` — a column an
+administrator sets through a settings form, validated only as a string of at most 120 characters.
+Those two are the only strings in the document that come from a person. Both were once
+interpolated into the HTML raw while the notes beside them, the column headers and every cell went
+through `e()`. Chromium parsed them from a `file://` document, which can reach sibling `file://`
+resources, and the reviewer recovered a marker from a local file out of an exported PDF.
+
+**The escaping was already in place.** `ReportWriter.php:457` and `:459` both call `e()`, the
+renderer tries the sandbox first and keeps `--no-sandbox` only as the fallback for a machine that
+cannot launch sandboxed, and the flag list now carries `--host-resolver-rules=MAP * ~NOTFOUND`,
+`--block-new-web-contents` and `--disable-background-networking`. The code says so in a comment
+written when it was fixed. Verified by reading the lines, not by trusting the comment.
+
+What was missing was a test. Two `e()` calls, one word each, sitting in a heredoc beside a dozen
+interpolations that need no escaping because the application wrote them — which is precisely the
+shape of edit that gets undone by accident, and nothing in the suite would have failed.
+
+**Verified.** `tests/Feature/Reporting/ExportMarkupEscapingTest.php`, four tests and 17
+assertions, asserting on the markup rather than on a rendered file so that it runs on a CI runner
+with no browser — a security test that silently skips is worth nothing. It covers a company name
+carrying an `<iframe src="file:///etc/passwd">`, a title carrying an `onerror` handler in **both**
+places the title is printed (an escape applied to one of the two would read as fixed), quotes and
+ampersands, and the renderer's flags. Three counterfactuals: removing the title escape fails one
+test, removing the companies-line escape fails three, making `--no-sandbox` unconditional again
+fails the fourth. `ReportWriter.php` restored byte-identical (md5
+`2f3fc37e649a811326802b41cca05270`).
+
+One assertion in the first draft was wrong and worth recording: it required `onerror=` to be
+absent from the document. `e()` escapes angle brackets and quotes, not the equals sign, so the
+word survives as inert prose inside a `<title>`. The test now asserts what actually matters — that
+the quote which would close an attribute is `&quot;` — rather than that a string nobody can act on
+is missing.
+
+### SEC-11 · Stock valuation was recoverable by sorting on it
+
+*(cycle-2 audit: SEC-02, P2)*
+
+| | |
+|---|---|
+| **Agent** | security |
+| **Severity** | P2 |
+| **Status** | **Fixed** |
+
+Stock valuation is a separate permission from stock visibility. A reader holding
+`inventory.view` without `inventory.view_valuation` gets the value column dropped from the stock
+report entirely — from the header as well as from every row. They could still pass
+`sort=value&direction=desc` and read the ranking off the rows. Three products in value order is
+three products' valuations, each bounded above and below by its neighbours, recovered by ordering
+rather than by reading. The order of a set is information about the values in it.
+
+`meta.sortable` was always built from `columnsFor($user)` and always named the right keys.
+`recordSort()` validated the asked key against `$shape['sorts']`, the source's unfiltered map — so
+the API named the permitted keys correctly and then accepted the others anyway. Both now come from
+the same place, and a report whose own default sort is a column this reader cannot see falls back
+to its key rather than to that column.
+
+**Verified.** `tests/Feature/Reporting/SortOrderPermissionTest.php`, five tests and 32 assertions.
+Reverting the gate reproduces the leak and fails exactly three of the five, with the control — a
+reader who *may* see the valuation, who must still be able to sort by it — still passing, because
+a permission check that refuses everybody is not a permission check. `ReportExecutor.php` restored
+byte-identical (md5 `28bec285b35ffffca4dffea48230dfa9`).
+
+Two fixture faults were found and fixed while writing that test, both of the kind that makes a
+test pass for the wrong reason. `InventoryBalance::physical()` admits a position only where its
+location row exists and is a leaf, and without one the report is correct, empty, and silently
+agrees with every assertion. And the first arrangement of the three products had quantity and
+value as mirror images of each other, so sorting by value ascending and by quantity descending
+returned the same three rows: the test could not have told a refusal from a coincidence. The three
+figures are now chosen so that no two of the orderings coincide in either direction, and the
+arithmetic is written out in the fixture.
+
+### SEC-12 · Chromium runs with `--no-sandbox`
+
+*(cycle-2 audit: SEC-03, environmental)*
+
+| | |
+|---|---|
+| **Agent** | security |
+| **Severity** | E (environmental) |
+| **Status** | **Not a defect on its own; held by SEC-10's test** |
+
+The reviewer filed this as the amplifier of the injection rather than a finding in itself, and
+that reading is right: escaping is what stops markup reaching the parser, and the sandbox is what
+would have stopped markup that got through from reaching the filesystem. It is no longer
+unconditional — the sandbox is attempted first and the answer remembered for the life of the
+worker, so only a machine that genuinely cannot open a user namespace renders unsandboxed, and
+only that machine pays the extra launch. The fourth test in `ExportMarkupEscapingTest` reads the
+flag list from the source and fails if `--no-sandbox` becomes unconditional again.
+
+---
+
+### CI-01 · The Android release bundle went red on a rate limit
+
+*(not an audit finding — §52, "do not leave avoidable CI failures unresolved")*
+
+| | |
+|---|---|
+| **Agent** | devops, release |
+| **Severity** | P2 |
+| **Status** | **Fixed** |
+
+The Android job failed at `a58273e` with
+
+```
+Could not GET '.../kotlin-gradle-plugins-bom-2.2.20.pom'.
+Received status code 429 from server: Too Many Requests
+```
+
+from `repo.maven.apache.org`. `git show --stat --name-only a58273e | grep -iE "android|gradle|pubspec"`
+returned nothing: no Gradle file, no Android file and no `pubspec.lock` changed in that commit, so
+this was a shared runner meeting Maven Central's rate limit, not a regression. The other six checks
+were green at the same SHA.
+
+It is still a defect in the pipeline rather than bad luck to be waited out. The job resolved its
+whole plugin classpath over the network on every single run — nothing was cached between runs —
+and it had no retry, so any transient answer from a public registry showed up as a red release
+build. A red that means nothing is how people learn to ignore a red that means something.
+
+Two changes. `~/.gradle/caches` and `~/.gradle/wrapper` are now cached, keyed on the Gradle files,
+the wrapper properties and `pubspec.lock`, with a `gradle-` prefix fallback, so an ordinary run
+resolves from disk and touches the registry only when those inputs change. And the build runs at
+most twice, thirty seconds apart, with both attempts in the log and `exit 1` if both fail — a
+registry answering 429 clears on a second attempt, a broken build is broken twice. The retry hides
+nothing: `tee -a` appends both attempts to `../gradle.log`, which the next step still greps for the
+`left UNSIGNED` warning, and the signature check on the `.aab` itself is unchanged.
+
+The control flow was exercised locally against a stub before it was committed — succeed-first,
+succeed-second and fail-both each exit as intended. The first draft ended the loop body with
+`[ "$attempt" = 1 ] && sleep 30`, which under `set -e` exits the script on the second pass, before
+the "Both attempts failed" line; it is an `if` now.
+
 ## Blocked — the owner's side
 
 Nothing in this repository can close these. They are listed so the board decision can be read

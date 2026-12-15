@@ -258,6 +258,19 @@ jobs:
           channel: stable
           cache: true
 
+      # Without this every run fetches the Kotlin and Android Gradle plugins from Maven
+      # Central afresh. A shared runner there is rate limited, and a build that resolves its
+      # whole classpath over the network fails on an HTTP 429 that has nothing to do with the
+      # code — which is what happened at a58273e, where no Gradle or Android file had changed.
+      - name: Cache the Gradle dependency cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ hashFiles('mobile/android/**/*.gradle*', 'mobile/android/gradle/wrapper/gradle-wrapper.properties', 'mobile/pubspec.lock') }}
+          restore-keys: gradle-
+
       - run: flutter pub get
 
       - name: Build the release bundle
@@ -265,7 +278,28 @@ jobs:
         run: |
           set -eo pipefail
           test ! -f android/key.properties  # the keystore must never reach a runner
-          flutter build appbundle --release 2>&1 | tee ../gradle.log
+
+          # Two attempts, and the job still fails if both do. A dependency registry answering
+          # 429 is a transient condition a second attempt clears; a build that is actually
+          # broken is broken twice. Both attempts are in the log, so nothing is hidden by the
+          # retry — the point is to stop a rate limit reading as a red release bundle, because
+          # a red that means nothing is how people learn to ignore CI.
+          for attempt in 1 2; do
+            echo "::group::Build attempt ${attempt}"
+            if flutter build appbundle --release 2>&1 | tee -a ../gradle.log; then
+              echo "::endgroup::"
+              exit 0
+            fi
+            echo "::endgroup::"
+            echo "Attempt ${attempt} failed."
+
+            if [ "$attempt" = 1 ]; then
+              sleep 30
+            fi
+          done
+
+          echo "Both attempts failed." >&2
+          exit 1
 
       - name: The bundle exists, and it is unsigned on purpose
         shell: bash

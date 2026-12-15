@@ -207,7 +207,7 @@ final class ReportExecutor
             ];
         }
 
-        [$sort, $direction] = $this->recordSort($report, $shape, $options);
+        [$sort, $direction] = $this->recordSort($shape, $options, $columns);
 
         $query = clone $shape['query'];
         $total = (clone $query)->toBase()->getCountForPagination();
@@ -268,16 +268,39 @@ final class ReportExecutor
     }
 
     /**
-     * @param  array{sorts: array<string, string|Expression>, default_sort: ?string, default_direction: string}  $shape
+     * Which column the records are ordered by, among the ones this reader may see.
+     *
+     * The order of a set is information about the values in it. A reader holding
+     * `inventory.view` without `inventory.view_valuation` gets the value column blanked in
+     * the body — and could once still pass `sort=value&direction=desc` and read the ranking
+     * off the rows, recovering by order what the blanking withheld by value. Three products
+     * ordered by a value nobody was allowed to see is three products' valuations, bounded.
+     *
+     * The advertised list in `meta.sortable` was always derived from `columnsFor($user)` and
+     * was always right. This method validated against `$shape['sorts']`, the unfiltered map,
+     * so the API named the permitted keys correctly and then accepted the others anyway.
+     * Both now come from the same place.
+     *
+     * @param  array{sorts: array<string, string|Expression>, default_sort: ?string, default_direction: string, key: string}  $shape
      * @param  array<string, mixed>  $options
+     * @param  list<ReportColumn>  $columns  the columns this reader may see
      * @return array{0: string, 1: string}
      */
-    private function recordSort(ReportDefinition $report, array $shape, array $options): array
+    private function recordSort(array $shape, array $options, array $columns): array
     {
+        $permitted = array_values(array_filter(array_map(
+            static fn (ReportColumn $c): ?string => $c->sortsAs(),
+            $columns,
+        )));
+
         $asked = $options['sort'] ?? null;
-        $sort = is_string($asked) && isset($shape['sorts'][$asked])
+        $default = $shape['default_sort'] ?? array_key_first($shape['sorts']) ?? '';
+
+        // A report whose own default sort is a column this reader cannot see falls back to
+        // its key, which is the identifier they are already reading in the first column.
+        $sort = is_string($asked) && in_array($asked, $permitted, true) && isset($shape['sorts'][$asked])
             ? $asked
-            : ($shape['default_sort'] ?? array_key_first($shape['sorts']) ?? '');
+            : (in_array($default, $permitted, true) ? $default : $shape['key']);
 
         $direction = strtolower((string) ($options['direction'] ?? '')) === 'asc' ? 'asc' : null;
         $direction ??= strtolower((string) ($options['direction'] ?? '')) === 'desc'
