@@ -61,7 +61,21 @@ COPY --from=assets /app/public/build ./public/build
 # passing every test in the repository, where the directory is simply there.
 COPY docs/legal /var/www/docs/legal
 
-RUN composer dump-autoload --optimize --no-dev --classmap-authoritative \
+# The autoloader is dumped here rather than in the vendor stage for two reasons:
+# --classmap-authoritative maps the application's own classes, which exist only after the
+# `COPY backend/ ./` above, and the post-autoload-dump hook runs `artisan package:discover`,
+# which needs this image's PHP and its extensions rather than the composer image's.
+#
+# But php:8.3-fpm-alpine has no composer, so this line exited 127 — command not found — the
+# first time the image was ever built, which was in CI this cycle. Mounted rather than copied:
+# the binary is present for this one step and is not a layer of the image that runs in
+# production, which has no business carrying a package manager. Verified that the mount both
+# appears during the step and leaves nothing behind afterwards.
+#
+# No --ignore-platform-req here, unlike the vendor stage: this image installs pcntl, so the
+# platform requirement is genuinely satisfied at the point it is genuinely checked.
+RUN --mount=from=composer:2,source=/usr/bin/composer,target=/usr/local/bin/composer \
+    composer dump-autoload --optimize --no-dev --classmap-authoritative \
  && chown -R www-data:www-data storage bootstrap/cache \
  && chmod -R 775 storage bootstrap/cache
 
