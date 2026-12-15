@@ -177,6 +177,22 @@ final class PostSyncPasses
                AND (i.invoice_date IS DISTINCT FROM v.invoice_date OR i.move_state IS DISTINCT FROM v.state)
         SQL, [$connectionId]);
 
+        // An order belongs to the customer that gets invoiced, not to the contact that
+        // placed it. SalesOrderMapper reads that from the partner mirror, which leaves two
+        // gaps for this pass to close: an order read before its contact was mirrored, and
+        // every order already in the mirror from before the mapper drew the distinction —
+        // Odoo will not touch those again, so nothing else would ever go back for them.
+        $fixed += DB::update(<<<'SQL'
+            UPDATE sales_orders AS o
+               SET commercial_partner_odoo_id = p.commercial_partner_odoo_id
+              FROM partners AS p
+             WHERE p.odoo_connection_id = o.odoo_connection_id
+               AND p.odoo_id = o.partner_odoo_id
+               AND o.odoo_connection_id = ?
+               AND p.commercial_partner_odoo_id IS NOT NULL
+               AND o.commercial_partner_odoo_id IS DISTINCT FROM p.commercial_partner_odoo_id
+        SQL, [$connectionId]);
+
         // Ledger lines gain their invoice link once the document has landed.
         $fixed += DB::update(<<<'SQL'
             UPDATE accounting_entry_lines AS l

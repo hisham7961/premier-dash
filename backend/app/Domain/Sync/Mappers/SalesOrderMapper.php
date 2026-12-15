@@ -8,11 +8,15 @@ use App\Domain\Sync\Support\OdooValue;
 use App\Domain\Sync\Support\ReferenceResolver;
 use App\Models\Company;
 use App\Models\OdooConnection;
+use Illuminate\Support\Facades\DB;
 
 final class SalesOrderMapper extends BaseMapper
 {
     /** @var array<int, string> */
     private array $companyCurrency = [];
+
+    /** @var array<int, int> ordering contact odoo_id => commercial partner odoo_id */
+    private array $commercialPartner = [];
 
     public function model(): string
     {
@@ -27,7 +31,59 @@ final class SalesOrderMapper extends BaseMapper
     public function preload(array $records, ReferenceResolver $resolver): void
     {
         $resolver->preload('companies', $this->idsOf($records, 'company_id'));
-        $resolver->preload('partners', $this->idsOf($records, 'partner_id'));
+
+        $partnerIds = $this->idsOf($records, 'partner_id');
+        $resolver->preload('partners', $partnerIds);
+
+        $this->preloadCommercialPartners($partnerIds, $resolver);
+    }
+
+    /**
+     * Which commercial entity each ordering contact belongs to.
+     *
+     * `sale.order` carries no commercial partner of its own — the field exists on
+     * `account.move` and on `res.partner`, but not on the order, in either 18.0 or 19.0 —
+     * so the parent is read out of the partner mirror that `res.partner` has already
+     * filled. Partners sync before orders, so on a normal run it is already there.
+     *
+     * The lookup goes through the resolver's local ids rather than straight to odoo_id,
+     * because the resolver scopes by connection and a bare odoo_id does not: two Odoo
+     * databases number their partners from 1 alike.
+     *
+     * Every id ends up in the map, a contact that is not mirrored yet included — pointing
+     * at itself, which is the fallback anyway. Remembering the answer, rather than only the
+     * ones that were found, is what keeps the run to one lookup per contact instead of one
+     * per page it appears on.
+     *
+     * @param  list<int>  $partnerIds
+     */
+    private function preloadCommercialPartners(array $partnerIds, ReferenceResolver $resolver): void
+    {
+        $localIds = [];
+
+        foreach ($partnerIds as $odooId) {
+            if (array_key_exists($odooId, $this->commercialPartner)) {
+                continue;
+            }
+
+            $localId = $resolver->resolve('partners', $odooId);
+            $this->commercialPartner[$odooId] = $odooId;
+
+            if ($localId !== null) {
+                $localIds[] = $localId;
+            }
+        }
+
+        foreach (array_chunk($localIds, 1000) as $chunk) {
+            $rows = DB::table('partners')
+                ->whereIn('id', $chunk)
+                ->whereNotNull('commercial_partner_odoo_id')
+                ->pluck('commercial_partner_odoo_id', 'odoo_id');
+
+            foreach ($rows as $odooId => $commercialOdooId) {
+                $this->commercialPartner[(int) $odooId] = (int) $commercialOdooId;
+            }
+        }
     }
 
     public function map(array $record, OdooConnection $connection, ReferenceResolver $resolver): ?array
@@ -48,7 +104,12 @@ final class SalesOrderMapper extends BaseMapper
             'name' => OdooValue::string($record['name'] ?? null, 'SO-'.$record['id']),
             'partner_id' => $resolver->resolve('partners', OdooValue::id($record['partner_id'] ?? null)),
             'partner_odoo_id' => OdooValue::id($record['partner_id'] ?? null),
-            'commercial_partner_odoo_id' => OdooValue::id($record['partner_id'] ?? null),
+            // Who the revenue belongs to, as against who typed the order in. A large
+            // customer orders through a department or a site contact, and InvoiceMapper
+            // already books its documents against the invoicing parent; filling this from
+            // the ordering contact instead gave the same real customer two identities and
+            // split its revenue between them.
+            'commercial_partner_odoo_id' => $this->commercialPartnerFor(OdooValue::id($record['partner_id'] ?? null)),
             'partner_name' => OdooValue::label($record['partner_id'] ?? null),
             'date_order' => $dateOrder,
             'commitment_date' => OdooValue::dateTime($record['commitment_date'] ?? null),
@@ -68,6 +129,25 @@ final class SalesOrderMapper extends BaseMapper
             'note' => OdooValue::string($record['note'] ?? null),
             'odoo_create_date' => OdooValue::dateTime($record['create_date'] ?? null),
         ];
+    }
+
+    /**
+     * The commercial entity behind an ordering contact, falling back to the contact itself.
+     *
+     * A contact that is its own commercial entity — most of them — maps to itself, so the
+     * fallback is also the right answer whenever the partner simply has no parent. It is
+     * the wrong answer in one case: an order read before the contact it names has been
+     * mirrored, on a database busy enough for an order to overtake its partner. That case
+     * is repaired by PostSyncPasses::refreshDenormalisedDates, which is also what carries
+     * the fix back over orders mirrored before this mapper learned the difference.
+     */
+    private function commercialPartnerFor(?int $partnerOdooId): ?int
+    {
+        if ($partnerOdooId === null) {
+            return null;
+        }
+
+        return $this->commercialPartner[$partnerOdooId] ?? $partnerOdooId;
     }
 
     private function currencyFor(int $companyId): string

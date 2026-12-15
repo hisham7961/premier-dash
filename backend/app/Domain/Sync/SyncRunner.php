@@ -136,16 +136,21 @@ final class SyncRunner
      */
     private function paginate(array $step, Mapper $mapper, array $window, ?int $pageLimit, string $mode): void
     {
-        // A reconciliation pass reads the model whole, so what it brings back is the
-        // complete truth about which records exist. Only then is an absence meaningful.
-        $reconciling = $mode === 'reconcile' && $pageLimit === null;
-        $seen = [];
-
         $model = $step['model'];
         $pageSize = max(50, $this->connection->page_size);
         $capability = $this->capability($model);
         $fields = ModelRegistry::fieldsToRequest($model, $capability?->fields ?? []);
         $resolver = new ReferenceResolver($this->connection->id);
+
+        // A reconciliation pass reads the model whole, so what it brings back is the
+        // complete truth about which records exist. Only then is an absence meaningful —
+        // and only for a table that has somewhere to record one.
+        $reconciling = $mode === 'reconcile'
+            && $pageLimit === null
+            && Schema::hasColumn($mapper->table(), 'removed_at');
+
+        $seenTable = $reconciling ? $this->openSeenTable() : null;
+        $seenCount = 0;
 
         $domain = $step['domain'];
 
@@ -196,12 +201,8 @@ final class SyncRunner
 
             $this->writePage($mapper, $page->records, $resolver);
 
-            if ($reconciling) {
-                foreach ($page->records as $record) {
-                    if (is_int($record['id'] ?? null)) {
-                        $seen[] = $record['id'];
-                    }
-                }
+            if ($seenTable !== null) {
+                $seenCount += $this->recordSeen($seenTable, $page->records);
             }
 
             $pages++;
@@ -229,9 +230,62 @@ final class SyncRunner
 
         $this->syncCompanyDependentFields($model, $domain, $fields, $resolver, $companyIds, $pageSize);
 
-        if ($reconciling) {
-            $this->markRemoved($mapper, $seen);
+        if ($seenTable !== null) {
+            $this->markRemoved($mapper, $seenTable, $seenCount);
+            DB::statement("DROP TABLE IF EXISTS {$seenTable}");
         }
+    }
+
+    /**
+     * A scratch table for the ids one reconciliation pass has read.
+     *
+     * The ids used to be collected in a PHP array and handed to `whereNotIn`, which fails
+     * twice over on the models that matter. Postgres' wire protocol stops at 65,535 bind
+     * parameters, so deletion detection threw on exactly the big tables — invoices, invoice
+     * lines, order lines — and succeeded on the small ones, quietly, every night. And the
+     * array itself held every id in the model in memory at once.
+     *
+     * A temporary table costs one small insert per page and turns the comparison into an
+     * anti-join the database can do itself. It lives for the session, so a pass that threw
+     * before reaching the drop below can leave one behind; dropping before creating makes
+     * that harmless.
+     */
+    private function openSeenTable(): string
+    {
+        $table = 'sync_seen_odoo_ids';
+
+        DB::statement("DROP TABLE IF EXISTS {$table}");
+        DB::statement("CREATE TEMPORARY TABLE {$table} (odoo_id bigint PRIMARY KEY)");
+
+        return $table;
+    }
+
+    /**
+     * Note the ids on one page as read, and say how many were new.
+     *
+     * An id can arrive twice — the overlapping window re-reads the edge of the previous
+     * page, and a record edited mid-pass can be read again further on — so the insert
+     * ignores conflicts and the count is of rows actually added.
+     *
+     * @param  list<array<string, mixed>>  $records
+     */
+    private function recordSeen(string $table, array $records): int
+    {
+        $rows = [];
+
+        foreach ($records as $record) {
+            if (is_int($record['id'] ?? null)) {
+                $rows[] = ['odoo_id' => $record['id']];
+            }
+        }
+
+        $inserted = 0;
+
+        foreach (array_chunk($rows, 5_000) as $chunk) {
+            $inserted += DB::table($table)->insertOrIgnore($chunk);
+        }
+
+        return $inserted;
     }
 
     /**
@@ -242,23 +296,21 @@ final class SyncRunner
      * The absence is recorded, not acted on — nothing is deleted locally, and a record that
      * comes back on a later pass simply has its mark cleared.
      *
-     * @param  list<int>  $seen
+     * @param  string  $seenTable  the scratch table openSeenTable() filled, one row per id read
+     * @param  int  $seenCount  how many distinct ids that was
      */
-    private function markRemoved(Mapper $mapper, array $seen): void
+    private function markRemoved(Mapper $mapper, string $seenTable, int $seenCount): void
     {
         $table = $mapper->table();
-
-        if (! Schema::hasColumn($table, 'removed_at')) {
-            return;
-        }
-
-        $held = DB::table($table)->where('odoo_connection_id', $this->connection->id);
 
         // Nothing came back at all. That is far more likely to be a domain or permission
         // change than every record in the model being deleted, so it is reported and
         // nothing is marked.
-        if ($seen === []) {
-            $count = (clone $held)->whereNull('removed_at')->count();
+        if ($seenCount === 0) {
+            $count = DB::table($table)
+                ->where('odoo_connection_id', $this->connection->id)
+                ->whereNull('removed_at')
+                ->count();
 
             if ($count > 0) {
                 Log::channel(config('odoo.log_channel', 'stack'))->warning('sync.reconcile_returned_nothing', [
@@ -271,15 +323,25 @@ final class SyncRunner
             return;
         }
 
-        $this->recordsRemoved += (clone $held)
-            ->whereNull('removed_at')
-            ->whereNotIn('odoo_id', $seen)
-            ->update(['removed_at' => CarbonImmutable::now()]);
+        // Both statements are anti-joins against the scratch table rather than a list of
+        // ids, so the number of records read changes how much work Postgres does and not
+        // whether it will accept the statement at all. The table names are this class's
+        // own: a mapper's table and the scratch table above, never anything a caller chose.
+        $this->recordsRemoved += DB::update(<<<SQL
+            UPDATE {$table} AS m
+               SET removed_at = ?
+             WHERE m.odoo_connection_id = ?
+               AND m.removed_at IS NULL
+               AND NOT EXISTS (SELECT 1 FROM {$seenTable} AS s WHERE s.odoo_id = m.odoo_id)
+        SQL, [CarbonImmutable::now(), $this->connection->id]);
 
-        $this->recordsRestored += (clone $held)
-            ->whereNotNull('removed_at')
-            ->whereIn('odoo_id', $seen)
-            ->update(['removed_at' => null]);
+        $this->recordsRestored += DB::update(<<<SQL
+            UPDATE {$table} AS m
+               SET removed_at = NULL
+             WHERE m.odoo_connection_id = ?
+               AND m.removed_at IS NOT NULL
+               AND EXISTS (SELECT 1 FROM {$seenTable} AS s WHERE s.odoo_id = m.odoo_id)
+        SQL, [$this->connection->id]);
     }
 
     /**

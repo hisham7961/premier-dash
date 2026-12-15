@@ -216,9 +216,16 @@ final class ModelRegistry
             ],
             'account.payment' => [
                 'required' => ['id', 'company_id', 'amount', 'currency_id', 'state'],
+                // Odoo tells you an internal transfer apart differently either side of
+                // 18.0: `is_internal_transfer` was a stored boolean up to 17.0 and removed
+                // in 18.0, and 18.0/19.0 leave only the cross reference between the two
+                // halves of the pair. Both are listed and probed, as with the currency rate
+                // fields above, so the deployment decides which one answers. Reading
+                // neither leaves the status unknown rather than false — see PaymentMapper.
                 'optional' => [
                     'name', 'payment_type', 'partner_type', 'partner_id', 'date',
-                    'journal_id', 'move_id', 'is_internal_transfer', 'is_reconciled',
+                    'journal_id', 'move_id', 'is_internal_transfer',
+                    'paired_internal_transfer_payment_id', 'is_reconciled',
                     'memo', 'ref', 'write_date',
                 ],
                 'order' => 'write_date asc, id asc',
