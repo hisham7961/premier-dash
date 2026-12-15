@@ -169,7 +169,18 @@ final class QueryEngine
         $scalar = array_filter($definitions, static fn (MetricDefinition $d): bool => ! $d->isMoney() && ! $d->isDerived());
         $convert = $money !== [] && $this->needsConversion($base, $source, $context);
 
-        if ($this->groupCount($base, $groupExpressions, $convert ? $source : null) > AnalyticsQuery::MAX_GROUPS) {
+        // Two ceilings, because one of them used to do both jobs and did the first one wrong.
+        // MAX_GROUPS is about the answer: how many rows the caller gets back. MAX_FOLD_ROWS is
+        // about the work: how many pieces the converting path has to add up in PHP to produce
+        // them. Comparing the second against the first refused questions whose answers fit
+        // comfortably — the fold is finer than the answer by the dates, currencies and
+        // companies conversion has to group by, and nothing about that fan-out is visible to
+        // the person who asked.
+        if ($this->groupCount($base, $groupExpressions, null) > AnalyticsQuery::MAX_GROUPS) {
+            return null;
+        }
+
+        if ($convert && $this->groupCount($base, $groupExpressions, $source) > self::foldCeiling()) {
             return null;
         }
 
@@ -306,6 +317,21 @@ final class QueryEngine
     }
 
     /** The number of groups the query would produce, so an impossible fold is refused up front. */
+    /**
+     * How many rows the converting fold may have before the engine declines to do it.
+     *
+     * A constant would be a statement about one machine's speed, and this one is not the same
+     * on an operator's server as it is on the container the figure was measured in. The
+     * configured value wins when it is a positive integer; otherwise the measured default
+     * stands. See AnalyticsQuery::MAX_FOLD_ROWS for where the number comes from.
+     */
+    private static function foldCeiling(): int
+    {
+        $configured = config('premier.analytics.max_fold_rows');
+
+        return is_int($configured) && $configured > 0 ? $configured : AnalyticsQuery::MAX_FOLD_ROWS;
+    }
+
     private function groupCount(Builder $base, array $groupExpressions, ?string $convertingSource): int
     {
         if ($groupExpressions === []) {

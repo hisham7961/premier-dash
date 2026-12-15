@@ -134,8 +134,17 @@ class FinanceMetrics
      * an estimate.
      *
      * Where no COGS account is posted to, the figure is unavailable with reason
-     * no_cost_basis. A quantity × today's standard cost approximation is offered separately
-     * by estimatedCostOfSales(), and only ever as `estimated`.
+     * no_cost_basis, and nothing stands in for it. This comment used to promise an
+     * `estimatedCostOfSales()` alongside, which has never existed; what an estimate would
+     * have to be built from is quantity × today's standard cost, and presenting that as the
+     * cost of goods that left the warehouse months ago is the one thing section 16 names
+     * outright — current cost is not verified historical cost. An estimate of stock still on
+     * hand is a different question and a defensible one, which is why
+     * `InventoryMetrics::estimatedStockValue()` does exist: today's cost is the right basis
+     * for what is in the warehouse today.
+     *
+     * So gross profit and margin go unavailable with it rather than being computed against a
+     * cost of zero, which would read as a 100% margin.
      */
     public function costOfSales(MetricContext $context): Metric
     {

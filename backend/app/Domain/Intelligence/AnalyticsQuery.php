@@ -32,6 +32,38 @@ final class AnalyticsQuery implements JsonSerializable
     public const MAX_GROUPS = 20000;
 
     /**
+     * Beyond this many rows the converting path refuses, which is a different ceiling from
+     * MAX_GROUPS and used to be the same one.
+     *
+     * Converting money cannot be done in the database: a rate belongs to a currency, a date
+     * and a company, so the engine groups by those three on top of whatever the caller asked
+     * for, and folds the pieces back together in PHP. That fold is strictly finer than the
+     * answer. How much finer is the number of distinct dates each group spans times the
+     * currencies times the companies, which for a question with no time axis is the whole
+     * range: a year of daily trade in two currencies fans one result row out into some
+     * hundreds.
+     *
+     * Checking that fan-out against MAX_GROUPS refused questions whose answers were nowhere
+     * near it. Measured on this engine, 700 customers over fifteen days in two currencies is
+     * a 700-row answer folded from 21,000 rows, so a breakdown the client could render in
+     * one page came back as `result_too_large` and nothing else. The result ceiling now
+     * governs the result, and the fold has its own, set where the fold itself stops being
+     * something a request should do synchronously rather than where the answer stops fitting.
+     *
+     * Where that is: the same measurement timed the whole 21,000-row question at 0.90s in
+     * this container, database round trip included, which is about 43 microseconds a row. A
+     * hundred thousand rows is therefore some four seconds — slow for an unusual question and
+     * still an answer, where the next order of magnitude would be most of a minute and should
+     * be refused. `premier.analytics.max_fold_rows` overrides it for an operator whose
+     * hardware measures differently, and for the test that has to reach the ceiling without
+     * seeding a hundred thousand facts to do it.
+     *
+     * MAX_GROUPS stays a constant: it also caps a page and bounds the unpaged comparison
+     * read, so it is part of the API's contract rather than a property of the machine.
+     */
+    public const MAX_FOLD_ROWS = 100000;
+
+    /**
      * @param  list<string>  $metrics  In the order the caller wants them displayed.
      * @param  list<string>  $dimensions  Non-time groupings, outermost first.
      * @param  array<string, list<scalar>>  $filters  Dimension id to the values kept.

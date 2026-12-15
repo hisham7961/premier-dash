@@ -123,6 +123,22 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Analytics
+    |--------------------------------------------------------------------------
+    */
+    'analytics' => [
+        // How many rows the currency-converting path may fold in PHP before the engine
+        // refuses the question instead. Null keeps AnalyticsQuery::MAX_FOLD_ROWS, which was
+        // measured on one machine and says so; raise it on faster hardware, lower it if a
+        // slow answer is worse here than no answer. This is not the number of rows a result
+        // may have — that is AnalyticsQuery::MAX_GROUPS and it is part of the API contract.
+        'max_fold_rows' => env('PREMIER_ANALYTICS_MAX_FOLD_ROWS') === null
+            ? null
+            : (int) env('PREMIER_ANALYTICS_MAX_FOLD_ROWS'),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Notifications
     |--------------------------------------------------------------------------
     */
