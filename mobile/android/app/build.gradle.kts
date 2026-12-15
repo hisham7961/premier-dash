@@ -1,3 +1,10 @@
+// `java` in a build.gradle.kts with the Android plugin applied resolves to Gradle's own `java`
+// extension, not to the Java package, so `java.util.Properties()` is read as a property access
+// and fails with "Unresolved reference 'util'" — taking `load` and every `getProperty` with it.
+// settings.gradle.kts gets away with the qualified form because its receiver is Settings, which
+// has no such extension. Hence the import.
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
@@ -12,7 +19,7 @@ plugins {
 // with the debug key — which is what this file used to do — produces an artifact that looks
 // releasable, installs, runs, and can never be uploaded or updated under the app's identity.
 // An unsigned artifact announces the problem instead of hiding it.
-val keystoreProperties = java.util.Properties().apply {
+val keystoreProperties = Properties().apply {
     val file = rootProject.file("key.properties")
     if (file.exists()) {
         file.inputStream().use { load(it) }
