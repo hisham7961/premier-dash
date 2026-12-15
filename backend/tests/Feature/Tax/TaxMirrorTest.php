@@ -11,6 +11,7 @@ use App\Domain\Sync\Mappers\InvoiceTaxMapper;
 use App\Domain\Sync\Mappers\TaxMapper;
 use App\Domain\Sync\Support\ReferenceResolver;
 use App\Domain\Tax\TaxClassification;
+use App\Domain\Tax\TaxRate;
 use App\Models\Company;
 use App\Models\OdooConnection;
 use Brick\Math\BigDecimal;
@@ -89,6 +90,62 @@ final class TaxMirrorTest extends TestCase
         // The instance served neither `price_include` nor an override, so the question is
         // open. Reading this as "excluded" would silently restate every figure.
         $this->assertNull($row['price_include']);
+    }
+
+    #[Test]
+    public function a_rate_the_instance_never_served_is_stored_as_an_absence(): void
+    {
+        [$connection, $company] = $this->connection();
+        $resolver = new ReferenceResolver($connection->id);
+
+        $tax = static fn (array $extra): array => [
+            'id' => 410 + count($extra),
+            'name' => 'VAT',
+            'company_id' => [$company->odoo_id, 'C'],
+            'type_tax_use' => 'sale',
+            'amount_type' => 'percent',
+            'write_date' => '2026-01-01 00:00:00',
+            ...$extra,
+        ];
+
+        // `account.tax.amount` is optional in `ModelRegistry`, and Odoo answers `false` for an
+        // unset numeric field, so both of these are instances that did not say what the rate is.
+        $silent = (new TaxMapper)->map($tax([]), $connection, $resolver);
+        $refused = (new TaxMapper)->map($tax(['amount' => false]), $connection, $resolver);
+        $zero = (new TaxMapper)->map($tax(['amount' => '0.0']), $connection, $resolver);
+
+        $this->assertNotNull($silent);
+        $this->assertNotNull($refused);
+        $this->assertNotNull($zero);
+        $this->assertNull($silent['amount']);
+        $this->assertNull($refused['amount']);
+
+        // And a rate Odoo did record as zero is still a rate. The two must not collapse: one is
+        // a zero-rated or exempt supply, the other is ignorance.
+        $this->assertSame(0, BigDecimal::of($zero['amount'])->compareTo(BigDecimal::zero()));
+
+        // Which is the whole point of the column: the register prints the first two as no
+        // recorded rate and the third as 0%.
+        $this->assertSame(TaxRate::NOT_RECORDED, TaxRate::label('percent', $silent['amount']));
+        $this->assertSame(TaxRate::NOT_RECORDED, TaxRate::label('percent', $refused['amount']));
+        $this->assertSame('0%', TaxRate::label('percent', $zero['amount']));
+
+        // The storage has to be able to hold it, which is what the migration is for.
+        $this->assertTrue(DB::table('taxes')->insertOrIgnore([
+            'odoo_connection_id' => $connection->id,
+            'odoo_id' => 99410,
+            'company_id' => $company->id,
+            'name' => 'VAT',
+            'type_tax_use' => 'sale',
+            'amount_type' => 'percent',
+            'amount' => null,
+            'include_base_amount' => false,
+            'active' => true,
+            'classification' => TaxClassification::UNKNOWN,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]) > 0);
+        $this->assertNull(DB::table('taxes')->where('odoo_id', 99410)->value('amount'));
     }
 
     #[Test]

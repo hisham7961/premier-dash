@@ -242,25 +242,43 @@ final class ReportCatalogue
             ),
 
             // -------------------------------------------------------------- finance
+
+            /*
+             * No balance among these figures, because this report buckets by time.
+             *
+             * It used to declare `outstanding_balance`, and the methodology underneath
+             * explained that a balance is not added across periods — but the explanation was
+             * the whole of the defence. `outstanding_balance` is `SUM(amount_residual_signed)`
+             * read as the documents stand *now*, so bucketing it by invoice date does not
+             * produce "what was outstanding in June": it produces today's unpaid remainder of
+             * June's invoices, and the same unpaid remainder again in every later bucket the
+             * document survives into. The engine refuses the combination outright, which
+             * turned this report into a 422 for any reader who could see receivables — in
+             * practice the owner, while a reader with fewer permissions lost the figure from
+             * the catalogue first and got their report.
+             *
+             * What is outstanding, as a balance read at one moment, is `receivables_ageing`
+             * and the outstanding column of the invoice register. Both are below.
+             */
             new ReportDefinition(
                 id: 'invoiced_over_time',
                 category: 'finance',
                 label: 'Invoicing over time',
                 labelAr: 'الفوترة عبر الزمن',
-                description: 'Invoiced totals, counts and what is still outstanding, by period.',
-                descriptionAr: 'إجماليات الفوترة وعددها وما زال مستحقاً، حسب الفترة.',
+                description: 'Invoiced totals, counts and the collected share of them, by period.',
+                descriptionAr: 'إجماليات الفوترة وعددها والنسبة المحصَّلة منها، حسب الفترة.',
                 kind: ReportDefinition::KIND_ANALYSIS,
                 source: FactSource::INVOICES,
                 permission: Permissions::FINANCE_VIEW,
-                metrics: ['invoiced_total', 'invoice_count', 'outstanding_balance', 'collection_rate'],
+                metrics: ['invoiced_total', 'invoice_count', 'collection_rate'],
                 grain: 'auto',
                 filters: ['period', 'companies', 'currency', 'tax', 'grain'],
                 requires: ['invoices'],
                 direction: 'asc',
                 visualisation: 'line',
                 respondsToTaxSwitch: true,
-                methodology: 'Posted customer invoices and credit notes, measured on the invoice date. Outstanding is a balance, so it is not added across periods.',
-                methodologyAr: 'فواتير العملاء وإشعارات الدائن المرحَّلة، مقاسة على تاريخ الفاتورة. والمستحق رصيد، فلا يُجمع عبر الفترات.',
+                methodology: 'Posted customer invoices and credit notes, measured on the invoice date. What is still outstanding is a balance as it stands today, not a figure each past period had of its own, so it is read in Receivables ageing and in the invoice register rather than plotted here.',
+                methodologyAr: 'فواتير العملاء وإشعارات الدائن المرحَّلة، مقاسة على تاريخ الفاتورة. وما زال مستحقاً رصيدٌ بوضعه اليوم لا رقمٌ لكل فترة ماضية على حدة، فيُقرأ في «أعمار الذمم المدينة» وفي سجل الفواتير بدل رسمه هنا.',
             ),
             new ReportDefinition(
                 id: 'invoices',
@@ -831,8 +849,8 @@ final class ReportCatalogue
                 category: 'tax',
                 label: 'Tax line register',
                 labelAr: 'سجل السطور الضريبية',
-                description: 'Every tax line Odoo posted in the period — one row per tax per document, which is the accounting record itself.',
-                descriptionAr: 'كل سطر ضريبي رحَّله أودو في الفترة — سطر لكل ضريبة في كل مستند، وهو السجل المحاسبي نفسه.',
+                description: 'Every tax line Odoo posted in the period — one row per tax per document, with the rate recorded on the tax it was posted with.',
+                descriptionAr: 'كل سطر ضريبي رحَّله أودو في الفترة — سطر لكل ضريبة في كل مستند، مع النسبة المسجَّلة على الضريبة التي رُحِّل بها.',
                 kind: ReportDefinition::KIND_RECORDS,
                 source: 'invoice_taxes',
                 permission: Permissions::FINANCE_VIEW,
@@ -843,6 +861,10 @@ final class ReportCatalogue
                     ReportColumn::text('counterparty', 'Customer or supplier', 'العميل أو المورّد', sortable: true),
                     ReportColumn::status('direction', 'Direction', 'الاتجاه', StatusLabels::TAX_DIRECTION),
                     ReportColumn::text('tax', 'Tax', 'الضريبة', sortable: true),
+                    // The rate as Odoo holds it on the tax record, never a rate inferred from
+                    // the amounts beside it. A line whose rate cannot be read says which of
+                    // the three reasons applies instead of showing a figure.
+                    ReportColumn::status('rate', 'Recorded rate', 'النسبة المسجَّلة', StatusLabels::TAX_RATE, sortable: true),
                     ReportColumn::text('tax_group', 'Group', 'المجموعة'),
                     ReportColumn::status('classification', 'As recorded', 'كما سُجِّلت', StatusLabels::TAX_CLASSIFICATION),
                     ReportColumn::text('company_currency', 'Company currency', 'عملة الشركة'),
@@ -852,8 +874,8 @@ final class ReportCatalogue
                 requires: ['tax_lines'],
                 sort: 'date',
                 respondsToCurrency: false,
-                methodology: 'The signed figures: a credit note is negative here, so the column adds up to the period\'s tax rather than to the gross of charges and reversals. Both amounts are in the company\'s own currency, which is the currency Odoo records a taxable base in.',
-                methodologyAr: 'الأرقام موقَّعة: فإشعار الدائن سالب هنا، ليجمع العمود ضريبة الفترة لا مجموع الاحتسابات والعكوسات. وكلا المبلغين بعملة الشركة، وهي العملة التي يسجل أودو الوعاء الخاضع بها.',
+                methodology: 'The signed figures: a credit note is negative here, so the column adds up to the period\'s tax rather than to the gross of charges and reversals. Both amounts are in the company\'s own currency, which is the currency Odoo records a taxable base in. The rate is the one held on the tax record itself, not the tax divided by its base: Odoo rounds per line and a base can carry more than one tax, so that quotient would be a rate this application invented. A fixed-amount tax, a group of taxes and a tax this mirror has not read each say so instead of showing a percentage.',
+                methodologyAr: 'الأرقام موقَّعة: فإشعار الدائن سالب هنا، ليجمع العمود ضريبة الفترة لا مجموع الاحتسابات والعكوسات. وكلا المبلغين بعملة الشركة، وهي العملة التي يسجل أودو الوعاء الخاضع بها. والنسبة هي المسجَّلة على سجل الضريبة نفسه لا الضريبة مقسومة على وعائها: فأودو يقرِّب لكل سطر وقد يحمل الوعاء أكثر من ضريبة، فيكون ذلك القسمة نسبةً اخترعها التطبيق. والضريبة ذات المبلغ الثابت ومجموعة الضرائب والضريبة التي لم تقرأها هذه النسخة، كلٌّ منها يُصرِّح بذلك بدل عرض نسبة.',
                 drilldown: 'invoice',
             ),
             new ReportDefinition(

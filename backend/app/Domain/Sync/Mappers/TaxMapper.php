@@ -57,7 +57,15 @@ final class TaxMapper extends BaseMapper
             'type_tax_use' => OdooValue::string($record['type_tax_use'] ?? null, 'none'),
             'amount_type' => OdooValue::string($record['amount_type'] ?? null, 'percent'),
             'tax_scope' => OdooValue::string($record['tax_scope'] ?? null),
-            'amount' => OdooValue::decimal($record['amount'] ?? null),
+            // Null, not zero, when the instance said nothing. `OdooValue::decimal()` answers
+            // '0' for a missing key and for Odoo's `false`, and `account.tax.amount` is
+            // optional in `ModelRegistry` — so a tax from an instance that does not expose it
+            // used to record a rate of zero, which the register prints as `0%`: a statutory
+            // statement about a zero-rated supply rather than an absence. A genuine 0.0000
+            // still stores as a rate, and `TaxRate` tells the two apart from here on.
+            'amount' => isset($record['amount']) && $record['amount'] !== false
+                ? OdooValue::decimal($record['amount'])
+                : null,
             'price_include' => self::priceInclude($record),
             'price_include_override' => OdooValue::string($record['price_include_override'] ?? null),
             'include_base_amount' => OdooValue::bool($record['include_base_amount'] ?? false, false),

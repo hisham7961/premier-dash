@@ -228,6 +228,59 @@ final class TaxReportsTest extends TestCase
         self::assertSame('مسجَّلة بصفر', StatusLabels::label(StatusLabels::TAX_CLASSIFICATION, 'zero_or_exempt', true));
     }
 
+    /**
+     * The rate on the register is Odoo's rate, and a line without one says which kind of
+     * nothing it is.
+     *
+     * The register named the tax and showed its base and its amount, and no rate at all — so
+     * the only way to read a rate off it was the tax's own name, which is a label somebody
+     * typed, or the tax divided by its base, which is arithmetic this application would have
+     * invented. Section 11 rules out both. What it leaves is the `amount` and `amount_type`
+     * Odoo holds on the `account.tax` record, which is what this column now reports.
+     *
+     * Four lines, four different answers, and the interesting ones are the last three: a
+     * recorded zero is a decision somebody made and reads as 0%, while a fixed amount, a
+     * group and an unnamed tax have no rate to report and each says so in its own words.
+     */
+    #[Test]
+    public function the_register_reports_the_rate_recorded_on_the_tax_and_names_the_absences(): void
+    {
+        $group = $this->taxGroup(401, 'Levies');
+        $fixed = $this->tax(414, 'Stamp duty', 'purchase', 'fixed', $group, 'fixed', '2.5000');
+        $container = $this->tax(415, 'Combined levy', 'sale', 'group', $group, 'group', '0.0000');
+
+        $bill2 = $this->invoice(9106, 'BILL-2', 'in_invoice', '2026-06-18', 'Harbour Supply', 903, headerTax: '2.500');
+        $this->taxLine($bill2, 9106, $fixed, $group, 'Stamp duty', '100.000000', '2.500000', 'in_invoice', '2026-06-18', 1);
+
+        $inv4 = $this->invoice(9107, 'INV-4', 'out_invoice', '2026-06-19', 'Gulf Trading', 901, headerTax: '7.000');
+        $this->taxLine($inv4, 9107, $container, $group, 'Combined levy', '140.000000', '7.000000', 'out_invoice', '2026-06-19', 1);
+
+        // A line Odoo posted without naming its tax. The mirror holds the posting and has no
+        // tax record to read a rate from, which is ignorance rather than a zero rate.
+        $inv5 = $this->invoice(9108, 'INV-5', 'out_invoice', '2026-06-20', 'Gulf Trading', 901, headerTax: '3.000');
+        $this->taxLine($inv5, 9108, null, null, 'Unnamed tax', '60.000000', '3.000000', 'out_invoice', '2026-06-20', 1);
+
+        $rows = collect($this->report('tax_documents')->json('data.rows'))
+            ->keyBy(static fn (array $row): string => (string) $row['document'])
+            ->all();
+
+        self::assertSame('5%', $rows['INV-1']['rate'], "Odoo's own 5.0000, without the stored decimals.");
+        self::assertSame('0%', $rows['INV-2']['rate'], 'A rate recorded at zero is a recorded rate.');
+        self::assertSame('fixed', $rows['BILL-2']['rate']);
+        self::assertSame('group', $rows['INV-4']['rate']);
+        self::assertSame('not_recorded', $rows['INV-5']['rate']);
+
+        // The words the three absences are shown as, from the table the web, the phone and
+        // the export files all read.
+        self::assertSame('A fixed amount, not a rate', StatusLabels::label(StatusLabels::TAX_RATE, 'fixed', false));
+        self::assertSame('A group of other taxes', StatusLabels::label(StatusLabels::TAX_RATE, 'group', false));
+        self::assertSame('لا نسبة مسجَّلة', StatusLabels::label(StatusLabels::TAX_RATE, 'not_recorded', true));
+
+        // And a percentage passes through the same table untranslated, because it is already
+        // the same figure in both languages.
+        self::assertSame('5%', StatusLabels::label(StatusLabels::TAX_RATE, '5%', true));
+    }
+
     // ------------------------------------------------------- the reconciliation
 
     #[Test]
@@ -340,16 +393,23 @@ final class TaxReportsTest extends TestCase
         ]);
     }
 
-    private function tax(int $odooId, string $name, string $use, string $classification, int $groupId): int
-    {
+    private function tax(
+        int $odooId,
+        string $name,
+        string $use,
+        string $classification,
+        int $groupId,
+        string $amountType = 'percent',
+        ?string $amount = null,
+    ): int {
         return (int) DB::table('taxes')->insertGetId([
             'odoo_connection_id' => $this->connectionId,
             'odoo_id' => $odooId,
             'company_id' => $this->companyId,
             'name' => $name,
             'type_tax_use' => $use,
-            'amount_type' => 'percent',
-            'amount' => $classification === 'rated' ? '5.0000' : '0.0000',
+            'amount_type' => $amountType,
+            'amount' => $amount ?? ($classification === 'rated' ? '5.0000' : '0.0000'),
             'tax_group_id' => $groupId,
             'tax_group_odoo_id' => $odooId,
             'classification' => $classification,
@@ -385,8 +445,8 @@ final class TaxReportsTest extends TestCase
     private function taxLine(
         int $invoiceId,
         int $moveOdooId,
-        int $taxId,
-        int $groupId,
+        ?int $taxId,
+        ?int $groupId,
         string $name,
         string $base,
         string $amount,

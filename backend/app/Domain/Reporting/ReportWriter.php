@@ -184,24 +184,13 @@ final class ReportWriter
             throw new MissingPdfBrowser;
         }
 
-        $process = new Process([
-            $binary,
-            '--headless',
-            '--no-sandbox',
-            '--disable-gpu',
-            '--disable-dev-shm-usage',
-            '--no-pdf-header-footer',
-            '--print-to-pdf='.$path,
-            'file://'.$htmlPath,
-        ], timeout: 120);
-
         try {
-            $process->mustRun();
+            self::render($binary, $htmlPath, $path);
         } catch (ProcessFailedException $e) {
             @unlink($htmlPath);
 
             throw new \RuntimeException(
-                'PDF rendering failed. '.mb_substr($process->getErrorOutput(), 0, 400),
+                'PDF rendering failed. '.mb_substr($e->getProcess()->getErrorOutput(), 0, 400),
                 previous: $e,
             );
         }
@@ -214,6 +203,92 @@ final class ReportWriter
 
         return ['path' => $path, 'bytes' => (int) filesize($path), 'rows' => $count];
     }
+
+    /**
+     * Run the browser over the HTML, with as little of the browser switched on as will still
+     * draw the page.
+     *
+     * A report's HTML is assembled from mirrored Odoo text and from names an administrator
+     * typed, and every one of those is escaped before it gets here — but the escaping is one
+     * line of one method, and this process is the thing that would act on it if that line
+     * were ever lost again. So the renderer is given nothing to act with:
+     *
+     * - `--host-resolver-rules=MAP * ~NOTFOUND` resolves no hostname at all. The document
+     *   needs no network — its fonts are the machine's own and its CSS is inline — so this
+     *   costs nothing, and it means a reference to somewhere else cannot carry a figure out
+     *   of this server or pull anything in.
+     * - `--block-new-web-contents` keeps the render to the one page it was given.
+     * - extensions, sync, default apps, the first-run flow and background networking are all
+     *   off: each is a component that would otherwise be initialised for a program whose
+     *   whole job is to print one local file and exit.
+     *
+     * The sandbox is the one that cannot simply be asked for. Chromium needs user
+     * namespaces, and a container started without them refuses to launch sandboxed — which
+     * is why `--no-sandbox` was here in the first place. Rather than keep the weaker setting
+     * for every deployment because some deployments need it, the sandbox is tried first and
+     * the answer remembered for the life of the worker; only a machine that genuinely cannot
+     * sandbox pays the one extra launch, and only that machine renders unsandboxed.
+     *
+     * @throws ProcessFailedException
+     */
+    private static function render(string $binary, string $htmlPath, string $pdfPath): void
+    {
+        // Only the first render of a worker tries both. Once the answer is known, a failure
+        // is a failure: a machine that has already sandboxed successfully must not quietly
+        // drop to --no-sandbox because one report's HTML made the renderer unhappy.
+        $attempts = match (self::$sandboxUsable) {
+            true => [true],
+            false => [false],
+            null => [true, false],
+        };
+
+        foreach ($attempts as $index => $sandboxed) {
+            $process = new Process([
+                $binary,
+                '--headless',
+                ...($sandboxed ? [] : ['--no-sandbox']),
+                '--disable-gpu',
+                '--disable-dev-shm-usage',
+                '--disable-extensions',
+                '--disable-background-networking',
+                '--disable-sync',
+                '--disable-default-apps',
+                '--no-first-run',
+                '--block-new-web-contents',
+                '--host-resolver-rules=MAP * ~NOTFOUND',
+                '--no-pdf-header-footer',
+                '--print-to-pdf='.$pdfPath,
+                'file://'.$htmlPath,
+            ], timeout: 120);
+
+            $process->run();
+
+            if ($process->isSuccessful()) {
+                if ($sandboxed) {
+                    self::$sandboxUsable = true;
+                }
+
+                return;
+            }
+
+            // The last attempt's failure is the one the caller hears about. An earlier one is
+            // only evidence that this machine cannot sandbox, which is recorded rather than
+            // rediscovered on the next export.
+            if ($index === array_key_last($attempts)) {
+                throw new ProcessFailedException($process);
+            }
+
+            self::$sandboxUsable = false;
+        }
+    }
+
+    /**
+     * Whether this machine could launch a sandboxed browser, once it has been tried.
+     *
+     * Null until the first render of the worker. False is remembered so a container without
+     * user namespaces does not start a doomed process before every PDF it writes.
+     */
+    private static ?bool $sandboxUsable = null;
 
     /**
      * The headless browser that turns the HTML into a PDF, or null if this machine has none.
@@ -341,12 +416,26 @@ final class ReportWriter
         $pageWord = $isRtl ? 'صفحة' : 'Page';
         $ofWord = $isRtl ? 'من' : 'of';
 
-        $subtitle = collect([
+        /*
+         * Escaped here, like every other piece of text in this document.
+         *
+         * The title and the line under it are the only two strings in the PDF that come from
+         * a person rather than from the application: a report's title can be one the reader
+         * typed for an ad-hoc view, and the companies line is built from display names an
+         * administrator sets. Both were being interpolated into the HTML raw while the notes
+         * beside them, the column headers and every cell went through `e()`. Chromium then
+         * parsed whatever was in those fields as part of the document — and it is started
+         * with --no-sandbox, so a field in a settings form was reaching a rendering engine's
+         * parser with nothing between the two.
+         */
+        $heading = e($title);
+
+        $subtitle = e(collect([
             $meta['period'] ?? null,
             $meta['companies'] ?? null,
             $meta['currency'] ?? null,
             $meta['synced'] ?? null,
-        ])->filter()->implode(' · ');
+        ])->filter()->implode(' · '));
 
         // Method and availability go under the title rather than in a footnote: a reader who
         // only looks at page one is exactly the reader who needs them.
@@ -370,7 +459,7 @@ final class ReportWriter
         <html lang="{$dir}" dir="{$dir}">
         <head>
         <meta charset="utf-8">
-        <title>{$title}</title>
+        <title>{$heading}</title>
         <style>
           @page {
             size: A4 landscape; margin: 14mm 10mm 16mm;
@@ -416,7 +505,7 @@ final class ReportWriter
         </head>
         <body>
         <header>
-          <h1>{$title}</h1>
+          <h1>{$heading}</h1>
           <div class="subtitle">{$subtitle}</div>
           {$notes}
         </header>

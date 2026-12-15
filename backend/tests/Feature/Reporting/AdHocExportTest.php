@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tests\Feature\Reporting;
 
 use App\Domain\Access\Permissions;
-use App\Domain\Reporting\ReportWriter;
 use App\Models\Product;
 use App\Models\ProductBrand;
 use App\Models\ReportExport;
@@ -39,6 +38,7 @@ use Tests\TestCase;
 final class AdHocExportTest extends TestCase
 {
     use RefreshDatabase;
+    use RequiresPdfToolchain;
 
     private int $companyId;
 
@@ -258,9 +258,7 @@ final class AdHocExportTest extends TestCase
     #[Test]
     public function an_arabic_pdf_keeps_a_minus_sign_and_a_latin_name_the_right_way_round(): void
     {
-        if (ReportWriter::browser() === null) {
-            self::markTestSkipped('No headless browser on this machine to render a PDF.');
-        }
+        $this->requireHeadlessBrowser();
 
         $response = $this->ask(
             ['format' => 'pdf', 'limit' => 4, 'scope' => 'all', 'compare' => 'previous_period'],
@@ -480,11 +478,7 @@ final class AdHocExportTest extends TestCase
      */
     private function textOf(string $path): string
     {
-        exec('command -v pdftotext', $found, $status);
-
-        if ($status !== 0) {
-            self::markTestSkipped('pdftotext is not installed on this machine.');
-        }
+        $this->requirePdfText();
 
         exec('pdftotext '.escapeshellarg($path).' - 2>/dev/null', $lines);
 

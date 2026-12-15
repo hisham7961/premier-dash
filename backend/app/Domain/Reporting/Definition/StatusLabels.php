@@ -44,6 +44,12 @@ final class StatusLabels
 
     public const TAX_CLASSIFICATION = 'tax_classification';
 
+    /**
+     * Why a tax line shows no rate. A rate it does have is the number itself, which passes
+     * through this vocabulary untranslated because a percentage is already in both languages.
+     */
+    public const TAX_RATE = 'tax_rate';
+
     public const LINE_TAX_STATE = 'line_tax_state';
 
     public const REVIEW_SEVERITY = 'review_severity';
@@ -129,6 +135,11 @@ final class StatusLabels
                 'fixed' => ['en' => 'Fixed amount', 'ar' => 'مبلغ ثابت'],
                 'group' => ['en' => 'Group of taxes', 'ar' => 'مجموعة ضرائب'],
                 'unknown' => ['en' => 'Not described to this mirror', 'ar' => 'غير موصوفة لهذه النسخة'],
+            ],
+            self::TAX_RATE => [
+                'fixed' => ['en' => 'A fixed amount, not a rate', 'ar' => 'مبلغ ثابت لا نسبة'],
+                'group' => ['en' => 'A group of other taxes', 'ar' => 'مجموعة ضرائب أخرى'],
+                'not_recorded' => ['en' => 'No rate recorded', 'ar' => 'لا نسبة مسجَّلة'],
             ],
             self::LINE_TAX_STATE => [
                 'none' => ['en' => 'None recorded', 'ar' => 'لا ضريبة مسجَّلة'],

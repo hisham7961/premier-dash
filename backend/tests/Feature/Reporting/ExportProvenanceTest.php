@@ -8,6 +8,7 @@ use App\Domain\Access\Permissions;
 use App\Domain\Reporting\Definition\ReportCatalogue;
 use App\Domain\Reporting\ReportFile;
 use App\Domain\Reporting\ReportWriter;
+use App\Models\Company;
 use App\Models\Invoice;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -24,6 +25,7 @@ use Tests\TestCase;
 final class ExportProvenanceTest extends TestCase
 {
     use RefreshDatabase;
+    use RequiresPdfToolchain;
 
     private User $user;
 
@@ -141,9 +143,7 @@ final class ExportProvenanceTest extends TestCase
     #[Test]
     public function a_pdf_numbers_its_pages_in_the_readers_language(): void
     {
-        if (ReportWriter::browser() === null) {
-            self::markTestSkipped('No headless browser on this machine to render a PDF.');
-        }
+        $this->requireHeadlessBrowser();
 
         // A pattern rather than a literal: poppler drops and inserts spaces around a
         // right-to-left run, so the extracted text of a perfectly correct Arabic footer is
@@ -161,7 +161,62 @@ final class ExportProvenanceTest extends TestCase
     }
 
     /**
-     * The PDF's text, by way of poppler where it is installed.
+     * A company name is written by an administrator, and it ends up in the PDF's heading.
+     *
+     * The heading and the line beneath it are the only two places in this writer where the
+     * text came from a person rather than from the application, and both were being pasted
+     * into the HTML document raw while every sibling — the notes, the column headers, every
+     * cell — went through `e()`. Chromium then read whatever was in the name as part of the
+     * document, which is a rendering engine running input from a settings field.
+     *
+     * The assertion is the plain one: a name containing a tag comes out as the characters
+     * of that tag. The element here hides its own content, so a failure is unambiguous —
+     * if the tag was interpreted, the words inside it are simply not on the page.
+     */
+    #[Test]
+    public function a_company_name_containing_markup_is_printed_as_text(): void
+    {
+        $this->requireHeadlessBrowser();
+
+        // The display name an administrator sets under Companies, carried into the file by
+        // the same expression the export controller uses to build its provenance.
+        Company::query()->where('name', 'First Company')
+            ->update(['display_name_override' => 'Acme <span hidden>NAMEMARKUP</span> Trading']);
+
+        [$built, $meta] = $this->invoiceRegister('en');
+
+        $meta['companies'] = Company::query()
+            ->get()
+            ->map(static fn (Company $c): string => $c->displayName())
+            ->implode(', ');
+
+        $path = $this->dir.'/injected.pdf';
+
+        app(ReportWriter::class)->write(
+            'pdf',
+            $path,
+            '<span hidden>TITLEMARKUP</span> Invoice register',
+            $built['headers'],
+            $built['rows'],
+            $meta,
+        );
+
+        $text = $this->textOf($path);
+
+        self::assertStringContainsString(
+            'NAMEMARKUP',
+            $text,
+            'the company name was interpreted as markup instead of printed',
+        );
+        self::assertStringContainsString(
+            'TITLEMARKUP',
+            $text,
+            'the title was interpreted as markup instead of printed',
+        );
+    }
+
+    /**
+     * The PDF's text, by way of poppler.
      *
      * The bidi control characters are stripped first. Poppler wraps every Arabic run in
      * embedding marks, so "صفحة 1 من 7" comes out with invisible characters between the word
@@ -169,11 +224,7 @@ final class ExportProvenanceTest extends TestCase
      */
     private function textOf(string $path): string
     {
-        exec('command -v pdftotext', $found, $status);
-
-        if ($status !== 0) {
-            self::markTestSkipped('pdftotext is not installed on this machine.');
-        }
+        $this->requirePdfText();
 
         exec('pdftotext '.escapeshellarg($path).' - 2>/dev/null', $lines);
 

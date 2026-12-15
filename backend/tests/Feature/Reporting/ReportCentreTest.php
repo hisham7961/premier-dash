@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Reporting;
 
+use App\Domain\Intelligence\Aggregation;
+use App\Domain\Intelligence\MetricRegistry;
 use App\Domain\Reporting\Definition\ReportCatalogue;
+use App\Models\Invoice;
 use App\Models\Product;
 use App\Models\ProductBrand;
 use App\Models\SalesOrder;
@@ -78,6 +81,29 @@ final class ReportCentreTest extends TestCase
                 'currency_code' => 'KWD', 'sequence' => 10, 'order_date' => $order->date_order, 'synced_at' => now(),
             ]);
         }
+
+        /*
+         * One posted invoice, so the finance reports have source data.
+         *
+         * Without it `ReportAvailability` calls every invoice report unanswerable and
+         * `every_declared_report_can_be_run_without_error` never gets past the availability
+         * branch into the engine — which is how a finance report that refuses the owner's own
+         * question reached a release under a green suite. 400.000 invoiced with 150.000 still
+         * outstanding, inside the window these tests ask for.
+         */
+        Invoice::query()->create([
+            'odoo_connection_id' => $connection->id, 'odoo_id' => 8101, 'company_id' => $this->companyId,
+            'name' => 'INV/2026/0001', 'move_type' => 'out_invoice', 'state' => 'posted',
+            'partner_odoo_id' => 900 + $this->companyId,
+            'commercial_partner_odoo_id' => 900 + $this->companyId,
+            'partner_name' => 'Customer '.$this->companyId,
+            'date' => '2026-06-07', 'invoice_date' => '2026-06-07', 'invoice_date_due' => '2026-07-07',
+            'currency_code' => 'KWD', 'company_currency_code' => 'KWD',
+            'amount_untaxed' => '400.000000', 'amount_tax' => '0', 'amount_total' => '400.000000',
+            'amount_residual' => '150.000000', 'amount_total_signed' => '400.000000',
+            'amount_untaxed_signed' => '400.000000', 'amount_residual_signed' => '150.000000',
+            'payment_state' => 'partial', 'synced_at' => now(),
+        ]);
 
         $this->owner = $this->userWithEverything([$this->companyId, $this->otherCompanyId]);
     }
@@ -320,6 +346,76 @@ final class ReportCentreTest extends TestCase
         $this->assertStringContainsString('unit of measure', $meta['methodology']);
         $this->assertNotSame('', $meta['methodology_ar']);
         $this->assertNotEmpty($meta['generated_at']);
+    }
+
+    /**
+     * A time series cannot carry a balance, and the reader who may see balances is the owner.
+     *
+     * "Invoicing over time" declared a semi-additive balance among its figures and bucketed
+     * its rows by a time grain it chooses itself. The engine refuses that combination — and
+     * it is right to: the same unpaid 150.000 would be counted again in every bucket it
+     * survived into. But the refusal was a 422 for the whole report, and only for a reader
+     * who may see receivables. A reader without that permission lost the figure from the
+     * catalogue before the question was built and got their report. So the report answered
+     * everybody except the one person it was written for.
+     */
+    #[Test]
+    public function the_invoicing_time_series_answers_the_reader_who_may_see_balances(): void
+    {
+        $withBalances = $this->owner;
+        $withoutBalances = $this->userWith(
+            ['reports.view', 'dashboard.view', 'finance.view'],
+            [$this->companyId],
+        );
+
+        $answers = [];
+
+        foreach (['owner' => $withBalances, 'finance only' => $withoutBalances] as $who => $reader) {
+            Sanctum::actingAs($reader);
+
+            $answers[$who] = $this->getJson(
+                '/api/v1/reports/invoiced_over_time?'.http_build_query($this->window())
+            )->assertOk()->json('data.metrics');
+        }
+
+        // A balance is not plottable over time for anybody, so the report no longer promises
+        // one to either reader — rather than promising it and then refusing the owner.
+        self::assertNotContains('outstanding_balance', $answers['owner']);
+        self::assertNotContains('outstanding_balance', $answers['finance only']);
+
+        // What the report is actually for is still there for both.
+        foreach ($answers as $who => $metrics) {
+            self::assertContains('invoiced_total', $metrics, $who);
+            self::assertContains('invoice_count', $metrics, $who);
+        }
+
+        // The one difference between them is the permission difference it should be: the
+        // collected share is computed from receivables figures, so it opens with them.
+        self::assertContains('collection_rate', $answers['owner']);
+        self::assertNotContains('collection_rate', $answers['finance only']);
+    }
+
+    /**
+     * The declaration itself, so the next report to combine the two is caught at the source.
+     *
+     * A report that fixes its own time grain asks the engine a question the engine refuses,
+     * and the refusal arrives as a 422 at the reader rather than as a failure here.
+     */
+    #[Test]
+    public function no_report_declares_a_balance_among_figures_it_buckets_over_time(): void
+    {
+        foreach (ReportCatalogue::all() as $report) {
+            if (! $report->isAnalysis() || $report->grain === null) {
+                continue;
+            }
+
+            foreach ($report->metrics as $metric) {
+                self::assertTrue(
+                    Aggregation::allowsTimeGrain(MetricRegistry::get($metric)->aggregation),
+                    "'{$report->id}' buckets by time and declares '{$metric}', which is a balance."
+                );
+            }
+        }
     }
 
     #[Test]

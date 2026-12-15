@@ -10,6 +10,7 @@ use App\Domain\Analytics\KpiService;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Tax\TaxConsistency;
+use App\Domain\Tax\TaxRate;
 use App\Models\AccountingEntryLine;
 use App\Models\InventoryBalance;
 use App\Models\InventoryLot;
@@ -238,6 +239,12 @@ final class RecordSource
      * up to the period's tax rather than to the gross of charges and reversals. They are in
      * the company's own currency because that is the only currency Odoo records a taxable
      * base in.
+     *
+     * The rate comes from the joined `account.tax` record and from nowhere else. Dividing the
+     * posted tax by the posted base would look like a rate and would not be one — Odoo rounds
+     * per line, one base can carry several taxes, and a tax can be computed on a base that
+     * already includes another — so a line whose tax record carries no percentage reports
+     * which kind of absence it is rather than a figure. See `TaxRate`.
      */
     private function taxDocuments(array $filters): array
     {
@@ -254,6 +261,8 @@ final class RecordSource
                 'invoices.partner_name as counterparty_name',
                 'taxes.name as tax_name',
                 'taxes.classification as tax_classification',
+                'taxes.amount_type as tax_amount_type',
+                'taxes.amount as tax_rate_amount',
                 'tax_groups.name as tax_group_name',
             ]);
 
@@ -265,6 +274,7 @@ final class RecordSource
                 'counterparty' => $line->counterparty_name,
                 'direction' => in_array($line->move_type, ['out_invoice', 'out_refund', 'out_receipt'], true) ? 'collected' : 'paid',
                 'tax' => $line->tax_name ?? $line->name,
+                'rate' => TaxRate::label($line->tax_amount_type, $line->tax_rate_amount),
                 'tax_group' => $line->tax_group_name,
                 'classification' => $line->tax_classification ?? 'unknown',
                 'company_currency' => $line->company_currency_code,
@@ -276,6 +286,9 @@ final class RecordSource
                 'document' => 'invoices.name',
                 'counterparty' => 'invoices.partner_name',
                 'tax' => 'taxes.name',
+                // By the recorded percentage, so the zero-rated lines group together at one
+                // end. A tax with no percentage sorts with the nulls rather than as a zero.
+                'rate' => 'taxes.amount',
                 'base' => 'invoice_taxes.base_amount_company',
                 'tax_amount' => 'invoice_taxes.tax_amount_company',
             ],
