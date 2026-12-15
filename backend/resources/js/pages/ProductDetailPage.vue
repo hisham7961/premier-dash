@@ -35,7 +35,7 @@ import { useFilterStore } from '../stores/filters.js';
 import { useI18n } from '../i18n/index.js';
 import { formatBucket, formatList, formatNumber, formatDate } from '../lib/format.js';
 import { formatPercent } from '../lib/money.js';
-import { isAvailable } from '../lib/metric.js';
+import { changeChannel, isAvailable } from '../lib/metric.js';
 
 const route = useRoute();
 const filters = useFilterStore();
@@ -77,11 +77,24 @@ function label(id) {
  */
 const comparable = computed(() => performance.value?.comparison?.comparable_length === true);
 
+/*
+ * A metric's movement, or nothing where there is none to state.
+ *
+ * Gated on the change channel, not on `percent`: the movement of a figure that is itself a
+ * percentage — this page shows margin and return rate among them — arrives as points, and asking
+ * only about `percent` would have hidden those badges outright. `favourable` comes off the row,
+ * which is the registry's own verdict; the page no longer re-derives it from the definition.
+ */
 function change(id) {
     if (!comparable.value) return null;
     const row = performance.value?.change?.[id];
-    if (!row || !isAvailable(row.percent)) return null;
-    return { percent: row.percent, direction: row.direction ?? null, inverted: defs.value[id]?.higher_is_better === false };
+    if (!row || changeChannel(row) === null) return null;
+    return {
+        percent: row.percent,
+        points: row.points,
+        direction: row.direction ?? null,
+        favourable: row.favourable ?? null,
+    };
 }
 
 /** The reading of a metric as a line of text, with its unit where it has one. */
@@ -249,8 +262,9 @@ watch(() => route.params.id, () => load());
                         <p v-if="change('revenue')" class="lede__change">
                             <ChangeBadge
                                 :percent="change('revenue').percent"
+                                :points="change('revenue').points"
                                 :direction="change('revenue').direction"
-                                :inverted="change('revenue').inverted"
+                                :favourable="change('revenue').favourable"
                             />
                             <span class="lede__against">
                                 {{ t('products.against', { period: modeLabel }) }}
@@ -271,8 +285,9 @@ watch(() => route.params.id, () => load());
                                 <ChangeBadge
                                     v-if="fact.change"
                                     :percent="fact.change.percent"
+                                    :points="fact.change.points"
                                     :direction="fact.change.direction"
-                                    :inverted="fact.change.inverted"
+                                    :favourable="fact.change.favourable"
                                 />
                             </dd>
                             <dd v-if="fact.reading?.mixedUnits" class="fact__note">
@@ -296,8 +311,9 @@ watch(() => route.params.id, () => load());
                             <ChangeBadge
                                 v-if="item.change"
                                 :percent="item.change.percent"
+                                :points="item.change.points"
                                 :direction="item.change.direction"
-                                :inverted="item.change.inverted"
+                                :favourable="item.change.favourable"
                             />
                         </div>
                     </div>

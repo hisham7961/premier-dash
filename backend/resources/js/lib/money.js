@@ -147,6 +147,24 @@ export function formatPercent(decimal, { locale = 'en', signed = false, decimals
     return formatDecimal(decimal, { decimals, locale, signed }) + '%';
 }
 
+/**
+ * A movement in percentage points, which is how a percentage metric's change is stated.
+ *
+ * Two decimals, the same as the percentage it sits beside and the same as the figures it is the
+ * difference of. Rendered, a margin of 36.23% against 37.30% showed "−1.1 pts" at one decimal —
+ * a reader who subtracts the two numbers on their own screen gets 1.07 and sees 1.1, which is
+ * the sort of small disagreement this whole change is about. The insight engine rounds to a
+ * tenth in prose, where a sentence is not arithmetic a reader checks.
+ *
+ * The unit word is passed in rather than appended here, because it is translated and this file
+ * holds no dictionary.
+ */
+export function formatPoints(decimal, { locale = 'en', signed = true, unit = '' } = {}) {
+    if (decimal === null || decimal === undefined || decimal === '') return '—';
+    const figure = formatDecimal(decimal, { decimals: 2, locale, signed });
+    return unit === '' ? figure : `${figure} ${unit}`;
+}
+
 /** ▲ / ▼ / — for a direction, so a gain reads as a gain in monochrome. */
 export function directionGlyph(direction) {
     if (direction === 'up') return '▲';

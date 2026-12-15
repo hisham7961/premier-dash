@@ -51,8 +51,40 @@ export function unavailableText(metric, t, locale) {
     return t(`metric.reason.${metric.reason}`, {}, t('metric.unavailable'));
 }
 
+/**
+ * Which of a delta's two change channels to render, and in what unit.
+ *
+ * The server fills exactly one of `percent` and `points`, decided from the metric registry: a
+ * figure that is itself a percentage moves in percentage points, and everything else moves by a
+ * percentage of itself. A margin going from 40% to 50% has risen ten points; calling that "+25%"
+ * is arithmetically true of the figure and false of the business, and it was on the dashboard.
+ *
+ * The choice is not re-derived here. A client-side list of which metrics are percentages is
+ * exactly what had already drifted out of step with the registry, so this reads which channel
+ * arrived rather than deciding which should have.
+ */
+export function changeChannel(delta) {
+    if (isAvailable(delta?.percent)) return { metric: delta.percent, unit: 'percent' };
+    if (isAvailable(delta?.points)) return { metric: delta.points, unit: 'points' };
+    return null;
+}
+
 /** Tone for a change: positive/negative/neutral, independent of which colour that is. */
-export function changeTone(percentMetric, { inverted = false, direction = null } = {}) {
+export function changeTone(percentMetric, { inverted = false, direction = null, favourable = null } = {}) {
+    /*
+     * Where the server says whether the movement is welcome, that settles it. The registry
+     * declares `higher_is_better` per metric and the comparison payload now carries the verdict,
+     * so the question is answered once, server-side, from the definition. `inverted` is the older
+     * channel — a caller's own assertion — and it still works for the screens that have no
+     * definition to hand, such as a target against its achievement.
+     */
+    if (typeof favourable === 'boolean') {
+        const stated = direction ?? percentMetric?.meta?.direction ?? null;
+        if (stated === 'flat') return 'neutral';
+        if (stated === null && decimalSign(percentMetric?.value) === 0) return 'neutral';
+        return favourable ? 'positive' : 'danger';
+    }
+
     /*
      * Two payload shapes reach this. The KPI calculator records the direction inside the
      * metric's own meta; the comparison engine returns it beside the percentage. Where

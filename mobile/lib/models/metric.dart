@@ -201,13 +201,30 @@ class MetricSeries {
     required this.previous,
     required this.change,
     required this.percent,
+    Metric? points,
     this.direction,
-  });
+    this.favourable,
+  }) : points = points ?? Metric.missing;
 
   final Metric current;
   final Metric previous;
   final Metric change;
   final Metric percent;
+
+  /// The same movement in percentage points, for a figure that is itself a percentage.
+  ///
+  /// The comparison engine fills exactly one of [percent] and [points], decided from the metric
+  /// registry: a margin going from 40% to 50% has risen ten points, and publishing that as
+  /// "+25%" — a percentage of a percentage — is what this pair replaced. The headline blocks
+  /// send no `points` key at all, and for them this stays unavailable.
+  final Metric points;
+
+  /// Whether the movement is good news, as the server read it off the metric registry.
+  ///
+  /// Null where the producer does not say. The handset used to answer this itself from a list of
+  /// two metric ids while the registry declared seven, so a rise in discounts was coloured as a
+  /// gain on a phone and as a loss on the same screen in a browser.
+  final bool? favourable;
 
   /// 'up' | 'down' | 'flat', where the producer states it beside the percentage rather than
   /// inside the percentage's own meta. The comparison engine does; the headline blocks do
@@ -216,6 +233,20 @@ class MetricSeries {
 
   /// True where a figure was worked out for both periods.
   bool get isPaired => current.isAvailable || previous.isAvailable;
+
+  /// Whichever change channel the server filled, or null where it filled neither.
+  ///
+  /// Asked instead of `percent.isAvailable`: a ranking by margin or return rate has no
+  /// percentage, and gating a badge on `percent` leaves the column blank for exactly the metrics
+  /// whose movement is asked about most.
+  Metric? get movement => percent.isAvailable
+      ? percent
+      : points.isAvailable
+      ? points
+      : null;
+
+  /// True where the movement is stated in percentage points rather than as a percentage.
+  bool get movedInPoints => !percent.isAvailable && points.isAvailable;
 
   /// Two producers, one shape. The headline blocks send `previous` and `change`; the
   /// comparison engine — which is what a ranked question is answered by — sends the same two
@@ -228,7 +259,9 @@ class MetricSeries {
       previous: Metric.from(map['previous'] ?? map['comparison']),
       change: Metric.from(map['change'] ?? map['absolute']),
       percent: Metric.from(map['percent']),
+      points: Metric.from(map['points']),
       direction: map['direction'] as String?,
+      favourable: map['favourable'] as bool?,
     );
   }
 }

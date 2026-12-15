@@ -69,6 +69,16 @@ final class Unavailable
     public const DIMENSION_NOT_AVAILABLE = 'dimension_not_available';
 
     /**
+     * The figure is itself a percentage, so its movement is published as points, not as a
+     * percentage of a percentage.
+     *
+     * Not a gap in the data: the change is there, in `points`, and exactly one of the two change
+     * channels is ever filled. This reason is what stands in the one that is not, so that a client
+     * rendering `percent` without looking at `points` shows a sentence rather than a blank.
+     */
+    public const MEASURED_IN_POINTS = 'measured_in_points';
+
+    /**
      * Wording shown to the owner. Deliberately plain: it says what is missing and, where
      * there is one, what would fix it.
      *
@@ -140,6 +150,10 @@ final class Unavailable
             self::NO_TARGET_SET => [
                 'en' => 'No target has been set for this period.',
                 'ar' => 'لم يتم تحديد هدف لهذه الفترة.',
+            ],
+            self::MEASURED_IN_POINTS => [
+                'en' => 'This figure is a percentage, so its change is shown in percentage points.',
+                'ar' => 'هذا الرقم نسبة مئوية، لذلك يُعرض تغيّره بنقاط مئوية.',
             ],
             default => [
                 'en' => 'This figure is not available.',

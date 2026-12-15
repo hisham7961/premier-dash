@@ -756,12 +756,18 @@ class _RankedRow extends StatelessWidget {
                   // A figure that moved says how far; one that had nothing to move from
                   // says "New". Leaving the space blank made the column read as an
                   // oversight rather than as the answer it is.
-                  if (series != null && series.percent.isAvailable)
+                  if (series?.movement != null)
+                    // `favourable` comes off the row, which is the registry's own verdict. This
+                    // read `info?.id == 'return_rate' || info?.id == 'returned_value'` while the
+                    // registry declares seven metrics lower-is-better, so a ranking by discounts
+                    // given, cost of sales, discount rate, returned quantity or outstanding
+                    // balance coloured a rise as a gain — on the phone only.
                     ChangeBadge(
-                      series.percent,
+                      series!.percent,
+                      points: series.points,
                       direction: series.direction,
+                      favourable: series.favourable,
                       compact: true,
-                      inverted: info?.id == 'return_rate' || info?.id == 'returned_value',
                     )
                   else if (series?.percent.reason == 'new_activity')
                     Text(

@@ -486,6 +486,8 @@ const Map<String, String> _en = {
   'metric.reason.result_too_large': 'Too many groups to fold at once',
   'metric.reason.insufficient_history': 'Not enough history behind this figure',
   'metric.reason.dimension_not_available': 'This grouping is not imported from Odoo',
+  'metric.reason.measured_in_points': 'Change shown in percentage points',
+  'metric.pointsUnit': 'pts',
   'metric.basis.current_standard_cost':
       "Valued at each product's cost as it stands today, not the cost it was bought at.",
   'metric.partial': 'Partial',
@@ -1729,6 +1731,8 @@ const Map<String, String> _ar = {
   'metric.reason.result_too_large': 'عدد المجموعات أكبر من أن يُحسب دفعة واحدة',
   'metric.reason.insufficient_history': 'لا يوجد تاريخ كافٍ خلف هذا الرقم',
   'metric.reason.dimension_not_available': 'هذا التجميع غير مستورد من أودو',
+  'metric.reason.measured_in_points': 'التغيّر معروض بنقاط مئوية',
+  'metric.pointsUnit': 'نقطة',
   'metric.basis.current_standard_cost':
       'يُقيَّم بتكلفة المنتج كما هي اليوم، لا بالتكلفة التي اشتُري بها.',
   'metric.partial': 'جزئي',

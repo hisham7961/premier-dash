@@ -145,6 +145,8 @@ class ChangeBadge extends StatelessWidget {
     this.compact = false,
     this.direction,
     this.inverted = false,
+    this.points,
+    this.favourable,
   });
 
   final Metric percent;
@@ -154,24 +156,44 @@ class ChangeBadge extends StatelessWidget {
   /// than inside the metric's own meta — the comparison engine's shape.
   final String? direction;
 
-  /// For a figure where a rise is bad news: discounts given, overdue receivables.
+  /// For a figure where a rise is bad news, where no definition is to hand to say so.
   final bool inverted;
+
+  /// The same movement in percentage points, for a figure that is itself a percentage.
+  ///
+  /// The server fills exactly one of [percent] and [points] and this badge prints whichever
+  /// arrived. Callers that pass no [points] behave exactly as they did.
+  final Metric? points;
+
+  /// Whether the movement is good news, as the server read it off the metric registry.
+  ///
+  /// Preferred over [inverted] wherever the payload carries it. This badge used to be told by
+  /// each caller, and `ranking.dart` named two metric ids where the registry declares seven.
+  final bool? favourable;
 
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     final colors = PremierColors.of(context);
 
-    if (!percent.isAvailable) {
+    // Whichever channel the server filled. A percentage metric's movement is in points, and
+    // reading `percent` alone would print "not available" over a real ten-point rise.
+    final inPoints = !percent.isAvailable && (points?.isAvailable ?? false);
+    final figure = inPoints ? points! : percent;
+
+    if (!figure.isAvailable) {
       return Text(
         strings('metric.unavailable'),
         style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.subtle),
       );
     }
 
-    final decimal = percent.decimal!;
-    final moved = direction ?? percent.direction ?? (decimal.negative ? 'down' : 'up');
+    final decimal = figure.decimal!;
+    final moved = direction ?? figure.direction ?? (decimal.negative ? 'down' : 'up');
     final good = switch (moved) {
+      // The server's verdict where there is one: it was read off the metric registry, which is
+      // the only register that knows, and it ends the drift between the two clients' own lists.
+      _ when favourable != null && moved != 'flat' => favourable,
       'up' => !inverted,
       'down' => inverted,
       _ => null,
@@ -198,7 +220,16 @@ class ChangeBadge extends StatelessWidget {
             text: '$glyph ',
             style: TextStyle(color: tone, fontSize: compact ? 9 : 10),
           ),
-          TextSpan(text: '${const MoneyFormat().format(decimal, decimals: 2, signed: true)}%'),
+          // The unit rides inside the same left-to-right run as the digits, for the reason above:
+          // split into neighbours, the bidirectional algorithm reorders them in Arabic and the
+          // figure reads as a different number. Points take the same two decimals as the
+          // percentage beside them and as the figures they are the difference of, so a reader who
+          // subtracts the two margins on screen gets the number on the badge.
+          TextSpan(
+            text: inPoints
+                ? '${const MoneyFormat().format(decimal, decimals: 2, signed: true)} ${strings('metric.pointsUnit')}'
+                : '${const MoneyFormat().format(decimal, decimals: 2, signed: true)}%',
+          ),
         ],
       ),
       style: Theme.of(context).textTheme.bodySmall?.copyWith(

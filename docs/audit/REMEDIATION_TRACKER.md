@@ -3096,15 +3096,20 @@ So anyone verifying a cluster from this document alone got the wrong answer, and
 ### Finding-id cross-reference
 
 Cycle-2 id → where its remediation is recorded. A blank means it is still open and listed under
-"Still open after the tenth pass".
+"Still open after the eleventh pass".
+
+Kept in id order and extended by each pass, so that `grep 'AUD-10'` on this file reaches the work
+rather than nothing. That it did not is the reason four findings were re-filed across three cycles:
+the tracker renumbered them on the way in.
 
 | Cycle-2 id | Recorded as | Commit |
 |---|---|---|
-| AUD-01 | `### FIN-06` (partially) and this pass | `8e17151` |
-| AUD-03 | refuted, this pass | — |
+| AUD-01 | `### FIN-06` (partially) and the tenth pass | `8e17151` |
+| AUD-03 | refuted, tenth pass | — |
 | AUD-05 | `### AUD-05`, eighth pass | `35c916b` |
-| AUD-06 | `### AUD-06`, this pass | this pass |
+| AUD-06 | `### AUD-06`, tenth pass | `c08c788` |
 | AUD-09 | `### MET-03` | — |
+| AUD-10 | `### AUD-10`, eleventh pass | this pass |
 | AUD-11 | `### MET-02` | `909ea79` |
 | ANA-02 | `### FOR-05`-adjacent; behaviour fixed, sentence fixed | — |
 | ANA-04 | `### ANA-04`, eighth pass | `35c916b` |
@@ -3112,24 +3117,27 @@ Cycle-2 id → where its remediation is recorded. A blank means it is still open
 | ANA-06 | `### FOR-05`, ninth pass | `844411d` |
 | ANA-07 | `### ANA-07`, eighth pass | `35c916b` |
 | ANA-09 | re-verified not a defect, eighth pass | — |
+| ANA-10 | `### ANA-10`, eleventh pass | this pass |
 | ANA-11 | re-verified closed, eighth pass | `e099a38` |
+| ANA-13 | `### ANA-13`, eleventh pass | this pass |
 | CFO-01, CFO-02, INV-02 | re-verified closed, ninth pass | `ff3d575` |
 | CFO-06 | `### CFO-06`, ninth pass | `844411d` |
-| CRM-01 | closed before this pass | `e1e5acf`-era sync work |
-| CRM-02, CRM-05 | `### CRM-02`, this pass | this pass |
-| CRM-09, CRM-12 | not a defect / refuted, this pass | — |
-| DB-01, DB-02, DB-04 | closed before this pass | `e5f5aad`, `2130628`, `fb8aec5` |
-| FLU-03, FLU-04 | closed before this pass, recorded here for the first time | `e1e5acf` |
+| CRM-01 | closed before the tenth pass | `e1e5acf`-era sync work |
+| CRM-02, CRM-05 | `### CRM-02`, tenth pass | `c08c788` |
+| CRM-09, CRM-12 | not a defect / refuted, tenth pass | — |
+| DB-01, DB-02, DB-04 | closed before the tenth pass | `e5f5aad`, `2130628`, `fb8aec5` |
+| FLU-03, FLU-04 | closed before the tenth pass, recorded there for the first time | `e1e5acf` |
 | FOR-02 | re-verified closed, eighth pass | `e099a38` |
-| FOR-03 | closed before this pass | `ForecastEngine` rework |
+| FOR-03 | closed before the tenth pass | `ForecastEngine` rework |
 | FOR-05 | `### FOR-05`, ninth pass | `844411d` |
-| INV-03 | `### INV-03`, this pass | this pass |
-| MCC-01 | this pass | `8e17151`, `5353871` |
-| MCC-11 | not a defect, this pass | — |
+| INV-03 | `### INV-03`, tenth pass | `c08c788` |
+| MCC-01 | tenth pass | `8e17151`, `5353871` |
+| MCC-11 | not a defect, tenth pass | — |
+| MCC-13 | `### MCC-13`, eleventh pass | this pass |
 | MOB-05 | `### MOB-05`, ninth pass | `844411d` |
 | OPS-02 | `### DEP-01` | `019fe00` |
 | OPS-08 | `### OPS-08`, ninth pass | `844411d` |
-| QA-02, QA-10 | closed before this pass | `fd9ad43`, `e099a38` + `9dc59cd` |
+| QA-02, QA-10 | closed before the tenth pass | `fd9ad43`, `e099a38` + `9dc59cd` |
 | TAX-13 | re-verified closed, eighth pass | `e099a38` |
 
 ### AUD-06 · Four of the five conditions that make a collection
@@ -3303,6 +3311,238 @@ read occupies every worker), LAR-01 (the voice capability has no write path in t
 | GW-03 is worse than filed: `www.conf` sets no `request_terminate_timeout`, and PHP's `max_execution_time` does not count time blocked in socket I/O, so neither the 120-second ceiling nor nginx closing the client actually interrupts a hung gateway read. | `infrastructure/php/www.conf` |
 | The pending wording question about `unusually_high observed=1000.000 expected=0.0000` should not be closed as phrasing: the same signature is produced by a genuine false positive, an ordinary 3,465 KWD Thursday scored at 16.94 against a zero baseline. | `AnomalousPeriod.php` |
 | DB-02's fix measured 737 ms → 52 ms for one year but 9,460 ms → 1,047 ms for all history in two currencies, still above the §50 500 ms line. The bench figures appear in a commit message and in no document. | `docs/audit/DATABASE_PERFORMANCE_AUDIT.md:43` |
+
+---
+
+## Second cycle, eleventh pass — 2026-12-15
+
+### One change primitive, three reviewers, three different things wrong with it
+
+`Delta` is the single primitive every comparison in the product goes through: the dashboard's
+change badges, the ranking panels, the product and customer detail pages, the Statistics Centre's
+period-over-period columns, the Reports Centre and the AI's comparison answers. Three verifiers who
+never spoke to each other each found something different in it, and only one of the three had
+reached a reader.
+
+Each was reproduced before anything was changed, each fix is held by a test, and each test was
+counterfactualled with a patch that **asserts its own edit applied** — the discipline the tenth pass
+adopted after a `python3 -c` quoting bug made a counterfactual run against unmodified code and
+report a load-bearing guard as dead.
+
+| Counterfactual | Tests that fail | Out of |
+|---|---|---|
+| The points split removed (`$inPoints = false`) | 3 | 16, `ChangeSemanticsTest` |
+| The currency guard removed | 1 | 16, `ChangeSemanticsTest` |
+| `Reading`'s negative-baseline refusal removed | 1 | 16, `ChangeSemanticsTest` |
+| The web channel rule reverted to `percent` only | 1 | 12, `change.test.mjs` |
+| The web tone ignoring the server's verdict | 3 | 12, `change.test.mjs` |
+| The handset's hard-coded pair restored | 1 | 26, `ranking_test.dart` |
+| The handset badge reading `percent` alone | 4 | 15, `change_semantics_test.dart` |
+
+Every one was re-run against the exact code in this commit, after the last two corrections to it,
+and all five patched files restored byte-identical by `md5sum -c` afterwards.
+
+### AUD-10 · A percentage of a percentage, printed behind a per-cent sign
+
+*(cycle-2 audit: AUD-10 P1; ANA-10 P2, MCC-13 P3 and ANA-13 P3 are the same two files)*
+
+| | |
+|---|---|
+| **Agent** | auditor, data-analyst, bi-director |
+| **Severity** | P1 |
+| **Status** | **Fixed** |
+
+A gross margin going from 40% to 50% has risen **ten points**. It has also, arithmetically, risen by
+twenty-five per cent — of itself. `Delta::between()` computed the second and published it in a field
+called `percent`, which both clients print behind a bare `%`.
+
+Reproduced: `Delta::between(Metric::ok('50'), Metric::ok('40'))` returned
+`{"absolute":{"value":"10"},"percent":{"value":"25.00"},"direction":"up"}`. On the same screen, over
+the same movement, `MarginCompression.php:104` wrote *"10.0 points"* in prose. One movement, two
+numbers, both labelled as though they were the same kind of thing.
+
+The arithmetic consulted nothing about the metric. `between()` took a `bool $higherIsBetter` it
+**never stored and never used**, so the one thing the registry could have told it was asked for and
+discarded; the method had no way to know the unit even in principle.
+
+Fixed by passing the `MetricDefinition` instead of a flag off it. A definition typed
+`ValueType::PERCENT` now gets `points` and no `percent`; everything else gets `percent` and no
+`points`. **Exactly one of the two is available on any delta.** A client renders whichever arrived
+and appends the matching unit, and cannot get the choice wrong because it is not making the choice —
+which matters, because a client-side list of which metrics are percentages is exactly what had
+already drifted.
+
+Both `ComparisonEngine` call sites were handed the definition. The totals row at line 60 passed
+nothing at all, so a margin's total movement was already being reported differently from the rows
+beneath it.
+
+Because subtraction needs no non-zero denominator, the points channel also survives the three cases
+that defeat a percentage. A margin that was 0% and is now 40% has risen forty points; the old code
+called that `new_activity` and withheld the figure, which withheld a real measurement.
+
+`ChangeBadge` on both clients gained the second channel, and two call-site gates had to move with
+it: `RankingPanel.moved()` and `ProductDetailPage.change()` on the web, and `Performance.movement()`
+on the handset, all asked `isAvailable(percent)`. Left alone they would have turned the fix into a
+new defect — a ranking by margin or return rate showing **no badge at all** where it had shown a
+wrong one.
+
+### MCC-13 · Two currencies subtracted, and the answer took the left-hand label
+
+| | |
+|---|---|
+| **Agent** | currency-specialist |
+| **Severity** | P3 |
+| **Status** | **Fixed** |
+
+`Delta::decimal()` stripped `Money` to its `BigDecimal`, so `$now->minus($before)` ran on bare
+decimals and never reached `Money::assertSameCurrency()`. `like()` then relabelled the result with
+whichever currency was on the *current* side.
+
+Reproduced: `Delta::between(Metric::ok(Money::of('100','SAR')), Metric::ok(Money::of('40','USD')))`
+returned `{"absolute":{"value":"60.00","currency":"SAR"},"percent":{"value":"150.00"}}`.
+`GrowthCalculator::compare()`, asked about the identical pair, throws
+`MixedCurrencyException: "Refusing to combine SAR with USD"`.
+
+Not reachable through either call site today — both resolve one reporting currency first — so this
+was latent rather than a wrong figure on a screen, and it is recorded as such rather than inflated.
+It is guarded because the next caller will not know that, and because a silent wrong answer is a
+worse failure mode than a stated refusal.
+
+### ANA-10 · Three primitives, two answers about a negative baseline
+
+| | |
+|---|---|
+| **Agent** | data-analyst, forecasting-expert |
+| **Severity** | P2 |
+| **Status** | **Fixed** |
+
+`Delta` withholds the percentage over a negative baseline and says why. `GrowthCalculator` does the
+same. `Reading::change()` divided by `$before->abs()` and returned a number.
+
+Reproduced: `change(50, -100)` returned **150** — a month that went from a loss of 100 to a profit of
+50, reported as 150% growth. From there it goes into an insight *sentence*, which is harder for a
+reader to catch than a wrong badge, because prose does not look like arithmetic.
+
+Two callers were affected, `Receivables` and `RevenueShift`. Both now get nothing where there is
+nothing honest to say, which is what the detectors above them already handle.
+
+`docs/KPI_DEFINITIONS.md` was worse than the code: it documented
+`growth = (current − previous) / |previous| × 100` and stated *"`|previous|` is used so that an
+improvement from a negative base reads as positive growth"* — a division no engine in the product
+performs, and a behaviour an owner reading a loss-making period might have relied on. Corrected,
+with the refusal table extended.
+
+### ANA-13 · A flag asked for twice and published nowhere, and a phone that guessed
+
+*(cycle-2 audit: ANA-13 P3, plus the `ranking.dart` defect filed in the tenth pass under "found while verifying")*
+
+| | |
+|---|---|
+| **Agent** | data-analyst, mobile-designer |
+| **Severity** | P3 filed, P2 as it reached a reader |
+| **Status** | **Fixed** |
+
+`mobile/lib/ui/widgets/ranking.dart:764` read
+`inverted: info?.id == 'return_rate' || info?.id == 'returned_value'`. The registry declares
+**seven** metrics `higherIsBetter: false`, and `discount_amount` is in the handset's own rankable
+list, so a ranking by discounts given, cost of sales, discount rate, returned quantity or
+outstanding balance coloured a rise as a gain — on the phone, while a browser showed the same
+movement in red. The web had read `higher_is_better` off the payload correctly since it was added.
+
+Neither client decides now. `MetricDefinition` already serialised `higher_is_better`, so the gap was
+only that nothing read it into the delta: `Delta::isFavourable()` took the flag as an argument and
+**had no callers at all**, while `between()` accepted it and dropped it. The verdict is now computed
+once, server-side, and published as `favourable`.
+
+`ranking_test.dart` gained a fixture override and a test that the panel passes the verdict on; what
+the badge does with it is `change_semantics_test.dart`'s business. The two responsibilities are
+tested separately because they failed separately.
+
+### Removed: a note nothing read, and a flag nothing used
+
+`Delta` carried `note: 'baseline_negative'` into the payload. The string occurs **nowhere else in
+the repository** — not in the clients, not in the tests, not in the documentation. Everything it
+conveyed is already in `percent.reason` plus `percent.detail`/`detail_ar`, which both clients have
+rendered since the ninth pass. One channel, not two.
+
+`isFavourable(bool $higherIsBetter)` had no callers; it now reads the definition captured at
+construction and has one.
+
+### A guard over the five copies of the refusal list
+
+Every figure the platform cannot produce names one of `Unavailable`'s reasons, and each client turns
+that code into a sentence from its own dictionary. There are five copies of the list: the constants,
+`en.js`, `ar.js`, and the handset's two tables. Each client had a test that its dictionary answers a
+list of codes — and **every one of those lists was written out by hand**, so adding a constant and
+forgetting a list left all four tests green while the owner read "Not available" where a specific
+explanation existed.
+
+Adding `measured_in_points` in this pass would have been exactly that change. `UnavailableReasonCoverageTest`
+now reflects the constants and demands each one appear in all four dictionaries, in the hand-written
+list the web test iterates, and in `Unavailable::describe()` — 105 assertions over 17 reasons. It
+reads the client files as text, so it needs neither Node nor the Dart SDK to run.
+
+This is the tenth pass's root cause one layer down: a register that could not be searched by the
+thing it registers.
+
+### Recorded, not fixed: the second change primitive
+
+`GrowthCalculator` is a second implementation of period-over-period change, serving the dashboard and
+finance screens while `Delta` serves everything else. §8 of the brief says *"Do not implement separate
+financial calculations per screen"*, and two change primitives is that, even though the sweep did not
+file it.
+
+It is **not** fixed in this pass, and the reason is evidence rather than preference: it is handed
+eleven metrics across three screens — `confirmed_orders`, `order_count`, `average_order_value`,
+`net_invoiced_sales`, `gross_profit`, `net_profit`, `collections`, `active_customers` and three
+repeats — and **every one of them is money or a count**. No percentage metric reaches it, so the
+points defect does not exist there today, and its `absoluteChange()` already goes through
+`Money::minus()`, so the currency defect does not either. Merging the two is a larger change than
+this cluster carries and would touch every dashboard tile. Filed so that the next person adding a
+percentage metric to a KPI block knows what they are walking into.
+
+The web's `MetricTile`, `DashboardPage` and `FinancePage` were therefore left untouched, and
+`SalesPage`'s badge was deliberately reverted to its original single binding after the new props were
+added to it: its figure comes from `GrowthCalculator`, so `points` and `favourable` would have been
+dead attributes suggesting a payload shape that screen never receives.
+
+### The gates this pass was held to
+
+Run against the working tree as committed, after the last two corrections to it, not against an
+earlier state of it.
+
+| Gate | Result |
+|---|---|
+| `php artisan test` | 1386 passed, 20,884 assertions, exit 0 |
+| `pint --test` | passed |
+| `npm test` | 136 passed, 0 failed |
+| `npm run build` | built |
+| `flutter analyze` | no issues |
+| `dart format lib test` | 102 files, 0 changed |
+| `flutter test` | 448 passed, 1 skipped |
+
+The backend count is twenty-one above the 1365 at `c08c788`, which is exactly the sixteen tests of
+`ChangeSemanticsTest` plus the five of `UnavailableReasonCoverageTest`. Nothing was removed or
+weakened to reach it.
+
+### Still open after the eleventh pass
+
+Four more closed — AUD-10, ANA-10, MCC-13, ANA-13 — leaving **twenty-one** of the thirty the sweep
+left standing:
+
+| Severity | Count | Findings |
+|---|---|---|
+| P1 | 9 | AIP-02, TAX-01, BIA-02, FOR-01, FLU-01, FLU-11, MOB-01, GW-03, LAR-01 |
+| P2 | 7 | MCC-10, TAX-02, FLU-02, FLU-10, MOB-10, DOC-01, AIA-01 |
+| P3 | 4 | TAX-06, TAX-11, TAX-12, FLU-08 |
+| E | 1 | FLU-09 |
+
+The tenth pass's own closing paragraph said thirty less four leaves twenty-six. It closed five, not
+four: `CRM-05` was starred in the P3 list and left out of the sentence. Twenty-five was the correct
+figure there, and twenty-one is the correct one here.
+
+Of the eleven filed in the tenth pass under "found while verifying", one is closed here
+(`ranking.dart:764`). Ten remain.
 
 ---
 

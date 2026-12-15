@@ -60,6 +60,10 @@ final class ComparisonEngine
             $totals[$metricId] = Delta::between(
                 $current->totals[$metricId] ?? Metric::unavailable('data_not_available'),
                 $comparison->totals[$metricId] ?? Metric::unavailable('data_not_available'),
+                // The definition, not a flag off it: `Delta` needs the unit as well as the
+                // direction preference, and this call site used to pass neither — so the totals
+                // row reported a margin's movement differently from the rows beneath it.
+                MetricRegistry::has($metricId) ? MetricRegistry::get($metricId) : null,
             );
         }
 
@@ -263,7 +267,7 @@ final class ComparisonEngine
             $currentMetric = $now?->metrics[$metricId] ?? $this->emptyLike($then?->metrics[$metricId] ?? null);
             $comparisonMetric = $then?->metrics[$metricId] ?? $this->emptyLike($now?->metrics[$metricId] ?? null);
 
-            $delta = Delta::between($currentMetric, $comparisonMetric, $definition?->higherIsBetter ?? true);
+            $delta = Delta::between($currentMetric, $comparisonMetric, $definition);
 
             $deltas[$metricId] = [
                 ...$delta->jsonSerialize(),

@@ -4,16 +4,33 @@
  * never conveyed by colour alone.
  */
 import { computed } from 'vue';
-import { formatPercent, directionGlyph, decimalSign } from '../lib/money.js';
-import { isAvailable } from '../lib/metric.js';
-import { changeTone } from '../lib/metric.js';
+import { formatPercent, formatPoints, directionGlyph, decimalSign } from '../lib/money.js';
+import { changeChannel, changeTone } from '../lib/metric.js';
 import { useI18n } from '../i18n/index.js';
 
 const props = defineProps({
     percent: { type: Object, default: null },
+    /**
+     * The same movement in percentage points, for a figure that is itself a percentage.
+     *
+     * The server fills exactly one of the two and this badge prints whichever arrived. Callers
+     * that pass no `points` behave exactly as they did: the percentage is the only channel.
+     */
+    points: { type: Object, default: null },
     /** 'up' | 'down' | 'flat', where the payload carries it beside the percentage. */
     direction: { type: String, default: null },
-    /** For figures where a rise is bad — overdue receivables, operating expenses. */
+    /**
+     * Whether the movement is good news, as the server read it off the metric registry.
+     *
+     * Prefer this over `inverted`: the registry declares `higher_is_better` for every metric it
+     * holds, and a client-side list of the inverted ones is a second register that drifts.
+     *
+     * Declared without a type deliberately. Vue casts an absent `Boolean` prop to `false`, and
+     * `false` here does not mean "not stated", it means "this is bad news" — every call site that
+     * passes no verdict would have had its badge turned red.
+     */
+    favourable: { default: null },
+    /** For figures where a rise is bad, and no definition is to hand to say so. */
     inverted: { type: Boolean, default: false },
     onDark: { type: Boolean, default: false },
     showLabel: { type: Boolean, default: false },
@@ -21,8 +38,13 @@ const props = defineProps({
 
 const { t, locale } = useI18n();
 
-const available = computed(() => isAvailable(props.percent));
-const tone = computed(() => changeTone(props.percent, { inverted: props.inverted, direction: props.direction }));
+const channel = computed(() => changeChannel({ percent: props.percent, points: props.points }));
+const available = computed(() => channel.value !== null);
+const tone = computed(() => changeTone(channel.value?.metric, {
+    inverted: props.inverted,
+    direction: props.direction,
+    favourable: props.favourable,
+}));
 /*
  * Two shapes reach this badge. The KPI calculator records the direction inside the metric's
  * own meta; the comparison engine returns it beside the percentage, in a Delta. Either is
@@ -30,12 +52,26 @@ const tone = computed(() => changeTone(props.percent, { inverted: props.inverted
  * flat dash over a −19% fall, as this one once did, is worse than no badge.
  */
 const glyph = computed(() => {
-    const stated = props.direction ?? props.percent?.meta?.direction;
+    const stated = props.direction ?? channel.value?.metric?.meta?.direction;
     if (stated) return directionGlyph(stated);
-    const sign = decimalSign(props.percent?.value);
+    const sign = decimalSign(channel.value?.metric?.value);
     return directionGlyph(sign > 0 ? 'up' : sign < 0 ? 'down' : 'flat');
 });
-const text = computed(() => formatPercent(props.percent?.value, { locale: locale.value, signed: true }));
+/*
+ * `pts` and `نقطة` are written the same at every magnitude on purpose. Arabic inflects a counted
+ * noun by its number, and a points movement is usually fractional — "8.5 نقطة" is the correct
+ * singular there, while "9 نقاط" would be correct for a whole nine. Rather than inflect a badge
+ * suffix on a figure whose magnitude changes with the filter, the short form stays invariant and
+ * the full phrase is written out where there is room for it: in the refusal sentence on `percent`
+ * and in the insight prose about the same movement.
+ */
+const text = computed(() => {
+    const { metric, unit } = channel.value ?? {};
+    if (unit === 'points') {
+        return formatPoints(metric?.value, { locale: locale.value, signed: true, unit: t('metric.pointsUnit') });
+    }
+    return formatPercent(metric?.value, { locale: locale.value, signed: true });
+});
 </script>
 
 <template>

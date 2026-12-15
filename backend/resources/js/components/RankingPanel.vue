@@ -30,7 +30,7 @@ import { useAuthStore } from '../stores/auth.js';
 import { useUiStore } from '../stores/ui.js';
 import { saveResponse, tokenOf } from '../lib/download.js';
 import { metricLabel, metricKind, decimalsFor, rowLabel } from '../lib/analysis.js';
-import { isAvailable, unavailableText } from '../lib/metric.js';
+import { changeChannel, isAvailable, unavailableText } from '../lib/metric.js';
 import { formatNumber } from '../lib/format.js';
 import { formatPercent } from '../lib/money.js';
 import { useI18n } from '../i18n/index.js';
@@ -172,13 +172,22 @@ function movement(row) {
  * ragged and read as an oversight, so the common case is given its word, "New", and every
  * other reason a muted dash carrying the server's own sentence on hover.
  */
+/*
+ * Whether there is a movement to draw at all.
+ *
+ * Asked of the channel rather than of `percent`, because a ranking by margin or return rate has
+ * no percentage — a percentage metric's movement is in points — and gating on `percent` alone
+ * would have left the whole column blank for exactly the metrics whose movement is most often
+ * asked about.
+ */
 function moved(row) {
-    return isAvailable(movement(row)?.percent);
+    return changeChannel(movement(row)) !== null;
 }
 
 function note(row) {
+    if (moved(row)) return null;
     const percent = movement(row)?.percent;
-    if (!percent || isAvailable(percent)) return null;
+    if (!percent) return null;
     return percent.reason === 'new_activity' ? t('ranking.new') : '—';
 }
 
@@ -464,8 +473,9 @@ onMounted(() => {
                         <ChangeBadge
                             v-if="moved(row)"
                             :percent="movement(row).percent"
+                            :points="movement(row).points"
                             :direction="movement(row).direction"
-                            :inverted="definition?.higher_is_better === false"
+                            :favourable="movement(row).favourable"
                             compact
                         />
                         <span v-else-if="note(row)" class="rank__note" :title="noteDetail(row)">

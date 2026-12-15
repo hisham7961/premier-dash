@@ -21,6 +21,38 @@ use JsonSerializable;
  *   number, it is an undefined one.
  * - A negative baseline: the absolute change is reported and the percentage withheld. Moving from
  *   a loss of 100 to a profit of 50 is not "150% growth" in any sense a reader would take from it.
+ * - Two currencies: nothing. `Money` refuses to add francs to dinars and so does this.
+ * - A figure that is itself a percentage: the change is in **points**, never a percentage of a
+ *   percentage. See below, because that one reached a reader.
+ *
+ * ## Why there are two change channels, and only ever one of them filled
+ *
+ * A margin that goes from 40% to 50% has risen by ten points. It has also, arithmetically, risen
+ * by twenty-five per cent — of itself. Both sentences are true and only the first is what anyone
+ * means. This class used to publish the second one in a field called `percent`, which both clients
+ * print behind a `%` sign, while the insight engine described the identical movement as *"10.0
+ * points"* in prose on the same screen. One movement, two numbers, one of them wrong.
+ *
+ * The fix is not a client-side rule about which metrics are percentages — that rule is exactly
+ * what had already drifted, and a tenth reviewer would have found it drifted again. The registry
+ * is where a metric's unit is declared, so the registry decides here: a definition typed
+ * `ValueType::PERCENT` gets `points` and no `percent`; everything else gets `percent` and no
+ * `points`. **Exactly one of the two is available on any delta.** A client renders whichever one
+ * it is handed and appends the matching unit, and cannot get the choice wrong because it is not
+ * making the choice.
+ *
+ * `points` repeats what `absolute` already holds for those metrics, and that is deliberate.
+ * `absolute` is the change in the metric's own unit, shown beside the figure; `percent`/`points`
+ * is the badge channel, the one thing the change badge prints. Collapsing them would put the
+ * choice back in the client.
+ *
+ * ## Whether the movement is good news
+ *
+ * `direction` says which way the figure went. It does not say whether that is welcome: discounts
+ * rising and returns rising are both `up`, and both are bad news. The registry declares that too,
+ * per metric, and `favourable` carries it in the payload so neither client has to keep its own
+ * list of which metrics are inverted. The handset's list had two entries against the registry's
+ * seven, which is how a rise in discounts came to be coloured green on a phone.
  */
 final class Delta implements JsonSerializable
 {
@@ -29,21 +61,59 @@ final class Delta implements JsonSerializable
         public readonly Metric $comparison,
         public readonly Metric $absolute,
         public readonly Metric $percent,
+        public readonly Metric $points,
         public readonly string $direction,
-        public readonly ?string $note = null,
+        private readonly bool $higherIsBetter = true,
     ) {}
 
-    public static function between(Metric $current, Metric $comparison, bool $higherIsBetter = true): self
+    public static function between(Metric $current, Metric $comparison, ?MetricDefinition $definition = null): self
     {
+        $higherIsBetter = $definition?->higherIsBetter ?? true;
+
+        // A percentage's movement is in points. Decided here, from the registry, so that no screen
+        // has to decide it again — and so that adding a percentage metric cannot reintroduce the
+        // defect by forgetting to tell six clients about it.
+        $inPoints = $definition?->valueType === ValueType::PERCENT;
+
+        $withheld = static fn (string $reason, ?string $detail = null): array => [
+            Metric::unavailable($reason, $detail),
+            Metric::unavailable($reason, $detail),
+            Metric::unavailable($reason, $detail),
+        ];
+
         if (! $current->isAvailable() || ! $comparison->isAvailable()) {
             $reason = ! $current->isAvailable() ? (string) $current->reason : (string) $comparison->reason;
 
+            return new self($current, $comparison, ...$withheld($reason), direction: 'unknown', higherIsBetter: $higherIsBetter);
+        }
+
+        /*
+         * Two currencies do not subtract.
+         *
+         * `Money::assertSameCurrency` is the house rule and it is not negotiable per caller, but
+         * this class reached past it: it took `->amount` off both sides, subtracted the bare
+         * decimals, and relabelled the answer with whichever currency happened to be on the left.
+         * Dinars minus dollars came back as dinars. `GrowthCalculator::compare()`, asked the same
+         * question about the same pair, throws.
+         *
+         * Neither call site can reach it today — both resolve one reporting currency before they
+         * get here — so this was a latent defect rather than a wrong figure on a screen. It is
+         * guarded because the next caller will not know that, and because a silent wrong answer
+         * is a worse failure mode than a stated refusal.
+         */
+        $currentMoney = $current->money();
+        $comparisonMoney = $comparison->money();
+
+        if ($currentMoney !== null && $comparisonMoney !== null && $currentMoney->currency !== $comparisonMoney->currency) {
             return new self(
                 $current,
                 $comparison,
-                Metric::unavailable($reason),
-                Metric::unavailable($reason),
-                'unknown',
+                ...$withheld(
+                    Unavailable::MISSING_EXCHANGE_RATE,
+                    "These two figures are in different currencies ({$currentMoney->currency} and {$comparisonMoney->currency}), so the change between them cannot be stated without converting one of them first.",
+                ),
+                direction: 'unknown',
+                higherIsBetter: $higherIsBetter,
             );
         }
 
@@ -51,25 +121,11 @@ final class Delta implements JsonSerializable
         $before = self::decimal($comparison);
 
         if ($now === null || $before === null) {
-            return new self($current, $comparison, Metric::unavailable(Unavailable::DATA_NOT_AVAILABLE), Metric::unavailable(Unavailable::DATA_NOT_AVAILABLE), 'unknown');
+            return new self($current, $comparison, ...$withheld(Unavailable::DATA_NOT_AVAILABLE), direction: 'unknown', higherIsBetter: $higherIsBetter);
         }
 
         $difference = $now->minus($before);
         $absolute = self::like($current, $difference);
-
-        if ($now->isZero() && $before->isZero()) {
-            return new self($current, $comparison, $absolute, Metric::unavailable(Unavailable::NO_ACTIVITY), 'flat');
-        }
-
-        if ($before->isZero()) {
-            return new self(
-                $current,
-                $comparison,
-                $absolute,
-                Metric::unavailable(Unavailable::NEW_ACTIVITY),
-                $now->isNegative() ? 'down' : 'up',
-            );
-        }
 
         $direction = match (true) {
             $difference->isZero() => 'flat',
@@ -77,29 +133,83 @@ final class Delta implements JsonSerializable
             default => 'up',
         };
 
-        if ($before->isNegative()) {
+        if ($inPoints) {
+            /*
+             * Subtraction needs no non-zero denominator, so the points channel survives the three
+             * cases that defeat a percentage. A margin that was 0% and is now 40% has risen forty
+             * points; calling that "no activity" because the baseline was zero would withhold a
+             * real measurement. Points are a bare decimal, never dressed as money: a percentage
+             * metric handed a `Money` value is a mistake upstream, and inventing a currency for
+             * its movement would hide it.
+             */
             return new self(
                 $current,
                 $comparison,
                 $absolute,
-                Metric::unavailable(Unavailable::DATA_NOT_AVAILABLE, 'The earlier period is negative, so a percentage change would not mean what it appears to mean.'),
+                // No detail sentence: `Unavailable::describe()` already writes this reason out in
+                // both languages, and it appends a detail to its own sentence — so passing one
+                // here printed the same statement twice in a row.
+                Metric::unavailable(Unavailable::MEASURED_IN_POINTS),
+                Metric::ok($difference),
                 $direction,
-                'baseline_negative',
+                $higherIsBetter,
+            );
+        }
+
+        $unavailablePercent = match (true) {
+            $now->isZero() && $before->isZero() => Metric::unavailable(Unavailable::NO_ACTIVITY),
+            $before->isZero() => Metric::unavailable(Unavailable::NEW_ACTIVITY),
+            $before->isNegative() => Metric::unavailable(
+                Unavailable::DATA_NOT_AVAILABLE,
+                'The earlier period is negative, so a percentage change would not mean what it appears to mean.',
+            ),
+            default => null,
+        };
+
+        if ($unavailablePercent !== null) {
+            return new self(
+                $current,
+                $comparison,
+                $absolute,
+                $unavailablePercent,
+                Metric::unavailable(Unavailable::MEASURED_IN_POINTS),
+                $direction,
+                $higherIsBetter,
             );
         }
 
         $percent = $difference->multipliedBy(100)->dividedBy($before, 2, RoundingMode::HalfUp);
 
-        return new self($current, $comparison, $absolute, Metric::ok($percent), $direction);
+        return new self(
+            $current,
+            $comparison,
+            $absolute,
+            Metric::ok($percent),
+            Metric::unavailable(Unavailable::MEASURED_IN_POINTS),
+            $direction,
+            $higherIsBetter,
+        );
     }
 
-    /** Whether the movement is good news, which the interface needs in order to pick a colour. */
-    public function isFavourable(bool $higherIsBetter): bool
+    /**
+     * Whether the movement is good news, which the interface needs in order to pick a colour.
+     *
+     * Reads the registry's own declaration, captured when the delta was built. It used to take the
+     * flag as an argument and had no callers at all, while `between()` accepted the same flag and
+     * dropped it on the floor — so the one piece of knowledge both clients needed was asked for
+     * twice and published nowhere.
+     *
+     * Null where there is no movement to judge. A figure that held steady, or one whose change
+     * could not be computed at all, is neither good news nor bad, and saying `true` about it —
+     * which an earlier `default` arm did — states a verdict on something that did not happen.
+     * Both clients read null as "not stated" and colour the badge neutral.
+     */
+    public function isFavourable(): ?bool
     {
         return match ($this->direction) {
-            'up' => $higherIsBetter,
-            'down' => ! $higherIsBetter,
-            default => true,
+            'up' => $this->higherIsBetter,
+            'down' => ! $this->higherIsBetter,
+            default => null,
         };
     }
 
@@ -134,18 +244,14 @@ final class Delta implements JsonSerializable
     /** @return array<string, mixed> */
     public function jsonSerialize(): array
     {
-        $payload = [
+        return [
             'current' => $this->current,
             'comparison' => $this->comparison,
             'absolute' => $this->absolute,
             'percent' => $this->percent,
+            'points' => $this->points,
             'direction' => $this->direction,
+            'favourable' => $this->isFavourable(),
         ];
-
-        if ($this->note !== null) {
-            $payload['note'] = $this->note;
-        }
-
-        return $payload;
     }
 }

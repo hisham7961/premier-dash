@@ -23,7 +23,7 @@ registry, not the markdown; CI fails if they disagree.
 | `AnalyticsQuery` | A validated question. Rejects anything it cannot answer honestly. |
 | `QueryEngine` | Runs the question. Converts, folds, ranks, pages. |
 | `ComparisonEngine` | Runs it twice and lines the two periods up. |
-| `Delta` | The arithmetic of a change, including when a change cannot be stated. |
+| `Delta` | The arithmetic of a change: its unit, its direction, whether it is welcome, and when it cannot be stated at all. |
 | `HistoricalCoverage` | How far back each record set actually reaches, and how fresh it is. |
 | `ResultRow`, `QueryResult` | What comes back. |
 
@@ -173,6 +173,44 @@ compares against the same number of days of the previous quarter, not the whole 
 and `meta.comparable_length` says whether the two windows are the same length. A change
 from zero is reported as new activity rather than an infinite percentage, and a change
 from a negative baseline withholds the percentage instead of printing a misleading one.
+Two currencies do not subtract: where the two sides carry different codes the change is
+withheld with `missing_exchange_rate`, as `Money` itself would.
+
+### Two change channels, and only ever one of them filled
+
+A margin that goes from 40% to 50% has risen **ten points**. It has also, arithmetically,
+risen by twenty-five per cent — of itself. Both sentences are true of the same pair and only
+the first is what anyone means, so a delta carries both channels and fills exactly one:
+
+| Field | Filled when | Withheld as |
+|---|---|---|
+| `percent` | the metric's `value_type` is anything but `percent` | `measured_in_points` |
+| `points` | the metric's `value_type` **is** `percent` | `measured_in_points` |
+
+The choice is made once, in `Delta::between()`, from the `MetricDefinition` the caller hands
+it — not by any client. A client renders whichever channel arrived and appends the matching
+unit, and cannot get the choice wrong because it is not making the choice. This replaced a
+client-side rule that had already drifted: the dashboard published a margin's movement as
+`+25%` behind a bare per-cent sign while the insight engine described the identical movement
+as *"10.0 points"* in prose on the same screen.
+
+`points` repeats what `absolute` holds for those metrics, deliberately. `absolute` is the
+change in the metric's own unit, shown beside the figure; `percent`/`points` is the badge
+channel. Collapsing them would put the choice back in the client.
+
+Because subtraction needs no non-zero denominator, the points channel survives the three
+cases that defeat a percentage: a margin that was 0% and is now 40% has risen forty points,
+and calling that "no activity" would withhold a real measurement.
+
+### Whether the movement is welcome
+
+`direction` says which way the figure went. It does not say whether that is good news:
+discounts rising and returns rising are both `up`, and both are bad. Seven metrics are
+declared `higherIsBetter: false` in the registry, and the delta carries the verdict as
+`favourable` so that neither client keeps its own list. The handset's list had two entries
+against the registry's seven, so a ranking by discounts given, cost of sales, discount rate,
+returned quantity or outstanding balance coloured a rise as a gain — on the phone only, while
+a browser showed the same movement in red.
 
 ## Projection
 

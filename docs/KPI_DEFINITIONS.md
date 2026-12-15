@@ -275,7 +275,7 @@ Internal transfers net to zero here by construction and are not counted as incom
 ## Growth percentage
 
 ```
-growth = (current − previous) / |previous| × 100
+growth = (current − previous) / previous × 100
 ```
 
 `previous` is the comparable preceding period of equal length (or the same period last year
@@ -285,9 +285,32 @@ when "vs last year" is selected). Cases:
 |---|---|
 | `previous = 0` and `current = 0` | `unavailable`, reason `no_activity` |
 | `previous = 0` and `current ≠ 0` | `unavailable`, reason `new_activity` — UI shows "New", not "∞" or "100%" |
+| `previous < 0` | `unavailable`, reason `data_not_available`, with the sentence saying why |
+| the two sides are in different currencies | `unavailable`, reason `missing_exchange_rate` |
 | otherwise | the percentage, with `▲`/`▼` and a sign |
 
-`|previous|` is used so that an improvement from a negative base reads as positive growth.
+A **negative baseline has no percentage.** This paragraph used to read *"`|previous|` is used
+so that an improvement from a negative base reads as positive growth"*, and described a
+division no engine in the product performs. Moving from a loss of 100 to a profit of 50 is not
+"150% growth" in any sense a reader would take from it: the direction and the absolute change
+are reported and the percentage is withheld. All three change primitives —
+`GrowthCalculator::compare()` for the dashboard and finance screens, `Delta::between()` for the
+BI engine, and `Reading::change()` behind the insight sentences — now give the same answer, and
+`ChangeSemanticsTest` fails if they stop agreeing. `Reading` was the last of the three to be
+corrected, and the figure it produced went into prose rather than a badge, where a reader is
+less likely to notice it.
+
+### A percentage metric's movement is in points
+
+Gross margin, return rate, discount rate, delivery rate and collection rate are themselves
+percentages, so their movement is reported as **percentage points**, never as a percentage of a
+percentage. A margin going from 40% to 50% has risen ten points. The engine publishes that in a
+separate `points` field and withholds `percent` with the reason `measured_in_points`; exactly
+one of the two is ever filled, and `docs/v2/BI_ENGINE.md` has the table. The dashboard published
+`+25%` for that movement while the insight engine called it *"10.0 points"* on the same screen.
+
+Whether a movement is welcome is the registry's `higher_is_better`, carried in the payload as
+`favourable`, not a list kept by any screen.
 
 ---
 

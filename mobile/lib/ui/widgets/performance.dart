@@ -151,13 +151,24 @@ class Performance {
   /// nothing, so one is only offered where the two periods are the same length.
   bool get comparable => comparison['comparable_length'] == true;
 
-  ({Metric percent, String? direction})? movement(String id) {
+  /// A metric's movement, or null where there is none to state.
+  ///
+  /// Gated on either change channel, not on `percent`: this page shows margin and return rate
+  /// among its figures, and a percentage metric's movement arrives as points — asking only about
+  /// `percent` would have left those badges saying "not available" over a real movement.
+  ({Metric percent, Metric points, String? direction, bool? favourable})? movement(String id) {
     if (!comparable) return null;
     final row = (change[id] as Map?)?.cast<String, dynamic>();
     if (row == null) return null;
     final percent = Metric.from(row['percent']);
-    if (!percent.isAvailable) return null;
-    return (percent: percent, direction: row['direction'] as String?);
+    final points = Metric.from(row['points']);
+    if (!percent.isAvailable && !points.isAvailable) return null;
+    return (
+      percent: percent,
+      points: points,
+      direction: row['direction'] as String?,
+      favourable: row['favourable'] as bool?,
+    );
   }
 
   /// The index the trend stops covering in full, where that is its last bucket.
@@ -250,7 +261,12 @@ class _Headline extends StatelessWidget {
               spacing: 7,
               runSpacing: 2,
               children: [
-                ChangeBadge(movement.percent, direction: movement.direction),
+                ChangeBadge(
+                  movement.percent,
+                  points: movement.points,
+                  direction: movement.direction,
+                  favourable: movement.favourable,
+                ),
                 Text(
                   strings('products.against', {'period': _modeLabel(arabic) ?? ''}),
                   style: theme.textTheme.bodySmall?.copyWith(color: colors.muted),
@@ -379,7 +395,9 @@ class _Facts extends StatelessWidget {
                 alignment: AlignmentDirectional.centerStart,
                 child: ChangeBadge(
                   movement.percent,
+                  points: movement.points,
                   direction: movement.direction,
+                  favourable: movement.favourable,
                   inverted: performance.note(id)?.higherIsBetter == false,
                   compact: true,
                 ),
@@ -555,7 +573,9 @@ class _Earning extends StatelessWidget {
           const SizedBox(height: 3),
           ChangeBadge(
             movement.percent,
+            points: movement.points,
             direction: movement.direction,
+            favourable: movement.favourable,
             inverted: note?.higherIsBetter == false,
             compact: true,
           ),

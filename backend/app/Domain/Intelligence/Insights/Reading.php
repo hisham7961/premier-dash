@@ -208,15 +208,22 @@ final class Reading
      * A zero denominator has no percentage. The brief lists *"handle zero denominators"* among
      * the comparison cases, and the handling is to say nothing rather than to print infinity,
      * 100%, or the new value dressed as a growth rate.
+     *
+     * A negative one has none either, and that took three cycles to reach this method. `Delta`
+     * withholds the percentage over a negative baseline and says why; `GrowthCalculator` does the
+     * same; this one divided by `abs()` and returned a number, so a month that went from a loss of
+     * 100 to a profit of 50 came back as 150 — and from here it goes into an insight *sentence*,
+     * which is harder for a reader to catch than a wrong badge, because prose does not look like
+     * arithmetic. Three primitives, one answer.
      */
     public function change(?BigDecimal $now, ?BigDecimal $before): ?BigDecimal
     {
-        if ($now === null || $before === null || $before->isZero()) {
+        if ($now === null || $before === null || $before->isZero() || $before->isNegative()) {
             return null;
         }
 
         return $now->minus($before)
-            ->dividedBy($before->abs(), 6, RoundingMode::HalfUp)
+            ->dividedBy($before, 6, RoundingMode::HalfUp)
             ->multipliedBy(100);
     }
 }

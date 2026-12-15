@@ -28,6 +28,7 @@ import 'package:premier_dashboard/models/metric.dart';
 import 'package:premier_dashboard/state/app_state.dart';
 import 'package:premier_dashboard/theme/app_theme.dart';
 import 'package:premier_dashboard/ui/widgets/calendar.dart';
+import 'package:premier_dashboard/ui/widgets/primitives.dart';
 import 'package:premier_dashboard/ui/widgets/ranking.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -64,6 +65,9 @@ class _EngineClient extends http.BaseClient {
 
   /// Serves this instead of the ranking, for the days-too-many case.
   Map<String, dynamic>? daily;
+
+  /// Serves this instead of the recorded ranking, for a payload the recordings predate.
+  Map<String, dynamic>? ranking;
 
   @override
   Future<http.StreamedResponse> send(http.BaseRequest request) async {
@@ -125,9 +129,11 @@ class _EngineClient extends http.BaseClient {
       } else {
         final dimension = ((asked['dimensions'] as List?) ?? const []).firstOrNull;
         final named = '$_fixtures/analytics-ranking-$dimension.json';
-        body = File(named).existsSync()
-            ? jsonDecode(File(named).readAsStringSync()) as Map<String, dynamic>
-            : _fixture('analytics-ranking');
+        body =
+            ranking ??
+            (File(named).existsSync()
+                ? jsonDecode(File(named).readAsStringSync()) as Map<String, dynamic>
+                : _fixture('analytics-ranking'));
       }
     } else {
       final name = switch (path) {
@@ -241,6 +247,58 @@ void main() {
         await tester.pump(const Duration(milliseconds: 120));
       }
     }
+
+    /// The verdict comes off the row, not off a list the handset keeps.
+    ///
+    /// This read `info?.id == 'return_rate' || info?.id == 'returned_value'` while the metric
+    /// registry declares seven metrics lower-is-better — so a ranking by discounts given, cost of
+    /// sales, discount rate, returned quantity or outstanding balance coloured a rise as a gain,
+    /// on the phone and not in a browser. The panel's job is to pass the server's verdict on; what
+    /// the badge does with it is `change_semantics_test.dart`'s business.
+    testWidgets('passes the server\'s verdict and its points channel to the badge', (tester) async {
+      await start();
+
+      client.ranking = {
+        'data': {
+          'rows': [
+            {
+              'keys': {'customer': 7},
+              'labels': {'customer': 'شركة الخليج'},
+              'bucket': null,
+              'present_in': 'both',
+              'metrics': {
+                'revenue': {
+                  'current': {'state': 'ok', 'value': '500.000', 'currency': 'KWD', 'decimals': 3},
+                  'comparison': {
+                    'state': 'ok',
+                    'value': '100.000',
+                    'currency': 'KWD',
+                    'decimals': 3,
+                  },
+                  'absolute': {'state': 'ok', 'value': '400.000', 'currency': 'KWD', 'decimals': 3},
+                  'percent': {
+                    'state': 'unavailable',
+                    'value': null,
+                    'reason': 'measured_in_points',
+                  },
+                  'points': {'state': 'ok', 'value': '10'},
+                  'direction': 'up',
+                  'favourable': false,
+                },
+              },
+            },
+          ],
+        },
+        'meta': {'total_groups': 1, 'currency': 'KWD'},
+      };
+
+      await open(tester);
+
+      final badge = tester.widget<ChangeBadge>(find.byType(ChangeBadge).first);
+
+      expect(badge.favourable, isFalse, reason: 'the panel decided for itself');
+      expect(badge.points?.raw, '10', reason: 'the points channel never reached the badge');
+    });
 
     testWidgets('asks for the comparison with every ranking, whatever the order', (tester) async {
       await start();
