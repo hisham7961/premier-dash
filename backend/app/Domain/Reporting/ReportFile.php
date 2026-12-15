@@ -418,6 +418,6 @@ final class ReportFile
 
     private function baseCurrency(): string
     {
-        return mb_strtoupper((string) config('premier.base_currency', 'KWD'));
+        return mb_strtoupper((string) config('premier.default_reporting_currency', 'KWD'));
     }
 }

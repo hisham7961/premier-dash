@@ -57,7 +57,7 @@ final class RfmSettings implements JsonSerializable
             recencyDays: [30, 60, 120, 240],
             frequencyOrders: [1, 2, 4, 8],
             monetaryAmounts: ['1000', '5000', '20000', '50000'],
-            currency: (string) config('premier.reporting_currency', 'KWD'),
+            currency: (string) config('premier.default_reporting_currency', 'KWD'),
             updatedAt: null,
             updatedBy: null,
         );

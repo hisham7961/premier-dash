@@ -64,7 +64,7 @@ final class UserAdminController extends Controller
             'role_id' => ['required', Rule::exists('roles', 'id')],
             'company_ids' => ['required', 'array', 'min:1'],
             'company_ids.*' => [Rule::exists('companies', 'id')],
-            'locale' => ['sometimes', Rule::in(config('premier.locales', ['en', 'ar']))],
+            'locale' => ['sometimes', Rule::in(config('premier.supported_locales', ['ar', 'en']))],
             'timezone' => ['sometimes', 'timezone'],
             'reporting_currency' => ['sometimes', 'nullable', 'string', 'size:3'],
             'permission_overrides' => ['sometimes', 'array'],
@@ -87,7 +87,7 @@ final class UserAdminController extends Controller
             $user->password = Hash::make($temporaryPassword);
             $user->role_id = $data['role_id'];
             $user->locale = $data['locale'] ?? config('app.locale');
-            $user->timezone = $data['timezone'] ?? config('premier.timezone', 'Asia/Kuwait');
+            $user->timezone = $data['timezone'] ?? config('premier.business_timezone', 'Asia/Kuwait');
             $user->reporting_currency = $data['reporting_currency'] ?? null;
             $user->is_owner = false;
             $user->is_active = true;
@@ -123,7 +123,7 @@ final class UserAdminController extends Controller
             'is_active' => ['sometimes', 'boolean'],
             'company_ids' => ['sometimes', 'array'],
             'company_ids.*' => [Rule::exists('companies', 'id')],
-            'locale' => ['sometimes', Rule::in(config('premier.locales', ['en', 'ar']))],
+            'locale' => ['sometimes', Rule::in(config('premier.supported_locales', ['ar', 'en']))],
             'timezone' => ['sometimes', 'timezone'],
             'reporting_currency' => ['sometimes', 'nullable', 'string', 'size:3'],
             'permission_overrides' => ['sometimes', 'array'],

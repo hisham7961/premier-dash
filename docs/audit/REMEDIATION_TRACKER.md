@@ -3553,6 +3553,63 @@ Of the eleven filed in the tenth pass under "found while verifying", one is clos
 
 ---
 
+## Second cycle, twelfth pass — 2026-12-15
+
+### Four settings the owner can change that four pieces of code never read
+
+Filed in the tenth pass under "found while verifying" as two call sites. Re-checking before fixing
+turned up **four**, and corrected the filing in two ways.
+
+`config('premier.base_currency', 'KWD')` does not fail when `premier.base_currency` is undefined.
+It returns `'KWD'`. Forever, silently, and — because `'KWD'` is also what the real key resolves to
+out of the box — indistinguishably from working. Nothing on any screen is wrong today. What is
+wrong is that the owner's own configuration is discarded at these four places, and the day they set
+the environment variable, most of the product follows it and these do not.
+
+| Read as | Should be | Where |
+|---|---|---|
+| `premier.base_currency` | `premier.default_reporting_currency` | `ReportFile.php:421` |
+| `premier.reporting_currency` | `premier.default_reporting_currency` | `Segmentation/RfmSettings.php:60` |
+| `premier.locales` | `premier.supported_locales` | `UserAdminController.php:67`, `:126` |
+| `premier.timezone` | `premier.business_timezone` | `UserAdminController.php:90` |
+
+Ten other call sites already read `premier.default_reporting_currency` correctly, which is what made
+the two currency references invisible: every other surface agreed, so nothing ever disagreed.
+
+**The tenth pass's filing was wrong twice.** It said "every generated report file is built and
+labelled in KWD whatever the company's currency". `baseCurrency()` is only consulted when the caller
+passes no `currency` filter (`ReportFile.php:102`, `:159`), so a report run with an explicit
+currency was never affected; and since the dead fallback equals the configured default, a report run
+without one was not mislabelled either. The defect is latent, not live. It was also two findings
+short.
+
+**Proven by execution, not by reading.** With `PREMIER_DEFAULT_REPORTING_CURRENCY=AED` set,
+`ReportFile::baseCurrency()` and `RfmSettings::defaults()->currency` both returned `AED` after the
+fix. Putting the single character of the old key name back returned `KWD` under the same
+configuration — the owner's setting discarded — and turned the guard red. Restored byte-identical.
+
+### A guard over every setting, not these four
+
+`ConfigKeyExistsTest` walks `app/`, collects every `config('premier.…')` the application makes — 48
+distinct keys — and asserts each one is defined. A fallback is exactly what hides this class of
+defect, so the test reads the source rather than the behaviour: it checks the *name*, which is the
+one thing a fallback cannot cover for.
+
+It carries its own control, because a guard that only ever sees green proves nothing: one test
+asserts `config()->has()` answers true for a key that exists and false for one that does not.
+
+Same shape as `UnavailableReasonCoverageTest` in the eleventh pass and as the R1 sweep's root cause,
+one layer further down — a register that could not be searched by the thing it registers.
+
+**Verification.** `ConfigKeyExistsTest` — 3 passed, 7 assertions, after failing on all four.
+`--filter='Report|Rfm|Segment|UserAdmin|Export|Config'` — 245 passed, 2,032 assertions. Pint clean.
+
+Of the ten still open from the tenth pass's "found while verifying" list, this closes one — the
+`ReportFile`/`RfmSettings` row, whose scope grew from two call sites to four on re-checking. Nine
+remain.
+
+---
+
 ## Blocked — the owner's side
 
 Nothing in this repository can close these. They are listed so the board decision can be read
