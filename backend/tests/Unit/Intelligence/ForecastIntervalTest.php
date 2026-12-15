@@ -418,6 +418,32 @@ final class ForecastIntervalTest extends TestCase
     }
 
     #[Test]
+    public function a_missing_month_is_named_as_a_month_and_isolated_in_the_arabic_sentence(): void
+    {
+        // The engine groups a month with `date_trunc`, so the bucket key reaches this sentence
+        // as '2025-04-01 00:00:00'. A note explaining why three buckets were dropped should
+        // name the month; the midnight it was grouped at says nothing and reads as noise.
+        $points = [];
+
+        for ($month = 1; $month <= 12; $month++) {
+            $points[sprintf('2025-%02d-01 00:00:00', $month)] = (string) (1000 + 100 * ($month - 1));
+        }
+
+        unset($points['2025-04-01 00:00:00']);
+        $holed = $this->engine->project(Series::of($points), Grain::MONTH, 3, ForecastMethod::LINEAR_TREND);
+
+        self::assertTrue($holed->available);
+        self::assertStringContainsString('2025-04-01', (string) $holed->excludedReason);
+        self::assertStringNotContainsString('00:00:00', (string) $holed->excludedReason);
+
+        // And in Arabic the named month needs an isolate around it. Without one the three runs
+        // of digits are reordered and the sentence names 01-04-2025 — a readable date, and the
+        // wrong one.
+        self::assertStringContainsString("\u{2066}2025-04-01\u{2069}", (string) $holed->excludedReasonAr);
+        self::assertStringNotContainsString('00:00:00', (string) $holed->excludedReasonAr);
+    }
+
+    #[Test]
     public function a_hole_that_costs_the_history_its_season_is_refused_rather_than_answered_flat(): void
     {
         // Moving the fit onto the run that ends a history is only free where the run can still

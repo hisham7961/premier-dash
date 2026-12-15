@@ -84,12 +84,13 @@ final class MarginCompression implements Detector
                     ? 'Gross margin fell '.$moved.' points'
                     : 'Gross margin rose '.$moved.' points',
                 'ar' => $fell
-                    ? 'هامش الربح الإجمالي انخفض '.$moved.' نقطة'
-                    : 'هامش الربح الإجمالي ارتفع '.$moved.' نقطة',
+                    ? 'هامش الربح الإجمالي انخفض '.Figures::inline((string) $moved).' نقطة'
+                    : 'هامش الربح الإجمالي ارتفع '.Figures::inline((string) $moved).' نقطة',
             ],
             body: [
                 'en' => 'From '.$from.'% in the previous period to '.$to.'% in this one.',
-                'ar' => 'من '.$from.'% في الفترة السابقة إلى '.$to.'% في هذه الفترة.',
+                'ar' => 'من '.Figures::inline(Figures::percent($from)).' في الفترة السابقة إلى '
+                    .Figures::inline(Figures::percent($to)).' في هذه الفترة.',
             ],
             figures: [
                 'current_percent' => Figures::percent($to),
@@ -104,7 +105,8 @@ final class MarginCompression implements Detector
                     .'not averaged from line margins — and compared in percentage points. Reported '
                     .'at a movement of '.self::POINTS.' points or more.',
                 'ar' => 'يُعاد حساب هامش الربح من إجمالي الإيراد والتكلفة لكل فترة، لا من متوسط '
-                    .'هوامش السطور، ويُقارَن بالنقاط المئوية. يُعرض عند حركة '.self::POINTS.' نقطة فأكثر.',
+                    .'هوامش السطور، ويُقارَن بالنقاط المئوية. يُعرض عند حركة '
+                    .Figures::inline((string) self::POINTS).' نقطة فأكثر.',
             ],
             direction: $fell ? Insight::DOWN : Insight::UP,
             companyIds: $context->companyIds,

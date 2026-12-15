@@ -140,6 +140,24 @@ final class ReceivablesInsightTest extends TestCase
         self::assertSame('270.000 KWD', $insight->figures['previous']);
         self::assertSame('2026-06-30', $insight->figures['as_at']);
         self::assertSame('2026-05-31', $insight->figures['previously_as_at']);
+
+        // The English title keeps its figure plain: left-to-right prose never reorders a
+        // left-to-right figure, so an isolate there would be invisible characters travelling in
+        // a push notification for nothing. The Arabic title is the one that needs them — a
+        // per-cent sign at the end of an Arabic sentence migrates to the other end without one.
+        self::assertStringContainsString("\u{2066}14.8%\u{2069}", $insight->title['ar']);
+
+        // Same for the two dates: 2026-06-30 is three runs of digits joined by hyphens, and bidi
+        // reorders the runs, so an Arabic sentence would name 30-06-2026 instead.
+        self::assertStringContainsString("\u{2066}2026-06-30\u{2069}", $insight->body['ar']);
+        self::assertStringContainsString("\u{2066}2026-05-31\u{2069}", $insight->body['ar']);
+        self::assertStringNotContainsString("\u{2066}", $insight->title['en']);
+
+        // And the structured figures stay clean, because a typed client reads them and nothing
+        // invisible should travel in a field somebody might compare or export.
+        foreach ($insight->figures as $figure) {
+            self::assertSame($figure, preg_replace('/[\x{2066}-\x{2069}]/u', '', (string) $figure));
+        }
     }
 
     #[Test]

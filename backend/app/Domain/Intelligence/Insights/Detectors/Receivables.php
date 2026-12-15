@@ -99,6 +99,14 @@ final class Receivables implements Detector
         $asAtDate = $asAt->toDateString();
         $previousDate = $previouslyAsAt->toDateString();
 
+        // An ISO date is three hyphen-separated runs of digits, and in Arabic prose the
+        // bidirectional algorithm reorders them: 2025-12-29 paints as 29-12-2025, which is a
+        // readable date and the wrong one. The English strings below need no isolate — a
+        // left-to-right figure inside left-to-right prose is never reordered — so only the
+        // Arabic half uses these.
+        $asAtInline = Figures::inline($asAtDate);
+        $previousInline = Figures::inline($previousDate);
+
         // A cohort figure, and labelled as one: it is the share of *this period's* invoicing
         // that has been settled, not the share of the balance above that was collected.
         $collection = $this->reading->total('collection_rate', $context, $user);
@@ -106,13 +114,13 @@ final class Receivables implements Detector
 
         $body = [
             'en' => 'Owed on '.$asAtDate.': '.$nowInline.'. On '.$previousDate.': '.$beforeInline.'.',
-            'ar' => 'المستحق في '.$asAtDate.': '.$nowInline.'. وفي '.$previousDate.': '.$beforeInline.'.',
+            'ar' => 'المستحق في '.$asAtInline.': '.$nowInline.'. وفي '.$previousInline.': '.$beforeInline.'.',
         ];
 
         if ($rate !== null) {
             $settled = $rate->toScale(1, RoundingMode::HalfUp);
             $body['en'] .= ' Of what was invoiced in this period, '.$settled.'% has been settled so far.';
-            $body['ar'] .= ' ومن المفوتر في هذه الفترة، سُدِّد '.$settled.'% حتى الآن.';
+            $body['ar'] .= ' ومن المفوتر في هذه الفترة، سُدِّد '.Figures::inline(Figures::percent($settled)).' حتى الآن.';
         }
 
         return [new Insight(
@@ -120,7 +128,7 @@ final class Receivables implements Detector
             severity: $change->isGreaterThanOrEqualTo(BigDecimal::of(self::URGENT)) ? Insight::URGENT : Insight::NOTABLE,
             title: [
                 'en' => 'Receivables grew '.$percent.'%',
-                'ar' => 'الذمم المدينة نمت '.$percent.'%',
+                'ar' => 'الذمم المدينة نمت '.Figures::inline(Figures::percent($percent)),
             ],
             body: $body,
             figures: [
@@ -140,10 +148,11 @@ final class Receivables implements Detector
                     .'been reconciled against it by then. One measurement taken twice, never a sum '
                     .'across dates. Reported at '.self::GROWTH.'% growth or more, urgent at '
                     .self::URGENT.'%.',
-                'ar' => 'رصيد الذمم المدينة في '.$asAtDate.' مقابل الرصيد نفسه في '.$previousDate
+                'ar' => 'رصيد الذمم المدينة في '.$asAtInline.' مقابل الرصيد نفسه في '.$previousInline
                     .': كل قيد ذمم مرحَّل حتى ذلك التاريخ، ناقص ما سُوِّي مقابله حتى حينه. قياس واحد '
-                    .'يُؤخذ مرتين، ولا يُجمع أبداً عبر التواريخ. يُعرض عند نمو '.self::GROWTH
-                    .'% فأكثر، وعاجل عند '.self::URGENT.'%.',
+                    .'يُؤخذ مرتين، ولا يُجمع أبداً عبر التواريخ. يُعرض عند نمو '
+                    .Figures::inline(self::GROWTH.'%').' فأكثر، وعاجل عند '
+                    .Figures::inline(self::URGENT.'%').'.',
             ],
             // Read off the sign of the measured change rather than asserted. The guard above
             // means only a rise is reported today, and if that ever changes the arrow follows.

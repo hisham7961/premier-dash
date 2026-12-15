@@ -87,7 +87,9 @@ final class RevenueShift implements Detector
             severity: $rose ? Insight::NOTABLE : Insight::URGENT,
             title: [
                 'en' => $rose ? 'Revenue is up '.$percent.'%' : 'Revenue is down '.$percent.'%',
-                'ar' => $rose ? 'الإيراد مرتفع '.$percent.'%' : 'الإيراد منخفض '.$percent.'%',
+                'ar' => $rose
+                    ? 'الإيراد مرتفع '.Figures::inline(Figures::percent($percent))
+                    : 'الإيراد منخفض '.Figures::inline(Figures::percent($percent)),
             ],
             body: [
                 'en' => 'This period: '.$now.'. The period before: '.$before.'.',
@@ -103,9 +105,10 @@ final class RevenueShift implements Detector
                 'en' => 'Revenue for '.$context->range->start->toDateString().' to '
                     .$context->range->end->toDateString().', against the preceding period of the same '
                     .'length. Reported when the change is at least '.self::THRESHOLD.'%.',
-                'ar' => 'الإيراد من '.$context->range->start->toDateString().' إلى '
-                    .$context->range->end->toDateString().' مقابل الفترة السابقة بالطول نفسه. '
-                    .'يُعرض عندما يبلغ التغيّر '.self::THRESHOLD.'% فأكثر.',
+                'ar' => 'الإيراد من '.Figures::inline($context->range->start->toDateString()).' إلى '
+                    .Figures::inline($context->range->end->toDateString())
+                    .' مقابل الفترة السابقة بالطول نفسه. '
+                    .'يُعرض عندما يبلغ التغيّر '.Figures::inline(self::THRESHOLD.'%').' فأكثر.',
             ],
             direction: $rose ? Insight::UP : Insight::DOWN,
             companyIds: $context->companyIds,

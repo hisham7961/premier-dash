@@ -1890,6 +1890,116 @@ every list changes together and none of them diverges.
 
 ---
 
+## Second cycle, third pass — 2026-12-15
+
+Three findings were left out of scope when the bidirectional-text pass was run, and are
+recorded here with what was done about each.
+
+### BIDI-01 · A figure in Arabic prose was isolated on the clients and not on the server
+
+| | |
+|---|---|
+| **Agent** | web-designer, mobile-designer |
+| **Severity** | P2 |
+| **Status** | **Fixed** |
+
+The clients were taught to isolate every figure they put into prose. The insight detectors
+build their own sentences on the server and send both languages to both clients, and four of
+the six were interpolating a per-cent sign, an ISO date or a threshold straight into Arabic
+text. In right-to-left prose the bidirectional algorithm reorders those: a per-cent sign
+migrates to the other end of the number, and `2025-12-29` paints as `29-12-2025`, which is a
+readable date and the wrong one.
+
+`Figures::inline()` already existed for exactly this and was simply not being called.
+`Concentration`, `MarginCompression`, `Receivables` and `RevenueShift` now call it — the fourth
+was not on the original list and is the same defect. `AnomalousPeriod` and `StaleData` were
+already correct.
+
+English prose is deliberately left plain. A left-to-right figure inside left-to-right prose is
+never reordered, and an insight title travels into a push notification, where invisible
+characters would be weight for nothing. `ReceivablesInsightTest` pins both halves of that
+choice.
+
+**Verified.** `InsightEngineTest::no_percentage_or_date_lands_outside_an_isolate_in_arabic_prose`
+asserts the property by subtraction — strip everything between an opening isolate and its close,
+and neither a per-cent sign nor an ISO date may remain — so it holds for call sites that do not
+exist yet. Reverting one of the four fixes fails it; the file was restored byte-identical
+afterwards.
+
+### BIDI-02 · A missing month was named as a timestamp, unisolated
+
+| | |
+|---|---|
+| **Agent** | forecasting-expert |
+| **Severity** | P3 |
+| **Status** | **Fixed** |
+
+`ForecastEngine` names the buckets it could not measure, so a reader can see which months a
+refusal or a trimmed fit is about. The names came out as the engine grouped them —
+`2025-04-01 00:00:00` — and went into Arabic prose without an isolate. Two defects in one
+string: a time of day that says nothing about a missing month, and three runs of digits that
+bidi reorders.
+
+Midnight is now dropped and the list isolated. A bucket that really is an hour keeps its hour,
+because then the hour is the information.
+
+**Verified.** `ForecastIntervalTest::a_missing_month_is_named_as_a_month_and_isolated_in_the_arabic_sentence`.
+Reverting the trim fails it; the file was restored byte-identical.
+
+### MET-01 · `settled_amount` is declared additive, and that is correct
+
+| | |
+|---|---|
+| **Agent** | accountant, bi-director |
+| **Severity** | P2 raised, **not upheld** |
+| **Status** | **Closed — declaration kept, disclosure added** |
+
+The finding was that `settled_amount` is declared `ADDITIVE` while its expression is
+`SUM(f.amount_total_signed - f.amount_residual_signed)`, half of which is a balance — so it
+should be semi-additive, and marking it so would make `invoiced_over_time` fail the grain guard.
+
+**It was examined and the declaration is right.** The class is not about which columns a figure
+is built from; it is about what the figure is attributed to. `outstanding_balance`, built from
+the same residual column, is semi-additive because a balance belongs to a *date*, and adding it
+across dates counts the same money once per date. `settled_amount` belongs to the *invoice*, and
+an invoice falls in exactly one bucket however the period is cut, so the parts add to the whole.
+The grain guard's own message — *"the same stock would be counted again on every date"* — does
+not describe this figure.
+
+Marking it semi-additive would have forbidden the time grain outright, taking away the
+collection-trend panel and `invoiced_over_time`, to prevent an error that does not occur.
+
+**What was real.** The figure is summable but *not stable*: the residual is read as of now, so
+this month's answer for last March is not last month's answer for last March. Nothing said so.
+The description and its Arabic now name it a cohort figure and say the answer moves, on both
+`settled_amount` and `collection_rate`, and `docs/v2/METRIC_REGISTRY.md` is regenerated from the
+registry.
+
+**Verified.** `MetricAdditivityTest` measures the claim rather than asserting it: three invoices
+in three months, cut two ways, and the monthly parts sum to the period total; each invoice lands
+in exactly one month; and the balance beside it is still refused a time grain.
+
+### A note on the evidence in that pass
+
+Four of the pass's own verdicts came back `holds=false`, and every one was a defect in the
+*record* rather than in the code: a compiler error quoted at a line that is blank, a golden
+image reported unchanged whose checksum had changed, an Arabic string quoted at ninety
+characters where the measure prints eighty, and a rendering claim naming no command. The code
+changes were right in all four cases and were not re-made.
+
+That is the second time in this project that a reported citation has not survived being
+checked. §6 of the V2 brief asks that it not happen again, and the control that caught it is
+the one to keep: every verdict was re-derived from the files rather than read back from the
+report that claimed it.
+
+One figure of my own belongs in the same list. I reported that a request-scoped memo took the
+insights endpoint from 44 statements to 12 and that 41% of its SQL time was repeated work. It
+does not reproduce: measured by turning the memo off, it is 26 statements against 24.
+`docs/v2/PERFORMANCE.md` §7.4 carries the correction, and the docblock that repeated the claim
+was rewritten.
+
+---
+
 ## Blocked — the owner's side
 
 Nothing in this repository can close these. They are listed so the board decision can be read

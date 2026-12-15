@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Intelligence\Forecast;
 
+use App\Domain\Support\Figures;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
 use Carbon\CarbonImmutable;
@@ -98,7 +99,8 @@ final class ForecastEngine
         $excludedBecause = null;
 
         if ($gaps !== []) {
-            $named = implode(', ', array_slice($gaps, 0, 3)).(count($gaps) > 3 ? ', …' : '');
+            $named = self::nameBuckets($gaps);
+            $namedAr = Figures::inline($named);
             $holes = count($gaps);
             $usable = $history->contiguousTail($grain);
 
@@ -112,7 +114,7 @@ final class ForecastEngine
                         .'fitted across a hole reads the distance between its neighbours as shorter '
                         .'than it is. A coarser grain may close the holes, and a figure this mirror '
                         .'can measure in every bucket would not have them.',
-                    'لا يوجد رقم مقاس لـ '.$holes.' فترة ('.$named.')، وأطول سلسلة فترات متتالية تُنهي '
+                    'لا يوجد رقم مقاس لـ '.$holes.' فترة ('.$namedAr.')، وأطول سلسلة فترات متتالية تُنهي '
                         .'هذا التاريخ طولها '.$usable->count().' والمطلوب '.self::FLOOR.'. الفترة التي '
                         .'تعذّر قياسها ليست فترة لم يتاجر فيها النشاط، والطريقة المركَّبة عبر فجوة تقرأ '
                         .'المسافة بين جارَيها أقصر مما هي. قد يغلق تفصيلٌ أخشن هذه الفجوات، ومؤشرٌ '
@@ -190,7 +192,7 @@ final class ForecastEngine
                         .'strongest bucket as an ordinary one, so this question is refused rather than '
                         .'answered from the tail. Narrow the period to a continuous run, or choose a '
                         .'coarser grain that closes the holes.',
-                    'لا يوجد رقم مقاس لـ '.$holes.' فترة ('.$named.'). الطريقة المركَّبة عبر فجوة تقرأ '
+                    'لا يوجد رقم مقاس لـ '.$holes.' فترة ('.$namedAr.'). الطريقة المركَّبة عبر فجوة تقرأ '
                         .'المسافة بين جارَيها أقصر مما هي، فينتقل التركيب إلى سلسلة الفترات المتتالية '
                         .'التي تُنهي هذا التاريخ — غير أن طولها '.$usable->count().' فقط مقابل '.$count
                         .' فترة مقاسة في هذه المدة، وهو أقصر من أن تُركَّب عليه وتُختبر على مدى '
@@ -213,7 +215,7 @@ final class ForecastEngine
                     .(count($excluded) === 1 ? 'bucket' : 'buckets').' behind it take no part.',
                 'ar' => 'لا يمكن التركيب إلا على '.$usable->count().' فترة متتالية تُنهي هذا التاريخ. '
                     .'لا يوجد رقم مقاس لـ '
-                    .$holes.' فترة أسبق ('.$named.') — والفترة التي تعذّر قياسها ليست فترة لم يتاجر فيها '
+                    .$holes.' فترة أسبق ('.$namedAr.') — والفترة التي تعذّر قياسها ليست فترة لم يتاجر فيها '
                     .'النشاط — والطريقة المركَّبة عبر فجوة تقرأ المسافة بين جارَيها أقصر مما هي، فلا تدخل '
                     .count($excluded).' فترة مقاسة خلفها في التركيب.',
             ];
@@ -318,6 +320,31 @@ final class ForecastEngine
             $excluded,
             $excludedBecause,
         );
+    }
+
+    /**
+     * The first few missing buckets, written for a sentence rather than for a database.
+     *
+     * A bucket key arrives as the engine grouped it, which for a monthly grain is
+     * `2023-02-01 00:00:00` — a time of day that says nothing about a missing month and reads as
+     * noise inside a sentence explaining why a forecast was refused. Midnight is dropped; a
+     * bucket that really is an hour keeps its hour, because then the hour is the information.
+     *
+     * Three at most, because the sentence names examples and not the whole list; the count
+     * beside it is what says how many there are.
+     *
+     * @param  list<string>  $gaps
+     */
+    private static function nameBuckets(array $gaps): string
+    {
+        $named = array_map(
+            static fn (string $bucket): string => str_ends_with($bucket, ' 00:00:00')
+                ? substr($bucket, 0, -9)
+                : $bucket,
+            array_slice($gaps, 0, 3),
+        );
+
+        return implode(', ', $named).(count($gaps) > 3 ? ', …' : '');
     }
 
     /**

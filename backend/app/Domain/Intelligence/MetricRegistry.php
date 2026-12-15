@@ -796,8 +796,8 @@ final class MetricRegistry
                 id: 'collection_rate',
                 label: 'Collected share of invoiced',
                 labelAr: 'نسبة المحصَّل من المفوتر',
-                description: 'Invoiced value less what is still outstanding, as a percentage of invoiced value.',
-                descriptionAr: 'القيمة المفوترة ناقص ما زال مستحقاً، كنسبة من القيمة المفوترة.',
+                description: 'Invoiced value less what is still outstanding, as a percentage of invoiced value. A cohort figure: it is the share of the period\'s own invoicing settled so far, not the cash collected during the period.',
+                descriptionAr: 'القيمة المفوترة ناقص ما زال مستحقاً، كنسبة من القيمة المفوترة. وهو رقم فوج: نسبة ما سُدِّد حتى الآن من فواتير الفترة نفسها، لا النقد المحصَّل خلال الفترة.',
                 source: FactSource::INVOICES,
                 valueType: ValueType::PERCENT,
                 aggregation: Aggregation::RATIO,
@@ -809,10 +809,22 @@ final class MetricRegistry
                 id: 'settled_amount',
                 label: 'Settled on invoices',
                 labelAr: 'المسدَّد على الفواتير',
-                description: 'Gross invoiced value less the amount still outstanding on the same documents.',
-                descriptionAr: 'إجمالي القيمة المفوترة ناقص المبلغ الذي لا يزال مستحقاً على المستندات نفسها.',
+                description: 'Gross invoiced value less the amount still outstanding on the same documents, as they stand now. A cohort figure: it belongs to the period the invoices were raised in, not the period the money arrived, and asking again tomorrow gives a larger answer for the same past period.',
+                descriptionAr: 'إجمالي القيمة المفوترة ناقص المبلغ الذي لا يزال مستحقاً على المستندات نفسها بوضعها الحالي. وهو رقم فوج: ينتمي إلى الفترة التي صدرت فيها الفواتير لا إلى الفترة التي وصل فيها المال، وسؤاله غداً يعطي رقماً أكبر للفترة الماضية نفسها.',
                 source: FactSource::INVOICES,
                 valueType: ValueType::MONEY,
+                // Additive, and deliberately not semi-additive like `outstanding_balance` above,
+                // which is built from the same residual column. The difference is what each one
+                // is attributed to. A balance belongs to a date, so adding it across dates counts
+                // the same money once per date. This belongs to the *invoice*, and an invoice sits
+                // in exactly one bucket however the period is cut, so the parts really do add to
+                // the whole — which `MetricAdditivityTest` measures rather than asserts.
+                //
+                // What it is not is stable: the residual is read as of now, so this month's answer
+                // for last March is not last month's answer for last March. That is disclosed in
+                // the description above rather than encoded in the class, because there is no
+                // aggregation class for "summable but moving" and forbidding the time grain would
+                // take away the collection trend, which is a legitimate reading of it.
                 aggregation: Aggregation::ADDITIVE,
                 permission: Permissions::FINANCE_VIEW_RECEIVABLES,
                 group: 'finance',

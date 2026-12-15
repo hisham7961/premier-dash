@@ -73,6 +73,43 @@ final class InsightEngineTest extends TestCase
         return app(InsightEngine::class);
     }
 
+    /**
+     * No figure that bidi would reorder may sit in Arabic prose without an isolate.
+     *
+     * Two forms paint wrongly and both are checked. A percentage is digits followed by a sign,
+     * and in right-to-left prose the sign migrates to the other end. An ISO date is three runs
+     * of digits joined by hyphens, and bidi reorders the runs: 2025-12-29 renders as 29-12-2025,
+     * which is a readable date and the wrong one.
+     *
+     * The check is by subtraction — everything between an opening isolate and its close is
+     * removed, and then neither form may remain — so it holds for a figure written anywhere in
+     * the sentence and for call sites that do not exist yet. A bare count is deliberately
+     * allowed: a lone run of digits between Arabic words is not reordered, and demanding an
+     * isolate around every integer would be noise rather than correctness.
+     */
+    private function assertArabicFiguresAreIsolated(string $arabic, string $where): void
+    {
+        $outside = preg_replace('/[\x{2066}\x{2068}][^\x{2069}]*\x{2069}/u', '', $arabic);
+
+        self::assertStringNotContainsString(
+            '%',
+            (string) $outside,
+            "A per-cent sign outside an isolate in {$where}: {$arabic}",
+        );
+
+        self::assertDoesNotMatchRegularExpression(
+            '/\d+-\d+-\d+/',
+            (string) $outside,
+            "A date outside an isolate in {$where}: {$arabic}",
+        );
+
+        self::assertSame(
+            substr_count($arabic, "\u{2066}") + substr_count($arabic, "\u{2068}"),
+            substr_count($arabic, "\u{2069}"),
+            "An isolate is opened and not closed in {$where}: {$arabic}",
+        );
+    }
+
     private function owner(array $permissions = []): User
     {
         return $permissions === []
@@ -227,6 +264,35 @@ final class InsightEngineTest extends TestCase
                 substr_count($insight->body[$locale], "\u{2066}"),
                 substr_count($insight->body[$locale], "\u{2069}"),
             );
+        }
+    }
+
+    #[Test]
+    public function no_percentage_or_date_lands_outside_an_isolate_in_arabic_prose(): void
+    {
+        $this->synced();
+
+        // Two branches of one customer and a third customer, over a period that also fell
+        // against the one before it — so this one scenario fires more than one detector and
+        // the property is asserted across whatever comes back rather than against one card.
+        $this->order('2026-06-02', '4000.000');
+        $this->order('2026-06-12', '300.000', 'Gulf Trading — Salmiya', 501);
+        $this->order('2026-06-13', '300.000', 'Gulf Trading — Jahra', 501);
+        $this->order('2026-06-14', '400.000', 'Desert Supplies', 777);
+
+        $user = $this->owner();
+        $found = $this->engine()->detect($this->context($user, '2026-06-11', '2026-06-20'), $user);
+
+        self::assertNotEmpty(
+            $found['insights'],
+            'This scenario is meant to produce something to inspect. Found: '
+            .implode(', ', $this->kinds($found)),
+        );
+
+        foreach ($found['insights'] as $insight) {
+            foreach (['title', 'body', 'method'] as $part) {
+                $this->assertArabicFiguresAreIsolated($insight->{$part}['ar'] ?? '', $insight->kind.'.'.$part);
+            }
         }
     }
 

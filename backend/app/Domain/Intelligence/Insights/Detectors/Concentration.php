@@ -79,11 +79,12 @@ final class Concentration implements Detector
             severity: $share->isGreaterThanOrEqualTo(BigDecimal::of('40')) ? Insight::URGENT : Insight::NOTABLE,
             title: [
                 'en' => $percent.'% of revenue comes from one customer',
-                'ar' => $percent.'% من الإيراد من عميل واحد',
+                'ar' => Figures::inline(Figures::percent($percent)).' من الإيراد من عميل واحد',
             ],
             body: [
                 'en' => Figures::name($name).' accounts for '.$percent.'% of revenue this period.',
-                'ar' => Figures::name($name).' يمثّل '.$percent.'% من إيراد هذه الفترة.',
+                'ar' => Figures::name($name).' يمثّل '.Figures::inline(Figures::percent($percent))
+                    .' من إيراد هذه الفترة.',
             ],
             figures: [
                 'share_percent' => Figures::percent($percent),
@@ -96,7 +97,8 @@ final class Concentration implements Detector
                     .'buying entity so branches of one company count once. Reported at '
                     .self::SHARE.'% or more.',
                 'ar' => 'إيراد أكبر عميل كنسبة من إجمالي الفترة، مجمَّعاً حسب الكيان الشاري حتى '
-                    .'تُحتسب فروع الشركة الواحدة مرة واحدة. يُعرض عند '.self::SHARE.'% فأكثر.',
+                    .'تُحتسب فروع الشركة الواحدة مرة واحدة. يُعرض عند '
+                    .Figures::inline(self::SHARE.'%').' فأكثر.',
             ],
             direction: Insight::FLAT,
             companyIds: $context->companyIds,

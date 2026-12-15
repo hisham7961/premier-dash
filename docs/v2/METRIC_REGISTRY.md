@@ -114,11 +114,11 @@ Follows the tax switch: including tax becomes `invoiced_total_incl_tax`, tax alo
 
 **`outstanding_balance`** · What remains unpaid on posted customer documents as they stand now. A balance, not a flow: it is never added across dates.
 
-**`collection_rate`** · Invoiced value less what is still outstanding, as a percentage of invoiced value.
+**`collection_rate`** · Invoiced value less what is still outstanding, as a percentage of invoiced value. A cohort figure: it is the share of the period's own invoicing settled so far, not the cash collected during the period.
 
 Recomputed as `settled_amount` ÷ `invoiced_total_incl_tax` × 100.
 
-**`settled_amount`** · Gross invoiced value less the amount still outstanding on the same documents.
+**`settled_amount`** · Gross invoiced value less the amount still outstanding on the same documents, as they stand now. A cohort figure: it belongs to the period the invoices were raised in, not the period the money arrived, and asking again tomorrow gives a larger answer for the same past period.
 
 **`collections`** · Settled inbound customer payments, excluding the business's own internal transfers between its accounts.
 
