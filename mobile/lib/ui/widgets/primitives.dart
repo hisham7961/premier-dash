@@ -59,6 +59,13 @@ class UprightIcon extends StatelessWidget {
 /// an Arabic line moves a leading sign to the far end of the run, so "−4.55%" lays out as
 /// "4.55%−" and reads as a gain followed by a dash. Tabular digits so a column of figures
 /// does not shuffle sideways between refreshes.
+///
+/// The amount, its per-cent sign and its currency code are one figure and are built as one
+/// run here, never as neighbouring widgets in a `Row`: a row is laid out in the direction of
+/// the screen, so three children that read "29.23 %" in English read "% 29.23" in Arabic.
+/// The code follows the amount — `463,332.392 KWD` — which is what the server writes in
+/// `Figures::money()` and what the web dashboard paints, and it stays there in both
+/// languages.
 class MoneyText extends StatelessWidget {
   const MoneyText(
     this.value, {
@@ -68,6 +75,7 @@ class MoneyText extends StatelessWidget {
     this.style,
     this.signed = false,
     this.compact = false,
+    this.percent = false,
   });
 
   final Object? value;
@@ -77,16 +85,21 @@ class MoneyText extends StatelessWidget {
   final bool signed;
   final bool compact;
 
+  /// Appends the per-cent sign to the digits, inside the same run.
+  final bool percent;
+
   static const MoneyFormat _format = MoneyFormat();
 
   @override
   Widget build(BuildContext context) {
     final decimal = Decimal.tryParse(value);
-    final text = decimal == null
+    final amount = decimal == null
         ? '—'
         : compact
         ? _format.compact(decimal)
         : _format.format(decimal, decimals: decimals, signed: signed);
+    // A figure that could not be worked out is a dash, and a dash takes no per-cent sign.
+    final text = decimal != null && percent ? '$amount%' : amount;
 
     final figure = (style ?? Theme.of(context).textTheme.bodyLarge)?.copyWith(
       fontFeatures: const [FontFeature.tabularFigures()],
@@ -97,11 +110,11 @@ class MoneyText extends StatelessWidget {
         : Text.rich(
             TextSpan(
               children: [
+                TextSpan(text: text),
                 // The code says which money this is; the amount is the thing being read.
                 // Set at the same weight and colour it competes with the digits, which at
-                // headline size turns "KWD" into the first word of the figure.
-                TextSpan(text: '$currency ', style: _code(context, figure)),
-                TextSpan(text: text),
+                // headline size turns "KWD" into the last word of the figure.
+                TextSpan(text: ' $currency', style: _code(context, figure)),
               ],
             ),
             style: figure,

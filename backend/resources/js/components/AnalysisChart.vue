@@ -17,6 +17,7 @@ import { CanvasRenderer } from 'echarts/renderers';
 import { formatDecimal, formatPercent } from '../lib/money.js';
 import { formatBucket, formatDate } from '../lib/format.js';
 import { decimalsFor, metricKind, rowLabel } from '../lib/analysis.js';
+import { figure, isolate } from './figureText.js';
 import { useI18n } from '../i18n/index.js';
 import { useUiStore } from '../stores/ui.js';
 
@@ -79,13 +80,17 @@ const hasAnyValue = computed(() => points.value.some((point) => point.value !== 
 const kindOfMetric = computed(() => metricKind(props.definition));
 const decimals = computed(() => decimalsFor(points.value[0]?.raw, props.definition, props.currencyDecimals));
 
+/*
+ * One figure for the tooltip and for the table below it, isolated so neither the per-cent
+ * sign nor the currency code can cross to the other side of the digits in Arabic.
+ */
 function printed(point) {
     if (point.value === null) return '—';
     if (kindOfMetric.value === 'percent') {
-        return formatPercent(point.raw?.value, { locale: locale.value });
+        return isolate(formatPercent(point.raw?.value, { locale: locale.value }));
     }
     const amount = formatDecimal(point.raw?.value, { decimals: decimals.value, locale: locale.value });
-    return kindOfMetric.value === 'money' && props.currency ? `${amount} ${props.currency}` : amount;
+    return figure(amount, kindOfMetric.value === 'money' ? props.currency : null);
 }
 
 function buildOption() {
@@ -133,10 +138,14 @@ function buildOption() {
         axisLabel: {
             color: text,
             fontSize: 11,
+            // Canvas text: CSS cannot reach a tick, so the isolate characters go in the
+            // string. Without them "−40%" is painted "40%−" in an Arabic layout.
             formatter: (value) =>
-                kindOfMetric.value === 'percent'
-                    ? `${value}%`
-                    : formatDecimal(String(value), { decimals: 0, locale: locale.value, compact: true }),
+                isolate(
+                    kindOfMetric.value === 'percent'
+                        ? `${value}%`
+                        : formatDecimal(String(value), { decimals: 0, locale: locale.value, compact: true }),
+                ),
         },
     };
 

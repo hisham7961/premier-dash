@@ -27,6 +27,7 @@ use Brick\Math\BigDecimal;
 use Carbon\CarbonImmutable;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Query\Expression;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -56,7 +57,7 @@ final class RecordSource
      *     query: ?Builder,
      *     map: Closure,
      *     rows: ?Closure,
-     *     sorts: array<string, string>,
+     *     sorts: array<string, string|Expression>,
      *     default_sort: ?string,
      *     default_direction: string,
      *     key: string
@@ -85,7 +86,7 @@ final class RecordSource
 
     /**
      * @param  array<string, mixed>  $filters
-     * @return array{query: ?Builder, map: Closure, rows: ?Closure, sorts: array<string, string>, default_sort: ?string, default_direction: string, key: string}
+     * @return array{query: ?Builder, map: Closure, rows: ?Closure, sorts: array<string, string|Expression>, default_sort: ?string, default_direction: string, key: string}
      */
     private function shape(
         ?Builder $query,
@@ -286,9 +287,26 @@ final class RecordSource
                 'document' => 'invoices.name',
                 'counterparty' => 'invoices.partner_name',
                 'tax' => 'taxes.name',
-                // By the recorded percentage, so the zero-rated lines group together at one
-                // end. A tax with no percentage sorts with the nulls rather than as a zero.
-                'rate' => 'taxes.amount',
+                /*
+                 * By the recorded percentage, and by nothing else.
+                 *
+                 * `taxes.amount` on its own is the number a rate is read from, not the rate: a
+                 * group tax carries 0.0000 there and sorted among the zero-rated supplies,
+                 * while a fixed charge of 2.5000 per unit sorted between 0% and 5% as though
+                 * two and a half were a percentage. Ascending gave 0%, group, fixed, 5%.
+                 *
+                 * Only `percent` and `division` carry a percentage — `TaxClassification` and
+                 * `TaxRate` both read them as the two that do — and the amount is nullable
+                 * since a rate the instance never served is stored as an absence rather than a
+                 * zero. So exactly the rows that display a percentage are ordered on one, and
+                 * the three named absences fall to null together: last on an ascending list
+                 * and first on a descending one, which is Postgres's own placement, with
+                 * `invoice_taxes.id` below ordering them among themselves.
+                 */
+                'rate' => DB::raw(
+                    "case when taxes.amount_type in ('percent', 'division') and taxes.amount is not null"
+                    .' then taxes.amount end'
+                ),
                 'base' => 'invoice_taxes.base_amount_company',
                 'tax_amount' => 'invoice_taxes.tax_amount_company',
             ],

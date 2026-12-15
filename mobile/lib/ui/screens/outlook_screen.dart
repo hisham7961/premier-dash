@@ -147,6 +147,16 @@ class _Body extends StatelessWidget {
     return null;
   }
 
+  /// The one sentence every candidate shares, when they all share one.
+  String? _shared(bool arabic) {
+    final candidates = forecast.projection.considered;
+    final first = candidates.isEmpty ? null : candidates.first.accuracy?.reasonText(arabic);
+
+    if (candidates.length < 2 || first == null) return null;
+
+    return candidates.every((c) => c.accuracy?.reasonText(arabic) == first) ? first : null;
+  }
+
   String _printed(BuildContext context, String? raw) {
     if (raw == null || raw.isEmpty) return '—';
     final money = _chosen?.isMoney ?? false;
@@ -239,6 +249,11 @@ class _Body extends StatelessWidget {
                 const SizedBox(height: 12),
               ],
               ForecastChart(forecast: forecast),
+              // Three sentences about one chart, in the order they narrow: what the window
+              // could not measure, what has not finished yet, and then what the fit was left
+              // with. The first two are facts about the measured line and are printed whether
+              // or not a projection was made — where every bucket was unmeasurable the first
+              // of them is the only account of why the chart is empty.
               if (forecast.bucketsNotMeasured > 0) ...[
                 const SizedBox(height: 10),
                 Text(strings.plural('outlook.gaps', forecast.bucketsNotMeasured), style: small),
@@ -249,6 +264,15 @@ class _Body extends StatelessWidget {
                   strings.plural('outlook.incomplete', forecast.bucketsIncomplete),
                   style: small,
                 ),
+              ],
+              // The third is about the line itself, and it cannot wait for the methodology
+              // card below: a fit moved off five measured buckets because of a hole draws
+              // exactly like one that read all thirteen, so a reader who stops at the chart
+              // has still been told. The engine writes it in both languages — nothing is
+              // phrased here.
+              if (projection.excludedText(arabic) != null) ...[
+                const SizedBox(height: 10),
+                Text(projection.excludedText(arabic)!, style: small),
               ],
             ],
           ),
@@ -271,6 +295,14 @@ class _Body extends StatelessWidget {
                   value: _printed(context, projection.accuracy?.mae),
                 ),
                 _Fact(label: strings('outlook.folds'), value: '${projection.accuracy?.folds ?? 0}'),
+                // Why the error above is a dash, as the first thing under it. A method
+                // measured on one held-out window and deliberately not published reads, with
+                // only the dash, as a method nobody checked — which is the opposite of what
+                // happened. The sentence is the server's, in both languages.
+                if (projection.accuracy?.reasonText(arabic) != null) ...[
+                  const SizedBox(height: 6),
+                  Text(projection.accuracy!.reasonText(arabic)!, style: small),
+                ],
                 const SizedBox(height: 10),
                 Text(projection.methodologyText(arabic) ?? '', style: small),
                 const SizedBox(height: 8),
@@ -313,7 +345,16 @@ class _Body extends StatelessWidget {
             title: strings('outlook.considered'),
             subtitle: strings('outlook.consideredNote'),
             child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                // Where every candidate was withheld for the same reason, in the same words —
+                // which is what a history between one and two held-out windows long produces
+                // — the sentence is said once above the rows rather than copied onto each of
+                // them. Forty words five times is a wall, not a disclosure.
+                if (_shared(arabic) != null) ...[
+                  Text(_shared(arabic)!, style: small),
+                  const SizedBox(height: 6),
+                ],
                 for (final candidate in projection.considered)
                   _Candidate(
                     name:
@@ -321,9 +362,16 @@ class _Body extends StatelessWidget {
                         (candidate.method == projection.method
                             ? ' · ${strings('outlook.chosen')}'
                             : ''),
-                    error: candidate.accuracy?.measured ?? false
+                    error: candidate.accuracy?.published ?? false
                         ? _printed(context, candidate.accuracy!.mae)
-                        : strings('outlook.notScored'),
+                        : '—',
+                    // A row with no figure says which of the two reasons it has, under the
+                    // method's own name where there is room for a sentence — the figure
+                    // column stays a column of figures. `notScored` is the fallback for an
+                    // answer that carries no sentence at all.
+                    note: (candidate.accuracy?.published ?? false) || _shared(arabic) != null
+                        ? null
+                        : candidate.accuracy?.reasonText(arabic) ?? strings('outlook.notScored'),
                     percentage: candidate.accuracy?.mape == null
                         ? null
                         : '${candidate.accuracy!.mape}%',
@@ -397,12 +445,16 @@ class _Candidate extends StatelessWidget {
   const _Candidate({
     required this.name,
     required this.error,
+    required this.note,
     required this.percentage,
     required this.chosen,
   });
 
   final String name;
   final String error;
+
+  /// Why this row has no figure, when it has none. Null where one is published.
+  final String? note;
   final String? percentage;
   final bool chosen;
 
@@ -413,10 +465,24 @@ class _Candidate extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Expanded(
-          child: Text(
-            name,
-            style: Theme.of(context).textTheme.bodySmall
-                ?.copyWith(fontWeight: chosen ? FontWeight.w700 : FontWeight.w400),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                name,
+                style: Theme.of(context).textTheme.bodySmall
+                    ?.copyWith(fontWeight: chosen ? FontWeight.w700 : FontWeight.w400),
+              ),
+              if (note != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 2),
+                  child: Text(
+                    note!,
+                    style: Theme.of(context).textTheme.labelSmall
+                        ?.copyWith(color: PremierColors.of(context).muted),
+                  ),
+                ),
+            ],
           ),
         ),
         const SizedBox(width: 10),

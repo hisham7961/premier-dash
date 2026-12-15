@@ -19,6 +19,7 @@ import { GridComponent, TooltipComponent } from 'echarts/components';
 import { CanvasRenderer } from 'echarts/renderers';
 import { formatDecimal } from '../lib/money.js';
 import { formatDate } from '../lib/format.js';
+import { figure, isolate } from './figureText.js';
 import { useI18n } from '../i18n/index.js';
 import { useUiStore } from '../stores/ui.js';
 
@@ -134,8 +135,9 @@ function buildOption() {
                 const index = (params.find((p) => p.value !== null && p.value !== undefined) ?? params[0])?.dataIndex ?? 0;
                 const point = props.points[index];
                 const amount = formatDecimal(point?.value, { decimals: props.decimals, locale: locale.value });
-                const code = props.currency ? ` ${props.currency}` : '';
-                return `<strong>${labels.value[index]}</strong><br>${amount}${code}`;
+                // Amount and code as one isolated run, so the code cannot cross to the
+                // other side of the digits in an Arabic layout.
+                return `<strong>${labels.value[index]}</strong><br>${figure(amount, props.currency)}`;
             },
         },
         xAxis: {
@@ -152,7 +154,10 @@ function buildOption() {
             axisLabel: {
                 color: text,
                 fontSize: 11,
-                formatter: (value) => formatDecimal(String(value), { decimals: 0, locale: locale.value, compact: true }),
+                // Canvas text, so no CSS reaches it: without the isolate a negative tick is
+                // painted with its minus sign at the far end of the digits.
+                formatter: (value) =>
+                    isolate(formatDecimal(String(value), { decimals: 0, locale: locale.value, compact: true })),
             },
         },
         series: series(),
@@ -194,7 +199,7 @@ watch(() => [props.points, props.partialFrom, locale.value, ui.resolvedTheme], r
             <tbody>
                 <tr v-for="(point, index) in points" :key="point.bucket">
                     <th scope="row">{{ labels[index] }}</th>
-                    <td>{{ point.value }} {{ currency }}</td>
+                    <td>{{ figure(point.value, currency) }}</td>
                 </tr>
             </tbody>
         </table>

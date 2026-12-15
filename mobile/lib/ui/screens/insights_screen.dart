@@ -17,6 +17,7 @@ import '../../l10n/strings.dart';
 import '../../models/insights.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../widgets/figure_text.dart';
 import '../widgets/primitives.dart';
 import '../widgets/states.dart';
 import 'filter_sheet.dart';
@@ -223,6 +224,21 @@ class _FindingState extends State<_Finding> {
     // under a label that would print as itself too. The payload keeps them for an export.
     final figures = insight.figures.where((f) => !_notForTheCard.contains(f.key)).toList();
 
+    /*
+     * A sentence the server composed, with its figures fenced off.
+     *
+     * The detectors isolate the money they write and do not isolate the percentages, so in
+     * Arabic "نمت 129.9%" is drawn "نمت %129.9" — the sign at the wrong end of the number,
+     * on a card whose own figure row, which is pinned left-to-right, shows the same value
+     * the right way round. This puts the same U+2066/U+2069 pair the server uses around
+     * whatever arrived without one; a figure that already has it is left as it came.
+     *
+     * Only where the card is actually laid out right to left. In English the characters
+     * would be invisible to the eye and present in every string a reader copies out.
+     */
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    String prose(String text) => rtl ? isolateFiguresInProse(text) : text;
+
     // A direction is an arrow and a word, never a colour on its own.
     final arrow = switch (insight.direction) {
       'up' => Icons.arrow_drop_up_rounded,
@@ -256,12 +272,14 @@ class _FindingState extends State<_Finding> {
                 size: 22,
                 color: insight.direction == 'down' ? Tone.negative : Tone.positive,
               ),
-              Expanded(child: Text(insight.title, style: Theme.of(context).textTheme.titleMedium)),
+              Expanded(
+                child: Text(prose(insight.title), style: Theme.of(context).textTheme.titleMedium),
+              ),
             ],
           ),
           const SizedBox(height: 4),
           Text(
-            insight.body,
+            prose(insight.body),
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: colors.muted),
           ),
 
@@ -308,7 +326,7 @@ class _FindingState extends State<_Finding> {
           ),
           if (_method)
             Text(
-              insight.method,
+              prose(insight.method),
               style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted),
             ),
         ],

@@ -22,6 +22,7 @@ use Brick\Math\BigDecimal;
 use Brick\Math\Exception\MathException;
 use Brick\Math\RoundingMode;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Query\Expression;
 
 /**
  * Runs one report, for one reader, and returns it in one shape.
@@ -122,7 +123,7 @@ final class ReportExecutor
 
         $definition = $definition->with(array_filter([
             'dimensions' => $dimensions,
-            'grain' => $options['grain'] ?? null,
+            'grain' => $this->chosenGrain($report, $options),
             'sort' => $options['sort'] ?? null,
             'direction' => $options['direction'] ?? null,
             // The engine's limit is the page; the offset walks it. Sorting still happens in
@@ -267,7 +268,7 @@ final class ReportExecutor
     }
 
     /**
-     * @param  array{sorts: array<string, string>, default_sort: ?string, default_direction: string}  $shape
+     * @param  array{sorts: array<string, string|Expression>, default_sort: ?string, default_direction: string}  $shape
      * @param  array<string, mixed>  $options
      * @return array{0: string, 1: string}
      */
@@ -440,6 +441,41 @@ final class ReportExecutor
             array_map(static fn (mixed $d): string => (string) $d, $asked),
             static fn (string $d): bool => in_array($d, $allowed, true),
         )));
+    }
+
+    /**
+     * The time bucket this run is grouped into, or null to keep the report's own.
+     *
+     * `grain` is one parameter validated identically for every report — `Rule::in(Grain::all())`
+     * and nothing per-report — so a report that declares no grain is not thereby a report that
+     * cannot be sent one. `stock_by_warehouse` declares four semi-additive figures and offers
+     * no grain filter, and one appended query parameter still reached the engine, which
+     * refused the whole report with a 422 it was right to produce.
+     *
+     * A grain the report does not offer is therefore dropped, exactly as `chosenDimensions`
+     * drops a grouping the report never declared: the reader gets the report they asked for
+     * rather than a refusal, and the one report that does offer a reader-chosen grain still
+     * gets the reader's choice.
+     *
+     * A saved setup and a schedule answer differently on purpose, and already did:
+     * `SavedReport::fromInput()` refuses an undeclared grain outright with "This report does
+     * not offer a bucket size", because storing a setup is a deliberate act of configuration
+     * and a silent drop there would save something other than what was asked for. That gate is
+     * also why the ad-hoc run was the only way in — not, as first reported, the stored
+     * `grain` on a saved report. Measured: with the three asked for `stock_by_warehouse`,
+     * the save answers 422, the schedule answers 422, and the run answers 200.
+     *
+     * @param  array<string, mixed>  $options
+     */
+    private function chosenGrain(ReportDefinition $report, array $options): ?string
+    {
+        $asked = $options['grain'] ?? null;
+
+        if (! is_string($asked) || ! in_array('grain', $report->filters, true)) {
+            return null;
+        }
+
+        return Grain::valid($asked) ? $asked : null;
     }
 
     /** @param array<string, mixed> $options */

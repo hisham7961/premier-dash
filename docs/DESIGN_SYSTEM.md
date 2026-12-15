@@ -152,6 +152,43 @@ All motion respects `prefers-reduced-motion` / `MediaQuery.disableAnimations`.
   because finance staff cross-read against Odoo.
 - Currency precision is per-currency — **KWD, BHD, OMR = 3 decimals**, JPY = 0, most = 2.
 
+### Figures in bidirectional text
+
+A figure is **one run, in one direction, always**. "One figure" means the digits with their
+sign, decimal separator and group separators, the per-cent sign, and the currency code — one
+indivisible left-to-right run, inside a sentence or a label of either direction.
+
+Without that the Unicode bidirectional algorithm takes the run apart in Arabic: an Arabic
+letter before the digits reclassifies them as an Arabic number, which no longer absorbs the
+neighbouring `%` or minus, so `40.8%` paints as `%40.8` and `-300,000` paints as `300,000-`.
+The reader sees a different number from the one the server sent.
+
+1. **Isolate the run.** Web: `direction: ltr; unicode-bidi: isolate` on the element, or the
+   characters U+2066 LEFT-TO-RIGHT ISOLATE ... U+2069 POP DIRECTIONAL ISOLATE around the text
+   where it has no element of its own — chart axis labels and tooltips are canvas text, which
+   CSS does not reach and only the characters can fix. Flutter: `textDirection:
+   TextDirection.ltr` on the `Text`, or a `Directionality` around it; the isolate characters
+   only where the figure sits inside a translated sentence.
+2. **The currency code follows the amount, in both languages** — `463,332.392 KWD`, never
+   `KWD 463,332.392`. That is what `Figures::money()` writes on the server, so a client that
+   puts the code first disagrees with its own API.
+3. **Never a `Row`, and never neighbouring spans, for the parts of a figure.** A row is laid
+   out in the direction of the screen, so three children that read `29.23 %` in English read
+   `% 29.23` in Arabic. Build the string first, then draw it once.
+
+Where it lives:
+
+| | Composes a figure | Repairs prose that arrived bare |
+|---|---|---|
+| Server | `Figures::inline()`, `Figures::money()` | — |
+| Web | `figure()` / `isolate()` in `resources/js/components/figureText.js`, `MoneyText.vue` | `isolateFigures()`, under `direction === 'rtl'` |
+| Mobile | `figureRun()` / `isolateFigure()` in `lib/ui/widgets/figure_text.dart`, `MoneyText` | `isolateFiguresInProse()`, under `Directionality.of(context) == TextDirection.rtl` |
+
+A figure composed in our own code is isolated unconditionally, in both locales. A sentence that
+arrives already assembled — an insight body, an estimate basis — is repaired only under RTL,
+where the characters change what a reader sees; under LTR they would change nothing on screen
+and only turn up in copied text.
+
 ---
 
 ## 7. States — every list and panel implements all six

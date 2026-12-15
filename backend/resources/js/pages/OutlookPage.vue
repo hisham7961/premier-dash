@@ -149,6 +149,42 @@ async function run() {
     });
 }
 
+/*
+ * Why an error figure is withheld, in the server's own words, when one is withheld.
+ *
+ * The field is present only where there is nothing to publish, so there is nothing to decide
+ * here: if the engine wrote a sentence, the sentence is printed. Two states arrive in it and
+ * the reader needs to tell them apart — a method the history was too short to hold anything out
+ * from, and a method measured over a single held-out window whose figures are deliberately not
+ * quoted. Three em dashes and no sentence read as neither.
+ */
+const reasonOf = (accuracy) =>
+    (locale.value === 'ar' ? accuracy?.reason_ar : accuracy?.reason) ?? null;
+
+/*
+ * The one sentence every candidate shares, when they all share one.
+ *
+ * A history between one and two held-out windows long withholds every candidate's figures for
+ * the same reason, in the same words, and copying forty words onto each of five rows is a wall
+ * rather than a disclosure. Said once above the table in that case, and per row in every other
+ * — where the rows differ it is because the methods differ, and the difference is the point.
+ */
+const sharedReason = computed(() => {
+    const entries = projection.value?.considered ?? [];
+    const first = reasonOf(entries[0]?.accuracy);
+
+    if (entries.length < 2 || !first) return null;
+
+    return entries.every((entry) => reasonOf(entry.accuracy) === first) ? first : null;
+});
+
+/** The measured buckets the fit was moved off, and why. Null on an unholed series. */
+const excluded = computed(() =>
+    (locale.value === 'ar'
+        ? projection.value?.buckets_excluded_reason_ar
+        : projection.value?.buckets_excluded_reason) ?? null,
+);
+
 /** The methods that were scored, worst-to-best left as the server ordered them. */
 const consideredColumns = computed(() => [
     { key: 'label', label: t('outlook.method'), align: 'start' },
@@ -162,6 +198,8 @@ const consideredRows = computed(() =>
         id: entry.method,
         label: (locale.value === 'ar' ? entry.label_ar : entry.label)
             + (entry.method === projection.value?.method ? ` · ${t('outlook.chosen')}` : ''),
+        // Under the method's own name, so the three figure columns stay columns of figures.
+        note: sharedReason.value ? null : reasonOf(entry.accuracy),
         mae: printed(entry.accuracy?.mae),
         mape: entry.accuracy?.mape === null || entry.accuracy?.mape === undefined
             ? '—'
@@ -258,6 +296,16 @@ watch(
                     :height="320"
                 />
 
+                <!--
+                    Three sentences about one chart, and they are in this order because they
+                    narrow: what the window could not measure, what has not finished yet, and
+                    then what the fit was left with. The first two stay outside the
+                    projection's own card, where they have always been, because they are facts
+                    about the measured line rather than about the fit — the chart draws the
+                    history whether or not a projection was made, and where every bucket in the
+                    window was unmeasurable the history is empty and the first of them is the
+                    only account of why the chart is.
+                -->
                 <p v-if="meta?.buckets_not_measured" class="outlook__note">
                     {{ tn('outlook.gaps', meta.buckets_not_measured) }}
                 </p>
@@ -265,6 +313,15 @@ watch(
                 <p v-if="meta?.buckets_incomplete" class="outlook__note">
                     {{ tn('outlook.incomplete', meta.buckets_incomplete) }}
                 </p>
+
+                <!--
+                    The third is about the line itself and cannot wait for the methodology card
+                    below: a fit moved off five measured buckets because of a hole draws exactly
+                    like one that read all thirteen, so a reader who stops at the chart has
+                    still been told. The engine writes it in both languages, counts included —
+                    nothing is phrased here.
+                -->
+                <p v-if="excluded" class="outlook__note">{{ excluded }}</p>
             </UiCard>
 
             <UiCard v-if="projection?.available" :title="t('outlook.howItWasMade')">
@@ -286,6 +343,15 @@ watch(
                         <dd><bdi>{{ projection.accuracy?.folds ?? 0 }}</bdi></dd>
                     </div>
                 </dl>
+
+                <!--
+                    Why the error above is a dash, immediately under it. A method measured on a
+                    single held-out window and deliberately not published reads, with only the
+                    dash, as a method nobody checked — which is the opposite of what happened.
+                -->
+                <p v-if="reasonOf(projection.accuracy)" class="outlook__methodology">
+                    {{ reasonOf(projection.accuracy) }}
+                </p>
 
                 <p class="outlook__methodology">
                     {{ locale === 'ar' ? projection.methodology_ar : projection.methodology }}
@@ -309,7 +375,15 @@ watch(
 
             <UiCard v-if="consideredRows.length > 1" :title="t('outlook.considered')">
                 <p class="outlook__note">{{ t('outlook.consideredNote') }}</p>
-                <DataTable :columns="consideredColumns" :rows="consideredRows" :empty-text="t('table.noResults')" />
+                <p v-if="sharedReason" class="outlook__note">{{ sharedReason }}</p>
+                <DataTable :columns="consideredColumns" :rows="consideredRows" :empty-text="t('table.noResults')">
+                    <template #cell-label="{ row }">
+                        <bdi>{{ row.label }}</bdi>
+                        <!-- A row whose three figures are dashes says which of the two reasons
+                             it has, rather than leaving the reader to guess at a blank. -->
+                        <span v-if="row.note" class="outlook__rowNote">{{ row.note }}</span>
+                    </template>
+                </DataTable>
             </UiCard>
 
             <UiCard :title="t('outlook.anomalies')">
@@ -327,22 +401,35 @@ watch(
 </template>
 
 <style scoped>
+/*
+ * Literal values from the scales in `docs/DESIGN_SYSTEM.md` — spacing on the 4px base,
+ * `body-sm` at 13.5/20 and `label` at 12.5/16 — because the names this file used for them
+ * (`--space-3`, `--space-4`, `--text-small`, `--text-label`, `--text-secondary`) are defined
+ * nowhere: `resources/css/app.css` declares `--text`, `--text-muted`, `--text-subtle` and the
+ * radii, and no spacing or type token at all. An unresolvable `var()` is not a fallback, it is
+ * an invalid declaration, so every rule below that named one was being dropped — the three
+ * sentences under the chart ran together with no margin between them, the labels in the facts
+ * row were body-sized, and the caveat was full-strength text rather than a step down. This was
+ * the only file in `resources/js` using any of the five.
+ */
 .outlook__controls {
     display: grid;
-    gap: var(--space-4);
+    gap: 16px;
     grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
 }
 
 .outlook__facts {
     display: grid;
-    gap: var(--space-4);
+    gap: 16px;
     grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
-    margin: 0 0 var(--space-4);
+    margin: 0 0 16px;
 }
 
 .outlook__facts dt {
     color: var(--text-muted);
-    font-size: var(--text-label);
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 16px;
     margin-bottom: 2px;
 }
 
@@ -355,28 +442,53 @@ watch(
 .outlook__methodology,
 .outlook__note {
     color: var(--text-muted);
-    font-size: var(--text-small);
-    margin: 0 0 var(--space-3);
+    font-size: 13.5px;
+    line-height: 20px;
+    margin: 0 0 12px;
     max-width: 68ch;
+}
+
+/* The last sentence of a block carries no margin of its own; the card's padding ends it. */
+.outlook__methodology:last-child,
+.outlook__note:last-child {
+    margin-bottom: 0;
 }
 
 .outlook__caveat {
     border-inline-start: 2px solid var(--border-strong);
-    color: var(--text-secondary);
-    font-size: var(--text-small);
-    margin: var(--space-4) 0 0;
+    color: var(--text);
+    font-size: 13.5px;
+    line-height: 20px;
+    margin: 16px 0 0;
     max-width: 68ch;
-    padding-inline-start: var(--space-3);
+    padding-inline-start: 12px;
 }
 
 .outlook__quiet {
-    color: var(--text-secondary);
+    color: var(--text);
     margin: 0;
 }
 
+/*
+ * The sentence under a method's name in the table of candidates. A second line rather than a
+ * second column: it is prose of forty words, and the three columns beside it hold figures that
+ * have to stay comparable down the stack. Size and weight are stated because the method name
+ * is the card's heading on a phone, where DataTable sets both on the cell.
+ */
+.outlook__rowNote {
+    display: block;
+    color: var(--text-muted);
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 19px;
+    margin-block-start: 3px;
+    max-width: 62ch;
+}
+
+/* The refusal. Not muted and not small: on a refused question it is the whole answer. */
 .outlook__unavailable {
-    color: var(--text-secondary);
-    margin: 0 0 var(--space-4);
+    color: var(--text);
+    margin: 0 0 16px;
     max-width: 68ch;
 }
 </style>

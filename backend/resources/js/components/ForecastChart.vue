@@ -23,6 +23,7 @@ import { GridComponent, TooltipComponent, MarkLineComponent } from 'echarts/comp
 import { CanvasRenderer } from 'echarts/renderers';
 import { formatDecimal } from '../lib/money.js';
 import { formatBucket, formatDate } from '../lib/format.js';
+import { figure, isolate } from './figureText.js';
 import { useI18n } from '../i18n/index.js';
 import { useUiStore } from '../stores/ui.js';
 
@@ -87,10 +88,14 @@ const bandHeight = computed(() => [
 
 const hasAnything = computed(() => props.history.length > 0 || props.points.length > 0);
 
+/*
+ * One figure, isolated: the axis, the tooltip and the table below all read the same string,
+ * and in Arabic a bare one loses its minus sign to the far end of the digits.
+ */
 function printed(value) {
     if (value === null || value === undefined || Number.isNaN(value)) return '—';
     const amount = formatDecimal(String(value), { decimals: props.currencyDecimals, locale: locale.value });
-    return props.currency ? `${amount} ${props.currency}` : amount;
+    return figure(amount, props.currency);
 }
 
 function buildOption() {
@@ -141,7 +146,9 @@ function buildOption() {
             axisLabel: {
                 color: text,
                 fontSize: 11,
-                formatter: (value) => formatDecimal(String(value), { decimals: 0, locale: locale.value }),
+                // Painted into a canvas, where no CSS reaches it: the isolate characters are
+                // the only thing keeping "−300,000" from being drawn as "300,000−".
+                formatter: (value) => isolate(formatDecimal(String(value), { decimals: 0, locale: locale.value })),
             },
         },
         series: [

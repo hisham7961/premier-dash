@@ -24,8 +24,9 @@ import { insights as insightsApi } from '../api/endpoints.js';
 import { useResource } from '../composables/useResource.js';
 import { useFilterStore } from '../stores/filters.js';
 import { useI18n } from '../i18n/index.js';
+import { isolateFigures } from '../components/figureText.js';
 
-const { t, tn, locale } = useI18n();
+const { t, tn, locale, direction } = useI18n();
 const filters = useFilterStore();
 const router = useRouter();
 
@@ -76,6 +77,23 @@ function arrow(direction) {
 
 function label(kind) {
     return t(`insights.kind.${kind}`, {}, kind);
+}
+
+/*
+ * A sentence the server composed, with its figures fenced off.
+ *
+ * The detectors isolate the money they write and do not isolate the percentages, so in
+ * Arabic "من 40.8%" is painted "من %40.8" — the sign at the wrong end of the number, in a
+ * card whose own figure row, which has `dir="ltr"`, shows the same value the right way
+ * round. This puts the same U+2066/U+2069 pair the server uses around whatever arrived
+ * without one; a figure that already has it is left exactly as it came.
+ *
+ * Only in a right-to-left layout, which is the only place the reordering happens. In
+ * English the characters would be invisible to the eye and present in anything a reader
+ * copies out of the page, which is a cost with nothing bought by it.
+ */
+function prose(text) {
+    return direction.value === 'rtl' ? isolateFigures(text) : text;
 }
 
 /*
@@ -148,10 +166,10 @@ watch(() => filters.analyticsQuery, load, { deep: true });
                             <span class="finding__arrow" :class="`finding__arrow--${item.direction}`" aria-hidden="true">
                                 {{ arrow(item.direction) }}
                             </span>
-                            {{ item.title }}
+                            {{ prose(item.title) }}
                         </h3>
 
-                        <p class="finding__body">{{ item.body }}</p>
+                        <p class="finding__body">{{ prose(item.body) }}</p>
 
                         <dl v-if="shown(item.figures).length" class="figures">
                             <div v-for="[key, value] in shown(item.figures)" :key="key" class="figures__pair">
@@ -174,7 +192,7 @@ watch(() => filters.analyticsQuery, load, { deep: true });
                             </UiButton>
                         </div>
 
-                        <p v-if="openMethod === item.kind" class="method">{{ item.method }}</p>
+                        <p v-if="openMethod === item.kind" class="method">{{ prose(item.method) }}</p>
                     </UiCard>
                 </li>
             </ol>
@@ -185,7 +203,7 @@ watch(() => filters.analyticsQuery, load, { deep: true });
                 <ul class="gaps">
                     <li v-for="[kind, why] in unavailable" :key="kind" class="gaps__item">
                         <strong>{{ label(kind) }}</strong>
-                        <span>{{ locale === 'ar' ? why.said.ar : why.said.en }}</span>
+                        <span>{{ prose(locale === 'ar' ? why.said.ar : why.said.en) }}</span>
                     </li>
                     <li v-for="kind in withheld" :key="`w-${kind}`" class="gaps__item gaps__item--muted">
                         <strong>{{ label(kind) }}</strong>

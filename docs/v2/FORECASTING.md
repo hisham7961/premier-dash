@@ -69,7 +69,15 @@ Consequences that fall out of that, rather than being implemented again:
   the run a projection extends in any case. The buckets behind the hole are named in
   `projection.buckets_excluded` with the sentence saying why, and only a history whose trailing
   run is shorter than `ForecastEngine::FLOOR` is refused; that refusal names the unmeasured
-  buckets rather than advising a period change that would not have addressed them.
+  buckets rather than advising a period change that would not have addressed them. **Both
+  clients now print that sentence beside the chart**, third of the three that caption it: what
+  the window could not measure, what has not finished yet, and then what the fit was left with.
+  The first two stay outside the projection's own card in both clients, deliberately — they are
+  facts about the measured line, the chart draws the history whether or not a projection was
+  made, and where every bucket in the window was unmeasurable the history is empty and
+  `meta.buckets_not_measured` is the only account of why. A window of nine unmeasurable monthly
+  buckets renders as the refusal, the chart's own "No results.", and "9 periods in this window
+  could not be measured, and are left out of the history."
 
 ### Buckets that have not finished
 
@@ -178,6 +186,15 @@ scored**, rather than left out or shown with a blank error. An empty error colum
 method that was tried and was no good; `accuracy.reason` and `accuracy.observations_needed` say
 instead that it was never tested and what it would take — "2 held-out windows of 3 buckets are
 needed, which takes 30 observations, and this history has 24".
+
+Both clients print that sentence, and they print it where the dash is: on the headline card it
+sits directly under "Average error", and in the table of candidates under the method's own
+name, so the three figure columns stay columns of figures. Where every candidate carries the
+same sentence — which is what a history between one and two held-out windows long produces —
+it is said once above the rows instead of copied onto each of them. Until this was wired, a
+provisional score reached the reader as three em dashes and nothing else, which is the one
+reading the field exists to prevent: it says the method *was* measured and that the figure is
+deliberately withheld.
 
 That disclosure does not make the choice right where there is nothing at all to compare. On
 exactly two years of a perfectly seasonal monthly series at a horizon of three, `seasonal_naive`
@@ -323,10 +340,24 @@ where that difference is stated.
 | Anomalies | Rings on the measured line, and a table | Rings, and a list |
 | The method and its error | "How this was made" card | Same card |
 | The methods it beat | Table with MAE, MAPE, RMSE | List with MAE and MAPE |
+| Why an error is withheld | `accuracy.reason` under the facts, and under the method's name in the table | Same, under the facts and under each name |
+| What the fit was moved off | `buckets_excluded_reason` beside the chart, after the window's own two notes | Same, in the chart's card |
 | The caveat | Printed under the facts | Printed under the facts |
 
 Both clients were rendered and looked at in Arabic and English, light and dark:
-`tools/screens/shots/outlook-*.png` and `mobile/test/shots/outlook-*.png`.
+`tools/screens/shots/outlook-*.png` and `mobile/test/shots/outlook-*.png`. The ordinary answer
+withholds nothing and fits on everything, so the three states the sentences exist for are shot
+separately — a published error with a trimmed fit, a provisional one, and a refusal — from
+`mobile/test/outlook_states_shots.dart` and from `tools/screens/shoot.mjs` with the matching
+fixture swapped in:
+
+```bash
+cd mobile && flutter test --update-goldens test/outlook_states_shots.dart
+# mobile/test/shots/outlook-{trimmed,provisional,holed}-{ar,en}-{light,dark}.png
+
+cd backend && node ../tools/screens/shoot.mjs \
+  '["outlook-provisional","/outlook",{"fixtures":{"**/api/v1/analytics/forecast*":"analytics-forecast-provisional.json"}}]'
+```
 
 ---
 
@@ -348,6 +379,7 @@ Both clients were rendered and looked at in Arabic and English, light and dark:
 | Permissions and companies hold | Same file — a reader without `dashboard.view` is refused; `gross_profit` is refused by the engine; an unseen company is absent from the line |
 | An unfinished bucket is excluded and reported | Same file — a window ending mid-March measures 14 buckets, not 15, and says so |
 | The phone reads the same envelope | `mobile/test/outlook_test.dart` — 10 tests against the recorded answer, both languages |
+| A withheld figure reaches the phone as a withheld figure, not an unmeasured one | `mobile/test/outlook_disclosure_test.dart` — 8 tests over two recorded answers: `ForecastAccuracy.published` is false with `folds` 1 and the sentence present, the two reasons arrive as different sentences, `buckets_excluded` carries its five buckets and its sentence in both languages, and the screen draws all three where a dash alone used to be |
 | It renders | The shots named in §7, looked at |
 
 ## 9. What is not done
@@ -373,18 +405,22 @@ Both clients were rendered and looked at in Arabic and English, light and dark:
   count into the comparison, so a method with one window and a marginally smaller MAE beats one
   with four. The answer says how many windows each candidate had, and nothing is published from
   one.
-- **The fit can be trimmed without the chart saying so, which is why the trim is bounded.**
-  `projection.buckets_excluded` names every measured bucket the fit was moved off, but neither
-  client reads the field yet, so a projection fitted on eight of thirteen months draws exactly
-  like one fitted on all thirteen. Because of that, and only because of it, the engine refuses
-  rather than trims wherever the shorter run cannot do what the whole history could: it must
-  still be able to fit **and test** something, and to fit and test a seasonal method where the
-  history had one. A run of four out of twenty-nine measured buckets would otherwise come back
-  as the simplest method, untested, drawn like any other answer. **The day both clients render
-  `buckets_excluded`, that second clause is the one to revisit** — a tested seasonal fit on a
-  shorter run, shown as such, is a better answer than a refusal. Until then the refusal is the
-  honest one, and it names the hole, the length of the run, what the run is too short for, and
-  two things the reader can do about it.
+- **The trim is still bounded by a clause whose reason has now gone.** The engine refuses rather
+  than trims wherever the shorter run cannot do what the whole history could: it must still be
+  able to fit **and test** something, *and* to fit and test a seasonal method where the history
+  had one. The first clause stands on its own — a run of four out of twenty-nine measured
+  buckets would otherwise come back as the simplest method, untested, drawn like any other
+  answer. The second stood on the clients' silence: `buckets_excluded` named the buckets the fit
+  was moved off and neither client read the field, so a tail fit would have reached the reader
+  as an ordinary projection. **Both clients now render it** — `OutlookPage.vue` prints
+  `buckets_excluded_reason` beside the chart and `outlook_screen.dart` does the same, in both
+  languages, and the shots in §7 show it — so **the second clause is now a decision rather than
+  a consequence, and it is the one to revisit**: a tested seasonal fit on a shorter run, shown
+  as such, is a better answer than a refusal. It is deliberately left alone here, because that
+  is a change to `ForecastEngine::project()`'s guard and to the tests pinning it
+  (`ForecastIntervalTest` holds the thirty-five-month case at 28 buckets), not to the wiring.
+  Until it is taken, the refusal still names the hole, the length of the run, what the run is
+  too short for, and two things the reader can do about it.
 - **A hole in the middle of a long history still costs the answer.** The two clauses above are
   satisfied only by a run long enough to carry the method, so one unmeasurable bucket halfway
   through three years of months refuses the question where HEAD refused it too — the trim buys
@@ -392,8 +428,22 @@ Both clients were rendered and looked at in Arabic and English, light and dark:
   real and neither is taken: index the season off each bucket's own date rather than its place in
   the array, as `AnomalyDetector::cyclePositions()` already does, so a hole stops shifting the
   cycle at all; or fill the hole by declared interpolation and say on the answer which bucket was
-  filled. The first is the better engineering and the larger change. Neither is a thing to do
-  while the screen still cannot show that anything was done.
+  filled. The first is the better engineering and the larger change. The objection that held
+  both back — that the screen could not show that anything had been done — no longer holds now
+  that both clients print `buckets_excluded_reason`; what holds them back now is only that
+  neither is a change to the wiring.
+- **A bucket key printed inside an Arabic sentence is read as a different date.** The engine
+  names the unmeasurable buckets by their raw keys — `(2023-02-01 00:00:00, …)` — in both the
+  refusal and the exclusion sentence. In Arabic prose the digits resolve as Arabic numbers, the
+  hyphens are left as neutrals and take the paragraph's direction, and the three groups are laid
+  out right to left: the browser draws **`01-02-2023`**. Measured rather than inferred, by
+  reading each character's box out of the rendered page and rebuilding the line in the order
+  they were painted. It is not new and not a client defect: both clients have
+  printed `projection.reason` since before `buckets_excluded` existed, and neither can isolate a
+  run inside a string the server composed. The fix belongs where the sentence is written, by
+  wrapping each key in the isolate pair `Figures::inline()` already uses for money, or by
+  naming the bucket the way the rest of the interface does. Every figure the clients compose
+  themselves is isolated; these are the ones they do not compose.
 - **The trim applies to the projection alone.** `AnalyticsController::forecast()` hands
   `AnomalyDetector` the whole measured series, holes included. That is the right input for this
   detector — it keys each bucket's seasonal position off the bucket's own date rather than off

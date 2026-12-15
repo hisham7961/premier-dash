@@ -20,6 +20,7 @@ import '../../l10n/strings.dart';
 import '../../models/analysis.dart';
 import '../../models/metric.dart';
 import '../../theme/app_theme.dart';
+import 'figure_text.dart';
 import 'primitives.dart';
 
 /// One figure, written the way its own declaration says it should be.
@@ -69,36 +70,34 @@ class MetricFigure extends StatelessWidget {
 
     final isPercent = info?.isPercent ?? metric.isPercent;
 
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.baseline,
-      textBaseline: TextBaseline.alphabetic,
-      children: [
-        MoneyText(
-          metric.raw,
-          decimals: metric.displayDecimals ?? (isPercent ? 2 : null),
-          style: style,
-        ),
-        if (isPercent)
-          Text(
-            '%',
-            style: style?.copyWith(fontSize: fontSize - 2, color: colors.muted),
+    // The amount, its per-cent sign and its currency code are one figure and are built as
+    // one run: as separate children of a row they are laid out in the direction of the
+    // screen, so "29.23%" became "%29.23" in Arabic and the code changed ends with it. The
+    // estimate mark is not part of the figure, but it belongs on the same side of it in
+    // both languages, so the row itself is pinned left-to-right.
+    return Directionality(
+      textDirection: TextDirection.ltr,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.baseline,
+        textBaseline: TextBaseline.alphabetic,
+        children: [
+          MoneyText(
+            metric.raw,
+            currency: showCurrency ? metric.currency : null,
+            decimals: metric.displayDecimals ?? (isPercent ? 2 : null),
+            percent: isPercent,
+            style: style,
           ),
-        if (showCurrency && metric.currency != null) ...[
-          const SizedBox(width: 4),
-          Text(
-            metric.currency!,
-            style: style?.copyWith(fontSize: fontSize - 3, color: colors.muted),
-          ),
+          if (metric.isEstimate) ...[
+            const SizedBox(width: 5),
+            Text(
+              '≈',
+              style: TextStyle(fontSize: fontSize - 2, color: Tone.warning),
+            ),
+          ],
         ],
-        if (metric.isEstimate) ...[
-          const SizedBox(width: 5),
-          Text(
-            '≈',
-            style: TextStyle(fontSize: fontSize - 2, color: Tone.warning),
-          ),
-        ],
-      ],
+      ),
     );
   }
 }
@@ -385,8 +384,7 @@ class AnalysisSeries extends StatelessWidget {
                 getTooltipItems: (touched) => [
                   for (final spot in touched)
                     LineTooltipItem(
-                      '${currency == null || !(info?.isMoney ?? false) ? '' : '$currency '}'
-                      '${const MoneyFormat().format(Decimal.tryParse('${spot.y}') ?? Decimal.zero, decimals: info?.isMoney ?? false ? (result.conditions.currency == null ? 2 : 3) : 2)}'
+                      '${figureRun(const MoneyFormat().format(Decimal.tryParse('${spot.y}') ?? Decimal.zero, decimals: info?.isMoney ?? false ? (result.conditions.currency == null ? 2 : 3) : 2), currency: (info?.isMoney ?? false) ? currency : null)}'
                       '\n${_tooltipLabel(formats, ordered[spot.spotIndex])}',
                       TextStyle(color: colors.text, fontSize: 12, fontWeight: FontWeight.w600),
                     ),
@@ -558,7 +556,15 @@ class AnalysisConditionsNote extends StatelessWidget {
     ];
 
     final rows = shown ?? result.rows.length;
-    final estimate = _estimateNote(arabic);
+    // The server writes this sentence and leaves its percentage bare, so in Arabic
+    // "(79%)" is drawn "(%79)". Same pair of isolates, applied only where the line is
+    // actually laid out right to left.
+    final rawEstimate = _estimateNote(arabic);
+    final estimate = rawEstimate == null
+        ? null
+        : (Directionality.of(context) == TextDirection.rtl
+              ? isolateFiguresInProse(rawEstimate)
+              : rawEstimate);
     final recounted = result.recounted
         .map((id) => result.definition(id)?.name(arabic) ?? id)
         .toList();

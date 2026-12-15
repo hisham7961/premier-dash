@@ -96,15 +96,54 @@ The reader may change, within what the report declares:
 
 * **the grouping** — `dimensions` plus any of `optionalDimensions`;
 * **the bucket** — `grain`, or `auto`, where the server chooses the bucket from the period and
-  says which it chose;
+  says which it chose, and **only on a report that offers `grain` among its `filters`**;
 * **the sort column and direction** — applied **across the whole filtered dataset, not the
-  page in hand** (section 9);
+  page in hand** (section 9). A record report's sort map is `RecordSource`'s, and an entry in
+  it orders **what the column shows**, not the raw storage behind it. Where the two differ the
+  entry is an expression: the tax register's `rate` column displays either a recorded
+  percentage or one of three named absences, so it sorts on
+  `case when taxes.amount_type in ('percent', 'division') and taxes.amount is not null then
+  taxes.amount end` — ordering only the rows that show a percentage and leaving the absences
+  together at one end, instead of ordering a group tax's stored `0.0000` among the zero rates
+  and a fixed 2.5 per unit between 0% and 5%;
 * **the page size** — server-side pagination throughout;
 * **the drawing** — one of `table`, `bar`, `line`, `area`, `donut`, starting from the report's
   own `visualisation`;
 * **the global filters** — period, companies, currency and tax presentation, from the same
   filter engine every other screen uses. A report that cannot honour a filter does not offer
   it: an ignored filter reads as a filter that found nothing.
+
+**Within what the report declares** is enforced, not merely documented. `ReportRunRequest`
+checks the *shape* of every override once — `grain` against `Grain::all()`, `dimensions` as
+strings — and it has no per-report rules, so the enforcement is `ReportExecutor`'s:
+`chosenDimensions()` drops a grouping the report never declared, and `chosenGrain()` drops a
+bucket the report does not offer. Both fall back to the report's own declaration rather than
+refusing, because an override nobody declared is not a reader's mistake to be punished with a
+422. Before `chosenGrain()` existed, `stock_by_warehouse` — four semi-additive figures, no
+`grain` filter — answered 200 and the same request with `grain=month` appended answered 422.
+
+The two write paths answer differently, and deliberately: `SavedReport::fromInput()` **refuses**
+a grain the report does not offer, with *"This report does not offer a bucket size"*, because
+storing a setup is a deliberate act of configuration and a silent drop would save something
+other than what was asked for. Measured on `stock_by_warehouse` with `grain=month`: the save
+422s, the schedule 422s, the ad-hoc run answers 200.
+
+The property behind that, and the reason the engine was right to refuse: **a balance is never
+bucketed over time**, because the same unpaid invoice or the same stock on hand would be
+counted again in every bucket it survives into. `ReportCentreTest::no_report_can_be_asked_to_bucket_a_balance_over_time`
+holds the whole rule — for every analysis report, if any declared metric's aggregation forbids
+a time grain the report must neither fix a grain nor offer one, **and must still answer 200
+when sent one anyway**. A ratio is checked through its components too: a percentage computed
+over a balance is a balance wearing a percentage sign, and the engine cannot see that from the
+ratio's own `RATIO` aggregation.
+
+One figure does read a balance alongside a time series, deliberately and with it said out
+loud. `invoiced_over_time` declares `collection_rate`, whose numerator `settled_amount` is
+invoiced value less what is **still** unpaid today. So the collected share of a past period is
+a *recovery rate for that period's invoices as they stand now* — it rises when a payment lands
+years later, without any past date changing — and not that period's collection performance.
+The report's `methodology` and `methodologyAr` say exactly that; `ReportCentreTest::the_collected_share_is_a_recovery_rate_as_at_today_and_the_report_says_so`
+pins both the movement and the disclosure.
 
 `AnalyticsQuery::MAX_LIMIT` caps one question at 500 rows. Longer answers are paged, never
 truncated silently.

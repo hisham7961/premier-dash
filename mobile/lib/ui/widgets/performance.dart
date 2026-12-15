@@ -15,6 +15,7 @@ import '../../core/formats.dart';
 import '../../l10n/strings.dart';
 import '../../models/metric.dart';
 import '../../theme/app_theme.dart';
+import 'figure_text.dart';
 import 'metrics.dart';
 import 'primitives.dart';
 import 'states.dart';
@@ -485,12 +486,17 @@ class _Earnings extends StatelessWidget {
 
     if (returned == 0 && (amount == null || amount.isZero)) return strings('products.noReturns');
 
+    // Both figures go into an Arabic sentence, so each is isolated where it is built: a
+    // bare one loses its currency code or its per-cent sign to the far end of the digits.
     return strings('products.returnedLine', {
       'qty': formats.count(returned),
-      'value':
-          '${formats.money(amount, decimals: value.displayDecimals ?? 3)}'
-          '${value.currency == null ? '' : ' ${value.currency}'}',
-      'rate': rate.isAvailable ? '${formats.decimal(rate.decimal, places: 2)}%' : '—',
+      'value': figureRun(
+        formats.money(amount, decimals: value.displayDecimals ?? 3),
+        currency: value.currency,
+      ),
+      'rate': rate.isAvailable
+          ? figureRun(formats.decimal(rate.decimal, places: 2), percent: true)
+          : '—',
     });
   }
 }
@@ -507,7 +513,6 @@ class _Earning extends StatelessWidget {
     final theme = Theme.of(context);
     final colors = PremierColors.of(context);
     final arabic = Localizations.localeOf(context).languageCode == 'ar';
-    final formats = Formats(Localizations.localeOf(context).languageCode);
 
     final note = performance.note(id);
     final metric = performance.figure(id);
@@ -527,8 +532,10 @@ class _Earning extends StatelessWidget {
           fit: BoxFit.scaleDown,
           alignment: AlignmentDirectional.centerStart,
           child: note?.isPercent == true
-              ? Text(
-                  '${formats.decimal(metric.decimal, places: 2)}%',
+              ? MoneyText(
+                  metric.decimal,
+                  decimals: 2,
+                  percent: true,
                   style: theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w700,
                     fontFeatures: const [FontFeature.tabularFigures()],

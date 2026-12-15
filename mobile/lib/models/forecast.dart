@@ -2,9 +2,10 @@
 ///
 /// The projection is the smallest part of this file. A line into the future is worth only as
 /// much as the account that comes with it, so the method, its measured error on this very
-/// history, the methods it beat, the span the past errors covered and the sentence saying
-/// what a projection is not all travel as first-class fields — never as an afterthought the
-/// screen may skip.
+/// history, the methods it beat, the span the past errors covered, the measured buckets the
+/// fit was moved off, the sentence saying why an error figure is withheld where one is, and
+/// the sentence saying what a projection is not all travel as first-class fields — never as an
+/// afterthought the screen may skip.
 ///
 /// Figures arrive as strings and stay strings. Parsing them to a double would hand the phone
 /// a rounding the backend took care to avoid; only the chart, which must plot something,
@@ -51,6 +52,9 @@ class ForecastAccuracy {
     this.folds = 0,
     this.scored = 0,
     this.withoutPercentage = 0,
+    this.reason,
+    this.reasonAr,
+    this.observationsNeeded,
   });
 
   final String? mae;
@@ -62,7 +66,27 @@ class ForecastAccuracy {
   /// Held-out buckets that recorded nothing, which a percentage error cannot use.
   final int withoutPercentage;
 
-  bool get measured => mae != null;
+  /// Why no error figure is quoted, in the server's own words, when none is.
+  ///
+  /// Two different states arrive in this one field and the sentence is the only thing that
+  /// tells them apart: a method the history was too short to hold anything out from, which was
+  /// never scored, and a method measured over a single held-out window, which *was* scored and
+  /// whose figures are deliberately withheld because one origin is not evidence. Neither is an
+  /// error of zero and neither is a method that scored badly.
+  final String? reason;
+  final String? reasonAr;
+
+  /// How many observations publishing a figure would have taken.
+  final int? observationsNeeded;
+
+  /// Whether there is an error figure to print.
+  ///
+  /// Named for what it means. It was `measured`, and that read false for a method the engine
+  /// had measured and chosen on and then declined to publish — the one case where the screen
+  /// must not say "not scored on this history", because it was.
+  bool get published => mae != null;
+
+  String? reasonText(bool arabic) => arabic ? reasonAr : reason;
 
   static ForecastAccuracy? from(Object? node) {
     if (node is! Map) return null;
@@ -74,6 +98,9 @@ class ForecastAccuracy {
       folds: (map['folds'] as num?)?.toInt() ?? 0,
       scored: (map['buckets_scored'] as num?)?.toInt() ?? 0,
       withoutPercentage: (map['buckets_without_percentage'] as num?)?.toInt() ?? 0,
+      reason: map['reason'] as String?,
+      reasonAr: map['reason_ar'] as String?,
+      observationsNeeded: (map['observations_needed'] as num?)?.toInt(),
     );
   }
 }
@@ -123,6 +150,9 @@ class Projection {
     this.has,
     this.points = const [],
     this.considered = const [],
+    this.bucketsExcluded = const [],
+    this.excludedReason,
+    this.excludedReasonAr,
   });
 
   final bool available;
@@ -148,7 +178,19 @@ class Projection {
   final List<ForecastPoint> points;
   final List<ForecastCandidate> considered;
 
+  /// Measured buckets the fit was moved off, earliest first, and why.
+  ///
+  /// A hole in the series moves the fit onto the run of buckets that ends the history rather
+  /// than cancelling the answer, and what falls behind the hole takes no part in it. A
+  /// projection fitted on eight of thirteen measured months is a different claim from one
+  /// fitted on all thirteen, and it draws identically, so the sentence travels with the line.
+  final List<String> bucketsExcluded;
+  final String? excludedReason;
+  final String? excludedReasonAr;
+
   String? methodName(bool arabic) => arabic ? methodLabelAr : methodLabel;
+
+  String? excludedText(bool arabic) => arabic ? excludedReasonAr : excludedReason;
 
   String? methodologyText(bool arabic) => arabic ? methodologyAr : methodology;
 
@@ -188,6 +230,9 @@ class Projection {
           .whereType<Map>()
           .map((c) => ForecastCandidate.from(c.cast<String, dynamic>()))
           .toList(),
+      bucketsExcluded: ((map['buckets_excluded'] as List?) ?? const []).map((b) => '$b').toList(),
+      excludedReason: map['buckets_excluded_reason'] as String?,
+      excludedReasonAr: map['buckets_excluded_reason_ar'] as String?,
     );
   }
 }

@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Reporting;
 
+use App\Domain\Intelligence\DimensionRegistry;
+use App\Domain\Reporting\Definition\ReportCatalogue;
 use App\Domain\Reporting\Definition\StatusLabels;
+use App\Domain\Tax\TaxRate;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
@@ -281,6 +284,187 @@ final class TaxReportsTest extends TestCase
         self::assertSame('5%', StatusLabels::label(StatusLabels::TAX_RATE, '5%', true));
     }
 
+    /**
+     * "Tax by rate" still groups by the tax, and now says where the rate itself is read.
+     *
+     * The register gained a rate column and this report did not change, which is the right
+     * call — it groups on the tax recorded in the journal item, because a rate edited after a
+     * document was posted would otherwise regroup history — but nothing told the reader of a
+     * report named "Tax by rate" where a rate had appeared. A genuine by-rate grouping would
+     * need a `rate` dimension, and `DimensionRegistry` has none; until it does, the report
+     * points at the column that answers the question.
+     */
+    #[Test]
+    public function the_by_rate_report_groups_by_the_tax_and_points_at_the_registers_rate_column(): void
+    {
+        $meta = $this->report('tax_by_rate')->json('meta');
+
+        self::assertSame(['tax'], $meta['dimensions'], 'Grouped by the tax somebody named, as before.');
+        self::assertFalse(
+            DimensionRegistry::has('rate'),
+            'With a rate dimension this report could group by rate, and this test would be the wrong one.'
+        );
+
+        // The reason for grouping on the tax is still given.
+        self::assertStringContainsString('not by the rate written on the tax today', $meta['methodology']);
+
+        // And the reader is now told where a recorded rate can be read, in both languages.
+        self::assertStringContainsString('Recorded rate', $meta['methodology']);
+        self::assertStringContainsString('Tax line register', $meta['methodology']);
+        self::assertStringContainsString('النسبة المسجَّلة', $meta['methodology_ar']);
+        self::assertStringContainsString('سجل السطور الضريبية', $meta['methodology_ar']);
+
+        // Named exactly as the register and its column are labelled, so the sentence sends the
+        // reader somewhere that exists.
+        $register = ReportCatalogue::get('tax_documents');
+        self::assertSame('Tax line register', $register->label);
+        self::assertSame('سجل السطور الضريبية', $register->labelAr);
+
+        $rateColumn = collect($register->columns)->firstWhere('id', 'rate');
+        self::assertNotNull($rateColumn);
+        self::assertSame('Recorded rate', $rateColumn->label);
+        self::assertSame('النسبة المسجَّلة', $rateColumn->labelAr);
+    }
+
+    /**
+     * The rate column answers with a percentage or with one of three sentences, never a code.
+     *
+     * `TaxRate::label()`'s last arm said an amount type the mirror had never seen "arrives as
+     * itself rather than as a guess at which of the others it resembles", and then returned
+     * `not_recorded`, which is not itself. `StatusLabels::label()` does print an unknown code
+     * verbatim, so returning the raw type would have done what that comment promised — but
+     * what the register would then print is an Odoo technical identifier, in one language,
+     * under a column headed "Recorded rate", in a report whose methodology promises three
+     * named absences in both. The return is the right one; the comment was wrong, and the
+     * invariant it should have stated is the one this test pins.
+     */
+    #[Test]
+    public function the_recorded_rate_is_a_percentage_or_one_of_the_three_named_absences(): void
+    {
+        $answers = [];
+
+        foreach ([
+            'percent', 'division', 'fixed', 'group',
+            // Amount types Odoo does not have today. A future one must not reach a reader as
+            // a code, and must not be guessed into one of the absences by the look of its name.
+            'percent_round', 'fixed_per_unit', 'code', '', 'FIXED',
+        ] as $amountType) {
+            foreach (['5.0000', '0.0000', '2.5000', null, 'not a number'] as $amount) {
+                $label = TaxRate::label($amountType, $amount);
+                $answers[$amountType.'/'.var_export($amount, true)] = $label;
+
+                self::assertTrue(
+                    in_array($label, TaxRate::ABSENT, true) || preg_match('/^-?\d+(\.\d+)?%$/', $label) === 1,
+                    "'{$amountType}' with ".var_export($amount, true)." produced '{$label}', which is neither a percentage nor one of the three named absences."
+                );
+            }
+        }
+
+        // The specific answers that matter, so the invariant above cannot be met by returning
+        // `not_recorded` for everything.
+        self::assertSame('5%', $answers["percent/'5.0000'"]);
+        self::assertSame('0%', $answers["percent/'0.0000'"], 'A recorded zero is a recorded rate.');
+        self::assertSame('2.5%', $answers["division/'2.5000'"]);
+        self::assertSame(TaxRate::NOT_RECORDED, $answers['percent/NULL'], 'A rate the instance never served.');
+        self::assertSame(TaxRate::FIXED, $answers["fixed/'2.5000'"]);
+        self::assertSame(TaxRate::GROUP, $answers["group/'0.0000'"]);
+        self::assertSame(TaxRate::NOT_RECORDED, $answers["percent_round/'5.0000'"]);
+        self::assertSame(TaxRate::NOT_RECORDED, $answers["FIXED/'2.5000'"], 'Matched exactly, not by resemblance.');
+    }
+
+    /**
+     * Sorting by the rate column orders rates, and keeps the things that are not rates apart.
+     *
+     * The column was sortable on `taxes.amount` alone, which is the number the rate is read
+     * from and not the rate: a group tax carries `0.0000` there, so it sorted among the
+     * zero-rated supplies, and a fixed charge of `2.5000` Kuwaiti dinars per unit sorted
+     * between 0% and 5% as though two and a half were a percentage. Ascending gave
+     * 0%, group, fixed, 5%, not recorded.
+     *
+     * `taxes.amount` is nullable as well, since a rate the instance never served is stored as
+     * an absence, so the three named absences now have two different values behind them and
+     * must not be ordered on either. The sort is on the recorded percentage and on nothing
+     * else: only `percent` and `division` rows carry one, the rest sort together at the end of
+     * an ascending list and the start of a descending one, and the register's own tie-break
+     * orders them among themselves.
+     */
+    #[Test]
+    public function sorting_by_rate_orders_the_recorded_percentages_and_groups_the_absences(): void
+    {
+        $group = $this->taxGroup(402, 'Levies');
+        $fixed = $this->tax(416, 'Stamp duty', 'purchase', 'fixed', $group, 'fixed', '2.5000');
+        $container = $this->tax(417, 'Combined levy', 'sale', 'group', $group, 'group', '0.0000');
+        // A percentage tax whose own amount the instance never served: it displays as an
+        // absence, so it has to sort as one rather than wherever Postgres puts a null.
+        $unread = $this->tax(418, 'Levy of unknown rate', 'sale', 'rated', $group, 'percent', amountUnread: true);
+
+        $bill2 = $this->invoice(9116, 'BILL-2', 'in_invoice', '2026-06-18', 'Harbour Supply', 903, headerTax: '2.500');
+        $this->taxLine($bill2, 9116, $fixed, $group, 'Stamp duty', '100.000000', '2.500000', 'in_invoice', '2026-06-18', 1);
+
+        $inv4 = $this->invoice(9117, 'INV-4', 'out_invoice', '2026-06-19', 'Gulf Trading', 901, headerTax: '7.000');
+        $this->taxLine($inv4, 9117, $container, $group, 'Combined levy', '140.000000', '7.000000', 'out_invoice', '2026-06-19', 1);
+
+        $inv5 = $this->invoice(9118, 'INV-5', 'out_invoice', '2026-06-20', 'Gulf Trading', 901, headerTax: '3.000');
+        $this->taxLine($inv5, 9118, $unread, $group, 'Levy of unknown rate', '60.000000', '3.000000', 'out_invoice', '2026-06-20', 1);
+
+        // 0% is a recorded decision and belongs among the rates; 5% is on three documents.
+        self::assertSame(
+            ['0%', '5%', '5%', '5%', 'fixed', 'group', 'not_recorded'],
+            $this->ratesSorted('asc'),
+            'Ascending: the recorded percentages in order, then everything that has no rate.'
+        );
+
+        self::assertSame(
+            ['fixed', 'group', 'not_recorded', '5%', '5%', '5%', '0%'],
+            $this->ratesSorted('desc'),
+            'Descending: the same three absences together, now at the head of the list.'
+        );
+
+        // The absences keep a stable order of their own — the register's `invoice_taxes.id`
+        // tie-break — so a reader paging through them never sees a row twice.
+        self::assertSame(
+            ['BILL-2', 'INV-4', 'INV-5'],
+            array_slice($this->documentsSorted('asc'), 4),
+            'The three rows with no rate, in the register\'s own order.'
+        );
+        self::assertSame(
+            ['BILL-2', 'INV-4', 'INV-5'],
+            array_slice($this->documentsSorted('desc'), 0, 3),
+        );
+    }
+
+    /**
+     * The register's rate column, sorted.
+     *
+     * @return list<string>
+     */
+    private function ratesSorted(string $direction): array
+    {
+        return array_column($this->sortedRegister($direction), 'rate');
+    }
+
+    /**
+     * The register's document column, sorted by rate.
+     *
+     * @return list<string>
+     */
+    private function documentsSorted(string $direction): array
+    {
+        return array_column($this->sortedRegister($direction), 'document');
+    }
+
+    /** @return list<array<string, mixed>> */
+    private function sortedRegister(string $direction): array
+    {
+        return $this->getJson('/api/v1/reports/tax_documents?'.http_build_query([
+            'start' => '2026-06-01',
+            'end' => '2026-06-30',
+            'range' => 'custom',
+            'sort' => 'rate',
+            'direction' => $direction,
+        ]))->assertOk()->json('data.rows');
+    }
+
     // ------------------------------------------------------- the reconciliation
 
     #[Test]
@@ -393,6 +577,12 @@ final class TaxReportsTest extends TestCase
         ]);
     }
 
+    /**
+     * @param  bool  $amountUnread  `taxes.amount` is nullable since the migration of 15 December
+     *                              2026: a tax record the instance served without its amount stores the absence rather than
+     *                              a zero. Passing true is how a test reaches that row, which `$amount` cannot express,
+     *                              because null there means "use the default for this classification".
+     */
     private function tax(
         int $odooId,
         string $name,
@@ -401,6 +591,7 @@ final class TaxReportsTest extends TestCase
         int $groupId,
         string $amountType = 'percent',
         ?string $amount = null,
+        bool $amountUnread = false,
     ): int {
         return (int) DB::table('taxes')->insertGetId([
             'odoo_connection_id' => $this->connectionId,
@@ -409,7 +600,7 @@ final class TaxReportsTest extends TestCase
             'name' => $name,
             'type_tax_use' => $use,
             'amount_type' => $amountType,
-            'amount' => $amount ?? ($classification === 'rated' ? '5.0000' : '0.0000'),
+            'amount' => $amountUnread ? null : ($amount ?? ($classification === 'rated' ? '5.0000' : '0.0000')),
             'tax_group_id' => $groupId,
             'tax_group_odoo_id' => $odooId,
             'classification' => $classification,

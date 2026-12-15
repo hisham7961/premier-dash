@@ -55,6 +55,9 @@ final class TaxRate
      * The percentage is written with its sign so a column of them cannot be mistaken for
      * money, and with its trailing zeros removed so Odoo's four stored decimals do not make
      * a plain 5% read as a precision nobody measured.
+     *
+     * The return is a percentage or a member of `ABSENT`. There is no fourth kind of answer:
+     * every amount type this mirror cannot read a rate from is `not_recorded`.
      */
     public static function label(mixed $amountType, mixed $amount): string
     {
@@ -66,8 +69,23 @@ final class TaxRate
             'fixed' => self::FIXED,
             'group' => self::GROUP,
             'percent', 'division' => self::percentage($amount),
-            // An amount type this mirror has never seen arrives as itself rather than as a
-            // guess at which of the others it resembles.
+            /*
+             * An amount type this mirror has never seen is a rate it cannot read, which is
+             * `not_recorded` — ignorance, and the sentence for ignorance.
+             *
+             * It is not passed through as itself. `StatusLabels` would print it, the way it
+             * prints a percentage, but what it would print is an Odoo technical identifier in
+             * one language under a column headed "Recorded rate", in a register whose
+             * methodology promises three named absences in both languages. Nor is it guessed
+             * at: a type resembling `fixed` is not reported as a fixed amount on the strength
+             * of its name.
+             *
+             * This method therefore returns a percentage or one of `ABSENT`, and nothing else.
+             * What is lost is the difference between "Odoo named a kind of tax we cannot read"
+             * and "there is no tax record here"; telling those apart needs a fourth entry in
+             * `StatusLabels::TAX_RATE` and in both client dictionaries, which is a wider
+             * change than this one.
+             */
             default => self::NOT_RECORDED,
         };
     }

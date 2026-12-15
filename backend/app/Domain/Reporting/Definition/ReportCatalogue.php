@@ -259,14 +259,29 @@ final class ReportCatalogue
              *
              * What is outstanding, as a balance read at one moment, is `receivables_ageing`
              * and the outstanding column of the invoice register. Both are below.
+             *
+             * `collection_rate` is still here, and it is the same residual column read as at
+             * today — `settled_amount / invoiced_total_incl_tax`, where `settled_amount` is
+             * `SUM(amount_total_signed - amount_residual_signed)`. The engine accepts it
+             * because the ratio is declared a RATIO and only its components know what they are
+             * read from, so for a while the sentence above said the as-at-now figure was not
+             * plotted here while this one plotted it. Measured: one invoice dated 7 April 2026
+             * at a monthly grain gives `invoiced=400.000 collection_rate='0.00'`, and clearing
+             * its residual with no date touched gives `collection_rate='100.00'`.
+             *
+             * It is kept, because how much of a period's invoicing has come back is a figure
+             * an owner genuinely wants, and it is named for what it is: a recovery rate for
+             * that period's invoices as they stand today, which moves when a payment lands,
+             * rather than that period's own collection performance. The methodology below says
+             * exactly that, in both languages, because the previous one said the opposite.
              */
             new ReportDefinition(
                 id: 'invoiced_over_time',
                 category: 'finance',
                 label: 'Invoicing over time',
                 labelAr: 'الفوترة عبر الزمن',
-                description: 'Invoiced totals, counts and the collected share of them, by period.',
-                descriptionAr: 'إجماليات الفوترة وعددها والنسبة المحصَّلة منها، حسب الفترة.',
+                description: 'Invoiced totals and counts by period, with how much of each period\'s invoices has been collected so far.',
+                descriptionAr: 'إجماليات الفوترة وعددها حسب الفترة، مع ما حُصِّل حتى الآن من فواتير كل فترة.',
                 kind: ReportDefinition::KIND_ANALYSIS,
                 source: FactSource::INVOICES,
                 permission: Permissions::FINANCE_VIEW,
@@ -277,8 +292,8 @@ final class ReportCatalogue
                 direction: 'asc',
                 visualisation: 'line',
                 respondsToTaxSwitch: true,
-                methodology: 'Posted customer invoices and credit notes, measured on the invoice date. What is still outstanding is a balance as it stands today, not a figure each past period had of its own, so it is read in Receivables ageing and in the invoice register rather than plotted here.',
-                methodologyAr: 'فواتير العملاء وإشعارات الدائن المرحَّلة، مقاسة على تاريخ الفاتورة. وما زال مستحقاً رصيدٌ بوضعه اليوم لا رقمٌ لكل فترة ماضية على حدة، فيُقرأ في «أعمار الذمم المدينة» وفي سجل الفواتير بدل رسمه هنا.',
+                methodology: 'Posted customer invoices and credit notes, measured on the invoice date. The invoiced total and the count belong to the period they were raised in. The collected share does not: it is each period\'s invoices measured against what is still unpaid on them today, so it is the recovery rate of that period\'s invoices as they stand now — it rises when a payment lands, without any past date changing — and not that period\'s own collection performance. The outstanding balance it is derived from is read as a balance in Receivables ageing and in the invoice register.',
+                methodologyAr: 'فواتير العملاء وإشعارات الدائن المرحَّلة، مقاسة على تاريخ الفاتورة. والإجمالي المفوتر وعدد الفواتير يخصّان الفترة التي حُرِّرت فيها. أما النسبة المحصَّلة فلا: فهي فواتير كل فترة مقيسةً بما لا يزال غير مسدَّد عليها اليوم، أي معدَّل تحصيل فواتير تلك الفترة بوضعها الآن — يرتفع عند ورود سداد دون أن يتغيَّر أي تاريخ ماضٍ — لا أداء التحصيل في تلك الفترة نفسها. والرصيد المستحق المشتقَّة منه يُقرأ بوصفه رصيداً في «أعمار الذمم المدينة» وفي سجل الفواتير.',
             ),
             new ReportDefinition(
                 id: 'invoices',
@@ -675,8 +690,8 @@ final class ReportCatalogue
                 requires: ['tax_lines'],
                 sort: 'taxable_base',
                 visualisation: 'bar',
-                methodology: 'Grouped by the tax on the journal item, not by the rate written on the tax today: a rate that changed since the document was posted would otherwise regroup history. A line whose tax Odoo did not name is grouped as unidentified rather than dropped.',
-                methodologyAr: 'مجمَّعة حسب الضريبة المسجَّلة في القيد لا حسب النسبة المدوَّنة على الضريبة اليوم: فنسبة تغيَّرت بعد ترحيل المستند كانت ستعيد تجميع التاريخ. والسطر الذي لم يسمِّ أودو ضريبته يُجمَّع ضمن «غير محددة» بدل استبعاده.',
+                methodology: 'Grouped by the tax on the journal item, not by the rate written on the tax today: a rate that changed since the document was posted would otherwise regroup history. A line whose tax Odoo did not name is grouped as unidentified rather than dropped. The rate itself is read a row at a time, in the "Recorded rate" column of the Tax line register, rather than grouped on here.',
+                methodologyAr: 'مجمَّعة حسب الضريبة المسجَّلة في القيد لا حسب النسبة المدوَّنة على الضريبة اليوم: فنسبة تغيَّرت بعد ترحيل المستند كانت ستعيد تجميع التاريخ. والسطر الذي لم يسمِّ أودو ضريبته يُجمَّع ضمن «غير محددة» بدل استبعاده. أما النسبة نفسها فتُقرأ سطراً سطراً في عمود «النسبة المسجَّلة» من «سجل السطور الضريبية» بدل التجميع عليها هنا.',
             ),
             new ReportDefinition(
                 id: 'tax_by_group',

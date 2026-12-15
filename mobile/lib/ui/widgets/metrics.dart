@@ -10,6 +10,7 @@ import '../../l10n/strings.dart';
 import '../../models/freshness.dart';
 import '../../models/metric.dart';
 import '../../theme/app_theme.dart';
+import 'figure_text.dart';
 import 'primitives.dart';
 
 /// A metric printed inline as money, or as the reason there is no money to print.
@@ -150,30 +151,19 @@ class MetricTile extends StatelessWidget {
       );
     }
 
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.baseline,
-      textBaseline: TextBaseline.alphabetic,
-      children: [
-        if (metric.currency != null) ...[
-          Text(
-            metric.currency!,
-            style: theme.textTheme.labelSmall?.copyWith(color: PremierColors.of(context).muted),
-          ),
-          const SizedBox(width: 5),
-        ],
-        Flexible(
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: AlignmentDirectional.centerStart,
-            child: MoneyText(metric.decimal, decimals: metric.displayDecimals, style: style),
-          ),
-        ),
-        if (metric.isPercent)
-          Text(
-            '%',
-            style: theme.textTheme.titleMedium?.copyWith(color: PremierColors.of(context).muted),
-          ),
-      ],
+    // One run, not three children. As a row the code, the digits and the per-cent sign are
+    // laid out in the direction of the screen, so a tile reading "KWD 158,014.090" in
+    // English read "158,014.090 KWD" in Arabic and a percentage read "%29.23".
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: AlignmentDirectional.centerStart,
+      child: MoneyText(
+        metric.decimal,
+        currency: metric.currency,
+        decimals: metric.displayDecimals,
+        percent: metric.isPercent,
+        style: style,
+      ),
     );
   }
 
@@ -461,8 +451,7 @@ class TrendChart extends StatelessWidget {
               getTooltipItems: (touched) => [
                 for (final spot in touched)
                   LineTooltipItem(
-                    '${currency == null ? '' : '$currency '}'
-                    '${const MoneyFormat().format(Decimal.tryParse(usable[spot.spotIndex]['value']) ?? Decimal.zero, decimals: 3)}'
+                    '${figureRun(const MoneyFormat().format(Decimal.tryParse(usable[spot.spotIndex]['value']) ?? Decimal.zero, decimals: 3), currency: currency)}'
                     '\n${formats.date('${usable[spot.spotIndex]['bucket']}'.replaceAll(' ', 'T'))}',
                     TextStyle(color: colors.text, fontSize: 12, fontWeight: FontWeight.w600),
                   ),
