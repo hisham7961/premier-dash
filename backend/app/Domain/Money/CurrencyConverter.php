@@ -51,6 +51,20 @@ final class CurrencyConverter
      */
     private array $series = [];
 
+    /**
+     * Each company's functional currency, remembered for the life of this instance.
+     *
+     * The shared cache behind it is a Redis round trip, and `convert()` asked for it once per
+     * amount. On a figure folded from tens of thousands of per-day subtotals that was the
+     * whole cost of the figure: measured at 114 microseconds a conversion against 5 for the
+     * decimal arithmetic it was supposedly doing, which made the customer list's default sort
+     * take nine seconds on a two-currency, two-company dataset. A company does not change the
+     * currency it keeps its books in between two rows of one query.
+     *
+     * @var array<int, string|null>
+     */
+    private array $baseCurrencies = [];
+
     public function __construct(
         private readonly int $toleranceDays = 31,
     ) {}
@@ -277,7 +291,11 @@ final class CurrencyConverter
             return null;
         }
 
-        return Cache::remember(
+        if (array_key_exists($companyId, $this->baseCurrencies)) {
+            return $this->baseCurrencies[$companyId];
+        }
+
+        return $this->baseCurrencies[$companyId] = Cache::remember(
             "company_base_currency:{$companyId}",
             now()->addMinutes(30),
             fn () => Company::query()->whereKey($companyId)->value('currency_code'),

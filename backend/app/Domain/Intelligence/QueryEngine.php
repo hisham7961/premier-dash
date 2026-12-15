@@ -362,29 +362,15 @@ final class QueryEngine
      * question — the amounts can be summed in the database and the per-date grouping that
      * conversion requires is skipped entirely.
      *
-     * A blank or missing code does not count as "already in the reporting currency". That would be
-     * an exchange rate of 1.0 asserted on no evidence, which is the one thing `CurrencyConverter`
-     * never does. Such a row is sent down the converting path instead, where `foldMoney` can
-     * report it as the rate it does not have.
+     * The rule itself lives on MoneyAggregator, because the customer list asks the same question
+     * of its own queries and two copies of "a blank code is not the reporting currency" would be
+     * two chances to lose it.
      */
     private function needsConversion(Builder $base, string $source, MetricContext $context): bool
     {
         $column = FactSource::currencyColumn($source);
 
-        $currencies = (clone $base)
-            ->selectRaw("distinct {$column} as c")
-            ->limit(5)
-            ->pluck('c')
-            ->map(static fn ($c): string => strtoupper(trim((string) $c)))
-            ->all();
-
-        foreach ($currencies as $currency) {
-            if ($currency !== $context->reportingCurrency) {
-                return true;
-            }
-        }
-
-        return false;
+        return $this->aggregator->needsConversion($base, $column, $context->reportingCurrency);
     }
 
     /**

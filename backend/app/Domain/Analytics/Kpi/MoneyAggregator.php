@@ -74,6 +74,48 @@ class MoneyAggregator
     }
 
     /**
+     * Whether anything in scope is in a currency other than the one being reported in.
+     *
+     * When nothing is, the per-currency, per-date, per-company grouping that conversion
+     * requires buys nothing: the amounts can be summed in the database and read straight out.
+     * That is the usual case for a single-company question, and it is the difference between
+     * one row per group and one row per (group, currency, day, company) — which on a customer
+     * list over a year is the difference between a thousand rows and some hundreds of
+     * thousands.
+     *
+     * A blank or missing code does not count as "already in the reporting currency". That
+     * would be an exchange rate of 1.0 asserted on no evidence, which is the one thing
+     * CurrencyConverter never does. Such a row sends the caller down the converting path
+     * instead, where `fold` can report it as the rate it does not have.
+     *
+     * Five distinct codes is as many as the answer needs: one is the question, and anything
+     * past the first foreign one has already decided it.
+     *
+     * @param  EloquentBuilder<covariant \Illuminate\Database\Eloquent\Model>|QueryBuilder  $query
+     * @param  string  $currencyColumn  the column holding each amount's ISO currency code
+     */
+    public function needsConversion(
+        EloquentBuilder|QueryBuilder $query,
+        string $currencyColumn,
+        string $reportingCurrency,
+    ): bool {
+        $reporting = strtoupper(trim($reportingCurrency));
+
+        $codes = (clone $query)
+            ->select(DB::raw("distinct {$currencyColumn} as c"))
+            ->limit(5)
+            ->pluck('c');
+
+        foreach ($codes as $code) {
+            if (strtoupper(trim((string) $code)) !== $reporting) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
      * Fold grouped rows into one figure.
      *
      * @param  iterable<object{agg_currency: string, agg_date: string, agg_amount: mixed, agg_count?: int, agg_company?: int|null}>  $rows
