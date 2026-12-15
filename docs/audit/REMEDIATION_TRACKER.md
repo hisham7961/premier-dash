@@ -3021,6 +3021,19 @@ which a forecast on a short window shows. The guard is a test on each client tha
 codes from the server's own constants, so a reason added server-side without a sentence fails a
 test rather than reaching a reader.
 
+### Pushed, and the CI read at the commit itself
+
+§52 asks for the remote SHA and the CI result of that SHA, not of an earlier one. Both passes
+were pushed and both were read:
+
+| Pass | Local SHA | Remote SHA | CI at that SHA |
+|---|---|---|---|
+| Eighth — C8 | `35c916b06d2ce6416524190a34dc07de3fd1f221` | identical | 7 of 7 checks `completed success` |
+| Ninth — C13 | `844411d17bd8e5f3fa6dfeb0cbddab365c04824f` | identical | 7 of 7 checks `completed success` |
+
+The seven are: Backend — PHP 8.3, Dashboard — Vue 3, Mobile — Flutter, Mobile — Android release
+bundle, Deployment — image and compose, Dependencies — published advisories, Secrets — gitleaks.
+
 ---
 
 ## Blocked — the owner's side
