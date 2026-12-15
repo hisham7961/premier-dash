@@ -137,6 +137,30 @@ export function totalIsASum(definition) {
 }
 
 /**
+ * Which of the chosen figures the tax switch cannot move, in the reader's language.
+ *
+ * Only revenue and the invoiced total have a gross sibling recorded against them. An average
+ * order value, a margin, a profit or a discount is computed from net columns and stays net
+ * whatever the switch says, so a table can hold a gross revenue beside a net average and look
+ * entirely consistent. Returns an empty list on the net reading, where the two agree and the
+ * sentence would be noise.
+ *
+ * @param {Array} chosen metric definitions, as the catalogue returns them
+ * @param {string} tax the presentation in force: excluding, including, tax_only or breakdown
+ * @param {string} locale
+ * @returns {string[]} the labels of the figures that stay net
+ */
+export function figuresThatStayNet(chosen, tax, locale) {
+    if (tax === 'excluding' || !Array.isArray(chosen)) {
+        return [];
+    }
+
+    return chosen
+        .filter((metric) => metric && metric.responds_to_tax_switch !== true && metric.tax_basis === 'net')
+        .map((metric) => metricLabel(metric, locale));
+}
+
+/**
  * Why a figure in this answer is an estimate, said once.
  *
  * The totals are the authority: their basis describes the whole answer, where a row's

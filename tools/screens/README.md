@@ -35,9 +35,24 @@ Captured from this application's own API running against the generated demo data
 (`php artisan premier:generate-demo`), then trimmed. They contain no real business data and no real
 person: the signed-in account in `me.json` is `owner@example.test`.
 
-They are not kept in step with the API automatically. `OpenApiDocumentTest` guards the
-document, and the backend tests guard the responses; if a screen renders oddly here after an
-API change, re-capture rather than edit by hand:
+Most are not kept in step with the API automatically. `OpenApiDocumentTest` guards the
+document and the backend tests guard the responses, but neither notices a captured payload
+that has fallen behind the code it was captured from. One had: `analytics-metrics.json` sat
+at 43 metrics while the registry held 48, and three money figures still carried the labels
+they had before the two financial engines were made to name their basis. Two mobile
+assertions passed against that snapshot while the application said something else.
+
+So that one file now has a test of its own — `Tests\Architecture\ScreenFixtureDriftTest`,
+which fails on a single changed label — and a command that derives it from the registry
+rather than from a running server:
+
+```bash
+cd backend && php artisan premier:metrics-fixture \
+  | python3 -m json.tool > ../tools/screens/fixtures/analytics-metrics.json
+```
+
+For the rest, if a screen renders oddly here after an API change, re-capture rather than
+edit by hand:
 
 ```bash
 curl -s -H "Authorization: Bearer $TOKEN" http://127.0.0.1:8099/api/v1/dashboard \

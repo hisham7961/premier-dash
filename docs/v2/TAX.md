@@ -198,6 +198,45 @@ presentation — and the brief's instruction *"Do not apply the switch inappropr
 statutory accounting metrics such as net profit"* is enforced in the engine, with a test that
 asks for a tax total under each of the four and asserts the same answer.
 
+There is a third class, and for a while the switch was silent about it. Only two figures have
+a gross sibling recorded against them anywhere in Odoo — `revenue`, which becomes
+`revenue_incl_tax`, and `invoiced_total`, which becomes `invoiced_total_incl_tax`. Every other
+money figure is computed from a net column and cannot follow the switch: an average order
+value, an average selling price, a gross margin, a gross profit, a cost of sales, a discount,
+a returned value. Under *including tax* a table would hold a gross revenue beside a net
+average, both correct, and nothing said which was which. That is not a rounding complaint —
+it is the one way a correct figure still misleads.
+
+So every money and percentage figure now declares which side of tax it is already on, in
+`MetricDefinition::$taxBasis`: `net`, `gross`, `tax`, or `none` where tax does not enter it at
+all. Two figures are `none` deliberately — `delivery_rate`, a ratio of quantities, and
+`inventory_value`, stock valued at cost. The field was always on the definition and always
+serialised as `tax_basis`; what was missing is that eighteen of the figures left it at its
+default and nothing read it.
+
+It is read in three places now, which are the three places a reader meets a figure:
+
+| Where | What it says |
+|---|---|
+| Data Explorer, web and handset | Under the figures, when the switch is off net: *Stays net of tax, having no gross basis: …* |
+| Exported file, a report that follows the switch | *These figures stay net of tax, having no gross basis: …*, after the presentation line |
+| Exported file, a report that does not | *Tax presentation: Excluding tax — the tax setting does not change this report.* |
+
+That last line answers a separate silence. A records report such as the invoice register shows
+document totals, which the switch genuinely cannot restate, and `ReportDefinition::definition()`
+coerces the presentation to net for it. Correct, but a reader holding a net file while the
+global switch read *including tax* had nothing to tell them which of the two they had. The
+footer also prints the presentation's **name** rather than its internal code: it used to read
+`عرض الضريبة: tax_only`, an English machine code inside an Arabic sentence, although
+`TaxPresentation::labels()` has carried both languages since the switch was built.
+
+One of the two paths that take a tax presentation does refuse rather than coerce.
+`SavedReport` throws `InvalidAnalyticsQuery` when a stored definition names a presentation for
+a report that does not respond, because a definition is written once and read many times, and
+a stored option that silently does nothing is a lie that outlives its author. A live request
+carries the owner's **global** switch, which they set for the whole dashboard, so refusing the
+report there would be hostile; it is coerced and disclosed instead.
+
 ---
 
 ## 6. The fourteen reports

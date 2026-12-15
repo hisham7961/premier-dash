@@ -457,6 +457,39 @@ class _ExplorerScreenState extends State<ExplorerScreen> {
                 empty: chosenMetrics.isEmpty,
                 onTap: () => _pickMetrics(vocabulary.metrics),
               ),
+
+              // Which of the chosen figures the tax switch cannot move. Only revenue and the
+              // invoiced total have a gross sibling recorded against them; an average order
+              // value, a margin or a profit is computed from net columns and stays net
+              // whatever the switch says. Shown under the figures, where they were chosen,
+              // because a gross revenue beside a net average otherwise reads as one basis.
+              if (widget.filters.tax != 'excluding')
+                Builder(
+                  builder: (context) {
+                    final stayed = chosenMetrics.where((m) => m.staysNetUnderGross).toList();
+
+                    if (stayed.isEmpty) return const SizedBox.shrink();
+
+                    return Padding(
+                      padding: const EdgeInsetsDirectional.only(top: 8),
+                      child: Text(
+                        strings
+                            .or(
+                              'explorer.staysNet',
+                              arabic
+                                  ? 'تبقى بدون الضريبة لأنها لا تُحتسب على أساس إجمالي: {metrics}.'
+                                  : 'Stays net of tax, having no gross basis: {metrics}.',
+                            )
+                            .replaceFirst(
+                              '{metrics}',
+                              stayed.map((m) => m.name(arabic)).join(arabic ? '، ' : ', '),
+                            ),
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted),
+                      ),
+                    );
+                  },
+                ),
+
               const SizedBox(height: 8),
               _Chooser(
                 label: strings('explorer.breakdown'),

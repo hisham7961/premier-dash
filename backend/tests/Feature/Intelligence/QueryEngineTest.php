@@ -447,6 +447,48 @@ final class QueryEngineTest extends TestCase
         self::assertSame($excluding->totals['order_count']->value, $including->totals['order_count']->value);
     }
 
+    #[Test]
+    public function a_money_figure_with_no_gross_basis_stays_net_and_declares_that_it_did(): void
+    {
+        // The third class, and the one the audit found. `order_count` above is a count, so a
+        // reader never wonders which side of tax it is on. An average order value is money,
+        // computed from a net column, and has no gross sibling recorded anywhere in Odoo — so
+        // under "including tax" it sits beside a gross revenue, unchanged, reading as the same
+        // basis. The engine is right to leave it alone; what was missing is that it said so.
+        $net = $this->ask(['revenue', 'average_order_value', 'margin_percent'], tax: TaxPresentation::EXCLUDING);
+        $gross = $this->ask(['revenue', 'average_order_value', 'margin_percent'], tax: TaxPresentation::INCLUDING);
+
+        self::assertSame(['revenue', 'average_order_value', 'margin_percent'], $net->metrics);
+        self::assertSame(['revenue_incl_tax', 'average_order_value', 'margin_percent'], $gross->metrics);
+
+        // Revenue moved; the other two did not, by a figure rather than by assertion of intent.
+        self::assertSame('167.000', $this->money($net->totals['revenue']));
+        self::assertSame('175.350', $this->money($gross->totals['revenue_incl_tax']));
+
+        self::assertSame(
+            $this->money($net->totals['average_order_value']),
+            $this->money($gross->totals['average_order_value']),
+            'An average order value has no gross basis and must not appear to have followed the switch.',
+        );
+
+        self::assertSame(
+            $net->totals['margin_percent']->decimal(),
+            $gross->totals['margin_percent']->decimal(),
+            'A margin computed on net revenue and net cost cannot be restated gross.',
+        );
+
+        // And the declaration a reader is shown it by. Without these the figures are correct
+        // and the table is still misleading, which is the whole of finding TAX-07.
+        foreach (['average_order_value', 'margin_percent'] as $unmoved) {
+            $definition = MetricRegistry::get($unmoved);
+
+            self::assertFalse($definition->respondsToTaxSwitch);
+            self::assertSame('net', $definition->taxBasis);
+        }
+
+        self::assertTrue(MetricRegistry::get('revenue')->respondsToTaxSwitch);
+    }
+
     // ------------------------------------------------------------------ refusals
 
     #[Test]

@@ -467,5 +467,74 @@ void main() {
       final offered = ((_fixture('analytics-metrics')['data'] as List).first as Map)['label'];
       expect(find.text('$offered'), findsWidgets);
     });
+
+    /// A question whose figures are already chosen, so the screen opens on them.
+    SavedAnalysis asking(List<String> metrics) => SavedAnalysis(
+      id: 1,
+      name: 'Tax basis',
+      description: '',
+      kind: 'analysis',
+      definition: {
+        'metrics': metrics,
+        'dimensions': <String>['customer'],
+        'limit': 20,
+      },
+      shared: false,
+      mine: true,
+    );
+
+    testWidgets('the Explorer names the figures the tax switch cannot move', (tester) async {
+      filters.setTax('including');
+
+      await open(
+        tester,
+        ExplorerScreen(
+          auth: auth,
+          filters: filters,
+          opening: asking(['revenue', 'average_order_value', 'margin_percent']),
+        ),
+      );
+
+      // Revenue has a gross sibling recorded against it and turns gross. The other two are
+      // computed from net columns and stay net, and a gross revenue beside a net average
+      // reads as one basis unless the screen says otherwise.
+      expect(find.textContaining('Stays net of tax, having no gross basis'), findsOneWidget);
+      expect(find.textContaining('Average order value'), findsWidgets);
+      expect(find.textContaining('Gross margin (orders)'), findsWidgets);
+    });
+
+    testWidgets('the Explorer says nothing of the kind on the net reading', (tester) async {
+      // The default setting. Every figure is net here, so the sentence would be noise, and a
+      // caveat printed under every question stops being read.
+      expect(filters.tax, 'excluding');
+
+      await open(
+        tester,
+        ExplorerScreen(
+          auth: auth,
+          filters: filters,
+          opening: asking(['revenue', 'average_order_value', 'margin_percent']),
+        ),
+      );
+
+      expect(find.textContaining('Stays net of tax'), findsNothing);
+    });
+
+    testWidgets('an Arabic reader is told the same thing in Arabic', (tester) async {
+      filters.setTax('including');
+
+      await open(
+        tester,
+        ExplorerScreen(
+          auth: auth,
+          filters: filters,
+          opening: asking(['revenue', 'average_order_value']),
+        ),
+        locale: 'ar',
+      );
+
+      expect(find.textContaining('تبقى بدون الضريبة'), findsOneWidget);
+      expect(find.textContaining('متوسط قيمة الطلب'), findsWidgets);
+    });
   });
 }

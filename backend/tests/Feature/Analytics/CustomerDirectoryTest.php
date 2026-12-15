@@ -272,6 +272,9 @@ final class CustomerDirectoryTest extends TestCase
             'amount_untaxed' => $total,
             'amount_tax' => '0.000',
             'amount_total' => $total,
+            // Both bases, for the reason given in SupplierDirectoryTest: the invoiced tile
+            // reads whichever one the tax switch asks for. No tax here, so they agree.
+            'amount_untaxed_signed' => $total,
             'amount_total_signed' => $total,
             'amount_residual' => $residual,
             'amount_residual_signed' => $residual,

@@ -347,7 +347,12 @@ class CustomerDirectory
                         ->whereRaw(self::IDENTITY.' = ?', [$identity])
                         ->where('invoice_date', '>=', $context->range->startDate())
                         ->where('invoice_date', '<=', $context->range->endDate()),
-                    'amount_total_signed',
+                    // The same tax basis the ordered figure beside it is read on. Odoo signs
+                    // both bases into the company's books, so there is nothing to compute here
+                    // — only a column to choose. Read on the gross column whatever the reader
+                    // asked for, this tile showed 105.000 invoiced against 100.000 ordered for
+                    // one trade, which reads as an overbilling and was a difference of basis.
+                    $context->includeTax ? 'amount_total_signed' : 'amount_untaxed_signed',
                     // `company_currency_code`, not `currency_code`. Odoo keeps two totals on
                     // every invoice and the `*_signed` one is already in the company's own
                     // books — the migration says so at

@@ -176,6 +176,18 @@ final class ComparisonEngine
         $first = $query->dimensions[0] ?? null;
         $direction = $query->sortDirection === 'asc' ? 1 : -1;
 
+        // The tax switch renames the column being sorted on. A request to rank by revenue while
+        // the switch reads "including tax" is answered with `revenue_incl_tax`, so ranking by
+        // `revenue` finds nothing in any row — and every comparison then falls to the tie-break
+        // below, which turns a Top-N into an alphabetical list without saying so. `QueryEngine`
+        // has always resolved the key; this engine did not, and the same question answered
+        // correctly with the switch off, which is how it went unnoticed.
+        if ($sort !== null && $sort !== 'label') {
+            $display = $query->resolvedMetrics();
+            $resolved = MetricRegistry::underTax($sort, $query->taxPresentation);
+            $sort = in_array($sort, $display, true) ? $sort : ($resolved[0] ?? $sort);
+        }
+
         if ($sort === 'label' || $sort === null) {
             usort($rows, static fn (array $a, array $b): int => $direction * strcasecmp(
                 (string) ($a['labels'][$first] ?? ''),

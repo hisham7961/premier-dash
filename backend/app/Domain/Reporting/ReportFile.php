@@ -342,9 +342,62 @@ final class ReportFile
             $notes[] = $methodology;
         }
 
+        /*
+         * `$filters['tax']` is still what the reader asked for: `$report->definition()` is
+         * what coerces it to net for a report that does not follow the switch. So this is
+         * the one place that can tell the reader both things — which basis the figures are
+         * on, and, where those differ, that their setting was not the one used.
+         *
+         * The label, not the code. `TaxPresentation::labels()` has carried both languages
+         * since the switch was built; printing `$tax` raw put "عرض الضريبة: tax_only" —
+         * an English machine code inside an Arabic sentence — into the footer of every
+         * Arabic export.
+         */
+        $asked = (string) ($filters['tax'] ?? TaxPresentation::EXCLUDING);
+        $used = $report->respondsToTaxSwitch ? $asked : TaxPresentation::EXCLUDING;
+        $labels = TaxPresentation::labels();
+        $name = $labels[$used][$arabic ? 'ar' : 'en'] ?? $used;
+
         if ($report->respondsToTaxSwitch) {
-            $tax = (string) ($filters['tax'] ?? TaxPresentation::EXCLUDING);
-            $notes[] = ($arabic ? 'عرض الضريبة: ' : 'Tax presentation: ').$tax;
+            $notes[] = ($arabic ? 'عرض الضريبة: ' : 'Tax presentation: ').$name;
+
+            /*
+             * Only `revenue` and `invoiced_total` have a gross sibling to switch to. Every
+             * other money figure in the report stays on the basis it was always computed on,
+             * and `sales_by_customer` is the plain case: revenue turns gross while the
+             * average order value, the profit and the margin beside it stay net. The file
+             * outlives the screen, so it is the file that has to say so.
+             */
+            if ($used !== TaxPresentation::EXCLUDING) {
+                $stayed = [];
+
+                foreach ($report->metrics as $metricId) {
+                    if (! MetricRegistry::has($metricId)) {
+                        continue;
+                    }
+
+                    $metric = MetricRegistry::get($metricId);
+
+                    if ($metric->respondsToTaxSwitch || $metric->taxBasis !== 'net') {
+                        continue;
+                    }
+
+                    $stayed[] = $arabic ? $metric->labelAr : $metric->label;
+                }
+
+                if ($stayed !== []) {
+                    $notes[] = $arabic
+                        ? 'تبقى هذه الأرقام بدون الضريبة لأنها لا تُحتسب على أساس إجمالي: '.implode('، ', $stayed).'.'
+                        : 'These figures stay net of tax, having no gross basis: '.implode(', ', $stayed).'.';
+                }
+            }
+        } elseif ($asked !== TaxPresentation::EXCLUDING) {
+            // Silence here is what the audit found: the global switch read "including tax",
+            // the report was built net, and nothing on the page said which of the two the
+            // reader was holding.
+            $notes[] = $arabic
+                ? 'عرض الضريبة: '.$name.' — إعداد الضريبة لا يغيّر هذا التقرير.'
+                : 'Tax presentation: '.$name.' — the tax setting does not change this report.';
         }
 
         if (! $check['available']) {

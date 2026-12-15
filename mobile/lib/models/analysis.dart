@@ -24,6 +24,8 @@ class MetricInfo {
     required this.totalsBySum,
     required this.sortable,
     required this.drilldown,
+    required this.taxBasis,
+    required this.respondsToTaxSwitch,
   });
 
   final String id;
@@ -47,6 +49,19 @@ class MetricInfo {
   final bool sortable;
   final bool drilldown;
 
+  /// Which side of tax the figure is already on: `net`, `gross`, `tax`, or `none` where tax
+  /// does not enter it at all. Not the same question as [respondsToTaxSwitch] — only revenue
+  /// and the invoiced total have a gross sibling to switch to, but every money figure sits on
+  /// one side of tax and the reader is entitled to know which.
+  final String taxBasis;
+
+  /// Whether this figure changes when the tax presentation does.
+  final bool respondsToTaxSwitch;
+
+  /// A net figure that the switch cannot move. Shown beside a gross revenue it reads as the
+  /// same basis, which is the whole reason the screen says so.
+  bool get staysNetUnderGross => taxBasis == 'net' && !respondsToTaxSwitch;
+
   bool get isMoney => valueType == 'money';
   bool get isPercent => valueType == 'percent';
 
@@ -67,6 +82,8 @@ class MetricInfo {
     totalsBySum: node['totals_by_sum'] == true,
     sortable: node['sortable'] != false,
     drilldown: node['drilldown'] == true,
+    taxBasis: '${node['tax_basis'] ?? 'none'}',
+    respondsToTaxSwitch: node['responds_to_tax_switch'] == true,
   );
 }
 

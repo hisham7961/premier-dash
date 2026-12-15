@@ -13,7 +13,8 @@ import assert from 'node:assert/strict';
 
 globalThis.window = {};
 
-const { metricColumns, metricKind, decimalsFor, totalIsASum, rowLabel } = await import('./analysis.js');
+const { metricColumns, metricKind, decimalsFor, totalIsASum, rowLabel, figuresThatStayNet } =
+    await import('./analysis.js');
 
 const meta = {
     currency: 'KWD',
@@ -120,4 +121,94 @@ test('a grouping that carries a real name is never looked up', () => {
 
     assert.equal(rowLabel(row, { meta: taxMeta, locale: 'ar' }), 'collected');
     assert.equal(rowLabel({ labels: { company: 'Premier Care' } }, { meta, locale: 'ar' }), 'Premier Care');
+});
+
+
+/*
+ * Which figures the tax switch cannot move.
+ *
+ * Only revenue and the invoiced total have a gross sibling recorded against them in Odoo.
+ * Everything else a reader may put beside them — an average order value, a margin, a profit,
+ * a discount — is computed from net columns and cannot follow the switch. The table that
+ * results is not wrong, but it holds two bases at once and said so nowhere, which is the one
+ * way a correct figure still misleads.
+ */
+const netRevenue = {
+    id: 'revenue',
+    label: 'Revenue (orders)',
+    label_ar: 'الإيراد (حسب أوامر البيع)',
+    tax_basis: 'net',
+    responds_to_tax_switch: true,
+};
+const aov = {
+    id: 'average_order_value',
+    label: 'Average order value',
+    label_ar: 'متوسط قيمة الطلب',
+    tax_basis: 'net',
+    responds_to_tax_switch: false,
+};
+const marginPct = {
+    id: 'margin_percent',
+    label: 'Gross margin (orders)',
+    label_ar: 'هامش الربح (حسب أوامر البيع)',
+    tax_basis: 'net',
+    responds_to_tax_switch: false,
+};
+const stockValue = {
+    id: 'inventory_value',
+    label: 'Inventory value',
+    label_ar: 'قيمة المخزون',
+    tax_basis: 'none',
+    responds_to_tax_switch: false,
+};
+const grossRevenue = {
+    id: 'revenue_incl_tax',
+    label: 'Revenue including tax',
+    label_ar: 'الإيراد شاملاً الضريبة',
+    tax_basis: 'gross',
+    responds_to_tax_switch: false,
+};
+
+test('on the net reading nothing is named, because nothing disagrees', () => {
+    assert.deepEqual(figuresThatStayNet([netRevenue, aov, marginPct], 'excluding', 'en'), []);
+});
+
+test('under a gross reading the figures that stayed net are named', () => {
+    assert.deepEqual(figuresThatStayNet([netRevenue, aov, marginPct], 'including', 'en'), [
+        'Average order value',
+        'Gross margin (orders)',
+    ]);
+});
+
+test('revenue followed the switch, so it is not among them', () => {
+    assert.equal(figuresThatStayNet([netRevenue, aov], 'including', 'en').includes('Revenue (orders)'), false);
+});
+
+test('a figure tax never enters is not named either', () => {
+    // Stock valued at cost has no gross reading to be missing. Naming it would imply one.
+    assert.deepEqual(figuresThatStayNet([stockValue, grossRevenue], 'including', 'en'), []);
+});
+
+test('the tax-only and breakdown readings carry the same caveat', () => {
+    // Three of the four settings move revenue off the net column; only `excluding` does not.
+    for (const presentation of ['including', 'tax_only', 'breakdown']) {
+        assert.deepEqual(
+            figuresThatStayNet([netRevenue, aov], presentation, 'en'),
+            ['Average order value'],
+            presentation + ' should carry the caveat',
+        );
+    }
+});
+
+test('an Arabic reader is given the Arabic labels', () => {
+    assert.deepEqual(figuresThatStayNet([netRevenue, aov, marginPct], 'including', 'ar'), [
+        'متوسط قيمة الطلب',
+        'هامش الربح (حسب أوامر البيع)',
+    ]);
+});
+
+test('a figure the catalogue has not described yet is skipped, not crashed on', () => {
+    // The page looks each chosen id up in the catalogue, and a lookup can miss.
+    assert.deepEqual(figuresThatStayNet([undefined, null, aov], 'including', 'en'), ['Average order value']);
+    assert.deepEqual(figuresThatStayNet(undefined, 'including', 'en'), []);
 });

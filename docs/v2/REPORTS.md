@@ -204,7 +204,12 @@ read rather than re-sorted.
   and visible columns — including a sensitive column the reader may not see, which is absent
   from the header as well as the rows.
 * Every file carries its period, its generated date, the sync date behind the figures, the
-  currency, the tax presentation, the methodology and any availability warning.
+  currency, the tax presentation, the methodology and any availability warning. The tax
+  presentation is named rather than coded — *Tax only*, not `tax_only`, and الضريبة فقط in
+  Arabic. Where the report does not follow the switch the footer says that too, instead of
+  leaving a reader to wonder which of the two readings they are holding; and where the report
+  does follow it, the footer names the figures that could not, because only revenue and the
+  invoiced total have a gross basis recorded against them.
 * Arabic PDFs are rendered through a real headless browser, so Arabic shapes and joins
   correctly rather than arriving as disconnected glyphs. A server with no browser available
   says so (`MissingPdfBrowser`) instead of writing a broken file.

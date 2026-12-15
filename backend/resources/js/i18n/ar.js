@@ -389,6 +389,7 @@ export default {
         bucket: 'التفصيل الزمني',
         noBucket: 'بلا تفصيل زمني',
         balanceNoBucket: 'الرصيد لا يُفصَّل زمنياً — سيُحتسب المخزون نفسه مرة كل يوم.',
+        staysNet: 'تبقى بدون الضريبة لأنها لا تُحتسب على أساس إجمالي: {metrics}.',
         sortBy: 'الترتيب حسب',
         sortByLabel: 'الاسم',
         sortByTime: 'الفترة',

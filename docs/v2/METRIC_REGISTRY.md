@@ -65,10 +65,10 @@ Can be cut by: `company`, `product`, `brand`, `category`, `warehouse`, `stock_lo
 
 ### Customers
 
-| Metric | Arabic | Type | Combines | Measured on | Permission |
-| --- | --- | --- | --- | --- | --- |
-| `customer_count` — Distinct customers | عدد العملاء | count | `non_additive` | order_date | `sales.view_customers` |
-| `revenue_per_customer` — Revenue per customer (orders) | الإيراد لكل عميل (حسب أوامر البيع) | money | `ratio` | order_date | `sales.view_customers` |
+| Metric | Arabic | Type | Combines | Measured on | Tax | Permission |
+| --- | --- | --- | --- | --- | --- | --- |
+| `customer_count` — Distinct customers | عدد العملاء | count | `non_additive` | order_date | `none` | `sales.view_customers` |
+| `revenue_per_customer` — Revenue per customer (orders) | الإيراد لكل عميل (حسب أوامر البيع) | money | `ratio` | order_date | `net` | `sales.view_customers` |
 
 **`customer_count`** · How many different customers bought, keyed on the Odoo commercial partner so a delivery contact is not counted as a separate buyer.
 
@@ -78,21 +78,21 @@ Recomputed as `revenue` ÷ `customer_count`.
 
 ### Finance
 
-| Metric | Arabic | Type | Combines | Measured on | Permission |
-| --- | --- | --- | --- | --- | --- |
-| `invoiced_revenue` — Invoiced revenue | الإيراد المفوتر | money | `additive` | invoice_date | `finance.view` |
-| `returned_value` — Return value | قيمة المرتجعات | money | `additive` | invoice_date | `finance.view` |
-| `invoiced_revenue_gross_of_returns` — Invoiced revenue before returns | الإيراد المفوتر قبل المرتجعات | money | `additive` | invoice_date | `finance.view` |
-| `return_rate` — Return rate | نسبة الارتجاع | percent | `ratio` | invoice_date | `finance.view` |
-| `invoice_count` — Invoices | عدد الفواتير | count | `additive` | invoice_date | `finance.view` |
-| `invoiced_total` — Invoiced total | إجمالي الفواتير | money | `additive` | invoice_date | `finance.view` |
-| `invoiced_total_incl_tax` — Invoiced total including tax | إجمالي الفواتير شاملاً الضريبة | money | `additive` | invoice_date | `finance.view` |
-| `outstanding_balance` — Outstanding balance | الرصيد المستحق | money | `semi_additive` | invoice_date | `finance.view_receivables` |
-| `collection_rate` — Collected share of invoiced | نسبة المحصَّل من المفوتر | percent | `ratio` | invoice_date | `finance.view_receivables` |
-| `settled_amount` — Settled on invoices | المسدَّد على الفواتير | money | `additive` | invoice_date | `finance.view_receivables` |
-| `collections` — Collected payments | المدفوعات المحصَّلة | money | `additive` | payment_date | `finance.view` |
-| `payment_count` — Payments received | عدد المدفوعات | count | `additive` | payment_date | `finance.view` |
-| `average_payment` — Average payment | متوسط الدفعة | money | `ratio` | payment_date | `finance.view` |
+| Metric | Arabic | Type | Combines | Measured on | Tax | Permission |
+| --- | --- | --- | --- | --- | --- | --- |
+| `invoiced_revenue` — Invoiced revenue | الإيراد المفوتر | money | `additive` | invoice_date | `net` | `finance.view` |
+| `returned_value` — Return value | قيمة المرتجعات | money | `additive` | invoice_date | `net` | `finance.view` |
+| `invoiced_revenue_gross_of_returns` — Invoiced revenue before returns | الإيراد المفوتر قبل المرتجعات | money | `additive` | invoice_date | `net` | `finance.view` |
+| `return_rate` — Return rate | نسبة الارتجاع | percent | `ratio` | invoice_date | `net` | `finance.view` |
+| `invoice_count` — Invoices | عدد الفواتير | count | `additive` | invoice_date | `none` | `finance.view` |
+| `invoiced_total` — Invoiced total | إجمالي الفواتير | money | `additive` | invoice_date | `net` → switches | `finance.view` |
+| `invoiced_total_incl_tax` — Invoiced total including tax | إجمالي الفواتير شاملاً الضريبة | money | `additive` | invoice_date | `gross` | `finance.view` |
+| `outstanding_balance` — Outstanding balance | الرصيد المستحق | money | `semi_additive` | invoice_date | `gross` | `finance.view_receivables` |
+| `collection_rate` — Collected share of invoiced | نسبة المحصَّل من المفوتر | percent | `ratio` | invoice_date | `gross` | `finance.view_receivables` |
+| `settled_amount` — Settled on invoices | المسدَّد على الفواتير | money | `additive` | invoice_date | `gross` | `finance.view_receivables` |
+| `collections` — Collected payments | المدفوعات المحصَّلة | money | `additive` | payment_date | `gross` | `finance.view` |
+| `payment_count` — Payments received | عدد المدفوعات | count | `additive` | payment_date | `none` | `finance.view` |
+| `average_payment` — Average payment | متوسط الدفعة | money | `ratio` | payment_date | `gross` | `finance.view` |
 
 **`invoiced_revenue`** · Net invoiced value on posted customer documents, with credit notes subtracted once through Odoo's own sign.
 
@@ -130,12 +130,12 @@ Recomputed as `collections` ÷ `payment_count`.
 
 ### Inventory
 
-| Metric | Arabic | Type | Combines | Measured on | Permission |
-| --- | --- | --- | --- | --- | --- |
-| `stock_quantity` — Stock on hand | المخزون المتاح | quantity | `semi_additive` | as_of_last_sync | `inventory.view` |
-| `available_quantity` — Available to sell | المتاح للبيع | quantity | `semi_additive` | as_of_last_sync | `inventory.view` |
-| `reserved_quantity` — Reserved | المحجوز | quantity | `semi_additive` | as_of_last_sync | `inventory.view` |
-| `inventory_value` — Inventory value | قيمة المخزون | money | `semi_additive` | as_of_last_sync | `inventory.view_valuation` |
+| Metric | Arabic | Type | Combines | Measured on | Tax | Permission |
+| --- | --- | --- | --- | --- | --- | --- |
+| `stock_quantity` — Stock on hand | المخزون المتاح | quantity | `semi_additive` | as_of_last_sync | `none` | `inventory.view` |
+| `available_quantity` — Available to sell | المتاح للبيع | quantity | `semi_additive` | as_of_last_sync | `none` | `inventory.view` |
+| `reserved_quantity` — Reserved | المحجوز | quantity | `semi_additive` | as_of_last_sync | `none` | `inventory.view` |
+| `inventory_value` — Inventory value | قيمة المخزون | money | `semi_additive` | as_of_last_sync | `none` | `inventory.view_valuation` |
 
 **`stock_quantity`** · Quantity held in internal stock locations as the last sync recorded it. A snapshot: it is never added across dates, and it does not respond to the date range.
 
@@ -147,20 +147,20 @@ Recomputed as `collections` ÷ `payment_count`.
 
 ### Products
 
-| Metric | Arabic | Type | Combines | Measured on | Permission |
-| --- | --- | --- | --- | --- | --- |
-| `product_count` — Distinct products | عدد المنتجات | count | `non_additive` | order_date | `products.view` |
+| Metric | Arabic | Type | Combines | Measured on | Tax | Permission |
+| --- | --- | --- | --- | --- | --- | --- |
+| `product_count` — Distinct products | عدد المنتجات | count | `non_additive` | order_date | `none` | `products.view` |
 
 **`product_count`** · How many different products were sold in scope.
 
 ### Profit
 
-| Metric | Arabic | Type | Combines | Measured on | Permission |
-| --- | --- | --- | --- | --- | --- |
-| `gross_profit` — Gross profit (orders) | إجمالي الربح (حسب أوامر البيع) | money | `additive` | order_date | `finance.view_profit` |
-| `cost_of_sales` — Cost of sales (orders) | تكلفة المبيعات (حسب أوامر البيع) | money | `additive` | order_date | `finance.view_profit` |
-| `revenue_with_cost` — Revenue of costed lines (orders) | إيراد البنود ذات التكلفة (حسب أوامر البيع) | money | `additive` | order_date | `finance.view_profit` |
-| `margin_percent` — Gross margin (orders) | هامش الربح (حسب أوامر البيع) | percent | `ratio` | order_date | `finance.view_profit` |
+| Metric | Arabic | Type | Combines | Measured on | Tax | Permission |
+| --- | --- | --- | --- | --- | --- | --- |
+| `gross_profit` — Gross profit (orders) | إجمالي الربح (حسب أوامر البيع) | money | `additive` | order_date | `net` | `finance.view_profit` |
+| `cost_of_sales` — Cost of sales (orders) | تكلفة المبيعات (حسب أوامر البيع) | money | `additive` | order_date | `net` | `finance.view_profit` |
+| `revenue_with_cost` — Revenue of costed lines (orders) | إيراد البنود ذات التكلفة (حسب أوامر البيع) | money | `additive` | order_date | `net` | `finance.view_profit` |
+| `margin_percent` — Gross margin (orders) | هامش الربح (حسب أوامر البيع) | percent | `ratio` | order_date | `net` | `finance.view_profit` |
 
 **`gross_profit`** · Net revenue less the cost carried on the sales line itself — Odoo's `purchase_price`, which it writes when the line is created. Measured on the quantity **ordered** on a confirmed order, not the quantity delivered or invoiced, so an order confirmed in one month and shipped in the next lands here in the month it was confirmed. Lines with no cost are excluded and counted, never treated as costless. Whether that cost is still the one recorded at the time of sale is a property of the Odoo instance, not of this application: Odoo lets a user edit the field and recomputes it when the line changes, and nothing here can tell a line that was never touched from one that was. See docs/v2/PROFIT.md.
 
@@ -174,16 +174,16 @@ Recomputed as `gross_profit` ÷ `revenue_with_cost` × 100.
 
 ### Quantity
 
-| Metric | Arabic | Type | Combines | Measured on | Permission |
-| --- | --- | --- | --- | --- | --- |
-| `qty_ordered` — Ordered quantity | الكمية المطلوبة | quantity | `additive` | order_date | `sales.view` |
-| `qty_delivered` — Delivered quantity | الكمية المسلَّمة | quantity | `additive` | order_date | `sales.view` |
-| `qty_invoiced` — Invoiced quantity | الكمية المفوترة | quantity | `additive` | order_date | `sales.view` |
-| `qty_undelivered` — Undelivered quantity | الكمية غير المسلَّمة | quantity | `additive` | order_date | `sales.view` |
-| `average_order_quantity` — Average quantity per order | متوسط الكمية لكل طلب | decimal | `ratio` | order_date | `sales.view` |
-| `delivery_rate` — Delivered share of ordered | نسبة المسلَّم من المطلوب | percent | `ratio` | order_date | `sales.view` |
-| `invoiced_qty` — Invoiced quantity (net of returns) | الكمية المفوترة (صافي المرتجعات) | quantity | `additive` | invoice_date | `finance.view` |
-| `returned_qty` — Returned quantity | الكمية المرتجعة | quantity | `additive` | invoice_date | `finance.view` |
+| Metric | Arabic | Type | Combines | Measured on | Tax | Permission |
+| --- | --- | --- | --- | --- | --- | --- |
+| `qty_ordered` — Ordered quantity | الكمية المطلوبة | quantity | `additive` | order_date | `none` | `sales.view` |
+| `qty_delivered` — Delivered quantity | الكمية المسلَّمة | quantity | `additive` | order_date | `none` | `sales.view` |
+| `qty_invoiced` — Invoiced quantity | الكمية المفوترة | quantity | `additive` | order_date | `none` | `sales.view` |
+| `qty_undelivered` — Undelivered quantity | الكمية غير المسلَّمة | quantity | `additive` | order_date | `none` | `sales.view` |
+| `average_order_quantity` — Average quantity per order | متوسط الكمية لكل طلب | decimal | `ratio` | order_date | `none` | `sales.view` |
+| `delivery_rate` — Delivered share of ordered | نسبة المسلَّم من المطلوب | percent | `ratio` | order_date | `none` | `sales.view` |
+| `invoiced_qty` — Invoiced quantity (net of returns) | الكمية المفوترة (صافي المرتجعات) | quantity | `additive` | invoice_date | `none` | `finance.view` |
+| `returned_qty` — Returned quantity | الكمية المرتجعة | quantity | `additive` | invoice_date | `none` | `finance.view` |
 
 **`qty_ordered`** · Quantity ordered on confirmed order lines, in each line's own unit of measure.
 
@@ -207,17 +207,17 @@ Recomputed as `qty_delivered` ÷ `qty_ordered` × 100.
 
 ### Sales
 
-| Metric | Arabic | Type | Combines | Measured on | Permission |
-| --- | --- | --- | --- | --- | --- |
-| `revenue` — Revenue (orders) | الإيراد (حسب أوامر البيع) | money | `additive` | order_date | `sales.view` |
-| `revenue_incl_tax` — Revenue including tax (orders) | الإيراد شاملاً الضريبة (حسب أوامر البيع) | money | `additive` | order_date | `sales.view` |
-| `line_count` — Order lines | بنود الطلبات | count | `additive` | order_date | `sales.view` |
-| `order_count` — Orders | عدد الطلبات | count | `non_additive` | order_date | `sales.view` |
-| `discount_amount` — Discounts | الخصومات | money | `additive` | order_date | `sales.view` |
-| `gross_sales` — Gross sales before discount (orders) | المبيعات قبل الخصم (حسب أوامر البيع) | money | `additive` | order_date | `sales.view` |
-| `average_selling_price` — Average selling price | متوسط سعر البيع | money | `ratio` | order_date | `sales.view` |
-| `average_order_value` — Average order value | متوسط قيمة الطلب | money | `ratio` | order_date | `sales.view` |
-| `discount_rate` — Discount rate | نسبة الخصم | percent | `ratio` | order_date | `sales.view` |
+| Metric | Arabic | Type | Combines | Measured on | Tax | Permission |
+| --- | --- | --- | --- | --- | --- | --- |
+| `revenue` — Revenue (orders) | الإيراد (حسب أوامر البيع) | money | `additive` | order_date | `net` → switches | `sales.view` |
+| `revenue_incl_tax` — Revenue including tax (orders) | الإيراد شاملاً الضريبة (حسب أوامر البيع) | money | `additive` | order_date | `gross` | `sales.view` |
+| `line_count` — Order lines | بنود الطلبات | count | `additive` | order_date | `none` | `sales.view` |
+| `order_count` — Orders | عدد الطلبات | count | `non_additive` | order_date | `none` | `sales.view` |
+| `discount_amount` — Discounts | الخصومات | money | `additive` | order_date | `net` | `sales.view` |
+| `gross_sales` — Gross sales before discount (orders) | المبيعات قبل الخصم (حسب أوامر البيع) | money | `additive` | order_date | `net` | `sales.view` |
+| `average_selling_price` — Average selling price | متوسط سعر البيع | money | `ratio` | order_date | `net` | `sales.view` |
+| `average_order_value` — Average order value | متوسط قيمة الطلب | money | `ratio` | order_date | `net` | `sales.view` |
+| `discount_rate` — Discount rate | نسبة الخصم | percent | `ratio` | order_date | `net` | `sales.view` |
 
 **`revenue`** · The value of confirmed order lines, net of tax, converted to the reporting currency at each order's own date. An operational measure, not accounting revenue: the quantity is the one ordered, and an order confirmed this month may be shipped and invoiced in the next. `invoiced_total` is the invoiced figure, and the two must never be added — see docs/KPI_DEFINITIONS.md and docs/v2/PROFIT.md.
 
@@ -247,15 +247,15 @@ Recomputed as `discount_amount` ÷ `gross_sales` × 100.
 
 ### Tax
 
-| Metric | Arabic | Type | Combines | Measured on | Permission |
-| --- | --- | --- | --- | --- | --- |
-| `sales_tax` — Recorded sales tax (orders) | ضريبة المبيعات المسجَّلة (حسب أوامر البيع) | money | `additive` | order_date | `sales.view` |
-| `invoice_tax` — Recorded invoice tax | ضريبة الفواتير المسجَّلة | money | `additive` | invoice_date | `finance.view` |
-| `tax_collected` — Tax collected | الضريبة المحصَّلة | money | `additive` | invoice_date | `finance.view` |
-| `tax_paid` — Tax paid on purchases | الضريبة المدفوعة على المشتريات | money | `additive` | invoice_date | `finance.view` |
-| `tax_net` — Net tax position | صافي المركز الضريبي | money | `additive` | invoice_date | `finance.view` |
-| `taxable_base` — Taxable base | الوعاء الخاضع للضريبة | money | `additive` | invoice_date | `finance.view` |
-| `tax_line_count` — Tax lines | عدد السطور الضريبية | count | `additive` | invoice_date | `finance.view` |
+| Metric | Arabic | Type | Combines | Measured on | Tax | Permission |
+| --- | --- | --- | --- | --- | --- | --- |
+| `sales_tax` — Recorded sales tax (orders) | ضريبة المبيعات المسجَّلة (حسب أوامر البيع) | money | `additive` | order_date | `tax` | `sales.view` |
+| `invoice_tax` — Recorded invoice tax | ضريبة الفواتير المسجَّلة | money | `additive` | invoice_date | `tax` | `finance.view` |
+| `tax_collected` — Tax collected | الضريبة المحصَّلة | money | `additive` | invoice_date | `tax` | `finance.view` |
+| `tax_paid` — Tax paid on purchases | الضريبة المدفوعة على المشتريات | money | `additive` | invoice_date | `tax` | `finance.view` |
+| `tax_net` — Net tax position | صافي المركز الضريبي | money | `additive` | invoice_date | `tax` | `finance.view` |
+| `taxable_base` — Taxable base | الوعاء الخاضع للضريبة | money | `additive` | invoice_date | `net` | `finance.view` |
+| `tax_line_count` — Tax lines | عدد السطور الضريبية | count | `additive` | invoice_date | `none` | `finance.view` |
 
 **`sales_tax`** · The tax amount Odoo recorded on confirmed order lines. Read from the transaction; never derived by applying a rate.
 

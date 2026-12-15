@@ -395,6 +395,11 @@ final class SupplierDirectoryTest extends TestCase
             'amount_tax' => '0.000',
             'amount_total' => $total,
             // Odoo's own signs: a vendor bill is negative, its credit note positive.
+            // Both bases are written because the billed tile reads whichever one the tax
+            // switch asks for, and these bills carry no tax, so the two are the same figure.
+            // Left unwritten, the net column defaults to zero and the tile reads 0.000 on
+            // the default (excluding tax) setting, which is how this fixture first failed.
+            'amount_untaxed_signed' => $creditNote ? $total : '-'.$total,
             'amount_total_signed' => $creditNote ? $total : '-'.$total,
             'amount_residual' => $residual,
             'amount_residual_signed' => $creditNote ? $residual : '-'.$residual,

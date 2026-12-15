@@ -383,7 +383,12 @@ void main() {
       await start();
       await open(tester);
 
-      expect(find.textContaining('Showing 10 of 63 by Revenue, Highest first'), findsOneWidget);
+      // 'Revenue (orders)', not 'Revenue': the figure names the basis it is measured on,
+      // and this sentence is the only place on the panel that repeats which figure was ranked.
+      expect(
+        find.textContaining('Showing 10 of 63 by Revenue (orders), Highest first'),
+        findsOneWidget,
+      );
       expect(find.textContaining('The whole period is ranked'), findsOneWidget);
     });
 
@@ -476,7 +481,7 @@ void main() {
       await start();
       await open(tester);
 
-      await tester.tap(find.text('Revenue'));
+      await tester.tap(find.text('Revenue (orders)'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Orders').last);
       for (var i = 0; i < 14; i++) {

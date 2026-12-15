@@ -184,8 +184,11 @@ class SupplierDirectory
                     $this->billQuery($companyIds, $identity)
                         ->where('invoice_date', '>=', $context->range->startDate())
                         ->where('invoice_date', '<=', $context->range->endDate()),
-                    // Negated once, at the aggregate: see the note on this class.
-                    '-amount_total_signed',
+                    // Negated once, at the aggregate: see the note on this class. And read on
+                    // the same tax basis as `committed` above it, which is the figure a reader
+                    // compares it against — see `CustomerDirectory`, where the invoiced tile had
+                    // the same defect.
+                    $context->includeTax ? '-amount_total_signed' : '-amount_untaxed_signed',
                     // And read in the company's own currency, because that is what Odoo's
                     // `*_signed` columns hold — see `CustomerDirectory`, where the same pairing
                     // was wrong in the same way and by the same exchange rate.

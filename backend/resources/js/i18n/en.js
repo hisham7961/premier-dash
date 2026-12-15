@@ -379,6 +379,7 @@ export default {
         bucket: 'Bucket by',
         noBucket: 'No time buckets',
         balanceNoBucket: 'A balance cannot be bucketed over time — it would count the same stock once a day.',
+        staysNet: 'Stays net of tax, having no gross basis: {metrics}.',
         sortBy: 'Sort by',
         sortByLabel: 'Name',
         sortByTime: 'Period',

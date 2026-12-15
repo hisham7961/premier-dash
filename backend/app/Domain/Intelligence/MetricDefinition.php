@@ -72,6 +72,17 @@ final class MetricDefinition implements JsonSerializable
         public readonly ?array $dimensions = null,
         public readonly string $group = 'sales',
         public readonly bool $respondsToTaxSwitch = false,
+        /**
+         * Which side of tax this figure is already on, whatever the switch is set to.
+         *
+         * `net` excludes tax, `gross` includes it, `tax` is the recorded tax alone, and
+         * `none` means tax does not enter the figure at all — a quantity ratio, or stock
+         * valued at cost. It is not the same question as `$respondsToTaxSwitch`: only
+         * `revenue` and `invoiced_total` have a gross sibling to switch to, but every money
+         * figure sits on one side of tax and the reader is entitled to know which. An
+         * average order value stays net while revenue beside it turns gross, and without
+         * this the two read as one basis.
+         */
         public readonly string $taxBasis = 'none',
         public readonly bool $sortable = true,
         public readonly bool $higherIsBetter = true,

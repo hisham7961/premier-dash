@@ -2206,6 +2206,196 @@ each failed as it should; both files were restored byte-identical afterwards. Ni
 report assertions moved with the labels, which is itself the evidence that those labels reach a
 spreadsheet column and an AI answer.
 
+## Second cycle, fifth pass — 2026-12-15
+
+The audit's C5 — "the tax switch does not reach everything it claims" — and, again, what looking
+into it turned up. Four of the seven were on the audit's list. Three were not, and one of those
+three had been quietly making two mobile assertions pass against a snapshot of the application as
+it used to be.
+
+### AUD-13 (remainder) · The invoiced and billed tiles never followed the tax switch at all
+
+| | |
+|---|---|
+| **Agent** | tax-specialist, accountant, cfo |
+| **Severity** | P1 |
+| **Status** | **Fixed** |
+
+A customer card shows what was ordered beside what was invoiced. The ordered figure followed the
+tax switch; the invoiced figure was always read from `amount_total_signed`, the gross column. On a
+single trade of 100.000 net and 5.000 tax the card read **100.000 ordered against 105.000
+invoiced** — which looks like overbilling and was a difference of basis. The supplier card did the
+same with what was billed.
+
+Odoo signs both bases into the company's books, so there was nothing to compute: only a column to
+choose. Both tiles now read `$context->includeTax ? '…total_signed' : '…untaxed_signed'`, which is
+the pattern `FinanceMetrics::netInvoicedSales()` has used since it was written — the fix aligns the
+directory tiles with the engine that was already right rather than inventing a second way.
+
+**Verified.** `tests/Feature/Analytics/InvoicedTaxBasisTest.php`, four tests and 22 assertions: the
+customer card on both settings, the supplier card on both, and — for §11's *"do not apply the switch
+inappropriately"* — that cash collected and the open balance do **not** move with it. Before the
+fix three of the four failed, measuring 105.000 where the ordered figure beside it said 100.000.
+Reverting the customer column fails the pair again; the file was restored byte-identical (md5
+`0c70618673af0132b6ddfb7b8e5beb21`).
+
+A second defect surfaced while verifying this one. `SupplierDirectoryTest::bill()` wrote
+`amount_total_signed` and left `amount_untaxed_signed` at its default of zero, so once the tile read
+the net column the billed figure measured **0.000** against an expected 8000.000. The fixture, not
+the fix, was wrong: a bill carrying no tax must read the same on either basis. `CustomerDirectoryTest`
+had the same gap and did not fail only because it never asserted the invoiced tile at all. Both
+fixtures now write both bases. A fixture that describes half a record is a test that passes for the
+wrong reason, and this one would have hidden the next change to either column.
+
+### ANA-03 · A Top-N ranking under "including tax" was an alphabetical list
+
+| | |
+|---|---|
+| **Agent** | data-analyst, bi-director, tax-specialist |
+| **Severity** | P1 |
+| **Status** | **Fixed** |
+
+The tax switch renames the column being sorted on: a request to rank by `revenue` while the switch
+reads *including tax* is answered with `revenue_incl_tax`. `QueryEngine::sortRows()` has always
+resolved that. `ComparisonEngine::sortPairs()` did not — so ranking a comparison by revenue found
+nothing in any row, every pair tied, and the tie-break by label turned the ranking into an
+alphabetical list.
+
+Not an error, not an empty answer, not a refusal: a plausible table in the wrong order, which is the
+worst of the available failures, because nothing on screen says the ranking is not a ranking. The
+same question answered correctly with the switch off, which is how it went unnoticed.
+
+**Verified.** `tests/Feature/Intelligence/ComparisonTaxRankingTest.php`, four tests and 15
+assertions, over a fixture that deliberately inverts the two orders: by June revenue Zahra 90 >
+Marsa 50 > Aseel 20, alphabetically Aseel, Marsa, Zahra. Before the fix the engine returned
+`['Aseel Pharmacies', 'Marsa Hospital', 'Zahra Medical Group']`. The tests cover the control
+(excluding tax), the gross reading, a single-row page under both presentations — a Top-1 that is not
+the top is the version a reader would never catch — and ranking by movement, both absolute and
+percentage.
+
+### TAX-07 · A gross revenue sat beside a net average, and nothing said so
+
+| | |
+|---|---|
+| **Agent** | tax-specialist, bi-director, data-analyst, cfo |
+| **Severity** | P2 |
+| **Status** | **Fixed** |
+
+Only two figures have a gross sibling recorded against them anywhere in Odoo: `revenue` and
+`invoiced_total`. Every other money figure is computed from a net column and cannot follow the
+switch — average order value, average selling price, gross margin, gross profit, cost of sales,
+discounts, returned value. The report `sales_by_customer` carries five metrics and is the plain
+case: under *including tax* its revenue turns gross while its average order value, profit and margin
+stay net, all five correct, the basis unstated.
+
+`MetricDefinition` has carried a `$taxBasis` field since the registry was written, serialised to the
+API as `tax_basis`, with no docblock saying what its values mean. Eighteen of the thirty-one money
+and percentage figures left it at its default of `none`, and **nothing anywhere read it**. The
+vocabulary to say which side of tax a figure was on existed and was never spoken.
+
+So: the field is documented; the eighteen now declare `net` or `gross` honestly, derived from the
+column each actually reads; `delivery_rate` (a ratio of quantities) and `inventory_value` (stock at
+cost) stay `none` deliberately. It is read in three places, which are the three places a reader
+meets a figure — the Data Explorer on the web, the Data Explorer on the handset, and the footer of
+an exported file. `docs/v2/METRIC_REGISTRY.md` also gained a **Tax** column: the brief asks every
+metric to declare its tax behaviour, and the one document that calls itself authoritative omitted it.
+
+**Verified.** Four places, because the rule has four readers:
+
+* `QueryEngineTest::a_money_figure_with_no_gross_basis_stays_net_and_declares_that_it_did` — 16
+  assertions, by figure as well as by declaration: revenue moves 167.000 → 175.350, the average
+  order value and the margin do not.
+* `tests/Feature/Reporting/TaxPresentationNoteTest.php` — the export footer names them, in both
+  languages (7 tests, 25 assertions).
+* `resources/js/lib/analysis.test.mjs` — `figuresThatStayNet()`, 7 tests covering the net reading
+  (silent), the three gross readings, a figure tax never enters, Arabic labels, and a catalogue miss.
+  The rule lives in `lib/analysis.js` rather than inside the page because the web has no
+  component-rendering harness, and a rule in a page is a rule with no test.
+* `mobile/test/statistics_test.dart` — three widget tests on the real Explorer screen, English and
+  Arabic, plus the net-reading control.
+
+Each was reverted and failed: the web pair by 4 tests, the mobile pair by 2 with the control still
+passing. Files restored byte-identical (`analysis.js` md5 `590fd602062a4ed16111bebad6eb2ccd`,
+`analysis.dart` md5 `e379a35dbd9e53d91b5d16b8aa3f65e5`).
+
+### TAX-08 · An Arabic export footer printed an English machine code
+
+| | |
+|---|---|
+| **Agent** | tax-specialist, web-designer |
+| **Severity** | P2 |
+| **Status** | **Fixed** |
+
+`ReportFile::notes()` appended the presentation's internal value, so the footer of every Arabic
+export read `عرض الضريبة: tax_only` — an English identifier inside an Arabic sentence, in the one
+artefact that outlives the screen it was generated from. `TaxPresentation::labels()` has carried
+*Tax only* and *الضريبة فقط* since the switch was built.
+
+**Verified.** Two of the seven tests in `TaxPresentationNoteTest`, one per language, each asserting
+both that the label is present and that the raw code is absent. Restoring the raw code fails three
+tests; `ReportFile.php` was restored byte-identical (md5 `0ecda275f72d0d2af30c3ce466feb737`).
+
+### TAX-09 · A report that ignores the switch said nothing at all
+
+| | |
+|---|---|
+| **Agent** | tax-specialist, cfo |
+| **Severity** | P2 |
+| **Status** | **Fixed** |
+
+The audit reported this as "the matrix says refused, the code silently ignores". Half right, and the
+half that was wrong matters. There are two paths, and they behave differently on purpose:
+
+* `SavedReport::options()` **does** throw `InvalidAnalyticsQuery` when a stored definition names a
+  presentation for a report that does not respond. A definition is written once and read many times,
+  and a stored option that silently does nothing is a lie that outlives its author.
+* `ReportDefinition::definition()` **coerces** to net on a live request, which is right: that request
+  carries the owner's *global* switch, set once for the whole dashboard, and refusing a report
+  because of a setting they made elsewhere would be hostile.
+
+The defect was neither of those. It was that the coercion was silent: a reader holding a net invoice
+register while the global switch read *including tax* had nothing to tell them which of the two they
+were holding. The footer now says so — *Tax presentation: Excluding tax — the tax setting does not
+change this report* — and says nothing extra on the default setting, where the two agree and a
+caveat under every ordinary export would stop being read.
+
+`invoices` was checked rather than assumed: it is a records report of document totals, which the
+switch genuinely cannot restate, so `respondsToTaxSwitch: false` is correct and the declaration was
+not the problem.
+
+**Verified.** Two tests in `TaxPresentationNoteTest`, one for the disclosure and one for its absence
+on the net reading. Removing the branch fails exactly the first.
+
+### QA-11 · The screenshot fixtures drifted from the code, and two mobile tests drifted with them
+
+| | |
+|---|---|
+| **Agent** | qa — raised while verifying TAX-07, on nobody's list |
+| **Severity** | P2 |
+| **Status** | **Fixed** |
+
+`tools/screens/fixtures/` answers the API while the real interfaces are photographed for the visual
+record, and the mobile widget tests read the same files. They were captured with curl against a
+running server and nothing regenerated or checked them. `analytics-metrics.json` sat at **43 metrics
+while the registry held 48**; `cost_of_sales` was still labelled *Cost of goods sold*, which the
+registry stopped saying more than one cycle ago; and after the fourth pass relabelled the two
+financial engines, `revenue` still read *Revenue*.
+
+Two assertions in `mobile/test/ranking_test.dart` pinned that stale label and were green in CI while
+the application itself rendered *Revenue (orders)*. A screenshot of a label the product does not
+produce is worse than no screenshot, because the visual record is what §49 asks to be believed.
+
+Three things, so it cannot recur silently: `php artisan premier:metrics-fixture` derives the file
+from the registry rather than from a server, a token and a demo dataset;
+`Tests\Architecture\ScreenFixtureDriftTest` fails if the committed copy and the registry disagree by
+so much as one label; and `tools/screens/README.md` no longer claims the backend tests guard these
+payloads, because for this one they did not.
+
+**Verified.** The regenerated file is byte-identical to the command's output. Reverting one label in
+the committed copy fails the drift test. Refreshing the fixture broke the two stale mobile
+assertions, which is the evidence that they were stale; both now assert the label the registry
+actually serves, and the mobile suite is back to 418 passing.
+
 ## Blocked — the owner's side
 
 Nothing in this repository can close these. They are listed so the board decision can be read

@@ -105,19 +105,26 @@ class GenerateMetricDoc extends Command
         foreach ($byGroup as $group => $metrics) {
             $out[] = '### '.ucfirst($group);
             $out[] = '';
-            $out[] = '| Metric | Arabic | Type | Combines | Measured on | Permission |';
-            $out[] = '| --- | --- | --- | --- | --- | --- |';
+            $out[] = '| Metric | Arabic | Type | Combines | Measured on | Tax | Permission |';
+            $out[] = '| --- | --- | --- | --- | --- | --- | --- |';
 
             foreach ($metrics as $metric) {
                 /** @var MetricDefinition $metric */
                 $out[] = sprintf(
-                    '| `%s` — %s | %s | %s | `%s` | %s | `%s` |',
+                    '| `%s` — %s | %s | %s | `%s` | %s | %s | `%s` |',
                     $metric->id,
                     $metric->label,
                     $metric->labelAr,
                     $metric->valueType,
                     $metric->aggregation,
                     $metric->dateBasis(),
+                    // Which side of tax the figure is on, and whether the switch moves it.
+                    // The brief asks every metric to declare its tax behaviour; this column
+                    // is where that declaration is read, and it was missing from the one
+                    // document that calls itself authoritative.
+                    $metric->respondsToTaxSwitch
+                        ? '`'.$metric->taxBasis.'` → switches'
+                        : '`'.$metric->taxBasis.'`',
                     $metric->permission,
                 );
             }

@@ -27,7 +27,7 @@ import UiModal from '../components/UiModal.vue';
 import { intelligence, savedAnalyses } from '../api/endpoints.js';
 import { useResource } from '../composables/useResource.js';
 import { useFilterStore, TAX_PRESENTATIONS } from '../stores/filters.js';
-import { metricLabel } from '../lib/analysis.js';
+import { figuresThatStayNet, metricLabel } from '../lib/analysis.js';
 import { useUiStore } from '../stores/ui.js';
 import { useI18n } from '../i18n/index.js';
 
@@ -103,6 +103,24 @@ const availableDimensions = computed(() =>
 const grainBlocked = computed(() =>
     question.metrics.some((id) => metrics.value.find((m) => m.id === id)?.aggregation === 'semi_additive'),
 );
+
+/**
+ * Which of the chosen figures will not move when the tax switch does.
+ *
+ * Only revenue and the invoiced total have a gross sibling recorded against them. An average
+ * order value, a margin or a profit is computed from net columns and stays net whatever the
+ * switch says, so a table can hold a gross revenue beside a net average and look consistent.
+ * The switch's own field is where a reader is thinking about tax, so it is where this belongs.
+ */
+const netDespiteSwitch = computed(() => {
+    const stayed = figuresThatStayNet(
+        question.metrics.map((id) => metrics.value.find((m) => m.id === id)),
+        filters.tax,
+        locale.value,
+    );
+
+    return stayed.length ? stayed.join(locale.value === 'ar' ? '، ' : ', ') : '';
+});
 
 const sortOptions = computed(() => [
     { value: '', label: question.dimensions.length ? t('explorer.sortByLabel') : t('explorer.sortByTime') },
@@ -367,7 +385,10 @@ watch(viewOptions, (options) => {
                             />
                         </UiField>
 
-                        <UiField :label="t('explorer.tax')">
+                        <UiField
+                            :label="t('explorer.tax')"
+                            :hint="netDespiteSwitch ? t('explorer.staysNet', { metrics: netDespiteSwitch }) : null"
+                        >
                             <UiSelect :model-value="filters.tax" :options="taxOptions" @update:model-value="filters.setTax($event)" />
                         </UiField>
 
