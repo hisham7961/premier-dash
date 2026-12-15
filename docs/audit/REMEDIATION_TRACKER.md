@@ -3602,7 +3602,9 @@ Same shape as `UnavailableReasonCoverageTest` in the eleventh pass and as the R1
 one layer further down — a register that could not be searched by the thing it registers.
 
 **Verification.** `ConfigKeyExistsTest` — 3 passed, 7 assertions, after failing on all four.
-`--filter='Report|Rfm|Segment|UserAdmin|Export|Config'` — 245 passed, 2,032 assertions. Pint clean.
+`--filter='Report|Rfm|Segment|UserAdmin|Export|Config'` — 245 passed, 2,032 assertions. Full backend
+suite — 1389 passed, 20,891 assertions, exit 0, which is three above `71a1e55` and exactly the three
+tests added. Pint clean.
 
 Of the ten still open from the tenth pass's "found while verifying" list, this closes one — the
 `ReportFile`/`RfmSettings` row, whose scope grew from two call sites to four on re-checking. Nine
