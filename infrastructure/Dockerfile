@@ -16,7 +16,17 @@ FROM composer:2 AS vendor
 WORKDIR /app
 COPY backend/composer.json backend/composer.lock ./
 # --no-scripts because artisan is not here yet; the scripts run in the final stage.
-RUN composer install --no-dev --no-scripts --no-autoloader --prefer-dist --no-interaction
+#
+# --ignore-platform-req=ext-pcntl, named rather than blanket. laravel/horizon requires pcntl,
+# the composer:2 image is the one image in this build that does not have it, and this stage
+# only downloads and unpacks archives — it never runs Horizon. The runtime stage below does
+# install pcntl, and its `composer dump-autoload` re-checks the platform there, which is where
+# the requirement is real. Verified by listing `php -m` in both images against every ext-*
+# in composer.lock: pcntl is the only one composer:2 lacks, and the runtime satisfies all of
+# them. Without this the production image could not be built at all — which is what the
+# `deployment` CI job reported the first time it ran, three cycles after the image was written.
+RUN composer install --no-dev --no-scripts --no-autoloader --prefer-dist --no-interaction \
+    --ignore-platform-req=ext-pcntl
 
 # ─── Stage 2: frontend assets ─────────────────────────────────────────────────
 FROM node:22-alpine AS assets
