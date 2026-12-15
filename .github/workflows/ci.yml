@@ -96,6 +96,20 @@ jobs:
           cp .env.example .env
           php artisan key:generate
 
+      # Section 22 asks for a verified Arabic PDF, and the only thing that verifies one is an
+      # assertion that reads the rendered file back: the minus sign before the digits, the
+      # Latin name the right way round, the page numbers in the reader's language. Reading it
+      # back needs poppler's `pdftotext`, which this runner image does not carry. The tests
+      # fail rather than skip when `CI` is set, deliberately — a skipped PDF assertion reports
+      # as a pass in the same green summary as one that ran — so the tool has to be here.
+      # Rendering needs a headless browser, which the image does have; `ReportWriter::browser()`
+      # finds it and asks it for its version before trusting it.
+      - name: Install the PDF toolchain the report assertions read with
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends poppler-utils
+          pdftotext -v
+
       - name: Check formatting
         run: vendor/bin/pint --test
 

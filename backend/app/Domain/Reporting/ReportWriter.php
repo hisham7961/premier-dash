@@ -12,6 +12,7 @@ use OpenSpout\Common\Entity\Style\Style;
 use OpenSpout\Writer\XLSX\Options as XlsxOptions;
 use OpenSpout\Writer\XLSX\Writer as XlsxWriter;
 use Symfony\Component\Process\Exception\ProcessFailedException;
+use Symfony\Component\Process\Exception\ProcessSignaledException;
 use Symfony\Component\Process\Process;
 
 /**
@@ -186,7 +187,7 @@ final class ReportWriter
 
         try {
             self::render($binary, $htmlPath, $path);
-        } catch (ProcessFailedException $e) {
+        } catch (ProcessFailedException|ProcessSignaledException $e) {
             @unlink($htmlPath);
 
             throw new \RuntimeException(
@@ -223,13 +224,23 @@ final class ReportWriter
      *   whole job is to print one local file and exit.
      *
      * The sandbox is the one that cannot simply be asked for. Chromium needs user
-     * namespaces, and a container started without them refuses to launch sandboxed — which
-     * is why `--no-sandbox` was here in the first place. Rather than keep the weaker setting
+     * namespaces, and a machine that withholds them refuses to launch sandboxed — which is
+     * why `--no-sandbox` was here in the first place. Rather than keep the weaker setting
      * for every deployment because some deployments need it, the sandbox is tried first and
      * the answer remembered for the life of the worker; only a machine that genuinely cannot
      * sandbox pays the one extra launch, and only that machine renders unsandboxed.
      *
-     * @throws ProcessFailedException
+     * That refusal arrives in two different shapes, and the first version of this method
+     * only recognised one of them. Running as root, Chromium declines before it forks and
+     * exits 1. Running as an ordinary user under a kernel that forbids unprivileged user
+     * namespaces — Ubuntu 24.04's default, and so every current GitHub Actions runner — the
+     * zygote gets further, aborts, and the kernel signals the process; Symfony turns that
+     * into a ProcessSignaledException thrown out of `run()` instead of an unsuccessful
+     * process returned from it. Catching only the second shape meant the fallback never
+     * ran, the answer was never remembered, and the export returned 500 on exactly the
+     * machines the fallback exists for. Both shapes are now one failed attempt.
+     *
+     * @throws ProcessFailedException|ProcessSignaledException
      */
     private static function render(string $binary, string $htmlPath, string $pdfPath): void
     {
@@ -261,9 +272,22 @@ final class ReportWriter
                 'file://'.$htmlPath,
             ], timeout: 120);
 
-            $process->run();
+            // A browser that cannot open a user namespace does not always get as far as an
+            // exit code. Under the kernel hardening Ubuntu 24.04 ships, and that GitHub's
+            // runners therefore have, the zygote aborts and the kernel signals the process —
+            // which Symfony reports by throwing out of run() rather than by returning an
+            // unsuccessful process. That is still this attempt failing, and on the machine
+            // where the sandbox is the reason it has to fall through to the unsandboxed
+            // attempt exactly as a non-zero exit does.
+            $signaled = null;
 
-            if ($process->isSuccessful()) {
+            try {
+                $process->run();
+            } catch (ProcessSignaledException $e) {
+                $signaled = $e;
+            }
+
+            if ($signaled === null && $process->isSuccessful()) {
                 if ($sandboxed) {
                     self::$sandboxUsable = true;
                 }
@@ -275,7 +299,7 @@ final class ReportWriter
             // only evidence that this machine cannot sandbox, which is recorded rather than
             // rediscovered on the next export.
             if ($index === array_key_last($attempts)) {
-                throw new ProcessFailedException($process);
+                throw $signaled ?? new ProcessFailedException($process);
             }
 
             self::$sandboxUsable = false;
@@ -424,9 +448,11 @@ final class ReportWriter
          * typed for an ad-hoc view, and the companies line is built from display names an
          * administrator sets. Both were being interpolated into the HTML raw while the notes
          * beside them, the column headers and every cell went through `e()`. Chromium then
-         * parsed whatever was in those fields as part of the document — and it is started
-         * with --no-sandbox, so a field in a settings form was reaching a rendering engine's
-         * parser with nothing between the two.
+         * parsed whatever was in those fields as part of the document — and at the time it was
+         * started with --no-sandbox unconditionally, so a field in a settings form was
+         * reaching a rendering engine's parser with nothing between the two. What the renderer
+         * is given now is in `render()`: the sandbox is tried first and --no-sandbox is kept
+         * only as the fallback for a machine that cannot launch sandboxed at all.
          */
         $heading = e($title);
 
