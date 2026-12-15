@@ -21,8 +21,9 @@ use App\Models\AiRoutingProfile;
  *    is not a model this will route to, because the alternative is discovering at the worst
  *    moment that a catalogue entry was all it ever was. The mock provider is exempt: it
  *    answers from fixtures and is labelled as doing so.
- * 3. **It can do what was asked.** A request that needs tool calling does not go to a model
- *    whose tool support is unknown — unknown is not yes.
+ * 3. **It can do what was asked** — and what the profile is for, which is the stricter of the
+ *    two. A request that needs tool calling does not go to a model whose tool support is
+ *    unknown; unknown is not yes.
  * 4. **The privacy policy allows it**, which is the gate a fallback would otherwise slip
  *    past. *"Never send protected data to a fallback provider that is not approved for that
  *    classification."* Modelling fallbacks as ordinary steps is what makes that structurally
@@ -36,8 +37,34 @@ use App\Models\AiRoutingProfile;
 final class Router
 {
     /**
+     * What the work itself requires, for callers that name nothing.
+     *
+     * Every request through a `chat` profile carries the tool definitions, because reading
+     * figures out of the mirror is the whole of what the assistant does — and `Answerer` asked
+     * for no capability at all. So a model whose tool support nobody had established could be
+     * routed to, handed the tools, ignore them, and answer a question about revenue out of its
+     * own training. Nothing refused and nothing logged, with §30's rule against a figure the
+     * application did not measure resting on whether a model happened to behave. The doc has
+     * said otherwise all along: *"`supports_tools === null` fails a question that needs tools,
+     * exactly as `false` would."*
+     *
+     * It belongs on the purpose because that is the one place a caller cannot forget it. The
+     * other four purposes are absent rather than overlooked: classifying or summarising a
+     * sentence sends no tools, and demanding tool support there would retire a cheap model
+     * over a capability that work never exercises.
+     *
+     * @var array<string, list<string>>
+     */
+    private const PURPOSE_NEEDS = ['chat' => ['supports_tools']];
+
+    /**
      * @param  list<string>  $needs  Capabilities the request requires, from
-     *                               AiModel::CAPABILITIES.
+     *                               AiModel::CAPABILITIES. Omitted, the profile's purpose
+     *                               supplies them; named, they stand in place of the purpose's
+     *                               — a transcription goes through the conversation profile
+     *                               too and asks for ears, and holding it to tool calling as
+     *                               well would refuse the owner's voice questions over a
+     *                               capability a transcription never uses.
      *
      * @throws AiGatewayException
      */
@@ -53,6 +80,10 @@ final class Router
                 AiFailure::NO_PROFILE,
                 'No enabled routing profile named '.$profileKey.'.',
             );
+        }
+
+        if ($needs === []) {
+            $needs = self::PURPOSE_NEEDS[(string) $profile->purpose] ?? [];
         }
 
         $steps = $profile->steps()->with('model.provider')->get();

@@ -382,6 +382,111 @@ final class OutboundPolicyTest extends TestCase
         $this->assertStringContainsString('not established', $choice->passedOver[0]['why']);
     }
 
+    /**
+     * A conversation profile requires tool calling whether or not the caller remembers to ask.
+     *
+     * Every request the assistant makes through a `chat` profile carries the tool definitions —
+     * reading figures is the entire point of it — and `Answerer` asked for no capability at all.
+     * So a model whose tool support nobody had established was routed to, received the tools,
+     * ignored them, and answered the owner's question about revenue out of its own head. Nothing
+     * refused, nothing logged, and §30's rule against a figure the application did not measure
+     * resting on whether a model happened to behave.
+     *
+     * The profile's purpose is where the requirement belongs, because that is the one place it
+     * cannot be forgotten by a caller. A caller with a different need — a transcription, which
+     * sends no tools — names it, and names it instead of this.
+     */
+    #[Test]
+    public function a_conversation_profile_will_not_route_to_a_model_that_cannot_call_tools(): void
+    {
+        $this->approvedMode();
+
+        // Both ways a model can fail the requirement, because they are refused for different
+        // reasons and the owner reading the Control Center needs to be told which it was.
+        foreach ([
+            'declared unable' => [['supports_tools' => false], 'does not support tools'],
+            'never established' => [['supports_tools' => null], 'tools is not established'],
+        ] as $case => [$capability, $expected]) {
+            $profile = $this->profile(
+                [$this->model($this->provider(), $capability)],
+                ['purpose' => 'chat'],
+            );
+
+            try {
+                // No capability named — exactly what `Answerer` does for every question asked.
+                (new Router)->choose($profile->key, Classification::INTERNAL);
+                $this->fail('expected a refusal rather than an answer with no figures behind it: '.$case);
+            } catch (AiGatewayException $e) {
+                $this->assertSame(AiFailure::NO_APPROVED_MODEL, $e->failure, $case);
+                $this->assertStringContainsString($expected, $e->getMessage(), $case);
+            }
+        }
+    }
+
+    /** And a request that names its own need is not also made to satisfy the purpose's. */
+    #[Test]
+    public function a_transcription_through_the_same_profile_asks_for_ears_and_not_tools(): void
+    {
+        $this->approvedMode();
+
+        // A model that hears but cannot call a tool. Requiring both would leave the owner's
+        // voice questions refused by a capability a transcription never uses.
+        $listener = $this->model($this->provider(), [
+            'supports_tools' => false,
+            'supports_transcription' => true,
+        ]);
+        $profile = $this->profile([$listener], ['purpose' => 'chat']);
+
+        $choice = (new Router)->choose($profile->key, Classification::INTERNAL, ['supports_transcription']);
+
+        $this->assertTrue($choice->model->is($listener));
+    }
+
+    /**
+     * And the requirement reaches only as far as the purposes whose requests carry tools.
+     *
+     * Classifying a sentence or summarising one sends no tool definitions at all, so demanding
+     * tool support there would retire a perfectly good small model over a capability the work
+     * never exercises — and §30's concern is a figure nothing measured, which a classification
+     * does not produce. Pinned because the cheap way to write the gate above is to apply it to
+     * every profile, and that reads as correct right up until the owner adds a cheap model for
+     * the work it was bought for.
+     */
+    #[Test]
+    public function a_profile_for_work_that_carries_no_tools_is_not_held_to_that_requirement(): void
+    {
+        $this->approvedMode();
+
+        $cheap = $this->model($this->provider(), ['supports_tools' => null]);
+        $profile = $this->profile([$cheap], ['purpose' => 'classify']);
+
+        $this->assertTrue((new Router)->choose($profile->key, Classification::INTERNAL)->model->is($cheap));
+    }
+
+    /**
+     * A model that cannot call tools is passed over, not promoted to primary.
+     *
+     * The requirement is checked per step, like every other gate, so a profile that lists a
+     * tool-less model first still answers — through the next one that can — and the Control
+     * Center is told which switch explains the fallback.
+     */
+    #[Test]
+    public function a_step_that_cannot_call_tools_is_passed_over_for_one_that_can(): void
+    {
+        $this->approvedMode();
+
+        $provider = $this->provider();
+        $deaf = $this->model($provider, ['supports_tools' => false]);
+        $capable = $this->model($provider, ['supports_tools' => true]);
+        $profile = $this->profile([$deaf, $capable], ['purpose' => 'chat']);
+
+        $choice = (new Router)->choose($profile->key, Classification::INTERNAL);
+
+        $this->assertTrue($choice->model->is($capable));
+        $this->assertTrue($choice->isFallback());
+        $this->assertStringContainsString('does not support tools', $choice->passedOver[0]['why']);
+    }
+
     #[Test]
     public function a_model_that_cannot_do_what_was_asked_is_passed_over(): void
     {

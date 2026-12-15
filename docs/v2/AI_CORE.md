@@ -159,6 +159,20 @@ the figure:
 - a capability nobody has established is **not** treated as supported — `supports_tools === null`
   fails a question that needs tools, exactly as `false` would.
 
+**A profile's purpose says what the work needs, so a caller cannot forget it.** `Router::choose()`
+takes the capabilities a request requires, and for a long while every chat request named none:
+the assistant sent the tool definitions with each question and asked only for a model, so a model
+whose tool support nobody had established could be routed to, handed the tools, ignore them and
+answer about revenue out of its own training. The requirement therefore lives on the purpose —
+`chat` requires `supports_tools` — and a profile with nothing in it that can call a tool is
+**refused** with `no_approved_model`, naming the model and whether its support was absent or
+merely unestablished. A caller that names its own capabilities stands in place of the purpose's,
+not on top of them: a transcription goes through the conversation profile too and asks for
+`supports_transcription`, and holding it to tool calling as well would refuse the owner's voice
+questions over a capability a transcription never uses. The four other purposes are absent from
+that map deliberately — classifying or summarising a sentence sends no tools, and demanding tool
+support there would retire a cheap model over a capability the work never exercises.
+
 A routing profile is an ordered list. A fallback is an ordinary step, so the classification
 ceiling binds it structurally: the policy is applied to every step, and a model not approved
 for the data in the question is passed over rather than used because the first choice failed.
@@ -200,13 +214,16 @@ information public or risk-free."*
 ## 6. What a model may ask for
 
 `ToolRegistry` holds typed tools and nothing else. There is no SQL, no shell, no filesystem, no
-Odoo credential, and no generic query. Three tools exist in this phase:
+Odoo credential, and no generic query. Four tools are registered for every conversation, and a
+fifth exists only for a question that carries files:
 
 | Tool | Permission | Answers |
 |---|---|---|
 | `list_metrics` | `dashboard.view` | the metrics this user may ask for, and the dimensions each supports |
 | `query_metrics` | `dashboard.view` | figures, through the same `QueryEngine` the dashboard uses |
 | `data_freshness` | `dashboard.view` | when the data was last synchronised, and whether it is stale |
+| `business_insights` | `dashboard.view` | what the detectors found in a period, and which checks could not run |
+| `read_attachment` | — (ownership) | one part of one file this question attached, as quoted material (§10a) |
 
 Five properties, each tested:
 
@@ -222,6 +239,33 @@ Five properties, each tested:
 Arithmetic is the application's. `query_metrics` says so in its own description: *"all
 arithmetic is done by the application — read the figures it returns and do not recompute
 them."* *"Do not rely on LLM arithmetic for authoritative financial results."*
+
+### Two engines, two row shapes, and where the contract lives
+
+`query_metrics` reads from two engines, and they do not hand back the same thing. `QueryEngine`
+yields `ResultRow` objects whose `metrics` are `Metric` values. `ComparisonEngine::pair()` yields
+a plain array per group, because a paired row holds something a `ResultRow` cannot: each metric
+slot is a whole `Delta` — current, comparison, absolute, percent, direction and share of change —
+rather than one figure. Reading only the object form is what made every grouped comparison the
+assistant was asked for die inside the tool on `Attempt to read property "metrics" on array`,
+caught by the registry's backstop and reported to the reader as "that lookup could not be
+completed".
+
+**The adapting is the tool's job, not the engine's.** `AnalyticsQueryTool::result()` accepts
+either shape and flattens both, and `ComparisonEngine` keeps returning arrays. Two reasons, in
+order of weight. A paired row is genuinely a different value from a measured one, so giving it
+the `ResultRow` type would mean a type whose `metrics` are sometimes figures and sometimes
+deltas — the ambiguity moved one level down, where four more callers would meet it. And those
+four callers already read the array shape: the analytics, saved-analysis and statistics endpoints
+and `AdHocView` all serialise it straight to a client, so changing the engine's return type to
+fix one reader would rewrite four that were never broken. The tool is the one place the two
+shapes meet, so the tool is where they are reconciled.
+
+What that costs is a contract nothing enforces at the type level, which is why the pairing is
+asserted down to the figures — both periods, and `present_in` for a group that traded in only one
+of them — in `a_comparison_grouped_by_customer_is_read_as_the_engine_returns_it`. An ungrouped
+comparison returns no rows at all (the figure lives in `totals`), so only the grouped case walks
+a paired row, and only the grouped case would have caught this.
 
 ## 7. Money
 
@@ -495,8 +539,10 @@ reader may already read.
   client. The pipeline is proven; no provider has been paid.
 - **No provider credential exists.** The owner holds those.
 - **`ai_models.supports_vision` is recorded but nothing reads it yet** beyond the router's
-  capability check. `supports_transcription`, added beside it, is read: it is how the router
-  finds a model that can hear.
+  capability check — no caller names it, because no request sends an image. The other two
+  beside it are read on every request: `supports_transcription` is how the router finds a model
+  that can hear, and `supports_tools` is required of any model a `chat` profile would route to,
+  whether or not the caller asked (§4).
 - **The administrative screens stay on the web**, which is the one exception §41 grants. The
   product surfaces — asking, reading an answer, the conversation list, and what needs you —
   are on all three clients, and `docs/v2/PARITY_MATRIX.md` records which picture proves each.
@@ -512,7 +558,7 @@ reader may already read.
 | 5 | Add each provider and say what it may receive | an approval is a decision, and the record keeps your name against it |
 | 6 | Read the gateway's catalogue, then price and enable the models you want | an unpriced model cannot be budgeted |
 | 7 | Verify one model by generating — this is charged | nothing else proves a model answers |
-| 8 | Build at least one routing profile and switch it on | |
+| 8 | Build at least one routing profile and switch it on, and on a `chat` profile record `supports_tools` against every model in it | the assistant reads figures through tools, so a model whose tool support is unrecorded is refused rather than left to answer from its own training (§4) |
 | 9 | Set a budget before any paid model is used | |
 | 10 | **For voice input only:** run a transcription model on your own hardware and approve it for confidential data | a recording cannot be masked, so protected privacy mode keeps it away from every hosted provider. Without this, `voice.input` stays false and neither client draws a microphone — which is the policy working, not a fault to fix |
 
@@ -521,7 +567,7 @@ model under a budget, but it cannot invent a budget nobody set.
 
 ## 13. The tests
 
-`backend/tests/Feature/Ai/` — **294 tests, 1,311 assertions**, all passing, all against
+`backend/tests/Feature/Ai/` — **343 tests, 1,646 assertions**, all passing, all against
 `MockChat`, `MockTranscribe` or a faked HTTP client. The insight detectors and their endpoint
 add 29 more in `backend/tests/Feature/Intelligence/`, and the two clients carry their own: 72
 on the web (`node:test`) and 332 on the handset (`flutter test`), of which 81 are the
@@ -531,13 +577,13 @@ assistant, voice, files and the Insights Centre.
 |---|---|---|
 | `AiGatewayTest` | 30 | the key at rest and masked, the four states and their fingerprints, and the `mayCall` matrix: another port on the same host, `127.0.0.1.attacker.test`, `127.0.0.1@attacker.test`, `attacker.test/127.0.0.1:4000`, a container name, the private ranges, a public address, the metadata address, non-http schemes, infrastructure ports |
 | `AiChatTest` | 27 | the request shape, nothing sent while disabled or refused, absent usage and absent cost read as unknown, the context-overflow and out-of-deployments traps, the rest of the status map, tool-argument parsing, and the key never reaching a message |
-| `OutboundPolicyTest` | 25 | ceilings, protected mode, a local provider's exemption, and the case that matters most: a fallback not approved for the data is refused while the same profile still answers a lower-classified question |
+| `OutboundPolicyTest` | 29 | ceilings, protected mode, a local provider's exemption, a `chat` profile refusing every model that cannot call a tool while a `classify` profile is not held to it, and the case that matters most: a fallback not approved for the data is refused while the same profile still answers a lower-classified question |
 | `MinimiserTest` | 16 | tokenisation, restoration, invented tokens, and `scrubContacts` against money figures and ISO dates |
-| `ToolRegistryTest` | 21 | no company argument reaching a tool, permission read from the user, the call ceiling, closed schemas, figures from the engine, never-synced and stale |
+| `ToolRegistryTest` | 35 | no company argument reaching a tool, permission read from the user, the call ceiling, closed schemas, figures from the engine, a grouped comparison walked as the comparison engine returns it, every wrong argument type refused by name rather than clamped or matched against nothing, never-synced and stale |
 | `BudgetKeeperTest` | 22 | holds under lock, a hold counting like spend, an unpriced call settling at the estimate, rounding up, the tighter of two budgets, stale sweeping |
 | `AiControlStatusTest` | 17 | off by default, each blocker named, a narrow reader's four keys and the absence of the rest, the masked key, and `capabilities` filtered by permission |
 | `AiAdministrationTest` | 25 | a public gateway refused before storage, a tick withdrawn when the address changes, discovery recording only "listed", an approval stamped, and a paid test refused twice over |
-| `AnswererTest` | 23 | the twelve steps between a question and an answer: the figures come from the engine, a table says how many groups there were, a refusal is a state rather than a sentence, and no arithmetic is left to the model |
+| `AnswererTest` | 36 | the twelve steps between a question and an answer: the figures come from the engine, a table says how many groups there were, a refusal is a state rather than a sentence, and no arithmetic is left to the model |
 | `AiConversationTest` | 14 | memory in Premier's own database, re-checked against today's permissions on every read: a company taken away hides the turns that named it, and says how many |
 | `Intelligence/InsightEngineTest` | 19 | each detector's threshold and its arithmetic, the figures as clean strings, and the prose isolated so a currency code cannot move inside an Arabic sentence |
 | `VoiceTest` | 24 | the parts the gateway is actually sent and nothing more, a recording refused to every hosted provider under protected mode, a released reservation when the gateway fails, non-audio bytes refused before anything leaves, silence refused rather than asked, and one spend row that holds no filename |

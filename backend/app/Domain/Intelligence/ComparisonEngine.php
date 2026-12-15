@@ -216,9 +216,29 @@ final class ComparisonEngine
     }
 
     /**
+     * One group as it stood in each period, as a plain array and deliberately not a `ResultRow`.
+     *
+     * The shape is the same four parts a `ResultRow` carries — `keys`, `labels`, `bucket`,
+     * `metrics` — plus `present_in`, and that resemblance is a trap worth naming: `metrics` here
+     * holds a *serialised `Delta`* per metric, not a `Metric`, so every slot is six figures
+     * (`current`, `comparison`, `absolute`, `percent`, `direction`, `share_of_change`) rather
+     * than one. A paired row is a different value from a measured one and is typed as one, which
+     * is why reading it with `$row->metrics` is a fatal error rather than a wrong number.
+     *
+     * Callers reconcile the two shapes at their own boundary rather than the engine flattening
+     * them here: the analytics, saved-analysis and statistics endpoints and `AdHocView` all
+     * serialise this array straight to a client, and `AnalyticsQueryTool` accepts either shape
+     * when it walks rows for the assistant. §6 of `docs/v2/AI_CORE.md` records why.
+     *
      * @param  list<string>  $metrics
      * @param  array<string, Delta>  $totals
-     * @return array<string, mixed>
+     * @return array{
+     *     keys: array<string, scalar|null>,
+     *     labels: array<string, string|null>,
+     *     bucket: ?string,
+     *     metrics: array<string, array<string, mixed>>,
+     *     present_in: 'both'|'current_only'|'comparison_only'
+     * }
      */
     private function pair(?ResultRow $now, ?ResultRow $then, array $metrics, array $totals, ?ResultRow $identity = null): array
     {

@@ -97,19 +97,27 @@ final class ToolRegistryTest extends TestCase
         ]);
     }
 
-    /** One order of one line, in KWD, so the arithmetic can be checked by hand. */
-    private function order(int $companyId, string $customer, string $net, string $date = '2026-05-15'): void
+    /**
+     * One order of one line, in KWD, so the arithmetic can be checked by hand.
+     *
+     * `$partnerId` is for the comparisons. Groups are paired across the two periods by the
+     * record's own identifier, so two orders from "the same customer" in different months have
+     * to carry the same partner id or the engine is right to treat them as two customers.
+     */
+    private function order(int $companyId, string $customer, string $net, string $date = '2026-05-15', ?int $partnerId = null): void
     {
         static $n = 0;
         $n++;
+
+        $partnerId ??= 200 + $n;
 
         $order = SalesOrder::query()->create([
             'odoo_connection_id' => $this->connectionId,
             'odoo_id' => 7000 + $n,
             'company_id' => $companyId,
             'name' => 'SO/'.(7000 + $n),
-            'partner_odoo_id' => 200 + $n,
-            'commercial_partner_odoo_id' => 200 + $n,
+            'partner_odoo_id' => $partnerId,
+            'commercial_partner_odoo_id' => $partnerId,
             'partner_name' => $customer,
             'date_order' => $date.' 09:00:00',
             'state' => 'sale',
@@ -496,6 +504,74 @@ final class ToolRegistryTest extends TestCase
     }
 
     /**
+     * The same guarantee for the arguments that are not text: a number and a list.
+     *
+     * The cases above are all "an array where a string was declared", and that one announces
+     * itself — `(string) []` raises a warning, which Laravel turns into an `ErrorException`.
+     * `limit` fails the other way and is the more dangerous of the two: `(int)` accepts anything.
+     * `(int) 'ten'` is 0 and `(int) [10]` is 1, so the previous reading clamped every wrong type
+     * to the floor of 1 and answered, and a model that asked for the top twenty customers was
+     * handed one row with nothing anywhere saying so. There is no exception to catch and no
+     * entry in a log — only a short answer that looks complete.
+     *
+     * The refusal has to be the tool's own, not the registry's backstop. "That lookup could not
+     * be completed" tells a model nothing it can act on; "'limit' must be a whole number" tells
+     * it exactly what to send next.
+     */
+    #[Test]
+    public function a_number_or_a_list_given_as_the_wrong_type_is_refused_by_name(): void
+    {
+        foreach ([
+            // A word where a whole number was declared, and the two other shapes of the same
+            // mistake. `limit` is read by the one helper `part` is read by, so this is the
+            // guarantee for both.
+            'a word for a number' => ['limit' => 'ten'],
+            'a list for a number' => ['limit' => [10]],
+            'an object for a number' => ['limit' => ['from' => 10]],
+            'a fraction for a whole number' => ['limit' => 2.5],
+            // And a structure where a list of names was declared.
+            'a nested list of metrics' => ['metrics' => [['revenue']]],
+            'a number for a list of metrics' => ['metrics' => 5],
+            'an object for a list of metrics' => ['metrics' => ['id' => ['revenue']]],
+        ] as $what => $broken) {
+            try {
+                $this->registry()->invoke(
+                    'query_metrics',
+                    ['metrics' => ['revenue'], ...$broken],
+                    $this->context(),
+                );
+                $this->fail('expected a refusal for '.$what);
+            } catch (ToolRefused $e) {
+                $this->assertSame('bad_arguments', $e->reason, $what);
+                $this->assertStringNotContainsString('failed while running', $e->getMessage(), $what);
+            }
+        }
+    }
+
+    /**
+     * What is *not* refused, which is the other half of the contract.
+     *
+     * A model writing `"limit": "25"` or `"metrics": "revenue,gross_profit"` has sent the right
+     * value in the wrong notation, and refusing that would cost a turn for nothing. Only a value
+     * that cannot be read as what the schema declared is refused.
+     */
+    #[Test]
+    public function a_number_or_a_list_written_as_text_is_read_rather_than_refused(): void
+    {
+        $this->order($this->companyId, 'Al-Noor Trading', '412.500');
+
+        $result = $this->registry()->invoke('query_metrics', [
+            'metrics' => 'revenue,gross_profit',
+            'range' => 'custom', 'start' => '2026-05-01', 'end' => '2026-05-31',
+            'limit' => '25',
+        ], $this->context($this->userWithEverything([$this->companyId])));
+
+        $keys = array_column($result->data['columns'], 'key');
+        $this->assertContains('revenue', $keys);
+        $this->assertContains('gross_profit', $keys);
+    }
+
+    /**
      * And the same for every other tool that reads a declared argument as text.
      *
      * `query_metrics` was the one the audit named, but `(string) $argument` on a model-supplied
@@ -521,6 +597,41 @@ final class ToolRegistryTest extends TestCase
                 $this->assertSame('bad_arguments', $e->reason, $tool);
                 // Not the registry's generic backstop: the tool named the argument itself.
                 $this->assertStringNotContainsString('failed while running', $e->getMessage(), $tool);
+            }
+        }
+    }
+
+    /**
+     * The one argument that was still read raw, and the quietest way it failed.
+     *
+     * `business_insights` filtered its findings with `$insight->severity !== $arguments['severity']`,
+     * straight off what the model wrote. There is no cast and so no exception — and that is the
+     * problem. A level outside the three the platform defines, or a level sent as `["urgent"]`,
+     * matches nothing, so every finding is dropped and the tool answers with an empty list.
+     * The model then tells the owner there is nothing urgent, which is a statement about the
+     * business made out of a mistake in an argument.
+     *
+     * So it is refused in the same voice `range` is refused one line above it: by name, with
+     * the levels that do exist, which is the one reply a model can correct itself from.
+     */
+    #[Test]
+    public function an_insight_severity_the_platform_does_not_define_is_refused_rather_than_matching_nothing(): void
+    {
+        $registry = new ToolRegistry([app(InsightTool::class)]);
+
+        foreach ([
+            // Each refusal says the thing the model can act on: the levels that exist when it
+            // named one that does not, and the shape when it sent the right word wrapped up.
+            'a level that does not exist' => [['severity' => 'critical'], 'urgent, notable, informational'],
+            'a list where a level was declared' => [['severity' => ['urgent']], "'severity' must be a single value"],
+        ] as $what => [$arguments, $expected]) {
+            try {
+                $registry->invoke('business_insights', $arguments, $this->context());
+                $this->fail('expected a refusal rather than an empty list of findings: '.$what);
+            } catch (ToolRefused $e) {
+                $this->assertSame('bad_arguments', $e->reason, $what);
+                $this->assertStringNotContainsString('failed while running', $e->getMessage(), $what);
+                $this->assertStringContainsString($expected, $e->getMessage(), $what);
             }
         }
     }
@@ -648,6 +759,62 @@ final class ToolRegistryTest extends TestCase
 
         $this->assertSame('2026-05-01', $result->data['period']['start'] ?? null);
         $this->assertNotNull($result->data['comparison'] ?? null);
+    }
+
+    /**
+     * The comparison the assistant is actually asked for: one grouped by customer.
+     *
+     * An ungrouped comparison returns no rows at all — the figure lives in `totals` — so the
+     * test above never walks one. Every row the two engines produce has to be read by the same
+     * loop, and they are not the same shape: `QueryEngine` yields `ResultRow` objects and
+     * `ComparisonEngine::pair()` yields plain arrays. Reading only the object form is why
+     * "which customers grew since last month" died on `$row->metrics` rather than answering,
+     * and the grouped comparison is the only shape that proves the loop reads both.
+     *
+     * Asserted down to the figures, because a row the loop silently flattened to nothing would
+     * still be a row: §30's rule is that a figure the application did not measure never reaches
+     * the reader, and these are the measurements the answer's own table is built from.
+     */
+    #[Test]
+    public function a_comparison_grouped_by_customer_is_read_as_the_engine_returns_it(): void
+    {
+        // The same customer in both months, so there is a pair to compute; and one who traded
+        // in April and stopped, because that row is the whole point of a comparison.
+        $this->order($this->companyId, 'Al-Noor Trading', '400.000', '2026-05-15', 310);
+        $this->order($this->companyId, 'Al-Noor Trading', '100.000', '2026-04-15', 310);
+        $this->order($this->companyId, 'Badr Supplies', '250.000', '2026-04-20', 311);
+
+        $result = $this->registry()->invoke('query_metrics', [
+            'metrics' => ['revenue'],
+            'dimensions' => ['customer'],
+            'range' => 'custom', 'start' => '2026-05-01', 'end' => '2026-05-31',
+            'compare' => 'month_over_month',
+        ], $this->context());
+
+        $rows = $result->data['rows'];
+        $this->assertCount(2, $rows);
+
+        $byName = [];
+
+        foreach ($rows as $row) {
+            $byName[(string) $row['group']['customer']] = $row;
+        }
+
+        // Both periods of the paired figure, as the engine computed them. 400 against 100.
+        $this->assertSame('400.000', $byName['Al-Noor Trading']['metrics']['revenue']['current']['value'] ?? null);
+        $this->assertSame('100.000', $byName['Al-Noor Trading']['metrics']['revenue']['comparison']['value'] ?? null);
+        $this->assertSame('both', $byName['Al-Noor Trading']['present_in'] ?? null);
+
+        // A customer who stopped buying has not shrunk to zero, and the row says which it is.
+        $this->assertSame('comparison_only', $byName['Badr Supplies']['present_in'] ?? null);
+        $this->assertSame('250.000', $byName['Badr Supplies']['metrics']['revenue']['comparison']['value'] ?? null);
+
+        // The identities travelled with the rows, which is what makes minimisation work by id
+        // and a citation resolve. A row read as an empty array carries neither.
+        $this->assertCount(2, $result->entities);
+        $this->assertSame('customer', $result->sources[0]['kind']);
+        $this->assertSame(Classification::CONFIDENTIAL, $result->classification);
+        $this->assertSame('month_over_month', $result->data['comparison']['mode'] ?? null);
     }
 
     // ─── Freshness ────────────────────────────────────────────────────────────────────────

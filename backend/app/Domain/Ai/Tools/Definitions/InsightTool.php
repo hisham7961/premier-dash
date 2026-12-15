@@ -17,6 +17,7 @@ use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Intelligence\Insights\Insight;
 use App\Domain\Intelligence\Insights\InsightEngine;
 use App\Domain\Intelligence\Insights\Unavailable;
+use App\Domain\Support\Redactor;
 
 /**
  * "What should I know?" — answered by the same engine the Insights screen reads.
@@ -94,6 +95,23 @@ final class InsightTool implements AiTool
             throw ToolRefused::badArguments('Unknown period: '.$preset.'.');
         }
 
+        // Read and checked here rather than compared raw inside the loop below. A level the
+        // platform does not define matches no finding, so filtering on it silently empties the
+        // list — and an empty list is not read as "that was not a level"; it is read as "there
+        // is nothing urgent", which is a claim about the business drawn from a typo. Refused
+        // by name, like the period above, so the model can ask again for one that exists.
+        $severity = Argument::text($arguments, 'severity');
+
+        if ($severity !== null && ! in_array($severity, Insight::SEVERITIES, true)) {
+            // Quoted back short and through the redactor, as `query_metrics` quotes a period it
+            // does not know: a refusal travels to a model and then into a log, so what the model
+            // wrote is echoed only far enough for it to recognise its own mistake.
+            throw ToolRefused::badArguments(
+                'Unknown severity: '.Redactor::string(mb_substr($severity, 0, 40))
+                .'. Use one of: '.implode(', ', Insight::SEVERITIES).'.',
+            );
+        }
+
         $metricContext = MetricContext::from(
             app(CompanyContext::class),
             DateRange::preset($preset),
@@ -108,7 +126,7 @@ final class InsightTool implements AiTool
         $sources = [];
 
         foreach ($found['insights'] as $insight) {
-            if (isset($arguments['severity']) && $insight->severity !== $arguments['severity']) {
+            if ($severity !== null && $insight->severity !== $severity) {
                 continue;
             }
 
