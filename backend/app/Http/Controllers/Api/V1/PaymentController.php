@@ -97,7 +97,6 @@ final class PaymentController extends Controller
         $query = Payment::query()
             ->whereIn('payment_type', $types)
             ->whereIn('state', $states)
-            ->unless($withTransfers, fn ($q) => $q->where('is_internal_transfer', false))
             ->when($request->filled('partner_type'), fn ($q) => $q->where('partner_type', $request->string('partner_type')->value()))
             ->when($request->filled('partner_id'), fn ($q) => $q->where('partner_id', $request->integer('partner_id')))
             ->when($request->filled('company_id'), fn ($q) => $q->where('company_id', $request->integer('company_id')))
@@ -112,6 +111,23 @@ final class PaymentController extends Controller
                     ->orWhere('memo', 'ilike', $term));
             });
 
+        /*
+         * Counted before the transfer predicate narrows the query, and counted whether or not
+         * it will: this number says how many payments in this range Odoo never classified,
+         * not how many were hidden. Reporting it as 0 when the reader has asked to see them
+         * would be the same sleight of hand in a smaller place — an absent measurement
+         * published as a measurement of none.
+         *
+         * It matters because excluding those rows is the safe direction (an unclassified
+         * payment cannot inflate collections) but a silent one, and a list that is quietly
+         * shorter than the bank statement is the half-truth this product exists not to tell.
+         * The count travels as a number rather than a finished sentence, so each client says
+         * it in its own language and its own plural.
+         */
+        $unclassified = (clone $query)->transferStatusUnknown()->count();
+
+        $query->unless($withTransfers, fn ($q) => $q->where('is_internal_transfer', false));
+
         $page = ListQuery::apply($query, $request, self::SORTABLE, 'date');
 
         return response()->json([
@@ -122,6 +138,7 @@ final class PaymentController extends Controller
                 'payment_types' => $types,
                 'states' => array_values($states),
                 'internal_transfers' => $withTransfers ? 'included' : 'excluded',
+                'unclassified_transfers' => $unclassified,
                 'scope_note' => $withTransfers
                     ? 'Transfers between the business\'s own accounts are included. They are not receipts from anyone, so this list no longer matches collections.'
                     : 'Transfers between the business\'s own accounts are excluded.',
@@ -186,7 +203,15 @@ final class PaymentController extends Controller
             'date' => $payment->date?->toDateString(),
             'state' => $payment->state,
             'is_settled' => in_array($payment->state, Payment::SETTLED_STATES, true),
-            'is_internal_transfer' => (bool) $payment->is_internal_transfer,
+            /*
+             * Three states, not two. Odoo 18 removed the field this was read from, so a
+             * payment the connected database never classified is null here — and casting
+             * that to `false` on the wire would re-tell, one layer further out, exactly the
+             * lie the nullable column was introduced to stop telling.
+             */
+            'is_internal_transfer' => $payment->is_internal_transfer === null
+                ? null
+                : (bool) $payment->is_internal_transfer,
             'is_reconciled' => (bool) $payment->is_reconciled,
             'currency' => $payment->currency_code,
             'amount' => (string) $payment->amount,

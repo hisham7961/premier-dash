@@ -63,6 +63,11 @@ onMounted(load);
                         :label="t('payments.transfer')"
                     />
                     <StatusChip
+                        v-else-if="payment.is_internal_transfer === null"
+                        tone="neutral"
+                        :label="t('payments.transferUnknown')"
+                    />
+                    <StatusChip
                         :tone="payment.is_settled ? 'positive' : 'warning'"
                         :label="t(`payments.states.${payment.state}`, {}, payment.state ?? '—')"
                     />
@@ -75,6 +80,16 @@ onMounted(load);
                 icon="!"
                 :title="t('payments.transfer')"
                 :body="t('payments.transferNote')"
+            />
+            <!-- Three states, not two. A payment Odoo never classified is kept out of
+                 collections, and the reader of this page is the one person who needs to know
+                 that the omission is a missing answer rather than a measured "no". -->
+            <AlertBanner
+                v-else-if="payment.is_internal_transfer === null"
+                tone="info"
+                icon="?"
+                :title="t('payments.transferUnknown')"
+                :body="t('payments.transferUnknownNote')"
             />
 
             <UiCard>

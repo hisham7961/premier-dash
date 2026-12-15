@@ -135,7 +135,25 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
         metaHeader: (context, meta) {
           final scope = _note(context, meta, 'scope_note');
           final amounts = _note(context, meta, 'amounts_note');
-          final lines = [scope, amounts].whereType<String>();
+
+          /*
+           * Payments Odoo never classified either way. Unless transfers are asked for the
+           * server keeps them out of a list headed "payments" — the safe direction, since an
+           * unclassified payment cannot be added into collections — but a list that merely
+           * came back shorter would disagree with the bank statement for a reason nothing on
+           * screen explained. The server sends a count rather than a sentence, so this reads
+           * correctly in Arabic, where two is its own form.
+           */
+          final unclassified = meta['unclassified_transfers'];
+          final strings = Strings.of(context);
+          final withheld = unclassified is int && unclassified > 0
+              ? strings.plural(
+                  _withTransfers ? 'payments.unclassifiedShown' : 'payments.unclassifiedWithheld',
+                  unclassified,
+                )
+              : null;
+
+          final lines = [scope, withheld, amounts].whereType<String>();
 
           return lines.isEmpty ? null : _MetaNote(lines.join('\n'));
         },
@@ -186,8 +204,12 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
                             ?.copyWith(fontSize: 14, fontWeight: FontWeight.w700),
                       ),
                       const Spacer(),
-                      if (payment.isInternalTransfer)
+                      // Three states. A payment Odoo never classified is not a payment that
+                      // is not a transfer, and the chip says which of the two it is.
+                      if (payment.isInternalTransfer == true)
                         StatusChip(strings('payments.transfer'), tone: Tone.warning)
+                      else if (payment.isInternalTransfer == null)
+                        StatusChip(strings('payments.transferUnknown'))
                       else
                         Text(
                           formats.date(payment.date),

@@ -856,6 +856,20 @@ const Map<String, String> _en = {
   'payments.transferNote':
       'A movement between the business\u2019s own accounts. It is not money received from '
       'anybody, so it does not belong in collections.',
+  // Odoo 18 removed the field this was read from, so against the database this product
+  // targets a payment can arrive with nobody having classified it. Three states, not two.
+  'payments.transferUnknown': 'Transfer status unknown',
+  'payments.transferUnknownNote':
+      'Odoo did not say whether this is a movement between the business\u2019s own accounts. '
+      'It is kept out of collections rather than counted as money received.',
+  'payments.unclassifiedWithheld':
+      '{n} payments in this range have no transfer status in Odoo and are not listed, so this '
+      'list is shorter than the business\u2019s own records.',
+  'payments.unclassifiedWithheldOne':
+      'One payment in this range has no transfer status in Odoo and is not listed, so this '
+      'list is shorter than the business\u2019s own records.',
+  'payments.unclassifiedShown': '{n} payments in this range have no transfer status in Odoo.',
+  'payments.unclassifiedShownOne': 'One payment in this range has no transfer status in Odoo.',
   'payments.includeTransfers': 'Include internal transfers',
   'payments.settles': 'What this payment settled',
   'payments.settlesUnknown': 'Cannot be determined',
@@ -2075,6 +2089,26 @@ const Map<String, String> _ar = {
   'payments.transferNote':
       'حركة بين حسابات المنشأة نفسها، وليست مبلغاً مقبوضاً من أحد، فلا مكان لها ضمن '
       'التحصيلات.',
+  'payments.transferUnknown': 'حالة التحويل غير معروفة',
+  'payments.transferUnknownNote':
+      'لم يذكر أودو ما إذا كانت هذه حركة بين حسابات المنشأة نفسها، لذلك تُستبعد من التحصيلات '
+      'بدل أن تُحتسب مالاً مقبوضاً.',
+  'payments.unclassifiedWithheld':
+      '{n} دفعة في هذه الفترة بلا حالة تحويل في أودو ولم تُدرج، فهذه القائمة أقصر من سجلات '
+      'المنشأة نفسها.',
+  'payments.unclassifiedWithheldOne':
+      'دفعة واحدة في هذه الفترة بلا حالة تحويل في أودو ولم تُدرج، فهذه القائمة أقصر من سجلات '
+      'المنشأة نفسها.',
+  'payments.unclassifiedWithheldTwo':
+      'دفعتان في هذه الفترة بلا حالة تحويل في أودو ولم تُدرجا، فهذه القائمة أقصر من سجلات '
+      'المنشأة نفسها.',
+  'payments.unclassifiedWithheldFew':
+      '{n} دفعات في هذه الفترة بلا حالة تحويل في أودو ولم تُدرج، فهذه القائمة أقصر من سجلات '
+      'المنشأة نفسها.',
+  'payments.unclassifiedShown': '{n} دفعة في هذه الفترة بلا حالة تحويل في أودو.',
+  'payments.unclassifiedShownOne': 'دفعة واحدة في هذه الفترة بلا حالة تحويل في أودو.',
+  'payments.unclassifiedShownTwo': 'دفعتان في هذه الفترة بلا حالة تحويل في أودو.',
+  'payments.unclassifiedShownFew': '{n} دفعات في هذه الفترة بلا حالة تحويل في أودو.',
   'payments.includeTransfers': 'إظهار التحويلات الداخلية',
   'payments.settles': 'ما سدَّدته هذه الدفعة',
   'payments.settlesUnknown': 'يتعذّر تحديدها',

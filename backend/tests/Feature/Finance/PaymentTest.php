@@ -107,6 +107,73 @@ final class PaymentTest extends TestCase
     }
 
     #[Test]
+    public function a_payment_odoo_never_classified_is_withheld_and_counted(): void
+    {
+        /*
+         * Odoo 18 removed the field the transfer flag was read from, so against the database
+         * this product targets a payment can arrive with nobody having classified it. Leaving
+         * it out of a list headed "payments" is the safe direction — it cannot be added into
+         * collections — but if the list simply came back shorter, it would disagree with the
+         * bank statement for a reason nothing on screen could explain.
+         */
+        $this->payment('UNCLASSIFIED-1', 'inbound', 'customer', '500.000', '2026-03-05', transfer: null);
+
+        $response = $this->actingAs($this->reader())->getJson('/api/v1/payments');
+
+        $response->assertOk();
+        $this->assertNotContains('UNCLASSIFIED-1', array_column($response->json('data'), 'number'));
+        $this->assertSame(1, $response->json('meta.unclassified_transfers'));
+    }
+
+    #[Test]
+    public function the_unclassified_count_says_how_many_there_are_not_how_many_were_hidden(): void
+    {
+        // Reporting 0 once the reader has asked to see them would publish an absent
+        // measurement as a measurement of none, which is the defect one layer in.
+        $this->payment('UNCLASSIFIED-2', 'inbound', 'customer', '500.000', '2026-03-05', transfer: null);
+
+        $response = $this->actingAs($this->reader())
+            ->getJson('/api/v1/payments?include_internal_transfers=1');
+
+        $response->assertOk();
+        $this->assertContains('UNCLASSIFIED-2', array_column($response->json('data'), 'number'));
+        $this->assertSame(1, $response->json('meta.unclassified_transfers'));
+    }
+
+    #[Test]
+    public function an_unclassified_payment_is_published_as_unknown_rather_than_as_no(): void
+    {
+        $payment = $this->payment('UNCLASSIFIED-3', 'inbound', 'customer', '500.000', '2026-03-05', transfer: null);
+
+        $row = collect($this->actingAs($this->reader())
+            ->getJson('/api/v1/payments?include_internal_transfers=1')
+            ->json('data'))
+            ->firstWhere('number', 'UNCLASSIFIED-3');
+
+        $this->assertIsArray($row);
+        $this->assertArrayHasKey('is_internal_transfer', $row);
+        $this->assertNull($row['is_internal_transfer'], 'casting the unknown to false re-tells the lie on the wire');
+
+        $detail = $this->actingAs($this->reader())->getJson('/api/v1/payments/'.$payment->id);
+
+        $detail->assertOk();
+        $this->assertNull($detail->json('data.is_internal_transfer'));
+    }
+
+    #[Test]
+    public function a_classified_payment_still_answers_plainly(): void
+    {
+        $response = $this->actingAs($this->reader())
+            ->getJson('/api/v1/payments?include_internal_transfers=1');
+
+        $rows = collect($response->json('data'));
+
+        $this->assertFalse($rows->firstWhere('number', 'CUST-IN-1')['is_internal_transfer']);
+        $this->assertTrue($rows->firstWhere('number', 'TRANSFER-1')['is_internal_transfer']);
+        $this->assertSame(0, $response->json('meta.unclassified_transfers'));
+    }
+
+    #[Test]
     public function an_intention_to_pay_is_not_a_payment(): void
     {
         $response = $this->actingAs($this->reader())->getJson('/api/v1/payments');
@@ -323,7 +390,7 @@ final class PaymentTest extends TestCase
         string $partnerType,
         string $amount,
         string $date,
-        bool $transfer = false,
+        ?bool $transfer = false,
         string $state = 'posted',
         ?int $companyId = null,
     ): Payment {

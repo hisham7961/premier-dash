@@ -985,6 +985,18 @@ export default {
         allTypes: 'Received and paid out',
         transfer: 'Internal transfer',
         transferNote: 'A movement between the business\u2019s own accounts. It is not money received from anybody, so it does not belong in collections.',
+        // Odoo 18 removed the field this was read from, so against an Odoo 18 or 19 database
+        // a payment can arrive with nobody having classified it. Three states, not two.
+        transferUnknown: 'Transfer status unknown',
+        transferUnknownNote: 'Odoo did not say whether this is a movement between the business\u2019s own accounts. It is kept out of collections rather than counted as money received.',
+        unclassifiedWithheld: {
+            one: 'One payment in this range has no transfer status in Odoo and is not listed, so this list is shorter than the business\u2019s own records.',
+            other: '{n} payments in this range have no transfer status in Odoo and are not listed, so this list is shorter than the business\u2019s own records.',
+        },
+        unclassifiedShown: {
+            one: 'One payment in this range has no transfer status in Odoo.',
+            other: '{n} payments in this range have no transfer status in Odoo.',
+        },
         includeTransfers: 'Include internal transfers',
         settledOnly: 'Settled only',
         states: {

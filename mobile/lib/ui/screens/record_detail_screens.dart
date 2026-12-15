@@ -443,6 +443,19 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
           ),
         ),
       ],
+      // The third state, which the server publishes as null since Odoo 18 stopped carrying
+      // the field. The reader of this page is the one person who needs to know the payment
+      // is kept out of collections because nobody answered, not because the answer was no.
+      if (data.containsKey('is_internal_transfer') && data['is_internal_transfer'] == null) ...[
+        const SizedBox(height: 14),
+        SectionCard(
+          title: strings('payments.transferUnknown'),
+          child: Text(
+            strings('payments.transferUnknownNote'),
+            style: Theme.of(context).textTheme.bodyMedium,
+          ),
+        ),
+      ],
       const SizedBox(height: 14),
       SectionCard(
         title: strings('payments.settles'),

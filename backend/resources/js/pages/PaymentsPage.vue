@@ -32,7 +32,7 @@ import { useI18n } from '../i18n/index.js';
 import { formatDate } from '../lib/format.js';
 
 const auth = useAuthStore();
-const { t, locale } = useI18n();
+const { t, tn, locale } = useI18n();
 
 const { query, params, setPage, setPerPage, setSort, setFilter } = useListQuery({
     defaults: { sort: 'date', direction: 'desc' },
@@ -53,6 +53,26 @@ const meta = computed(() => data.value?.meta ?? null);
 const note = (key) => computed(() => (locale.value === 'ar' ? meta.value?.[`${key}_ar`] : meta.value?.[key]));
 const scopeNote = note('scope_note');
 const amountsNote = note('amounts_note');
+
+/*
+ * Payments Odoo never classified either way. The server withholds them from a list headed
+ * "payments" unless transfers are asked for, which is the safe direction — an unclassified
+ * payment cannot be added into collections — but a list that simply came back shorter would
+ * disagree with the bank statement for a reason nothing on screen explained. The count is a
+ * number rather than a finished sentence so it reads correctly in Arabic, where "two" is its
+ * own form.
+ */
+const unclassified = computed(() => meta.value?.unclassified_transfers ?? 0);
+const unclassifiedNote = computed(() =>
+    unclassified.value === 0
+        ? null
+        : tn(
+              switchedOn(query.include_internal_transfers)
+                  ? 'payments.unclassifiedShown'
+                  : 'payments.unclassifiedWithheld',
+              unclassified.value,
+          ),
+);
 
 const columns = computed(() => [
     { key: 'number', label: t('payments.number'), sortable: true, mono: true },
@@ -113,6 +133,7 @@ onMounted(load);
                 />
             </div>
             <p v-if="scopeNote" class="t-body-sm note">{{ scopeNote }}</p>
+            <p v-if="unclassifiedNote" class="t-body-sm note note--attention">{{ unclassifiedNote }}</p>
             <p v-if="amountsNote" class="t-body-sm note">{{ amountsNote }}</p>
         </UiCard>
 
@@ -142,6 +163,12 @@ onMounted(load);
                         :label="t('payments.transfer')"
                         class="chip-after"
                     />
+                    <StatusChip
+                        v-else-if="row.is_internal_transfer === null"
+                        tone="neutral"
+                        :label="t('payments.transferUnknown')"
+                        class="chip-after"
+                    />
                 </template>
                 <template #cell-amount="{ row }">
                     <MoneyText :value="row.amount" :currency="row.currency" :decimals="3" />
@@ -169,6 +196,11 @@ onMounted(load);
     color: var(--text-muted);
     margin: 10px 0 0;
     max-width: 92ch;
+}
+/* Rows the list is not showing is a different kind of sentence from the ones that merely
+   describe the scope, so it is not left at the same muted weight as the rest. */
+.note--attention {
+    color: var(--warning-text);
 }
 .chip-after { margin-inline-start: 6px; }
 </style>

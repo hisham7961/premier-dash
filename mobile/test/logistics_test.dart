@@ -109,6 +109,51 @@ class _RecordingClient extends http.BaseClient {
 }
 
 void main() {
+  group('a transfer status nobody gave', () {
+    /*
+     * Odoo 18 removed the field the transfer flag was read from, so against the database
+     * this product targets a payment can arrive unclassified. The server publishes that as
+     * null. Reading it back as a plain bool on the handset would turn "nobody said" into
+     * "not a transfer" on the screen where somebody reads it — the same lie the nullable
+     * column was introduced to stop telling, one layer further out.
+     */
+    test('null is kept as null, not read as no', () {
+      final row = PaymentRow.from({
+        'id': 1,
+        'number': 'UNCLASSIFIED-1',
+        'payment_type': 'inbound',
+        'state': 'posted',
+        'is_internal_transfer': null,
+      });
+
+      expect(row.isInternalTransfer, isNull);
+    });
+
+    test('a field the server did not send at all is unknown too', () {
+      final row = PaymentRow.from({
+        'id': 2,
+        'number': 'OLD-CLIENT-1',
+        'payment_type': 'inbound',
+        'state': 'posted',
+      });
+
+      expect(row.isInternalTransfer, isNull);
+    });
+
+    test('true and false are still read as themselves', () {
+      Map<String, dynamic> row(Object? flag) => {
+        'id': 3,
+        'number': 'X',
+        'payment_type': 'inbound',
+        'state': 'posted',
+        'is_internal_transfer': flag,
+      };
+
+      expect(PaymentRow.from(row(true)).isInternalTransfer, isTrue);
+      expect(PaymentRow.from(row(false)).isInternalTransfer, isFalse);
+    });
+  });
+
   group('the rows', () {
     test('a payment is read with the currency it was paid in and nothing converted', () {
       final rows = (_fixture('payments')['data'] as List).cast<Map<String, dynamic>>();
@@ -123,6 +168,9 @@ void main() {
       expect(payment.currency, 'KWD');
       expect(payment.isInternalTransfer, isFalse);
       expect(payment.isReconciled, isTrue);
+
+      // False, and false is an answer. The row below checks the other thing it can be.
+      expect(payment.isInternalTransfer, isNotNull);
 
       // Nothing in this application writes a converted payment amount, so the API does not
       // publish one and the phone has no field to put one in. If this ever fails the server

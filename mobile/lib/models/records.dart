@@ -190,7 +190,16 @@ class PaymentRow {
   /// are permitted separately on the server.
   final String paymentType;
   final String state;
-  final bool isInternalTransfer;
+
+  /// Whether this is the business moving money between its own accounts — `null` when Odoo
+  /// never said.
+  ///
+  /// Three states, not two. Odoo 18 removed the field this was read from, so against the
+  /// database this product targets a payment can arrive unclassified, and the server now
+  /// publishes that as null rather than flattening it to "no". Reading it back as a plain
+  /// `bool` here would re-tell the same lie one layer further out, on the screen where
+  /// somebody reads it.
+  final bool? isInternalTransfer;
   final String? partner;
   final String? date;
   final String? amount;
@@ -204,7 +213,9 @@ class PaymentRow {
     name: '${map['number'] ?? map['id']}',
     paymentType: '${map['payment_type'] ?? 'inbound'}',
     state: '${map['state'] ?? 'unknown'}',
-    isInternalTransfer: map['is_internal_transfer'] == true,
+    isInternalTransfer: map['is_internal_transfer'] is bool
+        ? map['is_internal_transfer'] as bool
+        : null,
     partner: (map['partner'] as Map?)?['name'] as String?,
     date: map['date'] as String?,
     amount: map['amount']?.toString(),
