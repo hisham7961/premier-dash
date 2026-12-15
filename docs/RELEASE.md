@@ -2,11 +2,20 @@
 
 How to get the mobile app onto the owner's phones.
 
-> **Nothing in this document has been executed.** No build has been produced, nothing has been
-> signed, nothing has been uploaded and nothing has been submitted to a store. This container
-> has no Android SDK and no macOS, so `flutter analyze` and `flutter test` are the only
-> verification that exists. Every step below is a step for the owner or their developer to
-> carry out on their own machines.
+> **Almost nothing in this document has been executed.** Nothing has been signed, nothing has
+> been uploaded and nothing has been submitted to a store, and no step below has been carried
+> out against a store account.
+>
+> One thing has changed since this was written, and only one: **an unsigned Android release
+> bundle is now produced and checked on every push.** CI builds
+> `build/app/outputs/bundle/release/app-release.aab` - 60,506,401 bytes - and asserts that it
+> contains no `META-INF/*.{RSA,DSA,EC}` signature block, so an unsigned artefact cannot be
+> mistaken for a signed one. That is a compile check, not a release: it proves the project
+> builds, not that it runs on a phone.
+>
+> iOS is untouched - no macOS, no Xcode, nothing ever compiled - and no build of either
+> platform has run on a device or an emulator. Every step below is still a step for the owner
+> or their developer to carry out on their own machines.
 >
 > What *is* in the repository is the wiring for it. Android release signing reads
 > `mobile/android/key.properties`, which is git-ignored, and `key.properties.example` shows the

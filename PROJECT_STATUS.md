@@ -97,9 +97,15 @@ the single place where every finding's status lives.
   live connection waits for a newly generated API key on a dedicated read-only user and the
   owner's say-so.
 - **iOS.** Nothing has been compiled for iOS. This container has no macOS and no Xcode.
-- **Android.** Nothing has been compiled for Android. This container has no Android SDK.
-- **The containers.** `infrastructure/Dockerfile` and both compose files are written and
-  reviewed but have never been built or run.
+- **Android.** An unsigned release bundle now builds and is checked on every push:
+  `app-release.aab`, 60,506,401 bytes, asserted to carry no signature block. It has never run
+  on a device, and it cannot run on an emulator here - no `/dev/kvm`, no CPU with `vmx` or
+  `svm`. Signing is the owner's step and the upload key must never be committed.
+- **The containers.** Both images now build in CI and are inspected afterwards: the runtime
+  image is checked to contain `public/index.php`, `public/build/manifest.json`,
+  `vendor/autoload.php` and both privacy policies, and to contain no `.env`, no `node_modules`,
+  no tests and no `LITELLM_*` variable. They have never been run against a real host, and
+  `docs/RUNBOOK.md` says so on its first line.
 - **The backup scripts.** Run, against the real development database: a 1,026,684-byte
   encrypted archive taken in 0.96 s and restored into a scratch database in 1.3 s, verified
   table by table against its manifest — 57 tables, every count matching. A tampered archive,

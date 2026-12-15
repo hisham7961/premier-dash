@@ -172,8 +172,8 @@ Arabic is the default. RTL is the default direction, not a mode.
 | | Why |
 |---|---|
 | **iOS build** | This container has no macOS and no Xcode. Nothing has been compiled for iOS. The brief is explicit that claiming otherwise is forbidden, and this report does not. |
-| **Android build** | No Android SDK in this container. Nothing has been compiled for Android. |
-| Behaviour on a real device | No device, no simulator |
+| **Android build** | ~~No Android SDK in this container.~~ **Corrected 2026-12-15:** an unsigned `app-release.aab` of 60,506,401 bytes builds in CI (run 49497175638, and again on `724ba79`), asserted to carry no `META-INF/*.{RSA,DSA,EC}` signature block. Signing is the owner's step. |
+| Behaviour on a real device | No device. No emulator either: this container exposes no `/dev/kvm` and no CPU with `vmx` or `svm`, so no Android system image can be virtualised. |
 | Push notifications end to end | No Firebase project, no APNs key (**OWN-07**), and the Flutter app has no Firebase SDK yet (**REL-02**) |
 | Native share sheet | Implemented (`ee0b99f`); exercised only through a widget test, never on a device |
 | Biometric unlock | `lock_screen.dart` exists; not verified against real platform biometrics |

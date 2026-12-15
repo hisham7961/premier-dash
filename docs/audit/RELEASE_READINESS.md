@@ -3,13 +3,30 @@
 Executive Review Board · release role · 2026-12-13 · branch
 `claude/affectionate-cray-1vk336` at `2195111`.
 
+> **Update, 2026-12-15, at `724ba79`.** Three statements in this report were true when it
+> was written and are false now, so they are corrected in place below and listed here, because
+> an audit report that quietly changes its own findings is worth less than one that shows what
+> moved. **Android now compiles.** CI run 49497175638 built
+> `build/app/outputs/bundle/release/app-release.aab`, 60,506,401 bytes, and asserted it carries
+> no `META-INF/*.{RSA,DSA,EC}` signature block; the same job passed again on `724ba79`. An
+> Android SDK is also installed in this container now (platform 36, build-tools 36.0.0) and
+> `flutter doctor` reports `[✓] Android toolchain ... (Android SDK version 36.0.0)`, but a local
+> build has **not** yet completed: Maven Central answers this container's shared egress address
+> with HTTP 429, so Gradle cannot resolve `org.jetbrains.kotlin:kotlin-gradle-plugin:2.3.20`.
+> The bundle is therefore proven on a CI runner and not yet here. **iOS is unchanged**: still no macOS, no
+> Xcode, and nothing has ever been compiled for iOS. **An Android emulator remains impossible
+> here**, and that is now measured rather than assumed: there is no `/dev/kvm`, and
+> `grep -cE '^flags.*(vmx|svm)' /proc/cpuinfo` returns 0. Everything else in this report stands.
+
 ---
 
 ## Verdict
 
-**Not ready to submit, and that is the expected answer.** Nothing has been compiled for iOS or
-Android, because this container has no macOS, no Xcode and no Android SDK. The brief is
-explicit that claiming otherwise is forbidden, and this report does not.
+**Not ready to submit, and that is the expected answer.** Nothing has been compiled for iOS,
+because this container has no macOS and no Xcode. The brief is explicit that claiming
+otherwise is forbidden, and this report does not. Android is the one part of this paragraph
+that has moved since 2026-12-13: an unsigned release bundle now builds in CI and is asserted
+to carry no signature block. See the update note at the top of this file.
 
 **Nothing has been uploaded, signed, submitted or published anywhere.** No store account has
 been touched.
@@ -110,9 +127,9 @@ product.
 
 | | Why |
 |---|---|
+| Android compilation | ~~No Android SDK.~~ **Corrected 2026-12-15: an unsigned release bundle now builds.** 60,506,401 bytes, no signature block, verified twice in CI. Not yet reproduced in this container: the SDK is installed and the toolchain is recognised, but Maven Central rate-limits this shared egress address, so Gradle cannot resolve the Kotlin plugin here. It is unsigned on purpose: the upload key is the owner's to generate and must never be committed. |
 | iOS compilation | No macOS, no Xcode. **Nothing has been compiled for iOS.** |
-| Android compilation | No Android SDK. **Nothing has been compiled for Android.** |
-| Behaviour on a device | No device, no simulator |
+| Behaviour on a device | No device. No emulator either, and that is structural rather than a missing download: this container exposes no `/dev/kvm` and no CPU with `vmx` or `svm`, so no Android system image can be virtualised. A widget-test render is not a substitute and is not claimed as one. |
 | Biometric unlock | `lock_screen.dart` uses `LocalAuthentication`; never run against real platform biometrics |
 | The native share sheet | Implemented at `ee0b99f`, covered by a widget test, never run on a device |
 | Push end to end | §4 |
@@ -130,8 +147,11 @@ direction and theme, and it is not a check that the app runs on a phone.
 
 1. On a Mac with Xcode: `flutter build ios`. Expect the first build to find things — it
    always does, and nothing here has ever compiled for iOS.
-2. With an Android SDK: `flutter build appbundle`. Generate the upload key first; it is
-   permanent, and it must never be committed.
+2. Android already builds unsigned, in CI and in the development container. What is left is
+   yours alone: generate the upload key, put its path and passwords in `android/key.properties`,
+   and rebuild. The key is permanent, it must never be committed, and losing it costs you the
+   listing. `mobile/android/app/build.gradle.kts` prints `left UNSIGNED` whenever that file is
+   absent, and CI asserts on that line, so an unsigned artefact cannot pass for a signed one.
 3. **OWN-07** — create the Firebase project, upload an APNs key, download the config files.
 4. **REL-02** — add the Firebase SDK and the `premier_alerts` channel, then send one real
    notification to one real phone. That closes the largest untested path.
