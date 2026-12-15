@@ -395,6 +395,8 @@ const Map<String, String> _en = {
       '{n} periods in this window could not be measured, and are left out of the history.',
   'outlook.gapsOne':
       'One period in this window could not be measured, and is left out of the history.',
+  'outlook.dropped': 'This window holds more periods than one page: the oldest {n} are not shown and are out of the fit.',
+  'outlook.droppedOne': 'This window holds more periods than one page: the oldest is not shown and is out of the fit.',
   'outlook.considered': 'Methods considered',
   'outlook.consideredNote': 'Each was fitted on earlier periods and scored against later ones it had not seen. The least wrong was used.',
   'outlook.chosen': 'used',
@@ -1614,6 +1616,14 @@ const Map<String, String> _ar = {
   'outlook.gapsOne': 'فترة واحدة في هذه المدة تعذّر قياسها، وهي خارج التاريخ المستخدم.',
   'outlook.gapsTwo': 'فترتان في هذه المدة تعذّر قياسهما، وهما خارج التاريخ المستخدم.',
   'outlook.gapsFew': '{n} فترات في هذه المدة تعذّر قياسها، وهي خارج التاريخ المستخدم.',
+  'outlook.dropped':
+      'النافذة تضمّ فترات أكثر مما تسعه صفحة واحدة: أقدم {n} فترة غير معروضة وخارج الحساب.',
+  'outlook.droppedOne':
+      'النافذة تضمّ فترات أكثر مما تسعه صفحة واحدة: أقدم فترة غير معروضة وخارج الحساب.',
+  'outlook.droppedTwo':
+      'النافذة تضمّ فترات أكثر مما تسعه صفحة واحدة: أقدم فترتين غير معروضتين وخارج الحساب.',
+  'outlook.droppedFew':
+      'النافذة تضمّ فترات أكثر مما تسعه صفحة واحدة: أقدم {n} فترات غير معروضة وخارج الحساب.',
   'outlook.considered': 'الطرق التي جرى النظر فيها',
   'outlook.consideredNote':
       'كل طريقة حُسبت على فترات سابقة وقِيست على فترات لاحقة لم ترها، واستُخدمت أقلّها خطأً.',

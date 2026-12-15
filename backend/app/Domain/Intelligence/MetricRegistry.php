@@ -1025,18 +1025,63 @@ final class MetricRegistry
                 taxBasis: 'tax',
                 drilldown: 'invoices',
             ),
+            /*
+             * The base, and then the base of each side separately.
+             *
+             * A base is only a base of something. Output tax is charged on the customer side
+             * and input tax on the supplier side, and a return keeps them in different boxes
+             * because adding them answers no question anyone asks: 1,400 of sales plus 500 of
+             * purchases is 1,900 of nothing, and the 40 collected over that 1,900 is not a
+             * rate that was ever charged.
+             *
+             * So `taxable_base` stays as the base of whatever the report has already scoped —
+             * `tax_by_customer` and `tax_by_supplier` fix the direction, `tax_summary` used to
+             * group by it — and a report that can show both sides at once takes the two
+             * directional figures instead. `TaxBaseScopeTest` holds the catalogue to that,
+             * because this is the sort of mistake that comes back when a report is added.
+             */
             new MetricDefinition(
                 id: 'taxable_base',
                 label: 'Taxable base',
                 labelAr: 'الوعاء الخاضع للضريبة',
-                description: 'The amount each tax was charged on, as Odoo recorded it on the tax line. It is not the document total: a document can carry several taxes on different bases, and one base can be taxed twice.',
-                descriptionAr: 'المبلغ الذي احتُسبت عليه كل ضريبة كما سجّله أودو في السطر الضريبي. وهو ليس إجمالي المستند: قد يحمل المستند ضرائب عدّة على أوعية مختلفة، وقد يُحتسب الوعاء الواحد مرتين.',
+                description: 'The amount each tax was charged on, as Odoo recorded it on the tax line. It is not the document total: a document can carry several taxes on different bases, and one base can be taxed twice. Only meaningful where the report has fixed which side of the ledger it is about, because a customer base and a supplier base do not add.',
+                descriptionAr: 'المبلغ الذي احتُسبت عليه كل ضريبة كما سجّله أودو في السطر الضريبي. وهو ليس إجمالي المستند: قد يحمل المستند ضرائب عدّة على أوعية مختلفة، وقد يُحتسب الوعاء الواحد مرتين. ولا معنى له إلا في تقرير حدَّد جانب الدفتر الذي يتناوله، فوعاء العملاء ووعاء الموردين لا يُجمعان.',
                 source: FactSource::TAX_LINES,
                 valueType: ValueType::MONEY,
                 aggregation: Aggregation::ADDITIVE,
                 permission: Permissions::FINANCE_VIEW,
                 group: 'tax',
                 expression: 'SUM(f.base_amount_company * f.sign)',
+                taxBasis: 'net',
+                drilldown: 'invoices',
+            ),
+            new MetricDefinition(
+                id: 'taxable_base_collected',
+                label: 'Base of tax collected',
+                labelAr: 'وعاء الضريبة المحصَّلة',
+                description: 'The amount output tax was charged on, from posted customer documents only, net of credit notes. The companion of "Tax collected": divide one by the other and the result is a rate that was actually charged.',
+                descriptionAr: 'المبلغ الذي احتُسبت عليه ضريبة المخرجات، من مستندات العملاء المرحَّلة وحدها، صافياً من إشعارات الدائن. وهو قرين «الضريبة المحصَّلة»: قسمة إحداهما على الأخرى تعطي نسبة احتُسبت فعلاً.',
+                source: FactSource::TAX_LINES,
+                valueType: ValueType::MONEY,
+                aggregation: Aggregation::ADDITIVE,
+                permission: Permissions::FINANCE_VIEW,
+                group: 'tax',
+                expression: "SUM(CASE WHEN f.move_type IN ('out_invoice','out_refund','out_receipt') THEN f.base_amount_company * f.sign ELSE 0 END)",
+                taxBasis: 'net',
+                drilldown: 'invoices',
+            ),
+            new MetricDefinition(
+                id: 'taxable_base_paid',
+                label: 'Base of tax paid',
+                labelAr: 'وعاء الضريبة المدفوعة',
+                description: 'The amount input tax was charged on, from posted supplier documents only, net of supplier credit notes. The companion of "Tax paid on purchases".',
+                descriptionAr: 'المبلغ الذي احتُسبت عليه ضريبة المدخلات، من مستندات الموردين المرحَّلة وحدها، صافياً من إشعارات الدائن الخاصة بهم. وهو قرين «الضريبة المدفوعة على المشتريات».',
+                source: FactSource::TAX_LINES,
+                valueType: ValueType::MONEY,
+                aggregation: Aggregation::ADDITIVE,
+                permission: Permissions::FINANCE_VIEW,
+                group: 'tax',
+                expression: "SUM(CASE WHEN f.move_type IN ('in_invoice','in_refund','in_receipt') THEN f.base_amount_company * f.sign ELSE 0 END)",
                 taxBasis: 'net',
                 drilldown: 'invoices',
             ),

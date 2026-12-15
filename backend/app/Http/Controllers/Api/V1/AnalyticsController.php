@@ -277,7 +277,15 @@ class AnalyticsController extends Controller
         $measured = [];
         $gaps = 0;
 
-        foreach ($result->rows as $row) {
+        /*
+         * The engine was asked for the newest page, so chronological order is restored here
+         * before a single figure is read. Everything downstream — the gap count, the trailing
+         * incomplete trim, `Series::of()`, the fit — depends on the buckets being in order, and
+         * a reversed series would fit a rising history as a falling one.
+         */
+        $ordered = array_reverse(is_array($result->rows) ? $result->rows : iterator_to_array($result->rows));
+
+        foreach ($ordered as $row) {
             $value = $row->metrics[$metric] ?? null;
 
             if ($row->bucket === null || $value === null || ! $value->isAvailable() || $value->decimal() === null) {
@@ -336,6 +344,16 @@ class AnalyticsController extends Controller
                 'buckets_not_measured' => $gaps,
                 // Trailing buckets still filling up, left out of both the fit and the chart.
                 'buckets_incomplete' => $incomplete,
+                /*
+                 * And the far end of a window too long for one page.
+                 *
+                 * The engine counts the groups before it slices the page, so this is the real
+                 * shortfall rather than a guess: a 600-day window at a ceiling of 500 reports
+                 * 100. The page is taken from the recent end, so what is missing is the oldest
+                 * part of the history — said out loud, because a chart that stops short and
+                 * does not say so is indistinguishable from a business that was not trading.
+                 */
+                'buckets_dropped' => max(0, $result->totalGroups - count($ordered)),
                 'anomaly_threshold' => $request->threshold() ?? AnomalyDetector::THRESHOLD,
                 'methods' => array_map(
                     static fn (string $id): array => [

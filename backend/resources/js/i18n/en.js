@@ -452,6 +452,10 @@ export default {
             one: 'The latest period has not finished yet, so it is out of the history and out of the fit.',
             other: 'The latest {n} periods have not finished yet, so they are out of the history and out of the fit.',
         },
+        dropped: {
+            one: 'This window holds more periods than one page: the oldest is not shown and is out of the fit.',
+            other: 'This window holds more periods than one page: the oldest {n} are not shown and are out of the fit.',
+        },
         howItWasMade: 'How this was made',
         measuredBuckets: 'Periods measured',
         mae: 'Average error',

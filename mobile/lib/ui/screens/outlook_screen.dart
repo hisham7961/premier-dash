@@ -265,6 +265,13 @@ class _Body extends StatelessWidget {
                   style: small,
                 ),
               ],
+              // And a window too long for one page of the engine. The server takes the page
+              // from the recent end, so the chart starts later than the window asked for and
+              // nothing on the axis says why.
+              if (forecast.bucketsDropped > 0) ...[
+                const SizedBox(height: 10),
+                Text(strings.plural('outlook.dropped', forecast.bucketsDropped), style: small),
+              ],
               // The third is about the line itself, and it cannot wait for the methodology
               // card below: a fit moved off five measured buckets because of a hole draws
               // exactly like one that read all thirteen, so a reader who stops at the chart

@@ -10,7 +10,9 @@ use App\Models\SalesOrder;
 use App\Models\SalesOrderItem;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
+use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\TestResponse;
 use Laravel\Sanctum\Sanctum;
 use PHPUnit\Framework\Attributes\Test;
@@ -100,6 +102,101 @@ final class ForecastApiTest extends TestCase
             'end' => '2026-02-28',
             ...$extra,
         ]));
+    }
+
+    /**
+     * More daily buckets than one page of the engine holds.
+     *
+     * `ForecastRequest::historyQuery()` asks for `AnalyticsQuery::MAX_LIMIT` buckets — 500 —
+     * in ascending order, under a comment saying the engine's default page *"would silently
+     * truncate a two-year monthly history"*. 500 is enough for two years of months and not for
+     * two years of days, and ascending means the page that survives is the **oldest** 500: a
+     * projection fitted on the first 500 days of a 600-day history, with the most recent 100
+     * days — the ones a forecast is actually about — never read.
+     *
+     * 600 days, each one trading, rising by a dinar a day. If the history reaches the window's
+     * last day the engine gave us the recent end; if it stops around day 500 it gave us the
+     * ancient end and called it a forecast.
+     */
+    private function sixHundredDailyOrders(): void
+    {
+        $rows = [];
+        $items = [];
+        $day = CarbonImmutable::parse('2025-01-01');
+
+        for ($i = 0; $i < 600; $i++) {
+            $date = $day->addDays($i)->format('Y-m-d').' 10:00:00';
+            $amount = (string) (100 + $i).'.000';
+            $odooId = 20000 + $i;
+
+            $rows[] = [
+                'odoo_connection_id' => $this->connectionId, 'odoo_id' => $odooId,
+                'company_id' => $this->companyId, 'name' => 'SO/'.$odooId,
+                'partner_odoo_id' => 900 + $this->companyId,
+                'commercial_partner_odoo_id' => 900 + $this->companyId,
+                'partner_name' => 'Customer '.$this->companyId,
+                'date_order' => $date, 'state' => 'sale', 'invoice_status' => 'to invoice',
+                'delivery_status' => 'full', 'currency_code' => 'KWD', 'company_currency_code' => 'KWD',
+                'amount_untaxed' => $amount, 'amount_tax' => '0', 'amount_total' => $amount,
+                'synced_at' => now(), 'created_at' => now(), 'updated_at' => now(),
+            ];
+        }
+
+        DB::table('sales_orders')->insert($rows);
+
+        foreach (DB::table('sales_orders')
+            ->where('odoo_id', '>=', 20000)->get(['id', 'odoo_id', 'amount_total', 'date_order']) as $order) {
+            $items[] = [
+                'odoo_connection_id' => $this->connectionId, 'odoo_id' => (int) $order->odoo_id * 10,
+                'sales_order_id' => $order->id, 'order_odoo_id' => $order->odoo_id,
+                'company_id' => $this->companyId, 'product_id' => $this->productId,
+                'product_odoo_id' => 901, 'name' => 'Dates 1kg',
+                'product_uom_qty' => '1', 'qty_delivered' => '1', 'qty_invoiced' => '0',
+                'price_unit' => $order->amount_total, 'discount' => '0',
+                'price_subtotal' => $order->amount_total, 'price_total' => $order->amount_total,
+                'price_tax' => '0', 'purchase_price' => '6.000', 'currency_code' => 'KWD',
+                'sequence' => 10, 'order_date' => $order->date_order, 'synced_at' => now(),
+                'created_at' => now(), 'updated_at' => now(),
+            ];
+        }
+
+        DB::table('sales_order_items')->insert($items);
+    }
+
+    #[Test]
+    public function a_history_longer_than_one_page_keeps_its_recent_end(): void
+    {
+        Sanctum::actingAs($this->userWithEverything([$this->companyId]));
+
+        $this->sixHundredDailyOrders();
+
+        $response = $this->ask([
+            'grain' => 'day',
+            'start' => '2025-01-01',
+            'end' => '2026-08-23',
+        ])->assertOk();
+
+        $history = $response->json('data.history');
+        $last = (string) ($history[count($history) - 1]['bucket'] ?? '');
+
+        // Day 600 is 2026-08-23. A forecast whose history stops 100 days before the window's
+        // end is projecting from the past and saying nothing about it.
+        self::assertStringStartsWith(
+            '2026-08-23',
+            $last,
+            'the history stops at '.$last.', not at the end of the window the reader asked for',
+        );
+
+        // A page still has an edge, and the oldest 100 of 600 days fall off it. What changes is
+        // which end falls off and whether the reader is told: the answer now says so, the way
+        // it already says how many buckets could not be measured and how many are still
+        // filling up. A chart that looks complete and is not is the thing being prevented.
+        self::assertSame(100, $response->json('meta.buckets_dropped'));
+        self::assertSame(500, count($history) + (int) $response->json('meta.buckets_incomplete'));
+
+        // The projection is fitted on the end of the series it was given, so a method that
+        // scored on the recent slope is the one that runs.
+        self::assertTrue($response->json('data.projection.available'));
     }
 
     #[Test]

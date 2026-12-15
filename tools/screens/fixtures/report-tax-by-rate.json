@@ -4,25 +4,25 @@
             {
                 "id": "tax",
                 "label": "Tax",
-                "label_ar": "الضريبة",
+                "label_ar": "\u0627\u0644\u0636\u0631\u064a\u0628\u0629",
                 "type": "dimension",
                 "sortable": false,
                 "sort": null
             },
             {
-                "id": "taxable_base",
-                "label": "Taxable base",
-                "label_ar": "الوعاء الخاضع للضريبة",
+                "id": "taxable_base_collected",
+                "label": "Base of tax collected",
+                "label_ar": "\u0648\u0639\u0627\u0621 \u0627\u0644\u0636\u0631\u064a\u0628\u0629 \u0627\u0644\u0645\u062d\u0635\u064e\u0651\u0644\u0629",
                 "type": "money",
                 "unit": null,
                 "aggregation": "additive",
                 "sortable": true,
-                "sort": "taxable_base"
+                "sort": "taxable_base_collected"
             },
             {
                 "id": "tax_collected",
                 "label": "Tax collected",
-                "label_ar": "الضريبة المحصَّلة",
+                "label_ar": "\u0627\u0644\u0636\u0631\u064a\u0628\u0629 \u0627\u0644\u0645\u062d\u0635\u064e\u0651\u0644\u0629",
                 "type": "money",
                 "unit": null,
                 "aggregation": "additive",
@@ -30,9 +30,19 @@
                 "sort": "tax_collected"
             },
             {
+                "id": "taxable_base_paid",
+                "label": "Base of tax paid",
+                "label_ar": "\u0648\u0639\u0627\u0621 \u0627\u0644\u0636\u0631\u064a\u0628\u0629 \u0627\u0644\u0645\u062f\u0641\u0648\u0639\u0629",
+                "type": "money",
+                "unit": null,
+                "aggregation": "additive",
+                "sortable": true,
+                "sort": "taxable_base_paid"
+            },
+            {
                 "id": "tax_paid",
                 "label": "Tax paid on purchases",
-                "label_ar": "الضريبة المدفوعة على المشتريات",
+                "label_ar": "\u0627\u0644\u0636\u0631\u064a\u0628\u0629 \u0627\u0644\u0645\u062f\u0641\u0648\u0639\u0629 \u0639\u0644\u0649 \u0627\u0644\u0645\u0634\u062a\u0631\u064a\u0627\u062a",
                 "type": "money",
                 "unit": null,
                 "aggregation": "additive",
@@ -42,7 +52,7 @@
             {
                 "id": "tax_line_count",
                 "label": "Tax lines",
-                "label_ar": "عدد السطور الضريبية",
+                "label_ar": "\u0639\u062f\u062f \u0627\u0644\u0633\u0637\u0648\u0631 \u0627\u0644\u0636\u0631\u064a\u0628\u064a\u0629",
                 "type": "count",
                 "unit": null,
                 "aggregation": "additive",
@@ -53,13 +63,13 @@
         "rows": [
             {
                 "metrics": {
-                    "taxable_base": {
+                    "taxable_base_collected": {
                         "state": "ok",
-                        "value": "1439684.568",
+                        "value": "1502835.122",
                         "currency": "KWD",
                         "decimals": 3,
                         "meta": {
-                            "records": 115,
+                            "records": 118,
                             "currencies": [
                                 "AED"
                             ]
@@ -67,11 +77,23 @@
                     },
                     "tax_collected": {
                         "state": "ok",
-                        "value": "71984.232",
+                        "value": "75141.773",
                         "currency": "KWD",
                         "decimals": 3,
                         "meta": {
-                            "records": 115,
+                            "records": 118,
+                            "currencies": [
+                                "AED"
+                            ]
+                        }
+                    },
+                    "taxable_base_paid": {
+                        "state": "ok",
+                        "value": "0.000",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "meta": {
+                            "records": 118,
                             "currencies": [
                                 "AED"
                             ]
@@ -83,7 +105,7 @@
                         "currency": "KWD",
                         "decimals": 3,
                         "meta": {
-                            "records": 115,
+                            "records": 118,
                             "currencies": [
                                 "AED"
                             ]
@@ -91,7 +113,7 @@
                     },
                     "tax_line_count": {
                         "state": "ok",
-                        "value": 115
+                        "value": 118
                     }
                 },
                 "keys": {
@@ -103,13 +125,13 @@
             },
             {
                 "metrics": {
-                    "taxable_base": {
+                    "taxable_base_collected": {
                         "state": "ok",
-                        "value": "1194864.984",
+                        "value": "0.000",
                         "currency": "KWD",
                         "decimals": 3,
                         "meta": {
-                            "records": 19,
+                            "records": 40,
                             "currencies": [
                                 "AED"
                             ]
@@ -121,7 +143,19 @@
                         "currency": "KWD",
                         "decimals": 3,
                         "meta": {
-                            "records": 19,
+                            "records": 40,
+                            "currencies": [
+                                "AED"
+                            ]
+                        }
+                    },
+                    "taxable_base_paid": {
+                        "state": "ok",
+                        "value": "3011193.177",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "meta": {
+                            "records": 40,
                             "currencies": [
                                 "AED"
                             ]
@@ -129,11 +163,11 @@
                     },
                     "tax_paid": {
                         "state": "ok",
-                        "value": "59743.251",
+                        "value": "150559.668",
                         "currency": "KWD",
                         "decimals": 3,
                         "meta": {
-                            "records": 19,
+                            "records": 40,
                             "currencies": [
                                 "AED"
                             ]
@@ -141,7 +175,7 @@
                     },
                     "tax_line_count": {
                         "state": "ok",
-                        "value": 19
+                        "value": 40
                     }
                 },
                 "keys": {
@@ -153,13 +187,13 @@
             }
         ],
         "totals": {
-            "taxable_base": {
+            "taxable_base_collected": {
                 "state": "ok",
-                "value": "2634549.553",
+                "value": "1502835.122",
                 "currency": "KWD",
                 "decimals": 3,
                 "meta": {
-                    "records": 134,
+                    "records": 158,
                     "currencies": [
                         "AED"
                     ]
@@ -167,11 +201,23 @@
             },
             "tax_collected": {
                 "state": "ok",
-                "value": "71984.232",
+                "value": "75141.773",
                 "currency": "KWD",
                 "decimals": 3,
                 "meta": {
-                    "records": 134,
+                    "records": 158,
+                    "currencies": [
+                        "AED"
+                    ]
+                }
+            },
+            "taxable_base_paid": {
+                "state": "ok",
+                "value": "3011193.177",
+                "currency": "KWD",
+                "decimals": 3,
+                "meta": {
+                    "records": 158,
                     "currencies": [
                         "AED"
                     ]
@@ -179,11 +225,11 @@
             },
             "tax_paid": {
                 "state": "ok",
-                "value": "59743.251",
+                "value": "150559.668",
                 "currency": "KWD",
                 "decimals": 3,
                 "meta": {
-                    "records": 134,
+                    "records": 158,
                     "currencies": [
                         "AED"
                     ]
@@ -191,12 +237,13 @@
             },
             "tax_line_count": {
                 "state": "ok",
-                "value": 134
+                "value": 158
             }
         },
         "metrics": [
-            "taxable_base",
+            "taxable_base_collected",
             "tax_collected",
+            "taxable_base_paid",
             "tax_paid",
             "tax_line_count"
         ],
@@ -209,8 +256,8 @@
         ],
         "range": {
             "preset": "last_365_days",
-            "start": "2025-12-15",
-            "end": "2026-12-14",
+            "start": "2025-12-16",
+            "end": "2026-12-15",
             "days": 365,
             "granularity": "week"
         },
@@ -223,21 +270,21 @@
         ],
         "sources": {
             "tax_lines": {
-                "en": "The tax lines Odoo posted on posted customer and supplier documents — one per tax per document, carrying the tax's own base and amount in the company's currency — measured on the document date.",
-                "ar": "السطور الضريبية التي رحَّلها أودو على مستندات العملاء والموردين المرحَّلة — سطر لكل ضريبة في كل مستند، يحمل وعاء الضريبة ومبلغها بعملة الشركة — ومقاسة على تاريخ المستند."
+                "en": "The tax lines Odoo posted on posted customer and supplier documents \u2014 one per tax per document, carrying the tax's own base and amount in the company's currency \u2014 measured on the document date.",
+                "ar": "\u0627\u0644\u0633\u0637\u0648\u0631 \u0627\u0644\u0636\u0631\u064a\u0628\u064a\u0629 \u0627\u0644\u062a\u064a \u0631\u062d\u064e\u0651\u0644\u0647\u0627 \u0623\u0648\u062f\u0648 \u0639\u0644\u0649 \u0645\u0633\u062a\u0646\u062f\u0627\u062a \u0627\u0644\u0639\u0645\u0644\u0627\u0621 \u0648\u0627\u0644\u0645\u0648\u0631\u062f\u064a\u0646 \u0627\u0644\u0645\u0631\u062d\u064e\u0651\u0644\u0629 \u2014 \u0633\u0637\u0631 \u0644\u0643\u0644 \u0636\u0631\u064a\u0628\u0629 \u0641\u064a \u0643\u0644 \u0645\u0633\u062a\u0646\u062f\u060c \u064a\u062d\u0645\u0644 \u0648\u0639\u0627\u0621 \u0627\u0644\u0636\u0631\u064a\u0628\u0629 \u0648\u0645\u0628\u0644\u063a\u0647\u0627 \u0628\u0639\u0645\u0644\u0629 \u0627\u0644\u0634\u0631\u0643\u0629 \u2014 \u0648\u0645\u0642\u0627\u0633\u0629 \u0639\u0644\u0649 \u062a\u0627\u0631\u064a\u062e \u0627\u0644\u0645\u0633\u062a\u0646\u062f."
             }
         },
         "definitions": [
             {
-                "id": "taxable_base",
-                "label": "Taxable base",
-                "label_ar": "الوعاء الخاضع للضريبة",
-                "description": "The amount each tax was charged on, as Odoo recorded it on the tax line. It is not the document total: a document can carry several taxes on different bases, and one base can be taxed twice.",
-                "description_ar": "المبلغ الذي احتُسبت عليه كل ضريبة كما سجّله أودو في السطر الضريبي. وهو ليس إجمالي المستند: قد يحمل المستند ضرائب عدّة على أوعية مختلفة، وقد يُحتسب الوعاء الواحد مرتين.",
+                "id": "taxable_base_collected",
+                "label": "Base of tax collected",
+                "label_ar": "\u0648\u0639\u0627\u0621 \u0627\u0644\u0636\u0631\u064a\u0628\u0629 \u0627\u0644\u0645\u062d\u0635\u064e\u0651\u0644\u0629",
+                "description": "The amount output tax was charged on, from posted customer documents only, net of credit notes. The companion of \"Tax collected\": divide one by the other and the result is a rate that was actually charged.",
+                "description_ar": "\u0627\u0644\u0645\u0628\u0644\u063a \u0627\u0644\u0630\u064a \u0627\u062d\u062a\u064f\u0633\u0628\u062a \u0639\u0644\u064a\u0647 \u0636\u0631\u064a\u0628\u0629 \u0627\u0644\u0645\u062e\u0631\u062c\u0627\u062a\u060c \u0645\u0646 \u0645\u0633\u062a\u0646\u062f\u0627\u062a \u0627\u0644\u0639\u0645\u0644\u0627\u0621 \u0627\u0644\u0645\u0631\u062d\u064e\u0651\u0644\u0629 \u0648\u062d\u062f\u0647\u0627\u060c \u0635\u0627\u0641\u064a\u0627\u064b \u0645\u0646 \u0625\u0634\u0639\u0627\u0631\u0627\u062a \u0627\u0644\u062f\u0627\u0626\u0646. \u0648\u0647\u0648 \u0642\u0631\u064a\u0646 \u00ab\u0627\u0644\u0636\u0631\u064a\u0628\u0629 \u0627\u0644\u0645\u062d\u0635\u064e\u0651\u0644\u0629\u00bb: \u0642\u0633\u0645\u0629 \u0625\u062d\u062f\u0627\u0647\u0645\u0627 \u0639\u0644\u0649 \u0627\u0644\u0623\u062e\u0631\u0649 \u062a\u0639\u0637\u064a \u0646\u0633\u0628\u0629 \u0627\u062d\u062a\u064f\u0633\u0628\u062a \u0641\u0639\u0644\u0627\u064b.",
                 "group": "tax",
                 "source": "tax_lines",
-                "source_description": "The tax lines Odoo posted on posted customer and supplier documents — one per tax per document, carrying the tax's own base and amount in the company's currency — measured on the document date.",
-                "source_description_ar": "السطور الضريبية التي رحَّلها أودو على مستندات العملاء والموردين المرحَّلة — سطر لكل ضريبة في كل مستند، يحمل وعاء الضريبة ومبلغها بعملة الشركة — ومقاسة على تاريخ المستند.",
+                "source_description": "The tax lines Odoo posted on posted customer and supplier documents \u2014 one per tax per document, carrying the tax's own base and amount in the company's currency \u2014 measured on the document date.",
+                "source_description_ar": "\u0627\u0644\u0633\u0637\u0648\u0631 \u0627\u0644\u0636\u0631\u064a\u0628\u064a\u0629 \u0627\u0644\u062a\u064a \u0631\u062d\u064e\u0651\u0644\u0647\u0627 \u0623\u0648\u062f\u0648 \u0639\u0644\u0649 \u0645\u0633\u062a\u0646\u062f\u0627\u062a \u0627\u0644\u0639\u0645\u0644\u0627\u0621 \u0648\u0627\u0644\u0645\u0648\u0631\u062f\u064a\u0646 \u0627\u0644\u0645\u0631\u062d\u064e\u0651\u0644\u0629 \u2014 \u0633\u0637\u0631 \u0644\u0643\u0644 \u0636\u0631\u064a\u0628\u0629 \u0641\u064a \u0643\u0644 \u0645\u0633\u062a\u0646\u062f\u060c \u064a\u062d\u0645\u0644 \u0648\u0639\u0627\u0621 \u0627\u0644\u0636\u0631\u064a\u0628\u0629 \u0648\u0645\u0628\u0644\u063a\u0647\u0627 \u0628\u0639\u0645\u0644\u0629 \u0627\u0644\u0634\u0631\u0643\u0629 \u2014 \u0648\u0645\u0642\u0627\u0633\u0629 \u0639\u0644\u0649 \u062a\u0627\u0631\u064a\u062e \u0627\u0644\u0645\u0633\u062a\u0646\u062f.",
                 "value_type": "money",
                 "aggregation": "additive",
                 "unit": null,
@@ -246,6 +293,7 @@
                 "responds_to_tax_switch": false,
                 "date_basis": "invoice_date",
                 "permission": "finance.view",
+                "nullable_measure": false,
                 "dimensions": [
                     "company",
                     "tax",
@@ -264,13 +312,13 @@
             {
                 "id": "tax_collected",
                 "label": "Tax collected",
-                "label_ar": "الضريبة المحصَّلة",
+                "label_ar": "\u0627\u0644\u0636\u0631\u064a\u0628\u0629 \u0627\u0644\u0645\u062d\u0635\u064e\u0651\u0644\u0629",
                 "description": "Tax charged on posted customer documents, net of credit notes. Read from the tax lines Odoo posted; never derived by applying a rate.",
-                "description_ar": "الضريبة المحتسبة على مستندات العملاء المرحَّلة، صافية من إشعارات الدائن. تُقرأ من السطور الضريبية التي رحَّلها أودو ولا تُشتق بتطبيق نسبة.",
+                "description_ar": "\u0627\u0644\u0636\u0631\u064a\u0628\u0629 \u0627\u0644\u0645\u062d\u062a\u0633\u0628\u0629 \u0639\u0644\u0649 \u0645\u0633\u062a\u0646\u062f\u0627\u062a \u0627\u0644\u0639\u0645\u0644\u0627\u0621 \u0627\u0644\u0645\u0631\u062d\u064e\u0651\u0644\u0629\u060c \u0635\u0627\u0641\u064a\u0629 \u0645\u0646 \u0625\u0634\u0639\u0627\u0631\u0627\u062a \u0627\u0644\u062f\u0627\u0626\u0646. \u062a\u064f\u0642\u0631\u0623 \u0645\u0646 \u0627\u0644\u0633\u0637\u0648\u0631 \u0627\u0644\u0636\u0631\u064a\u0628\u064a\u0629 \u0627\u0644\u062a\u064a \u0631\u062d\u064e\u0651\u0644\u0647\u0627 \u0623\u0648\u062f\u0648 \u0648\u0644\u0627 \u062a\u064f\u0634\u062a\u0642 \u0628\u062a\u0637\u0628\u064a\u0642 \u0646\u0633\u0628\u0629.",
                 "group": "tax",
                 "source": "tax_lines",
-                "source_description": "The tax lines Odoo posted on posted customer and supplier documents — one per tax per document, carrying the tax's own base and amount in the company's currency — measured on the document date.",
-                "source_description_ar": "السطور الضريبية التي رحَّلها أودو على مستندات العملاء والموردين المرحَّلة — سطر لكل ضريبة في كل مستند، يحمل وعاء الضريبة ومبلغها بعملة الشركة — ومقاسة على تاريخ المستند.",
+                "source_description": "The tax lines Odoo posted on posted customer and supplier documents \u2014 one per tax per document, carrying the tax's own base and amount in the company's currency \u2014 measured on the document date.",
+                "source_description_ar": "\u0627\u0644\u0633\u0637\u0648\u0631 \u0627\u0644\u0636\u0631\u064a\u0628\u064a\u0629 \u0627\u0644\u062a\u064a \u0631\u062d\u064e\u0651\u0644\u0647\u0627 \u0623\u0648\u062f\u0648 \u0639\u0644\u0649 \u0645\u0633\u062a\u0646\u062f\u0627\u062a \u0627\u0644\u0639\u0645\u0644\u0627\u0621 \u0648\u0627\u0644\u0645\u0648\u0631\u062f\u064a\u0646 \u0627\u0644\u0645\u0631\u062d\u064e\u0651\u0644\u0629 \u2014 \u0633\u0637\u0631 \u0644\u0643\u0644 \u0636\u0631\u064a\u0628\u0629 \u0641\u064a \u0643\u0644 \u0645\u0633\u062a\u0646\u062f\u060c \u064a\u062d\u0645\u0644 \u0648\u0639\u0627\u0621 \u0627\u0644\u0636\u0631\u064a\u0628\u0629 \u0648\u0645\u0628\u0644\u063a\u0647\u0627 \u0628\u0639\u0645\u0644\u0629 \u0627\u0644\u0634\u0631\u0643\u0629 \u2014 \u0648\u0645\u0642\u0627\u0633\u0629 \u0639\u0644\u0649 \u062a\u0627\u0631\u064a\u062e \u0627\u0644\u0645\u0633\u062a\u0646\u062f.",
                 "value_type": "money",
                 "aggregation": "additive",
                 "unit": null,
@@ -279,6 +327,41 @@
                 "responds_to_tax_switch": false,
                 "date_basis": "invoice_date",
                 "permission": "finance.view",
+                "nullable_measure": false,
+                "dimensions": [
+                    "company",
+                    "tax",
+                    "tax_group",
+                    "tax_category",
+                    "tax_classification",
+                    "tax_direction",
+                    "counterparty",
+                    "fiscal_position"
+                ],
+                "sortable": true,
+                "higher_is_better": true,
+                "drilldown": "invoices",
+                "totals_by_sum": true
+            },
+            {
+                "id": "taxable_base_paid",
+                "label": "Base of tax paid",
+                "label_ar": "\u0648\u0639\u0627\u0621 \u0627\u0644\u0636\u0631\u064a\u0628\u0629 \u0627\u0644\u0645\u062f\u0641\u0648\u0639\u0629",
+                "description": "The amount input tax was charged on, from posted supplier documents only, net of supplier credit notes. The companion of \"Tax paid on purchases\".",
+                "description_ar": "\u0627\u0644\u0645\u0628\u0644\u063a \u0627\u0644\u0630\u064a \u0627\u062d\u062a\u064f\u0633\u0628\u062a \u0639\u0644\u064a\u0647 \u0636\u0631\u064a\u0628\u0629 \u0627\u0644\u0645\u062f\u062e\u0644\u0627\u062a\u060c \u0645\u0646 \u0645\u0633\u062a\u0646\u062f\u0627\u062a \u0627\u0644\u0645\u0648\u0631\u062f\u064a\u0646 \u0627\u0644\u0645\u0631\u062d\u064e\u0651\u0644\u0629 \u0648\u062d\u062f\u0647\u0627\u060c \u0635\u0627\u0641\u064a\u0627\u064b \u0645\u0646 \u0625\u0634\u0639\u0627\u0631\u0627\u062a \u0627\u0644\u062f\u0627\u0626\u0646 \u0627\u0644\u062e\u0627\u0635\u0629 \u0628\u0647\u0645. \u0648\u0647\u0648 \u0642\u0631\u064a\u0646 \u00ab\u0627\u0644\u0636\u0631\u064a\u0628\u0629 \u0627\u0644\u0645\u062f\u0641\u0648\u0639\u0629 \u0639\u0644\u0649 \u0627\u0644\u0645\u0634\u062a\u0631\u064a\u0627\u062a\u00bb.",
+                "group": "tax",
+                "source": "tax_lines",
+                "source_description": "The tax lines Odoo posted on posted customer and supplier documents \u2014 one per tax per document, carrying the tax's own base and amount in the company's currency \u2014 measured on the document date.",
+                "source_description_ar": "\u0627\u0644\u0633\u0637\u0648\u0631 \u0627\u0644\u0636\u0631\u064a\u0628\u064a\u0629 \u0627\u0644\u062a\u064a \u0631\u062d\u064e\u0651\u0644\u0647\u0627 \u0623\u0648\u062f\u0648 \u0639\u0644\u0649 \u0645\u0633\u062a\u0646\u062f\u0627\u062a \u0627\u0644\u0639\u0645\u0644\u0627\u0621 \u0648\u0627\u0644\u0645\u0648\u0631\u062f\u064a\u0646 \u0627\u0644\u0645\u0631\u062d\u064e\u0651\u0644\u0629 \u2014 \u0633\u0637\u0631 \u0644\u0643\u0644 \u0636\u0631\u064a\u0628\u0629 \u0641\u064a \u0643\u0644 \u0645\u0633\u062a\u0646\u062f\u060c \u064a\u062d\u0645\u0644 \u0648\u0639\u0627\u0621 \u0627\u0644\u0636\u0631\u064a\u0628\u0629 \u0648\u0645\u0628\u0644\u063a\u0647\u0627 \u0628\u0639\u0645\u0644\u0629 \u0627\u0644\u0634\u0631\u0643\u0629 \u2014 \u0648\u0645\u0642\u0627\u0633\u0629 \u0639\u0644\u0649 \u062a\u0627\u0631\u064a\u062e \u0627\u0644\u0645\u0633\u062a\u0646\u062f.",
+                "value_type": "money",
+                "aggregation": "additive",
+                "unit": null,
+                "currency_behaviour": "converted_at_transaction_date",
+                "tax_basis": "net",
+                "responds_to_tax_switch": false,
+                "date_basis": "invoice_date",
+                "permission": "finance.view",
+                "nullable_measure": false,
                 "dimensions": [
                     "company",
                     "tax",
@@ -297,13 +380,13 @@
             {
                 "id": "tax_paid",
                 "label": "Tax paid on purchases",
-                "label_ar": "الضريبة المدفوعة على المشتريات",
+                "label_ar": "\u0627\u0644\u0636\u0631\u064a\u0628\u0629 \u0627\u0644\u0645\u062f\u0641\u0648\u0639\u0629 \u0639\u0644\u0649 \u0627\u0644\u0645\u0634\u062a\u0631\u064a\u0627\u062a",
                 "description": "Tax charged to the business on posted supplier documents, net of supplier credit notes. Whether it is recoverable is a reporting category the owner assigns, not something Odoo records.",
-                "description_ar": "الضريبة المحتسبة على المنشأة في مستندات الموردين المرحَّلة، صافية من إشعارات الدائن. وكونها قابلة للاسترداد فئة تقريرية يحدّدها المالك ولا يسجّلها أودو.",
+                "description_ar": "\u0627\u0644\u0636\u0631\u064a\u0628\u0629 \u0627\u0644\u0645\u062d\u062a\u0633\u0628\u0629 \u0639\u0644\u0649 \u0627\u0644\u0645\u0646\u0634\u0623\u0629 \u0641\u064a \u0645\u0633\u062a\u0646\u062f\u0627\u062a \u0627\u0644\u0645\u0648\u0631\u062f\u064a\u0646 \u0627\u0644\u0645\u0631\u062d\u064e\u0651\u0644\u0629\u060c \u0635\u0627\u0641\u064a\u0629 \u0645\u0646 \u0625\u0634\u0639\u0627\u0631\u0627\u062a \u0627\u0644\u062f\u0627\u0626\u0646. \u0648\u0643\u0648\u0646\u0647\u0627 \u0642\u0627\u0628\u0644\u0629 \u0644\u0644\u0627\u0633\u062a\u0631\u062f\u0627\u062f \u0641\u0626\u0629 \u062a\u0642\u0631\u064a\u0631\u064a\u0629 \u064a\u062d\u062f\u0651\u062f\u0647\u0627 \u0627\u0644\u0645\u0627\u0644\u0643 \u0648\u0644\u0627 \u064a\u0633\u062c\u0651\u0644\u0647\u0627 \u0623\u0648\u062f\u0648.",
                 "group": "tax",
                 "source": "tax_lines",
-                "source_description": "The tax lines Odoo posted on posted customer and supplier documents — one per tax per document, carrying the tax's own base and amount in the company's currency — measured on the document date.",
-                "source_description_ar": "السطور الضريبية التي رحَّلها أودو على مستندات العملاء والموردين المرحَّلة — سطر لكل ضريبة في كل مستند، يحمل وعاء الضريبة ومبلغها بعملة الشركة — ومقاسة على تاريخ المستند.",
+                "source_description": "The tax lines Odoo posted on posted customer and supplier documents \u2014 one per tax per document, carrying the tax's own base and amount in the company's currency \u2014 measured on the document date.",
+                "source_description_ar": "\u0627\u0644\u0633\u0637\u0648\u0631 \u0627\u0644\u0636\u0631\u064a\u0628\u064a\u0629 \u0627\u0644\u062a\u064a \u0631\u062d\u064e\u0651\u0644\u0647\u0627 \u0623\u0648\u062f\u0648 \u0639\u0644\u0649 \u0645\u0633\u062a\u0646\u062f\u0627\u062a \u0627\u0644\u0639\u0645\u0644\u0627\u0621 \u0648\u0627\u0644\u0645\u0648\u0631\u062f\u064a\u0646 \u0627\u0644\u0645\u0631\u062d\u064e\u0651\u0644\u0629 \u2014 \u0633\u0637\u0631 \u0644\u0643\u0644 \u0636\u0631\u064a\u0628\u0629 \u0641\u064a \u0643\u0644 \u0645\u0633\u062a\u0646\u062f\u060c \u064a\u062d\u0645\u0644 \u0648\u0639\u0627\u0621 \u0627\u0644\u0636\u0631\u064a\u0628\u0629 \u0648\u0645\u0628\u0644\u063a\u0647\u0627 \u0628\u0639\u0645\u0644\u0629 \u0627\u0644\u0634\u0631\u0643\u0629 \u2014 \u0648\u0645\u0642\u0627\u0633\u0629 \u0639\u0644\u0649 \u062a\u0627\u0631\u064a\u062e \u0627\u0644\u0645\u0633\u062a\u0646\u062f.",
                 "value_type": "money",
                 "aggregation": "additive",
                 "unit": null,
@@ -312,6 +395,7 @@
                 "responds_to_tax_switch": false,
                 "date_basis": "invoice_date",
                 "permission": "finance.view",
+                "nullable_measure": false,
                 "dimensions": [
                     "company",
                     "tax",
@@ -330,13 +414,13 @@
             {
                 "id": "tax_line_count",
                 "label": "Tax lines",
-                "label_ar": "عدد السطور الضريبية",
+                "label_ar": "\u0639\u062f\u062f \u0627\u0644\u0633\u0637\u0648\u0631 \u0627\u0644\u0636\u0631\u064a\u0628\u064a\u0629",
                 "description": "How many tax lines Odoo posted. A document with two taxes posts two, so this counts postings rather than documents.",
-                "description_ar": "عدد السطور الضريبية التي رحَّلها أودو. المستند الذي يحمل ضريبتين يُرحَّل له سطران، فالعدّ هنا للسطور لا للمستندات.",
+                "description_ar": "\u0639\u062f\u062f \u0627\u0644\u0633\u0637\u0648\u0631 \u0627\u0644\u0636\u0631\u064a\u0628\u064a\u0629 \u0627\u0644\u062a\u064a \u0631\u062d\u064e\u0651\u0644\u0647\u0627 \u0623\u0648\u062f\u0648. \u0627\u0644\u0645\u0633\u062a\u0646\u062f \u0627\u0644\u0630\u064a \u064a\u062d\u0645\u0644 \u0636\u0631\u064a\u0628\u062a\u064a\u0646 \u064a\u064f\u0631\u062d\u064e\u0651\u0644 \u0644\u0647 \u0633\u0637\u0631\u0627\u0646\u060c \u0641\u0627\u0644\u0639\u062f\u0651 \u0647\u0646\u0627 \u0644\u0644\u0633\u0637\u0648\u0631 \u0644\u0627 \u0644\u0644\u0645\u0633\u062a\u0646\u062f\u0627\u062a.",
                 "group": "tax",
                 "source": "tax_lines",
-                "source_description": "The tax lines Odoo posted on posted customer and supplier documents — one per tax per document, carrying the tax's own base and amount in the company's currency — measured on the document date.",
-                "source_description_ar": "السطور الضريبية التي رحَّلها أودو على مستندات العملاء والموردين المرحَّلة — سطر لكل ضريبة في كل مستند، يحمل وعاء الضريبة ومبلغها بعملة الشركة — ومقاسة على تاريخ المستند.",
+                "source_description": "The tax lines Odoo posted on posted customer and supplier documents \u2014 one per tax per document, carrying the tax's own base and amount in the company's currency \u2014 measured on the document date.",
+                "source_description_ar": "\u0627\u0644\u0633\u0637\u0648\u0631 \u0627\u0644\u0636\u0631\u064a\u0628\u064a\u0629 \u0627\u0644\u062a\u064a \u0631\u062d\u064e\u0651\u0644\u0647\u0627 \u0623\u0648\u062f\u0648 \u0639\u0644\u0649 \u0645\u0633\u062a\u0646\u062f\u0627\u062a \u0627\u0644\u0639\u0645\u0644\u0627\u0621 \u0648\u0627\u0644\u0645\u0648\u0631\u062f\u064a\u0646 \u0627\u0644\u0645\u0631\u062d\u064e\u0651\u0644\u0629 \u2014 \u0633\u0637\u0631 \u0644\u0643\u0644 \u0636\u0631\u064a\u0628\u0629 \u0641\u064a \u0643\u0644 \u0645\u0633\u062a\u0646\u062f\u060c \u064a\u062d\u0645\u0644 \u0648\u0639\u0627\u0621 \u0627\u0644\u0636\u0631\u064a\u0628\u0629 \u0648\u0645\u0628\u0644\u063a\u0647\u0627 \u0628\u0639\u0645\u0644\u0629 \u0627\u0644\u0634\u0631\u0643\u0629 \u2014 \u0648\u0645\u0642\u0627\u0633\u0629 \u0639\u0644\u0649 \u062a\u0627\u0631\u064a\u062e \u0627\u0644\u0645\u0633\u062a\u0646\u062f.",
                 "value_type": "count",
                 "aggregation": "additive",
                 "unit": null,
@@ -345,6 +429,7 @@
                 "responds_to_tax_switch": false,
                 "date_basis": "invoice_date",
                 "permission": "finance.view",
+                "nullable_measure": false,
                 "dimensions": [
                     "company",
                     "tax",
@@ -363,7 +448,7 @@
         ],
         "report": "tax_by_rate",
         "label": "Tax by rate",
-        "label_ar": "الضريبة حسب النسبة",
+        "label_ar": "\u0627\u0644\u0636\u0631\u064a\u0628\u0629 \u062d\u0633\u0628 \u0627\u0644\u0646\u0633\u0628\u0629",
         "kind": "analysis",
         "category": "tax",
         "available": true,
@@ -371,23 +456,24 @@
         "unavailable_reason_ar": null,
         "missing_requirements": [],
         "date_basis": "invoice_date",
-        "methodology": "Grouped by the tax on the journal item, not by the rate written on the tax today: a rate that changed since the document was posted would otherwise regroup history. A line whose tax Odoo did not name is grouped as unidentified rather than dropped.",
-        "methodology_ar": "مجمَّعة حسب الضريبة المسجَّلة في القيد لا حسب النسبة المدوَّنة على الضريبة اليوم: فنسبة تغيَّرت بعد ترحيل المستند كانت ستعيد تجميع التاريخ. والسطر الذي لم يسمِّ أودو ضريبته يُجمَّع ضمن «غير محددة» بدل استبعاده.",
+        "methodology": "Grouped by the tax on the journal item, not by the rate written on the tax today: a rate that changed since the document was posted would otherwise regroup history. A line whose tax Odoo did not name is grouped as unidentified rather than dropped. The rate itself is read a row at a time, in the \"Recorded rate\" column of the Tax line register, rather than grouped on here.",
+        "methodology_ar": "\u0645\u062c\u0645\u064e\u0651\u0639\u0629 \u062d\u0633\u0628 \u0627\u0644\u0636\u0631\u064a\u0628\u0629 \u0627\u0644\u0645\u0633\u062c\u064e\u0651\u0644\u0629 \u0641\u064a \u0627\u0644\u0642\u064a\u062f \u0644\u0627 \u062d\u0633\u0628 \u0627\u0644\u0646\u0633\u0628\u0629 \u0627\u0644\u0645\u062f\u0648\u064e\u0651\u0646\u0629 \u0639\u0644\u0649 \u0627\u0644\u0636\u0631\u064a\u0628\u0629 \u0627\u0644\u064a\u0648\u0645: \u0641\u0646\u0633\u0628\u0629 \u062a\u063a\u064a\u064e\u0651\u0631\u062a \u0628\u0639\u062f \u062a\u0631\u062d\u064a\u0644 \u0627\u0644\u0645\u0633\u062a\u0646\u062f \u0643\u0627\u0646\u062a \u0633\u062a\u0639\u064a\u062f \u062a\u062c\u0645\u064a\u0639 \u0627\u0644\u062a\u0627\u0631\u064a\u062e. \u0648\u0627\u0644\u0633\u0637\u0631 \u0627\u0644\u0630\u064a \u0644\u0645 \u064a\u0633\u0645\u0650\u0651 \u0623\u0648\u062f\u0648 \u0636\u0631\u064a\u0628\u062a\u0647 \u064a\u064f\u062c\u0645\u064e\u0651\u0639 \u0636\u0645\u0646 \u00ab\u063a\u064a\u0631 \u0645\u062d\u062f\u062f\u0629\u00bb \u0628\u062f\u0644 \u0627\u0633\u062a\u0628\u0639\u0627\u062f\u0647. \u0623\u0645\u0627 \u0627\u0644\u0646\u0633\u0628\u0629 \u0646\u0641\u0633\u0647\u0627 \u0641\u062a\u064f\u0642\u0631\u0623 \u0633\u0637\u0631\u0627\u064b \u0633\u0637\u0631\u0627\u064b \u0641\u064a \u0639\u0645\u0648\u062f \u00ab\u0627\u0644\u0646\u0633\u0628\u0629 \u0627\u0644\u0645\u0633\u062c\u064e\u0651\u0644\u0629\u00bb \u0645\u0646 \u00ab\u0633\u062c\u0644 \u0627\u0644\u0633\u0637\u0648\u0631 \u0627\u0644\u0636\u0631\u064a\u0628\u064a\u0629\u00bb \u0628\u062f\u0644 \u0627\u0644\u062a\u062c\u0645\u064a\u0639 \u0639\u0644\u064a\u0647\u0627 \u0647\u0646\u0627.",
         "formats": [
             "csv",
             "xlsx",
             "pdf"
         ],
         "drilldown": null,
-        "generated_at": "2026-12-14T04:12:48+00:00",
+        "generated_at": "2026-12-15T17:24:35+00:00",
         "total": 2,
         "current_page": 1,
-        "per_page": 12,
+        "per_page": 25,
         "last_page": 1,
         "definition": {
             "metrics": [
-                "taxable_base",
+                "taxable_base_collected",
                 "tax_collected",
+                "taxable_base_paid",
                 "tax_paid",
                 "tax_line_count"
             ],
@@ -396,13 +482,13 @@
             ],
             "grain": null,
             "tax": "excluding",
-            "sort": "taxable_base",
+            "sort": "taxable_base_collected",
             "direction": "desc",
-            "limit": 12,
-            "filters": [],
+            "limit": 25,
+            "filters": {},
             "range": "last_365_days",
-            "start": "2025-12-15",
-            "end": "2026-12-14",
+            "start": "2025-12-16",
+            "end": "2026-12-15",
             "currency": null,
             "companies": [],
             "compare": "none",
@@ -410,7 +496,7 @@
             "compare_end": null,
             "visualisation": "bar"
         },
-        "sort": "taxable_base",
+        "sort": "taxable_base_collected",
         "direction": "desc",
         "engine": {
             "companies": [
@@ -419,8 +505,8 @@
             ],
             "range": {
                 "preset": "last_365_days",
-                "start": "2025-12-15",
-                "end": "2026-12-14",
+                "start": "2025-12-16",
+                "end": "2026-12-15",
                 "days": 365,
                 "granularity": "week"
             },
@@ -433,21 +519,21 @@
             ],
             "sources": {
                 "tax_lines": {
-                    "en": "The tax lines Odoo posted on posted customer and supplier documents — one per tax per document, carrying the tax's own base and amount in the company's currency — measured on the document date.",
-                    "ar": "السطور الضريبية التي رحَّلها أودو على مستندات العملاء والموردين المرحَّلة — سطر لكل ضريبة في كل مستند، يحمل وعاء الضريبة ومبلغها بعملة الشركة — ومقاسة على تاريخ المستند."
+                    "en": "The tax lines Odoo posted on posted customer and supplier documents \u2014 one per tax per document, carrying the tax's own base and amount in the company's currency \u2014 measured on the document date.",
+                    "ar": "\u0627\u0644\u0633\u0637\u0648\u0631 \u0627\u0644\u0636\u0631\u064a\u0628\u064a\u0629 \u0627\u0644\u062a\u064a \u0631\u062d\u064e\u0651\u0644\u0647\u0627 \u0623\u0648\u062f\u0648 \u0639\u0644\u0649 \u0645\u0633\u062a\u0646\u062f\u0627\u062a \u0627\u0644\u0639\u0645\u0644\u0627\u0621 \u0648\u0627\u0644\u0645\u0648\u0631\u062f\u064a\u0646 \u0627\u0644\u0645\u0631\u062d\u064e\u0651\u0644\u0629 \u2014 \u0633\u0637\u0631 \u0644\u0643\u0644 \u0636\u0631\u064a\u0628\u0629 \u0641\u064a \u0643\u0644 \u0645\u0633\u062a\u0646\u062f\u060c \u064a\u062d\u0645\u0644 \u0648\u0639\u0627\u0621 \u0627\u0644\u0636\u0631\u064a\u0628\u0629 \u0648\u0645\u0628\u0644\u063a\u0647\u0627 \u0628\u0639\u0645\u0644\u0629 \u0627\u0644\u0634\u0631\u0643\u0629 \u2014 \u0648\u0645\u0642\u0627\u0633\u0629 \u0639\u0644\u0649 \u062a\u0627\u0631\u064a\u062e \u0627\u0644\u0645\u0633\u062a\u0646\u062f."
                 }
             },
             "definitions": [
                 {
-                    "id": "taxable_base",
-                    "label": "Taxable base",
-                    "label_ar": "الوعاء الخاضع للضريبة",
-                    "description": "The amount each tax was charged on, as Odoo recorded it on the tax line. It is not the document total: a document can carry several taxes on different bases, and one base can be taxed twice.",
-                    "description_ar": "المبلغ الذي احتُسبت عليه كل ضريبة كما سجّله أودو في السطر الضريبي. وهو ليس إجمالي المستند: قد يحمل المستند ضرائب عدّة على أوعية مختلفة، وقد يُحتسب الوعاء الواحد مرتين.",
+                    "id": "taxable_base_collected",
+                    "label": "Base of tax collected",
+                    "label_ar": "\u0648\u0639\u0627\u0621 \u0627\u0644\u0636\u0631\u064a\u0628\u0629 \u0627\u0644\u0645\u062d\u0635\u064e\u0651\u0644\u0629",
+                    "description": "The amount output tax was charged on, from posted customer documents only, net of credit notes. The companion of \"Tax collected\": divide one by the other and the result is a rate that was actually charged.",
+                    "description_ar": "\u0627\u0644\u0645\u0628\u0644\u063a \u0627\u0644\u0630\u064a \u0627\u062d\u062a\u064f\u0633\u0628\u062a \u0639\u0644\u064a\u0647 \u0636\u0631\u064a\u0628\u0629 \u0627\u0644\u0645\u062e\u0631\u062c\u0627\u062a\u060c \u0645\u0646 \u0645\u0633\u062a\u0646\u062f\u0627\u062a \u0627\u0644\u0639\u0645\u0644\u0627\u0621 \u0627\u0644\u0645\u0631\u062d\u064e\u0651\u0644\u0629 \u0648\u062d\u062f\u0647\u0627\u060c \u0635\u0627\u0641\u064a\u0627\u064b \u0645\u0646 \u0625\u0634\u0639\u0627\u0631\u0627\u062a \u0627\u0644\u062f\u0627\u0626\u0646. \u0648\u0647\u0648 \u0642\u0631\u064a\u0646 \u00ab\u0627\u0644\u0636\u0631\u064a\u0628\u0629 \u0627\u0644\u0645\u062d\u0635\u064e\u0651\u0644\u0629\u00bb: \u0642\u0633\u0645\u0629 \u0625\u062d\u062f\u0627\u0647\u0645\u0627 \u0639\u0644\u0649 \u0627\u0644\u0623\u062e\u0631\u0649 \u062a\u0639\u0637\u064a \u0646\u0633\u0628\u0629 \u0627\u062d\u062a\u064f\u0633\u0628\u062a \u0641\u0639\u0644\u0627\u064b.",
                     "group": "tax",
                     "source": "tax_lines",
-                    "source_description": "The tax lines Odoo posted on posted customer and supplier documents — one per tax per document, carrying the tax's own base and amount in the company's currency — measured on the document date.",
-                    "source_description_ar": "السطور الضريبية التي رحَّلها أودو على مستندات العملاء والموردين المرحَّلة — سطر لكل ضريبة في كل مستند، يحمل وعاء الضريبة ومبلغها بعملة الشركة — ومقاسة على تاريخ المستند.",
+                    "source_description": "The tax lines Odoo posted on posted customer and supplier documents \u2014 one per tax per document, carrying the tax's own base and amount in the company's currency \u2014 measured on the document date.",
+                    "source_description_ar": "\u0627\u0644\u0633\u0637\u0648\u0631 \u0627\u0644\u0636\u0631\u064a\u0628\u064a\u0629 \u0627\u0644\u062a\u064a \u0631\u062d\u064e\u0651\u0644\u0647\u0627 \u0623\u0648\u062f\u0648 \u0639\u0644\u0649 \u0645\u0633\u062a\u0646\u062f\u0627\u062a \u0627\u0644\u0639\u0645\u0644\u0627\u0621 \u0648\u0627\u0644\u0645\u0648\u0631\u062f\u064a\u0646 \u0627\u0644\u0645\u0631\u062d\u064e\u0651\u0644\u0629 \u2014 \u0633\u0637\u0631 \u0644\u0643\u0644 \u0636\u0631\u064a\u0628\u0629 \u0641\u064a \u0643\u0644 \u0645\u0633\u062a\u0646\u062f\u060c \u064a\u062d\u0645\u0644 \u0648\u0639\u0627\u0621 \u0627\u0644\u0636\u0631\u064a\u0628\u0629 \u0648\u0645\u0628\u0644\u063a\u0647\u0627 \u0628\u0639\u0645\u0644\u0629 \u0627\u0644\u0634\u0631\u0643\u0629 \u2014 \u0648\u0645\u0642\u0627\u0633\u0629 \u0639\u0644\u0649 \u062a\u0627\u0631\u064a\u062e \u0627\u0644\u0645\u0633\u062a\u0646\u062f.",
                     "value_type": "money",
                     "aggregation": "additive",
                     "unit": null,
@@ -456,6 +542,7 @@
                     "responds_to_tax_switch": false,
                     "date_basis": "invoice_date",
                     "permission": "finance.view",
+                    "nullable_measure": false,
                     "dimensions": [
                         "company",
                         "tax",
@@ -474,13 +561,13 @@
                 {
                     "id": "tax_collected",
                     "label": "Tax collected",
-                    "label_ar": "الضريبة المحصَّلة",
+                    "label_ar": "\u0627\u0644\u0636\u0631\u064a\u0628\u0629 \u0627\u0644\u0645\u062d\u0635\u064e\u0651\u0644\u0629",
                     "description": "Tax charged on posted customer documents, net of credit notes. Read from the tax lines Odoo posted; never derived by applying a rate.",
-                    "description_ar": "الضريبة المحتسبة على مستندات العملاء المرحَّلة، صافية من إشعارات الدائن. تُقرأ من السطور الضريبية التي رحَّلها أودو ولا تُشتق بتطبيق نسبة.",
+                    "description_ar": "\u0627\u0644\u0636\u0631\u064a\u0628\u0629 \u0627\u0644\u0645\u062d\u062a\u0633\u0628\u0629 \u0639\u0644\u0649 \u0645\u0633\u062a\u0646\u062f\u0627\u062a \u0627\u0644\u0639\u0645\u0644\u0627\u0621 \u0627\u0644\u0645\u0631\u062d\u064e\u0651\u0644\u0629\u060c \u0635\u0627\u0641\u064a\u0629 \u0645\u0646 \u0625\u0634\u0639\u0627\u0631\u0627\u062a \u0627\u0644\u062f\u0627\u0626\u0646. \u062a\u064f\u0642\u0631\u0623 \u0645\u0646 \u0627\u0644\u0633\u0637\u0648\u0631 \u0627\u0644\u0636\u0631\u064a\u0628\u064a\u0629 \u0627\u0644\u062a\u064a \u0631\u062d\u064e\u0651\u0644\u0647\u0627 \u0623\u0648\u062f\u0648 \u0648\u0644\u0627 \u062a\u064f\u0634\u062a\u0642 \u0628\u062a\u0637\u0628\u064a\u0642 \u0646\u0633\u0628\u0629.",
                     "group": "tax",
                     "source": "tax_lines",
-                    "source_description": "The tax lines Odoo posted on posted customer and supplier documents — one per tax per document, carrying the tax's own base and amount in the company's currency — measured on the document date.",
-                    "source_description_ar": "السطور الضريبية التي رحَّلها أودو على مستندات العملاء والموردين المرحَّلة — سطر لكل ضريبة في كل مستند، يحمل وعاء الضريبة ومبلغها بعملة الشركة — ومقاسة على تاريخ المستند.",
+                    "source_description": "The tax lines Odoo posted on posted customer and supplier documents \u2014 one per tax per document, carrying the tax's own base and amount in the company's currency \u2014 measured on the document date.",
+                    "source_description_ar": "\u0627\u0644\u0633\u0637\u0648\u0631 \u0627\u0644\u0636\u0631\u064a\u0628\u064a\u0629 \u0627\u0644\u062a\u064a \u0631\u062d\u064e\u0651\u0644\u0647\u0627 \u0623\u0648\u062f\u0648 \u0639\u0644\u0649 \u0645\u0633\u062a\u0646\u062f\u0627\u062a \u0627\u0644\u0639\u0645\u0644\u0627\u0621 \u0648\u0627\u0644\u0645\u0648\u0631\u062f\u064a\u0646 \u0627\u0644\u0645\u0631\u062d\u064e\u0651\u0644\u0629 \u2014 \u0633\u0637\u0631 \u0644\u0643\u0644 \u0636\u0631\u064a\u0628\u0629 \u0641\u064a \u0643\u0644 \u0645\u0633\u062a\u0646\u062f\u060c \u064a\u062d\u0645\u0644 \u0648\u0639\u0627\u0621 \u0627\u0644\u0636\u0631\u064a\u0628\u0629 \u0648\u0645\u0628\u0644\u063a\u0647\u0627 \u0628\u0639\u0645\u0644\u0629 \u0627\u0644\u0634\u0631\u0643\u0629 \u2014 \u0648\u0645\u0642\u0627\u0633\u0629 \u0639\u0644\u0649 \u062a\u0627\u0631\u064a\u062e \u0627\u0644\u0645\u0633\u062a\u0646\u062f.",
                     "value_type": "money",
                     "aggregation": "additive",
                     "unit": null,
@@ -489,6 +576,41 @@
                     "responds_to_tax_switch": false,
                     "date_basis": "invoice_date",
                     "permission": "finance.view",
+                    "nullable_measure": false,
+                    "dimensions": [
+                        "company",
+                        "tax",
+                        "tax_group",
+                        "tax_category",
+                        "tax_classification",
+                        "tax_direction",
+                        "counterparty",
+                        "fiscal_position"
+                    ],
+                    "sortable": true,
+                    "higher_is_better": true,
+                    "drilldown": "invoices",
+                    "totals_by_sum": true
+                },
+                {
+                    "id": "taxable_base_paid",
+                    "label": "Base of tax paid",
+                    "label_ar": "\u0648\u0639\u0627\u0621 \u0627\u0644\u0636\u0631\u064a\u0628\u0629 \u0627\u0644\u0645\u062f\u0641\u0648\u0639\u0629",
+                    "description": "The amount input tax was charged on, from posted supplier documents only, net of supplier credit notes. The companion of \"Tax paid on purchases\".",
+                    "description_ar": "\u0627\u0644\u0645\u0628\u0644\u063a \u0627\u0644\u0630\u064a \u0627\u062d\u062a\u064f\u0633\u0628\u062a \u0639\u0644\u064a\u0647 \u0636\u0631\u064a\u0628\u0629 \u0627\u0644\u0645\u062f\u062e\u0644\u0627\u062a\u060c \u0645\u0646 \u0645\u0633\u062a\u0646\u062f\u0627\u062a \u0627\u0644\u0645\u0648\u0631\u062f\u064a\u0646 \u0627\u0644\u0645\u0631\u062d\u064e\u0651\u0644\u0629 \u0648\u062d\u062f\u0647\u0627\u060c \u0635\u0627\u0641\u064a\u0627\u064b \u0645\u0646 \u0625\u0634\u0639\u0627\u0631\u0627\u062a \u0627\u0644\u062f\u0627\u0626\u0646 \u0627\u0644\u062e\u0627\u0635\u0629 \u0628\u0647\u0645. \u0648\u0647\u0648 \u0642\u0631\u064a\u0646 \u00ab\u0627\u0644\u0636\u0631\u064a\u0628\u0629 \u0627\u0644\u0645\u062f\u0641\u0648\u0639\u0629 \u0639\u0644\u0649 \u0627\u0644\u0645\u0634\u062a\u0631\u064a\u0627\u062a\u00bb.",
+                    "group": "tax",
+                    "source": "tax_lines",
+                    "source_description": "The tax lines Odoo posted on posted customer and supplier documents \u2014 one per tax per document, carrying the tax's own base and amount in the company's currency \u2014 measured on the document date.",
+                    "source_description_ar": "\u0627\u0644\u0633\u0637\u0648\u0631 \u0627\u0644\u0636\u0631\u064a\u0628\u064a\u0629 \u0627\u0644\u062a\u064a \u0631\u062d\u064e\u0651\u0644\u0647\u0627 \u0623\u0648\u062f\u0648 \u0639\u0644\u0649 \u0645\u0633\u062a\u0646\u062f\u0627\u062a \u0627\u0644\u0639\u0645\u0644\u0627\u0621 \u0648\u0627\u0644\u0645\u0648\u0631\u062f\u064a\u0646 \u0627\u0644\u0645\u0631\u062d\u064e\u0651\u0644\u0629 \u2014 \u0633\u0637\u0631 \u0644\u0643\u0644 \u0636\u0631\u064a\u0628\u0629 \u0641\u064a \u0643\u0644 \u0645\u0633\u062a\u0646\u062f\u060c \u064a\u062d\u0645\u0644 \u0648\u0639\u0627\u0621 \u0627\u0644\u0636\u0631\u064a\u0628\u0629 \u0648\u0645\u0628\u0644\u063a\u0647\u0627 \u0628\u0639\u0645\u0644\u0629 \u0627\u0644\u0634\u0631\u0643\u0629 \u2014 \u0648\u0645\u0642\u0627\u0633\u0629 \u0639\u0644\u0649 \u062a\u0627\u0631\u064a\u062e \u0627\u0644\u0645\u0633\u062a\u0646\u062f.",
+                    "value_type": "money",
+                    "aggregation": "additive",
+                    "unit": null,
+                    "currency_behaviour": "converted_at_transaction_date",
+                    "tax_basis": "net",
+                    "responds_to_tax_switch": false,
+                    "date_basis": "invoice_date",
+                    "permission": "finance.view",
+                    "nullable_measure": false,
                     "dimensions": [
                         "company",
                         "tax",
@@ -507,13 +629,13 @@
                 {
                     "id": "tax_paid",
                     "label": "Tax paid on purchases",
-                    "label_ar": "الضريبة المدفوعة على المشتريات",
+                    "label_ar": "\u0627\u0644\u0636\u0631\u064a\u0628\u0629 \u0627\u0644\u0645\u062f\u0641\u0648\u0639\u0629 \u0639\u0644\u0649 \u0627\u0644\u0645\u0634\u062a\u0631\u064a\u0627\u062a",
                     "description": "Tax charged to the business on posted supplier documents, net of supplier credit notes. Whether it is recoverable is a reporting category the owner assigns, not something Odoo records.",
-                    "description_ar": "الضريبة المحتسبة على المنشأة في مستندات الموردين المرحَّلة، صافية من إشعارات الدائن. وكونها قابلة للاسترداد فئة تقريرية يحدّدها المالك ولا يسجّلها أودو.",
+                    "description_ar": "\u0627\u0644\u0636\u0631\u064a\u0628\u0629 \u0627\u0644\u0645\u062d\u062a\u0633\u0628\u0629 \u0639\u0644\u0649 \u0627\u0644\u0645\u0646\u0634\u0623\u0629 \u0641\u064a \u0645\u0633\u062a\u0646\u062f\u0627\u062a \u0627\u0644\u0645\u0648\u0631\u062f\u064a\u0646 \u0627\u0644\u0645\u0631\u062d\u064e\u0651\u0644\u0629\u060c \u0635\u0627\u0641\u064a\u0629 \u0645\u0646 \u0625\u0634\u0639\u0627\u0631\u0627\u062a \u0627\u0644\u062f\u0627\u0626\u0646. \u0648\u0643\u0648\u0646\u0647\u0627 \u0642\u0627\u0628\u0644\u0629 \u0644\u0644\u0627\u0633\u062a\u0631\u062f\u0627\u062f \u0641\u0626\u0629 \u062a\u0642\u0631\u064a\u0631\u064a\u0629 \u064a\u062d\u062f\u0651\u062f\u0647\u0627 \u0627\u0644\u0645\u0627\u0644\u0643 \u0648\u0644\u0627 \u064a\u0633\u062c\u0651\u0644\u0647\u0627 \u0623\u0648\u062f\u0648.",
                     "group": "tax",
                     "source": "tax_lines",
-                    "source_description": "The tax lines Odoo posted on posted customer and supplier documents — one per tax per document, carrying the tax's own base and amount in the company's currency — measured on the document date.",
-                    "source_description_ar": "السطور الضريبية التي رحَّلها أودو على مستندات العملاء والموردين المرحَّلة — سطر لكل ضريبة في كل مستند، يحمل وعاء الضريبة ومبلغها بعملة الشركة — ومقاسة على تاريخ المستند.",
+                    "source_description": "The tax lines Odoo posted on posted customer and supplier documents \u2014 one per tax per document, carrying the tax's own base and amount in the company's currency \u2014 measured on the document date.",
+                    "source_description_ar": "\u0627\u0644\u0633\u0637\u0648\u0631 \u0627\u0644\u0636\u0631\u064a\u0628\u064a\u0629 \u0627\u0644\u062a\u064a \u0631\u062d\u064e\u0651\u0644\u0647\u0627 \u0623\u0648\u062f\u0648 \u0639\u0644\u0649 \u0645\u0633\u062a\u0646\u062f\u0627\u062a \u0627\u0644\u0639\u0645\u0644\u0627\u0621 \u0648\u0627\u0644\u0645\u0648\u0631\u062f\u064a\u0646 \u0627\u0644\u0645\u0631\u062d\u064e\u0651\u0644\u0629 \u2014 \u0633\u0637\u0631 \u0644\u0643\u0644 \u0636\u0631\u064a\u0628\u0629 \u0641\u064a \u0643\u0644 \u0645\u0633\u062a\u0646\u062f\u060c \u064a\u062d\u0645\u0644 \u0648\u0639\u0627\u0621 \u0627\u0644\u0636\u0631\u064a\u0628\u0629 \u0648\u0645\u0628\u0644\u063a\u0647\u0627 \u0628\u0639\u0645\u0644\u0629 \u0627\u0644\u0634\u0631\u0643\u0629 \u2014 \u0648\u0645\u0642\u0627\u0633\u0629 \u0639\u0644\u0649 \u062a\u0627\u0631\u064a\u062e \u0627\u0644\u0645\u0633\u062a\u0646\u062f.",
                     "value_type": "money",
                     "aggregation": "additive",
                     "unit": null,
@@ -522,6 +644,7 @@
                     "responds_to_tax_switch": false,
                     "date_basis": "invoice_date",
                     "permission": "finance.view",
+                    "nullable_measure": false,
                     "dimensions": [
                         "company",
                         "tax",
@@ -540,13 +663,13 @@
                 {
                     "id": "tax_line_count",
                     "label": "Tax lines",
-                    "label_ar": "عدد السطور الضريبية",
+                    "label_ar": "\u0639\u062f\u062f \u0627\u0644\u0633\u0637\u0648\u0631 \u0627\u0644\u0636\u0631\u064a\u0628\u064a\u0629",
                     "description": "How many tax lines Odoo posted. A document with two taxes posts two, so this counts postings rather than documents.",
-                    "description_ar": "عدد السطور الضريبية التي رحَّلها أودو. المستند الذي يحمل ضريبتين يُرحَّل له سطران، فالعدّ هنا للسطور لا للمستندات.",
+                    "description_ar": "\u0639\u062f\u062f \u0627\u0644\u0633\u0637\u0648\u0631 \u0627\u0644\u0636\u0631\u064a\u0628\u064a\u0629 \u0627\u0644\u062a\u064a \u0631\u062d\u064e\u0651\u0644\u0647\u0627 \u0623\u0648\u062f\u0648. \u0627\u0644\u0645\u0633\u062a\u0646\u062f \u0627\u0644\u0630\u064a \u064a\u062d\u0645\u0644 \u0636\u0631\u064a\u0628\u062a\u064a\u0646 \u064a\u064f\u0631\u062d\u064e\u0651\u0644 \u0644\u0647 \u0633\u0637\u0631\u0627\u0646\u060c \u0641\u0627\u0644\u0639\u062f\u0651 \u0647\u0646\u0627 \u0644\u0644\u0633\u0637\u0648\u0631 \u0644\u0627 \u0644\u0644\u0645\u0633\u062a\u0646\u062f\u0627\u062a.",
                     "group": "tax",
                     "source": "tax_lines",
-                    "source_description": "The tax lines Odoo posted on posted customer and supplier documents — one per tax per document, carrying the tax's own base and amount in the company's currency — measured on the document date.",
-                    "source_description_ar": "السطور الضريبية التي رحَّلها أودو على مستندات العملاء والموردين المرحَّلة — سطر لكل ضريبة في كل مستند، يحمل وعاء الضريبة ومبلغها بعملة الشركة — ومقاسة على تاريخ المستند.",
+                    "source_description": "The tax lines Odoo posted on posted customer and supplier documents \u2014 one per tax per document, carrying the tax's own base and amount in the company's currency \u2014 measured on the document date.",
+                    "source_description_ar": "\u0627\u0644\u0633\u0637\u0648\u0631 \u0627\u0644\u0636\u0631\u064a\u0628\u064a\u0629 \u0627\u0644\u062a\u064a \u0631\u062d\u064e\u0651\u0644\u0647\u0627 \u0623\u0648\u062f\u0648 \u0639\u0644\u0649 \u0645\u0633\u062a\u0646\u062f\u0627\u062a \u0627\u0644\u0639\u0645\u0644\u0627\u0621 \u0648\u0627\u0644\u0645\u0648\u0631\u062f\u064a\u0646 \u0627\u0644\u0645\u0631\u062d\u064e\u0651\u0644\u0629 \u2014 \u0633\u0637\u0631 \u0644\u0643\u0644 \u0636\u0631\u064a\u0628\u0629 \u0641\u064a \u0643\u0644 \u0645\u0633\u062a\u0646\u062f\u060c \u064a\u062d\u0645\u0644 \u0648\u0639\u0627\u0621 \u0627\u0644\u0636\u0631\u064a\u0628\u0629 \u0648\u0645\u0628\u0644\u063a\u0647\u0627 \u0628\u0639\u0645\u0644\u0629 \u0627\u0644\u0634\u0631\u0643\u0629 \u2014 \u0648\u0645\u0642\u0627\u0633\u0629 \u0639\u0644\u0649 \u062a\u0627\u0631\u064a\u062e \u0627\u0644\u0645\u0633\u062a\u0646\u062f.",
                     "value_type": "count",
                     "aggregation": "additive",
                     "unit": null,
@@ -555,6 +678,7 @@
                     "responds_to_tax_switch": false,
                     "date_basis": "invoice_date",
                     "permission": "finance.view",
+                    "nullable_measure": false,
                     "dimensions": [
                         "company",
                         "tax",

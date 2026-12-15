@@ -94,6 +94,27 @@ Only figures that survive being extended are offered: `aggregation === 'additive
 percentage. A balance is a position at a moment and a ratio is not additive over time;
 projecting either from a run of buckets would be arithmetic about nothing.
 
+### The page, and which end of the history it takes
+
+The engine answers one page at a time, and the history asks for the largest one it will give:
+`AnalyticsQuery::MAX_LIMIT`, 500 buckets. That is two years of months and sixteen months of
+days, so a daily question over a longer window runs past it.
+
+Which end of the history survives the page matters more than the ceiling itself. The query
+asked ascending, and the page is sliced after the sort, so a 600-day window returned **days 1
+to 500** and dropped the hundred days nearest the question: the fit read a history ending three
+months ago, the projection was drawn forward from there, and the chart simply stopped early
+with nothing on the axis to say why. Measured, not inferred —
+`ForecastApiTest::a_history_longer_than_one_page_keeps_its_recent_end` seeds 600 trading days
+over a window ending 2026-08-23 and the history came back ending **2026-05-15**.
+
+The query now asks descending and the controller reverses the rows before a figure is read, so
+the page is taken from the recent end. What falls off is the oldest part of the history, and
+`meta.buckets_dropped` says how many buckets did — counted from `QueryResult::$totalGroups`,
+which the engine computes before it slices, so it is the real shortfall rather than an estimate.
+Both clients print it as a sentence under the chart, beside the two disclosures that were
+already there.
+
 ---
 
 ## 3. The five methods
@@ -317,8 +338,8 @@ gap is the finding; its cause is not."*
 
 The answer carries `data.history`, `data.projection`, `data.anomalies`, and in `meta`: the
 metric, the grain, the horizon, `observations`, `buckets_not_measured`, `buckets_incomplete`,
-`anomaly_threshold`, and every method with the history it would need — so the interface can
-say "needs 24 measured periods" before the reader asks for one.
+`buckets_dropped`, `anomaly_threshold`, and every method with the history it would need — so
+the interface can say "needs 24 measured periods" before the reader asks for one.
 
 `data.projection` carries `buckets_excluded` beside its points: the measured buckets the fit was
 moved off because a hole sat in front of them, with `buckets_excluded_reason` and
@@ -388,6 +409,12 @@ cd backend && node ../tools/screens/shoot.mjs \
   demo dataset. OWN-04 — reconciling against Odoo's own reports — is still open.
 - **No external regressor.** Price, promotion and calendar effects are not modelled, which is
   why the caveat names them one by one.
+- **500 buckets is still a ceiling.** The page is now taken from the recent end and the
+  shortfall is reported, so a long window costs the oldest part of the history and says so —
+  but a reader asking for hourly figures across a year, or daily across three, is fitted on the
+  most recent 500 and not on everything the mirror holds. Raising it means paging the history in
+  the controller and holding more of it in memory at once, which is a change to the engine's
+  contract rather than to this endpoint, and it is not taken here.
 - **No per-dimension forecasting.** One figure at a time, by design (§6).
 - **The band assumes the error distribution does not change.** It is built from past errors
   and says so; a business that changes shape invalidates it, and nothing here can detect that.

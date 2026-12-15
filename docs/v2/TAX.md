@@ -159,8 +159,34 @@ in [`METRIC_REGISTRY.md`](METRIC_REGISTRY.md):
 | `tax_collected` | الضريبة المحصَّلة | Tax on posted customer documents, signed |
 | `tax_paid` | الضريبة المدفوعة على المشتريات | Tax on posted supplier documents, signed |
 | `tax_net` | صافي المركز الضريبي | `tax_collected` − `tax_paid` |
-| `taxable_base` | الوعاء الخاضع للضريبة | The base those taxes were charged on |
+| `taxable_base_collected` | وعاء الضريبة المحصَّلة | The base output tax was charged on, customer documents only |
+| `taxable_base_paid` | وعاء الضريبة المدفوعة | The base input tax was charged on, supplier documents only |
+| `taxable_base` | الوعاء الخاضع للضريبة | Both of the above added together — only usable where the report has already fixed a side |
 | `tax_line_count` | عدد السطور الضريبية | How many tax lines are behind the figure |
+
+### Why there are two bases and not one
+
+A base is the base *of* something. Output tax is charged on customer documents and input tax
+on supplier documents, and every return keeps the two apart, because adding them answers no
+question: on the demo dataset the customer base is 1,502,835.122 and the supplier base
+3,011,193.177, and the 4,514,028.299 they sum to was printed in six tax reports as *Taxable
+base* beside 75,141.773 of collected tax. That reads as a rate of **1.66%**, which no document
+in the dataset carried. Against each side's own base, both come back as exactly **5.00%** —
+the rate Odoo actually recorded.
+
+`tax_summary` was the sharpest case: its rows were grouped by direction and so were always
+right, while its totals row added the two sides, and a committed test asserted that total with
+a comment calling it correct.
+
+So `taxable_base` is now only for a report that has already fixed which side it is about —
+`tax_by_customer`, `tax_by_supplier` and `zero_rated_sales` do, through
+`fixedFilters['tax_direction']` — and every report that can show both sides takes the two
+directional figures instead. `Tests\Architecture\TaxBaseScopeTest` holds the catalogue to
+that rule, so the next tax report added is held to it without anybody having to remember.
+
+The undirected metric stays in the registry for the Data Explorer, where a reader asking for
+total base across the ledger is asking for a volume figure and the metric's own description
+says what it is.
 
 ### Why `tax_net` is a subtraction rather than a sum
 

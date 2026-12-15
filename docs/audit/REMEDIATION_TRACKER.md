@@ -2547,9 +2547,22 @@ succeed-second and fail-both each exit as intended. The first draft ended the lo
 the "Both attempts failed" line; it is an `if` now.
 
 **Green at `2e4356f`**, with all seven checks passing — the Android job included. One honest
-qualification: the cache key was new at that commit, so that run populated the cache rather than
-reading it. The green there says the 429 did not recur; it does not yet say the cache prevented
-it. The claim worth making from one run is the narrower one.
+qualification was recorded at the time: the cache key was new at that commit, so that run
+populated the cache rather than reading it. The green there said the 429 did not recur; it did
+not yet say the cache prevented it.
+
+**Green again at `fd9ad43`**, and this run is the one that answers it. `C7` touched PHP, Dart,
+Vue and documentation — no Gradle file, no wrapper properties, no `pubspec.lock` — so the key
+was unchanged and the run read what the previous one wrote. From its log:
+
+```
+Cache hit for: gradle-7b0b66e230c261d35caa65a560b0562e845483cdbba7529ecc5dfb59314133bc
+Cache restored from key: gradle-7b0b66e230c261d35caa65a560b0562e845483cdbba7529ecc5dfb59314133bc
+```
+
+and the bundle built on **attempt 1** — the log shows one `Build attempt 1` group and no second
+one, so the retry was not what carried it. A warm run now resolves its plugin classpath from
+disk. That is the claim the first green could not support, and it is supported now.
 
 ## Second cycle, seventh pass — 2026-12-15
 
@@ -2745,6 +2758,128 @@ check would have refused. Both cases are now tests of their own.
 The lesson is narrower than "run the suite": a gate added to a shared path has to be read
 against *every* kind of row that path carries, and the question "what else is filed here" is one
 the code answers, not the finding. The finding named reports; the path carries two kinds.
+
+## Second cycle, eighth pass — 2026-12-15
+
+Cluster C8, *reports and metrics that cannot run or are mis-declared*. Eight findings were
+filed under it. **Five were already closed** by earlier passes and are recorded here as
+re-verified rather than re-fixed, because a register that carries a fixed defect as open costs
+the next reader the same hour it cost this one:
+
+| Filed as | Re-verified | Evidence |
+|---|---|---|
+| AUD-04 / ACC-02 / BID-03 — `invoiced_over_time` 422s for the owner | Closed in `e099a38` | `ReportCentreTest::setUp` now seeds a posted invoice, under a comment naming this defect; `every_declared_report_can_be_run_without_error` runs all of them as the owner and `invoiced_over_time?grain=month` is asserted 200 |
+| ANA-05 / AIE-02 — every AI comparison question throws | Closed | `AnalyticsQueryTool.php:253` handles both row shapes, with the comment naming the `$row->metrics` crash |
+| ANA-11 / FOR-02 — the most extreme anomaly chosen by signed score | Closed | `AnomalousPeriod.php:164` sorts on `score->abs()`, with the comment explaining why |
+| ANA-09 — seasonal methods offered but unscoreable | Not a defect | The engine skips a method it cannot score (`ForecastEngine.php:380-386`) and the answer lists every method with the history it would need, which both clients render as *Not scored on this history* |
+| TAX-13 — "Tax by rate" shows no rate | Closed in `e099a38` | The rate column went onto the per-document register, read from `account.tax`, with three named absences rather than a 0% |
+
+Three were open. Each was reproduced before anything was changed, and each fix has a
+counterfactual showing it is load-bearing.
+
+### AUD-05 · A taxable base that was the base of nothing
+
+*(cycle-2 audit: AUD-05, P1)*
+
+| | |
+|---|---|
+| **Agent** | tax-specialist, accountant |
+| **Severity** | P1 |
+| **Status** | **Fixed** |
+
+`tax_collected` and `tax_paid` each carry a `CASE WHEN f.move_type IN (…)` so that output tax
+reads customer documents and input tax reads supplier documents. `taxable_base` was a bare
+`SUM(f.base_amount_company * f.sign)` with no such filter, and `sign` is +1 for an invoice on
+either side, so the figure was the customer base **plus** the supplier base. Six reports printed
+it beside both taxes at once; `tax_summary` grouped its rows by direction and so was right per
+row, while its totals row added the two sides — and `TaxReportsTest` asserted that total at
+`1900.000` with a comment calling 1,000 + 600 − 200 on the sales side and 500 on the purchase
+side a single figure.
+
+Measured on the demo dataset through the live API: the customer base is 1,502,835.122 and the
+supplier base 3,011,193.177. The 4,514,028.299 printed as *Taxable base* implied a rate of
+**1.66%** against 75,141.773 of collected tax — a rate no document in the dataset carried.
+Against each side's own base both come back as exactly **5.00%**, which is what Odoo recorded.
+
+Two directional metrics now exist — `taxable_base_collected` and `taxable_base_paid`, each
+filtering the same documents as its own tax — and every report that can show both sides takes
+them instead. `taxable_base` survives for the three reports that fix `tax_direction`
+(`tax_by_customer`, `tax_by_supplier`, `zero_rated_sales`) and for the Data Explorer, where a
+reader asking for total base across the ledger is asking for a volume figure and the metric's
+description now says so.
+
+`Tests\Architecture\TaxBaseScopeTest` is the part that lasts: three tests over the catalogue
+that fail if any report carries the undirected base without fixing a direction, if a report
+shows one side's tax beside a base that is not that side's, or if a directional base ever stops
+reading the same documents as its own tax. Counterfactuals: putting `tax_over_time` back on the
+mixed base fails two of the three; pointing the collected base at supplier documents fails the
+third and only the third.
+
+The registry is at 50 metrics; `METRIC_REGISTRY.md` and `analytics-metrics.json` regenerated,
+and `report-tax-summary.json`, `report-tax-by-rate.json` and `reports.json` **re-captured from
+the running application** against a freshly generated 26-month demo dataset, rather than
+hand-edited — which is what `tools/screens/README.md` asks for and what the 1.66%/5.00%
+measurement above came from.
+
+### ANA-07 · A share of the movement, computed for figures whose parts do not add
+
+*(cycle-2 audit: ANA-07, P2 — raised to P1 on the size of the number it printed)*
+
+| | |
+|---|---|
+| **Agent** | data-analyst |
+| **Severity** | P1 |
+| **Status** | **Fixed** |
+
+`ComparisonEngine::shareOfChange()` says in its own docblock that the figure is *"only
+meaningful for an additive measure: the parts of a margin do not add up to the change in the
+margin, so the share is withheld rather than invented"*. The code did no such thing. It computed
+the share for every metric whose delta happened to be available, with the aggregation class
+sitting unused in a variable two lines above the call — and `share_of_change` goes to both
+clients and to the AI's comparison tool.
+
+Reproduced before the fix, on the three-customer fixture `ComparisonRankingTest` already
+carries: one customer's average order value came back as **`'300.0'`** — 300% of the movement
+in the company's average order value, three averages divided by each other. No test covered the
+field at all.
+
+The fix is one question, asked where the claim was already written: `Aggregation::totalsBySum()`
+— the registry's own words for whether the displayed rows add to the total. A metric the
+registry has never heard of is withheld too, because nothing left can say whether it
+decomposes. The new test asserts the share is **present** for revenue in the same breath, since
+a fix that withheld everything would pass a one-sided test.
+
+### ANA-04 · A forecast fitted on the wrong end of the history
+
+*(cycle-2 audit: ANA-04, P2 — raised to P1: the filed finding understated it)*
+
+| | |
+|---|---|
+| **Agent** | forecasting-expert |
+| **Severity** | P1 |
+| **Status** | **Fixed** |
+
+Filed as *"forecast history silently cut to 500 buckets"*. It was worse than that. The history
+query asked for `AnalyticsQuery::MAX_LIMIT` buckets **ascending**, and the engine slices the
+page after sorting, so a window longer than one page kept the **oldest** 500 and discarded the
+most recent — the part a projection is about.
+
+Measured: 600 trading days seeded over a window ending 2026-08-23, asked at a daily grain. The
+history came back ending **2026-05-15**. The fit read a series stopping three months before the
+question, the projection was drawn forward from there, and nothing in the answer said so — the
+chart simply stopped early, which is indistinguishable from a business that was not trading.
+
+The query asks descending now and the controller reverses the rows before a figure is read, so
+the page comes from the recent end. `meta.buckets_dropped` reports how many of the earliest fell
+off, counted from `QueryResult::$totalGroups`, which the engine computes before it slices, so it
+is the real shortfall and not an estimate. Both clients print it as a third sentence under the
+chart, beside the two disclosures already there, in both languages and with the Arabic dual —
+asserted in `outlook_test.dart`, because a server that sends a count to a client that prints
+nothing is the same defect in a different file.
+
+Counterfactuals: restoring the ascending page fails the history assertion; stubbing
+`buckets_dropped` to 0 fails the disclosure assertion. 500 is still a ceiling and §9 of
+`FORECASTING.md` says so.
 
 ---
 

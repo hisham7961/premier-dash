@@ -188,6 +188,35 @@ void main() {
       expect(forecast.methods.first.minimumObservations, greaterThan(0));
     });
 
+    test('a window longer than one page says so in both languages', () {
+      // The server pages a long window from its recent end and reports what fell off the far
+      // end. A handset that parsed the count and printed nothing would be the same defect as
+      // the server not sending it: the chart starts later than the window the reader asked for
+      // and the axis cannot say why.
+      final forecast = Forecast.from({
+        'data': {'history': [], 'projection': null, 'anomalies': []},
+        'meta': {'buckets_dropped': 100, 'buckets_incomplete': 1},
+      });
+
+      expect(forecast.bucketsDropped, 100);
+
+      for (final arabic in [true, false]) {
+        final text = Strings(Locale(arabic ? 'ar' : 'en'))
+            .plural('outlook.dropped', forecast.bucketsDropped);
+
+        expect(
+          text,
+          isNot('outlook.dropped'),
+          reason: 'no words for this in ${arabic ? 'ar' : 'en'}',
+        );
+        expect(text, contains('100'));
+      }
+
+      // One is its own sentence in both languages, and Arabic has a dual as well.
+      expect(const Strings(Locale('en')).plural('outlook.dropped', 1), isNot(contains('1 ')));
+      expect(const Strings(Locale('ar')).plural('outlook.dropped', 2), contains('فترتين'));
+    });
+
     test('a history too short carries what it would need, not a line', () {
       final forecast = Forecast.from(_tooShort);
 

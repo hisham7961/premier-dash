@@ -134,9 +134,24 @@ final class TaxReportsTest extends TestCase
         self::assertSame('40.000', $totals['tax_collected']['value']);
         self::assertSame('25.000', $totals['tax_paid']['value']);
         self::assertSame('15.000', $totals['tax_net']['value']);
-        // 1,000 + 600 - 200 on the sales side and 500 on the purchase side.
-        self::assertSame('1900.000', $totals['taxable_base']['value']);
         self::assertSame(4, $totals['tax_line_count']['value']);
+
+        /*
+         * The two bases, separately — and this assertion used to read
+         * `assertSame('1900.000', $totals['taxable_base']['value'])` with a comment calling
+         * 1,000 + 600 - 200 on the sales side and 500 on the purchase side a single figure.
+         * It is not one. 1,900 is the base of nothing: 40 of tax collected over it implies
+         * 2.1%, and no document here carried that rate. The rows of this report were always
+         * grouped by direction and so were always right; the totals row added the sides.
+         *
+         * Hand-computed from the four seeded lines, which is the only reason these numbers
+         * can contradict the code: sales 1,000 + 600 - 200 = 1,400, purchases 500. 40 over
+         * 1,400 is 2.86% across a 5% line, a 0% line and a 5% credit note, and 25 over 500
+         * is exactly the 5% the bill carried.
+         */
+        self::assertSame('1400.000', $totals['taxable_base_collected']['value']);
+        self::assertSame('500.000', $totals['taxable_base_paid']['value']);
+        self::assertArrayNotHasKey('taxable_base', $totals, 'the mixed base is gone, not hidden');
     }
 
     #[Test]

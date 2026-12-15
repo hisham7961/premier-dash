@@ -125,8 +125,15 @@ cannot repeat or skip a row, and the tests prove it.
 
 `ComparisonEngine` runs the same question over two periods and aligns rows by identity,
 keeping groups that exist in only one of them and saying which (`present_in`). It reports
-the absolute and percentage change, the direction, and each group's share of the total
-movement. A partial period compares against a comparable elapsed window — `this_quarter`
+the absolute and percentage change, the direction, and — for an additive measure only —
+each group's share of the total movement. That last restriction is the registry's own
+`Aggregation::totalsBySum()`, asked at the point the share is computed: the parts of an
+average do not add to the average of the whole, so there is no whole for a part to be a share
+of, and the field comes back null rather than carrying a number. It did carry one. On three
+customers whose average order value moved while the company's barely did, one of them was
+reported as **300% of the movement** — three averages divided by each other — because the
+restriction was written in the method's docblock and nowhere in its code. A partial period
+compares against a comparable elapsed window — `this_quarter`
 compares against the same number of days of the previous quarter, not the whole of it —
 and `meta.comparable_length` says whether the two windows are the same length. A change
 from zero is reported as new activity rather than an infinite percentage, and a change

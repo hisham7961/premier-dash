@@ -219,6 +219,45 @@ final class ComparisonRankingTest extends TestCase
         );
     }
 
+    /**
+     * The share of the overall movement a group accounts for, and the figures it cannot be.
+     *
+     * `ComparisonEngine::shareOfChange()` says in its own docblock that the figure is *"only
+     * meaningful for an additive measure: the parts of a margin do not add up to the change in
+     * the margin, so the share is withheld rather than invented"* — and then computed it for
+     * every metric whose delta happened to be available, the aggregation class sitting unused
+     * in a variable two lines above the call.
+     *
+     * An average order value is a ratio. Aseel's rose from 1.000 to 100.000 while the company
+     * average barely moved, and dividing the one change by the other produced a percentage of
+     * a quantity that does not decompose: averages of parts do not add to the average of the
+     * whole, so there is no whole for a part to be a share of. Revenue does decompose, so the
+     * share is real there and is asserted here too — a withheld-everything fix would pass a
+     * one-sided test.
+     */
+    #[Test]
+    public function a_share_of_the_movement_is_only_offered_where_the_parts_add_up(): void
+    {
+        $paired = $this->comparisons->run(
+            $this->ask(['revenue', 'average_order_value'], ['customer'], 'revenue', 'desc', 10),
+            $this->context(),
+            ComparisonMode::PREVIOUS,
+        );
+
+        $aseel = $this->row($paired['rows'], 'Aseel Pharmacies');
+
+        // Revenue: +99.000 of a company-wide +99.000 movement, so the share is the whole of it.
+        self::assertNotNull(
+            $aseel['metrics']['revenue']['share_of_change'] ?? null,
+            'revenue is additive, so a share of the change is a real figure',
+        );
+
+        self::assertNull(
+            $aseel['metrics']['average_order_value']['share_of_change'] ?? null,
+            'an average is not a part of a larger average, so it has no share of the change',
+        );
+    }
+
     /** One side of a paired row's revenue, as the string it was measured to. */
     private function figure(array $row, string $side): ?string
     {

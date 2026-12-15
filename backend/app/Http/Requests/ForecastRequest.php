@@ -49,7 +49,18 @@ class ForecastRequest extends AnalyticsRequest
                 // A projection reads every bucket in the window, in order, and the engine's
                 // default page would silently truncate a two-year monthly history.
                 'limit' => AnalyticsQuery::MAX_LIMIT,
-                'direction' => 'asc',
+                /*
+                 * Descending, and reversed by the controller before anything is fitted.
+                 *
+                 * 500 buckets is two years of months and sixteen months of days, and the page
+                 * is sliced after the sort: ascending, a 600-day window returned days 1 to 500
+                 * and threw away the hundred days nearest the question. The forecast was then
+                 * projected forward from a point three months in the past, with the chart
+                 * ending there and nothing in the answer saying why. Taking the page from the
+                 * recent end keeps the part a projection is about; the controller reverses it
+                 * and reports how many buckets fell off the far end.
+                 */
+                'direction' => 'desc',
                 'totals' => false,
             ],
             $this->user(),

@@ -123,13 +123,32 @@ final class TaxQueryTest extends TestCase
     #[Test]
     public function the_tax_totals_are_the_ones_added_up_by_hand(): void
     {
-        $result = $this->ask(['tax_collected', 'tax_paid', 'tax_net', 'taxable_base', 'tax_line_count']);
+        $result = $this->ask([
+            'tax_collected', 'tax_paid', 'tax_net',
+            'taxable_base', 'taxable_base_collected', 'taxable_base_paid',
+            'tax_line_count',
+        ]);
 
         self::assertSame('60.000', $this->money($result->totals['tax_collected']));
         self::assertSame('20.000', $this->money($result->totals['tax_paid']));
         self::assertSame('40.000', $this->money($result->totals['tax_net']));
-        self::assertSame('2200.000', $this->money($result->totals['taxable_base']));
         self::assertSame(6, $result->totals['tax_line_count']->value);
+
+        /*
+         * Three bases, and only two of them are the base of anything.
+         *
+         * Sales: 1,000 + 400 + 600 - 200 = 1,800. Purchases: 500 - 100 = 400. The engine still
+         * serves the undirected sum, because a reader exploring volume may legitimately ask
+         * for it and the metric's own description says what it is; what changed is that no
+         * *report* prints it beside both sides at once, where 2,200 reads as the base the 60
+         * of collected tax was charged on and implies a rate of 2.7% that no document carried.
+         *
+         * The identity is worth pinning: the two sides add to the whole, so neither directional
+         * expression is quietly dropping a document type the undirected one picks up.
+         */
+        self::assertSame('1800.000', $this->money($result->totals['taxable_base_collected']));
+        self::assertSame('400.000', $this->money($result->totals['taxable_base_paid']));
+        self::assertSame('2200.000', $this->money($result->totals['taxable_base']));
     }
 
     #[Test]

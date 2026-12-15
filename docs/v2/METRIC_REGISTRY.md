@@ -255,6 +255,8 @@ Recomputed as `discount_amount` ÷ `gross_sales` × 100.
 | `tax_paid` — Tax paid on purchases | الضريبة المدفوعة على المشتريات | money | `additive` | invoice_date | `tax` | `finance.view` |
 | `tax_net` — Net tax position | صافي المركز الضريبي | money | `additive` | invoice_date | `tax` | `finance.view` |
 | `taxable_base` — Taxable base | الوعاء الخاضع للضريبة | money | `additive` | invoice_date | `net` | `finance.view` |
+| `taxable_base_collected` — Base of tax collected | وعاء الضريبة المحصَّلة | money | `additive` | invoice_date | `net` | `finance.view` |
+| `taxable_base_paid` — Base of tax paid | وعاء الضريبة المدفوعة | money | `additive` | invoice_date | `net` | `finance.view` |
 | `tax_line_count` — Tax lines | عدد السطور الضريبية | count | `additive` | invoice_date | `none` | `finance.view` |
 
 **`sales_tax`** · The tax amount Odoo recorded on confirmed order lines. Read from the transaction; never derived by applying a rate.
@@ -267,7 +269,11 @@ Recomputed as `discount_amount` ÷ `gross_sales` × 100.
 
 **`tax_net`** · Tax collected less tax paid on purchases, over the period. It is an arithmetic position from the posted lines, not a filed return, and it does not know which input tax a jurisdiction allows to be recovered.
 
-**`taxable_base`** · The amount each tax was charged on, as Odoo recorded it on the tax line. It is not the document total: a document can carry several taxes on different bases, and one base can be taxed twice.
+**`taxable_base`** · The amount each tax was charged on, as Odoo recorded it on the tax line. It is not the document total: a document can carry several taxes on different bases, and one base can be taxed twice. Only meaningful where the report has fixed which side of the ledger it is about, because a customer base and a supplier base do not add.
+
+**`taxable_base_collected`** · The amount output tax was charged on, from posted customer documents only, net of credit notes. The companion of "Tax collected": divide one by the other and the result is a rate that was actually charged.
+
+**`taxable_base_paid`** · The amount input tax was charged on, from posted supplier documents only, net of supplier credit notes. The companion of "Tax paid on purchases".
 
 **`tax_line_count`** · How many tax lines Odoo posted. A document with two taxes posts two, so this counts postings rather than documents.
 
@@ -311,4 +317,4 @@ filter that silently returns nothing.
 
 ---
 
-48 metrics across 8 groups, 25 dimensions, 7 record sets, 4 aggregation classes.
+50 metrics across 8 groups, 25 dimensions, 7 record sets, 4 aggregation classes.

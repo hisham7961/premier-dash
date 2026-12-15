@@ -267,7 +267,7 @@ final class ComparisonEngine
 
             $deltas[$metricId] = [
                 ...$delta->jsonSerialize(),
-                'share_of_change' => $this->shareOfChange($delta, $totals[$metricId] ?? null),
+                'share_of_change' => $this->shareOfChange($delta, $totals[$metricId] ?? null, $definition),
             ];
         }
 
@@ -289,9 +289,22 @@ final class ComparisonEngine
      *
      * Only meaningful for an additive measure: the parts of a margin do not add up to the change in
      * the margin, so the share is withheld rather than invented.
+     *
+     * That sentence stood here while the code did no such thing. It computed the share for any
+     * metric whose delta happened to be available, with the aggregation class sitting unused in
+     * a variable two lines above the call, and reported one customer's average order value as
+     * **300% of the movement** in the company's average order value — three averages divided by
+     * each other. `Aggregation::totalsBySum()` is the same question in the registry's own
+     * words: whether the displayed rows add to the total. If they do not, there is no whole for
+     * a part to be a share of, and a metric the registry has never heard of is withheld too,
+     * because nothing left can say whether it decomposes.
      */
-    private function shareOfChange(Delta $delta, ?Delta $total): ?string
+    private function shareOfChange(Delta $delta, ?Delta $total, ?MetricDefinition $definition): ?string
     {
+        if ($definition === null || ! Aggregation::totalsBySum($definition->aggregation)) {
+            return null;
+        }
+
         if ($total === null || ! $delta->absolute->isAvailable() || ! $total->absolute->isAvailable()) {
             return null;
         }

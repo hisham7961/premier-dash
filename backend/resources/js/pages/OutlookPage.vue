@@ -314,6 +314,10 @@ watch(
                     {{ tn('outlook.incomplete', meta.buckets_incomplete) }}
                 </p>
 
+                <p v-if="meta?.buckets_dropped" class="outlook__note">
+                    {{ tn('outlook.dropped', meta.buckets_dropped) }}
+                </p>
+
                 <!--
                     The third is about the line itself and cannot wait for the methodology card
                     below: a fit moved off five measured buckets because of a hole draws exactly

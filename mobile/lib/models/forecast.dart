@@ -305,6 +305,7 @@ class Forecast {
     this.observations = 0,
     this.bucketsNotMeasured = 0,
     this.bucketsIncomplete = 0,
+    this.bucketsDropped = 0,
     this.currency,
     this.currencyDecimals = 2,
     this.methods = const [],
@@ -326,6 +327,12 @@ class Forecast {
 
   /// Trailing buckets still filling up, which the server left out of both history and fit.
   final int bucketsIncomplete;
+
+  /// Oldest buckets beyond one page of the engine, left out of both history and fit.
+  ///
+  /// The server pages a long window from its recent end, so what is missing is the far end of
+  /// the history rather than the part the projection is about.
+  final int bucketsDropped;
 
   final String? currency;
   final int currencyDecimals;
@@ -353,6 +360,7 @@ class Forecast {
       observations: (meta['observations'] as num?)?.toInt() ?? 0,
       bucketsNotMeasured: (meta['buckets_not_measured'] as num?)?.toInt() ?? 0,
       bucketsIncomplete: (meta['buckets_incomplete'] as num?)?.toInt() ?? 0,
+      bucketsDropped: (meta['buckets_dropped'] as num?)?.toInt() ?? 0,
       currency: meta['currency'] as String?,
       currencyDecimals: (meta['currency_decimals'] as num?)?.toInt() ?? 2,
       methods: ((meta['methods'] as List?) ?? const [])
