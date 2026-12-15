@@ -191,6 +191,33 @@ directly as a journal entry.
 
 > Collections are cash movement, **not revenue**. They are never added to invoiced sales.
 
+### Two registers, deliberately, and which screen reads which
+
+The question "how much did customers pay us" has two defensible answers in Odoo, and this
+product publishes both rather than picking one and hiding the other.
+
+| | Dashboard and finance screens | Statistics Centre, Explorer, Reports, AI |
+|---|---|---|
+| Shown as | **Cash collected (books)** · المبالغ المحصلة (حسب الدفاتر) | **Collected payments** · المدفوعات المحصَّلة |
+| Reads | posted journal lines on bank and cash accounts | the `account.payment` register |
+| Defined in | `Domain/Analytics/KpiDefinitions.php` | `Domain/Intelligence/MetricRegistry.php`, over `FactSource::PAYMENTS` |
+| Counts a receipt posted straight into a bank journal | yes | no |
+| Counts a payment that was never posted | no | no |
+| Excludes internal transfers by | the structural counterpart test above | Odoo's `is_internal_transfer` flag |
+| Excludes non-customers by | the counterpart not being a liquidity account | `partner_type = 'customer'` |
+
+They will differ on a real ledger, and the difference is informative rather than an error: a
+gap means money reached the bank without a payment record behind it, which is worth knowing.
+Neither is a correction of the other.
+
+What is **not** permitted is a third definition. Each register has exactly one implementation —
+`Payment::scopeCollections` for the payment side, `AccountingEntryLine::scopeLiquidity` with
+`scopeFromOutside` for the ledger side — and every surface reads one of those two.
+`FactSource::PAYMENTS` restates the payment-side conditions in SQL because the engine composes
+raw aggregates; `CollectionsDefinitionTest` exists to fail the moment that restatement and the
+scope stop producing the same figure over the same rows. That test is the guard §8 asks for, in
+place of a comment asking people to remember.
+
 ---
 
 ## Customer receivables (as of a date)
@@ -299,9 +326,18 @@ If valuation is not exposed to the integration user, this KPI is **`unavailable`
 reason `valuation_not_available` — a quantity × current-cost approximation is offered only
 behind an explicit, clearly-labelled "estimate" toggle.
 
-Physical stock totals exclude supplier, customer, inventory-adjustment, production and
-transit locations, and sum **leaf** internal locations only, so a parent location never
-double counts its children.
+Physical stock totals sum the locations of **internal** usage and nothing else: supplier,
+customer, inventory-adjustment, production, transit and **view** locations are all excluded by
+that one rule, and `view` is the kind that would otherwise double count everything beneath it.
+
+A parent internal location is *not* excluded, and must not be. `stock.quant` rows are storage
+records per product, location and lot; Odoo does not roll them up to parents but computes
+`qty_available` by summing downwards, so adding every internal location counts nothing twice.
+A standard warehouse receives into WH/Stock, and the first shelf created beneath it would make
+WH/Stock a non-leaf while it goes on holding every quant it already had — requiring a leaf would
+quietly lose the top of the warehouse. `InventoryBalance::scopePhysical` and
+`FactSource::INVENTORY` carry this identical condition and `StockOnHandDefinitionTest` fails if
+they stop agreeing.
 
 ---
 

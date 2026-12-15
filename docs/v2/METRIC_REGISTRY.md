@@ -120,7 +120,7 @@ Recomputed as `settled_amount` ÷ `invoiced_total_incl_tax` × 100.
 
 **`settled_amount`** · Gross invoiced value less the amount still outstanding on the same documents, as they stand now. A cohort figure: it belongs to the period the invoices were raised in, not the period the money arrived, and asking again tomorrow gives a larger answer for the same past period.
 
-**`collections`** · Settled inbound customer payments, excluding the business's own internal transfers between its accounts.
+**`collections`** · Settled inbound customer payments from the payment register, excluding the business's own internal transfers between its accounts. The dashboard answers the same question from the ledger instead, under "Cash collected (books)", so a receipt posted straight into a bank journal is counted there and not here, and an unposted payment neither.
 
 **`payment_count`** · The number of settled inbound customer payments.
 

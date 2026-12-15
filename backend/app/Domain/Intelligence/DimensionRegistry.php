@@ -59,9 +59,23 @@ final class DimensionRegistry
     /** @return array<string, DimensionDefinition> */
     private static function build(): array
     {
+        /*
+         * An Odoo id is unique within one database and nowhere else. `PartnerIdentity` guards that
+         * explicitly where the dashboard joins partners, and this join — which serves the customer,
+         * country and city dimensions alike — did not, so two unrelated partners sharing an id
+         * across two connected databases would read as one counterparty. Nothing in the product
+         * creates a second connection today, which is why no figure is wrong now; the guard is here
+         * so that adding one is a configuration change rather than a silent merge of two companies'
+         * customers.
+         *
+         * Left, not inner: a payment or an order against a partner row the mirror has not reached
+         * yet keeps its figure in the breakdown instead of disappearing from it.
+         */
         $partnerJoin = static fn (string $onKey): array => [
             'alias' => 'dim_partner',
-            'sql' => "left join partners as dim_partner on dim_partner.odoo_id = {$onKey} and dim_partner.removed_at is null",
+            'sql' => "left join partners as dim_partner on dim_partner.odoo_id = {$onKey}"
+                .' and dim_partner.odoo_connection_id = f.odoo_connection_id'
+                .' and dim_partner.removed_at is null',
         ];
 
         /*
@@ -140,7 +154,18 @@ final class DimensionRegistry
                     FactSource::SALES_ORDERS => ['key' => 'coalesce(f.commercial_partner_odoo_id, f.partner_odoo_id)', 'label' => 'coalesce(dim_partner.display_name, dim_partner.name, f.partner_name)', 'joins' => [$partnerJoin('coalesce(f.commercial_partner_odoo_id, f.partner_odoo_id)')]],
                     FactSource::INVOICE_LINES => ['key' => 'coalesce(h.commercial_partner_odoo_id, h.partner_odoo_id)', 'label' => 'coalesce(dim_partner.display_name, dim_partner.name, h.partner_name)', 'joins' => [$partnerJoin('coalesce(h.commercial_partner_odoo_id, h.partner_odoo_id)')]],
                     FactSource::INVOICES => ['key' => 'coalesce(f.commercial_partner_odoo_id, f.partner_odoo_id)', 'label' => 'coalesce(dim_partner.display_name, dim_partner.name, f.partner_name)', 'joins' => [$partnerJoin('coalesce(f.commercial_partner_odoo_id, f.partner_odoo_id)')]],
-                    FactSource::PAYMENTS => ['key' => 'f.partner_odoo_id', 'label' => 'coalesce(dim_partner.display_name, dim_partner.name, f.partner_name)', 'joins' => [$partnerJoin('f.partner_odoo_id')]],
+                    /*
+                     * The invoicing parent, as the other four sources read it. `payments` carries
+                     * no commercial-partner column of its own — Odoo does not write one on
+                     * `account.payment` — so the parent comes off the partner row the label is
+                     * already joined for, falling back to the contact when the mirror has not
+                     * reached that partner or the partner is itself the parent.
+                     *
+                     * Keyed on the contact, a company trading through three site contacts was
+                     * three customers in a collections breakdown, each holding a third of its
+                     * money, and ranked below single-contact customers that had paid less.
+                     */
+                    FactSource::PAYMENTS => ['key' => 'coalesce(dim_partner.commercial_partner_odoo_id, f.partner_odoo_id)', 'label' => 'coalesce(dim_partner.display_name, dim_partner.name, f.partner_name)', 'joins' => [$partnerJoin('f.partner_odoo_id')]],
                 ],
             ),
             new DimensionDefinition(

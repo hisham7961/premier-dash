@@ -3036,6 +3036,276 @@ bundle, Deployment — image and compose, Dependencies — published advisories,
 
 ---
 
+## Second cycle, tenth pass — 2026-12-15
+
+### The sweep that should have happened eight passes ago
+
+Three findings in the eighth pass and three in the ninth turned out to have been fixed days
+earlier, each discovered only after someone had started writing the fix. Rather than carry on
+cluster by cluster, every remaining cycle-2 finding was re-verified against the code as it stands
+before any of it was touched: eight verifiers, one per cluster, each with its own Postgres database
+so their test runs could not tear the schema out from under each other, each given the reviewers'
+verbatim text rather than a paraphrase, then one refuter per cluster over whatever it called open.
+
+**Of 51 findings the register still carried as open, 19 were not.**
+
+| | Count |
+|---|---|
+| Already fixed | 17 |
+| Never a defect | 2 |
+| Refuted on the evidence | 2 |
+| **Still open** | **30** |
+
+Closed, with the commit that closed each: AUD-01 and MCC-01 (`8e17151`, `5353871`), AUD-09,
+AUD-11, ANA-06, ANA-02's method sentence, CRM-01, FLU-03 and FLU-04 (`e1e5acf`), DB-01, DB-02,
+DB-04, FOR-03, BID-04, QA-02, QA-10, OPS-02. Never defects: MCC-11 — the hard-coded `'KWD'` in
+`InvoiceTaxMapper` is real but writes a column no tax figure is measured in, and is unreachable
+besides; CRM-09 — the dashboard reads the identity expression after all. Refuted: AUD-03, because
+the ledger figure is published as **Collections (books)** on both clients and the report prints its
+own methodology beside the figures; CRM-12, because grouping on Odoo's own commercial-partner graph
+is faithful to the source of truth and two unlinked partner rows are two customers in Odoo's reports
+too.
+
+**49 of the 51 citations were exact** when each was checked against the file. The two exceptions
+were benign — one agent used the snippet field for a side-by-side of two definitions, another cited
+the last line of a four-line snippet. Nothing was fabricated. The three highest-stakes closures
+(CRM-01, FLU-03, FLU-04) and both closures in C1 were then re-read by hand before being accepted.
+
+### Why these kept coming back: the tracker could not be searched by them
+
+Every cluster independently reported the same thing, and it is the actual root cause of the waste.
+**This document renumbers cycle-2 findings**, so grepping it for the id a finding carries returns
+either nothing or the wrong record:
+
+| Looking for | Filed here as | What a search finds instead |
+|---|---|---|
+| AUD-01, MCC-01 | inside `### FIN-06` | nothing under either id |
+| AUD-09 | `### MET-03` | nothing |
+| AUD-11 | inside `### MET-02`'s narrative | nothing |
+| ANA-06 | `### FOR-05` | nothing |
+| ANA-02 | not recorded | a *cycle-1* ANA-02 about an estimated figure |
+| MCC-10, MCC-11 | — | `### MCC-10` / `### MCC-11`, which are cycle-2's **MCC-02 / MCC-03** and about exports and notifications |
+| MOB-01 | — | a cycle-1 MOB-01, closed in `07d4373`, about something else |
+| DB-01, DB-04 | — | cycle-1 DB-01/DB-04, closed in `b5e36b9`, about something else |
+| OPS-02 | `### DEP-01` | nothing; one defect was carried under two ids |
+| every FLU-* | not recorded at all | nothing — `grep -c 'FLU-'` returned 0 |
+
+So anyone verifying a cluster from this document alone got the wrong answer, and two closed P1s
+(FLU-03, FLU-04) had no paper trail at all. The index below exists so that stops being true.
+
+### Finding-id cross-reference
+
+Cycle-2 id → where its remediation is recorded. A blank means it is still open and listed under
+"Still open after the tenth pass".
+
+| Cycle-2 id | Recorded as | Commit |
+|---|---|---|
+| AUD-01 | `### FIN-06` (partially) and this pass | `8e17151` |
+| AUD-03 | refuted, this pass | — |
+| AUD-05 | `### AUD-05`, eighth pass | `35c916b` |
+| AUD-06 | `### AUD-06`, this pass | this pass |
+| AUD-09 | `### MET-03` | — |
+| AUD-11 | `### MET-02` | `909ea79` |
+| ANA-02 | `### FOR-05`-adjacent; behaviour fixed, sentence fixed | — |
+| ANA-04 | `### ANA-04`, eighth pass | `35c916b` |
+| ANA-05 | re-verified closed, eighth pass | `e099a38` |
+| ANA-06 | `### FOR-05`, ninth pass | `844411d` |
+| ANA-07 | `### ANA-07`, eighth pass | `35c916b` |
+| ANA-09 | re-verified not a defect, eighth pass | — |
+| ANA-11 | re-verified closed, eighth pass | `e099a38` |
+| CFO-01, CFO-02, INV-02 | re-verified closed, ninth pass | `ff3d575` |
+| CFO-06 | `### CFO-06`, ninth pass | `844411d` |
+| CRM-01 | closed before this pass | `e1e5acf`-era sync work |
+| CRM-02, CRM-05 | `### CRM-02`, this pass | this pass |
+| CRM-09, CRM-12 | not a defect / refuted, this pass | — |
+| DB-01, DB-02, DB-04 | closed before this pass | `e5f5aad`, `2130628`, `fb8aec5` |
+| FLU-03, FLU-04 | closed before this pass, recorded here for the first time | `e1e5acf` |
+| FOR-02 | re-verified closed, eighth pass | `e099a38` |
+| FOR-03 | closed before this pass | `ForecastEngine` rework |
+| FOR-05 | `### FOR-05`, ninth pass | `844411d` |
+| INV-03 | `### INV-03`, this pass | this pass |
+| MCC-01 | this pass | `8e17151`, `5353871` |
+| MCC-11 | not a defect, this pass | — |
+| MOB-05 | `### MOB-05`, ninth pass | `844411d` |
+| OPS-02 | `### DEP-01` | `019fe00` |
+| OPS-08 | `### OPS-08`, ninth pass | `844411d` |
+| QA-02, QA-10 | closed before this pass | `fd9ad43`, `e099a38` + `9dc59cd` |
+| TAX-13 | re-verified closed, eighth pass | `e099a38` |
+
+### AUD-06 · Four of the five conditions that make a collection
+
+*(cycle-2 audit: AUD-06 P2, raised with AUD-03; ARC-02 P1 and CRM-02 P2 are the same figure)*
+
+| | |
+|---|---|
+| **Agent** | auditor, currency-specialist, crm-specialist, ai-architect |
+| **Severity** | P1 |
+| **Status** | **Fixed** |
+
+`Payment::scopeCollections` has been the house rule since cycle 1: settled, external, inbound, and
+**from a customer**. `FactSource::PAYMENTS` restated four of those and dropped the fifth. So an
+overpaid supplier refunding the difference — a real inbound payment, and a purchase being partly
+unwound rather than a customer paying — was money collected in the Statistics Centre, the Explorer,
+the Reports Centre and to the AI, and was not money collected on the finance screen that reads the
+scope. Rows Odoo leaves unclassified came in with it.
+
+Reproduced before anything changed: over six payments, the engine returned **117.500** where the
+model's own scope returned **82.500**, and `payment_count` returned **3** where one payment
+qualified. The figure is a denominator as well as a headline — the collection rate an owner reads
+to decide whether to chase anyone is computed from it.
+
+The codebase already knew. `CustomerDirectory.php:640` calls the scope deliberately, under
+*"The model's own scope, not a filter rewritten here … Restating that filter is how two places end
+up disagreeing about what a collection is."* Three files away, `FactSource` restated it.
+
+The fix is the missing condition plus a test that fails if the two ever diverge again:
+`CollectionsDefinitionTest::the_engine_and_the_model_scope_agree_over_the_same_payments` runs both
+over one body of payments and compares. Removing the condition again fails four of its eight tests.
+
+The engine composes raw SQL aggregates and cannot call an Eloquent scope, so one restatement
+remains by necessity. What has changed is that it is now guarded by a test rather than by a comment
+asking people to remember, and `docs/KPI_DEFINITIONS.md` names the single implementation of each
+register.
+
+### ARC-02 · One question, two registers, now said out loud
+
+| | |
+|---|---|
+| **Agent** | ai-architect |
+| **Severity** | P3 after refutation |
+| **Status** | **Fixed as a disclosure, not as a merge** |
+
+The dashboard reads collections from the general ledger — posted journal lines on bank and cash
+accounts — and the BI engine reads the `account.payment` register. Both are defensible and they
+answer slightly different questions: a receipt a bookkeeper posts straight into a bank journal is in
+the first and not the second. The ledger side already disclosed this, published as **Cash collected
+(books)** with a caution naming the difference. The engine side named no register at all.
+
+Merging them would have thrown away a real signal — a gap between the two means money reached the
+bank with no payment record behind it, which is worth knowing. So the split is ratified and
+documented instead: the engine's metric description now names its register and points at the other
+figure in both languages, and `docs/KPI_DEFINITIONS.md` gained *"Two registers, deliberately, and
+which screen reads which"* — a table of what each counts, where each is defined, and the rule that a
+third definition is not permitted.
+
+### CRM-02 · A customer split across its own branches
+
+*(cycle-2 audit: CRM-02 P2, with CRM-05 P3)*
+
+| | |
+|---|---|
+| **Agent** | crm-specialist |
+| **Severity** | P1 |
+| **Status** | **Fixed** |
+
+Every fact source but one keys the customer dimension on
+`coalesce(commercial_partner_odoo_id, partner_odoo_id)` — the invoicing parent, so a company
+ordering through three site contacts is one customer. Payments keyed on the bare contact. A company
+paying through two branches appeared twice in a collections breakdown with its money divided
+between the rows, and ranked below single-contact customers that had paid less.
+
+`payments` carries no commercial-partner column — Odoo does not write one on `account.payment` — so
+the parent is taken from the partner row the label was already joined for, falling back to the
+contact where the mirror has not reached that partner or the partner is itself the parent. No
+migration, no re-sync.
+
+The same pass closed **CRM-05**: that join matched on `odoo_id` alone, and an Odoo id is unique
+within one database and nowhere else. `PartnerIdentity` guards the case explicitly where the
+dashboard joins partners; this join — which serves the customer, country and city dimensions alike —
+did not. Nothing in the product creates a second connection today, so no figure was wrong; the
+guard is here so that adding one is a configuration change rather than a silent merge of two
+companies' customers. It is tested with a second connection holding a colliding id, so the guard is
+load-bearing rather than decorative.
+
+### INV-03 · The top of the warehouse was not stock
+
+*(cycle-2 audit: INV-03, P1)*
+
+| | |
+|---|---|
+| **Agent** | inventory-accountant |
+| **Severity** | P1 |
+| **Status** | **Fixed** |
+
+Two definitions of stock on hand. The BI engine summed every quant in a location of `internal`
+usage. `InventoryBalance::scopePhysical`, which answers the dashboard, the Inventory page, the
+inventory report and the product detail page, required the location to be a **leaf** as well.
+
+The justification written on the model was that otherwise *"a parent view location would double
+count everything beneath it"*. It would — but a view location is excluded already, by name, in
+`NON_PHYSICAL_USAGES`. What the leaf condition actually removed was stock held directly in an
+internal location that happens to have a child. That is the ordinary shape of an Odoo warehouse:
+receipts go into WH/Stock, and the first shelf added beneath it makes WH/Stock a non-leaf while it
+goes on holding every quant it already had. `stock.quant` rows are storage records per product,
+location and lot, and Odoo does not roll them up — `qty_available` is computed by summing downwards —
+so adding every internal location counts nothing twice.
+
+It had a second limb. The scope reached `inventory_locations` through an `EXISTS`, so a quant
+pointing at a location row the mirror had not read yet vanished from the dashboard rather than
+being reported. The quant carries the usage it was recorded under, which is all either engine needs.
+
+Reproduced on a constructed fixture — 30 at WH/Stock and 70 on a shelf beneath it — where the engine
+said **100** and the scope said **70**; with the shelf removed, **30** and **0**. It could not be
+reproduced on demo data, and that is the point: the generator never nests an internal location, so
+`premier_bench` holds 40,000 quants on leaves and none on a non-leaf. No screen disagreed and no
+test caught it. `StockOnHandDefinitionTest` now constructs the nesting deliberately and holds both
+engines to one figure.
+
+**For the owner's reconciliation list (OWN-04):** inventory quantity and value may read higher than
+before on any warehouse with nested locations. That is the correction, not a regression — but it is
+exactly the kind of figure to check against Odoo's own Inventory report on the first live sync.
+
+### Recorded, not decided: one figure behind two different rights
+
+`ReportCatalogue.php:365` gates `collections_over_time` on `FINANCE_VIEW_RECEIVABLES`, while the
+`collections` metric it reads is gated on the weaker `FINANCE_VIEW`, which is also what the
+Statistics panel publishes it through. The report is the stricter of the two, so nothing leaks —
+but the same figure needs different rights depending on which surface asks for it.
+
+Aligning them means either widening access for anyone holding `FINANCE_VIEW` without the
+receivables right, or narrowing a Statistics panel that works today. Both are permission-model
+decisions rather than defects, and widening access is not something to do quietly on the strength of
+a tidiness argument. It is recorded here for the owner rather than settled.
+
+### Still open after the tenth pass
+
+Thirty findings survived both verification and refutation. In severity order, with the surviving
+severity rather than the filed one:
+
+**P1 (13)** — AUD-06, CRM-02, INV-03 and ARC-02 are closed above. The remainder: AUD-10
+(a percentage metric's change reported as a percentage of a percentage, `Delta.php`), AIP-02
+(`scrubContacts()` documented as a live defence with no callers), TAX-01 (1 of 14 tax reports
+carries the "not a return" caveat the docs assert for all), BIA-02 (the tax presentation never
+reaches the ranking panel or the heatmap), FOR-01 (non-trading days enter the anomaly baseline as
+measured zeros), FLU-01 (three handset screens show the filter pill and never reload), FLU-11 (an
+expired session says nothing; an offline start says the details were not accepted), MOB-01 (record
+reports drop every money column on the phone), GW-03 (no circuit breaker on the AI gateway: a hung
+read occupies every worker), LAR-01 (the voice capability has no write path in the product).
+
+**P2 (8)** — MCC-10, ANA-10, TAX-02, FLU-02, FLU-10, MOB-10, DOC-01, AIA-01.
+
+**P3 (8)** — MCC-13, ANA-13, TAX-06, TAX-11, TAX-12, FLU-08, and CRM-05 and ARC-02 closed above.
+
+**E (1)** — FLU-09.
+
+### Found while verifying, filed here because nobody had filed them
+
+| What | Where |
+|---|---|
+| `ReportFile::baseCurrency()` reads `config('premier.base_currency')`, a key that does not exist, so every generated report file is built and labelled in KWD whatever the company's currency. `RfmSettings` reads a second non-existent key the same way. Confirmed by execution: both resolve to `NULL`. | `ReportFile.php:421`, `Segmentation/RfmSettings.php:60` |
+| The mobile ranking panel hard-codes two metric ids as "lower is better" while the registry declares seven, and `discount_amount` is in the mobile rankable list — so a rise in discounts is coloured as good news. The web reads it from the payload correctly. | `mobile/lib/ui/widgets/ranking.dart:764` |
+| The only widget test for a record report asserts the lead column alone, so it passes while every money column is invisible — the test that should have caught MOB-01 certifies the breakage. | `mobile/test/reports_test.dart:311` |
+| A button labelled "Back to sign in" / «العودة لتسجيل الدخول» only toggles the recovery-code field. An actively false label in both languages. | `mobile/lib/ui/screens/login_screen.dart:288` |
+| `InvoiceLineMapper`'s docblock makes the same false narrowing claim as TAX-12's, over a larger table — any fix for one must touch both registry steps. | `InvoiceLineMapper.php:154` |
+| `MASTER_V2_REQUIREMENTS.md` row 11 still reads `Verified` while asserting the caveat only one report carries; row 8 was honestly downgraded in the same commit that fixed the architecture test, and row 11 was not revisited. | `docs/v2/MASTER_V2_REQUIREMENTS.md:69` |
+| `FORECASTING.md` claims the anomaly detector "now survives" the zero-filled series, but every closure test reasons only about closures that repeat weekly. The irregular, off-cycle closure FOR-01 reproduces on — a public holiday — is neither documented nor tested. | `docs/v2/FORECASTING.md:493` |
+| `AI_CORE.md` presents `supports_transcription` as read on every request and "how the router finds a model that can hear", while the flag cannot be set from the product at all. The document conceals LAR-01. | `docs/v2/AI_CORE.md:577` |
+| GW-03 is worse than filed: `www.conf` sets no `request_terminate_timeout`, and PHP's `max_execution_time` does not count time blocked in socket I/O, so neither the 120-second ceiling nor nginx closing the client actually interrupts a hung gateway read. | `infrastructure/php/www.conf` |
+| The pending wording question about `unusually_high observed=1000.000 expected=0.0000` should not be closed as phrasing: the same signature is produced by a genuine false positive, an ordinary 3,465 KWD Thursday scored at 16.94 against a zero baseline. | `AnomalousPeriod.php` |
+| DB-02's fix measured 737 ms → 52 ms for one year but 9,460 ms → 1,047 ms for all history in two currencies, still above the §50 500 ms line. The bench figures appear in a commit message and in no document. | `docs/audit/DATABASE_PERFORMANCE_AUDIT.md:43` |
+
+---
+
 ## Blocked — the owner's side
 
 Nothing in this repository can close these. They are listed so the board decision can be read

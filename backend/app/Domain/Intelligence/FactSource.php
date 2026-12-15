@@ -239,13 +239,26 @@ final class FactSource
                 ->where('f.invoice_date', '>=', $range->startDate())
                 ->where('f.invoice_date', '<=', $range->endDate()),
 
-            // Internal transfers move money between the owner's own accounts. Counting them as
-            // collections inflates the figure by the size of the business's own housekeeping.
+            /*
+             * The same five conditions as `Payment::scopeCollections`, and for the same reasons.
+             * Restating a definition is how two surfaces come to disagree, so if this list and
+             * that scope ever diverge again, `CollectionsDefinitionTest` fails rather than the
+             * owner reading two different figures under one word.
+             *
+             * Internal transfers move money between the owner's own accounts; counting them as
+             * collections inflates the figure by the size of the business's own housekeeping.
+             * `partner_type` is the condition the engine used to omit: an overpaid supplier
+             * refunding the difference raises an inbound payment too, and that is a purchase
+             * being partly unwound, not a customer paying. Odoo also leaves the column empty on a
+             * payment raised outside either flow, and `= 'customer'` drops those with it — an
+             * unclassified row is not evidence of a collection.
+             */
             self::PAYMENTS => $query
                 ->whereNull('f.removed_at')
                 ->whereIn('f.state', Payment::SETTLED_STATES)
                 ->where('f.is_internal_transfer', false)
                 ->where('f.payment_type', 'inbound')
+                ->where('f.partner_type', 'customer')
                 ->whereNotNull('f.date')
                 ->where('f.date', '>=', $range->startDate())
                 ->where('f.date', '<=', $range->endDate()),
@@ -260,6 +273,13 @@ final class FactSource
                 ->where('f.invoice_date', '>=', $range->startDate())
                 ->where('f.invoice_date', '<=', $range->endDate()),
 
+            /*
+             * The same condition as `InventoryBalance::scopePhysical`, which is the house rule and
+             * explains it. Usage alone: a `view` location, the one that would double count its
+             * children, is excluded by that word, and a quant resting at the top of a nested
+             * warehouse is stock like any other. `StockOnHandDefinitionTest` fails if this arm and
+             * that scope ever stop agreeing.
+             */
             self::INVENTORY => $query
                 ->whereNull('f.removed_at')
                 ->where('f.location_usage', 'internal'),

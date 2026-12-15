@@ -14,9 +14,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /**
  * Mirror of stock.quant — current on-hand quantity per product/location/lot.
  *
- * Physical stock totals must sum ONLY internal locations, and only leaf locations, or a
- * parent "view" location would double count everything beneath it. scopePhysical() applies
- * both rules; no caller should filter by hand.
+ * Physical stock totals sum the locations of `internal` usage and nothing else. A `view`
+ * location — the kind that would double count everything beneath it — is excluded by that
+ * rule alone, because `view` is named in NON_PHYSICAL_USAGES. scopePhysical() applies it;
+ * no caller should filter by hand, and `FactSource::INVENTORY` carries the identical
+ * condition for the BI engine with a note pointing here.
  */
 class InventoryBalance extends Model
 {
@@ -72,17 +74,26 @@ class InventoryBalance extends Model
     }
 
     /**
-     * The company's own physical stock: internal usage, leaf locations only.
+     * The company's own physical stock: locations of internal usage.
+     *
+     * This used to require the location to be a leaf as well, on the stated grounds that a parent
+     * view location would otherwise double count its children. It would — but a view location is
+     * already excluded by usage, so what the leaf condition actually removed was stock held
+     * directly in an internal location that happens to have a child. A standard Odoo warehouse
+     * receives into WH/Stock; the first shelf added beneath it makes WH/Stock a non-leaf while it
+     * goes on holding every quant it already had, so the condition quietly lost the top of the
+     * warehouse. `stock.quant` rows are storage records per product, location and lot, and Odoo
+     * does not roll them up — `qty_available` is computed by summing downwards — so adding every
+     * internal location counts nothing twice.
+     *
+     * Reaching into `inventory_locations` had a second cost: it was an EXISTS, so a quant pointing
+     * at a location row the mirror had not read yet disappeared from the dashboard rather than
+     * being reported. The quant carries the usage it was recorded under, which is all this needs.
+     *
+     * `StockOnHandDefinitionTest` holds this scope and the BI engine to the same figure.
      */
     public function scopePhysical(Builder $query): Builder
     {
-        return $query->where('location_usage', 'internal')
-            ->whereExists(function ($sub) {
-                $sub->selectRaw('1')
-                    ->from('inventory_locations as loc')
-                    ->whereColumn('loc.odoo_id', 'inventory_balances.location_odoo_id')
-                    ->whereColumn('loc.odoo_connection_id', 'inventory_balances.odoo_connection_id')
-                    ->where('loc.is_leaf', true);
-            });
+        return $query->where('location_usage', 'internal');
     }
 }

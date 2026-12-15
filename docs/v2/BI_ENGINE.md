@@ -38,8 +38,8 @@ business reality rather than drafts:
 | `sales_orders` | Confirmed and completed orders | Order date |
 | `invoice_lines` | Posted customer invoice and credit-note lines | Invoice date |
 | `invoices` | Posted customer invoices and credit notes | Invoice date |
-| `payments` | Settled incoming customer payments, excluding internal transfers | Payment date |
-| `inventory` | Internal stock locations | Snapshot date |
+| `payments` | Settled incoming customer payments, excluding internal transfers — the same five conditions as `Payment::scopeCollections`, including `partner_type = 'customer'` | Payment date |
+| `inventory` | Locations of internal usage, parents included — the same condition as `InventoryBalance::scopePhysical` | Snapshot date |
 
 The filters are written once, in `FactSource::query()`, so a question asked through the
 Reports Center cannot quietly count draft orders that the dashboard excludes.
