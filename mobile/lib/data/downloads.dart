@@ -4,8 +4,18 @@
 /// as they arrive, which is the only safe way to move an export of a year of invoices on a
 /// device the operating system is free to kill for using too much memory.
 ///
-/// Files land in a directory of their own under the app's documents directory, so a stale
-/// download can be cleared without touching anything else the app keeps.
+/// Files land in a directory of their own under the app's *cache* directory, so a stale
+/// download can be cleared without touching anything else the app keeps — and so that an
+/// export never reaches a backup.
+///
+/// Not the documents directory, which is where this used to write (FLU-08). On iOS every
+/// path outside `Library/Caches` and `tmp` is copied into the owner's iCloud and iTunes
+/// backups, so an export of a year of invoices left the handset by a route nobody asked
+/// for. (`UIFileSharingEnabled` and `LSSupportsOpeningDocumentsInPlace` are both absent
+/// from Info.plist, so it was never visible in the Files app; the backup was the exposure.)
+/// The cache directory is private to the app on both platforms, excluded from iOS backups,
+/// and the operating system may reclaim it — which is the right trade for a snapshot of
+/// figures that can always be fetched again.
 library;
 
 import 'dart:async';
@@ -23,7 +33,7 @@ class Downloads {
   final ApiClient _api;
   final DirectoryLookup _directory;
 
-  static Future<Directory> _appDirectory() => getApplicationDocumentsDirectory();
+  static Future<Directory> _appDirectory() => getApplicationCacheDirectory();
 
   /// Streams [path] into a file named [filename] and returns it.
   ///

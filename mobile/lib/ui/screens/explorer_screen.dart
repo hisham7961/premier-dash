@@ -51,6 +51,15 @@ class _ExplorerScreenState extends State<ExplorerScreen> {
   ApiException? _error;
   bool _running = false;
 
+  /// The definition the answer on screen was actually computed under. Saving stores this,
+  /// not whatever the controls say now: the controls move after a run, and a saved question
+  /// that does not reproduce the table it was saved from is worse than no saved question.
+  Map<String, dynamic>? _ran;
+
+  /// Typed to the answer, so a chip or a filter change reaches the real state rather than
+  /// resolving to null and changing nothing.
+  final _vocabulary = GlobalKey<AsyncViewState<_Vocabulary>>();
+
   static const _views = ['table', 'bar', 'line', 'area'];
   static const _grains = ['none', 'day', 'week', 'month', 'quarter', 'year'];
   static const _limits = [10, 20, 50, 100];
@@ -60,6 +69,29 @@ class _ExplorerScreenState extends State<ExplorerScreen> {
     super.initState();
     final opening = widget.opening;
     if (opening != null) _adopt(opening.definition);
+    widget.filters.addListener(_filtersMoved);
+  }
+
+  @override
+  void dispose() {
+    widget.filters.removeListener(_filtersMoved);
+    super.dispose();
+  }
+
+  /// The filter sheet moved the period, the companies, the currency or the tax presentation.
+  ///
+  /// Which figures and breakdowns this reader may use is asked once per window, so it is
+  /// asked again; and the answer below was computed under the window that has just gone, so
+  /// it is cleared rather than left sitting under a chip that now reads differently. The
+  /// controls themselves are the reader's own and are kept (FLU-01).
+  void _filtersMoved() {
+    if (!mounted) return;
+    setState(() {
+      _result = null;
+      _ran = null;
+      _error = null;
+    });
+    _vocabulary.currentState?.refresh();
   }
 
   /// Takes a stored definition as the state of the controls, so reopening a question shows
@@ -95,11 +127,14 @@ class _ExplorerScreenState extends State<ExplorerScreen> {
       _error = null;
     });
 
+    final definition = _definition;
+
     try {
-      final result = await widget.auth.intelligence.explore({'definition': _definition});
+      final result = await widget.auth.intelligence.explore({'definition': definition});
       if (!mounted) return;
       setState(() {
         _result = result;
+        _ran = definition;
         _running = false;
       });
     } on ApiException catch (cause) {
@@ -322,7 +357,7 @@ class _ExplorerScreenState extends State<ExplorerScreen> {
         name: name,
         description: descriptionField.text.trim().isEmpty ? null : descriptionField.text.trim(),
         shared: shared,
-        definition: _definition,
+        definition: _ran ?? _definition,
       );
       if (!mounted) return;
       ScaffoldMessenger.of(context)
@@ -350,7 +385,11 @@ class _ExplorerScreenState extends State<ExplorerScreen> {
             future: widget.auth.intelligence.saved(),
             builder: (context, snapshot) {
               if (snapshot.connectionState != ConnectionState.done) {
-                return const Center(child: CircularProgressIndicator.adaptive());
+                return ListView(
+                  controller: controller,
+                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+                  children: const [PanelSkeleton(panel: false, rows: 5, scrollable: false)],
+                );
               }
 
               final questions = snapshot.data ?? const <SavedAnalysis>[];
@@ -430,6 +469,7 @@ class _ExplorerScreenState extends State<ExplorerScreen> {
         ],
       ),
       body: AsyncView<_Vocabulary>(
+        key: _vocabulary,
         load: () async {
           final query = widget.filters.analyticsQuery;
           final metrics = await widget.auth.intelligence.metrics(query);

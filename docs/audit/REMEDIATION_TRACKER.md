@@ -3612,6 +3612,149 @@ remain.
 
 ---
 
+## Second cycle, thirteenth pass — 2026-12-15
+
+### R3 — the handset: what it shows, and what it says when it cannot
+
+Eight findings, all eight re-verified before a line was changed (ten agents: eight verifiers and
+two adversarial challengers; verdicts in full at `scratchpad/verify/R3-VERDICTS.md`). All eight
+came back **still true**, and the verifiers corrected six of the eight filings — three of them
+*upward*. Those corrections are recorded against each finding below, because a filing that
+overstates is as much a defect in the audit as one that misses.
+
+| Finding | What it was | What was done |
+|---|---|---|
+| MOB-01 (P1) | A record report on a phone showed its first four columns by position, so 13 of 14 reports showed no money and 11 showed no number at all | Columns are chosen by kind: numbers first, then text, and a column that exists only to name another's currency is never one of the four |
+| FLU-11 (P1) | Three sign-in screens told the owner their details were wrong when the phone had no connection, when the request timed out, and when the server returned 500 | One sentence table, six states, both languages, one function; all three render sites read it |
+| FLU-01 (P1) | Three screens read the period and the companies out of the shared filter controller and never listened to it | All three subscribe; the purchase-orders list is keyed on a new `FiltersController.signature`; the Explorer also stops saving a question against an answer computed under a different one |
+| FLU-10 (P2) | A two-factor prompt with no app bar, no back gesture and no exit — and on a `disabled` or `locked` verdict, no way to authenticate either | `cancelTwoFactor()` and a "Back to sign in" button; the mislabelled recovery toggle renamed to what it does |
+| FLU-02 (P2) | A failed next page rendered the same spinner as a page still arriving, for ever, while every scroll event asked for it again | The tail says what happened and offers the retry; the scroll guard stops at the first failure |
+| MOB-10 (P2) | 17 of 19 loading screens showed a spinner in the middle of a blank page | `AsyncView` defaults to `PanelSkeleton`, the shape of the content; five more sites converted by hand; two spinners kept and argued for |
+| FLU-08 (P3) | Exports streamed into the documents directory | They stream into the cache directory, which iOS excludes from backups |
+| FLU-09 (E) | The app switcher and Recents thumbnail captured the figures on screen | Android drops the Recents thumbnail on API 33+; iOS covers the window before the snapshot |
+
+### What the verifiers corrected
+
+**MOB-01 — the filing called a function dead; it is live, and worse than dead.**
+`answerShowsCurrencyColumn` has a caller at `reports_screen.dart:1091`. Because it always returned
+`false`, `shows` was unconditionally `true`, so the currency column printed twice in every row of
+`financial_summary` — the money column `value` (index 2) and its `currencyFrom` target `currency`
+(index 3) both fell inside the 1..4 window. The dead code was the first two clauses, not the
+function.
+
+**MOB-01 — the filing said a test certified the breakage. It did not.**
+`reports_test.dart:311` asserts only the lead column; it passes unchanged before and after the fix.
+Nothing needed modifying; something needed adding. A worse one sits at `reports_test.dart:139-153`,
+which reads like money-column coverage and never builds a widget.
+
+**FLU-11 — understated.** Not one render site but three: `login_screen.dart:142`, a byte-identical
+switch at `:258`, and `password_screen.dart:80`, which rendered `lastError` raw. A 25-second
+timeout (`api_client.dart:289`) produces the same false sentence, and a 500 during `refreshSession`
+mapped to `auth.failed` — a third way the screen blamed the owner.
+
+**FLU-10 — understated.** `app_state.dart:243` never cleared `_twoFactorChallenge` on failure, so a
+`disabled` or `locked` verdict left a prompt that could not be satisfied and could not be left.
+Confirmed by reading: no `appBar` at `:224`, `home:` as the sole route, zero `PopScope` anywhere
+under `mobile/lib`, exactly one non-submit control among the seven children.
+
+**FLU-02 — understated in blast radius, overstated in severity.** `PagedList` has ten
+instantiations across six files, not three; the widget's own docstring still says "the three
+lists" and is now stale. But the retry is bounded — `_load` sets `loading` before awaiting, so the
+guard holds while a request is in flight. It is one retry per scroll event, needing continued user
+input. The endless spinner is the part that was unqualified.
+
+**FLU-01 — the Explorer half was overstated.** `_definition` reads `widget.filters.analyticsQuery`
+at call time and `_run()` fires from the Run button, so the next Run does use the new period. What
+went stale is the metric and dimension vocabulary, loaded once, and the previously computed result
+sitting under a pill that now reads differently. The verifier found a bug the filing missed:
+`_save` at `:325` stored the *new* definition against an answer computed under the *old* one.
+
+**MOB-10 — loose, and slightly overstated.** "17 screens" is 16 screen bodies and one inline
+section. Several screens skeleton their inner panels after the outer spinner
+(`statistics_screen.dart:287`, `ranking.dart:567`, `calendar.dart:232`), so the blank page was not
+always blank for long. The filing understated the total: 19 `CircularProgressIndicator` sites.
+
+**FLU-08 — scope understated, mitigation overstated, and one claim of mine was wrong.**
+`assistant_screen.dart:651` streams AI-conversation attachments into the same folder. `clear()`
+runs only from `signOut()`; `lock()` does not clear it. But iOS is not blanket-neglected:
+`secure_store.dart:19` already pins the token to `first_unlock_this_device`.
+
+And the exposure was not what the filing said. `UIFileSharingEnabled` and
+`LSSupportsOpeningDocumentsInPlace` are both **absent** from `ios/Runner/Info.plist`, so the
+documents directory was never visible in the Files app. What is real is the backup: iOS copies
+everything outside `Library/Caches` and `tmp` into iCloud and iTunes, so a workbook of a year's
+invoices left the handset by a route nobody asked for. Android already sets `allowBackup="false"`.
+The cache directory closes the backup path on iOS and is neutral on Android.
+
+Clearing on `lock()` was considered and **rejected**: `AppLifecycleState.paused` fires when the
+share sheet takes over the screen, so clearing there would delete the file the owner is in the
+middle of sharing.
+
+**FLU-09 — accurate, and the verifier refused to go further than the source allowed.** Asked
+whether the iOS task-switcher thumbnail shows live figures, it answered that this is "a
+device-level race I cannot settle from source and did not test on hardware." That refusal is why
+the fix is written as a native cover on both platforms rather than argued about from Dart.
+
+### What was measured, not asserted
+
+MOB-01's five numbers were re-derived by exporting every record definition from
+`ReportCatalogue::all()` and applying both column rules in Python:
+
+| | before (by position) | after (by kind) |
+|---|---|---|
+| record definitions | 14 | 14 |
+| declare at least one money column | 11 | 11 |
+| show **no** money column | 13 | **3** |
+| show **no** numeric column at all | 11 | **1** |
+| declare money and drop every one of them | 10 | **0** |
+
+The one report still showing no number is `tax_settings_review`, which declares no numeric column
+at all. Worked examples: `receivables_ageing` went from `customer, date, due_date, days_overdue`
+to `customer, date, days_overdue, balance`; `financial_summary` from `state, value, currency,
+reason` to `state, value, reason`, the double-printed currency gone with it.
+
+### Counterfactuals
+
+Each one puts the old behaviour back, byte for byte, in one file, runs the new tests, and restores.
+Every patch asserts its target text occurs exactly once before writing, so a silent no-op cannot be
+mistaken for a passing counterfactual. The patcher is `scratchpad/verify/cf-r3-flu.py`.
+
+| Counterfactual | Tests that go red |
+|---|---|
+| MOB-01: column choice back to positional | 2 of 10 in `handset_columns_test.dart`, 1 of 16 in `reports_test.dart` |
+| FLU-01: the outlook stops listening | 1 of 11 in `filters_reload_test.dart` |
+| FLU-01: the explorer stops listening | 1 of 11 |
+| FLU-01: the purchases key drops the filters | 1 of 11 |
+| FLU-01: `_save` stores the controls again | 1 of 11 |
+| FLU-02: the scroll guard ignores the error | 1 of 11 |
+| FLU-02: a failed page renders a spinner | 4 of 11 |
+| MOB-10: `AsyncView` defaults to a spinner | 2 of 5 in `loading_states_test.dart` |
+
+FLU-08 and FLU-09 are locked by source assertions rather than counterfactuals, and the test file
+says so in its own header: no macOS, no simulator and no emulator exist in this container, so a
+snapshot cannot be taken here and the honest check is that the code preventing it is present.
+
+### The gates this pass was held to
+
+| Gate | Result |
+|---|---|
+| `flutter analyze` | No issues found |
+| `dart format lib test` | 107 files, 0 changed |
+| `flutter test` | **490 passed, 1 skipped** (448 + 42 new) |
+| Eight counterfactuals | each turned exactly the expected tests red; every file restored by `md5sum` |
+| `flutter build appbundle --release`, locally | **not run** — `repo.maven.apache.org` answered 429 to this container four times running. The Kotlin is compiled by the Android release-bundle job in CI |
+| iOS compilation | **not possible here** — no macOS. Recorded as a limitation, not claimed as a build |
+
+### Still open after this pass
+
+The nine "found while verifying" items drop to seven: `login_screen.dart:288`'s false label is
+fixed, and `reports_test.dart:311` is superseded — it was never a lock, so a test was added beside
+it rather than changed. Newly recorded, from the verifiers:
+
+* `list_screens.dart`'s own docstring still says "the three lists"; there are ten instantiations
+  across six files.
+* `reports_test.dart:139-153` reads like money-column coverage and never builds a widget.
+
 ## Blocked — the owner's side
 
 Nothing in this repository can close these. They are listed so the board decision can be read

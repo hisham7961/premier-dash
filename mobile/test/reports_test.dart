@@ -318,6 +318,38 @@ void main() {
       expect(find.text('${answer.rows.first[answer.columns.first.id]}'), findsWidgets);
     });
 
+    testWidgets('a record report shows the money it is about, not only its dates', (tester) async {
+      // This is the assertion the test above does not make. It checks the lead column, which
+      // is a document number, so it passed in full while the phone drew customer, date, due
+      // date and days overdue and dropped the balance the report exists to state. The server
+      // sent the figure; the screen chose its columns by position and never drew it.
+      await open(
+        tester,
+        ReportsScreen(auth: auth, filters: filters, opening: 'receivables_ageing'),
+      );
+
+      final answer = ReportAnswer.from(_fixture('report-receivables-ageing'));
+      final balance = answer.columns.firstWhere((c) => c.type == 'money');
+      final shown = HandsetColumns.of(answer.columns);
+
+      expect(
+        shown.shown.map((c) => c.id),
+        contains(balance.id),
+        reason: 'the money column must be given one of the four slots',
+      );
+
+      // The column's name is on screen, and so is the first row's amount.
+      expect(find.text(balance.name(false)), findsWidgets);
+      expect(
+        find.textContaining('28,473.122'),
+        findsWidgets,
+        reason: 'the amount itself must be drawn, not merely fetched',
+      );
+
+      // And the currency column is not spending a slot of its own beside it.
+      expect(shown.shown.map((c) => c.id), isNot(contains('currency')));
+    });
+
     testWidgets('the sheet that keeps a setup opens and can be used', (tester) async {
       // It could not, before: the app's filled buttons are full-width by theme, and a
       // full-width button beside another in a Row is asked to lay out at infinite width,

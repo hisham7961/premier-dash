@@ -774,7 +774,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
           children: [
             Expanded(
               child: _loading
-                  ? const Center(child: CircularProgressIndicator.adaptive())
+                  ? const PanelSkeleton(panel: false, rows: 4)
                   : ListView(
                       controller: _scroll,
                       padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),

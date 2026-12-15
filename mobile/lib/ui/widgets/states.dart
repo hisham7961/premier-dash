@@ -110,7 +110,12 @@ class AsyncViewState<T> extends State<AsyncView<T>> {
     }
 
     if (result.isLoading || result.state == LoadState.idle) {
-      return widget.skeleton ?? const Center(child: CircularProgressIndicator.adaptive());
+      // A skeleton in the shape of what is coming, not a spinner in the middle of nothing.
+      // Seventeen of this app's nineteen loading screens passed no skeleton and so showed a
+      // spinner over a blank page, which says only "wait" and then jumps the layout when the
+      // answer lands (MOB-10). A screen whose shape is nothing like a panel over rows still
+      // passes one of its own.
+      return widget.skeleton ?? const PanelSkeleton();
     }
 
     return RefreshIndicator(
@@ -181,6 +186,46 @@ class StateBlock extends StatelessWidget {
 
 /// A grey block the shape of the thing being loaded, so the page does not jump when the
 /// real content lands.
+/// The shape of a Premier screen before its answer arrives: a heading, a panel, some rows.
+///
+/// Drawn at the sizes the real content uses, so the page does not move when it is replaced.
+class PanelSkeleton extends StatelessWidget {
+  const PanelSkeleton({super.key, this.rows = 4, this.panel = true, this.scrollable = true});
+
+  /// How many list rows to draw under the panel.
+  final int rows;
+
+  /// Whether the screen leads with a large figure panel.
+  final bool panel;
+
+  /// False inside something that already scrolls — a sheet with its own controller, or one
+  /// section of a page.
+  final bool scrollable;
+
+  @override
+  Widget build(BuildContext context) {
+    final children = <Widget>[
+      const Skeleton(height: 12, width: 120),
+      const SizedBox(height: 14),
+      if (panel) ...[const Skeleton(height: 120, radius: 16), const SizedBox(height: 14)],
+      for (var i = 0; i < rows; i++) ...[
+        const Skeleton(height: 68, radius: 14),
+        const SizedBox(height: 10),
+      ],
+    ];
+
+    if (!scrollable) {
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: children,
+      );
+    }
+
+    return ListView(padding: const EdgeInsets.fromLTRB(16, 14, 16, 28), children: children);
+  }
+}
+
 class Skeleton extends StatelessWidget {
   const Skeleton({super.key, this.height = 14, this.width, this.radius = 6});
 

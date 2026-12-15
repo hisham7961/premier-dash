@@ -139,11 +139,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         if (auth.lastError != null) ...[
                           const SizedBox(height: 12),
                           Text(
-                            strings(switch (auth.lastError) {
-                              'locked' => 'auth.locked',
-                              'disabled' => 'auth.disabled',
-                              _ => 'auth.failed',
-                            }),
+                            authErrorText(strings.call, auth.lastError),
                             style: TextStyle(
                               color: Tone.negative,
                               fontSize: 13,
@@ -255,11 +251,7 @@ class _TwoFactorScreenState extends State<TwoFactorScreen> {
                   if (auth.lastError != null) ...[
                     const SizedBox(height: 12),
                     Text(
-                      strings(switch (auth.lastError) {
-                        'locked' => 'auth.locked',
-                        'disabled' => 'auth.disabled',
-                        _ => 'auth.failed',
-                      }),
+                      authErrorText(strings.call, auth.lastError),
                       style: TextStyle(
                         color: Tone.negative,
                         fontSize: 13,
@@ -287,6 +279,14 @@ class _TwoFactorScreenState extends State<TwoFactorScreen> {
                     child: Text(
                       _recovery ? strings('auth.usePassword') : strings('auth.useRecovery'),
                     ),
+                  ),
+                  // The way out. This screen is the app's whole `home:`, so there is no
+                  // AppBar to carry a back arrow and system back closes the app; and on a
+                  // deactivated or locked account verifying cannot succeed, so without this
+                  // there is no exit at all.
+                  TextButton(
+                    onPressed: auth.busy ? null : auth.cancelTwoFactor,
+                    child: Text(strings('auth.backToSignIn')),
                   ),
                 ],
               ),

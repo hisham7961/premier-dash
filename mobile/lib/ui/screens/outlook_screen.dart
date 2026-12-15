@@ -64,6 +64,23 @@ class _OutlookScreenState extends State<OutlookScreen> {
     if (_method.isNotEmpty) 'method': _method,
   };
 
+  @override
+  void initState() {
+    super.initState();
+    // The period, the companies and the currency live in the filter sheet, which this screen
+    // opens from its app bar. Without this the sheet closed on a new period, the chip read the
+    // new period, and the forecast underneath was still the old one's (FLU-01).
+    widget.filters.addListener(_reload);
+  }
+
+  @override
+  void dispose() {
+    widget.filters.removeListener(_reload);
+    super.dispose();
+  }
+
+  void _reload() => _view.currentState?.refresh();
+
   void _change(VoidCallback mutate) {
     setState(mutate);
     _view.currentState?.refresh();

@@ -64,9 +64,23 @@ class _PurchaseOrdersScreenState extends State<PurchaseOrdersScreen> {
   bool _awaitingReceipt = false;
 
   @override
+  void initState() {
+    super.initState();
+    // Re-keys the list when the filter sheet moves the period or the companies, so the first
+    // page of the new window replaces the old one instead of the old rows sitting under a
+    // chip that now says something else (FLU-01).
+    widget.filters.addListener(_reload);
+  }
+
+  @override
   void dispose() {
+    widget.filters.removeListener(_reload);
     _search.dispose();
     super.dispose();
+  }
+
+  void _reload() {
+    if (mounted) setState(() {});
   }
 
   void _onSearch(String value) {
@@ -96,9 +110,10 @@ class _PurchaseOrdersScreenState extends State<PurchaseOrdersScreen> {
         ],
       ),
       body: PagedList<PurchaseOrderRow>(
-        // The key carries both filters, so flipping either one starts the list again from
-        // page one rather than appending the new result under the old.
-        key: ValueKey('$_term|$_awaitingReceipt'),
+        // The key carries the global filters and both local ones, so moving any of them
+        // starts the list again from page one rather than appending the new result under
+        // the old.
+        key: ValueKey('${widget.filters.signature}|$_term|$_awaitingReceipt'),
         emptyText: strings('purchases.empty'),
         header: Padding(
           padding: const EdgeInsets.only(bottom: 12),

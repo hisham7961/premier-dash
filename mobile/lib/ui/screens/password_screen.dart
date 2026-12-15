@@ -80,7 +80,7 @@ class _ForcePasswordScreenState extends State<ForcePasswordScreen> {
               if (auth.lastError != null) ...[
                 const SizedBox(height: 12),
                 Text(
-                  auth.lastError!,
+                  authErrorText(strings.call, auth.lastError),
                   style: TextStyle(color: Tone.negative, fontSize: 13, fontWeight: FontWeight.w600),
                 ),
               ],

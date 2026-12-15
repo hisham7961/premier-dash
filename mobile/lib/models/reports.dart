@@ -169,6 +169,77 @@ class ReportColumn {
 /// An analytical report carries [analysis]; a record report carries [columns] and [rows].
 /// A report whose source data was never imported carries neither and says why — not an
 /// error, and not a zero.
+/// Which columns a phone can show, and in what order.
+///
+/// There is room for a row title and four figures beside it. Choosing them by position — the
+/// first four after the title — is how a receivables report came to show customer, date, due
+/// date and days overdue while dropping the balance: `ReportCatalogue` declares money columns
+/// last in ten of the eleven record reports that declare any at all, so position selected
+/// precisely the columns that are not the answer.
+///
+/// They are chosen by what they are instead. Figures are taken first, then text, dates and
+/// statuses fill whatever room is left — but the chosen ones are rendered back in the order
+/// the report declares them, so the reading order is the report's own and only the dropping
+/// is decided here.
+///
+/// A column that exists only to name another column's currency is never given a slot. The
+/// code is printed beside the figure it belongs to, so spending a slot on it would print the
+/// same thing twice — which is what the phone did on `financial_summary`, the one record
+/// report whose money column falls inside the first four.
+class HandsetColumns {
+  const HandsetColumns({required this.lead, required this.shown});
+
+  /// The row's title: the report's first column, whatever it is.
+  final ReportColumn? lead;
+
+  /// The columns drawn beneath it, in the report's own declared order.
+  final List<ReportColumn> shown;
+
+  /// How many columns fit beside the title on a phone.
+  static const int slots = 4;
+
+  factory HandsetColumns.of(List<ReportColumn> columns, {int slots = slots}) {
+    if (columns.isEmpty) {
+      return const HandsetColumns(lead: null, shown: <ReportColumn>[]);
+    }
+
+    final lead = columns.first;
+    final rest = columns.skip(1).toList();
+
+    final currencySources = columns
+        .where((c) => c.type == 'money' && c.currencyFrom != null)
+        .map((c) => c.currencyFrom!)
+        .toSet();
+
+    final candidates = rest.where((c) => !currencySources.contains(c.id)).toList();
+
+    final chosen = <String>{};
+    for (final column in candidates.where((c) => c.isNumeric)) {
+      if (chosen.length >= slots) break;
+      chosen.add(column.id);
+    }
+    for (final column in candidates.where((c) => !c.isNumeric)) {
+      if (chosen.length >= slots) break;
+      chosen.add(column.id);
+    }
+
+    return HandsetColumns(
+      lead: lead,
+      shown: candidates.where((c) => chosen.contains(c.id)).toList(),
+    );
+  }
+
+  /// Whether this amount's own currency column is on screen in its own right. It is not,
+  /// by construction — `of()` never gives one a slot — unless the report puts it first, in
+  /// which case it is the row's title and the code need not be repeated beside the figure.
+  bool showsCurrencyFor(ReportColumn column) {
+    final from = column.currencyFrom;
+    if (from == null) return false;
+
+    return lead?.id == from || shown.any((c) => c.id == from);
+  }
+}
+
 class ReportAnswer {
   const ReportAnswer({
     required this.report,

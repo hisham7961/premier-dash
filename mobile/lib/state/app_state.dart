@@ -131,14 +131,20 @@ class AuthController extends ChangeNotifier {
       } else if (error.isUnauthenticated) {
         await _store.clearToken();
         stage = AuthStage.signedOut;
+        // Without this the login screen shows nothing at all, and the owner is left to guess
+        // why they are looking at it again.
+        lastError = 'expired';
       } else if (error.isOffline) {
         // Offline with a token is not signed out. Staying on the dashboard with whatever is
         // cached is right; pushing someone to a login screen they cannot complete is not.
         stage = user == null ? AuthStage.signedOut : AuthStage.ready;
         lastError = 'offline';
       } else {
+        // A 500 or a 503 here used to put the server's own message into `lastError`, which
+        // the login screen did not recognise and therefore rendered as "those details were
+        // not accepted" — blaming the owner for the server being down.
         stage = AuthStage.signedOut;
-        lastError = error.message;
+        lastError = 'unavailable';
       }
     }
     notifyListeners();
@@ -177,6 +183,7 @@ class AuthController extends ChangeNotifier {
         unawaited(_store.clearToken());
         user = null;
         stage = AuthStage.signedOut;
+        lastError = 'expired';
         notifyListeners();
       },
       onContractMismatch: (error) {
@@ -256,10 +263,30 @@ class AuthController extends ChangeNotifier {
   String _signInErrorFor(ApiException error) {
     if (error.code == 'account_disabled') return 'disabled';
 
+    // Status 0 is this client's own code for "the request never reached the server" — a dead
+    // connection or the 25-second timeout. Neither is a judgement on what was typed, and
+    // telling someone their details were refused when nothing was sent sends them hunting
+    // for a password that was never wrong.
+    if (error.isOffline) return 'offline';
+
     return switch (error.status) {
       429 || 423 => 'locked',
       _ => 'failed',
     };
+  }
+
+  /// Leave the two-factor step without completing it.
+  ///
+  /// There was no way out before. `TwoFactorScreen` is the app's whole `home:`, so there is
+  /// no AppBar, no route to pop and system back closes the app; its only non-submit control
+  /// toggled the recovery field while labelled "Back to sign in". On a `disabled` or `locked`
+  /// verdict the challenge is never cleared and verifying cannot succeed, so without this
+  /// there was no exit at all — not a slow one, none.
+  void cancelTwoFactor() {
+    _twoFactorChallenge = null;
+    lastError = null;
+    stage = AuthStage.signedOut;
+    notifyListeners();
   }
 
   void unlock() {
@@ -323,6 +350,36 @@ class AuthController extends ChangeNotifier {
     _api?.close();
     super.dispose();
   }
+}
+
+/// What to show a reader for a sign-in or session failure.
+///
+/// `lastError` carries two kinds of value: a sentinel this file chose, which has a sentence in
+/// both dictionaries, and a message the server wrote, which does not. Three screens rendered
+/// it and each did something different — two held byte-identical switches mapping anything
+/// unrecognised to "those details were not accepted", and the third printed the value itself.
+/// That third one is why a sentinel must never be invented without a sentence to go with it:
+/// `password_screen` would print the word `offline` to the owner, in English, in both locales.
+///
+/// One resolver, so the three cannot drift apart again.
+String authErrorText(String Function(String) strings, String? lastError) {
+  if (lastError == null || lastError.isEmpty) return '';
+
+  const sentences = <String, String>{
+    'locked': 'auth.locked',
+    'disabled': 'auth.disabled',
+    'offline': 'auth.offline',
+    'expired': 'auth.expired',
+    'unavailable': 'auth.unavailable',
+    'failed': 'auth.failed',
+  };
+
+  final key = sentences[lastError];
+  if (key != null) return strings(key);
+
+  // Not a sentinel: a validation message the server wrote for this field, which is already a
+  // sentence in the reader's language. `changePassword` is the one path that sets these.
+  return lastError;
 }
 
 /// Period, companies, currency and tax basis — the four things every analytics call carries.
@@ -460,6 +517,21 @@ class FiltersController extends ChangeNotifier {
     if (currency != null) 'currency': currency,
     'tax': tax,
   };
+
+  /// One string that changes whenever anything the server would answer differently changes:
+  /// the window, the companies, the currency, the tax presentation.
+  ///
+  /// A paged list keyed on this starts again at page one when the filters move, instead of
+  /// appending the new period's rows under the old ones. A screen that cannot re-key — one
+  /// holding a `GlobalKey` on its list — listens and calls `refresh()` instead.
+  String get signature => [
+    preset,
+    if (preset == 'custom') _iso(customStart ?? DateTime(0)),
+    if (preset == 'custom') _iso(customEnd ?? DateTime(0)),
+    (companyIds.toList()..sort()).join(','),
+    currency ?? '',
+    tax,
+  ].join('|');
 
   /// The same window as [query], written the way the record endpoints read it.
   ///

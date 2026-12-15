@@ -73,11 +73,68 @@ class PagedListState<T> extends State<PagedList<T>> {
   }
 
   void _onScroll() {
+    // `_error == null` is the part that matters: a page that failed leaves `_page` where it
+    // was, so without it every further scroll event asked the server for the same page again
+    // — and the reader, sitting at the bottom of the list, is the one generating those
+    // events. The tail now says what happened and offers the retry (FLU-02).
     if (_controller.position.extentAfter < 400 &&
         _state != LoadState.loading &&
+        _error == null &&
         _page < _lastPage) {
       _load(_page + 1);
     }
+  }
+
+  /// The last row: the next page arriving, the next page having failed, or the end.
+  ///
+  /// A failed page used to render the same spinner as a page still on its way, for as long
+  /// as the reader cared to wait.
+  Widget _tail(BuildContext context) {
+    final failure = _error;
+
+    if (failure != null) {
+      final strings = Strings.of(context);
+      final colors = PremierColors.of(context);
+      final sentence = failure.isForbidden
+          ? 'state.forbidden'
+          : failure.isOffline
+          ? 'state.offline'
+          : 'state.error';
+
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 14),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Flexible(
+              child: Text(
+                strings(sentence),
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.bodySmall
+                    ?.copyWith(color: failure.isForbidden ? colors.muted : Tone.negative),
+              ),
+            ),
+            // Nothing is gained by asking again for a page this account may not read.
+            if (!failure.isForbidden) ...[
+              const SizedBox(width: 10),
+              TextButton(
+                onPressed: _state == LoadState.loading
+                    ? null
+                    : () => _page < _lastPage ? _load(_page + 1) : refresh(),
+                child: Text(strings('app.retry')),
+              ),
+            ],
+          ],
+        ),
+      );
+    }
+
+    if (_page >= _lastPage) return const SizedBox(height: 8);
+
+    return const Padding(
+      padding: EdgeInsets.symmetric(vertical: 18),
+      child: Center(child: CircularProgressIndicator.adaptive()),
+    );
   }
 
   Future<void> refresh() => _load(1, replace: true);
@@ -180,13 +237,7 @@ class PagedListState<T> extends State<PagedList<T>> {
               ),
             );
           }
-          if (index == _items.length + 1) {
-            if (_page >= _lastPage) return const SizedBox(height: 8);
-            return const Padding(
-              padding: EdgeInsets.symmetric(vertical: 18),
-              child: Center(child: CircularProgressIndicator.adaptive()),
-            );
-          }
+          if (index == _items.length + 1) return _tail(context);
           return widget.itemBuilder(context, _items[index - 1]);
         },
       ),

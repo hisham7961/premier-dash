@@ -273,7 +273,11 @@ class _ReportsScreenState extends State<ReportsScreen> {
           future: widget.auth.reports.saved(),
           builder: (context, snapshot) {
             if (!snapshot.hasData) {
-              return const Center(child: CircularProgressIndicator());
+              return ListView(
+                controller: controller,
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+                children: const [PanelSkeleton(panel: false, rows: 4, scrollable: false)],
+              );
             }
 
             final setups = snapshot.data!;
@@ -456,7 +460,11 @@ class _ReportsScreenState extends State<ReportsScreen> {
             future: widget.auth.reports.schedules(),
             builder: (context, snapshot) {
               if (!snapshot.hasData) {
-                return const Center(child: CircularProgressIndicator());
+                return ListView(
+                  controller: controller,
+                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+                  children: const [PanelSkeleton(panel: false, rows: 4, scrollable: false)],
+                );
               }
 
               final rows = snapshot.data!;
@@ -911,7 +919,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
                 ] else ...[
                   if (_running) ...[
                     const SizedBox(height: 24),
-                    const Center(child: CircularProgressIndicator()),
+                    const PanelSkeleton(panel: false, rows: 5, scrollable: false),
                   ],
                   if (_error != null) ...[
                     const SizedBox(height: 16),
@@ -1007,10 +1015,11 @@ class _RecordList extends StatelessWidget {
       return StateBlock(state: LoadState.empty, title: strings('reports.noRows'), body: '');
     }
 
-    // The first text column names the row; the figures sit under it. Anything after the
-    // first four columns is detail the phone leaves to the exported file.
-    final lead = answer.columns.firstOrNull;
-    final rest = answer.columns.skip(1).take(4).toList();
+    // The first column names the row; the figures sit under it. Which four go under it is
+    // decided by what they are, not where they fall — see `HandsetColumns`.
+    final columns = HandsetColumns.of(answer.columns);
+    final lead = columns.lead;
+    final rest = columns.shown;
 
     return Column(
       children: [
@@ -1043,6 +1052,7 @@ class _RecordList extends StatelessWidget {
                           currency: answer.currency,
                           formats: formats,
                           arabic: arabic,
+                          currencyShownAlready: columns.showsCurrencyFor(column),
                         ),
                       ],
                     ),
@@ -1071,6 +1081,7 @@ class _Cell extends StatelessWidget {
     required this.currency,
     required this.formats,
     required this.arabic,
+    this.currencyShownAlready = false,
   });
 
   final ReportColumn column;
@@ -1078,6 +1089,9 @@ class _Cell extends StatelessWidget {
   final String? currency;
   final Formats formats;
   final bool arabic;
+
+  /// Whether this amount's currency is already on screen as a column of its own.
+  final bool currencyShownAlready;
 
   @override
   Widget build(BuildContext context) {
@@ -1088,14 +1102,10 @@ class _Cell extends StatelessWidget {
       // Where the report declares a currency column of its own and it is on screen, the
       // code is not repeated beside the figure.
       final own = column.currencyFrom == null ? null : row[column.currencyFrom]?.toString();
-      final shows =
-          column.currencyFrom == null ||
-          !row.containsKey(column.currencyFrom) ||
-          !answerShowsCurrencyColumn(column);
 
       return MoneyText(
         value,
-        currency: shows ? (own ?? currency) : null,
+        currency: currencyShownAlready ? null : (own ?? currency),
         decimals: _decimalsOf(value),
         style: Theme.of(context).textTheme.bodyMedium,
       );
@@ -1136,10 +1146,6 @@ class _Cell extends StatelessWidget {
     final dot = text.indexOf('.');
     return dot < 0 ? 0 : text.length - dot - 1;
   }
-
-  /// On a phone the currency column is never one of the four shown, so the code always
-  /// travels with the figure.
-  static bool answerShowsCurrencyColumn(ReportColumn column) => false;
 }
 
 class _DeliveryTile extends StatelessWidget {

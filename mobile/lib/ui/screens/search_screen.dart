@@ -233,16 +233,14 @@ class _SearchScreenState extends State<SearchScreen> {
     }
 
     if (_busy && _answer == null) {
-      return Padding(
-        padding: const EdgeInsets.all(32),
-        child: Column(
-          children: [
-            const SizedBox(height: 40),
-            const CircularProgressIndicator.adaptive(),
-            const SizedBox(height: 16),
-            Text(strings('search.searching'), style: muted),
-          ],
-        ),
+      // The word plus the shape of what is coming, rather than a spinner over a blank page.
+      return ListView(
+        padding: const EdgeInsets.fromLTRB(20, 24, 20, 32),
+        children: [
+          Text(strings('search.searching'), style: muted),
+          const SizedBox(height: 16),
+          const PanelSkeleton(panel: false, rows: 5, scrollable: false),
+        ],
       );
     }
 
