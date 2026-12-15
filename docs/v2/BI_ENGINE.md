@@ -101,6 +101,41 @@ The same honesty applies to dimensions. A dimension the imported data cannot sup
 published in the catalogue marked unavailable with the reason, and a query asking for it
 is refused with the record sets that do support it named.
 
+### The coverage horizon
+
+"Nothing the engine cannot compute is reported as zero" had one hole in it, and it was in the
+place hardest to see: filling the time axis. A query with a grain gets a row per bucket in the
+window whether or not any record landed in that bucket, and for a money or count metric the
+synthesised row used to carry `Metric::ok(0)` — a figure with every mark of a measurement.
+
+Inside the imported history that is correct and must stay correct: a week the business did not
+trade is a measurement, and refusing it would be the same fabrication pointing the other way.
+Outside it, it is invented. A window opening before the backfill reached drew a flat line along
+the bottom of the chart, and the Outlook screen fitted a projection on it — reading a year
+nobody had read as a year of no trade, and the return to normal trading as growth.
+
+`HistoricalCoverage::importedFrom()` answers how far back the mirror can speak for, and
+`QueryEngine::fillTimeAxis()` asks it once per query:
+
+- The evidence is the backfill checkpoint alone. A step reporting `backfill_complete` has walked
+  as far back as Odoo goes and constrains nothing. A step still walking records where it has got
+  to in `backfill_oldest_date`, and that is the limit.
+- **An absent checkpoint is not evidence of a limit.** Rows in the mirror prove a synchronisation
+  whether or not a checkpoint survived to describe it, and a mirror nobody has read is reported
+  through `freshness.state`, which every response already carries. Inventing a horizon from an
+  absence would be the same error as inventing a zero.
+- The strictest limit wins. A figure joining invoices to their lines is only as deep as the
+  shallower step; a figure spanning two companies only as deep as the company whose backfill has
+  got least far. The bucket is one row and is complete only if everything feeding it was read.
+- Only **synthesised** buckets are affected. A bucket that returned rows keeps them however
+  shallow a checkpoint claims to be — a row from the database is a measurement.
+
+A bucket containing unread time comes back `unavailable` with reason `before_coverage`, which
+both clients name in both languages. Downstream this is what finally makes
+`meta.buckets_not_measured` fire for an ordinary revenue series; `FORECASTING.md` records why it
+never did before. `Tests\Feature\Intelligence\CoverageHorizonTest` holds the rule and, as
+importantly, holds the zero that must survive it.
+
 ## Validation
 
 `AnalyticsQuery::fromArray()` is the only way into the engine. It checks that every

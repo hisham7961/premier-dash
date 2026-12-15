@@ -964,8 +964,36 @@ final class QueryEngine
         $end = $context->range->end;
         $guard = 0;
 
+        /*
+         * An absent bucket is a zero only where the mirror was read for it.
+         *
+         * Filling the axis is what turns "no rows came back" into a point on a chart, and for a
+         * money or count metric that point used to be `0.000` with every mark of a measurement
+         * on it. Over a window reaching back past the imported history that is a fabricated
+         * figure, and a damaging one: a projection fitted on it reads a year nobody has ever
+         * read as a year the business did not trade, and draws the recovery as growth.
+         *
+         * So the mirror is asked, once, how far back it can answer for. A synthesised bucket
+         * that contains any time before that point is unavailable rather than zero, and the
+         * reason says which of the two it is. A bucket wholly inside the imported history, with
+         * no rows in it, is a real zero and stays one: a week the business did not trade is a
+         * measurement, and refusing it would be the mirror image of the same lie.
+         */
+        $importedFrom = HistoricalCoverage::importedFrom($query->sources(), $context);
+        $unread = null;
+
         while ($cursor->lessThanOrEqualTo($end) && $guard++ < 2000) {
             $key = $cursor->toDateTimeString();
+
+            if (! isset($present[$key]) && $importedFrom !== null && $cursor->lessThan($importedFrom)) {
+                $unread ??= $this->allUnread($computed);
+                $filled[] = new ResultRow(keys: [], labels: [], bucket: $key, metrics: $unread);
+
+                $cursor = $this->advance($cursor, $query->grain);
+
+                continue;
+            }
+
             $filled[] = $present[$key] ?? new ResultRow(
                 keys: [],
                 labels: [],
@@ -973,17 +1001,43 @@ final class QueryEngine
                 metrics: $this->complete([], $computed, $context),
             );
 
-            $cursor = match ($query->grain) {
-                Grain::HOUR => $cursor->addHour(),
-                Grain::WEEK => $cursor->addWeek(),
-                Grain::MONTH => $cursor->addMonthNoOverflow(),
-                Grain::QUARTER => $cursor->addMonthsNoOverflow(3),
-                Grain::YEAR => $cursor->addYear(),
-                default => $cursor->addDay(),
-            };
+            $cursor = $this->advance($cursor, $query->grain);
         }
 
         return $filled;
+    }
+
+    /** One step along the time axis, at the grain the question was asked at. */
+    private function advance(CarbonImmutable $cursor, ?string $grain): CarbonImmutable
+    {
+        return match ($grain) {
+            Grain::HOUR => $cursor->addHour(),
+            Grain::WEEK => $cursor->addWeek(),
+            Grain::MONTH => $cursor->addMonthNoOverflow(),
+            Grain::QUARTER => $cursor->addMonthsNoOverflow(3),
+            Grain::YEAR => $cursor->addYear(),
+            default => $cursor->addDay(),
+        };
+    }
+
+    /**
+     * Every metric of a bucket that lies before the imported history, refused with the reason.
+     *
+     * Built once per query rather than once per bucket: a two-year daily window before the
+     * horizon is seven hundred identical rows, and the metrics in them do not differ.
+     *
+     * @param  list<string>  $computed
+     * @return array<string, Metric>
+     */
+    private function allUnread(array $computed): array
+    {
+        $metrics = [];
+
+        foreach ($computed as $id) {
+            $metrics[$id] = Metric::unavailable(Unavailable::BEFORE_COVERAGE);
+        }
+
+        return $metrics;
     }
 
     private function floorTo(CarbonImmutable $date, string $grain): CarbonImmutable

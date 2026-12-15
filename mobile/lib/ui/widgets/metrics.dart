@@ -174,6 +174,13 @@ class MetricTile extends StatelessWidget {
       MetricState.noData => 'metric.noData',
       _ => 'metric.unavailable',
     };
+
+    // `reason` is the server's machine code, and this line used to print it: a phone showed
+    // `never_synced` under a blank tile while the web showed the sentence. Resolved through the
+    // shared rule on the model, so the dictionary is consulted first and the server's own
+    // sentence is the fallback.
+    final why = metric.reasonText(strings.isArabic, strings.or, '');
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -181,11 +188,11 @@ class MetricTile extends StatelessWidget {
           strings(key),
           style: Theme.of(context).textTheme.titleMedium?.copyWith(color: colors.subtle),
         ),
-        if (metric.reason != null)
+        if (why != null)
           Padding(
             padding: const EdgeInsets.only(top: 2),
             child: Text(
-              metric.reason!,
+              why,
               style: Theme.of(context).textTheme.bodySmall
                   ?.copyWith(color: colors.subtle, fontSize: 11),
               maxLines: 2,

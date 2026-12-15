@@ -42,6 +42,8 @@ class Metric {
     this.decimals,
     this.meta = const {},
     this.reason,
+    this.detail,
+    this.detailAr,
     this.basis,
     this.basisAr,
   });
@@ -52,8 +54,14 @@ class Metric {
   final int? decimals;
   final Map<String, dynamic> meta;
 
-  /// The backend's own words for why a figure is missing, when it gave them.
+  /// The backend's own code for why a figure is missing, when it gave one — `never_synced`,
+  /// `before_coverage`, `missing_exchange_rate`. A code, not a sentence: see [reasonText].
   final String? reason;
+
+  /// The same refusal written out, as the server writes it in each language.
+  final String? detail;
+
+  final String? detailAr;
 
   /// How an estimate was worked out, as the server named it; null on an exact figure.
   final String? basis;
@@ -74,6 +82,8 @@ class Metric {
       decimals: map['decimals'] is int ? map['decimals'] as int : null,
       meta: (map['meta'] as Map?)?.cast<String, dynamic>() ?? const {},
       reason: map['reason'] as String? ?? (map['meta'] as Map?)?['reason'] as String?,
+      detail: map['detail'] as String?,
+      detailAr: map['detail_ar'] as String?,
       basis: map['basis'] as String?,
       basisAr: map['basis_ar'] as String?,
     );
@@ -117,6 +127,38 @@ class Metric {
     if (basis == null || basis.isEmpty) return null;
 
     return basis.contains(' ') ? basis : lookup('metric.basis.$basis', ifUnknown);
+  }
+
+  /// Why this figure is missing, in the reader's own language.
+  ///
+  /// `reason` is a machine code and was being printed straight onto the screen, so a phone
+  /// showed `never_synced` where the web showed "Nothing has been synchronised yet" — in
+  /// Arabic too. The web has carried a dictionary of these sentences since cycle 1; this is
+  /// the same dictionary and the same precedence, in one place both widgets can reach.
+  ///
+  /// The order is deliberate. A code this build has a sentence for is answered from the
+  /// dictionary, because the dictionary is translated and the server's `detail` is only
+  /// written in two fixed languages. A code it does not know falls back to the server's own
+  /// sentence, which is at least a sentence. With neither, nothing is returned and the caller
+  /// shows its generic line rather than a word the reader cannot act on.
+  ///
+  /// [lookup] resolves a dictionary key and returns [ifUnknown] when nothing names it.
+  String? reasonText(
+    bool arabic,
+    String Function(String key, String ifUnknown) lookup,
+    String ifUnknown,
+  ) {
+    final code = reason;
+
+    if (code == null || code.isEmpty) return null;
+
+    final named = lookup('metric.reason.$code', ifUnknown);
+
+    if (named != ifUnknown) return named;
+
+    final sentence = arabic && (detailAr?.isNotEmpty ?? false) ? detailAr : detail;
+
+    return (sentence?.isNotEmpty ?? false) ? sentence : null;
   }
 
   Decimal? get decimal => raw == null ? null : Decimal.tryParse(raw);

@@ -9,7 +9,7 @@ import MoneyText from './MoneyText.vue';
 import ProgressBar from './ProgressBar.vue';
 import StatusChip from './StatusChip.vue';
 import { formatPercent, decimalSign } from '../lib/money.js';
-import { isAvailable } from '../lib/metric.js';
+import { isAvailable, unavailableText } from '../lib/metric.js';
 import { useI18n } from '../i18n/index.js';
 
 const props = defineProps({
@@ -21,7 +21,18 @@ defineEmits(['edit']);
 const { t, tn, locale } = useI18n();
 
 const hasTarget = computed(() => isAvailable(props.target?.target));
+
+/*
+ * A target can be set and its achievement still be unmeasurable — a missing exchange rate on a
+ * multi-currency scope, a dataset never read from Odoo. This card used to answer that with
+ * `?? '0'`, which drew an empty bar and a chip reading 0.00%: a reader looking at a target they
+ * are in fact meeting would see a flat failure, and nothing on the card said the figure was
+ * absent rather than nil. The target itself is real and still worth showing, so the card shows
+ * it and states why the progress against it cannot be drawn.
+ */
+const hasProgress = computed(() => isAvailable(props.target?.percent));
 const percent = computed(() => props.target?.percent?.value ?? '0');
+const whyNoProgress = computed(() => unavailableText(props.target?.percent, t, locale.value));
 
 const tone = computed(() => {
     const pace = props.target?.pace?.value;
@@ -66,10 +77,11 @@ const periodLabel = computed(() => {
                 </div>
             </div>
 
-            <ProgressBar :percent="percent" :tone="tone" :label="t('targets.title')" />
+            <ProgressBar v-if="hasProgress" :percent="percent" :tone="tone" :label="t('targets.title')" />
 
             <div class="target__footer">
-                <StatusChip :tone="tone" :label="formatPercent(percent, { locale })" />
+                <StatusChip v-if="hasProgress" :tone="tone" :label="formatPercent(percent, { locale })" />
+                <span v-else class="t-body-sm target__unmeasured">{{ whyNoProgress }}</span>
                 <span v-if="paceText" class="t-body-sm target__pace">{{ paceText }}</span>
                 <span v-if="periodLabel" class="t-body-sm target__period num">{{ periodLabel }}</span>
             </div>
@@ -106,6 +118,9 @@ const periodLabel = computed(() => {
 }
 .target__of {
     text-align: end;
+}
+.target__unmeasured {
+    color: var(--text-muted);
 }
 .target__footer {
     display: flex;

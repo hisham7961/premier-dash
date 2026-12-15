@@ -167,6 +167,42 @@ void _builtKeysTests() {
       );
     }
   });
+
+  /// `Metric.reasonText` builds `metric.reason.<code>` from whatever the server sent, so the
+  /// parity test above cannot see these keys and neither can the existence test. Every reason
+  /// the backend can actually send is listed here by hand, from `Unavailable`'s own constants.
+  /// A code with no sentence showed the bare code on the handset — `never_synced` under a
+  /// blank tile — which is what this list exists to stop coming back.
+  test('every unavailable reason the server can send has a sentence in both tables', () {
+    final source = File('lib/l10n/strings.dart').readAsStringSync();
+
+    const reasons = [
+      'missing_exchange_rate',
+      'data_not_available',
+      'no_cost_basis',
+      'no_orders',
+      'no_activity',
+      'new_activity',
+      'valuation_not_available',
+      'accounts_not_classified',
+      'no_company_in_scope',
+      'not_permitted',
+      'never_synced',
+      'before_coverage',
+      'no_target_set',
+      'result_too_large',
+      'insufficient_history',
+      'dimension_not_available',
+    ];
+
+    for (final reason in reasons) {
+      expect(
+        RegExp("'metric.reason.$reason':").allMatches(source).length,
+        2,
+        reason: 'metric.reason.$reason is not in both tables',
+      );
+    }
+  });
 }
 
 /// The string tables are hand-written and private, so this reads the source rather than

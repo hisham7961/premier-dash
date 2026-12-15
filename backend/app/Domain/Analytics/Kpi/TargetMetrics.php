@@ -114,10 +114,24 @@ class TargetMetrics
         $achieved = $this->achievedFor($periodContext, $metricKey);
 
         if (! $achieved->isAvailable()) {
+            /*
+             * A target is set and the achievement against it cannot be measured.
+             *
+             * Everything derived from the achievement is absent, and each one carries the
+             * achievement's OWN reason rather than the blank's `no_target_set`: a target has
+             * been set, so telling the reader none has is not a softer answer, it is a wrong
+             * one, and it points them at the wrong fix — they would go and set a target that
+             * is already there, when what is missing is an exchange rate or a synchronisation.
+             */
+            $because = Metric::unavailable($achieved->reason ?? Unavailable::DATA_NOT_AVAILABLE, $achieved->detail);
+
             return [
                 ...$blank,
                 'target' => Metric::ok($sum->total()),
                 'achieved' => $achieved,
+                'remaining' => $because,
+                'percent' => $because,
+                'pace' => $because,
                 'metric_key' => $metricKey,
                 'period' => [
                     'type' => $periodType,

@@ -170,6 +170,44 @@ final class DeliveryTest extends TestCase
         $this->assertSame('2026-06-18T15:30:00+00:00', $response->json('data.completed_at'));
     }
 
+    /**
+     * The same question, asked of the Reports Centre rather than the API.
+     *
+     * The two answered it differently: the API returned null with a comment explaining that 0
+     * would read as "on time", and the report returned 0 — so the same finished movement was
+     * "not applicable" on the deliveries screen and "delivered exactly on schedule" in the
+     * report of it, and in the PDF and spreadsheet made from that report. One engine, one
+     * answer: that is what §8 asks for, and a column that means two things in two places is
+     * the specific failure it asks for it against.
+     */
+    #[Test]
+    public function the_report_says_the_same_thing_about_lateness_as_the_api(): void
+    {
+        $reporter = $this->userWith([
+            Permissions::INVENTORY_VIEW,
+            Permissions::SALES_VIEW,
+            Permissions::PURCHASES_VIEW,
+            Permissions::REPORTS_VIEW,
+        ], [$this->companyId]);
+
+        $response = $this->actingAs($reporter)
+            ->getJson('/api/v1/reports/deliveries?'.http_build_query([
+                'from' => '2026-06-01',
+                'to' => '2026-06-30',
+                'per_page' => 50,
+            ]));
+
+        $response->assertOk();
+
+        $rows = collect($response->json('data.rows'))->keyBy('number');
+
+        self::assertTrue($rows->has('OUT-DONE'), 'the completed movement is not in its own report');
+        self::assertNull($rows['OUT-DONE']['days_late'], 'a finished movement was reported as 0 days late');
+
+        // And a genuinely late one still carries its figure, in both places alike.
+        self::assertSame(7, $rows['OUT-LATE']['days_late']);
+    }
+
     #[Test]
     public function the_detail_shows_what_was_asked_for_beside_what_actually_moved(): void
     {

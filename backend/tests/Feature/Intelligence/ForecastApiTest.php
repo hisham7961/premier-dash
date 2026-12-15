@@ -8,6 +8,7 @@ use App\Domain\Intelligence\Forecast\ForecastMethod;
 use App\Models\Product;
 use App\Models\SalesOrder;
 use App\Models\SalesOrderItem;
+use App\Models\SyncCheckpoint;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
 use Carbon\CarbonImmutable;
@@ -405,5 +406,93 @@ final class ForecastApiTest extends TestCase
 
         $this->ask(['horizon' => 60])->assertStatus(422);
         $this->ask(['method' => 'neural_net'])->assertStatus(422);
+    }
+
+    /**
+     * A window that reaches back past the imported history.
+     *
+     * The mirror's own checkpoint says the backfill stopped at 2025-01-01 and has not finished.
+     * Asked for a projection over a window opening a year earlier, the engine used to fill those
+     * twelve months with `0.000 KWD` carrying every mark of a measurement, count them among the
+     * observations, and report `buckets_not_measured` as 0. A method fitted on that reads a year
+     * of no trade followed by a jump to a thousand a month, and calls the jump growth.
+     *
+     * Nothing was read for 2024. The honest history is the fourteen months that were.
+     */
+    #[Test]
+    public function a_window_reaching_past_the_imported_history_is_not_read_as_no_trade(): void
+    {
+        $this->backfillReachedOnly('2025-01-01');
+
+        Sanctum::actingAs($this->userWithEverything([$this->companyId]));
+
+        $response = $this->ask(['start' => '2024-01-01', 'end' => '2026-02-28']);
+        $response->assertOk();
+
+        $history = $response->json('data.history');
+
+        // Fourteen months were imported, and fourteen are what the fit may see.
+        self::assertCount(14, $history);
+        self::assertSame('2025-01-01 00:00:00', $history[0]['bucket']);
+        self::assertSame('1000.000', $history[0]['value']);
+        self::assertSame(14, $response->json('meta.observations'));
+
+        // And the twelve that were never read are said out loud rather than dropped quietly.
+        self::assertSame(12, $response->json('meta.buckets_not_measured'));
+
+        foreach ($history as $row) {
+            self::assertNotSame('0.000', $row['value'], "{$row['bucket']} came back as a zero");
+        }
+    }
+
+    /**
+     * The same window, once the backfill has finished.
+     *
+     * A completed backfill has walked as far back as Odoo goes, so an empty month inside it is a
+     * month the business did not trade — a measurement, and one the owner is entitled to see. The
+     * guard above must not swallow it: refusing a true zero is the same lie in the other
+     * direction.
+     */
+    #[Test]
+    public function a_finished_backfill_leaves_a_quiet_month_as_the_zero_it_is(): void
+    {
+        SyncCheckpoint::query()->create([
+            'odoo_connection_id' => $this->connectionId,
+            'model' => 'sale.order',
+            'step_key' => 'sales_orders',
+            'last_success_at' => now(),
+            'last_attempt_at' => now(),
+            'consecutive_failures' => 0,
+            'backfill_complete' => true,
+            'backfill_oldest_date' => '2025-01-01',
+        ]);
+
+        Sanctum::actingAs($this->userWithEverything([$this->companyId]));
+
+        $response = $this->ask(['start' => '2024-11-01', 'end' => '2026-02-28']);
+        $response->assertOk();
+
+        $history = $response->json('data.history');
+
+        self::assertSame('2024-11-01 00:00:00', $history[0]['bucket']);
+        self::assertSame('0.000', $history[0]['value']);
+        self::assertSame('0.000', $history[1]['value']);
+        self::assertSame('1000.000', $history[2]['value']);
+        self::assertSame(0, $response->json('meta.buckets_not_measured'));
+    }
+
+    /** An unfinished backfill that has recorded how far back it reached. */
+    private function backfillReachedOnly(string $oldest): void
+    {
+        SyncCheckpoint::query()->create([
+            'odoo_connection_id' => $this->connectionId,
+            'model' => 'sale.order',
+            'step_key' => 'sales_orders',
+            'last_success_at' => now(),
+            'last_attempt_at' => now(),
+            'consecutive_failures' => 0,
+            'backfill_complete' => false,
+            'backfill_oldest_date' => $oldest,
+        ]);
     }
 }

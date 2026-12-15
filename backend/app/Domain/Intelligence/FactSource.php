@@ -269,6 +269,30 @@ final class FactSource
     }
 
     /**
+     * The synchronisation steps a source's rows are written by.
+     *
+     * Used to ask the mirror how far back it has actually been read for this source. A source
+     * built over a join answers for both halves: an invoice line is only in the mirror if the
+     * invoice step and the line step have each reached that period, so the narrower of the two
+     * is what the figures can honestly claim.
+     *
+     * @return list<string>
+     */
+    public static function syncSteps(string $source): array
+    {
+        return match ($source) {
+            self::SALES_LINES => ['sales_orders', 'sales_order_lines'],
+            self::SALES_ORDERS => ['sales_orders'],
+            self::INVOICE_LINES => ['invoices', 'invoice_items'],
+            self::INVOICES => ['invoices'],
+            self::PAYMENTS => ['payments'],
+            self::TAX_LINES => ['invoices', 'invoice_taxes'],
+            self::INVENTORY => ['quants'],
+            default => throw new \InvalidArgumentException("Unknown fact source '{$source}'."),
+        };
+    }
+
+    /**
      * A one-line description of what a source counts, shown on screen so the owner can see which
      * records a figure was drawn from without reading the code.
      *

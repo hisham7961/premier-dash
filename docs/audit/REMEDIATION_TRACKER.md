@@ -2881,6 +2881,146 @@ Counterfactuals: restoring the ascending page fails the history assertion; stubb
 `buckets_dropped` to 0 fails the disclosure assertion. 500 is still a ceiling and §9 of
 `FORECASTING.md` says so.
 
+## Second cycle, ninth pass — 2026-12-15
+
+Cluster C13, which the cycle-2 audit called *"the largest single breach of a non-negotiable
+rule this cycle found"* — **never mark unavailable data as zero**. Six findings were filed under
+it. The register carried all six as open; three had been closed a day earlier, in `ff3d575`,
+and are recorded here as re-verified:
+
+| Filed as | Re-verified | Evidence |
+|---|---|---|
+| CFO-01 — seven ledger metrics report 0.000 over an unread mirror | Closed in `ff3d575` | `NeverSyncedTest` names all seven and asserts each is `never_synced` with a null value, and separately that a *synchronised* ledger with nothing posted is a real zero |
+| INV-02 — `inventory_value` reports a verified 0.000 where Odoo exposes no valuation | Closed | The metric now carries `companions`, `stateResolver: valuationState()` and `nullableMeasure: true`; `InventoryValuationQueryTest` holds the unvalued, part-valued and genuinely-empty cases apart |
+| CFO-02 — `never_synced` raises no banner on either client | Closed | `FreshnessBanners.vue` renders it as a danger banner with a count and an all-datasets variant, driven by `lib/freshness.js` (9 tests); `metrics.dart` and `models/freshness.dart` do the same on the handset |
+
+Three were open, and verifying them turned up a fourth that nobody had filed. Each was
+reproduced before anything was changed.
+
+### FOR-05 · A year nobody had read, fitted as a year of no trade
+
+*(cycle-2 audit: FOR-05, P2 — raised to P1 on what reproducing it showed)*
+
+| | |
+|---|---|
+| **Agent** | forecasting-expert, data-analyst |
+| **Severity** | P1 |
+| **Status** | **Fixed** |
+
+Filed against a documentation claim: `AnalyticsController::forecast()`'s own docblock says *"an
+estimated or unavailable bucket is dropped from the series rather than read as zero — a month
+the mirror could not measure is not a month the business did not trade"*, and
+`FORECASTING.md` repeated it. The gap count rises on `! $value->isAvailable()`, and
+`QueryEngine::fillTimeAxis()` answered an absent bucket with `Metric::ok(0)` for every money and
+count metric. Only a ratio could ever produce an unavailable bucket, so only a ratio was ever
+counted — and the one test touching the field asserted the inert `0`.
+
+Reproduced on a checkpoint that says the backfill reached only 2025-01-01 and has not finished,
+over a window opening 2024-01-01. Twelve months of 2024 came back as measured `0.000 KWD`,
+counted among `observations` (26 rather than 14), with `buckets_not_measured` at **0**. The
+Outlook screen fits its projection on exactly that series: a year nobody had read was fitted as
+a year of no trade, and the return to normal trading drawn as growth. Nothing on the chart said
+otherwise — it simply started low, which is indistinguishable from a business that was small.
+
+The fix is a coverage horizon, asked once per query and answered from the backfill checkpoint
+alone: a step reporting `backfill_complete` constrains nothing, a step still walking records how
+far it has got, and the strictest limit across the steps and companies feeding a bucket is the
+one that binds. A synthesised bucket containing unread time comes back `before_coverage` — a new
+`Unavailable` reason with text in both languages — rather than zero.
+
+Two decisions in it are deliberate and each has a test that fails without it:
+
+- **An absent checkpoint is not evidence of a limit.** Rows in the mirror prove a
+  synchronisation whether or not a checkpoint survived to describe it — the rule
+  `NeverSyncedTest` already holds the engine to — and a mirror nobody has read is reported
+  through `freshness.state`, which every response carries. Inventing a horizon from an absence
+  would be the same error as inventing a zero, and would have broken every fixture in the suite
+  that seeds rows without a checkpoint.
+- **A quiet period inside the imported history is still a zero.** A week the business did not
+  trade is a measurement and the owner is entitled to see it. Refusing it would be this same
+  fabrication pointing the other way, and `CoverageHorizonTest` asserts the zero as firmly as it
+  asserts the refusal.
+
+Measured after: 14 buckets, 14 observations, `buckets_not_measured` 12, history opening at
+2025-01 with the real 1,000.000. Four counterfactuals — removing the guard, ignoring
+`backfill_complete`, letting the guard swallow buckets that have rows, and taking the deepest
+step instead of the shallowest — each fail exactly their own tests and nothing else. Because the
+fix is in the shared engine, the Statistics Centre, the Reports Centre, the Data Explorer and
+the AI's analytics tool inherit it; 596 tests across those suites pass unchanged.
+
+### CFO-06 · A target you are meeting, drawn as a flat failure
+
+*(cycle-2 audit: CFO-06, P2)*
+
+| | |
+|---|---|
+| **Agent** | cfo, web-designer, mobile-designer |
+| **Severity** | P2 |
+| **Status** | **Fixed** |
+
+A target can be set and its achievement still be unmeasurable — a missing exchange rate across
+companies, a dataset never read. The server is honest about it: `target` available, `achieved`
+unavailable. Both clients then coerced the percentage with `?? 0` / `?? 0`, drawing an empty
+progress bar and a chip reading **0.00%**. An owner who is in fact meeting a target saw a flat
+failure, and nothing on the card said the figure was absent rather than nil.
+
+The server had a quieter defect in the same branch: the payload spread its blank over everything
+derived from the achievement, so `percent`, `remaining` and `pace` all reported
+**`no_target_set`** — about a target that is plainly set. Not a softer answer but a wrong one,
+and one that points the reader at the wrong fix: they would go and set a target that already
+exists, when what is missing is a synchronisation. Those three now carry the achievement's own
+reason. Both cards show the target, draw no bar, and say why.
+
+### OPS-08 · One column, two meanings, in two places
+
+*(cycle-2 audit: OPS-08, P3 — the business-committee one; the ai-engineering report filed an
+unrelated finding under the same id)*
+
+| | |
+|---|---|
+| **Agent** | coo |
+| **Severity** | P3 |
+| **Status** | **Fixed** |
+
+`DeliveryController` returns `days_late` as null for a finished movement, under a comment
+saying *"zero would read as 'on time' rather than 'not applicable'"*. `RecordSource::deliveries()`
+returned `0` for the same movement. So one completed delivery was "not applicable" on the
+deliveries screen and "delivered exactly on schedule" in the report of it — and in the PDF and
+the spreadsheet made from that report. The report says null now, as the row's own `completed`
+cell already did in the same circumstances, and a test runs the API and the report over one
+fixture and compares them. All three client readers are guarded by `is_late`, so nothing on
+screen changed.
+
+### MOB-05 · The handset printed the machine code
+
+*(not an audit finding — found while verifying CFO-02, filed and fixed in the same pass)*
+
+| | |
+|---|---|
+| **Agent** | — (found in remediation) |
+| **Severity** | P1 |
+| **Status** | **Fixed** |
+
+Every refusal carries `reason`, a machine code, and `detail` / `detail_ar`, the same refusal
+written out. The web has resolved the code through a translated dictionary since cycle 1.
+`metrics.dart` printed `metric.reason!` — the code itself — under the blank tile, and the
+handset had **no** `metric.reason.*` entries at all. A business owner saw `never_synced` on
+their phone, in Arabic as well as English.
+
+This is the same defect as MOB-04, which was fixed for `basis` and left unfixed for `reason` ten
+lines away, so the fix follows the shape that worked: one rule, one place, in `Metric.reasonText`
+beside `basisText`. Dictionary first, because the dictionary is translated and the server's
+sentence is written in two fixed languages; the server's own sentence as the fallback for a code
+this build has no entry for; nothing when there is neither, so the caller shows its generic line
+rather than a word the reader cannot act on. Two counterfactuals — inverting that precedence, and
+dropping the fallback — each fail exactly one test.
+
+All sixteen `Unavailable` constants now have a sentence in four places: `en.js`, `ar.js`, and
+both handset tables. Five of them had none on the web either, including `insufficient_history`,
+which a forecast on a short window shows. The guard is a test on each client that lists the
+codes from the server's own constants, so a reason added server-side without a sentence fails a
+test rather than reaching a reader.
+
 ---
 
 ## Blocked — the owner's side

@@ -628,7 +628,12 @@ final class RecordSource
                     'state' => $s->state,
                     'scheduled' => $s->scheduled_date?->toDateString(),
                     'completed' => $s->date_done?->toDateString(),
-                    'days_late' => $late ? (int) $dueOn->diffInDays($today) : 0,
+                    // Null, not 0, and for the reason `DeliveryController` already writes down:
+                    // a completed picking, or one with no scheduled date, has no lateness to
+                    // report, and a 0 in a "days late" column reads as "delivered on time"
+                    // rather than "the question does not apply". The row's own `completed`
+                    // cell is null in exactly the same circumstances.
+                    'days_late' => $late ? (int) $dueOn->diffInDays($today) : null,
                     'source_document' => $s->origin,
                 ];
             },

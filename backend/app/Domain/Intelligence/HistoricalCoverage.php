@@ -88,6 +88,67 @@ final class HistoricalCoverage
         );
     }
 
+    /**
+     * The earliest date the mirror can honestly answer for, across a set of fact sources.
+     *
+     * Returns null when nothing recorded says there is a limit, and a date when something does:
+     * a period strictly before it was never read, so it has no figure.
+     *
+     * The evidence is the backfill checkpoint and nothing else. A step that reports
+     * `backfill_complete` has walked back as far as Odoo goes and can answer for any period. A
+     * step still walking records how far it has got in `backfill_oldest_date`, and that is the
+     * limit. A step with no checkpoint, or one that has never succeeded, is NOT given an
+     * invented limit here: rows in the mirror are proof of a synchronisation whether or not a
+     * checkpoint survived to describe it — the rule `NeverSyncedTest` already holds the engine
+     * to — and a mirror nobody has ever read is reported through `freshness.state`, which every
+     * analytics response carries. Guessing a horizon from an absence would be the same error in
+     * the opposite direction.
+     *
+     * The strictest limit wins. A figure that joins invoices to their lines is only as deep as
+     * the shallower of the two steps, and a figure spanning two companies only as deep as the
+     * company whose backfill has got least far: the bucket is one row, and it is complete only
+     * if everything feeding it was read.
+     *
+     * @param  list<string>  $sources
+     */
+    public static function importedFrom(array $sources, MetricContext $context): ?CarbonImmutable
+    {
+        if (! $context->hasCompanies() || $sources === []) {
+            return null;
+        }
+
+        $steps = [];
+
+        foreach ($sources as $source) {
+            foreach (FactSource::syncSteps($source) as $step) {
+                $steps[$step] = true;
+            }
+        }
+
+        $rows = SyncCheckpoint::query()
+            ->whereIn('step_key', array_keys($steps))
+            ->where('backfill_complete', false)
+            ->whereNotNull('backfill_oldest_date')
+            // A checkpoint with no company covers every company on the connection; one with a
+            // company speaks only for that company, and only the companies in scope matter.
+            ->where(static fn ($q) => $q
+                ->whereNull('company_id')
+                ->orWhereIn('company_id', $context->companyIds))
+            ->pluck('backfill_oldest_date');
+
+        $limit = null;
+
+        foreach ($rows as $date) {
+            $candidate = CarbonImmutable::parse((string) $date)->startOfDay();
+
+            if ($limit === null || $candidate->greaterThan($limit)) {
+                $limit = $candidate;
+            }
+        }
+
+        return $limit;
+    }
+
     /** @return array{earliest: ?string, latest: ?string, records: int, days: ?int} */
     private static function bounds(string $source, MetricContext $context): array
     {

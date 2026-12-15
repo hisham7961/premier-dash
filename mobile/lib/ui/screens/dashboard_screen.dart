@@ -329,25 +329,47 @@ class _TargetCard extends StatelessWidget {
       );
     }
 
+    /*
+     * A target can be set and the achievement against it still be unmeasurable — a missing
+     * exchange rate across companies, a dataset never read. `?? 0` answered that with a chip
+     * reading 0.00% and an empty bar, so an owner who is in fact meeting a target saw a flat
+     * failure, with nothing on the card saying the figure was absent rather than nil. The
+     * target is real and still worth showing; the progress against it is not drawn, and the
+     * card says why in the reader's own language.
+     */
+    final hasProgress = percent.isAvailable;
     final reached = double.tryParse('${percent.raw}') ?? 0;
+    final whyNoProgress = percent.reasonText(
+      strings.isArabic,
+      strings.or,
+      strings('metric.unavailable'),
+    );
     final paceValue = double.tryParse('${pace.raw}') ?? 0;
     final daysElapsed = pace.meta['days_elapsed'];
     final daysTotal = pace.meta['days_total'];
 
     return SectionCard(
       title: strings('dashboard.target'),
-      trailing: StatusChip(
-        '${reached.toStringAsFixed(2)}%',
-        tone: reached >= 100 ? Tone.positive : Tone.brand,
-      ),
+      trailing: hasProgress
+          ? StatusChip(
+              '${reached.toStringAsFixed(2)}%',
+              tone: reached >= 100 ? Tone.positive : Tone.brand,
+            )
+          : null,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          ProgressBar(
-            percent: reached,
-            tone: reached >= 100 ? Tone.positive : Tone.brand,
-            height: 10,
-          ),
+          if (hasProgress)
+            ProgressBar(
+              percent: reached,
+              tone: reached >= 100 ? Tone.positive : Tone.brand,
+              height: 10,
+            )
+          else
+            Text(
+              whyNoProgress ?? strings('metric.unavailable'),
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.subtle),
+            ),
           const SizedBox(height: 12),
           Row(
             children: [

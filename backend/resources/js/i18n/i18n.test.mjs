@@ -124,6 +124,40 @@ test('every key built from a server reason code resolves in both languages', () 
     }
 });
 
+test('every unavailable reason the server can send has a sentence in both languages', () => {
+    // `unavailableText` builds `metric.reason.${metric.reason}` from whatever the envelope
+    // carried, so the literal scan above cannot see any of these. The codes are a closed set —
+    // the constants of `App\Domain\Analytics\Support\Unavailable` — and they are listed here
+    // by hand so that a reason added server-side with no sentence fails this test rather than
+    // showing the reader "Not available" where a specific explanation was available.
+    const read = (dictionary, key) => key.split('.').reduce((value, part) => value?.[part], dictionary);
+
+    const reasons = [
+        'missing_exchange_rate',
+        'data_not_available',
+        'no_cost_basis',
+        'no_orders',
+        'no_activity',
+        'new_activity',
+        'valuation_not_available',
+        'accounts_not_classified',
+        'no_company_in_scope',
+        'not_permitted',
+        'never_synced',
+        'before_coverage',
+        'no_target_set',
+        'result_too_large',
+        'insufficient_history',
+        'dimension_not_available',
+    ];
+
+    for (const reason of reasons) {
+        const key = `metric.reason.${reason}`;
+        assert.ok(read(en, key), `no English text for ${key}`);
+        assert.ok(read(ar, key), `no Arabic text for ${key}`);
+    }
+});
+
 test('a withheld conversation title has its own words, not "Untitled"', () => {
     // A conversation whose title covers a company the reader has lost comes back with the
     // title null and `title_withheld` true. Falling through to `assistant.untitled` would

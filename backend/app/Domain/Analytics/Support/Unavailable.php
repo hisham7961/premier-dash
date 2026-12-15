@@ -46,6 +46,16 @@ final class Unavailable
     /** Synchronisation has never completed for the records this figure reads. */
     public const NEVER_SYNCED = 'never_synced';
 
+    /**
+     * The period asked about is older than the imported history reaches.
+     *
+     * Distinct from `NEVER_SYNCED`: synchronisation has run and succeeded, and the figures for
+     * recent periods are real. It simply has not finished walking backwards, and the mirror's
+     * own checkpoint records how far it got. A period before that point was never read, so it
+     * has no figure — and emphatically not a zero, which would read as a period of no trade.
+     */
+    public const BEFORE_COVERAGE = 'before_coverage';
+
     /** No target has been set for the period. */
     public const NO_TARGET_SET = 'no_target_set';
 
@@ -122,6 +132,10 @@ final class Unavailable
             self::NEVER_SYNCED => [
                 'en' => 'This data has not been synchronised from Odoo yet.',
                 'ar' => 'لم تتم مزامنة هذه البيانات من أودو بعد.',
+            ],
+            self::BEFORE_COVERAGE => [
+                'en' => 'The imported history does not reach back to this period.',
+                'ar' => 'لا يمتد التاريخ المستورد إلى هذه الفترة.',
             ],
             self::NO_TARGET_SET => [
                 'en' => 'No target has been set for this period.',

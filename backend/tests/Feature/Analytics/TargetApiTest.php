@@ -4,7 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Analytics;
 
+use App\Domain\Access\CompanyContext;
 use App\Domain\Access\Permissions;
+use App\Domain\Analytics\Kpi\MetricContext;
+use App\Domain\Analytics\Kpi\TargetMetrics;
+use App\Domain\Analytics\Support\DateRange;
+use App\Domain\Analytics\Support\Unavailable;
 use App\Models\Company;
 use App\Models\SalesTarget;
 use App\Models\User;
@@ -73,6 +78,46 @@ final class TargetApiTest extends TestCase
             'created_by' => null,
             ...$overrides,
         ]);
+    }
+
+    /**
+     * A target that is set, measured against an achievement that cannot be measured.
+     *
+     * Nothing has been read from Odoo, so `net_invoiced_sales` is `never_synced` — absent, not
+     * nil. The progress payload used to spread its blank over everything derived from the
+     * achievement, which told the reader `no_target_set` about a target that is plainly set:
+     * not a softer answer but a wrong one, and one that points them at the wrong fix. They
+     * would go and set a target that already exists, when what is missing is a synchronisation.
+     *
+     * The target itself stays available throughout, because it is a local record and is real.
+     */
+    #[Test]
+    public function an_achievement_that_cannot_be_measured_says_so_and_not_that_no_target_is_set(): void
+    {
+        $this->target();
+
+        $user = $this->userWith([Permissions::TARGETS_VIEW, Permissions::FINANCE_VIEW], [$this->mine->id]);
+
+        $context = MetricContext::from(
+            app(CompanyContext::class)->resolve($user, [$this->mine->id]),
+            DateRange::of('2026-03-01', '2026-03-31'),
+            'KWD',
+        );
+
+        $progress = app(TargetMetrics::class)->progress($context);
+
+        self::assertTrue($progress['target']->isAvailable(), 'the target itself is a local record and is real');
+        self::assertSame('250000.000', (string) $progress['target']->decimal());
+
+        self::assertFalse($progress['achieved']->isAvailable());
+        self::assertSame(Unavailable::NEVER_SYNCED, $progress['achieved']->reason);
+
+        // The three figures derived from the achievement inherit ITS reason, not the blank's.
+        foreach (['percent', 'remaining', 'pace'] as $derived) {
+            self::assertFalse($progress[$derived]->isAvailable(), $derived);
+            self::assertSame(Unavailable::NEVER_SYNCED, $progress[$derived]->reason, $derived);
+            self::assertNotSame(Unavailable::NO_TARGET_SET, $progress[$derived]->reason, $derived);
+        }
     }
 
     #[Test]

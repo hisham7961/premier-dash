@@ -52,6 +52,20 @@ Consequences that fall out of that, rather than being implemented again:
   here.
 - A bucket the engine could not measure is **not** read as zero. It is counted in
   `meta.buckets_not_measured` and left out of the series.
+
+  That sentence stood here for two passes while being true of only *some* metrics. The count
+  rises on `! $value->isAvailable()`, and the engine's time axis used to answer an absent bucket
+  with `Metric::ok(0)` for every money and count metric — which, per the clients' own filter, is
+  most of what anyone forecasts. Only a ratio could produce an unavailable bucket, so only a
+  ratio was ever counted. The series fed to the fit silently contained whatever zeros the window
+  reached past.
+
+  The engine now asks the mirror how far back it can answer for before it fills the axis, and a
+  synthesised bucket containing time the backfill never reached is `before_coverage` rather than
+  zero — see *The coverage horizon* in `BI_ENGINE.md`. A bucket wholly inside the imported
+  history with nothing in it is still a zero, because a month the business did not trade is a
+  measurement. The sentence above is now true of every metric, and
+  `CoverageHorizonTest` holds both halves of it.
 - A series with a hole in it is **never fitted across**. Every method here reads a bucket by
   its position in the array — the trend regresses on position and the seasonal offsets index
   by it — so a missing bucket does not shorten the history, it shortens the distance between
