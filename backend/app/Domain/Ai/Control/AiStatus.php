@@ -77,6 +77,11 @@ final class AiStatus
                 'id' => $provider->id,
                 'key' => $provider->key,
                 'name' => $arabic ? $provider->name_ar : $provider->name,
+                // Both names, as well as the one to read. An editor given only the localised
+                // name has nothing to put in the other field and writes this one into both,
+                // which quietly replaced the Arabic name with the English one on every save.
+                'name_en' => $provider->name,
+                'name_ar' => $provider->name_ar,
                 'kind' => $provider->kind,
                 'local' => (bool) $provider->is_local,
                 'enabled' => (bool) $provider->is_enabled,
@@ -90,6 +95,8 @@ final class AiStatus
                 'id' => $model->id,
                 'gateway_name' => $model->gateway_name,
                 'name' => $arabic ? $model->name_ar : $model->name,
+                'name_en' => $model->name,
+                'name_ar' => $model->name_ar,
                 'provider' => $model->provider?->key,
                 // A mock model is verified without ceremony and charges nothing, and the screen
                 // needs to know which dialog to show before it asks.
@@ -102,12 +109,17 @@ final class AiStatus
                 'price_known' => $model->costKnown(),
                 'context_window' => $model->context_window,
                 'supports_tools' => $model->supports_tools,
+                // Three answers, not two: null is "nobody has established this", which is why
+                // the router will not route confidential audio to it.
+                'supports_transcription' => $model->supports_transcription,
             ])->all(),
             'profiles' => AiRoutingProfile::query()->withCount('steps')->get()->map(
                 fn (AiRoutingProfile $profile): array => [
                     'id' => $profile->id,
                     'key' => $profile->key,
                     'name' => $arabic ? $profile->name_ar : $profile->name,
+                    'name_en' => $profile->name,
+                    'name_ar' => $profile->name_ar,
                     'purpose' => $profile->purpose,
                     'enabled' => (bool) $profile->is_enabled,
                     'carries_up_to' => $profile->max_classification,

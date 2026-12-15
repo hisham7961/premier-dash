@@ -49,21 +49,6 @@ use Brick\Math\RoundingMode;
  */
 final class AnomalousPeriod implements Detector
 {
-    /**
-     * The bucket, as a noun rather than as an adjective: the sentence counts buckets, so
-     * "8 days with sales are needed" and not "8 daily".
-     *
-     * @var array<string, string>
-     */
-    private const GRAINS_AR = [
-        Grain::HOUR => 'ساعة',
-        Grain::DAY => 'يوم',
-        Grain::WEEK => 'أسبوع',
-        Grain::MONTH => 'شهر',
-        Grain::QUARTER => 'ربع سنة',
-        Grain::YEAR => 'سنة',
-    ];
-
     public function __construct(
         private readonly QueryEngine $engine,
         private readonly AnomalyDetector $detector,
@@ -139,12 +124,22 @@ final class AnomalousPeriod implements Detector
                 AnomalyDetector::FLOOR,
                 count($withSales),
                 $grain.' buckets with sales',
-                self::GRAINS_AR[$grain].' فيه مبيعات',
+                Grain::noun($grain, 'ar').' فيه مبيعات',
             );
         }
 
         $series = Series::of($byBucket);
         $seasonRemoved = $this->detector->removesSeason($series, $grain);
+
+        // Enough buckets with sales, and still nothing to compare them against: where most of
+        // the period records no trade the median is nothing, and a finding measured against it
+        // would read "against a typical 0.000" — the absence of a baseline wearing the shape of
+        // one (FOR-01). Said rather than returned empty, because a screen that renders only
+        // findings reads an empty answer as "nothing unusual happened".
+        if (! $this->detector->hasBaseline($series, $grain)) {
+            return Unavailable::noBaseline(Grain::noun($grain), Grain::noun($grain, 'ar'));
+        }
+
         $anomalies = $this->detector->scan($series, $grain);
 
         if ($anomalies === []) {
@@ -220,18 +215,21 @@ final class AnomalousPeriod implements Detector
                     .'records — the median of the figures at that position, which cannot be read '
                     .'until the period holds more than one cycle. The mirror cannot tell a closed '
                     .$grain.' from one with no trade, and the rest of the cycle is the only thing '
-                    .'in the series that can. '
+                    .'in the series that can. No finding is reported against a typical figure of '
+                    .'nothing: a period in which most '.Grain::noun($grain).'s record no trade has '
+                    .'no typical one to compare an unusual one with. '
                     .$this->seasonSentence($seasonRemoved, $grain, false),
                 // The Arabic takes the grain from the dictionary, not the key: the English
                 // sentence reads "per day" and this one would otherwise read "per day" too,
                 // in the middle of an Arabic clause, on the screen whose default is Arabic.
-                'ar' => 'درجة Z معدَّلة على الانحراف المطلق الوسيط للإيراد لكل '.self::GRAINS_AR[$grain]
+                'ar' => 'درجة Z معدَّلة على الانحراف المطلق الوسيط للإيراد لكل '.Grain::noun($grain, 'ar')
                     .'، تُعلَّم فوق '.AnomalyDetector::THRESHOLD.'. تحتاج '.AnomalyDetector::FLOOR
-                    .' '.self::GRAINS_AR[$grain].' فيه مبيعات على الأقل. وتُفحص الفترة بلا مبيعات '
+                    .' '.Grain::noun($grain, 'ar').' فيه مبيعات على الأقل. وتُفحص الفترة بلا مبيعات '
                     .'أيضاً، وتُعلَّم ما لم يكن اللاشيء هو ما يسجّله هذا الموضع من الدورة عادةً — '
                     .'أي وسيط أرقام الموضع نفسه، وهو لا يُقرأ قبل أن تضمّ المدة أكثر من دورة واحدة. '
                     .'والمرآة لا تميّز الفترة المغلقة من الفترة بلا تجارة، وبقية الدورة وحدها ما '
-                    .'يميّزها في السلسلة. '
+                    .'يميّزها في السلسلة. ولا يُعلَّم شيء مقابل معتادٍ قدرُه لا شيء: المدة التي '
+                    .'لا تجارة في أغلب '.Grain::noun($grain, 'ar').'ها لا معتاد فيها يُقاس عليه. '
                     .$this->seasonSentence($seasonRemoved, $grain, true),
             ],
             direction: $high ? Insight::UP : Insight::DOWN,
@@ -283,7 +281,7 @@ final class AnomalousPeriod implements Detector
 
         if ($removed) {
             return $arabic
-                ? 'وقد أُزيلت الموسمية أولاً: كل '.self::GRAINS_AR[$grain].' يُقارَن بالموضع نفسه '
+                ? 'وقد أُزيلت الموسمية أولاً: كل '.Grain::noun($grain, 'ar').' يُقارَن بالموضع نفسه '
                     .'من الدورة، بعد توفّر '.$minimum.' قياسات على الأقل لكل موضع.'
                 : 'Seasonality was removed first: each '.$grain.' is compared with the same position '
                     .'in the cycle, which needs at least '.$minimum.' observations per position.';

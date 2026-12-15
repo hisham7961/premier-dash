@@ -60,10 +60,13 @@ class _FakeStore extends SecureStore {
 }
 
 class _ForecastClient extends http.BaseClient {
-  _ForecastClient({required this.answer});
+  _ForecastClient({required this.answer, this.adjust});
 
   /// Which recorded answer the forecast endpoint gives.
   final String answer;
+
+  /// One change to that answer, for a state the recorded fixtures do not hold.
+  final Map<String, dynamic> Function(Map<String, dynamic>)? adjust;
 
   @override
   Future<http.StreamedResponse> send(http.BaseRequest request) async {
@@ -78,9 +81,13 @@ class _ForecastClient extends http.BaseClient {
       _ => null,
     };
 
-    final body = name == null || !File('../tools/screens/fixtures/$name.json').existsSync()
+    var body = name == null || !File('../tools/screens/fixtures/$name.json').existsSync()
         ? {'data': <dynamic>[], 'meta': <String, dynamic>{}}
         : _fixture(name);
+
+    if (name == answer && adjust != null) {
+      body = adjust!(body);
+    }
 
     return http.StreamedResponse(
       Stream.value(utf8.encode(jsonEncode(body))),
@@ -142,6 +149,35 @@ void main() {
       expect(projection.excludedText(true), contains('30 فترة متتالية'));
     });
 
+    test('why the chart carries no rings arrives as a sentence, not as silence', () {
+      // A period in which most buckets record no trade has no typical bucket to measure an
+      // unusual one against, so the server draws no rings and says so (FOR-01). A chart with
+      // no rings and nothing printed reads as a period with no surprises in it.
+      final body = _fixture(_trimmed);
+      final meta = (body['meta'] as Map).cast<String, dynamic>();
+      meta['anomalies_unavailable'] = {
+        'reason': 'no_baseline',
+        'said': {
+          'en':
+              'Most of this period recorded no trade, so there is no typical month to measure '
+              'an unusual one against.',
+          'ar': 'أغلب هذه المدة بلا تجارة، فلا شهر معتاد يُقاس عليه غير المعتاد.',
+        },
+        'needs': null,
+        'has': null,
+      };
+      body['meta'] = meta;
+
+      final forecast = Forecast.from(body);
+
+      expect(forecast.noBaseline['en'], contains('no typical month'));
+      expect(forecast.noBaseline['ar'], contains('بلا تجارة'));
+    });
+
+    test('an ordinary window carries no such sentence', () {
+      expect(Forecast.from(_fixture(_trimmed)).noBaseline, isEmpty);
+    });
+
     test('an unholed series carries no exclusion at all', () {
       final projection = Forecast.from(_fixture(_provisional)).projection;
 
@@ -155,7 +191,10 @@ void main() {
     late AuthController auth;
     late FiltersController filters;
 
-    Future<void> start(String answer) async {
+    Future<void> start(
+      String answer, {
+      Map<String, dynamic> Function(Map<String, dynamic>)? adjust,
+    }) async {
       SharedPreferences.setMockInitialValues({
         'premier.server_base': 'https://fixtures.test/api/v1',
         'premier.locale': 'ar',
@@ -163,7 +202,7 @@ void main() {
 
       auth = AuthController(
         store: _FakeStore(),
-        httpClient: _ForecastClient(answer: answer),
+        httpClient: _ForecastClient(answer: answer, adjust: adjust),
       );
       filters = FiltersController();
       await auth.bootstrap(biometricRequired: false);
@@ -235,6 +274,42 @@ void main() {
 
       expect(find.textContaining('لا يمكن التركيب إلا على 30 فترة متتالية'), findsOneWidget);
       expect(find.textContaining('تعذّر اختبارها تاريخياً على هذا التاريخ'), findsOneWidget);
+    });
+
+    /// The same answer with the rings removed and the server's account of why in their place.
+    Map<String, dynamic> withoutABaseline(Map<String, dynamic> body) {
+      final meta = (body['meta'] as Map).cast<String, dynamic>();
+      meta['anomalies_unavailable'] = {
+        'reason': 'no_baseline',
+        'said': {
+          'en':
+              'Most of this period recorded no trade, so there is no typical month to measure '
+              'an unusual one against.',
+          'ar': 'أغلب هذه المدة بلا تجارة، فلا شهر معتاد يُقاس عليه غير المعتاد.',
+        },
+      };
+      final data = (body['data'] as Map).cast<String, dynamic>();
+      data['anomalies'] = <dynamic>[];
+
+      return {...body, 'meta': meta, 'data': data};
+    }
+
+    testWidgets('a chart with no rings says whether that is calm or unmeasurable', (tester) async {
+      await start(_trimmed, adjust: withoutABaseline);
+      await open(tester);
+
+      expect(
+        find.textContaining('no typical month to measure an unusual one against'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('and that sentence is the server\'s Arabic one as well', (tester) async {
+      await start(_trimmed, adjust: withoutABaseline);
+      await open(tester, locale: 'ar');
+
+      expect(find.textContaining('فلا شهر معتاد يُقاس عليه'), findsOneWidget);
+      expect(find.textContaining('no typical month'), findsNothing);
     });
   });
 }

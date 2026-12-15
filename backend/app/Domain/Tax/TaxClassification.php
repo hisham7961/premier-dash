@@ -25,9 +25,14 @@ namespace App\Domain\Tax;
  * - `UNKNOWN` — the instance did not serve enough to say.
  *
  * Note what is absent: `NO_TAX`. A line with no tax at all is not a classification of a tax,
- * because there is no tax to classify. That case is answered by the absence of a row, and
- * `TaxPresence` names it so that no report confuses "nothing was taxed" with "something was
- * taxed at zero".
+ * because there is no tax to classify. That case is answered by the absence of a row, and the
+ * distinction is drawn where it belongs — in the **Sales with no tax recorded** report, whose
+ * `tax_state` column separates *"None recorded"*, a line Odoo holds no tax on, from *"Not read"*,
+ * a line synchronised before this mirror began reading tax references, whose tax is unknown
+ * rather than absent. Neither is a zero-rated supply, and no report may confuse "nothing was
+ * taxed" with "something was taxed at zero" (TAX-11: this paragraph used to credit a
+ * `TaxPresence` class, which has never existed in this codebase — the distinction was real and
+ * its named mechanism was not).
  */
 final class TaxClassification
 {

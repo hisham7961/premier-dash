@@ -6,6 +6,7 @@ namespace Tests\Feature\Ai;
 
 use App\Domain\Ai\Attachments\Attachments;
 use App\Domain\Ai\Attachments\Kinds;
+use App\Domain\Ai\Attachments\Limits;
 use App\Domain\Ai\Attachments\Quoted;
 use App\Domain\Ai\Attachments\Readers\WorkbookReader;
 use App\Models\AiAttachment;
@@ -269,6 +270,95 @@ final class AttachmentReaderTest extends TestCase
         $content = 'BT /F1 11 Tf 72 700 Td [(Opening balance)-300(1,000.000)] TJ ET';
 
         $path = $this->write('memo.pdf', $this->pdf([
+            1 => '<< /Type /Catalog /Pages 2 0 R >>',
+            2 => '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+            3 => '<< /Type /Page /Parent 2 0 R /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>',
+            4 => $this->pdfStream('/Filter /FlateDecode', (string) gzcompress($content)),
+            5 => '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
+        ]));
+
+        $read = $this->reader()->extract($path, Kinds::PDF, 'pdf');
+
+        $this->assertSame(AiAttachment::EXTRACTED, $read->state);
+        $this->assertStringContainsString('Opening balance 1,000.000', (string) $read->text);
+    }
+
+    #[Test]
+    public function a_stream_that_would_inflate_past_the_ceiling_is_not_inflated(): void
+    {
+        // Sixty-four megabytes of one byte, which zlib stores in a few kilobytes. This is the
+        // whole of the attack: the upload is small enough to accept and the inflation is not.
+        // Without a ceiling this did not fail — it exhausted the worker and took every other
+        // queued job with it (DOC-01).
+        $bomb = (string) gzcompress(str_repeat("\0", 64 * 1024 * 1024), 9);
+
+        $this->assertLessThan(
+            Limits::bytes(),
+            strlen($bomb),
+            'the fixture has to be small enough that the upload itself would be accepted',
+        );
+
+        $path = $this->write('bomb.pdf', $this->pdf([
+            1 => '<< /Type /Catalog /Pages 2 0 R >>',
+            2 => '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+            3 => '<< /Type /Page /Parent 2 0 R /Contents 4 0 R >>',
+            4 => $this->pdfStream('/Filter /FlateDecode', $bomb),
+        ]));
+
+        $before = memory_get_usage(true);
+        $read = $this->reader()->extract($path, Kinds::PDF, 'pdf');
+        $grew = memory_get_usage(true) - $before;
+
+        // Refused the way an unreadable filter is refused: the page is not read, and the state
+        // says there was no text rather than quoting part of a file nobody could open.
+        $this->assertSame(AiAttachment::NO_TEXT_LAYER, $read->state);
+        $this->assertLessThan(
+            Limits::inflatedStreamBytes(),
+            $grew,
+            'the stream was inflated after all',
+        );
+    }
+
+    #[Test]
+    public function a_large_but_honest_stream_is_still_read(): void
+    {
+        // The ceiling is not a ban on big documents. A page of ordinary text compresses well
+        // and inflates to nothing like the ceiling, and still reads.
+        $lines = [];
+
+        for ($i = 0; $i < 1200; $i++) {
+            $lines[] = '0 -14 Td (Opening balance 1,000.000 on line '.$i.') Tj';
+        }
+
+        $content = 'BT /F1 11 Tf 72 700 Td '.implode(' ', $lines).' ET';
+
+        $path = $this->write('long.pdf', $this->pdf([
+            1 => '<< /Type /Catalog /Pages 2 0 R >>',
+            2 => '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+            3 => '<< /Type /Page /Parent 2 0 R /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>',
+            4 => $this->pdfStream('/Filter /FlateDecode', (string) gzcompress($content)),
+            5 => '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
+        ]));
+
+        $read = $this->reader()->extract($path, Kinds::PDF, 'pdf');
+
+        $this->assertSame(AiAttachment::EXTRACTED, $read->state);
+        $this->assertStringContainsString('Opening balance 1,000.000', (string) $read->text);
+    }
+
+    #[Test]
+    public function a_page_whose_text_is_one_long_literal_is_read_rather_than_called_blank(): void
+    {
+        // Found while bounding the inflation above, and a defect of its own. A page whose text
+        // sits in a single `(...)` — 54,000 characters, which a report generator will happily
+        // emit — made PCRE build a backtracking stack until the JIT ran out of it.
+        // `preg_match_all` then returned false, the reader got no text, and a document plainly
+        // full of figures was reported as a scan.
+        $content = 'BT /F1 11 Tf 72 700 Td ('.str_repeat('Opening balance 1,000.000. ', 2000).') Tj ET';
+
+        $this->assertGreaterThan(50000, strlen($content), 'the fixture has to be long enough');
+
+        $path = $this->write('oneliteral.pdf', $this->pdf([
             1 => '<< /Type /Catalog /Pages 2 0 R >>',
             2 => '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
             3 => '<< /Type /Page /Parent 2 0 R /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>',

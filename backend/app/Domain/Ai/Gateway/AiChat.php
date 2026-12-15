@@ -67,17 +67,21 @@ final class AiChat implements ChatClient
                     'stream' => false,
                 ]));
         } catch (ConnectionException $e) {
-            throw new AiGatewayException(
+            throw $this->sawFailure(new AiGatewayException(
                 // A connect timeout and a dead gateway are the same thing to a caller: there
                 // was no answer. Which of the two it was goes in the message, not the kind.
                 AiFailure::UNREACHABLE,
                 'Could not reach the AI gateway: '.Redactor::string($this->withoutKey($e->getMessage())),
-            );
+            ));
         }
 
         if (! $response->successful()) {
-            throw $this->classify($response);
+            throw $this->sawFailure($this->classify($response));
         }
+
+        // It answered, and the status was good. Whatever the body turns out to hold, the
+        // gateway is alive, so the run of failures ends here rather than after it is parsed.
+        Breaker::recordSuccess();
 
         return $this->read($response);
     }

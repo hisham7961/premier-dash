@@ -17,6 +17,7 @@ use App\Domain\Reporting\ReportWriter;
 use App\Http\Controllers\Controller;
 use App\Http\Support\RequestedRange;
 use App\Models\Company;
+use App\Models\Currency;
 use App\Models\ReportExport;
 use App\Models\SyncCheckpoint;
 use App\Models\User;
@@ -92,7 +93,7 @@ final class ExportController extends Controller
             'report' => ['required', Rule::in(ReportCatalogue::ids())],
             'format' => ['required', Rule::in(ReportDefinition::FORMATS)],
             ...RequestedRange::rules(),
-            'currency' => ['sometimes', 'string', 'size:3'],
+            'currency' => ['sometimes', ...Currency::codeRules()],
         ]);
 
         $report = ReportCatalogue::get($data['report']);

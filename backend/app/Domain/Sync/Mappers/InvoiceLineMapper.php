@@ -154,6 +154,10 @@ final class InvoiceLineMapper extends BaseMapper
      * Only product lines of mirrored documents are wanted, so the sync runner narrows the
      * Odoo domain rather than fetching the whole ledger twice.
      *
+     * Read by `MapperRegistry`'s `invoice_items` step, which restated the first clause and
+     * dropped the second until TAX-12. `map()` skips a line whose move is not mirrored, so the
+     * narrowing is about what is *asked for*, not about what is stored.
+     *
      * @return list<mixed>
      */
     public static function domain(): array

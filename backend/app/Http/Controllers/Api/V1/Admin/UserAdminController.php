@@ -9,6 +9,7 @@ use App\Domain\Access\Escalation;
 use App\Domain\Access\Permissions;
 use App\Http\Controllers\Controller;
 use App\Models\Company;
+use App\Models\Currency;
 use App\Models\Permission;
 use App\Models\Role;
 use App\Models\User;
@@ -66,7 +67,7 @@ final class UserAdminController extends Controller
             'company_ids.*' => [Rule::exists('companies', 'id')],
             'locale' => ['sometimes', Rule::in(config('premier.supported_locales', ['ar', 'en']))],
             'timezone' => ['sometimes', 'timezone'],
-            'reporting_currency' => ['sometimes', 'nullable', 'string', 'size:3'],
+            'reporting_currency' => ['sometimes', 'nullable', ...Currency::codeRules()],
             'permission_overrides' => ['sometimes', 'array'],
             'permission_overrides.*' => [Rule::in(array_keys(Permissions::catalogue()))],
         ]);
@@ -125,7 +126,7 @@ final class UserAdminController extends Controller
             'company_ids.*' => [Rule::exists('companies', 'id')],
             'locale' => ['sometimes', Rule::in(config('premier.supported_locales', ['ar', 'en']))],
             'timezone' => ['sometimes', 'timezone'],
-            'reporting_currency' => ['sometimes', 'nullable', 'string', 'size:3'],
+            'reporting_currency' => ['sometimes', 'nullable', ...Currency::codeRules()],
             'permission_overrides' => ['sometimes', 'array'],
             'permission_overrides.*' => [Rule::in(array_keys(Permissions::catalogue()))],
             'force_password_change' => ['sometimes', 'boolean'],

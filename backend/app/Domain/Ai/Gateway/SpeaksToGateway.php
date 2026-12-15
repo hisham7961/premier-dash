@@ -21,11 +21,17 @@ use Illuminate\Http\Client\Response;
  *   collapses several distinct conditions onto one status, so the body is read as well.
  * - **`withoutKey()`** strikes Premier's own gateway key out of a message by value, because a
  *   gateway quotes back the key it rejected.
+ * - **`sawFailure()`** hands every failure to the circuit breaker on the way out, so a gateway
+ *   that has stopped answering stops being asked (§24, GW-03). It returns the exception it was
+ *   given, which is what lets a call site read `throw $this->sawFailure(...)`.
  */
 trait SpeaksToGateway
 {
     /**
      * The URL to call, having checked that calling it is allowed at all.
+     *
+     * The breaker is consulted last, after the two configuration checks, so an unconfigured or
+     * switched-off gateway still says exactly that rather than reporting a pause.
      *
      * @throws AiGatewayException
      */
@@ -49,7 +55,22 @@ trait SpeaksToGateway
             );
         }
 
+        Breaker::guard();
+
         return $url;
+    }
+
+    /**
+     * Record a failure against the gateway's health, and give it back to be thrown.
+     *
+     * Every failed call goes through here — there is no second path — because a breaker that
+     * one call site forgets to tell is a breaker that trips late or never.
+     */
+    private function sawFailure(AiGatewayException $failure): AiGatewayException
+    {
+        Breaker::recordFailure($failure->failure);
+
+        return $failure;
     }
 
     /**

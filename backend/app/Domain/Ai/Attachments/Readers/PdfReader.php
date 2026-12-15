@@ -358,11 +358,18 @@ final class PdfReader implements Reader
             return null;
         }
 
-        $inflated = @gzuncompress($stream);
+        // The ceiling is the point. Both of these take a maximum and stop at it, and without
+        // one a stream that inflates a thousandfold does not fail — it exhausts the worker's
+        // memory and takes every other queued job down with it (DOC-01). A stream that will
+        // not fit is treated exactly like a filter this reader does not understand: null, so
+        // the page is not read and the answer says it was not.
+        $ceiling = Limits::inflatedStreamBytes();
+
+        $inflated = @gzuncompress($stream, $ceiling);
 
         if ($inflated === false) {
             // Some writers omit the zlib header, and some leave a stray byte before it.
-            $inflated = @gzinflate($stream) ?: @gzinflate(substr($stream, 1));
+            $inflated = @gzinflate($stream, $ceiling) ?: @gzinflate(substr($stream, 1), $ceiling);
         }
 
         return $inflated === false ? null : $inflated;
@@ -422,7 +429,12 @@ final class PdfReader implements Reader
         // reading, so anything else falls through without a branch.
         $pattern = '/'
             .'\/([A-Za-z0-9_.+-]+)\s+[\d.]+\s+Tf'     // 1: font selected
-            .'|\((?:\\\\.|[^\\\\()])*\)\s*(Tj|TJ|\'|")' // 2: literal string shown
+            // Possessive on purpose. A page whose text is one long literal — 54,000 characters
+            // in a single `(...)` — made PCRE build a backtracking stack until the JIT ran out
+            // of it, `preg_match_all` returned false, and a document plainly full of text was
+            // reported as having no text layer. The two alternatives cannot both match the
+            // same first character, so there is nothing to gain by backtracking anyway.
+            .'|\((?:\\\\.|[^\\\\()])*+\)\s*(Tj|TJ|\'|")' // 2: literal string shown
             .'|<([0-9A-Fa-f\s]*)>\s*(Tj|TJ|\'|")'     // 3,4: hex string shown
             .'|\[((?:[^\[\]\\\\]|\\\\.)*)\]\s*TJ'     // 5: array shown
             .'|(T\*|Td|TD|ET)'                        // 6: line break

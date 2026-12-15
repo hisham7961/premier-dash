@@ -48,7 +48,7 @@ const temporaryPassword = ref(null);
 const form = ref({ name: '', email: '', role_id: '', company_ids: [] });
 
 const roleOptions = computed(() =>
-    roles.value.map((role) => ({ value: role.id, label: locale === 'ar' ? role.name_ar : role.name })),
+    roles.value.map((role) => ({ value: role.id, label: locale.value === 'ar' ? role.name_ar : role.name })),
 );
 
 const columns = computed(() => [

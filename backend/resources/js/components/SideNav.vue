@@ -62,6 +62,7 @@ const groups = computed(() => [
             { to: '/admin/sync', label: t('nav.adminSync'), icon: 'sync', permission: 'admin.view_sync_health' },
             { to: '/admin/brands', label: t('nav.adminBrands'), icon: 'brands', permission: 'products.manage_brands' },
             { to: '/admin/thresholds', label: t('nav.adminThresholds'), icon: 'thresholds', permission: 'inventory.manage_thresholds' },
+            { to: '/admin/tax', label: t('nav.adminTax'), icon: 'tax', permission: 'admin.manage_settings' },
             { to: '/admin/ai', label: t('nav.adminAi'), icon: 'ai', permission: 'ai.manage' },
             { to: '/admin/audit', label: t('nav.adminAudit'), icon: 'audit', permission: 'admin.view_audit_log' },
         ],

@@ -22,7 +22,9 @@ node ../tools/screens/shoot.mjs \
   '["inventory","/inventory"]' \
   '["notifications","/notifications"]' \
   '["dashboard-en","/",{"locale":"en"}]' \
-  '["dashboard-phone","/",{"viewport":{"width":414,"height":1200}}]'
+  '["dashboard-phone","/",{"viewport":{"width":414,"height":1200}}]' \
+  '["tax-settings-ar","/admin/tax"]' \
+  '["tax-settings-en-dark","/admin/tax",{"locale":"en","theme":"dark"}]'
 ```
 
 Pictures land in `tools/screens/shots/`, which is not committed. `SHOT_DIR` moves them,
@@ -49,6 +51,17 @@ rather than from a running server:
 ```bash
 cd backend && php artisan premier:metrics-fixture \
   | python3 -m json.tool > ../tools/screens/fixtures/analytics-metrics.json
+```
+
+`tax-settings.json` and `tax-consistency.json` have a test of their own for a different
+reason: they could not be captured from a server at all. `premier:generate-demo` produces no
+`account.tax` records — every database in this environment reports zero rows in `taxes` — so a
+demo server would have photographed an empty tax settings screen. They are captured from the
+real controller instead, over a ledger seeded in `Tests\Feature\Tax\TaxScreenFixtureTest`,
+which also fails when either file stops matching the shape the API answers with:
+
+```bash
+cd backend && CAPTURE_SCREEN_FIXTURES=1 php artisan test --filter=TaxScreenFixtureTest
 ```
 
 For the rest, if a screen renders oddly here after an API change, re-capture rather than

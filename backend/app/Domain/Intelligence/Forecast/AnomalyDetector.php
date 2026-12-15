@@ -98,11 +98,8 @@ final class AnomalyDetector
         $values = $history->values();
         $buckets = $history->buckets();
         $positions = $this->cyclePositions($buckets, $grain);
-        $seasonal = $this->enoughObservations($positions);
 
-        $deseasonalised = $seasonal === null
-            ? $values
-            : $this->withoutSeason($values, $seasonal);
+        $deseasonalised = $this->deseasonalised($values, $positions);
         $shut = $this->repeatedlyNothing($values, $positions);
 
         $median = $this->median($deseasonalised);
@@ -164,6 +161,16 @@ final class AnomalyDetector
             // against the deseasonalised intermediate, which is an artefact of the method.
             $expected = $values[$index]->minus($value)->plus($median);
 
+            // Nothing is not a typical figure. Where more than half a period records no trade
+            // the median is zero, and every trading bucket then scores against it: the card
+            // read "5,000.000 KWD against a typical 0.000 KWD", which is not a comparison with
+            // what this business usually takes but the absence of one, dressed as a measurement
+            // (FOR-01). The scan says nothing here rather than something untrue, and
+            // `hasBaseline()` lets the caller say *why* it said nothing.
+            if ($expected->isZero() && ! $values[$index]->isZero()) {
+                continue;
+            }
+
             $out[] = new Anomaly(
                 bucket: $buckets[$index],
                 direction: $score->isPositive() ? Anomaly::HIGH : Anomaly::LOW,
@@ -175,6 +182,54 @@ final class AnomalyDetector
         }
 
         return $out;
+    }
+
+    /**
+     * Is there a typical figure in this series to measure a surprise against at all?
+     *
+     * Asked separately because "no anomalies" and "no baseline" are different answers and only
+     * one of them is reassuring — the same distinction `Unavailable` exists for. A period in
+     * which more than half the buckets record nothing has a median of nothing, and with no
+     * season to remove, every bucket's expected figure is that median: the scan can only
+     * compare what the business took against nothing at all. It returns no findings in that
+     * case, and a caller that cannot tell this from a quiet period would print "nothing
+     * unusual happened" over a period it never managed to examine.
+     *
+     * Computed from the same deseasonalising step `scan()` uses, so the two cannot drift: a
+     * baseline exists exactly when at least one bucket would be reported against a figure
+     * other than nothing.
+     */
+    public function hasBaseline(Series $history, string $grain): bool
+    {
+        if ($history->count() < self::FLOOR) {
+            return false;
+        }
+
+        $values = $history->values();
+        $deseasonalised = $this->deseasonalised($values, $this->cyclePositions($history->buckets(), $grain));
+        $median = $this->median($deseasonalised);
+
+        foreach ($deseasonalised as $index => $value) {
+            if (! $values[$index]->minus($value)->plus($median)->isZero()) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * The series with its season removed where there is enough history to measure one.
+     *
+     * @param  list<BigDecimal>  $values
+     * @param  list<int>|null  $positions
+     * @return list<BigDecimal>
+     */
+    private function deseasonalised(array $values, ?array $positions): array
+    {
+        $seasonal = $this->enoughObservations($positions);
+
+        return $seasonal === null ? $values : $this->withoutSeason($values, $seasonal);
     }
 
     /**

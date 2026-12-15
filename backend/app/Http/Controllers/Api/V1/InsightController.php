@@ -11,6 +11,7 @@ use App\Domain\Intelligence\Insights\Insight;
 use App\Domain\Intelligence\Insights\InsightEngine;
 use App\Domain\Intelligence\Insights\Unavailable;
 use App\Http\Controllers\Controller;
+use App\Models\Currency;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -45,7 +46,7 @@ class InsightController extends Controller
             'range' => ['sometimes', 'string', Rule::in([...DateRange::presets(), 'custom'])],
             'start' => ['required_if:range,custom', 'date_format:Y-m-d'],
             'end' => ['required_if:range,custom', 'date_format:Y-m-d', 'after_or_equal:start'],
-            'currency' => ['sometimes', 'string', 'size:3'],
+            'currency' => ['sometimes', ...Currency::codeRules()],
             'severity' => ['sometimes', 'string', 'in:'.implode(',', Insight::SEVERITIES)],
         ]);
 

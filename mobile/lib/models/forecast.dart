@@ -306,6 +306,7 @@ class Forecast {
     this.bucketsNotMeasured = 0,
     this.bucketsIncomplete = 0,
     this.bucketsDropped = 0,
+    this.noBaseline = const {},
     this.currency,
     this.currencyDecimals = 2,
     this.methods = const [],
@@ -334,6 +335,15 @@ class Forecast {
   /// the history rather than the part the projection is about.
   final int bucketsDropped;
 
+  /// Why the chart carries no rings, when it carries none for want of a typical figure
+  /// rather than for want of surprises — the server's own sentence, keyed by language.
+  ///
+  /// A period in which most buckets record no trade has no typical bucket to measure an
+  /// unusual one against, so the scan draws nothing, and a chart with no rings reads as a
+  /// period with nothing unusual in it unless this is printed (FOR-01). Empty in the
+  /// ordinary case, which is the one where there is a baseline.
+  final Map<String, String> noBaseline;
+
   final String? currency;
   final int currencyDecimals;
   final List<ForecastMethodOption> methods;
@@ -361,6 +371,11 @@ class Forecast {
       bucketsNotMeasured: (meta['buckets_not_measured'] as num?)?.toInt() ?? 0,
       bucketsIncomplete: (meta['buckets_incomplete'] as num?)?.toInt() ?? 0,
       bucketsDropped: (meta['buckets_dropped'] as num?)?.toInt() ?? 0,
+      noBaseline:
+          ((meta['anomalies_unavailable'] as Map?)?['said'] as Map?)?.map(
+            (key, value) => MapEntry('$key', '$value'),
+          ) ??
+          const {},
       currency: meta['currency'] as String?,
       currencyDecimals: (meta['currency_decimals'] as num?)?.toInt() ?? 2,
       methods: ((meta['methods'] as List?) ?? const [])

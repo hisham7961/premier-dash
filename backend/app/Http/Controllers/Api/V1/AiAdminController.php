@@ -276,6 +276,11 @@ class AiAdminController extends Controller
             'max_output_tokens' => ['nullable', 'integer', 'min:1', 'max:1000000'],
             'supports_tools' => ['nullable', 'boolean'],
             'supports_vision' => ['nullable', 'boolean'],
+            // Without this the column could never be set through the API, so every row stayed
+            // null, `Router::choose('chat', …, ['supports_transcription'])` matched nothing, and
+            // the voice feature of §33 could not be turned on without editing the database by
+            // hand (LAR-01).
+            'supports_transcription' => ['nullable', 'boolean'],
             'supports_json' => ['nullable', 'boolean'],
             'cost_input_per_million' => ['nullable', 'numeric', 'min:0', 'max:99999999'],
             'cost_output_per_million' => ['nullable', 'numeric', 'min:0', 'max:99999999'],

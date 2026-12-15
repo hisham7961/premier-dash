@@ -68,6 +68,16 @@ final class AiFailure
     /** The gateway itself failed. */
     public const GATEWAY_ERROR = 'gateway_error';
 
+    /**
+     * The gateway failed so many times in a row that calls to it are paused.
+     *
+     * Not a failure of this request: it was never sent. A dead gateway answers every caller
+     * by not answering, and each one pays the whole read timeout to learn it. `Breaker` stops
+     * asking for a cooldown, so the tenth reader is told in milliseconds what the first reader
+     * waited a minute for.
+     */
+    public const CIRCUIT_OPEN = 'circuit_open';
+
     /** The gateway answered, but not with anything this contract can read. */
     public const MALFORMED_RESPONSE = 'malformed_response';
 
@@ -156,6 +166,10 @@ final class AiFailure
             self::GATEWAY_ERROR => [
                 'en' => 'The AI gateway failed while handling the request.',
                 'ar' => 'أخفقت البوابة أثناء معالجة الطلب.',
+            ],
+            self::CIRCUIT_OPEN => [
+                'en' => 'The AI gateway has failed repeatedly, so requests to it are paused for a short while. Nothing was sent.',
+                'ar' => 'أخفقت البوابة مراراً، فأُوقفت الطلبات إليها مدةً قصيرة. ولم يُرسَل شيء.',
             ],
             self::MALFORMED_RESPONSE => [
                 'en' => 'The gateway answered with something this application could not read.',

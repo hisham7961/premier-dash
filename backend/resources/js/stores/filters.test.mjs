@@ -99,3 +99,49 @@ test('moving the engine presentation moves the basis with it', () => {
         assert.equal(filters.taxBasis, basis, presentation + ' basis');
     }
 });
+
+/*
+ * And the getter each caller actually reads, which is where the switch was lost.
+ *
+ * `query` carries `tax_basis` — the dashboard's two-way flag. `analyticsQuery` carries `tax`,
+ * the engine's four-way presentation. The intelligence endpoints read only the second and
+ * ignore the first, so a component that spread `query` showed net figures whatever the reader
+ * had chosen, and a move between two presentations sharing a basis — "tax only" to "full
+ * breakdown" — did not even redraw, because nothing in the payload had changed (BIA-02).
+ *
+ * Checked across every component and page rather than in the two that were wrong: the rule is
+ * "an engine caller builds its question from `analyticsQuery`", and the next component to ask
+ * the engine something should not be able to reintroduce this quietly.
+ */
+test('every caller of the intelligence engine sends the tax presentation', async () => {
+    const { readdirSync, readFileSync, statSync } = await import('node:fs');
+
+    const files = [];
+    const walk = (dir) => {
+        const at = new URL(`${dir}/`, import.meta.url);
+        for (const entry of readdirSync(at)) {
+            const path = new URL(entry, at);
+            if (statSync(path).isDirectory()) walk(`${dir}/${entry}`);
+            else if (entry.endsWith('.vue')) files.push([`${dir}/${entry}`, readFileSync(path, 'utf8')]);
+        }
+    };
+    walk('../components');
+    walk('../pages');
+
+    assert.ok(files.length > 30, `only found ${files.length} components`);
+
+    const offenders = files
+        .filter(([, source]) => /\b(intelligence|reportsApi|savedAnalyses)\./.test(source))
+        .filter(([, source]) => /filters\.query/.test(source))
+        .map(([name]) => name);
+
+    assert.deepEqual(offenders, [], 'these ask the engine with the dashboard’s tax flag');
+
+    // And the two that were wrong are in the set being checked, so the rule above is not
+    // vacuously true about files that no longer call the engine at all.
+    const asking = files
+        .filter(([, source]) => /\bintelligence\.query\(/.test(source))
+        .map(([name]) => name);
+
+    assert.deepEqual(asking.sort(), ['../components/CalendarHeatmap.vue', '../components/RankingPanel.vue']);
+});

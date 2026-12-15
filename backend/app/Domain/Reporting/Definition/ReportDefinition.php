@@ -99,6 +99,49 @@ final class ReportDefinition implements JsonSerializable
         public readonly ?string $drilldown = null,
     ) {}
 
+    /**
+     * What every tax report has to say about itself, in both languages.
+     *
+     * §11 is explicit: *"Do not describe the resulting report as a legally compliant tax return
+     * unless it has been independently validated for the specific jurisdiction."* Fourteen
+     * reports are filed under `category: 'tax'` and exactly one of them said so — `tax_summary`,
+     * in its own methodology — while `docs/v2/TAX.md` and the requirements matrix both asserted
+     * the caveat travelled with all fourteen (TAX-01).
+     *
+     * Written once and appended by `methodologyFor()` rather than pasted into fourteen
+     * methodology strings, because fourteen copies of a legal caveat is thirteen chances for one
+     * of them to be edited away. A report added to the tax category tomorrow carries it without
+     * anybody remembering to.
+     *
+     * @var array{en: string, ar: string}
+     */
+    public const TAX_CAVEAT = [
+        'en' => 'These are the figures Odoo recorded, not a tax return: nothing here knows which '
+            .'input tax your jurisdiction allows you to recover, and none of it has been validated '
+            .'against the rules of any jurisdiction.',
+        'ar' => 'هذه هي الأرقام التي سجّلها أودو، لا إقراراً ضريبياً: لا شيء هنا يعرف أي ضريبة '
+            .'مدخلات تسمح جهتك باستردادها، ولم يُراجَع أيٌّ منها وفق قواعد أي جهة اختصاص.',
+    ];
+
+    /**
+     * The methodology a reader is shown, which is not always the one that was declared.
+     *
+     * The single place the tax caveat is attached, so the payload, the PDF, the spreadsheet and
+     * the AI's own account of a report cannot disagree about whether it was attached.
+     */
+    public function methodologyFor(string $locale = 'en'): string
+    {
+        $declared = $locale === 'ar' ? $this->methodologyAr : $this->methodology;
+
+        if ($this->category !== 'tax') {
+            return $declared;
+        }
+
+        $caveat = self::TAX_CAVEAT[$locale === 'ar' ? 'ar' : 'en'];
+
+        return trim($declared) === '' ? $caveat : rtrim($declared).' '.$caveat;
+    }
+
     public function isAnalysis(): bool
     {
         return $this->kind === self::KIND_ANALYSIS;
@@ -241,8 +284,8 @@ final class ReportDefinition implements JsonSerializable
             'formats' => $this->formats,
             'responds_to_tax' => $this->respondsToTaxSwitch,
             'responds_to_currency' => $this->respondsToCurrency,
-            'methodology' => $this->methodology,
-            'methodology_ar' => $this->methodologyAr,
+            'methodology' => $this->methodologyFor('en'),
+            'methodology_ar' => $this->methodologyFor('ar'),
             'drilldown' => $this->drilldown,
             'requires' => $this->requires,
         ];

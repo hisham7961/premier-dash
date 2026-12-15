@@ -3755,6 +3755,81 @@ it rather than changed. Newly recorded, from the verifiers:
   across six files.
 * `reports_test.dart:139-153` reads like money-column coverage and never builds a widget.
 
+## Second cycle, fourteenth pass — 2026-12-15
+
+### R4 — the rest: security, bounded execution, analytics, currency and tax
+
+Thirteen findings, every one of them re-verified against the files before a line was changed.
+This is the last remediation pass of the cycle: the owner's instruction was to *"complete the
+remaining verified financial, security, analytics, and mandatory functionality fixes"* and to
+launch no further review cycles, so nothing new was hunted here — these are the findings that
+had already been confirmed and were still open.
+
+| Finding | What it was | What was done |
+|---|---|---|
+| LAR-01 (P2) | The AI administration screen dropped a model's two names on every edit, and had no control for `supports_transcription` | `AiStatus` returns `name_en`/`name_ar` and the flag; the three edit paths read them; a select and a column added, with three tests |
+| AIP-02 (P2) | The outbound scrubber struck out order and invoice references as if they were phone numbers, and ran on the question but not on the history | References are left alone (a preceding letter, a `#` anywhere, a `-`/`/`/`_` after a letter or digit); `Answerer::outbound()` applies the minimiser to the history as well |
+| DOC-01 (P2) | A PDF attachment could inflate without a ceiling, and one literal-heavy page could hold the regex engine | `Limits::inflatedStreamBytes()` (32 MiB, configurable) is passed to `gzuncompress`/`gzinflate`; the text-operator alternative is possessive |
+| AIA-01 (P2) | An answer could run six turns past nginx's 120-second read timeout, so the reader saw a gateway error rather than an answer | `premier.ai.answer_deadline_seconds` (90); the turn loop stops when the next read could not finish inside it and returns `AiFailure::TIMEOUT` |
+| GW-03 (P2) | A gateway that was down was asked again on every request, at three seconds a connection | `Domain\Ai\Gateway\Breaker`: four counted failures opens it for sixty seconds, then a single half-open trial. `CIRCUIT_OPEN` says, in both languages, that nothing was sent. The health probe is never guarded and resets it |
+| GW-03b | No php-fpm worker timeout, so a worker could outlive the request nginx had abandoned | `request_terminate_timeout = 125s`, and a test that reads all three files and asserts the ordering holds |
+| FOR-01 (P2) | A period that mostly did not trade has a zero seasonal baseline, and every non-zero bucket in it was reported as an anomaly | `AnomalyDetector::hasBaseline()`; the detector skips a bucket whose expected value is zero; `Unavailable::noBaseline` says why, and reaches `meta.anomalies_unavailable`, the Outlook page and the phone |
+| BIA-02 (P2) | Two components sent the KPI filter object to the BI engine, so a ranking panel and the calendar heatmap ignored the metric, the grouping and the tax basis the reader had chosen | Both send `filters.analyticsQuery`; a test walks every `.vue` and fails on any BI caller that reads `filters.query` |
+| MCC-10 (P2) | Eight endpoints accepted any three letters as a currency code | `Currency::codeRules()` folds case against the synchronised currency table; applied at all eight; a structural test fails on a new `size:3` rule that does not use it |
+| TAX-06 (P3) | *Tax over time* said a filing period could be read off it directly | The description says the buckets are on Odoo's posting date, and that a filing period bounded on another date must be read with that in mind |
+| TAX-11 (P3) | A docblock credited a `TaxPresence` class that does not exist | Replaced with the real mechanism — the *Sales with no tax recorded* report's `tax_state` column |
+| TAX-12 (P2) | The sync registry asked Odoo for invoice lines and tax lines without the move-type clause its own mappers declare | Both steps read `Mapper::domain()`; a test asserts every step with a `domain()` asks with it |
+| TAX-01 (P1) | One of fourteen tax reports carried the "not a tax return" caveat; two documents said all fourteen did | `ReportDefinition::TAX_CAVEAT`, attached by `methodologyFor()` to any definition in the `tax` category, read by the payload, the PDF footer and the spreadsheet footer |
+| TAX-02 (P2) | Four `tax.*` routes had no caller on either client, so `tax_category_assignments` could not be written and *Tax by return line* could only answer `unknown` | `/admin/tax` — `TaxPage.vue`, `admin.manage_settings`, calling all four routes; rendered in both languages, both themes and at 414px |
+
+### Found while fixing, and fixed
+
+**The Arabic branch was dead on four pages.** `useI18n()` returns `locale` as a `computed`
+ref. A template unwraps it, so `locale === 'ar'` reads correctly there — and inside a
+`<script setup>` block the same expression compares a ref object to a string and is never
+true. Four pages were doing it: the stock thresholds page served its precedence sentence and
+its brand names in English under an Arabic interface, the users page its role names, the
+exports page its fallback report names, and the new tax page its return-line labels. That last
+one is how it was found: the first Arabic screenshot of `/admin/tax` showed an English chip
+reading *Standard rate* beside Arabic column headings. Five expressions fixed; a test in
+`layout.test.mjs` walks every `.vue` and fails on the pattern.
+
+### The counterfactuals
+
+Each of these was run by reverting one change and watching exactly the expected tests fail;
+every file was restored and checked with `md5sum`.
+
+| Reverted | Result |
+|---|---|
+| `Breaker::guard()` removed from `SpeaksToGateway::destination()` | 5 of 14 `BreakerTest` tests red |
+| `CalendarHeatmap.vue` back to `filters.query` | the BI-caller guard red, 136 of 137 web tests passing |
+| `methodologyFor()` returning the declared text | 2 of the 4 TAX-01 tests red |
+| `locale.value` back to `locale` in `UsersPage.vue` | the locale-ref guard red |
+
+### The gates this pass was held to
+
+| Gate | Result |
+|---|---|
+| `vendor/bin/pint --test`, whole project | passed |
+| `npm test` | **139 passed, 0 failed** |
+| `npm run build` | built |
+| `flutter analyze` | No issues found |
+| `dart format lib test` | 107 files, 0 changed |
+| `flutter test` | **494 passed, 1 skipped** |
+| Rendered and inspected | `/admin/tax` in Arabic and English, light and dark, and at 414 px; no console errors |
+
+### Still open after this pass
+
+* `list_screens.dart`'s own docstring still says "the three lists"; there are ten
+  instantiations across six files.
+* `reports_test.dart:139-153` reads like money-column coverage and never builds a widget.
+* DB-02's 1,047 ms all-history query, recorded against §50's one-second target.
+* `GrowthCalculator` remains a second change primitive beside the BI engine's own. It is handed
+  only money and count metrics at its eleven call sites, so neither the points defect nor the
+  currency defect exists there today; it is recorded as a §8 violation in principle, not fixed.
+* `collections_over_time` is gated on `FINANCE_VIEW_RECEIVABLES` while the `collections` metric
+  is gated on `FINANCE_VIEW`. Recorded, not decided.
+
 ## Blocked — the owner's side
 
 Nothing in this repository can close these. They are listed so the board decision can be read

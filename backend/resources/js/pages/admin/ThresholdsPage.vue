@@ -36,7 +36,7 @@ const brandsRes = useResource(() => admin.brands());
 const companiesRes = useResource(() => admin.companies());
 
 const rows = computed(() => data.value?.data ?? []);
-const precedence = computed(() => (locale === 'ar'
+const precedence = computed(() => (locale.value === 'ar'
     ? data.value?.meta?.precedence_ar
     : data.value?.meta?.precedence) ?? null);
 
@@ -48,7 +48,7 @@ const brandOptions = computed(() => [
     { value: '', label: t('admin.thresholds.anyBrand') },
     ...(brandsRes.data.value?.data ?? []).map((b) => ({
         value: String(b.id),
-        label: locale === 'ar' ? b.name_ar || b.name : b.name,
+        label: locale.value === 'ar' ? b.name_ar || b.name : b.name,
     })),
 ]);
 

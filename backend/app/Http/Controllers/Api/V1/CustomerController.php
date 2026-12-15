@@ -13,6 +13,7 @@ use App\Domain\Intelligence\Segmentation\RfmSettings;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\CustomerListRequest;
 use App\Http\Support\ListQuery;
+use App\Models\Currency;
 use App\Models\Invoice;
 use App\Models\Payment;
 use App\Models\SalesOrder;
@@ -181,7 +182,7 @@ final class CustomerController extends Controller
             'frequency_orders.*' => ['numeric'],
             'monetary_amounts' => ['sometimes', 'array', 'size:4'],
             'monetary_amounts.*' => ['numeric'],
-            'currency' => ['sometimes', 'string', 'size:3'],
+            'currency' => ['sometimes', ...Currency::codeRules()],
         ]);
 
         try {

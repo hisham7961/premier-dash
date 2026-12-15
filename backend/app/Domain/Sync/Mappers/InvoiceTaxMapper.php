@@ -160,6 +160,9 @@ final class InvoiceTaxMapper extends BaseMapper
      * Tax lines of mirrored documents only, so the runner narrows the Odoo domain rather
      * than reading the whole ledger a third time.
      *
+     * Read by `MapperRegistry`'s `invoice_taxes` step, which restated the first clause and
+     * dropped the second until TAX-12.
+     *
      * @return list<mixed>
      */
     public static function domain(): array

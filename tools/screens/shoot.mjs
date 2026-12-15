@@ -162,6 +162,14 @@ const routes = {
   '**/api/v1/admin/sync/errors*': () => fixture('admin-sync-errors.json'),
   '**/api/v1/admin/brands': () => fixture('admin-brands.json'),
   '**/api/v1/admin/thresholds*': () => fixture('admin-thresholds.json'),
+  /*
+   * The tax settings screen. Both files are captured by `Tests\Feature\Tax\TaxScreenFixtureTest`
+   * from the real controller rather than from a server, because `premier:generate-demo`
+   * produces no `account.tax` records — a demo server would photograph an empty screen. That
+   * test also fails if either file stops matching the shape the API answers with.
+   */
+  '**/api/v1/tax/settings': () => fixture('tax-settings.json'),
+  '**/api/v1/tax/consistency*': () => fixture('tax-consistency.json'),
   '**/api/v1/admin/audit-log*': () => fixture('admin-audit-log.json'),
 
   /*

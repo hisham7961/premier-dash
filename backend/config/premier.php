@@ -186,6 +186,38 @@ return [
     | configuration.
     */
     'ai' => [
+        /*
+         * How long one answer may take, end to end, before the loop stops asking for more.
+         *
+         * The loop was bounded by turns and by tool calls but not by the clock: six turns at a
+         * sixty-second read timeout is three hundred and sixty seconds of gateway time alone,
+         * against nginx's `fastcgi_read_timeout 120s`. The reader got a 504 and the application
+         * never learned that anything had gone wrong, so the money was spent, the turn was
+         * recorded, and nobody was told (AIA-01).
+         *
+         * Ninety seconds, deliberately under nginx's hundred and twenty, so the answer that
+         * comes back is this application's own sentence about running out of time rather than
+         * a gateway error page. A turn is never *started* unless its read timeout fits inside
+         * what is left.
+         */
+        'answer_deadline_seconds' => (int) env('AI_ANSWER_DEADLINE_SECONDS', 90),
+
+        /*
+         * The circuit breaker: when to stop asking a gateway that has stopped answering.
+         *
+         * Timeouts bound one call and nothing bounded the tenth. Four consecutive health
+         * failures — unreachable, timeout, gateway error, provider outage — pause calls for a
+         * minute, and the first call after that minute is a trial: if it fails too, the pause
+         * returns at once (GW-03). A rate limit is not counted; it is a healthy gateway
+         * saying "not so fast", and `retry-after` already says how long to wait.
+         */
+        'breaker' => [
+            'enabled' => (bool) env('AI_BREAKER_ENABLED', true),
+            'failures' => (int) env('AI_BREAKER_FAILURES', 4),
+            'cooldown_seconds' => (int) env('AI_BREAKER_COOLDOWN_SECONDS', 60),
+            'window_seconds' => (int) env('AI_BREAKER_WINDOW_SECONDS', 120),
+        ],
+
         'attachments' => [
             // Private disk. Nothing uploaded here is ever served from a public path:
             // the only way back out is the download route, behind the reader's own
@@ -202,6 +234,14 @@ return [
             'max_rows' => (int) env('AI_ATTACHMENT_MAX_ROWS', 5000),
             'max_columns' => (int) env('AI_ATTACHMENT_MAX_COLUMNS', 64),
             'max_pages' => (int) env('AI_ATTACHMENT_MAX_PAGES', 200),
+
+            // A PDF stream is zlib data, and zlib compresses a run of identical bytes at
+            // better than a thousand to one. Without a ceiling, a ten-megabyte upload can
+            // inflate to ten gigabytes and take the worker with it (DOC-01).
+            'max_inflated_stream_bytes' => (int) env(
+                'AI_ATTACHMENT_MAX_INFLATED_STREAM_BYTES',
+                32 * 1024 * 1024,
+            ),
         ],
 
         'voice' => [

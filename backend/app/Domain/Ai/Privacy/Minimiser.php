@@ -187,8 +187,25 @@ final class Minimiser
      *
      * Not pseudonymised — removed. An email address or a phone number is personal data about
      * an individual, and under protected mode it does not leave the building in any form; a
-     * token standing for it would still mark where it was. This runs over anything built from
-     * a record's free-text fields, where a phone number sits in a note nobody expected one in.
+     * token standing for it would still mark where it was.
+     *
+     * **Where this runs, exactly.** On the reader's own question and on the turns of history
+     * sent with it, and only when a minimiser is in play — which is to say only under protected
+     * mode and only towards a provider that is not local (`OutboundPolicy::decide`). Those are
+     * the two places where free text this application did not compose crosses outbound. It
+     * was written and tested and then called from nowhere, while this paragraph claimed it ran
+     * over "anything built from a record's free-text fields" (AIP-02). It did not, and that
+     * claim is corrected here rather than made true: no tool returns a note, an address or a
+     * phone number, so there is no record free text to scrub.
+     *
+     * Two paths are deliberately **not** scrubbed:
+     *
+     *   * A tool's result, which is a JSON payload of figures and labels. A record id of eight
+     *     digits reads as a phone number to any pattern loose enough to catch a real one, and
+     *     striking it would break the citation the model is required to make.
+     *   * An attached file's contents, which `AttachmentTool` declares confidential and sends
+     *     whole or not at all, as quoted material. Scrubbing inside a quotation would change
+     *     evidence the reader uploaded and the model is told to treat as quoted.
      *
      * The hard part is telling a phone number from the figures the question is actually about.
      * `412,556.230 KWD` and `2026-05-01` are both long runs of digits and separators, and a
@@ -198,6 +215,13 @@ final class Minimiser
      * all, anything beginning with an ISO date is left alone, and what remains has to carry at
      * least eight digits. Eight, not ten: numbers in Kuwait are eight digits, and a pattern
      * written for North American numbers misses every number in the country this is used in.
+     *
+     * A run that is part of an alphanumeric reference is left alone: `SO-00012345` and
+     * `INV/2026/00012345` are not numbers anyone can be called on, and the model needs them to
+     * cite what it read. The test is what sits immediately before the digits — a letter, a hash
+     * (which only ever introduces a reference), or a hyphen, slash or underscore that itself
+     * follows a letter or digit. A real number written `965-22223333` matches as one run from
+     * its first digit, so its own hyphens are inside the candidate and never before it.
      *
      * Where it is still unsure it removes. A long reference written with spaces can be taken
      * for a number and struck out; losing a reference is the cheaper mistake.
@@ -214,11 +238,33 @@ final class Minimiser
             // A comma and a decimal point are deliberately outside the class: a money figure is
             // broken by them and so never grows long enough to be a candidate.
             '/[+(]?\d[\d\s\-()]{6,20}\d/u',
-            static function (array $found): string {
-                $candidate = $found[0];
+            static function (array $found) use ($text): string {
+                [$candidate, $at] = $found[0];
 
                 // A date, or a date and a time. Not a number anyone can be called on.
                 if (preg_match('/^\d{4}-\d{2}-\d{2}/', $candidate) === 1) {
+                    return $candidate;
+                }
+
+                // Part of a reference rather than a number of its own: SO-00012345,
+                // INV/2026/00012345, ORDER_12345678.
+                $before = $at > 0 ? $text[$at - 1] : '';
+                $twoBefore = $at > 1 ? $text[$at - 2] : '';
+
+                if (preg_match('/[A-Za-z]/', $before) === 1) {
+                    return $candidate;
+                }
+
+                // A hash only ever introduces a reference, wherever it stands. A hyphen,
+                // slash or underscore has to be joining the digits to something.
+                if ($before === '#') {
+                    return $candidate;
+                }
+
+                if (
+                    in_array($before, ['-', '/', '_'], true)
+                    && preg_match('/[A-Za-z0-9]/', $twoBefore) === 1
+                ) {
                     return $candidate;
                 }
 
@@ -227,6 +273,7 @@ final class Minimiser
                 return mb_strlen($digits) >= 8 ? '[contact removed]' : $candidate;
             },
             $text,
+            flags: PREG_OFFSET_CAPTURE,
         );
     }
 }

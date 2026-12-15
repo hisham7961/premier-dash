@@ -298,6 +298,14 @@ class _Body extends StatelessWidget {
                 const SizedBox(height: 10),
                 Text(projection.excludedText(arabic)!, style: small),
               ],
+              // And the rings, or rather their absence: a chart with none reads as a period
+              // with no surprises in it, and over a mostly-closed period the truth is that
+              // there was no typical bucket to measure an unusual one against. The server
+              // writes this one too.
+              if (forecast.noBaseline[arabic ? 'ar' : 'en'] != null) ...[
+                const SizedBox(height: 10),
+                Text(forecast.noBaseline[arabic ? 'ar' : 'en']!, style: small),
+              ],
             ],
           ),
         ),

@@ -481,6 +481,67 @@ final class ForecastApiTest extends TestCase
         self::assertSame(0, $response->json('meta.buckets_not_measured'));
     }
 
+    #[Test]
+    public function a_window_that_mostly_did_not_trade_says_there_was_nothing_to_compare_against(): void
+    {
+        // The sparse window the forecasting notes left open: a year of nothing and then the two
+        // months this fixture starts trading in, with the backfill finished so the empty months
+        // are measured zeros rather than gaps. Twelve of fourteen buckets at nothing make the
+        // median nothing, and no position of the year has the three observations a season needs,
+        // so every bucket's baseline *is* that median: both trading months were ringed "against
+        // a typical 0.0000" — the absence of a baseline wearing the shape of a measurement
+        // (FOR-01). The rings are gone; the sentence that says why is what stops the chart
+        // reading as a calm one.
+        SyncCheckpoint::query()->create([
+            'odoo_connection_id' => $this->connectionId,
+            'model' => 'sale.order',
+            'step_key' => 'sales_orders',
+            'last_success_at' => now(),
+            'last_attempt_at' => now(),
+            'consecutive_failures' => 0,
+            'backfill_complete' => true,
+            'backfill_oldest_date' => '2024-01-01',
+        ]);
+
+        Sanctum::actingAs($this->userWithEverything([$this->companyId]));
+
+        $response = $this->ask(['start' => '2024-01-01', 'end' => '2025-02-28'])->assertOk();
+
+        self::assertCount(14, $response->json('data.history'));
+
+        self::assertSame(0, $response->json('meta.buckets_not_measured'));
+        self::assertSame([], $response->json('data.anomalies'));
+        self::assertSame('no_baseline', $response->json('meta.anomalies_unavailable.reason'));
+        self::assertStringContainsString(
+            'no typical month',
+            (string) $response->json('meta.anomalies_unavailable.said.en'),
+        );
+        self::assertStringContainsString('شهر', (string) $response->json('meta.anomalies_unavailable.said.ar'));
+    }
+
+    #[Test]
+    public function a_window_that_traded_throughout_says_nothing_of_the_kind(): void
+    {
+        // The field is null in the ordinary case, so a client can print it unconditionally.
+        Sanctum::actingAs($this->userWithEverything([$this->companyId]));
+
+        self::assertNull($this->ask()->assertOk()->json('meta.anomalies_unavailable'));
+    }
+
+    #[Test]
+    public function a_window_too_short_to_scan_is_not_told_it_has_no_baseline(): void
+    {
+        // Below the scan's floor the answer is "not enough history", which `observations` and
+        // the projection's own sentence already give. Saying "no typical month" here would
+        // answer a question nobody asked and hide the one that matters.
+        Sanctum::actingAs($this->userWithEverything([$this->companyId]));
+
+        $response = $this->ask(['start' => '2025-01-01', 'end' => '2025-03-31'])->assertOk();
+
+        self::assertSame(3, $response->json('meta.observations'));
+        self::assertNull($response->json('meta.anomalies_unavailable'));
+    }
+
     /** An unfinished backfill that has recorded how far back it reached. */
     private function backfillReachedOnly(string $oldest): void
     {

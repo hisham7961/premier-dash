@@ -13,6 +13,7 @@ use App\Domain\Tax\TaxConsistency;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\AnalyticsRequest;
 use App\Models\CompanyTaxSetting;
+use App\Models\Currency;
 use App\Models\Tax;
 use App\Models\TaxCategoryAssignment;
 use Illuminate\Http\JsonResponse;
@@ -124,7 +125,7 @@ final class TaxController extends Controller
             'presentation' => ['required', Rule::in(TaxPresentation::all())],
             'prices_include_tax' => ['nullable', 'boolean'],
             'show_tax_columns' => ['required', 'boolean'],
-            'reporting_currency' => ['nullable', 'string', 'size:3'],
+            'reporting_currency' => ['nullable', ...Currency::codeRules()],
             'enabled_categories' => ['nullable', 'array'],
             'enabled_categories.*' => [Rule::in(TaxCategory::ALL)],
             'reports_visible' => ['required', 'boolean'],

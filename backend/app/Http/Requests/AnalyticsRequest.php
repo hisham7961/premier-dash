@@ -7,6 +7,7 @@ namespace App\Http\Requests;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Analytics\Support\DateRange;
+use App\Models\Currency;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -39,7 +40,7 @@ class AnalyticsRequest extends FormRequest
             'range' => ['sometimes', 'string', Rule::in([...DateRange::presets(), 'custom'])],
             'start' => ['required_if:range,custom', 'nullable', 'date_format:Y-m-d'],
             'end' => ['required_if:range,custom', 'nullable', 'date_format:Y-m-d', 'after_or_equal:start'],
-            'currency' => ['sometimes', 'string', 'size:3', 'alpha'],
+            'currency' => ['sometimes', ...Currency::codeRules()],
             'companies' => ['sometimes'],
             'companies.*' => ['integer', 'min:1'],
             'tax_basis' => ['sometimes', Rule::in(['including_tax', 'excluding_tax'])],

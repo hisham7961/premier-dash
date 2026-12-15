@@ -43,7 +43,7 @@ const downloading = ref(null);
 const reportOptions = computed(() =>
     reports.value.map((report) => ({
         value: report.key,
-        label: t(`exports.reports.${report.key}`, {}, locale === 'ar' ? report.name_ar : report.name),
+        label: t(`exports.reports.${report.key}`, {}, locale.value === 'ar' ? report.name_ar : report.name),
     })),
 );
 

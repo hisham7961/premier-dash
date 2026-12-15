@@ -535,8 +535,10 @@ final class ReportExecutor
             'companies' => $context->companyIds,
             'currency' => $report->respondsToCurrency ? $context->reportingCurrency : null,
             'date_basis' => $report->dateBasis(),
-            'methodology' => $report->methodology,
-            'methodology_ar' => $report->methodologyAr,
+            // Through the accessor, not the raw property: a tax report's caveat is attached
+            // there, and a reader who sees the figures must see it too (TAX-01).
+            'methodology' => $report->methodologyFor('en'),
+            'methodology_ar' => $report->methodologyFor('ar'),
             'formats' => $report->formats,
             'drilldown' => $report->drilldown,
             'generated_at' => CarbonImmutable::now()->toIso8601String(),

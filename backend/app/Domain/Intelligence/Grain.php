@@ -132,4 +132,32 @@ final class Grain
             self::YEAR => ['en' => 'Yearly', 'ar' => 'سنوي'],
         ];
     }
+
+    /**
+     * The bucket as a noun rather than as an adjective.
+     *
+     * `labels()` names the aggregation — "Daily", "يومي" — which is what a control that picks
+     * one should say. A sentence about the buckets themselves needs the other form: "8 days
+     * with sales are needed", "no typical day to measure an unusual one against". Two
+     * detectors wrote their own Arabic copy of this list before it lived here.
+     *
+     * @return array<string, array{en: string, ar: string}>
+     */
+    public static function nouns(): array
+    {
+        return [
+            self::HOUR => ['en' => 'hour', 'ar' => 'ساعة'],
+            self::DAY => ['en' => 'day', 'ar' => 'يوم'],
+            self::WEEK => ['en' => 'week', 'ar' => 'أسبوع'],
+            self::MONTH => ['en' => 'month', 'ar' => 'شهر'],
+            self::QUARTER => ['en' => 'quarter', 'ar' => 'ربع سنة'],
+            self::YEAR => ['en' => 'year', 'ar' => 'سنة'],
+        ];
+    }
+
+    /** One grain's noun in one language, falling back to the key no reader should ever see. */
+    public static function noun(string $grain, string $locale = 'en'): string
+    {
+        return self::nouns()[$grain][$locale] ?? self::nouns()[$grain]['en'] ?? $grain;
+    }
 }

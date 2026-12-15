@@ -1,0 +1,96 @@
+{
+    "data": [
+        {
+            "code": "no_tax_recorded_while_registered",
+            "severity": "medium",
+            "company_id": 1,
+            "company": "First Company",
+            "title": "No tax was recorded for a registered company",
+            "title_ar": "لا توجد ضريبة مسجَّلة لشركة مسجَّلة ضريبياً",
+            "detail": "First Company is marked as registered for tax, and Odoo recorded no tax at all in this period. That is ordinary for a period of only zero-rated or exempt supplies, and worth checking otherwise.",
+            "detail_ar": "«First Company» محدَّدة كمسجَّلة ضريبياً، ولم يسجِّل أودو أي ضريبة في هذه الفترة. هذا معتاد في فترة مبيعاتها كلها بنسبة صفر أو معفاة، ويستحق المراجعة فيما عدا ذلك.",
+            "evidence": {
+                "lines": 0,
+                "amount": "0",
+                "currency": "KWD"
+            }
+        },
+        {
+            "code": "taxes_without_a_reporting_category",
+            "severity": "low",
+            "company_id": 1,
+            "company": "First Company",
+            "title": "Some taxes have no reporting category yet",
+            "title_ar": "بعض الضرائب بلا فئة تقريرية بعد",
+            "detail": "1 of First Company's taxes have not been assigned a reporting category. Their amounts are reported, grouped as not categorised, until one is chosen.",
+            "detail_ar": "لم تُسنَد فئة تقريرية إلى 1 من ضرائب «First Company». تُعرَض مبالغها ضمن «غير مصنّف» إلى أن تُختار فئة.",
+            "evidence": {
+                "count": 1,
+                "names": [
+                    "VAT 0% (Export)"
+                ]
+            }
+        },
+        {
+            "code": "zero_rate_not_yet_distinguished",
+            "severity": "low",
+            "company_id": 1,
+            "company": "First Company",
+            "title": "A zero rate has not been distinguished from an exemption",
+            "title_ar": "لم يُميَّز بعد بين النسبة الصفرية والإعفاء",
+            "detail": "1 of First Company's taxes are recorded at exactly zero. Odoo does not distinguish a zero-rated supply from an exempt one, so this report cannot either until the category is chosen.",
+            "detail_ar": "1 من ضرائب «First Company» مسجَّلة بنسبة صفر تماماً. لا يميّز أودو بين التوريد بنسبة صفر والتوريد المعفى، ولا يستطيع هذا التقرير التمييز بينهما قبل اختيار الفئة.",
+            "evidence": {
+                "count": 1,
+                "names": [
+                    "VAT 0% (Export)"
+                ]
+            }
+        },
+        {
+            "code": "recorded_tax_while_not_registered",
+            "severity": "high",
+            "company_id": 2,
+            "company": "Second Company",
+            "title": "Tax is recorded for a company marked as not registered",
+            "title_ar": "توجد ضريبة مسجَّلة على شركة محدَّدة كغير مسجَّلة ضريبياً",
+            "detail": "Odoo posted 1 tax line(s) in this period for Second Company, which the settings describe as not registered for tax. The recorded amounts are shown as posted; the setting has not been applied to them.",
+            "detail_ar": "سجَّل أودو 1 سطراً ضريبياً في هذه الفترة لـ«Second Company»، وهي محدَّدة في الإعدادات كغير مسجَّلة ضريبياً. تُعرض المبالغ كما سُجِّلت، ولم يُطبَّق الإعداد عليها.",
+            "evidence": {
+                "lines": 1,
+                "amount": "12.500000",
+                "currency": "AED"
+            }
+        },
+        {
+            "code": "taxes_without_a_reporting_category",
+            "severity": "low",
+            "company_id": 2,
+            "company": "Second Company",
+            "title": "Some taxes have no reporting category yet",
+            "title_ar": "بعض الضرائب بلا فئة تقريرية بعد",
+            "detail": "1 of Second Company's taxes have not been assigned a reporting category. Their amounts are reported, grouped as not categorised, until one is chosen.",
+            "detail_ar": "لم تُسنَد فئة تقريرية إلى 1 من ضرائب «Second Company». تُعرَض مبالغها ضمن «غير مصنّف» إلى أن تُختار فئة.",
+            "evidence": {
+                "count": 1,
+                "names": [
+                    "VAT 5%"
+                ]
+            }
+        }
+    ],
+    "meta": {
+        "range": {
+            "preset": "last_365_days",
+            "start": "2025-12-17",
+            "end": "2026-12-16"
+        },
+        "checked": [
+            1,
+            2
+        ],
+        "agrees": false,
+        "note": "A finding is a disagreement to look at, not an error. None of them has changed a figure.",
+        "note_ar": "الملاحظة هنا اختلاف يستحق النظر، لا خطأ. ولم تُغيِّر أيٌّ منها رقماً."
+    }
+}

@@ -397,6 +397,94 @@ final class AiAdministrationTest extends TestCase
     }
 
     #[Test]
+    public function the_transcription_capability_can_be_recorded_through_the_api(): void
+    {
+        $admin = $this->admin();
+        $model = $this->model($this->provider());
+
+        $this->assertNull($model->supports_transcription, 'nothing has been established yet');
+
+        $this->actingAs($admin)->putJson("/api/v1/ai/models/{$model->id}", [
+            'name' => 'Fast',
+            'name_ar' => 'سريع',
+            'supports_transcription' => true,
+            'is_enabled' => true,
+        ])->assertOk();
+
+        $model->refresh();
+
+        // Without this the column could only ever be set by hand in the database, so the
+        // router found no transcribing model and §33's voice question had nowhere to go
+        // (LAR-01).
+        $this->assertTrue($model->supports_transcription);
+        $this->assertTrue($model->capabilityKnown('supports_transcription'));
+    }
+
+    #[Test]
+    public function the_transcription_capability_has_three_answers_and_reaches_the_screen(): void
+    {
+        $admin = $this->admin();
+        $provider = $this->provider();
+        $this->model($provider, ['gateway_name' => 'premier-unknown']);
+        $this->model($provider, [
+            'gateway_name' => 'premier-no',
+            'supports_transcription' => false,
+        ]);
+        $this->model($provider, [
+            'gateway_name' => 'premier-yes',
+            'supports_transcription' => true,
+        ]);
+
+        $models = collect(
+            $this->actingAs($admin)->getJson('/api/v1/ai/status')->assertOk()->json('data.models')
+        )->keyBy('gateway_name');
+
+        // Null is "nobody has established this", which is why the router will not send
+        // confidential audio to it. Three answers, not two.
+        $this->assertNull($models['premier-unknown']['supports_transcription']);
+        $this->assertFalse($models['premier-no']['supports_transcription']);
+        $this->assertTrue($models['premier-yes']['supports_transcription']);
+    }
+
+    #[Test]
+    public function editing_a_record_in_one_language_does_not_overwrite_its_name_in_the_other(): void
+    {
+        $admin = $this->admin();
+        $provider = $this->provider();
+        $model = $this->model($provider);
+        $profile = AiRoutingProfile::query()->create([
+            'key' => 'chat',
+            'name' => 'Conversation',
+            'name_ar' => 'محادثة',
+            'purpose' => 'chat',
+            'max_classification' => Classification::INTERNAL,
+            'is_enabled' => false,
+        ]);
+
+        // The screen is being read in English, so `name` is the English one. An editor given
+        // only that has nothing to put in the Arabic field: it used to copy the English name
+        // into both, replacing the Arabic name on every save. Both names are now sent.
+        $data = $this->actingAs($admin)
+            ->withHeader('X-Locale', 'en')
+            ->getJson('/api/v1/ai/status')->assertOk()->json('data');
+
+        foreach ([
+            ['providers', $provider->key, 'OpenAI', 'أوبن إيه آي'],
+            ['models', $model->gateway_name, 'Fast', 'سريع'],
+            ['profiles', $profile->key, 'Conversation', 'محادثة'],
+        ] as [$group, $key, $english, $arabic]) {
+            $row = collect($data[$group])->firstWhere(
+                $group === 'models' ? 'gateway_name' : 'key',
+                $key,
+            );
+
+            $this->assertSame($english, $row['name'], "$group: the name read in English");
+            $this->assertSame($english, $row['name_en'], "$group: the English name");
+            $this->assertSame($arabic, $row['name_ar'], "$group: the Arabic name");
+        }
+    }
+
+    #[Test]
     public function a_profile_stores_its_models_in_the_order_they_will_be_tried(): void
     {
         $admin = $this->admin();

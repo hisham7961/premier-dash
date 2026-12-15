@@ -497,9 +497,23 @@ cd backend && node ../tools/screens/shoot.mjs \
   draws no rings, and two quiet Mondays among five on a weekday it trades draw two. It drew four
   closures between the three-observation seasonal minimum (§5) and that rule, and none before
   either of them, which is why the case is pinned in `SeasonalBaselineTest` at fourteen and
-  twenty-one buckets. What is still not done is the sparse series: thirteen empty days and one
-  order put one ring on the chart, because `AnalyticsController::forecast()` has no equivalent
-  of the insight detector's floor on buckets *with sales in them*. The rule also needs two
-  observations at a position before it can speak, so in a period holding a single cycle — any
-  range of two days or fewer, which the engine reads at hour grain — it cannot speak at all, and
-  neighbouring one-day and two-day windows can disagree about the same recurring closure.
+  twenty-one buckets. The rule needs two observations at a position before it can speak, so in a
+  period holding a single cycle — any range of two days or fewer, which the engine reads at hour
+  grain — it cannot speak at all, and neighbouring one-day and two-day windows can disagree about
+  the same recurring closure.
+- **The sparse series is closed, and closed at the arithmetic rather than at one caller.**
+  Thirteen empty days and one order used to put one ring on the chart: the median of a mostly
+  empty series is nothing, so the one trading bucket scored against it and was reported
+  "against a typical 0.0000" — the absence of a baseline wearing the shape of a measurement
+  (FOR-01). `AnomalyDetector::scan()` now reports nothing where the expected figure comes out at
+  nothing, and `AnomalyDetector::hasBaseline()` answers the question that leaves behind: *was
+  this period examined, or was there nothing in it to examine against?* Both callers print the
+  answer — the Insights card as `Unavailable::noBaseline`, the forecast endpoint as
+  `meta.anomalies_unavailable`, read by `OutlookPage.vue` and `outlook_screen.dart` — because a
+  chart with no rings and no sentence reads as a period with no surprises in it. The endpoint
+  gates the sentence on `AnomalyDetector::FLOOR`, since below the floor the honest answer is the
+  window's shortness, which `meta.observations` and the projection's own reason already give.
+  Where a season *can* be removed the per-position baseline survives this: a position whose own
+  figures are usually nothing lands its zeros on the median, and a position that trades keeps its
+  own offset, so a mostly-closed week inside a trading year is still scanned. Pinned in
+  `AnomalyDetectorTest`, `AnomalousPeriodInsightTest` and `ForecastApiTest`.

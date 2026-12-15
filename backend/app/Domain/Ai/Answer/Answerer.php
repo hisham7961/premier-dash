@@ -63,6 +63,19 @@ final class Answerer implements Answers
     /** Enough to look something up, check how fresh it is, and look up one more thing. */
     private const MAX_TURNS = 6;
 
+    /**
+     * How long one answer may take, end to end.
+     *
+     * The third bound, and the one that was missing. Turns and tool calls were both capped;
+     * the clock was not, so six turns at a sixty-second read timeout is three hundred and
+     * sixty seconds of gateway time against nginx's `fastcgi_read_timeout 120s`. The reader
+     * saw a 504 and this application never learned anything had gone wrong (AIA-01).
+     */
+    private function deadlineSeconds(): int
+    {
+        return max(10, (int) config('premier.ai.answer_deadline_seconds', 90));
+    }
+
     private const SYSTEM = <<<'TEXT'
         You are the analyst inside Premier Dashboard, a private executive dashboard for one
         owner's companies. You answer questions about their business.
@@ -218,9 +231,25 @@ final class Answerer implements Answers
         $answer = null;
         $spent = ['prompt' => 0, 'completion' => 0, 'cost' => null, 'known' => false, 'callId' => null];
 
+        $startedAt = microtime(true);
+        $deadline = $this->deadlineSeconds();
+        $readTimeout = AiGateway::timeouts()['read'];
+        $ranOutOfTime = false;
+
         try {
-            // 6. The loop, bounded twice: by turns here and by the registry's own call ceiling.
+            // 6. The loop, bounded three ways: by turns here, by the registry's own call
+            //    ceiling, and by the clock.
             for ($turn = 0; $turn < self::MAX_TURNS; $turn++) {
+                // A turn is never started unless its read timeout fits in what is left, so the
+                // answer comes back as this application's own sentence rather than as a gateway
+                // error page. The first turn always runs: refusing it would mean answering
+                // nothing at all.
+                if ($turn > 0 && (microtime(true) - $startedAt) + $readTimeout > $deadline) {
+                    $ranOutOfTime = true;
+
+                    break;
+                }
+
                 $reply = $client->complete($choice->model->gateway_name, $messages, [
                     'temperature' => 0,
                     ...($definitions === [] ? [] : ['tools' => $definitions]),
@@ -319,16 +348,32 @@ final class Answerer implements Answers
         );
 
         if ($answer === null) {
-            return Answer::refused(
-                AiFailure::GATEWAY_ERROR,
-                [
-                    'en' => 'The assistant kept asking for more data and did not reach an answer.',
-                    'ar' => 'ظلّ المساعد يطلب مزيداً من البيانات ولم يصل إلى جواب.',
-                ],
-                $context->companyIds(),
-                null,
-                $evidence,
-            );
+            // Two different things, said differently. One is a model that kept asking for more
+            // data and never wrote a sentence; the other is this application stopping it
+            // because the answer would not have come back before the reader's request was cut.
+            return $ranOutOfTime
+                ? Answer::refused(
+                    AiFailure::TIMEOUT,
+                    [
+                        'en' => 'This question took longer than the assistant is allowed. '
+                            .'Nothing was answered from a partial reading. Try asking it more narrowly.',
+                        'ar' => 'استغرق هذا السؤال وقتاً أطول مما هو مسموح للمساعد. '
+                            .'لم يُجَب عنه انطلاقاً من قراءة ناقصة. جرّب سؤالاً أضيق.',
+                    ],
+                    $context->companyIds(),
+                    null,
+                    $evidence,
+                )
+                : Answer::refused(
+                    AiFailure::GATEWAY_ERROR,
+                    [
+                        'en' => 'The assistant kept asking for more data and did not reach an answer.',
+                        'ar' => 'ظلّ المساعد يطلب مزيداً من البيانات ولم يصل إلى جواب.',
+                    ],
+                    $context->companyIds(),
+                    null,
+                    $evidence,
+                );
         }
 
         // 9. Names back, and a token the model made up is a token nothing issued.
@@ -668,6 +713,26 @@ final class Answerer implements Answers
     }
 
     /**
+     * Free text on its way out of the building.
+     *
+     * Two things happen, in this order, and only when a minimiser exists — which is only under
+     * protected mode towards a provider that is not local. Contact details are struck out
+     * first, because a phone number is personal data about an individual and a token standing
+     * for one would still mark where it was. Then names become references.
+     *
+     * Scrubbing before tokenising, not after: a `[[C1]]` contains digits, and a scrub running
+     * second could take a run of them for a number.
+     */
+    private function outbound(string $text, ?Minimiser $minimiser): string
+    {
+        if ($minimiser === null) {
+            return $text;
+        }
+
+        return $minimiser->apply(Minimiser::scrubContacts($text));
+    }
+
+    /**
      * @param  list<array{role: string, content: string, identities?: list<array{kind: string, id: int|string, name: ?string}>}>  $history
      * @return list<array<string, mixed>>
      */
@@ -703,11 +768,11 @@ final class Answerer implements Answers
         foreach (array_slice($history, -8) as $earlier) {
             $messages[] = [
                 'role' => $earlier['role'] === 'assistant' ? 'assistant' : 'user',
-                'content' => $minimiser?->apply($earlier['content']) ?? $earlier['content'],
+                'content' => $this->outbound($earlier['content'], $minimiser),
             ];
         }
 
-        $question = $minimiser?->apply($question) ?? $question;
+        $question = $this->outbound($question, $minimiser);
 
         if ($attachments !== []) {
             // The manifest goes with the question rather than into the system message: it is

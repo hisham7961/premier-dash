@@ -10,6 +10,7 @@ use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Intelligence\Forecast\Anomaly;
 use App\Domain\Intelligence\Insights\Detectors\AnomalousPeriod;
 use App\Domain\Intelligence\Insights\Insight;
+use App\Domain\Intelligence\Insights\Unavailable;
 use App\Models\Company;
 use App\Models\Product;
 use App\Models\SalesOrder;
@@ -137,6 +138,46 @@ final class AnomalousPeriodInsightTest extends TestCase
         self::assertStringContainsString('Unusually low revenue on 2026-06-14', $insight->title['en']);
     }
 
+    #[Test]
+    public function a_month_that_mostly_did_not_trade_is_reported_as_having_no_baseline(): void
+    {
+        // A seasonal business between seasons: nine trading days at the start of June and
+        // nothing for the three weeks after. Nine buckets with sales clears the floor of eight,
+        // so the period is examined — and the median of it is nothing, which made every trading
+        // day an anomaly "against a typical 0.000" (FOR-01). There is no typical day in this
+        // month, and saying so is the only honest answer: returning no findings would put
+        // "nothing unusual happened" over a month the scan could not examine.
+        foreach (range(1, 9) as $day) {
+            $this->order(sprintf('2026-06-%02d', $day), $day === 9 ? '5000.000' : '1000.000');
+        }
+
+        $found = $this->detector('2026-06-01', '2026-06-30');
+
+        self::assertInstanceOf(Unavailable::class, $found);
+        self::assertSame(Unavailable::NO_BASELINE, $found->reason);
+        self::assertStringContainsString('no typical day', $found->said['en']);
+        self::assertStringContainsString('يوم', $found->said['ar']);
+        // Not the too-little-history sentence: there is plenty of history here and the
+        // difference between "not enough" and "nothing to compare against" is the finding.
+        self::assertNull($found->needs);
+    }
+
+    #[Test]
+    public function a_month_that_traded_most_days_is_still_examined(): void
+    {
+        // The guard has to be narrow, so the same month with the shop open throughout still
+        // produces the card. Twenty-nine ordinary days and one that took five times the usual.
+        foreach (range(1, 30) as $day) {
+            $this->order(sprintf('2026-06-%02d', $day), $day === 9 ? '5000.000' : '1000.000');
+        }
+
+        $insights = $this->detect('2026-06-01', '2026-06-30');
+
+        self::assertCount(1, $insights);
+        self::assertSame('2026-06-09', $insights[0]->figures['bucket']);
+        self::assertSame('1,000.000 KWD', $insights[0]->figures['expected']);
+    }
+
     // ------------------------------------------- which of two findings is shown
 
     #[Test]
@@ -227,6 +268,16 @@ final class AnomalousPeriodInsightTest extends TestCase
     /** @return list<Insight> */
     private function detect(string $start, string $end): array
     {
+        $found = $this->detector($start, $end);
+
+        self::assertIsArray($found, 'The detector reported unavailable: '.json_encode($found));
+
+        return $found;
+    }
+
+    /** The detector's own answer, whichever of the two kinds it is. */
+    private function detector(string $start, string $end): array|Unavailable
+    {
         $user = $this->userWithEverything([$this->alpha->id]);
         $context = MetricContext::from(
             app(CompanyContext::class)->resolve($user, [$this->alpha->id]),
@@ -234,11 +285,7 @@ final class AnomalousPeriodInsightTest extends TestCase
             'KWD',
         );
 
-        $found = app(AnomalousPeriod::class)->detect($context, $user);
-
-        self::assertIsArray($found, 'The detector reported unavailable: '.json_encode($found));
-
-        return $found;
+        return app(AnomalousPeriod::class)->detect($context, $user);
     }
 
     private function order(string $date, string $net): void

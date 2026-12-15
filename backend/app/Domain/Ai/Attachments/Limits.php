@@ -65,4 +65,22 @@ final class Limits
     {
         return (int) config('premier.ai.attachments.max_pages', 200);
     }
+
+    /**
+     * Most bytes one compressed stream inside a PDF may inflate to.
+     *
+     * A PDF stream is zlib data, and zlib compresses a run of identical bytes at better than
+     * a thousand to one. A ten-megabyte upload — the largest this accepts — can therefore hold
+     * a stream that inflates to ten gigabytes, which does not fail: it takes the worker with
+     * it, and with the worker every other job on the queue (DOC-01).
+     *
+     * Thirty-two megabytes is generous for a page of text, including the operators around it,
+     * and ruinous for nothing. A stream that exceeds it is treated the same as a stream in a
+     * filter this reader does not understand: the page it belonged to is not read, and the
+     * answer says so rather than quoting half of it.
+     */
+    public static function inflatedStreamBytes(): int
+    {
+        return (int) config('premier.ai.attachments.max_inflated_stream_bytes', 32 * 1024 * 1024);
+    }
 }

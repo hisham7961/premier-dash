@@ -17,8 +17,17 @@ percentage to produce a tax amount.
 
 ## 1. None of this is a tax return
 
-Every one of the fourteen tax reports says so in its own methodology, in both languages, and
-it is worth saying once here in full.
+Every one of the fourteen tax reports says so, in both languages, in the methodology printed
+with its figures — in the API payload, in the PDF footer and in the spreadsheet footer. The
+sentence is written once, at `ReportDefinition::TAX_CAVEAT`, and attached by
+`ReportDefinition::methodologyFor()` to any definition in the `tax` category; the three places
+that emit a methodology read it through that accessor and nothing reads the declared property
+directly. Until TAX-01 was found this paragraph was false: the caveat had been typed into
+`tax_summary` alone and the other thirteen reports carried none. `TaxReportsTest` now asserts
+all fourteen carry it in both languages, that a report outside the category does not, and that
+no fourth emission site reads around the accessor.
+
+It is worth saying once here in full.
 
 A return needs three things this application does not have and cannot invent:
 
@@ -338,5 +347,13 @@ screen, in both languages and on both clients, the grouping reads *محصَّل�
   derived from the demo dataset and from hand-written test ledgers.
 - **No jurisdiction's return has been implemented**, and none will be without the independent
   validation §11 requires.
-- **The company tax settings screen is web-only** by design: it is a declaration about a
-  company, edited at a desk. The reports it feeds are on both clients.
+- **The company tax settings screen is web-only** by design — §41's administration exception:
+  it is a declaration about a company, edited at a desk. The reports it feeds are on both
+  clients. The screen is `backend/resources/js/pages/admin/TaxPage.vue` at `/admin/tax`, under
+  `admin.manage_settings`, and it calls all four `tax.*` routes. Until TAX-02 it did not exist:
+  the routes had been written and no client called any of them, so the only writer of
+  `tax_category_assignments` was the controller and nothing could reach it — which left *Tax by
+  return line* able to answer `unknown` and nothing else. Rendered in both languages, both
+  themes and at 414px (`tools/screens/shots/tax-settings-*`); the payloads behind those shots
+  are captured from the controller by `Tests\Feature\Tax\TaxScreenFixtureTest`, because
+  `premier:generate-demo` produces no `account.tax` records to photograph.

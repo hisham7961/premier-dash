@@ -210,4 +210,80 @@ final class AnomalyDetectorTest extends TestCase
         // No field here says why, and none ever should: the brief forbids inferring a cause
         // from a correlation, and an unusual month is a question rather than an answer.
     }
+
+    // ─── §15, FOR-01: nothing is not a baseline ───
+
+    /** @param list<int|string> $values */
+    private function daily(array $values, string $from = '2025-01-06'): Series
+    {
+        $points = [];
+        $date = new \DateTimeImmutable($from);
+
+        foreach ($values as $value) {
+            $points[$date->format('Y-m-d')] = (string) $value;
+            $date = $date->modify('+1 day');
+        }
+
+        return Series::of($points);
+    }
+
+    #[Test]
+    public function a_period_that_is_mostly_closed_has_no_typical_figure_to_compare_against(): void
+    {
+        // Nine trading days in a month that is otherwise shut — a seasonal business between
+        // seasons, a branch mid-refit. The median of the series is nothing, and the one large
+        // day used to be reported against "a typical 0.0000": the absence of a baseline wearing
+        // the shape of a measurement, which is exactly what §15 forbids.
+        $series = $this->monthly([0, 0, 0, 0, 0, 0, 0, 1000, 0, 0, 0, 5000]);
+
+        self::assertFalse($this->detector->hasBaseline($series, Grain::MONTH));
+        self::assertSame([], $this->detector->scan($series, Grain::MONTH));
+    }
+
+    #[Test]
+    public function no_finding_is_ever_reported_against_nothing(): void
+    {
+        $against = [];
+
+        foreach ([
+            [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 9000],
+            [0, 0, 0, 0, 0, 0, 0, 100, 0, 0, 0, 5000],
+            [0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0],
+        ] as $case) {
+            foreach ($this->detector->scan($this->monthly($case), Grain::MONTH) as $found) {
+                $against[] = $found->observed.' against a typical '.$found->expected;
+            }
+        }
+
+        // Listed rather than counted, so a failure names the card the owner would have read.
+        self::assertSame([], $against);
+    }
+
+    #[Test]
+    public function a_business_that_trades_most_days_still_has_one(): void
+    {
+        // The guard has to be narrow. A fortnight with both weekends shut is mostly trading,
+        // and the Saturday collapse in the middle of it is still the finding worth showing.
+        $series = $this->daily([
+            1000, 1050, 980, 1020, 990, 0, 0,
+            1010, 1040, 995, 1030, 20, 0, 0,
+        ]);
+
+        self::assertTrue($this->detector->hasBaseline($series, Grain::DAY));
+
+        $found = $this->detector->scan($series, Grain::DAY);
+
+        self::assertNotSame([], $found, 'the collapse on the 17th should still be reported');
+        self::assertSame('2025-01-17', $found[0]->bucket);
+        self::assertSame(Anomaly::LOW, $found[0]->direction);
+        self::assertFalse($found[0]->expected->isZero());
+    }
+
+    #[Test]
+    public function too_little_history_is_not_reported_as_a_missing_baseline(): void
+    {
+        // Below the floor there is nothing to say either way, and the caller already has a
+        // sentence for that. `hasBaseline` must not claim a baseline it never looked for.
+        self::assertFalse($this->detector->hasBaseline($this->monthly([100, 102, 98]), Grain::MONTH));
+    }
 }

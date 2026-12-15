@@ -8,6 +8,7 @@ use App\Domain\Access\AuditLogger;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Notifications\NotificationTypes;
 use App\Http\Controllers\Controller;
+use App\Models\Currency;
 use App\Models\NotificationRule;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
@@ -87,7 +88,7 @@ final class NotificationRuleController extends Controller
             'channels' => ['sometimes', 'array'],
             'channels.*' => [ValidationRule::in(['push', 'in_app'])],
             'threshold_amount' => ['nullable', 'numeric', 'min:0'],
-            'threshold_currency' => ['nullable', 'string', 'size:3', 'required_with:threshold_amount'],
+            'threshold_currency' => ['nullable', ...Currency::codeRules(), 'required_with:threshold_amount'],
             'threshold_qty' => ['nullable', 'numeric', 'min:0'],
             'threshold_days' => ['nullable', 'integer', 'min:0', 'max:3650'],
             'quiet_hours_start' => ['nullable', 'date_format:H:i'],

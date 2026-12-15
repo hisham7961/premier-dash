@@ -7,6 +7,7 @@ namespace App\Domain\Ai\Control;
 use App\Domain\Ai\Gateway\AiFailure;
 use App\Domain\Ai\Gateway\AiGateway;
 use App\Domain\Ai\Gateway\AiGatewayException;
+use App\Domain\Ai\Gateway\Breaker;
 use App\Domain\Support\Redactor;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Factory;
@@ -42,6 +43,13 @@ final class GatewayProbe
         $answer = $this->get('/health/liveliness');
 
         AiGateway::rememberProbe($answer['ok']);
+
+        // A health check is never refused by the circuit breaker — it is the one call whose
+        // whole purpose is to find out whether a paused gateway has come back — and when it
+        // answers, the pause has no grounds left to stand on.
+        if ($answer['ok']) {
+            Breaker::reset();
+        }
 
         return $answer;
     }

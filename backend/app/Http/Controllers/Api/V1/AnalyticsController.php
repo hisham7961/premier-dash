@@ -19,6 +19,7 @@ use App\Domain\Intelligence\Forecast\ForecastMethod;
 use App\Domain\Intelligence\Forecast\Series;
 use App\Domain\Intelligence\Grain;
 use App\Domain\Intelligence\HistoricalCoverage;
+use App\Domain\Intelligence\Insights\Unavailable;
 use App\Domain\Intelligence\MetricDefinition;
 use App\Domain\Intelligence\MetricRegistry;
 use App\Domain\Intelligence\QueryEngine;
@@ -355,6 +356,26 @@ class AnalyticsController extends Controller
                  */
                 'buckets_dropped' => max(0, $result->totalGroups - count($ordered)),
                 'anomaly_threshold' => $request->threshold() ?? AnomalyDetector::THRESHOLD,
+                /*
+                 * Why the ring list is empty, when it is empty for want of anything to compare
+                 * against rather than because nothing was unusual (FOR-01).
+                 *
+                 * A period in which most buckets record no trade has a median of nothing, and a
+                 * ring drawn against it would say "against a typical 0.000" — the absence of a
+                 * baseline wearing the shape of a measurement. The scan draws no rings there, and
+                 * a chart with no rings is indistinguishable from a quiet period unless this says
+                 * otherwise. Null when there is a baseline, which is the ordinary case.
+                 *
+                 * Gated on the floor as well, because below it `hasBaseline()` says no for the
+                 * other reason entirely — the scan does not run at all — and the window's
+                 * shortness is already stated by `observations` and by the projection's own
+                 * sentence. Printing "no typical month" over a three-month window would answer
+                 * a question nobody asked and conceal the one that matters.
+                 */
+                'anomalies_unavailable' => $series->count() >= AnomalyDetector::FLOOR
+                    && ! $this->anomalies->hasBaseline($series, $grain)
+                        ? Unavailable::noBaseline(Grain::noun($grain), Grain::noun($grain, 'ar'))
+                        : null,
                 'methods' => array_map(
                     static fn (string $id): array => [
                         'id' => $id,

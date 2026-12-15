@@ -200,8 +200,8 @@ function editProvider(provider) {
     draftErrors.value = {};
     draft.value = provider
         ? {
-            name: provider.name,
-            name_ar: provider.name,
+            name: provider.name_en,
+            name_ar: provider.name_ar,
             kind: provider.kind,
             is_local: provider.local,
             max_classification: provider.approved_for,
@@ -214,10 +214,11 @@ function editModel(model) {
     editing.value = { kind: 'model', id: model.id };
     draftErrors.value = {};
     draft.value = {
-        name: model.name,
-        name_ar: model.name,
+        name: model.name_en,
+        name_ar: model.name_ar,
         context_window: model.context_window,
         supports_tools: model.supports_tools,
+        supports_transcription: model.supports_transcription,
         cost_input_per_million: '',
         cost_output_per_million: '',
         is_enabled: model.enabled,
@@ -229,8 +230,8 @@ function editProfile(profile) {
     draftErrors.value = {};
     draft.value = profile
         ? {
-            name: profile.name,
-            name_ar: profile.name,
+            name: profile.name_en,
+            name_ar: profile.name_ar,
             purpose: profile.purpose,
             max_classification: profile.carries_up_to,
             is_enabled: profile.enabled,
@@ -559,6 +560,7 @@ onMounted(async () => {
                             <th scope="col">{{ t('ai.models.gatewayName') }}</th>
                             <th scope="col">{{ t('ai.providers.title') }}</th>
                             <th scope="col">{{ t('ai.models.supportsTools') }}</th>
+                            <th scope="col">{{ t('ai.models.supportsTranscription') }}</th>
                             <th scope="col" class="ai-num">{{ t('ai.models.contextWindow') }}</th>
                             <th scope="col">{{ t('ai.models.priceKnown') }}</th>
                             <th scope="col">{{ t('ai.models.state') }}</th>
@@ -576,6 +578,15 @@ onMounted(async () => {
                                     :label="model.supports_tools === null
                                         ? t('ai.models.unknown')
                                         : (model.supports_tools ? t('app.yes') : t('app.no'))"
+                                />
+                            </td>
+                            <td>
+                                <!-- Until this says yes, a spoken question has nowhere to go. -->
+                                <StatusChip
+                                    :tone="model.supports_transcription ? 'positive' : 'neutral'"
+                                    :label="model.supports_transcription === null
+                                        ? t('ai.models.unknown')
+                                        : (model.supports_transcription ? t('app.yes') : t('app.no'))"
                                 />
                             </td>
                             <td class="ai-num">
@@ -769,6 +780,22 @@ onMounted(async () => {
                                     { value: 'false', label: t('app.no') },
                                 ]"
                                 @update:model-value="draft.supports_tools = $event === '' ? null : $event === 'true'"
+                            />
+                        </UiField>
+                        <UiField
+                            :label="t('ai.models.supportsTranscription')"
+                            :hint="t('ai.models.supportsTranscriptionHint')"
+                            for-id="d-transcribe"
+                        >
+                            <UiSelect
+                                id="d-transcribe"
+                                :model-value="draft.supports_transcription === null ? '' : String(draft.supports_transcription)"
+                                :options="[
+                                    { value: '', label: t('ai.models.unknown') },
+                                    { value: 'true', label: t('app.yes') },
+                                    { value: 'false', label: t('app.no') },
+                                ]"
+                                @update:model-value="draft.supports_transcription = $event === '' ? null : $event === 'true'"
                             />
                         </UiField>
                     </template>

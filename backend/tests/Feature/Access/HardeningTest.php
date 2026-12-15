@@ -345,4 +345,43 @@ final class HardeningTest extends TestCase
         $this->assertStringNotContainsString('apiBase', (string) $body);
         $this->assertStringNotContainsString('<script', (string) $body);
     }
+
+    #[Test]
+    public function no_worker_may_outlive_the_request_nginx_has_already_abandoned(): void
+    {
+        // Three timeouts have to stay in step and lived in three files that knew nothing of
+        // each other. nginx gives up at 120s and answers 504; PHP's own limit stops the script
+        // at 120s; and FPM had no terminate timeout at all, so a worker blocked in a socket
+        // read — which `max_execution_time` does not count — carried on with a request whose
+        // reader had left, holding one of twelve slots (GW-03). Read from the files, because
+        // neither nginx nor php-fpm is installed in CI: this checks the three numbers still
+        // agree, not that the servers run.
+        $pool = base_path('../infrastructure/php/www.conf');
+        $nginx = base_path('../infrastructure/nginx/premier.conf');
+        $ini = base_path('../infrastructure/php/php.ini');
+
+        foreach ([$pool, $nginx, $ini] as $path) {
+            self::assertFileExists($path);
+        }
+
+        $seconds = static function (string $path, string $pattern): int {
+            self::assertSame(1, preg_match($pattern, (string) file_get_contents($path), $match), $path.' no longer sets '.$pattern);
+
+            return (int) $match[1];
+        };
+
+        $terminate = $seconds($pool, '/^\s*request_terminate_timeout\s*=\s*(\d+)s?\s*$/m');
+        $read = $seconds($nginx, '/fastcgi_read_timeout\s+(\d+)s/');
+        $execution = $seconds($ini, '/^\s*max_execution_time\s*=\s*(\d+)\s*$/m');
+
+        // The backstop sits *after* nginx, so the ordinary slow request still gets nginx's own
+        // clean 504 rather than a connection cut from underneath it.
+        self::assertGreaterThan($read, $terminate, 'FPM would kill the worker before nginx gives up');
+        self::assertLessThanOrEqual($read + 60, $terminate, 'the backstop is so far out it is not one');
+        self::assertLessThanOrEqual($read, $execution, 'PHP would run past the reader');
+
+        // And the AI answer deadline sits under all of them, so a long answer ends in this
+        // application's own sentence about running out of time (AIA-01).
+        self::assertLessThan($read, (int) config('premier.ai.answer_deadline_seconds'));
+    }
 }

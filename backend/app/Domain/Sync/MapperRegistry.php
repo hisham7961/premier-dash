@@ -94,11 +94,22 @@ final class MapperRegistry
 
             // The ledger must land before invoice_items, which reads the mirrored invoices.
             ['key' => 'ledger_lines', 'model' => 'account.move.line', 'mapper' => AccountingEntryLineMapper::class, 'domain' => [], 'tier' => 'transaction'],
+            /*
+             * Both of these read their domain from the mapper rather than restating it.
+             *
+             * Each mapper carries a `domain()` naming exactly the lines it can use — a product
+             * line, or a tax line, **of a mirrored document** — and each step restated the first
+             * half and dropped the second, so the two methods were dead and a full sync asked
+             * Odoo for every product line and every tax line in the ledger (TAX-12). The mappers
+             * skip what is not part of a mirrored document, so nothing wrong was ever stored;
+             * what it cost was the read, on the largest table in the database, twice, in an
+             * installation whose journal entries outnumber its invoices.
+             */
             [
                 'key' => 'invoice_items',
                 'model' => 'account.move.line',
                 'mapper' => InvoiceLineMapper::class,
-                'domain' => [['product_id', '!=', false]],
+                'domain' => InvoiceLineMapper::domain(),
                 'tier' => 'transaction',
             ],
             // The third disjoint slice of account.move.line: the lines Odoo posted as a tax.
@@ -106,7 +117,7 @@ final class MapperRegistry
                 'key' => 'invoice_taxes',
                 'model' => 'account.move.line',
                 'mapper' => InvoiceTaxMapper::class,
-                'domain' => [['tax_line_id', '!=', false]],
+                'domain' => InvoiceTaxMapper::domain(),
                 'tier' => 'transaction',
             ],
 

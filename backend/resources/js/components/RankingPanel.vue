@@ -282,10 +282,19 @@ const drillFilters = computed(() => {
 const question = computed(() => {
     const { sort, direction } = ORDERS[order.value](metric.value);
     return {
-        ...filters.query,
+        /*
+         * `analyticsQuery`, not `query`: the intelligence engine reads `tax`, and `query`
+         * carries only `tax_basis` — the dashboard's two-way flag, which this endpoint ignores
+         * (BIA-02). Every ranking on the site, and every export taken from one, answered as
+         * though tax were excluded whatever the reader had chosen, and a switch from "tax only"
+         * to "full breakdown" did not even reload the panel, because `tax_basis` is the same
+         * value under both. §11 says the switch applies to charts, KPIs, tables and exports
+         * alike, so the whole question comes from one getter rather than from two.
+         */
+        ...filters.analyticsQuery,
         metrics: [metric.value],
         dimensions: [dimension.value],
-        filters: { ...(filters.query.filters ?? {}), ...drillFilters.value },
+        filters: { ...(filters.analyticsQuery.filters ?? {}), ...drillFilters.value },
         sort,
         direction,
         limit: size.value,

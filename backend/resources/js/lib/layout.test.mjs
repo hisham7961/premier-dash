@@ -14,7 +14,7 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 
 const css = readFileSync(new URL('../../css/app.css', import.meta.url), 'utf8');
 
@@ -86,4 +86,76 @@ test('a filter that is sitting on its default still says so', () => {
     const select = sheet.slice(sheet.indexOf('id="range-currency"'));
     assert.match(select.slice(0, 400), /:placeholder="t\('filters\.currencyDefault'/);
     assert.match(select.slice(0, 400), /code: auth\.reportingCurrency/);
+});
+
+test('no script compares the locale ref to a string, which is always false', () => {
+    /*
+     * `useI18n()` hands back `locale` as a `computed` ref. Vue unwraps a top-level ref in a
+     * template, so `locale === 'ar'` reads correctly there — and in a `<script setup>` block
+     * it compares a ref object to a string, which is never equal. The Arabic branch becomes
+     * dead code and the reader of the Arabic interface is served the English value.
+     *
+     * Four pages had it: the stock thresholds page printed its precedence sentence and its
+     * brand names in English under an Arabic interface, the users page its role names, the
+     * exports page its fallback report names, and the tax settings page its return-line
+     * labels — the last of which is how this was found, in a rendered Arabic screenshot.
+     */
+    const offenders = [];
+
+    const walk = (dir) => {
+        for (const entry of readdirSync(dir, { withFileTypes: true })) {
+            const at = new URL(`${entry.name}${entry.isDirectory() ? '/' : ''}`, dir);
+            if (entry.isDirectory()) walk(at);
+            else if (entry.name.endsWith('.vue')) {
+                const source = readFileSync(at, 'utf8');
+                const script = /<script setup>([\s\S]*?)<\/script>/.exec(source);
+                if (!script) continue;
+                script[1].split('\n').forEach((line, i) => {
+                    if (/(?<!\.value )\blocale === '/.test(line)) {
+                        offenders.push(`${entry.name}:${i + 1} ${line.trim()}`);
+                    }
+                });
+            }
+        }
+    };
+
+    for (const dir of ['../components/', '../pages/']) walk(new URL(dir, import.meta.url));
+
+    assert.deepEqual(offenders, [], 'Compare locale.value in a script, not locale.');
+});
+
+test('the tax settings screen is reachable: a route, a nav entry, and a label in both languages', () => {
+    /*
+     * The four `tax.*` routes existed from the day the tax work landed and nothing called
+     * them: no page, no route, no entry in the sidebar, and `grep tax backend/resources/js/api/`
+     * returned nothing. `tax_category_assignments` therefore had exactly one writer — the
+     * controller — and no way for the owner to reach it, so *Tax by return line* could only
+     * ever answer `unknown` (TAX-02).
+     *
+     * A screenshot cannot prove the nav entry: the sidebar's own scroll region ends at the
+     * viewport, so a full-page capture of a long page crops the administration group. This
+     * reads the source instead.
+     */
+    const router = readFileSync(new URL('../router.js', import.meta.url), 'utf8');
+    assert.match(router, /path: '\/admin\/tax'[^}]*TaxPage\.vue'\)[^}]*permission: 'admin\.manage_settings'/);
+
+    const nav = readFileSync(new URL('../components/SideNav.vue', import.meta.url), 'utf8');
+    const admin = nav.slice(nav.indexOf("key: 'admin'"), nav.indexOf("key: 'admin'") + 1400);
+    assert.match(admin, /to: '\/admin\/tax'.*permission: 'admin\.manage_settings'/);
+
+    // And the four routes that had no caller now have one.
+    const endpoints = readFileSync(new URL('../api/endpoints.js', import.meta.url), 'utf8');
+    for (const call of [
+        "api.get('/tax/settings')",
+        "api.get('/tax/consistency'",
+        'api.put(`/tax/settings/${company}`',
+        'api.put(`/tax/taxes/${taxId}/category`',
+    ]) {
+        assert.ok(endpoints.includes(call), `endpoints.js does not call ${call}`);
+    }
+
+    const page = readFileSync(new URL('../pages/admin/TaxPage.vue', import.meta.url), 'utf8');
+    for (const call of ['taxApi.settings()', 'taxApi.consistency(', 'taxApi.updateSettings(', 'taxApi.assignCategory(']) {
+        assert.ok(page.includes(call), `TaxPage.vue does not call ${call}`);
+    }
 });

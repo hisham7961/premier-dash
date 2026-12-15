@@ -29,6 +29,16 @@ final class Unavailable implements JsonSerializable
     public const METRIC_UNAVAILABLE = 'metric_unavailable';
 
     /**
+     * There is history, and enough of it, but nothing in it to compare against.
+     *
+     * Distinct from too little history on purpose: a period in which most buckets record no
+     * trade has plenty of measurements and no typical figure among them. Reported rather than
+     * swallowed, because a screen that renders only findings reads an empty answer as "nothing
+     * unusual happened" (FOR-01).
+     */
+    public const NO_BASELINE = 'no_baseline';
+
+    /**
      * @param  array{en: string, ar: string}  $said
      */
     public function __construct(
@@ -61,6 +71,19 @@ final class Unavailable implements JsonSerializable
         return new self(self::NOT_SYNCHRONISED, [
             'en' => 'The '.$dataset.' data has not been synchronised, so this cannot be checked.',
             'ar' => 'لم تُزامَن بيانات '.$dataset.'، فلا يمكن فحص هذا.',
+        ]);
+    }
+
+    /**
+     * @param  string  $what  the bucket as a noun, in English — "day", "month"
+     * @param  string  $whatAr  the same noun in Arabic
+     */
+    public static function noBaseline(string $what, string $whatAr): self
+    {
+        return new self(self::NO_BASELINE, [
+            'en' => 'Most of this period recorded no trade, so there is no typical '.$what
+                .' to measure an unusual one against.',
+            'ar' => 'أغلب هذه المدة بلا تجارة، فلا '.$whatAr.' معتاد يُقاس عليه غير المعتاد.',
         ]);
     }
 

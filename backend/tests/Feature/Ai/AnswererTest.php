@@ -105,6 +105,17 @@ final class AnswererTest extends TestCase
 
     // ─── The scaffolding ──────────────────────────────────────────────────────────────────
 
+    /** The fake gateway of the most recent [answerer], so a test can read what actually left. */
+    private ?Factory $http = null;
+
+    /** Every request body that fake gateway received, decoded. */
+    private function sent(): array
+    {
+        return ($this->http?->recorded() ?? collect())
+            ->map(static fn ($pair): array => json_decode($pair[0]->body(), true, 32, JSON_THROW_ON_ERROR))
+            ->all();
+    }
+
     /** @param list<array<string, mixed>> $replies Each is one scripted gateway response. */
     private function answerer(array $replies, ?ToolRegistry $registry = null): Answerer
     {
@@ -114,6 +125,7 @@ final class AnswererTest extends TestCase
                 array_map(static fn (array $body) => $http->response($body, 200), $replies),
             ),
         ]);
+        $this->http = $http;
 
         return new Answerer(
             new Router,
@@ -1106,6 +1118,113 @@ final class AnswererTest extends TestCase
         $this->assertSame(Classification::INTERNAL, $answer->classification);
         $this->assertStringContainsString('Gulf Trading Co', $this->text($answer));
         $this->assertSame([], $answer->inventedReferences);
+    }
+
+    // ─── §32: bounded execution ───────────────────────────────────────────────────────────
+
+    #[Test]
+    public function a_turn_that_cannot_finish_before_the_deadline_is_never_started(): void
+    {
+        $this->someSales($this->alpha);
+        $this->profile($this->model());
+        $user = $this->userWith([
+            Permissions::AI_USE,
+            Permissions::DASHBOARD_VIEW,
+            Permissions::SALES_VIEW,
+        ], [$this->alpha->id]);
+
+        // A read timeout that cannot fit inside the deadline, which is the state this guards
+        // against: six turns at sixty seconds is three hundred and sixty seconds of gateway
+        // time, and nginx gives up at a hundred and twenty (AIA-01).
+        config(['premier.ai.answer_deadline_seconds' => 10]);
+        AiSettings::put(AiSettings::READ_TIMEOUT, 300);
+
+        $answer = $this->answerer([
+            $this->calls('query_metrics', ['metrics' => ['revenue'], 'range' => 'last_30_days']),
+            // Scripted, and never reached: the second turn is not started.
+            $this->says('Revenue was 1,000.000 KWD.'),
+        ])->answer($user, $this->scope($user), 'What was revenue?');
+
+        $this->assertFalse($answer->wasAnswered());
+        $this->assertSame(AiFailure::TIMEOUT, $answer->failure);
+        // The first turn did run, and what it read is still on the record: the money was spent
+        // and the evidence is not thrown away because the answer did not arrive.
+        $this->assertCount(1, $answer->evidence);
+        // Said as this application's own sentence, which is the point of stopping under
+        // nginx's limit rather than over it.
+        $this->assertStringContainsString('narrowly', (string) ($answer->said['en'] ?? ''));
+    }
+
+    #[Test]
+    public function a_question_that_fits_inside_the_deadline_is_answered_as_usual(): void
+    {
+        $this->someSales($this->alpha);
+        $this->profile($this->model());
+        $user = $this->userWith([
+            Permissions::AI_USE,
+            Permissions::DASHBOARD_VIEW,
+            Permissions::SALES_VIEW,
+        ], [$this->alpha->id]);
+
+        config(['premier.ai.answer_deadline_seconds' => 90]);
+        AiSettings::put(AiSettings::READ_TIMEOUT, 60);
+
+        $answer = $this->answerer([
+            $this->calls('query_metrics', ['metrics' => ['revenue'], 'range' => 'last_30_days']),
+            $this->says('Revenue is in the table below.'),
+        ])->answer($user, $this->scope($user), 'What was revenue?');
+
+        $this->assertTrue($answer->wasAnswered());
+        $this->assertCount(1, $answer->evidence);
+    }
+
+    #[Test]
+    public function contact_details_in_a_question_are_struck_out_before_anything_is_sent(): void
+    {
+        $this->someSales($this->alpha);
+        $this->profile($this->model());
+        $user = $this->userWith([Permissions::AI_USE, Permissions::DASHBOARD_VIEW], [$this->alpha->id]);
+
+        $this->answerer([$this->says('I cannot look that up.')])->answer(
+            $user,
+            $this->scope($user),
+            'Chase the invoice — call 2222 3333 or write to buyer@example.com.',
+        );
+
+        $question = collect($this->sent()[0]['messages'])->last()['content'];
+
+        // An email address and a phone number are personal data about an individual. Under
+        // protected mode they do not leave the building in any form — not even as a token,
+        // which would still mark where one was. The scrub existed, was tested, and was called
+        // from nowhere (AIP-02).
+        $this->assertStringNotContainsString('buyer@example.com', $question);
+        $this->assertStringNotContainsString('2222 3333', $question);
+        $this->assertStringContainsString('[contact removed]', $question);
+        // And the question is still the question.
+        $this->assertStringContainsString('Chase the invoice', $question);
+    }
+
+    #[Test]
+    public function the_figures_a_question_is_about_survive_the_scrub(): void
+    {
+        $this->someSales($this->alpha);
+        $this->profile($this->model());
+        $user = $this->userWith([Permissions::AI_USE, Permissions::DASHBOARD_VIEW], [$this->alpha->id]);
+
+        $this->answerer([$this->says('Noted.')])->answer(
+            $user,
+            $this->scope($user),
+            'Was 412,556.230 KWD on 2026-05-01 right, against order SO-00012345?',
+        );
+
+        $question = collect($this->sent()[0]['messages'])->last()['content'];
+
+        // A money figure, a date and a reference are all long runs of digits. A pattern loose
+        // enough to catch a real number catches these too, which would strip a question of the
+        // very figures it is about.
+        $this->assertStringContainsString('412,556.230 KWD', $question);
+        $this->assertStringContainsString('2026-05-01', $question);
+        $this->assertStringNotContainsString('[contact removed]', $question);
     }
 
     #[Test]

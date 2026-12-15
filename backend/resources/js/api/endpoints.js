@@ -286,3 +286,18 @@ export const admin = {
 
     auditLog: (params) => api.get('/admin/audit-log', { params }),
 };
+
+/*
+ * What the owner has said about tax, and where that disagrees with Odoo.
+ *
+ * Reading is a finance matter and changing is an administrative one, which is why these sit
+ * apart from `admin` even though the screen that uses them lives in the administration
+ * section. Both writers answer with the whole settings payload, so the page re-renders from
+ * the server's own view of what it just saved rather than from an optimistic guess.
+ */
+export const tax = {
+    settings: () => api.get('/tax/settings'),
+    consistency: (params) => api.get('/tax/consistency', { params }),
+    updateSettings: (company, payload) => api.put(`/tax/settings/${company}`, payload),
+    assignCategory: (taxId, payload) => api.put(`/tax/taxes/${taxId}/category`, payload),
+};

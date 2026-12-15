@@ -6,6 +6,7 @@ namespace Tests\Feature\Reporting;
 
 use App\Domain\Intelligence\DimensionRegistry;
 use App\Domain\Reporting\Definition\ReportCatalogue;
+use App\Domain\Reporting\Definition\ReportDefinition;
 use App\Domain\Reporting\Definition\StatusLabels;
 use App\Domain\Tax\TaxRate;
 use App\Models\User;
@@ -550,6 +551,138 @@ final class TaxReportsTest extends TestCase
 
         // The columns still come back, so the reader sees what the report would have held.
         self::assertNotEmpty($response->json('data.columns'));
+    }
+
+    /**
+     * Every report in the tax category says, in both languages, that it is not a return.
+     *
+     * §11 ends with a prohibition: *"Do not describe the resulting report as a legally
+     * compliant tax return unless it has been independently validated for the specific
+     * jurisdiction."* Fourteen reports are filed under the tax category and, when this was
+     * checked, exactly one of them said so — `tax_summary`, in a sentence of its own —
+     * while `docs/v2/TAX.md` and the requirements matrix both asserted the caveat travelled
+     * with all fourteen. Thirteen reports, their payloads, their PDFs and their spreadsheets
+     * carried a tax figure with nothing attached (TAX-01).
+     *
+     * The caveat now lives once, on `ReportDefinition::TAX_CAVEAT`, and `methodologyFor()`
+     * attaches it. This test is what stops a fifteenth tax report from arriving without it.
+     */
+    #[Test]
+    public function every_tax_report_says_it_is_not_a_return_in_both_languages(): void
+    {
+        $tax = array_filter(
+            ReportCatalogue::all(),
+            static fn (ReportDefinition $report): bool => $report->category === 'tax'
+        );
+
+        self::assertCount(14, $tax, 'The tax category, as docs/v2/TAX.md counts it.');
+
+        $english = ReportDefinition::TAX_CAVEAT['en'];
+        $arabic = ReportDefinition::TAX_CAVEAT['ar'];
+
+        $without = [];
+
+        foreach ($tax as $report) {
+            $payload = $report->jsonSerialize();
+
+            foreach ([
+                'methodologyFor(en)' => $report->methodologyFor('en'),
+                'methodologyFor(ar)' => $report->methodologyFor('ar'),
+                'jsonSerialize.methodology' => (string) $payload['methodology'],
+                'jsonSerialize.methodology_ar' => (string) $payload['methodology_ar'],
+            ] as $where => $text) {
+                $wanted = str_contains($where, 'ar') ? $arabic : $english;
+
+                if (! str_contains($text, $wanted)) {
+                    $without[] = $report->id.' · '.$where;
+                }
+            }
+
+            // And the declared sentence is still there in front of it, so the caveat was
+            // appended rather than substituted for the report's own account of itself.
+            self::assertStringContainsString(
+                rtrim($report->methodology),
+                $report->methodologyFor('en'),
+                $report->id.' lost its own methodology.'
+            );
+        }
+
+        self::assertSame([], $without, 'Tax reports reaching a reader with no caveat attached.');
+    }
+
+    /**
+     * A report outside the tax category is left alone.
+     *
+     * The counterfactual for the test above: if `methodologyFor()` appended the sentence
+     * unconditionally, both tests would pass and every sales report would tell its reader it
+     * was not a tax return.
+     */
+    #[Test]
+    public function a_report_outside_the_tax_category_carries_no_such_caveat(): void
+    {
+        $sales = ReportCatalogue::get('sales_by_product');
+
+        self::assertNotSame('tax', $sales->category);
+        self::assertSame($sales->methodology, $sales->methodologyFor('en'));
+        self::assertSame($sales->methodologyAr, $sales->methodologyFor('ar'));
+        self::assertStringNotContainsString(
+            ReportDefinition::TAX_CAVEAT['en'],
+            $sales->methodologyFor('en')
+        );
+    }
+
+    /**
+     * The caveat reaches a reader of the API, not only a reader of the catalogue.
+     *
+     * `tax_by_rate`, because it is one of the thirteen that had nothing.
+     */
+    #[Test]
+    public function the_caveat_travels_with_the_executed_report(): void
+    {
+        $meta = $this->report('tax_by_rate')->json('meta');
+
+        self::assertStringContainsString(ReportDefinition::TAX_CAVEAT['en'], (string) $meta['methodology']);
+        self::assertStringContainsString(ReportDefinition::TAX_CAVEAT['ar'], (string) $meta['methodology_ar']);
+    }
+
+    /**
+     * Nothing reads the declared methodology where a reader will see it.
+     *
+     * Three places emit a methodology — the catalogue payload, the executed report's meta and
+     * the footer of every export file — and TAX-01 happened because the caveat was a sentence
+     * typed into one definition rather than a property of the category. A fourth emission site
+     * reading `$report->methodology` directly would reintroduce it silently, so the accessor is
+     * the only permitted reader outside the class that owns it.
+     */
+    #[Test]
+    public function nothing_outside_the_definition_reads_a_methodology_without_the_caveat(): void
+    {
+        $offenders = [];
+
+        /** @var \SplFileInfo $file */
+        foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator(app_path())) as $file) {
+            if ($file->getExtension() !== 'php') {
+                continue;
+            }
+
+            $path = str_replace(base_path().'/', '', $file->getPathname());
+
+            if (str_ends_with($path, 'Definition/ReportDefinition.php')) {
+                continue; // The class that owns both the property and the accessor.
+            }
+
+            foreach (file($file->getPathname()) as $number => $line) {
+                if (preg_match('/->methodology(Ar)?\b/', $line) === 1) {
+                    $offenders[] = $path.':'.($number + 1).' '.trim($line);
+                }
+            }
+        }
+
+        self::assertSame(
+            [],
+            $offenders,
+            'Read the methodology through methodologyFor(), so the tax caveat cannot be dropped.'
+        );
     }
 
     // --------------------------------------------------------------- helpers

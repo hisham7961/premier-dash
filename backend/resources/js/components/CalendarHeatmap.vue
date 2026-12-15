@@ -46,7 +46,11 @@ const result = computed(() => answer.value?.data ?? null);
 const meta = computed(() => answer.value?.meta ?? null);
 
 const question = computed(() => ({
-    ...filters.query,
+    // `analyticsQuery`, not `query`: this endpoint reads `tax`, and `query` carries only the
+    // dashboard's `tax_basis`, which it ignores — so every heatmap drew net takings whatever
+    // the reader had chosen, and a move between two presentations that share a `tax_basis`
+    // redrew nothing at all (BIA-02).
+    ...filters.analyticsQuery,
     metrics: [props.metric],
     dimensions: [],
     grain: 'day',

@@ -185,6 +185,20 @@ const excluded = computed(() =>
         : projection.value?.buckets_excluded_reason) ?? null,
 );
 
+/**
+ * Why the chart carries no rings, when it carries none for want of a typical figure.
+ *
+ * A period in which most buckets record no trade has no typical bucket to measure an unusual
+ * one against, so the scan draws nothing — and a chart with no rings reads as a period with no
+ * surprises in it unless this says otherwise (FOR-01). The server writes the sentence in both
+ * languages; nothing is phrased here.
+ */
+const noBaseline = computed(() =>
+    (locale.value === 'ar'
+        ? meta.value?.anomalies_unavailable?.said?.ar
+        : meta.value?.anomalies_unavailable?.said?.en) ?? null,
+);
+
 /** The methods that were scored, worst-to-best left as the server ordered them. */
 const consideredColumns = computed(() => [
     { key: 'label', label: t('outlook.method'), align: 'start' },
@@ -326,6 +340,12 @@ watch(
                     nothing is phrased here.
                 -->
                 <p v-if="excluded" class="outlook__note">{{ excluded }}</p>
+
+                <!--
+                    And the rings, or rather their absence. Last, because it is the narrowest of
+                    the five and the only one that explains something the chart does *not* draw.
+                -->
+                <p v-if="noBaseline" class="outlook__note">{{ noBaseline }}</p>
             </UiCard>
 
             <UiCard v-if="projection?.available" :title="t('outlook.howItWasMade')">

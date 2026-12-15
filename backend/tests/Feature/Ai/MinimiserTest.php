@@ -232,4 +232,41 @@ final class MinimiserTest extends TestCase
             $this->assertSame($text, Minimiser::scrubContacts($text), $text);
         }
     }
+
+    #[Test]
+    public function a_reference_the_model_has_to_cite_is_not_mistaken_for_a_phone_number(): void
+    {
+        // A document reference is a long run of digits attached to something that is not a
+        // digit. It is not a number anyone can be called on, and the model needs it to cite
+        // what it read — so what sits immediately before the digits decides.
+        foreach ([
+            'SO-00012345',
+            'INV/2026/00012345',
+            'ORDER_12345678',
+            'Reference #00012345',
+            'See SO-00012345 for the detail',
+        ] as $text) {
+            $this->assertSame($text, Minimiser::scrubContacts($text), $text);
+        }
+    }
+
+    #[Test]
+    public function the_reference_exception_does_not_let_a_real_number_through(): void
+    {
+        // A number written with separators matches as one run from its first digit, so the
+        // character before it is whatever precedes the number — never one of its own hyphens.
+        foreach ([
+            'Call 965-22223333 today',
+            'Mobile: 2222-3333',
+            'Tel +965 2222 3333',
+            '(965) 2222 3333',
+            '22223333',
+        ] as $text) {
+            $this->assertStringContainsString(
+                '[contact removed]',
+                Minimiser::scrubContacts($text),
+                $text,
+            );
+        }
+    }
 }

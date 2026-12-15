@@ -336,7 +336,7 @@ final class ReportFile
     {
         $notes = [];
 
-        $methodology = $arabic ? $report->methodologyAr : $report->methodology;
+        $methodology = $report->methodologyFor($arabic ? 'ar' : 'en');
 
         if ($methodology !== null && $methodology !== '') {
             $notes[] = $methodology;
