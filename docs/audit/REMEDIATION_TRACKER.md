@@ -3023,13 +3023,20 @@ test rather than reaching a reader.
 
 ### Pushed, and the CI read at the commit itself
 
-§52 asks for the remote SHA and the CI result of that SHA, not of an earlier one. Both passes
-were pushed and both were read:
+§52 asks for the remote SHA and the CI result of that SHA, not of an earlier one. Every pass was
+pushed and every one was read:
 
 | Pass | Local SHA | Remote SHA | CI at that SHA |
 |---|---|---|---|
 | Eighth — C8 | `35c916b06d2ce6416524190a34dc07de3fd1f221` | identical | 7 of 7 checks `completed success` |
 | Ninth — C13 | `844411d17bd8e5f3fa6dfeb0cbddab365c04824f` | identical | 7 of 7 checks `completed success` |
+| Tenth — the sweep | `c08c7885f6bed3257a3257ba5d51089679786c7f` | identical | 7 of 7 checks `completed success` |
+| Eleventh — the change primitive | `71a1e55b3ba67506bcd73aa2018f084148450364` | identical | 7 of 7 checks `completed success` |
+
+The conclusions were read from the check-run API at each SHA, not from the branch — a branch read
+answers for whatever is newest, which is the mistake §52 names. Pushing was also held until each
+run finished, because `ci.yml` sets `concurrency: cancel-in-progress: true` on the branch and the
+next push would have cancelled the run being read.
 
 The seven are: Backend — PHP 8.3, Dashboard — Vue 3, Mobile — Flutter, Mobile — Android release
 bundle, Deployment — image and compose, Dependencies — published advisories, Secrets — gitleaks.
@@ -3109,7 +3116,7 @@ the tracker renumbered them on the way in.
 | AUD-05 | `### AUD-05`, eighth pass | `35c916b` |
 | AUD-06 | `### AUD-06`, tenth pass | `c08c788` |
 | AUD-09 | `### MET-03` | — |
-| AUD-10 | `### AUD-10`, eleventh pass | this pass |
+| AUD-10 | `### AUD-10`, eleventh pass | `71a1e55` |
 | AUD-11 | `### MET-02` | `909ea79` |
 | ANA-02 | `### FOR-05`-adjacent; behaviour fixed, sentence fixed | — |
 | ANA-04 | `### ANA-04`, eighth pass | `35c916b` |
@@ -3117,9 +3124,9 @@ the tracker renumbered them on the way in.
 | ANA-06 | `### FOR-05`, ninth pass | `844411d` |
 | ANA-07 | `### ANA-07`, eighth pass | `35c916b` |
 | ANA-09 | re-verified not a defect, eighth pass | — |
-| ANA-10 | `### ANA-10`, eleventh pass | this pass |
+| ANA-10 | `### ANA-10`, eleventh pass | `71a1e55` |
 | ANA-11 | re-verified closed, eighth pass | `e099a38` |
-| ANA-13 | `### ANA-13`, eleventh pass | this pass |
+| ANA-13 | `### ANA-13`, eleventh pass | `71a1e55` |
 | CFO-01, CFO-02, INV-02 | re-verified closed, ninth pass | `ff3d575` |
 | CFO-06 | `### CFO-06`, ninth pass | `844411d` |
 | CRM-01 | closed before the tenth pass | `e1e5acf`-era sync work |
@@ -3133,7 +3140,7 @@ the tracker renumbered them on the way in.
 | INV-03 | `### INV-03`, tenth pass | `c08c788` |
 | MCC-01 | tenth pass | `8e17151`, `5353871` |
 | MCC-11 | not a defect, tenth pass | — |
-| MCC-13 | `### MCC-13`, eleventh pass | this pass |
+| MCC-13 | `### MCC-13`, eleventh pass | `71a1e55` |
 | MOB-05 | `### MOB-05`, ninth pass | `844411d` |
 | OPS-02 | `### DEP-01` | `019fe00` |
 | OPS-08 | `### OPS-08`, ninth pass | `844411d` |
