@@ -62,6 +62,8 @@ class AiChatController extends Controller
     /** This reader's conversations, newest activity first. */
     public function index(Request $request): JsonResponse
     {
+        $allowed = $this->scope($request)->ids();
+
         $rows = AiConversation::query()
             ->where('user_id', $request->user()->id)
             ->where('is_archived', $request->boolean('archived'))
@@ -71,7 +73,9 @@ class AiChatController extends Controller
             ->get();
 
         return response()->json([
-            'data' => $rows->map($this->summary(...))->all(),
+            'data' => $rows->map(
+                fn (AiConversation $row): array => $this->summary($row, $allowed),
+            )->all(),
             'meta' => ['total' => $rows->count(), 'archived' => $request->boolean('archived')],
         ]);
     }
@@ -89,7 +93,7 @@ class AiChatController extends Controller
 
         return response()->json([
             'data' => [
-                ...$this->summary($conversation),
+                ...$this->summary($conversation, $allowed),
                 'messages' => array_map($this->message(...), $messages),
                 // Every file on the conversation, whichever question carried it, so the
                 // composer can offer them again and the reader can delete one.
@@ -208,7 +212,7 @@ class AiChatController extends Controller
 
         return response()->json([
             'data' => [
-                'conversation' => $this->summary($conversation->fresh()),
+                'conversation' => $this->summary($conversation->fresh(), $companies->ids()),
                 // Both halves of the exchange. The question is the server's record of it, so
                 // the client draws the subject that was actually resolved and the wording that
                 // was actually sent, rather than the text it happened to have locally.
@@ -228,9 +232,20 @@ class AiChatController extends Controller
             'is_archived' => ['sometimes', 'boolean'],
         ]);
 
-        $conversation->fill($validated)->save();
+        $conversation->fill($validated);
 
-        return response()->json(['data' => $this->summary($conversation->fresh())]);
+        // A rename is new words about the same business, typed under whatever access the
+        // reader holds now — so the stamp moves with them. Without this a reader could rename
+        // a conversation and have the new title judged against the old question's scope.
+        if (array_key_exists('title', $validated)) {
+            $conversation->title_company_ids = $validated['title'] === null || $validated['title'] === ''
+                ? null
+                : $this->scope($request)->ids();
+        }
+
+        $conversation->save();
+
+        return response()->json(['data' => $this->summary($conversation->fresh(), $this->scope($request)->ids())]);
     }
 
     /**
@@ -292,7 +307,7 @@ class AiChatController extends Controller
 
         return response()->json([
             'data' => [
-                'conversation' => $this->summary($conversation->fresh()),
+                'conversation' => $this->summary($conversation->fresh(), $companies->ids()),
                 'attachment' => AttachmentView::present($attachment, $locale === 'ar'),
             ],
         ], 201);
@@ -440,12 +455,31 @@ class AiChatController extends Controller
         return $request->header('X-Locale') === 'ar' ? 'ar' : 'en';
     }
 
-    /** @return array<string, mixed> */
-    private function summary(AiConversation $conversation): array
+    /**
+     * The conversation as a row in a list.
+     *
+     * @param  list<int>  $allowed  the companies the reader may see right now
+     * @return array<string, mixed>
+     */
+    private function summary(AiConversation $conversation, array $allowed): array
     {
+        /*
+         * The title is the reader's own first question, cut to eighty characters, so it names
+         * whatever they asked about — a customer, a product, an order. `show()` already
+         * re-authorises every turn and replaces the ones covering a company the reader has
+         * lost; returning the title raw beside them announced the subject of the very turns
+         * the same response had just refused to show.
+         *
+         * Replaced rather than removed. A reader looking at a list of conversations needs to
+         * see that the row is theirs and when they last used it; what they do not get is what
+         * it was about. The flag is there so a client can say so rather than render a blank.
+         */
+        $readable = $conversation->titleReadableBy($allowed);
+
         return [
             'id' => $conversation->id,
-            'title' => $conversation->title,
+            'title' => $readable ? $conversation->title : null,
+            'title_withheld' => ! $readable,
             'locale' => $conversation->locale,
             'profile' => $conversation->profile_key,
             'message_count' => (int) $conversation->message_count,

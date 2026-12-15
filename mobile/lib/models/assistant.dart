@@ -381,6 +381,7 @@ class Conversation {
     this.messages = const [],
     this.attachments = const [],
     this.withheld = 0,
+    this.titleWithheld = false,
   });
 
   final int id;
@@ -397,6 +398,14 @@ class Conversation {
   /// every read, and the reader is told when that hid something.
   final int withheld;
 
+  /// Whether the title was withheld for the same reason the turns were.
+  ///
+  /// A title is the reader's own first question, so it names whatever they asked about. The
+  /// server replaces it with null when the companies that question was asked under are no
+  /// longer in scope — which is not the same as having no title, and must not read as
+  /// "Untitled".
+  final bool titleWithheld;
+
   factory Conversation.from(Map<String, dynamic> map, {int withheld = 0}) => Conversation(
     id: map['id'] is int ? map['id'] as int : 0,
     title: '${map['title'] ?? ''}',
@@ -411,6 +420,7 @@ class Conversation {
         .map((node) => Attachment.from(node.cast<String, dynamic>()))
         .toList(),
     withheld: withheld,
+    titleWithheld: map['title_withheld'] == true,
   );
 }
 

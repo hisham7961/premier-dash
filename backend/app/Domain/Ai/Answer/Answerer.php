@@ -93,7 +93,7 @@ final class Answerer implements Answers
     ) {}
 
     /**
-     * @param  list<array{role: string, content: string}>  $history
+     * @param  list<array{role: string, content: string, identities?: list<array{kind: string, id: int|string, name: ?string}>}>  $history
      * @param  list<AiAttachment>  $attachments  files this question carries
      */
     public function answer(
@@ -164,6 +164,33 @@ final class Answerer implements Answers
         }
 
         $minimiser = $choice->mustMinimise() ? new Minimiser : null;
+
+        /*
+         * The minimiser starts empty and learns an entity when a tool returns one, which
+         * protected exactly one turn. The names it tokenised on the way out were restored on
+         * the way back — correctly: the reader is entitled to read them, and the stored
+         * transcript is what they read. The next turn replayed that transcript as history, and
+         * `opening()` ran it through a minimiser that had not learned anything yet, so the
+         * names it had withheld from the provider went out in plain text as context.
+         *
+         * Taught here instead, before the first byte, from what the earlier turns actually
+         * cited. Those citations are the application's own — *"source links must be created
+         * and validated by the application"* — so this learns from records the application
+         * resolved, never from the model's prose. The same entity keeps the same token across
+         * the conversation, which is what `learn()` already guarantees by id.
+         */
+        if ($minimiser !== null) {
+            foreach ($history as $earlier) {
+                foreach ($earlier['identities'] ?? [] as $identity) {
+                    $minimiser->learn(
+                        (string) ($identity['kind'] ?? 'customer'),
+                        $identity['id'] ?? 0,
+                        isset($identity['name']) ? (string) $identity['name'] : null,
+                    );
+                }
+            }
+        }
+
         $client = $this->client($choice->model);
 
         // 4. The tools this reader may use. A reader with no permissions gets an empty list and
@@ -641,7 +668,7 @@ final class Answerer implements Answers
     }
 
     /**
-     * @param  list<array{role: string, content: string}>  $history
+     * @param  list<array{role: string, content: string, identities?: list<array{kind: string, id: int|string, name: ?string}>}>  $history
      * @return list<array<string, mixed>>
      */
     private function opening(
@@ -710,7 +737,7 @@ final class Answerer implements Answers
         return $messages;
     }
 
-    /** @param list<array{role: string, content: string}> $history */
+    /** @param list<array{role: string, content: string, identities?: list<array{kind: string, id: int|string, name: ?string}>}> $history */
     private function roughTokens(string $question, array $history): int
     {
         $characters = mb_strlen($question) + mb_strlen(self::SYSTEM);

@@ -104,7 +104,12 @@ class _AssistantScreenState extends State<AssistantScreen> {
                 Card(
                   child: ListTile(
                     title: Text(
-                      conversation.title.isEmpty
+                      // Three states, not two. A withheld title is not an absent one: the
+                      // conversation has a name and this reader may no longer be told it,
+                      // and saying "Untitled" would be the application lying about why.
+                      conversation.titleWithheld
+                          ? strings('assistant.titleWithheld')
+                          : conversation.title.isEmpty
                           ? strings('assistant.untitled')
                           : conversation.title,
                       maxLines: 2,

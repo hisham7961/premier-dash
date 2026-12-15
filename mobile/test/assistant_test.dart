@@ -217,6 +217,33 @@ void main() {
       expect(rows.first.messages, isEmpty);
     });
 
+    test('a withheld title is not an absent one', () {
+      // The server sends the title as null and sets the flag when the question it was taken
+      // from covers a company the reader has lost. Rendering that as "Untitled" would tell
+      // them the conversation was never named, which is a different and untrue thing.
+      final withheld = Conversation.from(const {
+        'id': 9,
+        'title': null,
+        'title_withheld': true,
+        'message_count': 2,
+      });
+
+      expect(withheld.title, isEmpty);
+      expect(withheld.titleWithheld, isTrue);
+
+      final ordinary = Conversation.from(const {
+        'id': 10,
+        'title': 'Why did margin drop?',
+        'title_withheld': false,
+        'message_count': 2,
+      });
+
+      expect(ordinary.titleWithheld, isFalse);
+
+      // An older server that sends neither field must not read as withheld.
+      expect(Conversation.from(const {'id': 11, 'title': 'Anything'}).titleWithheld, isFalse);
+    });
+
     test('turns hidden by a permission taken away are counted, not quietly dropped', () {
       final conversation = Conversation.from(
         (_fixture('ai-conversation-en')['data'] as Map).cast<String, dynamic>(),

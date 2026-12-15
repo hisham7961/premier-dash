@@ -109,3 +109,32 @@ test('the audit log can name the actions the backend records', () => {
         assert.ok(en.admin.audit.actions[family][rest], `no English name for ${key}`);
     }
 });
+
+test('every key built from a server reason code resolves in both languages', () => {
+    // The scan above reads literal `t('a.b')` calls, so an interpolated key — the exports
+    // table builds `exports.revoked_${row.revoked}` from what the server sent — is invisible
+    // to it. The reasons are a closed set of two (ExportController::noLongerPermitted), so
+    // they are named here; a third added server-side fails this rather than a page.
+    const read = (dictionary, key) => key.split('.').reduce((value, part) => value?.[part], dictionary);
+
+    for (const reason of ['company_revoked', 'not_permitted']) {
+        const key = `exports.revoked_${reason}`;
+        assert.ok(read(en, key), `no English text for ${key}`);
+        assert.ok(read(ar, key), `no Arabic text for ${key}`);
+    }
+});
+
+test('a withheld conversation title has its own words, not "Untitled"', () => {
+    // A conversation whose title covers a company the reader has lost comes back with the
+    // title null and `title_withheld` true. Falling through to `assistant.untitled` would
+    // tell them it was never named, which is a different and untrue thing — so the two keys
+    // have to exist separately and say different things.
+    for (const dictionary of [en, ar]) {
+        const withheld = dictionary.assistant?.titleWithheld;
+        const untitled = dictionary.assistant?.untitled;
+
+        assert.ok(withheld, 'no text for assistant.titleWithheld');
+        assert.ok(untitled, 'no text for assistant.untitled');
+        assert.notEqual(withheld, untitled);
+    }
+});

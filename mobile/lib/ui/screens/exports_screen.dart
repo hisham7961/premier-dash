@@ -364,6 +364,17 @@ class _HistoryRow extends StatelessWidget {
                 value: total != null && total! > 0 ? (written / total!).clamp(0, 1) : null,
               ),
             ),
+          if (export.revoked != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Text(
+                strings.or(
+                  'exports.revoked_${export.revoked}',
+                  strings('exports.revoked_company_revoked'),
+                ),
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted),
+              ),
+            ),
           if (export.hasFailed && export.error != null)
             Padding(
               padding: const EdgeInsets.only(top: 4),

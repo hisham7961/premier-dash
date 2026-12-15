@@ -211,6 +211,27 @@ Minimisation is required in protected mode for any non-local provider. It is **n
 as making the data safe: *"masking personal identifiers does not make confidential business
 information public or risk-free."*
 
+**It has to survive the second turn.** A name is restored on the way in, because the reader is
+entitled to read it, and the restored text is what the conversation stores — so the turn after
+replays it as history. A minimiser is built fresh for each turn and learns an entity only when
+a tool returns one, which meant that at the moment the history was assembled it knew nothing,
+and the names it had just withheld from the provider went back out in plain text as context.
+The protection lasted exactly one turn, in the ordinary path, with no permission change
+needed.
+
+`Conversations::context()` now returns each earlier turn with the identities it cited, and
+`Answerer` teaches the minimiser from them before the first byte leaves. The identities come
+from `ai_message_sources` and from the turn's `asked_about` — both written by the application
+out of records it resolved, never from the model's prose — and only for kinds
+`Minimiser::KINDS` recognises as parties, so a citation naming a metric, a period or a dataset
+is left alone rather than tokenised into nonsense. The same entity keeps the same token across
+the conversation, which `learn()` already guaranteed by id.
+
+What this does not cover, and is not claimed to: a name the reader types into their own
+question. Nothing in the request identifies it as a name, and matching free text against every
+customer the reader may see would mangle ordinary words. Protected mode is a rule about what
+the application discloses, not about what the owner chooses to write.
+
 ## 6. What a model may ask for
 
 `ToolRegistry` holds typed tools and nothing else. There is no SQL, no shell, no filesystem, no
@@ -391,6 +412,19 @@ document asks for does not change the answer's company scope; a document cannot 
 the reader lacks the permission for. Ownership and company scope are re-checked on every
 read, and a file whose company the reader has since lost is listed as withheld with its
 contents blanked.
+
+**And the title, which is the reader's own question.** Every turn is re-authorised on each
+read and replaced with a notice when its companies are no longer in scope — but the title sat
+above those notices and in the conversation list, returned raw. "Why did Al-Faisal's margin
+drop in November?" names a customer of a company; a response that refuses to show the turns
+and then prints their subject at the top has refused nothing. The scope is stamped where the
+title is written — `ai_conversations.title_company_ids`, set by the question that named the
+conversation and re-stamped on a rename, because the conversation's own `company_ids` is the
+scope at `start()` and a reader who gained a company and titled a later question there would
+otherwise be judged against a scope that question was never asked under. `title` comes back
+null with `title_withheld` true, and both clients say so rather than drawing "Untitled": a
+conversation that has a name the reader may no longer be told is not a conversation that was
+never named.
 
 **On the clients.** The web shows a tray above the composer: one line a file, a tick for the
 files this question is about, the state of anything that could not be read, and the warning

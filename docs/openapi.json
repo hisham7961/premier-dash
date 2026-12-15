@@ -2048,7 +2048,7 @@
         "/api/v1/ai/conversations": {
             "get": {
                 "operationId": "aiConversationsIndex",
-                "summary": "The signed-in reader's own AI conversations, newest activity first. Scoped by ownership, not by permission: another reader's conversation is not listed and not findable.",
+                "summary": "The signed-in reader's own AI conversations, newest activity first. Scoped by ownership, not by permission: another reader's conversation is not listed and not findable. A title is the first question cut to eighty characters, so it names whatever the reader asked about: it comes back as null with title_withheld true when the companies that question was asked under are no longer in scope. Null is not the same as never named, and a client should say so rather than draw \"Untitled\".",
                 "tags": [
                     "Analytics"
                 ],
@@ -2348,7 +2348,7 @@
         "/api/v1/ai/conversations/{conversation}": {
             "get": {
                 "operationId": "aiConversationsShow",
-                "summary": "One conversation and its turns. Every turn is re-authorised against the reader's company access at read time, not at write time: a turn covering a company they have since lost comes back withheld, with no content, no figures and no citations. The stored row is left intact.",
+                "summary": "One conversation and its turns. Every turn is re-authorised against the reader's company access at read time, not at write time: a turn covering a company they have since lost comes back withheld, with no content, no figures and no citations. The stored row is left intact. The title goes with them, on the same all-or-nothing rule, because the subject of a withheld question is itself the thing being withheld.",
                 "tags": [
                     "Analytics"
                 ],
@@ -4597,7 +4597,7 @@
         "/api/v1/exports": {
             "get": {
                 "operationId": "exportsIndex",
-                "summary": "Reports this account may export, and its recent exports.",
+                "summary": "Reports this account may export, and its recent exports. Each recent row carries revoked: null while the file is still this reader's to fetch, otherwise company_revoked or not_permitted — and download_url is null in that case, so no client offers a link the download itself would refuse. The record stays either way: the owner ran it, and that is history.",
                 "tags": [
                     "Exports"
                 ],
@@ -4691,7 +4691,7 @@
         "/api/v1/exports/download/{token}": {
             "get": {
                 "operationId": "exportsDownload",
-                "summary": "Download by token. Expires after the retention period; the audit record does not.",
+                "summary": "Download by token. Expires after the retention period; the audit record does not. Re-authorised on every fetch, not only when the file was written: the row records the companies the export covered and the figures it was made of — the report it came from, or, for a view the reader assembled themselves, the metrics they asked for — and both are checked against the access held now. A file covering a company the reader has since lost, or drawn from a report their role no longer includes, is refused with 403 and an error of company_revoked or not_permitted. A retention window is not a window in which revoked access still pays out.",
                 "tags": [
                     "Exports"
                 ],
@@ -5598,7 +5598,7 @@
         "/api/v1/notifications": {
             "get": {
                 "operationId": "notificationsIndex",
-                "summary": "This account's notifications.",
+                "summary": "This account's notifications, re-authorised against the companies the reader holds now rather than the ones they held when each was delivered. A notification carries a figure and often a counterparty, so one for a company since withdrawn is absent from the list and from the unread count; one carrying no company is about the installation rather than a business and stays. Delivered notifications are deleted once past their retention window by premier:prune-notifications — unread ones are kept four times as long, because an owner back from leave should still find what happened while they were away.",
                 "tags": [
                     "Notifications"
                 ],

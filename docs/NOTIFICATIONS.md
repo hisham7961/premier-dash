@@ -275,3 +275,39 @@ Every candidate carries a `dedupe_key`, unique per user. The key says what the a
 
 A unique index on `(user_id, dedupe_key)` enforces it in the database, so two runners racing
 produce one notification rather than two.
+
+---
+
+## 8. Who may still read one, and for how long
+
+`NotificationDispatcher` asks `canAccessCompany()` once — when it works out who to deliver to.
+After that the row sits in a feed carrying an amount, a counterparty and a deep link straight
+to the record behind them, and every read path asked only whose row it was. A company grant
+withdrawn afterwards changed nothing: the list went on serving it and the unread badge went on
+counting it. §31 names exactly this shape of leak, about conversations and reports; a
+notification is the same kind of keepsake.
+
+`Notification::scopeVisibleTo()` is now the one gate, used by the list, by the unread count and
+by *mark all read*:
+
+* a notification for a company the reader no longer holds is absent from all three — the count
+  matters as much as the list, because a badge reading three over a list of one is both a
+  disclosure and a lie;
+* a notification carrying **no** company is about the installation rather than a business — an
+  expiring API key, a sync that stopped — and belongs to whoever holds the permission, so it
+  stays;
+* `destroy` is keyed on ownership alone, deliberately. Deleting discloses nothing that reading
+  would, and a reader whose access narrowed should still be able to clear a stale item out of
+  their own feed rather than carry it behind a filter for ever.
+
+Nothing deleted them either. `premier:prune-notifications` runs nightly at 02:45 Kuwait time
+and deletes what is past `premier.notifications.retention_days` (90 by default; `0` keeps
+everything). An **unread** notification is kept four times as long, because an owner back from
+a month away should still find what happened while they were gone. The audit log is untouched
+by this — that is the record of what was done; a notification is a copy of it sitting in a
+feed, and the detectors can re-raise anything still true. Deletion is batched at a thousand
+rows, because a feed that has never been pruned can hold a great many and one statement taking
+them all holds a lock for as long as it takes.
+
+`NotificationRevocationTest` covers all of it: the dropped row, the preserved platform alert,
+the scoped *mark all read*, a control where access did not change, and both retention edges.

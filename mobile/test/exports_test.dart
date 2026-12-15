@@ -17,6 +17,37 @@ import 'package:premier_dashboard/models/exports.dart';
 
 void main() {
   group('ExportRecord', () {
+    test('a file the reader may no longer fetch says which access it lost', () {
+      // The server drops `download_url` and says why. The record stays in the list — the
+      // owner ran it — so the row has to explain itself rather than show an empty action.
+      final revoked = ExportRecord.from({
+        'id': 13,
+        'report': 'sales_by_customer',
+        'format': 'xlsx',
+        'status': 'completed',
+        'created_at': '2026-12-13T08:30:00+00:00',
+        'download_url': null,
+        'revoked': 'company_revoked',
+      });
+
+      expect(revoked.revoked, 'company_revoked');
+      expect(revoked.downloadToken, isNull);
+      expect(revoked.isDownloadable, isFalse);
+
+      // And an ordinary one carries no reason, so the row shows nothing extra.
+      final ordinary = ExportRecord.from({
+        'id': 14,
+        'report': 'sales_by_customer',
+        'format': 'csv',
+        'status': 'completed',
+        'created_at': '2026-12-13T08:30:00+00:00',
+        'download_url': 'https://dashboard.example.com/api/v1/exports/download/tok',
+      });
+
+      expect(ordinary.revoked, isNull);
+      expect(ordinary.isDownloadable, isTrue);
+    });
+
     test('takes the token out of the download URL rather than the URL itself', () {
       final export = ExportRecord.from({
         'id': 12,

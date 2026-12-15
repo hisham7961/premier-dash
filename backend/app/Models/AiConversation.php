@@ -39,6 +39,7 @@ class AiConversation extends Model
     {
         return [
             'company_ids' => 'array',
+            'title_company_ids' => 'array',
             'is_archived' => 'boolean',
             'last_message_at' => 'datetime',
         ];
@@ -63,5 +64,37 @@ class AiConversation extends Model
     public function companyIds(): array
     {
         return array_map(intval(...), $this->company_ids ?? []);
+    }
+
+    /**
+     * The companies the title is about: the scope the titling question was asked under.
+     *
+     * Falls back to the conversation's own scope for a row written before the column existed.
+     * For a conversation titled by its first question those are the same list anyway, since
+     * `start()` and that first `ask()` happen in one request.
+     *
+     * @return list<int>
+     */
+    public function titleCompanyIds(): array
+    {
+        return array_map(intval(...), $this->title_company_ids ?? $this->company_ids ?? []);
+    }
+
+    /**
+     * May this reader still be told what this conversation is called?
+     *
+     * The same all-or-nothing test `AiMessage::stillReadableBy()` applies to a turn, for the
+     * same reason: a title is a sentence about a company, and half a sentence is not a
+     * redaction. A conversation with no title has nothing to withhold.
+     *
+     * @param  list<int>  $allowed  the companies the reader may see right now
+     */
+    public function titleReadableBy(array $allowed): bool
+    {
+        if ($this->title === null || $this->title === '') {
+            return true;
+        }
+
+        return array_diff($this->titleCompanyIds(), $allowed) === [];
     }
 }

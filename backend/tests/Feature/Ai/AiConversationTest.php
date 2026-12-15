@@ -301,6 +301,99 @@ final class AiConversationTest extends TestCase
     }
 
     #[Test]
+    public function the_title_goes_with_the_turns_it_names(): void
+    {
+        $this->stubAnswer('Combined revenue is 9,400.000 KWD.', [$this->alpha->id, $this->beta->id]);
+
+        $user = $this->reader([$this->alpha->id, $this->beta->id]);
+
+        // The title is the question, cut to eighty characters. This one names a customer.
+        $this->actingAs($user)->postJson('/api/v1/ai/conversations/ask', [
+            'question' => 'Why did Gulf Trading Co stop ordering from the second company?',
+        ])->assertCreated();
+
+        $conversation = AiConversation::query()->sole();
+        $this->assertSame(
+            [$this->alpha->id, $this->beta->id],
+            array_map(intval(...), $conversation->title_company_ids),
+            'the title was not stamped with the scope its question was asked under',
+        );
+
+        $user->companies()->sync([$this->alpha->id]);
+        $fresh = User::query()->findOrFail($user->id);
+
+        // In the conversation itself, beside the turns it has just refused to show.
+        $shown = $this->actingAs($fresh)
+            ->getJson('/api/v1/ai/conversations/'.$conversation->id)
+            ->assertOk();
+
+        $this->assertNull($shown->json('data.title'));
+        $this->assertTrue($shown->json('data.title_withheld'));
+        $this->assertSame(2, $shown->json('meta.withheld'));
+        $this->assertStringNotContainsString('Gulf Trading Co', $shown->getContent());
+
+        // And in the list, which is where it is most visible and was never checked at all.
+        $listed = $this->actingAs($fresh)->getJson('/api/v1/ai/conversations')->assertOk();
+
+        $this->assertSame($conversation->id, $listed->json('data.0.id'));
+        $this->assertNull($listed->json('data.0.title'));
+        $this->assertTrue($listed->json('data.0.title_withheld'));
+        $this->assertStringNotContainsString('Gulf Trading Co', $listed->getContent());
+
+        // The stored row keeps it: access may come back tomorrow.
+        $this->assertStringContainsString('Gulf Trading Co', (string) $conversation->fresh()->title);
+    }
+
+    #[Test]
+    public function a_title_whose_companies_the_reader_still_holds_is_shown(): void
+    {
+        $this->stubAnswer('Revenue is 1,200.000 KWD.', [$this->alpha->id]);
+
+        $user = $this->reader([$this->alpha->id, $this->beta->id]);
+
+        $this->actingAs($user)->postJson('/api/v1/ai/conversations/ask', [
+            'question' => 'How is the first company doing?',
+        ])->assertCreated();
+
+        $conversation = AiConversation::query()->sole();
+
+        // The control. Losing a company the title was never about must not withhold it, or
+        // the gate would be refusing everything and the test above would pass for the wrong
+        // reason. The question was asked with both in scope, so both are stamped — and this
+        // reader still holds both.
+        $listed = $this->actingAs($user)->getJson('/api/v1/ai/conversations')->assertOk();
+
+        $this->assertSame('How is the first company doing?', $listed->json('data.0.title'));
+        $this->assertFalse($listed->json('data.0.title_withheld'));
+    }
+
+    #[Test]
+    public function a_rename_is_judged_on_the_access_held_when_it_was_typed(): void
+    {
+        $this->stubAnswer('Revenue is 1,200.000 KWD.', [$this->alpha->id]);
+
+        $user = $this->reader([$this->alpha->id, $this->beta->id]);
+        $this->actingAs($user)->postJson('/api/v1/ai/conversations/ask', ['question' => 'Anything?'])
+            ->assertCreated();
+
+        $conversation = AiConversation::query()->sole();
+
+        $this->actingAs($user)->putJson('/api/v1/ai/conversations/'.$conversation->id, [
+            'title' => 'Desert Supplies and the second company',
+        ])->assertOk();
+
+        $user->companies()->sync([$this->alpha->id]);
+
+        $listed = $this->actingAs(User::query()->findOrFail($user->id))
+            ->getJson('/api/v1/ai/conversations')
+            ->assertOk();
+
+        $this->assertNull($listed->json('data.0.title'));
+        $this->assertTrue($listed->json('data.0.title_withheld'));
+        $this->assertStringNotContainsString('Desert Supplies', $listed->getContent());
+    }
+
+    #[Test]
     public function a_withheld_turn_is_not_replayed_to_the_model_as_context_either(): void
     {
         $user = $this->reader([$this->alpha->id, $this->beta->id]);

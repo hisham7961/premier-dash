@@ -21,7 +21,7 @@ use App\Models\User;
 interface Answers
 {
     /**
-     * @param  list<array{role: string, content: string}>  $history
+     * @param  list<array{role: string, content: string, identities?: list<array{kind: string, id: int|string, name: ?string}>}>  $history
      * @param  list<AiAttachment>  $attachments  files this question carries, already
      *                                           checked for ownership and scope
      * @param  ?AskedAbout  $about  the screen the question came from, already resolved and

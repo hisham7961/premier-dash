@@ -6,6 +6,8 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\CompanyContext;
+use App\Domain\Access\Permissions;
+use App\Domain\Intelligence\MetricRegistry;
 use App\Domain\Reporting\Definition\ReportAvailability;
 use App\Domain\Reporting\Definition\ReportCatalogue;
 use App\Domain\Reporting\Definition\ReportDefinition;
@@ -17,6 +19,7 @@ use App\Http\Support\RequestedRange;
 use App\Models\Company;
 use App\Models\ReportExport;
 use App\Models\SyncCheckpoint;
+use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -65,7 +68,7 @@ final class ExportController extends Controller
             ->orderByDesc('id')
             ->limit(20)
             ->get()
-            ->map(fn (ReportExport $export): array => $this->present($export))
+            ->map(fn (ReportExport $export): array => $this->present($export, $user))
             ->all();
 
         return response()->json([
@@ -152,7 +155,7 @@ final class ExportController extends Controller
             'synced' => $this->syncedAt(),
         ]);
 
-        return response()->json(['data' => $this->present($export)], 201);
+        return response()->json(['data' => $this->present($export, $request->user())], 201);
     }
 
     /**
@@ -184,6 +187,22 @@ final class ExportController extends Controller
 
         if ($export === null || $export->user_id !== $request->user()->id) {
             return response()->json(['error' => 'not_found'], 404);
+        }
+
+        // A file is not a licence. The row records the companies the export actually covered
+        // and the report it came from; both are re-checked here against the access the reader
+        // holds *now*, not the access they held when the file was written. Without this the
+        // 48-hour retention window doubles as a window in which revoked access still pays out:
+        // *"if company access is revoked, prevent the user from recovering restricted data
+        // through old conversations, summaries, attachments, embeddings, cached responses, or
+        // reports."* The conversation path has always done this; this one did not.
+        if (($reason = $this->noLongerPermitted($export, $request->user())) !== null) {
+            return response()->json([
+                'error' => $reason,
+                'message' => $reason === 'company_revoked'
+                    ? 'This file covers a company you no longer have access to.'
+                    : 'Your role no longer includes the figures in this report.',
+            ], 403);
         }
 
         if ($export->status !== 'completed' || $export->file_path === null) {
@@ -228,10 +247,81 @@ final class ExportController extends Controller
     }
 
     /**
+     * Why this reader may no longer have this file, or null if they still may.
+     *
+     * Two questions, because access can be withdrawn in two ways. The companies: the file
+     * covers a fixed set, recorded when it was written, and every one of them must still be in
+     * the reader's scope — the same all-or-nothing rule `AiMessage::stillReadableBy()` applies
+     * to a stored turn, for the same reason, since a file cannot be partially handed over.
+     * And the report: a role that no longer includes the subject matter no longer includes a
+     * file made of it. A report key the catalogue has since dropped is treated as withdrawn
+     * rather than permitted, because nothing left can say who may read it.
+     *
+     * A view the reader assembled themselves is not in the catalogue and never will be, so it
+     * is judged on what it actually asked for: the metrics recorded on its own audit row, each
+     * re-checked through the registry that refused or allowed them when the file was written.
+     */
+    private function noLongerPermitted(ReportExport $export, User $user): ?string
+    {
+        $covered = array_map(intval(...), (array) ($export->filters['companies'] ?? []));
+
+        if (array_diff($covered, $this->companies->ids()) !== []) {
+            return 'company_revoked';
+        }
+
+        if ($export->report_key === ReportRunner::AD_HOC) {
+            return $this->stillReadsItsOwnFigures($export, $user) ? null : 'not_permitted';
+        }
+
+        if (! ReportCatalogue::has($export->report_key)) {
+            return 'not_permitted';
+        }
+
+        return ReportCatalogue::get($export->report_key)->permits($user) ? null : 'not_permitted';
+    }
+
+    /**
+     * Whether a self-assembled view's reader may still see every figure in it.
+     *
+     * The question the screen asked is on the row — *"which figures left the building"* — so
+     * this asks the registry the same question again, including the components of any ratio,
+     * which is what `readableBy()` is for. A catalogue report leaves out a column the reader
+     * may no longer see, because the catalogue chose that column and not them; a view they
+     * built themselves is theirs entirely, so a figure they have lost withdraws the file.
+     *
+     * A row whose query has gone, or that names no metric at all, is treated as withdrawn: a
+     * file whose contents cannot be described cannot be authorised either. The sort needs no
+     * separate check — `AnalyticsQuery` refuses a sort that is not among the metrics asked
+     * for, and the recorded sort may be `change:revenue` or `label`, neither of which is a
+     * registry id.
+     */
+    private function stillReadsItsOwnFigures(ReportExport $export, User $user): bool
+    {
+        if (! $user->hasPermission(Permissions::REPORTS_EXPORT)) {
+            return false;
+        }
+
+        $query = $export->filters['query'] ?? null;
+
+        if (! is_array($query)) {
+            return false;
+        }
+
+        $asked = array_values(array_filter(
+            (array) ($query['metrics'] ?? []),
+            static fn (mixed $id): bool => is_string($id) && $id !== '',
+        ));
+
+        return $asked !== [] && MetricRegistry::readableBy($user, $asked) === $asked;
+    }
+
+    /**
      * @return array<string, mixed>
      */
-    private function present(ReportExport $export): array
+    private function present(ReportExport $export, User $user): array
     {
+        $revoked = $this->noLongerPermitted($export, $user);
+
         return [
             'id' => $export->id,
             'report' => $export->report_key,
@@ -243,9 +333,14 @@ final class ExportController extends Controller
             'error' => $export->error,
             'expires_at' => $export->expires_at?->toIso8601String(),
             'created_at' => $export->created_at?->toIso8601String(),
-            'download_url' => $export->status === 'completed'
+            // No link for a file this reader may no longer have: the list is what the client
+            // draws its download buttons from, and a button that answers 403 teaches the
+            // reader that the application is broken rather than that their access changed.
+            // `download()` enforces it regardless — this only stops the offer being made.
+            'download_url' => $export->status === 'completed' && $revoked === null
                 ? url('/api/v1/exports/download/'.$export->download_token)
                 : null,
+            'revoked' => $revoked,
         ];
     }
 }

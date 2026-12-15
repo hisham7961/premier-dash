@@ -2546,6 +2546,208 @@ succeed-second and fail-both each exit as intended. The first draft ended the lo
 `[ "$attempt" = 1 ] && sleep 30`, which under `set -e` exits the script on the second pass, before
 the "Both attempts failed" line; it is an `if` now.
 
+**Green at `2e4356f`**, with all seven checks passing — the Android job included. One honest
+qualification: the cache key was new at that commit, so that run populated the cache rather than
+reading it. The green there says the 429 did not recur; it does not yet say the cache prevented
+it. The claim worth making from one run is the narrower one.
+
+## Second cycle, seventh pass — 2026-12-15
+
+Cluster C7, *data that outlives the permission to see it*. Four findings across three
+subsystems, every one verified against the live code before anything was changed, and one of
+them materially worse than it was filed.
+
+The rule they all break is one sentence of §31:
+
+> *"If company access is revoked, prevent the user from recovering restricted data through old
+> conversations, summaries, attachments, embeddings, cached responses, or reports."*
+
+The conversation path had always honoured it — `AiMessage::stillReadableBy()` is asked on every
+read, under a comment quoting that sentence. These are the places that kept something and never
+asked again.
+
+---
+
+### AIP-10 · The minimiser protected exactly one turn
+
+*(cycle-2 audit: AIP-04, P1 — filed as a classification-ceiling problem, which understates it)*
+
+| | |
+|---|---|
+| **Agent** | ai-privacy, security |
+| **Severity** | **P0** |
+| **Status** | **Fixed** |
+
+Filed as: a turn's classification ignores what earlier turns put in the transcript, so history
+is replayed to whatever model clears the lower ceiling of the current turn. That is true, and it
+needs a permission change to bite. Reading the code showed the same hole open in the ordinary
+path, with no permission change at all.
+
+Protected mode replaces a customer's name with `[[C1]]` before the request leaves, and
+`Answerer` restores the real name on the way in — correctly, because the reader is entitled to
+read it, and the restored text is what `Conversations::ask()` stores. The next turn replays
+that stored text as history. `opening()` does pass history through the minimiser, so the
+intent was right; but the minimiser is built fresh per turn (`new Minimiser`) and learns an
+entity only when a tool returns one, so at the moment the history is assembled it has learned
+nothing and `apply()` replaces nothing.
+
+So: turn one withholds the name from the provider. Turn two sends it, in plain text, as
+context. Every conversation after its first turn. §59: *"never send protected data to an
+unapproved model."*
+
+**Reproduced before it was fixed.** `HistoryMinimisationTest` asserts against the bytes the
+faked gateway was asked to send; the failing run printed
+`{"role":"assistant","content":"The largest customer is Gulf Trading Co."}` inside the outbound
+body.
+
+`Conversations::context()` now returns each earlier turn with the identities it cited, and
+`Answerer` teaches the minimiser from them before the first byte leaves. The identities come
+from `ai_message_sources` and the turn's `asked_about` — both written by the application out of
+records it resolved, never from the model's prose — filtered to the kinds `Minimiser::KINDS`
+recognises as parties, so a citation naming a metric or a period is left alone rather than
+tokenised into nonsense. `learn()` already keyed tokens by entity id, so the same customer
+keeps the same token across the conversation.
+
+Two tests, and they fail for different reasons: removing the learning in `Answerer` fails both;
+leaving that and returning no identities from `Conversations` fails only the end-to-end one.
+An engine that can tokenise history is no use if nothing tells it what the history was about.
+
+**Not covered, and not claimed to be:** a name the reader types into their own question. Nothing
+in the request identifies it as a name, and matching free text against every customer they may
+see would mangle ordinary words. Protected mode is a rule about what the application discloses.
+
+---
+
+### MCC-10 · A generated export outlived the access that produced it
+
+*(cycle-2 audit: MCC-02, P1)*
+
+| | |
+|---|---|
+| **Agent** | currency-specialist, security |
+| **Severity** | P1 |
+| **Status** | **Fixed** |
+
+`ExportController::download()` checked the token's owner, the status, the expiry and whether
+the bytes were still on disk. None of those notices that a company grant was withdrawn an hour
+ago, so the 48-hour retention window doubled as a window in which revoked access still paid
+out. The row already recorded `filters['companies']` — *"so the audit row says which companies
+the file actually covered"*, as the comment at the write site puts it — and nothing read it.
+
+Both questions are asked now, in `noLongerPermitted()`: every company the file covered must
+still be in scope, all-or-nothing because a file cannot be partly handed over, and the report
+must still be one the role permits. A report key the catalogue has since dropped counts as
+withdrawn, not permitted, because nothing left can say who may read it. 403 with
+`company_revoked` or `not_permitted`.
+
+Two kinds of row go through that path, and the first version of the gate only understood one.
+A view the reader assembled themselves is filed under `analytics.view`, a key the catalogue has
+never held, so the catalogue rule refused every ad-hoc download outright. Those are judged
+instead on the metrics recorded on their own audit row, re-checked through
+`MetricRegistry::readableBy()` so a ratio drags its components with it, plus `reports.export`
+itself. The recorded order is deliberately not re-checked as a metric: `change:revenue` and
+`label` are legitimate orders and not registry ids, and `AnalyticsQuery` already refuses an
+order that is not among the metrics asked for.
+
+The list stops offering what the download would refuse: `download_url` null, `revoked` naming
+the reason, the record itself kept — the owner ran it, and that is history. Both clients show
+the reason rather than an empty cell.
+
+`ExportRevocationTest`, five tests: one company withdrawn, every company withdrawn, the role
+narrowed, the list, and a control that re-syncs the same grants. Disabling the download gate
+fails three and leaves the list test and the control passing; disabling only the list's
+`revoked` fails that one alone.
+
+---
+
+### MCC-11 · Notifications kept a figure and a name for ever
+
+*(cycle-2 audit: MCC-03, P2)*
+
+| | |
+|---|---|
+| **Agent** | currency-specialist |
+| **Severity** | P2 |
+| **Status** | **Fixed** |
+
+`NotificationDispatcher.php` asks `canAccessCompany()` once, when it decides who to deliver to.
+`NotificationController::index()` filtered by `user_id` alone, as did the unread count and
+*mark all read*. A notification carries an amount, a counterparty and a deep link to the record
+behind them.
+
+`Notification::scopeVisibleTo()` is the one gate now, used by all three. A row for a withdrawn
+company goes from the list **and** the count — a badge reading three over a list of one is both
+a disclosure and a lie. A row with no company is about the installation rather than a business
+and stays. `destroy` keeps ownership as its only test, deliberately: deleting discloses nothing
+that reading would, and a reader whose access narrowed should still be able to clear their own
+feed.
+
+The audit also noted that no prune command existed, which was true, so retention is here as
+well: `premier:prune-notifications`, nightly at 02:45 Kuwait, 90 days by default, four times
+that for an unread one, `0` to keep everything, deleting in batches of a thousand. The audit
+log is untouched — that is the record of what was done; a notification is a copy of it in a
+feed, and the detectors re-raise anything still true.
+
+---
+
+### AIP-11 · A conversation's title named the turns it had just refused to show
+
+*(cycle-2 audit: AIP-07 and MCC-09, P3, raised twice independently)*
+
+| | |
+|---|---|
+| **Agent** | ai-privacy, currency-specialist |
+| **Severity** | P2 (raised from P3) |
+| **Status** | **Fixed** |
+
+A title is the reader's first question cut to eighty characters, so it names whatever they asked
+about. `show()`'s own docblock says each turn is *"re-authorised against today's access"* — and
+they are, and then the title was printed above them raw. In the list it was never checked at
+all. Filed twice as P3; it is the subject line of withheld content, which is most of what
+withholding is meant to protect, so it is recorded as P2.
+
+The conversation's own `company_ids` is not a sound gate — it is the scope at `start()`, and a
+reader who gained a company and then titled a conversation with a question about it would have
+that title judged against a scope the question was never asked under. So the scope is stamped
+where the title is written: `ai_conversations.title_company_ids`, set by the titling question
+and re-stamped on a rename, backfilled from `company_ids` for existing rows, which for any
+conversation titled by its first question is the same list.
+
+`title` comes back null with `title_withheld` true. Both clients say so rather than drawing
+"Untitled": a conversation that has a name the reader may no longer be told is not one that was
+never named. Three tests, including a control where the reader still holds both companies and a
+rename judged on the access held when it was typed.
+
+---
+
+### A note on checking the check
+
+The first counterfactual written for the export gate was `if (false !== null && …)`, which in
+PHP is `true`: the gate stayed on and all five tests passed, which read for a moment as the
+tests being worthless. The gate was fine and the counterfactual was wrong. This is the second
+time in two passes that a negative check has been the broken thing rather than the code under
+it — the earlier one a `grep -P` lookbehind that silently matched nothing. A counterfactual
+that fails to reproduce a defect is not evidence of anything until the counterfactual itself has
+been shown to bite.
+
+And the gate itself was wrong in a way no counterfactual would have found, because the case was
+not in the tests at all. Re-checking an export against the report catalogue is right for a
+declared report and meaningless for a view the reader assembled themselves: those are filed
+under `analytics.view`, which the catalogue has never heard of, so every ad-hoc download
+answered 403. Seven targeted tests passed; the whole suite caught it, in
+`AdHocExportTest::the_file_comes_down_through_the_same_single_use_token_as_any_report`, which
+is the test that exists precisely because an ad-hoc file goes through the ordinary download
+path. A self-assembled view is now judged on the metrics recorded on its own audit row —
+including the components of a ratio — and its order is deliberately not re-checked, because
+`change:revenue` is a legitimate order and not a metric id, which the first version of the
+check would have refused. Both cases are now tests of their own.
+
+The lesson is narrower than "run the suite": a gate added to a shared path has to be read
+against *every* kind of row that path carries, and the question "what else is filed here" is one
+the code answers, not the finding. The finding named reports; the path carries two kinds.
+
+---
+
 ## Blocked — the owner's side
 
 Nothing in this repository can close these. They are listed so the board decision can be read

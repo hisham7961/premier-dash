@@ -60,6 +60,7 @@ class ExportRecord {
     this.expiresAt,
     this.createdAt,
     this.downloadToken,
+    this.revoked,
   });
 
   final int id;
@@ -80,6 +81,14 @@ class ExportRecord {
   /// setting, and a setting is a thing that can be wrong.
   final String? downloadToken;
 
+  /// Why the file is no longer this reader's to fetch, or null while it still is.
+  ///
+  /// `company_revoked` when it covers a company they have lost, `not_permitted` when their
+  /// role no longer includes the figures in it. The record of the export stays either way —
+  /// they ran it, and that is history — but the server will refuse the file, so the button
+  /// is not offered and this says why rather than leaving a row that looks broken.
+  final String? revoked;
+
   bool get isRunning => status == 'queued' || status == 'running';
   bool get hasFailed => status == 'failed';
   bool get hasExpired => expiresAt != null && expiresAt!.isBefore(DateTime.now().toUtc());
@@ -99,6 +108,7 @@ class ExportRecord {
     expiresAt: _utc(map['expires_at'] as String?),
     createdAt: _utc(map['created_at'] as String?),
     downloadToken: tokenOf(map['download_url'] as String?),
+    revoked: map['revoked'] as String?,
   );
 
   /// The last path segment of the download URL, which is the token.

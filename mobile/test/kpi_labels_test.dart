@@ -74,6 +74,7 @@ void main() {
 
   _parityTests();
   _keysExistTests();
+  _builtKeysTests();
   const english = Strings(Locale('en'));
   const arabic = Strings(Locale('ar'));
 
@@ -145,6 +146,26 @@ void _keysExistTests() {
     };
 
     expect(missing, isEmpty, reason: 'named by a screen but absent from the tables');
+  });
+}
+
+/// Keys a screen builds rather than writes.
+///
+/// `_keysExistTests` scans for literal keys, so an interpolated one — `exports.revoked_$reason`,
+/// where the server sends the reason — is invisible to it. The reasons are a closed set of two
+/// (`ExportController::noLongerPermitted`), so they can be named here; if a third is ever added
+/// server-side this is where it fails rather than on a phone.
+void _builtKeysTests() {
+  test('every key built from a server reason code exists in both tables', () {
+    final source = File('lib/l10n/strings.dart').readAsStringSync();
+
+    for (final reason in ['company_revoked', 'not_permitted']) {
+      expect(
+        RegExp("'exports.revoked_$reason':").allMatches(source).length,
+        2,
+        reason: 'exports.revoked_$reason is not in both tables',
+      );
+    }
   });
 }
 

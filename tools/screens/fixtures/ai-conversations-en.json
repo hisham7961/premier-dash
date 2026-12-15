@@ -3,6 +3,7 @@
         {
             "id": 5,
             "title": "Which customers brought in the most revenue in the last 90 days?",
+            "title_withheld": false,
             "locale": "en",
             "profile": "chat",
             "message_count": 4,
@@ -13,6 +14,7 @@
         {
             "id": 4,
             "title": "Which customers brought in the most revenue in the last 90 days?",
+            "title_withheld": false,
             "locale": "en",
             "profile": "chat",
             "message_count": 4,

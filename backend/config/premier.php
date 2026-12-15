@@ -156,6 +156,12 @@ return [
         'suppress_during_initial_sync' => true,
         // Events older than this are never notified about, even on first sight.
         'max_event_age_hours' => 48,
+        // How long a delivered notification is kept. It holds a figure and often a
+        // counterparty's name, so it is not an audit record to keep for ever — the audit log
+        // is. Read notifications go at this age; unread ones are given four times as long,
+        // because an owner back from leave should still find what happened while they were
+        // away. Zero keeps everything.
+        'retention_days' => (int) env('NOTIFICATION_RETENTION_DAYS', 90),
         // The most rows one detector reads in a pass. A ten-minute window normally holds a
         // handful, so this only applies after an outage or a bulk re-sync — and a pass that
         // reaches it says so in its result and in the log, because the window moves on

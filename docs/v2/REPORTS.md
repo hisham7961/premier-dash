@@ -227,6 +227,23 @@ read rather than re-sorted.
   number stays a number.
 * Authorization is enforced **both when generating and when downloading**: two gates,
   `reports.export` to produce a file at all and then the permission for the figures inside it.
+* **And re-authorised on every fetch, not only when the file was written.** A file is kept for
+  a retention window — 48 hours by default — and for that window the download asked only
+  whether the token was the reader's, whether the status was complete, whether it had expired
+  and whether the bytes were still on disk. None of those notice that a company grant was
+  withdrawn an hour ago, so the window doubled as a window in which revoked access still paid
+  out: *"if company access is revoked, prevent the user from recovering restricted data
+  through old conversations, summaries, attachments, embeddings, cached responses, or
+  reports."* The row already recorded the companies the file covered and the report it came
+  from; both are now checked against the access held now, all-or-nothing on the companies
+  because a file cannot be partly handed over, and the answer is 403 with `company_revoked` or
+  `not_permitted`. The record of the export stays — the owner ran it, and that is history —
+  but `download_url` comes back null with `revoked` naming the reason, so no client draws a
+  button the download would refuse. A report key the catalogue has since dropped is treated as
+  withdrawn rather than permitted, because nothing left can say who may read it. A view the
+  reader assembled themselves has no catalogue entry to ask, so it is judged on the metrics
+  recorded on its own audit row — a ratio dragging its components with it — which is the same
+  question the engine answered when the file was written.
 * Mobile downloads **stream to disk** and are shared natively; nothing large is buffered whole
   in memory.
 

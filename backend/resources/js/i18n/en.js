@@ -1120,6 +1120,8 @@ export default {
         requested: 'Requested',
         rows: 'Rows',
         download: 'Download',
+        revoked_company_revoked: 'Covers a company you no longer have access to',
+        revoked_not_permitted: 'Your role no longer includes these figures',
         generate: 'Generate',
         generating: 'Generating…',
         // The four statuses the API sends, spelled as it spells them. These read 'pending'
@@ -1431,6 +1433,7 @@ export default {
         conversations: 'Earlier',
         new: 'New',
         untitled: 'Untitled',
+        titleWithheld: 'Covers a company you no longer have access to',
         noConversations: 'Nothing yet. Ask a question and it will be kept here.',
         openerTitle: 'Ask about the business',
         openerBody: 'Answers are assembled from figures the system measured, not written by a model. Every number carries the records it came from, and a question your data cannot answer is refused rather than guessed.',

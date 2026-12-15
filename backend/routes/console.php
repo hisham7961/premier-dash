@@ -113,6 +113,13 @@ Schedule::command('premier:prune-exports')
     ->onOneServer()
     ->description('Delete generated report files past their retention window');
 
+Schedule::command('premier:prune-notifications')
+    ->dailyAt('02:45')
+    ->timezone(config('premier.business_timezone', 'Asia/Kuwait'))
+    ->name('prune-notifications')
+    ->onOneServer()
+    ->description('Delete delivered notifications past their retention window');
+
 Schedule::command('auth:clear-resets')->daily()->onOneServer();
 Schedule::command('sanctum:prune-expired --hours=24')->daily()->onOneServer();
 Schedule::command('queue:prune-failed --hours=336')->daily()->onOneServer();

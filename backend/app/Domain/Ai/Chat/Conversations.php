@@ -8,6 +8,7 @@ use App\Domain\Access\CompanyContext;
 use App\Domain\Ai\Answer\Answer;
 use App\Domain\Ai\Answer\Answers;
 use App\Domain\Ai\Answer\Block;
+use App\Domain\Ai\Privacy\Minimiser;
 use App\Models\AiAttachment;
 use App\Models\AiConversation;
 use App\Models\AiMessage;
@@ -128,6 +129,11 @@ final class Conversations
 
         if ($conversation->title === null || $conversation->title === '') {
             $conversation->title = $this->titleFrom($question);
+            // Stamped with the scope this question was asked under, not the conversation's.
+            // The title is the question's own words, so it has to be judged on the question's
+            // access — a reader who gained a company and asked about it here would otherwise
+            // have the title checked against a scope the question was never asked under.
+            $conversation->title_company_ids = $companies->ids();
         }
 
         $conversation->forceFill([
@@ -225,11 +231,12 @@ final class Conversations
      * itself.
      *
      * @param  list<int>  $allowed  the companies the reader may see at this moment
-     * @return list<array{role: string, content: string}>
+     * @return list<array{role: string, content: string, identities?: list<array{kind: string, id: int|string, name: ?string}>}>
      */
     private function context(AiConversation $conversation, AiMessage $exclude, array $allowed): array
     {
         $turns = $conversation->messages()
+            ->with('sources')
             ->whereKeyNot($exclude->getKey())
             ->whereIn('state', [AiMessage::ANSWERED])
             ->whereNotNull('content')
@@ -247,7 +254,54 @@ final class Conversations
         return $turns->map(static fn (AiMessage $message): array => [
             'role' => $message->role,
             'content' => (string) $message->content,
+            // Who this turn was about, so a minimised request can tokenise the names in it
+            // instead of replaying them. Taken from the citations the application itself built
+            // out of the records a tool returned, never from the model's prose, and narrowed
+            // to the kinds that name a party rather than a metric, a period or a report.
+            'identities' => self::identitiesIn($message),
         ])->all();
+    }
+
+    /**
+     * The parties an earlier turn named, from its own citations and the screen it was asked
+     * from.
+     *
+     * `Minimiser::KINDS` is the only definition of what counts as an identity here, so a kind
+     * added to the minimiser is covered without a second list to keep in step — and a source
+     * citing a metric, a period or a dataset is left alone, because tokenising "Revenue by
+     * customer" would corrupt the history rather than protect anyone.
+     *
+     * @return list<array{kind: string, id: int|string, name: ?string}>
+     */
+    private static function identitiesIn(AiMessage $message): array
+    {
+        $out = [];
+
+        foreach ($message->sources as $source) {
+            if ($source->record_id === null || ! array_key_exists((string) $source->kind, Minimiser::KINDS)) {
+                continue;
+            }
+
+            $out[] = ['kind' => (string) $source->kind, 'id' => (string) $source->record_id, 'name' => (string) $source->label];
+        }
+
+        // A question asked from a customer's own screen names that customer in the manifest
+        // the application wrote above it. `Subjects` resolved and re-authorised it, so it is
+        // as trustworthy as a citation and leaks the same way if it is replayed.
+        $about = $message->asked_about;
+
+        if (is_array($about)
+            && is_string($about['kind'] ?? null)
+            && array_key_exists($about['kind'], Minimiser::KINDS)
+            && ($about['id'] ?? null) !== null) {
+            $out[] = [
+                'kind' => $about['kind'],
+                'id' => (string) $about['id'],
+                'name' => isset($about['label']) ? (string) $about['label'] : null,
+            ];
+        }
+
+        return $out;
     }
 
     /**

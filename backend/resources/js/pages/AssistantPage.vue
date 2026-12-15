@@ -614,8 +614,18 @@ watch(locale, loadStatus);
                                 first word rather than its last, because the ellipsis lands
                                 at the container's logical end.
                             -->
+                            <!--
+                                Three states, not two. A conversation whose title covers a
+                                company the reader has lost comes back with the title null
+                                and `title_withheld` true — which is not the same as never
+                                having been named, and "Untitled" would misreport why.
+                            -->
                             <span class="rail__item-title" dir="auto">
-                                {{ item.title || t('assistant.untitled') }}
+                                {{
+                                    item.title_withheld
+                                        ? t('assistant.titleWithheld')
+                                        : item.title || t('assistant.untitled')
+                                }}
                             </span>
                             <span class="rail__item-meta">{{ item.message_count }}</span>
                         </button>

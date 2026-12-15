@@ -151,6 +151,14 @@ onMounted(load);
                         {{ t('exports.download') }}
                     </UiButton>
                     <span v-else-if="row.error" class="error">{{ row.error }}</span>
+                    <!--
+                        The row stays — the owner ran it, and that is history — but the file
+                        is no longer theirs to fetch. Saying which of the two reasons it is
+                        beats an empty cell that reads as a bug.
+                    -->
+                    <span v-else-if="row.revoked" class="muted">
+                        {{ t(`exports.revoked_${row.revoked}`) }}
+                    </span>
                 </template>
             </DataTable>
         </UiCard>

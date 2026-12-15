@@ -741,6 +741,8 @@ const Map<String, String> _en = {
   'exports.started': 'Started. The file appears under recent runs.',
   'exports.starting': 'Starting…',
   'exports.share': 'Save or share',
+  'exports.revoked_company_revoked': 'Covers a company you no longer have access to',
+  'exports.revoked_not_permitted': 'Your role no longer includes these figures',
   'exports.rows': '{n} rows',
   'exports.expired': 'The link has expired. Run the report again.',
   'exports.sensitiveWithheld': 'Some columns are left out for your role',
@@ -1140,6 +1142,7 @@ const Map<String, String> _en = {
   'assistant.title': 'Assistant',
   'assistant.new': 'New question',
   'assistant.untitled': 'Untitled',
+  'assistant.titleWithheld': 'Covers a company you no longer have access to',
   'assistant.openerTitle': 'Ask about the business',
   'assistant.openerBody':
       'Answers are assembled from figures the system measured, not written by a model. Every '
@@ -1978,6 +1981,8 @@ const Map<String, String> _ar = {
   'exports.started': 'بدأ التشغيل. سيظهر الملف ضمن آخر التشغيلات.',
   'exports.starting': 'جارٍ البدء…',
   'exports.share': 'حفظ أو مشاركة',
+  'exports.revoked_company_revoked': 'يخصّ شركة لم تعد ضمن صلاحيتك',
+  'exports.revoked_not_permitted': 'لم يعد دورك يشمل هذه الأرقام',
   'exports.rows': '{n} صف',
   'exports.expired': 'انتهت صلاحية الرابط. أعد تشغيل التقرير.',
   'exports.sensitiveWithheld': 'بعض الأعمدة محجوبة عن صلاحيتك',
@@ -2394,6 +2399,7 @@ const Map<String, String> _ar = {
   'assistant.title': 'المساعد',
   'assistant.new': 'سؤال جديد',
   'assistant.untitled': 'بلا عنوان',
+  'assistant.titleWithheld': 'يخصّ شركة لم تعد ضمن صلاحيتك',
   'assistant.openerTitle': 'اسأل عن عملك',
   'assistant.openerBody':
       'الإجابات مبنية على أرقام قاسها النظام، لا على نص كتبه نموذج. كل رقم يحمل السجلات التي '
