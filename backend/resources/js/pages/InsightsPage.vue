@@ -79,10 +79,13 @@ function label(kind) {
 }
 
 /*
- * Figures carry the identifiers a drilldown needs as well as the numbers a reader reads.
- * The identifiers belong in the link, not on the card.
+ * Figures carry the identifiers a drilldown needs, and one value the card already says in
+ * prose, as well as the numbers a reader reads. Neither belongs in this list of rows: the
+ * identifiers belong in the link, and `direction` is the enum behind the title and the arrow
+ * — 'unusually_low', which is not a word in either dictionary and would print as itself. It
+ * stays in the payload for an export or an API reader, which is what it was added for.
  */
-const PLUMBING = ['customer_id', 'metric', 'grain', 'sort', 'view'];
+const PLUMBING = ['customer_id', 'metric', 'grain', 'sort', 'view', 'direction'];
 
 function shown(figures) {
     return Object.entries(figures ?? {}).filter(

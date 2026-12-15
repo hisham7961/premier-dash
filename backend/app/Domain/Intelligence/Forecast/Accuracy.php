@@ -21,9 +21,32 @@ use JsonSerializable;
  *   explodes where it was near zero, so `skipped` says how many buckets it could not score.
  * - **RMSE** punishes a single large miss far more than several small ones, which is what a
  *   prediction interval has to be built from.
+ *
+ * There is a fourth state, and it is not an error of zero: a method the history was too short
+ * to hold anything out from was never scored at all. `unscoreable()` carries the sentence
+ * saying so, because a candidate listed beside the winner with an empty error column reads as
+ * a method that scored badly rather than one that could not be tested.
+ *
+ * And a fifth, which is the difference between measuring something and publishing it.
+ * `provisional()` is a method measured over fewer held-out windows than an error figure may be
+ * quoted from: nothing is published, the sentence says what was and was not done, and the
+ * figure survives only in `selectionMae`, where the engine's own comparison can reach it.
  */
 final class Accuracy implements JsonSerializable
 {
+    /**
+     * How small an actual may be, as a share of the typical actual, and still be scored by MAPE.
+     *
+     * The docblock above promises that `skipped` discloses both of MAPE's failure modes, and
+     * the guard used to cover only the first: an actual of exactly zero was skipped, and an
+     * actual of 0.500 beside actuals near 5,000 was scored — at 113,000%. One near-dead bucket
+     * then turned the one error measure that is comparable across metrics into a six-figure
+     * percentage, while the field beside it reported that nothing had been skipped. The floor
+     * is read against the median of the actuals, so it scales with the series rather than
+     * being a figure in dinars that means nothing on a count.
+     */
+    public const PERCENTAGE_FLOOR = '0.01';
+
     private function __construct(
         public readonly ?BigDecimal $mae,
         public readonly ?BigDecimal $mape,
@@ -31,11 +54,66 @@ final class Accuracy implements JsonSerializable
         public readonly int $folds,
         public readonly int $scored,
         public readonly int $skipped,
+        /** @var array{en: string, ar: string}|null Why there is nothing to report, when there is nothing. */
+        public readonly ?array $reason = null,
+        public readonly ?int $needs = null,
+        /**
+         * The error the engine compares methods on, which exists where none may be published.
+         *
+         * The same figure as `mae` wherever an MAE is published; the two part company only on a
+         * provisional score. Deliberately not serialised — a client that could read it would
+         * print it, and the whole point of withholding `mae` is that one held-out window is not
+         * evidence of how wrong a method is.
+         */
+        public readonly ?BigDecimal $selectionMae = null,
     ) {}
 
     public static function none(): self
     {
         return new self(null, null, null, 0, 0, 0);
+    }
+
+    /**
+     * Scored against nothing, and the sentence that says why.
+     *
+     * @param  int  $folds  How many held-out windows there were — usually 0 or 1.
+     * @param  int|null  $needs  How many observations would have been enough.
+     */
+    public static function unscoreable(string $reason, string $reasonAr, int $folds = 0, ?int $needs = null): self
+    {
+        return new self(null, null, null, $folds, 0, 0, ['en' => $reason, 'ar' => $reasonAr], $needs);
+    }
+
+    /**
+     * Measured, and over too few windows for the measurement to be published.
+     *
+     * Scored by exactly the arithmetic `of()` uses, on exactly the same pairs, and then every
+     * published field is withheld: a reader is owed the sentence rather than three figures that
+     * rest on one origin. What is kept is `selectionMae`, and keeping it is the point. The
+     * method this one would otherwise be passed over for was measured on the same series and
+     * was often far worse — on a monthly series whose every December is 500 and every other
+     * month 100, declining to look at the single window available to `seasonal_naive` at thirty
+     * observations hands the December to a moving average that projects 100.000 for it. Not
+     * comparing is not neutral; it is choosing whichever method the rest of the table leaves
+     * standing.
+     *
+     * @param  list<array{actual: BigDecimal, predicted: BigDecimal}>  $pairs
+     * @param  int  $folds  How many held-out windows there were — at least one, and too few.
+     * @param  int  $needs  How many observations publishing would have taken.
+     */
+    public static function provisional(array $pairs, int $folds, string $reason, string $reasonAr, int $needs): self
+    {
+        return new self(
+            mae: null,
+            mape: null,
+            rmse: null,
+            folds: $folds,
+            scored: 0,
+            skipped: 0,
+            reason: ['en' => $reason, 'ar' => $reasonAr],
+            needs: $needs,
+            selectionMae: self::of($pairs, $folds)->mae,
+        );
     }
 
     /**
@@ -47,6 +125,8 @@ final class Accuracy implements JsonSerializable
             return self::none();
         }
 
+        $floor = self::percentageFloor($pairs);
+
         $absolute = BigDecimal::zero();
         $squared = BigDecimal::zero();
         $percentage = BigDecimal::zero();
@@ -57,7 +137,9 @@ final class Accuracy implements JsonSerializable
             $absolute = $absolute->plus($error->abs());
             $squared = $squared->plus($error->multipliedBy($error));
 
-            if (! $pair['actual']->isZero()) {
+            // Zero has no percentage, and near-zero has one that says more about the divisor
+            // than about the forecast. Both are counted rather than quietly averaged in.
+            if ($pair['actual']->abs()->compareTo($floor) > 0) {
                 $percentage = $percentage->plus(
                     $error->abs()
                         ->dividedBy($pair['actual']->abs(), ForecastMethod::SCALE, RoundingMode::HalfUp)
@@ -68,16 +150,44 @@ final class Accuracy implements JsonSerializable
         }
 
         $count = count($pairs);
+        $mae = $absolute->dividedBy($count, 4, RoundingMode::HalfUp);
 
         return new self(
-            mae: $absolute->dividedBy($count, 4, RoundingMode::HalfUp),
+            mae: $mae,
             mape: $scored === 0 ? null : $percentage->dividedBy($scored, 2, RoundingMode::HalfUp),
             rmse: $squared->dividedBy($count, ForecastMethod::SCALE, RoundingMode::HalfUp)
                 ->sqrt(4, RoundingMode::HalfUp),
             folds: $folds,
             scored: $count,
             skipped: $count - $scored,
+            selectionMae: $mae,
         );
+    }
+
+    /**
+     * The smallest actual MAPE will divide by: a share of the median of the actuals.
+     *
+     * The median and not the mean, for the same reason the anomaly detector uses one — the
+     * near-dead bucket this floor exists to catch would drag a mean towards itself and lower
+     * the bar it is being measured against.
+     *
+     * @param  list<array{actual: BigDecimal, predicted: BigDecimal}>  $pairs
+     */
+    private static function percentageFloor(array $pairs): BigDecimal
+    {
+        $actuals = array_map(
+            static fn (array $pair): BigDecimal => $pair['actual']->abs(),
+            $pairs,
+        );
+
+        usort($actuals, static fn (BigDecimal $a, BigDecimal $b): int => $a->compareTo($b));
+        $middle = intdiv(count($actuals), 2);
+
+        $median = count($actuals) % 2 === 1
+            ? $actuals[$middle]
+            : $actuals[$middle - 1]->plus($actuals[$middle])->dividedBy(2, ForecastMethod::SCALE, RoundingMode::HalfUp);
+
+        return $median->multipliedBy(self::PERCENTAGE_FLOOR);
     }
 
     /** @return array<string, mixed> */
@@ -92,6 +202,11 @@ final class Accuracy implements JsonSerializable
             // Named rather than silently dropped: a MAPE over 40 of 48 buckets is a different
             // claim from a MAPE over all 48, and the reader is owed the difference.
             'buckets_without_percentage' => $this->skipped,
+            // Present only when there is no error to report, so a candidate that could not be
+            // held out from reads as untested rather than as perfect or as unreported.
+            'reason' => $this->reason['en'] ?? null,
+            'reason_ar' => $this->reason['ar'] ?? null,
+            'observations_needed' => $this->needs,
         ];
     }
 }

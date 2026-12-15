@@ -1467,6 +1467,8 @@ export default {
             previous_percent: 'نسبة الفترة المقارَنة',
             points: 'التغير بالنقاط',
             collection_rate: 'نسبة التحصيل',
+            as_at: 'في تاريخ',
+            previously_as_at: 'وفي تاريخ',
             share_percent: 'الحصة',
             customer: 'العميل',
             bucket: 'اليوم',

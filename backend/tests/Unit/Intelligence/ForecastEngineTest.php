@@ -267,9 +267,19 @@ final class ForecastEngineTest extends TestCase
     // ------------------------------------------------------------ the bands
 
     #[Test]
-    public function the_band_widens_with_distance_and_is_built_from_measured_error(): void
+    public function the_band_is_built_from_the_error_measured_at_its_own_distance(): void
     {
-        // A series with real noise in it, so the backtest has errors to measure.
+        // A series with real noise in it, so the backtest has errors to measure. It used to be
+        // asserted here that each band is √2 and then √3 times the first, which is the defect
+        // rather than the requirement: the backtest already measures a step-2 error over two
+        // buckets, so widening a step-averaged RMSE by √2 on top of that counts the dependence
+        // on distance twice. On this fixture the half-widths the measured residuals support are
+        // 61.1749, 51.7752 and 79.3392 — a straight line through a zig-zag is wrong in whichever
+        // direction the zig fell, not progressively wronger.
+        //
+        // `ForecastIntervalTest` holds the arithmetic digit by digit on a fixture whose
+        // residuals are whole numbers; what is held here is the property that a monotonic √h
+        // band cannot have.
         $result = $this->engine->project(
             $this->monthly([100, 140, 90, 160, 110, 150, 95, 165, 105, 155, 92, 158, 108, 149]),
             Grain::MONTH,
@@ -284,11 +294,17 @@ final class ForecastEngineTest extends TestCase
             $result->points,
         );
 
-        self::assertTrue($widths[1]->compareTo($widths[0]) > 0, 'Two steps out is less certain than one.');
-        self::assertTrue($widths[2]->compareTo($widths[1]) > 0);
+        foreach ($widths as $width) {
+            self::assertTrue($width->isPositive(), 'A measured error of zero would show no band at all.');
+        }
 
-        // √2 and √3 times the first width, to the scale the band is rounded at.
-        self::assertSame(
+        self::assertTrue(
+            $widths[1]->compareTo($widths[0]) < 0,
+            'This history is more accurate two steps out than one, and the band has to be able to say so.',
+        );
+
+        // And emphatically not √2 of the first, which is what it used to be.
+        self::assertNotSame(
             $widths[0]->multipliedBy('1.41421356')->toScale(0, RoundingMode::HalfUp)->__toString(),
             $widths[1]->toScale(0, RoundingMode::HalfUp)->__toString(),
         );

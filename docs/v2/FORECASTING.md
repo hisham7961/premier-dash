@@ -52,6 +52,24 @@ Consequences that fall out of that, rather than being implemented again:
   here.
 - A bucket the engine could not measure is **not** read as zero. It is counted in
   `meta.buckets_not_measured` and left out of the series.
+- A series with a hole in it is **never fitted across**. Every method here reads a bucket by
+  its position in the array — the trend regresses on position and the seasonal offsets index
+  by it — so a missing bucket does not shorten the history, it shortens the distance between
+  the buckets either side of it. On a line rising by exactly 100 a month with April absent, the
+  slope was read as 110.9091 and the third projected bucket came out at 2460.000 against a
+  right answer of 2400.000.
+- A hole costs the fit the buckets behind it, **not the projection**. The two bullets above
+  describe the same event from both ends: dropping an unmeasurable bucket is what puts the hole
+  there, so refusing the whole question for a hole made `meta.buckets_not_measured > 0` mean
+  "no forecast at all", while both clients went on printing their "some buckets could not be
+  measured" note beside a chart with no projection in it: `OutlookPage.vue` renders that note on
+  `meta.buckets_not_measured` whatever `projection.available` says, and
+  `mobile/lib/models/forecast.dart` parses the same count. `Series::contiguousTail()` is what
+  the engine fits on instead — the run of consecutive buckets that *ends* the history, which is
+  the run a projection extends in any case. The buckets behind the hole are named in
+  `projection.buckets_excluded` with the sentence saying why, and only a history whose trailing
+  run is shorter than `ForecastEngine::FLOOR` is refused; that refusal names the unmeasured
+  buckets rather than advising a period change that would not have addressed them.
 
 ### Buckets that have not finished
 
@@ -87,6 +105,20 @@ sixth hiding behind a flag.
 The season comes from the bucket size — 24 hourly, 7 daily, 52 weekly, 12 monthly, 4
 quarterly — and a yearly series has none, so the two seasonal methods are not offered on one.
 
+The minimum in that table is what the *method* needs to produce a number. Being scored needs
+more, because a backtest has to hold buckets out as well as fit on them: one window takes
+`minimum + window` observations and publishing an error takes `minimum + 2 × window`, where the
+window is the horizon capped at six. For a seasonal monthly method, whose own minimum is 24,
+that is three states rather than two, and the horizon moves the boundaries:
+
+| Horizon | Offered from | Compared on from | Published from |
+|---|---|---|---|
+| 3 | 24 | 27 | 30 |
+| 6 | 24 | 30 | 36 |
+
+Between the first and the last it is listed with the sentence saying what was and was not done
+rather than with an empty error column (§4).
+
 `naive` is kept deliberately as the baseline any other method has to beat on this history
 before it is used. A forecasting screen whose cleverest method cannot beat "same as last
 month" should say so, and this one does: on the demo dataset's monthly revenue, `naive` wins.
@@ -103,6 +135,27 @@ Rolling-origin backtesting, on the reader's own series, in `ForecastEngine::back
 4. Step the origin back and repeat, up to four folds.
 5. Use the method with the smallest mean absolute error.
 
+**At least two folds, or nothing is published.** One fold is one origin: it says how wrong a
+method was on a single occasion, and an MAE, a MAPE, an RMSE and a 95% band built from it read
+as evidence while resting on one subtraction. Five monthly buckets at a horizon of one used to
+produce exactly that — `mae 5.0000`, `mape 4.00`, `rmse 5.0000` and a band of ±9.8000, all of
+them the same comparison. Below `ForecastEngine::MIN_FOLDS` no error figure is published and no
+band is drawn.
+
+**Publication, not eligibility — and the difference is a P1.** `MIN_FOLDS` was briefly applied
+as a gate on which candidates could be scored at all, which took each seasonal candidate out of
+the running until `minimum + 2 × window` rather than `minimum + window`: at a horizon of six,
+from 24 observations through 35 instead of through 29. On a monthly series whose every December
+recorded 500.000 and every other month 100.000, thirty observations then chose a moving average
+whose measured MAE over four windows was 100.0000 ahead of a seasonal method whose measured MAE
+over its one window was 0.0000, and projected **100.000 for December 2026** — a fifth of what
+every measured December of that series recorded. Choosing on a weak measurement and publishing
+it are different claims, and declining to look at the one window available is not neutrality: it
+is a decision to use whichever method the rest of the table leaves standing. So the one-window
+score goes to `Accuracy::provisional()`, which keeps it in `selectionMae` for the comparison,
+publishes `mae`, `mape` and `rmse` as null, and carries the sentence saying it was measured over
+one window and not published.
+
 Ties go to the method already chosen, and the candidates are tried simplest first, so a tie
 never buys complexity.
 
@@ -110,20 +163,59 @@ Three errors are reported for every candidate, not only the winner, and both cli
 whole table:
 
 - **MAE** — the average distance between projection and actual, in the figure's own unit.
-- **MAPE** — the same as a percentage. Held-out buckets that recorded nothing are skipped,
-  because dividing by zero is not a percentage, and the count of skipped buckets is reported.
+- **MAPE** — the same as a percentage. Held-out buckets whose actual is below
+  `Accuracy::PERCENTAGE_FLOOR` — a hundredth of the median actual — are skipped and counted in
+  `buckets_without_percentage`, because dividing by zero is not a percentage and dividing by
+  near-zero produces one that describes the divisor rather than the forecast. One month of
+  0.500 KWD among months near 5,000 used to turn the one error measure that is comparable
+  across metrics into 84,993.50% while the field beside it reported nothing had been skipped.
+  MAE and RMSE still carry every bucket, including that one.
 - **RMSE** — the same with large misses weighted more heavily. It is what the band is built
   from.
 
-A candidate the history is too short to backtest is listed with no score rather than left out:
-"not scored on this history" is information, and hiding it would make the chosen method look
-unchallenged.
+A candidate the history is too short to backtest is listed **with the reason it could not be
+scored**, rather than left out or shown with a blank error. An empty error column reads as a
+method that was tried and was no good; `accuracy.reason` and `accuracy.observations_needed` say
+instead that it was never tested and what it would take — "2 held-out windows of 3 buckets are
+needed, which takes 30 observations, and this history has 24".
+
+That disclosure does not make the choice right where there is nothing at all to compare. On
+exactly two years of a perfectly seasonal monthly series at a horizon of three, `seasonal_naive`
+cannot be held out from even once — its first origin falls at 27 observations — and a moving
+average wins, projecting 233.333333 for a January that has never been anything but 100.000. The
+screen says which method could not be tested and why; a reader with 24 months of a seasonal
+business should force `seasonal_naive` or wait for the twenty-seventh month. Letting a method
+that was never measured win would break the one rule the engine is built on — no method is
+trusted, each is scored — and a method measured once is not that method: it was scored, on
+held-out buckets, and only its publication is withheld.
+
+Whichever method is used, the answer carries that method's own accuracy card. Where none could
+be scored it carries the chosen candidate's own reason rather than an empty `Accuracy::none()`,
+which used to leave the headline with nine nulls while the identical method, listed again two
+lines below among the candidates, explained itself in full.
 
 ### The band
 
-±1.96 × RMSE × √step, widening with distance. Where the backtest measured no errors — a flat
-series, or too little history to hold anything out — **no band is drawn at all**, and the
-screen says why. A ribbon of zero width reads as certainty.
+**±1.96 × the RMSE of the backtest errors measured at that same distance ahead.** Step 2's band
+is built from the step-2 residuals of every fold, step 6's from the step-6 residuals, and a step
+the backtest never reached carries no band at all.
+
+It used to be ±1.96 × a *pooled* RMSE × √step, and that counted the dependence on distance
+twice. `backtest()` already measures a step-6 error over six buckets, so the pooled RMSE is
+itself an average across distances, and multiplying it again by √6 is the same adjustment
+applied a second time. The result matched the measured error at no distance: on a 24-month
+zig-zag at a horizon of six the engine drew ±112.63 … ±79.63 worth of measured spread as
+±99.64 rising to ±244.07 — 12% too narrow one month out and three times too wide six months out.
+On a shorter fixture whose residuals are whole numbers (`ForecastIntervalTest`) the measured
+spread is 117.6000, 117.6000 and 13.8594 against an old band of 96.3528, 136.2641 and 166.8880.
+
+Where the backtest measured no errors — a flat series, fewer than two folds, or a step beyond
+the window — **no band is drawn for that step**, and the screen says why. A ribbon of zero width
+reads as certainty.
+
+`interval_basis` says what the band is rather than claiming a coverage nothing computes. The
+sentence used to read "roughly 95% of backtested buckets fell inside a band this wide", which is
+a coverage figure, and no coverage is measured anywhere in this path.
 
 The band is not clipped at zero. On a noisy weekly series its lower bound can fall below zero,
 and that is the honest reading: at six weeks out, this method's past errors are larger than the
@@ -150,13 +242,37 @@ inflates both the mean and the standard deviation, so the very spike you are loo
 the threshold up past itself and hides. `AnomalyDetectorTest` holds that case — a 5,000 among
 figures near 100 scores under 3.5 the naive way and over 100 this way.
 
-Two refinements, each with a test:
+Three refinements, each with a test:
 
-- **Deseasonalised first** where the series holds at least two full cycles, so a December that
-  is large every December is not reported every year.
-- **A mean-absolute-deviation fallback** (constant 0.7979) where the MAD is zero. Eleven
-  identical months make the MAD zero and the score undefined, which silently hid a genuine
-  shock in the twelfth.
+- **Deseasonalised first** where every position in the cycle has at least
+  `AnomalyDetector::SEASON_OBSERVATIONS` = **three** observations behind it, so a December that
+  is large every December is not reported every year. Three and not two, and the reason is the
+  robustness argument the whole detector rests on: a position's baseline is the median of the
+  observations at it, and the median of two observations is their mean. A bucket that collapses
+  then pulls its own baseline half-way down to meet itself and lifts its one partner by as much.
+  On a fortnight of a business taking 100 to 102 a day with one day shut, the detector reported
+  **two** anomalies — the shut day against an invented baseline of 52.0000, and an ordinary
+  102.000 day beside it — and the figure 52.0000 appears nowhere in the measured series. With
+  two observations there is no way to tell which of the pair is the outlier, so below three the
+  season is left in and `AnomalyDetector::removesSeason()` says which baseline was used. The
+  insight card prints it: *"Seasonality was not removed: there are fewer than 3 observations at
+  each position in the cycle."* That is a worse baseline for a genuinely seasonal series between
+  two and three cycles, and it is an honest one — the comparison is then against the median of
+  figures the business actually recorded.
+
+- **Positions come from the bucket's own date**, not from its place in the array: a daily
+  series is keyed on the weekday, a monthly one on the month. A caller that leaves out the days
+  a business was closed hands over five buckets a week, and under array arithmetic the second
+  week's Sunday would land on the first week's Friday.
+
+- **A mean-absolute-deviation fallback** (constant 0.7979) where the MAD is zero, with a stated
+  materiality floor. Eleven identical months make the MAD zero and the score undefined, which
+  silently hid a genuine shock in the twelfth — but in that branch the score carries no
+  information about the size of the gap at all. Where exactly one of *n* buckets differs, the
+  mean absolute deviation is the gap divided by *n*, so the score is 0.7979 × *n* — 9.57 at
+  twelve buckets, against a threshold of 3.5 — whether the gap is 200.000 KWD or 0.001.
+  `AnomalyDetector::MATERIALITY` sets the smallest reportable gap at a hundredth of the median,
+  so a flicker is arithmetic and a tripling is still an event.
 
 Fewer than eight buckets: nothing is reported. A series with no spread at all: nothing is
 reported.
@@ -187,6 +303,13 @@ metric, the grain, the horizon, `observations`, `buckets_not_measured`, `buckets
 `anomaly_threshold`, and every method with the history it would need — so the interface can
 say "needs 24 measured periods" before the reader asks for one.
 
+`data.projection` carries `buckets_excluded` beside its points: the measured buckets the fit was
+moved off because a hole sat in front of them, with `buckets_excluded_reason` and
+`buckets_excluded_reason_ar` saying why. Empty and null on an unholed series, which is the
+ordinary case. `meta.observations` counts the measured history; a projection over eight of
+thirteen of them is a different claim from one over all thirteen, and `buckets_excluded` is
+where that difference is stated.
+
 ---
 
 ## 7. Where it is on screen
@@ -211,8 +334,15 @@ Both clients were rendered and looked at in Arabic and English, light and dark:
 
 | Claim | How it was checked |
 |---|---|
-| The arithmetic is right | `tests/Unit/Intelligence/ForecastEngineTest.php` — 19 tests against hand-computed series: a straight line through a straight line, a season repeated exactly, a growing season exceeding its last cycle at every position, the band widening by √h, and `Accuracy::of` computed by hand |
-| The robust detector finds what the naive one hides | `tests/Unit/Intelligence/AnomalyDetectorTest.php` — 11 tests, including the 5,000-among-100s case and the zero-MAD fallback |
+| The arithmetic is right | `tests/Unit/Intelligence/ForecastEngineTest.php` — tests against hand-computed series: a straight line through a straight line, a season repeated exactly, a growing season exceeding its last cycle at every position, and `Accuracy::of` computed by hand |
+| Each band is the spread measured at its own distance | `tests/Unit/Intelligence/ForecastIntervalTest.php` — a twelve-month fixture whose every backtest residual is a whole number, so 117.6000, 117.6000 and 13.8594 are checkable on paper; also the withheld single-fold figures, the unscoreable candidate's reason and the MAPE floor |
+| A one-window score still decides, and still publishes nothing | Same file — `seasonal_naive` is chosen from 27 months at a horizon of three and from 30 at a horizon of six, the first month at which one window can be held out for it, and December 2026 comes out at 500.000 rather than 100.000, with `mae` null and the sentence in both languages. At 25 and 26 months it has no window at all and `naive` is chosen, which the same test pins |
+| A hole moves the fit rather than cancelling it | Same file — twelve rising months with April absent project 2200.000, 2300.000 and 2400.000 off the eight months that follow the hole, not 2460.000 across it, and the three months behind it are named; a history whose trailing run is one bucket long is refused with the unmeasured buckets named |
+| …but only where moving it costs nothing | Same file — thirty-five months of the every-December-500 series project that December at 500; with July 2024 unmeasurable the run is 28 buckets, one short of the 30 `seasonal_naive` needs to be tested, and the question is refused rather than answered at 100 by a moving average. A hole in the second month costs nothing and is still fitted around. A run of four, which can test nothing at a horizon of six, is refused the same way, and a named method refused on the run still carries the hole and the 25 buckets behind it |
+| An unmeasurable bucket does not cost the projection | `tests/Feature/Intelligence/ForecastApiTest.php` — one month of `delivery_rate` with no ordered quantity to divide by: `meta.buckets_not_measured` is 1, `observations` is 13, and the projection is still drawn |
+| The robust detector finds what the naive one hides | `tests/Unit/Intelligence/AnomalyDetectorTest.php` — the 5,000-among-100s case and the zero-MAD fallback |
+| Three observations per seasonal position, and what happens below it | `tests/Unit/Intelligence/SeasonalBaselineTest.php` — the fortnight with one day shut reports that day and only that day, against a baseline of 101.0000 rather than 52.0000; a weekday keeps its position when the closed days are absent |
+| The closed days and the chosen card | `tests/Feature/Intelligence/AnomalousPeriodInsightTest.php` — a business shut at weekends is told nothing; a fortnight holding both a +3.72 spike and a −7.45 collapse shows the collapse |
 | A bucket's end is where the calendar puts it | `tests/Unit/Intelligence/GrainTest.php` — February in a leap year, the business timezone, an unknown grain refused |
 | The history is the dashboard's own | `tests/Feature/Intelligence/ForecastApiTest.php` — identical to `/analytics/query`, digit for digit |
 | Permissions and companies hold | Same file — a reader without `dashboard.view` is refused; `gross_profit` is refused by the engine; an unseen company is absent from the line |
@@ -229,3 +359,56 @@ Both clients were rendered and looked at in Arabic and English, light and dark:
 - **No per-dimension forecasting.** One figure at a time, by design (§6).
 - **The band assumes the error distribution does not change.** It is built from past errors
   and says so; a business that changes shape invalidates it, and nothing here can detect that.
+- **No coverage is measured.** The band is 1.96 standard errors of the measured per-step
+  residuals, which is the usual 95% interval for a symmetric error distribution — but the share
+  of held-out buckets that actually fell inside it is not computed, and `interval_basis` no
+  longer claims it was.
+- **A step beyond the backtest window has no band.** The window is the horizon capped at six,
+  so a horizon of 24 carries bands on its first six buckets and none on the other eighteen.
+  Widening the folds to cover further out is possible and is not done.
+- **A method may be chosen on one held-out window.** Between `minimum + window` and
+  `minimum + 2 × window` observations that is the whole of the evidence behind the choice, and
+  one origin can flatter a method that happens to suit it. The alternative measured worse on the
+  same series and the trade was taken deliberately (§4); what is not done is weighting a fold
+  count into the comparison, so a method with one window and a marginally smaller MAE beats one
+  with four. The answer says how many windows each candidate had, and nothing is published from
+  one.
+- **The fit can be trimmed without the chart saying so, which is why the trim is bounded.**
+  `projection.buckets_excluded` names every measured bucket the fit was moved off, but neither
+  client reads the field yet, so a projection fitted on eight of thirteen months draws exactly
+  like one fitted on all thirteen. Because of that, and only because of it, the engine refuses
+  rather than trims wherever the shorter run cannot do what the whole history could: it must
+  still be able to fit **and test** something, and to fit and test a seasonal method where the
+  history had one. A run of four out of twenty-nine measured buckets would otherwise come back
+  as the simplest method, untested, drawn like any other answer. **The day both clients render
+  `buckets_excluded`, that second clause is the one to revisit** — a tested seasonal fit on a
+  shorter run, shown as such, is a better answer than a refusal. Until then the refusal is the
+  honest one, and it names the hole, the length of the run, what the run is too short for, and
+  two things the reader can do about it.
+- **A hole in the middle of a long history still costs the answer.** The two clauses above are
+  satisfied only by a run long enough to carry the method, so one unmeasurable bucket halfway
+  through three years of months refuses the question where HEAD refused it too — the trim buys
+  back the holes near the start of a period, not the ones in the middle of it. Both ways out are
+  real and neither is taken: index the season off each bucket's own date rather than its place in
+  the array, as `AnomalyDetector::cyclePositions()` already does, so a hole stops shifting the
+  cycle at all; or fill the hole by declared interpolation and say on the answer which bucket was
+  filled. The first is the better engineering and the larger change. Neither is a thing to do
+  while the screen still cannot show that anything was done.
+- **The trim applies to the projection alone.** `AnalyticsController::forecast()` hands
+  `AnomalyDetector` the whole measured series, holes included. That is the right input for this
+  detector — it keys each bucket's seasonal position off the bucket's own date rather than off
+  its place in the array — but it means the anomalies listed beside a trimmed projection can
+  include buckets the fit never read.
+- **The forecast endpoint scans the zero-filled series, and now survives it.** Both callers
+  hand `AnomalyDetector` every measured bucket, zeros included, and it reports a zero unless
+  nothing is what that position in the cycle usually records — the median of the figures at the
+  position, not a count of its zeros — so a fortnight of a business shut on Friday and Saturday
+  draws no rings, and two quiet Mondays among five on a weekday it trades draw two. It drew four
+  closures between the three-observation seasonal minimum (§5) and that rule, and none before
+  either of them, which is why the case is pinned in `SeasonalBaselineTest` at fourteen and
+  twenty-one buckets. What is still not done is the sparse series: thirteen empty days and one
+  order put one ring on the chart, because `AnalyticsController::forecast()` has no equivalent
+  of the insight detector's floor on buckets *with sales in them*. The rule also needs two
+  observations at a position before it can speak, so in a period holding a single cycle — any
+  range of two days or fewer, which the engine reads at hour grain — it cannot speak at all, and
+  neighbouring one-day and two-day windows can disagree about the same recurring closure.

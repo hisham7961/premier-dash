@@ -19,6 +19,7 @@ final class Projection implements JsonSerializable
     /**
      * @param  list<array{bucket: string, value: BigDecimal, lower: ?BigDecimal, upper: ?BigDecimal}>  $points
      * @param  list<array{method: string, accuracy: Accuracy}>  $considered
+     * @param  list<string>  $excluded
      */
     private function __construct(
         public readonly bool $available,
@@ -32,11 +33,17 @@ final class Projection implements JsonSerializable
         public readonly ?int $needs = null,
         public readonly ?int $has = null,
         public readonly bool $intervalShown = true,
+        /** Measured buckets the fit was moved off, earliest first. Empty on an unholed series. */
+        public readonly array $excluded = [],
+        public readonly ?string $excludedReason = null,
+        public readonly ?string $excludedReasonAr = null,
     ) {}
 
     /**
      * @param  list<array{bucket: string, value: BigDecimal, lower: ?BigDecimal, upper: ?BigDecimal}>  $points
      * @param  list<array{method: string, accuracy: Accuracy}>  $considered
+     * @param  list<string>  $excluded  Measured buckets left out of the fit, earliest first.
+     * @param  array{en: string, ar: string}|null  $excludedBecause  Why they were left out.
      */
     public static function made(
         string $method,
@@ -45,8 +52,21 @@ final class Projection implements JsonSerializable
         ?int $season,
         array $considered,
         bool $intervalShown,
+        array $excluded = [],
+        ?array $excludedBecause = null,
     ): self {
-        return new self(true, $method, $points, $accuracy, $season, $considered, intervalShown: $intervalShown);
+        return new self(
+            true,
+            $method,
+            $points,
+            $accuracy,
+            $season,
+            $considered,
+            intervalShown: $intervalShown,
+            excluded: $excluded,
+            excludedReason: $excludedBecause['en'] ?? null,
+            excludedReasonAr: $excludedBecause['ar'] ?? null,
+        );
     }
 
     public static function insufficient(string $reason, string $reasonAr, ?int $needs = null, ?int $has = null): self
@@ -85,11 +105,24 @@ final class Projection implements JsonSerializable
             'caveat' => 'A projection extends the shape of measured history. It knows nothing of promotions, holidays, price changes, a lost customer or a won tender, and it is not a commitment.',
             'caveat_ar' => 'الإسقاط يمدّ شكل التاريخ المقاس. لا يعرف شيئاً عن العروض أو الأعياد أو تغيّر الأسعار أو فقدان عميل أو ترسية مناقصة، وليس التزاماً.',
             'interval_shown' => $this->intervalShown,
+            // What the fit did not read, and why. A hole in the series moves the fit onto the
+            // run of buckets that ends the history rather than cancelling the answer, and the
+            // buckets that fall behind the hole are named here: a projection over eight of
+            // thirteen measured months is a different claim from one over all thirteen, and
+            // the reader is owed the difference in the same breath as the line.
+            'buckets_excluded' => $this->excluded,
+            'buckets_excluded_reason' => $this->excludedReason,
+            'buckets_excluded_reason_ar' => $this->excludedReasonAr,
+            // What the band is, stated as what was computed. The sentence here used to claim
+            // that "roughly 95% of backtested buckets fell inside a band this wide", which is
+            // a coverage figure, and nothing measures coverage anywhere; the band was 1.96
+            // times an RMSE pooled across every step and then widened again by the square root
+            // of the step, so it matched the measured error at no distance at all.
             'interval_basis' => $this->intervalShown
-                ? 'Roughly 95% of backtested buckets fell inside a band this wide, widening with distance. It is the spread of past errors, not a probability about the future.'
+                ? 'Each band is 1.96 times the spread of the backtest errors measured at that same distance ahead. A bucket further out than the backtest reached carries no band. It is the spread of past errors, not a probability about the future.'
                 : null,
             'interval_basis_ar' => $this->intervalShown
-                ? 'نحو 95% من الفترات المختبَرة تاريخياً وقعت داخل نطاق بهذا الاتساع، ويتسع كلما بعُدت الفترة. وهو تشتّت الأخطاء السابقة لا احتمال عن المستقبل.'
+                ? 'كل نطاق يساوي 1.96 ضعف تشتّت أخطاء الاختبار التاريخي المقاسة على المسافة نفسها. والفترة الأبعد مما بلغه الاختبار لا نطاق لها. وهو تشتّت الأخطاء السابقة لا احتمال عن المستقبل.'
                 : null,
             'points' => array_map(static fn (array $point): array => [
                 'bucket' => $point['bucket'],

@@ -198,6 +198,10 @@ class _Finding extends StatefulWidget {
   State<_Finding> createState() => _FindingState();
 }
 
+/// Figure keys the card does not print, kept in step with `PLUMBING` in `InsightsPage.vue`
+/// so the two screens show the owner the same rows.
+const _notForTheCard = {'customer_id', 'metric', 'grain', 'sort', 'view', 'direction'};
+
 class _FindingState extends State<_Finding> {
   bool _method = false;
 
@@ -212,6 +216,12 @@ class _FindingState extends State<_Finding> {
       'notable' => Tone.warning,
       _ => colors.muted,
     };
+
+    // The figures a reader reads, which is not every figure the finding carries. The rest are
+    // the identifiers the drilldown needs and `direction`, the enum behind the arrow and the
+    // title: 'unusually_low' has no spelling in either dictionary and would print as itself,
+    // under a label that would print as itself too. The payload keeps them for an export.
+    final figures = insight.figures.where((f) => !_notForTheCard.contains(f.key)).toList();
 
     // A direction is an arrow and a word, never a colour on its own.
     final arrow = switch (insight.direction) {
@@ -255,7 +265,7 @@ class _FindingState extends State<_Finding> {
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: colors.muted),
           ),
 
-          if (insight.figures.isNotEmpty) ...[
+          if (figures.isNotEmpty) ...[
             const SizedBox(height: 12),
             const Divider(height: 1),
             const SizedBox(height: 10),
@@ -263,7 +273,7 @@ class _FindingState extends State<_Finding> {
               spacing: 20,
               runSpacing: 10,
               children: [
-                for (final figure in insight.figures)
+                for (final figure in figures)
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [

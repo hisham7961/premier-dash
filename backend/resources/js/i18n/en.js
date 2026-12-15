@@ -1395,6 +1395,8 @@ export default {
             previous_percent: 'Compared period %',
             points: 'Change in points',
             collection_rate: 'Collection rate %',
+            as_at: 'As at',
+            previously_as_at: 'Previously as at',
             share_percent: 'Share %',
             customer: 'Customer',
             bucket: 'Day',

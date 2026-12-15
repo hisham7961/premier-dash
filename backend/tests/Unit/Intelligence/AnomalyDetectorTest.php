@@ -103,11 +103,20 @@ final class AnomalyDetectorTest extends TestCase
     #[Test]
     public function a_season_the_business_has_every_year_is_not_a_surprise(): void
     {
-        // December is three times a normal month, twice over. A detector without a season
-        // reports both Decembers; this one reports neither.
+        // December is three times a normal month, three years over. A detector without a
+        // season reports all three Decembers; this one reports none of them.
+        //
+        // Three and not two, which is what this fixture used to hold. Two observations at a
+        // position make the position's median their mean, and a mean is moved by the outlier
+        // the scan exists to find — see `AnomalyDetector::SEASON_OBSERVATIONS` and
+        // `SeasonalBaselineTest`, where a fortnight with one day shut used to report an
+        // ordinary day against a baseline of 52.0000 that the business never recorded. The
+        // season is now left in below three cycles, so this series has to carry three to be
+        // about seasonality rather than about the guard.
         $pattern = [100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 300];
-        $series = $this->monthly([...$pattern, ...$pattern]);
+        $series = $this->monthly([...$pattern, ...$pattern, ...$pattern]);
 
+        self::assertTrue($this->detector->removesSeason($series, Grain::MONTH));
         self::assertSame([], $this->detector->scan($series, Grain::MONTH));
     }
 

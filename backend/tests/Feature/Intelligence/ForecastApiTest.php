@@ -223,6 +223,47 @@ final class ForecastApiTest extends TestCase
     }
 
     #[Test]
+    public function a_month_the_metric_could_not_be_measured_in_still_gets_a_projection(): void
+    {
+        Sanctum::actingAs($this->userWithEverything([$this->companyId]));
+
+        // `delivery_rate` is delivered quantity over ordered quantity, and June 2025 is made
+        // the one month whose order was for no quantity at all, so that ratio has no
+        // denominator there. `QueryEngine` answers unavailable for the bucket rather than zero,
+        // the controller drops it from the series and counts it in `buckets_not_measured`, and
+        // what reaches the engine is a history with a hole in the middle of it. That hole is
+        // the caller's own doing — one bucket of one metric — and it must not cost the other
+        // thirteen months their projection, because the note the clients draw beside the chart
+        // ("1 bucket could not be measured") is drawn beside the chart, not instead of it.
+        // `withoutCompanyScope` because the scope resolves from the request, and no request has
+        // been made yet: without it this update matches nothing and the fixture silently does
+        // not arrange what the test is about.
+        SalesOrderItem::query()
+            ->withoutCompanyScope()
+            ->where('order_odoo_id', 7005)
+            ->update(['product_uom_qty' => '0', 'qty_delivered' => '0']);
+
+        $response = $this->ask(['metric' => 'delivery_rate'])->assertOk();
+
+        self::assertSame(1, $response->json('meta.buckets_not_measured'));
+        self::assertSame(13, $response->json('meta.observations'));
+        self::assertTrue($response->json('data.projection.available'));
+        self::assertCount(3, $response->json('data.projection.points'));
+
+        // The fit runs on the eight months that follow the hole, and the five before it are
+        // named on the answer rather than quietly folded into the history.
+        self::assertSame([
+            '2025-01-01 00:00:00', '2025-02-01 00:00:00', '2025-03-01 00:00:00',
+            '2025-04-01 00:00:00', '2025-05-01 00:00:00',
+        ], $response->json('data.projection.buckets_excluded'));
+        self::assertStringContainsString(
+            '2025-06-01 00:00:00',
+            (string) $response->json('data.projection.buckets_excluded_reason'),
+        );
+        self::assertNotNull($response->json('data.projection.buckets_excluded_reason_ar'));
+    }
+
+    #[Test]
     public function an_unusual_month_is_reported_beside_the_projection(): void
     {
         // One enormous month dropped into an otherwise regular history.

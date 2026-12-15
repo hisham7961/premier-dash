@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Intelligence\Insights\Detectors;
 
 use App\Domain\Access\Permissions;
+use App\Domain\Analytics\Kpi\FinanceMetrics;
 use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Intelligence\Insights\Detector;
 use App\Domain\Intelligence\Insights\Insight;
@@ -18,21 +19,38 @@ use Brick\Math\RoundingMode;
 /**
  * Money owed, and whether it is being collected.
  *
- * `outstanding_balance` is a **semi-additive** metric: it is a balance at a moment, so it adds
- * across companies and not across dates. The detector therefore compares two points in time —
- * the balance now against the balance at the end of the previous period — and never sums a
- * series of balances, which is the mistake that turns a steady debt into an alarming trend.
+ * A balance is a figure at a moment, so the only honest comparison is the same measurement
+ * taken at two moments: what was owed at the end of this period against what was owed at the
+ * end of the one before it. Both come from `FinanceMetrics::receivablesAsOf()`, the same
+ * reading the finance screen this insight links to puts on the page, so the card and the screen
+ * behind it cannot disagree.
  *
- * The second half is the collection rate, a ratio the registry recalculates from the totals.
- * A balance that grows while collections keep pace is a growing business; a balance that grows
- * while collections do not is the thing worth a sentence.
+ * It is worth saying what this detector used to do, because the mistake is an easy one to make
+ * again. It read `outstanding_balance` over the period and then over the period before, and
+ * called the difference growth. That metric is the residual of the invoices **dated inside the
+ * window** — a cohort, not a balance. The earlier window is therefore a different set of
+ * invoices that has had a month longer to be paid, so a business invoicing and collecting
+ * exactly as it did last month reported growth every month: on the fixture in
+ * `ReceivablesInsightTest` it reported 185.7%, urgently, against a balance that never left
+ * 270.000 KWD. A cohort compared with an older cohort measures age, not debt.
+ *
+ * The second half is the collection rate, which is a cohort measure and is stated as one: of
+ * what was invoiced in this period, how much has been settled so far. A balance that grows
+ * while collections keep pace is a growing business; a balance that grows while collections do
+ * not is the thing worth a sentence.
  */
 final class Receivables implements Detector
 {
-    /** A tenth more owed than a period ago. */
+    /** A tenth more owed than at the end of the period before. */
     private const GROWTH = '10';
 
-    public function __construct(private readonly Reading $reading) {}
+    /** Beyond this the card leads the page rather than sitting in it. */
+    private const URGENT = '25';
+
+    public function __construct(
+        private readonly Reading $reading,
+        private readonly FinanceMetrics $finance,
+    ) {}
 
     public function key(): string
     {
@@ -46,13 +64,16 @@ final class Receivables implements Detector
 
     public function detect(MetricContext $context, User $user): array|Unavailable
     {
-        $now = $this->reading->total('outstanding_balance', $context, $user);
+        $asAt = $context->range->end;
+        $previouslyAsAt = $context->range->previous()->end;
+
+        $now = $this->finance->receivablesAsOf($context, $asAt);
 
         if (! $now->isAvailable()) {
-            return Unavailable::metricUnavailable('outstanding_balance');
+            return Unavailable::metricUnavailable('receivables');
         }
 
-        $before = $this->reading->previous('outstanding_balance', $context, $user);
+        $before = $this->finance->receivablesAsOf($context, $previouslyAsAt);
 
         if (! $before->isAvailable()) {
             return Unavailable::tooLittleHistory(2, 1, 'comparable periods', 'فترة قابلة للمقارنة');
@@ -72,27 +93,31 @@ final class Receivables implements Detector
         }
 
         $currency = $context->reportingCurrency;
-        $now = Figures::inline(Figures::money($current, $currency));
-        $before = Figures::inline(Figures::money($earlier, $currency));
+        $nowInline = Figures::inline(Figures::money($current, $currency));
+        $beforeInline = Figures::inline(Figures::money($earlier, $currency));
         $percent = $change->toScale(1, RoundingMode::HalfUp);
+        $asAtDate = $asAt->toDateString();
+        $previousDate = $previouslyAsAt->toDateString();
 
-        // The collection rate decides whether this is growth or a problem.
+        // A cohort figure, and labelled as one: it is the share of *this period's* invoicing
+        // that has been settled, not the share of the balance above that was collected.
         $collection = $this->reading->total('collection_rate', $context, $user);
         $rate = $collection->isAvailable() ? $this->reading->amount($collection) : null;
 
         $body = [
-            'en' => 'Owed now: '.$now.'. A period ago: '.$before.'.',
-            'ar' => 'المستحق الآن: '.$now.'. قبل فترة: '.$before.'.',
+            'en' => 'Owed on '.$asAtDate.': '.$nowInline.'. On '.$previousDate.': '.$beforeInline.'.',
+            'ar' => 'المستحق في '.$asAtDate.': '.$nowInline.'. وفي '.$previousDate.': '.$beforeInline.'.',
         ];
 
         if ($rate !== null) {
-            $body['en'] .= ' Collection rate this period: '.$rate->toScale(1, RoundingMode::HalfUp).'%.';
-            $body['ar'] .= ' نسبة التحصيل هذه الفترة: '.$rate->toScale(1, RoundingMode::HalfUp).'%.';
+            $settled = $rate->toScale(1, RoundingMode::HalfUp);
+            $body['en'] .= ' Of what was invoiced in this period, '.$settled.'% has been settled so far.';
+            $body['ar'] .= ' ومن المفوتر في هذه الفترة، سُدِّد '.$settled.'% حتى الآن.';
         }
 
         return [new Insight(
             kind: $this->key(),
-            severity: $change->isGreaterThanOrEqualTo(BigDecimal::of('25')) ? Insight::URGENT : Insight::NOTABLE,
+            severity: $change->isGreaterThanOrEqualTo(BigDecimal::of(self::URGENT)) ? Insight::URGENT : Insight::NOTABLE,
             title: [
                 'en' => 'Receivables grew '.$percent.'%',
                 'ar' => 'الذمم المدينة نمت '.$percent.'%',
@@ -101,17 +126,28 @@ final class Receivables implements Detector
             figures: [
                 'current' => Figures::money($current, $currency),
                 'previous' => Figures::money($earlier, $currency),
+                // The two dates the balances were read at, so the pair of figures above can be
+                // checked against the finance screen rather than taken on trust.
+                'as_at' => $asAtDate,
+                'previously_as_at' => $previousDate,
                 'change_percent' => Figures::percent($percent),
                 'collection_rate' => Figures::percent($rate),
             ],
             where: ['route' => '/finance', 'query' => ['view' => 'receivables']],
             method: [
-                'en' => 'Outstanding balance as at the end of each period — a balance, compared at two '
-                    .'points and never summed across dates. Reported at '.self::GROWTH.'% growth or more.',
-                'ar' => 'الرصيد المستحق في نهاية كل فترة — رصيد يُقارَن عند نقطتين ولا يُجمع عبر '
-                    .'التواريخ. يُعرض عند نمو '.self::GROWTH.'% فأكثر.',
+                'en' => 'The receivable balance as at '.$asAtDate.' against the same balance as at '
+                    .$previousDate.': every posted receivable line up to that date, less whatever had '
+                    .'been reconciled against it by then. One measurement taken twice, never a sum '
+                    .'across dates. Reported at '.self::GROWTH.'% growth or more, urgent at '
+                    .self::URGENT.'%.',
+                'ar' => 'رصيد الذمم المدينة في '.$asAtDate.' مقابل الرصيد نفسه في '.$previousDate
+                    .': كل قيد ذمم مرحَّل حتى ذلك التاريخ، ناقص ما سُوِّي مقابله حتى حينه. قياس واحد '
+                    .'يُؤخذ مرتين، ولا يُجمع أبداً عبر التواريخ. يُعرض عند نمو '.self::GROWTH
+                    .'% فأكثر، وعاجل عند '.self::URGENT.'%.',
             ],
-            direction: Insight::UP,
+            // Read off the sign of the measured change rather than asserted. The guard above
+            // means only a rise is reported today, and if that ever changes the arrow follows.
+            direction: $change->isPositive() ? Insight::UP : Insight::DOWN,
             companyIds: $context->companyIds,
             weight: (float) $percent->__toString(),
         )];
