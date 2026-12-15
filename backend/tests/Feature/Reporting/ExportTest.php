@@ -33,6 +33,8 @@ final class ExportTest extends TestCase
 
     private OdooConnection $connection;
 
+    private Product $product;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -62,6 +64,7 @@ final class ExportTest extends TestCase
         // analysis export is a one-line availability note and the engine path below is
         // never reached — which is how an analysis export came to fail unnoticed.
         $this->connection = $connection;
+        $this->product = $product;
         $this->seedOrder($product, '2026-06-05', '100.000', '20');
     }
 
@@ -498,6 +501,38 @@ final class ExportTest extends TestCase
         $token = ReportExport::query()->latest('id')->firstOrFail()->download_token;
 
         self::assertSame($token, basename(parse_url($url, PHP_URL_PATH) ?: ''));
+    }
+
+    #[Test]
+    public function a_report_past_the_row_ceiling_says_so_rather_than_failing(): void
+    {
+        // The ceiling itself worked already: an export of every invoice of five years was
+        // refused and its half-written file deleted. What came back was HTTP 500 and "Something
+        // went wrong on our side." — measured on the benchmark mirror at 135,000 rows against a
+        // ceiling of 100,000, after thirty-eight seconds of generating the file it then threw
+        // away. The refusal is the reader's to act on, so it has to reach them.
+        // Two orders against a ceiling of one, which is the same arithmetic as 135,000 against
+        // 100,000 and runs in a test.
+        $this->seedOrder($this->product, '2026-06-07', '50.000', '10', 1);
+        config(['premier.exports.max_rows' => 1]);
+
+        $user = $this->userWith(
+            [Permissions::REPORTS_EXPORT, Permissions::SALES_VIEW],
+            [$this->companyId],
+        );
+
+        $response = $this->actingAs($user)->postJson('/api/v1/exports', [
+            'report' => 'sales_orders', 'format' => 'csv',
+            'from' => '2026-06-01', 'to' => '2026-06-30',
+        ]);
+
+        $response->assertStatus(422);
+        $response->assertJsonPath('error', 'http_error');
+        self::assertStringContainsString('row limit', (string) $response->json('message'));
+        self::assertStringContainsString('Narrow the date range', (string) $response->json('message'));
+
+        // Nothing is left behind on disk under a ceiling that refused the file.
+        self::assertSame([], Storage::disk('local')->files('exports'));
     }
 
     public function test_a_name_that_looks_like_a_formula_is_exported_as_text(): void

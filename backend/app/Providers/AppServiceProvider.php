@@ -17,6 +17,7 @@ use App\Domain\Ai\Tools\Definitions\InsightTool;
 use App\Domain\Ai\Tools\Definitions\MetricCatalogueTool;
 use App\Domain\Ai\Tools\Definitions\SyncStatusTool;
 use App\Domain\Ai\Tools\ToolRegistry;
+use App\Domain\Analytics\Kpi\MoneyAggregator;
 use App\Domain\Intelligence\Insights\Detectors\AnomalousPeriod;
 use App\Domain\Intelligence\Insights\Detectors\Concentration;
 use App\Domain\Intelligence\Insights\Detectors\MarginCompression;
@@ -24,9 +25,12 @@ use App\Domain\Intelligence\Insights\Detectors\Receivables;
 use App\Domain\Intelligence\Insights\Detectors\RevenueShift;
 use App\Domain\Intelligence\Insights\Detectors\StaleData;
 use App\Domain\Intelligence\Insights\InsightEngine;
+use App\Domain\Intelligence\Insights\Reading;
+use App\Domain\Support\DataVersion;
 use Carbon\CarbonImmutable;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
@@ -42,6 +46,21 @@ class AppServiceProvider extends ServiceProvider
         // model is given cannot drift apart. It is not a singleton: the call allowance is
         // per-answer, and a shared instance would carry one answer's spent allowance into the
         // next.
+        // One reading per request, shared by every detector, because `Reading` remembers the
+        // questions it has already answered and the detectors ask overlapping ones. `scoped`
+        // rather than `singleton`: the memo holds figures computed for one reader's companies
+        // and period, and it is emptied between requests and between queued jobs.
+        $this->app->scoped(Reading::class);
+
+        // Same reason, one layer down: `MoneyAggregator` remembers each sum it has worked out,
+        // and the nine KPI classes that fold money through it ask overlapping questions of the
+        // same ledger within one screen. Scoped so a figure cannot outlive its request.
+        $this->app->scoped(MoneyAggregator::class);
+
+        // One counter for the whole process, because a write anywhere invalidates a figure
+        // remembered anywhere. `boot` hangs the listener that moves it off this instance.
+        $this->app->singleton(DataVersion::class);
+
         // Every detector, in the order they are registered; the engine sorts by severity and
         // size afterwards, so this list is a registry and not a ranking.
         $this->app->bind(InsightEngine::class, static fn ($app): InsightEngine => new InsightEngine([
@@ -89,6 +108,17 @@ class AppServiceProvider extends ServiceProvider
         Model::preventSilentlyDiscardingAttributes(! $this->app->isProduction());
 
         Model::unguard(false);
+
+        // Anything that remembers a figure it has already worked out keys that memory on the
+        // data version, and the data version moves here, on the statement that changed a row.
+        // One listener for the whole application, registered before any request has run.
+        $version = $this->app->make(DataVersion::class);
+
+        DB::listen(static function (QueryExecuted $query) use ($version): void {
+            if (DataVersion::changesRows($query->sql)) {
+                $version->advance();
+            }
+        });
 
         // A financial query that takes seconds is a problem to see, not to tolerate.
         if (! $this->app->isProduction()) {

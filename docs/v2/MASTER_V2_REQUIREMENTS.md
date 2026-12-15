@@ -134,9 +134,14 @@ that fails if it is broken.
 - No build exists for iOS or Android. "Verified" in the mobile rows means rendered in the
   widget harness and inspected, which checks layout, direction, theme and text, and does not
   check that the application runs on a phone.
-- No performance figure in any V2 document is measured against real volumes. The benchmark in
-  `docs/audit/DATABASE_PERFORMANCE_AUDIT.md` §2 names its dataset, its environment and its
-  cache state, and those are demo conditions.
+- Performance is now measured at production **volume** but not against the owner's data.
+  `docs/v2/PERFORMANCE.md` reports 43 cases against a 1,209 MB generated mirror of three
+  million rows and names its dataset, environment, cache state and method; twelve cases miss
+  their §50 target and three cannot be answered at that volume at all. The cycle-1 figures in
+  `docs/audit/DATABASE_PERFORMANCE_AUDIT.md` §2 remain what they say they are — demo
+  conditions, and taken on a container without `bcmath`, so the two sets are not drawn from the
+  same arithmetic. What is still unmeasured: the owner's real distribution (`OWN-03`,
+  `OWN-04`), any deployment topology, and concurrency.
 - No human reviewer, external auditor or third-party specialist has taken part. The agent
   definitions under `.claude/agents/` are review roles worked through one at a time, not
   people.

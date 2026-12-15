@@ -106,9 +106,16 @@ final class QueryEngine
         $totalGroups = count($rows);
         $page = array_slice($rows, $query->offset, $query->limit);
 
-        $totals = $query->withTotals
-            ? $this->totals($query, $context, $computed)
-            : [];
+        // The totals row is the same question asked without the grouping, so when the question
+        // had no grouping to begin with, the totals row is the answer already in hand. Asking
+        // again runs a statement identical to the one just run: measured on the benchmark
+        // dataset, the insights screen paid 210 ms twice for one reading of revenue, and did it
+        // for every ungrouped figure its detectors asked for.
+        $totals = match (true) {
+            ! $query->withTotals => [],
+            $query->dimensions === [] && $query->grain === null && count($rows) === 1 => $rows[0]->metrics,
+            default => $this->totals($query, $context, $computed),
+        };
 
         return new QueryResult(
             rows: array_map(fn (ResultRow $r): ResultRow => $this->project($r, $display), $page),
@@ -176,14 +183,14 @@ final class QueryEngine
         // comfortably — the fold is finer than the answer by the dates, currencies and
         // companies conversion has to group by, and nothing about that fan-out is visible to
         // the person who asked.
-        if ($this->groupCount($base, $groupExpressions, null) > AnalyticsQuery::MAX_GROUPS) {
-            return null;
-        }
-
-        if ($convert && $this->groupCount($base, $groupExpressions, $source) > self::foldCeiling()) {
-            return null;
-        }
-
+        //
+        // Both are enforced by the reads below rather than ahead of them. Asking the database
+        // how many groups there would be means aggregating the whole fact table to count the
+        // result and then aggregating it again to produce it: on a dataset of three million
+        // rows that second look cost about a second each time, which was most of what an
+        // analytical question cost. Each read now asks for one row more than its ceiling
+        // allows and refuses when it gets it, which is the same decision from the same numbers
+        // and one pass instead of two.
         $rows = [];
 
         // Money and everything else travel together unless conversion forces money to be grouped
@@ -205,7 +212,11 @@ final class QueryEngine
             // none of the rows this very count is counting.
             $select[] = 'count(*) as agg_count';
 
-            $records = $this->fetch($base, $select, $groupExpressions);
+            $records = $this->fetch($base, $select, $groupExpressions, AnalyticsQuery::MAX_GROUPS + 1);
+
+            if (count($records) > AnalyticsQuery::MAX_GROUPS) {
+                return null;
+            }
 
             foreach ($records as $record) {
                 $rows[] = $this->rowFromRecord($record, $dimensions, $grain, $definitions, $context);
@@ -233,7 +244,16 @@ final class QueryEngine
             $moneySelect[] = "({$definition->expression}) as m_{$id}";
         }
 
-        $moneyRecords = $this->fetch($base, $moneySelect, [...$groupExpressions, $currency, "({$date})::date", 'f.company_id']);
+        $moneyRecords = $this->fetch(
+            $base,
+            $moneySelect,
+            [...$groupExpressions, $currency, "({$date})::date", 'f.company_id'],
+            self::foldCeiling() + 1,
+        );
+
+        if (count($moneyRecords) > self::foldCeiling()) {
+            return null;
+        }
 
         $scalarSelect = [...$selects];
 
@@ -246,8 +266,12 @@ final class QueryEngine
         }
 
         $scalarRecords = count($scalarSelect) > count($selects)
-            ? $this->fetch($base, $scalarSelect, $groupExpressions)
+            ? $this->fetch($base, $scalarSelect, $groupExpressions, AnalyticsQuery::MAX_GROUPS + 1)
             : [];
+
+        if (count($scalarRecords) > AnalyticsQuery::MAX_GROUPS) {
+            return null;
+        }
 
         /** @var array<string, list<object>> $byGroup */
         $byGroup = [];
@@ -264,6 +288,12 @@ final class QueryEngine
             $key = $this->fingerprintOf($record, $dimensions, $grain);
             $firstOfGroup[$key] ??= $record;
             $byGroup[$key] ??= [];
+        }
+
+        // The fold can be under its ceiling while the answer it folds into is over MAX_GROUPS:
+        // the two are different sizes and each has its own limit.
+        if (count($firstOfGroup) > AnalyticsQuery::MAX_GROUPS) {
+            return null;
         }
 
         $scalarByGroup = [];
@@ -305,7 +335,7 @@ final class QueryEngine
      * @param  list<string>  $groupExpressions
      * @return list<object>
      */
-    private function fetch(Builder $base, array $selects, array $groupExpressions): array
+    private function fetch(Builder $base, array $selects, array $groupExpressions, ?int $limit = null): array
     {
         $query = (clone $base)->selectRaw(implode(', ', $selects));
 
@@ -313,10 +343,17 @@ final class QueryEngine
             $query->groupByRaw($expression);
         }
 
+        // One row past what the caller will accept. A read that comes back short of the limit
+        // is the whole answer; one that reaches it is a refusal, and the rows are discarded
+        // unread — so which rows the database chose to return under an unordered limit never
+        // matters.
+        if ($limit !== null) {
+            $query->limit($limit);
+        }
+
         return $query->get()->all();
     }
 
-    /** The number of groups the query would produce, so an impossible fold is refused up front. */
     /**
      * How many rows the converting fold may have before the engine declines to do it.
      *
@@ -330,29 +367,6 @@ final class QueryEngine
         $configured = config('premier.analytics.max_fold_rows');
 
         return is_int($configured) && $configured > 0 ? $configured : AnalyticsQuery::MAX_FOLD_ROWS;
-    }
-
-    private function groupCount(Builder $base, array $groupExpressions, ?string $convertingSource): int
-    {
-        if ($groupExpressions === []) {
-            return 1;
-        }
-
-        $expressions = $groupExpressions;
-
-        if ($convertingSource !== null) {
-            $expressions[] = FactSource::currencyColumn($convertingSource);
-            $expressions[] = '('.FactSource::dateExpression($convertingSource).')::date';
-            $expressions[] = 'f.company_id';
-        }
-
-        $inner = (clone $base)->selectRaw(implode(', ', $expressions));
-
-        foreach ($expressions as $expression) {
-            $inner->groupByRaw($expression);
-        }
-
-        return (int) DB::query()->fromSub($inner, 'g')->count();
     }
 
     /**

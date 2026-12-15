@@ -89,6 +89,10 @@ final class AnomalousPeriod implements Detector
                 'metrics' => ['revenue'],
                 'grain' => $grain,
                 'limit' => AnalyticsQuery::MAX_LIMIT,
+                // The buckets are the whole point here; the period's total is not read. Saying
+                // so matters because the flag defaults to true, and the totals row costs a
+                // second aggregation of the same period without the grain.
+                'totals' => false,
             ], $user, $context->range),
             $context,
         );

@@ -146,7 +146,7 @@ of one of them was, for three hours a night, not true.
 | **Web UI** | Complete and photographed | 33 pages, every one rendered at five viewports × two languages × two themes |
 | **Mobile UI** | Complete and photographed, never built for iOS | 20 screens × four corners = 80 photographs. `flutter analyze` clean. **No iOS binary exists** — this is a Linux container |
 | **Analytics** | Defensible | 17 KPIs with written definitions; an unavailable figure refuses rather than showing zero |
-| **Performance** | Comfortable, on demo volumes | Every target met with 12×–135× margin. The margin is the only reason to be comfortable: 1,112 invoices is not a production dataset |
+| **Performance** | Comfortable, on demo volumes | Every target met with 12×–135× margin. The margin is the only reason to be comfortable: 1,112 invoices is not a production dataset. **Superseded at volume on 2026-12-15 — `docs/v2/PERFORMANCE.md` measures 150,000 invoices and twelve of 43 cases miss their target** |
 | **QA** | Real | 376 backend tests / 13,462 assertions, 114 mobile tests, 11 web tests. All executed, none skipped to get green. One was passing for the wrong reason (`QA-01`) and its premise was fixed rather than its assertion relaxed |
 | **DevOps** | Backup now proven; CI caught a half-fix | The backup was a script nobody had run — now taken, encrypted, restored and verified table by table, plus four failure paths. And `DEV-03`: a finding marked fixed had been fixed in the code and not in the template every deployment is copied from |
 | **Release** | Not started, correctly | No store listing, no signing key, no APNs key, no build. Nothing has been published |

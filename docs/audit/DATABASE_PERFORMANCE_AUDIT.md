@@ -310,13 +310,36 @@ that cries wolf is a verification step nobody runs.
 
 | | Why |
 |---|---|
-| Production data volume | No production data exists |
+| Production data volume | No production data exists — **answered 2026-12-15, see below** |
 | Concurrent load | Single-request measurement only; no load test was run |
 | The deployed stack | `infrastructure/docker-compose.prod.yml` has never been built |
 | Replication, failover, connection pooling | No deployment |
-| Query plans against production statistics | Plans are from demo-dataset statistics |
+| Query plans against production statistics | Plans are from demo-dataset statistics — **partly answered, see below** |
 | Whether the rate limiters hold under load | They have unit tests, not load tests |
 
 The honest summary: **this product is fast on a small dataset, and the margins are wide enough
 that it will probably be fast on a larger one. "Probably" is doing real work in that sentence,
 and only a staging deployment with real volume replaces it.**
+
+---
+
+## 8. What happened to "probably" (added 2026-12-15)
+
+`docs/v2/PERFORMANCE.md` measures the same product against a generated mirror at production
+volume — 1,209 MB, three million rows, five years, two companies — under §50 of the V2 brief.
+It is the answer to the sentence above, and the answer is **partly**.
+
+The cached dashboard holds: 4–9 ms at p95 against the 500 ms target, where this document
+measured 3.7 ms on the demo dataset. Lists, searches and most reports hold too. But twelve of
+forty-three cases miss their target and three more are refused outright, and the cause of
+eleven of the twelve is something this document could not have seen at demo volume: money is
+converted one (group, currency, day, company) cell at a time in PHP, and the cell count is set
+by the grouping. A fifty-row ranking of customers over one year is 22,688 conversions.
+
+Two of this document's own findings are also updated there: **DB-13**'s global search, accepted
+at P3 here with an 18× margin, now measures a margin of about 1.3×. And these figures were
+taken on a container **with** `bcmath`, where this document's were taken without it — the
+decimal fold is about 27% faster with it, so the two sets are not drawn from the same
+arithmetic and should not be compared line by line.
+
+Nothing in this document is withdrawn. It measured what it said it measured.

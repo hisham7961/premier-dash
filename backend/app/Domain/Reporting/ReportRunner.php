@@ -13,6 +13,7 @@ use Carbon\CarbonImmutable;
 use Closure;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
 use Throwable;
 
 /**
@@ -122,7 +123,12 @@ final class ReportRunner
             if ($result['rows'] > $maxRows) {
                 $disk->delete($relative);
 
-                throw new \RuntimeException(
+                // 422 and not 500: the reader asked for more than the product will hand over in
+                // one file, which is their request to change, and the sentence that says so is
+                // the whole value of the answer. Measured on the benchmark mirror, asking for
+                // every invoice of five years — 135,000 rows against a ceiling of 100,000 —
+                // used to come back as "Something went wrong on our side."
+                throw new UnprocessableEntityHttpException(
                     "The report has {$result['rows']} rows, above the {$maxRows} row limit. Narrow the date range."
                 );
             }

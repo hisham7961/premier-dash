@@ -1611,8 +1611,8 @@ file nobody has executed.
 |---|---|
 | **Agent** | dba |
 | **Severity** | P3 |
-| **Status** | Accepted · reopen when real volumes exist |
-| **Report** | `DATABASE_PERFORMANCE_AUDIT.md` §4 |
+| **Status** | Accepted · measured at volume 2026-12-15 · DB-13's margin is now 1.3× |
+| **Report** | `DATABASE_PERFORMANCE_AUDIT.md` §4 · `docs/v2/PERFORMANCE.md` §9 |
 
 - **DB-11** — four indexes exist that no current query plan uses.
 - **DB-12** — `removed_at` is indexed per table and never composite with `company_id`, so the
@@ -1635,6 +1635,25 @@ benchmark in `DATABASE_PERFORMANCE_AUDIT.md` §2, read the plans, and then decid
 together — a trigram index on the searched columns, a composite `(company_id, removed_at)`
 where the plans show two scans, and the removal of whichever of the four indexes is still
 unused.
+
+**Half of that condition is now met (2026-12-15).** `docs/v2/PERFORMANCE.md` measures the
+product against a 1,209 MB mirror of three million rows — production *volume*, though not the
+owner's data — and the plans were read. What it changes:
+
+- **DB-13 is now a justified index rather than a guessed one.** Global search measured 27.7 ms
+  at p95 on the demo dataset, a margin of 18× against the 500 ms target. At production volume
+  it is **363–393 ms at p95, a margin of about 1.3×**. It still passes, and it is one dataset
+  growth away from not passing. `pg_trgm` on the searched columns should be added with the next
+  index migration; it was not added in that pass because the pass was a measurement and adding
+  it is a migration.
+- **DB-11 and DB-12 are unchanged.** Whether four specific indexes are unused, and whether
+  `(company_id, removed_at)` deserves to be composite, are questions about the owner's access
+  patterns rather than about volume. The plans read at volume were read against generated
+  statistics. Both stay accepted on the original reasoning.
+
+The larger finding of that measurement is not an index at all: eleven of the twelve
+over-target cases are the per-cell currency fold in PHP, and `docs/v2/PERFORMANCE.md` §4 and
+§12 carry it.
 
 ---
 

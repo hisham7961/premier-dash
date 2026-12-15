@@ -185,7 +185,7 @@ one. That is the single-implementation rule applied consistently.
 | Whether these figures are the figures the owner's accountant recognises | **OWN-04** |
 | Whether the chart of accounts mapping is right | Fixtures, not the real chart (**OWN-03**) |
 | Whether the growth comparisons hold against real seasonality | 26 months of *generated* history |
-| Whether the figures stay fast at real volume | `DATABASE_PERFORMANCE_AUDIT.md` — demo volume only |
+| Whether the figures stay fast at real volume | Measured — `docs/v2/PERFORMANCE.md`. Twelve of 43 cases miss §50 at three million rows; the cause of eleven is the currency fold |
 | Whether the definitions read naturally in Arabic to a native reader | Present and grammatical; register is the owner's call |
 
 The definitions are the most valuable artefact in this area, and they are also the easiest

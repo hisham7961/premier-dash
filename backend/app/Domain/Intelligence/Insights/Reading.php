@@ -10,6 +10,7 @@ use App\Domain\Intelligence\AnalyticsQuery;
 use App\Domain\Intelligence\InvalidAnalyticsQuery;
 use App\Domain\Intelligence\QueryEngine;
 use App\Domain\Intelligence\ResultRow;
+use App\Domain\Support\DataVersion;
 use App\Models\User;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
@@ -25,10 +26,38 @@ use Brick\Math\RoundingMode;
  * Everything returns a `Metric`, including when there is nothing to return. A metric that is
  * unavailable says so with a reason, and the detector above decides whether that is an insight
  * ("the figure this needs is not available") or silence. Nothing here returns zero for missing.
+ *
+ * Asking the same question twice gets the first answer back. Six detectors reading one period
+ * overlap — several of them need this period's revenue, and one needs it only to compare against
+ * something else — and on a mirror of three million rows each of those reads is a full
+ * aggregation over the fact table at about 210 ms.
+ *
+ * Measured, this is a small saving and it is worth saying so: with the memo turned off the
+ * insights endpoint runs 26 statements against this memo's 24, and the SQL totals are inside
+ * run-to-run noise of each other. The duplication that actually cost this screen seconds was
+ * one layer down, in the engine asking its own totals question a second time, and it is fixed
+ * there rather than hidden here. What the memo earns its place for is the guarantee: a detector
+ * added later cannot make the screen pay twice for a figure already on the page.
+ *
+ * The memo lives on the instance and the instance is bound `scoped`, so it is emptied between
+ * requests and between queued jobs, and emptied again whenever anything is written: a figure is
+ * never carried from one reader's request into another's, nor across a write, which are the two
+ * things that would make this unsafe.
  */
 final class Reading
 {
-    public function __construct(private readonly QueryEngine $engine) {}
+    /** @var array<string, Metric> */
+    private array $totals = [];
+
+    /** @var array<string, list<array{key: int|string|null, label: ?string, value: ?BigDecimal}>> */
+    private array $rankings = [];
+
+    private int $memoVersion = -1;
+
+    public function __construct(
+        private readonly QueryEngine $engine,
+        private readonly DataVersion $version,
+    ) {}
 
     /**
      * One total, for the period in the context.
@@ -37,6 +66,13 @@ final class Reading
      */
     public function total(string $metric, MetricContext $context, User $user): Metric
     {
+        $this->forgetIfTheDataMoved();
+        $key = $this->key($context, $user, $metric);
+
+        if (array_key_exists($key, $this->totals)) {
+            return $this->totals[$key];
+        }
+
         $result = $this->engine->run(
             AnalyticsQuery::fromArray(['metrics' => [$metric], 'totals' => true], $user, $context->range),
             $context,
@@ -47,7 +83,7 @@ final class Reading
             // No per-row work to do here.
         }
 
-        return $result->totals[$metric] ?? Metric::unavailable('data_not_available');
+        return $this->totals[$key] = $result->totals[$metric] ?? Metric::unavailable('data_not_available');
     }
 
     /**
@@ -69,6 +105,13 @@ final class Reading
      */
     public function ranking(string $metric, string $dimension, MetricContext $context, User $user, int $limit = 5): array
     {
+        $this->forgetIfTheDataMoved();
+        $key = $this->key($context, $user, $metric, $dimension, $limit);
+
+        if (array_key_exists($key, $this->rankings)) {
+            return $this->rankings[$key];
+        }
+
         $result = $this->engine->run(
             AnalyticsQuery::fromArray([
                 'metrics' => [$metric],
@@ -76,7 +119,11 @@ final class Reading
                 'sort' => $metric,
                 'direction' => 'desc',
                 'limit' => $limit,
-                'totals' => true,
+                // No totals row: a ranking is read as a ranking, and the loop below takes only
+                // the rows. Left at its default of true, the engine would aggregate the whole
+                // period a second time without the grouping to build a figure nothing reads —
+                // 211 ms a ranking on the benchmark dataset.
+                'totals' => false,
             ], $user, $context->range),
             $context,
         );
@@ -94,7 +141,53 @@ final class Reading
             ];
         }
 
-        return $out;
+        return $this->rankings[$key] = $out;
+    }
+
+    /**
+     * Empty the memo when anything has been written since it was filled.
+     *
+     * Everything in it is then an answer about rows that have changed, so it goes rather than
+     * sitting beside the new answers under keys nothing will ask for again. Emptying rather
+     * than keying on the version is also what keeps this bounded: a sync job writes thousands
+     * of times, and keying would leave a figure behind at every version it passed through.
+     */
+    private function forgetIfTheDataMoved(): void
+    {
+        if ($this->memoVersion === $this->version->current()) {
+            return;
+        }
+
+        $this->totals = [];
+        $this->rankings = [];
+        $this->memoVersion = $this->version->current();
+    }
+
+    /**
+     * Everything that makes one reading a different reading from another.
+     *
+     * Companies, period, reporting currency and tax basis all change the figure, and the user
+     * changes which companies and fields are allowed to be in it, so the identity of the reader
+     * is part of the identity of the answer. Leaving any of them out would hand one reader a
+     * figure computed for another.
+     */
+    private function key(
+        MetricContext $context,
+        User $user,
+        string $metric,
+        ?string $dimension = null,
+        ?int $limit = null,
+    ): string {
+        return implode('|', [
+            $metric,
+            $dimension ?? '-',
+            $limit ?? '-',
+            implode(',', $context->companyIds),
+            $context->range->key(),
+            $context->reportingCurrency,
+            $context->includeTax ? 'incl' : 'excl',
+            $user->getKey(),
+        ]);
     }
 
     /** A metric's value as a decimal, or null when it has none to give. */
