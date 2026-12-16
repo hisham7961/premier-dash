@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Intelligence;
 
+use App\Domain\Access\ScopeSelection;
 use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Analytics\Support\DateRange;
 use App\Models\SavedAnalysis;
@@ -118,7 +119,11 @@ final class AnalysisDefinition implements JsonSerializable
             start: $start,
             end: $end,
             currency: $currency === null ? null : strtoupper($currency),
-            companies: self::ints($input, 'companies'),
+            // `all` is the scope the middleware already resolved for this request, and it has
+            // resolved it against the caller's grants. An empty list here means "whatever the
+            // request resolved to", which is exactly what `all` asks for — so it is accepted
+            // and carried no further, rather than rejected as a non-numeric company id.
+            companies: self::companyIds($input),
             compare: $compare,
             compareStart: $compareStart,
             compareEnd: $compareEnd,
@@ -282,6 +287,27 @@ final class AnalysisDefinition implements JsonSerializable
         }
 
         return array_values(array_unique($out));
+    }
+
+    /**
+     * The companies a definition names, with `all` meaning "do not narrow further".
+     *
+     * `?companies=all` is read by `ResolveCompanyContext`, which turns it into the caller's
+     * authorised set before any of this runs. By the time a definition is built the scope is
+     * already decided; all this has to do is not override it. See `ScopeSelection`.
+     *
+     * @param  array<string, mixed>  $input
+     * @return list<int>
+     */
+    private static function companyIds(array $input): array
+    {
+        $raw = $input['companies'] ?? null;
+
+        if (is_string($raw) && strtolower(trim($raw)) === ScopeSelection::ALL) {
+            return [];
+        }
+
+        return self::ints($input, 'companies');
     }
 
     /**

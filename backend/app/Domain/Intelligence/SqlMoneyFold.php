@@ -100,7 +100,7 @@ final class SqlMoneyFold
         // Level one: the cells, exactly as the PHP fold reads them.
         $cellSelects = [
             ...$dimensionSelects,
-            ...DatabaseConversion::cellColumns($currency, $date, 'f.company_id'),
+            ...DatabaseConversion::cellColumns($currency, $date, 'f.company_id', 'f.odoo_connection_id'),
         ];
 
         foreach ($money as $id => $definition) {
@@ -109,7 +109,7 @@ final class SqlMoneyFold
 
         $cells = (clone $base)->selectRaw(implode(', ', $cellSelects));
 
-        $cellGroupings = DatabaseConversion::cellGroupings($currency, $date, 'f.company_id');
+        $cellGroupings = DatabaseConversion::cellGroupings($currency, $date, 'f.company_id', 'f.odoo_connection_id');
 
         foreach ([...$groupExpressions, ...$cellGroupings] as $expression) {
             $cells->groupByRaw($expression);

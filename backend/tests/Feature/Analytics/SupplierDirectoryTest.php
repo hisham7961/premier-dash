@@ -179,11 +179,11 @@ final class SupplierDirectoryTest extends TestCase
         $this->order('PO-6', 5000, '1000.000', '2026-06-18', companyId: $this->otherCompanyId, currency: 'AED');
 
         $user = $this->userWith(
-            [Permissions::PURCHASES_VIEW, Permissions::FINANCE_VIEW_PAYABLES],
+            [Permissions::PURCHASES_VIEW, Permissions::FINANCE_VIEW_PAYABLES, Permissions::REPORTS_VIEW_COMBINED],
             [$this->companyId, $this->otherCompanyId],
         );
 
-        $row = collect($this->actingAs($user)->getJson($this->url())->json('data'))
+        $row = collect($this->actingAs($user)->getJson($this->acrossCompanies($this->url()))->json('data'))
             ->firstWhere('id', 5000);
 
         self::assertNotNull($row, 'The supplier must still be listed — the figure is what is unavailable.');

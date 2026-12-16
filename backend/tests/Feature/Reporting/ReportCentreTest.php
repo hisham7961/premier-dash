@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Reporting;
 
+use App\Domain\Access\ScopeSelection;
 use App\Domain\Intelligence\Aggregation;
 use App\Domain\Intelligence\MetricRegistry;
 use App\Domain\Reporting\Definition\ReportCatalogue;
@@ -138,6 +139,18 @@ final class ReportCentreTest extends TestCase
         return ['start' => '2026-06-01', 'end' => '2026-06-30', 'range' => 'custom'];
     }
 
+    /**
+     * The same window, across every company the reader may see.
+     *
+     * Since V3 §7 a request that names no company is answered for ONE. Reports whose expected
+     * figures were derived from both companies' trade have to say which companies they cover,
+     * and `all` resolves per reader rather than widening anyone's access.
+     */
+    private function windowAcrossCompanies(): array
+    {
+        return [...$this->window(), 'companies' => ScopeSelection::ALL];
+    }
+
     #[Test]
     public function a_report_leaves_out_the_figures_a_reader_may_not_see(): void
     {
@@ -232,7 +245,7 @@ final class ReportCentreTest extends TestCase
     {
         Sanctum::actingAs($this->owner);
 
-        $response = $this->getJson('/api/v1/reports/sales_by_product?'.http_build_query($this->window()))
+        $response = $this->getJson('/api/v1/reports/sales_by_product?'.http_build_query($this->windowAcrossCompanies()))
             ->assertOk();
 
         $rows = $response->json('data.rows');
@@ -280,7 +293,7 @@ final class ReportCentreTest extends TestCase
     {
         Sanctum::actingAs($this->owner);
 
-        $query = http_build_query([...$this->window(), 'per_page' => 1, 'sort' => 'total', 'direction' => 'desc']);
+        $query = http_build_query([...$this->windowAcrossCompanies(), 'per_page' => 1, 'sort' => 'total', 'direction' => 'desc']);
         $first = $this->getJson('/api/v1/reports/sales_orders?'.$query)->assertOk();
 
         $this->assertSame(2, $first->json('meta.total'));

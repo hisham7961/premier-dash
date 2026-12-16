@@ -170,12 +170,12 @@ final class KeyedFoldEquivalenceTest extends TestCase
         $this->app->forgetScopedInstances();
 
         $user = $this->userWith(
-            [Permissions::SALES_VIEW_CUSTOMERS, Permissions::FINANCE_VIEW_RECEIVABLES],
+            [Permissions::SALES_VIEW_CUSTOMERS, Permissions::FINANCE_VIEW_RECEIVABLES, Permissions::REPORTS_VIEW_COMBINED],
             [$this->kuwait, $this->gulf],
         );
 
         $response = $this->actingAs($user)->getJson(
-            '/api/v1/customers?range=custom&start=2026-06-01&end=2026-06-30'.$query,
+            $this->acrossCompanies('/api/v1/customers?range=custom&start=2026-06-01&end=2026-06-30'.$query),
         );
 
         $response->assertOk();

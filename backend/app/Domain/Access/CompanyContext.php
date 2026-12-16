@@ -9,24 +9,46 @@ use App\Models\User;
 use Illuminate\Support\Collection;
 
 /**
- * The resolved company scope for the current request or job.
+ * The resolved business scope for the current request or job.
  *
- * This is the ONLY place a company scope is decided. It is always the intersection of
- * what the caller asked for and what the authenticated user is allowed to see — the
- * request can narrow the scope but can never widen it. Frontend filtering is a
- * convenience; this is the security boundary.
+ * This is the ONLY place a scope is decided. It is always the intersection of what the
+ * caller asked for and what the authenticated user is allowed to see — the request can
+ * narrow the scope but can never widen it. Frontend filtering is a convenience; this is
+ * the security boundary.
  *
  * Registered as a scoped singleton, so one request has exactly one scope and every query,
  * cache key, export and notification in that request agrees on it.
+ *
+ * ## Two dimensions, not one
+ *
+ * A company is the unit the owner's staff think in. It is not the unit a stored row is
+ * identified by. Two Odoo databases both number their first company 1, their first customer
+ * 1 and their first invoice 1, so a scope that names only companies cannot say anything
+ * about a row whose company is unset — and Odoo leaves company unset on every contact and
+ * product it shares between the companies of one database.
+ *
+ * So the scope carries the set of **connections** those companies belong to as well.
+ * `CompanyScope` reads both: a transactional row is matched by company, and a shared row by
+ * connection. Sharing inside one account keeps working; sharing across accounts, which was
+ * never sharing but a collision, stops.
+ *
+ * The connection set is derived from the authorised companies rather than granted
+ * separately, so there is one grant to audit and no way for the two to disagree.
  */
 final class CompanyContext
 {
     /** @var list<int>|null */
     private ?array $companyIds = null;
 
+    /** @var list<int>|null Derived from the authorised companies, never granted directly. */
+    private ?array $connectionIds = null;
+
     private ?User $user = null;
 
     private bool $unscoped = false;
+
+    /** True when the caller explicitly asked for more than one company. */
+    private bool $combined = false;
 
     /**
      * Resolve the scope for a user and an optional requested subset.
@@ -37,11 +59,13 @@ final class CompanyContext
     {
         $this->user = $user;
         $this->unscoped = false;
+        $this->connectionIds = null;
 
         $allowed = $this->allowedIdsFor($user);
 
         if ($requestedIds === null || $requestedIds === []) {
             $this->companyIds = $allowed;
+            $this->combined = false;
 
             return $this;
         }
@@ -50,8 +74,64 @@ final class CompanyContext
 
         // Intersection, server-side. A company the user may not see simply disappears.
         $this->companyIds = array_values(array_intersect($allowed, $requested));
+        $this->combined = count($requested) > 1;
 
         return $this;
+    }
+
+    /**
+     * The connections the authorised companies belong to.
+     *
+     * Read by `CompanyScope` for rows Odoo shares between the companies of one database,
+     * which carry no company of their own. Derived, cached for the request, and empty
+     * whenever the company scope is empty — so a shared row fails closed for exactly the
+     * callers a transactional row fails closed for.
+     *
+     * @return list<int>
+     */
+    public function connectionIds(): array
+    {
+        if ($this->connectionIds !== null) {
+            return $this->connectionIds;
+        }
+
+        $ids = $this->ids();
+
+        if ($ids === []) {
+            return $this->connectionIds = [];
+        }
+
+        return $this->connectionIds = Company::query()
+            ->whereIn('id', $ids)
+            ->distinct()
+            ->pluck('odoo_connection_id')
+            ->map(intval(...))
+            ->sort()
+            ->values()
+            ->all();
+    }
+
+    public function allowsConnection(int $connectionId): bool
+    {
+        return in_array($connectionId, $this->connectionIds(), true);
+    }
+
+    /**
+     * Whether this scope spans more than one company.
+     *
+     * Combined figures are a reporting feature with a permission of its own (V3 §8), not the
+     * shape a request falls into when nobody chose. Callers that publish a single total use
+     * this to decide whether that total needs `reports.view_combined`.
+     */
+    public function isCombined(): bool
+    {
+        return count($this->ids()) > 1;
+    }
+
+    /** Whether the caller asked for several companies, as opposed to being granted several. */
+    public function combinedWasRequested(): bool
+    {
+        return $this->combined;
     }
 
     /**
@@ -106,6 +186,48 @@ final class CompanyContext
     }
 
     /**
+     * Every company this user may reach, whatever they are currently looking at.
+     *
+     * The distinction matters for configuration. Since V3 §7 the analytical scope narrows to
+     * one company by default, and that is right for a figure: a total labelled "June" should
+     * not quietly cover a company the reader is not looking at. It is wrong for an
+     * administrative screen, where the subject IS a company — a tax registration, a target, a
+     * stock threshold. Being on company A's dashboard is not a reason to be unable to record
+     * company B's VAT number.
+     *
+     * So configuration asks `isGranted()` and analysis asks `allows()`. Both are server-side
+     * and both derive from the same grant; they differ only in whether the current selection
+     * narrows them.
+     *
+     * @return list<int>
+     */
+    public function grantedIds(): array
+    {
+        return $this->allowedIdsFor($this->user);
+    }
+
+    public function isGranted(int $companyId): bool
+    {
+        return in_array($companyId, $this->grantedIds(), true);
+    }
+
+    /**
+     * The companies an administrative screen configures: all of them, in the owner's order.
+     *
+     * @return Collection<int, Company>
+     */
+    public function grantedCompanies(): Collection
+    {
+        $ids = $this->grantedIds();
+
+        if ($ids === []) {
+            return collect();
+        }
+
+        return Company::query()->whereIn('id', $ids)->orderBy('sequence')->orderBy('id')->get();
+    }
+
+    /**
      * @return Collection<int, Company>
      */
     public function companies(): Collection
@@ -125,7 +247,16 @@ final class CompanyContext
         $ids = $this->ids();
         sort($ids);
 
-        return substr(hash('sha256', implode(',', $ids).'|'.($this->user?->id ?? 'guest')), 0, 16);
+        return substr(hash('sha256', implode(
+            '|',
+            [
+                implode(',', $ids),
+                // A cached figure computed under one account's rates must not be served to
+                // another's, even where the company ids happen to match.
+                implode(',', $this->connectionIds()),
+                (string) ($this->user?->id ?? 'guest'),
+            ],
+        )), 0, 16);
     }
 
     /**

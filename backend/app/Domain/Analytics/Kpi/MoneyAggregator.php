@@ -190,17 +190,18 @@ class MoneyAggregator
         string $dateColumn,
         string $reportingCurrency,
         string $companyColumn = 'company_id',
+        string $connectionColumn = 'odoo_connection_id',
     ): array {
         $base = $query instanceof EloquentBuilder ? $query->getQuery() : $query;
 
         $cells = (clone $base)->selectRaw(implode(', ', [
             "{$keyExpression} as agg_key",
-            ...DatabaseConversion::cellColumns($currencyColumn, $dateColumn, $companyColumn),
+            ...DatabaseConversion::cellColumns($currencyColumn, $dateColumn, $companyColumn, $connectionColumn),
             // Named as `fold()` reads it, because the PHP path folds these very rows.
             "SUM({$amountExpression}) as agg_amount",
         ]));
 
-        foreach (['agg_key', ...DatabaseConversion::cellGroupings($currencyColumn, $dateColumn, $companyColumn)] as $expression) {
+        foreach (['agg_key', ...DatabaseConversion::cellGroupings($currencyColumn, $dateColumn, $companyColumn, $connectionColumn)] as $expression) {
             $cells->groupByRaw($expression);
         }
 

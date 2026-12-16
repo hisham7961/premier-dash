@@ -66,7 +66,7 @@ final class DatabaseConversion
      *
      * @return list<string>
      */
-    public static function cellColumns(string $currency, string $date, string $company): array
+    public static function cellColumns(string $currency, string $date, string $company, string $connection): array
     {
         return [
             "{$currency} as agg_currency",
@@ -74,6 +74,9 @@ final class DatabaseConversion
             '(btrim(upper(coalesce('.$currency.", ''))) ".self::VALID_CODE.') as agg_usable',
             "({$date})::date as agg_date",
             "{$company} as agg_company",
+            // Which Odoo account the fact came from. A cell with no company of its own is
+            // converted against the shared series, and two accounts each publish one.
+            "{$connection} as agg_connection",
             'count(*) as agg_count',
         ];
     }
@@ -83,9 +86,9 @@ final class DatabaseConversion
      *
      * @return list<string>
      */
-    public static function cellGroupings(string $currency, string $date, string $company): array
+    public static function cellGroupings(string $currency, string $date, string $company, string $connection): array
     {
-        return [$currency, "({$date})::date", $company];
+        return [$currency, "({$date})::date", $company, $connection];
     }
 
     /**
@@ -177,24 +180,28 @@ final class DatabaseConversion
 
     /**
      * Join the cell's own two rates: the one that prices its currency, and the one that prices
-     * the currency being reported in, both against the company's books on the cell's own day.
+     * the currency being reported in, both against the company's books on the cell's own day,
+     * out of the rate table of the account the cell came from.
      *
      * A fact row with no company has no books of its own, so `convert()` treats the reporting
      * currency as its base. That is why the base is coalesced rather than required, and why the
-     * calendar holds a series per base for the zero key.
+     * calendar holds a series per base for the zero key — per account, because the zero key
+     * otherwise means whichever account was rebuilt last.
      */
     public static function join(Builder $outer, string $reportingCurrency): Builder
     {
         return $outer
             ->leftJoin('companies as co', 'co.id', '=', 'c.agg_company')
             ->leftJoin(RateCalendar::TABLE.' as rf', function ($join) use ($reportingCurrency): void {
-                $join->whereRaw('rf.company_key = coalesce(c.agg_company, ?)', [RateCalendar::NO_COMPANY])
+                $join->whereRaw('rf.connection_key = c.agg_connection')
+                    ->whereRaw('rf.company_key = coalesce(c.agg_company, ?)', [RateCalendar::NO_COMPANY])
                     ->whereRaw('rf.base_currency_code = coalesce(co.currency_code, ?)', [$reportingCurrency])
                     ->whereRaw('rf.currency_code = c.agg_code')
                     ->whereRaw('rf.rate_date = c.agg_date');
             })
             ->leftJoin(RateCalendar::TABLE.' as rt', function ($join) use ($reportingCurrency): void {
-                $join->whereRaw('rt.company_key = coalesce(c.agg_company, ?)', [RateCalendar::NO_COMPANY])
+                $join->whereRaw('rt.connection_key = c.agg_connection')
+                    ->whereRaw('rt.company_key = coalesce(c.agg_company, ?)', [RateCalendar::NO_COMPANY])
                     ->whereRaw('rt.base_currency_code = coalesce(co.currency_code, ?)', [$reportingCurrency])
                     ->whereRaw('rt.currency_code = ?', [$reportingCurrency])
                     ->whereRaw('rt.rate_date = c.agg_date');

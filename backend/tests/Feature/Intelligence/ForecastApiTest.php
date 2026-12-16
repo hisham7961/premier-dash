@@ -258,10 +258,12 @@ final class ForecastApiTest extends TestCase
     public function a_company_the_reader_may_not_see_is_not_in_the_line(): void
     {
         Sanctum::actingAs($this->userWithEverything([$this->companyId]));
-        $mine = $this->ask()->json('data.history');
+        $mine = $this->ask(['companies' => 'all'])->json('data.history');
 
         Sanctum::actingAs($this->userWithEverything([$this->companyId, $this->otherCompanyId]));
-        $both = $this->ask()->json('data.history');
+        // `all` means "every company I may see", so the same request asks a different question
+        // of each reader — which is the point being made. It is not a way to see more.
+        $both = $this->ask(['companies' => 'all'])->json('data.history');
 
         self::assertSame('1000.000', $mine[0]['value']);
         self::assertSame('1050.000', $both[0]['value'], 'The second company adds its 50 a month.');

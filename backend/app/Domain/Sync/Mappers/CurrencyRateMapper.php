@@ -38,10 +38,15 @@ final class CurrencyRateMapper extends BaseMapper
      * company_key is a generated column holding COALESCE(company_id, 0), which compares equal
      * for the rows that mean the same thing. It is not written here — the database maintains
      * it — so it appears in the conflict target and nowhere else.
+     *
+     * `odoo_connection_id` leads, because a rate belongs to the account that published it.
+     * Without it a second account's series conflicts with the first's on every shared day,
+     * and the sync either restates the first account's history or stops on a unique
+     * violation. See the 2026_12_16_230000 migration.
      */
     public function uniqueBy(): array
     {
-        return ['currency_code', 'company_key', 'rate_date'];
+        return ['odoo_connection_id', 'currency_code', 'company_key', 'rate_date'];
     }
 
     public function preload(array $records, ReferenceResolver $resolver): void

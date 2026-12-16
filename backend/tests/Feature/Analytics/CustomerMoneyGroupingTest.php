@@ -184,12 +184,12 @@ final class CustomerMoneyGroupingTest extends TestCase
     private function list(string $query = '', ?array $companyIds = null): array
     {
         $user = $this->userWith(
-            [Permissions::SALES_VIEW_CUSTOMERS, Permissions::FINANCE_VIEW_RECEIVABLES],
+            [Permissions::SALES_VIEW_CUSTOMERS, Permissions::FINANCE_VIEW_RECEIVABLES, Permissions::REPORTS_VIEW_COMBINED],
             $companyIds ?? [$this->kuwait, $this->gulf],
         );
 
         $response = $this->actingAs($user)->getJson(
-            '/api/v1/customers?range=custom&start=2026-06-01&end=2026-06-30'.$query,
+            $this->acrossCompanies('/api/v1/customers?range=custom&start=2026-06-01&end=2026-06-30'.$query),
         );
 
         $response->assertOk();

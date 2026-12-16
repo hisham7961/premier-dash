@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Reporting;
 
+use App\Domain\Access\ScopeSelection;
 use App\Models\Product;
 use App\Models\ProductBrand;
 use App\Models\SalesOrder;
@@ -164,8 +165,11 @@ final class SavedReportTest extends TestCase
             'dimensions' => ['product'], 'range' => null,
         ]))->assertCreated()->json('data.id');
 
-        $response = $this->getJson("/api/v1/reports/saved/{$id}/run?range=custom&start=2026-06-01&end=2026-06-30")
-            ->assertOk();
+        // `companies=all`: the stored setup groups by product across both companies' trade,
+        // and since V3 §7 a request that names no company is answered for one of them.
+        $response = $this->getJson(
+            "/api/v1/reports/saved/{$id}/run?range=custom&start=2026-06-01&end=2026-06-30&companies=".ScopeSelection::ALL,
+        )->assertOk();
 
         $this->assertSame('Olive Oil 1L', $response->json('data.rows.0.labels.product'));
         $this->assertSame('140.000', $response->json('data.rows.0.metrics.revenue.value'));
@@ -183,14 +187,15 @@ final class SavedReportTest extends TestCase
             'dimensions' => ['product'], 'range' => 'custom', 'start' => '2026-06-01', 'end' => '2026-06-30',
         ]))->assertCreated()->json('data.id');
 
-        $stored = $this->getJson("/api/v1/reports/saved/{$id}/run")->assertOk();
+        $stored = $this->getJson("/api/v1/reports/saved/{$id}/run?companies=".ScopeSelection::ALL)->assertOk();
         $this->assertSame('2026-06-01', substr((string) $stored->json('meta.range.start'), 0, 10));
         $this->assertSame('140.000', $stored->json('data.totals.revenue.value'));
 
         // Asking for a period with nothing in it answers for that period, not for the saved
         // one: the stored dates are a preference, not a lock.
-        $elsewhere = $this->getJson("/api/v1/reports/saved/{$id}/run?range=custom&start=2026-01-01&end=2026-01-31")
-            ->assertOk();
+        $elsewhere = $this->getJson(
+            "/api/v1/reports/saved/{$id}/run?range=custom&start=2026-01-01&end=2026-01-31&companies=".ScopeSelection::ALL,
+        )->assertOk();
         $this->assertSame('2026-01-01', substr((string) $elsewhere->json('meta.range.start'), 0, 10));
     }
 

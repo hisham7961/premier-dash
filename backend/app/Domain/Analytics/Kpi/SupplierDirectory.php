@@ -445,6 +445,7 @@ class SupplierDirectory
             BusinessTime::localDate('purchase_orders.date_order'),
             $context->reportingCurrency,
             'purchase_orders.company_id',
+            'purchase_orders.odoo_connection_id',
         );
     }
 

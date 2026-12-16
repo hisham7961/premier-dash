@@ -6,6 +6,7 @@ namespace App\Domain\Money;
 
 use App\Models\Company;
 use App\Models\CurrencyRate;
+use App\Models\OdooConnection;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
 use Carbon\CarbonImmutable;
@@ -65,6 +66,19 @@ final class CurrencyConverter
      */
     private array $baseCurrencies = [];
 
+    /**
+     * Which Odoo account each company's books live in, remembered for the life of this
+     * instance for the same reason its currency is.
+     *
+     * @var array<int, int|null>
+     */
+    private array $companyConnections = [];
+
+    /** Resolved once: the only connection there is, where there is only one. */
+    private ?int $soleConnection = null;
+
+    private bool $soleConnectionResolved = false;
+
     public function __construct(
         private readonly int $toleranceDays = 31,
     ) {}
@@ -83,6 +97,7 @@ final class CurrencyConverter
         DateTimeInterface $onDate,
         ?int $companyId = null,
         ?string $baseCurrency = null,
+        ?int $connectionId = null,
     ): Money {
         $toCurrency = strtoupper($toCurrency);
 
@@ -97,12 +112,13 @@ final class CurrencyConverter
 
         $date = CarbonImmutable::parse($onDate)->startOfDay();
         $base = strtoupper($baseCurrency ?? $this->baseCurrencyFor($companyId) ?? $toCurrency);
+        $connectionId = $this->connectionFor($companyId, $connectionId);
 
         // from -> base
         $inBase = $money->currency === $base
             ? $money->amount
             : $money->amount->dividedBy(
-                $this->rate($money->currency, $base, $date, $companyId),
+                $this->rate($money->currency, $base, $date, $companyId, $connectionId),
                 Money::SCALE + 6,
                 RoundingMode::HalfUp,
             );
@@ -110,7 +126,7 @@ final class CurrencyConverter
         // base -> to
         $converted = $toCurrency === $base
             ? $inBase
-            : $inBase->multipliedBy($this->rate($toCurrency, $base, $date, $companyId));
+            : $inBase->multipliedBy($this->rate($toCurrency, $base, $date, $companyId, $connectionId));
 
         return Money::of($converted->toScale(Money::SCALE, RoundingMode::HalfUp), $toCurrency);
     }
@@ -126,8 +142,9 @@ final class CurrencyConverter
         string $toCurrency,
         DateTimeInterface $onDate,
         ?int $companyId = null,
+        ?int $connectionId = null,
     ): Money {
-        return $this->convert(Money::of($amount, $fromCurrency), $toCurrency, $onDate, $companyId);
+        return $this->convert(Money::of($amount, $fromCurrency), $toCurrency, $onDate, $companyId, null, $connectionId);
     }
 
     /**
@@ -140,13 +157,14 @@ final class CurrencyConverter
         string $to,
         DateTimeInterface $onDate,
         ?int $companyId = null,
+        ?int $connectionId = null,
     ): bool {
         if (strtoupper($from) === strtoupper($to)) {
             return true;
         }
 
         try {
-            $this->convert(Money::of('1', $from), $to, $onDate, $companyId);
+            $this->convert(Money::of('1', $from), $to, $onDate, $companyId, null, $connectionId);
 
             return true;
         } catch (MissingExchangeRateException) {
@@ -169,13 +187,66 @@ final class CurrencyConverter
         string $base,
         DateTimeInterface $onDate,
         ?int $companyId = null,
+        ?int $connectionId = null,
     ): ?BigDecimal {
         return $this->resolve(
             strtoupper($currency),
             strtoupper($base),
             $onDate instanceof CarbonImmutable ? $onDate : CarbonImmutable::parse($onDate),
             $companyId,
+            $this->connectionFor($companyId, $connectionId),
         );
+    }
+
+    /**
+     * Which Odoo account's rate table answers this conversion.
+     *
+     * Two databases publish their own series for the same currency pair, at rates maintained
+     * by different people, and a row shared across the companies of one database names no
+     * company — so a lookup that filters on currency, company and date alone reads both
+     * accounts' rows and takes whichever sorted first. V3 §4 calls that exposure; for money it
+     * is also simply the wrong number.
+     *
+     * Callers almost never have to pass the connection, because a company already determines
+     * it: a company belongs to exactly one account. An explicit argument wins where there is
+     * one, a company answers it where there is no explicit argument, and where there is
+     * neither — a conversion with no company at all, which is how a reporting-currency total
+     * with no books behind it is computed — the single installed connection answers it. Only
+     * an installation with several connections AND a conversion with no company and no
+     * explicit connection falls back to reading every account's shared series, which is the
+     * behaviour this method replaced and is reported by `DataQuality` rather than guessed at.
+     */
+    private function connectionFor(?int $companyId, ?int $connectionId): ?int
+    {
+        if ($connectionId !== null) {
+            return $connectionId;
+        }
+
+        if ($companyId !== null) {
+            if (! array_key_exists($companyId, $this->companyConnections)) {
+                $this->companyConnections[$companyId] = Company::query()
+                    ->withoutGlobalScopes()
+                    ->whereKey($companyId)
+                    ->value('odoo_connection_id');
+
+                $this->companyConnections[$companyId] = $this->companyConnections[$companyId] === null
+                    ? null
+                    : (int) $this->companyConnections[$companyId];
+            }
+
+            if ($this->companyConnections[$companyId] !== null) {
+                return $this->companyConnections[$companyId];
+            }
+        }
+
+        if (! $this->soleConnectionResolved) {
+            $this->soleConnectionResolved = true;
+
+            $ids = OdooConnection::query()->orderBy('id')->limit(2)->pluck('id')->all();
+            $this->soleConnection = count($ids) === 1 ? (int) $ids[0] : null;
+        }
+
+        return $this->soleConnection;
     }
 
     /**
@@ -184,10 +255,10 @@ final class CurrencyConverter
      *
      * @throws MissingExchangeRateException
      */
-    private function rate(string $currency, string $base, CarbonImmutable $date, ?int $companyId): BigDecimal
+    private function rate(string $currency, string $base, CarbonImmutable $date, ?int $companyId, ?int $connectionId = null): BigDecimal
     {
         $currency = strtoupper($currency);
-        $rate = $this->resolve($currency, $base, $date, $companyId);
+        $rate = $this->resolve($currency, $base, $date, $companyId, $connectionId);
 
         if ($rate === null) {
             throw new MissingExchangeRateException($currency, $base, $date->toDateString(), $companyId);
@@ -203,19 +274,19 @@ final class CurrencyConverter
      * that is zero or negative. The caller decides what a refusal means — `rate()` throws,
      * `rateOn()` reports it, and the calendar records it — but only this method decides it.
      */
-    private function resolve(string $currency, string $base, CarbonImmutable $date, ?int $companyId): ?BigDecimal
+    private function resolve(string $currency, string $base, CarbonImmutable $date, ?int $companyId, ?int $connectionId = null): ?BigDecimal
     {
         if ($currency === $base) {
             return BigDecimal::one();
         }
 
-        $key = "{$currency}|{$base}|".($companyId ?? 'any').'|'.$date->toDateString();
+        $key = "{$currency}|{$base}|".($companyId ?? 'any').'|'.($connectionId ?? 'any').'|'.$date->toDateString();
 
         if (array_key_exists($key, $this->memo)) {
             return $this->memo[$key];
         }
 
-        $rate = $this->lookup($currency, $base, $date, $companyId);
+        $rate = $this->lookup($currency, $base, $date, $companyId, $connectionId);
 
         if ($rate === null || $rate->isZero() || $rate->isNegative()) {
             return $this->memo[$key] = null;
@@ -224,7 +295,7 @@ final class CurrencyConverter
         return $this->memo[$key] = $rate;
     }
 
-    private function lookup(string $currency, string $base, CarbonImmutable $date, ?int $companyId): ?BigDecimal
+    private function lookup(string $currency, string $base, CarbonImmutable $date, ?int $companyId, ?int $connectionId = null): ?BigDecimal
     {
         $on = $date->toDateString();
         $earliest = $date->subDays($this->toleranceDays)->toDateString();
@@ -232,14 +303,14 @@ final class CurrencyConverter
         // Company-specific first, then the company-independent table. A company that keeps
         // its own rate table must not be converted at another company's rate.
         if ($companyId !== null) {
-            $specific = $this->stepAt($this->series($currency, $base, $companyId), $on, $earliest);
+            $specific = $this->stepAt($this->series($currency, $base, $companyId, $connectionId), $on, $earliest);
 
             if ($specific !== null) {
                 return $specific;
             }
         }
 
-        return $this->stepAt($this->series($currency, $base, null), $on, $earliest);
+        return $this->stepAt($this->series($currency, $base, null, $connectionId), $on, $earliest);
     }
 
     /**
@@ -273,9 +344,9 @@ final class CurrencyConverter
      *
      * @return list<array{0: string, 1: BigDecimal}>
      */
-    private function series(string $currency, string $base, ?int $companyId): array
+    private function series(string $currency, string $base, ?int $companyId, ?int $connectionId = null): array
     {
-        $key = "{$currency}|{$base}|".($companyId ?? 'any');
+        $key = "{$currency}|{$base}|".($companyId ?? 'any').'|'.($connectionId ?? 'any');
 
         if (array_key_exists($key, $this->series)) {
             return $this->series[$key];
@@ -289,6 +360,7 @@ final class CurrencyConverter
                 fn ($q) => $q->whereNull('company_id'),
                 fn ($q) => $q->where('company_id', $companyId),
             )
+            ->when($connectionId !== null, fn ($q) => $q->where('odoo_connection_id', $connectionId))
             ->orderBy('rate_date')
             ->orderBy('id')
             ->get(['rate_date', 'rate']);

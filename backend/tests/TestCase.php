@@ -6,6 +6,7 @@ namespace Tests;
 
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\Permissions;
+use App\Domain\Access\ScopeSelection;
 use App\Models\Company;
 use App\Models\Currency;
 use App\Models\OdooConnection;
@@ -76,6 +77,20 @@ abstract class TestCase extends BaseTestCase
     }
 
     /**
+     * Ask a URL about every company the caller may see.
+     *
+     * Since V3 §7 a request that names no company is answered for ONE company — the one the
+     * user last chose, or the first they may see. A test whose fixtures deliberately span
+     * companies has to say so, and saying so is what this does. The caller also needs
+     * `reports.view_combined`; `userWith` does not add it, because which permissions a user
+     * holds is the subject of too many tests here to quietly widen.
+     */
+    protected function acrossCompanies(string $url): string
+    {
+        return $url.(str_contains($url, '?') ? '&' : '?').'companies='.ScopeSelection::ALL;
+    }
+
+    /**
      * Seed the permission catalogue. Required by anything that touches authorisation.
      */
     protected function seedPermissions(): void
@@ -133,6 +148,59 @@ abstract class TestCase extends BaseTestCase
         ]);
 
         return [$connection, $first, $second];
+    }
+
+    /**
+     * Two independent Odoo accounts whose records collide on every id that matters.
+     *
+     * Both connections hold a company with odoo_id 1 and 2, and the callers here go on to
+     * create partners, products, orders and invoices with the same odoo_ids in both. That
+     * collision is the whole point: it is the state V3 §4 says must never let one account's
+     * records overwrite or expose the other's, and nothing proves isolation unless the ids
+     * actually clash.
+     *
+     * @return array{0: OdooConnection, 1: Company, 2: Company, 3: OdooConnection, 4: Company, 5: Company}
+     */
+    protected function seedTwoConnections(): array
+    {
+        [$alpha, $alphaFirst, $alphaSecond] = $this->seedCompanies();
+
+        $beta = OdooConnection::query()->create([
+            'name' => 'Second account',
+            'base_url' => 'https://second-account.odoo.com',
+            'provider' => 'mock',
+            'is_active' => true,
+            'timeout_seconds' => 30,
+            'max_concurrency' => 2,
+            'max_retries' => 1,
+            'page_size' => 100,
+            'circuit_state' => 'closed',
+            'consecutive_failures' => 0,
+            'health_state' => 'unknown',
+        ]);
+
+        // The same two Odoo company ids, in a different database.
+        $betaFirst = Company::query()->create([
+            'odoo_connection_id' => $beta->id,
+            'odoo_id' => 1,
+            'name' => 'Beta First Company',
+            'currency_code' => 'SAR',
+            'country_code' => 'SA',
+            'is_active' => true,
+            'sequence' => 1,
+        ]);
+
+        $betaSecond = Company::query()->create([
+            'odoo_connection_id' => $beta->id,
+            'odoo_id' => 2,
+            'name' => 'Beta Second Company',
+            'currency_code' => 'USD',
+            'country_code' => 'US',
+            'is_active' => true,
+            'sequence' => 2,
+        ]);
+
+        return [$alpha, $alphaFirst, $alphaSecond, $beta, $betaFirst, $betaSecond];
     }
 
     /**

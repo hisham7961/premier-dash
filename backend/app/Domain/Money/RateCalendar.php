@@ -92,14 +92,15 @@ final class RateCalendar
 
         DB::table(self::TABLE)->delete();
 
-        foreach ($this->seriesKeys() as [$companyKey, $base, $currency]) {
+        foreach ($this->seriesKeys() as [$connectionKey, $companyKey, $base, $currency]) {
             $rows = [];
             $companyId = $companyKey === self::NO_COMPANY ? null : $companyKey;
 
             for ($day = $from; $day <= $to; $day = $day->addDay()) {
-                $rate = $converter->rateOn($currency, $base, $day, $companyId);
+                $rate = $converter->rateOn($currency, $base, $day, $companyId, $connectionKey);
 
                 $rows[] = [
+                    'connection_key' => $connectionKey,
                     'company_key' => $companyKey,
                     'base_currency_code' => $base,
                     'currency_code' => $currency,
@@ -173,21 +174,24 @@ final class RateCalendar
     }
 
     /**
-     * Every (company scope, base, currency) series the calendar has to hold.
+     * Every (account, company scope, base, currency) series the calendar has to hold.
      *
      * A company's own rates are expressed against the currency it keeps its books in, so a real
      * company needs one base. A fact row with no company has no books, and `convert()` falls back
      * to treating the REPORTING currency as the base for it — so the zero key needs a series per
      * base, one for each currency a report might be asked to present in.
      *
-     * @return list<array{0: int, 1: string, 2: string}>
+     * Each of those is per account. Two Odoo databases maintain their own rate tables, and the
+     * zero key would otherwise mean "whichever account's shared series was rebuilt last".
+     *
+     * @return list<array{0: int, 1: int, 2: string, 3: string}>
      */
     private function seriesKeys(): array
     {
         $currencies = Currency::codes();
         $keys = [];
 
-        foreach (Company::query()->withoutGlobalScopes()->get(['id', 'currency_code']) as $company) {
+        foreach (Company::query()->withoutGlobalScopes()->get(['id', 'odoo_connection_id', 'currency_code']) as $company) {
             $base = strtoupper((string) $company->currency_code);
 
             if (strlen($base) !== 3) {
@@ -195,17 +199,39 @@ final class RateCalendar
             }
 
             foreach ($currencies as $currency) {
-                $keys[] = [(int) $company->id, $base, $currency];
+                $keys[] = [(int) $company->odoo_connection_id, (int) $company->id, $base, $currency];
             }
         }
 
-        foreach ($currencies as $base) {
-            foreach ($currencies as $currency) {
-                $keys[] = [self::NO_COMPANY, $base, $currency];
+        foreach ($this->connectionIds() as $connectionId) {
+            foreach ($currencies as $base) {
+                foreach ($currencies as $currency) {
+                    $keys[] = [$connectionId, self::NO_COMPANY, $base, $currency];
+                }
             }
         }
 
         return $keys;
+    }
+
+    /**
+     * The accounts whose rate tables the calendar covers.
+     *
+     * Read from the rate table rather than from the connection list, because a connection with
+     * no rates needs no calendar rows and an account whose connection row was removed may still
+     * have rates the mirror has not been asked to forget.
+     *
+     * @return list<int>
+     */
+    private function connectionIds(): array
+    {
+        return DB::table('currency_rates')
+            ->distinct()
+            ->orderBy('odoo_connection_id')
+            ->pluck('odoo_connection_id')
+            ->map(intval(...))
+            ->values()
+            ->all();
     }
 
     /**

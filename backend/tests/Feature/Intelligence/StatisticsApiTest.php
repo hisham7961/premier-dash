@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Intelligence;
 
+use App\Domain\Access\ScopeSelection;
 use App\Models\Product;
 use App\Models\ProductBrand;
 use App\Models\SalesOrder;
@@ -85,6 +86,18 @@ final class StatisticsApiTest extends TestCase
         return ['range' => 'custom', 'start' => '2026-06-01', 'end' => '2026-06-30'];
     }
 
+    /**
+     * June, across every company the reader may see.
+     *
+     * The panels that group BY company are asking about more than one of them, and since
+     * V3 §7 a request that does not say lands on a single company. `all` resolves per reader,
+     * so a colleague granted one company still gets their own answer — it widens nothing.
+     */
+    private function juneAcrossCompanies(): array
+    {
+        return [...$this->june(), 'companies' => ScopeSelection::ALL];
+    }
+
     // ── The workspace ────────────────────────────────────────────────────────────────
 
     #[Test]
@@ -150,7 +163,9 @@ final class StatisticsApiTest extends TestCase
     {
         Sanctum::actingAs($this->user);
 
-        $response = $this->getJson('/api/v1/statistics/panels/company_comparison?'.http_build_query($this->june()))->assertOk();
+        $response = $this->getJson(
+            '/api/v1/statistics/panels/company_comparison?'.http_build_query($this->juneAcrossCompanies()),
+        )->assertOk();
 
         self::assertSame('140.000', $response->json('data.totals.revenue.value'));
         self::assertSame('KWD', $response->json('data.totals.revenue.currency'));
@@ -297,7 +312,7 @@ final class StatisticsApiTest extends TestCase
         self::assertFalse($saved->json('data.shared'));
         self::assertSame(1, $saved->json('data.definition_version'));
 
-        $run = $this->getJson("/api/v1/saved-analyses/{$id}/run")->assertOk();
+        $run = $this->getJson($this->acrossCompanies("/api/v1/saved-analyses/{$id}/run"))->assertOk();
 
         self::assertSame('140.000', $run->json('data.totals.revenue.value'));
         self::assertCount(2, $run->json('data.rows'));
@@ -361,12 +376,18 @@ final class StatisticsApiTest extends TestCase
         $id = $saved->json('data.id');
 
         // The author sees both companies.
-        self::assertSame('140.000', $this->getJson("/api/v1/saved-analyses/{$id}/run")->assertOk()->json('data.totals.revenue.value'));
+        self::assertSame(
+            '140.000',
+            $this->getJson($this->acrossCompanies("/api/v1/saved-analyses/{$id}/run"))->assertOk()
+                ->json('data.totals.revenue.value'),
+        );
 
-        // A colleague granted one company runs the same saved question and gets their own answer.
+        // A colleague granted one company runs the same saved question and gets their own
+        // answer. Same URL, same `all`, a different scope resolved behind it: a shared
+        // analysis is a question, not a grant.
         Sanctum::actingAs($this->userWithEverything([$this->companyId]));
 
-        $run = $this->getJson("/api/v1/saved-analyses/{$id}/run")->assertOk();
+        $run = $this->getJson($this->acrossCompanies("/api/v1/saved-analyses/{$id}/run"))->assertOk();
 
         self::assertSame('100.000', $run->json('data.totals.revenue.value'), 'Sharing shares the question, not the data behind it.');
         self::assertCount(1, $run->json('data.rows'));

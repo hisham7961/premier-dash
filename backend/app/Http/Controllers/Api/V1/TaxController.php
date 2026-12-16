@@ -43,10 +43,18 @@ final class TaxController extends Controller
     {
         $data = [];
 
-        foreach ($this->companies->companies() as $company) {
+        // `grantedCompanies()`, not the selected scope: this screen configures companies
+        // rather than reporting on them, and the owner has to be able to record company B's
+        // registration while looking at company A's dashboard. See `CompanyContext`.
+        foreach ($this->companies->grantedCompanies() as $company) {
             $settings = CompanyTaxSetting::forCompany((int) $company->id);
 
+            // The company's own taxes. The global scope is stepped around because the loop
+            // runs over granted companies rather than selected ones, and `$company->id` comes
+            // from `grantedCompanies()` — so the boundary is still the grant, applied here
+            // explicitly, exactly as `FactSource` does for its joined aliases.
             $taxes = Tax::query()
+                ->withoutCompanyScope()
                 ->where('company_id', $company->id)
                 ->orderBy('sequence')
                 ->orderBy('id')
@@ -115,7 +123,9 @@ final class TaxController extends Controller
     /** Record what the owner says about one company's tax. */
     public function updateSettings(Request $request, int $company): JsonResponse
     {
-        abort_unless($this->companies->allows($company), 404);
+        // Configuration, so the question is whether this user may reach the company at all —
+        // not whether it happens to be the one they are currently looking at.
+        abort_unless($this->companies->isGranted($company), 404);
 
         $validated = $request->validate([
             'registration_state' => ['required', Rule::in(CompanyTaxSetting::STATES)],
@@ -158,7 +168,7 @@ final class TaxController extends Controller
      */
     public function assignCategory(Request $request, Tax $tax): JsonResponse
     {
-        abort_unless($this->companies->allows((int) $tax->company_id), 404);
+        abort_unless($this->companies->isGranted((int) $tax->company_id), 404);
 
         $validated = $request->validate([
             'category' => ['present', 'nullable', Rule::in(TaxCategory::ALL)],

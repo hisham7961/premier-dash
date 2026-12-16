@@ -179,12 +179,17 @@ final class SignedAmountCurrencyTest extends TestCase
         // with no way to know which to believe. They are compared here directly so that a
         // future change to either one cannot quietly part them again.
         $user = $this->userWith(
-            [Permissions::SALES_VIEW_CUSTOMERS, Permissions::FINANCE_VIEW_RECEIVABLES, Permissions::FINANCE_VIEW],
+            [
+                Permissions::SALES_VIEW_CUSTOMERS,
+                Permissions::FINANCE_VIEW_RECEIVABLES,
+                Permissions::FINANCE_VIEW,
+                Permissions::REPORTS_VIEW_COMBINED,
+            ],
             [$this->kuwait, $this->gulf],
         );
 
         $invoiced = $this->actingAs($user)
-            ->getJson('/api/v1/finance?range=custom&start=2026-06-01&end=2026-06-30')
+            ->getJson($this->acrossCompanies('/api/v1/finance?range=custom&start=2026-06-01&end=2026-06-30'))
             ->assertOk()
             ->json('data.revenue.net_invoiced_sales.value');
 
@@ -249,12 +254,12 @@ final class SignedAmountCurrencyTest extends TestCase
         ]);
 
         $user = $this->userWith(
-            [Permissions::PURCHASES_VIEW, Permissions::FINANCE_VIEW_PAYABLES],
+            [Permissions::PURCHASES_VIEW, Permissions::FINANCE_VIEW_PAYABLES, Permissions::REPORTS_VIEW_COMBINED],
             [$this->kuwait, $this->gulf],
         );
 
         $rows = $this->actingAs($user)
-            ->getJson('/api/v1/suppliers?range=custom&start=2026-06-01&end=2026-06-30')
+            ->getJson($this->acrossCompanies('/api/v1/suppliers?range=custom&start=2026-06-01&end=2026-06-30'))
             ->assertOk()
             ->json('data');
 
@@ -262,7 +267,7 @@ final class SignedAmountCurrencyTest extends TestCase
         self::assertSame('40.000', $rows[0]['open_payable']['value'], 'the list, through the grouped fold');
 
         $detail = $this->actingAs($user)
-            ->getJson('/api/v1/suppliers/3000?range=custom&start=2026-06-01&end=2026-06-30')
+            ->getJson($this->acrossCompanies('/api/v1/suppliers/3000?range=custom&start=2026-06-01&end=2026-06-30'))
             ->assertOk()
             ->json('data');
 
@@ -278,7 +283,7 @@ final class SignedAmountCurrencyTest extends TestCase
     private function customer(string $query = ''): array
     {
         $detail = $this->asReader()
-            ->getJson('/api/v1/customers/3000?range=custom&start=2026-06-01&end=2026-06-30'.$query)
+            ->getJson($this->acrossCompanies('/api/v1/customers/3000?range=custom&start=2026-06-01&end=2026-06-30'.$query))
             ->assertOk()
             ->json('data');
 
@@ -291,7 +296,7 @@ final class SignedAmountCurrencyTest extends TestCase
     private function listedBalance(string $query = ''): string
     {
         $rows = $this->asReader()
-            ->getJson('/api/v1/customers?range=custom&start=2026-06-01&end=2026-06-30'.$query)
+            ->getJson($this->acrossCompanies('/api/v1/customers?range=custom&start=2026-06-01&end=2026-06-30'.$query))
             ->assertOk()
             ->json('data');
 
@@ -303,7 +308,7 @@ final class SignedAmountCurrencyTest extends TestCase
     private function asReader(): self
     {
         return $this->actingAs($this->userWith(
-            [Permissions::SALES_VIEW_CUSTOMERS, Permissions::FINANCE_VIEW_RECEIVABLES],
+            [Permissions::SALES_VIEW_CUSTOMERS, Permissions::FINANCE_VIEW_RECEIVABLES, Permissions::REPORTS_VIEW_COMBINED],
             [$this->kuwait, $this->gulf],
         ));
     }

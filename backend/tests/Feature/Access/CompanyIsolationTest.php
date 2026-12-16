@@ -90,7 +90,14 @@ final class CompanyIsolationTest extends TestCase
     #[Test]
     public function asking_for_both_companies_still_yields_only_the_granted_one(): void
     {
-        $user = $this->userWith([Permissions::SALES_VIEW], [$this->firstId]);
+        // Allowed to combine, so the request is not refused for that reason: what is being
+        // tested here is the intersection, and the permission to combine is not a grant of
+        // access to a company. Without it the request would 403 before the intersection ran,
+        // which would pass this test for the wrong reason.
+        $user = $this->userWith(
+            [Permissions::SALES_VIEW, Permissions::REPORTS_VIEW_COMBINED],
+            [$this->firstId],
+        );
 
         $response = $this->actingAs($user)
             ->getJson("/api/v1/orders?companies={$this->firstId},{$this->secondId}");
@@ -129,7 +136,11 @@ final class CompanyIsolationTest extends TestCase
     {
         $owner = $this->userWith([], [], isOwner: true);
 
-        $response = $this->actingAs($owner)->getJson('/api/v1/orders');
+        // `companies=all`, because since V3 §7 a request that names nothing lands on ONE
+        // company — the owner's included. What this test is about is that the owner needs no
+        // per-company grant to reach every company, not what happens when nobody chose; that
+        // is `ScopeSelectionTest`'s subject.
+        $response = $this->actingAs($owner)->getJson('/api/v1/orders?companies=all');
 
         $response->assertOk();
         $numbers = array_column($response->json('data'), 'number');

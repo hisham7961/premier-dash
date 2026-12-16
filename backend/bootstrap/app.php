@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Domain\Access\CombinedScopeNotPermitted;
 use App\Domain\Intelligence\InvalidAnalyticsQuery;
 use App\Http\Middleware\ApiContract;
 use App\Http\Middleware\EnsureAccountActive;
@@ -120,6 +121,10 @@ return Application::configure(basePath: dirname(__DIR__))
                 $e instanceof ValidationException => [422, 'validation_failed', 'The information you sent is not valid.'],
                 $e instanceof AuthenticationException => [401, 'unauthenticated', 'Please sign in.'],
                 $e instanceof AuthorizationException => [403, 'forbidden', 'You do not have permission to do this.'],
+                // Its own code rather than the generic one, because the dashboard acts on it:
+                // a client that asked to combine companies and may not falls back to the one
+                // company it was already showing instead of displaying an error page.
+                $e instanceof CombinedScopeNotPermitted => [403, 'combined_scope_forbidden', $e->getMessage()],
                 $e instanceof ModelNotFoundException,
                 $e instanceof NotFoundHttpException => [404, 'not_found', 'That does not exist.'],
                 $e instanceof HttpExceptionInterface => [

@@ -138,6 +138,9 @@ final class AnalyticsApiTest extends TestCase
             'start' => '2026-06-01',
             'end' => '2026-06-30',
             'currency' => 'KWD',
+            // Grouped BY company, so the question is explicitly about more than one of them.
+            // Since V3 §7 a request that does not say lands on a single company.
+            'companies' => 'all',
         ])->assertOk();
 
         self::assertSame('140.000', $response->json('data.totals.revenue.value'));
@@ -219,6 +222,7 @@ final class AnalyticsApiTest extends TestCase
             'metrics' => ['revenue'],
             'range' => 'custom', 'start' => '2026-06-01', 'end' => '2026-06-30',
             'compare' => 'previous_period',
+            'companies' => 'all',
         ])->assertOk();
 
         self::assertSame('140.000', $response->json('data.totals.revenue.current.value'));
@@ -238,7 +242,7 @@ final class AnalyticsApiTest extends TestCase
     {
         Sanctum::actingAs($this->user);
 
-        $response = $this->getJson('/api/v1/analytics/coverage')->assertOk();
+        $response = $this->getJson($this->acrossCompanies('/api/v1/analytics/coverage'))->assertOk();
 
         self::assertSame('2026-06-05', $response->json('data.sources.sales_lines.earliest'));
         self::assertSame('2026-06-05', $response->json('data.latest'));

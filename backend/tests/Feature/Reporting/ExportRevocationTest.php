@@ -70,11 +70,23 @@ final class ExportRevocationTest extends TestCase
     }
 
     /** @param list<int> $companies */
+    /**
+     * A reader who may export, and — where they are granted several companies — combine them.
+     *
+     * The combined permission is added only when it is needed, because the subject of these
+     * tests is what happens to a file when a company is withdrawn, and a file that covered
+     * two companies is the only one that can demonstrate it. Since V3 §8 a request has to ask
+     * for several companies, and be allowed to, before a file covers them.
+     */
     private function reader(array $companies, array $permissions = [
         Permissions::REPORTS_EXPORT,
         Permissions::PRODUCTS_VIEW,
     ]): User
     {
+        if (count($companies) > 1) {
+            $permissions[] = Permissions::REPORTS_VIEW_COMBINED;
+        }
+
         return $this->userWith($permissions, $companies);
     }
 
@@ -98,9 +110,15 @@ final class ExportRevocationTest extends TestCase
 
     private function exportFor(User $user): ReportExport
     {
+        // The companies the reader holds right now, named rather than left to the default.
+        // Since V3 §7 a silent request covers ONE company, and a file that covers one company
+        // cannot demonstrate what happens when one of two is withdrawn.
+        $companies = $user->companies()->pluck('companies.id')->implode(',');
+
         $created = $this->actingAs($user)->postJson('/api/v1/exports', [
             'report' => 'products',
             'format' => 'csv',
+            'companies' => $companies,
         ]);
 
         $created->assertCreated();
