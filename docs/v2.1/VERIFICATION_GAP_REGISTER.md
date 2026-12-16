@@ -72,7 +72,7 @@ credential, a device, a paid provider) or infrastructure that does not exist in 
 | `parity-panelscreen-zero-coverage` | high | CONFIRMED | MISMARKED | yes | open |
 | `parity-supplier-profile-not-photographed` | high | CONFIRMED | MISMARKED | yes | open |
 | `performance-doc-mismarks-the-sql-fix-as-not-attempted` | high | UNDERSTATED | MISMARKED | yes | open |
-| `reconciliations-no-composite-index` | high | CONFIRMED | MISSING | yes | open |
+| `reconciliations-no-composite-index` | high | **REFUTED on measurement** | MISSING | yes | closed |
 | `refused-functions-one-cell-from-re-refusal` | high | CONFIRMED | UNVERIFIED | yes | open |
 | `refused-functions-unverified-at-head` | high | CONFIRMED | UNVERIFIED | yes | closed |
 | `uom-line-level-never-synced` | high | CONFIRMED | PARTIAL | yes | closed |
@@ -94,7 +94,7 @@ credential, a device, a paid provider) or infrastructure that does not exist in 
 | `no-answer-export` | medium | CONFIRMED | MISSING | yes | open |
 | `no-document-comparison` | medium | CONFIRMED | MISSING | yes | open |
 | `no-result-cache-outside-the-four-kpi-views` | medium | CONFIRMED | MISSING | yes | open |
-| `no-trigram-index-for-global-search` | medium | CONFIRMED | MISSING | yes | open |
+| `no-trigram-index-for-global-search` | medium | CONFIRMED | MISSING | yes | closed |
 | `perf-citation-does-not-support` | medium | CONFIRMED | MISMARKED | yes | closed |
 | `perf-still-open-understates` | medium | OVERSTATED | MISMARKED | yes | closed |
 | `product-analysis-not-specialised` | medium | CONFIRMED | PARTIAL | yes | open |
@@ -563,6 +563,27 @@ high · CONFIRMED · MISSING · fixable here: yes
 
 *Remaining action.* If the correlated subquery is kept, add `(debit_move_line_odoo_id, company_id, max_date)` and `(credit_move_line_odoo_id, company_id, max_date)`. Plan not measured: premier_bench and premier_db_bench are off limits for this run, so this is read from the index inventory and the SQL text, not from an EXPLAIN at volume.
 
+*Resolution (2026-12-16).* **The prescribed remedy does not work, and the plan has now been
+measured.** Both indexes were created, as partial indexes on `removed_at IS NULL`, and the
+query was run against 20,000 posted receivable lines each carrying one reconciliation:
+
+| | Execution time |
+|---|---|
+| with the two composite indexes | 86.1 ms |
+| with them dropped | 79.7 ms |
+
+Identical within noise, and in both runs the planner read
+`accounting_reconciliations_debit_move_line_odoo_id_index` — the single-column index that was
+already there. A move-line id is nearly unique in that table, so one index scan narrows each
+probe to `Heap Blocks: exact=1` and a wider key has nothing left to save. The indexes were
+removed rather than shipped: two unused indexes cost every sync write and buy no read.
+
+What the same plan does confirm is `insights-residual-correlated-subquery`: `SubPlan 1 …
+loops=20000`. The cost is the per-row execution, not the index, and it scales with the ledger —
+86 ms at 20,000 lines against the 4,340 ms p95 the register measured where the detector takes
+two readings over the real mirror. Only the pre-aggregated join removes it. Carried forward in
+`docs/v2.1/REQUIREMENT_COMPLETION_MATRIX.md` with this measurement as the baseline.
+
 ### `refused-functions-one-cell-from-re-refusal`
 
 **One unconvertible cell anywhere in scope sends a product-dimensioned query back to the PHP fold, where the ceiling refuses it again**
@@ -926,6 +947,27 @@ medium · CONFIRMED · MISSING · fixable here: yes
 *Evidence.* backend/app/Domain/Business/GlobalSearch.php:119-121, 138-140, 159-162, 184-186, 203-205, 223-225 — six blocks of `where('name','ilike',$like)->orWhere(...)`. `psql -d premier_v2 -Atc "select count(*) from pg_indexes where schemaname='public' and (indexdef ilike '%gin%' or indexdef ilike '%trgm%' or indexdef ilike '%gist%')"` returns 0; `select extname from pg_extension` returns only plpgsql. The btree indexes that exist on the searched columns (partners_name_index, partners_email_index, partners_phone_index, partners_vat_index, products_name_index, products_default_code_index, products_barcode_index, invoices_name_index, sales_orders_name_index) cannot serve a leading-wildcard pattern.
 
 *Remaining action.* Add `CREATE EXTENSION pg_trgm` and GIN trigram indexes on the searched columns in the next index migration. Not a current §50 miss — measured at 375-393 ms p95 against 500 ms — but a ~1.3x margin.
+
+*Resolution (2026-12-16).* Done, in
+`2026_12_17_010000_trigram_indexes_for_global_search`: `pg_trgm` plus one GIN trigram index per
+column `GlobalSearch::definitions()` actually matches — 17 in all, across `sales_orders`,
+`invoices`, `partners`, `purchase_orders` and `products`. No column that nobody searches got an
+index.
+
+Measured here on 200,000 rows with the same OR-of-ILIKE shape the search issues:
+
+| | |
+|---|---|
+| without the indexes | 243.3 ms — `Seq Scan`, 199,998 rows removed by filter |
+| with them | 0.13 ms — `BitmapOr` over three `Bitmap Index Scan`s |
+
+The write side was measured too, because it is not free: 100,000 inserts took 882 ms with no
+index and 2,316 ms with three, and the three indexes came to 33 MB against a 19 MB table. That
+is the right trade here — the sync is a scheduled batch nobody waits on, and search is a box
+someone is typing into — but it is a real cost and it is written down rather than glossed.
+
+`Tests\Feature\Search\SearchIndexTest` keeps it honest by asking the planner, with
+sequential scans switched off, whether the predicate can be answered from an index at all.
 
 ### `perf-citation-does-not-support`
 

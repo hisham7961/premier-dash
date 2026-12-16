@@ -13,10 +13,10 @@ use App\Models\AccountingEntry;
 use App\Models\AccountingEntryLine;
 use App\Models\Invoice;
 use App\Models\SalesOrder;
-use Brick\Math\BigDecimal;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Support\Ledger;
 use Tests\TestCase;
 
 /**
@@ -423,7 +423,7 @@ final class FinancialAccuracyTest extends TestCase
                 'name' => $label,
                 'debit' => $debit,
                 'credit' => $credit,
-                'balance' => bcsubCompat($debit, $credit),
+                'balance' => Ledger::balance($debit, $credit),
                 'currency_code' => 'KWD',
                 'company_currency_code' => 'KWD',
                 'amount_residual' => '0',
@@ -441,13 +441,5 @@ final class FinancialAccuracyTest extends TestCase
             str_starts_with($accountType, 'liability') => 'liability',
             default => 'equity',
         };
-    }
-}
-
-if (! function_exists('bcsubCompat')) {
-    /** bcmath is not installed on this platform; brick/math is what the application uses. */
-    function bcsubCompat(string $a, string $b): string
-    {
-        return (string) BigDecimal::of($a)->minus(BigDecimal::of($b));
     }
 }

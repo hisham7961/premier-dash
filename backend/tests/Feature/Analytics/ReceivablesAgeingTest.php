@@ -16,6 +16,7 @@ use App\Models\AccountingReconciliation;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Support\Ledger;
 use Tests\TestCase;
 
 /**
@@ -162,6 +163,63 @@ final class ReceivablesAgeingTest extends TestCase
         self::assertSame(0, (int) $rows[1][$at('days_overdue')]);
     }
 
+    #[Test]
+    public function a_reconciliation_odoo_has_removed_stops_settling_the_invoice(): void
+    {
+        // Odoo un-reconciles: the payment is reversed, or the matching was undone by hand.
+        // Premier mirrors that by marking the row removed rather than deleting it, so that
+        // the next sync can tell "gone" from "never arrived".
+        AccountingReconciliation::query()
+            ->where('odoo_id', 7001)
+            ->update(['removed_at' => CarbonImmutable::parse('2026-06-28')]);
+
+        $ageing = $this->ageing();
+
+        // INV-C is open again, and it is 121 days overdue as at 30 June.
+        self::assertSame('10000.000', $ageing['overdue_90_plus'], 'A removed reconciliation still settled INV-C.');
+
+        // PAY-C is now an unapplied credit, and the ageing shows it the way it shows any
+        // other unmatched receipt: against its own date, five days past 25 June. So the
+        // 1-30 bucket carries INV-B's 3,000 less PAY-C's 10,000.
+        self::assertSame('-7000.000', $ageing['overdue_1_30']);
+        self::assertSame('6000.000', $ageing['current']);
+        self::assertSame('9000.000', $ageing['total']);
+    }
+
+    #[Test]
+    public function removing_a_reconciliation_moves_the_debt_between_buckets_without_changing_the_total(): void
+    {
+        $before = $this->ageing();
+
+        AccountingReconciliation::query()
+            ->where('odoo_id', 7001)
+            ->update(['removed_at' => CarbonImmutable::parse('2026-06-28')]);
+
+        $after = $this->ageing();
+
+        // The total does not move, and it should not: un-reconciling changes which line the
+        // money sits against, not how much is owed. The headline agrees with both, because
+        // it nets debits against credits over the account and never consults the
+        // reconciliation table at all.
+        self::assertSame('9000.000', $before['total']);
+        self::assertSame('9000.000', $after['total']);
+        self::assertSame(
+            '9000.000',
+            $this->finance->receivablesAsOf($this->context, CarbonImmutable::parse('2026-06-30'))
+                ->money()->toResponseString(),
+        );
+
+        // What moves is the shape, and the shape is the whole purpose of an ageing report.
+        // Before: INV-C reads as settled and nothing is overdue past 90 days. After: the
+        // 10,000 is visible as 121 days overdue, and the reversed receipt shows as the
+        // unapplied credit it now is. A collections team reading the first version would
+        // never chase INV-C.
+        self::assertSame('0.000', $before['overdue_90_plus']);
+        self::assertSame('10000.000', $after['overdue_90_plus']);
+        self::assertSame('3000.000', $before['overdue_1_30']);
+        self::assertSame('-7000.000', $after['overdue_1_30']);
+    }
+
     /** @return array<string, string> */
     private function ageing(): array
     {
@@ -246,7 +304,7 @@ final class ReceivablesAgeingTest extends TestCase
                 'name' => $accountType,
                 'debit' => $debit,
                 'credit' => $credit,
-                'balance' => bcsubCompat($debit, $credit),
+                'balance' => Ledger::balance($debit, $credit),
                 'currency_code' => 'KWD',
                 'company_currency_code' => 'KWD',
                 'amount_residual' => '0',

@@ -22,6 +22,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Support\Ledger;
 use Tests\TestCase;
 
 /**
@@ -367,7 +368,7 @@ final class NeverSyncedTest extends TestCase
             'name' => 'a receivable',
             'debit' => $debit,
             'credit' => $credit,
-            'balance' => bcsubCompat($debit, $credit),
+            'balance' => Ledger::balance($debit, $credit),
             'currency_code' => 'KWD',
             'company_currency_code' => 'KWD',
             'amount_residual' => $debit,

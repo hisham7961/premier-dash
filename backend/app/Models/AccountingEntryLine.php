@@ -155,6 +155,21 @@ class AccountingEntryLine extends Model
      * Only reconciliations whose max_date falls on or before the as-of date count, which is
      * what makes a historical residual reflect what was genuinely outstanding then.
      *
+     * Three predicates narrow the match, and two of them are easy to leave out:
+     *
+     * - `removed_at IS NULL`. When Odoo un-reconciles — a payment reversed, a matching undone
+     *   — the mirror marks the row removed rather than deleting it, so the next sync can tell
+     *   "gone" from "never arrived". Every Eloquent read of this model drops those rows
+     *   through `PresentInOdooScope`; raw SQL bypasses the scope entirely, so it has to say
+     *   so itself. Without it a reversed payment keeps settling its invoice for good: the
+     *   invoice reads as paid, and the receivable it represents disappears from the ageing.
+     * - The connection. A reconciliation belongs to the Odoo account that recorded it, and
+     *   `odoo_id` is only unique within one. The company predicate below happens to imply
+     *   this, because a company belongs to exactly one connection — but it implies it only
+     *   while both sides have a company, so the connection is named rather than inferred.
+     *
+     * `Tests\Feature\Analytics\ReceivablesAgeingTest` holds the removal case.
+     *
      * Returns a raw SQL expression usable in a select or a having clause.
      */
     public static function reconciledAmountAsOfSql(string $asOfParam = '?'): string
@@ -173,6 +188,8 @@ class AccountingEntryLine extends Model
                      OR r.credit_move_line_odoo_id = accounting_entry_lines.odoo_id
                     )
                   AND r.company_id = accounting_entry_lines.company_id
+                  AND r.odoo_connection_id = accounting_entry_lines.odoo_connection_id
+                  AND r.removed_at IS NULL
                   AND r.max_date <= {$asOfParam}
             ), 0)
             SQL;

@@ -21,14 +21,14 @@ Last updated: 2026-12-16. Branch `claude/affectionate-cray-1vk336`.
 | Flutter | **not installed in this container** — `flutter` is not on PATH, so no Dart analysis, test or build ran here |
 | Backend suite at session start | `php artisan test` → 1702 passed, 12 failed, 1 skipped (344.76 s) |
 | Cause of those 12 | `bcmath` absent from the container. CI installs it; `php-bcmath` was installed and all 12 pass. Effective baseline **1714 passed, 1 skipped, 0 failed** |
-| Backend suite now | `php artisan test` → **1739 passed, 1 skipped, 0 failed**, 24,767 assertions (317.29 s) |
+| Backend suite now | `php artisan test` → **1742 passed, 1 skipped, 0 failed**, 24,801 assertions (300.62 s) |
 
 ## 2. Milestones
 
 | # | Milestone | Spec | State | Evidence |
 |---|---|---|---|---|
 | M0 | Baseline, specifications, tracker | V3 §2, §55 | **done** | This file; `docs/specifications/*`; suite baseline above |
-| M0b | Verify V2.1 status and the three Odoo hotfixes | V2.1 §3–§6, V3 §3 | in progress | `docs/v2.1/REQUIREMENT_COMPLETION_MATRIX.md` |
+| M0b | Verify V2.1 status and the three Odoo hotfixes | V2.1 §3–§6, V3 §3 | **gate evaluated** | `docs/v2.1/REQUIREMENT_COMPLETION_MATRIX.md` — 52 open findings re-checked: 10 closed, 3 re-confirmed open, 39 not re-checked (13 of them blocked on a device or the owner's Odoo) |
 | M1 | Isolation foundation | V3 §4–§8, §49, §52 | **done** | `docs/v3/DATA_ISOLATION_ARCHITECTURE.md`, `docs/v3/ISOLATION_TEST_MATRIX.md` (18 of 20 §49 proofs green, 2 recorded as not proven and why), `docs/v3/MIGRATION_AND_ROLLBACK.md`; suite 1739 passed |
 | M2 | Multi-Odoo integration | V3 §9–§14 | not started | |
 | M3 | Adaptive business profiles | V3 §15–§19 | not started | |
@@ -98,14 +98,41 @@ Not proven, and recorded as such in the matrix: §49.13 (stale responses after a
 switch) is a client property whose server half is proven and whose client half is M8; §49.20
 (business profiles) concerns a feature that does not exist until M3.
 
-## 5. Open V2.1 findings carried in
+## 5. M0b — the V2.1 completion gate
+
+`docs/v2.1/REQUIREMENT_COMPLETION_MATRIX.md` is the evaluation V2.1 §29 requires before V3
+begins. Short version: **V2.1 is not complete**, and what stands between here and complete is
+mostly the evaluation corpus (216 of the 300 cases §24 asks for, five of its named categories
+with no cases at all) plus thirteen findings that need a device or the owner's own Odoo.
+
+Two things worth carrying forward on their own:
+
+**A financial-correctness defect the register does not name.** `reconciledAmountAsOfSql()`
+built raw SQL, so it never saw `PresentInOdooScope`, and a reconciliation Odoo had removed — a
+reversed payment, an undone matching — kept settling its invoice for good. A 10,000 KWD invoice
+121 days overdue read as `0.000` in the 90+ bucket. Reproduced first, then fixed with
+`removed_at IS NULL` and an explicit connection match;
+`ReceivablesAgeingTest::a_reconciliation_odoo_has_removed_stops_settling_the_invoice` holds it.
+
+**One of the register's own remedies is refuted.** `reconciliations-no-composite-index`
+prescribed two composite indexes. They were built and measured: 86.1 ms with them, 79.7 ms
+without, and in both plans the planner read the single-column index that was already there.
+They were removed rather than shipped. The underlying slowness is real and is the per-row
+subquery (`SubPlan 1 … loops=20000`), which only a pre-aggregated join removes — the matrix
+carries the baseline for whoever does it.
+
+The trigram indexes global search needed are in, measured at 243.3 ms by sequential scan
+against 0.13 ms by bitmap index scan on 200,000 rows, with the write cost measured too and
+written down rather than glossed.
+
+## 6. Open V2.1 findings carried in
 
 `docs/v2.1/VERIFICATION_GAP_REGISTER.md` is the register of record: 70 findings from the
 Phase A pass, of which 21 were closed during V2.1 and 49 stood at `046b0ac`. Several more
 closed in the commits after that pass. M0b re-checks which remain actionable against the
 current tree rather than trusting either count.
 
-## 6. Rules this session is held to
+## 7. Rules this session is held to
 
 From V3 §58 and V2.1 §29, the ones that constrain day-to-day choices here:
 
