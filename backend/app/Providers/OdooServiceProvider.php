@@ -10,6 +10,7 @@ use App\Domain\Money\CurrencyConverter;
 use App\Domain\Money\DatabaseConversion;
 use App\Domain\Money\RateCalendar;
 use App\Domain\Odoo\CircuitBreaker;
+use App\Domain\Odoo\ConnectionRetention;
 use App\Domain\Odoo\Contracts\OdooProvider;
 use App\Domain\Odoo\Exceptions\OdooNotConfiguredException;
 use App\Domain\Odoo\OdooClient;
@@ -45,7 +46,19 @@ class OdooServiceProvider extends ServiceProvider
 
         $this->app->bind(HostGuard::class, fn () => HostGuard::fromConfig());
 
-        $this->app->bind(OdooConnection::class, function (): OdooConnection {
+        /*
+         * The ambient account, for the bindings below.
+         *
+         * This is deliberately NOT a container binding of OdooConnection::class. Laravel's
+         * implicit route-model binding resolves a typed route parameter through the
+         * container, so binding the model class meant that every
+         * /admin/odoo/{connection} route resolved "the active connection" before the route
+         * key was even looked at — and threw when there was none. The Integration Center
+         * exists precisely to administer accounts that are disabled or not yet live, and a
+         * newly added one starts disabled, so that route-model binding has to work when
+         * `active()` answers null.
+         */
+        $ambient = static function (): OdooConnection {
             $connection = OdooConnection::active();
 
             if ($connection === null) {
@@ -55,7 +68,7 @@ class OdooServiceProvider extends ServiceProvider
             }
 
             return $connection;
-        });
+        };
 
         /*
          * Every reader is built for ONE named account. The factory is the only place that
@@ -80,10 +93,10 @@ class OdooServiceProvider extends ServiceProvider
          * answer for whichever one `active()` returns, which is nobody's business but its own.
          */
         $this->app->bind(CircuitBreaker::class, fn ($app): CircuitBreaker => $app->make(ProviderFactory::class)
-            ->breakerFor($app->make(OdooConnection::class)));
+            ->breakerFor($ambient()));
 
         $this->app->bind(OdooClient::class, fn ($app): OdooClient => $app->make(ProviderFactory::class)
-            ->clientFor($app->make(OdooConnection::class)));
+            ->clientFor($ambient()));
 
         /*
          * The provider swap.
@@ -96,12 +109,29 @@ class OdooServiceProvider extends ServiceProvider
          */
         $this->app->bind(
             OdooProvider::class,
-            fn ($app): OdooProvider => $app->make(ProviderFactory::class)->for($app->make(OdooConnection::class)),
+            fn ($app): OdooProvider => $app->make(ProviderFactory::class)->for($ambient()),
         );
     }
 
     public function boot(): void
     {
-        //
+        /*
+         * Deleting a connection is guarded, from here.
+         *
+         * Every one of the 35 foreign keys referencing `odoo_connections.id` is ON DELETE
+         * CASCADE, and `companies` is one of them with 33 more cascading keys of its own, so
+         * `$connection->delete()` would take every mirrored invoice, payment, order,
+         * customer and product of that account — and with them the owner's own sales
+         * targets, inventory thresholds, notification rules, tax settings and per-company
+         * staff access, none of which can be re-read from Odoo.
+         *
+         * A model event, so the guard holds on every path: an endpoint, a console script, a
+         * queued job, a tinker session. Registered here rather than in the model's `booted()`
+         * because a model may not import the Odoo layer (ARCHITECTURE.md rule 1, enforced by
+         * LayeringTest).
+         */
+        OdooConnection::deleting(static function (OdooConnection $connection): void {
+            ConnectionRetention::assertSafeToDelete($connection);
+        });
     }
 }

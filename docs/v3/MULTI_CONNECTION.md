@@ -1,0 +1,312 @@
+# Several Odoo accounts, read independently
+
+V3 §9–§14. Written while doing the work, measured against this repository.
+
+This describes the part of M2 that is **built and proved by tests**. §8 at the end says, field
+by field and clause by clause, what §9–§14 still ask for and does not exist yet. Nothing here
+is a plan; the plan is in `docs/specifications/MASTER_V3.md`.
+
+---
+
+## 1. What the platform assumed before
+
+One Odoo account. Not as a configuration default — as an assumption threaded through the
+container, the scheduler and every console command:
+
+```php
+// OdooServiceProvider
+$this->app->bind(OdooConnection::class, fn () => OdooConnection::active());
+// OdooConnection
+public static function active(): ?self
+{
+    return static::query()->where('is_active', true)->first();
+}
+```
+
+Every reader of Odoo — the sync engine, the capability probe, the completeness verifier, the
+connection test, five console commands — asked the container for `OdooProvider`, which was
+built from that one row. With a single connection installed, the account a job had been
+queued for and the account the container handed back were always the same account, so the
+assumption was invisible.
+
+Three defects follow from it. All three were reproduced here before anything was changed.
+
+---
+
+## 2. Defect 1 — a sync read the wrong account's server
+
+`SyncOdooStep`, `RefreshOdooCapabilities` and `VerifySyncCompleteness` each carry the id of
+the account they were queued for. Each then called `app(OdooProvider::class)` and got a
+reader for `active()` instead.
+
+A probe, run against this repository with two connections installed and a provider that
+reports which connection it was built from:
+
+```
+alpha id=1 name=Test
+beta  id=2 name=Second account
+active() => Test
+
+# a sync queued for connection 2:
+conn=1 odoo_id=1 name=First Company         synced=no
+conn=1 odoo_id=2 name=Second Company        synced=no
+conn=2 odoo_id=1 name=Company read from Test  synced=yes   ← Alpha's record, stored as Beta's
+conn=2 odoo_id=2 name=Beta Second Company   synced=no
+```
+
+Connection 2's own company — "Beta First Company" — was **overwritten** by a company read
+from connection 1's server, stamped `synced_at`, under connection 2's id. The sync reported
+success. Nothing logged a warning.
+
+This is the failure V3 §58 names twice: "Never merge records based solely on overlapping Odoo
+IDs" and "Enforce structural company and connection isolation". The two databases both number
+their first company 1; the number does not say which database it came from.
+
+The same shape in `OdooConnectionController::test()`: the connection came from the URL and
+the provider from the container, so testing the second account reached the first account's
+server and wrote the verdict — healthy, its version banner, its error — onto the second
+account's row. The owner would read a green tick against a server that had never been
+contacted.
+
+## 3. Defect 2 — a second connected account was never synchronised at all
+
+```php
+// routes/console.php, before
+$connectionId = static fn (): ?int => OdooConnection::query()->where('is_active', true)->value('id');
+```
+
+Both sync entries — the every-minute incremental pass and the nightly reconcile — read that
+one id. A second account the owner connected was never read: no incremental sync, no
+reconcile, no capability refresh. Its mirror stayed as empty or as stale as the day it was
+added, and the dashboard served that without a word. There was no error to find, because
+nothing failed.
+
+## 4. Defect 3 — deleting a connection would have deleted far more than the connection
+
+Every one of the **35** foreign keys referencing `odoo_connections.id` is `ON DELETE CASCADE`,
+and `companies` is one of them with **33** more cascading keys of its own. Verified against
+the live schema:
+
+```
+CASCADE (35): accounting_accounts, accounting_entries, accounting_entry_lines,
+accounting_reconciliations, companies, currency_rates, fiscal_positions, inventory_balances,
+inventory_locations, inventory_lots, inventory_movements, invoice_items, invoice_taxes,
+invoices, journals, odoo_capabilities, partners, payments, product_categories,
+product_company_costs, products, purchase_order_items, purchase_orders, sales_order_items,
+sales_orders, shipments, sync_checkpoints, sync_completeness_checks, sync_errors, sync_jobs,
+sync_runs, tax_groups, taxes, units_of_measure, warehouses
+```
+
+and, through `companies`, also: `sales_targets`, `inventory_thresholds`,
+`notification_rules`, `company_tax_settings`, `tax_category_assignments`,
+`user_company_access`. Those six are **not** Odoo's data. They are the owner's own work and
+cannot be re-read from anywhere.
+
+A single `$connection->delete()` would have taken all of it, with no prompt. No endpoint
+called it — there was no delete endpoint at all — but a console script or a tinker session
+would have.
+
+---
+
+## 5. How a reader is built now
+
+`App\Domain\Odoo\ProviderFactory` builds every reader for **one named account**: its base URL,
+its database name, its credentials, its page size, its circuit breaker.
+
+```php
+$provider = app(ProviderFactory::class)->for($connection);   // this account, and no other
+```
+
+- `for()` — the `OdooProvider` for that account (`Json2OdooProvider` when its provider is
+  `json2`, the demo `MockOdooProvider` otherwise).
+- `clientFor()` — its `OdooClient`.
+- `breakerFor()` — its `CircuitBreaker`, keyed by connection id, which is what makes §9's
+  "disabling one connection must not interrupt other connections" true of *failure* as well as
+  of configuration: an account whose server is down trips its own breaker and stops being
+  called while every other account keeps being read.
+
+The three jobs and the test endpoint resolve the factory and name their account. The
+container's `OdooProvider`, `OdooClient` and `CircuitBreaker` bindings remain, built through
+the same factory so there is one construction path, and are documented as being for the two
+callers that genuinely mean "the installed account": a console command's default when no
+`--connection` is given, and the data-source badge.
+
+### Why the model class is no longer bound in the container
+
+Laravel resolves a typed route parameter through the container. While `OdooConnection::class`
+was bound there to "the active connection", every `/api/v1/admin/odoo/{connection}` route
+resolved that binding *before* it looked at the route key, and threw
+`OdooNotConfiguredException` whenever nothing was active. The Integration Center exists to
+administer accounts that are disabled or not yet live — and an account that has just been
+added starts disabled — so that had to go. The ambient connection is now a private closure in
+the service provider, used only by the three bindings above.
+
+`OdooConnection::active()` orders by id, so the fallback answer is the same on every call
+rather than whatever the database returned first. Its docblock says it must not be used by a
+caller that already knows which account it means. `OdooConnection::activeConnections()` is the
+list.
+
+---
+
+## 6. Scheduling
+
+`RunOdooSyncCycle::dispatchForEveryActiveConnection($mode, $onlyDue)` queues one cycle per
+connected account. A connection whose dispatch throws is logged against that connection and
+the fan-out continues, so one account's failure does not stop the others (§14).
+
+`RunOdooSyncCycle::uniqueId()` and `SyncOdooStep::uniqueId()` already carried the connection
+id, so two accounts' cycles are separate queue jobs and neither suppresses the other. That
+keying is now pinned by a test, because without it the uniqueness that stops a slow cycle
+being overtaken would also have stopped the second account ever being read.
+
+The weekly field-map probe runs as `odoo:discover --all`.
+
+## 7. Addressing one account from the command line
+
+`odoo:sync`, `odoo:discover`, `odoo:test-connection`, `odoo:verify-completeness` and
+`odoo:verify-readonly` take:
+
+| option | meaning |
+|---|---|
+| `--connection=<id\|name>` | that account, active or not (a disabled one says so and proceeds) |
+| `--all` | every **active** account, one after another, with a heading each |
+| neither, one account active | that account — a single-connection install reads exactly as before |
+| neither, several active | **refused**, with the connections listed |
+
+Refusing is the point. With two accounts connected, `odoo:verify-readonly` taking "the"
+connection could clear a database it had never contacted, and `odoo:test-connection` could
+report on a business the owner was not asking about. `odoo:sync` passes its own connection
+into the field-map probe it calls, so a full import does not map a different database's
+fields.
+
+## 8. Removing an account
+
+There are two answers, and they are different operations.
+
+**Keep the data — disable the connection.** `PATCH /api/v1/admin/odoo/{connection}` with
+`is_active: false`. Nothing is read from Odoo for it again; every mirrored row stays exactly
+where it is and keeps reading correctly, because rows are addressed by
+`(odoo_connection_id, odoo_id)` and that id still resolves. There is deliberately **no** way
+to drop the connection row and keep its rows: that row *is* the provenance V3 §13 requires
+those records to preserve.
+
+**Delete the data — purge, then remove.** Two authorised steps, in that order:
+
+| step | endpoint | safeguards |
+|---|---|---|
+| see what it holds | `GET /admin/odoo/{connection}/data` | read-only |
+| delete that | `DELETE /admin/odoo/{connection}/data` | password + the connection's name typed back; refused while the account is live and enabled |
+| remove the connection | `DELETE /admin/odoo/{connection}` | password + name; **409** while anything is still keyed to it |
+
+The inventory reports the mirror and the owner's own configuration as two separate
+categories, with counts, because losing the second is the part nobody expects.
+
+`OdooServiceProvider::boot()` registers a `deleting` listener that refuses while the account
+holds anything. A model event, so the guard holds on every path — an endpoint, a console
+script, a queued job, a tinker session — rather than only where a controller remembered to
+check. It is registered in the provider rather than in the model's own `booted()` because a
+model may not import the Odoo layer (ARCHITECTURE.md rule 1, enforced by `LayeringTest`), and
+that rule caught this on the first full run.
+`ConnectionRetention::SCOPED_TABLES` is compared with the live schema by a test, so a table
+added later cannot quietly escape the inventory and then be deleted by the cascade without
+ever having been counted.
+
+Typing the name back is not ceremony. With several accounts connected, the mistake to design
+for is the right action taken against the wrong account.
+
+---
+
+## 9. §9's per-connection fields: what exists
+
+V3 §9 lists twenty things each connection must have independently. Against the schema as it
+stands:
+
+| § 9 field | state | where |
+|---|---|---|
+| connection name | ✅ | `odoo_connections.name`, unique on add |
+| base URL | ✅ | `base_url`, re-checked by `HostGuard` on add and on change |
+| optional database name | ✅ | `database_name`, sent as `X-Odoo-Database` only when set |
+| encrypted credentials | ✅ | `api_key_encrypted`, never serialised; `api_key_last_four` only |
+| credential expiry information | ✅ | `api_key_created_at`, `api_key_expires_at`, `api_key_reminder_sent_at`, `odoo:key-reminders` |
+| capabilities | ✅ | `odoo_capabilities`, unique per `(connection, model)` |
+| health status | ✅ | `health_state`, `last_health_check_at`, `consecutive_failures`, `circuit_state`, `circuit_opened_at`, `last_error` |
+| error history | ✅ | `sync_errors`, per connection, with an acknowledge endpoint |
+| rate limits | ◐ | `timeout_seconds`, `max_concurrency`, `max_retries`, `page_size` per connection. No requests-per-interval budget. |
+| synchronization schedules | ◐ | per-step `sync_checkpoints` per connection, but the *interval* is global configuration, not per connection |
+| historical coverage | ◐ | `initial_sync_completed_at` and per-step checkpoints; no per-company coverage window |
+| data quality status | ◐ | `sync_completeness_checks` per connection and company; not summarised per connection |
+| detected version | ◐ | `version_info` (JSON, whatever `testConnection()` returned). Not a parsed, queryable version. |
+| API transport | ◐ | `provider` is `mock` or `json2` only. No XML-RPC or JSON-RPC adapter (§10). |
+| selected companies | ◐ | companies are discovered and all of them are imported; there is no per-company "import this one" choice (§11 step 8) |
+| source identity | ❌ | no column. `base_url` + `database_name` identify the source in practice. |
+| hosting type | ❌ | no column (Online / Odoo.sh / self-hosted) |
+| edition | ❌ | no column (Community / Enterprise) |
+| authentication configuration | ❌ | API key only; no choice of scheme |
+| company mappings | ❌ | no mapping layer between two accounts' companies |
+
+Operations §9 asks for: **adding** ✅, **editing** ✅, **testing** ✅, **disabling** ✅,
+**rotating credentials** ✅ (`PUT /key`, which invalidates the previous verification and
+re-probes capabilities), **deleting without silently deleting data** ✅, **a separate explicit
+retention or deletion workflow with safeguards** ✅.
+
+## 10. §10–§14: what is not built
+
+Stated plainly so the tracker does not have to claim otherwise.
+
+- **§10 version-aware adapters** — not built. One transport exists (JSON-2, Odoo 19). There is
+  no XML-RPC or JSON-RPC adapter, and no version matrix. `ProviderFactory::for()` is the seam
+  where that choice belongs, and it is why the factory exists as a class rather than a
+  closure. **No version other than 19 is claimed anywhere.**
+- **§11 setup wizard** — not built. The thirteen steps exist as separate endpoints
+  (add, install key, verify read-only, test, discover, sync) but not as a guided flow, and
+  steps 8 and 10 (choosing companies, choosing each company's business profile) have nothing
+  behind them yet.
+- **§12 custom domains** — partially. `HostGuard` already enforces HTTPS, an allowlist, DNS
+  resolution checks and the cloud-metadata and private-range blocks, and it now runs on add as
+  well as on change. There is no per-connection host approval record.
+- **§13 canonical model** — largely already true: 27 mirror tables carry
+  `(odoo_connection_id, odoo_id)`, every metric declares the models and fields it needs, and a
+  missing field produces a named unavailable reason rather than a figure. No change was needed
+  for M2.
+- **§14 per-connection queue isolation** — partially. Locking and uniqueness are per
+  connection, and each account has its own breaker, checkpoints and error log. All accounts
+  still share one `sync` queue, so a very large import on one account delays another's jobs
+  without corrupting them.
+
+## 11. What was tested, and against what
+
+| Claim | How it was checked |
+|---|---|
+| a sync reads the account it was queued for | `ConnectionRoutingTest`, two Odoo databases, asking for the second |
+| two accounts' records of the same Odoo id stay two records | same file; fails without the fix, with Alpha's name in both rows |
+| a capability probe records the account it asked | same file; one account refuses `purchase.order`, the other does not |
+| a completeness check counts the account it asked | same file; five customers against two |
+| a connection test tests the connection named in the URL | same file, through the HTTP endpoint |
+| one account's open circuit does not stop another | same file — **passed before the fix too**, and says so |
+| every connected account is queued | `MultiConnectionScheduleTest`, with `Bus::fake()` |
+| a disabled account is skipped and the rest still run | same file |
+| two accounts' cycles are separate jobs | same file, comparing `uniqueId()` |
+| the default account is stable across calls | same file |
+| a command refuses to guess, and a single-connection install is not asked | same file, five cases |
+| the retention table list matches the live schema | `ConnectionRetentionTest`, against `information_schema` |
+| a connection holding data refuses to be deleted | same file, instance and collection paths |
+| the inventory separates the mirror from the owner's own work | same file |
+| purging one account leaves the other untouched | same file |
+| the API key is never listed | same file, asserting on the raw response body |
+| an added account starts disabled, on demo data, with no key | same file |
+| an added account passes the SSRF host guard | same file, with `169.254.169.254` |
+| a wrong name or password stops a destructive step | same file |
+| a live account must be disabled before its data is purged | same file |
+| an account can be administered while none is active | same file — the route-binding regression |
+
+**Not tested, and why:**
+
+- Against a real Odoo server of any version. §53 forbids connecting to the owner's
+  installations from here without authorisation, and no sanitised fixture of a second account
+  exists. Every test above uses in-process doubles — `TableOdooProvider` holds tables and
+  evaluates the domains the engine sends; it is the shape of the protocol, not anyone's data.
+- Two accounts synchronising at the same time under a real queue worker. The tests run jobs
+  synchronously. What is proved is that their unique keys differ and their state is separate,
+  not that Horizon schedules them well.
+- The cascade itself. No test deletes a connection that holds data and then checks what
+  survived, because the guard makes that unreachable — which is the property being asserted.

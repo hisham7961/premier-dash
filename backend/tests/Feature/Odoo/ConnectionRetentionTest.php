@@ -1,0 +1,455 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature\Odoo;
+
+use App\Domain\Access\Permissions;
+use App\Domain\Odoo\ConnectionRetention;
+use App\Models\Company;
+use App\Models\OdooConnection;
+use App\Models\Partner;
+use App\Models\SalesTarget;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+use PHPUnit\Framework\Attributes\Test;
+use RuntimeException;
+use Tests\TestCase;
+
+/**
+ * Removing an Odoo account must be a decision, not a click.
+ *
+ * Every one of the 35 foreign keys referencing `odoo_connections.id` is ON DELETE CASCADE,
+ * and `companies` is one of them with 33 more cascading keys of its own. A single
+ * `$connection->delete()` would therefore take every mirrored invoice, payment, order,
+ * customer and product of that account — and with them the owner's own sales targets,
+ * inventory thresholds, notification rules, tax settings and per-company staff access, none
+ * of which can be re-read from Odoo.
+ *
+ * V3 §9: "Deleting a connection must not silently delete its data. Provide a separate
+ * explicit local-data retention or deletion workflow with safeguards."
+ */
+final class ConnectionRetentionTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private const PASSWORD = 'correct-horse-battery-staple';
+
+    #[Test]
+    public function the_table_list_covers_every_table_keyed_by_a_connection(): void
+    {
+        $inSchema = collect(DB::select(<<<'SQL'
+            select distinct tc.table_name
+            from information_schema.table_constraints tc
+            join information_schema.key_column_usage kcu on kcu.constraint_name = tc.constraint_name
+            where tc.constraint_type = 'FOREIGN KEY' and kcu.column_name = 'odoo_connection_id'
+        SQL))->pluck('table_name')->sort()->values()->all();
+
+        $listed = collect(ConnectionRetention::SCOPED_TABLES)->sort()->values()->all();
+
+        // A table added later must not escape the inventory: it would be counted as nothing
+        // and then deleted by the cascade anyway, which is the silent deletion §9 forbids.
+        self::assertSame(
+            $inSchema,
+            $listed,
+            'ConnectionRetention::SCOPED_TABLES must name every table keyed by odoo_connection_id',
+        );
+    }
+
+    #[Test]
+    public function a_connection_that_still_holds_data_refuses_to_be_deleted(): void
+    {
+        [$connection] = $this->seedCompanies();
+        $this->seedPartner($connection);
+
+        try {
+            $connection->delete();
+            self::fail('deleting a connection that still holds mirrored rows should have been refused');
+        } catch (RuntimeException $e) {
+            self::assertStringContainsString('still holds', $e->getMessage());
+            self::assertStringContainsString('cascade', $e->getMessage());
+        }
+
+        self::assertDatabaseHas('odoo_connections', ['id' => $connection->id]);
+        self::assertSame(1, Partner::withoutGlobalScopes()->count(), 'nothing should have been cascaded away');
+    }
+
+    #[Test]
+    public function the_guard_holds_for_a_bulk_delete_through_the_model_too(): void
+    {
+        [$connection] = $this->seedCompanies();
+        $this->seedPartner($connection);
+
+        // Eloquent's query-builder delete fires the model events for each row, so the guard
+        // covers a script that reached for the collection rather than the instance.
+        try {
+            OdooConnection::query()->whereKey($connection->id)->get()->each->delete();
+            self::fail('a bulk delete through the model should have been refused as well');
+        } catch (RuntimeException) {
+            // expected
+        }
+
+        self::assertDatabaseHas('odoo_connections', ['id' => $connection->id]);
+    }
+
+    #[Test]
+    public function an_empty_connection_can_be_deleted(): void
+    {
+        $connection = OdooConnection::query()->create([
+            'name' => 'Never used', 'base_url' => 'https://never-used.odoo.com',
+            'provider' => 'mock', 'is_active' => false,
+            'timeout_seconds' => 30, 'max_concurrency' => 2, 'max_retries' => 1, 'page_size' => 100,
+            'circuit_state' => 'closed', 'consecutive_failures' => 0, 'health_state' => 'unknown',
+        ]);
+
+        $connection->delete();
+
+        self::assertDatabaseMissing('odoo_connections', ['id' => $connection->id]);
+    }
+
+    #[Test]
+    public function the_inventory_reports_the_mirror_and_the_owners_own_work_separately(): void
+    {
+        [$connection, $first] = $this->seedCompanies();
+        $this->seedPartner($connection);
+        $this->seedTarget($first);
+
+        $inventory = ConnectionRetention::inventory($connection);
+
+        self::assertSame(1, $inventory['mirror']['partners'] ?? 0);
+        self::assertSame(2, $inventory['mirror']['companies'] ?? 0);
+        self::assertSame(3, $inventory['mirror_total']);
+
+        self::assertSame(
+            ['sales_targets' => 1],
+            $inventory['local_configuration'],
+            'a sales target is the owner\'s work, not Odoo\'s, and must be reported as its own category',
+        );
+
+        self::assertSame(
+            ['First Company', 'Second Company'],
+            array_column($inventory['companies'], 'name'),
+        );
+    }
+
+    #[Test]
+    public function purging_removes_the_mirror_and_then_the_connection_can_go(): void
+    {
+        [$connection, $first] = $this->seedCompanies();
+        $this->seedPartner($connection);
+        $this->seedTarget($first);
+
+        $removed = ConnectionRetention::purge($connection);
+
+        self::assertSame(3, $removed['mirror_total']);
+        self::assertSame(0, Partner::withoutGlobalScopes()->count());
+        self::assertSame(0, Company::withoutGlobalScopes()->count());
+        self::assertSame(0, DB::table('sales_targets')->count(), 'the cascade through companies takes these with it');
+
+        // The claim that history was imported goes with the history.
+        self::assertNull($connection->fresh()->initial_sync_completed_at);
+
+        $connection->fresh()->delete();
+        self::assertDatabaseMissing('odoo_connections', ['id' => $connection->id]);
+    }
+
+    #[Test]
+    public function purging_one_account_leaves_the_other_untouched(): void
+    {
+        [$alpha, $alphaFirst, , $beta, $betaFirst] = $this->seedTwoConnections();
+        $this->seedPartner($alpha, 500, 'Alpha Pharmacy');
+        $this->seedPartner($beta, 500, 'Beta Pharmacy');
+        $this->seedTarget($alphaFirst);
+        $this->seedTarget($betaFirst);
+
+        ConnectionRetention::purge($beta);
+
+        self::assertSame(
+            ['Alpha Pharmacy'],
+            Partner::withoutGlobalScopes()->pluck('name')->all(),
+            'purging the second account must not reach into the first',
+        );
+        self::assertSame(2, Company::withoutGlobalScopes()->where('odoo_connection_id', $alpha->id)->count());
+        self::assertSame(1, DB::table('sales_targets')->count(), 'the first account keeps its targets');
+    }
+
+    // ── The endpoints ─────────────────────────────────────────────────────────────────
+
+    #[Test]
+    public function the_integration_center_lists_every_account(): void
+    {
+        [$alpha, , , $beta] = $this->seedTwoConnections();
+        $beta->forceFill(['is_active' => false])->save();
+
+        $response = $this->actingAs($this->admin())->getJson('/api/v1/admin/odoo')->assertOk();
+
+        self::assertSame([$alpha->id, $beta->id], $response->json('data.*.id'));
+        self::assertSame([true, false], $response->json('data.*.is_active'));
+        self::assertSame(2, $response->json('meta.total'));
+        self::assertSame(1, $response->json('meta.active'));
+        self::assertSame(
+            ['Beta First Company', 'Beta Second Company'],
+            $response->json('data.1.companies.*.name'),
+        );
+    }
+
+    #[Test]
+    public function the_api_key_is_never_listed(): void
+    {
+        [$connection] = $this->seedCompanies();
+        $connection->setApiKey('a-key-that-is-long-enough-000000');
+        $connection->save();
+
+        $response = $this->actingAs($this->admin())->getJson('/api/v1/admin/odoo')->assertOk();
+
+        $body = $response->getContent();
+        self::assertStringNotContainsString('a-key-that-is-long-enough', $body);
+        self::assertStringNotContainsString('api_key_encrypted', $body);
+        self::assertSame('0000', $response->json('data.0.api_key.last_four'));
+    }
+
+    #[Test]
+    public function an_added_account_starts_disabled_on_demo_data_with_no_key(): void
+    {
+        config(['odoo.allowed_hosts' => ['second.odoo.example'], 'odoo.resolve_dns' => false]);
+
+        $response = $this->actingAs($this->admin())
+            ->postJson('/api/v1/admin/odoo', [
+                'name' => 'Second account',
+                'base_url' => 'https://second.odoo.example',
+            ])
+            ->assertCreated();
+
+        self::assertFalse($response->json('data.is_active'), 'adding an account must not start it reading');
+        self::assertTrue($response->json('data.is_demo'));
+        self::assertFalse($response->json('data.api_key.installed'));
+        self::assertDatabaseHas('odoo_connections', ['name' => 'Second account', 'is_active' => false]);
+    }
+
+    #[Test]
+    public function an_added_account_must_pass_the_host_guard(): void
+    {
+        config(['odoo.allowed_hosts' => ['allowed.odoo.example'], 'odoo.resolve_dns' => false]);
+
+        $this->actingAs($this->admin())
+            ->postJson('/api/v1/admin/odoo', [
+                'name' => 'Metadata service',
+                'base_url' => 'https://169.254.169.254',
+            ])
+            ->assertStatus(422)
+            ->assertJsonPath('error', 'host_not_allowed');
+
+        self::assertDatabaseMissing('odoo_connections', ['name' => 'Metadata service']);
+    }
+
+    #[Test]
+    public function deleting_an_account_that_holds_data_is_refused_with_the_numbers(): void
+    {
+        [$connection, $first] = $this->seedCompanies();
+        $this->seedPartner($connection);
+        $this->seedTarget($first);
+        $connection->forceFill(['is_active' => false])->save();
+
+        $this->actingAs($this->admin())
+            ->deleteJson("/api/v1/admin/odoo/{$connection->id}", [
+                'current_password' => self::PASSWORD,
+                'confirm_name' => $connection->name,
+            ])
+            ->assertStatus(409)
+            ->assertJsonPath('error', 'connection_holds_data')
+            ->assertJsonPath('data.mirror_total', 3)
+            ->assertJsonPath('data.local_configuration.sales_targets', 1);
+
+        self::assertDatabaseHas('odoo_connections', ['id' => $connection->id]);
+        self::assertSame(1, Partner::withoutGlobalScopes()->count());
+    }
+
+    #[Test]
+    public function a_wrong_connection_name_stops_the_right_action_hitting_the_wrong_account(): void
+    {
+        [$alpha, , , $beta] = $this->seedTwoConnections();
+        $this->seedPartner($beta);
+        $beta->forceFill(['is_active' => false])->save();
+
+        $this->actingAs($this->admin())
+            ->deleteJson("/api/v1/admin/odoo/{$beta->id}/data", [
+                'current_password' => self::PASSWORD,
+                'confirm_name' => $alpha->name,
+            ])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors('confirm_name');
+
+        self::assertSame(1, Partner::withoutGlobalScopes()->count(), 'nothing should have been purged');
+    }
+
+    #[Test]
+    public function a_wrong_password_stops_a_purge(): void
+    {
+        [$connection] = $this->seedCompanies();
+        $this->seedPartner($connection);
+        $connection->forceFill(['is_active' => false])->save();
+
+        $this->actingAs($this->admin())
+            ->deleteJson("/api/v1/admin/odoo/{$connection->id}/data", [
+                'current_password' => 'not-the-password',
+                'confirm_name' => $connection->name,
+            ])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors('current_password');
+
+        self::assertSame(1, Partner::withoutGlobalScopes()->count());
+    }
+
+    #[Test]
+    public function a_live_account_must_be_disabled_before_its_data_is_purged(): void
+    {
+        [$connection] = $this->seedCompanies();
+        $this->seedPartner($connection);
+        $connection->forceFill(['provider' => 'json2', 'is_active' => true])->save();
+
+        $this->actingAs($this->admin())
+            ->deleteJson("/api/v1/admin/odoo/{$connection->id}/data", [
+                'current_password' => self::PASSWORD,
+                'confirm_name' => $connection->name,
+            ])
+            ->assertStatus(422)
+            ->assertJsonPath('error', 'connection_is_live');
+
+        self::assertSame(1, Partner::withoutGlobalScopes()->count());
+    }
+
+    #[Test]
+    public function the_full_removal_runs_in_two_authorised_steps(): void
+    {
+        [$connection, $first] = $this->seedCompanies();
+        $this->seedPartner($connection);
+        $this->seedTarget($first);
+        $connection->forceFill(['is_active' => false])->save();
+
+        $admin = $this->admin();
+
+        // 1. See what it holds.
+        $this->actingAs($admin)
+            ->getJson("/api/v1/admin/odoo/{$connection->id}/data")
+            ->assertOk()
+            ->assertJsonPath('data.mirror_total', 3)
+            ->assertJsonPath('data.local_configuration.sales_targets', 1);
+
+        // 2. Delete that, explicitly.
+        $this->actingAs($admin)
+            ->deleteJson("/api/v1/admin/odoo/{$connection->id}/data", [
+                'current_password' => self::PASSWORD,
+                'confirm_name' => $connection->name,
+            ])
+            ->assertOk()
+            ->assertJsonPath('data.removed.mirror_total', 3);
+
+        // 3. Only now will the connection go.
+        $this->actingAs($admin)
+            ->deleteJson("/api/v1/admin/odoo/{$connection->id}", [
+                'current_password' => self::PASSWORD,
+                'confirm_name' => $connection->name,
+            ])
+            ->assertOk()
+            ->assertJsonPath('data.deleted', true);
+
+        self::assertDatabaseMissing('odoo_connections', ['id' => $connection->id]);
+        self::assertDatabaseHas('audit_logs', ['action' => 'admin.odoo_connection_data_purged']);
+        self::assertDatabaseHas('audit_logs', ['action' => 'admin.odoo_connection_deleted']);
+    }
+
+    #[Test]
+    public function keeping_the_data_means_disabling_the_account(): void
+    {
+        [$connection] = $this->seedCompanies();
+        $this->seedPartner($connection);
+
+        $this->actingAs($this->admin())
+            ->patchJson("/api/v1/admin/odoo/{$connection->id}", ['is_active' => false])
+            ->assertOk()
+            ->assertJsonPath('data.is_active', false);
+
+        self::assertSame(
+            1,
+            Partner::withoutGlobalScopes()->count(),
+            'disabling an account keeps every mirrored row exactly where it is',
+        );
+        self::assertDatabaseHas('odoo_connections', ['id' => $connection->id]);
+    }
+
+    #[Test]
+    public function an_account_can_be_administered_while_no_account_is_active(): void
+    {
+        [$connection] = $this->seedCompanies();
+        $connection->forceFill(['is_active' => false])->save();
+
+        // Laravel resolves a typed route parameter through the container. While
+        // OdooConnection::class was bound there to "the active connection", every
+        // /admin/odoo/{connection} route resolved that binding before it looked at the route
+        // key — and threw OdooNotConfiguredException when nothing was active. The Integration
+        // Center exists to administer exactly these accounts, and one that has just been
+        // added starts disabled, so this has to work.
+        $this->actingAs($this->admin())
+            ->getJson("/api/v1/admin/odoo/{$connection->id}")
+            ->assertOk()
+            ->assertJsonPath('data.id', $connection->id)
+            ->assertJsonPath('data.is_active', false);
+
+        $this->actingAs($this->admin())
+            ->getJson("/api/v1/admin/odoo/{$connection->id}/data")
+            ->assertOk();
+    }
+
+    // ── Helpers ───────────────────────────────────────────────────────────────────────
+
+    private function admin(): User
+    {
+        $this->seedPermissions();
+
+        $admin = $this->userWith([Permissions::ADMIN_MANAGE_ODOO], [], isOwner: true);
+
+        $admin->forceFill([
+            'password' => bcrypt(self::PASSWORD),
+            'two_factor_secret' => 'unused',
+            'two_factor_confirmed_at' => now(),
+        ])->save();
+
+        return $admin;
+    }
+
+    private function seedPartner(OdooConnection $connection, int $odooId = 500, string $name = 'A Customer'): void
+    {
+        Partner::query()->create([
+            'odoo_connection_id' => $connection->id,
+            'odoo_id' => $odooId,
+            'company_id' => null,
+            'name' => $name,
+            'is_company' => true,
+            'is_customer' => true,
+            'is_supplier' => false,
+            'active' => true,
+            'customer_rank' => 1,
+            'supplier_rank' => 0,
+            'synced_at' => now(),
+        ]);
+    }
+
+    private function seedTarget(Company $company): void
+    {
+        if (! Schema::hasTable('sales_targets')) {
+            self::markTestSkipped('sales_targets does not exist in this schema');
+        }
+
+        SalesTarget::query()->create([
+            'company_id' => $company->id,
+            'metric' => 'net_invoiced_sales',
+            'period_type' => 'month',
+            'period_start' => '2026-12-01',
+            'period_end' => '2026-12-31',
+            'target_amount' => '100000.000000',
+            'currency_code' => $company->currency_code,
+        ]);
+    }
+}

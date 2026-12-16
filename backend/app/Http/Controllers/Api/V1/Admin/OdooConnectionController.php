@@ -6,14 +6,17 @@ namespace App\Http\Controllers\Api\V1\Admin;
 
 use App\Domain\Access\AuditLogger;
 use App\Domain\Odoo\CapabilityDiscovery;
+use App\Domain\Odoo\ConnectionRetention;
 use App\Domain\Odoo\Exceptions\OdooException;
 use App\Domain\Odoo\ProviderFactory;
 use App\Domain\Odoo\Support\HostGuard;
 use App\Domain\Support\Redactor;
 use App\Domain\Sync\SyncCursors;
 use App\Http\Controllers\Controller;
+use App\Models\Company;
 use App\Models\OdooCapability;
 use App\Models\OdooConnection;
+use App\Models\SyncError;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -38,6 +41,225 @@ use Throwable;
 final class OdooConnectionController extends Controller
 {
     public function __construct(private readonly AuditLogger $audit) {}
+
+    /**
+     * The Integration Center: every Odoo account the owner has connected.
+     */
+    public function index(): JsonResponse
+    {
+        $connections = OdooConnection::query()->orderBy('id')->get();
+
+        return response()->json([
+            'data' => $connections->map(fn (OdooConnection $c): array => $this->present($c) + [
+                'companies' => Company::withoutGlobalScopes()
+                    ->where('odoo_connection_id', $c->id)
+                    ->orderBy('sequence')
+                    ->get(['id', 'name', 'currency_code', 'is_active'])
+                    ->map(fn (Company $company): array => [
+                        'id' => $company->id,
+                        'name' => $company->name,
+                        'currency_code' => $company->currency_code,
+                        'is_active' => (bool) $company->is_active,
+                    ])->all(),
+                'initial_sync_completed_at' => $c->initial_sync_completed_at?->toIso8601String(),
+                'unresolved_errors' => SyncError::query()
+                    ->where('odoo_connection_id', $c->id)
+                    ->whereNull('resolved_at')
+                    ->count(),
+            ])->all(),
+            'meta' => [
+                'total' => $connections->count(),
+                'active' => $connections->where('is_active', true)->count(),
+                // Each account is read on its own schedule, through its own credentials and
+                // its own circuit breaker; one failing does not hold up another.
+                'note' => $connections->where('is_active', true)->count() > 1
+                    ? 'Each active account is synchronised independently.'
+                    : null,
+            ],
+        ]);
+    }
+
+    /**
+     * Add an Odoo account.
+     *
+     * It starts disabled and on the demo provider, with no key: adding a connection must not
+     * be the thing that first sends a credential to a third party, and must not start
+     * reading a server the owner has not yet tested. The sequence is add → install key →
+     * verify read-only → test → switch to live, each step authorised on its own.
+     */
+    public function store(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:120', Rule::unique('odoo_connections', 'name')],
+            'base_url' => ['required', 'url:https', 'max:255'],
+            'database_name' => ['sometimes', 'nullable', 'string', 'max:120'],
+            'timeout_seconds' => ['sometimes', 'integer', 'min:5', 'max:300'],
+            'max_concurrency' => ['sometimes', 'integer', 'min:1', 'max:8'],
+            'max_retries' => ['sometimes', 'integer', 'min:0', 'max:5'],
+            'page_size' => ['sometimes', 'integer', 'min:20', 'max:2000'],
+        ]);
+
+        try {
+            HostGuard::fromConfig()->assertSafe($data['base_url']);
+        } catch (OdooException $e) {
+            return response()->json([
+                'error' => 'host_not_allowed',
+                'message' => Redactor::string($e->getMessage()),
+            ], 422);
+        }
+
+        $connection = OdooConnection::query()->create($data + [
+            'provider' => 'mock',
+            'is_active' => false,
+            'health_state' => 'unknown',
+            'circuit_state' => 'closed',
+            'consecutive_failures' => 0,
+            'created_by' => $request->user()?->id,
+        ]);
+
+        $this->audit->log('admin.odoo_connection_added', $connection, context: [
+            'name' => $connection->name,
+            'base_url' => $connection->base_url,
+        ]);
+
+        return response()->json([
+            'data' => $this->present($connection),
+            'meta' => [
+                'next_steps' => [
+                    'Install the API key of a read-only Odoo user.',
+                    'Run the read-only verification so Odoo itself confirms that user cannot write.',
+                    'Test the connection.',
+                    'Switch the provider to live, then enable the connection.',
+                ],
+            ],
+        ], 201);
+    }
+
+    /**
+     * What this account holds locally, and what removing it would cost.
+     *
+     * Read-only. It exists so the two answers in {@see ConnectionRetention} are a decision
+     * made with the numbers in hand rather than a click.
+     */
+    public function dataInventory(OdooConnection $connection): JsonResponse
+    {
+        $inventory = ConnectionRetention::inventory($connection);
+
+        return response()->json([
+            'data' => $inventory,
+            'meta' => [
+                'keeping_the_data' => 'Disable this connection. Nothing is read from Odoo for it again and every '
+                    .'mirrored row stays where it is. The connection row cannot be removed while its rows remain: '
+                    .'it is what records which Odoo account they came from.',
+                'deleting_the_data' => $inventory['mirror_total'] > 0
+                    ? 'Purge the data first, then delete the connection. Both steps need your password and the '
+                        .'connection name typed back.'
+                    : 'This connection holds nothing. It can be deleted directly.',
+                'local_configuration_warning' => $inventory['local_configuration_total'] > 0
+                    ? 'Purging also deletes work that is yours, not Odoo\'s: '
+                        .implode(', ', array_keys($inventory['local_configuration']))
+                        .'. None of it can be re-read from Odoo.'
+                    : null,
+            ],
+        ]);
+    }
+
+    /**
+     * Delete this account's local data. Nothing is sent to Odoo.
+     */
+    public function purgeData(Request $request, OdooConnection $connection): JsonResponse
+    {
+        if (($refusal = $this->confirmDestruction($request, $connection)) !== null) {
+            return $refusal;
+        }
+
+        if ($connection->is_active && ! $connection->isMock()) {
+            return response()->json([
+                'error' => 'connection_is_live',
+                'message' => 'Disable this connection before purging its data, or the next scheduled sync will '
+                    .'begin re-importing it while the purge is still running.',
+            ], 422);
+        }
+
+        $removed = ConnectionRetention::purge($connection);
+
+        $this->audit->log('admin.odoo_connection_data_purged', $connection, context: [
+            'mirror_total' => $removed['mirror_total'],
+            'local_configuration_total' => $removed['local_configuration_total'],
+            'tables' => array_keys($removed['mirror']),
+        ]);
+
+        return response()->json([
+            'data' => ['removed' => $removed],
+            'meta' => [
+                'note' => 'Local rows only. Odoo was not contacted and nothing in it was changed.',
+            ],
+        ]);
+    }
+
+    /**
+     * Remove the connection itself — only once it holds nothing.
+     */
+    public function destroy(Request $request, OdooConnection $connection): JsonResponse
+    {
+        if (($refusal = $this->confirmDestruction($request, $connection)) !== null) {
+            return $refusal;
+        }
+
+        if (ConnectionRetention::holdsData($connection)) {
+            $inventory = ConnectionRetention::inventory($connection);
+
+            return response()->json([
+                'error' => 'connection_holds_data',
+                'message' => 'This connection still holds '.number_format($inventory['mirror_total'])
+                    .' mirrored row(s). Disable it to keep them, or purge its data first.',
+                'data' => $inventory,
+            ], 409);
+        }
+
+        $name = $connection->name;
+        $id = $connection->id;
+
+        $connection->delete();
+
+        $this->audit->log('admin.odoo_connection_deleted', null, context: [
+            'connection_id' => $id,
+            'name' => $name,
+        ]);
+
+        return response()->json(['data' => ['deleted' => true, 'id' => $id, 'name' => $name]]);
+    }
+
+    /**
+     * The two safeguards every destructive step here shares: the reader's own password, and
+     * the connection's name typed back. The name is what stops the right action being taken
+     * against the wrong account, which with several connected is the mistake to design for.
+     */
+    private function confirmDestruction(Request $request, OdooConnection $connection): ?JsonResponse
+    {
+        $data = $request->validate([
+            'current_password' => ['required', 'string'],
+            'confirm_name' => ['required', 'string'],
+        ]);
+
+        if (! Hash::check($data['current_password'], $request->user()->password)) {
+            $this->audit->log('admin.odoo_connection_destructive_rejected', $connection, context: ['reason' => 'bad_password']);
+
+            return response()->json([
+                'errors' => ['current_password' => ['That password is not correct.']],
+            ], 422);
+        }
+
+        if ($data['confirm_name'] !== $connection->name) {
+            return response()->json([
+                'errors' => ['confirm_name' => [
+                    "Type the connection's name exactly — \"{$connection->name}\" — to confirm which account this applies to.",
+                ]],
+            ], 422);
+        }
+
+        return null;
+    }
 
     public function show(OdooConnection $connection): JsonResponse
     {

@@ -18,6 +18,15 @@ use Illuminate\Support\Str;
  *
  * The API key is stored encrypted and is NEVER exposed: it is hidden from array/JSON
  * serialisation, excluded from audit payloads, and only ever decrypted inside OdooClient.
+ *
+ * DELETING ONE IS GUARDED. Every foreign key pointing at this table is ON DELETE CASCADE,
+ * and `companies` is one of them, so a single `delete()` would take the whole mirror — and
+ * the owner's own targets, thresholds, notification rules and per-company staff access —
+ * with it. A `deleting` listener registered in OdooServiceProvider::boot() refuses while the
+ * connection still holds anything. It is a model event rather than a controller check so
+ * that no path — HTTP, console, queue or tinker — can fire that cascade as a side effect of
+ * something else, and it is registered outside this class because a model may not import the
+ * Odoo layer (ARCHITECTURE.md rule 1, enforced by LayeringTest).
  */
 class OdooConnection extends Model
 {

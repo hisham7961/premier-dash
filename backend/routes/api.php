@@ -553,6 +553,17 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                     });
 
                 Route::middleware(['permission:admin.manage_odoo', 'two_factor'])
+                    ->prefix('odoo')->name('odoo.')
+                    ->group(function (): void {
+                        // The Integration Center: the accounts, and adding one.
+                        Route::get('/', [OdooConnectionController::class, 'index'])->name('index');
+
+                        Route::middleware('reauth')->group(function (): void {
+                            Route::post('/', [OdooConnectionController::class, 'store'])->name('store');
+                        });
+                    });
+
+                Route::middleware(['permission:admin.manage_odoo', 'two_factor'])
                     ->prefix('odoo/{connection}')->name('odoo.')->whereNumber('connection')
                     ->group(function (): void {
                         Route::get('/', [OdooConnectionController::class, 'show'])->name('show');
@@ -567,7 +578,16 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                             Route::put('key', [OdooConnectionController::class, 'installKey'])->name('key.install');
                             Route::delete('key', [OdooConnectionController::class, 'clearKey'])->name('key.clear');
                             Route::post('provider', [OdooConnectionController::class, 'switchProvider'])->name('provider');
+
+                            // Removing an account, in the only order that is safe: see what
+                            // it holds, delete that explicitly, then delete the connection.
+                            // Every foreign key to odoo_connections cascades, so the model
+                            // refuses to be deleted while anything is still keyed to it.
+                            Route::delete('data', [OdooConnectionController::class, 'purgeData'])->name('data.purge');
+                            Route::delete('/', [OdooConnectionController::class, 'destroy'])->name('destroy');
                         });
+
+                        Route::get('data', [OdooConnectionController::class, 'dataInventory'])->name('data');
                     });
 
                 Route::prefix('sync')->name('sync.')->group(function (): void {
