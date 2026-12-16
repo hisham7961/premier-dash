@@ -136,9 +136,14 @@ final class TaskClassifierTest extends TestCase
     #[Test]
     public function a_question_that_is_honestly_two_topics_is_left_unplaced(): void
     {
-        // Profitability and customer, one word each. Breaking the tie by declaration order
-        // would make the answer depend on the order of a constant.
-        $class = $this->classify('margin customer');
+        // Profitability and customer, one word each, and the two words are the same length —
+        // which matters, because a hit is scored by how specific the matched phrase is and
+        // length is the measure of that. `margin customer` is no longer a tie: `customer` is
+        // the longer and more particular word of the two, and the Customer specialist is the
+        // better answer for it. What this test is for is the honest tie, where neither word
+        // narrows the question more than the other; breaking that by declaration order would
+        // make the answer depend on the order of a constant.
+        $class = $this->classify('profit client');
 
         self::assertSame('unclassified', $class->task);
         self::assertSame(AgentRegistry::EXECUTIVE, $class->agent->key);
@@ -209,6 +214,27 @@ final class TaskClassifierTest extends TestCase
         self::assertArrayHasKey('max_turns', $payload['agent']);
         self::assertArrayHasKey('sensitivity_ceiling', $payload['agent']);
         self::assertArrayHasKey('tools', $payload['agent']);
+    }
+
+    #[Test]
+    public function arabic_written_with_short_vowels_is_still_arabic(): void
+    {
+        // Tashkeel is optional in written Arabic and a careful writer uses it. The fatha on the
+        // ر of يقارَن made a plain substring search for قارن miss, and a question whose first
+        // word is "compare" came back unplaced.
+        self::assertSame('comparison', $this->classify('كيف يقارَن الشهر الماضي بالشهر الذي سبقه؟')->task);
+        self::assertSame('comparison', $this->classify('كيف يقارن الشهر الماضي بالشهر الذي سبقه؟')->task);
+    }
+
+    #[Test]
+    public function arabic_spelled_without_its_hamza_reaches_the_same_place(): void
+    {
+        // الايرادات and الإيرادات are one word; so are ضريبه and ضريبة. Phones and keyboards
+        // differ on whether the hamza and the taa marbuta are typed at all, and the owner's
+        // question must not depend on which one is in their hand.
+        self::assertSame('sales', $this->classify('كم بلغت الايرادات الشهر الماضي؟')->task);
+        self::assertSame('sales', $this->classify('كم بلغت الإيرادات الشهر الماضي؟')->task);
+        self::assertSame('tax', $this->classify('كم ضريبه القيمة المضافة المحصلة؟')->task);
     }
 
     private function onAProductScreen(): AskedAbout

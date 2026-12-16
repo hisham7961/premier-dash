@@ -24,6 +24,12 @@ classification, both report-generation findings and the absent financial audit �
 response to it. Each says so under *Resolution*. The remaining 49 stand against the current tree
 and are the input to the rest of V2.1.
 
+One finding below — `grain-two-ladders` — was **not** produced by that pass. It was found later,
+during V2.1 §24, by an evaluation case whose expected answer was derived from the documented
+grain ladder and did not match the one the payload uses. It is recorded here because this is
+where open findings live, not because the pass found it; the counts in the table below describe
+the pass and are left as the pass left them.
+
 ## What the refutation pass changed
 
 | Verdict | Count | Meaning |
@@ -50,6 +56,7 @@ credential, a device, a paid provider) or infrastructure that does not exist in 
 | `ai-withheld-states-never-rendered` | high | CONFIRMED | MISMARKED | yes | open |
 | `eval-arabic-questions-near-zero` | high | CONFIRMED | PARTIAL | yes | open |
 | `eval-zero-forecast` | high | CONFIRMED | MISSING | yes | open |
+| `grain-two-ladders` | medium | CONFIRMED | PARTIAL | yes | open |
 | `eval-zero-rankings-quantity-company` | high | CONFIRMED | MISSING | yes | open |
 | `eval-zero-reports-exports` | high | CONFIRMED | MISSING | yes | open |
 | `exports-synchronous-no-queue` | high | CONFIRMED | MISSING | yes | closed |
@@ -1127,6 +1134,18 @@ low · CONFIRMED · PARTIAL · fixable here: yes
 *Evidence.* Literally still true: mobile/test/reports_test.dart:139 opens `test('a record report keeps its declared columns and its rows', ...)` — a plain `test`, not `testWidgets` — and lines 147-152 assert on `ReportAnswer.from(_fixture(...))` columns only, with no widget. The substance is covered: mobile/test/reports_test.dart:321-351 `testWidgets('a record report shows the money it is about, not only its dates')` opens ReportsScreen, asserts the money column occupies one of the four handset slots (line 335-339), that its name is drawn (line 342) and that the amount 28,473.122 itself is on screen (line 343-347). `flutter test test/reports_test.dart` → "00:02 +16: All tests passed!", including that te…
 
 *Resolution (closed).* Renamed, which was the honest half: it is now *"a record report parses its declared columns and rows out of the envelope"*, with a comment saying it tests parsing and pointing at the widget test that covers the money column reaching the handset (`reports_test.dart:321-351`, *"a record report shows the money it is about, not only its dates"*). Nothing was added, because nothing was missing — the finding was that the name overstated the test, not that the coverage was absent. `flutter test` → 501 passed, 1 skipped. Both still-open lists in `REMEDIATION_TRACKER.md` are struck through.
+
+### `grain-two-ladders`
+
+**Two answers to "what bucket suits this period", and they disagree for most of a year**
+
+medium · CONFIRMED · PARTIAL · fixable here: yes
+
+*Requirement.* V2 §8 (one Business Intelligence Engine, no duplicate primitives); V2.1 §5 (duplicate growth and comparison primitives)
+
+*Evidence.* `backend/app/Domain/Analytics/Support/DateRange.php:162-170` returns hour at two days or fewer, day to 62, **week to 370**, month beyond. `backend/app/Domain/Intelligence/Grain.php` `suggest()` returns hour to 2, day to 62, **week to 180**, month to 800, quarter to 2,400, year beyond. For every range between 181 and 370 days the two disagree. `DateRange::granularity()` feeds `DateRange::toArray()` (line 211), so it is the `period.granularity` every API and AI payload carries, and it also picks the trend bucket in `backend/app/Domain/Analytics/Kpi/SalesMetrics.php:169` and the grain in `backend/app/Domain/Intelligence/Insights/Detectors/AnomalousPeriod.php:70`. `Grain::suggest()` is what `ReportDefinition.php:192`, `StatisticsPanel.php:111`, `ProductStanding.php:144`, `AnalyticsController.php:268` and `ForecastTool.php:123` use. So `last_365_days` is fifty-two weekly points to the dashboard KPI trend and the assistant's stated granularity, and twelve monthly ones to the Statistics Centre, the report definitions and the forecast — over the same days, from the same engine. Found by evaluation case `period-12`, which expected month from the documented `Grain` ladder and measured week.
+
+*Remaining action.* Make `DateRange::granularity()` delegate to `Grain::suggest()` so there is one ladder, and widen `SalesMetrics`' `$truncation` match to name quarter and year instead of letting them fall to `default => 'day'` — a three-year range would otherwise bucket into a thousand daily points. Re-render the dashboard trend at a year range on web and handset afterwards, because the chart changes from weekly to monthly for ranges of 181 to 370 days, and update `period-12`'s expectation to month.
 
 ### `stale-test-counts`
 

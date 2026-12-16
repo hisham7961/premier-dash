@@ -62,7 +62,7 @@ final class TaskClassifier
     private const TOPICS = [
         'profitability' => [
             'profit', 'margin', 'gross', 'net income', 'cost of sales', 'profitable',
-            'ربح', 'أرباح', 'هامش', 'مربح', 'تكلفة المبيعات',
+            'ربح', 'أرباح', 'هامش', 'مربح', 'تكلفة المبيعات', 'التكلفة',
         ],
         'cash' => [
             'cash', 'collected', 'collection', 'receipts', 'paid in', 'bank balance',
@@ -74,11 +74,21 @@ final class TaskClassifier
         ],
         'invoicing' => [
             'invoice', 'invoiced', 'credit note', 'billing', 'billed',
-            'فاتورة', 'فواتير', 'مفوتر', 'إشعار دائن',
+            // `فوتر` is the stem, and it is here because `فاتورة` and `مفوتر` between them miss
+            // the verb: "كم فوترنا؟" and "المبيعات المفوترة" are both ordinary ways to ask, and
+            // both were unclassified.
+            'فاتورة', 'فواتير', 'فوتر', 'إشعار دائن',
         ],
         'sales' => [
-            'sales', 'revenue', 'orders', 'sold', 'turnover', 'salesperson', 'discount',
-            'مبيعات', 'إيراد', 'إيرادات', 'طلبات', 'مندوب', 'خصم',
+            // `sell` rather than only `sold`, because "what did we sell last month" is the more
+            // natural question of the two and matched nothing; it covers "selling" and "sells"
+            // too. `selling price` is listed separately so a question about price outscores the
+            // bare verb inside it.
+            'sales', 'revenue', 'orders', 'sold', 'sell', 'selling price', 'turnover',
+            'salesperson', 'discount',
+            // `الطلب` beside `طلبات`: Arabic asks about the average value of *the order*,
+            // singular, and the plural does not contain it.
+            'مبيعات', 'إيراد', 'إيرادات', 'طلبات', 'الطلب', 'مندوب', 'خصم',
         ],
         'product' => [
             'product', 'sku', 'item', 'brand', 'category',
@@ -131,7 +141,11 @@ final class TaskClassifier
         ],
         'comparison' => [
             'compare', 'versus', ' vs ', 'against last', 'year on year', 'month on month',
-            'قارن', 'مقارنة', 'مقابل', 'مقارنة بالعام',
+            // Plain English for a comparison that never says the word. The corpus found
+            // "Did we write more orders last month than the month before?" reading as a flat
+            // sales question, which is the one thing it is not.
+            'than the month before', 'than the previous', 'than last month', 'than last year',
+            'قارن', 'مقارنة', 'مقابل', 'مقارنة بالعام', 'عن الشهر الماضي', 'عن الشهر السابق',
         ],
         'ranking' => [
             'top ', 'best selling', 'worst', 'ranked', 'ranking', 'biggest', 'highest', 'lowest',
@@ -159,6 +173,30 @@ final class TaskClassifier
      * @param  list<AiAttachment>  $attachments
      * @param  list<array<string, mixed>>  $history
      */
+    /**
+     * One spelling of a question, so vocabulary can be matched against it.
+     *
+     * Lower-cased for Latin, and for Arabic: tashkeel and tatweel removed, the four alef forms
+     * folded to one, ى folded to ي and ة to ه. Arabic is written both with and without short
+     * vowels and with the hamza left off, and the same word is the same word either way. The
+     * evaluation corpus found this: "كيف يقارَن الشهر الماضي بالشهر الذي سبقه؟" carries a
+     * fatha on the ر of يقارَن, and a plain substring search for قارن missed it, so a question
+     * whose first word is "compare" was left unplaced.
+     *
+     * Applied to both sides of every comparison, so folding can only join spellings of one
+     * word — it never makes two different words match.
+     */
+    private static function fold(string $text): string
+    {
+        $folded = preg_replace(
+            ['/[\x{064B}-\x{0652}\x{0670}\x{0640}\x{06D6}-\x{06ED}]/u', '/[\x{0622}\x{0623}\x{0625}]/u', '/\x{0649}/u', '/\x{0629}/u'],
+            ['', "\u{0627}", "\u{064A}", "\u{0647}"],
+            trim($text),
+        );
+
+        return mb_strtolower($folded ?? trim($text));
+    }
+
     public function classify(
         string $question,
         ToolContext $context,
@@ -166,7 +204,7 @@ final class TaskClassifier
         array $attachments = [],
         array $history = [],
     ): TaskClass {
-        $text = mb_strtolower(trim($question));
+        $text = self::fold($question);
 
         $explicit = self::firstMatch($text, self::EXPLICIT);
         $topic = self::bestScored($text, self::TOPICS);
@@ -217,7 +255,7 @@ final class TaskClassifier
     {
         foreach ($groups as $key => $words) {
             foreach ($words as $word) {
-                if (mb_strpos($text, mb_strtolower($word)) !== false) {
+                if (mb_strpos($text, self::fold($word)) !== false) {
                     return $key;
                 }
             }
@@ -241,16 +279,33 @@ final class TaskClassifier
         $scores = [];
 
         foreach ($groups as $key => $words) {
-            $hits = 0;
+            $score = 0;
 
             foreach ($words as $word) {
-                if (mb_strpos($text, mb_strtolower($word)) !== false) {
-                    $hits++;
+                if (mb_strpos($text, self::fold($word)) !== false) {
+                    /*
+                     * Weighted by how specific the phrase is, which is approximated by how long
+                     * it is.
+                     *
+                     * Counting hits alone made a precise phrase tie with a generic noun that
+                     * happens to sit inside it. "What was the cost of sales?" scored one for
+                     * `cost of sales` and one for `sales`, tied, and came out unclassified — the
+                     * one reading of that sentence nobody would defend. The Arabic pair
+                     * `تكلفة المبيعات` and `مبيعات` did the same, and
+                     * "كم بلغت المبيعات المفوترة شاملة الضريبة؟" tied three ways at once.
+                     *
+                     * Length is a crude measure of specificity and it is the right crudeness
+                     * here: a vocabulary entry is longer precisely when it has been narrowed by
+                     * another word. It does not stop several generic words from outweighing one
+                     * precise phrase, and that is intended — a sentence carrying `sales`,
+                     * `revenue` and `orders` really is a sales question.
+                     */
+                    $score += mb_strlen($word);
                 }
             }
 
-            if ($hits > 0) {
-                $scores[$key] = $hits;
+            if ($score > 0) {
+                $scores[$key] = $score;
             }
         }
 
