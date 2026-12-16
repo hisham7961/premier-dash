@@ -15,7 +15,6 @@ import 'theme/app_theme.dart';
 import 'ui/screens/lock_screen.dart';
 import 'ui/screens/login_screen.dart';
 import 'ui/screens/password_screen.dart';
-import 'ui/screens/setup_screen.dart';
 import 'ui/screens/shell_screen.dart';
 import 'ui/screens/update_screen.dart';
 
@@ -87,7 +86,7 @@ class _PremierAppState extends State<PremierApp> with WidgetsBindingObserver {
 
   Widget _home() => switch (_auth.stage) {
     AuthStage.starting => const _Splash(),
-    AuthStage.needsServer => SetupScreen(auth: _auth),
+    AuthStage.needsServer => LoginScreen(auth: _auth),
     AuthStage.signedOut => LoginScreen(auth: _auth),
     AuthStage.twoFactor => TwoFactorScreen(auth: _auth),
     AuthStage.mustChangePassword => ForcePasswordScreen(auth: _auth),
