@@ -9,6 +9,7 @@ use App\Domain\Odoo\CapabilityDiscovery;
 use App\Domain\Odoo\ConnectionRetention;
 use App\Domain\Odoo\Exceptions\OdooException;
 use App\Domain\Odoo\ProviderFactory;
+use App\Domain\Odoo\ServerIdentity;
 use App\Domain\Odoo\Support\HostGuard;
 use App\Domain\Support\Redactor;
 use App\Domain\Sync\SyncCursors;
@@ -93,6 +94,9 @@ final class OdooConnectionController extends Controller
             'name' => ['required', 'string', 'max:120', Rule::unique('odoo_connections', 'name')],
             'base_url' => ['required', 'url:https', 'max:255'],
             'database_name' => ['sometimes', 'nullable', 'string', 'max:120'],
+            'hosting_type' => ['sometimes', 'nullable', Rule::in(ServerIdentity::HOSTING_TYPES)],
+            'edition' => ['sometimes', 'nullable', Rule::in(ServerIdentity::EDITIONS)],
+            'source_identity' => ['sometimes', 'nullable', 'string', 'max:120'],
             'timeout_seconds' => ['sometimes', 'integer', 'min:5', 'max:300'],
             'max_concurrency' => ['sometimes', 'integer', 'min:1', 'max:8'],
             'max_retries' => ['sometimes', 'integer', 'min:0', 'max:5'],
@@ -125,6 +129,11 @@ final class OdooConnectionController extends Controller
         return response()->json([
             'data' => $this->present($connection),
             'meta' => [
+                // A prefill for the wizard, not something the server decided: a custom domain
+                // may point at Odoo Online, and an Odoo.sh production branch answers on
+                // .odoo.com like any other. The column stays the owner's own answer.
+                'hosting_type_suggestion' => $connection->hosting_type
+                    ?? ServerIdentity::suggestHosting($connection->base_url),
                 'next_steps' => [
                     'Install the API key of a read-only Odoo user.',
                     'Run the read-only verification so Odoo itself confirms that user cannot write.',
@@ -272,6 +281,9 @@ final class OdooConnectionController extends Controller
             'name' => ['sometimes', 'string', 'max:120'],
             'base_url' => ['sometimes', 'url:https', 'max:255'],
             'database_name' => ['sometimes', 'nullable', 'string', 'max:120'],
+            'hosting_type' => ['sometimes', 'nullable', Rule::in(ServerIdentity::HOSTING_TYPES)],
+            'edition' => ['sometimes', 'nullable', Rule::in(ServerIdentity::EDITIONS)],
+            'source_identity' => ['sometimes', 'nullable', 'string', 'max:120'],
             'timeout_seconds' => ['sometimes', 'integer', 'min:5', 'max:300'],
             'max_concurrency' => ['sometimes', 'integer', 'min:1', 'max:8'],
             'max_retries' => ['sometimes', 'integer', 'min:0', 'max:5'],
@@ -430,6 +442,9 @@ final class OdooConnectionController extends Controller
         $data = $request->validate([
             'provider' => ['required', Rule::in(['mock', 'json2'])],
             'acknowledge_demo_data_replaced' => ['required_if:provider,json2', 'accepted'],
+            // Only read when the detected series is not one this platform has been tested
+            // against; see the refusal below.
+            'acknowledge_unverified_version' => ['sometimes', 'accepted'],
         ]);
 
         if ($data['provider'] === 'json2') {
@@ -444,6 +459,33 @@ final class OdooConnectionController extends Controller
                 return response()->json([
                     'error' => 'api_key_expired',
                     'message' => 'The stored API key has expired. Generate a new one in Odoo and install it first.',
+                ], 422);
+            }
+
+            /*
+             * V3 §10: "Do not claim support for an untested version."
+             *
+             * JSON-2 is the only transport this codebase has, and Odoo introduced the
+             * `/json/2/<model>/<method>` endpoint in 19. Against 18 or earlier it does not
+             * exist, so every read 404s — a connection that tested green on its version probe
+             * and then returns nothing at all, with the owner left to guess why. The series
+             * is therefore stated before the switch, in both languages, and going ahead takes
+             * a second explicit acknowledgement. It is not refused outright: the owner may
+             * know something the registry does not, and this is their server.
+             */
+            // Asked about the transport it is switching TO: while it is still on the demo
+            // fixtures, the current transport's answer is always `demo`.
+            $identity = ServerIdentity::of($connection)->as('json2');
+
+            if ($identity->support() === 'unverified' && ! $request->boolean('acknowledge_unverified_version')) {
+                return response()->json([
+                    'error' => 'version_not_verified',
+                    'message' => $identity->describe()['en'],
+                    'data' => ['server' => $identity->toArray()],
+                    'meta' => [
+                        'acknowledge_with' => 'acknowledge_unverified_version',
+                        'says' => $identity->describe(),
+                    ],
                 ], 422);
             }
         }
@@ -470,6 +512,10 @@ final class OdooConnectionController extends Controller
             'from' => $from,
             'to' => $data['provider'],
             'checkpoints_reset' => $reset ?? 0,
+            'server_series' => $connection->server_series,
+            // Recorded so that "we went live on a version nothing had been tested against"
+            // is answerable later from the trail rather than from memory.
+            'version_support' => ServerIdentity::of($connection)->as($data['provider'])->support(),
         ]);
 
         return response()->json([
@@ -522,7 +568,18 @@ final class OdooConnectionController extends Controller
             'consecutive_failures' => 0,
         ])->save();
 
-        $this->audit->log('odoo.connection_tested', $connection, context: ['outcome' => 'succeeded']);
+        // What the server said it is, recorded as a field rather than left inside the
+        // version_info transcript. Nothing is written when the probe could not read it:
+        // a version this platform did not read is not a version it may assume (V3 §10).
+        ServerIdentity::record($connection, is_array($result['version'] ?? null) ? $result['version'] : []);
+
+        $identity = ServerIdentity::of($connection->refresh());
+
+        $this->audit->log('odoo.connection_tested', $connection, context: [
+            'outcome' => 'succeeded',
+            'series' => $identity->series,
+            'support' => $identity->support(),
+        ]);
 
         return response()->json([
             'data' => $this->present($connection->fresh()),
@@ -532,6 +589,7 @@ final class OdooConnectionController extends Controller
                 'warning' => $connection->isVerified()
                     ? null
                     : 'Connected, but Odoo has not yet confirmed that this user cannot write. Run the read-only verification.',
+                'server' => $identity->toArray(),
             ],
         ]);
     }
@@ -608,6 +666,8 @@ final class OdooConnectionController extends Controller
                 'days_remaining' => $connection->keyDaysRemaining(),
                 'expired' => $connection->keyIsExpired(),
             ],
+            'source_identity' => $connection->source_identity,
+            'server' => ServerIdentity::of($connection)->toArray(),
             'read_only_verified_at' => $connection->verified_at?->toIso8601String(),
             'health' => [
                 'state' => $connection->health_state,

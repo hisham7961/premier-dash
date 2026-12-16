@@ -2,7 +2,7 @@
 
 V3 §9–§14. Written while doing the work, measured against this repository.
 
-This describes the part of M2 that is **built and proved by tests**. §10 and §11 at the end say, field
+This describes the part of M2 that is **built and proved by tests**. §11 and §12 at the end say, field
 by field and clause by clause, what §9–§14 still ask for and does not exist yet. Nothing here
 is a plan; the plan is in `docs/specifications/MASTER_V3.md`.
 
@@ -241,9 +241,74 @@ Integration Center and `odoo:data-source` can name which account made the answer
 the existing four keys are unchanged, and the web and Flutter clients read only the
 `demo_mode` boolean, which is now correctly true in the mixed case.
 
+## 10. What each server is, and what this platform has actually tested
+
+V3 §10 asks for a version-aware architecture and, in the same breath, says: **"Do not claim
+support for an untested version."** Those pull in opposite directions unless the platform is
+explicit about which versions it has been tested against, so that is what
+`App\Domain\Odoo\ServerIdentity` is.
+
+```php
+public const VERIFIED = ['json2' => ['19.0']];
+```
+
+One series, and the reason is concrete. JSON-2 is the only transport this codebase has, and
+Odoo introduced the `/json/2/<model>/<method>` endpoint in 19. On 18 or earlier it does not
+exist, so pointing a connection at an Odoo 16 server and switching to live 404s on every
+single read — after a connection test that looked fine, with the owner left to guess. A series
+goes into `VERIFIED` when a test in this repository exercises it, not when it is believed to
+work; adding one without that test is the claim §10 forbids.
+
+`support()` has four answers, and the third is the one that matters:
+
+| answer | meaning |
+|---|---|
+| `verified` | a test here exercises this transport against this series |
+| `unverified` | the server answered, and nothing here has been tested against it |
+| `unknown` | the probe could not read a version — **not** the same as unverified |
+| `demo` | the demo fixtures, which are not a server |
+
+`unknown` is kept apart from `unverified` deliberately. The version probe reads
+`ir.module.module`, which Odoo's own ACLs restrict to the system group, so a correctly minimal
+read-only integration user is *refused* — that is the expected state for a properly configured
+installation, not a fault. Folding it into `unverified` would stop every correctly configured
+connection from ever going live.
+
+Switching a connection to the live provider on an `unverified` series is **stated before it
+happens**: a 422 naming the series, in English and Arabic, with the acknowledgement field to
+send. It is not refused. The owner may know something the registry does not, and it is their
+server; what the platform must not do is go ahead silently and then claim the version works.
+The acknowledgement and the series are both written to the audit trail, so "we went live on a
+version nothing had been tested against" is answerable later from the record.
+
+The support question is asked about the transport being switched **to**, not the one the
+connection is on. Asked of the current transport while a connection is still on the demo
+fixtures, the answer is always `demo` and the gate never fires — which is how the test caught
+it.
+
+### Declared, not detected
+
+`hosting_type` and `edition` are **declared by the owner**, and the response labels them so:
+
+```json
+"server": { "hosting_type": "self_hosted", "edition": "community", "declared": ["hosting_type", "edition"] }
+```
+
+Odoo does not reliably tell a read-only integration user either one — the model that would
+answer the edition question is the same `ir.module.module` the version probe is refused on. So
+they are labels for the owner's benefit, and nothing in the platform relies on them. What it
+relies on is the capability probe, which asks the server itself, model by model. That is §10's
+own instruction: "Do not assume an edition or hosting choice determines actual installed
+modules."
+
+`ServerIdentity::suggestHosting()` reads `.odoo.sh` and `.odoo.com` out of a base URL as a
+**prefill** for §11's step 3, never written to the column by the server: an Odoo.sh production
+branch answers on `.odoo.com` like any other, and a custom domain may be Odoo Online behind a
+CNAME. A hostname that says neither returns null rather than a guess.
+
 ---
 
-## 10. §9's per-connection fields: what exists
+## 11. §9's per-connection fields: what exists
 
 V3 §9 lists twenty things each connection must have independently. Against the schema as it
 stands:
@@ -262,12 +327,12 @@ stands:
 | synchronization schedules | ◐ | per-step `sync_checkpoints` per connection, but the *interval* is global configuration, not per connection |
 | historical coverage | ◐ | `initial_sync_completed_at` and per-step checkpoints; no per-company coverage window |
 | data quality status | ◐ | `sync_completeness_checks` per connection and company; not summarised per connection |
-| detected version | ◐ | `version_info` (JSON, whatever `testConnection()` returned). Not a parsed, queryable version. |
-| API transport | ◐ | `provider` is `mock` or `json2` only. No XML-RPC or JSON-RPC adapter (§10). |
+| detected version | ✅ | `server_series`, `server_major`, `server_detected_at`, recorded by the connection test; `ServerIdentity::support()` says whether anything here has been tested against it |
+| API transport | ◐ | `provider` is `mock` or `json2` only, and `ServerIdentity::VERIFIED` is keyed by it. No XML-RPC or JSON-RPC adapter (§10). |
 | selected companies | ◐ | companies are discovered and all of them are imported; there is no per-company "import this one" choice (§11 step 8) |
-| source identity | ❌ | no column. `base_url` + `database_name` identify the source in practice. |
-| hosting type | ❌ | no column (Online / Odoo.sh / self-hosted) |
-| edition | ❌ | no column (Community / Enterprise) |
+| source identity | ✅ | `source_identity`, a name for the source itself, so two connections pointing at one database can record that they are the same source |
+| hosting type | ◐ | `hosting_type`, **declared** by the owner and labelled as declared; `suggestHosting()` prefills from the hostname where it can |
+| edition | ◐ | `edition`, **declared**; Odoo will not tell a minimal read-only user, and §10 says not to rely on it anyway |
 | authentication configuration | ❌ | API key only; no choice of scheme |
 | company mappings | ❌ | no mapping layer between two accounts' companies |
 
@@ -276,14 +341,17 @@ Operations §9 asks for: **adding** ✅, **editing** ✅, **testing** ✅, **dis
 re-probes capabilities), **deleting without silently deleting data** ✅, **a separate explicit
 retention or deletion workflow with safeguards** ✅.
 
-## 11. §10–§14: what is not built
+## 12. §10–§14: what is not built
 
 Stated plainly so the tracker does not have to claim otherwise.
 
-- **§10 version-aware adapters** — not built. One transport exists (JSON-2, Odoo 19). There is
-  no XML-RPC or JSON-RPC adapter, and no version matrix. `ProviderFactory::for()` is the seam
-  where that choice belongs, and it is why the factory exists as a class rather than a
-  closure. **No version other than 19 is claimed anywhere.**
+- **§10 version-aware adapters** — the *awareness* is built (§10 above): the series is
+  detected, recorded, and compared against a registry of what has actually been tested, and
+  going live on anything else is stated in both languages first. The **adapters** are not:
+  one transport exists, JSON-2 for Odoo 19. There is no XML-RPC or JSON-RPC transport for 14
+  to 18, and writing one here would mean shipping a transport no test in this repository can
+  exercise — which is itself the claim §10 forbids. `ProviderFactory::for()` is the seam where
+  that choice belongs, and it is why the factory is a class rather than a closure.
 - **§11 setup wizard** — not built. The thirteen steps exist as separate endpoints
   (add, install key, verify read-only, test, discover, sync) but not as a guided flow, and
   steps 8 and 10 (choosing companies, choosing each company's business profile) have nothing
@@ -300,7 +368,7 @@ Stated plainly so the tracker does not have to claim otherwise.
   still share one `sync` queue, so a very large import on one account delays another's jobs
   without corrupting them.
 
-## 12. What was tested, and against what
+## 13. What was tested, and against what
 
 | Claim | How it was checked |
 |---|---|
@@ -329,12 +397,21 @@ Stated plainly so the tracker does not have to claim otherwise.
 | a disabled account does not colour the badge | same file |
 | each account is described in its own right | same file |
 | the report names each account and the folded answer | same file, through `odoo:data-source` |
+| the series is read from every shape Odoo reports it in | `ServerIdentityTest`, nine cases including two that must stay null |
+| a refused version probe reads as unknown, not unverified | same file |
+| a probe that answered nothing overwrites nothing | same file, with a 403 on `ir.module.module` |
+| going live on an unverified series is stated first, in both languages | same file |
+| the owner may go ahead once they have said so | same file |
+| a verified or unknown series needs no second acknowledgement | same file, two cases |
+| hosting and edition come back labelled as declared | same file |
 
 **Not tested, and why:**
 
-- Against a real Odoo server of any version. §53 forbids connecting to the owner's
-  installations from here without authorisation, and no sanitised fixture of a second account
-  exists. Every test above uses in-process doubles — `TableOdooProvider` holds tables and
+- Against a real Odoo server of any version, 19 included. §53 forbids connecting to the
+  owner's installations from here without authorisation, and no sanitised fixture of a second
+  account exists. `ServerIdentity::VERIFIED` names 19.0 on the strength of
+  `Odoo19SyncCompatibilityTest`, which exercises the JSON-2 protocol against a faked HTTP
+  transport shaped from Odoo's published API — not against Odoo itself. Every test above uses in-process doubles — `TableOdooProvider` holds tables and
   evaluates the domains the engine sends; it is the shape of the protocol, not anyone's data.
 - Two accounts synchronising at the same time under a real queue worker. The tests run jobs
   synchronously. What is proved is that their unique keys differ and their state is separate,

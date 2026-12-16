@@ -45,6 +45,8 @@ class OdooConnection extends Model
             'initial_sync_completed_at' => 'datetime',
             'version_info' => 'array',
             'server_capabilities' => 'array',
+            'server_detected_at' => 'datetime',
+            'server_major' => 'integer',
             'api_key_created_at' => 'datetime',
             'api_key_expires_at' => 'datetime',
             'api_key_reminder_sent_at' => 'datetime',
