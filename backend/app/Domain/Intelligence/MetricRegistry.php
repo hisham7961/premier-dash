@@ -31,10 +31,52 @@ final class MetricRegistry
     /** @var array<string, MetricDefinition>|null */
     private static ?array $cache = null;
 
+    private static ?string $version = null;
+
     /** @return array<string, MetricDefinition> */
     public static function all(): array
     {
         return self::$cache ??= self::build();
+    }
+
+    /**
+     * A fingerprint of what the registry says a figure is.
+     *
+     * Cached figures are addressed by a key, and the brief requires that key to account for the
+     * metric definitions behind them: a deploy that changes what `gross_profit` means must not
+     * leave a minute's worth of the old meaning being served as the new one. The definitions
+     * only change with the code, so this is constant within a release and differs between them.
+     *
+     * It covers what decides a figure — the source, the expression, the companions and joins
+     * that expression needs, the aggregation rule, the ratio or difference it is derived from,
+     * which side of tax it sits on, and who may read it. It deliberately leaves out the labels
+     * and descriptions, which change what a figure is called and not what it is.
+     *
+     * One limit, stated rather than hidden: a definition may carry a `stateResolver` closure,
+     * and a closure's body cannot be hashed. A change to one of those does not move this
+     * fingerprint, and its cached figures live out their TTL — at most the sync interval.
+     */
+    public static function version(): string
+    {
+        return self::$version ??= substr(hash('sha256', json_encode(array_map(
+            static fn (MetricDefinition $m): array => [
+                $m->id,
+                $m->source,
+                $m->valueType,
+                $m->aggregation,
+                $m->permission,
+                $m->expression,
+                $m->companions,
+                $m->joins,
+                $m->ratio,
+                $m->difference,
+                $m->nullableMeasure,
+                $m->taxBasis,
+                $m->respondsToTaxSwitch,
+                $m->stateResolver !== null,
+            ],
+            self::all(),
+        ), JSON_THROW_ON_ERROR)), 0, 12);
     }
 
     public static function has(string $id): bool

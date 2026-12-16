@@ -13,6 +13,7 @@ use App\Domain\Analytics\Kpi\ProductMetrics;
 use App\Domain\Analytics\Kpi\SalesMetrics;
 use App\Domain\Analytics\Kpi\TargetMetrics;
 use App\Domain\Analytics\Support\Freshness;
+use App\Domain\Intelligence\MetricRegistry;
 use App\Domain\Odoo\Contracts\OdooProvider;
 use App\Models\OdooConnection;
 use Illuminate\Contracts\Cache\LockProvider;
@@ -264,13 +265,7 @@ class KpiService
         $intervals = (array) config('odoo.intervals', []);
         $ttl = max(15, (int) ($intervals['sale.order'] ?? 60));
 
-        $permissions = $context->user?->permissionKeys() ?? [];
-        sort($permissions);
-
-        // The settings version is part of the key, so changing a target or a stock rule makes
-        // every cached answer unreachable immediately rather than a minute from now.
-        $key = 'kpi:v'.KpiCacheVersion::current().':'.$view.':'
-            .$context->fingerprint(substr(hash('sha256', implode(',', $permissions)), 0, 12));
+        $key = $this->cacheKey($context, $view);
 
         $cached = Cache::get($key);
 
@@ -279,6 +274,30 @@ class KpiService
         }
 
         return $this->build($key, $ttl, $callback);
+    }
+
+    /**
+     * What a cached figure is addressed by.
+     *
+     * Everything that decided the figure is in here, because a cache of money is only safe while
+     * its key names all of it. The settings version moves when the owner changes a target or a
+     * stock rule, and when a sync cycle finishes — so a figure never outlives the arrival of the
+     * rows behind it, or of a corrected exchange rate, which arrives the same way. The registry
+     * fingerprint moves when a release changes what a metric means. `fingerprint()` carries the
+     * company scope, the date range, the reporting currency and the tax basis. And the hash of
+     * the reader's own permissions means two people with different access can never be served
+     * each other's answer, and that losing an access stops reaching what it used to open.
+     *
+     * `Tests\Feature\Analytics\KpiCacheKeyTest` changes each of those one at a time and
+     * requires the key to move.
+     */
+    private function cacheKey(MetricContext $context, string $view): string
+    {
+        $permissions = $context->user?->permissionKeys() ?? [];
+        sort($permissions);
+
+        return 'kpi:v'.KpiCacheVersion::current().':m'.MetricRegistry::version().':'.$view.':'
+            .$context->fingerprint(substr(hash('sha256', implode(',', $permissions)), 0, 12));
     }
 
     /**

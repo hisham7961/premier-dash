@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Reporting\Definition;
 
 use App\Domain\Access\CompanyContext;
+use App\Domain\Analytics\KpiCacheVersion;
 use App\Models\AccountingEntryLine;
 use App\Models\InventoryBalance;
 use App\Models\InventoryLot;
@@ -80,7 +81,11 @@ final class ReportAvailability
         $companies = $this->companies->ids();
         sort($companies);
 
-        return 'premier:reports:availability:'.$requirement.':'.implode(',', $companies);
+        // The settings version too, which moves at the end of every sync cycle: the first
+        // payment to arrive should make the payments reports available at once, not a quarter
+        // of an hour later.
+        return 'premier:reports:availability:v'.KpiCacheVersion::current()
+            .':'.$requirement.':'.implode(',', $companies);
     }
 
     private function resolve(string $requirement): bool
