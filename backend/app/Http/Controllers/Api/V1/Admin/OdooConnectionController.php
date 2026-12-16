@@ -12,7 +12,9 @@ use App\Domain\Odoo\ProviderFactory;
 use App\Domain\Odoo\ServerIdentity;
 use App\Domain\Odoo\Support\HostGuard;
 use App\Domain\Support\Redactor;
+use App\Domain\Sync\ConnectionConcurrency;
 use App\Domain\Sync\SyncCursors;
+use App\Domain\Sync\SyncLane;
 use App\Http\Controllers\Controller;
 use App\Models\Company;
 use App\Models\OdooCapability;
@@ -101,6 +103,7 @@ final class OdooConnectionController extends Controller
             'max_concurrency' => ['sometimes', 'integer', 'min:1', 'max:8'],
             'max_retries' => ['sometimes', 'integer', 'min:0', 'max:5'],
             'page_size' => ['sometimes', 'integer', 'min:20', 'max:2000'],
+            'min_sync_interval_seconds' => ['sometimes', 'nullable', 'integer', 'min:60', 'max:32767'],
         ]);
 
         try {
@@ -120,6 +123,11 @@ final class OdooConnectionController extends Controller
             'consecutive_failures' => 0,
             'created_by' => $request->user()?->id,
         ]);
+
+        // Its own queue lane, so this account's synchronisation does not wait behind another
+        // account's chain. Assigned, not asked for: the owner should not have to know what a
+        // queue is, and a free-text queue name is the one mistake that makes jobs vanish.
+        SyncLane::assign($connection);
 
         $this->audit->log('admin.odoo_connection_added', $connection, context: [
             'name' => $connection->name,
@@ -288,6 +296,15 @@ final class OdooConnectionController extends Controller
             'max_concurrency' => ['sometimes', 'integer', 'min:1', 'max:8'],
             'max_retries' => ['sometimes', 'integer', 'min:0', 'max:5'],
             'page_size' => ['sometimes', 'integer', 'min:20', 'max:2000'],
+            // Seconds, and a floor rather than a cadence: the per-model intervals still decide
+            // the relative order, this only says how often this account may be read at all.
+            // The minimum of 60 is the tightest per-model interval there is, so a floor below
+            // it would change nothing while reading as though it had.
+            'min_sync_interval_seconds' => ['sometimes', 'nullable', 'integer', 'min:60', 'max:32767'],
+            // A lane is one of a fixed set, checked against the queues a worker actually reads.
+            // Offered at all because an owner with more accounts than lanes may want to choose
+            // which two share one.
+            'sync_queue' => ['sometimes', Rule::in(SyncLane::LANES)],
             'is_active' => ['sometimes', 'boolean'],
         ]);
 
@@ -679,9 +696,39 @@ final class OdooConnectionController extends Controller
             ],
             'transport' => [
                 'timeout_seconds' => $connection->timeout_seconds,
-                'max_concurrency' => $connection->max_concurrency,
                 'max_retries' => $connection->max_retries,
                 'page_size' => $connection->page_size,
+            ],
+            /*
+             * How this account is synchronised, as distinct from how it is read.
+             *
+             * `lane` is the queue its jobs go on; `shares_lane` says whether another account is
+             * on the same one, because two accounts on one lane are two accounts taking turns
+             * at one worker and the owner should be able to see that rather than wonder why one
+             * of them is always behind.
+             *
+             * `min_interval_seconds` is the floor the owner set, null meaning none. The
+             * per-model intervals in `config/odoo.php` still decide the relative cadence; the
+             * floor only says how often this account may be read at all.
+             */
+            'sync' => [
+                'lane' => SyncLane::for($connection),
+                'shares_lane' => SyncLane::isShared($connection),
+                'min_interval_seconds' => $connection->min_sync_interval_seconds,
+                /*
+                 * `max_concurrency` was listed under `transport`, beside the timeout and the
+                 * page size, as though it were an HTTP setting. It is not, and it never was:
+                 * the reader has no parallelism at all — `SyncRunner::paginate()` walks offsets
+                 * one request at a time — so for as long as that field has existed it has
+                 * governed nothing while reading, on the administration screen, as a promise
+                 * about how hard this platform leans on the owner's server.
+                 *
+                 * It now limits what can actually be limited, and what §14 asks for: how many
+                 * synchronisation jobs may work on this account at once. Reported under its own
+                 * name so the number means what it says.
+                 */
+                'max_parallel_jobs' => ConnectionConcurrency::slots($connection),
+                'parallel_jobs_running' => ConnectionConcurrency::inUse($connection),
             ],
             'version_info' => $connection->version_info,
         ];

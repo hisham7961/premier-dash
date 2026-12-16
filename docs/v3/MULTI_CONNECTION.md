@@ -323,8 +323,8 @@ stands:
 | capabilities | ✅ | `odoo_capabilities`, unique per `(connection, model)` |
 | health status | ✅ | `health_state`, `last_health_check_at`, `consecutive_failures`, `circuit_state`, `circuit_opened_at`, `last_error` |
 | error history | ✅ | `sync_errors`, per connection, with an acknowledge endpoint |
-| rate limits | ◐ | `timeout_seconds`, `max_concurrency`, `max_retries`, `page_size` per connection. No requests-per-interval budget. |
-| synchronization schedules | ◐ | per-step `sync_checkpoints` per connection, but the *interval* is global configuration, not per connection |
+| rate limits | ◐ | `timeout_seconds`, `max_retries`, `page_size` per connection, and `max_concurrency` now limits how many sync jobs may work on one account at once (§13 below) — it limited nothing before. Still no requests-per-interval budget. |
+| synchronization schedules | ✅ | per-step checkpoints per connection; `min_sync_interval_seconds` on the account as a floor; `sync_checkpoints.interval_seconds` per step, which finally has a writer (§13 below) |
 | historical coverage | ◐ | `initial_sync_completed_at` and per-step checkpoints; no per-company coverage window |
 | data quality status | ◐ | `sync_completeness_checks` per connection and company; not summarised per connection |
 | detected version | ✅ | `server_series`, `server_major`, `server_detected_at`, recorded by the connection test; `ServerIdentity::support()` says whether anything here has been tested against it |
@@ -383,7 +383,103 @@ the reads themselves are narrowed. That is not built: the sync still reads every
 account has. The choice is offered after the first sync, in Administration → Companies, and it
 governs what Premier shows rather than what Premier fetches.
 
-## 13. §10–§14: what is not built
+## 13. Three controls that governed nothing
+
+V3 §14 asks for "per-connection scheduling, queue isolation, and rate controls", and for one
+failed connection not to stop the others. The failure case was fixed when the scheduler learned
+to fan out (§3 above). The other three were each present on the administration screen and
+absent underneath.
+
+### One worker for every account
+
+Every sync job went to the literal queue `sync`. `config/horizon.php` ran that queue with
+`maxProcesses: 1`, and the comment there said exactly why: synchronisation is a chain whose
+steps depend on one another, and a single Odoo account should not be hit by several workers at
+once. Both halves of that are true. The conclusion stopped being true the moment a second
+account was connected.
+
+The numbers, read from the code rather than estimated: `MapperRegistry::keys()` returns **29**
+steps; a cycle dispatches them as one `Bus::chain`; `SyncOdooStep::$timeout` is **1800**
+seconds. One worker therefore means the second account's cycle waits behind up to fourteen
+hours of the first account's chain, while its own `sale.order` checkpoint asks to be read every
+**60** seconds. Nothing reported the wait. The cycle had been queued, so the Integration Center
+said queued; the account's figures went stale on the dashboard, and the only explanation
+available anywhere was the staleness badge.
+
+`App\Domain\Sync\SyncLane` gives each account a lane — `sync`, `sync-2`, `sync-3`, `sync-4` —
+and `supervisor-sync` reads all four with `balance: auto`, so an idle lane lends its process to
+a busy one. What kept one account's steps in order was never the single process; it was
+`Bus::chain`, which still does it, inside each lane.
+
+The invariant this rests on is that **a lane must be a queue a worker reads**. A job on a queue
+no supervisor is listening to neither runs nor fails — it waits, reported as queued, forever.
+`Tests\Architecture\SyncLaneTest` ties the two lists together, and `SyncLane::for()` refuses to
+return a lane that is not in Horizon's list, so a hand-edited column cannot strand a job either.
+
+Lanes are assigned, not typed: the owner should not have to know what a queue is, and a
+free-text queue name is the one mistake that makes work disappear silently. An account added
+through the Integration Center is given the emptiest lane. An owner with more accounts than
+lanes has two on one, and `shares_lane` in the connection payload says so rather than leaving
+them to wonder why one account is always behind.
+
+### A schedule column nothing could write
+
+`sync_checkpoints.interval_seconds` has existed since the first migration, labelled "adaptive
+override". `SyncCheckpoint::intervalSeconds()` reads it, `odoo:sync-status` prints it, and
+**nothing in the codebase has ever written it**. Per-connection scheduling, in the sense §14
+asks for, did not exist; the only way to have any was to edit the database by hand.
+
+There are now two ways to say it, and they are different kinds of statement:
+
+- `PUT /api/v1/admin/sync/cadence` sets or clears one step's interval on one account — the most
+  specific statement there is, so it wins outright.
+- `min_sync_interval_seconds` on the account is a **floor**: never read this account more often
+  than this. A floor rather than a replacement, because the per-model intervals run from 60
+  seconds for `sale.order` to 600 for product data, and collapsing them into one number would
+  either slow the hot models to the speed of the slow ones or poll all 29 at the speed of the
+  fastest. A floor leaves the relative cadence alone and only says how often the account may be
+  read at all.
+
+Both are reported back. The sync status page now carries `interval_override_seconds` and
+`interval_source` — `override`, `connection_floor` or `model` — beside the effective number,
+because an owner asking why a model is still only read every ten minutes deserves an answer
+rather than a figure. The lower bound on both is 60 seconds, the tightest per-model interval
+there is: below it the platform would spend the owner's API budget asking Odoo for the same
+window and being told the same rows.
+
+### A rate control that rated nothing
+
+`odoo_connections.max_concurrency` was validated at 1–8, stored, and displayed under
+`transport` beside `timeout_seconds` and `page_size`, which is how it reads: an HTTP setting.
+The reader has no parallelism of any kind. `SyncRunner::paginate()` walks offsets in a serial
+`while` loop, one request at a time. There is no `Http::pool`, no async, nothing. For as long as
+that field has existed it has governed nothing, while reading on the administration screen as a
+promise about how hard Premier leans on the owner's server.
+
+Building parallel page fetching to justify the field would be the wrong way round, and §14 asks
+for rate *controls*, not for more requests per second against a server the owner pays for. So
+the field now limits what can be limited and what §14 actually asks for: how many sync jobs may
+work on one account at once. It is reported as `sync.max_parallel_jobs`, under its own name,
+with `parallel_jobs_running` beside it.
+
+In the ordinary course that limit is already met: a chain is serial and each account has a lane.
+The gate covers the case the chain does not — an administrator running a targeted sync while
+the scheduled cycle is mid-flight — and the case of two accounts sharing a lane.
+
+**A job that cannot get a slot is skipped, not failed and not re-queued.** Every sync job sets
+`tries = 1`, because `SyncRunner` records its own failure state and a blind queue retry would
+re-read the same window. Releasing the job back would bring it round as attempt two and be
+dropped as max-attempts-exceeded — "the account is busy" reported to the owner as "the step
+failed". The scheduler comes round again on the step's own interval, which is the right retry
+and already existed.
+
+Only `SyncOdooStep` takes a slot. A capability refresh (`fields_get` over about fifteen models)
+and a completeness check (`search_count` per step) are short and bounded, and gating them would
+risk leaving a `SyncRun` recorded as in progress that never finishes, for a guard that would
+essentially never fire. The job that pages through tens of thousands of records is the one the
+slots are for.
+
+## 14. §10–§14: what is not built
 
 Stated plainly so the tracker does not have to claim otherwise.
 
@@ -405,12 +501,11 @@ Stated plainly so the tracker does not have to claim otherwise.
   `(odoo_connection_id, odoo_id)`, every metric declares the models and fields it needs, and a
   missing field produces a named unavailable reason rather than a figure. No change was needed
   for M2.
-- **§14 per-connection queue isolation** — partially. Locking and uniqueness are per
-  connection, and each account has its own breaker, checkpoints and error log. All accounts
-  still share one `sync` queue, so a very large import on one account delays another's jobs
-  without corrupting them.
+- **§14 per-connection queue isolation** — now built; see §13 below. What remains of §14 is a
+  requests-per-interval budget per account, and driving historical backfill and
+  company-specific synchronisation from the Integration Center rather than the command line.
 
-## 14. What was tested, and against what
+## 15. What was tested, and against what
 
 | Claim | How it was checked |
 |---|---|
@@ -453,6 +548,22 @@ Stated plainly so the tracker does not have to claim otherwise.
 | the last selected company cannot be removed | same file, asserting the 422 |
 | a selection change is audited and drops the cached totals | same file |
 | deselecting deletes nothing | same file, counting rows unscoped |
+| two accounts are not given the same lane | `SyncIsolationTest` |
+| every job of a cycle runs on its account's lane, chained steps included | same file, with `Bus::fake()` |
+| a lane no worker reads falls back to one that is read | same file, with a hand-edited column |
+| every lane `SyncLane` can assign is a queue Horizon reads | `SyncLaneTest`; adding a fifth lane fails three of its four cases |
+| an account added through the Integration Center gets its own lane | `SyncIsolationTest`, through the endpoint |
+| two accounts on one lane is reported, not hidden | same file |
+| an account's floor slows every model and speeds none up | same file, hot model and slow model together |
+| one account's cadence is not another's | same file |
+| the per-step override outranks the floor | same file |
+| the cadence override can be written, cleared, and is audited | same file, through the endpoint |
+| the status page says which of the three set each interval | same file |
+| a cadence below the tightest per-model interval is refused | same file |
+| a second job on a busy account is skipped, not failed | same file, holding the only slot |
+| a slot is given back when the step finishes | same file |
+| one account's slots are not another's | same file |
+| the slot count is clamped to the range the endpoint validates | same file, five values |
 
 **Not tested, and why:**
 

@@ -46,10 +46,14 @@ final class SyncController extends Controller
         $connection = $this->connection($request);
         $now = CarbonImmutable::now();
 
+        // The connection is already in hand, so hand it to each checkpoint: `intervalSeconds()`
+        // reads the account's cadence floor off it, and without this each row would fetch the
+        // same connection again.
         $checkpoints = SyncCheckpoint::query()
             ->where('odoo_connection_id', $connection->id)
             ->orderBy('step_key')
-            ->get();
+            ->get()
+            ->each(fn (SyncCheckpoint $checkpoint) => $checkpoint->setRelation('connection', $connection));
 
         // The latest run of each step, so a model that failed is visibly failed even while an
         // older success still sits on its checkpoint.
@@ -75,6 +79,11 @@ final class SyncController extends Controller
                 'step_key' => $checkpoint->step_key,
                 'model' => $checkpoint->model,
                 'interval_seconds' => $interval,
+                // Where that number came from, because three things can set it and an owner
+                // asking "why is this still only checked every ten minutes?" deserves an answer
+                // rather than a number.
+                'interval_override_seconds' => $checkpoint->interval_seconds,
+                'interval_source' => $this->intervalSource($checkpoint, $connection),
                 'last_success_at' => $checkpoint->last_success_at?->toIso8601String(),
                 'last_attempt_at' => $checkpoint->last_attempt_at?->toIso8601String(),
                 'seconds_since_success' => $age,
@@ -168,6 +177,85 @@ final class SyncController extends Controller
      * Queue a sync run. The work happens on the sync queue, one step at a time, exactly as the
      * scheduler would run it — this endpoint only decides when, never how.
      */
+    /**
+     * Set or clear one step's cadence on one account — the override `sync_checkpoints`
+     * has carried, unwritten, since the first migration.
+     *
+     * The column was added as an "adaptive override", read by `SyncCheckpoint::intervalSeconds()`
+     * and printed by `odoo:sync-status`, and nothing in the platform could set it. V3 §14 asks
+     * for per-connection scheduling; until now the only way to have any was to edit the
+     * database by hand.
+     *
+     * A null clears the override and returns the step to the per-model interval raised to the
+     * account's floor. The floor itself is a property of the account, set on the connection,
+     * not here: this endpoint is about one model on one account.
+     */
+    public function cadence(Request $request): JsonResponse
+    {
+        $connection = $this->connection($request);
+
+        $data = $request->validate([
+            'step_key' => ['required', 'string', Rule::in(MapperRegistry::keys())],
+            // The 60-second lower bound is the tightest per-model interval there is. Below it
+            // the platform would be asking Odoo for the same window over and over, which costs
+            // the owner's API budget and returns the same rows.
+            'interval_seconds' => ['present', 'nullable', 'integer', 'min:60', 'max:32767'],
+        ]);
+
+        $checkpoint = SyncCheckpoint::query()
+            ->where('odoo_connection_id', $connection->id)
+            ->where('step_key', $data['step_key'])
+            ->first();
+
+        if ($checkpoint === null) {
+            return response()->json([
+                'error' => 'step_has_never_run',
+                'message' => 'This step has no checkpoint on this connection yet. Run it once, then set its cadence.',
+                'message_ar' => 'لا توجد نقطة تحقق لهذه الخطوة على هذا الاتصال بعد. شغّلها مرة واحدة ثم اضبط وتيرتها.',
+            ], 422);
+        }
+
+        $previous = $checkpoint->interval_seconds;
+        $checkpoint->forceFill(['interval_seconds' => $data['interval_seconds']])->save();
+        $checkpoint->setRelation('connection', $connection);
+
+        $this->audit->log('admin.sync_cadence_changed', $checkpoint, context: [
+            'connection_id' => $connection->id,
+            'step_key' => $checkpoint->step_key,
+            'from' => $previous,
+            'to' => $data['interval_seconds'],
+        ]);
+
+        return response()->json([
+            'data' => [
+                'step_key' => $checkpoint->step_key,
+                'interval_override_seconds' => $checkpoint->interval_seconds,
+                'interval_seconds' => $checkpoint->intervalSeconds(),
+                'interval_source' => $this->intervalSource($checkpoint, $connection),
+            ],
+        ]);
+    }
+
+    /**
+     * Which of the three opinions about this step's cadence actually decided it.
+     *
+     * `override` — this step, on this account, set by an administrator.
+     * `connection_floor` — the account's "never more often than this", which is above the
+     *   per-model interval and therefore the number in force.
+     * `model` — the per-model interval from configuration, which is the normal answer.
+     */
+    private function intervalSource(SyncCheckpoint $checkpoint, OdooConnection $connection): string
+    {
+        if ($checkpoint->interval_seconds) {
+            return 'override';
+        }
+
+        $intervals = (array) config('odoo.intervals', []);
+        $model = (int) ($intervals[$checkpoint->model] ?? $intervals['default'] ?? 600);
+
+        return (int) ($connection->min_sync_interval_seconds ?? 0) > $model ? 'connection_floor' : 'model';
+    }
+
     public function run(Request $request): JsonResponse
     {
         $connection = $this->connection($request);

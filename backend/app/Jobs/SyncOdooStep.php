@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Jobs;
 
 use App\Domain\Odoo\ProviderFactory;
+use App\Domain\Sync\ConnectionConcurrency;
 use App\Domain\Sync\MapperRegistry;
+use App\Domain\Sync\SyncLane;
 use App\Domain\Sync\SyncRunner;
 use App\Models\OdooConnection;
 use App\Models\SyncRun;
@@ -35,7 +37,8 @@ class SyncOdooStep implements ShouldBeUnique, ShouldQueue
         public readonly string $mode = 'incremental',
         public readonly ?int $syncRunId = null,
     ) {
-        $this->onQueue('sync');
+        // This account's own lane, so a long chain on one account does not hold up another.
+        $this->onQueue(SyncLane::forId($this->connectionId));
     }
 
     public function uniqueId(): string
@@ -65,27 +68,48 @@ class SyncOdooStep implements ShouldBeUnique, ShouldQueue
             return;
         }
 
-        // The reader for THIS account. Asking the container for "the" provider would hand
-        // back whichever connection `active()` returns, and this job would then write that
-        // account's records into the mirror under this one's id.
-        $provider = app(ProviderFactory::class)->for($connection);
-        $run = $this->syncRunId !== null ? SyncRun::find($this->syncRunId) : null;
+        // One account, one set of slots. A targeted run started by hand while the scheduled
+        // cycle is mid-flight is the case this covers: without it, `max_concurrency` would
+        // still be a number on a screen that governs nothing. A step that cannot get a slot is
+        // skipped rather than failed — `tries = 1` means a released job comes back as attempt
+        // two and is dropped, which would report "the account is busy" as "the step failed".
+        $slot = ConnectionConcurrency::acquire($connection, $this->timeout);
 
-        if ($run !== null && ! in_array($run->status, SyncRun::ACTIVE, true)) {
-            // The run was closed (abandoned after a stall); its remaining steps do nothing.
+        if ($slot === null) {
+            Log::channel('odoo')->info('sync.skipped_connection_busy', [
+                'connection_id' => $connection->id,
+                'step' => $this->stepKey,
+                'slots' => ConnectionConcurrency::slots($connection),
+            ]);
+
             return;
         }
 
-        $run?->beat($this->stepKey);
+        try {
+            // The reader for THIS account. Asking the container for "the" provider would hand
+            // back whichever connection `active()` returns, and this job would then write that
+            // account's records into the mirror under this one's id.
+            $provider = app(ProviderFactory::class)->for($connection);
+            $run = $this->syncRunId !== null ? SyncRun::find($this->syncRunId) : null;
 
-        $job = (new SyncRunner($connection, $provider))->run($this->stepKey, $this->mode, null, $this->syncRunId);
+            if ($run !== null && ! in_array($run->status, SyncRun::ACTIVE, true)) {
+                // The run was closed (abandoned after a stall); its remaining steps do nothing.
+                return;
+            }
 
-        if ($run !== null) {
-            SyncRun::query()->whereKey($run->id)->update([
-                'steps_done' => DB::raw('steps_done + 1'),
-                'steps_failed' => DB::raw('steps_failed + '.(in_array($job->status, ['failed', 'partial'], true) ? 1 : 0)),
-                'heartbeat_at' => now(),
-            ]);
+            $run?->beat($this->stepKey);
+
+            $job = (new SyncRunner($connection, $provider))->run($this->stepKey, $this->mode, null, $this->syncRunId);
+
+            if ($run !== null) {
+                SyncRun::query()->whereKey($run->id)->update([
+                    'steps_done' => DB::raw('steps_done + 1'),
+                    'steps_failed' => DB::raw('steps_failed + '.(in_array($job->status, ['failed', 'partial'], true) ? 1 : 0)),
+                    'heartbeat_at' => now(),
+                ]);
+            }
+        } finally {
+            $slot->release();
         }
     }
 }

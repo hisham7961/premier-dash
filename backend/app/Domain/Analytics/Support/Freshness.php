@@ -88,10 +88,14 @@ final class Freshness implements JsonSerializable
     ): self {
         $stepKeys = array_values(array_unique($stepKeys));
 
+        // The connection is already in hand, so hand it to each checkpoint: `intervalSeconds()`
+        // reads the account's cadence floor off it, and without this each row would fetch the
+        // same connection again.
         $checkpoints = SyncCheckpoint::query()
             ->where('odoo_connection_id', $connection->id)
             ->whereIn('step_key', $stepKeys)
-            ->get();
+            ->get()
+            ->each(fn (SyncCheckpoint $checkpoint) => $checkpoint->setRelation('connection', $connection));
 
         // Asked for, but no row was ever written: the step has never run.
         $never = array_values(array_diff($stepKeys, $checkpoints->pluck('step_key')->all()));

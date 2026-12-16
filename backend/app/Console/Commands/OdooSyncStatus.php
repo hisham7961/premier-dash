@@ -38,7 +38,13 @@ class OdooSyncStatus extends Command
         $rows = [];
         $stale = 0;
 
-        foreach (SyncCheckpoint::query()->where('odoo_connection_id', $connection->id)->orderBy('id')->get() as $cp) {
+        $checkpoints = SyncCheckpoint::query()
+            ->where('odoo_connection_id', $connection->id)
+            ->orderBy('id')
+            ->get()
+            ->each(fn (SyncCheckpoint $checkpoint) => $checkpoint->setRelation('connection', $connection));
+
+        foreach ($checkpoints as $cp) {
             $isStale = $cp->isStale();
             $stale += $isStale ? 1 : 0;
 

@@ -778,6 +778,7 @@ final class GenerateOpenApi extends Command
         'api.v1.admin.sync.discover' => 'Queue a re-read of every model\'s field map from Odoo (read-only). 409 while another run holds the connection.',
         'api.v1.admin.sync.verify' => 'Queue the read-only source-to-mirror completeness verification. Requires confirm.',
         'api.v1.admin.sync.completeness' => 'The latest completeness verification: per step and company, Odoo count, mirror count, missing and unexpected records.',
+        'api.v1.admin.sync.cadence' => "Set or clear how often one synchronisation step runs on one connection. A null interval returns the step to the per-model interval, raised to the connection's own floor.",
         'api.v1.admin.brands.index' => 'Brands and the rules that assign products to them. Brands are local; Odoo has no such field.',
         'api.v1.admin.brands.store' => 'Create a brand.',
         'api.v1.admin.brands.update' => 'Change a brand.',

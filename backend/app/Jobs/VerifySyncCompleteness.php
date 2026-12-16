@@ -6,6 +6,7 @@ namespace App\Jobs;
 
 use App\Domain\Odoo\ProviderFactory;
 use App\Domain\Sync\CompletenessVerifier;
+use App\Domain\Sync\SyncLane;
 use App\Models\OdooConnection;
 use App\Models\SyncRun;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
@@ -32,7 +33,8 @@ class VerifySyncCompleteness implements ShouldBeUnique, ShouldQueue
         public readonly ?array $stepKeys = null,
         public readonly ?int $syncRunId = null,
     ) {
-        $this->onQueue('sync');
+        // This account's own lane, so a long chain on one account does not hold up another.
+        $this->onQueue(SyncLane::forId($this->connectionId));
     }
 
     public function uniqueId(): string

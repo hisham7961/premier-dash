@@ -56,6 +56,7 @@ class OdooConnection extends Model
             'max_concurrency' => 'integer',
             'max_retries' => 'integer',
             'page_size' => 'integer',
+            'min_sync_interval_seconds' => 'integer',
             'consecutive_failures' => 'integer',
         ];
     }

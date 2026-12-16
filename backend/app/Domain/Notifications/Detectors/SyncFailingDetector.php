@@ -7,6 +7,7 @@ namespace App\Domain\Notifications\Detectors;
 use App\Domain\Notifications\Candidate;
 use App\Domain\Notifications\DetectionWindow;
 use App\Domain\Notifications\NotificationTypes;
+use App\Models\OdooConnection;
 use App\Models\SyncCheckpoint;
 use Illuminate\Support\Collection;
 
@@ -45,6 +46,18 @@ final class SyncFailingDetector implements Detector
         if ($checkpoints->isEmpty()) {
             return;
         }
+
+        // One query for the accounts these checkpoints belong to, so that `isStale()` — which
+        // reads each account's cadence floor — does not fetch one per checkpoint.
+        $connections = OdooConnection::query()
+            ->whereIn('id', $checkpoints->pluck('odoo_connection_id')->unique()->all())
+            ->get()
+            ->keyBy('id');
+
+        $checkpoints->each(fn (SyncCheckpoint $checkpoint) => $checkpoint->setRelation(
+            'connection',
+            $connections[$checkpoint->odoo_connection_id] ?? null,
+        ));
 
         foreach ($checkpoints->groupBy('odoo_connection_id') as $connectionId => $steps) {
             $failing = $steps->filter(

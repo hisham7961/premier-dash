@@ -9,6 +9,7 @@ use App\Domain\Odoo\Exceptions\OdooException;
 use App\Domain\Odoo\ModelRegistry;
 use App\Domain\Odoo\ProviderFactory;
 use App\Domain\Support\Redactor;
+use App\Domain\Sync\SyncLane;
 use App\Models\OdooConnection;
 use App\Models\SyncRun;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
@@ -34,7 +35,8 @@ class RefreshOdooCapabilities implements ShouldBeUnique, ShouldQueue
         public readonly int $connectionId,
         public readonly ?int $syncRunId = null,
     ) {
-        $this->onQueue('sync');
+        // This account's own lane, so a long chain on one account does not hold up another.
+        $this->onQueue(SyncLane::forId($this->connectionId));
     }
 
     public function uniqueId(): string

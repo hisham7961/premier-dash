@@ -6,6 +6,7 @@ namespace App\Jobs;
 
 use App\Domain\Support\Redactor;
 use App\Domain\Sync\MapperRegistry;
+use App\Domain\Sync\SyncLane;
 use App\Models\OdooConnection;
 use App\Models\SyncCheckpoint;
 use App\Models\SyncJob;
@@ -42,7 +43,8 @@ class RunOdooSyncCycle implements ShouldBeUnique, ShouldQueue
         public readonly bool $failedOnly = false,
         public readonly ?int $syncRunId = null,
     ) {
-        $this->onQueue('sync');
+        // This account's own lane, so a long chain on one account does not hold up another.
+        $this->onQueue(SyncLane::forId($this->connectionId));
     }
 
     /**
@@ -130,7 +132,7 @@ class RunOdooSyncCycle implements ShouldBeUnique, ShouldQueue
         $runId = $this->syncRunId;
 
         Bus::chain($jobs)
-            ->onQueue('sync')
+            ->onQueue(SyncLane::forId($connection->id))
             ->catch(function (\Throwable $e) use ($connection, $runId): void {
                 if ($runId !== null) {
                     SyncRun::query()->whereKey($runId)->whereIn('status', SyncRun::ACTIVE)
@@ -166,6 +168,10 @@ class RunOdooSyncCycle implements ShouldBeUnique, ShouldQueue
         if ($checkpoint === null) {
             return true;
         }
+
+        // `isDue()` reads the account's cadence floor; hand it the connection rather than let
+        // each of the 29 steps fetch the same row again.
+        $checkpoint->setRelation('connection', $connection);
 
         // A deterministic failure — a request Odoo refuses as malformed for this database —
         // fails the same way on every attempt. The scheduler waits for the field map to be

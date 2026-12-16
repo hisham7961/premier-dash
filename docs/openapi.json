@@ -1529,6 +1529,56 @@
                 "x-rate-limit": "api"
             }
         },
+        "/api/v1/admin/sync/cadence": {
+            "put": {
+                "operationId": "adminSyncCadence",
+                "summary": "Set or clear how often one synchronisation step runs on one connection. A null interval returns the step to the per-model interval, raised to the connection's own floor.",
+                "tags": [
+                    "Synchronisation"
+                ],
+                "parameters": [],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "admin.view",
+                    "admin.run_sync"
+                ],
+                "description": "Requires: admin.view, admin.run_sync. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/v1/admin/sync/completeness": {
             "get": {
                 "operationId": "adminSyncCompleteness",

@@ -99,6 +99,9 @@ return [
     'waits' => [
         'redis:default' => 60,
         'redis:sync' => 300,          // a long initial pull legitimately holds the queue
+        'redis:sync-2' => 300,
+        'redis:sync-3' => 300,
+        'redis:sync-4' => 300,
         'redis:notifications' => 60,  // an alert that waits minutes is a late alert
         'redis:exports' => 180,
     ],
@@ -201,21 +204,34 @@ return [
 
     'defaults' => [
         /*
-         * sync — Odoo synchronisation.
+         * sync — Odoo synchronisation, one lane per connected account.
          *
-         * One process. Synchronisation is a chain whose steps depend on one another, and a
-         * single Odoo connection should not be hit by several workers at once; the point of
-         * the queue here is durability and visibility, not parallelism. Long timeout
-         * because an initial pull can run for many minutes. tries = 1 because SyncRunner
-         * records its own failure state and the scheduler retries on the next interval —
-         * a blind queue retry would just re-read the same window.
+         * This was one process on one queue, and the comment here said why: synchronisation is
+         * a chain whose steps depend on one another, and a single Odoo connection should not be
+         * hit by several workers at once. Both halves of that were right, and the conclusion
+         * stopped being right the moment a second account was connected. A cycle is a chain of
+         * 29 steps at up to 1800 seconds each, so one worker meant the second account's cycle
+         * sat behind the whole of the first account's chain — and said nothing while it waited.
+         *
+         * So: a lane per account, every lane read here, and `maxProcesses` equal to the number
+         * of lanes. What kept one account's steps in order was never the single process — it
+         * was `Bus::chain`, which still does it, inside each lane. `App\Domain\Sync\SyncLane`
+         * assigns the lanes and `Tests\Architecture\SyncLaneTest` asserts that every lane it
+         * can assign appears in this list, because a job on a queue no worker reads is a job
+         * that neither runs nor fails.
+         *
+         * `balance: auto` so an idle lane gives its process to a busy one: four lanes do not
+         * mean four Odoo accounts' worth of load when only one account is syncing. Long timeout
+         * because an initial pull can run for many minutes. tries = 1 because SyncRunner records
+         * its own failure state and the scheduler retries on the next interval — a blind queue
+         * retry would just re-read the same window.
          */
         'supervisor-sync' => [
             'connection' => 'redis',
-            'queue' => ['sync'],
-            'balance' => 'simple',
+            'queue' => ['sync', 'sync-2', 'sync-3', 'sync-4'],
+            'balance' => 'auto',
             'autoScalingStrategy' => 'time',
-            'maxProcesses' => 1,
+            'maxProcesses' => 4,
             'minProcesses' => 1,
             'maxTime' => 0,
             'maxJobs' => 0,

@@ -39,6 +39,14 @@ class SyncCheckpoint extends Model
         ];
     }
 
+    /**
+     * The account's cadence floor, once read.
+     *
+     * `isStale()` calls `intervalSeconds()`, and callers often call both, so without this a
+     * checkpoint whose connection was not handed to it would fetch the same row twice.
+     */
+    private ?int $floor = null;
+
     public function connection(): BelongsTo
     {
         return $this->belongsTo(OdooConnection::class, 'odoo_connection_id');
@@ -50,8 +58,21 @@ class SyncCheckpoint extends Model
     }
 
     /**
-     * How often this step should run. An administrator's per-checkpoint override wins;
-     * otherwise the interval is configured per Odoo model, falling back to the default.
+     * How often this step should run.
+     *
+     * Three things can have an opinion, and they are not all the same kind of opinion:
+     *
+     *  1. The **per-checkpoint override**, `interval_seconds`. The most specific statement
+     *     there is — this model, on this account, at this cadence — so it wins outright.
+     *  2. The **per-model interval** from `config/odoo.php`, 60 seconds for `sale.order` up to
+     *     600 for product data. This is the shape of the data, not a property of any account.
+     *  3. The account's **floor**, `min_sync_interval_seconds`. "Never check this account more
+     *     often than this." A floor rather than a replacement, because replacing the per-model
+     *     intervals with one number would either slow the hot models to the speed of the slow
+     *     ones or poll all 29 of them at the speed of the fastest.
+     *
+     * So: the override if there is one, otherwise the per-model interval raised to the
+     * account's floor.
      */
     public function intervalSeconds(): int
     {
@@ -64,7 +85,28 @@ class SyncCheckpoint extends Model
         // as a three-level path.
         $intervals = (array) config('odoo.intervals', []);
 
-        return (int) ($intervals[$this->model] ?? $intervals['default'] ?? 600);
+        $interval = (int) ($intervals[$this->model] ?? $intervals['default'] ?? 600);
+
+        return max($interval, $this->connectionFloor());
+    }
+
+    /**
+     * The slowest cadence this account has asked for, or nothing.
+     *
+     * Read off the already-loaded relation where there is one, so a status page listing every
+     * checkpoint does not fetch the same connection once per row.
+     */
+    private function connectionFloor(): int
+    {
+        if ($this->floor !== null) {
+            return $this->floor;
+        }
+
+        $connection = $this->relationLoaded('connection')
+            ? $this->getRelation('connection')
+            : $this->connection()->first();
+
+        return $this->floor = (int) ($connection?->min_sync_interval_seconds ?? 0);
     }
 
     public function ageSeconds(): ?int
