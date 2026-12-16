@@ -16,11 +16,11 @@ and not a different AI model.** Every finding below points at a file and a line,
 was run, or a test that was executed; where a verifier could not establish something it is
 marked `UNVERIFIED` rather than assumed either way. Sixteen agents, 929 tool calls.
 
-The pass was launched against `046b0ac`. Eleven of the seventy are now closed: four were
-overtaken by work that landed while the pass ran, and seven — including the one critical privacy
-defect, both unit-of-measure findings and the duplicate change primitive — were fixed in response
-to it. Each says so under *Resolution*. The remaining 59 stand against the current tree and are
-the input to the rest of V2.1.
+The pass was launched against `046b0ac`. Twelve of the seventy are now closed: four were
+overtaken by work that landed while the pass ran, and eight — including the one critical privacy
+defect, both unit-of-measure findings, the duplicate change primitive and the collections gates —
+were fixed in response to it. Each says so under *Resolution*. The remaining 58 stand against the
+current tree and are the input to the rest of V2.1.
 
 ## What the refutation pass changed
 
@@ -69,7 +69,7 @@ credential, a device, a paid provider) or infrastructure that does not exist in 
 | `ai-generated-reports-absent` | medium | OVERSTATED | MISSING | yes | open |
 | `askedabout-templates-asserted-only-by-length` | medium | CONFIRMED | UNVERIFIED | yes | open |
 | `ceiling-test-only-exercises-the-slow-path` | medium | CONFIRMED | UNVERIFIED | yes | open |
-| `collections-permission-gate-ineffective` | medium | CONFIRMED | PARTIAL | yes | open |
+| `collections-permission-gate-ineffective` | medium | CONFIRMED | PARTIAL | yes | closed |
 | `customer-analysis-not-specialised` | medium | CONFIRMED | PARTIAL | yes | open |
 | `customer-document-history-capped` | medium | CONFIRMED | PARTIAL | yes | open |
 | `customer-list-fold-unbounded` | medium | OVERSTATED | MISSING | yes | open |
@@ -505,7 +505,11 @@ medium · CONFIRMED · PARTIAL · fixable here: yes
 
 *Evidence.* Still true at HEAD. backend/app/Domain/Reporting/Definition/ReportCatalogue.php:365 gates `collections_over_time` (source FactSource::PAYMENTS) on `Permissions::FINANCE_VIEW_RECEIVABLES`, while backend/app/Domain/Intelligence/MetricRegistry.php:858 gates the `collections` metric on `Permissions::FINANCE_VIEW`. There is no escalation — backend/app/Domain/Reporting/Definition/ReportDefinition.php:247-253 `permits()` requires the report permission AND a readable metric, so the report is strictly the more restrictive path. But the gate buys nothing: ReportCatalogue.php:377-385 defines the `payments` report over `source: 'payments'` — the same register, one row per payment, strictly more detail —…
 
-*Remaining action.* Decide one gate for the collections register and apply it at ReportCatalogue.php:365, MetricRegistry.php:858 and ReportCatalogue.php:385 together; a test asserting that every definition reading FactSource::PAYMENTS declares the same permission would hold it.
+*Resolution (closed).* One gate, and a third door nobody had counted. The finding named two of the three ways into the payment register; enumerating them found a third, and it was the loosest of all: `CustomerDirectory`'s `window.collected` — the money collected from one customer in the period — was published to anyone who could open the customer at all, behind `sales.view_customers` and no finance permission. The **Sales viewer** role holds exactly that and its own description reads *"No financial, cost or margin figures"*. So the register was reached through `finance.view` (the `payments` report and all three payments metrics), `finance.view_receivables` (`collections_over_time` and a customer's payment rows) and nothing (a customer's collected total) at once.
+
+The permission catalogue settles which is right: `finance.view` is described to the owner as *"Invoiced sales, collections and financial summaries"* and `finance.view_receivables` as *"Outstanding customer balances and ageing"* — a receipt is not a balance outstanding. So receipts are `finance.view` everywhere now: `ReportCatalogue`'s `collections_over_time`, `CustomerDirectory`'s `recent_payments` and its `window.collected`, which returns `not_permitted` rather than a figure. Receivables keeps what it describes — `open_balance` and the ageing — and the two gates are now independent rather than one standing in for the other. No built-in role can tell them apart (Manager and Accountant hold both, Sales viewer and Inventory viewer held neither until this, and it is the Sales viewer that was being shown a collections figure), so for the four shipped roles this tightens one leak and changes nothing else; it matters otherwise for a hand-built permission set, which the admin screens allow.
+
+Evidence: `Tests\Architecture\RegisterGateConsistencyTest` (2 tests) states the general rule — for every register the reports centre exposes both as records and as analysis, the summary is never gated more strictly than the rows, because a reader refused a total they can reconstruct is protected by nothing — and pins every definition over the payment register to one permission. It was run against the old gate first and fails on both tests there. `Tests\Feature\Analytics\CustomerDirectoryTest` gained three tests that triangulate the two gates on the customer profile: a customer-only reader gets the revenue and `not_permitted` for collections, a receivables reader gets the balance and not the receipts, a finance reader gets the receipts and not the balance. That test's own `owner()` fixture held receivables without `finance.view` and was relying on the wrong gate; it now holds both, and the gates are asserted on purpose instead of incidentally. Both clients already render an unavailable metric as its refusal sentence, so neither needed a change.
 
 ### `customer-analysis-not-specialised`
 

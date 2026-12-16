@@ -362,7 +362,25 @@ final class ReportCatalogue
                 descriptionAr: 'المبالغ المقبوضة فعلاً حسب الفترة، باستثناء التحويلات بين حسابات المنشأة.',
                 kind: ReportDefinition::KIND_ANALYSIS,
                 source: FactSource::PAYMENTS,
-                permission: Permissions::FINANCE_VIEW_RECEIVABLES,
+                /*
+                 * `finance.view`, like every other definition over the payment register.
+                 *
+                 * This asked for `finance.view_receivables` until V2.1, and the stricter gate
+                 * bought nothing: the `payments` report below reads the same register at one row
+                 * per payment — strictly more detail, partner names included — on `finance.view`,
+                 * as do all three of the metrics this report aggregates. A reader refused the
+                 * total could fetch the rows and add them up. The permission catalogue settles
+                 * which of the two is the mistake: `finance.view` is described to the owner as
+                 * "Invoiced sales, collections and financial summaries", and
+                 * `finance.view_receivables` as "Outstanding customer balances and ageing" —
+                 * collections are a receipt, not a balance outstanding.
+                 *
+                 * No built-in role can tell the two gates apart (Manager and Accountant hold
+                 * both; Sales viewer and Inventory viewer hold neither), so this changes nothing
+                 * for them. It matters for a hand-built permission set, which the admin screens
+                 * allow.
+                 */
+                permission: Permissions::FINANCE_VIEW,
                 metrics: ['collections', 'payment_count', 'average_payment'],
                 grain: 'auto',
                 optionalDimensions: ['customer', 'currency'],

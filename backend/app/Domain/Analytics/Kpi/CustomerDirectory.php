@@ -331,6 +331,7 @@ class CustomerDirectory
 
         $activity = $this->activityByCustomer($context, $companyIds, $identity, allTime: true);
         $canSeeReceivables = $context->can(Permissions::FINANCE_VIEW_RECEIVABLES);
+        $canSeeCollections = $context->can(Permissions::FINANCE_VIEW);
 
         return [
             'id' => $identity,
@@ -368,15 +369,27 @@ class CustomerDirectory
                     'invoice_date',
                     $context->reportingCurrency,
                 ),
-                'collected' => $this->aggregator->sum(
-                    $this->paymentsFor($companyIds, $identity)
-                        ->where('date', '>=', $context->range->startDate())
-                        ->where('date', '<=', $context->range->endDate()),
-                    'amount',
-                    'currency_code',
-                    'date',
-                    $context->reportingCurrency,
-                ),
+                /*
+                 * Gated on `finance.view`, like every other door into the payment register.
+                 *
+                 * This figure was published to anyone who could open the customer at all. The
+                 * Sales viewer role holds `sales.view_customers` and no finance permission, and
+                 * its own description reads "No financial, cost or margin figures" — and this
+                 * handed it the money collected from that customer in the period. The payment
+                 * rows below were gated, so the detail was withheld from a reader who was given
+                 * the total.
+                 */
+                'collected' => $canSeeCollections
+                    ? $this->aggregator->sum(
+                        $this->paymentsFor($companyIds, $identity)
+                            ->where('date', '>=', $context->range->startDate())
+                            ->where('date', '<=', $context->range->endDate()),
+                        'amount',
+                        'currency_code',
+                        'date',
+                        $context->reportingCurrency,
+                    )
+                    : Metric::unavailable(Unavailable::NOT_PERMITTED),
             ],
             'open_balance' => $canSeeReceivables
                 ? ($this->openReceivableByCustomer($context, $companyIds, $identity)[$identity] ?? Metric::ok(BigDecimal::zero()))
@@ -403,7 +416,13 @@ class CustomerDirectory
             'invoices' => $this->invoiceQuery($companyIds)
                 ->whereRaw(self::IDENTITY.' = ?', [$identity])
                 ->orderByDesc('invoice_date')->orderByDesc('id')->limit($limit)->get(),
-            'payments' => $context->can(Permissions::FINANCE_VIEW_RECEIVABLES)
+            // `finance.view`, the gate the whole payment register sits behind. This asked for
+            // `finance.view_receivables` until V2.1, while the `payments` report published every
+            // one of these rows for every customer at once on `finance.view` — so the stricter
+            // gate here withheld a customer's receipts from a reader who could already list them,
+            // and the permission catalogue describes receivables as balances outstanding, not
+            // receipts.
+            'payments' => $context->can(Permissions::FINANCE_VIEW)
                 ? $this->paymentsFor($companyIds, $identity)
                     ->orderByDesc('date')->orderByDesc('id')->limit($limit)->get()
                 : new Collection,

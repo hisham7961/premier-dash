@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Analytics;
 
 use App\Domain\Access\Permissions;
+use App\Domain\Analytics\Support\Unavailable;
 use App\Models\Invoice;
 use App\Models\Partner;
 use App\Models\Payment;
@@ -104,6 +105,70 @@ final class CustomerDirectoryTest extends TestCase
         self::assertSame('2500.000', $response->json('data.open_balance.value'));
         self::assertSame(['PAY-1'], array_column($response->json('data.recent_payments'), 'reference'));
         self::assertSame(['SO-2', 'SO-1'], array_column($response->json('data.recent_orders'), 'number'));
+    }
+
+    /*
+     * The two finance gates on this screen, triangulated.
+     *
+     * One customer's collections used to be reached through three different gates: the period
+     * figure through none at all, the payment rows through `finance.view_receivables`, and the
+     * same payments in the reports centre's register through `finance.view`. So a Sales viewer —
+     * a role whose own description reads "No financial, cost or margin figures" — was handed the
+     * money collected from a customer, while a reader who could already list every payment in
+     * the company was refused that customer's rows.
+     *
+     * One gate now: `finance.view` for receipts, as the permission catalogue promises
+     * ("Invoiced sales, collections and financial summaries"), and `finance.view_receivables`
+     * for what is still outstanding ("Outstanding customer balances and ageing"). The two are
+     * independent, which is what these three tests establish — each holds one and not the other.
+     */
+    #[Test]
+    public function a_reader_of_customers_alone_is_given_no_collections_figure(): void
+    {
+        $reader = $this->userWith([Permissions::SALES_VIEW_CUSTOMERS], [$this->companyId]);
+
+        $response = $this->actingAs($reader)->getJson($this->url('/1000'));
+
+        $response->assertOk();
+        self::assertSame('unavailable', $response->json('data.window.collected.state'));
+        self::assertSame(Unavailable::NOT_PERMITTED, $response->json('data.window.collected.reason'));
+        self::assertSame([], $response->json('data.recent_payments'));
+
+        // The figure that is not gated on finance at all, so the refusal above is a gate and not
+        // an empty screen.
+        self::assertSame('10000.000', $response->json('data.window.revenue.value'));
+    }
+
+    #[Test]
+    public function a_receivables_reader_is_given_the_balance_and_not_the_receipts(): void
+    {
+        $reader = $this->userWith(
+            [Permissions::SALES_VIEW_CUSTOMERS, Permissions::FINANCE_VIEW_RECEIVABLES],
+            [$this->companyId],
+        );
+
+        $response = $this->actingAs($reader)->getJson($this->url('/1000'));
+
+        $response->assertOk();
+        self::assertSame('2500.000', $response->json('data.open_balance.value'));
+        self::assertSame(Unavailable::NOT_PERMITTED, $response->json('data.window.collected.reason'));
+        self::assertSame([], $response->json('data.recent_payments'));
+    }
+
+    #[Test]
+    public function a_finance_reader_is_given_the_receipts_and_not_the_balance(): void
+    {
+        $reader = $this->userWith(
+            [Permissions::SALES_VIEW_CUSTOMERS, Permissions::FINANCE_VIEW],
+            [$this->companyId],
+        );
+
+        $response = $this->actingAs($reader)->getJson($this->url('/1000'));
+
+        $response->assertOk();
+        self::assertSame('1500.000', $response->json('data.window.collected.value'));
+        self::assertSame(['PAY-1'], array_column($response->json('data.recent_payments'), 'reference'));
+        self::assertSame(Unavailable::NOT_PERMITTED, $response->json('data.open_balance.reason'));
     }
 
     #[Test]
@@ -210,10 +275,24 @@ final class CustomerDirectoryTest extends TestCase
         return '/api/v1/customers'.$suffix.'?range=custom&start=2026-06-01&end=2026-06-30';
     }
 
+    /**
+     * A reader entitled to everything this screen shows.
+     *
+     * `FINANCE_VIEW` joined the list in V2.1. The customer's collections — the period figure and
+     * the payment rows behind it — are gated on it now, as every other door into the payment
+     * register is; this set held only `FINANCE_VIEW_RECEIVABLES`, which the permission catalogue
+     * describes as "Outstanding customer balances and ageing" rather than receipts.
+     * The three tests below assert the gates themselves; this helper exists so the tests about
+     * identity and arithmetic are not also about permissions.
+     */
     private function owner(): User
     {
         return $this->userWith(
-            [Permissions::SALES_VIEW_CUSTOMERS, Permissions::FINANCE_VIEW_RECEIVABLES],
+            [
+                Permissions::SALES_VIEW_CUSTOMERS,
+                Permissions::FINANCE_VIEW,
+                Permissions::FINANCE_VIEW_RECEIVABLES,
+            ],
             [$this->companyId],
         );
     }

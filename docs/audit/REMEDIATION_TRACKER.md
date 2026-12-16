@@ -3828,8 +3828,11 @@ every file was restored and checked with `md5sum`.
   V2.1**: it now calls `Delta::between()` and maps the result onto the keys the dashboard payload
   publishes, so it holds no arithmetic of its own. See the gap register's
   `growth-calculator-second-primitive` entry.
-* `collections_over_time` is gated on `FINANCE_VIEW_RECEIVABLES` while the `collections` metric
-  is gated on `FINANCE_VIEW`. Recorded, not decided.
+* ~~`collections_over_time` is gated on `FINANCE_VIEW_RECEIVABLES` while the `collections` metric
+  is gated on `FINANCE_VIEW`.~~ **Decided and closed in V2.1**: receipts are `finance.view`
+  everywhere, receivables keeps balances and ageing. A third door was found in the process — one
+  customer's collected total was behind no finance permission at all. See the gap register's
+  `collections-permission-gate-ineffective` entry.
 
 ## Blocked — the owner's side
 
