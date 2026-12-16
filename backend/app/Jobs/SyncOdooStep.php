@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Jobs;
 
-use App\Domain\Odoo\Contracts\OdooProvider;
+use App\Domain\Odoo\ProviderFactory;
 use App\Domain\Sync\MapperRegistry;
 use App\Domain\Sync\SyncRunner;
 use App\Models\OdooConnection;
@@ -65,8 +65,10 @@ class SyncOdooStep implements ShouldBeUnique, ShouldQueue
             return;
         }
 
-        /** @var OdooProvider $provider */
-        $provider = app(OdooProvider::class);
+        // The reader for THIS account. Asking the container for "the" provider would hand
+        // back whichever connection `active()` returns, and this job would then write that
+        // account's records into the mirror under this one's id.
+        $provider = app(ProviderFactory::class)->for($connection);
         $run = $this->syncRunId !== null ? SyncRun::find($this->syncRunId) : null;
 
         if ($run !== null && ! in_array($run->status, SyncRun::ACTIVE, true)) {

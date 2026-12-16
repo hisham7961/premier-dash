@@ -340,7 +340,7 @@ final class DataCompletenessTest extends TestCase
     public function the_run_records_progress_and_finishes_with_an_honest_status(): void
     {
         $provider = $this->odoo(partners: 3);
-        $this->app->instance(OdooProvider::class, $provider);
+        $this->useOdooProvider($provider);
 
         $run = SyncRun::query()->create(['odoo_connection_id' => $this->connection->id, 'mode' => 'initial', 'status' => 'queued']);
 
@@ -363,7 +363,7 @@ final class DataCompletenessTest extends TestCase
     #[Test]
     public function a_command_line_sync_invalidates_cached_figures(): void
     {
-        $this->app->instance(OdooProvider::class, $this->odoo(partners: 1));
+        $this->useOdooProvider($this->odoo(partners: 1));
         $before = KpiCacheVersion::current();
 
         $this->artisan('odoo:sync', ['--step' => ['partners'], '--mode' => 'initial', '--skip-post' => true])->assertSuccessful();
@@ -375,7 +375,7 @@ final class DataCompletenessTest extends TestCase
     public function the_verification_command_reports_without_writing(): void
     {
         $provider = $this->odoo(partners: 2);
-        $this->app->instance(OdooProvider::class, $provider);
+        $this->useOdooProvider($provider);
 
         $this->artisan('odoo:verify-completeness', ['--step' => ['partners'], '--no-companies' => true])
             ->expectsOutputToContain('do not match Odoo')

@@ -13,8 +13,7 @@ use App\Domain\Odoo\CircuitBreaker;
 use App\Domain\Odoo\Contracts\OdooProvider;
 use App\Domain\Odoo\Exceptions\OdooNotConfiguredException;
 use App\Domain\Odoo\OdooClient;
-use App\Domain\Odoo\Providers\Json2OdooProvider;
-use App\Domain\Odoo\Providers\MockOdooProvider;
+use App\Domain\Odoo\ProviderFactory;
 use App\Domain\Odoo\Support\FixtureStore;
 use App\Domain\Odoo\Support\HostGuard;
 use App\Models\OdooConnection;
@@ -58,47 +57,47 @@ class OdooServiceProvider extends ServiceProvider
             return $connection;
         });
 
-        $this->app->bind(CircuitBreaker::class, function ($app): CircuitBreaker {
-            $connection = $app->make(OdooConnection::class);
+        /*
+         * Every reader is built for ONE named account. The factory is the only place that
+         * knows how, so a caller holding a connection can get its reader directly instead of
+         * asking the container for "the" provider and being handed another account's.
+         */
+        $this->app->bind(ProviderFactory::class, fn ($app): ProviderFactory => new ProviderFactory(
+            http: $app->make(HttpFactory::class),
+            cache: $app->make(CacheRepository::class),
+            hostGuard: $app->make(HostGuard::class),
+            fixtures: $app->make(FixtureStore::class),
+        ));
 
-            return new CircuitBreaker(
-                cache: $app->make(CacheRepository::class),
-                key: (string) $connection->id,
-                failureThreshold: (int) config('odoo.circuit.failure_threshold', 5),
-                cooldownSeconds: (int) config('odoo.circuit.cooldown_seconds', 60),
-                maxCooldownSeconds: (int) config('odoo.circuit.max_cooldown_seconds', 900),
-            );
-        });
+        /*
+         * The ambient bindings, for the callers that genuinely mean "the installed account":
+         * the console commands' default when no --connection is given, and the data-source
+         * badge. Each is built through the factory above, so there is one construction path.
+         *
+         * Anything that already knows which account it means — a queued sync, a capability
+         * probe, a connection test — must NOT use these. It resolves ProviderFactory and asks
+         * for that account by name. With more than one connection installed, these bindings
+         * answer for whichever one `active()` returns, which is nobody's business but its own.
+         */
+        $this->app->bind(CircuitBreaker::class, fn ($app): CircuitBreaker => $app->make(ProviderFactory::class)
+            ->breakerFor($app->make(OdooConnection::class)));
 
-        $this->app->bind(OdooClient::class, function ($app): OdooClient {
-            return new OdooClient(
-                http: $app->make(HttpFactory::class),
-                connection: $app->make(OdooConnection::class),
-                breaker: $app->make(CircuitBreaker::class),
-                hostGuard: $app->make(HostGuard::class),
-            );
-        });
+        $this->app->bind(OdooClient::class, fn ($app): OdooClient => $app->make(ProviderFactory::class)
+            ->clientFor($app->make(OdooConnection::class)));
 
         /*
          * The provider swap.
          *
-         * The ACTIVE CONNECTION decides, not an environment variable, so switching to live
-         * data is an audited change made in the admin panel after the owner authorises a
-         * connection test. There is deliberately no automatic fallback from json2 to mock:
-         * if the real integration fails, the application reports the failure rather than
-         * silently serving fictional numbers in its place.
+         * The CONNECTION decides, not an environment variable, so switching to live data is
+         * an audited change made in the admin panel after the owner authorises a connection
+         * test. There is deliberately no automatic fallback from json2 to mock: if the real
+         * integration fails, the application reports the failure rather than silently serving
+         * fictional numbers in its place.
          */
-        $this->app->bind(OdooProvider::class, function ($app): OdooProvider {
-            $connection = $app->make(OdooConnection::class);
-
-            return match ($connection->provider) {
-                'json2' => new Json2OdooProvider(
-                    client: $app->make(OdooClient::class),
-                    connection: $connection,
-                ),
-                default => new MockOdooProvider($app->make(FixtureStore::class)),
-            };
-        });
+        $this->app->bind(
+            OdooProvider::class,
+            fn ($app): OdooProvider => $app->make(ProviderFactory::class)->for($app->make(OdooConnection::class)),
+        );
     }
 
     public function boot(): void

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Jobs;
 
-use App\Domain\Odoo\Contracts\OdooProvider;
+use App\Domain\Odoo\ProviderFactory;
 use App\Domain\Sync\CompletenessVerifier;
 use App\Models\OdooConnection;
 use App\Models\SyncRun;
@@ -54,7 +54,7 @@ class VerifySyncCompleteness implements ShouldBeUnique, ShouldQueue
         $run?->beat('verification');
 
         try {
-            $result = (new CompletenessVerifier(app(OdooProvider::class), $connection))->verify($this->stepKeys);
+            $result = (new CompletenessVerifier(app(ProviderFactory::class)->for($connection), $connection))->verify($this->stepKeys);
         } catch (\Throwable $e) {
             $run?->forceFill(['status' => 'failed', 'finished_at' => now()])->save();
 

@@ -6,8 +6,8 @@ namespace App\Http\Controllers\Api\V1\Admin;
 
 use App\Domain\Access\AuditLogger;
 use App\Domain\Odoo\CapabilityDiscovery;
-use App\Domain\Odoo\Contracts\OdooProvider;
 use App\Domain\Odoo\Exceptions\OdooException;
+use App\Domain\Odoo\ProviderFactory;
 use App\Domain\Odoo\Support\HostGuard;
 use App\Domain\Support\Redactor;
 use App\Domain\Sync\SyncCursors;
@@ -261,11 +261,20 @@ final class OdooConnectionController extends Controller
     }
 
     /**
-     * Attempt a live connection — only here, and only when asked.
+     * Attempt a live connection — only here, only when asked, and only to the account named
+     * in the URL.
+     *
+     * The provider used to be injected by the container, which built it from
+     * `OdooConnection::active()` rather than from the route's connection. With two accounts
+     * installed, testing the second one reached the first one's server and then wrote the
+     * verdict — healthy or failing, its version banner, its error — onto the second one's row.
+     * The owner would read a green tick against a connection that had never been contacted.
      */
-    public function test(Request $request, OdooConnection $connection, OdooProvider $provider): JsonResponse
+    public function test(Request $request, OdooConnection $connection, ProviderFactory $providers): JsonResponse
     {
         $request->validate(['confirm' => ['required', 'accepted']]);
+
+        $provider = $providers->for($connection);
 
         try {
             $result = $provider->testConnection();

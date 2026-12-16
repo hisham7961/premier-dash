@@ -7,6 +7,8 @@ namespace Tests;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Access\ScopeSelection;
+use App\Domain\Odoo\Contracts\OdooProvider;
+use App\Domain\Odoo\ProviderFactory;
 use App\Models\Company;
 use App\Models\Currency;
 use App\Models\OdooConnection;
@@ -16,6 +18,8 @@ use App\Models\User;
 use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use Illuminate\Support\Facades\Hash;
+use Tests\Support\FixedProviderFactory;
+use Tests\Support\PerConnectionProviderFactory;
 
 abstract class TestCase extends BaseTestCase
 {
@@ -96,6 +100,20 @@ abstract class TestCase extends BaseTestCase
     protected function seedPermissions(): void
     {
         $this->seed(RolePermissionSeeder::class);
+    }
+
+    /**
+     * Make every account answer with this reader.
+     *
+     * Both bindings are set: the ambient `OdooProvider`, for callers that genuinely mean
+     * "the installed account", and the factory, for the jobs and endpoints that name the
+     * account they mean. A test that installs two accounts should bind
+     * {@see PerConnectionProviderFactory} itself instead.
+     */
+    protected function useOdooProvider(OdooProvider $provider): void
+    {
+        $this->app->instance(OdooProvider::class, $provider);
+        $this->app->instance(ProviderFactory::class, new FixedProviderFactory($provider));
     }
 
     /**

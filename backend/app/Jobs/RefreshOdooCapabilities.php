@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Jobs;
 
 use App\Domain\Odoo\CapabilityDiscovery;
-use App\Domain\Odoo\Contracts\OdooProvider;
 use App\Domain\Odoo\Exceptions\OdooException;
 use App\Domain\Odoo\ModelRegistry;
+use App\Domain\Odoo\ProviderFactory;
 use App\Domain\Support\Redactor;
 use App\Models\OdooConnection;
 use App\Models\SyncRun;
@@ -53,7 +53,7 @@ class RefreshOdooCapabilities implements ShouldBeUnique, ShouldQueue
             return;
         }
 
-        $discovery = new CapabilityDiscovery(app(OdooProvider::class), $connection);
+        $discovery = new CapabilityDiscovery(app(ProviderFactory::class)->for($connection), $connection);
         $models = array_keys(ModelRegistry::all());
         $failed = 0;
 
