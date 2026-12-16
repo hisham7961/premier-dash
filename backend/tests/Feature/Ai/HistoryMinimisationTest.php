@@ -8,6 +8,7 @@ use App\Domain\Access\CompanyContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Ai\Answer\Answerer;
 use App\Domain\Ai\Budget\BudgetKeeper;
+use App\Domain\Ai\Chat\AskedAbout;
 use App\Domain\Ai\Chat\Conversations;
 use App\Domain\Ai\Gateway\AiChat;
 use App\Domain\Ai\Gateway\AiGateway;
@@ -18,6 +19,7 @@ use App\Domain\Ai\Tools\Definitions\AnalyticsQueryTool;
 use App\Domain\Ai\Tools\Definitions\MetricCatalogueTool;
 use App\Domain\Ai\Tools\Definitions\SyncStatusTool;
 use App\Domain\Ai\Tools\ToolRegistry;
+use App\Domain\Analytics\Support\DateRange;
 use App\Models\AiModel;
 use App\Models\AiProvider;
 use App\Models\AiRoutingProfile;
@@ -299,6 +301,90 @@ final class HistoryMinimisationTest extends TestCase
         );
         // Withheld, not dropped: the model still needs to know the turn was about somebody.
         $this->assertStringContainsString('[[C1]]', $this->sent());
+    }
+
+    #[Test]
+    public function the_subject_of_the_very_first_turn_is_withheld_too(): void
+    {
+        $this->someSales();
+        $this->profile($this->model());
+        $user = $this->reader();
+
+        // No history at all: the reader has opened the assistant from a customer's screen and
+        // asked their first question. The subject manifest the application writes in front of
+        // that question carries the customer's name, and the minimiser had learned nothing, so
+        // `apply()` returned it untouched and the name went out in plain text.
+        $answer = $this->answerer([
+            $this->says('Their revenue was 1,200.000 KWD.'),
+        ])->answer(
+            $user,
+            $this->scope($user),
+            'How are they doing?',
+            about: $this->about(AskedAbout::CUSTOMER, '501', 'Gulf Trading Co'),
+        );
+
+        $this->assertTrue($answer->minimised, 'protected mode did not minimise this turn');
+        $this->assertStringContainsString('customer screen', $this->sent(), 'the subject manifest was not sent at all');
+        $this->assertStringNotContainsString(
+            'Gulf Trading Co',
+            $this->sent(),
+            'the subject of the question reached the provider in plain text',
+        );
+        $this->assertStringContainsString('[[C1]]', $this->sent());
+    }
+
+    #[Test]
+    public function an_order_subject_is_withheld_under_the_customers_own_token(): void
+    {
+        $this->someSales();
+        $this->profile($this->model());
+        $user = $this->reader();
+
+        // An order's label IS its partner's name — `Subjects::order()` returns `partner_name`
+        // — and neither `order` nor `invoice` is a kind the minimiser knew, so this name was
+        // never tokenised on any turn. The history below already holds that customer, so the
+        // order must reuse its token rather than mint a second one for the same company.
+        $history = [
+            ['role' => 'user', 'content' => 'Who is my largest customer?', 'identities' => []],
+            [
+                'role' => 'assistant',
+                'content' => 'The largest customer is Gulf Trading Co.',
+                'identities' => [['kind' => 'customer', 'id' => '501', 'name' => 'Gulf Trading Co']],
+            ],
+        ];
+
+        $this->answerer([
+            $this->says('That order came to 1,200.000 KWD.'),
+        ])->answer(
+            $user,
+            $this->scope($user),
+            'What is on this order?',
+            $history,
+            about: $this->about(AskedAbout::ORDER, '501', 'Gulf Trading Co', 'SO/7001'),
+        );
+
+        $sent = $this->sent();
+
+        $this->assertStringContainsString('sales order screen', $sent, 'the subject manifest was not sent at all');
+        $this->assertStringNotContainsString('Gulf Trading Co', $sent);
+        $this->assertStringContainsString('[[C1]]', $sent);
+        $this->assertStringNotContainsString('[[C2]]', $sent, 'one customer must not become two references');
+        // The document number is not an identity and stays, so the model can say which order.
+        // As the request body spells it: these are JSON bytes, so the slash is escaped.
+        $this->assertStringContainsString('SO\\/7001', $sent);
+    }
+
+    private function about(string $kind, string $id, string $label, ?string $reference = null): AskedAbout
+    {
+        return new AskedAbout(
+            kind: $kind,
+            id: $id,
+            label: $label,
+            reference: $reference,
+            companyIds: [$this->alpha->id],
+            range: DateRange::of('2026-06-01', '2026-06-30'),
+            currency: 'KWD',
+        );
     }
 
     #[Test]

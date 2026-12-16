@@ -202,6 +202,26 @@ final class Answerer implements Answers
                     );
                 }
             }
+
+            /*
+             * And from the subject of THIS turn, which is the one the reader is actually
+             * looking at.
+             *
+             * Learning only from earlier turns protected every name but the one in front of
+             * them. The subject manifest — *The reader is asking from the customer screen
+             * for: "…"* — was run through a minimiser that had learned nothing on a first
+             * turn, so `apply()` returned it untouched and the name went to the provider in
+             * plain text under protected mode. An order or an invoice leaked one too: its
+             * label IS the partner's name (`Subjects::order()` returns `partner_name`), and
+             * neither kind is in `Minimiser::KINDS`, so it was never tokenised on any turn.
+             *
+             * Both are the same fix. The kind is mapped to the identity the label actually
+             * carries, so an order's customer gets the same token as that customer does
+             * elsewhere in the conversation rather than a second one.
+             */
+            if ($about?->id !== null) {
+                $minimiser->learn(self::identityKind($about->kind), $about->id, $about->label);
+            }
         }
 
         $client = $this->client($choice->model);
@@ -274,15 +294,25 @@ final class Answerer implements Answers
                     break;
                 }
 
+                // The model's own turn, echoed back so the next request has the thread. Through
+                // `outbound()` like everything else that leaves: under protected mode the model
+                // was only ever given tokens, so there should be nothing here to withhold — but
+                // "should be nothing" is not a privacy boundary, and a model that writes a name
+                // into a tool argument would otherwise have it sent straight back out.
                 $messages[] = [
                     'role' => 'assistant',
-                    'content' => $reply->content,
-                    'tool_calls' => array_map(static fn (array $call): array => [
+                    'content' => $reply->content === null ? null : $this->outbound($reply->content, $minimiser),
+                    'tool_calls' => array_map(fn (array $call): array => [
                         'id' => $call['id'],
                         'type' => 'function',
                         'function' => [
                             'name' => $call['name'],
-                            'arguments' => json_encode($call['arguments'], JSON_THROW_ON_ERROR),
+                            // Token substitution on JSON stays JSON: a token is letters and
+                            // digits inside double brackets and never carries a quote.
+                            'arguments' => $this->outbound(
+                                json_encode($call['arguments'], JSON_THROW_ON_ERROR),
+                                $minimiser,
+                            ),
                         ],
                     ], $reply->toolCalls),
                 ];
@@ -723,6 +753,23 @@ final class Answerer implements Answers
      * Scrubbing before tokenising, not after: a `[[C1]]` contains digits, and a scrub running
      * second could take a run of them for a number.
      */
+    /**
+     * Which kind of identity a subject's label actually names.
+     *
+     * An order and an invoice are captioned with their partner's name, so the thing to
+     * withhold is a customer, and withholding it under the same token the customer carries
+     * elsewhere is what keeps one conversation coherent. A dashboard, metric or report has no
+     * identity in it — `Minimiser::learn` tokenises those under its fallback letter, which is
+     * harmless, and `$about->id` is what decides whether anything is learned at all.
+     */
+    private static function identityKind(string $kind): string
+    {
+        return match ($kind) {
+            AskedAbout::ORDER, AskedAbout::INVOICE => 'customer',
+            default => $kind,
+        };
+    }
+
     private function outbound(string $text, ?Minimiser $minimiser): string
     {
         if ($minimiser === null) {
@@ -779,7 +826,9 @@ final class Answerer implements Answers
             // a fact about this turn, and the system message is where the application's own
             // standing rules live. Its text is written here, from file names already stripped
             // of control characters — no part of a file's contents appears in it.
-            $question = Attached::manifest($attachments)."\n\n".$question;
+            // Through `outbound()` too: a file is named by whoever uploaded it, and "Al-Noor
+            // statement.pdf" carries a customer's name as surely as the question would.
+            $question = $this->outbound(Attached::manifest($attachments), $minimiser)."\n\n".$question;
         }
 
         if ($about !== null) {
@@ -789,11 +838,14 @@ final class Answerer implements Answers
              * application out of values it resolved and re-authorised, never out of the
              * client's own caption.
              *
-             * It is run through the minimiser like everything else. A customer's name is a
-             * customer's name whether it arrived in a question or in a screen's title, and a
-             * model that may not receive identities does not receive this one either.
+             * It goes out through `outbound()` like the question and every earlier turn, so
+             * it is contact-scrubbed as well as tokenised. A customer's name is a customer's
+             * name whether it arrived in a question or in a screen's title, and a model that
+             * may not receive identities does not receive this one either. The subject is
+             * taught to the minimiser in `answer()` before any of this runs, because a
+             * minimiser that has not learned a name returns the text unchanged.
              */
-            $manifest = $minimiser?->apply($about->manifest($arabic)) ?? $about->manifest($arabic);
+            $manifest = $this->outbound($about->manifest($arabic), $minimiser);
             $question = $manifest."\n\n".$question;
         }
 

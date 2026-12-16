@@ -1,0 +1,1022 @@
+# V2.1 Phase A — the verification gap register
+
+What a focused verification pass found, and what is left to do about it.
+
+## How this was produced, and what it is not
+
+Seven disciplines, one verification agent each, in isolated worktrees against isolated test
+databases (`premier_v1`–`premier_v8`), with the implementation work kept out of their hands:
+financial accounting and Odoo semantics, BI and statistics, database and performance, AI
+architecture and tool orchestration, AI security and privacy, web and Flutter product quality,
+and QA and release. Each agent's findings then went to a second agent whose only instruction
+was to refute them, finding by finding, against the code rather than against the claim.
+
+**A separate Claude context is a separate verification pass. It is not an external human audit
+and not a different AI model.** Every finding below points at a file and a line, a command that
+was run, or a test that was executed; where a verifier could not establish something it is
+marked `UNVERIFIED` rather than assumed either way. Sixteen agents, 929 tool calls.
+
+The pass was launched against `046b0ac`. Eight of the seventy are now closed: four were
+overtaken by work that landed while the pass ran, and four — including the one critical
+privacy defect — were fixed in response to it. Each says so under *Resolution*. The remaining
+62 stand against the current tree and are the input to the rest of V2.1.
+
+## What the refutation pass changed
+
+| Verdict | Count | Meaning |
+|---|---:|---|
+| CONFIRMED | 57 | Could not be refuted on any axis the refuter tried. |
+| OVERSTATED | 10 | Real, but narrower or less severe than first written; the severity here is the corrected one. |
+| UNDERSTATED | 2 | Worse than first written. |
+| REFUTED | 1 | Not a defect. Kept in the register with its refutation, because a finding that is withdrawn quietly is a finding that comes back. |
+
+By severity: 3 critical, 22 high, 25 medium, 20 low. By status: 27 partial, 19 missing, 13
+incorrectly marked complete, 11 implemented-but-unverified.
+
+## The register
+
+`fixable here` distinguishes work this session can do from work that needs the owner (a
+credential, a device, a paid provider) or infrastructure that does not exist in this container.
+
+| Finding | Severity | Verdict | Status | Fixable here | State |
+|---|---|---|---|---|---|
+| `askedabout-subject-leaks-plaintext` | critical | CONFIRMED | MISMARKED | yes | closed |
+| `eval-case-count-48-of-300` | critical | CONFIRMED | PARTIAL | yes | open |
+| `eval-corpus-absent` | critical | CONFIRMED | MISSING | yes | open |
+| `ai-refusal-widget-test-not-photographed` | high | UNDERSTATED | MISMARKED | yes | open |
+| `ai-withheld-states-never-rendered` | high | CONFIRMED | MISMARKED | yes | open |
+| `eval-arabic-questions-near-zero` | high | CONFIRMED | PARTIAL | yes | open |
+| `eval-zero-forecast` | high | CONFIRMED | MISSING | yes | open |
+| `eval-zero-rankings-quantity-company` | high | CONFIRMED | MISSING | yes | open |
+| `eval-zero-reports-exports` | high | CONFIRMED | MISSING | yes | open |
+| `exports-synchronous-no-queue` | high | CONFIRMED | MISSING | yes | closed |
+| `insights-residual-correlated-subquery` | high | CONFIRMED | PARTIAL | yes | open |
+| `no-ai-financial-audit` | high | CONFIRMED | MISSING | yes | open |
+| `no-ai-report-generation` | high | CONFIRMED | MISSING | yes | open |
+| `no-runtime-agents` | high | CONFIRMED | MISSING | yes | open |
+| `no-task-classification` | high | CONFIRMED | MISSING | yes | open |
+| `order-invoice-subject-never-minimised` | high | CONFIRMED | PARTIAL | yes | closed |
+| `parity-auth-lock-setup-not-photographed` | high | CONFIRMED | MISMARKED | yes | open |
+| `parity-panelscreen-zero-coverage` | high | CONFIRMED | MISMARKED | yes | open |
+| `parity-supplier-profile-not-photographed` | high | CONFIRMED | MISMARKED | yes | open |
+| `performance-doc-mismarks-the-sql-fix-as-not-attempted` | high | UNDERSTATED | MISMARKED | yes | open |
+| `reconciliations-no-composite-index` | high | CONFIRMED | MISSING | yes | open |
+| `refused-functions-one-cell-from-re-refusal` | high | CONFIRMED | UNVERIFIED | yes | open |
+| `refused-functions-unverified-at-head` | high | CONFIRMED | UNVERIFIED | yes | closed |
+| `uom-line-level-never-synced` | high | CONFIRMED | PARTIAL | yes | open |
+| `uom-line-unit-not-mirrored` | high | CONFIRMED | MISMARKED | yes | open |
+| `ai-generated-reports-absent` | medium | OVERSTATED | MISSING | yes | open |
+| `askedabout-templates-asserted-only-by-length` | medium | CONFIRMED | UNVERIFIED | yes | open |
+| `ceiling-test-only-exercises-the-slow-path` | medium | CONFIRMED | UNVERIFIED | yes | open |
+| `collections-permission-gate-ineffective` | medium | CONFIRMED | PARTIAL | yes | open |
+| `customer-analysis-not-specialised` | medium | CONFIRMED | PARTIAL | yes | open |
+| `customer-document-history-capped` | medium | CONFIRMED | PARTIAL | yes | open |
+| `customer-list-fold-unbounded` | medium | OVERSTATED | MISSING | yes | open |
+| `eval-categories-covered-only-as-component-tests` | medium | CONFIRMED | PARTIAL | yes | open |
+| `eval-zero-tax-presentation` | medium | OVERSTATED | MISSING | yes | open |
+| `export-ceiling-checked-after-the-file-is-written` | medium | CONFIRMED | PARTIAL | yes | closed |
+| `growth-calculator-second-primitive` | medium | CONFIRMED | PARTIAL | yes | open |
+| `head-does-not-match-the-brief` | medium | CONFIRMED | UNVERIFIED | owner/infra | open |
+| `mockchat-fixtures-untested` | medium | CONFIRMED | UNVERIFIED | yes | open |
+| `multi-step-is-a-tool-loop` | medium | CONFIRMED | PARTIAL | yes | open |
+| `no-answer-export` | medium | CONFIRMED | MISSING | yes | open |
+| `no-document-comparison` | medium | CONFIRMED | MISSING | yes | open |
+| `no-result-cache-outside-the-four-kpi-views` | medium | CONFIRMED | MISSING | yes | open |
+| `no-trigram-index-for-global-search` | medium | CONFIRMED | MISSING | yes | open |
+| `perf-citation-does-not-support` | medium | CONFIRMED | MISMARKED | yes | open |
+| `perf-still-open-understates` | medium | OVERSTATED | MISMARKED | yes | open |
+| `product-analysis-not-specialised` | medium | CONFIRMED | PARTIAL | yes | open |
+| `shots-untracked-and-web-shotlist-uncommitted` | medium | CONFIRMED | UNVERIFIED | owner/infra | open |
+| `sumbykey-zero-nocurrency-divergence` | medium | CONFIRMED | PARTIAL | yes | open |
+| `uncached-dashboard-still-folds-in-php` | medium | CONFIRMED | PARTIAL | yes | open |
+| `verification-not-independent` | medium | CONFIRMED | PARTIAL | yes | open |
+| `attachment-manifest-prepended-after-outbound` | low | CONFIRMED | PARTIAL | yes | closed |
+| `config-key-guard-reach` | low | OVERSTATED | PARTIAL | yes | open |
+| `customer-list-php-fold-not-on-sql-path` | low | REFUTED | PARTIAL | yes | closed |
+| `fixed-findings-sweep-no-absent-fix` | low | CONFIRMED | UNVERIFIED | owner/infra | open |
+| `gross-profit-unit-consistency` | low | CONFIRMED | UNVERIFIED | owner/infra | open |
+| `list-screens-docstring` | low | CONFIRMED | PARTIAL | yes | open |
+| `locale-ref-guard-reach` | low | CONFIRMED | PARTIAL | yes | open |
+| `model-errors-not-minimised` | low | OVERSTATED | PARTIAL | yes | open |
+| `moneysum-null-amount-throws` | low | CONFIRMED | PARTIAL | yes | open |
+| `parity-saved-and-standing-sheets-not-photographed` | low | OVERSTATED | MISMARKED | yes | open |
+| `physical-returns-unmetered` | low | OVERSTATED | MISSING | yes | open |
+| `provider-log-suppression-unasserted` | low | CONFIRMED | UNVERIFIED | owner/infra | open |
+| `qty-returned-absent` | low | CONFIRMED | MISSING | owner/infra | open |
+| `rate-calendar-not-scheduled-and-adds-per-request-probes` | low | OVERSTATED | PARTIAL | yes | open |
+| `reports-test-money-column` | low | CONFIRMED | PARTIAL | yes | open |
+| `stale-test-counts` | low | CONFIRMED | MISMARKED | yes | open |
+| `tool-arguments-echoed-unminimised` | low | CONFIRMED | PARTIAL | yes | closed |
+| `tree-not-clean` | low | CONFIRMED | UNVERIFIED | owner/infra | open |
+| `uom-description-overclaims` | low | OVERSTATED | MISMARKED | yes | open |
+| `uom-records-not-mirrored` | low | CONFIRMED | PARTIAL | owner/infra | open |
+
+## The three critical findings, in one sentence each
+
+1. **`askedabout-subject-leaks-plaintext`** — under protected mode the subject of the current
+   turn (a customer, supplier or product name) still reaches the hosted provider in plain text.
+   This is a privacy defect in the product, not a missing feature.
+2. **`eval-corpus-absent`** and **`eval-case-count-48-of-300`** — §24 asks for at least 300
+   distinct evaluation cases with independently derived expected results. There are about 48,
+   and no corpus file of any kind. Eight of the twenty-one categories are covered by component
+   tests rather than by evaluation cases, and five categories have none at all.
+
+## What was verified as genuinely working
+
+The verifiers were asked to report what they confirmed as well as what they found, so that the
+next pass does not reopen it. Recorded in full in each agent's own notes; the substantive ones:
+
+* Sales rankings by revenue and by quantity, and metric switching that genuinely reorders the
+  ranking (`QueryEngineTest::switching_the_metric_reorders_the_ranking`).
+* **Sorting across the complete filtered dataset, never the page** — `QueryEngine` sorts every
+  bucket and only then slices, pinned by four tests including one that ranks three groups and
+  returns one.
+* Mixed units of measure across products are flagged rather than silently summed, and the
+  disclosure reaches both clients. The gap is narrower and is recorded as
+  `uom-line-level-never-synced`: the unit a *line* was recorded in is not mirrored at all.
+* No fix recorded as applied in an earlier cycle was found absent from the code at HEAD
+  (`fixed-findings-sweep-no-absent-fix`).
+
+## Detail
+
+### `askedabout-subject-leaks-plaintext`
+
+**The subject of the current turn (a customer/supplier/product name) reaches the hosted provider in plain text under protected mode**
+
+critical · CONFIRMED · MISMARKED · fixable here: yes
+
+*Requirement.* V2.1 §21 (protected privacy must cover user-entered prompts and everything the application composes alongside them); V2 "never send protected data to an unapproved model" / "do not silently relax privacy restrictions"
+
+*Evidence.* backend/app/Domain/Ai/Answer/Answerer.php:796 runs the AskedAbout manifest through `$minimiser?->apply(...)` ONLY. The minimiser is created empty at Answerer.php:179 and is taught names at exactly two places: from earlier turns' identities at Answerer.php:195-205, and from tool results at ToolRegistry.php:208-216 (`grep -rn '\->learn(' app/` returns only Answerer.php:198 and ToolRegistry.php:210). The current turn's `$about` is never learned, and Minimiser::apply() returns the text untouched when nothing has been learned (Minimiser.php:92-94). Verified in isolation: `php -r` on Minimiser gave `EMPTY MINIMISER apply(): The reader is asking from the customer screen for: "Al-Noor Trading Co."` …
+
+*Remaining action.* Teach the minimiser from the current turn's `$about` (kind/id/label) before Answerer.php:796 — i.e. call `$minimiser->learn($about->kind, $about->id, $about->label)` in the same block as Answerer.php:195-205 — and send the manifest through `outbound()` rather than bare `apply()` so contacts are scrubbed too. Add a test asserting the subject's name is absent from the bytes sent on the FIRST turn. Correct the comment a…
+
+*Resolution.* Fixed in this cycle. `Answerer::answer()` now teaches the minimiser the current turn's subject before the first byte, mapping an order or invoice to the customer its label actually names, and the manifest goes out through `outbound()` so it is contact-scrubbed as well as tokenised. `HistoryMinimisationTest::the_subject_of_the_very_first_turn_is_withheld_too` asserts the name is absent from the bytes sent with no history at all.
+
+### `eval-case-count-48-of-300`
+
+**Only ~48 distinct evaluation cases exist against a requirement of 300 (16%)**
+
+critical · CONFIRMED · PARTIAL · fixable here: yes
+
+*Requirement.* V2.1 §24 — at least 300 DISTINCT evaluation cases
+
+*Evidence.* Counted from real files. Question-posing call sites: `grep -c -e '->answer(' tests/Feature/Ai/*.php` = 50 (AnswererTest 40, AttachmentAnswerTest 9, HistoryMinimisationTest 1); `grep -rn 'conversations/ask' tests/ --include=*.php | wc -l` = 40 (AiConversationTest, AskedAboutTest, AttachmentApiTest). That is 90 invocations. DISTINCT question strings = 48: 45 from the union of `answer($user, $this->scope($user), '<q>')` and `'question' => '<q>'` (written to /tmp/claude-0/s/893357922305/scratchpad/questions.txt), plus 3 multi-line call sites at AnswererTest.php:1082, :1191 and :1217. Six of the 48 are not questions at all but conversation-ownership placeholders ('Mine', 'Mine one', 'Mine two', '…
+
+*Remaining action.* Add at least 252 further distinct cases. Each needs its own question and an expectation derived independently of the code under test.
+
+### `eval-corpus-absent`
+
+**No AI evaluation corpus exists anywhere in the repository**
+
+critical · CONFIRMED · MISSING · fixable here: yes
+
+*Requirement.* V2.1 §24 — at least 300 distinct evaluation cases
+
+*Evidence.* `find . -iname '*eval*'` (excluding vendor/node_modules/build) returns only three unrelated files: backend/app/Domain/Odoo/Support/DomainEvaluator.php, backend/app/Console/Commands/NotificationsEvaluate.php, .claude/agents/ai-evaluator.md. `grep -rn "eval|corpus|Corpus|Eval" --include=*.php tests app/Domain/Ai` returns matches only in backend/tests/Support/ConversionCorpus.php:31 (the CURRENCY conversion corpus from commit 70b1b81) and its three consumers under tests/Feature/Money/. `find backend/tests -type d` lists no eval directory. There is no question/expected-answer dataset, no fixture bank, no PHPUnit DataProvider in any AI test (`grep -cE '#\[DataProvider|@dataProvider'` = 0 in all 1…
+
+*Remaining action.* Author an evaluation corpus (e.g. backend/tests/Support/AiEvaluationCorpus.php plus a driver test) holding >=300 distinct (question, independently-expected-answer) cases across the 21 named categories, with expectations hand-derived rather than captured from the implementation, run against the existing deterministic MockChat/scripted-fake provider.
+
+### `ai-refusal-widget-test-not-photographed`
+
+**Row 112 claims an AI refusal is 'rendered' and 'photographed'; no recorded answer contains a refusal and the handset's coverage is a widget test, which the matrix's own legend ranks below photographed**
+
+high · UNDERSTATED · MISMARKED · fixable here: yes
+
+*Requirement.* V2.1 §25 (AI chat error states) / docs/v2/PARITY_MATRIX.md:112, legend at :95-98
+
+*Evidence.* docs/v2/PARITY_MATRIX.md:112 '**A refusal is drawn as a refusal** | ✅ rendered | ✅ photographed'. `grep -rln refus tools/screens/fixtures/` returns only ai-capabilities.json / ai-capabilities-ar.json (whose hit is the unrelated key `refused_extensions` at ai-capabilities.json:34) and analytics-forecast-holed.json (a forecast refusal sentence at line 55) — there is no AI answer fixture with a refused turn, and the conversation fixtures' four turns are all `state: answered`. The handset's real coverage is mobile/test/assistant_test.dart:429 `testWidgets('a refusal is drawn as one')`. docs/v2/PARITY_MATRIX.md:95-98 defines 'Widget tests' as weaker than photographed and says a row carrying that …
+
+*Challenge.* The filed evidence holds (no fixture has state 'refused'; grep -rln refus tools/screens/fixtures/ returns only analytics-forecast-holed.json and ai-capabilities{,-ar}.json; legend at :95-98 ranks widget tests below photographed), but it is worse than filed: assistant_test.dart:429 opens conversation 5, whose four turns are all state 'answered', and asserts only the prose 'I cannot run SQL' and '1 lookup' — it never e…
+
+*Remaining action.* Change the mobile cell for row 112 to 'widget tests' (the word the file already defines for exactly this case), or record a refused-answer fixture and shoot it.
+
+### `ai-withheld-states-never-rendered`
+
+**The AI Core rows for a withheld conversation title and for turns hidden by a lost permission claim rendered/photographed on both clients, but every recorded AI payload has title_withheld false and meta.withheld 0**
+
+high · CONFIRMED · MISMARKED · fixable here: yes
+
+*Requirement.* V2.1 §25 (AI chat, conversation memory) / docs/v2/PARITY_MATRIX.md:114, :115
+
+*Evidence.* docs/v2/PARITY_MATRIX.md:114 '**A title the reader may no longer read** | ✅ rendered | ✅ photographed' and :115 '**Turns hidden by a permission since taken away** | ✅ rendered | ✅ photographed'. The recorded answers both clients are photographed against carry neither state: tools/screens/fixtures/ai-conversations-en.json:6 and :17 are `"title_withheld": false` (the whole file holds two conversations, both false), and tools/screens/fixtures/ai-conversation-en.json:174 is `"withheld": 0` with all four messages `"state": "answered"` (lines 16, 28, 141, 153); the Arabic copies scan the same. Neither shot harness patches them: `grep -n 'refus|withheld' mobile/test/screen_shots.dart` returns nothi…
+
+*Remaining action.* Record a fixture with title_withheld true and at least one withheld turn, shoot both clients against it, or restate rows 114-115 as covered by unit tests only. Mobile shots can be produced here; the web half cannot (see shots-untracked-and-web-shotlist-uncommitted).
+
+### `eval-arabic-questions-near-zero`
+
+**Arabic questions: one server-composed case, zero free-text Arabic questions**
+
+high · CONFIRMED · PARTIAL · fixable here: yes
+
+*Requirement.* V2.1 §24 category — Arabic questions
+
+*Evidence.* `grep -rnE "(question'? *=> *'[^']*[ء-ي]|answer\(.*[ء-ي].*\))" tests/ --include=*.php` returns NOTHING: not one Arabic question string is ever posed. The only Arabic-question test is AskedAboutTest.php:400-414 the_arabic_reader_gets_the_arabic_question, where the client sends `'intent' => 'analyse'` plus a context and the SERVER writes the question; the test asserts only `assertStringContainsString('حلّ' , ...)` and `('المنتج', ...)` (lines 411-412) — no expected answer. Arabic coverage that does exist is on the answer side only: FigureCheckTest.php:127-144 (4 Arabic-numeral figure cases), AnswererTest.php:588 and AiConversationTest::the_arabic_locale_produces_arabic_notes_on_a_withheld_turn…
+
+*Remaining action.* Add free-text Arabic questions across every category, each with its own expected Arabic answer, so the Arabic path is evaluated and not merely compiled.
+
+### `eval-zero-forecast`
+
+**Forecast interpretation: ZERO evaluation cases**
+
+high · CONFIRMED · MISSING · fixable here: yes
+
+*Requirement.* V2.1 §24 category — forecast interpretation
+
+*Evidence.* `grep -rni forecast tests/Feature/Ai/*.php tests/Unit/Ai/*.php` returns NOTHING. `grep -rn 'forecast|Forecast' app/Domain/Ai -r` returns only app/Domain/Ai/Gateway/MockChat.php:65-67, a demo-mode canned string. No AI tool exposes forecasting: the five registered tools are query_metrics (AnalyticsQueryTool.php:61), read_attachment (AttachmentTool.php:49), business_insights (InsightTool.php:43), list_metrics (MetricCatalogueTool.php:30) and data_freshness (SyncStatusTool.php:36); none accepts a forecast argument.
+
+*Remaining action.* Decide whether the assistant is meant to interpret forecasts at all. If yes, a forecast tool must exist before cases can be written; if no, record the category as out of scope rather than leaving it silently empty.
+
+### `eval-zero-rankings-quantity-company`
+
+**Product rankings, quantity analysis and company comparisons: ZERO evaluation cases**
+
+high · CONFIRMED · MISSING · fixable here: yes
+
+*Requirement.* V2.1 §24 categories — product rankings; quantity analysis; company comparisons
+
+*Evidence.* Every metric and dimension the AI tests ever request, counted across tests/Feature/Ai/*.php: `grep -rhoE "'metrics' => \[[^]]*\]"` gives revenue ×36, inventory_value ×2, plus two deliberately broken ones ('revenu', [['revenue']); `grep -rhoE "'dimensions' => \[[^]]*\]"` gives ['customer'] ×9 and nothing else. Against that, the registries declare 50 metrics and 25 dimensions (printed by booting the app and dumping MetricRegistry::all() and DimensionRegistry::all()): the metric list includes qty_ordered, qty_delivered, qty_invoiced, qty_undelivered, returned_qty, invoiced_qty and the dimension list includes product, brand, category and company. So no AI test ever requests a quantity metric, a …
+
+*Remaining action.* Add cases that rank by product/brand/category, that read the qty_* metrics (including the stock-is-point-in-time trap), and that break revenue down by company for a multi-company reader.
+
+### `eval-zero-reports-exports`
+
+**Report generation and exports: ZERO evaluation cases, and no tool to reach them**
+
+high · CONFIRMED · MISSING · fixable here: yes
+
+*Requirement.* V2.1 §24 categories — report generation; exports
+
+*Evidence.* The tool registry exposes exactly five tools (file:line listed in eval-zero-forecast); none generates a report or an export. `grep -rniE "export|report_|'report'" tests/Feature/Ai/*.php` matches only attachment fixtures that happen to be named like exports (AttachmentApiTest.php:470 'odoo-export.csv', AttachmentReaderTest.php:96, :488, :496) and VoiceTest.php:588 'capabilities_report_voice_input_and_output_separately'. No test asks the assistant to produce a report or an export.
+
+*Remaining action.* Either add the capability and its cases, or record both categories as not-applicable to the assistant with the reason.
+
+### `exports-synchronous-no-queue`
+
+**Report export generation is synchronous inside the HTTP request; no queued export job exists**
+
+high · CONFIRMED · MISSING · fixable here: yes
+
+*Requirement.* V2 §50 'non-blocking long report execution'; PERFORMANCE.md §8
+
+*Evidence.* backend/app/Http/Controllers/Api/V1/ExportController.php:139 `$export = $runner->run($request->user(), $data['report'], $data['format'], $filters, [...]);` inside `store()` (declared :85). `ls app/Jobs/` returns exactly RunOdooSyncCycle.php, RunPostSyncPasses.php, SendPushNotification.php, SyncOdooStep.php — no export job. The one out-of-request path is a cron command, not a queue: backend/app/Console/Commands/DeliverScheduledReports.php:188 calls the same `$runner->run(...)`, registered at backend/routes/console.php:101 as `Schedule::command('premier:deliver-scheduled-reports')`.
+
+*Remaining action.* Move ExportController::store onto a queued job that writes the ReportExport row first and returns 202, with the existing download/streaming path unchanged.
+
+*Resolution.* Closed at `6b20c8a` — `RunReportExport`, `BoundedRows`, `mode` on POST /exports, progress, cancel, both clients.
+
+### `insights-residual-correlated-subquery`
+
+**The insights miss is two full ledger aggregations whose per-row residual is a correlated subquery**
+
+high · CONFIRMED · PARTIAL · fixable here: yes
+
+*Requirement.* PERFORMANCE.md §3 'Insights and forecasting' (4,340.7 ms p95, the one miss that is not the currency fold)
+
+*Evidence.* backend/app/Domain/Intelligence/Insights/Detectors/Receivables.php:70 `$now = $this->finance->receivablesAsOf($context, $asAt);` and :76 `$before = $this->finance->receivablesAsOf($context, $previouslyAsAt);` — two different as-of dates, so two different compiled statements and no hit in MoneyAggregator's statement memo (backend/app/Domain/Analytics/Kpi/MoneyAggregator.php:99-105). Each resolves to backend/app/Domain/Analytics/Kpi/FinanceMetrics.php:351-366, which sums `AccountingEntryLine::residualAsOfSql(...)` over `ledgerAsOfQuery()` (FinanceMetrics.php:578-585: `where('date','<=',$asOf)` over all posted receivable lines, no upper-bounded range). backend/app/Models/AccountingEntryLine.php…
+
+*Remaining action.* Replace the per-row correlated subquery with a single pre-aggregated join over accounting_reconciliations (group the applied amount by move line once, then join), and consider memoising the pair of as-of readings the detector takes.
+
+### `no-ai-financial-audit`
+
+**No financial audit capability in the AI runtime**
+
+high · CONFIRMED · MISSING · fixable here: yes
+
+*Requirement.* V2.1 §14 — financial audit
+
+*Evidence.* `grep -rni "audit" backend/app/Domain/Ai/` returns only prose in comments (Chat/Conversations.php:85 and :308) — no audit tool, class, route or detector. The nearest runtime capability is the deterministic insight engine reached through the `business_insights` tool (backend/app/Domain/Ai/Tools/Definitions/InsightTool.php:43), whose six detectors run no model at all; /home/user/premier-dash/docs/v2/AI_CORE.md:13-15 says so explicitly: "the Insights Centre ... is not an AI feature at all: deterministic detectors, no model". Nothing reconciles ledgers, tests balances or flags accounting inconsistencies through the assistant.
+
+*Remaining action.* Specify what a financial audit must check (reconciliation gaps, unbalanced entries, tax discrepancies), then build it as deterministic checks exposed through a tool — not as model judgement — or record it as out of scope in AI_CORE.md §11.
+
+### `no-ai-report-generation`
+
+**No AI report generation — no tool, route or class produces a report through a model**
+
+high · CONFIRMED · MISSING · fixable here: yes
+
+*Requirement.* V2.1 §14 — report generation; §16 tool capability list
+
+*Evidence.* The registry is bound with exactly four tools in /home/user/premier-dash/backend/app/Providers/AppServiceProvider.php:90-95 (MetricCatalogueTool, AnalyticsQueryTool, SyncStatusTool, InsightTool); the fifth is added per-question at Answerer.php:155 (`new AttachmentTool($attachments)`). None generates a report. The AI route block /home/user/premier-dash/backend/routes/api.php:184-250 exposes only status, capabilities, conversations (index/ask/show/update/destroy), attachments (store/download/destroy), voice/transcribe and the ai.manage administration calls — no generation endpoint. The Reports Centre is deterministic and has no AI path: `grep -rli "ai\b" backend/app/Domain/Reporting/` matches …
+
+*Remaining action.* Decide whether §14's "report generation" means an AI-composed narrative report or AI-driven invocation of the existing Reports Centre, then either add a tool bridging to ReportRunner under reports.view, or record the absence in AI_CORE.md §11.
+
+### `no-runtime-agents`
+
+**No specialized runtime AI agents exist — one generic orchestrator with one system prompt**
+
+high · CONFIRMED · MISSING · fixable here: yes
+
+*Requirement.* V2.1 §14 — specialized runtime agents
+
+*Evidence.* `grep -rni "class .*Agent|interface .*Agent|Agent::" backend/app/` returns zero matches. The whole runtime AI path is one class: /home/user/premier-dash/backend/app/Domain/Ai/Answer/Answerer.php:61 `final class Answerer implements Answers`, with a single hard-coded role prompt at Answerer.php:79-99 ("You are the analyst inside Premier Dashboard"). There is no second role, no delegation and no per-task persona. The 30 files in /home/user/premier-dash/.claude/agents/ are development review roles, as /home/user/premier-dash/docs/v2/MASTER_V2_REQUIREMENTS.md:145-146 states itself: "The agent definitions under `.claude/agents/` are review roles worked through one at a time, not people."
+
+*Remaining action.* Either build runtime agent roles (distinct system prompts, tool subsets and routing profiles per task type, dispatched server-side), or record in docs/v2/AI_CORE.md §11 that §14's "specialized agents" is deliberately answered by one generic analyst and say why.
+
+### `no-task-classification`
+
+**Nothing classifies the task — the only classifier is a privacy ceiling read from permissions, and the profile is whatever the client sends**
+
+high · CONFIRMED · MISSING · fixable here: yes
+
+*Requirement.* V2.1 §14 — automatic task classification
+
+*Evidence.* The only method named classify is /home/user/premier-dash/backend/app/Domain/Ai/Answer/Answerer.php:455-460, and it returns a privacy level, not a task type: `return $this->tools->couldReturnIdentities($context) ? Classification::CONFIDENTIAL : Classification::INTERNAL;`. Its input is the reader's permissions, not the question — ToolRegistry.php:137-140 `couldReturnIdentities()` walks the tools the user may use (ToolRegistry.php:113-128 `ceiling()`). The question text is never inspected. Which routing profile answers is supplied by the client and otherwise defaulted: /home/user/premier-dash/backend/app/Http/Controllers/Api/V1/AiChatController.php:134 validates `'profile' => ['sometimes', 'st…
+
+*Remaining action.* Add a server-side classification step that reads the question (and resolved subject) and selects the purpose/profile, and validate `profile` against AiRoutingProfile::PURPOSES at AiChatController.php:134 so the client cannot name an arbitrary profile key.
+
+### `order-invoice-subject-never-minimised`
+
+**An order or invoice subject carries the customer's name, and that kind is outside Minimiser::KINDS, so it is never tokenised on any turn**
+
+high · CONFIRMED · PARTIAL · fixable here: yes
+
+*Requirement.* V2.1 §21 (user-entered prompts / conversation history); same V2 clause as above
+
+*Evidence.* backend/app/Domain/Ai/Chat/Subjects.php:192 returns `[(string) $order->partner_name, (string) $order->name]` as the label/reference for an ORDER subject, and Subjects.php:204 the same for an INVOICE — the label IS a customer's name. Minimiser::KINDS (backend/app/Domain/Ai/Privacy/Minimiser.php:34-42) lists only customer, supplier, product, person, company, brand, category — neither `order` nor `invoice`. Conversations::identitiesIn() gates on exactly that list at backend/app/Domain/Ai/Chat/Conversations.php:293-296 (`array_key_exists($about['kind'], Minimiser::KINDS)`), so an order/invoice turn contributes no identity to later turns either. Unlike the finding above, this one is not fixed by …
+
+*Remaining action.* Map order/invoice subjects onto the party they name (learn kind `customer` with the partner's id) rather than widening KINDS with a kind that is not a party, so the name is tokenised both in the current turn's manifest and in replayed history. Cover it with a test alongside tests/Feature/Ai/HistoryMinimisationTest.php.
+
+*Resolution.* Fixed in this cycle, by the same change. `HistoryMinimisationTest::an_order_subject_is_withheld_under_the_customers_own_token` asserts the partner's name is absent, that it reuses the token the same customer already has rather than minting a second, and that the document number still goes out so the model can say which order.
+
+### `parity-auth-lock-setup-not-photographed`
+
+**Rows 15, 16 and 17 claim the handset was 'photographed' for two-factor, forced password change, biometric lock and server setup — none of those four screens is in the shot harness or in any test**
+
+high · CONFIRMED · MISMARKED · fixable here: yes
+
+*Requirement.* V2.1 §25 parity / PARITY_MATRIX.md rows at docs/v2/PARITY_MATRIX.md:15, :16, :17
+
+*Evidence.* docs/v2/PARITY_MATRIX.md:15 'Sign in, two-factor, forced password change | ● | ● | ● | rendered | photographed', :16 'Biometric lock ... photographed', :17 'Server address setup ... photographed'. The committed shot harness mobile/test/screen_shots.dart builds only LoginScreen for authentication (mobile/test/screen_shots.dart:392-393 `'login', LoginScreen(auth: auth)`); the full list of shot names it writes is the 52 names extracted from its `shoot(` calls, which contains 'login' and no 'two-factor', 'password', 'lock' or 'setup'. The screens exist: TwoFactorScreen at mobile/lib/ui/screens/login_screen.dart:187, ForcePasswordScreen at mobile/lib/ui/screens/password_screen.dart:13, LockScreen…
+
+*Remaining action.* Either add shoot() cases for TwoFactorScreen, ForcePasswordScreen, LockScreen and SetupScreen to mobile/test/screen_shots.dart (flutter test runs in this environment, so the pictures can be produced here), or downgrade the Mobile verified cell on rows 15-17 to name only what was actually looked at (sign-in).
+
+### `parity-panelscreen-zero-coverage`
+
+**Row 30 names PanelScreen as the mobile artefact and claims 'photographed', but PanelScreen is referenced by nothing in mobile/test — no screenshot, no widget test**
+
+high · CONFIRMED · MISMARKED · fixable here: yes
+
+*Requirement.* V2.1 §25 (one panel in full, re-sorted and re-bucketed) / docs/v2/PARITY_MATRIX.md:30
+
+*Evidence.* docs/v2/PARITY_MATRIX.md:30 '**One panel in full, re-sorted and re-bucketed** | ● | ● | ● | rendered | photographed | Web: the Explorer. Mobile: `PanelScreen`.' PanelScreen is implemented at mobile/lib/ui/screens/statistics_screen.dart:360 (sort direction, limit 10/20/50/100 and grain are real: statistics_screen.dart:373-397) and is pushed from statistics_screen.dart:329. `grep -rn 'PanelScreen' mobile/test/` returns no match (the only hit of that grep across mobile/test was SupplierDetailScreen in purchasing_test.dart:228). mobile/test/screen_shots.dart shoots 'statistics' with StatisticsScreen (screen_shots.dart:555-556), which is the Centre, not the opened panel; there is no 'panel' shot …
+
+*Remaining action.* Add a shoot() case for PanelScreen to mobile/test/screen_shots.dart (plus a widget test asserting the re-sort and re-bucket controls reach the server query), or change row 30's Mobile verified cell to say the panel screen is unverified.
+
+### `parity-supplier-profile-not-photographed`
+
+**Row 64 claims the supplier profile was 'photographed' on the handset; the only mobile coverage of SupplierDetailScreen is `expect(SupplierDetailScreen, isNotNull)`**
+
+high · CONFIRMED · MISMARKED · fixable here: yes
+
+*Requirement.* V2.1 §25 (supplier profile on both clients) / docs/v2/PARITY_MATRIX.md:64
+
+*Evidence.* docs/v2/PARITY_MATRIX.md:64 'Suppliers list and supplier profile | ● | ● | ● | rendered | photographed'. SupplierDetailScreen exists at mobile/lib/ui/screens/suppliers_screen.dart:189. mobile/test/screen_shots.dart shoots 'suppliers' with SuppliersScreen (screen_shots.dart:545-546) and nothing else from that file; mobile/test/shots/ contains suppliers-{ar,en}-{light,dark}.png and no singular supplier-*.png. The sole test reference is mobile/test/purchasing_test.dart:228 inside `test('the purchasing screens compile')` — a type-is-not-null assertion. Ran `flutter test test/purchasing_test.dart`: 25 tests passed, last one printed as 'the purchasing screens compile'. By contrast the web side doe…
+
+*Remaining action.* Add a shoot() case for SupplierDetailScreen in mobile/test/screen_shots.dart, or split row 64 so the list says photographed and the profile says what it really has.
+
+### `performance-doc-mismarks-the-sql-fix-as-not-attempted`
+
+**PERFORMANCE.md still says the SQL conversion fix was deliberately not attempted; HEAD implements it**
+
+high · UNDERSTATED · MISMARKED · fixable here: yes
+
+*Requirement.* PERFORMANCE.md §4 'The remedy, and why it was not attempted', §5, §12 item 1
+
+*Evidence.* docs/v2/PERFORMANCE.md §4: 'It was deliberately **not** attempted in this pass' and §12: '1. **Convert currency in SQL** (§4, §5). Write the equivalence test against `CurrencyConverter` first.' But `git log --oneline -3` shows 70b1b81 ('the conversion corpus') and 046b0ac ('Convert money inside PostgreSQL'), and backend/app/Domain/Intelligence/SqlMoneyFold.php, backend/app/Domain/Money/RateCalendar.php and backend/database/migrations/2026_12_15_210000_convert_money_in_the_database.php exist at HEAD. The document's 43-case table, its 12/3 counts and its §6 cache table all predate that work and are no longer the state of the code.
+
+*Challenge.* Confirmed and now broader than filed. docs/v2/PERFORMANCE.md:266-268 reads '**The remedy, and why it was not attempted.** ... It was deliberately **not** attempted in this pass'; :527 is '1. **Convert currency in SQL** (§4, §5)'; :96 is '43 cases measured, 12 over target, 3 withheld'; §6 at :307 with the quoted line at :328. All three artifacts exist: SqlMoneyFold.php (7,061 b), RateCalendar.php (9,969 b), 2026_12_15…
+
+*Remaining action.* Re-measure the 43 cases at HEAD (task #69) and rewrite §4, §5, §6 and §12; until then the document overstates the misses for the eight engine-served cases and understates nothing.
+
+### `reconciliations-no-composite-index`
+
+**accounting_reconciliations has no index that supports the residual-as-of predicate**
+
+high · CONFIRMED · MISSING · fixable here: yes
+
+*Requirement.* PERFORMANCE.md §3 insights breakdown (971 ms + 822 ms of ledger aggregation); §9's index questions
+
+*Evidence.* Index inventory read from backend/database/migrations/2026_01_01_000600_create_accounting_tables.php:288-290 and confirmed live with `psql -d premier_v2 -c "select tablename||' :: '||indexdef from pg_indexes ..."`: accounting_reconciliations has only `(company_id, max_date)`, `(debit_move_line_odoo_id)`, `(credit_move_line_odoo_id)`, `(odoo_connection_id, odoo_id) unique`, `(id) pkey`, `(removed_at)`. The predicate in AccountingEntryLine.php:160-179 needs move-line id AND company_id AND max_date together; neither single-column index carries company_id or max_date, so each probe must visit the heap and refilter. This is the only slow query in the 12 whose own predicate has no supporting compo…
+
+*Remaining action.* If the correlated subquery is kept, add `(debit_move_line_odoo_id, company_id, max_date)` and `(credit_move_line_odoo_id, company_id, max_date)`. Plan not measured: premier_bench and premier_db_bench are off limits for this run, so this is read from the index inventory and the SQL text, not from an EXPLAIN at volume.
+
+### `refused-functions-one-cell-from-re-refusal`
+
+**One unconvertible cell anywhere in scope sends a product-dimensioned query back to the PHP fold, where the ceiling refuses it again**
+
+high · CONFIRMED · UNVERIFIED · fixable here: yes
+
+*Requirement.* PERFORMANCE.md §5 (three refused functions) and commit 046b0ac's claim to restore them
+
+*Evidence.* backend/app/Domain/Intelligence/QueryEngine.php:400-406: `foreach ($records as $record) { if (SqlMoneyFold::mustDefer($record, $money)) { return false; } }` — `false` means 'not this way', and runSource then falls through to the PHP fold at :244-271, which refuses at :269 (`if (count($moneyRecords) > self::foldCeiling()) { return null; }`) and becomes RESULT_TOO_LARGE at :90-94. `mustDefer` (backend/app/Domain/Intelligence/SqlMoneyFold.php:236-245) returns true if ANY group has `dirty_` or `norate_` above zero, and the deferral is whole-query, not per-group. backend/tests/Feature/Intelligence/SqlFoldEquivalenceTest.php:143-162 confirms the deferral happens when riyal rates are deleted, but o…
+
+*Remaining action.* Could not verify at volume (the 1.2 GB mirror is off limits for this run). Either defer per group rather than per query, or let the SQL path report the unavailable reason itself for the affected groups, so a single rateless day does not re-refuse a 113,440-cell product ranking.
+
+### `refused-functions-unverified-at-head`
+
+**The three refused product-dimensioned functions: a fix landed at HEAD, nothing measures whether it closed them**
+
+high · CONFIRMED · UNVERIFIED · fixable here: yes
+
+*Requirement.* V2.1 §5 (incomplete metric and dimension coverage) / V2 §9, §19
+
+*Evidence.* docs/v2/PERFORMANCE.md:288-298 records `query: revenue by product`, `report: sales by product` and `panel: product ranking` as refused with `result_too_large`, 113,440 cells against a MAX_FOLD_ROWS ceiling of 100,000, and states "§9 makes product rankings mandatory … is not satisfied by a refusal". At HEAD the ceiling is still enforced: backend/app/Domain/Intelligence/AnalyticsQuery.php:64 `public const MAX_FOLD_ROWS = 100000;` and backend/app/Domain/Intelligence/QueryEngine.php:269-271 refuses when the fold exceeds it. A new bypass exists — QueryEngine.php:234-241 calls `foldInDatabase(...)` and returns early when it succeeds, implemented in backend/app/Domain/Intelligence/SqlMoneyFold.php,…
+
+*Remaining action.* Re-run the three refused cases on the production-volume bench and record whether each now returns rows and at what p95; until then the §9 product-ranking gap cannot be claimed closed.
+
+*Resolution.* Measured at `17d8d46`: revenue by product 2,452.6 ms, product × month 1,591.4 ms, report sales by product 3,048.6 ms, product ranking 3,056.9 ms — none withheld or empty, against three refusals before. To be republished case by case in `PERFORMANCE_BEFORE_AFTER.md`.
+
+### `uom-line-level-never-synced`
+
+**The mixed-unit detector reads the product's default UoM, not the line's, because the line's UoM is never synced — so a single product ordered in two units sums across them and reports `ok`**
+
+high · CONFIRMED · PARTIAL · fixable here: yes
+
+*Requirement.* V2.1 §6 — Odoo units of measure; ordered/delivered/invoiced/returned/net quantities
+
+*Evidence.* Mixed-unit handling exists and works for the across-products case: backend/app/Domain/Intelligence/MetricRegistry.php:217-236 (`unitState()`) downgrades a quantity to `Metric::estimated` and names the units when more than one contributed, and backend/tests/Feature/Intelligence/QueryEngineTest.php:235-246 proves it (`adding_two_units_of_measure_is_flagged_rather_than_hidden`, asserts value 21, state ESTIMATED, meta['units'] == ['Units','Cartons']); the sibling case at :248-257 proves a single-unit group stays `ok`. The disclosure also reaches both clients generically — backend/resources/js/lib/analysis.js:171-188 (`estimateNotes`) collects any estimated metric's `basis`, and backend/resources…
+
+*Remaining action.* Add `product_uom` to the `sale.order.line` optional field list and `product_uom_id` to `account.move.line` in ModelRegistry, write a `product_uom_name` column on `sales_order_items` and `invoice_items` via migration + the two line mappers, then point the `unit_count`/`units` companions at the fact row (`f.product_uom_name`) instead of `dim_product.uom_name`. Add a regression fixture with ONE product and two lines in …
+
+### `uom-line-unit-not-mirrored`
+
+**The unit a line was recorded in is not mirrored; the "units" companion reports the product's default unit instead, and the doc claims otherwise**
+
+high · CONFIRMED · MISMARKED · fixable here: yes
+
+*Requirement.* V2 §9 "Units of measure read from Odoo, converted only when compatible" (docs/v2/MASTER_V2_REQUIREMENTS.md:57); affects metrics qty_ordered/qty_delivered/qty_invoiced/qty_undelivered/invoiced_qty/returned_qty
+
+*Evidence.* `product_uom` (Odoo's `sale.order.line.product_uom` / `account.move.line.product_uom_id`) appears NOWHERE in the repo: `grep -rn "product_uom\b|'product_uom'" --include=*.php . | grep -v vendor` returned zero hits (only `product_uom_qty` exists). `uom_name` is stored on PRODUCTS only — backend/database/migrations/2026_01_01_000400_create_partner_product_tables.php:116 (`$table->string('uom_name', 48)->nullable();`), written by backend/app/Domain/Sync/Mappers/ProductMapper.php:57 (`'uom_name' => OdooValue::label($record['uom_id'] ?? null)`). `grep -rni uom app/Domain/Sync/` returns exactly four hits: ProductMapper.php:57, InvoiceLineMapper.php:95, SalesOrderLineMapper.php:82, StockMoveMapper.…
+
+*Remaining action.* Two separate fixes. (a) Correct docs/v2/MASTER_V2_REQUIREMENTS.md:57 — the mirror carries the PRODUCT's default unit name, not each line's. (b) The mixed-unit disclosure under-detects: a bucket whose lines all belong to one product reports unit_count = 1 and is returned as plainly available even if those lines were booked in different Odoo units (e.g. 3 Dozen + 5 Units summed to 8 and labelled with the product's defa…
+
+### `ai-generated-reports-absent`
+
+**AI-generated reports, a named §25 item, exist nowhere: no AI endpoint, no AI tool and no client affordance produces or exports a report from an answer — and the matrix has no row for it**
+
+medium · OVERSTATED · MISSING · fixable here: yes
+
+*Requirement.* V2.1 §25 — 'AI-generated reports' on both clients
+
+*Evidence.* The whole AI route group is backend/routes/api.php:184-229: status, capabilities, conversations index/ask/show/update/destroy, attachments store/download/destroy, voice/transcribe. Nothing there generates or exports a report. The AI tool registry contains five definitions only — backend/app/Domain/Ai/Tools/Definitions/{AnalyticsQueryTool,AttachmentTool,InsightTool,MetricCatalogueTool,SyncStatusTool}.php — none of which runs or writes a report. Neither client offers an export of an answer: `grep -rni 'export|pdf|xlsx|csv'` over backend/resources/js/pages/AssistantPage.vue matches only three prose comments (lines 321, 345, 1005) and over mobile/lib/ui/screens/assistant_screen.dart only one com…
+
+*Challenge.* Every factual claim checks out: the AI group is routes/api.php:184-228 (status, capabilities, conversations index/ask/show/update/destroy, attachments store/download/destroy, voice/transcribe) with no report route; Tools/Definitions/ holds exactly AnalyticsQueryTool, AttachmentTool, InsightTool, MetricCatalogueTool, SyncStatusTool; the export greps match only comments (AssistantPage.vue:321,345,1005 and assistant_scr…
+
+*Remaining action.* Decide whether §25's 'AI-generated reports' means an AI tool that runs a catalogue report, or an export of an AI answer, then add a matrix row for it in either case so the gap is visible; it is currently absent from both clients and from the register.
+
+### `askedabout-templates-asserted-only-by-length`
+
+**The 48 server-composed question templates are asserted only for length and noun, never for an answer**
+
+medium · CONFIRMED · UNVERIFIED · fixable here: yes
+
+*Requirement.* V2.1 §24 — a case is a question with an independently expected answer
+
+*Evidence.* AskedAboutTest.php:499-532 every_offered_action_produces_a_question_for_every_kind_that_offers_it loops Intents::byKind() × intents × [false,true] and asserts only `assertGreaterThan(60, mb_strlen($question))` (line 519-523) and that the kind's noun appears (line 524-528). Booting the app and dumping Intents::byKind() gives 24 kind/intent pairs (product 4, customer 4, supplier 3, order 2, invoice 2, dashboard 4, metric 3, report 2), so 48 templates with both locales. None of the 48 is ever answered and checked. This is the largest question bank in the repository and it contributes zero evaluation cases.
+
+*Remaining action.* Drive each of the 48 templates through Answerer against the scripted provider and assert the expected answer shape, figures and caveats, which would alone contribute 48 cases.
+
+### `ceiling-test-only-exercises-the-slow-path`
+
+**The fold-ceiling tests never build the rate calendar, so they only prove the PHP path's behaviour**
+
+medium · CONFIRMED · UNVERIFIED · fixable here: yes
+
+*Requirement.* PERFORMANCE.md §5; the refusal contract the SQL path is supposed to preserve
+
+*Evidence.* `grep -rn 'RateCalendar|rate-calendar|currency_rate_days' tests/Feature/Intelligence/ConvertedBreakdownSizeTest.php` returns nothing, so `SqlMoneyFold::available()` (backend/app/Domain/Intelligence/SqlMoneyFold.php:70-73 -> RateCalendar::isFresh, backend/app/Domain/Money/RateCalendar.php:135-173) is false throughout. Ran `DB_DATABASE=premier_v2 php artisan test --filter='ConvertedBreakdownSizeTest'` — 3 passed, 68 assertions, including `a_fold_past_what_the_engine_will_do_in_one_request_is_refused` (tests/Feature/Intelligence/ConvertedBreakdownSizeTest.php:235-253), which asserts a refusal that the fast path is designed not to produce.
+
+*Remaining action.* Add a calendar-fresh variant of the ceiling cases so the contract is pinned on the path production will actually run, and state in the test which path each case exercises.
+
+### `collections-permission-gate-ineffective`
+
+**collections_over_time's stricter gate blocks the aggregate while the same reader can read the underlying payments row by row**
+
+medium · CONFIRMED · PARTIAL · fixable here: yes
+
+*Requirement.* V2.1 §5 (collections permission inconsistencies)
+
+*Evidence.* Still true at HEAD. backend/app/Domain/Reporting/Definition/ReportCatalogue.php:365 gates `collections_over_time` (source FactSource::PAYMENTS) on `Permissions::FINANCE_VIEW_RECEIVABLES`, while backend/app/Domain/Intelligence/MetricRegistry.php:858 gates the `collections` metric on `Permissions::FINANCE_VIEW`. There is no escalation — backend/app/Domain/Reporting/Definition/ReportDefinition.php:247-253 `permits()` requires the report permission AND a readable metric, so the report is strictly the more restrictive path. But the gate buys nothing: ReportCatalogue.php:377-385 defines the `payments` report over `source: 'payments'` — the same register, one row per payment, strictly more detail —…
+
+*Remaining action.* Decide one gate for the collections register and apply it at ReportCatalogue.php:365, MetricRegistry.php:858 and ReportCatalogue.php:385 together; a test asserting that every definition reading FactSource::PAYMENTS declares the same permission would hold it.
+
+### `customer-analysis-not-specialised`
+
+**Customer-specific analysis is an entry point, not an analysis path — RFM and payment behaviour are unreachable from the assistant**
+
+medium · CONFIRMED · PARTIAL · fixable here: yes
+
+*Requirement.* V2.1 §14 — customer-specific analysis
+
+*Evidence.* The entry point is real: /home/user/premier-dash/backend/app/Domain/Ai/Chat/Subjects.php:124 dispatches `AskedAbout::CUSTOMER => $this->partner($id, customer: true)` behind `Permissions::SALES_VIEW_CUSTOMERS` (Subjects.php:43), and Intents.php:49 offers analyse / explain_change / compare_year / risks, with the sentence composed server-side at Intents.php:104-117. But the question is then answered by the same four generic tools (AppServiceProvider.php:90-95), with no customer-specific tool. The application's own customer intelligence is not reachable: `grep -rn "ProductStanding|Rfm|Segment|PaymentBehaviour" backend/app/Domain/Ai/` returns nothing, while /home/user/premier-dash/backend/app/Dom…
+
+*Remaining action.* Add a customer-standing tool exposing RFM segment, the rule that fired and payment behaviour (with their own permissions and caveats carried as ToolResult::note), or record that the assistant deliberately reads only registry metrics.
+
+### `customer-document-history-capped`
+
+**Customer order and purchase history is a fixed 10 most-recent documents with no pagination, and the orders list has no customer filter**
+
+medium · CONFIRMED · PARTIAL · fixable here: yes
+
+*Requirement.* V2.1 §6 — customer order history; customer purchase history
+
+*Evidence.* backend/app/Domain/Analytics/Kpi/CustomerDirectory.php:393-409 — `recentDocuments(MetricContext $context, int $identity, int $limit = 10)` runs three `->limit($limit)` queries for orders, invoices and payments. backend/app/Http/Controllers/Api/V1/CustomerController.php:86 calls it as `$this->directory->recentDocuments($context, $customer)` with no third argument, so the cap is always 10 and the controller exposes no parameter to raise it or page past it; the response keys are `recent_orders`, `recent_invoices`, `recent_payments` (CustomerController.php:93,105,119). There is no paginated fallback: backend/app/Http/Controllers/Api/V1/OrderController.php:51-61 validates the accepted filters — `…
+
+*Remaining action.* Add a commercial-partner identity filter to `GET /orders` and `GET /invoices` (resolving to the same `CustomerDirectory::IDENTITY` expression so child contacts roll up), wire the customer detail page and mobile customer screen to it, and add a feature test that a customer with more than 10 orders can reach the eleventh. Alternatively give `recentDocuments` a validated `limit`/cursor through the controller.
+
+### `customer-list-fold-unbounded`
+
+**The customer list fold has no ceiling at all, unlike the query engine**
+
+medium · OVERSTATED · MISSING · fixable here: yes
+
+*Requirement.* PERFORMANCE.md §11.1 (132 MB peak, 'the figure to watch if that fold ever grows'); §50 'no uncontrolled memory growth'
+
+*Evidence.* backend/app/Domain/Intelligence/QueryEngine.php:266-271 guards the converting fold with `self::foldCeiling() + 1` / `if (count($moneyRecords) > self::foldCeiling()) { return null; }` (ceiling 100,000, backend/app/Domain/Intelligence/AnalyticsQuery.php:64). backend/app/Domain/Analytics/Kpi/CustomerDirectory.php:502-545 has no equivalent check: `candidates()` at :106 is called with `$limit = null` (default at :230) so it returns every identity that traded in the window, and `revenueByCustomer($context, $companyIds, $identities)` at :117 / `openReceivableByCustomer(..., only: $identities)` at :120 then fold over all of them with no row cap.
+
+*Challenge.* The QueryEngine half is exact: QueryEngine.php:266 `self::foldCeiling() + 1` and :269-271 `if (count($moneyRecords) > self::foldCeiling()) { return null; }`, ceiling from AnalyticsQuery.php:64 `public const MAX_FOLD_ROWS = 100000;`. The CustomerDirectory half is also still true in letter — candidates() takes `?int $limit = null` at :232, is called with no limit at :106, and revenueByCustomer (:117) / openReceivableBy…
+
+*Remaining action.* Either move this fold to SQL (see customer-list-php-fold-not-on-sql-path) or apply the same MAX_FOLD_ROWS comparison and honest refusal the engine uses.
+
+### `eval-categories-covered-only-as-component-tests`
+
+**Eight of the 21 categories are covered by component tests rather than by evaluation cases**
+
+medium · CONFIRMED · PARTIAL · fixable here: yes
+
+*Requirement.* V2.1 §24 — 300 distinct evaluation cases, not 300 assertions
+
+*Evidence.* Per-file test counts from `php artisan test --list-tests`: AiGatewayTest 30 and BreakerTest 14 cover provider failures; BudgetKeeperTest 22 covers budget exhaustion; MinimiserTest 18, OutboundPolicyTest 29 and HistoryMinimisationTest 2 cover privacy; ToolRegistryTest 35 covers malformed tool calls (an_argument_of_the_wrong_json_type_is_refused_and_not_thrown, a_number_or_a_list_given_as_the_wrong_type_is_refused_by_name, the_other_tools_refuse_a_wrong_typed_argument_too, a_comparison_mode_that_does_not_exist..., an_insight_severity_the_platform_does_not_define..., a_named_period_the_platform_does_not_know..., an_undeclared_argument_is_dropped..., a_mistyped_metric_comes_back_as_something_the…
+
+*Remaining action.* When building the corpus, keep the component tests but do not count them toward the 300; each category needs its own questions with expected answers.
+
+### `eval-zero-tax-presentation`
+
+**Tax presentation: ZERO evaluation cases through the AI path**
+
+medium · OVERSTATED · MISSING · fixable here: yes
+
+*Requirement.* V2.1 §24 category — tax presentation
+
+*Evidence.* query_metrics does declare a tax argument (AnalyticsQueryTool.php:119: `'tax' => ['type' => 'string', 'enum' => TaxPresentation::all()]`). `grep -rn "'tax'" tests/Feature/Ai/*.php` returns exactly two hits, neither an evaluation case: ToolRegistryTest.php:490 uses `['tax' => ['excluded']]` only as one of seven malformed wrong-JSON-type arguments inside an_argument_of_the_wrong_json_type_is_refused_and_not_thrown, and AskedAboutTest.php:192 sets `'tax' => 'excluding'` in an AskedAbout context fixture. No test asserts that an answer's figures or wording change with the tax mode.
+
+*Challenge.* Two citation defects. (1) The tax argument is at AnalyticsQueryTool.php:117, not :119 — sed -n '117p' prints "'tax' => ['type' => 'string', 'enum' => TaxPresentation::all()]," while :119 prints "'required' => ['metrics'],". (2) The evidence claims "exactly two hits, neither an evaluation case" and misses tests/Feature/Ai/AskedAboutTest.php:230, inside the_model_is_told_which_screen_before_it_is_told_the_question, whi…
+
+*Remaining action.* Add cases that ask the same question under each TaxPresentation value and assert the figures and the presentation note differ correspondingly.
+
+### `export-ceiling-checked-after-the-file-is-written`
+
+**The export row ceiling is enforced after the file has been generated and written**
+
+medium · CONFIRMED · PARTIAL · fixable here: yes
+
+*Requirement.* PERFORMANCE.md §7.5 'Still open, deliberately'; §12 item 2
+
+*Evidence.* backend/app/Domain/Reporting/ReportRunner.php:112-134: `$result = $this->writer->write($format, $absolute, ...);` then `$maxRows = (int) config('premier.exports.max_rows', 100000); if ($result['rows'] > $maxRows) { $disk->delete($relative); throw new UnprocessableEntityHttpException("The report has {$result['rows']} rows, above the {$maxRows} row limit. Narrow the date range."); }` — the refusal costs the whole generation and disk write (38,953 ms CSV / 49,092 ms XLSX per PERFORMANCE.md §8).
+
+*Remaining action.* Count the rows (or read totalGroups from the first batch) before entering the writer and refuse there.
+
+*Resolution.* Closed at `6b20c8a` — the ceiling is enforced at the row that crosses it, in `BoundedRows::wrap`.
+
+### `growth-calculator-second-primitive`
+
+**GrowthCalculator is still a second change primitive beside Delta, with neither the points channel nor the currency refusal**
+
+medium · CONFIRMED · PARTIAL · fixable here: yes
+
+*Requirement.* V2.1 §5 (duplicate growth and comparison primitives) / V2 §8
+
+*Evidence.* Still true at HEAD, and the tracker's own characterisation of it checks out. backend/app/Domain/Analytics/Kpi/GrowthCalculator.php:27-96 `compare()` has no points channel and no equivalent of backend/app/Domain/Intelligence/Delta.php:104-118's different-currency withhold (Delta returns MISSING_EXCHANGE_RATE with a sentence; GrowthCalculator reaches `$currentMoney->minus($previousMoney)` at line 104 and throws). `grep -rn "growth->compare(" app/ | wc -l` → 11, all in backend/app/Domain/Analytics/KpiService.php (lines 62, 66, 70, 74, 78, 82, 86, 90, 137, 186, 190), and every argument is a money or count metric — `gross_margin_percent` is produced at KpiService.php:172 and is never handed to it…
+
+*Remaining action.* Either route KpiService's eleven call sites through Delta::between() with the MetricDefinition, or add a guard test asserting no percentage-typed metric reaches GrowthCalculator; the current protection is that no caller happens to do it.
+
+### `head-does-not-match-the-brief`
+
+**HEAD is three commits past the stated 046b0ac and the working tree is not clean**
+
+medium · CONFIRMED · UNVERIFIED · fixable here: no — owner or infrastructure
+
+*Requirement.* Verification premise of this run
+
+*Evidence.* `git rev-parse HEAD` = 17d8d4618a60f6efb2d80e98d31e3a7f93a62d99 ("Read the figure a ranking sorts by once, not once per comparison"), not 046b0ac. `git merge-base --is-ancestor 046b0ac HEAD` succeeds and `git rev-list --count 046b0ac..HEAD` = 3 (046b0ac "Convert money inside PostgreSQL, proven equal to the converter cell by cell", then dd1e82f, 65d78d4, 17d8d46). `git status --short` shows four MODIFIED, uncommitted files: backend/app/Domain/Analytics/KpiService.php, backend/app/Domain/Intelligence/MetricRegistry.php, backend/app/Domain/Reporting/Definition/ReportAvailability.php, backend/app/Jobs/RunPostSyncPasses.php (`git diff --stat`: 4 files changed, 65 insertions(+), 4 deletions(-)).
+
+*Remaining action.* Decide whether the specification below is wanted against HEAD (what I read) or against 046b0ac. Nothing I cite in app/Domain/Money is touched by the three extra commits or by the uncommitted diff — only MetricRegistry.php line numbers shift, and I have flagged those inline. I did not edit anything.
+
+### `mockchat-fixtures-untested`
+
+**The 23 demo-mode answer fixtures have no test at all**
+
+medium · CONFIRMED · UNVERIFIED · fixable here: yes
+
+*Requirement.* V2.1 §24 — the evaluation suite must run deterministically against a mock provider
+
+*Evidence.* app/Domain/Ai/Gateway/MockChat.php:58-118 businessFixtures() returns 23 phrase-keyed answers (10 English: compare, forecast, top, revenue, profit, customer, stock, tax, sync, 'how are you'; 13 Arabic). It is wired into production at app/Domain/Ai/Answer/Answerer.php:502 (`new MockChat(MockChat::businessFixtures())`). `grep -rn 'businessFixtures|MockChat' --include=*.php app tests` returns NO match under tests/ — the class and its fixture set are referenced only from app/Domain/Ai/Verification/ModelVerifier.php:131, Answerer.php:16 and :502, and MockTranscribe.php:10. Nothing asserts that a demo answer carries its label, matches the right phrase, or stays free of figures.
+
+*Remaining action.* Add tests that each of the 23 fixtures is selected by its phrase, is prefixed with LABEL_EN/LABEL_AR, and contains no digits; and that an unmatched question yields the 'no prepared answer' sentence.
+
+### `multi-step-is-a-tool-loop`
+
+**Multi-step analysis is a bounded tool-calling loop, not planned decomposition**
+
+medium · CONFIRMED · PARTIAL · fixable here: yes
+
+*Requirement.* V2.1 §14 — multi-step analysis
+
+*Evidence.* The loop exists and is bounded three ways: Answerer.php:64 `private const MAX_TURNS = 6;`, ToolRegistry.php:35 `public const CALL_CEILING = 12;`, and the wall-clock deadline at Answerer.php:74-77 with the per-turn check at Answerer.php:247-251. The loop body (Answerer.php:242-290) simply re-sends the conversation plus tool results until the model stops asking for tools. There is no plan step, no sub-task decomposition, no step-level state and no synthesis pass — each iteration is the same model with the same prompt and the same tool set. Nothing records what the analysis was trying to establish, only `count($evidence)` (Answerer.php:443).
+
+*Remaining action.* Either state in AI_CORE.md that §14's multi-step requirement is met by a bounded tool loop and defend that, or add an explicit plan/execute/synthesise structure with per-step evidence.
+
+### `no-answer-export`
+
+**An AI answer or conversation cannot be exported — the only download in the assistant is the reader's own uploaded file**
+
+medium · CONFIRMED · MISSING · fixable here: yes
+
+*Requirement.* V2.1 §14 — report export
+
+*Evidence.* No route exports a conversation or an answer: /home/user/premier-dash/backend/routes/api.php:208-211 lists only `attachments/{attachment}/download`, served by AiChatController::download at /home/user/premier-dash/backend/app/Http/Controllers/Api/V1/AiChatController.php:406 (streams back an uploaded attachment). The web assistant's only download is the same thing: /home/user/premier-dash/backend/resources/js/pages/AssistantPage.vue:369 `async function download(file)` wired at line 732 to the label `assistant.fileDownload`. The handset is the same: /home/user/premier-dash/mobile/lib/ui/screens/assistant_screen.dart:646 `Future<void> _share(Attachment file)` fetching `/ai/conversations/attachme…
+
+*Remaining action.* Add an export of the stored answer blocks through the existing Exporters (backend/app/Domain/Reporting/Exporters/) with the same token/expiry and audit row as a declared report, or record the absence.
+
+### `no-document-comparison`
+
+**Document comparison is not implemented — read_attachment reads exactly one file per call and nothing compares across files**
+
+medium · CONFIRMED · MISSING · fixable here: yes
+
+*Requirement.* V2.1 §14 — document comparison
+
+*Evidence.* /home/user/premier-dash/backend/app/Domain/Ai/Tools/Definitions/AttachmentTool.php:68-86: the schema declares only `attachment_id` (integer, required) and `part` (integer, minimum 1), `additionalProperties: false`. There is no second-file argument, no diff, no alignment and no cross-document tool anywhere in backend/app/Domain/Ai/Tools/Definitions/. A question may carry up to four files (Attachments/Limits.php:34-37, default 4), so a model could read two in separate calls and compare them in prose — but that comparison is unverifiable by construction: ToolResult.php:69-73 deliberately excludes `contents` from `MEASURED`, so every figure derived from a document lands in the answer's `unverifi…
+
+*Remaining action.* If comparison is required, add a tool that takes two attachment ids and returns an application-computed, row-aligned comparison whose output is a real measurement; otherwise record in AI_CORE.md §10a that only single-file reading exists.
+
+### `no-result-cache-outside-the-four-kpi-views`
+
+**Only the four KPI dashboard views have an analytical result cache; panels, analytics queries, reports and insights have none**
+
+medium · CONFIRMED · MISSING · fixable here: yes
+
+*Requirement.* PERFORMANCE.md §6 'If a cache is the intended answer for the panels, it is not built'; §12 item 4
+
+*Evidence.* `grep -rn 'Cache::remember|Cache::put|->remember(' app/` finds result caching only in backend/app/Domain/Analytics/KpiService.php:58 (dashboard), :122 (sales), :160 (finance), :207 (inventory), all through `remember()` at :262-282 and `build()` at :299-342. The key is `'kpi:v'.KpiCacheVersion::current().':'.$view.':'.$context->fingerprint(<permission hash>)` (KpiService.php:272-273), where the fingerprint is sha256 of sorted company ids + range key + reporting currency + the tax-inclusive flag (backend/app/Domain/Analytics/Kpi/MetricContext.php:98-110). `grep -n 'Cache|remember'` over StatisticsController.php, AnalyticsController.php, ReportController.php and InsightsController.php returns n…
+
+*Remaining action.* Decide the §12 item-4 question explicitly: either extend KpiService's keyed, permission-scoped, version-bumped cache to the Statistics Centre panels, or record in the architecture notes that the panels are deliberately uncached.
+
+### `no-trigram-index-for-global-search`
+
+**Global search is six ILIKE '%term%' scans with no trigram index and pg_trgm not installed**
+
+medium · CONFIRMED · MISSING · fixable here: yes
+
+*Requirement.* PERFORMANCE.md §9 DB-13 ('pg_trgm on the searched columns is now a justified index'); §12 item 5
+
+*Evidence.* backend/app/Domain/Business/GlobalSearch.php:119-121, 138-140, 159-162, 184-186, 203-205, 223-225 — six blocks of `where('name','ilike',$like)->orWhere(...)`. `psql -d premier_v2 -Atc "select count(*) from pg_indexes where schemaname='public' and (indexdef ilike '%gin%' or indexdef ilike '%trgm%' or indexdef ilike '%gist%')"` returns 0; `select extname from pg_extension` returns only plpgsql. The btree indexes that exist on the searched columns (partners_name_index, partners_email_index, partners_phone_index, partners_vat_index, products_name_index, products_default_code_index, products_barcode_index, invoices_name_index, sales_orders_name_index) cannot serve a leading-wildcard pattern.
+
+*Remaining action.* Add `CREATE EXTENSION pg_trgm` and GIN trigram indexes on the searched columns in the next index migration. Not a current §50 miss — measured at 375-393 ms p95 against 500 ms — but a ~1.3x margin.
+
+### `perf-citation-does-not-support`
+
+**The DB-02 row cites a performance-audit line that is about search latency, not DB-02**
+
+medium · CONFIRMED · MISMARKED · fixable here: yes
+
+*Requirement.* V2.1 §5 (performance findings) — evidence integrity
+
+*Evidence.* docs/audit/REMEDIATION_TRACKER.md:3320 cites `docs/audit/DATABASE_PERFORMANCE_AUDIT.md:43` for DB-02's 737/52/9,460/1,047 ms figures. `sed -n '43p' docs/audit/DATABASE_PERFORMANCE_AUDIT.md` returns: "| Search p95 < 500 ms, within a list | **21.0 ms** (worst: customers) | 24× |" — a search-latency row with no DB-02 content. The real source of those figures is the commit message of 2130628 (`git log --format='%b' -1 2130628` quotes "the revenue sort spent 9,460ms in six queries").
+
+*Remaining action.* Repoint the citation at commit 2130628's message, which is where the figures actually live, or publish them in the audit document the row points at.
+
+### `perf-still-open-understates`
+
+**The "still open" line reduces the whole §50 performance picture to one query, against a target that does not exist**
+
+medium · OVERSTATED · MISMARKED · fixable here: yes
+
+*Requirement.* V2.1 §5 (performance findings) / V2 §50
+
+*Evidence.* docs/audit/REMEDIATION_TRACKER.md:3826 — "DB-02's 1,047 ms all-history query, recorded against §50's one-second target." But docs/v2/PERFORMANCE.md:171 heads the section "### The customer list — target 500 ms", and lines 175-177 record three customer-list cases at p95 1,347.6 ms, 1,325.1 ms and 3,159.4 ms, all marked "over"; line 190 records "panel: customer ranking" at 2,057.3 ms against the 1,000 ms target at line 184; line 199 records "insights" at 4,340.7 ms against the same target. No §50 target of one second applies to the customer list — the tracker's own tenth-pass row at REMEDIATION_TRACKER.md:3320 says "still above the §50 500 ms line", contradicting line 3826. `grep -rln "1,047" d…
+
+*Challenge.* Every cited line checks out: REMEDIATION_TRACKER.md:3826 says "recorded against §50's one-second target"; PERFORMANCE.md:171 heads "### The customer list — target 500 ms" with 175-177 at 1,347.6/1,325.1/3,159.4 all "over"; :184 sets 1,000 ms with :190 at 2,057.3; :199 insights 4,340.7; :207-216 the uncached dashboard; :3320 does say "still above the §50 500 ms line", contradicting :3826; and `grep -rln "1,047" docs/`…
+
+*Remaining action.* Rewrite the still-open entry to name every over-target case docs/v2/PERFORMANCE.md §3 records (customer list ×3, customer ranking, insights, plus the uncached dashboard at §207-216) against their real targets, and either publish the DB-02 bench figures in DATABASE_PERFORMANCE_AUDIT.md or drop the claim that they are recorded.
+
+### `product-analysis-not-specialised`
+
+**Product-specific analysis is the same generic path — ProductStanding is not exposed to the model**
+
+medium · CONFIRMED · PARTIAL · fixable here: yes
+
+*Requirement.* V2.1 §14 — product-specific analysis
+
+*Evidence.* Subjects.php:123 dispatches `AskedAbout::PRODUCT => $this->product($id)` behind `Permissions::PRODUCTS_VIEW` (Subjects.php:42), and Intents.php:48 offers the same four intents. Behind it there is no product tool: the registry is the same four (AppServiceProvider.php:90-95). /home/user/premier-dash/backend/app/Domain/Intelligence/Catalogue/ProductStanding.php exists (eleven registry metrics, comparison, trend, top buyers, stock by warehouse, per MASTER_V2_REQUIREMENTS.md §17) and is referenced nowhere under backend/app/Domain/Ai/ — verified by the same grep. The partial-bucket honesty built into ProductStanding::partialBuckets() therefore does not reach an AI answer about a product at all.
+
+*Remaining action.* Expose ProductStanding through a tool so an AI product answer carries the same figures and the same partial-bucket caveat as the product page, or record the divergence.
+
+### `shots-untracked-and-web-shotlist-uncommitted`
+
+**Every 'rendered' and 'photographed' cell rests on screenshots that are gitignored, and the web shot list is not committed at all, so no web row can be re-verified from the repository**
+
+medium · CONFIRMED · UNVERIFIED · fixable here: no — owner or infrastructure
+
+*Requirement.* docs/v2/PARITY_MATRIX.md:82-98, 'What "verified" means here'
+
+*Evidence.* `git check-ignore -v` reports `mobile/test/.gitignore:1:shots/` for mobile/test/shots/dashboard-en-light.png and `tools/screens/.gitignore:1:shots/` for tools/screens/shots/dashboard.png; `git ls-files` returns 0 for both directories, so the 669 web pngs and 220 mobile pngs in this working tree ship with nothing. For the web there is also no record of what was shot: tools/screens/shoot.mjs takes each shot as a JSON CLI argument (documented at shoot.mjs:17-25, 'With no arguments it shoots the dashboard'), so the names, paths, fixture swaps and inline `routes` overrides behind each picture are not in the repository. The web has no component-level safety net either — backend/package.json:8 defi…
+
+*Remaining action.* Commit the web shot list (a manifest or a committed argument file for shoot.mjs) so each 'rendered' cell names a reproducible invocation; mobile shots are reproducible here from the committed mobile/test/screen_shots.dart, web shots are BLOCKED until Playwright is available.
+
+### `sumbykey-zero-nocurrency-divergence`
+
+**MoneyAggregator's SQL fold and PHP fold disagree on a zero amount with no usable currency code**
+
+medium · CONFIRMED · PARTIAL · fixable here: yes
+
+*Requirement.* Acceptance criterion for pushing conversion into SQL: the SQL path must reproduce the PHP semantics exactly (DatabaseConversion.php:12-27)
+
+*Evidence.* PHP path, verified by running it: a probe script booting the app and calling `(new MoneySum('USD', new CurrencyConverter(31)))->add('0', '', CarbonImmutable('2026-01-15'), 1)` printed `isComplete=false withoutCurrency=1 total=0.000000 summary='1 amount carries no currency code.'` — the code check at backend/app/Domain/Money/MoneySum.php:50-60 fires BEFORE any zero test, so backend/app/Domain/Analytics/Kpi/MoneyAggregator.php:301-307 returns Metric::unavailable. SQL path, read from code: backend/app/Domain/Money/DatabaseConversion.php:141 counts that cell as `zeroes_{suffix}` (`not usable and amount = 0`), DatabaseConversion.php:140 counts only `not usable and amount <> 0` as `dirty_`, and `m…
+
+*Remaining action.* Pick one semantics and make both sides hold it: either give MoneySum::add / MoneyAggregator::fold the same zero exemption QueryEngine::foldMoney already has, or make keyedFoldInDatabase pass `zeroes_` to mustDefer. Then add a KeyedFoldEquivalenceTest fixture with a zero-amount, null-currency cell — the current suite has none (grep for zero/null in tests/Feature/Money/KeyedFoldEquivalenceTest.php returns only unrelate…
+
+### `uncached-dashboard-still-folds-in-php`
+
+**The cold dashboard's money sums still fold in PHP; MoneyAggregator::sum is not on the SQL conversion path**
+
+medium · CONFIRMED · PARTIAL · fixable here: yes
+
+*Requirement.* PERFORMANCE.md §3 'The uncached dashboard' (1,209-2,639 ms p50, 37-39 statements)
+
+*Evidence.* backend/app/Domain/Analytics/Kpi/MoneyAggregator.php:61-106 builds the (currency, date, company) grouping and ends at `return $this->sums[$key] = $this->fold($grouped->get(), $reportingCurrency);` (:105), i.e. the PHP fold at :154-188. SqlMoneyFold is injected only into QueryEngine (backend/app/Domain/Intelligence/QueryEngine.php:41), so every KpiService-served figure keeps the per-cell cost. Not a §50 miss — the target names the cached figure — but it is the figure the owner feels after each sync.
+
+*Remaining action.* Decide whether MoneyAggregator::sum should also take the SQL path once the calendar is fresh; if not, record why, so the cold-start figure is a known cost rather than an oversight.
+
+### `verification-not-independent`
+
+**"Independent numerical verification" is a grounding check, not an independent computation — it never recomputes and never rejects**
+
+medium · CONFIRMED · PARTIAL · fixable here: yes
+
+*Requirement.* V2.1 §14 — independent numerical verification
+
+*Evidence.* /home/user/premier-dash/backend/app/Domain/Ai/Answer/FigureCheck.php:26 extracts numbers from the model's prose (PATTERN at line 73-74) and matches them by normalised value against figures the tools returned, recorded via ToolResult::measured() (ToolResult.php:73-79, allowlist `['rows','totals','comparison','findings']`). The result is reported, not enforced: Answerer.php:398 `$unverified = $figures->unmatched($text);` → Answer field `unverifiedFigures` at Answerer.php:432. FigureCheck.php:16-20 states the design: "What it deliberately does not do is rewrite the answer ... The unmatched figures are reported". So (a) nothing independently recomputes a figure — there is no second engine pass, …
+
+*Remaining action.* If §14 means a genuine second computation, add one (recompute cited deltas/shares from the measured rows in PHP and compare), and distinguish "derived and re-checked" from "not measured at all" in the answer. Otherwise relabel the claim in AI_CORE.md as grounding rather than verification.
+
+### `attachment-manifest-prepended-after-outbound`
+
+**The attachment manifest is prepended to the question after outbound() has already run, so it bypasses both scrubbing and tokenisation**
+
+low · CONFIRMED · PARTIAL · fixable here: yes
+
+*Requirement.* V2.1 §21 (uploaded files)
+
+*Evidence.* backend/app/Domain/Ai/Answer/Answerer.php:775 minimises the question, then Answerer.php:782 prepends `Attached::manifest($attachments)` — file names — to the already-minimised string, so nothing in the manifest is scrubbed or tokenised. This cannot fire at present: a question with attachments is forced to Classification::CONFIDENTIAL (Answerer.php:158-163) and may not be reduced (Answerer.php:174, `mayReduce: $attachments === []`), while OutboundPolicy caps a hosted provider at INTERNAL in protected mode (OutboundPolicy.php:111-113) and sets `$minimise = protectedMode() && ! $provider->is_local` (OutboundPolicy.php:68) — so every route that accepts an attachment leaves `$minimiser === null` …
+
+*Remaining action.* Move the manifest prepend above Answerer.php:775, or assert in a test that `$minimiser` is null whenever `$attachments !== []`.
+
+*Resolution.* Fixed in this cycle. The manifest is run through `outbound()` before it is prepended, so a file named after a customer is withheld like the customer. Not separately pinned by a test; the 376 AI tests pass with the change.
+
+### `config-key-guard-reach`
+
+**The config-key guard walks app/ only, while twelve premier.* reads live in routes/ and views/**
+
+low · OVERSTATED · PARTIAL · fixable here: yes
+
+*Requirement.* twelfth pass — "A guard over every setting, not these four"
+
+*Evidence.* The fix itself is present and green: the four wrong keys are gone (`grep -rn "premier.base_currency\|premier.reporting_currency'\|premier.locales\|premier.timezone'" app/` returns nothing), backend/app/Domain/Reporting/ReportFile.php:421 and backend/app/Domain/Intelligence/Segmentation/RfmSettings.php:60 both read `premier.default_reporting_currency`, UserAdminController.php:68/127 read `premier.supported_locales` and :91 `premier.business_timezone`, and `php artisan test --filter='ConfigKeyExistsTest'` → "Tests: 3 passed (7 assertions)". But REMEDIATION_TRACKER.md:3597-3598 describes it as collecting "every `config('premier.…')` the application makes", whereas backend/tests/Architecture/Con…
+
+*Challenge.* The mismark half is refuted by the very sentence it quotes. REMEDIATION_TRACKER.md:3593 reads "`ConfigKeyExistsTest` walks `app/`, collects every `config('premier.…')` the application makes — 48" — it discloses the `app/` scope in the same clause, so the tracker does not describe the guard as covering the whole application, and the gap's remaining_action ("narrow the tracker sentence to say it covers app/ only") is a…
+
+*Remaining action.* Widen the guard's root to the project directory (or add routes/ and resources/views/), or narrow the tracker sentence to say it covers app/ only.
+
+### `customer-list-php-fold-not-on-sql-path`
+
+**The customer list's money fold still runs in PHP and is not wired to the new SQL conversion path**
+
+low · REFUTED · PARTIAL · fixable here: yes
+
+*Requirement.* PERFORMANCE.md §3 'The customer list' (3 of the 12 misses) and §4's remedy; V2 §50 list target 500 ms
+
+*Evidence.* backend/app/Domain/Analytics/Kpi/CustomerDirectory.php:532-542 groups by (identity, currency, day, company) and folds every group in PHP: `$groups = (clone $query)->selectRaw(self::IDENTITY.' as identity, '.$currencyColumn.' as agg_currency, '.$dateExpression.' as agg_date, company_id as agg_company, SUM(...) as agg_amount, COUNT(*) as agg_count')->groupBy('identity','agg_currency','agg_date','agg_company')->get()->groupBy('identity');` then `foreach ($groups as $identity => $group) { $out[(int) $identity] = $this->aggregator->fold($group, $context->reportingCurrency); }`. `grep -rn 'SqlMoneyFold|sqlFold' app/` returns only OdooServiceProvider.php:8,41 and QueryEngine.php:41,233,382,386,403 …
+
+*Challenge.* The quoted PHP fold is gone at HEAD. `git show 046b0ac:backend/app/Domain/Analytics/Kpi/CustomerDirectory.php | sed -n '525,550p'` reproduces the gap's quote verbatim at 532-542, but commit 65d78d4 ("Fold money by key in the database too, so the directories stop paying per cell") replaced it. At HEAD, CustomerDirectory.php:515-532 is a no-conversion fast path (one row per customer) and :534-541 is `return $this->aggr…
+
+*Remaining action.* Route CustomerDirectory::moneyByIdentity (and SupplierDirectory, which uses the same pattern) through SqlMoneyFold / premier_convert_money, or give it the same two-level SQL aggregation; then re-measure the three customer-list cases.
+
+*Resolution.* Closed at `17d8d46` — `MoneyAggregator::sumByKey` folds the customer and supplier lists and the RFM segmentation in SQL. The verifier refuted its own finding against the current tree.
+
+### `fixed-findings-sweep-no-absent-fix`
+
+**Sweep of fixed findings: no fix I checked is absent from the code at HEAD**
+
+low · CONFIRMED · UNVERIFIED · fixable here: no — owner or infrastructure
+
+*Requirement.* the highest-value check asked for — a finding marked fixed whose fix is not in the code
+
+*Evidence.* Fourteen fixed findings across eight passes checked against the code; every cited artefact exists. SEC-01 (P0): LoginController.php:82 `if (! $user->is_active)`, app/Http/Middleware/EnsureAccountActive.php:31, registered at bootstrap/app.php:57 and :78, all three named tests present at AuthorizationTest.php:171/193/218. FIN-02 (P0): FinancialAccuracyTest.php:223/249. DB-09 (P0): CustomerDirectoryTest.php:199. API-02 (P1): tests/Feature/Access/ContractHeaderSpellingTest.php, 5 test methods as claimed. SEC-02 (P1): app/Domain/Access/Escalation.php, 7 tests in EscalationTest.php. ARC-01 (P1): tests/Architecture/LayeringTest.php, app/Domain/Support/Redactor.php moved, suite declared at phpunit.x…
+
+*Remaining action.* Nothing to fix. Recorded as UNVERIFIED rather than clean because this is a sample of fourteen, not the whole tracker; the P2/P3 sections and the fifth-through-ninth passes are only partly covered.
+
+### `gross-profit-unit-consistency`
+
+**Gross profit multiplies a per-unit cost by the line quantity with nothing in the mirror able to confirm the two are in the same unit**
+
+low · CONFIRMED · UNVERIFIED · fixable here: no — owner or infrastructure
+
+*Requirement.* V2.1 §6 — product profitability; customer profitability; units of measure
+
+*Evidence.* backend/app/Domain/Intelligence/MetricRegistry.php:503 — `gross_profit` expression is `SUM(f.price_subtotal - f.purchase_price * f.product_uom_qty) FILTER (WHERE f.purchase_price IS NOT NULL)`, and :521 — `cost_of_sales` is `SUM(f.purchase_price * f.product_uom_qty)` on the same basis. `purchase_price` is a per-unit figure from Odoo's sale_margin module (mapped at backend/app/Domain/Sync/Mappers/SalesOrderLineMapper.php:91-92) and `product_uom_qty` is the quantity in the line's UoM, which the mirror does not carry (see `uom-line-level-never-synced`). Neither metric has a `unitState` resolver or unit companions — their only state resolver is `costState()` for cost coverage (:504-505, :522-523…
+
+*Remaining action.* Confirm against Odoo documentation or a live instance which UoM `sale.order.line.purchase_price` is expressed in. If it is the line's UoM, no change is needed once the line UoM is synced; if it is the product's stock UoM, `gross_profit` and `cost_of_sales` are wrong on any line sold in a non-default UoM and need the conversion factor, which this mirror does not carry at all. Separately, add a test that a mixed-unit `…
+
+### `list-screens-docstring`
+
+**list_screens.dart still says "the three lists"; PagedList has ten instantiations**
+
+low · CONFIRMED · PARTIAL · fixable here: yes
+
+*Requirement.* V2.1 §5 (remaining mobile report coverage gaps)
+
+*Evidence.* Still true. mobile/lib/ui/screens/list_screens.dart:22 — "/// Scroll-to-load paging, shared by the three lists." `grep -rn "PagedList<" lib/ | grep -v "class PagedList\|class PagedListState\|State<PagedList"` returns ten instantiations: customers_screen.dart:241, logistics_screens.dart:125/284/553/675, list_screens.dart:299/414/567, suppliers_screen.dart:82, purchase_orders_screen.dart:112. The tracker says "ten instantiations across six files" — ten is right, the file count is five, not six.
+
+*Remaining action.* Change the docstring at list_screens.dart:22 and correct "six files" to five in the two still-open lists (REMEDIATION_TRACKER.md:3756 and :3822).
+
+### `locale-ref-guard-reach`
+
+**The locale-ref guard matches one operator and one spacing, and skips App.vue**
+
+low · CONFIRMED · PARTIAL · fixable here: yes
+
+*Requirement.* fourteenth pass — "Found while fixing, and fixed" (dead Arabic branch)
+
+*Evidence.* The fix is present and no live offender exists: every script-block caller passes `locale.value` (backend/resources/js/components/RankingPanel.vue:116/196/316, pages/ExplorerPage.vue:116-122/130, pages/OutlookPage.vue:82/129, components/AnalysisView.vue:88/104/151/171/175, components/MetricTile.vue:33, components/MoneyText.vue:41, components/TargetCard.vue:35), and the remaining bare-`locale` comparisons are all inside templates, where Vue unwraps the ref. The guard at backend/resources/js/lib/layout.test.mjs:114 is `/(?<!\.value )\blocale === '/` — it would not catch `locale !== 'ar'`, `locale == 'ar'`, `'ar' === locale`, or a different number of spaces; line 111 only reads `<script setup>` …
+
+*Remaining action.* Broaden the regex to any comparison operator and either side, scan all of resources/js (App.vue and the lib/*.js callers included), or assert at the call sites that `locale.value` is what is passed.
+
+### `model-errors-not-minimised`
+
+**Model and gateway error messages are credential-redacted only — never minimised and never contact-scrubbed**
+
+low · OVERSTATED · PARTIAL · fixable here: yes
+
+*Requirement.* V2.1 §21 (model errors)
+
+*Evidence.* backend/app/Domain/Ai/Gateway/SpeaksToGateway.php:94-96 reads the provider's own `error.message` out of the failed response body, and SpeaksToGateway.php:130-135 wraps it in `Redactor::string($this->withoutKey($message))`. Redactor (backend/app/Domain/Support/Redactor.php:18-23 and 57-65) matches only credential shapes — Bearer tokens, `sk-…`, long hex, key/password/secret/token assignments, URL userinfo. No `Minimiser::apply()` and no `Minimiser::scrubContacts()` anywhere on this path (`grep -rn Minimiser app/` returns no Gateway file). The same is true of AiChat.php:74 for a connection failure. Sinks I could actually find: the chat path puts it on `Answer::detail` (Answerer.php:176, 219, 3…
+
+*Challenge.* Code claim verified: SpeaksToGateway.php:95 reads `data_get($body, 'error.message')` and SpeaksToGateway.php:132 wraps it in `Redactor::string($this->withoutKey(...))`; Redactor.php:18-23 and 57-65 match only credential shapes; `grep -rn Minimiser app/` returns no file under app/Domain/Ai/Gateway/. AiChat.php:74 is the same for ConnectionException. But the realised exposure is nil, which the filed 'medium' overstates…
+
+*Remaining action.* Pass gateway/provider error text through `Minimiser::scrubContacts()` (and the live minimiser where one exists) in SpeaksToGateway::classify() before it is stored or returned, or state explicitly in docs/v2/AI_CORE.md that §21's "model errors" clause is met by the error text never being logged and only being shown to the reader who made the request. Either way, decide whether `Answer::detail` should be dropped, since…
+
+### `moneysum-null-amount-throws`
+
+**MoneySum::add throws on a NULL group amount where both SQL folds have an explicit null branch**
+
+low · CONFIRMED · PARTIAL · fixable here: yes
+
+*Requirement.* Same acceptance criterion — PHP fold and SQL fold must agree, including on absence
+
+*Evidence.* Verified by running it: a probe calling `MoneySum::add((string) null, 'USD', ...)` printed `THREW Brick\Math\Exception\NumberFormatException: The number must not be empty.` — backend/app/Domain/Money/Money.php:33-46 (`Money::of`) does not guard an empty string; only `fromDatabase` does (Money.php:57-75), and MoneySum.php:63-69 calls `convertRaw`, which calls `Money::of` (CurrencyConverter.php:130). backend/app/Domain/Analytics/Kpi/MoneyAggregator.php:288 passes `(string) $row->agg_amount` straight through, so a group whose `SUM(...)` is NULL would throw rather than be reported. Both SQL paths guard it explicitly: DatabaseConversion.php:104 (`{$amount} is not null and ` . USABLE) and Database…
+
+*Remaining action.* Give MoneySum::add (or MoneyAggregator::fold before it) the same `amount is not null` branch the SQL has, so a future nullable money expression cannot turn a KPI into a 500. Cover it in KeyedFoldEquivalenceTest.
+
+### `parity-saved-and-standing-sheets-not-photographed`
+
+**Rows 32, 36 and 37 claim 'photographed' for saved analyses, saved report setups and standing deliveries on the handset, but all three live in sheets the shot harness never opens**
+
+low · OVERSTATED · MISMARKED · fixable here: yes
+
+*Requirement.* V2.1 §25 (dynamic reports) / docs/v2/PARITY_MATRIX.md:32, :36, :37
+
+*Evidence.* docs/v2/PARITY_MATRIX.md:32, :36 and :37 each read '● | ● | ● | rendered | photographed'. All three are implemented on the handset — saved analyses open from mobile/lib/ui/screens/explorer_screen.dart:371 `_openSaved` (list at :384-408), saved report setups from mobile/lib/ui/screens/reports_screen.dart:258 `_openSaved`, standing deliveries from reports_screen.dart:446 `_openSchedules` with pause/resume at reports_screen.dart:1218-1219 — but mobile/test/screen_shots.dart opens none of them: its explorer shots are 'explorer' and 'explorer-answer' (screen_shots.dart:616-630) and its report shots are 'reports', 'reports-answer', 'reports-records', 'reports-tax' (screen_shots.dart:569-606), and …
+
+*Challenge.* The premise 'all three live in sheets the shot harness never opens' is wrong for row 32: screen_shots.dart:626-650 shoots 'explorer-answer' with ExplorerScreen(opening: SavedAnalysis.from({...'Revenue by brand'...})) plus an after: tap, i.e. an opened saved analysis is photographed. Row 36 also has widget coverage the gap missed — reports_test.dart:353 testWidgets('the sheet that keeps a setup opens and can be used')…
+
+*Remaining action.* Use the harness's existing `after:` hook (as the 'ask-sheet' shot at mobile/test/screen_shots.dart:945-960 already does) to open each sheet and photograph it, or restate the three Mobile verified cells.
+
+### `physical-returns-unmetered`
+
+**Physical goods returns are synced and indexed for aggregation but no metric reads them; "returned quantity" measures credit notes only**
+
+low · OVERSTATED · MISSING · fixable here: yes
+
+*Requirement.* V2.1 §6 — ordered/delivered/invoiced/returned/net quantities
+
+*Evidence.* The sync carries the flag and the schema is built to aggregate on it: backend/app/Domain/Sync/Mappers/StockMoveMapper.php:71 derives `$isReturn` from `origin_returned_move_id` and writes it at :96; backend/database/migrations/2026_01_01_000700_create_inventory_tables.php:151 declares `is_return` and :159 declares the composite index `['company_id', 'is_return', 'date']` — an index whose only purpose is a returns aggregate. `grep -rn "is_return" backend/app/ backend/database/migrations/ --include=*.php` returns six hits and the only read is a per-row boolean in a detail payload: backend/app/Http/Controllers/Api/V1/DeliveryController.php:192. Nothing in backend/app/Domain/Intelligence/ or back…
+
+*Challenge.* The mechanical facts hold but the gap's own remediation is already half done, and no figure is wrong. Verified: StockMoveMapper.php:69-71 derives `$isReturn` from `origin_returned_move_id`, writes it at :96; migration 000700:151 declares `is_return`, :159 the composite index ['company_id','is_return','date']; FactSource.php:31-62 declares seven sources with no movements source and FactSource.php:183 maps INVENTORY to…
+
+*Remaining action.* Declare an `inventory_movements` fact source in FactSource.php and a `returned_qty_physical` metric filtered on `f.is_return`, with the same `unitState()` companions, plus a fixture-backed test that a credit note with no goods movement and a goods return with no credit note are counted on different metrics. Until then, state plainly in docs/v2/METRIC_REGISTRY.md that "returns" in this platform means credit notes, not…
+
+### `provider-log-suppression-unasserted`
+
+**Prompt suppression at the gateway rests on an infrastructure config file that no test and no document references**
+
+low · CONFIRMED · UNVERIFIED · fixable here: no — owner or infrastructure
+
+*Requirement.* V2.1 §21 (provider logs)
+
+*Evidence.* The application side is clean: SpeaksToGateway.php:172-179 sends no owner, company or e-mail in headers, AiChat.php:62-68 posts only options, model, messages and `stream`, and AiChat.php:28-30 states it logs no prompt and no answer (no Log:: call exists in app/Domain/Ai/Gateway/). Suppression at the proxy is configured in infrastructure/litellm/config.yaml:28 (`set_verbose: false`) and :34 (`turn_off_message_logging: true`). `grep -rn turn_off_message_logging` over the repo returns only that file — no test asserts it and no document records it, and with no live gateway in this environment I could not verify it is honoured at runtime. Upstream provider-side retention (OpenAI and similar) is o…
+
+*Remaining action.* Add a cheap assertion that the committed config still carries both keys, and record the dependency in docs/v2/AI_CORE.md §Minimisation. Confirming the running gateway honours it needs a live LiteLLM instance, which this environment does not have.
+
+### `qty-returned-absent`
+
+**qty_returned is absent from the whole repository; returns are measured from credit notes and stock-move direction instead**
+
+low · CONFIRMED · MISSING · fixable here: no — owner or infrastructure
+
+*Requirement.* V2 row 17, "Product Intelligence: how one product sells, earns and is returned" (docs/v2/MASTER_V2_REQUIREMENTS.md:96)
+
+*Evidence.* `grep -rni "qty_returned" --include=*.php --include=*.md --include=*.ts --include=*.vue . | grep -v vendor` returned ZERO hits across backend, docs and web. It is also not a standard field on Odoo's sale.order.line. What exists instead: `returned_qty` = `SUM(f.quantity) FILTER (WHERE f.move_type = 'out_refund')` on FactSource::INVOICE_LINES (backend/app/Domain/Intelligence/MetricRegistry.php:712-728), `returned_value` (MetricRegistry.php:730-745), `invoiced_revenue_gross_of_returns` (MetricRegistry.php:746-759) and `return_rate` as their ratio (MetricRegistry.php:760-774) — all working-tree numbering, 42 lines lower at HEAD; plus `inventory_movements.is_return`, derived in backend/app/Domain…
+
+*Remaining action.* None, unless the V2 metric list specifically requires an order-line-level returned quantity. The requirement as written is served by the credit-note metrics. Worth confirming with the metric owner that "returned" is meant to be the credit-note measure and not a delivery-level one.
+
+### `rate-calendar-not-scheduled-and-adds-per-request-probes`
+
+**The rate calendar is rebuilt only after a sync, and its freshness check adds a count over currency_rates to converting requests**
+
+low · OVERSTATED · PARTIAL · fixable here: yes
+
+*Requirement.* Commit 046b0ac's fast path; PERFORMANCE.md §2 statement counts
+
+*Evidence.* `grep -n 'Schedule::command|Schedule::call' backend/routes/console.php` lists 12 entries; `premier:rate-calendar` is not among them. The only automatic rebuild is backend/app/Domain/Sync/PostSyncPasses.php (added in 046b0ac: `'rate_calendar' => $this->rebuildRateCalendar()`), so on a freshly migrated database the calendar is absent, `RateCalendar::isFresh()` is false (backend/app/Domain/Money/RateCalendar.php:135-138, 155-173) and every converting query takes the old PHP path. Each scoped RateCalendar instance also runs `DB::table('currency_rate_calendar_state')->where('id',1)->first()` (:161) plus `fingerprint()`'s `count(*) / max(id) / max(updated_at)` over currency_rates (:236-247) once p…
+
+*Challenge.* The two substantive claims hold but the headline evidence is refuted. Holds: `grep -c 'Schedule::command|Schedule::call' routes/console.php` = 12 (:31, :44, :58, :65, :79, :88, :101, :109, :116, :123, :124, :125) and premier:rate-calendar is not among them; PostSyncPasses.php:30 `'rate_calendar' => $this->rebuildRateCalendar(),` (method at :45) is the only automatic rebuild; RateCalendar.php:161 `DB::table(self::STAT…
+
+*Remaining action.* Add a scheduled `premier:rate-calendar` entry (or a post-migrate hook) so the fast path is available without waiting for a sync, and confirm the two freshness statements are cheap at volume.
+
+### `reports-test-money-column`
+
+**reports_test.dart:139-153 builds no widget, but the coverage it names exists and passes beside it**
+
+low · CONFIRMED · PARTIAL · fixable here: yes
+
+*Requirement.* V2.1 §5 (remaining mobile report coverage gaps)
+
+*Evidence.* Literally still true: mobile/test/reports_test.dart:139 opens `test('a record report keeps its declared columns and its rows', ...)` — a plain `test`, not `testWidgets` — and lines 147-152 assert on `ReportAnswer.from(_fixture(...))` columns only, with no widget. The substance is covered: mobile/test/reports_test.dart:321-351 `testWidgets('a record report shows the money it is about, not only its dates')` opens ReportsScreen, asserts the money column occupies one of the four handset slots (line 335-339), that its name is drawn (line 342) and that the amount 28,473.122 itself is on screen (line 343-347). `flutter test test/reports_test.dart` → "00:02 +16: All tests passed!", including that te…
+
+*Remaining action.* Either drop this from the still-open lists (REMEDIATION_TRACKER.md:3757 and :3823), since reports_test.dart:321-351 supplies the widget coverage, or rename the test at line 139 so it does not read as money-column coverage.
+
+### `stale-test-counts`
+
+**Both delivery documents state AI test counts lower than the suite actually has**
+
+low · CONFIRMED · MISMARKED · fixable here: yes
+
+*Requirement.* V2.1 §14 evidence integrity (docs/v2/AI_CORE.md §13)
+
+*Evidence.* /home/user/premier-dash/docs/v2/AI_CORE.md §13 states "`backend/tests/Feature/Ai/` — **343 tests, 1,646 assertions**, all passing" and lists thirteen files; /home/user/premier-dash/docs/v2/MASTER_V2_REQUIREMENTS.md §23–40 states "294 tests across twelve files, 1,311 assertions". I ran `cd /home/user/premier-dash/backend && DB_DATABASE=premier_v3 php artisan test --filter='Feature\\Ai'` and got `Tests: 374 passed (1803 assertions)` in 52.04s, across the 17 files in backend/tests/Feature/Ai/ (AI_CORE.md's table omits AskedAboutTest, AttachmentAnswerTest, AttachmentApiTest, AttachmentReaderTest, BreakerTest and HistoryMinimisationTest, though some are counted in its prose). The figures understa…
+
+*Remaining action.* Re-run the suite and update the counts and the file table in docs/v2/AI_CORE.md §13 and docs/v2/MASTER_V2_REQUIREMENTS.md §23–40.
+
+### `tool-arguments-echoed-unminimised`
+
+**Tool arguments are echoed back to the gateway verbatim with no minimisation step**
+
+low · CONFIRMED · PARTIAL · fixable here: yes
+
+*Requirement.* V2.1 §21 (tool arguments)
+
+*Evidence.* backend/app/Domain/Ai/Answer/Answerer.php:280-287 rebuilds the assistant turn with `'arguments' => json_encode($call['arguments'], JSON_THROW_ON_ERROR)` — no `apply()`, no `scrubContacts()` — and Answerer.php:667 and 708 store them raw in the evidence record. There is no identity leak today: every declared argument across the five tools is an id, enum, integer or ISO date (AnalyticsQueryTool.php:75-117, InsightTool.php:58-65, MetricCatalogueTool.php:43-46 whose only string `search` matches metric names, AttachmentTool.php:68-84 which takes two integers), and ToolRegistry::onlyDeclared() (ToolRegistry.php:234-239) drops anything undeclared. So this is a missing invariant rather than a live le…
+
+*Remaining action.* Route the echoed arguments through the same `outbound()`/`apply()` path as the rest of the message list, or assert the invariant (no tool declares a free-text identity argument) in tests/Feature/Ai/ToolRegistryTest.php so a future tool cannot silently break it.
+
+*Resolution.* Fixed in this cycle. The echoed assistant turn — its prose and its tool arguments — goes out through `outbound()`. Token substitution on a JSON argument string stays valid JSON, because a token is letters and digits inside double brackets.
+
+### `tree-not-clean`
+
+**The working tree is not clean, contrary to this task's stated premise**
+
+low · CONFIRMED · UNVERIFIED · fixable here: no — owner or infrastructure
+
+*Requirement.* Task premise (read-only verification at a clean HEAD 046b0ac)
+
+*Evidence.* `cd /home/user/premier-dash && git status --short` at HEAD 046b0ac reports: ` M backend/app/Domain/Intelligence/SqlMoneyFold.php`, ` M backend/tests/Feature/Money/SqlConversionEquivalenceTest.php`, `?? backend/database/migrations/2026_12_16_090000_convert_money_without_a_remainder.php`. None touches backend/app/Domain/Ai/ or docs/v2/AI_CORE.md, so none affects the §14/§16 findings above — but the brief's "the tree is clean" is not true, and another agent appears to be mid-edit on the currency-conversion work (task #67).
+
+*Remaining action.* Confirm with whoever owns the SQL money-fold work before treating this HEAD as a verification baseline; I edited nothing.
+
+### `uom-description-overclaims`
+
+**The quantity metrics and METRIC_REGISTRY.md both say quantities are "in each line's own unit of measure", which the mirror has no column to support**
+
+low · OVERSTATED · MISMARKED · fixable here: yes
+
+*Requirement.* V2.1 §6 — Odoo units of measure
+
+*Evidence.* backend/app/Domain/Intelligence/MetricRegistry.php:338 — `qty_ordered` description: 'Quantity ordered on confirmed order lines, in each line's own unit of measure.' (Arabic at :339 says the same: 'بوحدة القياس الخاصة بكل بند'). docs/v2/METRIC_REGISTRY.md:188 repeats it verbatim. No line-level UoM is fetched, mapped or stored — see the evidence under `uom-line-level-never-synced` (ModelRegistry.php:123-133; SalesOrderLineMapper.php:73-99; migration 2026_01_01_000500:61-98). The only unit the platform can name for a quantity is the product's default (`products.uom_name`), which is what the companions and the `units` meta actually report.
+
+*Challenge.* Core claim holds but its scope is a quarter of what was filed. Verified verbatim at MetricRegistry.php:380 (current) / :338 (046b0ac): 'Quantity ordered on confirmed order lines, in each line\'s own unit of measure.', Arabic at :381/:339 'بوحدة القياس الخاصة بكل بند', and docs/v2/METRIC_REGISTRY.md:188 repeats it. But the remaining_action's claim that 'Same wording appears unchecked for qty_delivered (:356), qty_invo…
+
+*Remaining action.* Either sync the line UoM (see the previous finding) or correct the wording in MetricRegistry.php:338-339 and docs/v2/METRIC_REGISTRY.md:188 to say the unit named is the product's default UoM and that a line recorded in a different UoM is not distinguished. Same wording appears unchecked for `qty_delivered` (:356), `qty_invoiced` (:374) and `invoiced_qty` (:655).
+
+### `uom-records-not-mirrored`
+
+**uom.uom records (categories, ratios, rounding) are not mirrored, so no quantity is ever unit-converted**
+
+low · CONFIRMED · PARTIAL · fixable here: no — owner or infrastructure
+
+*Requirement.* V2 §9 (docs/v2/MASTER_V2_REQUIREMENTS.md:57)
+
+*Evidence.* There is no UoM mapper: `ls backend/app/Domain/Sync/Mappers/` lists 29 mappers, none for uom.uom or uom.category. `grep -rn uom backend/database/migrations/*.php` returns three hits only — 2026_01_01_000400_create_partner_product_tables.php:116 (`uom_name`), 2026_01_01_000500_create_sales_tables.php:74 and 2026_01_01_000700_create_inventory_tables.php:142 (both `product_uom_qty`). No factor, category or rounding column exists anywhere. This is recorded as knowingly accepted at docs/v2/MASTER_V2_REQUIREMENTS.md:57: "Carrying `uom.uom` would let compatible units convert; that is a sync change nobody has needed yet", and the disclosure is implemented and bilingual at backend/app/Domain/Intellig…
+
+*Remaining action.* None required — reported for completeness because the job asked. The absence is documented and disclosed. Only the per-line-unit half of this (see uom-line-unit-not-mirrored) is a genuine, undisclosed gap.

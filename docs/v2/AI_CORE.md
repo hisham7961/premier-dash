@@ -227,6 +227,25 @@ out of records it resolved, never from the model's prose — and only for kinds
 is left alone rather than tokenised into nonsense. The same entity keeps the same token across
 the conversation, which `learn()` already guaranteed by id.
 
+**And the subject of the turn in front of them.** Learning only from earlier turns protected
+every name but the one the reader was actually looking at. The manifest the application writes
+in front of the question — *The reader is asking from the customer screen for: "…"* — went
+through a minimiser that had learned nothing on a first turn, so it was returned untouched and
+the name reached the provider in plain text under protected mode. An order or an invoice leaked
+one too: `Subjects::order()` captions it with `partner_name`, and neither kind was in
+`Minimiser::KINDS`, so it was never tokenised on any turn. Both are the same fix — the subject
+is taught to the minimiser before the first byte, under the identity its label actually carries,
+so an order's customer gets the same token that customer has everywhere else in the
+conversation. `HistoryMinimisationTest` now drives a first turn with no history at all and
+requires the name to be absent from the bytes sent.
+
+Three smaller channels were closed with it: the subject manifest and the attachment manifest
+both go out through `outbound()` rather than bare `apply()`, so they are contact-scrubbed as
+well as tokenised — a file named *Al-Noor statement.pdf* carries a customer's name as surely as
+a sentence would — and the model's own echoed turn, its prose and its tool arguments, goes the
+same way. Under protected mode the model was only ever handed tokens, so there should be
+nothing there to withhold; "should be nothing" is not a privacy boundary.
+
 What this does not cover, and is not claimed to: a name the reader types into their own
 question. Nothing in the request identifies it as a name, and matching free text against every
 customer the reader may see would mangle ordinary words. Protected mode is a rule about what
@@ -601,11 +620,17 @@ model under a budget, but it cannot invent a budget nobody set.
 
 ## 13. The tests
 
-`backend/tests/Feature/Ai/` — **343 tests, 1,646 assertions**, all passing, all against
-`MockChat`, `MockTranscribe` or a faked HTTP client. The insight detectors and their endpoint
-add 29 more in `backend/tests/Feature/Intelligence/`, and the two clients carry their own: 72
-on the web (`node:test`) and 332 on the handset (`flutter test`), of which 81 are the
-assistant, voice, files and the Insights Centre.
+`backend/tests/Feature/Ai/` — **376 tests, 1,814 assertions** as of V2.1, all passing, all
+against `MockChat`, `MockTranscribe` or a faked HTTP client. The insight detectors and their
+endpoint add 29 more in `backend/tests/Feature/Intelligence/`, and the two clients carry their
+own: 139 on the web (`node:test`) and 499 on the handset (`flutter test`), of which 81 are the
+assistant, voice, files and the Insights Centre. The per-file counts below were written at V2
+and are a floor, not a census; the figure above is what the suite reports now.
+
+**These are component tests, not an evaluation suite.** §24 asks for at least 300 distinct
+evaluation cases with independently derived expected answers; there are about 48 distinct
+questions across these files and no corpus. That gap is `eval-corpus-absent` and
+`eval-case-count-48-of-300` in `docs/v2.1/VERIFICATION_GAP_REGISTER.md`, and it is open.
 
 | File | Tests | Covers |
 |---|---|---|
