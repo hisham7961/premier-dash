@@ -18,7 +18,11 @@ class Env {
   static const int contract = 1;
 
   /// Optional build-time default. Empty means "ask on first launch".
-  static const String compiledApiBase = String.fromEnvironment('PREMIER_API_BASE');
+  // static const String compiledApiBase = String.fromEnvironment('PREMIER_API_BASE');
+  /// Fixed API server for this application.
+
+  static const String apiBaseUrl = 'https://premiercare.work';
+
 
   /// Shown in Settings so a tester can say which build they are holding.
   static const String buildFlavour = String.fromEnvironment(
