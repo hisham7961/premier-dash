@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1\Admin;
 
 use App\Domain\Access\AuditLogger;
+use App\Domain\Odoo\CapabilityDiscovery;
 use App\Domain\Odoo\Contracts\OdooProvider;
 use App\Domain\Odoo\Exceptions\OdooException;
 use App\Domain\Odoo\Support\HostGuard;
@@ -77,13 +78,20 @@ final class OdooConnectionController extends Controller
 
         // Pointing at a different server or database invalidates everything we concluded about
         // the old one, including that it was read-only.
-        if ($connection->isDirty(['base_url', 'database_name'])) {
+        $retarget = $connection->isDirty(['base_url', 'database_name']);
+
+        if ($retarget) {
             $connection->verified_at = null;
             $connection->health_state = 'unknown';
             $connection->version_info = null;
         }
 
         $connection->save();
+
+        if ($retarget) {
+            // The field map described the old database. The next sync asks again.
+            CapabilityDiscovery::invalidate($connection);
+        }
 
         $this->audit->logChange('admin.odoo_connection_updated', $connection, $before);
 
@@ -131,6 +139,10 @@ final class OdooConnectionController extends Controller
         $connection->health_state = 'unknown';
         $connection->save();
 
+        // A new key may belong to a different integration user, whose view of the fields is
+        // its own (Odoo hides fields behind groups the user is not in).
+        CapabilityDiscovery::invalidate($connection);
+
         $data['api_key'] = str_repeat("\0", strlen($data['api_key']));
         unset($data['api_key'], $data['current_password']);
 
@@ -177,6 +189,8 @@ final class OdooConnectionController extends Controller
 
         $connection->save();
 
+        CapabilityDiscovery::invalidate($connection);
+
         $this->audit->log('odoo.key_cleared', $connection, context: ['source' => 'admin_panel']);
 
         return response()->json([
@@ -215,6 +229,9 @@ final class OdooConnectionController extends Controller
         $connection->provider = $data['provider'];
         $connection->health_state = 'unknown';
         $connection->save();
+
+        // The mock's field map is not Odoo's, and Odoo's is not the mock's.
+        CapabilityDiscovery::invalidate($connection);
 
         $this->audit->log('odoo.provider_switched', $connection, context: [
             'from' => $from,

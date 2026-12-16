@@ -12,6 +12,7 @@ use App\Models\SalesOrder;
 use App\Models\SyncError;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Support\FakeFieldsGet;
 use Tests\TestCase;
 
 /**
@@ -122,7 +123,7 @@ final class ManyIdsProvider implements OdooProvider
 
     public function fieldsGet(string $model, array $attributes = ['string', 'type', 'required', 'store', 'relation']): array
     {
-        return [];
+        return FakeFieldsGet::for($model);
     }
 
     public function searchRead(

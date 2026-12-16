@@ -1653,6 +1653,8 @@ export default {
             records: 'Records',
             state: 'State',
             runNow: 'Synchronise now',
+            retryFailed: 'Retry failed ({n})',
+            retryQueued: 'Retry queued for {n} data set(s)',
             running: 'Queued',
             errors: 'Errors',
             resolve: 'Mark as resolved',

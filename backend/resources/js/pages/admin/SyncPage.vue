@@ -36,6 +36,7 @@ const jobs = computed(() => payload.value?.recent_jobs ?? []);
 const errorRows = computed(() => errors.data.value?.data ?? []);
 
 const running = ref(false);
+const failedSteps = computed(() => meta.value?.failed_steps ?? []);
 
 // The server's own vocabulary for a checkpoint and for a job, each with the colour it
 // should wear. `fresh` and `never_synced` are what the API actually sends; the older
@@ -94,6 +95,21 @@ async function runNow() {
     }
 }
 
+/* Re-runs only the data sets whose last run failed or stopped part-way. What already
+   imported is kept; a checkpoint moves only when its data set succeeds. */
+async function retryFailed() {
+    running.value = true;
+    try {
+        await admin.runSync({ failed_only: true });
+        ui.toast(t('admin.sync.retryQueued', { n: failedSteps.value.length }), 'success');
+        await status.load();
+    } catch (cause) {
+        ui.toast(cause.message, 'danger');
+    } finally {
+        running.value = false;
+    }
+}
+
 /* The endpoint takes explicit ids, not a blanket "all" — resolving an error is a judgement
    about a specific failure, and this sends exactly the ones on screen. */
 async function resolveVisible() {
@@ -117,6 +133,9 @@ onMounted(() => {
     <PageBody>
         <PageHeader :title="t('admin.sync.title')" :subtitle="staleAfter">
             <template #actions>
+                <UiButton v-if="auth.can('admin.run_sync') && failedSteps.length" size="sm" :loading="running" @click="retryFailed">
+                    {{ t('admin.sync.retryFailed', { n: failedSteps.length }) }}
+                </UiButton>
                 <UiButton v-if="auth.can('admin.run_sync')" variant="primary" size="sm" :loading="running" @click="runNow">
                     {{ t('admin.sync.runNow') }}
                 </UiButton>

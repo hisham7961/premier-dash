@@ -19,6 +19,7 @@ use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Support\FakeFieldsGet;
 use Tests\TestCase;
 
 /**
@@ -614,7 +615,12 @@ final class RecordingProvider implements OdooProvider
 
     public function fieldsGet(string $model, array $attributes = ['string', 'type', 'required', 'store', 'relation']): array
     {
-        return [];
+        if (! $this->available) {
+            // What JSON-2 answers for a model whose module is not installed.
+            throw new OdooPermissionException("Odoo has no endpoint for {$model}.fields_get (404).", ['category' => 'not_found', 'http_status' => 404]);
+        }
+
+        return FakeFieldsGet::for($model);
     }
 
     public function searchRead(
@@ -729,7 +735,7 @@ final class LiveTableProvider implements OdooProvider
 
     public function fieldsGet(string $model, array $attributes = ['string', 'type', 'required', 'store', 'relation']): array
     {
-        return [];
+        return FakeFieldsGet::for($model);
     }
 
     public function searchRead(

@@ -4,13 +4,12 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
+use App\Domain\Odoo\CapabilityDiscovery;
 use App\Domain\Odoo\Contracts\OdooProvider;
 use App\Domain\Odoo\Exceptions\OdooException;
 use App\Domain\Odoo\ModelRegistry;
 use App\Domain\Support\Redactor;
-use App\Models\OdooCapability;
 use App\Models\OdooConnection;
-use Carbon\CarbonImmutable;
 use Illuminate\Console\Command;
 
 /**
@@ -34,53 +33,40 @@ class OdooDiscover extends Command
         $results = [];
         $required = (array) config('odoo.models.required', []);
 
+        $discovery = new CapabilityDiscovery($provider, $connection);
+
         foreach (array_keys(ModelRegistry::all()) as $model) {
             $spec = ModelRegistry::get($model);
             $isRequired = in_array($model, $required, true);
 
             try {
-                $available = $provider->modelIsAvailable($model);
-
-                if (! $available) {
-                    $this->storeCapability($connection, $model, false, false, [], $spec['required'], 'Model not available or not readable.');
-                    $results[] = [$model, $isRequired ? 'REQUIRED' : 'optional', 'unavailable', '-', '-'];
-
-                    continue;
-                }
-
-                $fields = $provider->fieldsGet($model);
-                $missingRequired = array_values(array_diff($spec['required'], array_keys($fields)));
-                $missingOptional = array_values(array_diff($spec['optional'], array_keys($fields)));
-
-                $this->storeCapability(
-                    $connection,
-                    $model,
-                    true,
-                    true,
-                    $fields,
-                    [...$missingRequired, ...$missingOptional],
-                    $missingRequired === [] ? null : 'Missing required fields: '.implode(', ', $missingRequired),
-                );
-
-                $results[] = [
-                    $model,
-                    $isRequired ? 'REQUIRED' : 'optional',
-                    $missingRequired === [] ? 'ok' : 'incomplete',
-                    count($fields),
-                    $missingOptional === [] ? '-' : implode(', ', array_slice($missingOptional, 0, 3)).(count($missingOptional) > 3 ? ' …' : ''),
-                ];
+                $capability = $discovery->discover($model);
             } catch (OdooException $e) {
-                $this->storeCapability(
-                    $connection,
-                    $model,
-                    false,
-                    false,
-                    [],
-                    $spec['required'],
-                    Redactor::string($e->getMessage()),
-                );
-                $results[] = [$model, $isRequired ? 'REQUIRED' : 'optional', 'error: '.$e->errorCode, '-', '-'];
+                // Nothing is stored for a model Odoo could not be asked about: the previous
+                // map, if any, stays as it was, and the sync step for it fails rather than
+                // guessing.
+                $results[] = [$model, $isRequired ? 'REQUIRED' : 'optional', 'error: '.$e->errorCode, '-', Redactor::string(mb_substr($e->getMessage(), 0, 80))];
+
+                continue;
             }
+
+            if (! $capability->available || ! $capability->readable) {
+                $results[] = [$model, $isRequired ? 'REQUIRED' : 'optional', $capability->available ? 'not readable' : 'unavailable', '-', '-'];
+
+                continue;
+            }
+
+            $fields = $capability->fields ?? [];
+            $missingRequired = array_values(array_diff($spec['required'], array_keys($fields)));
+            $missingOptional = array_values(array_diff($spec['optional'], array_keys($fields)));
+
+            $results[] = [
+                $model,
+                $isRequired ? 'REQUIRED' : 'optional',
+                $missingRequired === [] ? 'ok' : 'missing required: '.implode(', ', $missingRequired),
+                count($fields),
+                $missingOptional === [] ? '-' : implode(', ', array_slice($missingOptional, 0, 3)).(count($missingOptional) > 3 ? ' …' : ''),
+            ];
         }
 
         if ($this->option('json')) {
@@ -105,27 +91,5 @@ class OdooDiscover extends Command
         $this->info('All required models are readable.');
 
         return self::SUCCESS;
-    }
-
-    private function storeCapability(
-        OdooConnection $connection,
-        string $model,
-        bool $available,
-        bool $readable,
-        array $fields,
-        array $missing,
-        ?string $notes,
-    ): void {
-        OdooCapability::updateOrCreate(
-            ['odoo_connection_id' => $connection->id, 'model' => $model],
-            [
-                'available' => $available,
-                'readable' => $readable,
-                'fields' => $fields,
-                'missing_fields' => array_values($missing),
-                'notes' => $notes,
-                'probed_at' => CarbonImmutable::now(),
-            ],
-        );
     }
 }

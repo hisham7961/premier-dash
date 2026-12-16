@@ -9,6 +9,7 @@ use App\Models\OdooConnection;
 use App\Models\ProductBrand;
 use App\Models\ProductBrandMapping;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 /**
  * Work that can only be done once a whole model has landed.
@@ -28,7 +29,9 @@ final class PostSyncPasses
             'brands' => $this->assignBrands(),
             'denormalised_dates' => $this->refreshDenormalisedDates(),
             'rate_calendar' => $this->rebuildRateCalendar(),
+            'uom_tree_factors' => $this->normaliseUnitTree(),
             'uom_reference_names' => $this->nameUnitReferences(),
+            'relinked_references' => $this->relinkReferences(),
         ];
     }
 
@@ -52,12 +55,102 @@ final class PostSyncPasses
                set reference_name = r.name
               from units_of_measure as r
              where r.odoo_connection_id = u.odoo_connection_id
-               and r.category_odoo_id = u.category_odoo_id
-               and (r.uom_type = 'reference' or r.factor = 1)
+               and coalesce(r.unit_group, 'category:' || r.category_odoo_id)
+                 = coalesce(u.unit_group, 'category:' || u.category_odoo_id)
+               and (
+                    -- Up to 18.0: the category's reference unit.
+                    (r.reference_uom_odoo_id is null and (r.uom_type = 'reference' or r.factor = 1))
+                    -- 19.0: the root of the unit tree, once it is of size one.
+                 or (r.reference_uom_odoo_id is not null and r.odoo_id = r.reference_uom_odoo_id and r.factor_inv = 1)
+               )
                and u.odoo_connection_id = ?
-               and u.category_odoo_id is not null
+               and coalesce(u.unit_group, 'category:' || u.category_odoo_id) is not null
                and (u.reference_name is distinct from r.name)
         SQL, [$this->connection->id]);
+    }
+
+    /**
+     * Express every Odoo 19 unit in its root unit.
+     *
+     * Odoo 19's `factor` is a unit's size relative to "factor one", and the root of a unit
+     * tree is of size one in every standard database (its `relative_factor` defaults to 1).
+     * Where an owner has given a root some other size, the mapper's figure is in an abstract
+     * unit nobody can name; dividing by the root's own factor puts it back in the root unit,
+     * which is what a converted total is then labelled with. A root of size one is unchanged.
+     */
+    public function normaliseUnitTree(): int
+    {
+        return DB::update(<<<'SQL'
+            update units_of_measure as u
+               set factor_inv = u.absolute_factor / r.absolute_factor
+              from units_of_measure as r
+             where r.odoo_connection_id = u.odoo_connection_id
+               and r.odoo_id = u.reference_uom_odoo_id
+               and u.odoo_connection_id = ?
+               and u.absolute_factor > 0
+               and r.absolute_factor > 0
+               and u.factor_inv is distinct from round(u.absolute_factor / r.absolute_factor, 12)
+        SQL, [$this->connection->id]);
+    }
+
+    /**
+     * Fill local links that were left empty because their target had not synced yet.
+     *
+     * A line is mirrored with Odoo's id for its partner, product or unit alongside the local
+     * link. When the target model failed to synchronise — as `res.partner` and `uom.uom` did
+     * against Odoo 19 — the link is written as null and Odoo's id is kept. Once a retry
+     * brings the target in, this joins the two back up. It only ever fills a null: a link
+     * that is already set is never changed, and nothing is guessed — a row whose target is
+     * still missing stays null.
+     */
+    public function relinkReferences(): int
+    {
+        $pairs = [
+            // [table, local link, Odoo id column, target table]
+            ['sales_orders', 'partner_id', 'partner_odoo_id', 'partners'],
+            ['purchase_orders', 'partner_id', 'partner_odoo_id', 'partners'],
+            ['invoices', 'partner_id', 'partner_odoo_id', 'partners'],
+            ['invoices', 'fiscal_position_id', 'fiscal_position_odoo_id', 'fiscal_positions'],
+            ['payments', 'partner_id', 'partner_odoo_id', 'partners'],
+            ['shipments', 'partner_id', 'partner_odoo_id', 'partners'],
+            ['accounting_entry_lines', 'partner_id', 'partner_odoo_id', 'partners'],
+            ['sales_order_items', 'product_id', 'product_odoo_id', 'products'],
+            ['sales_order_items', 'uom_id', 'uom_odoo_id', 'units_of_measure'],
+            ['purchase_order_items', 'product_id', 'product_odoo_id', 'products'],
+            ['purchase_order_items', 'uom_id', 'uom_odoo_id', 'units_of_measure'],
+            ['invoice_items', 'product_id', 'product_odoo_id', 'products'],
+            ['invoice_items', 'uom_id', 'uom_odoo_id', 'units_of_measure'],
+            ['inventory_movements', 'product_id', 'product_odoo_id', 'products'],
+            ['inventory_movements', 'uom_id', 'uom_odoo_id', 'units_of_measure'],
+            ['inventory_balances', 'product_id', 'product_odoo_id', 'products'],
+            ['inventory_lots', 'product_id', 'product_odoo_id', 'products'],
+            ['products', 'uom_id', 'uom_odoo_id', 'units_of_measure'],
+            ['invoice_taxes', 'tax_id', 'tax_odoo_id', 'taxes'],
+            ['invoice_taxes', 'tax_group_id', 'tax_group_odoo_id', 'tax_groups'],
+            ['taxes', 'tax_group_id', 'tax_group_odoo_id', 'tax_groups'],
+        ];
+
+        $filled = 0;
+
+        foreach ($pairs as [$table, $local, $odoo, $target]) {
+            if (! Schema::hasColumn($table, $local) || ! Schema::hasColumn($table, $odoo)) {
+                continue;
+            }
+
+            // Every name here is this class's own literal, never input.
+            $filled += DB::update(<<<SQL
+                UPDATE {$table} AS t
+                   SET {$local} = r.id
+                  FROM {$target} AS r
+                 WHERE r.odoo_connection_id = t.odoo_connection_id
+                   AND r.odoo_id = t.{$odoo}
+                   AND t.odoo_connection_id = ?
+                   AND t.{$local} IS NULL
+                   AND t.{$odoo} IS NOT NULL
+            SQL, [$this->connection->id]);
+        }
+
+        return $filled;
     }
 
     /**

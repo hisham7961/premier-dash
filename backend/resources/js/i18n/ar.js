@@ -1754,6 +1754,8 @@ export default {
             records: 'السجلات',
             state: 'الحالة',
             runNow: 'مزامنة الآن',
+            retryFailed: 'إعادة محاولة الفاشلة ({n})',
+            retryQueued: 'تمت جدولة إعادة المحاولة لـ {n} مجموعة بيانات',
             running: 'في الانتظار',
             errors: 'الأخطاء',
             resolve: 'تعليم كمعالَج',

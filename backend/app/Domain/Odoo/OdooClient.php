@@ -9,9 +9,11 @@ use App\Domain\Odoo\Exceptions\OdooException;
 use App\Domain\Odoo\Exceptions\OdooNotConfiguredException;
 use App\Domain\Odoo\Exceptions\OdooPermissionException;
 use App\Domain\Odoo\Exceptions\OdooRateLimitException;
+use App\Domain\Odoo\Exceptions\OdooRequestException;
 use App\Domain\Odoo\Exceptions\OdooTimeoutException;
 use App\Domain\Odoo\Exceptions\OdooUnavailableException;
 use App\Domain\Odoo\Support\HostGuard;
+use App\Domain\Odoo\Support\OdooErrorDiagnostics;
 use App\Domain\Support\Redactor;
 use App\Models\OdooConnection;
 use Illuminate\Http\Client\ConnectionException;
@@ -181,50 +183,56 @@ final class OdooClient
             throw new OdooPermissionException(
                 "The Odoo integration user is not allowed to read {$model} (403). "
                 .'Grant read access to that model, or disable the module in Administration.',
-                ['model' => $model, 'method' => $method],
+                OdooErrorDiagnostics::diagnose($model, $method, $status, $response->body()),
             );
         }
 
         if ($status === 404) {
             throw new OdooPermissionException(
                 "Odoo has no endpoint for {$model}.{$method} (404). The model may not be installed.",
-                ['model' => $model, 'method' => $method],
+                [...OdooErrorDiagnostics::diagnose($model, $method, $status, $response->body()), 'category' => 'not_found'],
             );
         }
 
         if ($status === 429) {
             throw new OdooRateLimitException(
                 'Odoo rate limited the integration (429). Backing off.',
-                ['retry_after' => $response->header('Retry-After')],
-            );
-        }
-
-        if ($status >= 500) {
-            throw new OdooUnavailableException(
-                "Odoo returned {$status} for {$model}.{$method}.",
-                ['body' => Redactor::string(mb_substr($response->body(), 0, 500))],
+                [
+                    'model' => $model, 'method' => $method, 'http_status' => 429,
+                    'retry' => OdooErrorDiagnostics::TRANSIENT,
+                    'retry_after' => $response->header('Retry-After'),
+                ],
             );
         }
 
         if ($status >= 400) {
-            throw new OdooException(
-                "Odoo returned {$status} for {$model}.{$method}: "
-                .Redactor::string(mb_substr($response->body(), 0, 500)),
-                'client_error',
-                ['model' => $model, 'method' => $method, 'status' => $status],
-            );
+            // JSON-2 answers an ORM error — an invalid field above all — with a 500 and the
+            // serialised exception. That is a statement about the request, not an outage, and
+            // it is told apart here so it is neither retried in a loop nor allowed to trip the
+            // breaker for every other model. The raw body, and with it Odoo's traceback, is
+            // never kept: only the sanitised diagnosis is.
+            $diagnosis = OdooErrorDiagnostics::diagnose($model, $method, $status, $response->body());
+            $summary = self::summarise($diagnosis);
+
+            if ($diagnosis['retry'] === OdooErrorDiagnostics::TRANSIENT) {
+                throw new OdooUnavailableException($summary, $diagnosis);
+            }
+
+            throw new OdooRequestException($summary, $diagnosis['category'], $diagnosis);
         }
 
         $decoded = $response->json();
 
         // JSON-2 reports application errors in the body even on a 200 in some deployments.
-        if (is_array($decoded) && isset($decoded['error'])) {
+        // fields_get is skipped: its answer is keyed by field name, and a model may well have a
+        // field called `error`.
+        if ($method !== 'fields_get' && is_array($decoded) && ! array_is_list($decoded) && isset($decoded['error'])) {
             $error = $decoded['error'];
             $message = is_array($error)
                 ? ($error['message'] ?? $error['data']['message'] ?? 'Unknown Odoo error')
                 : (string) $error;
 
-            $message = Redactor::string((string) $message);
+            $message = OdooErrorDiagnostics::sanitise((string) $message);
 
             if (str_contains(strtolower($message), 'access denied') || str_contains(strtolower($message), 'access error')) {
                 throw new OdooPermissionException(
@@ -241,6 +249,32 @@ final class OdooClient
         }
 
         return $decoded;
+    }
+
+    /**
+     * One readable line from a diagnosis: what was asked, how Odoo answered, and the field.
+     *
+     * @param  array<string, mixed>  $d
+     */
+    public static function summarise(array $d): string
+    {
+        $line = "Odoo returned {$d['http_status']} for {$d['model']}.{$d['method']}";
+
+        if ($d['odoo_exception'] !== null) {
+            $line .= " ({$d['odoo_exception']})";
+        }
+
+        if ($d['odoo_message'] !== null && $d['odoo_message'] !== '') {
+            $line .= ': '.$d['odoo_message'];
+        }
+
+        if ($d['field'] !== null) {
+            $line .= " [field: {$d['field']}]";
+        }
+
+        return $line.($d['retry'] === OdooErrorDiagnostics::DETERMINISTIC
+            ? ' — this request will fail the same way until it is corrected; it is not retried automatically.'
+            : ' — temporary; it will be retried.');
     }
 
     private function sleepBeforeRetry(int $attempt, OdooException $e): void

@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace App\Domain\Sync;
 
+use App\Domain\Odoo\CapabilityDiscovery;
 use App\Domain\Odoo\Contracts\OdooProvider;
 use App\Domain\Odoo\Exceptions\OdooException;
 use App\Domain\Odoo\Exceptions\OdooPermissionException;
 use App\Domain\Odoo\ModelRegistry;
+use App\Domain\Odoo\Support\OdooErrorDiagnostics;
 use App\Domain\Support\Redactor;
 use App\Domain\Sync\Mappers\Mapper;
 use App\Domain\Sync\Support\OdooValue;
@@ -58,6 +60,14 @@ final class SyncRunner
 
     private int $recordsRestored = 0;
 
+    /**
+     * Where in the step the run is, so a failure names it: `discovery` (asking Odoo for the
+     * field map), `validation` (checking the request against it), `read` (search_read),
+     * `write` (mapping and upserting a page), `company_fields` (the per-company pass) or
+     * `checkpoint`.
+     */
+    private string $stage = 'start';
+
     public function __construct(
         private readonly OdooConnection $connection,
         private readonly OdooProvider $provider,
@@ -87,44 +97,60 @@ final class SyncRunner
             'step_key' => $stepKey,
             'mode' => $mode,
             'status' => 'running',
+            'provider' => $this->provider->name(),
             'batch_id' => (string) Str::uuid(),
             'started_at' => $runStartedAt,
         ]);
 
         $this->recordsRead = $this->recordsWritten = $this->recordsSkipped = $this->apiCalls = 0;
         $this->recordsRemoved = $this->recordsRestored = 0;
+        $this->stage = 'start';
         $startedAt = microtime(true);
 
         try {
-            if (! $this->provider->modelIsAvailable($model)) {
-                // Not an error: an uninstalled module or a model the integration user
-                // cannot read disables the feature gracefully.
-                $this->finish($job, 'skipped', $startedAt, "Model {$model} is not available on this Odoo database.");
+            $this->stage = 'discovery';
+            $capability = (new CapabilityDiscovery($this->provider, $this->connection))->ensure($model);
+
+            if (! $capability->available) {
+                // Not an error: a module that is not installed disables the feature
+                // gracefully. It is reported as skipped, never as succeeded.
+                $this->finish($job, 'skipped', $startedAt, "Model {$model} is not installed on this Odoo database.");
 
                 return $job->refresh();
+            }
+
+            if (! $capability->readable) {
+                throw new OdooPermissionException(
+                    "The Odoo integration user cannot read {$model}. ".($capability->notes ?? ''),
+                    ['model' => $model, 'method' => 'search_count', 'retry' => OdooErrorDiagnostics::DETERMINISTIC],
+                );
             }
 
             $checkpoint = $this->checkpoint($stepKey, $model);
             $window = $this->window($checkpoint, $mode, $runStartedAt);
 
-            $this->paginate($step, $mapper, $window, $pageLimit, $mode);
+            $this->paginate($step, $mapper, $window, $pageLimit, $mode, $capability);
 
+            $this->stage = 'checkpoint';
             $this->advanceCheckpoint($checkpoint, $mode, $runStartedAt);
             $this->finish($job, 'succeeded', $startedAt, null, $window);
         } catch (OdooPermissionException $e) {
             // A permission failure says NOTHING about whether records were deleted. The
             // checkpoint is left untouched and nothing is removed.
             $this->recordError($job, $model, 'permission', $e);
-            $this->finish($job, 'failed', $startedAt, Redactor::string($e->getMessage()));
-            $this->bumpFailure($stepKey);
+            $this->finish($job, $this->recordsWritten > 0 ? 'partial' : 'failed', $startedAt, Redactor::string($e->getMessage()));
+            $this->bumpFailure($stepKey, OdooErrorDiagnostics::DETERMINISTIC, 'permission');
         } catch (OdooException $e) {
             $this->recordError($job, $model, $e->errorCode, $e);
+            // Records written before the failure stay: every write is an idempotent upsert
+            // of something Odoo really returned. The checkpoint does NOT move, so the next
+            // run reads the same window again and nothing between is skipped.
             $this->finish($job, $this->recordsWritten > 0 ? 'partial' : 'failed', $startedAt, Redactor::string($e->getMessage()));
-            $this->bumpFailure($stepKey);
+            $this->bumpFailure($stepKey, self::failureKind($e), $e->errorCode);
         } catch (\Throwable $e) {
             $this->recordError($job, $model, 'unknown', $e);
-            $this->finish($job, 'failed', $startedAt, Redactor::string($e->getMessage()));
-            $this->bumpFailure($stepKey);
+            $this->finish($job, $this->recordsWritten > 0 ? 'partial' : 'failed', $startedAt, Redactor::string($e->getMessage()));
+            $this->bumpFailure($stepKey, OdooErrorDiagnostics::TRANSIENT, 'unknown');
         }
 
         return $job->refresh();
@@ -134,12 +160,16 @@ final class SyncRunner
      * @param  array{key:string, model:string, mapper:class-string<Mapper>, domain:list<mixed>, tier:string}  $step
      * @param  array{from:?CarbonImmutable, to:?CarbonImmutable}  $window
      */
-    private function paginate(array $step, Mapper $mapper, array $window, ?int $pageLimit, string $mode): void
+    private function paginate(array $step, Mapper $mapper, array $window, ?int $pageLimit, string $mode, OdooCapability $capability): void
     {
         $model = $step['model'];
         $pageSize = max(50, $this->connection->page_size);
-        $capability = $this->capability($model);
-        $fields = ModelRegistry::fieldsToRequest($model, $capability?->fields ?? []);
+
+        // Only fields this database reported. Never the registry's whole list, which names
+        // the alternatives every Odoo version uses for the same fact.
+        $fields = CapabilityDiscovery::fieldsFor($model, $capability);
+        $hasWriteDate = in_array('write_date', $fields, true);
+        $order = $hasWriteDate ? 'write_date asc, id asc' : 'id asc';
         $resolver = new ReferenceResolver($this->connection->id);
 
         // A reconciliation pass reads the model whole, so what it brings back is the
@@ -154,6 +184,12 @@ final class SyncRunner
 
         $domain = $step['domain'];
 
+        if (! $hasWriteDate && ($window['from'] !== null || $window['to'] !== null)) {
+            // No write_date means no incremental window: read the model whole. Upserts are
+            // idempotent, so that costs time, not correctness.
+            $window = ['from' => null, 'to' => null];
+        }
+
         if ($window['from'] !== null) {
             // Overlapping window: >= rather than >, so a record written in the same second
             // as the last cursor is re-read rather than lost.
@@ -166,6 +202,54 @@ final class SyncRunner
 
         $companyIds = $this->companyOdooIds();
 
+        $this->stage = 'validation';
+        CapabilityDiscovery::assertQueryable($model, $capability, $domain, $order);
+
+        // Most models are read for every company at once. A model whose answer depends on
+        // which company is FIRST in allowed_company_ids is read once per company instead,
+        // and a record shared by several companies is written once, from the first.
+        $scopes = (ModelRegistry::get($model)['per_company_context'] ?? false) && count($companyIds) > 1
+            ? array_map(static fn (int $id): array => [$id], $companyIds)
+            : [$companyIds];
+        $written = [];
+
+        foreach ($scopes as $scope) {
+            $this->readScope($model, $mapper, $domain, $fields, $order, $scope, $pageSize, $pageLimit, $resolver, $seenTable, $seenCount, $written, count($scopes) > 1);
+        }
+
+        $this->stage = 'company_fields';
+        $this->syncCompanyDependentFields($model, $domain, $fields, $resolver, $companyIds, $pageSize);
+
+        if ($seenTable !== null) {
+            $this->stage = 'write';
+            $this->markRemoved($mapper, $seenTable, $seenCount);
+            DB::statement("DROP TABLE IF EXISTS {$seenTable}");
+        }
+    }
+
+    /**
+     * Page through one company scope.
+     *
+     * @param  list<mixed>  $domain
+     * @param  list<string>  $fields
+     * @param  list<int>  $companyIds
+     * @param  array<int, true>  $written  ids already written by an earlier scope of this run
+     */
+    private function readScope(
+        string $model,
+        Mapper $mapper,
+        array $domain,
+        array $fields,
+        string $order,
+        array $companyIds,
+        int $pageSize,
+        ?int $pageLimit,
+        ReferenceResolver $resolver,
+        ?string $seenTable,
+        int &$seenCount,
+        array &$written,
+        bool $dedupe,
+    ): void {
         // Walk by key, not by offset, where the model gives us a key to walk.
         //
         // `LIMIT ... OFFSET n` only lands on the right record while nothing before it moves.
@@ -174,12 +258,13 @@ final class SyncRunner
         // and every record behind it slides one place forward, straight past the next
         // offset. Asking instead for "the records after this exact key" cannot slide,
         // whatever anybody else is doing to the data meanwhile.
-        $keyset = in_array('write_date', $fields, true) && in_array('id', $fields, true);
+        $keyset = $order === 'write_date asc, id asc';
         $cursor = null;
         $offset = 0;
         $pages = 0;
 
         while (true) {
+            $this->stage = 'read';
             $page = $this->provider->searchRead(
                 $model,
                 $cursor === null ? $domain : array_merge(self::after($cursor), $domain),
@@ -188,7 +273,7 @@ final class SyncRunner
                 $pageSize,
                 [
                     'company_ids' => $companyIds,
-                    'order' => 'write_date asc, id asc',
+                    'order' => $order,
                 ],
             );
 
@@ -199,7 +284,18 @@ final class SyncRunner
                 break;
             }
 
-            $this->writePage($mapper, $page->records, $resolver);
+            $this->stage = 'write';
+            $records = $page->records;
+
+            if ($dedupe) {
+                $records = array_values(array_filter($records, static fn (array $r): bool => ! isset($written[(int) ($r['id'] ?? 0)])));
+
+                foreach ($records as $record) {
+                    $written[(int) ($record['id'] ?? 0)] = true;
+                }
+            }
+
+            $this->writePage($mapper, $records, $resolver);
 
             if ($seenTable !== null) {
                 $seenCount += $this->recordSeen($seenTable, $page->records);
@@ -226,13 +322,6 @@ final class SyncRunner
             if ($pageLimit !== null && $pages >= $pageLimit) {
                 break;
             }
-        }
-
-        $this->syncCompanyDependentFields($model, $domain, $fields, $resolver, $companyIds, $pageSize);
-
-        if ($seenTable !== null) {
-            $this->markRemoved($mapper, $seenTable, $seenCount);
-            DB::statement("DROP TABLE IF EXISTS {$seenTable}");
         }
     }
 
@@ -622,6 +711,8 @@ final class SyncRunner
             'last_success_at' => CarbonImmutable::now(),
             'last_attempt_at' => CarbonImmutable::now(),
             'consecutive_failures' => 0,
+            'last_failure_kind' => null,
+            'last_error_code' => null,
             'total_records' => $checkpoint->total_records + $this->recordsWritten,
             'backfill_complete' => in_array($mode, ['initial', 'backfill'], true) ? true : $checkpoint->backfill_complete,
         ])->save();
@@ -661,16 +752,40 @@ final class SyncRunner
         ])->save();
     }
 
-    private function bumpFailure(string $stepKey): void
+    /**
+     * Count a failure against the step, and remember what kind it was.
+     *
+     * The checkpoint row is created if this is the step's first ever run, so a step that has
+     * never once succeeded is still visible as failing — and as retryable — rather than
+     * simply absent from the status screen.
+     */
+    private function bumpFailure(string $stepKey, string $kind, string $code): void
     {
+        $step = MapperRegistry::step($stepKey);
+        $checkpoint = $this->checkpoint($stepKey, $step['model'] ?? 'unknown');
+
         SyncCheckpoint::query()
-            ->where('odoo_connection_id', $this->connection->id)
-            ->where('step_key', $stepKey)
-            ->whereNull('company_id')
+            ->whereKey($checkpoint->id)
             ->update([
                 'last_attempt_at' => CarbonImmutable::now(),
                 'consecutive_failures' => DB::raw('consecutive_failures + 1'),
+                'last_failure_kind' => $kind,
+                'last_error_code' => mb_substr($code, 0, 48),
             ]);
+    }
+
+    /**
+     * Whether repeating the same request could succeed.
+     */
+    private static function failureKind(OdooException $e): string
+    {
+        $declared = $e->context['retry'] ?? null;
+
+        if (in_array($declared, [OdooErrorDiagnostics::DETERMINISTIC, OdooErrorDiagnostics::TRANSIENT], true)) {
+            return $declared;
+        }
+
+        return $e->retryable ? OdooErrorDiagnostics::TRANSIENT : OdooErrorDiagnostics::DETERMINISTIC;
     }
 
     private function finish(SyncJob $job, string $status, float $startedAt, ?string $error = null, ?array $window = null): void
@@ -688,6 +803,7 @@ final class SyncRunner
             'window_start' => $window['from'] ?? null,
             'window_end' => $window['to'] ?? null,
             'error_summary' => $error !== null ? Redactor::string($error) : null,
+            'stage' => $status === 'succeeded' ? null : $this->stage,
         ])->save();
     }
 
@@ -698,19 +814,18 @@ final class SyncRunner
             'odoo_connection_id' => $this->connection->id,
             'model' => $model,
             'severity' => $code === 'permission' || $code === 'auth' ? 'critical' : 'error',
-            'error_code' => $code,
+            'error_code' => mb_substr($code, 0, 48),
             'message' => Redactor::string($e->getMessage()),
-            'context' => Redactor::array($e instanceof OdooException ? $e->context : []),
+            // The structured diagnosis — model, method, HTTP status, Odoo's exception type,
+            // its sanitised message, the field it named — plus where in the step it happened
+            // and whether repeating it could help. Never a raw response body or traceback.
+            'context' => Redactor::array([
+                ...($e instanceof OdooException ? $e->context : ['exception' => class_basename($e)]),
+                'stage' => $this->stage,
+                'retry' => $e instanceof OdooException ? self::failureKind($e) : OdooErrorDiagnostics::TRANSIENT,
+            ]),
             'occurred_at' => CarbonImmutable::now(),
         ]);
-    }
-
-    private function capability(string $model): ?OdooCapability
-    {
-        return OdooCapability::query()
-            ->where('odoo_connection_id', $this->connection->id)
-            ->where('model', $model)
-            ->first();
     }
 
     /**

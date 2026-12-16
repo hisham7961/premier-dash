@@ -85,7 +85,10 @@ final class AccountMapper extends BaseMapper
             'internal_group' => OdooValue::string($record['internal_group'] ?? null)
                 ?? (self::GROUP_BY_TYPE[$accountType] ?? null),
             'reconcile' => OdooValue::bool($record['reconcile'] ?? false),
-            'deprecated' => OdooValue::bool($record['deprecated'] ?? false),
+            // 19.0 replaced `deprecated` with `active`; an archived account is a deprecated one.
+            'deprecated' => array_key_exists('deprecated', $record)
+                ? OdooValue::bool($record['deprecated'])
+                : (array_key_exists('active', $record) ? ! OdooValue::bool($record['active'], true) : false),
             'currency_code' => OdooValue::currencyCode($record['currency_id'] ?? null),
         ];
     }

@@ -57,6 +57,18 @@ final class UnitBasis
     }
 
     /**
+     * The set of units a row converts within, under either of Odoo's schemes.
+     *
+     * `unit_group` is `category:<id>` for a unit from Odoo 18 or earlier and `reference:<root>`
+     * for one from 19.0, where categories no longer exist and units convert inside the tree
+     * of their root unit. A row written before the column existed falls back to its category.
+     */
+    public static function group(string $alias = self::ALIAS): string
+    {
+        return "coalesce({$alias}.unit_group, 'category:' || {$alias}.category_odoo_id)";
+    }
+
+    /**
      * Whether the joined unit row can be converted at all.
      *
      * A unit with no category is not convertible whatever ratio it carries: the ratio says how
@@ -65,7 +77,9 @@ final class UnitBasis
      */
     public static function usable(string $alias = self::ALIAS): string
     {
-        return "{$alias}.id is not null and {$alias}.category_odoo_id is not null and ("
+        $group = self::group($alias);
+
+        return "{$alias}.id is not null and {$group} is not null and ("
             ."({$alias}.factor_inv is not null and {$alias}.factor_inv > 0) "
             ."or ({$alias}.factor is not null and {$alias}.factor > 0))";
     }
@@ -93,7 +107,7 @@ final class UnitBasis
             // identity, not by name: two categories can both call a unit "Unit" and they still do
             // not convert into each other.
             'uom_count' => "COUNT(DISTINCT {$alias}.odoo_id) FILTER (WHERE {$rows})",
-            'uom_categories' => "COUNT(DISTINCT {$alias}.category_odoo_id) FILTER (WHERE {$rows})",
+            'uom_categories' => 'COUNT(DISTINCT '.self::group($alias).") FILTER (WHERE {$rows})",
             'uom_units' => "string_agg(DISTINCT {$alias}.name, '|') FILTER (WHERE {$rows})",
             // The category's reference unit, which is what a converted total is counted in.
             'uom_reference' => "max(coalesce({$alias}.reference_name, {$alias}.name)) FILTER (WHERE {$rows})",

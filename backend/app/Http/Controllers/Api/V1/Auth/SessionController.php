@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1\Auth;
 
 use App\Domain\Access\AuditLogger;
+use App\Domain\Sync\DataSource;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\UserResource;
 use App\Models\User;
@@ -27,7 +28,10 @@ class SessionController extends Controller
         return response()->json([
             'user' => new UserResource($user->load(['role', 'companies'])),
             'server_time' => now()->toIso8601String(),
-            'demo_mode' => (bool) config('premier.demo_mode'),
+            // The badge follows where the data actually comes from — the active connection's
+            // provider — not an environment flag that can be left on after go-live.
+            'demo_mode' => DataSource::isDemo(),
+            'data_source' => DataSource::describe(),
         ]);
     }
 

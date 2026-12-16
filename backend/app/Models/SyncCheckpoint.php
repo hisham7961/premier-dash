@@ -32,6 +32,7 @@ class SyncCheckpoint extends Model
             'backfill_oldest_date' => 'date',
             'backfill_target_date' => 'date',
             'consecutive_failures' => 'integer',
+            'last_failure_kind' => 'string',
             'total_records' => 'integer',
             'interval_seconds' => 'integer',
         ];

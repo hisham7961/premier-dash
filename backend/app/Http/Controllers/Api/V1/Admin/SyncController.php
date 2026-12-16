@@ -40,7 +40,15 @@ final class SyncController extends Controller
             ->orderBy('step_key')
             ->get();
 
-        $steps = $checkpoints->map(function (SyncCheckpoint $checkpoint) use ($now): array {
+        // The latest run of each step, so a model that failed is visibly failed even while an
+        // older success still sits on its checkpoint.
+        $latest = SyncJob::query()
+            ->where('odoo_connection_id', $connection->id)
+            ->whereIn('id', SyncJob::query()->selectRaw('max(id)')->where('odoo_connection_id', $connection->id)->groupBy('step_key'))
+            ->get()
+            ->keyBy('step_key');
+
+        $steps = $checkpoints->map(function (SyncCheckpoint $checkpoint) use ($now, $latest): array {
             $interval = $checkpoint->intervalSeconds();
             $age = $checkpoint->last_success_at === null
                 ? null
@@ -58,6 +66,10 @@ final class SyncController extends Controller
                 'total_records' => $checkpoint->total_records,
                 'cursor_write_date' => $checkpoint->cursor_write_date?->toIso8601String(),
                 'backfill_complete' => $checkpoint->backfill_complete,
+                'last_run_status' => $latest[$checkpoint->step_key]?->status ?? null,
+                'last_run_stage' => $latest[$checkpoint->step_key]?->stage ?? null,
+                'last_failure_kind' => $checkpoint->last_failure_kind,
+                'last_error_code' => $checkpoint->last_error_code,
             ];
         })->all();
 
@@ -78,6 +90,8 @@ final class SyncController extends Controller
                 'records_written' => $job->records_written,
                 'api_calls' => $job->api_calls,
                 'error_summary' => $job->error_summary,
+                'stage' => $job->stage,
+                'provider' => $job->provider,
             ])->all();
 
         $stale = array_values(array_filter($steps, static fn (array $s): bool => $s['state'] !== 'fresh'));
@@ -100,6 +114,7 @@ final class SyncController extends Controller
             'meta' => [
                 'registered_steps' => count(MapperRegistry::keys()),
                 'stale_steps' => array_column($stale, 'step_key'),
+                'failed_steps' => RunOdooSyncCycle::failedSteps($connection, MapperRegistry::keys()),
                 'unresolved_errors' => SyncError::query()
                     ->where('odoo_connection_id', $connection->id)
                     ->whereNull('resolved_at')
@@ -123,9 +138,41 @@ final class SyncController extends Controller
             'steps.*' => [Rule::in(MapperRegistry::keys())],
             'mode' => ['sometimes', Rule::in(['incremental', 'initial'])],
             'only_due' => ['sometimes', 'boolean'],
+            // Re-run only the models whose last run failed or stopped part-way, each in the
+            // mode it needs. Nothing that succeeded is re-read.
+            'failed_only' => ['sometimes', 'boolean'],
         ]);
 
         $mode = $data['mode'] ?? 'incremental';
+        $failedOnly = (bool) ($data['failed_only'] ?? false);
+
+        if ($failedOnly) {
+            $retry = RunOdooSyncCycle::failedSteps($connection, $data['steps'] ?? MapperRegistry::keys());
+
+            if ($retry === []) {
+                return response()->json([
+                    'data' => ['queued' => false, 'steps' => []],
+                    'meta' => ['note' => 'No model is in a failed or partial state. Nothing was queued.'],
+                ]);
+            }
+
+            RunOdooSyncCycle::dispatch(
+                connectionId: $connection->id,
+                stepKeys: $retry,
+                mode: $mode,
+                onlyDue: false,
+                failedOnly: true,
+            );
+
+            $this->audit->log('admin.sync_retry_failed', $connection, context: ['steps' => $retry]);
+
+            return response()->json([
+                'data' => ['queued' => true, 'steps' => $retry],
+                'meta' => [
+                    'note' => 'Queued a retry of the failed models only. Each one re-reads from Odoo; records already imported are kept, and a checkpoint moves only when its model succeeds.',
+                ],
+            ], 202);
+        }
 
         // An initial run re-reads history from the beginning. It is safe — every write is an
         // upsert keyed on the Odoo id — but it is heavy, so it is never the default.
@@ -220,7 +267,9 @@ final class SyncController extends Controller
             return 'never_synced';
         }
 
-        if ($checkpoint->consecutive_failures >= 3) {
+        // One failure is enough: a model whose latest run failed is not fresh, whatever an
+        // earlier success says. Its data is the last good read, and is labelled as such.
+        if ($checkpoint->consecutive_failures > 0) {
             return 'failing';
         }
 

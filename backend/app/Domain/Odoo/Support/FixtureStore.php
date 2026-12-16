@@ -97,6 +97,16 @@ final class FixtureStore
         $sample = $records[0] ?? [];
         $fields = [];
 
+        if ($sample === []) {
+            // An installed model with no rows yet still has its fields. Describe the
+            // registry's required ones so discovery does not mistake "empty" for "broken".
+            foreach (ModelRegistry::get($model)['required'] ?? ['id'] as $name) {
+                $fields[$name] = ['string' => $name, 'type' => 'char', 'required' => false, 'store' => true];
+            }
+
+            return $this->fieldCache[$model] = $fields;
+        }
+
         foreach (ModelRegistry::allFields($model) as $name) {
             if (! array_key_exists($name, $sample)) {
                 // Deliberately absent: lets demo mode exercise the "field not available"

@@ -81,12 +81,22 @@ final class ModelRegistry
             ],
             'uom.uom' => [
                 'required' => ['id', 'name'],
-                // `factor` is the conversion ratio to the category's reference unit and
-                // `category_id` is what makes two units comparable at all. Both are optional
-                // here because a database without the uom module installed answers without
-                // them, and a missing factor has to read as "cannot convert" rather than as a
-                // failed sync.
-                'optional' => ['category_id', 'factor', 'factor_inv', 'rounding', 'uom_type', 'active', 'write_date'],
+                // Two schemes, and the database decides which one answers (capability
+                // discovery drops whichever is absent):
+                //  - up to 18.0: `category_id` makes units comparable, `factor` is the
+                //    reference-per-unit ratio and `factor_inv` its inverse, `uom_type` marks
+                //    the reference unit;
+                //  - 19.0 removed all four (and `uom.category` itself). A unit is defined
+                //    against `relative_uom_id` by `relative_factor`, `factor` became the
+                //    unit's size in the ROOT unit of its tree (the inverse of the old
+                //    meaning), and `parent_path` names that tree.
+                // Every one is optional: a unit without a usable ratio is mirrored as
+                // unconvertible rather than failing the sync.
+                'optional' => [
+                    'category_id', 'factor', 'factor_inv', 'uom_type',
+                    'relative_uom_id', 'relative_factor', 'parent_path',
+                    'rounding', 'active', 'write_date',
+                ],
                 'order' => 'id asc',
                 'tier' => 'master',
                 'company_field' => null,
@@ -150,10 +160,17 @@ final class ModelRegistry
             ],
             'account.account' => [
                 'required' => ['id', 'code', 'name', 'account_type'],
-                'optional' => ['company_id', 'company_ids', 'internal_group', 'reconcile', 'deprecated', 'currency_id', 'write_date'],
+                // 18.0 replaced `company_id` with the many2many `company_ids` (a chart can be
+                // shared), and 19.0 replaced `deprecated` with `active`. Both pairs are probed.
+                'optional' => ['company_id', 'company_ids', 'internal_group', 'reconcile', 'deprecated', 'active', 'currency_id', 'write_date'],
                 'order' => 'id asc',
                 'tier' => 'core',
                 'company_field' => 'company_id',
+                // `code` is computed in the context of `env.company.root_id` — the FIRST of
+                // allowed_company_ids. Read for three independent companies at once, an
+                // account of the second or third company comes back with the first one's
+                // (usually empty) code. Read one company at a time instead.
+                'per_company_context' => true,
             ],
             'account.journal' => [
                 'required' => ['id', 'name', 'type', 'company_id'],
@@ -372,7 +389,10 @@ final class ModelRegistry
         $wanted = self::allFields($model);
 
         if ($availableFields === []) {
-            return $wanted;
+            // Never the whole static list: on Odoo 19 that list names fields that no longer
+            // exist, and every one of them turns the call into a 500. With nothing known,
+            // ask only for what the model cannot be mirrored without.
+            return ModelRegistry::get($model)['required'] ?? ['id'];
         }
 
         return array_values(array_filter($wanted, fn (string $f) => isset($availableFields[$f])));

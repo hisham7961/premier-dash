@@ -6,6 +6,7 @@ namespace App\Domain\Odoo\Providers;
 
 use App\Domain\Odoo\Contracts\OdooProvider;
 use App\Domain\Odoo\DTO\OdooPage;
+use App\Domain\Odoo\Exceptions\OdooPermissionException;
 use App\Domain\Odoo\ModelRegistry;
 use App\Domain\Odoo\Support\DomainEvaluator;
 use App\Domain\Odoo\Support\FixtureStore;
@@ -62,6 +63,14 @@ final class MockOdooProvider implements OdooProvider
     public function fieldsGet(string $model, array $attributes = ['string', 'type', 'required', 'store', 'relation']): array
     {
         ModelRegistry::assertRegistered($model);
+
+        // Answer the way JSON-2 does for a model whose module is not installed: a 404.
+        if (! $this->fixtures->has($model)) {
+            throw new OdooPermissionException(
+                "Odoo has no endpoint for {$model}.fields_get (404). The model may not be installed.",
+                ['model' => $model, 'method' => 'fields_get', 'http_status' => 404, 'category' => 'not_found'],
+            );
+        }
 
         return $this->fixtures->fields($model);
     }

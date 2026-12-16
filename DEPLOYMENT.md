@@ -178,6 +178,49 @@ php artisan config:cache && systemctl restart php8.3-fpm premier-horizon
 A rollback across a destructive migration is not a rollback; it is a restore. Which is why
 §6 matters more than this section.
 
+### After a release that changes the Odoo field map
+
+The Odoo 19 compatibility release (`2026_12_16_200000_odoo_19_sync_compatibility`, additive
+only) makes every sync step ask Odoo for its field map (`fields_get`) before it reads. After
+deploying it:
+
+```bash
+cd /var/www/premier/backend
+php artisan odoo:discover          # refresh the field map now (read-only; sync also does this)
+php artisan odoo:data-source       # report demo / live / mixed (read-only)
+php artisan horizon:terminate      # or: systemctl restart premier-horizon — workers load the new code
+```
+
+Then retry only the models that failed — from **Administration → Synchronisation → Retry
+failed**, or from the shell:
+
+```bash
+php artisan odoo:sync --step=accounts --step=fiscal_positions --step=partners --step=units_of_measure --step=sales_order_lines --step=purchase_order_lines --step=payments --step=stock_moves --mode=initial
+```
+
+A retry never deletes anything. Records already imported stay, a checkpoint moves only when its
+model succeeds, and the post-sync passes link rows that were mirrored while their partner,
+product or unit was missing.
+
+### Demo leftovers after going live
+
+If the connection served the demo dataset before it was switched to the live Odoo, and the
+mirror was not cleared, demo rows whose ids the live Odoo never returned are still in the
+tables. `php artisan odoo:data-source` counts them per table, and the dashboard labels the data
+as not purely live until they are gone. Nothing removes them automatically.
+
+Removing them is a rebuild of the mirror, and it needs the owner's explicit authorisation:
+
+1. Take and verify a backup first — `BACKUP_PUBLIC_KEY=age1… scripts/backup.sh`, then check
+   the manifest (§6).
+2. Retry the failed models and re-run `php artisan odoo:data-source`; rows the live sync has
+   now reached are no longer counted.
+3. Only if leftovers remain **and the owner has approved it**:
+   `php artisan odoo:sync --mode=initial --reset-mirror` — this deletes this connection's
+   mirrored rows locally (never anything in Odoo) and re-reads everything from Odoo. Local
+   brand rules, thresholds and targets are kept.
+4. To undo, restore the backup from step 1 with `scripts/restore.sh` (§6).
+
 ---
 
 ## 6. Backups

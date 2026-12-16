@@ -8,6 +8,7 @@ use App\Domain\Support\Redactor;
 use App\Domain\Sync\MapperRegistry;
 use App\Models\OdooConnection;
 use App\Models\SyncCheckpoint;
+use App\Models\SyncJob;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
@@ -37,13 +38,15 @@ class RunOdooSyncCycle implements ShouldBeUnique, ShouldQueue
         public readonly ?array $stepKeys = null,
         public readonly string $mode = 'incremental',
         public readonly bool $onlyDue = true,
+        public readonly bool $failedOnly = false,
     ) {
         $this->onQueue('sync');
     }
 
     public function uniqueId(): string
     {
-        return "sync-cycle:{$this->connectionId}:".($this->stepKeys === null ? 'all' : implode(',', $this->stepKeys));
+        return "sync-cycle:{$this->connectionId}:".($this->failedOnly ? 'retry-failed:' : '')
+            .($this->stepKeys === null ? 'all' : implode(',', $this->stepKeys));
     }
 
     public function uniqueFor(): int
@@ -61,7 +64,9 @@ class RunOdooSyncCycle implements ShouldBeUnique, ShouldQueue
 
         $keys = $this->stepKeys ?? MapperRegistry::keys();
 
-        if ($this->onlyDue) {
+        if ($this->failedOnly) {
+            $keys = self::failedSteps($connection, $keys);
+        } elseif ($this->onlyDue) {
             $keys = array_values(array_filter($keys, fn (string $key) => $this->isDue($connection, $key)));
         }
 
@@ -70,7 +75,7 @@ class RunOdooSyncCycle implements ShouldBeUnique, ShouldQueue
         }
 
         $jobs = array_map(
-            fn (string $key) => new SyncOdooStep($connection->id, $key, $this->mode),
+            fn (string $key) => new SyncOdooStep($connection->id, $key, $this->failedOnly ? self::retryMode($connection, $key) : $this->mode),
             $keys,
         );
 
@@ -105,6 +110,71 @@ class RunOdooSyncCycle implements ShouldBeUnique, ShouldQueue
             ->whereNull('company_id')
             ->first();
 
-        return $checkpoint === null || $checkpoint->isDue();
+        if ($checkpoint === null) {
+            return true;
+        }
+
+        // A deterministic failure — a request Odoo refuses as malformed for this database —
+        // fails the same way on every attempt. The scheduler waits for the field map to be
+        // re-read before trying again, instead of re-sending it every interval; an owner's
+        // explicit retry is not held back by this.
+        if ($checkpoint->last_failure_kind === 'deterministic'
+            && $checkpoint->consecutive_failures > 0
+            && $checkpoint->last_attempt_at !== null
+            && $checkpoint->last_attempt_at->gt(now()->subHours(max(1, (int) config('odoo.capability_ttl_hours', 24))))) {
+            return false;
+        }
+
+        return $checkpoint->isDue();
+    }
+
+    /**
+     * Steps whose most recent run did not succeed, in dependency order.
+     *
+     * A step counts as failed if its checkpoint records consecutive failures, or if its latest
+     * job ended `failed` or `partial`. A step that has never run is not a failed step.
+     *
+     * @param  list<string>  $keys
+     * @return list<string>
+     */
+    public static function failedSteps(OdooConnection $connection, array $keys): array
+    {
+        $failing = SyncCheckpoint::query()
+            ->where('odoo_connection_id', $connection->id)
+            ->whereNull('company_id')
+            ->where('consecutive_failures', '>', 0)
+            ->pluck('step_key')
+            ->all();
+
+        $latest = SyncJob::query()
+            ->where('odoo_connection_id', $connection->id)
+            ->whereIn('id', SyncJob::query()
+                ->selectRaw('max(id)')
+                ->where('odoo_connection_id', $connection->id)
+                ->groupBy('step_key'))
+            ->whereIn('status', ['failed', 'partial'])
+            ->pluck('step_key')
+            ->all();
+
+        $wanted = array_flip([...$failing, ...$latest]);
+
+        return array_values(array_filter($keys, static fn (string $key): bool => isset($wanted[$key])));
+    }
+
+    /**
+     * Re-read the whole model if it never completed a full read; otherwise the window since
+     * its last success. Either way the checkpoint moves only if the retry succeeds.
+     */
+    public static function retryMode(OdooConnection $connection, string $stepKey): string
+    {
+        $checkpoint = SyncCheckpoint::query()
+            ->where('odoo_connection_id', $connection->id)
+            ->where('step_key', $stepKey)
+            ->whereNull('company_id')
+            ->first();
+
+        return $checkpoint !== null && $checkpoint->backfill_complete && $checkpoint->cursor_write_date !== null
+            ? 'incremental'
+            : 'initial';
     }
 }

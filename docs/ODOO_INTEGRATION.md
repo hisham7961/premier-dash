@@ -150,6 +150,41 @@ They are separate from the read so a mapping change does not require re-reading 
 
 ---
 
+### Odoo 19 field compatibility
+
+Every sync step now starts by asking Odoo for the model's field map (`fields_get`, plus a
+`search_count` on an impossible id to prove the model is readable) and requests only fields
+that map contains. The registry may list a field under two names — the one Odoo 17/18 used and
+the one 19.0 uses — and discovery decides which one is sent. If discovery fails, the step fails;
+it never falls back to the registry's full list. A required field missing from the map fails the
+model by name. Changing the server, database, key or provider forgets the map.
+
+Fields Odoo 19.0 removed, verified against the odoo/odoo 19.0 source, and what is read instead:
+
+| Model | Removed in 19 | Read instead |
+|---|---|---|
+| `res.partner` | `mobile` | — (`phone` only) |
+| `account.account` | `company_id`, `deprecated` | `company_ids`, `active` |
+| `account.fiscal.position` | `country_code` | `country_id` |
+| `account.payment` | `ref`, `is_internal_transfer` | `memo`, `paired_internal_transfer_payment_id` |
+| `sale.order.line` | `product_uom` | `product_uom_id` |
+| `purchase.order.line` | `product_uom` | `product_uom_id` |
+| `stock.move` | (`product_uom_id` never existed) | `product_uom` |
+| `uom.uom` | `category_id`, `factor_inv`, `uom_type` | `relative_uom_id`, `relative_factor`, `parent_path`, and `factor` with a new meaning |
+
+`uom.uom.factor` in 19.0 is a unit's size in the root unit of its tree (a dozen is 12) — the
+inverse of the pre-19 `factor`. It is stored in `factor_inv`, which the analytics engine already
+multiplies by; units convert only inside one root (`unit_group = reference:<root id>`).
+
+`account.account.code` is computed in the context of the first company in
+`allowed_company_ids`, so the chart of accounts is read one company at a time.
+
+A JSON-2 error is stored as a structured, sanitised diagnosis (model, method, HTTP status, Odoo
+exception type, message with values masked, field, sync stage, and whether retrying can help).
+An ORM error such as an invalid field is deterministic: it is not retried in a loop, does not trip
+the circuit breaker, and the scheduler waits for the field map to be refreshed before sending it
+again. Odoo's traceback is never stored.
+
 ## 6. Multi-company
 
 Odoo resolves company-dependent fields — product cost above all, and account configuration —

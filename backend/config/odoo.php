@@ -47,6 +47,12 @@ return [
     'resolve_dns' => env('ODOO_RESOLVE_DNS', true),
 
     /*
+    | How long a model's field map (from fields_get) is trusted before a sync asks Odoo
+    | again. Changing the server, the database, the key or the provider forgets it at once.
+    */
+    'capability_ttl_hours' => (int) env('ODOO_CAPABILITY_TTL_HOURS', 24),
+
+    /*
     |--------------------------------------------------------------------------
     | Transport
     |--------------------------------------------------------------------------
