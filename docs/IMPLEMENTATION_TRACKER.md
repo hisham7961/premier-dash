@@ -21,7 +21,7 @@ Last updated: 2026-12-16. Branch `claude/affectionate-cray-1vk336`.
 | Flutter | **not installed in this container** — `flutter` is not on PATH, so no Dart analysis, test or build ran here |
 | Backend suite at session start | `php artisan test` → 1702 passed, 12 failed, 1 skipped (344.76 s) |
 | Cause of those 12 | `bcmath` absent from the container. CI installs it; `php-bcmath` was installed and all 12 pass. Effective baseline **1714 passed, 1 skipped, 0 failed** |
-| Backend suite now | `php artisan test` → **1742 passed, 1 skipped, 0 failed**, 24,801 assertions (300.62 s) |
+| Backend suite now | `php artisan test` → **1784 passed, 1 skipped, 0 failed**, 25,226 assertions |
 
 ## 2. Milestones
 
@@ -30,7 +30,7 @@ Last updated: 2026-12-16. Branch `claude/affectionate-cray-1vk336`.
 | M0 | Baseline, specifications, tracker | V3 §2, §55 | **done** | This file; `docs/specifications/*`; suite baseline above |
 | M0b | Verify V2.1 status and the three Odoo hotfixes | V2.1 §3–§6, V3 §3 | **gate evaluated** | `docs/v2.1/REQUIREMENT_COMPLETION_MATRIX.md` — 52 open findings re-checked: 10 closed, 3 re-confirmed open, 39 not re-checked (13 of them blocked on a device or the owner's Odoo) |
 | M1 | Isolation foundation | V3 §4–§8, §49, §52 | **done** | `docs/v3/DATA_ISOLATION_ARCHITECTURE.md`, `docs/v3/ISOLATION_TEST_MATRIX.md` (18 of 20 §49 proofs green, 2 recorded as not proven and why), `docs/v3/MIGRATION_AND_ROLLBACK.md`; suite 1739 passed |
-| M2 | Multi-Odoo integration | V3 §9–§14 | not started | |
+| M2 | Multi-Odoo integration | V3 §9–§14 | **partly done** | `docs/v3/MULTI_CONNECTION.md` — four defects found and fixed; §9's operations complete, §10–§12 and the §11 wizard not built and listed there clause by clause; suite 1784 passed |
 | M3 | Adaptive business profiles | V3 §15–§19 | not started | |
 | M4 | Deep business details | V3 §20–§26 | not started | |
 | M5 | Advanced analytics | V3 §32–§37, §39 | not started | |
@@ -98,7 +98,42 @@ Not proven, and recorded as such in the matrix: §49.13 (stale responses after a
 switch) is a client property whose server half is proven and whose client half is M8; §49.20
 (business profiles) concerns a feature that does not exist until M3.
 
-## 5. M0b — the V2.1 completion gate
+## 5. M2 — several Odoo accounts, read independently
+
+Four defects, each reproduced before it was changed. `docs/v3/MULTI_CONNECTION.md` carries the
+probe output, the schema evidence and the clause-by-clause state of §9–§14.
+
+| Defect | What it did | Fix |
+|---|---|---|
+| A sync read the wrong account's server | three jobs carried the id they were queued for and then asked the container for "the" provider, which was built from `active()` | `ProviderFactory::for($connection)`; the probe row `(connection 2, odoo_id 1) = "Company read from Test"` is in the document |
+| A connection test tested another account | the connection came from the URL, the provider from the container | same factory; the endpoint names its account |
+| A second connected account was never synchronised | the scheduler read one id and queued one cycle | `dispatchForEveryActiveConnection`, which logs a failed dispatch and carries on |
+| The demo badge spoke for one account | `describe()` read `active()` | every active account is folded; a demo account beside a live one reads `mixed` |
+
+A fifth, not from the single-connection assumption but from the schema: every one of the 35
+foreign keys to `odoo_connections.id` is `ON DELETE CASCADE`, and `companies` is one of them
+with 33 more of its own, so one `delete()` would have taken the whole mirror **and** the
+owner's own targets, thresholds, notification rules, tax settings and per-company staff
+access. There is now a `deleting` guard, an inventory that reports the owner's own work as its
+own category, and a two-step purge-then-remove workflow needing the password and the
+connection's name typed back.
+
+Two things the work uncovered rather than built: binding `OdooConnection::class` in the
+container broke route-model binding for every `/admin/odoo/{connection}` route whenever no
+account was active — which the Integration Center exists to handle, since a newly added
+account starts disabled; and `LayeringTest` refused the delete guard inside the model, because
+a model may not import the Odoo layer.
+
+**Not built, and recorded as not built:** §10's version-aware adapters (one transport exists,
+JSON-2 for Odoo 19, and no other version is claimed anywhere), §11's thirteen-step wizard
+(the steps exist as separate endpoints, not a flow; choosing which companies to import and
+each company's business profile have nothing behind them), §12's per-connection host approval
+record (`HostGuard` itself already enforces HTTPS, the allowlist, DNS and rebinding checks and
+the metadata/private-range blocks, and now runs on add as well as on change), and §14's queue
+isolation (locking, uniqueness, checkpoints, errors and breakers are per account; the `sync`
+queue itself is shared).
+
+## 6. M0b — the V2.1 completion gate
 
 `docs/v2.1/REQUIREMENT_COMPLETION_MATRIX.md` is the evaluation V2.1 §29 requires before V3
 begins. Short version: **V2.1 is not complete**, and what stands between here and complete is
@@ -125,14 +160,14 @@ The trigram indexes global search needed are in, measured at 243.3 ms by sequent
 against 0.13 ms by bitmap index scan on 200,000 rows, with the write cost measured too and
 written down rather than glossed.
 
-## 6. Open V2.1 findings carried in
+## 7. Open V2.1 findings carried in
 
 `docs/v2.1/VERIFICATION_GAP_REGISTER.md` is the register of record: 70 findings from the
 Phase A pass, of which 21 were closed during V2.1 and 49 stood at `046b0ac`. Several more
 closed in the commits after that pass. M0b re-checks which remain actionable against the
 current tree rather than trusting either count.
 
-## 7. Rules this session is held to
+## 8. Rules this session is held to
 
 From V3 §58 and V2.1 §29, the ones that constrain day-to-day choices here:
 

@@ -2,7 +2,7 @@
 
 V3 §9–§14. Written while doing the work, measured against this repository.
 
-This describes the part of M2 that is **built and proved by tests**. §8 at the end says, field
+This describes the part of M2 that is **built and proved by tests**. §10 and §11 at the end say, field
 by field and clause by clause, what §9–§14 still ask for and does not exist yet. Nothing here
 is a plan; the plan is in `docs/specifications/MASTER_V3.md`.
 
@@ -29,7 +29,9 @@ built from that one row. With a single connection installed, the account a job h
 queued for and the account the container handed back were always the same account, so the
 assumption was invisible.
 
-Three defects follow from it. All three were reproduced here before anything was changed.
+Three defects follow from that assumption — §2, §3 and §9 below — and each was reproduced
+here before anything was changed. A fourth, §4, does not follow from it at all: it is in the
+schema, and it was latent only because nothing could yet delete a connection.
 
 ---
 
@@ -81,7 +83,7 @@ reconcile, no capability refresh. Its mirror stayed as empty or as stale as the 
 added, and the dashboard served that without a word. There was no error to find, because
 nothing failed.
 
-## 4. Defect 3 — deleting a connection would have deleted far more than the connection
+## 4. A fourth defect — deleting a connection would have deleted far more than the connection
 
 Every one of the **35** foreign keys referencing `odoo_connections.id` is `ON DELETE CASCADE`,
 and `companies` is one of them with **33** more cascading keys of its own. Verified against
@@ -214,9 +216,34 @@ ever having been counted.
 Typing the name back is not ceremony. With several accounts connected, the mistake to design
 for is the right action taken against the wrong account.
 
+## 9. Defect 3 — the demo badge spoke for one account
+
+`DataSource::describe()` answers every `/auth/me`, and the badge it drives is a claim about
+the figures on screen — all of them. It read `OdooConnection::active()` and described that one
+row, so a demo account connected beside a live one was simply not mentioned: a dashboard
+combining both was labelled "live" while half of what it showed was invented. V3 §14 asks for
+strict separation between demo and live data, and a badge reporting one account out of two is
+not separation.
+
+Every **active** account is now asked, and the answers folded:
+
+| accounts | badge |
+|---|---|
+| all on the demo fixtures | `demo` |
+| all live, none holding leftovers from before their switch | `live` |
+| anything else — a demo account beside a live one, or any account with leftovers | `mixed` |
+
+`is_demo` is true for anything but `live`, so the warning chip stays on while any figure on
+screen could be invented. A disabled account is not read from and does not colour the answer.
+`live_since` is the earliest moment any account went live — the window a leftover anywhere in
+the mirror could predate. A new `connections` key carries each account's own state, so the
+Integration Center and `odoo:data-source` can name which account made the answer what it is;
+the existing four keys are unchanged, and the web and Flutter clients read only the
+`demo_mode` boolean, which is now correctly true in the mixed case.
+
 ---
 
-## 9. §9's per-connection fields: what exists
+## 10. §9's per-connection fields: what exists
 
 V3 §9 lists twenty things each connection must have independently. Against the schema as it
 stands:
@@ -249,7 +276,7 @@ Operations §9 asks for: **adding** ✅, **editing** ✅, **testing** ✅, **dis
 re-probes capabilities), **deleting without silently deleting data** ✅, **a separate explicit
 retention or deletion workflow with safeguards** ✅.
 
-## 10. §10–§14: what is not built
+## 11. §10–§14: what is not built
 
 Stated plainly so the tracker does not have to claim otherwise.
 
@@ -273,7 +300,7 @@ Stated plainly so the tracker does not have to claim otherwise.
   still share one `sync` queue, so a very large import on one account delays another's jobs
   without corrupting them.
 
-## 11. What was tested, and against what
+## 12. What was tested, and against what
 
 | Claim | How it was checked |
 |---|---|
@@ -298,6 +325,10 @@ Stated plainly so the tracker does not have to claim otherwise.
 | a wrong name or password stops a destructive step | same file |
 | a live account must be disabled before its data is purged | same file |
 | an account can be administered while none is active | same file — the route-binding regression |
+| a demo account beside a live one reads as mixed | `DataSourceBadgeTest`; fails without the fold, in both orders |
+| a disabled account does not colour the badge | same file |
+| each account is described in its own right | same file |
+| the report names each account and the folded answer | same file, through `odoo:data-source` |
 
 **Not tested, and why:**
 

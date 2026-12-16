@@ -49,36 +49,92 @@ final class DataSource
     }
 
     /**
-     * @return array{provider: ?string, state: 'demo'|'live'|'mixed'|'unknown', is_demo: bool, live_since: ?string}
+     * What the mirror as a whole is holding.
+     *
+     * This answers every `/auth/me`, and the badge it drives is a claim about the figures on
+     * screen — all of them. It used to read `OdooConnection::active()` and describe that one
+     * row, so with a demo account connected beside a live one it described whichever was
+     * older and said nothing about the other: a dashboard combining both would be labelled
+     * "live" while half of what it showed was invented. V3 §14 asks for strict separation
+     * between demo and live data, and a badge that reports one account out of two is not
+     * separation, it is a guess.
+     *
+     * So every ACTIVE account is asked, and the answers are folded:
+     *
+     *   every account on the demo fixtures            → demo
+     *   every account live, none holding leftovers    → live
+     *   anything else                                 → mixed
+     *
+     * A disabled account is not read from, so it does not colour the answer.
+     *
+     * @return array{provider: ?string, state: 'demo'|'live'|'mixed'|'unknown', is_demo: bool, live_since: ?string, connections: list<array{id:int, name:string, provider:string, state:string, live_since:?string}>}
      */
     public static function describe(): array
     {
-        $connection = OdooConnection::active();
+        $connections = OdooConnection::activeConnections();
 
-        if ($connection === null) {
+        if ($connections->isEmpty()) {
             $demo = (bool) config('premier.demo_mode');
 
-            return ['provider' => null, 'state' => $demo ? 'demo' : 'unknown', 'is_demo' => $demo, 'live_since' => null];
+            return [
+                'provider' => null,
+                'state' => $demo ? 'demo' : 'unknown',
+                'is_demo' => $demo,
+                'live_since' => null,
+                'connections' => [],
+            ];
         }
 
+        $described = $connections->map(static fn (OdooConnection $connection): array => self::describeOne($connection))->all();
+
+        $states = array_unique(array_column($described, 'state'));
+        $providers = array_unique(array_column($described, 'provider'));
+
+        // One shared state only when every account agrees; otherwise the mirror holds both
+        // kinds of record at once, and that is what the badge has to say.
+        $state = count($states) === 1 ? $states[array_key_first($states)] : 'mixed';
+
+        $liveSince = collect($described)
+            ->pluck('live_since')
+            ->filter()
+            ->sort()
+            ->first();
+
+        return [
+            'provider' => count($providers) === 1 ? $providers[array_key_first($providers)] : 'mixed',
+            'state' => $state,
+            'is_demo' => $state !== 'live',
+            // The earliest moment any account went live: the window demo leftovers could
+            // predate anywhere in the mirror.
+            'live_since' => $liveSince,
+            'connections' => $described,
+        ];
+    }
+
+    /**
+     * One account's own answer.
+     *
+     * @return array{id:int, name:string, provider:string, state:string, live_since:?string}
+     */
+    private static function describeOne(OdooConnection $connection): array
+    {
+        $base = ['id' => $connection->id, 'name' => (string) $connection->name, 'provider' => (string) $connection->provider];
+
         if ($connection->isMock()) {
-            return ['provider' => $connection->provider, 'state' => 'demo', 'is_demo' => true, 'live_since' => null];
+            return $base + ['state' => 'demo', 'live_since' => null];
         }
 
         $liveSince = self::liveSince($connection);
 
-        // Cached briefly: this answers every /auth/me, and a leftover does not appear or
-        // vanish between two page loads.
+        // Cached briefly: a leftover does not appear or vanish between two page loads.
         $mixed = $liveSince !== null && Cache::remember(
             "data-source:mixed:{$connection->id}:{$liveSince->getTimestamp()}",
             600,
             static fn (): bool => self::hasResidue($connection, $liveSince, self::BADGE_TABLES),
         );
 
-        return [
-            'provider' => $connection->provider,
+        return $base + [
             'state' => $mixed ? 'mixed' : 'live',
-            'is_demo' => $mixed,
             'live_since' => $liveSince?->toIso8601String(),
         ];
     }
