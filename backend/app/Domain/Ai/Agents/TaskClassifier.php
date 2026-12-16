@@ -165,7 +165,14 @@ final class TaskClassifier
         ],
         'ranking' => [
             'top ', 'best selling', 'worst', 'ranked', 'ranking', 'biggest', 'highest', 'lowest',
-            'أفضل', 'أعلى', 'أقل', 'ترتيب', 'الأكثر مبيع',
+            // `أعلى` not bare `أفضل`, to match what English does here. The English list has no
+            // bare "best" — only the phrase "best selling" — so "Which products sold best?"
+            // falls through to the product specialist, which knows about products. Arabic had
+            // bare `أفضل`, so "ما أفضل المنتجات مبيعاً؟" — the most natural way to ask it —
+            // was caught by this list instead and answered by the generic ranking specialist.
+            // Two languages, one question, two specialists. `الأكثر مبيع` still catches the
+            // Arabic for "best selling" as a phrase, exactly as English does.
+            'أعلى', 'أقل', 'ترتيب', 'الأكثر مبيع',
         ],
     ];
 

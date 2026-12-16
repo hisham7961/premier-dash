@@ -122,14 +122,35 @@ across all 216 cases:
 | permissions | 7 distinct readers — `alpha`, `beta`, `owner`, `sales`, `dashboard`, `reports`, `nowhere` | covered |
 | tool selection | the classifier assertion in `EvaluationCorpusTest` | covered |
 | numerical accuracy | every case carries an independently derived `expect` and a `why` showing the arithmetic | covered |
-| **currency conversion** | **0** | **absent from this corpus.** `tests/Support/ConversionCorpus.php` covers conversion as a component corpus — which is precisely what `eval-categories-covered-only-as-component-tests` objects to. |
-| **report generation** | **0** | **absent.** The `run_report` tool exists. |
-| **exports** | **0** | **absent.** |
-| **multi-step questions** | **0** | **absent.** No case declares more than one tool call. |
-| **follow-up questions** | **2** | **thin.** |
+| currency conversion | 8 | **added this pass.** Was 0; `ConversionCorpus.php` covered conversion as a component corpus, which is precisely what `eval-categories-covered-only-as-component-tests` objects to. |
+| report generation | 12 | **added this pass.** Was 0, although the `run_report` tool existed. |
+| exports | 6 | **added this pass.** Was 0. |
+| multi-step questions | 6 | **added this pass.** Was 0; no case had declared more than one tool call. |
+| follow-up questions | 6 | **added this pass.** Was 2. |
 
-So the 84 missing cases are not arbitrary filler: five named §24 categories have no cases at
-all or almost none, and filling them is what takes the corpus past 300.
+**All eighteen categories now have cases.** The five that had none are filled, and the corpus
+stands at **254**, up from 216. Forty-six short of §24's 300.
+
+Three things were worth the writing, beyond the count:
+
+- **`fx-07`**, which asks for a *quantity* "in dollars". Eight gauges, calipers and wrenches are
+  eight units whatever currency the question names, and no rate may touch the number.
+- **`multi-06`**, which pins a property nothing else did: the figures *block* carries the last
+  reading only, and the prose is checked against **every** reading the turn took. So a model
+  that names an earlier step's figure is not warned about — and one that invents a figure still
+  is. Had that check looked only at the last payload, a multi-step answer would have flagged
+  its own correct arithmetic.
+- **`fx-08`**, which found a real asymmetry. "Which products sold best?" reached the product
+  specialist in English and the generic ranking specialist in Arabic, because the English
+  vocabulary requires the phrase "best selling" while the Arabic matched a bare `أفضل`. One
+  question, two languages, two specialists. The Arabic list now behaves as the English one
+  does, and no existing case relied on the bare word — every other Arabic ranking case uses
+  `أعلى`.
+
+The remaining 46 are honestly outstanding. They are not written as filler: §24 forbids reaching
+the count with *"repeated paraphrases"*, so the next pass has to find 46 questions that are
+genuinely distinct, and the places left with real ground are permissions as a category of its
+own, numerical accuracy, and tool selection.
 
 §24 also asks for "a separately documented optional real-model evaluation command."
 `grep` across `app/Console/Commands` and `docs/` finds no such command. **Open, not previously
@@ -186,12 +207,11 @@ installation has to come from the owner's own environment, not from here.
 
 Closing what this container can close, in order of what the gate turns on:
 
-1. The corpus towards 300, filling the five §24 categories that have no cases: currency
-   conversion, report generation, exports, multi-step questions and follow-up questions (§5).
-   Each case's expected figure has to be derived from the fixture by hand, so this is written
-   rather than generated.
-2. The optional real-model evaluation command §24 asks for and nothing provides.
-3. The pre-aggregated join for the residual subquery (§4), against the baseline recorded there.
+1. ~~The five §24 categories with no cases~~ — **done**: 38 cases added, all eighteen
+   categories now covered, corpus at 254 of 300 (§5).
+2. The remaining 46 cases, written rather than padded.
+3. The optional real-model evaluation command §24 asks for and nothing provides.
+4. The pre-aggregated join for the residual subquery (§4), against the baseline recorded there.
 
 Everything else is either blocked on a device the owner has and this container does not, or is
 listed in §5 for a later pass that re-runs its check rather than guessing.

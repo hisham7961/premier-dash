@@ -632,7 +632,20 @@ final class EvaluationCorpusTest extends TestCase
                     Permissions::REPORTS_VIEW, Permissions::REPORTS_EXPORT],
                 [$this->alpha->id],
             ),
+            // Reading a report and exporting one are different permissions, and the export
+            // cases need a reader who holds the first and not the second.
+            'reports_no_export' => $this->userWith(
+                [Permissions::AI_USE, Permissions::DASHBOARD_VIEW, Permissions::SALES_VIEW,
+                    Permissions::REPORTS_VIEW],
+                [$this->alpha->id],
+            ),
             'nowhere' => $this->userWith([Permissions::AI_USE, Permissions::DASHBOARD_VIEW], []),
+            // The same access as `alpha`, reporting in dollars. The assistant reads the same
+            // `effectiveReportingCurrency()` the dashboard does, so a reader who has chosen a
+            // currency is answered in it without asking for it per question.
+            'alpha_usd' => tap($this->userWithEverything([$this->alpha->id]), static function (User $user): void {
+                $user->forceFill(['reporting_currency' => 'USD'])->save();
+            }),
             default => throw new \InvalidArgumentException("No corpus reader '{$key}'."),
         };
     }
