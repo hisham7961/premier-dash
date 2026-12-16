@@ -8,6 +8,7 @@ use App\Domain\Access\CompanyContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Analytics\Support\DateRange;
+use App\Domain\Business\Profiles\BusinessProfile;
 use App\Domain\Intelligence\Aggregation;
 use App\Domain\Intelligence\ComparisonEngine;
 use App\Domain\Intelligence\ComparisonMode;
@@ -54,20 +55,43 @@ class AnalyticsController extends Controller
     /**
      * The metrics this reader may ask for, with the full contract of each.
      *
-     * Filtered by permission, so the interface never offers a switch that answers "not permitted".
+     * Filtered by permission, so the interface never offers a switch that answers "not permitted",
+     * and then narrowed to what the companies in scope actually do — V3 §15's business profile.
+     *
+     * The two filters are not the same kind of thing, and the response keeps them apart.
+     * Permission decides what a reader may see; a profile decides what is worth putting in front
+     * of them. So `data` is narrowed and `off_profile` names what was set aside, with the figures
+     * still answerable by id for anything — a saved report, a dashboard, an AI tool — that was
+     * built before the business was classified. A profile is the shape of the product, not a
+     * boundary; the boundary is above.
+     *
+     * A company nobody has classified narrows nothing, which is what every install showed before
+     * profiles existed.
      */
     public function metrics(AnalyticsRequest $request): JsonResponse
     {
         $metrics = MetricRegistry::permitted($request->user());
+        $profile = BusinessProfile::forCompanies(app(CompanyContext::class)->ids());
+
+        $relevant = $profile->metricIds(array_keys($metrics));
+        $offProfile = array_values(array_diff(array_keys($metrics), $relevant));
+
+        $shown = array_intersect_key($metrics, array_flip($relevant));
 
         return response()->json([
-            'data' => array_values($metrics),
+            'data' => array_values($shown),
             'meta' => [
-                'groups' => $this->groupsOf($metrics),
+                'groups' => $this->groupsOf($shown),
                 'aggregations' => Aggregation::all(),
                 'value_types' => ValueType::all(),
-                'total' => count($metrics),
+                'total' => count($shown),
                 'of' => count(MetricRegistry::all()),
+                'permitted' => count($metrics),
+                // Permitted, computable, and set aside as not worth offering to this business.
+                // Named rather than silently dropped, so an interface can show them behind
+                // "everything else" instead of pretending they do not exist.
+                'off_profile' => $offProfile,
+                'profile' => $profile->describe(),
             ],
         ]);
     }

@@ -550,6 +550,14 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                     ->prefix('companies')->name('companies.')->group(function (): void {
                         Route::get('/', [CompanyAdminController::class, 'index'])->name('index');
                         Route::patch('{company}', [CompanyAdminController::class, 'update'])->whereNumber('company')->name('update');
+
+                        // What kind of business each company is — V3 §15. The suggestion is read
+                        // only; saying so is a separate, deliberate act, because §15 asks for the
+                        // owner to confirm a detected type rather than to have it applied.
+                        Route::get('{company}/profile/suggestion', [CompanyAdminController::class, 'suggestedProfile'])
+                            ->whereNumber('company')->name('profile.suggestion');
+                        Route::put('{company}/profile', [CompanyAdminController::class, 'setProfile'])
+                            ->whereNumber('company')->name('profile.set');
                     });
 
                 Route::middleware(['permission:admin.manage_odoo', 'two_factor'])

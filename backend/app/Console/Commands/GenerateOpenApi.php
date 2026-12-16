@@ -759,6 +759,8 @@ final class GenerateOpenApi extends Command
         'api.v1.admin.roles.destroy' => 'Delete a role that no one holds. Roles that ship with the platform cannot be deleted.',
         'api.v1.admin.companies.index' => 'Companies as mirrored from Odoo.',
         'api.v1.admin.companies.update' => 'Change only the local label, colour and ordering. Nothing is sent to Odoo.',
+        'api.v1.admin.companies.profile.suggestion' => 'What kind of business this company appears to be, from what the mirror holds, with the counts behind the suggestion and a plain statement of what the mirror cannot tell. Reads only; it decides nothing.',
+        'api.v1.admin.companies.profile.set' => "Set which kinds of business this company does. Several at once; a preset expands into activities and is not itself stored. Saving is the owner's confirmation of the type. Narrows what Premier offers and changes no figure.",
         'api.v1.admin.odoo.index' => 'The Integration Center: every connected Odoo account, with its companies, health, key expiry and unresolved errors. No key is ever returned.',
         'api.v1.admin.odoo.store' => 'Add an Odoo account. It starts disabled, on demo data, with no key: adding one must not be what first sends a credential to a third party. The host is checked against the allowlist.',
         'api.v1.admin.odoo.destroy' => 'Remove a connection. Refused with 409 while it still holds mirrored rows, because every foreign key to it cascades. Password and the connection name are required.',

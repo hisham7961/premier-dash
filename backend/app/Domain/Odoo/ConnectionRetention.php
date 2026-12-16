@@ -90,6 +90,7 @@ final class ConnectionRetention
     public const LOCAL_CONFIGURATION_TABLES = [
         'sales_targets', 'inventory_thresholds', 'notification_rules',
         'company_tax_settings', 'tax_category_assignments', 'user_company_access',
+        'company_business_activities',
     ];
 
     /**
