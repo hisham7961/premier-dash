@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Providers;
 
 use App\Domain\Access\CompanyContext;
+use App\Domain\Intelligence\SqlMoneyFold;
 use App\Domain\Money\CurrencyConverter;
+use App\Domain\Money\RateCalendar;
 use App\Domain\Odoo\CircuitBreaker;
 use App\Domain\Odoo\Contracts\OdooProvider;
 use App\Domain\Odoo\Exceptions\OdooNotConfiguredException;
@@ -28,6 +30,15 @@ class OdooServiceProvider extends ServiceProvider
         $this->app->scoped(CompanyContext::class, fn () => new CompanyContext);
 
         $this->app->scoped(CurrencyConverter::class, fn () => CurrencyConverter::make());
+
+        // Both read the same tolerance window from configuration, and both must read it the same
+        // way: a calendar built under one window and consulted under another is a calendar that
+        // disagrees with the converter about which days have a rate. `RateCalendar::isFresh()`
+        // checks for exactly that, and these bindings keep it from happening in the first place.
+        // Scoped, not singleton: the calendar memoises its freshness for the life of an instance,
+        // and a queue worker that ran for hours would otherwise never notice a rebuild.
+        $this->app->scoped(RateCalendar::class, fn () => RateCalendar::make());
+        $this->app->scoped(SqlMoneyFold::class, fn ($app) => new SqlMoneyFold($app->make(RateCalendar::class)));
 
         $this->app->singleton(FixtureStore::class, fn () => FixtureStore::default());
 

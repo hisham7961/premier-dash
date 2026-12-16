@@ -139,6 +139,9 @@ final class ConversionCorpus
             'base' => null,
             'expect' => null,
             'present' => null,
+            // Whether the aggregate can be asked this case at all. False for the one case that
+            // overrides the base currency, which only the converter's own API accepts.
+            'engine' => true,
         ];
 
         return [
@@ -185,6 +188,12 @@ final class ConversionCorpus
                 'amount' => '1200', 'from' => 'SAR', 'to' => 'USD', 'date' => '2025-03-15',
                 'company' => 'second', 'base' => 'KWD',
                 'expect' => '325.000000',
+                // The only case that overrides the base, which is a thing `convert()` can be
+                // asked to do and an aggregate cannot: a fact row's base is its company's own
+                // functional currency, read from the company. Nothing in the application passes
+                // the override — `SqlConversionEquivalenceTest` asserts that it stays that way —
+                // so the database path is not expected to answer this one.
+                'engine' => false,
                 'condition' => 'company-specific rates',
                 'why' => 'Identical amount, date and base as the case above; only the company '
                     .'differs. The second company has no dollar rate of its own, so the shared '

@@ -155,6 +155,30 @@ final class CurrencyConverter
     }
 
     /**
+     * The rate this converter would use, or null where it would refuse.
+     *
+     * The public form of the private rule below, and the only way anything else is allowed to
+     * learn which rate applies on a day. `RateCalendar` builds the database's rate join out of
+     * this method, so the figures a SQL aggregate produces and the figures `convert()` produces
+     * cannot disagree about WHICH rate governs — there is one answer to that question and one
+     * piece of code that gives it. A second implementation in SQL would be a second rate policy
+     * with a shared name.
+     */
+    public function rateOn(
+        string $currency,
+        string $base,
+        DateTimeInterface $onDate,
+        ?int $companyId = null,
+    ): ?BigDecimal {
+        return $this->resolve(
+            strtoupper($currency),
+            strtoupper($base),
+            $onDate instanceof CarbonImmutable ? $onDate : CarbonImmutable::parse($onDate),
+            $companyId,
+        );
+    }
+
+    /**
      * Rate expressing "how many units of $currency per one unit of $base", on or before
      * $date, preferring a company-specific row.
      *
@@ -163,7 +187,24 @@ final class CurrencyConverter
     private function rate(string $currency, string $base, CarbonImmutable $date, ?int $companyId): BigDecimal
     {
         $currency = strtoupper($currency);
+        $rate = $this->resolve($currency, $base, $date, $companyId);
 
+        if ($rate === null) {
+            throw new MissingExchangeRateException($currency, $base, $date->toDateString(), $companyId);
+        }
+
+        return $rate;
+    }
+
+    /**
+     * Which rate governs, and whether there is one at all.
+     *
+     * Null is the refusal: no rate on or before the date inside the tolerance window, or one
+     * that is zero or negative. The caller decides what a refusal means — `rate()` throws,
+     * `rateOn()` reports it, and the calendar records it — but only this method decides it.
+     */
+    private function resolve(string $currency, string $base, CarbonImmutable $date, ?int $companyId): ?BigDecimal
+    {
         if ($currency === $base) {
             return BigDecimal::one();
         }
@@ -171,32 +212,16 @@ final class CurrencyConverter
         $key = "{$currency}|{$base}|".($companyId ?? 'any').'|'.$date->toDateString();
 
         if (array_key_exists($key, $this->memo)) {
-            $cached = $this->memo[$key];
-
-            if ($cached === null) {
-                throw new MissingExchangeRateException($currency, $base, $date->toDateString(), $companyId);
-            }
-
-            return $cached;
+            return $this->memo[$key];
         }
 
         $rate = $this->lookup($currency, $base, $date, $companyId);
 
-        if ($rate === null) {
-            $this->memo[$key] = null;
-
-            throw new MissingExchangeRateException($currency, $base, $date->toDateString(), $companyId);
+        if ($rate === null || $rate->isZero() || $rate->isNegative()) {
+            return $this->memo[$key] = null;
         }
 
-        if ($rate->isZero() || $rate->isNegative()) {
-            $this->memo[$key] = null;
-
-            throw new MissingExchangeRateException($currency, $base, $date->toDateString(), $companyId);
-        }
-
-        $this->memo[$key] = $rate;
-
-        return $rate;
+        return $this->memo[$key] = $rate;
     }
 
     private function lookup(string $currency, string $base, CarbonImmutable $date, ?int $companyId): ?BigDecimal

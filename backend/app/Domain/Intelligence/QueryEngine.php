@@ -36,7 +36,10 @@ use Illuminate\Support\Facades\DB;
  */
 final class QueryEngine
 {
-    public function __construct(private readonly MoneyAggregator $aggregator) {}
+    public function __construct(
+        private readonly MoneyAggregator $aggregator,
+        private readonly SqlMoneyFold $sqlFold,
+    ) {}
 
     public function run(AnalyticsQuery $query, MetricContext $context): QueryResult
     {
@@ -225,6 +228,18 @@ final class QueryEngine
             return $rows;
         }
 
+        // The database converts when it can, which is whenever the rate calendar still describes
+        // the rate table. The fold below is what runs otherwise, and what runs for any group the
+        // fast path hands back — see SqlMoneyFold for which groups those are and why.
+        $folded = $this->foldInDatabase(
+            $base, $source, $selects, $dimensions, $grain, $groupExpressions,
+            $money, $scalar, $definitions, $context,
+        );
+
+        if ($folded !== false) {
+            return $folded;
+        }
+
         $currency = FactSource::currencyColumn($source);
         $date = FactSource::dateExpression($source);
 
@@ -328,6 +343,167 @@ final class QueryEngine
         }
 
         return $rows;
+    }
+
+    /**
+     * Convert and fold in the database, or decline.
+     *
+     * Three answers, and they are not the same thing:
+     *
+     *  - `false`  — not this way. The calendar is stale or absent, or a group turned out to need
+     *               the authoritative fold's own account of why a figure is unavailable. The
+     *               caller carries on into the PHP fold, which is the authority either way.
+     *  - `null`   — the answer is larger than the caller will accept. A refusal, as before.
+     *  - an array — the answer.
+     *
+     * Declining costs one query that is thrown away. It happens when a figure was going to be
+     * unavailable anyway, so the thing being made slower is the thing that returns no number.
+     *
+     * @param  list<string>  $selects
+     * @param  list<string>  $dimensions
+     * @param  list<string>  $groupExpressions
+     * @param  array<string, MetricDefinition>  $money
+     * @param  array<string, MetricDefinition>  $scalar
+     * @param  array<string, MetricDefinition>  $definitions
+     * @return list<ResultRow>|null|false
+     */
+    private function foldInDatabase(
+        Builder $base,
+        string $source,
+        array $selects,
+        array $dimensions,
+        ?string $grain,
+        array $groupExpressions,
+        array $money,
+        array $scalar,
+        array $definitions,
+        MetricContext $context,
+    ): array|null|false {
+        if (! $this->sqlFold->available()) {
+            return false;
+        }
+
+        $records = $this->sqlFold->rows(
+            $base,
+            $source,
+            $selects,
+            count($dimensions),
+            $groupExpressions,
+            $money,
+            $context->reportingCurrency,
+            $grain !== null,
+            AnalyticsQuery::MAX_GROUPS,
+        );
+
+        if ($records === null) {
+            return null;
+        }
+
+        foreach ($records as $record) {
+            if (SqlMoneyFold::mustDefer($record, $money)) {
+                return false;
+            }
+        }
+
+        // Everything that is not money is read the way it always was: one row per answer group,
+        // no currency, no date, nothing a distinct count cannot survive being grouped by.
+        $scalarSelect = [...$selects];
+
+        foreach ($scalar as $id => $definition) {
+            $scalarSelect[] = "({$definition->expression}) as m_{$id}";
+        }
+
+        foreach ($this->companionSelects($definitions) as $alias => $expression) {
+            $scalarSelect[] = "({$expression}) as {$alias}";
+        }
+
+        $scalarRecords = count($scalarSelect) > count($selects)
+            ? $this->fetch($base, $scalarSelect, $groupExpressions, AnalyticsQuery::MAX_GROUPS + 1)
+            : [];
+
+        if (count($scalarRecords) > AnalyticsQuery::MAX_GROUPS) {
+            return null;
+        }
+
+        $scalarByGroup = [];
+
+        foreach ($scalarRecords as $record) {
+            $scalarByGroup[$this->fingerprintOf($record, $dimensions, $grain)] = $record;
+        }
+
+        $rows = [];
+
+        foreach ($records as $record) {
+            $companionRecord = $scalarByGroup[$this->fingerprintOf($record, $dimensions, $grain)] ?? null;
+            $metrics = [];
+
+            foreach ($money as $id => $definition) {
+                $metrics[$id] = $this->moneyFromDatabase($record, $id, $definition, $context);
+            }
+
+            foreach ($scalar as $id => $definition) {
+                $metrics[$id] = $companionRecord === null
+                    ? $this->zeroFor($definition, $context)
+                    : $this->scalarMetric($definition, $companionRecord);
+            }
+
+            $metrics = $this->applyStates($metrics, $definitions, $companionRecord ?? $record);
+
+            $rows[] = new ResultRow(
+                keys: $this->keysOf($record, $dimensions),
+                labels: $this->labelsOf($record, $dimensions),
+                bucket: $grain !== null ? $this->bucketOf($record) : null,
+                metrics: $metrics,
+            );
+        }
+
+        return $rows;
+    }
+
+    /**
+     * One money metric, out of a row the database already converted.
+     *
+     * The branches are `foldMoney`'s and `MoneyAggregator::fold()`'s, made from counts the same
+     * query produced rather than from rows read into PHP. The two paths are compared figure by
+     * figure in `Tests\Feature\Intelligence\SqlFoldEquivalenceTest`; the point of writing them
+     * out again here, rather than sharing a method, is that a shared method would make the
+     * branches agree by construction and prove nothing about the SQL.
+     */
+    private function moneyFromDatabase(
+        object $record,
+        string $id,
+        MetricDefinition $definition,
+        MetricContext $context,
+    ): Metric {
+        $factRows = (int) ($record->agg_count ?? 0);
+        $cells = (int) ($record->{'cells_'.$id} ?? 0);
+
+        if ($cells === 0) {
+            // No cell carried a figure. Whether that is a zero or an absence is the metric's own
+            // declaration to make: a flow really was zero, a measure nobody recorded was not.
+            $zeroes = (int) ($record->{'zeroes_'.$id} ?? 0);
+
+            return $definition->nullableMeasure && $factRows > 0 && $zeroes === 0
+                ? Metric::unavailable(
+                    Unavailable::DATA_NOT_AVAILABLE,
+                    "None of the {$factRows} record".($factRows === 1 ? '' : 's')." in scope carries a figure for '{$definition->label}'.",
+                    ['records' => $factRows],
+                )
+                : Metric::ok(Money::zero($context->reportingCurrency), ['records' => $factRows]);
+        }
+
+        $currencies = array_values(array_filter(
+            explode(',', (string) ($record->{'currencies_'.$id} ?? '')),
+            static fn (string $code): bool => $code !== '',
+        ));
+
+        return Metric::ok(
+            Money::of((string) ($record->{'m_'.$id} ?? '0'), $context->reportingCurrency),
+            [
+                'records' => (int) ($record->{'rows_'.$id} ?? 0),
+                'currencies' => $currencies,
+            ],
+        );
     }
 
     /**

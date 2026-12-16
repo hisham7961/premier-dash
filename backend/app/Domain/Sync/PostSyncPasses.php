@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Sync;
 
+use App\Domain\Money\RateCalendar;
 use App\Models\OdooConnection;
 use App\Models\ProductBrand;
 use App\Models\ProductBrandMapping;
@@ -26,7 +27,36 @@ final class PostSyncPasses
             'location_tree' => $this->recomputeLocationTree(),
             'brands' => $this->assignBrands(),
             'denormalised_dates' => $this->refreshDenormalisedDates(),
+            'rate_calendar' => $this->rebuildRateCalendar(),
         ];
+    }
+
+    /**
+     * Re-derive the day-by-day exchange rate calendar the SQL conversion path joins against.
+     *
+     * A sync that brings in one new rate row changes which rate applies on every later day,
+     * so the calendar is rebuilt rather than appended to. Until it is rebuilt it reports
+     * itself stale and the engine converts in PHP instead — slower, same figures — so this
+     * pass is an optimisation being restored, never a correctness step. A failure is
+     * therefore not allowed to fail the cycle: it leaves the slow path in place.
+     *
+     * Returns the number of calendar rows built, or -1 when the rebuild itself failed.
+     */
+    public function rebuildRateCalendar(): int
+    {
+        $calendar = RateCalendar::make();
+
+        if ($calendar->isFresh()) {
+            return 0;
+        }
+
+        try {
+            return $calendar->rebuild()['rows'];
+        } catch (\Throwable $e) {
+            report($e);
+
+            return -1;
+        }
     }
 
     /**
