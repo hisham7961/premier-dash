@@ -114,15 +114,17 @@ class SupplierDirectory
         foreach ($identities as $identity) {
             $ranked[] = [
                 'identity' => $identity,
-                'metric' => $sort === 'payable'
+                // The value it sorts by, worked out once rather than inside every comparison:
+                // a sort over every supplier in the window is tens of thousands of comparisons.
+                'rank' => PartnerIdentity::rankOf($sort === 'payable'
                     ? ($payables[$identity] ?? Metric::ok(BigDecimal::zero()))
-                    : ($committed[$identity] ?? Metric::ok(BigDecimal::zero())),
+                    : ($committed[$identity] ?? Metric::ok(BigDecimal::zero()))),
             ];
         }
 
         usort($ranked, static fn (array $a, array $b): int => $descending
-            ? PartnerIdentity::compareMetric($b['metric'], $a['metric'])
-            : PartnerIdentity::compareMetric($a['metric'], $b['metric']));
+            ? PartnerIdentity::compareRanks($b['rank'], $a['rank'])
+            : PartnerIdentity::compareRanks($a['rank'], $b['rank']));
 
         return [
             'rows' => $this->decorate(

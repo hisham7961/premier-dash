@@ -125,15 +125,17 @@ class CustomerDirectory
         foreach ($identities as $identity) {
             $ranked[] = [
                 'identity' => $identity,
-                'metric' => $sort === 'balance'
+                // The value it sorts by, worked out once rather than inside every comparison:
+                // a sort over every customer in the window is tens of thousands of comparisons.
+                'rank' => PartnerIdentity::rankOf($sort === 'balance'
                     ? ($balances[$identity] ?? Metric::ok(BigDecimal::zero()))
-                    : ($revenue[$identity] ?? Metric::ok(BigDecimal::zero())),
+                    : ($revenue[$identity] ?? Metric::ok(BigDecimal::zero()))),
             ];
         }
 
         usort($ranked, static fn (array $a, array $b): int => $descending
-            ? PartnerIdentity::compareMetric($b['metric'], $a['metric'])
-            : PartnerIdentity::compareMetric($a['metric'], $b['metric']));
+            ? PartnerIdentity::compareRanks($b['rank'], $a['rank'])
+            : PartnerIdentity::compareRanks($a['rank'], $b['rank']));
 
         $pageIdentities = array_column(array_slice($ranked, $offset, $perPage), 'identity');
 

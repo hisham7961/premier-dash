@@ -1273,14 +1273,27 @@ final class QueryEngine
 
         $first = $query->dimensions[0] ?? null;
 
-        usort($rows, function (ResultRow $a, ResultRow $b) use ($sort, $direction, $first): int {
-            $left = isset($a->metrics[$sort]) ? $this->decimalOf($a->metrics[$sort]) : null;
-            $right = isset($b->metrics[$sort]) ? $this->decimalOf($b->metrics[$sort]) : null;
+        // The figure each row sorts by, read out once. Sorting is n log n comparisons — ranking
+        // 8,000 products is about 100,000 of them — and reading the figure inside the comparator
+        // meant unwrapping a Money and its BigDecimal twice per comparison instead of once per
+        // row. The order is unchanged; only how often the same value is fetched.
+        $decorated = [];
+
+        foreach ($rows as $row) {
+            $decorated[] = [
+                'row' => $row,
+                'rank' => isset($row->metrics[$sort]) ? $this->decimalOf($row->metrics[$sort]) : null,
+            ];
+        }
+
+        usort($decorated, static function (array $a, array $b) use ($direction, $first): int {
+            $left = $a['rank'];
+            $right = $b['rank'];
 
             // A group whose figure could not be computed sorts last whichever way the ranking runs,
             // so an unavailable number never masquerades as the best or the worst result.
             if ($left === null && $right === null) {
-                return self::breakTie($a, $b, $first);
+                return self::breakTie($a['row'], $b['row'], $first);
             }
 
             if ($left === null) {
@@ -1296,10 +1309,10 @@ final class QueryEngine
             // Two groups with the same figure must still come back in the same order every time.
             // Without a tie-break the database's row order decides, and page two of a ranking can
             // repeat or skip a row that page one already showed.
-            return $comparison !== 0 ? $comparison : self::breakTie($a, $b, $first);
+            return $comparison !== 0 ? $comparison : self::breakTie($a['row'], $b['row'], $first);
         });
 
-        return $rows;
+        return array_column($decorated, 'row');
     }
 
     /** Ties are settled by the group's own name, then by its key, so the order is repeatable. */

@@ -215,22 +215,45 @@ final class PartnerIdentity
      */
     public static function compareMetric(Metric $a, Metric $b): int
     {
-        $left = $a->state === Metric::UNAVAILABLE ? null : $a->decimal();
-        $right = $b->state === Metric::UNAVAILABLE ? null : $b->decimal();
+        return self::compareRanks(self::rankOf($a), self::rankOf($b));
+    }
 
-        if ($left === null && $right === null) {
+    /**
+     * What a figure sorts by, worked out once.
+     *
+     * Comparing two metrics means reading a decimal string out of each and building a
+     * `BigDecimal` from it, and a sort pays that n log n times: ranking 6,000 customers is about
+     * 75,000 comparisons and 150,000 constructions, measured at roughly 600 ms of the customer
+     * list's time on premier_bench. Computing the value once per row and comparing the values
+     * gives the same order for 6,000 constructions.
+     *
+     * Null is the unavailable figure, kept apart from zero on purpose — see `compareMetric`.
+     */
+    public static function rankOf(Metric $metric): ?BigDecimal
+    {
+        $value = $metric->state === Metric::UNAVAILABLE ? null : $metric->decimal();
+
+        return $value === null ? null : BigDecimal::of($value);
+    }
+
+    /**
+     * Rank two values from `rankOf`, with an unavailable one below every known amount.
+     */
+    public static function compareRanks(?BigDecimal $a, ?BigDecimal $b): int
+    {
+        if ($a === null && $b === null) {
             return 0;
         }
 
-        if ($left === null) {
+        if ($a === null) {
             return -1;
         }
 
-        if ($right === null) {
+        if ($b === null) {
             return 1;
         }
 
-        return BigDecimal::of($left)->compareTo(BigDecimal::of($right));
+        return $a->compareTo($b);
     }
 
     /**
