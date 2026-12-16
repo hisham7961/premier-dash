@@ -76,6 +76,8 @@ final class QueryEngineTest extends TestCase
 
     private Product $oilBottle;
 
+    private Product $oilFiveLitre;
+
     private User $user;
 
     private QueryEngine $engine;
@@ -98,7 +100,7 @@ final class QueryEngineTest extends TestCase
         $this->unitCarton = $this->unit($connection->id, 9, 'Cartons', 4, 'Carton', '1', '1', 'reference');
 
         $this->oilBottle = $p1 = $this->product($connection->id, 901, 'Olive Oil 1L', 'Units', $this->brandOil, $this->unitPiece);
-        $p2 = $this->product($connection->id, 902, 'Olive Oil 5L', 'Units', $this->brandOil, $this->unitPiece);
+        $this->oilFiveLitre = $p2 = $this->product($connection->id, 902, 'Olive Oil 5L', 'Units', $this->brandOil, $this->unitPiece);
         $p3 = $this->product($connection->id, 903, 'Dates Carton', 'Cartons', $this->brandDates, $this->unitCarton);
 
         $so1 = $this->order($connection->id, 5001, 'SO/2026/0001', '2026-06-02', 101, 'Gulf Trading');
@@ -313,6 +315,37 @@ final class QueryEngineTest extends TestCase
         self::assertSame('22', (string) $quantity->value);
         self::assertSame(1, $quantity->meta['lines_without_unit']);
         self::assertStringContainsString('carry no unit', (string) $quantity->basis);
+    }
+
+    #[Test]
+    public function a_ranking_by_quantity_is_ordered_by_the_converted_figure_not_the_raw_sum(): void
+    {
+        // Two dozen of the 5L bottle, on top of the 3 single bottles already ordered. Raw that is
+        // 5 against the 1L bottle's 15 and the 5L bottle comes last; converted it is 27 and it
+        // comes first. A ranking sorted on the raw sum would print one order and show figures
+        // that contradict it.
+        $this->line(
+            $this->lastOrder,
+            $this->oilFiveLitre,
+            qty: '2', delivered: '0', price: '240.000', discount: '0', net: '480.000', tax: '24.000',
+            cost: '168.000', uom: $this->unitDozen,
+        );
+
+        $result = $this->ask(['qty_ordered'], dimensions: ['product'], sort: 'qty_ordered');
+        $order = [];
+
+        foreach ($result->rows as $row) {
+            if ($row->metrics['qty_ordered']->isAvailable()) {
+                $order[(string) ($row->labels['product'] ?? '?')] = (string) $row->metrics['qty_ordered']->value;
+            }
+        }
+
+        // 27 pieces, 15 pieces, 3 cartons. Each product is one unit category, so each row keeps
+        // its own unit; the ranking is by the figure each row actually shows.
+        self::assertSame(['Olive Oil 5L', 'Olive Oil 1L', 'Dates Carton'], array_keys($order));
+        self::assertSame(0, BigDecimal::of($order['Olive Oil 5L'])->compareTo(BigDecimal::of('27')));
+        self::assertSame('15', $order['Olive Oil 1L']);
+        self::assertSame('3', $order['Dates Carton']);
     }
 
     #[Test]
