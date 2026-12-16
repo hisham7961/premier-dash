@@ -547,6 +547,13 @@ left behind saying that a connection which no longer exists may reach a host.
 
 Stated plainly so the tracker does not have to claim otherwise.
 
+Against Milestone 2 as §51 defines it — "connection manager, version-aware adapters,
+authentication compatibility, company selection, capability discovery, multi-connection
+synchronization, custom domain security" — the connection manager, company selection,
+capability discovery, multi-connection synchronisation and custom domain security are built and
+tested here. Version *awareness* is built and the adapters are not, for the reason below.
+Authentication compatibility is API key only because that is what the transport accepts.
+
 - **§10 version-aware adapters** — the *awareness* is built (§10 above): the series is
   detected, recorded, and compared against a registry of what has actually been tested, and
   going live on anything else is stated in both languages first. The **adapters** are not:
@@ -554,10 +561,21 @@ Stated plainly so the tracker does not have to claim otherwise.
   to 18, and writing one here would mean shipping a transport no test in this repository can
   exercise — which is itself the claim §10 forbids. `ProviderFactory::for()` is the seam where
   that choice belongs, and it is why the factory is a class rather than a closure.
-- **§11 setup wizard** — not built. The thirteen steps exist as separate endpoints
-  (add, install key, verify read-only, test, discover, sync) but not as a guided flow, and
-  steps 8 and 10 (choosing companies, choosing each company's business profile) have nothing
-  behind them yet.
+- **§11 setup wizard** — not built as a *flow*. Twelve of its thirteen steps now exist as
+  endpoints, and step 8 (choosing which companies Premier shows) exists as of §12 above, though
+  after the first sync rather than before it, so the reads themselves are not narrowed. Step 10,
+  each company's business profile, has nothing behind it and belongs to M3 rather than here.
+  What is missing is the guided sequence itself: the owner does the steps in the right order
+  because the Integration Center's `next_steps` tells them to, not because a wizard holds them
+  to it.
+- **§9's two remaining fields.** *Authentication configuration* is API key only, which is what
+  JSON-2 accepts; there is no choice of scheme to offer and none is offered. *Company mappings* —
+  a declared "these two companies in two Odoo databases are one real business" — does not exist.
+  Its absence is the safe state rather than a gap to work around: §13 and §58 both forbid
+  merging records on overlapping Odoo ids, and with no mapping layer nothing merges. Combining
+  two companies across two accounts in a report is already possible and already gated, by
+  `reports.view_combined` and an explicit selection, exactly as combining two companies within
+  one account is. A mapping would add the claim of identity, not the ability.
 - **§12 custom domains** — now built; see §14 below. `HostGuard` enforces HTTPS, the port, the
   allowlist, DNS re-resolution at request time and the cloud-metadata and private-range blocks,
   it runs on add as well as on change, and each account now carries an explicit record of the
