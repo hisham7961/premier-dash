@@ -97,6 +97,32 @@ final class Grain
     }
 
     /**
+     * The first moment of the bucket a given instant falls in, in the business timezone.
+     *
+     * The mirror image of `bucketEnd`, and needed for the same reason at the other end of a
+     * window: a range that begins mid-month produces a leading bucket covering a fortnight,
+     * and a fit that reads that fortnight as a month reads it as a collapse. The week case
+     * follows `BusinessTime::weekStartsOn()` rather than Carbon's default, so this agrees with
+     * the weekly buckets `date_trunc` and `weekShiftDays` produce.
+     */
+    public static function bucketStart(string $grain, CarbonImmutable $moment): CarbonImmutable
+    {
+        $local = $moment->setTimezone(BusinessTime::zone());
+
+        return match ($grain) {
+            self::HOUR => $local->startOfHour(),
+            self::DAY => $local->startOfDay(),
+            self::WEEK => $local->startOfDay()->subDays(
+                ($local->dayOfWeek - BusinessTime::weekStartsOn() + 7) % 7,
+            ),
+            self::MONTH => $local->startOfMonth(),
+            self::QUARTER => $local->startOfQuarter(),
+            self::YEAR => $local->startOfYear(),
+            default => throw new \InvalidArgumentException("Unknown grain '{$grain}'."),
+        };
+    }
+
+    /**
      * The last moment a bucket covers, in the business timezone.
      *
      * Used to tell a finished bucket from one still filling up. A projection built on a

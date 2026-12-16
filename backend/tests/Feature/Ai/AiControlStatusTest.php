@@ -402,7 +402,8 @@ final class AiControlStatusTest extends TestCase
         // because they need `reports.view`, which this reader does not hold — a tool the
         // assistant would refuse on sight is not a capability.
         $this->assertSame(
-            ['list_metrics', 'query_metrics', 'data_freshness', 'business_insights', 'financial_audit'],
+            ['list_metrics', 'query_metrics', 'data_freshness', 'business_insights', 'financial_audit',
+                'forecast'],
             array_column($all['tools'], 'name'),
         );
 
@@ -413,7 +414,7 @@ final class AiControlStatusTest extends TestCase
 
         $this->assertSame(
             ['list_metrics', 'query_metrics', 'data_freshness', 'business_insights',
-                'list_reports', 'run_report', 'financial_audit'],
+                'list_reports', 'run_report', 'financial_audit', 'forecast'],
             array_column(
                 $this->actingAs($reporting)->getJson('/api/v1/ai/capabilities')->assertOk()->json('data.tools'),
                 'name',

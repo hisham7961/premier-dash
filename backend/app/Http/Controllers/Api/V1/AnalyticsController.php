@@ -13,13 +13,9 @@ use App\Domain\Intelligence\ComparisonEngine;
 use App\Domain\Intelligence\ComparisonMode;
 use App\Domain\Intelligence\DimensionRegistry;
 use App\Domain\Intelligence\FactSource;
-use App\Domain\Intelligence\Forecast\AnomalyDetector;
-use App\Domain\Intelligence\Forecast\ForecastEngine;
-use App\Domain\Intelligence\Forecast\ForecastMethod;
-use App\Domain\Intelligence\Forecast\Series;
+use App\Domain\Intelligence\Forecast\Outlook;
 use App\Domain\Intelligence\Grain;
 use App\Domain\Intelligence\HistoricalCoverage;
-use App\Domain\Intelligence\Insights\Unavailable;
 use App\Domain\Intelligence\MetricDefinition;
 use App\Domain\Intelligence\MetricRegistry;
 use App\Domain\Intelligence\QueryEngine;
@@ -52,8 +48,7 @@ class AnalyticsController extends Controller
     public function __construct(
         private readonly QueryEngine $engine,
         private readonly ComparisonEngine $comparisons,
-        private readonly ForecastEngine $forecasts,
-        private readonly AnomalyDetector $anomalies,
+        private readonly Outlook $outlook,
     ) {}
 
     /**
@@ -271,123 +266,23 @@ class AnalyticsController extends Controller
     {
         $context = $request->metricContext();
         $grain = $request->input('grain') ?? Grain::suggest($context->range);
-        $query = $request->historyQuery($grain);
-        $result = $this->engine->run($query, $context);
 
-        $metric = $query->metrics[0];
-        $measured = [];
-        $gaps = 0;
-
-        /*
-         * The engine was asked for the newest page, so chronological order is restored here
-         * before a single figure is read. Everything downstream — the gap count, the trailing
-         * incomplete trim, `Series::of()`, the fit — depends on the buckets being in order, and
-         * a reversed series would fit a rising history as a falling one.
-         */
-        $ordered = array_reverse(is_array($result->rows) ? $result->rows : iterator_to_array($result->rows));
-
-        foreach ($ordered as $row) {
-            $value = $row->metrics[$metric] ?? null;
-
-            if ($row->bucket === null || $value === null || ! $value->isAvailable() || $value->decimal() === null) {
-                $gaps++;
-
-                continue;
-            }
-
-            $measured[$row->bucket] = $value->decimal();
-        }
-
-        /*
-         * A bucket that has not finished is not comparable to the ones before it. The window
-         * may stop mid-month, or the month may simply be today's; either way the figure in it
-         * is a part-figure, and a method fitted on it reads the missing days as a fall and
-         * projects the fall forward. So the trailing incomplete buckets come off the series —
-         * and the answer says how many came off, rather than quietly shortening the history.
-         */
-        $complete = CarbonImmutable::now(BusinessTime::zone());
-        $windowEnd = $context->range->end->endOfDay();
-        $usableTo = $windowEnd->lessThan($complete) ? $windowEnd : $complete;
-        $incomplete = 0;
-
-        while ($measured !== []) {
-            $last = array_key_last($measured);
-
-            if (Grain::bucketEnd($grain, (string) $last)->lessThanOrEqualTo($usableTo)) {
-                break;
-            }
-
-            unset($measured[$last]);
-            $incomplete++;
-        }
-
-        $series = Series::of($measured);
-        $projection = $this->forecasts->project($series, $grain, $request->horizon(), $request->method());
+        $outlook = $this->outlook->project(
+            $request->historyQuery($grain),
+            $context,
+            $grain,
+            $request->horizon(),
+            $request->method(),
+            $request->threshold(),
+        );
 
         return response()->json([
             'data' => [
-                'history' => array_map(
-                    static fn (string $bucket, string $value): array => ['bucket' => $bucket, 'value' => $value],
-                    array_keys($measured),
-                    array_values($measured),
-                ),
-                'projection' => $projection,
-                'anomalies' => $this->anomalies->scan($series, $grain, $request->threshold()),
+                'history' => $outlook['history'],
+                'projection' => $outlook['projection'],
+                'anomalies' => $outlook['anomalies'],
             ],
-            'meta' => [
-                ...$result->meta,
-                'metric' => $metric,
-                'grain' => $grain,
-                'horizon' => $request->horizon(),
-                'observations' => $series->count(),
-                // Said out loud rather than hidden: a window where some buckets could not be
-                // measured is a window the projection has holes in, and the reader is owed that.
-                'buckets_not_measured' => $gaps,
-                // Trailing buckets still filling up, left out of both the fit and the chart.
-                'buckets_incomplete' => $incomplete,
-                /*
-                 * And the far end of a window too long for one page.
-                 *
-                 * The engine counts the groups before it slices the page, so this is the real
-                 * shortfall rather than a guess: a 600-day window at a ceiling of 500 reports
-                 * 100. The page is taken from the recent end, so what is missing is the oldest
-                 * part of the history — said out loud, because a chart that stops short and
-                 * does not say so is indistinguishable from a business that was not trading.
-                 */
-                'buckets_dropped' => max(0, $result->totalGroups - count($ordered)),
-                'anomaly_threshold' => $request->threshold() ?? AnomalyDetector::THRESHOLD,
-                /*
-                 * Why the ring list is empty, when it is empty for want of anything to compare
-                 * against rather than because nothing was unusual (FOR-01).
-                 *
-                 * A period in which most buckets record no trade has a median of nothing, and a
-                 * ring drawn against it would say "against a typical 0.000" — the absence of a
-                 * baseline wearing the shape of a measurement. The scan draws no rings there, and
-                 * a chart with no rings is indistinguishable from a quiet period unless this says
-                 * otherwise. Null when there is a baseline, which is the ordinary case.
-                 *
-                 * Gated on the floor as well, because below it `hasBaseline()` says no for the
-                 * other reason entirely — the scan does not run at all — and the window's
-                 * shortness is already stated by `observations` and by the projection's own
-                 * sentence. Printing "no typical month" over a three-month window would answer
-                 * a question nobody asked and conceal the one that matters.
-                 */
-                'anomalies_unavailable' => $series->count() >= AnomalyDetector::FLOOR
-                    && ! $this->anomalies->hasBaseline($series, $grain)
-                        ? Unavailable::noBaseline(Grain::noun($grain), Grain::noun($grain, 'ar'))
-                        : null,
-                'methods' => array_map(
-                    static fn (string $id): array => [
-                        'id' => $id,
-                        ...ForecastMethod::label($id),
-                        'minimum_observations' => ForecastMethod::minimumObservations(
-                            $id,
-                            ForecastMethod::seasonFor($grain),
-                        ),
-                    ],
-                    ForecastMethod::ALL,
-                ),
-            ],
+            'meta' => $outlook['meta'],
         ]);
     }
 

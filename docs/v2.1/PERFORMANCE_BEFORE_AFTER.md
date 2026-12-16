@@ -342,6 +342,16 @@ host whose p95 moves by a couple of hundred milliseconds between passes.
   came back `ok`, and the three formerly refused cases return the row counts their assertions
   demand. Statement counts are also unchanged except `forecast (revenue)`, which went from 7 to 6.
 - **Not a smaller dataset.** One database, one state, three passes.
+- **The later `Outlook` extraction changed nothing measurable.** `AnalyticsController::forecast()`
+  was moved whole into `App\Domain\Intelligence\Forecast\Outlook` so the assistant's `forecast`
+  tool shares one forecast path with the endpoint (`docs/v2/AI_CORE.md` §6d). A spot re-check
+  afterwards —
+  `php tools/bench/api.php --database=premier_bench --filter=forecast`, 25 runs, warm — reports
+  p50 348.9 ms, p95 365.0 ms, 6 statements, 3 rows: the same statement count and row count as the
+  after figure above, well inside the 1,000 ms target. The container was rebuilt onto different
+  hardware between that re-check and the table above, so the millisecond figures are **not**
+  comparable with it and the improvement it appears to show is not claimed; what the re-check
+  establishes is that the extraction added no statement and lost no row.
 - **Not the cache.** All three passes are warm-cache. Cold figures are in `docs/v2/PERFORMANCE.md`.
 
 ---

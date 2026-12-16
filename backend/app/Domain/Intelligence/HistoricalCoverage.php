@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Intelligence;
 
 use App\Domain\Analytics\Kpi\MetricContext;
+use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Analytics\Support\DateRange;
 use App\Models\SyncCheckpoint;
 use Carbon\CarbonImmutable;
@@ -139,7 +140,19 @@ final class HistoricalCoverage
         $limit = null;
 
         foreach ($rows as $date) {
-            $candidate = CarbonImmutable::parse((string) $date)->startOfDay();
+            /*
+             * Read in the business timezone, as `DateRange` reads every other calendar date.
+             *
+             * The application timezone is UTC, so parsing '2026-06-01' without saying otherwise
+             * gives midnight UTC — 03:00 in Kuwait — and the bucket cursor this is compared
+             * against runs in business time. Three hours is enough to put the first bucket of
+             * the imported history on the wrong side of the boundary, so the month the backfill
+             * actually reached was reported as a month nobody had read.
+             */
+            $candidate = CarbonImmutable::parse(
+                substr((string) $date, 0, 10),
+                BusinessTime::zone(),
+            )->startOfDay();
 
             if ($limit === null || $candidate->greaterThan($limit)) {
                 $limit = $candidate;

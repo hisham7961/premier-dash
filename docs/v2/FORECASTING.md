@@ -362,6 +362,25 @@ ordinary case. `meta.observations` counts the measured history; a projection ove
 thirteen of them is a different claim from one over all thirteen, and `buckets_excluded` is
 where that difference is stated.
 
+### One service, two callers
+
+The whole of that action's body lives in `App\Domain\Intelligence\Forecast\Outlook`, and
+`AnalyticsController::forecast()` is nine lines that delegate to it. It was moved there when the
+assistant needed the same answer (`docs/v2/AI_CORE.md` §6d): a forecast computed a second way for
+the chat would be a second forecast, answering the same question with a different method, a
+different trim and a different count of buckets it could not measure, with nothing to say which
+one the reader had. *"Do not introduce duplicate financial calculation engines"* applies to a
+projection as much as to revenue. The 57 tests this endpoint already had pass unchanged over the
+extracted service; `ForecastAnswerTest` adds 17 over the tool.
+
+The assistant's tool narrows the endpoint's surface in two places, and in both the narrower
+behaviour is the safer one: there is no `method` argument, because a model allowed to choose one
+could choose the method whose line it preferred; and the horizon stops at 12 rather than 24,
+because a sentence in a chat does not need two years of monthly buckets. It also snaps its history
+window forward to the next whole bucket, which the endpoint deliberately does not — the screen's
+ranges are the owner's own and may begin mid-period, while `last_365_days` at a monthly grain
+would otherwise hand the fit a fortnight dressed as a month.
+
 ---
 
 ## 7. Where it is on screen

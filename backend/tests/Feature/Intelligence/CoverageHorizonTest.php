@@ -6,6 +6,7 @@ namespace Tests\Feature\Intelligence;
 
 use App\Domain\Access\CompanyContext;
 use App\Domain\Analytics\Kpi\MetricContext;
+use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Intelligence\AnalyticsQuery;
@@ -17,6 +18,7 @@ use App\Models\SalesOrder;
 use App\Models\SalesOrderItem;
 use App\Models\SyncCheckpoint;
 use App\Models\User;
+use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
@@ -94,6 +96,26 @@ final class CoverageHorizonTest extends TestCase
 
         self::assertNotNull($limit);
         self::assertSame('2026-03-01', $limit->toDateString());
+    }
+
+    #[Test]
+    public function the_horizon_is_the_start_of_that_day_in_business_time(): void
+    {
+        // Not merely the right date — the right instant. The application timezone is UTC, so
+        // parsing '2026-03-01' without saying otherwise gives 03:00 in Kuwait, and the bucket
+        // cursor this boundary is compared against runs in business time. Three hours is enough
+        // to put the first bucket of the imported history on the wrong side of the line, so the
+        // month the backfill actually reached was reported as a month nobody had read. A
+        // `toDateString()` assertion cannot see that, which is why this one reads the instant.
+        $this->checkpoint('sales_orders', 'sale.order', complete: false, oldest: '2026-03-01');
+
+        $limit = HistoricalCoverage::importedFrom(['sales_orders'], $this->context());
+
+        self::assertNotNull($limit);
+        self::assertTrue(
+            $limit->equalTo(CarbonImmutable::parse('2026-03-01', BusinessTime::zone())->startOfDay()),
+            'The horizon was '.$limit->toIso8601String().', not the start of 1 March in business time.',
+        );
     }
 
     #[Test]

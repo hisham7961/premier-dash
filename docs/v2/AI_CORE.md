@@ -254,8 +254,8 @@ the application discloses, not about what the owner chooses to write.
 ## 6. What a model may ask for
 
 `ToolRegistry` holds typed tools and nothing else. There is no SQL, no shell, no filesystem, no
-Odoo credential, and no generic query. Seven tools are registered for every conversation, and an
-eighth exists only for a question that carries files:
+Odoo credential, and no generic query. Eight tools are registered for every conversation, and a
+ninth exists only for a question that carries files:
 
 | Tool | Permission | Answers |
 |---|---|---|
@@ -266,11 +266,13 @@ eighth exists only for a question that carries files:
 | `list_reports` | `reports.view` | the reports this user may run, and what each measures (§6b) |
 | `run_report` | `reports.view` | one of those reports, run through the Reports Centre's own executor (§6b) |
 | `financial_audit` | `dashboard.view` | seven deterministic checks over the books, and which of them could not run (§6c) |
+| `forecast` | `dashboard.view` | one metric projected forward by the application's own forecasting service, with the method and its measured error (§6d) |
 | `read_attachment` | — (ownership) | one part of one file this question attached, as quoted material (§10a) |
 
-Seven rather than four because §16 asks for the assistant to reach what the dashboard reaches,
-because §18 asks a request for a report to produce one, and because §19 asks for an audit that is
-arithmetic rather than a second opinion. It is deliberately not sixteen:
+Eight rather than four because §16 asks for the assistant to reach what the dashboard reaches,
+because §18 asks a request for a report to produce one, because §19 asks for an audit that is
+arithmetic rather than a second opinion, and because §15 forbids the model doing the forecasting
+arithmetic itself. It is deliberately not sixteen:
 *"Do not artificially create dozens of redundant wrappers merely to increase the tool count."*
 Rankings, comparisons, quantities, margins, tax presentation and time grains are all `query_metrics`
 with different arguments, because that is what they are in the engine too.
@@ -368,6 +370,7 @@ anything.
 |---|---|---|
 | An explicit task word | "give me a **tax report**" | `report` — Report specialist |
 | An explicit task word | "**audit** the books" | `audit` — Audit specialist, which calls `financial_audit` (§6c) |
+| An explicit task word | "what will revenue be **next quarter**?" | `forecast` — Forecasting specialist, which calls `forecast` (§6d) |
 | A topic vocabulary | "how much **VAT** did we charge?" | `tax` — Tax specialist |
 | The screen the reader is on | "how is **this** doing?" from a product page | `product` — Product specialist |
 | Nothing, or two topics tied | "how are we doing?" | `unclassified` — Executive generalist |
@@ -526,6 +529,83 @@ posted moves, 135,000 posted invoices, five years, two companies), on this conta
 A whole-period audit over five years stays under a second on the two heaviest checks, so nothing
 here is deferred or cached. The rate check is bounded separately, at 4,000 distinct company,
 currency and day combinations; past that it reports what it examined rather than running longer.
+
+## 6d. A projection, when the question is about what comes next
+
+§15 is a single sentence and it decides the whole design: *"Do not delegate mathematical
+forecasting entirely to an LLM."* So the model does none of the arithmetic and makes none of the
+choices. It names a metric and a horizon; everything else is the application's.
+
+`ForecastTool` (`forecast`) runs `Intelligence\Forecast\Outlook`, which is the same class
+`GET /api/v1/analytics/forecast` calls. That class was the controller's own body until this tool
+needed it, and extracting it was the point: a forecast computed a second way for the chat would be
+a second forecast, answering the same question with a different method, a different trim and a
+different count of buckets it could not measure, with nothing to say which one the reader had.
+*"Do not introduce duplicate financial calculation engines"* covers a projection as much as it
+covers revenue.
+
+### No method argument, on purpose
+
+The schema offers `metric`, `range`, `grain` and `horizon`. It does not offer `method`, and that
+absence is asserted by a test. A model that could name a method could pick the one whose line it
+preferred, and backtesting only means something when the choice is not a preference. `ForecastEngine`
+backtests the five candidates — naive, seasonal naive, moving average, linear trend, seasonal trend
+— and returns the one with the smallest measured error, together with that error, the interval
+basis, and the candidates it rejected.
+
+`horizon` is capped at 12 buckets; the HTTP endpoint allows 24, which a sentence in a chat does not
+need. A reader asking for 500 gets 12.
+
+### What the fit could not see, said rather than implied
+
+Four numbers come back that a model would otherwise have to guess at, and the specialist's
+instructions require each in the answer:
+
+| Field | What it means |
+|---|---|
+| `observations` | measured buckets the method was actually fitted on |
+| `buckets_not_measured` | buckets the mirror could not answer for — before the imported history, or otherwise unavailable |
+| `buckets_incomplete` | trailing buckets still filling up, dropped from the fit |
+| `buckets_dropped` | the oldest part of a window longer than one page of results |
+
+Two traps are handled before the fit, not after it:
+
+- **The unfinished bucket at the end.** A month half elapsed reads as a collapse, and a method
+  fitted on it carries the collapse forward. `Outlook` trims trailing incomplete buckets and counts
+  them.
+- **The part bucket at the start.** `last_365_days` at a monthly grain begins mid-month, and the
+  engine answers honestly for the fortnight inside the window — a fortnight presented as a month,
+  which tilts the whole line. The tool snaps its history window forward to the next whole bucket of
+  the chosen grain. It only ever narrows. This is done in the tool rather than in `Outlook` because
+  the Outlook screen's ranges are the owner's own and may deliberately begin mid-period.
+
+A bucket before the imported history is not zero. `QueryEngine` already marks a synthesised bucket
+that precedes `HistoricalCoverage::importedFrom` as unavailable rather than `0.000`, and `Outlook`
+drops an unavailable bucket from the series instead of reading it as a month the business did not
+trade. Fixing the forecast path turned up a three-hour error in that boundary: `importedFrom`
+parsed `backfill_oldest_date` in the application timezone (UTC) while the bucket cursor it is
+compared against runs in business time, so the first month the backfill had actually reached was
+reported as a month nobody had read. It now reads the date in business time, as `DateRange` does,
+and `CoverageHorizonTest` asserts the instant rather than only the date.
+
+### One table, two bases
+
+History and projection come back as one table, each row saying which it is:
+
+| Period | Basis | Revenue (orders) |
+|---|---|---:|
+| 2026-10 | measured | 1,000.000 KWD |
+| 2026-11 | measured | 1,100.000 KWD |
+| 2026-12 | projected | 1,200.000 KWD *(estimated)* |
+
+The `basis` column is in the table, and the cell's own state is `estimated` rather than `ok`, so
+both clients write "(estimated)" beside a projected figure without any new rendering code. The
+marking is on the cell as well as in the row because a model copying a figure out of this table
+must not be able to turn a projection into last month's measurement by relabelling the row.
+
+When nothing can be projected, the engine's own sentence — what it would have needed, and what it
+has — is carried through as the answer's note rather than replaced with a bare refusal, and no row
+in the table is an estimate.
 
 ## 7. Money
 
@@ -842,7 +922,7 @@ model under a budget, but it cannot invent a budget nobody set.
 
 ## 13. The tests
 
-`backend/tests/Feature/Ai/` — **432 tests, 2,405 assertions** as of V2.1, all passing, all
+`backend/tests/Feature/Ai/` — **449 tests, 2,492 assertions** as of V2.1, all passing, all
 against `MockChat`, `MockTranscribe` or a faked HTTP client. The insight detectors and their
 endpoint add 29 more in `backend/tests/Feature/Intelligence/`, and the two clients carry their
 own: 139 on the web (`node:test`) and 503 on the handset (`flutter test`), of which 83 are the
@@ -863,6 +943,7 @@ questions across these files and no corpus. That gap is `eval-corpus-absent` and
 | `ToolRegistryTest` | 35 | no company argument reaching a tool, permission read from the user, the call ceiling, closed schemas, figures from the engine, a grouped comparison walked as the comparison engine returns it, every wrong argument type refused by name rather than clamped or matched against nothing, never-synced and stale |
 | `BudgetKeeperTest` | 22 | holds under lock, a hold counting like spend, an unpriced call settling at the estimate, rounding up, the tighter of two budgets, stale sweeping |
 | `ReportAnswerTest` | 9 | a request for a report producing one: the catalogue listing only what this reader may run, an unknown and a forbidden report refused in the same sentence, a register withholding its rows, formats matching `reports.export`, the card carrying the period it ran under, and a model that merely claims to have made a report producing no card and no file |
+| `ForecastAnswerTest` | 17 | the projection being the application's and not the model's: a chosen method and its measured error, a projected bucket marked `estimated` where a measured one is `ok`, the unfinished month kept out of the fit, a bucket before the imported history unavailable rather than zero, a history too short refusing with the engine's own sentence, a count metric carrying no currency, the absence of a `method` argument, a bounded horizon, a metric this reader may not see refused, another company's history absent, and a model that extends the series in prose grounding nothing |
 | `FinancialAuditTest` | 23 | the seven checks, each against a ledger with exactly one defect planted in it: a move that does not balance, a line settled with a residual left on it, an invoice disagreeing with its own tax lines, a credit note compared the way Odoo records it, a foreign-currency day with no rate, what is in draft, what is dated ahead of today — plus a never-synchronised dataset reported as not checked rather than clean, a defect in another company absent from this reader's audit, and a model declaring the books clean without calling the tool grounding nothing |
 | `AiControlStatusTest` | 17 | off by default, each blocker named, a narrow reader's four keys and the absence of the rest, the masked key, and `capabilities` filtered by permission |
 | `AiAdministrationTest` | 25 | a public gateway refused before storage, a tick withdrawn when the address changes, discovery recording only "listed", an approval stamped, and a paid test refused twice over |

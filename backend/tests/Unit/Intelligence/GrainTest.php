@@ -61,6 +61,57 @@ final class GrainTest extends TestCase
     }
 
     #[Test]
+    public function a_moment_is_floored_to_the_bucket_it_falls_in(): void
+    {
+        $moment = CarbonImmutable::parse('2026-07-16 14:45:00', 'Asia/Kuwait');
+
+        self::assertSame('2026-07-16 14:00:00', Grain::bucketStart(Grain::HOUR, $moment)->format('Y-m-d H:i:s'));
+        self::assertSame('2026-07-16 00:00:00', Grain::bucketStart(Grain::DAY, $moment)->format('Y-m-d H:i:s'));
+        self::assertSame('2026-07-01 00:00:00', Grain::bucketStart(Grain::MONTH, $moment)->format('Y-m-d H:i:s'));
+        self::assertSame('2026-07-01 00:00:00', Grain::bucketStart(Grain::QUARTER, $moment)->format('Y-m-d H:i:s'));
+        self::assertSame('2026-01-01 00:00:00', Grain::bucketStart(Grain::YEAR, $moment)->format('Y-m-d H:i:s'));
+    }
+
+    #[Test]
+    public function a_weekly_bucket_starts_on_the_business_week(): void
+    {
+        // 16 July 2026 is a Thursday. Kuwait's week begins on Saturday, so the bucket it falls
+        // in opened on Saturday 11 July — not on Carbon's default Monday the 13th, which would
+        // split the weekend across two buckets and disagree with the weekly buckets
+        // `date_trunc` and `weekShiftDays` produce in SQL.
+        $thursday = CarbonImmutable::parse('2026-07-16 14:45:00', 'Asia/Kuwait');
+
+        self::assertSame('Thursday', $thursday->format('l'));
+        self::assertSame('2026-07-11 00:00:00', Grain::bucketStart(Grain::WEEK, $thursday)->format('Y-m-d H:i:s'));
+
+        // And a Saturday is already the start of its own week.
+        $saturday = CarbonImmutable::parse('2026-07-11 09:00:00', 'Asia/Kuwait');
+        self::assertSame('2026-07-11 00:00:00', Grain::bucketStart(Grain::WEEK, $saturday)->format('Y-m-d H:i:s'));
+    }
+
+    #[Test]
+    public function a_bucket_start_is_read_in_the_business_timezone(): void
+    {
+        // 00:30 UTC on 1 July is already 03:30 on 1 July in Kuwait, and both floor to the same
+        // month; but 22:00 UTC on 30 June is 01:00 on 1 July in Kuwait, and reading it as June
+        // would put the figure in the wrong bucket.
+        $lateJune = CarbonImmutable::parse('2026-06-30 22:00:00', 'UTC');
+
+        $start = Grain::bucketStart(Grain::MONTH, $lateJune);
+
+        self::assertSame('Asia/Kuwait', $start->timezoneName);
+        self::assertSame('2026-07-01 00:00:00', $start->format('Y-m-d H:i:s'));
+    }
+
+    #[Test]
+    public function an_unknown_grain_is_refused_for_a_bucket_start_too(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+
+        Grain::bucketStart('fortnight', CarbonImmutable::parse('2026-03-01 00:00:00', 'Asia/Kuwait'));
+    }
+
+    #[Test]
     public function an_unknown_grain_is_refused_rather_than_guessed(): void
     {
         $this->expectException(\InvalidArgumentException::class);

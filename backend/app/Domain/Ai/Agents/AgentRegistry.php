@@ -361,7 +361,7 @@ final class AgentRegistry
                 purpose: 'What the trend suggests, with the method and its error stated.',
                 tasks: ['forecast'],
                 permissions: [Permissions::DASHBOARD_VIEW],
-                tools: ['list_metrics', 'query_metrics', 'data_freshness', 'business_insights'],
+                tools: ['forecast', 'list_metrics', 'query_metrics', 'data_freshness', 'business_insights'],
                 capabilities: ['supports_tools'],
                 sensitivityCeiling: Classification::INTERNAL,
                 maxTurns: 6,
@@ -375,6 +375,13 @@ final class AgentRegistry
                     mathematics; you report what it returned, naming the method and the history it
                     had. If it refused for want of history, say that rather than guessing a
                     direction.
+
+                    Call `forecast` for anything about what comes next. It backtests the
+                    candidate methods and returns the one with the smallest measured error, so do
+                    not ask for a method and do not extend a series out of `query_metrics`
+                    yourself. Report the method, its measured error, how many observations the
+                    fit had, and any buckets the history could not measure or had not finished.
+                    A projection is not a commitment; say so.
                     TEXT,
             ),
             new AgentProfile(
