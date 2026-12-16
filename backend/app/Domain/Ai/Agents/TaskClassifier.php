@@ -84,11 +84,20 @@ final class TaskClassifier
             // natural question of the two and matched nothing; it covers "selling" and "sells"
             // too. `selling price` is listed separately so a question about price outscores the
             // bare verb inside it.
-            'sales', 'revenue', 'orders', 'sold', 'sell', 'selling price', 'turnover',
-            'salesperson', 'discount',
+            // `order` rather than `orders`, for the same reason `sell` is here rather than only
+            // `sold`: "how many units were ordered last month" matched nothing, and the stem
+            // covers order, orders, ordered and ordering at once. `deliver` and `return` are
+            // here because delivery status and returns are attributes of an order in this
+            // application — `delivery_rate`, `returned_qty` and `return_rate` are all sales
+            // metrics — and a question about either matched no vocabulary at all.
+            'sales', 'revenue', 'order', 'sold', 'sell', 'selling price', 'turnover',
+            'deliver', 'return', 'salesperson', 'discount',
             // `الطلب` beside `طلبات`: Arabic asks about the average value of *the order*,
             // singular, and the plural does not contain it.
-            'مبيعات', 'إيراد', 'إيرادات', 'طلبات', 'الطلب', 'مندوب', 'خصم',
+            // `بيع` is the verbal noun and covers البيع, نبيع and بيعت; `بعنا` is the past
+            // tense, which drops the ي and so is not covered by it. "كم وحدة بعنا؟" is an
+            // ordinary way to ask and matched nothing.
+            'مبيعات', 'إيراد', 'إيرادات', 'طلبات', 'الطلب', 'بيع', 'بعنا', 'مندوب', 'خصم',
         ],
         'product' => [
             'product', 'sku', 'item', 'brand', 'category',

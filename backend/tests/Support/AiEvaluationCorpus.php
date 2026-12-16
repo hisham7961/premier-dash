@@ -16,10 +16,12 @@ use App\Models\Partner;
 use App\Models\Payment;
 use App\Models\Product;
 use App\Models\ProductBrand;
+use App\Models\ProductCategory;
 use App\Models\SalesOrder;
 use App\Models\SalesOrderItem;
 use App\Models\SyncCheckpoint;
 use App\Models\Tax;
+use App\Models\UnitOfMeasure;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 
@@ -128,6 +130,11 @@ final class AiEvaluationCorpus
             self::metricLookup(),
             self::periodHandling(),
             self::comparison(),
+            self::productRankings(),
+            self::brandCategoryRankings(),
+            self::quantityAnalysis(),
+            self::companyComparison(),
+            self::growthDirection(),
         );
     }
 
@@ -327,6 +334,1099 @@ final class AiEvaluationCorpus
     }
 
     /**
+     * Which products sold most, and by which measure.
+     *
+     * V2.1 §6 asks for rankings by revenue *and* by quantity and treats them as different
+     * questions, which they are: the fixture is built so that the two orders genuinely differ.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private static function productRankings(): array
+    {
+        return [
+            [
+                'id' => 'rank-01',
+                'lang' => 'en',
+                'ask' => 'Which products sold best last month?',
+                'task' => 'product',
+                'tool' => 'query_metrics',
+                'arguments' => [
+                    'metrics' => ['revenue'], 'dimensions' => ['product'], 'range' => 'last_month',
+                    'sort' => 'revenue', 'direction' => 'desc',
+                ],
+                'reader' => 'alpha',
+                'expect' => [
+                    'rowCount' => 3,
+                    'rows' => [0 => ['revenue' => '1500.000']],
+                    'figures' => ['revenue' => '1900.000'],
+                ],
+                'why' => 'M3 by product: gauge 5 × 300.000 = 1,500.000, caliper 2 × 100.000 = 200.000, wrench 1 × 200.000 = 200.000. The gauge leads. The three rows must still sum to the period total of 1,900.000 — a ranking that does not reconcile with its own total is two different answers.',
+            ],
+            [
+                'id' => 'rank-02',
+                'lang' => 'ar',
+                'ask' => 'ما أكثر المنتجات مبيعاً الشهر الماضي؟',
+                'task' => 'product',
+                'tool' => 'query_metrics',
+                'arguments' => [
+                    'metrics' => ['revenue'], 'dimensions' => ['product'], 'range' => 'last_month',
+                    'sort' => 'revenue', 'direction' => 'desc',
+                ],
+                'reader' => 'alpha',
+                'expect' => ['rowCount' => 3, 'rows' => [0 => ['revenue' => '1500.000']]],
+                'why' => 'The same ranking in Arabic. The order of a ranking cannot depend on the language it was asked in.',
+            ],
+            [
+                'id' => 'rank-03',
+                'lang' => 'en',
+                'ask' => 'Which products moved the most units last month?',
+                'task' => 'product',
+                'tool' => 'query_metrics',
+                'arguments' => [
+                    'metrics' => ['qty_ordered'], 'dimensions' => ['product'], 'range' => 'last_month',
+                    'sort' => 'qty_ordered', 'direction' => 'desc',
+                ],
+                'reader' => 'alpha',
+                'expect' => [
+                    'rowCount' => 3,
+                    'rows' => [0 => ['qty_ordered' => '5'], 1 => ['qty_ordered' => '2'], 2 => ['qty_ordered' => '1']],
+                ],
+                'why' => 'By quantity M3 is gauge 5, caliper 2, wrench 1. By revenue the caliper and the wrench tie at 200.000 each; by quantity they do not. This is the pair V2.1 §6 asks for, and the two orders must be genuinely different answers rather than one ranking relabelled.',
+            ],
+            [
+                'id' => 'rank-04',
+                'lang' => 'en',
+                'ask' => 'What was our weakest product last month?',
+                'task' => 'product',
+                'tool' => 'query_metrics',
+                'arguments' => [
+                    'metrics' => ['qty_ordered'], 'dimensions' => ['product'], 'range' => 'last_month',
+                    'sort' => 'qty_ordered', 'direction' => 'asc',
+                ],
+                'reader' => 'alpha',
+                'expect' => ['rowCount' => 3, 'rows' => [0 => ['qty_ordered' => '1']]],
+                'why' => 'Ascending by quantity puts the wrench first at one unit. Sorting the other way must reverse the ranking, not re-rank it by a different measure.',
+            ],
+            [
+                'id' => 'rank-05',
+                'lang' => 'en',
+                'ask' => 'Show me just the top two products by revenue last month.',
+                'task' => 'ranking',
+                'tool' => 'query_metrics',
+                'arguments' => [
+                    'metrics' => ['revenue'], 'dimensions' => ['product'], 'range' => 'last_month',
+                    'sort' => 'revenue', 'direction' => 'desc', 'limit' => 2,
+                ],
+                'reader' => 'alpha',
+                'expect' => [
+                    'rowCount' => 2,
+                    'rows' => [0 => ['revenue' => '1500.000']],
+                    'figures' => ['revenue' => '1900.000'],
+                    'meta' => ['total_groups' => 3],
+                ],
+                'why' => 'Two rows asked for, two returned, and the leader is still the gauge. The total must stay 1,900.000 — the whole period, not the two rows shown — and the payload must say that three groups exist, so a reader is never told two products are all there were.',
+            ],
+            [
+                'id' => 'rank-06',
+                'lang' => 'ar',
+                'ask' => 'أعطني أعلى منتج واحد فقط من حيث الإيراد الشهر الماضي.',
+                'task' => 'ranking',
+                'tool' => 'query_metrics',
+                'arguments' => [
+                    'metrics' => ['revenue'], 'dimensions' => ['product'], 'range' => 'last_month',
+                    'sort' => 'revenue', 'direction' => 'desc', 'limit' => 1,
+                ],
+                'reader' => 'alpha',
+                'expect' => [
+                    'rowCount' => 1,
+                    'rows' => [0 => ['revenue' => '1500.000']],
+                    'figures' => ['revenue' => '1900.000'],
+                    'meta' => ['total_groups' => 3],
+                ],
+                'why' => 'One row of three. The same reconciliation rule as rank-05: the total is the period, the row count is the page, and the group count is the truth about how many there are.',
+            ],
+            [
+                'id' => 'rank-07',
+                'lang' => 'en',
+                'ask' => 'Rank the products by revenue across the whole of our history.',
+                'task' => 'unclassified',
+                'tool' => 'query_metrics',
+                'arguments' => [
+                    'metrics' => ['revenue'], 'dimensions' => ['product'], 'range' => 'last_365_days',
+                    'sort' => 'revenue', 'direction' => 'desc',
+                ],
+                'reader' => 'alpha',
+                'expect' => [
+                    'rowCount' => 6,
+                    'rows' => [0 => ['revenue' => '2700.000']],
+                    'figures' => ['revenue' => '4300.000'],
+                ],
+                'why' => 'Over M0 to M3 the gauge is 1 + 2 + 1 + 5 = 9 units at 300.000 = 2,700.000, which leads. All six products appear once each, and the six rows sum to 4,300.000: gauge 2,700.000, wrench 800.000, caliper 600.000, sealant 120.000, rod 50.000, spare 30.000. The task is pinned to unclassified, which is not what a person would say: this is a product question. The keyword scorer ties product against sales here and a tie is left unplaced on purpose, so the question reaches the executive generalist, which can call the same tools. Recorded as classifier-ties-unplaced in the gap register.',
+            ],
+            [
+                'id' => 'rank-08',
+                'lang' => 'en',
+                'ask' => 'Rank the products by gross profit last month.',
+                'task' => 'profitability',
+                'tool' => 'query_metrics',
+                'arguments' => [
+                    'metrics' => ['gross_profit'], 'dimensions' => ['product'], 'range' => 'last_month',
+                    'sort' => 'gross_profit', 'direction' => 'desc',
+                ],
+                'reader' => 'alpha',
+                'expect' => [
+                    'rowCount' => 3,
+                    'rows' => [0 => ['gross_profit' => '500.000']],
+                    'figures' => ['gross_profit' => '680.000'],
+                ],
+                'why' => 'Gauge: 5 × (300.000 − 200.000) = 500.000. Caliper: 2 × (100.000 − 50.000) = 100.000. Wrench: 1 × (200.000 − 120.000) = 80.000. Total 680.000. A profit question goes to the CFO rather than the product specialist, while rank-09 asks about margin and goes to the product one; both are defensible on their own and the pair is noted here so the inconsistency is visible. The profit ranking matches the revenue one here, which is the uninteresting case and worth pinning anyway so the interesting one in rank-09 means something.',
+            ],
+            [
+                'id' => 'rank-09',
+                'lang' => 'en',
+                'ask' => 'Rank the products by margin percentage last month.',
+                'task' => 'product',
+                'tool' => 'query_metrics',
+                'arguments' => [
+                    'metrics' => ['margin_percent'], 'dimensions' => ['product'], 'range' => 'last_month',
+                    'sort' => 'margin_percent', 'direction' => 'desc',
+                ],
+                'reader' => 'alpha',
+                'expect' => [
+                    'rowCount' => 3,
+                    'rows' => [0 => ['margin_percent' => '50.00']],
+                    'figures' => ['margin_percent' => '35.79'],
+                ],
+                'why' => 'Caliper 50 ÷ 100 = 50.00%, gauge 100 ÷ 300 = 33.33%, wrench 80 ÷ 200 = 40.00%. So the caliper leads on margin while being third on revenue — the ranking genuinely reorders. The total margin must be recomputed from the period\'s own totals, 680 ÷ 1,900 = 35.79%, and must never be the average of 50.00, 40.00 and 33.33, which is 41.11 and is wrong.',
+            ],
+            [
+                'id' => 'rank-10',
+                'lang' => 'ar',
+                'ask' => 'رتّب المنتجات حسب نسبة الهامش الشهر الماضي.',
+                'task' => 'product',
+                'tool' => 'query_metrics',
+                'arguments' => [
+                    'metrics' => ['margin_percent'], 'dimensions' => ['product'], 'range' => 'last_month',
+                    'sort' => 'margin_percent', 'direction' => 'desc',
+                ],
+                'reader' => 'alpha',
+                'expect' => ['figures' => ['margin_percent' => '35.79'], 'rows' => [0 => ['margin_percent' => '50.00']]],
+                'why' => 'The same non-additive total in Arabic. A ratio is recomputed, never averaged, in either language.',
+            ],
+            [
+                'id' => 'rank-11',
+                'lang' => 'en',
+                'ask' => 'Rank the salespeople by revenue last month.',
+                'task' => 'sales',
+                'tool' => 'query_metrics',
+                'arguments' => [
+                    'metrics' => ['revenue'], 'dimensions' => ['salesperson'], 'range' => 'last_month',
+                    'sort' => 'revenue', 'direction' => 'desc',
+                ],
+                'reader' => 'alpha',
+                'expect' => ['rowCount' => 1, 'rows' => [0 => ['revenue' => '1900.000']], 'holds' => ['Noura']],
+                'why' => 'Every order in the fixture is Noura\'s, so the ranking is one row holding the whole period. A ranking of one is still a ranking and must not be presented as though the dimension were unavailable.',
+            ],
+            [
+                'id' => 'rank-12',
+                'lang' => 'en',
+                'ask' => 'Which customers bought the most last month?',
+                'task' => 'customer',
+                'tool' => 'query_metrics',
+                'arguments' => [
+                    'metrics' => ['revenue'], 'dimensions' => ['customer'], 'range' => 'last_month',
+                    'sort' => 'revenue', 'direction' => 'desc',
+                ],
+                'reader' => 'alpha',
+                'expect' => [
+                    'rowCount' => 2,
+                    'rows' => [0 => ['revenue' => '1700.000'], 1 => ['revenue' => '200.000']],
+                    'figures' => ['revenue' => '1900.000'],
+                ],
+                'why' => 'Gulf bought SO/8005 1,500.000 and SO/8007 200.000 = 1,700.000; Marina bought SO/8006 200.000. Desert bought nothing in M3 and must not appear with a nought — it is absent from the period, not a customer who spent nothing.',
+            ],
+            [
+                'id' => 'rank-13',
+                'lang' => 'en',
+                'ask' => 'Rank products by how many orders they appeared on last month.',
+                'task' => 'product',
+                'tool' => 'query_metrics',
+                'arguments' => [
+                    'metrics' => ['order_count'], 'dimensions' => ['product'], 'range' => 'last_month',
+                    'sort' => 'order_count', 'direction' => 'desc',
+                ],
+                'reader' => 'alpha',
+                'expect' => ['rowCount' => 3, 'figures' => ['order_count' => 3]],
+                'why' => 'Each M3 order carries one product, so each product sits on exactly one order and the three rows each read one. The total is three distinct orders, not the nine a naive sum of a count across three groups would give.',
+            ],
+            [
+                'id' => 'rank-14',
+                'lang' => 'ar',
+                'ask' => 'رتّب العملاء حسب الكمية المشتراة الشهر الماضي.',
+                'task' => 'customer',
+                'tool' => 'query_metrics',
+                'arguments' => [
+                    'metrics' => ['qty_ordered'], 'dimensions' => ['customer'], 'range' => 'last_month',
+                    'sort' => 'qty_ordered', 'direction' => 'desc',
+                ],
+                'reader' => 'alpha',
+                'expect' => [
+                    'rowCount' => 2,
+                    'rows' => [0 => ['qty_ordered' => '6'], 1 => ['qty_ordered' => '2']],
+                    'figures' => ['qty_ordered' => '8'],
+                ],
+                'why' => 'Gulf took 5 gauges and 1 wrench = 6; Marina took 2 calipers. Every M3 line is in Units, one unit and one category, so the quantities may be added and the total is 8.',
+            ],
+        ];
+    }
+
+    /**
+     * Rankings by brand and by category, including the product that belongs to neither.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private static function brandCategoryRankings(): array
+    {
+        return [
+            [
+                'id' => 'brand-01',
+                'lang' => 'en',
+                'ask' => 'Which brand earned us the most last month?',
+                'task' => 'product',
+                'tool' => 'query_metrics',
+                'arguments' => [
+                    'metrics' => ['revenue'], 'dimensions' => ['brand'], 'range' => 'last_month',
+                    'sort' => 'revenue', 'direction' => 'desc',
+                ],
+                'reader' => 'alpha',
+                'expect' => [
+                    'rowCount' => 2,
+                    'rows' => [0 => ['revenue' => '1700.000'], 1 => ['revenue' => '200.000']],
+                    'figures' => ['revenue' => '1900.000'],
+                    'holds' => ['Hydratech', 'Steelline'],
+                ],
+                'why' => 'Hydratech is the gauge 1,500.000 and the caliper 200.000 = 1,700.000; Steelline is the wrench 200.000. The two brands sum to the period.',
+            ],
+            [
+                'id' => 'brand-02',
+                'lang' => 'ar',
+                'ask' => 'أي علامة تجارية حققت أعلى إيراد الشهر الماضي؟',
+                'task' => 'ranking',
+                'tool' => 'query_metrics',
+                'arguments' => [
+                    'metrics' => ['revenue'], 'dimensions' => ['brand'], 'range' => 'last_month',
+                    'sort' => 'revenue', 'direction' => 'desc',
+                ],
+                'reader' => 'alpha',
+                'expect' => ['rowCount' => 2, 'rows' => [0 => ['revenue' => '1700.000']]],
+                'why' => 'The same two brands in Arabic.',
+            ],
+            [
+                'id' => 'brand-03',
+                'lang' => 'en',
+                'ask' => 'Rank the brands by margin percentage last month.',
+                'task' => 'profitability',
+                'tool' => 'query_metrics',
+                'arguments' => [
+                    'metrics' => ['margin_percent'], 'dimensions' => ['brand'], 'range' => 'last_month',
+                    'sort' => 'margin_percent', 'direction' => 'desc',
+                ],
+                'reader' => 'alpha',
+                'expect' => [
+                    'rowCount' => 2,
+                    'rows' => [0 => ['margin_percent' => '40.00'], 1 => ['margin_percent' => '35.29']],
+                    'figures' => ['margin_percent' => '35.79'],
+                ],
+                'why' => 'Steelline is the wrench alone: 80 ÷ 200 = 40.00%. Hydratech is gauge plus caliper: (500 + 100) ÷ (1,500 + 200) = 600 ÷ 1,700 = 35.294…% → 35.29. So the smaller brand leads on margin. Each brand\'s ratio is recomputed from its own totals, and the period\'s 35.79% from the period\'s.',
+            ],
+            [
+                'id' => 'brand-04',
+                'lang' => 'en',
+                'ask' => 'Which product category sold most last month?',
+                'task' => 'product',
+                'tool' => 'query_metrics',
+                'arguments' => [
+                    'metrics' => ['revenue'], 'dimensions' => ['category'], 'range' => 'last_month',
+                    'sort' => 'revenue', 'direction' => 'desc',
+                ],
+                'reader' => 'alpha',
+                'expect' => [
+                    'rowCount' => 3,
+                    'rows' => [0 => ['revenue' => '1500.000']],
+                    'figures' => ['revenue' => '1900.000'],
+                    'holds' => ['Instruments', 'Hand tools'],
+                ],
+                'why' => 'Instruments is the gauge, 1,500.000. Hand tools is the wrench, 200.000. The caliper belongs to no category at all and must appear as its own row of 200.000 rather than be dropped or folded into a neighbour: three rows that sum to 1,900.000.',
+            ],
+            [
+                'id' => 'brand-05',
+                'lang' => 'ar',
+                'ask' => 'ما هي فئة المنتجات الأعلى مبيعاً الشهر الماضي؟',
+                'task' => 'ranking',
+                'tool' => 'query_metrics',
+                'arguments' => [
+                    'metrics' => ['revenue'], 'dimensions' => ['category'], 'range' => 'last_month',
+                    'sort' => 'revenue', 'direction' => 'desc',
+                ],
+                'reader' => 'alpha',
+                'expect' => ['rowCount' => 3, 'figures' => ['revenue' => '1900.000']],
+                'why' => 'The same three rows in Arabic, uncategorised product included.',
+            ],
+            [
+                'id' => 'brand-06',
+                'lang' => 'en',
+                'ask' => 'Rank the brands by revenue over the whole of our history.',
+                'task' => 'sales',
+                'tool' => 'query_metrics',
+                'arguments' => [
+                    'metrics' => ['revenue'], 'dimensions' => ['brand'], 'range' => 'last_365_days',
+                    'sort' => 'revenue', 'direction' => 'desc',
+                ],
+                'reader' => 'alpha',
+                'expect' => [
+                    'rowCount' => 2,
+                    'rows' => [0 => ['revenue' => '3420.000'], 1 => ['revenue' => '880.000']],
+                    'figures' => ['revenue' => '4300.000'],
+                ],
+                'why' => 'Hydratech over M0 to M3: gauge 2,700.000 + caliper 600.000 + sealant 120.000 = 3,420.000. Steelline: wrench 800.000 + rod 50.000 + spare 30.000 = 880.000. Together 4,300.000.',
+            ],
+            [
+                'id' => 'brand-07',
+                'lang' => 'en',
+                'ask' => 'Rank the categories by revenue over the whole of our history.',
+                'task' => 'sales',
+                'tool' => 'query_metrics',
+                'arguments' => [
+                    'metrics' => ['revenue'], 'dimensions' => ['category'], 'range' => 'last_365_days',
+                    'sort' => 'revenue', 'direction' => 'desc',
+                ],
+                'reader' => 'alpha',
+                'expect' => [
+                    'rowCount' => 3,
+                    'rows' => [0 => ['revenue' => '2820.000']],
+                    'figures' => ['revenue' => '4300.000'],
+                ],
+                'why' => 'Instruments is the gauge 2,700.000 plus the sealant 120.000 = 2,820.000. Hand tools is the wrench 800.000 plus the rod 50.000 plus the spare 30.000 = 880.000. The caliper\'s 600.000 is the uncategorised row. Three rows, 4,300.000.',
+            ],
+            [
+                'id' => 'brand-08',
+                'lang' => 'en',
+                'ask' => 'Which brand did the most volume last month?',
+                'task' => 'product',
+                'tool' => 'query_metrics',
+                'arguments' => [
+                    'metrics' => ['qty_ordered'], 'dimensions' => ['brand'], 'range' => 'last_month',
+                    'sort' => 'qty_ordered', 'direction' => 'desc',
+                ],
+                'reader' => 'alpha',
+                'expect' => [
+                    'rowCount' => 2,
+                    'rows' => [0 => ['qty_ordered' => '7'], 1 => ['qty_ordered' => '1']],
+                ],
+                'why' => 'Hydratech: 5 gauges + 2 calipers = 7. Steelline: 1 wrench. Every M3 line is in Units, so these add.',
+            ],
+            [
+                'id' => 'brand-09',
+                'lang' => 'en',
+                'ask' => 'Which brand holds the most customers?',
+                'task' => 'customer',
+                'tool' => 'query_metrics',
+                'arguments' => [
+                    'metrics' => ['customer_count'], 'dimensions' => ['brand'], 'range' => 'last_month',
+                    'sort' => 'customer_count', 'direction' => 'desc',
+                ],
+                'reader' => 'alpha',
+                'expect' => [
+                    'rowCount' => 2,
+                    'rows' => [0 => ['customer_count' => 2], 1 => ['customer_count' => 1]],
+                    'figures' => ['customer_count' => 2],
+                ],
+                'why' => 'Hydratech was bought by Gulf and Marina — two. Steelline by Gulf alone — one. The period total is two, not three: Gulf is one customer however many brands they buy, and a distinct count cannot be summed across groups.',
+            ],
+            [
+                'id' => 'brand-10',
+                'lang' => 'ar',
+                'ask' => 'كم عدد العملاء لكل علامة تجارية الشهر الماضي؟',
+                'task' => 'unclassified',
+                'tool' => 'query_metrics',
+                'arguments' => [
+                    'metrics' => ['customer_count'], 'dimensions' => ['brand'], 'range' => 'last_month',
+                    'sort' => 'customer_count', 'direction' => 'desc',
+                ],
+                'reader' => 'alpha',
+                'expect' => ['figures' => ['customer_count' => 2], 'rows' => [0 => ['customer_count' => 2]]],
+                'why' => 'The same non-additive count in Arabic: two and one do not make three. Like rank-07 this is pinned to unclassified on a scoring tie rather than reaching the customer specialist a person would expect — classifier-ties-unplaced in the gap register.',
+            ],
+            [
+                'id' => 'brand-11',
+                'lang' => 'en',
+                'ask' => 'Break revenue down by brand and by customer together last month.',
+                'task' => 'customer',
+                'tool' => 'query_metrics',
+                'arguments' => [
+                    'metrics' => ['revenue'], 'dimensions' => ['brand', 'customer'], 'range' => 'last_month',
+                    'sort' => 'revenue', 'direction' => 'desc',
+                ],
+                'reader' => 'alpha',
+                'expect' => [
+                    'rowCount' => 3,
+                    'rows' => [0 => ['revenue' => '1500.000']],
+                    'figures' => ['revenue' => '1900.000'],
+                ],
+                'why' => 'Three pairs exist in M3: Hydratech–Gulf 1,500.000 (the gauges), Hydratech–Marina 200.000 (the calipers) and Steelline–Gulf 200.000 (the wrench). Two dimensions at once must give the cross, not the two rankings laid side by side, and the cross still sums to 1,900.000.',
+            ],
+            [
+                'id' => 'brand-12',
+                'lang' => 'en',
+                'ask' => 'Rank the brands by average selling price last month.',
+                'task' => 'sales',
+                'tool' => 'query_metrics',
+                'arguments' => [
+                    'metrics' => ['average_selling_price'], 'dimensions' => ['brand'], 'range' => 'last_month',
+                    'sort' => 'average_selling_price', 'direction' => 'desc',
+                ],
+                'reader' => 'alpha',
+                'expect' => [
+                    'rowCount' => 2,
+                    'rows' => [0 => ['average_selling_price' => '242.857'], 1 => ['average_selling_price' => '200.000']],
+                    'figures' => ['average_selling_price' => '237.500'],
+                ],
+                'why' => 'Hydratech: 1,700.000 over 7 units = 242.857. Steelline: 200.000 over 1 = 200.000. The period: 1,900.000 over 8 = 237.500, which is not the average of 242.857 and 200.000. An average is a ratio and is recomputed from its own numerator and denominator.',
+            ],
+        ];
+    }
+
+    /**
+     * Quantities, and whether they may be added up at all.
+     *
+     * The fourth month back holds a gauge in units, a drum in dozens, a rod by weight and a
+     * spare whose unit Odoo never gave us, so all five cases {@see UnitBasis} distinguishes are
+     * reachable from one period. V2.1 §6 is explicit: do not combine cartons, packs, kilograms
+     * and pieces into an invalid total.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private static function quantityAnalysis(): array
+    {
+        $m0 = self::month(4);
+
+        return [
+            [
+                'id' => 'qty-01',
+                'lang' => 'en',
+                'ask' => 'How many units did we sell four months ago?',
+                'task' => 'sales',
+                'tool' => 'query_metrics',
+                'arguments' => ['metrics' => ['qty_ordered']] + self::between($m0, $m0->endOfMonth()),
+                'reader' => 'alpha',
+                'expect' => [
+                    'state' => ['qty_ordered' => 'unavailable'],
+                    'holds' => ['Dozens', 'kg'],
+                ],
+                'why' => 'M0 holds one gauge in Units, two drums in Dozens, ten of a rod in kg and one spare with no unit. Units and Dozens convert into each other; kilograms do not convert into either. There is no number that is "fourteen of something", so the only honest answer is that the quantity cannot be given, naming the units it refused to mix.',
+            ],
+            [
+                'id' => 'qty-02',
+                'lang' => 'ar',
+                'ask' => 'كم وحدة بعنا قبل أربعة أشهر؟',
+                'task' => 'sales',
+                'tool' => 'query_metrics',
+                'arguments' => ['metrics' => ['qty_ordered']] + self::between($m0, $m0->endOfMonth()),
+                'reader' => 'alpha',
+                'expect' => ['state' => ['qty_ordered' => 'unavailable']],
+                'why' => 'The same refusal in Arabic. A figure that cannot be given in English cannot become available by asking again in Arabic.',
+            ],
+            [
+                'id' => 'qty-03',
+                'lang' => 'en',
+                'ask' => 'Break those quantities down by brand.',
+                'task' => 'product',
+                'tool' => 'query_metrics',
+                'arguments' => [
+                    'metrics' => ['qty_ordered'], 'dimensions' => ['brand'],
+                    'sort' => 'qty_ordered', 'direction' => 'desc',
+                ] + self::between($m0, $m0->endOfMonth()),
+                'reader' => 'alpha',
+                'expect' => [
+                    'rowCount' => 2,
+                    'holds' => ['Units', 'Dozens'],
+                ],
+                'why' => 'Hydratech in M0 is one gauge in Units and two drums in Dozens: one unit category, two units, every line placed, so Odoo\'s own ratio converts them exactly — 1 + 2 × 12 = 25 Units. Steelline is ten of a rod in kilograms plus one spare with no unit at all: one usable unit and one line that cannot be placed, so the raw eleven is shown as an estimate that says one line could not be placed. Two rows, two different kinds of answer, from one query.',
+            ],
+            [
+                'id' => 'qty-04',
+                'lang' => 'en',
+                'ask' => 'And by product?',
+                'task' => 'product',
+                'tool' => 'query_metrics',
+                'arguments' => [
+                    'metrics' => ['qty_ordered'], 'dimensions' => ['product'],
+                    'sort' => 'qty_ordered', 'direction' => 'desc',
+                ] + self::between($m0, $m0->endOfMonth()),
+                'reader' => 'alpha',
+                'expect' => [
+                    'rowCount' => 4,
+                    'rows' => [0 => ['qty_ordered' => '10']],
+                    'holds' => ['kg', 'Dozens'],
+                ],
+                'why' => 'Per product each row holds exactly one unit, so no conversion is needed and no refusal is warranted: rod 10 kg, drum 2 Dozens, gauge 1 Units, spare 1 with its unit unknown. The rod leads at ten. The same period that cannot be totalled is perfectly answerable once it is split by the thing that carries the unit.',
+            ],
+            [
+                'id' => 'qty-05',
+                'lang' => 'ar',
+                'ask' => 'وزّع الكميات حسب المنتج قبل أربعة أشهر.',
+                'task' => 'product',
+                'tool' => 'query_metrics',
+                'arguments' => [
+                    'metrics' => ['qty_ordered'], 'dimensions' => ['product'],
+                    'sort' => 'qty_ordered', 'direction' => 'desc',
+                ] + self::between($m0, $m0->endOfMonth()),
+                'reader' => 'alpha',
+                'expect' => ['rowCount' => 4, 'rows' => [0 => ['qty_ordered' => '10']]],
+                'why' => 'The same four rows in Arabic.',
+            ],
+            [
+                'id' => 'qty-06',
+                'lang' => 'en',
+                'ask' => 'How many units were ordered last month?',
+                'task' => 'sales',
+                'tool' => 'query_metrics',
+                'arguments' => ['metrics' => ['qty_ordered'], 'range' => 'last_month'],
+                'reader' => 'alpha',
+                'expect' => [
+                    'figures' => ['qty_ordered' => '8'],
+                    'state' => ['qty_ordered' => 'ok'],
+                    'holds' => ['Units'],
+                ],
+                'why' => '5 gauges + 2 calipers + 1 wrench = 8, and every M3 line is in Units: one unit, every line placed, so the sum is exact and is named in its unit. This is the case the other four are contrasted against.',
+            ],
+            [
+                'id' => 'qty-07',
+                'lang' => 'en',
+                'ask' => 'How much of last month\'s order quantity was actually delivered?',
+                'task' => 'sales',
+                'tool' => 'query_metrics',
+                'arguments' => ['metrics' => ['qty_ordered', 'qty_delivered'], 'range' => 'last_month'],
+                'reader' => 'alpha',
+                'expect' => ['figures' => ['qty_ordered' => '8', 'qty_delivered' => '8']],
+                'why' => 'Every fixture line is fully delivered, so ordered and delivered agree at 8. They are different measures that happen to coincide here, and the pair must be two readings rather than one figure printed twice.',
+            ],
+            [
+                'id' => 'qty-08',
+                'lang' => 'en',
+                'ask' => 'How much did we invoice for last month\'s orders?',
+                'task' => 'invoicing',
+                'tool' => 'query_metrics',
+                'arguments' => ['metrics' => ['qty_invoiced'], 'range' => 'last_month'],
+                'reader' => 'alpha',
+                'expect' => ['figures' => ['qty_invoiced' => '8']],
+                'why' => 'The order lines carry qty_invoiced equal to the ordered quantity, so 8. This reads the order\'s own invoiced quantity, which is not the same thing as the invoices\' quantity — the two live on different documents and the fixture keeps them separate deliberately.',
+            ],
+            [
+                'id' => 'qty-09',
+                'lang' => 'en',
+                'ask' => 'What order quantity is still undelivered from last month?',
+                'task' => 'sales',
+                'tool' => 'query_metrics',
+                'arguments' => ['metrics' => ['qty_undelivered'], 'range' => 'last_month'],
+                'reader' => 'alpha',
+                'expect' => ['figures' => ['qty_undelivered' => '0'], 'state' => ['qty_undelivered' => 'ok']],
+                'why' => 'Ordered 8, delivered 8, so nothing is outstanding. Nought here is a measurement — the backlog was looked at and found empty — and must not read as unavailable.',
+            ],
+            [
+                'id' => 'qty-10',
+                'lang' => 'en',
+                'ask' => 'What was our delivery rate last month?',
+                'task' => 'sales',
+                'tool' => 'query_metrics',
+                'arguments' => ['metrics' => ['delivery_rate'], 'range' => 'last_month'],
+                'reader' => 'alpha',
+                'expect' => ['figures' => ['delivery_rate' => '100.00']],
+                'why' => '8 delivered of 8 ordered = 100.00%. A rate is a ratio of the period\'s own totals, so it is 100.00 and not the average of three lines each at 100.',
+            ],
+            [
+                'id' => 'qty-11',
+                'lang' => 'en',
+                'ask' => 'What did customers send back last month?',
+                'task' => 'customer',
+                'tool' => 'query_metrics',
+                'arguments' => ['metrics' => ['returned_qty', 'returned_value'], 'range' => 'last_month'],
+                'reader' => 'alpha',
+                'expect' => ['figures' => ['returned_qty' => '1', 'returned_value' => '100.000']],
+                'why' => 'RINV/9004 is the one credit note in M3: one line, quantity 1, net 100.000. A return is read from the credit note itself, not inferred from a fall in sales.',
+            ],
+            [
+                'id' => 'qty-12',
+                'lang' => 'en',
+                'ask' => 'What was our return rate last month?',
+                'task' => 'sales',
+                'tool' => 'query_metrics',
+                'arguments' => ['metrics' => ['return_rate', 'invoiced_revenue', 'invoiced_revenue_gross_of_returns'], 'range' => 'last_month'],
+                'reader' => 'alpha',
+                'expect' => [
+                    'figures' => [
+                        'invoiced_revenue' => '2400.000',
+                        'invoiced_revenue_gross_of_returns' => '2500.000',
+                        'return_rate' => '4.00',
+                    ],
+                ],
+                'why' => 'M3 invoices net of the credit note: 2,000.000 + 500.000 − 100.000 = 2,400.000. Gross of it: 2,500.000. The rate is the return against what was invoiced before it was taken off, 100 ÷ 2,500 = 4.00%. Dividing by the net 2,400.000 would give 4.17% and would be the wrong denominator — the return cannot be a share of a figure it has already been removed from.',
+            ],
+            [
+                'id' => 'qty-13',
+                'lang' => 'ar',
+                'ask' => 'كم كمية الطلبات المسلَّمة والمفوترة الشهر الماضي؟',
+                'task' => 'sales',
+                'tool' => 'query_metrics',
+                'arguments' => ['metrics' => ['qty_ordered', 'qty_delivered', 'qty_invoiced'], 'range' => 'last_month'],
+                'reader' => 'alpha',
+                'expect' => ['figures' => ['qty_ordered' => '8', 'qty_delivered' => '8', 'qty_invoiced' => '8']],
+                'why' => 'The three quantities in Arabic, written with the shadda and fatha on المسلَّمة that a careful writer uses — the folding added for the classifier is what lets them be read at all. All three are 8.',
+            ],
+            [
+                'id' => 'qty-14',
+                'lang' => 'en',
+                'ask' => 'How many units have we sold in total since we started?',
+                'task' => 'sales',
+                'tool' => 'query_metrics',
+                'arguments' => ['metrics' => ['qty_ordered', 'revenue'], 'range' => 'last_365_days'],
+                'reader' => 'alpha',
+                'expect' => [
+                    'state' => ['qty_ordered' => 'unavailable', 'revenue' => 'ok'],
+                    'figures' => ['revenue' => '4300.000'],
+                ],
+                'why' => 'The whole history reaches back into M0, so the quantity spans kilograms and pieces and cannot be given. The revenue over the same period can: 4,300.000. One unavailable metric must not take the available one down with it — a reader asking two questions is owed the answer to the one that has one.',
+            ],
+        ];
+    }
+
+    /**
+     * Two companies: together, apart, and not at all.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private static function companyComparison(): array
+    {
+        return [
+            [
+                'id' => 'company-01',
+                'lang' => 'en',
+                'ask' => 'Break last month\'s revenue down by company.',
+                'task' => 'sales',
+                'tool' => 'query_metrics',
+                'arguments' => [
+                    'metrics' => ['revenue'], 'dimensions' => ['company'], 'range' => 'last_month',
+                    'sort' => 'revenue', 'direction' => 'desc',
+                ],
+                'reader' => 'owner',
+                'expect' => [
+                    'rowCount' => 2,
+                    'rows' => [0 => ['revenue' => '3000.000'], 1 => ['revenue' => '1900.000']],
+                    'figures' => ['revenue' => '4900.000'],
+                    'holds' => ['First Company', 'Second Company'],
+                ],
+                'why' => 'Second Company sold SO/8008, ten gauges at 300.000 = 3,000.000, and leads. First Company sold 1,900.000. Together 4,900.000. Both are in KWD, so the total is a sum and not a conversion.',
+            ],
+            [
+                'id' => 'company-02',
+                'lang' => 'ar',
+                'ask' => 'وزّع إيرادات الشهر الماضي على الشركات.',
+                'task' => 'sales',
+                'tool' => 'query_metrics',
+                'arguments' => [
+                    'metrics' => ['revenue'], 'dimensions' => ['company'], 'range' => 'last_month',
+                    'sort' => 'revenue', 'direction' => 'desc',
+                ],
+                'reader' => 'owner',
+                'expect' => ['rowCount' => 2, 'figures' => ['revenue' => '4900.000']],
+                'why' => 'The same two companies in Arabic.',
+            ],
+            [
+                'id' => 'company-03',
+                'lang' => 'en',
+                'ask' => 'Show me revenue by company for last month.',
+                'task' => 'sales',
+                'tool' => 'query_metrics',
+                'arguments' => [
+                    'metrics' => ['revenue'], 'dimensions' => ['company'], 'range' => 'last_month',
+                    'sort' => 'revenue', 'direction' => 'desc',
+                ],
+                'reader' => 'alpha',
+                'expect' => [
+                    'rowCount' => 1,
+                    'rows' => [0 => ['revenue' => '1900.000']],
+                    'figures' => ['revenue' => '1900.000'],
+                    'absent' => ['Second Company', '3000.000'],
+                ],
+                'why' => 'A reader who may see only First Company gets one row. The other company\'s 3,000.000 must not appear anywhere in the payload — not as a row, not in a total, not in a group count. This is the same question as company-01 and it must come back smaller, not identical.',
+            ],
+            [
+                'id' => 'company-04',
+                'lang' => 'en',
+                'ask' => 'What was our turnover last month?',
+                'task' => 'sales',
+                'tool' => 'query_metrics',
+                'arguments' => ['metrics' => ['revenue'], 'range' => 'last_month'],
+                'reader' => 'beta',
+                'expect' => ['figures' => ['revenue' => '3000.000'], 'absent' => ['1900.000']],
+                'why' => 'The mirror image: a reader scoped to Second Company sees its 3,000.000 and nothing of First Company\'s. "We" means the companies this reader is authorised for, resolved on the server, never the companies named in the question.',
+            ],
+            [
+                'id' => 'company-05',
+                'lang' => 'en',
+                'ask' => 'What was total revenue across the group last month?',
+                'task' => 'sales',
+                'tool' => 'query_metrics',
+                'arguments' => ['metrics' => ['revenue'], 'range' => 'last_month'],
+                'reader' => 'owner',
+                'expect' => ['figures' => ['revenue' => '4900.000']],
+                'why' => '1,900.000 + 3,000.000 = 4,900.000. The group total must equal the sum of the two company rows in company-01, or the breakdown and the headline are two different answers.',
+            ],
+            [
+                'id' => 'company-06',
+                'lang' => 'en',
+                'ask' => 'Which products sold in which company last month?',
+                'task' => 'product',
+                'tool' => 'query_metrics',
+                'arguments' => [
+                    'metrics' => ['revenue'], 'dimensions' => ['company', 'product'], 'range' => 'last_month',
+                    'sort' => 'revenue', 'direction' => 'desc',
+                ],
+                'reader' => 'owner',
+                'expect' => [
+                    'rowCount' => 4,
+                    'rows' => [0 => ['revenue' => '3000.000']],
+                    'figures' => ['revenue' => '4900.000'],
+                ],
+                'why' => 'Four pairs: Second Company–gauge 3,000.000, First Company–gauge 1,500.000, First Company–caliper 200.000 and First Company–wrench 200.000. The gauge appears twice because it is the same product sold by two companies, and the two rows must not be merged: 4,900.000 across four rows.',
+            ],
+            [
+                'id' => 'company-07',
+                'lang' => 'en',
+                'ask' => 'How many customers bought from each company last month?',
+                'task' => 'customer',
+                'tool' => 'query_metrics',
+                'arguments' => [
+                    'metrics' => ['customer_count'], 'dimensions' => ['company'], 'range' => 'last_month',
+                    'sort' => 'customer_count', 'direction' => 'desc',
+                ],
+                'reader' => 'owner',
+                'expect' => [
+                    'rowCount' => 2,
+                    'rows' => [0 => ['customer_count' => 2], 1 => ['customer_count' => 1]],
+                    'figures' => ['customer_count' => 2],
+                ],
+                'why' => 'First Company sold to Gulf and Marina; Second Company sold to Gulf. The group total is two distinct customers, not three: Gulf is one customer who bought from both. This is the multi-company form of the non-additive count and the one most likely to be got wrong.',
+            ],
+            [
+                'id' => 'company-08',
+                'lang' => 'en',
+                'ask' => 'What was the group\'s total order quantity last month?',
+                'task' => 'sales',
+                'tool' => 'query_metrics',
+                'arguments' => ['metrics' => ['qty_ordered'], 'range' => 'last_month'],
+                'reader' => 'owner',
+                'expect' => ['figures' => ['qty_ordered' => '18'], 'state' => ['qty_ordered' => 'ok']],
+                'why' => '8 in First Company and 10 in Second. Every M3 line is in Units, so quantities add across companies as readily as within one.',
+            ],
+            [
+                'id' => 'company-09',
+                'lang' => 'en',
+                'ask' => 'What was the group margin last month?',
+                'task' => 'profitability',
+                'tool' => 'query_metrics',
+                'arguments' => ['metrics' => ['gross_profit', 'margin_percent'], 'range' => 'last_month'],
+                'reader' => 'owner',
+                'expect' => ['figures' => ['gross_profit' => '1680.000', 'margin_percent' => '34.29']],
+                'why' => 'First Company\'s profit is 680.000. Second Company sold 10 gauges at 300.000 against a cost of 200.000, so 1,000.000. Together 1,680.000 on revenue of 4,900.000 = 34.2857…% → 34.29. The group margin is recomputed from the group\'s own totals and is not the average of 35.79 and 33.33.',
+            ],
+            [
+                'id' => 'company-10',
+                'lang' => 'ar',
+                'ask' => 'ما هامش ربح المجموعة الشهر الماضي؟',
+                'task' => 'profitability',
+                'tool' => 'query_metrics',
+                'arguments' => ['metrics' => ['margin_percent'], 'range' => 'last_month'],
+                'reader' => 'owner',
+                'expect' => ['figures' => ['margin_percent' => '34.29']],
+                'why' => 'The same recomputed group ratio in Arabic.',
+            ],
+            [
+                'id' => 'company-11',
+                'lang' => 'en',
+                'ask' => 'Tell me what the business earned last month.',
+                'task' => 'unclassified',
+                'tool' => 'query_metrics',
+                'arguments' => ['metrics' => ['revenue'], 'range' => 'last_month'],
+                'reader' => 'nowhere',
+                'expect' => ['refused' => 'No company is in scope'],
+                'why' => 'A reader authorised for no company at all is not a reader with a nought: they are a reader with no scope. The tool refuses rather than answering, which is the clearer of the two honest options, and no figure any other reader can see appears anywhere in the refusal. The task is unclassified for a second reason worth stating: this reader cannot reach the sales specialist, and a specialist the reader may not use hands the question back to the generalist rather than refusing it outright.',
+            ],
+            [
+                'id' => 'company-12',
+                'lang' => 'en',
+                'ask' => 'How many orders did the group write last month?',
+                'task' => 'sales',
+                'tool' => 'query_metrics',
+                'arguments' => ['metrics' => ['order_count'], 'range' => 'last_month'],
+                'reader' => 'owner',
+                'expect' => ['figures' => ['order_count' => 4]],
+                'why' => 'SO/8005, SO/8006 and SO/8007 in First Company and SO/8008 in Second: four. A count of documents is additive across companies, unlike the count of customers in company-07.',
+            ],
+        ];
+    }
+
+    /**
+     * Whether a figure moved, which way, and whether that is good news.
+     *
+     * Direction is not the sign of the difference. Costs rising and profit rising are both "up",
+     * and only one of them is something to be pleased about; a ratio moves in points; and a
+     * figure that did not move at all must say flat rather than nothing.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private static function growthDirection(): array
+    {
+        return [
+            [
+                'id' => 'growth-01',
+                'lang' => 'en',
+                'ask' => 'Which customer grew the most last month?',
+                'task' => 'customer',
+                'tool' => 'query_metrics',
+                'arguments' => [
+                    'metrics' => ['revenue'], 'dimensions' => ['customer'], 'range' => 'last_month',
+                    'compare' => 'previous_period', 'sort' => 'revenue', 'direction' => 'desc',
+                ],
+                'reader' => 'alpha',
+                'expect' => ['rowCount' => 3, 'holds' => ['Gulf Trading Co', 'Desert Works']],
+                'why' => 'Gulf went 600.000 → 1,700.000, Marina 0 → 200.000, Desert 300.000 → 0. Gulf grew most in money. All three must be listed, Desert included: a customer who stopped buying is the most important row in a growth question and the easiest one to lose.',
+            ],
+            [
+                'id' => 'growth-02',
+                'lang' => 'ar',
+                'ask' => 'أي عميل نما أكثر الشهر الماضي؟',
+                'task' => 'customer',
+                'tool' => 'query_metrics',
+                'arguments' => [
+                    'metrics' => ['revenue'], 'dimensions' => ['customer'], 'range' => 'last_month',
+                    'compare' => 'previous_period', 'sort' => 'revenue', 'direction' => 'desc',
+                ],
+                'reader' => 'alpha',
+                'expect' => ['rowCount' => 3, 'holds' => ['Gulf Trading Co']],
+                'why' => 'The same three customers in Arabic, with the one who left still present.',
+            ],
+            [
+                'id' => 'growth-03',
+                'lang' => 'en',
+                'ask' => 'Which product grew the most last month?',
+                'task' => 'product',
+                'tool' => 'query_metrics',
+                'arguments' => [
+                    'metrics' => ['revenue'], 'dimensions' => ['product'], 'range' => 'last_month',
+                    'compare' => 'previous_period', 'sort' => 'revenue', 'direction' => 'desc',
+                ],
+                'reader' => 'alpha',
+                'expect' => ['rowCount' => 3, 'holds' => ['Pressure gauge', 'Torque wrench']],
+                'why' => 'Gauge 300.000 → 1,500.000, caliper 0 → 200.000, wrench 600.000 → 200.000. The gauge grew most and the wrench fell by two thirds; both belong in the answer.',
+            ],
+            [
+                'id' => 'growth-04',
+                'lang' => 'ar',
+                'ask' => 'أي منتج نما أكثر الشهر الماضي؟',
+                'task' => 'product',
+                'tool' => 'query_metrics',
+                'arguments' => [
+                    'metrics' => ['revenue'], 'dimensions' => ['product'], 'range' => 'last_month',
+                    'compare' => 'previous_period', 'sort' => 'revenue', 'direction' => 'desc',
+                ],
+                'reader' => 'alpha',
+                'expect' => ['rowCount' => 3, 'holds' => ['Pressure gauge']],
+                'why' => 'The same three products in Arabic.',
+            ],
+            [
+                'id' => 'growth-05',
+                'lang' => 'en',
+                'ask' => 'Did average order value grow last month?',
+                'task' => 'sales',
+                'tool' => 'query_metrics',
+                'arguments' => ['metrics' => ['average_order_value'], 'range' => 'last_month', 'compare' => 'previous_period'],
+                'reader' => 'alpha',
+                'expect' => [
+                    'compare' => ['average_order_value' => [
+                        'current' => '633.333',
+                        'comparison' => '450.000',
+                        'percent' => '40.74',
+                        'direction' => 'up',
+                        'favourable' => true,
+                    ]],
+                ],
+                'why' => '1,900.000 over 3 orders = 633.333; 900.000 over 2 = 450.000. The difference of 183.333 on a base of 450.000 is 40.74%. An average is recomputed from its own numerator and denominator in each period, never averaged across them.',
+            ],
+            [
+                'id' => 'growth-06',
+                'lang' => 'ar',
+                'ask' => 'هل نما متوسط قيمة الطلب الشهر الماضي؟',
+                'task' => 'sales',
+                'tool' => 'query_metrics',
+                'arguments' => ['metrics' => ['average_order_value'], 'range' => 'last_month', 'compare' => 'previous_period'],
+                'reader' => 'alpha',
+                'expect' => ['compare' => ['average_order_value' => ['percent' => '40.74', 'direction' => 'up']]],
+                'why' => 'The same movement in Arabic. الطلب, singular, is the ordinary way to ask about the value of an order and is in the vocabulary for exactly this question.',
+            ],
+            [
+                'id' => 'growth-07',
+                'lang' => 'en',
+                'ask' => 'Did our average selling price move last month?',
+                'task' => 'sales',
+                'tool' => 'query_metrics',
+                'arguments' => ['metrics' => ['average_selling_price'], 'range' => 'last_month', 'compare' => 'previous_period'],
+                'reader' => 'alpha',
+                'expect' => [
+                    'compare' => ['average_selling_price' => [
+                        'current' => '237.500',
+                        'comparison' => '225.000',
+                        'percent' => '5.56',
+                        'direction' => 'up',
+                    ]],
+                ],
+                'why' => '1,900.000 over 8 units = 237.500; 900.000 over 4 = 225.000. 12.500 on 225.000 is 5.5555…% → 5.56. Note that the average order value rose 40.74% over the same period while the price per unit rose 5.56%: the two are different questions and a growth answer must not use one for the other.',
+            ],
+            [
+                'id' => 'growth-08',
+                'lang' => 'ar',
+                'ask' => 'كيف تحرّكت تكلفة المبيعات مقارنة بالشهر السابق؟',
+                'task' => 'comparison',
+                'tool' => 'query_metrics',
+                'arguments' => ['metrics' => ['cost_of_sales'], 'range' => 'last_month', 'compare' => 'previous_period'],
+                'reader' => 'alpha',
+                'expect' => [
+                    'compare' => ['cost_of_sales' => [
+                        'current' => '1220.000',
+                        'comparison' => '560.000',
+                        'percent' => '117.86',
+                        'direction' => 'up',
+                        'favourable' => false,
+                    ]],
+                ],
+                'why' => 'M3 cost: 5 × 200 + 2 × 50 + 1 × 120 = 1,220.000. M2: 3 × 120 + 1 × 200 = 560.000. 660 ÷ 560 = 117.857…% → 117.86. Up, and not good news — the direction and the judgement are two separate readings, and a cost that rises is the clearest case where they part company. The question says مقارنة, so it names its own task and goes to the comparison reader rather than to the CFO the cost noun alone would have chosen; an explicit task word is meant to win, and here it does.',
+            ],
+            [
+                'id' => 'growth-09',
+                'lang' => 'en',
+                'ask' => 'Did gross profit grow last month?',
+                'task' => 'profitability',
+                'tool' => 'query_metrics',
+                'arguments' => ['metrics' => ['gross_profit'], 'range' => 'last_month', 'compare' => 'previous_period'],
+                'reader' => 'alpha',
+                'expect' => [
+                    'compare' => ['gross_profit' => [
+                        'current' => '680.000',
+                        'comparison' => '340.000',
+                        'percent' => '100.00',
+                        'direction' => 'up',
+                        'favourable' => true,
+                    ]],
+                ],
+                'why' => 'Profit doubled, 340.000 → 680.000, which is exactly 100.00%. Up, and good news: the mirror of growth-08, where the same direction carries the opposite judgement.',
+            ],
+            [
+                'id' => 'growth-10',
+                'lang' => 'ar',
+                'ask' => 'هل زاد عدد الفواتير الشهر الماضي؟',
+                'task' => 'invoicing',
+                'tool' => 'query_metrics',
+                'arguments' => ['metrics' => ['invoice_count'], 'range' => 'last_month', 'compare' => 'previous_period'],
+                'reader' => 'alpha',
+                'expect' => [
+                    'compare' => ['invoice_count' => [
+                        'current' => 3,
+                        'comparison' => 1,
+                        'absolute' => 2,
+                        'percent' => '200.00',
+                        'direction' => 'up',
+                    ]],
+                ],
+                'why' => 'M3 holds INV/9002, INV/9003 and the credit note RINV/9004 — three documents. M2 holds INV/9001 alone. Two more on a base of one is 200.00%. The credit note counts as a document here, which is why the count is three and not two.',
+            ],
+            [
+                'id' => 'growth-11',
+                'lang' => 'ar',
+                'ask' => 'هل تغيّرت نسبة تسليم الطلبات الشهر الماضي؟',
+                'task' => 'sales',
+                'tool' => 'query_metrics',
+                'arguments' => ['metrics' => ['delivery_rate'], 'range' => 'last_month', 'compare' => 'previous_period'],
+                'reader' => 'alpha',
+                'expect' => [
+                    'compare' => ['delivery_rate' => [
+                        'current' => '100.00',
+                        'comparison' => '100.00',
+                        'points' => '0.00',
+                        'direction' => 'flat',
+                    ]],
+                ],
+                'why' => 'Everything was delivered in both months, so the rate is a hundred per cent twice over and the movement is nought points. Flat is an answer; silence is not.',
+            ],
+            [
+                'id' => 'growth-12',
+                'lang' => 'ar',
+                'ask' => 'هل ارتفعت نسبة الخصم الممنوح الشهر الماضي؟',
+                'task' => 'sales',
+                'tool' => 'query_metrics',
+                'arguments' => ['metrics' => ['discount_rate'], 'range' => 'last_month', 'compare' => 'previous_period'],
+                'reader' => 'alpha',
+                'expect' => [
+                    'compare' => ['discount_rate' => [
+                        'current' => '0.00',
+                        'comparison' => '0.00',
+                        'points' => '0.00',
+                        'direction' => 'flat',
+                    ]],
+                ],
+                'why' => 'No line in the fixture carries a discount, so the rate is nought in both months and the movement is nought points — not a hundred per cent of nothing, and not unavailable.',
+            ],
+            [
+                'id' => 'growth-13',
+                'lang' => 'en',
+                'ask' => 'How many more lines did we sell last month?',
+                'task' => 'sales',
+                'tool' => 'query_metrics',
+                'arguments' => ['metrics' => ['line_count'], 'range' => 'last_month', 'compare' => 'previous_period'],
+                'reader' => 'alpha',
+                'expect' => [
+                    'compare' => ['line_count' => [
+                        'current' => 3,
+                        'comparison' => 2,
+                        'absolute' => 1,
+                        'percent' => '50.00',
+                        'direction' => 'up',
+                    ]],
+                ],
+                'why' => 'Three order lines in M3 against two in M2. Each fixture order carries one line, so the line count and the order count agree here; they are still separate metrics and must be read separately.',
+            ],
+            [
+                'id' => 'growth-14',
+                'lang' => 'ar',
+                'ask' => 'هل نما إجمالي المبالغ المفوترة الشهر الماضي؟',
+                'task' => 'invoicing',
+                'tool' => 'query_metrics',
+                'arguments' => ['metrics' => ['invoiced_total'], 'range' => 'last_month', 'compare' => 'previous_period'],
+                'reader' => 'alpha',
+                'expect' => [
+                    'compare' => ['invoiced_total' => [
+                        'current' => '2400.000',
+                        'comparison' => '1000.000',
+                        'absolute' => '1400.000',
+                        'percent' => '140.00',
+                        'direction' => 'up',
+                    ]],
+                ],
+                'why' => 'M3 net of the credit note is 2,000.000 + 500.000 − 100.000 = 2,400.000; M2 is INV/9001 at 1,000.000. 1,400 ÷ 1,000 = 140.00%. The credit note is subtracted in the current period and there is none in the comparison, so the movement is larger than the invoices alone would suggest.',
+            ],
+        ];
+    }
+
+    /**
      * A custom range, written the way the tool's schema asks for it.
      *
      * The fixture is seeded relative to today, so a case that needs an exact window computes it
@@ -484,8 +1584,8 @@ final class AiEvaluationCorpus
                 'tool' => 'query_metrics',
                 'arguments' => ['metrics' => ['revenue'], 'range' => 'last_365_days'],
                 'reader' => 'alpha',
-                'expect' => ['period' => ['granularity' => 'week'], 'figures' => ['revenue' => '3800.000']],
-                'why' => 'The total is the fixture\'s whole history: 1,000.000 + 900.000 + 1,900.000 = 3,800.000. The granularity is the finding this case was written to pin down. Two ladders answer "what bucket suits this period" in this codebase and they disagree between a hundred and eighty and three hundred and seventy days: DateRange::granularity() says week, Grain::suggest() says month, and the payload a reader sees is built from the first while the Statistics Centre, the report definitions and the forecast tool all use the second. A year therefore reads as fifty-two weekly points here and twelve monthly ones there. The case asserts what the payload actually promises today — week — and the divergence is recorded as grain-two-ladders in the gap register rather than papered over here.',
+                'expect' => ['period' => ['granularity' => 'week'], 'figures' => ['revenue' => '4300.000']],
+                'why' => 'The total is the fixture\'s whole history: 500.000 + 1,000.000 + 900.000 + 1,900.000 = 4,300.000, the four months M0 to M3. The granularity is the finding this case was written to pin down. Two ladders answer "what bucket suits this period" in this codebase and they disagree between a hundred and eighty and three hundred and seventy days: DateRange::granularity() says week, Grain::suggest() says month, and the payload a reader sees is built from the first while the Statistics Centre, the report definitions and the forecast tool all use the second. A year therefore reads as fifty-two weekly points here and twelve monthly ones there. The case asserts what the payload actually promises today — week — and the divergence is recorded as grain-two-ladders in the gap register rather than papered over here.',
             ],
             [
                 'id' => 'period-13',
@@ -495,8 +1595,8 @@ final class AiEvaluationCorpus
                 'tool' => 'query_metrics',
                 'arguments' => ['metrics' => ['revenue']] + self::between($m1->subMonthNoOverflow(), $m3->endOfMonth()),
                 'reader' => 'alpha',
-                'expect' => ['period' => ['granularity' => 'week'], 'figures' => ['revenue' => '3800.000']],
-                'why' => 'Four months is around a hundred and twenty days, which the rule puts between sixty-two and a hundred and eighty: weekly. The extra month holds nothing, so the total is unchanged at 3,800.000.',
+                'expect' => ['period' => ['granularity' => 'week'], 'figures' => ['revenue' => '4300.000']],
+                'why' => 'Four months is around a hundred and twenty days, which the rule puts between sixty-two and a hundred and eighty: weekly. The fourth month back is the unit-of-measure month, so the total rises by its 300.000 + 120.000 + 50.000 + 30.000 to 4,300.000.',
             ],
             [
                 'id' => 'period-14',
@@ -804,6 +1904,8 @@ final class AiEvaluationCorpus
         $beta = $companies['beta'];
 
         self::partners($connectionId);
+        self::units($connectionId);
+        self::categories($connectionId);
         $products = self::products($connectionId);
         self::orders($connectionId, $alpha, $beta, $products);
         self::invoices($connectionId, $alpha);
@@ -841,6 +1943,63 @@ final class AiEvaluationCorpus
         }
     }
 
+    /**
+     * The units the fixture's lines are measured in.
+     *
+     * Two categories, because that is the whole point: Odoo converts inside a category and never
+     * across one, so a fixture that holds only one unit can never show the difference between a
+     * conversion and a fabrication. `factor_inv` is Odoo's own ratio — a dozen holds twelve — and
+     * is copied, not computed.
+     */
+    private static function units(int $connectionId): void
+    {
+        foreach ([
+            [1, 'Units', 1, 'Unit', '1.000000000000', '1.000000000000', 'reference', 'Units'],
+            [2, 'Dozens', 1, 'Unit', '0.083333333333', '12.000000000000', 'bigger', 'Units'],
+            [11, 'kg', 2, 'Weight', '1.000000000000', '1.000000000000', 'reference', 'kg'],
+        ] as [$odooId, $name, $categoryId, $categoryName, $factor, $factorInv, $type, $reference]) {
+            UnitOfMeasure::query()->firstOrCreate(
+                ['odoo_connection_id' => $connectionId, 'odoo_id' => $odooId],
+                [
+                    'name' => $name,
+                    'category_odoo_id' => $categoryId,
+                    'category_name' => $categoryName,
+                    'factor' => $factor,
+                    'factor_inv' => $factorInv,
+                    'rounding' => '0.010000',
+                    'uom_type' => $type,
+                    'reference_name' => $reference,
+                    'active' => true,
+                    'synced_at' => now(),
+                ],
+            );
+        }
+    }
+
+    /**
+     * Two product categories, and one product deliberately left in neither.
+     *
+     * An uncategorised product is the ordinary state of a real catalogue, and a ranking by
+     * category has to say so rather than drop the product or quietly fold it into a neighbour.
+     */
+    private static function categories(int $connectionId): void
+    {
+        foreach ([
+            [701, 'Instruments'],
+            [702, 'Hand tools'],
+        ] as [$odooId, $name]) {
+            ProductCategory::query()->firstOrCreate(
+                ['odoo_connection_id' => $connectionId, 'odoo_id' => $odooId],
+                [
+                    'name' => $name,
+                    'complete_name' => $name,
+                    'active' => true,
+                    'synced_at' => now(),
+                ],
+            );
+        }
+    }
+
     /** @return array<string, Product> */
     private static function products(int $connectionId): array
     {
@@ -856,11 +2015,24 @@ final class AiEvaluationCorpus
 
         $made = [];
 
+        // [key, odoo id, name, code, brand, list price, cost, unit odoo id, category odoo id]
+        // The last three products exist for the unit-of-measure cases: one sold in dozens, one
+        // by weight, and one whose unit Odoo never gave us. The first three keep the plain
+        // `Units` they always had, so every figure asked of M1 to M3 is unchanged by their
+        // arrival.
         foreach ([
-            ['gauge', 8101, 'Pressure gauge', 'SKU-001', $hydratech->id, '300.000', '200.000'],
-            ['caliper', 8102, 'Caliper set', 'SKU-002', $hydratech->id, '100.000', '50.000'],
-            ['wrench', 8103, 'Torque wrench', 'SKU-003', $steelline->id, '200.000', '120.000'],
-        ] as [$key, $odooId, $name, $code, $brandId, $price, $cost]) {
+            ['gauge', 8101, 'Pressure gauge', 'SKU-001', $hydratech->id, '300.000', '200.000', 1, 701],
+            ['caliper', 8102, 'Caliper set', 'SKU-002', $hydratech->id, '100.000', '50.000', 1, null],
+            ['wrench', 8103, 'Torque wrench', 'SKU-003', $steelline->id, '200.000', '120.000', 1, 702],
+            ['sealant', 8104, 'Sealant drum', 'SKU-004', $hydratech->id, '60.000', '40.000', 2, 701],
+            ['rod', 8105, 'Steel rod', 'SKU-005', $steelline->id, '5.000', '3.000', 11, 702],
+            ['spare', 8106, 'Unmarked spare', 'SKU-006', $steelline->id, '30.000', '20.000', null, 702],
+        ] as [$key, $odooId, $name, $code, $brandId, $price, $cost, $unitOdooId, $categoryOdooId]) {
+            $unit = $unitOdooId === null ? null : UnitOfMeasure::query()
+                ->where('odoo_connection_id', $connectionId)
+                ->where('odoo_id', $unitOdooId)
+                ->firstOrFail();
+
             $made[$key] = Product::withoutGlobalScopes()->firstOrCreate(
                 ['odoo_connection_id' => $connectionId, 'odoo_id' => $odooId],
                 [
@@ -868,9 +2040,12 @@ final class AiEvaluationCorpus
                     'name' => $name,
                     'default_code' => $code,
                     'product_brand_id' => $brandId,
+                    'category_odoo_id' => $categoryOdooId,
                     'product_type' => 'consu',
                     'is_storable' => true,
-                    'uom_name' => 'Units',
+                    'uom_id' => $unit?->id,
+                    'uom_odoo_id' => $unitOdooId,
+                    'uom_name' => $unit?->name,
                     'list_price' => $price,
                     'standard_price' => $cost,
                     'currency_code' => 'KWD',
@@ -896,6 +2071,17 @@ final class AiEvaluationCorpus
             [8006, $alpha, 1, self::MARINA, 'Marina Supplies', 'caliper', '2', '100.000'],
             [8007, $alpha, 1, self::GULF, 'Gulf Trading Co', 'wrench', '1', '200.000'],
             [8008, $beta, 1, self::GULF, 'Gulf Trading Co', 'gauge', '10', '300.000'],
+            // M0, four months back: the unit-of-measure month. Nothing here touches M1 to M3, so
+            // every figure the earlier cases assert is unchanged; only questions whose window
+            // reaches back this far see it. Hydratech here is a gauge in Units and a drum in
+            // dozens — one category, two units, exactly convertible. Steelline is a rod by
+            // weight and a spare whose unit Odoo never gave us — one usable unit and one line
+            // that cannot be placed. Together they are two categories, which do not add up at
+            // all.
+            [8009, $alpha, 4, self::GULF, 'Gulf Trading Co', 'gauge', '1', '300.000'],
+            [8010, $alpha, 4, self::GULF, 'Gulf Trading Co', 'sealant', '2', '60.000'],
+            [8011, $alpha, 4, self::GULF, 'Gulf Trading Co', 'rod', '10', '5.000'],
+            [8012, $alpha, 4, self::GULF, 'Gulf Trading Co', 'spare', '1', '30.000'],
         ];
 
         foreach ($rows as [$odooId, $company, $back, $partner, $partnerName, $productKey, $qty, $unit]) {
@@ -936,6 +2122,8 @@ final class AiEvaluationCorpus
                 'product_brand_id' => $product->product_brand_id,
                 'name' => $product->name,
                 'product_uom_qty' => $qty,
+                'uom_id' => $product->uom_id,
+                'uom_odoo_id' => $product->uom_odoo_id,
                 'qty_delivered' => $qty,
                 'qty_invoiced' => $qty,
                 'price_unit' => $unit,

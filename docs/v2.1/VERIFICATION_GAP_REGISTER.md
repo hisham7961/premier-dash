@@ -56,6 +56,7 @@ credential, a device, a paid provider) or infrastructure that does not exist in 
 | `ai-withheld-states-never-rendered` | high | CONFIRMED | MISMARKED | yes | open |
 | `eval-arabic-questions-near-zero` | high | CONFIRMED | PARTIAL | yes | open |
 | `eval-zero-forecast` | high | CONFIRMED | MISSING | yes | open |
+| `classifier-ties-unplaced` | low | CONFIRMED | PARTIAL | yes | open |
 | `grain-two-ladders` | medium | CONFIRMED | PARTIAL | yes | open |
 | `eval-zero-rankings-quantity-company` | high | CONFIRMED | MISSING | yes | open |
 | `eval-zero-reports-exports` | high | CONFIRMED | MISSING | yes | open |
@@ -690,6 +691,33 @@ medium · CONFIRMED · PARTIAL · fixable here: yes
 *Evidence.* The entry point is real: /home/user/premier-dash/backend/app/Domain/Ai/Chat/Subjects.php:124 dispatches `AskedAbout::CUSTOMER => $this->partner($id, customer: true)` behind `Permissions::SALES_VIEW_CUSTOMERS` (Subjects.php:43), and Intents.php:49 offers analyse / explain_change / compare_year / risks, with the sentence composed server-side at Intents.php:104-117. But the question is then answered by the same four generic tools (AppServiceProvider.php:90-95), with no customer-specific tool. The application's own customer intelligence is not reachable: `grep -rn "ProductStanding|Rfm|Segment|PaymentBehaviour" backend/app/Domain/Ai/` returns nothing, while /home/user/premier-dash/backend/app/Dom…
 
 *Remaining action.* Add a customer-standing tool exposing RFM segment, the rule that fired and payment behaviour (with their own permissions and caveats carried as ToolResult::note), or record that the assistant deliberately reads only registry metrics.
+
+### `classifier-ties-unplaced`
+
+**A question with one clear subject is left unplaced when two vocabularies score equally**
+
+low · CONFIRMED · PARTIAL · fixable here: yes
+
+*Requirement.* V2.1 §17 (classify by task category); V2 §33
+
+*Evidence.* `backend/app/Domain/Ai/Agents/TaskClassifier.php` scores a topic by the summed length
+of the vocabulary phrases it matches and returns null on an exact tie, which routes the question
+to the executive generalist. Evaluation cases `rank-07` ("Rank the products by revenue across the
+whole of our history.") and `brand-10` ("كم عدد العملاء لكل علامة تجارية الشهر الماضي؟") each
+carry one subject noun and one measure noun of the same length, tie, and come back
+`unclassified`. A person reads the first as a product question and the second as a customer one.
+
+*Why it is low.* The outcome is safe rather than wrong: the executive profile can call the same
+tools with the same permissions, so the answer is still measured and still scoped. What is lost
+is the specialist's instructions and evidence requirements, not correctness.
+
+*Remaining action.* Break the tie rather than refusing it, in a way that keeps
+`a_question_that_is_honestly_two_topics_is_left_unplaced` true: the two cases differ in that the
+subject noun is the grammatical object of the question while the measure noun sits behind a
+preposition. A positional tie-break (prefer the topic whose matched phrase appears earliest)
+would resolve both, and would need that existing test re-examined rather than deleted. Both
+corpus cases are pinned to today's behaviour with a note naming this entry, so a fix will surface
+as a corpus failure and not as silence.
 
 ### `customer-document-history-capped`
 
