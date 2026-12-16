@@ -189,7 +189,7 @@ final class AgentRegistry
                 purpose: 'Invoices, credit notes, receivables, payables and what settled when.',
                 tasks: ['receivables', 'invoicing'],
                 permissions: [Permissions::DASHBOARD_VIEW, Permissions::FINANCE_VIEW],
-                tools: ['list_metrics', 'query_metrics', 'data_freshness'],
+                tools: ['list_metrics', 'query_metrics', 'data_freshness', 'financial_audit'],
                 capabilities: ['supports_tools'],
                 sensitivityCeiling: Classification::CONFIDENTIAL,
                 maxTurns: 6,
@@ -405,20 +405,25 @@ final class AgentRegistry
                 purpose: 'Checks a figure or an answer against the engine rather than agreeing with it.',
                 tasks: ['audit'],
                 permissions: [Permissions::DASHBOARD_VIEW, Permissions::FINANCE_VIEW],
-                tools: ['list_metrics', 'query_metrics', 'data_freshness'],
+                tools: ['financial_audit', 'list_metrics', 'query_metrics', 'data_freshness'],
                 capabilities: ['supports_tools'],
                 sensitivityCeiling: Classification::INTERNAL,
                 maxTurns: 4,
                 deadlineSeconds: 60,
                 budgetKind: 'chat',
                 outputSchema: 'verdict',
-                evidence: ['metric_id', 'period', 'company_scope', 'recomputed_value'],
+                evidence: ['check', 'metric_id', 'period', 'company_scope', 'recomputed_value'],
                 routingPurpose: 'chat',
                 instructions: <<<'TEXT'
                     Re-read every figure from the tools before you comment on it. Your verdict is
                     about whether the application's own figures agree with the claim, not about
                     whether the claim sounds right. Agreeing with a number because it is plausible
                     is not verification; say which figures you re-read and what they were.
+
+                    For a question about whether the books are sound, call financial_audit. It
+                    runs the checks; you report them. Do not add a finding it did not make, do
+                    not name a cause it did not establish, and do not call the books clean while
+                    a check is listed as not run — name those checks instead.
                     TEXT,
             ),
             new AgentProfile(

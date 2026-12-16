@@ -121,8 +121,9 @@ final class TaskClassifier
             'توقع', 'تنبؤ', 'إسقاط', 'الشهر القادم', 'الربع القادم', 'اتجاه',
         ],
         'audit' => [
-            'verify', 'check this', 'is that right', 'are you sure', 'double check', 'reconcile',
-            'تحقق', 'تأكد', 'راجع', 'هل هذا صحيح', 'تدقيق', 'مطابقة',
+            'audit', 'the books', 'verify', 'check this', 'is that right', 'are you sure',
+            'double check', 'reconcile',
+            'تحقق', 'تأكد', 'راجع', 'هل هذا صحيح', 'تدقيق', 'مطابقة', 'الدفاتر',
         ],
         'freshness' => [
             'up to date', 'last sync', 'synchronis', 'synchroniz', 'how fresh', 'stale',

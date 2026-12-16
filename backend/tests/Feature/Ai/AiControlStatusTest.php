@@ -398,10 +398,28 @@ final class AiControlStatusTest extends TestCase
         $all = $this->actingAs($wide)->getJson('/api/v1/ai/capabilities')->assertOk()->json('data');
         $none = $this->actingAs($narrow)->getJson('/api/v1/ai/capabilities')->assertOk()->json('data');
 
+        // Every tool this reader may use, and no other. The two report tools are absent
+        // because they need `reports.view`, which this reader does not hold — a tool the
+        // assistant would refuse on sight is not a capability.
         $this->assertSame(
-            ['list_metrics', 'query_metrics', 'data_freshness', 'business_insights'],
+            ['list_metrics', 'query_metrics', 'data_freshness', 'business_insights', 'financial_audit'],
             array_column($all['tools'], 'name'),
         );
+
+        $reporting = $this->userWith(
+            [Permissions::AI_USE, Permissions::DASHBOARD_VIEW, Permissions::REPORTS_VIEW],
+            [$company->id],
+        );
+
+        $this->assertSame(
+            ['list_metrics', 'query_metrics', 'data_freshness', 'business_insights',
+                'list_reports', 'run_report', 'financial_audit'],
+            array_column(
+                $this->actingAs($reporting)->getJson('/api/v1/ai/capabilities')->assertOk()->json('data.tools'),
+                'name',
+            ),
+        );
+
         // Every tool in this phase reads the dashboard. Without that permission the assistant
         // can look nothing up, and says so rather than listing tools it would then refuse.
         $this->assertSame([], $none['tools']);

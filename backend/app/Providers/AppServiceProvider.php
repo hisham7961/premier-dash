@@ -13,6 +13,7 @@ use App\Domain\Ai\Attachments\Readers\PdfReader;
 use App\Domain\Ai\Attachments\Readers\TextReader;
 use App\Domain\Ai\Attachments\Readers\WorkbookReader;
 use App\Domain\Ai\Tools\Definitions\AnalyticsQueryTool;
+use App\Domain\Ai\Tools\Definitions\AuditTool;
 use App\Domain\Ai\Tools\Definitions\InsightTool;
 use App\Domain\Ai\Tools\Definitions\MetricCatalogueTool;
 use App\Domain\Ai\Tools\Definitions\ReportCatalogueTool;
@@ -96,6 +97,7 @@ class AppServiceProvider extends ServiceProvider
             app(InsightTool::class),
             new ReportCatalogueTool,
             new ReportTool,
+            app(AuditTool::class),
         ]));
     }
 

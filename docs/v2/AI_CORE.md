@@ -254,8 +254,8 @@ the application discloses, not about what the owner chooses to write.
 ## 6. What a model may ask for
 
 `ToolRegistry` holds typed tools and nothing else. There is no SQL, no shell, no filesystem, no
-Odoo credential, and no generic query. Six tools are registered for every conversation, and a
-seventh exists only for a question that carries files:
+Odoo credential, and no generic query. Seven tools are registered for every conversation, and an
+eighth exists only for a question that carries files:
 
 | Tool | Permission | Answers |
 |---|---|---|
@@ -265,10 +265,12 @@ seventh exists only for a question that carries files:
 | `business_insights` | `dashboard.view` | what the detectors found in a period, and which checks could not run |
 | `list_reports` | `reports.view` | the reports this user may run, and what each measures (§6b) |
 | `run_report` | `reports.view` | one of those reports, run through the Reports Centre's own executor (§6b) |
+| `financial_audit` | `dashboard.view` | seven deterministic checks over the books, and which of them could not run (§6c) |
 | `read_attachment` | — (ownership) | one part of one file this question attached, as quoted material (§10a) |
 
-Six rather than four because §16 asks for the assistant to reach what the dashboard reaches,
-and because §18 asks a request for a report to produce one. It is deliberately not sixteen:
+Seven rather than four because §16 asks for the assistant to reach what the dashboard reaches,
+because §18 asks a request for a report to produce one, and because §19 asks for an audit that is
+arithmetic rather than a second opinion. It is deliberately not sixteen:
 *"Do not artificially create dozens of redundant wrappers merely to increase the tool count."*
 Rankings, comparisons, quantities, margins, tax presentation and time grains are all `query_metrics`
 with different arguments, because that is what they are in the engine too.
@@ -365,6 +367,7 @@ anything.
 | Signal | Example | Result |
 |---|---|---|
 | An explicit task word | "give me a **tax report**" | `report` — Report specialist |
+| An explicit task word | "**audit** the books" | `audit` — Audit specialist, which calls `financial_audit` (§6c) |
 | A topic vocabulary | "how much **VAT** did we charge?" | `tax` — Tax specialist |
 | The screen the reader is on | "how is **this** doing?" from a product page | `product` — Product specialist |
 | Nothing, or two topics tied | "how are we doing?" | `unclassified` — Executive generalist |
@@ -449,6 +452,80 @@ A model that writes *"I have generated your report and saved it as report-2026.p
 calling the tool produces no card, no link and no file. The block is built from the tool's payload
 in `Answerer::measured()`, so the offer exists only where an execution does. There is a test for
 exactly that sentence.
+
+## 6c. An audit, when the question is whether the books are sound
+
+§19 draws the line this section exists to hold: *"A second LLM agreeing with an answer is not
+financial verification."* So the assistant does not audit anything. `BooksAudit` does, in SQL,
+and the model reports what it found.
+
+### Seven checks, each a rule
+
+`App\Domain\Intelligence\Audit` holds one class per check. Each declares a key, a bilingual
+title, the permission it needs, how much it matters, and — returned with every result — the rule
+in one sentence, so a reader who disbelieves a finding can disagree with the rule rather than
+only with the number.
+
+| Check | Severity | What it tests |
+|---|---|---|
+| `entries_balance` | urgent | every posted move's debits equal its credits, in company currency, grouped by connection as well as company |
+| `reconciliation_consistency` | notable | no receivable or payable line is marked settled with a residual still on it, or matched in Odoo without being marked |
+| `invoice_tax_agreement` | urgent | each posted invoice's stored tax total equals the sum of its own tax lines, with each line's sign applied |
+| `tax_settings_agreement` | notable | the owner's tax settings and what Odoo recorded agree — delegated whole to `TaxConsistency` |
+| `exchange_rates_present` | urgent | a rate governs every company, currency and day on which a foreign-currency document was posted |
+| `posting_dates` | notable | which posted documents are dated after today, and for how much |
+| `unposted_documents` | informational | how much is in draft and therefore absent from every figure the application reports |
+
+Nothing here is a second engine. The tax check calls the Tax Centre's own `TaxConsistency`, so
+the audit and the Tax screen cannot disagree about what *registered* means. The rate check asks
+`CurrencyConverter::canConvert()` rather than reimplementing the rate rule in SQL, because a
+second rate policy sharing a name with the first is the worst failure this code could have.
+
+### A check that could not run is not a clean check
+
+`CheckResult` has three states, and the third is the point. A dataset that was never
+synchronised, or a period in which nothing needed converting, produces `not_checked` with a
+sentence saying why — reported beside the verdict, never counted towards it. A reader takes an
+audit's silence as assurance, so an audit whose silence could mean either *nothing is wrong* or
+*nothing was looked at* is worse than no audit at all. `clean` is true only when at least one
+check ran and none of those that ran found anything, and `checks_run` is published next to it.
+
+Permission is per check. A reader without `finance.view` gets the checks they may have and the
+keys of the ones withheld, by name. An audit over no companies at all is never reported clean.
+
+### What the reader sees, and what the model may add
+
+The tool returns the findings as `columns` and `rows` shaped the way `QueryEngine` shapes a
+grouped result — a dimension column and measured ones — so the existing table block draws the
+verdict on web and on the handset with nothing new to build, and so the counts travel as
+measurements rather than as prose. The model writes sentences beside that table and can change
+nothing in it: there is no argument that adds a finding, and a figure it invents is caught by
+§5's figure check like any other.
+
+Evidence is a document reference, a date and an amount. No counterparty is named by any check,
+which is why this tool's ceiling is `internal` rather than `confidential`, and the test asserts
+the absence by encoding the whole payload and looking for the customer's name. Each finding
+names an exact `affected` count and at most five examples, with `more_exist` set — so "four
+hundred and twelve entries, three shown" is something the model can say truthfully.
+
+Nothing is cached. An audit is read as a statement about the books right now, and a cached
+verdict would be a statement about the books at some unnamed earlier moment.
+
+### What it costs
+
+Measured against the production-volume dataset (`premier_bench`: 790,848 ledger lines, 149,349
+posted moves, 135,000 posted invoices, five years, two companies), on this container:
+
+| Query | One month | Five years |
+|---|---:|---:|
+| posted moves examined | 21 ms | — |
+| the balance test | 13 ms | 479 ms |
+| the settlement test | 72 ms | — |
+| invoice tax against its lines | — | 310 ms |
+
+A whole-period audit over five years stays under a second on the two heaviest checks, so nothing
+here is deferred or cached. The rate check is bounded separately, at 4,000 distinct company,
+currency and day combinations; past that it reports what it examined rather than running longer.
 
 ## 7. Money
 
@@ -765,10 +842,10 @@ model under a budget, but it cannot invent a budget nobody set.
 
 ## 13. The tests
 
-`backend/tests/Feature/Ai/` — **400 tests, 2,245 assertions** as of V2.1, all passing, all
+`backend/tests/Feature/Ai/` — **432 tests, 2,405 assertions** as of V2.1, all passing, all
 against `MockChat`, `MockTranscribe` or a faked HTTP client. The insight detectors and their
 endpoint add 29 more in `backend/tests/Feature/Intelligence/`, and the two clients carry their
-own: 139 on the web (`node:test`) and 499 on the handset (`flutter test`), of which 81 are the
+own: 139 on the web (`node:test`) and 503 on the handset (`flutter test`), of which 83 are the
 assistant, voice, files and the Insights Centre. The per-file counts below were written at V2
 and are a floor, not a census; the figure above is what the suite reports now.
 
@@ -785,6 +862,8 @@ questions across these files and no corpus. That gap is `eval-corpus-absent` and
 | `MinimiserTest` | 16 | tokenisation, restoration, invented tokens, and `scrubContacts` against money figures and ISO dates |
 | `ToolRegistryTest` | 35 | no company argument reaching a tool, permission read from the user, the call ceiling, closed schemas, figures from the engine, a grouped comparison walked as the comparison engine returns it, every wrong argument type refused by name rather than clamped or matched against nothing, never-synced and stale |
 | `BudgetKeeperTest` | 22 | holds under lock, a hold counting like spend, an unpriced call settling at the estimate, rounding up, the tighter of two budgets, stale sweeping |
+| `ReportAnswerTest` | 9 | a request for a report producing one: the catalogue listing only what this reader may run, an unknown and a forbidden report refused in the same sentence, a register withholding its rows, formats matching `reports.export`, the card carrying the period it ran under, and a model that merely claims to have made a report producing no card and no file |
+| `FinancialAuditTest` | 23 | the seven checks, each against a ledger with exactly one defect planted in it: a move that does not balance, a line settled with a residual left on it, an invoice disagreeing with its own tax lines, a credit note compared the way Odoo records it, a foreign-currency day with no rate, what is in draft, what is dated ahead of today — plus a never-synchronised dataset reported as not checked rather than clean, a defect in another company absent from this reader's audit, and a model declaring the books clean without calling the tool grounding nothing |
 | `AiControlStatusTest` | 17 | off by default, each blocker named, a narrow reader's four keys and the absence of the rest, the masked key, and `capabilities` filtered by permission |
 | `AiAdministrationTest` | 25 | a public gateway refused before storage, a tick withdrawn when the address changes, discovery recording only "listed", an approval stamped, and a paid test refused twice over |
 | `AnswererTest` | 36 | the twelve steps between a question and an answer: the figures come from the engine, a table says how many groups there were, a refusal is a state rather than a sentence, and no arithmetic is left to the model |

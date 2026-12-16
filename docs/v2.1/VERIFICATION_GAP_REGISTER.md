@@ -16,12 +16,13 @@ and not a different AI model.** Every finding below points at a file and a line,
 was run, or a test that was executed; where a verifier could not establish something it is
 marked `UNVERIFIED` rather than assumed either way. Sixteen agents, 929 tool calls.
 
-The pass was launched against `046b0ac`. Twenty of the seventy are now closed: four were overtaken
-by work that landed while the pass ran, and sixteen — including the one critical privacy defect,
-both unit-of-measure findings, the duplicate change primitive, the collections gates, both
-misstated performance citations, the absent runtime agents, the absent task classification and
-both report-generation findings — were fixed in response to it. Each says so under *Resolution*.
-The remaining 50 stand against the current tree and are the input to the rest of V2.1.
+The pass was launched against `046b0ac`. Twenty-one of the seventy are now closed: four were
+overtaken by work that landed while the pass ran, and seventeen — including the one critical
+privacy defect, both unit-of-measure findings, the duplicate change primitive, the collections
+gates, both misstated performance citations, the absent runtime agents, the absent task
+classification, both report-generation findings and the absent financial audit — were fixed in
+response to it. Each says so under *Resolution*. The remaining 49 stand against the current tree
+and are the input to the rest of V2.1.
 
 ## What the refutation pass changed
 
@@ -53,7 +54,7 @@ credential, a device, a paid provider) or infrastructure that does not exist in 
 | `eval-zero-reports-exports` | high | CONFIRMED | MISSING | yes | open |
 | `exports-synchronous-no-queue` | high | CONFIRMED | MISSING | yes | closed |
 | `insights-residual-correlated-subquery` | high | CONFIRMED | PARTIAL | yes | open |
-| `no-ai-financial-audit` | high | CONFIRMED | MISSING | yes | open |
+| `no-ai-financial-audit` | high | CONFIRMED | MISSING | yes | closed |
 | `no-ai-report-generation` | high | CONFIRMED | MISSING | yes | closed |
 | `no-runtime-agents` | high | CONFIRMED | MISSING | yes | closed |
 | `no-task-classification` | high | CONFIRMED | MISSING | yes | closed |
@@ -290,7 +291,49 @@ high · CONFIRMED · MISSING · fixable here: yes
 
 *Evidence.* `grep -rni "audit" backend/app/Domain/Ai/` returns only prose in comments (Chat/Conversations.php:85 and :308) — no audit tool, class, route or detector. The nearest runtime capability is the deterministic insight engine reached through the `business_insights` tool (backend/app/Domain/Ai/Tools/Definitions/InsightTool.php:43), whose six detectors run no model at all; /home/user/premier-dash/docs/v2/AI_CORE.md:13-15 says so explicitly: "the Insights Centre ... is not an AI feature at all: deterministic detectors, no model". Nothing reconciles ledgers, tests balances or flags accounting inconsistencies through the assistant.
 
-*Remaining action.* Specify what a financial audit must check (reconciliation gaps, unbalanced entries, tax discrepancies), then build it as deterministic checks exposed through a tool — not as model judgement — or record it as out of scope in AI_CORE.md §11.
+*Resolution (closed, V2.1).* Specified, then built as arithmetic. `App\Domain\Intelligence\Audit`
+holds seven checks, each a query with a stated rule, run by `BooksAudit` over a period and the
+reader's own company scope and reached through one tool, `financial_audit`, which the Audit and
+Accounting specialists hold. The three the finding named are the first three: posted moves whose
+debits do not equal their credits (`entries_balance`), receivable and payable lines whose
+settlement flag contradicts their residual (`reconciliation_consistency`), and invoices whose
+stored tax total disagrees with the sum of their own tax lines (`invoice_tax_agreement`). Four
+more were added because each is a way a figure on a screen can be wrong without looking wrong:
+the owner's tax settings against what Odoo recorded, an exchange rate for every foreign-currency
+posting day, documents dated ahead of today, and how much is in draft and therefore absent from
+every figure the application reports.
+
+Two of the seven own no arithmetic. `tax_settings_agreement` calls `TaxConsistency`, the Tax
+Centre's own engine, so the audit and the Tax screen cannot come apart about what *registered*
+means; `exchange_rates_present` asks `CurrencyConverter::canConvert()` rather than restating the
+rate rule in SQL. §29's prohibition on a second financial engine is the reason for both.
+
+The distinction the finding's own wording turns on — deterministic checks, *not* model judgement —
+is enforced structurally rather than asked for. The model has no argument that adds, removes or
+softens a finding; the counts and amounts come back as measurements, so a figure it repeats
+verifies and one it invents is flagged by the answer's figure check; and the verdict reaches the
+reader as a table the server built from the tool's payload, beside the model's prose rather than
+inside it. A model that writes *"I have audited the ledger and everything balances"* without
+calling the tool produces no table, no sources and a note saying its figures were measured by
+nothing — asserted.
+
+`CheckResult` has three states, and the third is what makes the audit honest: a dataset that was
+never synchronised, or a period in which nothing needed converting, is `not_checked` with a
+sentence saying why, reported beside the verdict and never counted towards it. `clean` is true
+only when at least one check ran and none of those that ran found anything. Permission is per
+check: a reader without `finance.view` is told by name which checks were withheld, and an audit
+over no companies is never reported clean.
+
+Evidence is a document reference, a date and an amount; no check names a counterparty, which is
+why the tool's ceiling is `internal`. The exact `affected` count is always reported next to at
+most five examples and a `more_exist` flag.
+
+*Verified.* `backend/tests/Feature/Ai/FinancialAuditTest.php` — 23 tests, 96 assertions, one
+planted defect per check plus the company boundary, the never-synchronised case, the end-to-end
+answer and the uncalled-tool case. The three rules that could be checked against real volume were
+run first against the production-volume dataset (`premier_bench`: 149,349 posted moves, 135,000
+posted invoices) and reported nought disagreements, which is what a correct rule says about a
+correct ledger. Documented in `docs/v2/AI_CORE.md` §6c.
 
 ### `no-ai-report-generation`
 
