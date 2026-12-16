@@ -85,35 +85,44 @@ class AuthController extends ChangeNotifier {
   String? get twoFactorChallenge => _twoFactorChallenge;
 
   /// Decides the first screen: server, sign-in, biometric lock or the dashboard.
-  Future<void> bootstrap({required bool biometricRequired}) async {
-    final prefs = await SharedPreferences.getInstance();
-    final stored =
-        prefs.getString('premier.server_base') ??
-        (Env.compiledApiBase.isEmpty ? null : Env.compiledApiBase);
 
-    if (stored == null) {
-      stage = AuthStage.needsServer;
-      notifyListeners();
-      return;
+
+  Future<void> bootstrap({required bool biometricRequired}) async {
+    // Use the fixed server URL configured in env.dart.
+    final base = Env.apiBaseUrl.trim().replaceAll(RegExp(r'/+$'), '');
+
+    if (!Env.isAcceptableBase(base)) {
+      throw StateError('Invalid API base URL: $base');
     }
 
-    _attach(stored);
+    // Add the API prefix only when it is not already present.
+    final withPath = base.endsWith('/api/v1')
+        ? base
+        : '$base/api/v1';
 
+    // Initialize the API client before displaying the login screen.
+    _attach(withPath);
+
+    // Check for an existing session.
     final token = await _store.readToken();
+
     if (token == null || token.isEmpty) {
       stage = AuthStage.signedOut;
       notifyListeners();
       return;
     }
 
+    // Preserve biometric authentication.
     if (biometricRequired) {
       stage = AuthStage.locked;
       notifyListeners();
       return;
     }
 
+    // Restore the existing session.
     await refreshSession();
   }
+
 
   /// Confirms the stored token still works and loads the person behind it.
   Future<void> refreshSession() async {
