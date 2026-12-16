@@ -778,6 +778,15 @@ const Map<String, String> _en = {
   'exports.status.running': 'Running',
   'exports.status.completed': 'Ready',
   'exports.status.failed': 'Failed',
+  'exports.status.cancelled': 'Stopped',
+  'exports.status.expired': 'Expired',
+  'exports.cancel': 'Stop',
+  // Said while the row still reads running: cancellation is honoured at the next block of
+  // rows, and a button that keeps offering "Stop" reads as a button that did nothing.
+  'exports.cancelRequested': 'Stopping at the next block of rows',
+  'exports.progressRows': '{n} rows so far',
+  'exports.queuedNote':
+      'Being produced in the background. It appears under recent runs when it is ready.',
 
   'finance.title': 'Finance',
   // The same section names the web dashboard uses. Two cards on this screen were both
@@ -2049,6 +2058,12 @@ const Map<String, String> _ar = {
   'exports.status.running': 'قيد التشغيل',
   'exports.status.completed': 'جاهز',
   'exports.status.failed': 'فشل',
+  'exports.status.cancelled': 'أُوقف',
+  'exports.status.expired': 'منتهٍ',
+  'exports.cancel': 'إيقاف',
+  'exports.cancelRequested': 'سيتوقّف عند الدفعة التالية من الصفوف',
+  'exports.progressRows': '{n} صفاً حتى الآن',
+  'exports.queuedNote': 'يجري الإنشاء في الخلفية، وسيظهر ضمن آخر التشغيلات عند الجاهزية.',
 
   'finance.title': 'المالية',
   'finance.revenue': 'الإيرادات',

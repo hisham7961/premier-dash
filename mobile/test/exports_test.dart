@@ -97,6 +97,60 @@ void main() {
       expect(export.downloadToken, isNull);
     });
 
+    test('a report still being written says how far it has got and can be stopped', () {
+      // A long report is built by a worker, so the row exists before the file does. Without
+      // a count that moves, a report in progress and a report that has stalled look the same.
+      final running = ExportRecord.from({
+        'id': 16,
+        'report': 'sales_by_product',
+        'format': 'xlsx',
+        'status': 'running',
+        'row_count': null,
+        'progress_rows': 12500,
+        'cancel_requested': false,
+        'download_url': null,
+      });
+
+      expect(running.progressRows, 12500);
+      expect(running.rowCount, isNull);
+      expect(running.isRunning, isTrue);
+      expect(running.isStoppable, isTrue);
+      expect(running.isDownloadable, isFalse);
+    });
+
+    test('a stop already asked for is not offered a second time', () {
+      final stopping = ExportRecord.from({
+        'id': 17,
+        'report': 'sales_by_product',
+        'format': 'xlsx',
+        'status': 'running',
+        'progress_rows': 3000,
+        'cancel_requested': true,
+      });
+
+      expect(stopping.cancelRequested, isTrue);
+      // Still running — the worker honours it at the next block of rows — but the button is
+      // gone, because offering it again reads as a button that did nothing.
+      expect(stopping.isRunning, isTrue);
+      expect(stopping.isStoppable, isFalse);
+    });
+
+    test('a stopped run is neither a failure nor a file', () {
+      final cancelled = ExportRecord.from({
+        'id': 18,
+        'report': 'sales_by_product',
+        'format': 'csv',
+        'status': 'cancelled',
+        'progress_rows': 3000,
+        'download_url': null,
+      });
+
+      expect(cancelled.wasCancelled, isTrue);
+      expect(cancelled.hasFailed, isFalse, reason: 'Nothing went wrong; it was asked to stop.');
+      expect(cancelled.isRunning, isFalse);
+      expect(cancelled.isDownloadable, isFalse);
+    });
+
     test('a failed run carries its reason', () {
       final export = ExportRecord.from({
         'id': 15,
@@ -108,6 +162,79 @@ void main() {
 
       expect(export.hasFailed, isTrue);
       expect(export.error, 'The report exceeded the row limit.');
+    });
+  });
+
+  group('ExportsRepository', () {
+    ExportsRepository repository(http.Client client) => ExportsRepository(
+      ApiClient(
+        baseUrl: 'https://dashboard.example.test/api/v1',
+        readToken: () async => 'token-abc',
+        inner: client,
+      ),
+    );
+
+    test('a stop is asked for on the run\'s own path and answers with the record', () async {
+      late http.BaseRequest seen;
+
+      final client = MockClient((request) async {
+        seen = request;
+
+        return http.Response(
+          jsonEncode({
+            'data': {
+              'id': 42,
+              'report': 'sales_by_product',
+              'format': 'csv',
+              'status': 'running',
+              'progress_rows': 4500,
+              'cancel_requested': true,
+            },
+          }),
+          202,
+          headers: {'content-type': 'application/json'},
+        );
+      });
+
+      final record = await repository(client).cancel(42);
+
+      expect(seen.method, 'POST');
+      expect(seen.url.path, '/api/v1/exports/42/cancel');
+      // The answer is honest about what has happened: asked for, not yet done.
+      expect(record.cancelRequested, isTrue);
+      expect(record.isRunning, isTrue);
+      expect(record.isStoppable, isFalse);
+    });
+
+    test('one queued run can be read on its own, which is what the screen watches', () async {
+      late http.BaseRequest seen;
+
+      final client = MockClient((request) async {
+        seen = request;
+
+        return http.Response(
+          jsonEncode({
+            'data': {
+              'id': 42,
+              'report': 'sales_by_product',
+              'format': 'csv',
+              'status': 'completed',
+              'row_count': 9000,
+              'progress_rows': 9000,
+              'download_url': 'https://dashboard.example.test/api/v1/exports/download/tok42',
+            },
+          }),
+          200,
+          headers: {'content-type': 'application/json'},
+        );
+      });
+
+      final record = await repository(client).show(42);
+
+      expect(seen.method, 'GET');
+      expect(seen.url.path, '/api/v1/exports/42');
+      expect(record.isDownloadable, isTrue);
+      expect(record.rowCount, 9000);
     });
   });
 

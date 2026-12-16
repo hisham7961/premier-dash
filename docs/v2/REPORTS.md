@@ -247,6 +247,31 @@ read rather than re-sorted.
 * Mobile downloads **stream to disk** and are shared natively; nothing large is buffered whole
   in memory.
 
+### Where a long report is built
+
+A report of five years of invoice lines is not work an HTTP request can wait for. Until V2.1
+every export was built inside the request that asked for it: the row said `running` until the
+process either finished or was killed, the reader could not see whether it was progressing, and
+nothing could stop it. Four things changed, and `BoundedExportTest` pins each.
+
+| | How |
+|---|---|
+| **Where it runs** | `mode` on `POST /exports` — `auto` (the default) builds a range of a quarter or less inside the request and hands anything longer to `RunReportExport` on the `reports` queue; `sync` and `async` are the caller insisting. With the `sync` queue driver there is no worker to hand it to, so `auto` always builds inline. A queued report answers **202** with a row in `queued`, after a few seconds' grace in case a worker picks it up at once; 201 still means the file is ready. |
+| **Watching it** | `GET /exports/{id}` and the history both carry `progress_rows`, updated every 500 rows as the file streams. A count that moves is the only thing that distinguishes a report in progress from one that has stalled; both clients show it in the column where the total will land. |
+| **Stopping it** | `POST /exports/{id}/cancel` records the request; `BoundedRows` reads it at the next block of 500 rows, which is the only place a streaming aggregate can be interrupted without leaving a partial file behind. So the answer is 202 and `cancel_requested`, never a claim that the work has already ended. The partial file is deleted and the row reads `cancelled` — not `failed`, because nothing went wrong, and an export history that files a stop under failure teaches the owner to distrust the word. |
+| **Bounding it** | Three limits, each of which explains itself in the row rather than killing the process: the row ceiling (`exports.max_rows`, enforced at the row that crosses it rather than after writing the whole file and throwing it away), a wall-clock budget (`exports.budget_seconds`, default 600) and the worker's own timeout, set above the budget so the limit that fires is the one that can write a sentence. One retry, for a restarted worker; a refusal is never retried, because it would come back the same. `failed()` catches the case no attempt reached — a killed worker — so no row is left saying `running` for ever. |
+
+Two defects this uncovered, both now fixed and both pinned by a test:
+
+* **No export file was ever deleted.** `premier:prune-exports` looked for statuses `ready`,
+  `processing` and `queued`; the runner has always written `completed`. The query matched
+  nothing, so the 48-hour retention the product promises was not kept and files of financial
+  detail stayed on disk indefinitely. The whole vocabulary now lives on `ReportExport` as
+  constants — `queued`, `running`, `completed`, `failed`, `cancelled`, `expired` — and the
+  table's own column comment, the model's `isDownloadable()` and the pruner all read it.
+* **`exports.sync_threshold_rows` said exports above 2,000 rows were queued.** Nothing read it
+  and nothing was queued. It is replaced by `exports.inline_days`, which is read.
+
 ---
 
 ## 8. The API

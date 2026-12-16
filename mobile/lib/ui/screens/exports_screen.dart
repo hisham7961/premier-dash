@@ -78,7 +78,7 @@ class _ExportsScreenState extends State<ExportsScreen> {
     try {
       // The preset by name, resolved by the server, so the file covers the same days as the
       // figure it was run from rather than this handset's idea of them (ARC-05).
-      await widget.auth.exports.run(
+      final started = await widget.auth.exports.run(
         report: report.key,
         format: format,
         range: widget.filters.preset,
@@ -90,7 +90,15 @@ class _ExportsScreenState extends State<ExportsScreen> {
             : null,
         currency: widget.filters.currency,
       );
-      messenger.showSnackBar(SnackBar(content: Text(strings('exports.started'))));
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            // A queued report is a different promise from a finished one: nothing to
+            // download yet, and nothing wrong either.
+            started.isRunning ? strings('exports.queuedNote') : strings('exports.started'),
+          ),
+        ),
+      );
       _refresh();
       _watchForFinish();
     } on ApiException catch (error) {
@@ -102,20 +110,42 @@ class _ExportsScreenState extends State<ExportsScreen> {
     }
   }
 
-  /// A run can finish after the response, so the history is re-read a few times rather than
-  /// left showing "queued" until the reader thinks to pull it down themselves.
+  /// A run can finish long after the response, so the history is re-read while anything is
+  /// still being built rather than left showing "queued" until the reader thinks to pull it
+  /// down themselves.
+  ///
+  /// The cap used to be eight ticks — twenty-four seconds — which was the whole of a report
+  /// built inside the request. A report of five years of invoice lines is now handed to a
+  /// worker and takes minutes, so the watch lasts as long as the screen does and stops the
+  /// moment nothing is in flight.
   void _watchForFinish() {
     _poll?.cancel();
     var ticks = 0;
     _poll = Timer.periodic(const Duration(seconds: 3), (timer) {
       ticks++;
       final running = _view.currentState?.value?.recent.any((e) => e.isRunning) ?? false;
-      if (!mounted || ticks >= 8 || !running) {
+      if (!mounted || ticks >= 200 || !running) {
         timer.cancel();
         return;
       }
       _refresh();
     });
+  }
+
+  /// Asks a report that is still being built to stop.
+  Future<void> _cancel(ExportRecord export) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final strings = Strings.of(context);
+
+    try {
+      await widget.auth.exports.cancel(export.id);
+      messenger.showSnackBar(SnackBar(content: Text(strings('exports.cancelRequested'))));
+      _refresh();
+      _watchForFinish();
+    } on ApiException catch (error) {
+      messenger.showSnackBar(SnackBar(content: Text(error.message)));
+      _refresh();
+    }
   }
 
   /// Streams the file to disk, then offers it to the handset's share sheet.
@@ -259,6 +289,7 @@ class _ExportsScreenState extends State<ExportsScreen> {
                               written: _written,
                               total: _total,
                               onDownload: () => _download(export),
+                              onCancel: () => _cancel(export),
                             ),
                         ],
                       ),
@@ -284,6 +315,7 @@ class _HistoryRow extends StatelessWidget {
     required this.written,
     required this.total,
     required this.onDownload,
+    required this.onCancel,
   });
 
   final ExportRecord export;
@@ -291,6 +323,7 @@ class _HistoryRow extends StatelessWidget {
   final int written;
   final int? total;
   final VoidCallback onDownload;
+  final VoidCallback onCancel;
 
   @override
   Widget build(BuildContext context) {
@@ -301,6 +334,7 @@ class _HistoryRow extends StatelessWidget {
     final tone = switch (export.status) {
       'completed' => export.hasExpired ? Tone.info : Tone.positive,
       'failed' => Tone.negative,
+      'cancelled' || 'expired' => Tone.info,
       _ => Tone.warning,
     };
     final label = export.hasExpired && export.status == 'completed'
@@ -310,6 +344,10 @@ class _HistoryRow extends StatelessWidget {
     final facts = [
       export.format.toUpperCase(),
       if (export.rowCount != null) strings('exports.rows', {'n': formats.count(export.rowCount)}),
+      // While it is still being written there is no total, but there is a count that moves,
+      // which is the difference between a report in progress and one that has stalled.
+      if (export.rowCount == null && (export.progressRows ?? 0) > 0)
+        strings('exports.progressRows', {'n': formats.count(export.progressRows)}),
       if (export.fileSize != null) formats.fileSize(export.fileSize),
       formats.dateTime(export.createdAt?.toIso8601String()),
     ].join(' · ');
@@ -341,6 +379,12 @@ class _HistoryRow extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               StatusChip(label, tone: tone),
+              if (export.isStoppable)
+                IconButton(
+                  tooltip: strings('exports.cancel'),
+                  onPressed: onCancel,
+                  icon: const Icon(Icons.stop_circle_outlined),
+                ),
               if (export.isDownloadable)
                 IconButton(
                   tooltip: strings('exports.share'),
@@ -362,6 +406,14 @@ class _HistoryRow extends StatelessWidget {
                 // Null while the server sent no length: an indeterminate bar is honest, a
                 // bar guessing at a percentage is not.
                 value: total != null && total! > 0 ? (written / total!).clamp(0, 1) : null,
+              ),
+            ),
+          if (export.cancelRequested && export.isRunning)
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Text(
+                strings('exports.cancelRequested'),
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted),
               ),
             ),
           if (export.revoked != null)

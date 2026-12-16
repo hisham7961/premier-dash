@@ -16,6 +16,29 @@ class ReportExport extends Model
 {
     use HasFactory;
 
+    /**
+     * The whole status vocabulary, in one place because three files used to each believe in
+     * a different one: the table's own comment said `ready`, the runner wrote `completed`,
+     * and the pruner looked for `ready`, which is why no export file was ever deleted.
+     */
+    public const QUEUED = 'queued';
+
+    public const RUNNING = 'running';
+
+    public const COMPLETED = 'completed';
+
+    public const FAILED = 'failed';
+
+    public const CANCELLED = 'cancelled';
+
+    public const EXPIRED = 'expired';
+
+    /** The states in which a file may exist on disk and so may need pruning. */
+    public const HOLDS_A_FILE = [self::COMPLETED];
+
+    /** The states from which the work can still be asked to stop. */
+    public const IN_FLIGHT = [self::QUEUED, self::RUNNING];
+
     protected $guarded = ['id'];
 
     protected $hidden = ['file_path'];
@@ -27,6 +50,8 @@ class ReportExport extends Model
             'expires_at' => 'datetime',
             'started_at' => 'datetime',
             'completed_at' => 'datetime',
+            'queued_at' => 'datetime',
+            'cancel_requested_at' => 'datetime',
         ];
     }
 
@@ -37,7 +62,7 @@ class ReportExport extends Model
 
     public function isDownloadable(): bool
     {
-        return $this->status === 'ready'
+        return $this->status === self::COMPLETED
             && $this->file_path !== null
             && ($this->expires_at === null || $this->expires_at->isFuture());
     }

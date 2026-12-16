@@ -157,6 +157,8 @@ export const search = {
 export const exportsApi = {
     index: (params) => api.get('/exports', { params }),
     create: (payload) => api.post('/exports', payload),
+    show: (id) => api.get(`/exports/${id}`),
+    cancel: (id) => api.post(`/exports/${id}/cancel`),
     downloadUrl: (token) => `${window.__PREMIER__?.apiBase ?? '/api/v1'}/exports/download/${token}`,
     download: (token) => api.raw(`/exports/download/${token}`),
 };

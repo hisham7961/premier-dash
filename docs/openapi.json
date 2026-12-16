@@ -4642,7 +4642,7 @@
             },
             "post": {
                 "operationId": "exportsStore",
-                "summary": "Produce a report file. Columns the caller may not see are absent, not blank.",
+                "summary": "Produce a report file. Columns the caller may not see are absent, not blank. mode decides where it is built: auto, the default, builds it inside the request when the range is a quarter or less and hands anything longer to a worker, because five years of invoice lines is not work a request can wait for; sync and async are the caller insisting. A queued report answers 202 with a row in queued, after a few seconds' grace in case a worker picks it up at once; watch it at /exports/{id} and stop it at /exports/{id}/cancel. 201 means the file is ready.",
                 "tags": [
                     "Exports"
                 ],
@@ -4744,6 +4744,125 @@
                 ],
                 "description": "Requires: reports.export. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api"
+            }
+        },
+        "/api/v1/exports/{export}": {
+            "get": {
+                "operationId": "exportsShow",
+                "summary": "One export of your own, for watching a queued report: its status, how many rows have been written so far, whether a stop has been asked for, and when it was queued, started and finished. Another reader's export is 404, not 403 — the existence of a file is itself theirs.",
+                "tags": [
+                    "Exports"
+                ],
+                "parameters": [
+                    {
+                        "name": "export",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "reports.export"
+                ],
+                "description": "Requires: reports.export. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
+        "/api/v1/exports/{export}/cancel": {
+            "post": {
+                "operationId": "exportsCancel",
+                "summary": "Ask a report that is still queued or running to stop. Recorded rather than performed: the worker reads the request between two chunks of rows, which is the only place a streaming aggregate can be interrupted without leaving a partial file behind, so the answer is 202 and the row says cancel_requested until the work actually ends. A report that has already finished answers 409 with its status; a cancelled report keeps its history row and has no file.",
+                "tags": [
+                    "Exports"
+                ],
+                "parameters": [
+                    {
+                        "name": "export",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "reports.export"
+                ],
+                "description": "Requires: reports.export. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
             }
         },
         "/api/v1/finance": {

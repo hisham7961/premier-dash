@@ -6,8 +6,14 @@
  * else — the download link is not a public URL, so it is pulled with fetch and handed to
  * the browser as a blob rather than opened in a new tab, which would send no Authorization
  * header and get a 401.
+ *
+ * A long report is not produced inside the request that asked for it: the server answers 202
+ * with a row in `queued`, a worker builds it, and this page watches. So while anything is in
+ * flight the list refreshes itself, each running row shows how many rows have been written,
+ * and the reader can stop one — which is recorded and honoured at the next block of rows,
+ * never pretended to be instant.
  */
-import { computed, onMounted, ref } from 'vue';
+import { computed, onMounted, onUnmounted, ref } from 'vue';
 import PageBody from '../components/PageBody.vue';
 import PageHeader from '../components/PageHeader.vue';
 import UiCard from '../components/UiCard.vue';
@@ -51,7 +57,47 @@ const formatOptions = computed(() =>
     (reports.value[0]?.formats ?? ['csv', 'xlsx', 'pdf']).map((key) => ({ value: key, label: key.toUpperCase() })),
 );
 
-const STATUS_TONES = { completed: 'positive', queued: 'info', running: 'info', failed: 'danger', expired: 'neutral' };
+const STATUS_TONES = {
+    completed: 'positive',
+    queued: 'info',
+    running: 'info',
+    failed: 'danger',
+    cancelled: 'neutral',
+    expired: 'neutral',
+};
+
+const IN_FLIGHT = ['queued', 'running'];
+const watching = ref(null);
+const cancelling = ref(null);
+
+/* Refresh while a worker is still building something, and stop as soon as nothing is. */
+function watch() {
+    if (watching.value) return;
+    watching.value = window.setInterval(async () => {
+        if (!recent.value.some((row) => IN_FLIGHT.includes(row.status))) {
+            window.clearInterval(watching.value);
+            watching.value = null;
+            return;
+        }
+        await load();
+    }, 2500);
+}
+
+async function cancel(row) {
+    cancelling.value = row.id;
+    try {
+        await exportsApi.cancel(row.id);
+        await load();
+    } catch (cause) {
+        ui.toast(cause.message, 'danger');
+    } finally {
+        cancelling.value = null;
+    }
+}
+
+onUnmounted(() => {
+    if (watching.value) window.clearInterval(watching.value);
+});
 
 const columns = computed(() => [
     { key: 'report', label: t('exports.report') },
@@ -66,14 +112,16 @@ async function generate() {
     if (!form.value.report) return;
     busy.value = true;
     try {
-        await exportsApi.create({
+        const created = await exportsApi.create({
             report: form.value.report,
             format: form.value.format,
             ...(form.value.from ? { from: form.value.from } : {}),
             ...(form.value.to ? { to: form.value.to } : {}),
         });
-        ui.toast(t('exports.generating'), 'success');
+        const queued = IN_FLIGHT.includes(created?.data?.status);
+        ui.toast(queued ? t('exports.queuedNote') : t('exports.generating'), 'success');
         await load();
+        if (queued) watch();
     } catch (cause) {
         ui.toast(cause.message, 'danger');
     } finally {
@@ -96,7 +144,11 @@ async function download(row) {
     }
 }
 
-onMounted(load);
+onMounted(async () => {
+    await load();
+    // A report queued in another tab, or before this page was opened, is still being built.
+    if (recent.value.some((row) => IN_FLIGHT.includes(row.status))) watch();
+});
 </script>
 
 <template>
@@ -139,7 +191,17 @@ onMounted(load);
                 <template #cell-status="{ row }">
                     <StatusChip :tone="STATUS_TONES[row.status] ?? 'neutral'" :label="t(`exports.${row.status}`, {}, row.status)" />
                 </template>
-                <template #cell-row_count="{ row }">{{ formatNumber(row.row_count, { locale }) }}</template>
+                <!--
+                    A running report has no row count yet, and a spinner says nothing about
+                    whether it is moving. What it has is how far it has got, which is the
+                    figure worth showing in the column where the total will land.
+                -->
+                <template #cell-row_count="{ row }">
+                    <span v-if="row.row_count !== null">{{ formatNumber(row.row_count, { locale }) }}</span>
+                    <span v-else-if="row.progress_rows" class="muted">
+                        {{ t('exports.progressRows', { n: formatNumber(row.progress_rows, { locale }) }) }}
+                    </span>
+                </template>
                 <template #cell-created_at="{ row }">{{ formatDateTime(row.created_at, locale) }}</template>
                 <template #cell-actions="{ row }">
                     <UiButton
@@ -150,6 +212,18 @@ onMounted(load);
                     >
                         {{ t('exports.download') }}
                     </UiButton>
+                    <UiButton
+                        v-else-if="['queued', 'running'].includes(row.status) && !row.cancel_requested"
+                        size="sm"
+                        variant="ghost"
+                        :loading="cancelling === row.id"
+                        @click.stop="cancel(row)"
+                    >
+                        {{ t('exports.cancel') }}
+                    </UiButton>
+                    <span v-else-if="row.cancel_requested && ['queued', 'running'].includes(row.status)" class="muted">
+                        {{ t('exports.cancelRequested') }}
+                    </span>
                     <span v-else-if="row.error" class="error">{{ row.error }}</span>
                     <!--
                         The row stays — the owner ran it, and that is history — but the file
@@ -177,4 +251,8 @@ onMounted(load);
 }
 .form__submit { display: flex; }
 .error { color: var(--danger-text); font-size: 12.5px; }
+/* The secondary sentences in the actions and rows columns: a revoked file, a stop that will
+   be honoured shortly, a count still climbing. The class was already being used here and had
+   never been defined, so all of it rendered at body weight and colour. */
+.muted { color: var(--text-muted); font-size: 12.5px; font-variant-numeric: tabular-nums; }
 </style>

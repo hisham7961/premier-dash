@@ -7,6 +7,7 @@ namespace Tests\Feature\Intelligence;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Analytics\Support\DateRange;
+use App\Domain\Analytics\Support\Metric;
 use App\Domain\Intelligence\AnalyticsQuery;
 use App\Domain\Intelligence\QueryEngine;
 use App\Domain\Intelligence\QueryResult;
@@ -288,7 +289,7 @@ final class SqlFoldEquivalenceTest extends TestCase
     }
 
     /**
-     * @param  array<string, \App\Domain\Analytics\Support\Metric>  $metrics
+     * @param  array<string, Metric>  $metrics
      * @return array<string, mixed>
      */
     private function describeMetrics(array $metrics): array
@@ -323,7 +324,6 @@ final class SqlFoldEquivalenceTest extends TestCase
      * the order rows arrived, the database one sorted. Order carries no meaning here, so it is
      * normalised rather than asserted; everything else is compared as it comes.
      *
-     * @param  mixed  $codes
      * @return list<string>
      */
     private function sorted(mixed $codes): array

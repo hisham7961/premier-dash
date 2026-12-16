@@ -688,6 +688,25 @@ class ExportsRepository {
     return ExportRecord.from((body['data'] as Map).cast<String, dynamic>());
   }
 
+  /// Asks a report that is still being built to stop.
+  ///
+  /// The answer is the record, which still reads `queued` or `running` with
+  /// `cancel_requested` set: the worker honours it at the next block of rows, because that is
+  /// the only place a streaming aggregate can be interrupted without leaving a partial file.
+  /// The screen keeps watching for the status to change rather than claiming it has.
+  Future<ExportRecord> cancel(int id) async {
+    final body = await _api.post('/exports/$id/cancel');
+
+    return ExportRecord.from((body['data'] as Map).cast<String, dynamic>());
+  }
+
+  /// One run of this reader's own, for watching a queued report.
+  Future<ExportRecord> show(int id) async {
+    final body = await _api.get('/exports/$id');
+
+    return ExportRecord.from((body['data'] as Map).cast<String, dynamic>());
+  }
+
   /// Where a finished export's bytes are, as a path for [Downloads].
   static String downloadPath(ExportRecord export) => '/exports/download/${export.downloadToken}';
 }

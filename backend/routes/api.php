@@ -467,6 +467,14 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                 ->middleware(['permission:reports.export', 'throttle:exports'])->name('store');
             Route::get('download/{token}', [ExportController::class, 'download'])
                 ->middleware('permission:reports.export')->name('download');
+            // Watching and stopping a queued report. Both are a reader's own business, so
+            // neither needs a permission beyond the one that produced the file.
+            Route::get('{export}', [ExportController::class, 'show'])
+                ->whereNumber('export')
+                ->middleware('permission:reports.export')->name('show');
+            Route::post('{export}/cancel', [ExportController::class, 'cancel'])
+                ->whereNumber('export')
+                ->middleware('permission:reports.export')->name('cancel');
         });
 
         /*

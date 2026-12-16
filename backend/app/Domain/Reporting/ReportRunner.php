@@ -7,13 +7,13 @@ namespace App\Domain\Reporting;
 use App\Domain\Access\AuditLogger;
 use App\Domain\Reporting\Definition\ReportCatalogue;
 use App\Domain\Support\Redactor;
+use App\Jobs\RunReportExport;
 use App\Models\ReportExport;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Closure;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
-use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
 use Throwable;
 
 /**
@@ -42,7 +42,7 @@ final class ReportRunner
      *
      * @param  array<string, mixed>  $filters
      */
-    public function run(User $user, string $key, string $format, array $filters, array $meta = []): ReportExport
+    public function run(User $user, string $key, string $format, array $filters, array $meta = [], ?ReportExport $export = null): ReportExport
     {
         return $this->record(
             $user,
@@ -56,7 +56,36 @@ final class ReportRunner
                 $user,
                 $locale,
             ),
+            $export,
         );
+    }
+
+    /**
+     * Hand a declared report to a worker instead of building it inside the request.
+     *
+     * The row exists immediately, in `queued`, so the client has something to poll and
+     * something to cancel before any work has started. Everything the worker needs is on the
+     * row — report, format, filters, owner — which is why only declared reports can be
+     * queued: a view the reader assembled on screen is a closure, and a closure is not a row.
+     * Those stay inline, where `AnalyticsQuery::MAX_LIMIT` already bounds them.
+     *
+     * @param  array<string, mixed>  $filters
+     */
+    public function queue(User $user, string $key, string $format, array $filters): ReportExport
+    {
+        $export = ReportExport::query()->create([
+            'user_id' => $user->id,
+            'report_key' => $key,
+            'format' => $format,
+            'filters' => $filters,
+            'status' => ReportExport::QUEUED,
+            'download_token' => Str::random(64),
+            'queued_at' => CarbonImmutable::now(),
+        ]);
+
+        RunReportExport::dispatch($export->id);
+
+        return $export;
     }
 
     /**
@@ -78,17 +107,32 @@ final class ReportRunner
      * @param  array<string, mixed>  $filters
      * @param  Closure(string): array{title: string, columns: list<string>, types: list<string>, headers: list<string>, rows: \Generator, notes: list<string>}  $build
      */
-    private function record(User $user, string $key, string $format, array $filters, array $meta, Closure $build): ReportExport
+    private function record(User $user, string $key, string $format, array $filters, array $meta, Closure $build, ?ReportExport $export = null): ReportExport
     {
-        $export = ReportExport::query()->create([
-            'user_id' => $user->id,
-            'report_key' => $key,
-            'format' => $format,
-            'filters' => $filters,
-            'status' => 'running',
-            'download_token' => Str::random(64),
-            'started_at' => CarbonImmutable::now(),
-        ]);
+        // A queued export already has its row, and the client may already be watching it.
+        $export = $export === null
+            ? ReportExport::query()->create([
+                'user_id' => $user->id,
+                'report_key' => $key,
+                'format' => $format,
+                'filters' => $filters,
+                'status' => ReportExport::RUNNING,
+                'download_token' => Str::random(64),
+                'started_at' => CarbonImmutable::now(),
+            ])
+            : tap($export, static function (ReportExport $row): void {
+                $row->forceFill([
+                    'status' => ReportExport::RUNNING,
+                    'started_at' => CarbonImmutable::now(),
+                    'progress_rows' => 0,
+                    'error' => null,
+                    'attempts' => $row->attempts + 1,
+                ])->save();
+            });
+
+        $maxRows = (int) config('premier.exports.max_rows', 100000);
+        $relative = null;
+        $disk = Storage::disk((string) config('premier.exports.disk', 'local'));
 
         try {
             $built = $build((string) ($meta['locale'] ?? 'en'));
@@ -101,7 +145,6 @@ final class ReportRunner
             // line, without guessing from the text in the cell.
             $meta['column_types'] = $built['types'];
 
-            $disk = Storage::disk((string) config('premier.exports.disk', 'local'));
             $relative = 'exports/'.$export->id.'-'.Str::random(12).'.'.$format;
 
             // The writers need a real filesystem path: Chromium writes the PDF itself, and the
@@ -114,28 +157,20 @@ final class ReportRunner
                 $absolute,
                 $built['title'],
                 $built['headers'],
-                $built['rows'],
+                // Progress, cancellation and the time budget all live between two rows.
+                BoundedRows::wrap(
+                    $built['rows'],
+                    $export,
+                    $maxRows,
+                    (int) config('premier.exports.budget_seconds', 600),
+                ),
                 $meta,
             );
 
-            $maxRows = (int) config('premier.exports.max_rows', 100000);
-
-            if ($result['rows'] > $maxRows) {
-                $disk->delete($relative);
-
-                // 422 and not 500: the reader asked for more than the product will hand over in
-                // one file, which is their request to change, and the sentence that says so is
-                // the whole value of the answer. Measured on the benchmark mirror, asking for
-                // every invoice of five years — 135,000 rows against a ceiling of 100,000 —
-                // used to come back as "Something went wrong on our side."
-                throw new UnprocessableEntityHttpException(
-                    "The report has {$result['rows']} rows, above the {$maxRows} row limit. Narrow the date range."
-                );
-            }
-
             $export->forceFill([
-                'status' => 'completed',
+                'status' => ReportExport::COMPLETED,
                 'file_path' => $relative,
+                'progress_rows' => $result['rows'],
                 'file_size' => $result['bytes'],
                 'row_count' => $result['rows'],
                 'expires_at' => CarbonImmutable::now()->addHours((int) config('premier.exports.retention_hours', 48)),
@@ -150,9 +185,36 @@ final class ReportRunner
             ]);
 
             return $export->fresh();
-        } catch (Throwable $e) {
+        } catch (ReportCancelled $e) {
+            // Asked to stop, and it stopped. Not a failure: the partial file goes, the row
+            // says cancelled, and the audit trail records that a copy was started and never
+            // handed over.
+            if ($relative !== null) {
+                $disk->delete($relative);
+            }
+
             $export->forceFill([
-                'status' => 'failed',
+                'status' => ReportExport::CANCELLED,
+                'error' => mb_substr(Redactor::string($e->getMessage()), 0, 1000),
+                'completed_at' => CarbonImmutable::now(),
+            ])->save();
+
+            $this->audit->log('export.cancelled', $export, context: [
+                'report' => $key,
+                'format' => $format,
+                'rows' => $export->progress_rows,
+            ]);
+
+            return $export->fresh();
+        } catch (Throwable $e) {
+            // A half-written file is not a report and must not sit in storage waiting for
+            // the pruner to notice it.
+            if ($relative !== null && $disk->exists($relative)) {
+                $disk->delete($relative);
+            }
+
+            $export->forceFill([
+                'status' => ReportExport::FAILED,
                 // Through the redactor: a database or transport error can carry a DSN
                 // or a URL with a token in it, and this string is shown in the export
                 // history (SEC-07).

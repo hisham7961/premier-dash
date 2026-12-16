@@ -12,6 +12,7 @@ use App\Domain\Reporting\Definition\ReportAvailability;
 use App\Domain\Reporting\Definition\ReportCatalogue;
 use App\Domain\Reporting\Definition\ReportDefinition;
 use App\Domain\Reporting\MissingPdfBrowser;
+use App\Domain\Reporting\ReportMeta;
 use App\Domain\Reporting\ReportRunner;
 use App\Domain\Reporting\ReportWriter;
 use App\Http\Controllers\Controller;
@@ -19,7 +20,6 @@ use App\Http\Support\RequestedRange;
 use App\Models\Company;
 use App\Models\Currency;
 use App\Models\ReportExport;
-use App\Models\SyncCheckpoint;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
@@ -94,6 +94,10 @@ final class ExportController extends Controller
             'format' => ['required', Rule::in(ReportDefinition::FORMATS)],
             ...RequestedRange::rules(),
             'currency' => ['sometimes', ...Currency::codeRules()],
+            // How the reader wants it built. `auto` is the answer in almost every case; the
+            // other two exist so a client can insist, and so the queued path is reachable in
+            // a test without a five-year range.
+            'mode' => ['sometimes', Rule::in(['auto', 'sync', 'async'])],
         ]);
 
         $report = ReportCatalogue::get($data['report']);
@@ -136,44 +140,127 @@ final class ExportController extends Controller
             ], 503);
         }
 
-        $export = $runner->run($request->user(), $data['report'], $data['format'], $filters, [
-            'locale' => app()->getLocale(),
-            'period' => isset($filters['from']) || isset($filters['to'])
-                ? ($filters['from'] ?? '…').' → '.($filters['to'] ?? '…')
-                : null,
-            'companies' => Company::query()
-                ->whereIn('id', $this->companies->ids())
-                ->get()
-                ->map(fn (Company $c): string => $c->displayName())
-                ->implode(', '),
-            'currency' => $filters['currency'] ?? null,
-            'generated' => CarbonImmutable::now()
-                ->timezone((string) config('premier.business_timezone', 'Asia/Kuwait'))
-                ->format('Y-m-d H:i'),
-            // When the mirrored data behind the file was last refreshed from Odoo. Without
-            // it, a file made ten minutes after a failed sync looks exactly like one made
-            // ten minutes after a good one.
-            'synced' => $this->syncedAt(),
-        ]);
+        if ($this->shouldQueue((string) ($data['mode'] ?? 'auto'), $filters)) {
+            // Handed to a worker, then given a few seconds to finish anyway: an idle worker
+            // picks the job up at once, and a report that takes half a second should not
+            // make the reader poll for it. If it is still going, 202 and the row to watch.
+            $export = $this->awaitBriefly($runner->queue($request->user(), $data['report'], $data['format'], $filters));
+
+            return response()->json(
+                ['data' => $this->present($export, $request->user())],
+                $export->status === ReportExport::COMPLETED ? 201 : 202,
+            );
+        }
+
+        $export = $runner->run(
+            $request->user(),
+            $data['report'],
+            $data['format'],
+            $filters,
+            ReportMeta::build($filters, app()->getLocale()),
+        );
 
         return response()->json(['data' => $this->present($export, $request->user())], 201);
     }
 
-    /**
-     * When the data behind an export was last pulled from Odoo, in business time.
-     *
-     * Null when nothing has synced yet, which the provenance block then simply omits rather
-     * than printing a date that would be a guess.
-     */
-    private function syncedAt(): ?string
+    /** One queued report, for a client watching its progress. */
+    public function show(Request $request, int $export): JsonResponse
     {
-        $last = SyncCheckpoint::query()->max('last_success_at');
+        $row = ReportExport::query()->find($export);
 
-        return $last === null
-            ? null
-            : CarbonImmutable::parse($last)
-                ->timezone((string) config('premier.business_timezone', 'Asia/Kuwait'))
-                ->format('Y-m-d H:i');
+        if ($row === null || $row->user_id !== $request->user()->id) {
+            return response()->json(['error' => 'not_found'], 404);
+        }
+
+        return response()->json(['data' => $this->present($row, $request->user())]);
+    }
+
+    /**
+     * Ask a report that is still being built to stop.
+     *
+     * Recorded, not performed: the worker reads the request between two chunks of rows, which
+     * is the only place a streaming aggregate can be interrupted without leaving a partial
+     * file behind. So the answer says the request was accepted, never that the work has
+     * already ended — the client watches the row for that.
+     */
+    public function cancel(Request $request, int $export): JsonResponse
+    {
+        $row = ReportExport::query()->find($export);
+
+        if ($row === null || $row->user_id !== $request->user()->id) {
+            return response()->json(['error' => 'not_found'], 404);
+        }
+
+        if (! in_array($row->status, ReportExport::IN_FLIGHT, true)) {
+            return response()->json([
+                'error' => 'not_running',
+                'status' => $row->status,
+                'message' => 'This report has already finished.',
+            ], 409);
+        }
+
+        if ($row->cancel_requested_at === null) {
+            $row->forceFill(['cancel_requested_at' => CarbonImmutable::now()])->save();
+
+            $this->audit->log('export.cancel_requested', $row, context: ['report' => $row->report_key]);
+        }
+
+        return response()->json(['data' => $this->present($row->fresh(), $request->user())], 202);
+    }
+
+    /**
+     * Whether this export belongs on the queue rather than inside the request.
+     *
+     * `sync` and `async` are the reader insisting. `auto` asks two questions: is there a
+     * worker to hand it to at all — with the sync queue driver there is not, and a job
+     * dispatched on it runs in this very request — and is the range long enough that waiting
+     * for it is a gateway timeout waiting to happen. A quarter finishes inside the request;
+     * five years of invoice lines does not.
+     *
+     * @param  array<string, mixed>  $filters
+     */
+    private function shouldQueue(string $mode, array $filters): bool
+    {
+        if ($mode !== 'auto') {
+            return $mode === 'async';
+        }
+
+        if (config('queue.default') === 'sync') {
+            return false;
+        }
+
+        if (! isset($filters['from'], $filters['to'])) {
+            // No range at all means everything there is, which is the longest range of all.
+            return true;
+        }
+
+        $days = CarbonImmutable::parse((string) $filters['from'])
+            ->diffInDays(CarbonImmutable::parse((string) $filters['to']), absolute: true);
+
+        return $days > (int) config('premier.exports.inline_days', 93);
+    }
+
+    /**
+     * Wait a little for a queued export, then answer whatever is true at that moment.
+     *
+     * Polling the row rather than the queue: the worker is the only thing that knows, and it
+     * says so by writing the row. The wait is capped well below any proxy's patience.
+     */
+    private function awaitBriefly(ReportExport $export): ReportExport
+    {
+        $deadline = microtime(true) + max(0, (int) config('premier.exports.inline_wait_seconds', 3));
+
+        while (microtime(true) < $deadline) {
+            usleep(200_000);
+
+            $fresh = $export->fresh();
+
+            if ($fresh === null || ! in_array($fresh->status, ReportExport::IN_FLIGHT, true)) {
+                return $fresh ?? $export;
+            }
+        }
+
+        return $export->fresh() ?? $export;
     }
 
     /**
@@ -206,7 +293,7 @@ final class ExportController extends Controller
             ], 403);
         }
 
-        if ($export->status !== 'completed' || $export->file_path === null) {
+        if ($export->status !== ReportExport::COMPLETED || $export->file_path === null) {
             return response()->json([
                 'error' => 'not_ready',
                 'status' => $export->status,
@@ -329,6 +416,14 @@ final class ExportController extends Controller
             'format' => $export->format,
             'status' => $export->status,
             'row_count' => $export->row_count,
+            // What a client watching a queued report draws: how far it has got, whether a
+            // stop has been asked for, and how long it has been waiting as against running.
+            'progress_rows' => $export->progress_rows,
+            'cancel_requested' => $export->cancel_requested_at !== null,
+            'queued_at' => $export->queued_at?->toIso8601String(),
+            'started_at' => $export->started_at?->toIso8601String(),
+            'completed_at' => $export->completed_at?->toIso8601String(),
+            'attempts' => $export->attempts,
             'file_size' => $export->file_size,
             'filters' => $export->filters,
             'error' => $export->error,
@@ -338,7 +433,7 @@ final class ExportController extends Controller
             // draws its download buttons from, and a button that answers 403 teaches the
             // reader that the application is broken rather than that their access changed.
             // `download()` enforces it regardless — this only stops the offer being made.
-            'download_url' => $export->status === 'completed' && $revoked === null
+            'download_url' => $export->status === ReportExport::COMPLETED && $revoked === null
                 ? url('/api/v1/exports/download/'.$export->download_token)
                 : null,
             'revoked' => $revoked,

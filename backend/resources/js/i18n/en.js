@@ -1143,6 +1143,15 @@ export default {
         completed: 'Ready',
         failed: 'Failed',
         expired: 'Expired',
+        cancelled: 'Cancelled',
+        cancel: 'Stop',
+        cancelling: 'Stopping…',
+        // Said once, where the stop button was: cancellation is honoured at the next block
+        // of rows, not the instant it is asked for, and a button that keeps saying "Stop"
+        // reads as a button that did not work.
+        cancelRequested: 'Stopping at the next block of rows',
+        progressRows: '{n} rows so far',
+        queuedNote: 'This report is being produced in the background. It will appear below when it is ready.',
         chooseReport: 'Choose a report',
         notReady: 'This file is still being produced.',
         empty: 'You have not exported anything yet.',

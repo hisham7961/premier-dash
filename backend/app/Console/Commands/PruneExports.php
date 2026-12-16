@@ -29,7 +29,12 @@ class PruneExports extends Command
         $disk = Storage::disk(config('premier.exports.disk', 'local'));
 
         $expired = ReportExport::query()
-            ->whereIn('status', ['ready', 'processing', 'queued'])
+            // The states in which a file may still be on disk. This used to read
+            // ['ready', 'processing', 'queued'] — three values nothing has ever written, the
+            // runner having always filed a finished export as `completed`. So the query
+            // matched nothing, no file was ever deleted, and the 48-hour retention the
+            // product promises was not kept. `ReportExport` now holds the one vocabulary.
+            ->whereIn('status', ReportExport::HOLDS_A_FILE)
             ->where(function ($q) use ($cutoff) {
                 $q->where('expires_at', '<', CarbonImmutable::now())
                     ->orWhere('created_at', '<', $cutoff);
@@ -51,7 +56,7 @@ class PruneExports extends Command
 
             if (! $this->option('dry-run')) {
                 $export->forceFill([
-                    'status' => 'expired',
+                    'status' => ReportExport::EXPIRED,
                     'file_path' => null,
                     'file_size' => null,
                 ])->save();

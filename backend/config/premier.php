@@ -118,7 +118,22 @@ return [
         'disk' => env('EXPORT_DISK', 'local'),
         'retention_hours' => (int) env('EXPORT_RETENTION_HOURS', 48),
         'max_rows' => (int) env('EXPORT_MAX_ROWS', 100000),
-        'sync_threshold_rows' => 2000, // above this, the export is queued
+        // A range longer than this goes to the queue instead of being built inside the
+        // request. Ninety-three days is a quarter: the ordinary export, which finishes in
+        // under a second and should not make the reader wait for a worker to pick it up.
+        // Five years of invoice lines is not that, and a web request is the wrong place to
+        // find out. Replaces a `sync_threshold_rows` setting that said exports above 2,000
+        // rows were queued; nothing read it and nothing was queued.
+        'inline_days' => (int) env('EXPORT_INLINE_DAYS', 93),
+        // How long a queued export may run before it is stopped and says so. Below the
+        // worker's own timeout on purpose, so the limit that fires is the one that can
+        // explain itself in the export history.
+        'budget_seconds' => (int) env('EXPORT_BUDGET_SECONDS', 600),
+        // How long the request that asked for a queued export waits for it before answering
+        // 202 and letting the client poll. Long enough to cover a worker that is idle and
+        // picks the job up at once, short enough not to be a timeout of its own.
+        'inline_wait_seconds' => (int) env('EXPORT_INLINE_WAIT_SECONDS', 3),
+        'queue' => env('EXPORT_QUEUE', 'reports'),
     ],
 
     /*
