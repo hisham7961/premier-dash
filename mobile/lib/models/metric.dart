@@ -215,8 +215,9 @@ class MetricSeries {
   ///
   /// The comparison engine fills exactly one of [percent] and [points], decided from the metric
   /// registry: a margin going from 40% to 50% has risen ten points, and publishing that as
-  /// "+25%" — a percentage of a percentage — is what this pair replaced. The headline blocks
-  /// send no `points` key at all, and for them this stays unavailable.
+  /// "+25%" — a percentage of a percentage — is what this pair replaced. The headline blocks now
+  /// come from the same primitive, so they carry the key too; none of the eight is a percentage,
+  /// so for them it arrives withheld.
   final Metric points;
 
   /// Whether the movement is good news, as the server read it off the metric registry.
@@ -226,9 +227,10 @@ class MetricSeries {
   /// gain on a phone and as a loss on the same screen in a browser.
   final bool? favourable;
 
-  /// 'up' | 'down' | 'flat', where the producer states it beside the percentage rather than
-  /// inside the percentage's own meta. The comparison engine does; the headline blocks do
-  /// not, and [ChangeBadge] reads whichever is there.
+  /// 'up' | 'down' | 'flat', stated beside the percentage rather than inside the percentage's
+  /// own meta. Both producers now state it there, the headline blocks included — they used not
+  /// to, and a fall against a zero baseline then reached the badge with no direction at all.
+  /// [ChangeBadge] still reads the meta as a fallback for any producer that has not caught up.
   final String? direction;
 
   /// True where a figure was worked out for both periods.

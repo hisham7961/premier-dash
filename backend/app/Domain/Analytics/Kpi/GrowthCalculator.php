@@ -5,119 +5,49 @@ declare(strict_types=1);
 namespace App\Domain\Analytics\Kpi;
 
 use App\Domain\Analytics\Support\Metric;
-use App\Domain\Analytics\Support\Unavailable;
-use App\Domain\Money\Money;
-use Brick\Math\BigDecimal;
-use Brick\Math\RoundingMode;
+use App\Domain\Intelligence\Delta;
+use App\Domain\Intelligence\MetricDefinition;
 
 /**
- * Period-over-period change.
+ * Period-over-period change for the dashboard's headline figures.
  *
- * The whole point of this class is the zero-baseline cases. Dividing by a previous period of
- * zero gives infinity, and the usual shortcuts — showing 100%, or 0%, or hiding the card —
- * all tell the owner something untrue. So:
+ * **This class owns no arithmetic.** It used to: a second implementation of the same subtraction
+ * and the same zero-baseline reasoning that `App\Domain\Intelligence\Delta` already held, written
+ * earlier and drifted since. The two disagreed in two ways that mattered — `Delta` withholds the
+ * change between two currencies with a stated reason where this one reached past `Money`'s own
+ * guard and threw, and `Delta` publishes a percentage metric's movement in **points** where this
+ * one had no points channel at all and would have published a percentage of a percentage. §8 of
+ * the master prompt forbids exactly this: "never introduce duplicate financial calculation
+ * engines".
  *
- *   previous = 0, current = 0  → unavailable, reason no_activity
- *   previous = 0, current ≠ 0  → unavailable, reason new_activity (the UI shows "New")
- *   previous ≠ 0               → a real percentage
+ * What is left here is the shape. The dashboard's headline has published
+ * `{current, previous, change, percent}` since the first release and both clients read those four
+ * keys; `Delta` publishes `{current, comparison, absolute, percent, points, direction,
+ * favourable}`. So this maps one onto the other and adds the three `Delta` carries that the older
+ * shape had no room for, which is additive and breaks no reader.
  *
- * A negative previous period (a net credit balance, say) is also refused: the sign of the
- * resulting percentage would be meaningless.
+ * `direction` was previously tucked inside the percent metric's `meta`, where a client had to
+ * know to look for it, and was absent entirely when the percentage was withheld — so a figure
+ * that fell against a zero baseline had no direction at all. It is a field now, and `Delta`
+ * states it from the subtraction rather than from the percentage.
  */
 class GrowthCalculator
 {
     /**
-     * @return array{current: Metric, previous: Metric, change: Metric, percent: Metric}
+     * @return array{current: Metric, previous: Metric, change: Metric, percent: Metric, points: Metric, direction: string, favourable: bool|null}
      */
-    public function compare(Metric $current, Metric $previous): array
+    public function compare(Metric $current, Metric $previous, ?MetricDefinition $definition = null): array
     {
-        $result = [
-            'current' => $current,
-            'previous' => $previous,
-            'change' => Metric::unavailable(Unavailable::DATA_NOT_AVAILABLE),
-            'percent' => Metric::unavailable(Unavailable::DATA_NOT_AVAILABLE),
+        $delta = Delta::between($current, $previous, $definition);
+
+        return [
+            'current' => $delta->current,
+            'previous' => $delta->comparison,
+            'change' => $delta->absolute,
+            'percent' => $delta->percent,
+            'points' => $delta->points,
+            'direction' => $delta->direction,
+            'favourable' => $delta->isFavourable(),
         ];
-
-        if (! $current->isAvailable()) {
-            $result['change'] = $current;
-            $result['percent'] = $current;
-
-            return $result;
-        }
-
-        if (! $previous->isAvailable()) {
-            $result['change'] = $previous;
-            $result['percent'] = $previous;
-
-            return $result;
-        }
-
-        $currentValue = $this->decimalOf($current);
-        $previousValue = $this->decimalOf($previous);
-
-        if ($currentValue === null || $previousValue === null) {
-            return $result;
-        }
-
-        $result['change'] = $this->absoluteChange($current, $previous, $currentValue, $previousValue);
-
-        if ($previousValue->isZero()) {
-            $reason = $currentValue->isZero() ? Unavailable::NO_ACTIVITY : Unavailable::NEW_ACTIVITY;
-            $result['percent'] = Metric::unavailable($reason, null, ['previous' => '0']);
-
-            return $result;
-        }
-
-        if ($previousValue->isNegative()) {
-            $result['percent'] = Metric::unavailable(
-                Unavailable::DATA_NOT_AVAILABLE,
-                'The comparison period was negative, so a percentage change would be misleading.',
-                ['previous' => (string) $previousValue],
-            );
-
-            return $result;
-        }
-
-        $percent = $currentValue->minus($previousValue)
-            ->dividedBy($previousValue, 6, RoundingMode::HalfUp)
-            ->multipliedBy(100)
-            ->toScale(2, RoundingMode::HalfUp);
-
-        $result['percent'] = Metric::ok($percent, [
-            'unit' => 'percent',
-            'direction' => match (true) {
-                $percent->isPositive() => 'up',
-                $percent->isNegative() => 'down',
-                default => 'flat',
-            },
-        ]);
-
-        return $result;
-    }
-
-    private function absoluteChange(Metric $current, Metric $previous, BigDecimal $currentValue, BigDecimal $previousValue): Metric
-    {
-        $currentMoney = $current->money();
-        $previousMoney = $previous->money();
-
-        if ($currentMoney !== null && $previousMoney !== null) {
-            return Metric::ok($currentMoney->minus($previousMoney));
-        }
-
-        if (is_int($current->value) && is_int($previous->value)) {
-            return Metric::ok($current->value - $previous->value);
-        }
-
-        return Metric::ok($currentValue->minus($previousValue));
-    }
-
-    private function decimalOf(Metric $metric): ?BigDecimal
-    {
-        return match (true) {
-            $metric->value instanceof Money => $metric->value->amount,
-            $metric->value instanceof BigDecimal => $metric->value,
-            is_int($metric->value) => BigDecimal::of($metric->value),
-            default => null,
-        };
     }
 }

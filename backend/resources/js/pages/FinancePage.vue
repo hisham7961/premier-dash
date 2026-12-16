@@ -121,6 +121,8 @@ watch(() => filters.query, () => load(), { deep: true });
                         :label="t('finance.net_invoiced_sales')"
                         :metric="payload?.revenue?.net_invoiced_sales"
                         :percent="payload?.comparison?.net_invoiced_sales?.percent"
+                        :direction="payload?.comparison?.net_invoiced_sales?.direction"
+                        :favourable="payload?.comparison?.net_invoiced_sales?.favourable"
                         icon="▤"
                         accent="brand"
                         compact
@@ -141,6 +143,8 @@ watch(() => filters.query, () => load(), { deep: true });
                         :label="t('finance.net_profit')"
                         :metric="payload?.profitability?.net_profit"
                         :percent="payload?.comparison?.net_profit?.percent"
+                        :direction="payload?.comparison?.net_profit?.direction"
+                        :favourable="payload?.comparison?.net_profit?.favourable"
                         icon="◉"
                         accent="positive"
                         compact

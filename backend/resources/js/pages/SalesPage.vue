@@ -121,7 +121,11 @@ watch(() => filters.query, () => load(), { deep: true });
                     />
                 </p>
                 <p v-if="movement?.percent" class="lede__change">
-                    <ChangeBadge :percent="movement.percent" />
+                    <ChangeBadge
+                        :percent="movement.percent"
+                        :direction="movement.direction"
+                        :favourable="movement.favourable"
+                    />
                     <span class="t-body-sm lede__against">{{ t('metric.vsPrevious') }}</span>
                 </p>
 

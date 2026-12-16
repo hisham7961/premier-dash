@@ -269,7 +269,12 @@ class _Hero extends StatelessWidget {
             const SizedBox(height: 8),
             Row(
               children: [
-                ChangeBadge(series.percent),
+                ChangeBadge(
+                  series.percent,
+                  points: series.points,
+                  direction: series.direction,
+                  favourable: series.favourable,
+                ),
                 const SizedBox(width: 10),
                 if (series.previous.isAvailable)
                   Flexible(

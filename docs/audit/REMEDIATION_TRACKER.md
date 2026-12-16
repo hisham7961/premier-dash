@@ -3824,9 +3824,10 @@ every file was restored and checked with `md5sum`.
   instantiations across six files.
 * `reports_test.dart:139-153` reads like money-column coverage and never builds a widget.
 * DB-02's 1,047 ms all-history query, recorded against §50's one-second target.
-* `GrowthCalculator` remains a second change primitive beside the BI engine's own. It is handed
-  only money and count metrics at its eleven call sites, so neither the points defect nor the
-  currency defect exists there today; it is recorded as a §8 violation in principle, not fixed.
+* ~~`GrowthCalculator` remains a second change primitive beside the BI engine's own.~~ **Closed in
+  V2.1**: it now calls `Delta::between()` and maps the result onto the keys the dashboard payload
+  publishes, so it holds no arithmetic of its own. See the gap register's
+  `growth-calculator-second-primitive` entry.
 * `collections_over_time` is gated on `FINANCE_VIEW_RECEIVABLES` while the `collections` metric
   is gated on `FINANCE_VIEW`. Recorded, not decided.
 

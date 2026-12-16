@@ -13,6 +13,7 @@ use App\Domain\Analytics\Kpi\ProductMetrics;
 use App\Domain\Analytics\Kpi\SalesMetrics;
 use App\Domain\Analytics\Kpi\TargetMetrics;
 use App\Domain\Analytics\Support\Freshness;
+use App\Domain\Analytics\Support\Metric;
 use App\Domain\Intelligence\MetricRegistry;
 use App\Domain\Odoo\Contracts\OdooProvider;
 use App\Models\OdooConnection;
@@ -46,6 +47,30 @@ class KpiService
     ) {}
 
     /**
+     * The movement in one headline figure, named so the metric registry can speak for it.
+     *
+     * Four of the eight dashboard headlines — `order_count`, `average_order_value`,
+     * `gross_profit`, `collections` — are registry metrics, and handing their definition to the
+     * comparison primitive is what lets the registry decide, in one place, whether the movement
+     * belongs in per cent or in points and whether a rise is good news. The other four
+     * (`confirmed_orders`, `net_invoiced_sales`, `net_profit`, `active_customers`) are ids this
+     * service alone publishes; they fall through to the primitive's defaults, which are right for
+     * all four because none of them is a percentage and for every one of them a rise is welcome.
+     * `KpiGrowthPrimitiveTest` pins both halves of that sentence, so a percentage-typed figure
+     * cannot be added to this list without the suite saying so.
+     *
+     * @return array<string, mixed>
+     */
+    private function change(string $metricId, Metric $current, Metric $previous): array
+    {
+        return $this->growth->compare(
+            $current,
+            $previous,
+            MetricRegistry::has($metricId) ? MetricRegistry::get($metricId) : null,
+        );
+    }
+
+    /**
      * The executive summary the dashboard opens on.
      *
      * Every headline comes with its previous period and the change between them, so the
@@ -60,35 +85,43 @@ class KpiService
             $previous = $context->previousPeriod();
 
             $headline = [
-                'confirmed_orders' => $this->growth->compare(
+                'confirmed_orders' => $this->change(
+                    'confirmed_orders',
                     $this->sales->confirmedOrderValue($context),
                     $this->sales->confirmedOrderValue($previous),
                 ),
-                'order_count' => $this->growth->compare(
+                'order_count' => $this->change(
+                    'order_count',
                     $this->sales->confirmedOrderCount($context),
                     $this->sales->confirmedOrderCount($previous),
                 ),
-                'average_order_value' => $this->growth->compare(
+                'average_order_value' => $this->change(
+                    'average_order_value',
                     $this->sales->averageOrderValue($context),
                     $this->sales->averageOrderValue($previous),
                 ),
-                'net_invoiced_sales' => $this->growth->compare(
+                'net_invoiced_sales' => $this->change(
+                    'net_invoiced_sales',
                     $this->finance->netInvoicedSales($context),
                     $this->finance->netInvoicedSales($previous),
                 ),
-                'gross_profit' => $this->growth->compare(
+                'gross_profit' => $this->change(
+                    'gross_profit',
                     $this->finance->grossProfit($context),
                     $this->finance->grossProfit($previous),
                 ),
-                'net_profit' => $this->growth->compare(
+                'net_profit' => $this->change(
+                    'net_profit',
                     $this->finance->netProfit($context),
                     $this->finance->netProfit($previous),
                 ),
-                'collections' => $this->growth->compare(
+                'collections' => $this->change(
+                    'collections',
                     $this->finance->collections($context),
                     $this->finance->collections($previous),
                 ),
-                'active_customers' => $this->growth->compare(
+                'active_customers' => $this->change(
+                    'active_customers',
                     $this->customers->activeCustomerCount($context),
                     $this->customers->activeCustomerCount($previous),
                 ),
@@ -135,7 +168,8 @@ class KpiService
                     'units_sold' => $this->products->unitsSold($context),
                 ],
                 'comparison' => [
-                    'confirmed_orders' => $this->growth->compare(
+                    'confirmed_orders' => $this->change(
+                        'confirmed_orders',
                         $both['excluding_tax'],
                         $this->sales->confirmedOrderValue($previous),
                     ),
@@ -184,11 +218,13 @@ class KpiService
                     'receivables_ageing' => $this->finance->receivablesAgeing($context),
                 ],
                 'comparison' => [
-                    'net_invoiced_sales' => $this->growth->compare(
+                    'net_invoiced_sales' => $this->change(
+                        'net_invoiced_sales',
                         $this->finance->netInvoicedSales($context),
                         $this->finance->netInvoicedSales($previous),
                     ),
-                    'net_profit' => $this->growth->compare(
+                    'net_profit' => $this->change(
+                        'net_profit',
                         $this->finance->netProfit($context),
                         $this->finance->netProfit($previous),
                     ),

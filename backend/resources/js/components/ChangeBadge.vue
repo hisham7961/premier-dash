@@ -46,10 +46,11 @@ const tone = computed(() => changeTone(channel.value?.metric, {
     favourable: props.favourable,
 }));
 /*
- * Two shapes reach this badge. The KPI calculator records the direction inside the metric's
- * own meta; the comparison engine returns it beside the percentage, in a Delta. Either is
- * read, and failing both the sign of the figure itself decides — a badge that printed a
- * flat dash over a −19% fall, as this one once did, is worse than no badge.
+ * Both producers now state the direction beside the percentage, the dashboard headline
+ * included — it used to hide it inside the metric's own meta, where it vanished entirely
+ * whenever the percentage was withheld. The meta is still read as a fallback, and failing both
+ * the sign of the figure itself decides: a badge that printed a flat dash over a −19% fall, as
+ * this one once did, is worse than no badge.
  */
 const glyph = computed(() => {
     const stated = props.direction ?? channel.value?.metric?.meta?.direction;

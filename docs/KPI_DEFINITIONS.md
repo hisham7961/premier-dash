@@ -293,12 +293,15 @@ A **negative baseline has no percentage.** This paragraph used to read *"`|previ
 so that an improvement from a negative base reads as positive growth"*, and described a
 division no engine in the product performs. Moving from a loss of 100 to a profit of 50 is not
 "150% growth" in any sense a reader would take from it: the direction and the absolute change
-are reported and the percentage is withheld. All three change primitives —
-`GrowthCalculator::compare()` for the dashboard and finance screens, `Delta::between()` for the
-BI engine, and `Reading::change()` behind the insight sentences — now give the same answer, and
-`ChangeSemanticsTest` fails if they stop agreeing. `Reading` was the last of the three to be
-corrected, and the figure it produced went into prose rather than a badge, where a reader is
-less likely to notice it.
+are reported and the percentage is withheld. There is now **one** change primitive,
+`Delta::between()`: `GrowthCalculator::compare()`, which serves the dashboard and finance
+screens, calls it and maps the result onto the four keys that payload has always published, and
+`Reading::change()` behind the insight sentences agrees with it. `ChangeSemanticsTest` fails if
+the insight path stops agreeing, and `KpiGrowthPrimitiveTest` fails if `compare()` stops being a
+mapping — it checks the two field by field. `GrowthCalculator` was a real second implementation
+until V2.1, and the two disagreed: it had no points channel at all, and where `Delta` withholds
+the change between two currencies with a stated reason, it reached past `Money`'s guard and
+threw.
 
 ### A percentage metric's movement is in points
 

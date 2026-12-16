@@ -86,10 +86,11 @@ export function changeTone(percentMetric, { inverted = false, direction = null, 
     }
 
     /*
-     * Two payload shapes reach this. The KPI calculator records the direction inside the
-     * metric's own meta; the comparison engine returns it beside the percentage. Where
-     * neither is present the figure's own sign decides — a fall printed in neutral grey,
-     * as this once did for every comparison-engine figure, tells the reader nothing.
+     * Both producers now state the direction beside the percentage; the dashboard headline
+     * used to record it inside the metric's own meta instead, which is still read as a
+     * fallback. Where neither is present the figure's own sign decides — a fall printed in
+     * neutral grey, as this once did for every comparison-engine figure, tells the reader
+     * nothing.
      */
     const stated = direction ?? percentMetric?.meta?.direction ?? null;
     const resolved = stated ?? (() => {

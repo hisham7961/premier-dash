@@ -245,6 +245,15 @@ client-side rule that had already drifted: the dashboard published a margin's mo
 `+25%` behind a bare per-cent sign while the insight engine described the identical movement
 as *"10.0 points"* in prose on the same screen.
 
+"Once" became literally true in V2.1. Until then the dashboard and finance headlines were
+produced by a second primitive, `GrowthCalculator`, which had no points channel at all and
+threw where `Delta` withholds the change between two currencies — so this paragraph described
+the BI engine's own path and not the screen most readers open first. `GrowthCalculator` now
+calls `Delta::between()` and only renames its fields to the four keys that payload has always
+published, handing it the registry's definition for the four headline figures the registry
+holds. `KpiGrowthPrimitiveTest` compares the two field by field and fails if they diverge
+again.
+
 `points` repeats what `absolute` holds for those metrics, deliberately. `absolute` is the
 change in the metric's own unit, shown beside the figure; `percent`/`points` is the badge
 channel. Collapsing them would put the choice back in the client.

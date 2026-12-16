@@ -16,6 +16,17 @@ const props = defineProps({
     label: { type: String, required: true },
     metric: { type: Object, default: null },
     percent: { type: Object, default: null },
+    /** The same movement in points, for a figure that is itself a percentage. */
+    points: { type: Object, default: null },
+    /** 'up' | 'down' | 'flat', where the payload states it beside the percentage. */
+    direction: { type: String, default: null },
+    /**
+     * Whether the movement is good news, as the server read it off the metric registry.
+     *
+     * Untyped deliberately: Vue casts an absent `Boolean` prop to `false`, and `false` here means
+     * "bad news", not "not stated". Prefer this over `inverted`, which is a second register.
+     */
+    favourable: { default: null },
     /** money | count | percent | quantity */
     kind: { type: String, default: 'money' },
     icon: { type: String, default: null },
@@ -49,7 +60,14 @@ const plainValue = computed(() => {
             <span v-if="icon" class="tile__icon" :class="`tile__icon--${accent}`">
                 <UiIcon :name="icon" :size="17" />
             </span>
-            <ChangeBadge v-if="percent" :percent="percent" :inverted="inverted" />
+            <ChangeBadge
+                v-if="percent || points"
+                :percent="percent"
+                :points="points"
+                :direction="direction"
+                :favourable="favourable"
+                :inverted="inverted"
+            />
         </div>
 
         <p v-if="available" class="t-metric tile__value">

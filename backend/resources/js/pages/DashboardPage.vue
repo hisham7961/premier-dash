@@ -115,7 +115,14 @@ watch(() => filters.query, () => load(), { deep: true });
                     <MoneyText :metric="hero.current" />
                 </p>
                 <div class="hero__meta">
-                    <ChangeBadge :percent="hero.percent" on-dark show-label />
+                    <ChangeBadge
+                        :percent="hero.percent"
+                        :points="hero.points"
+                        :direction="hero.direction"
+                        :favourable="hero.favourable"
+                        on-dark
+                        show-label
+                    />
                     <span class="hero__previous num">
                         {{ t('metric.previous') }}:
                         <MoneyText :metric="hero.previous" :show-currency="false" />
@@ -140,6 +147,9 @@ watch(() => filters.query, () => load(), { deep: true });
                             :label="t(`dashboard.${tile.key}`)"
                             :metric="headline[tile.key]?.current"
                             :percent="headline[tile.key]?.percent"
+                            :points="headline[tile.key]?.points"
+                            :direction="headline[tile.key]?.direction"
+                            :favourable="headline[tile.key]?.favourable"
                             :kind="tile.kind"
                             :icon="tile.icon"
                             :accent="tile.accent"

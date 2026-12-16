@@ -16,11 +16,11 @@ and not a different AI model.** Every finding below points at a file and a line,
 was run, or a test that was executed; where a verifier could not establish something it is
 marked `UNVERIFIED` rather than assumed either way. Sixteen agents, 929 tool calls.
 
-The pass was launched against `046b0ac`. Ten of the seventy are now closed: four were
-overtaken by work that landed while the pass ran, and six — including the one critical privacy
-defect and both unit-of-measure findings — were fixed in response to it. Each says so under
-*Resolution*. The remaining 60 stand against the current tree and are the input to the rest of
-V2.1.
+The pass was launched against `046b0ac`. Eleven of the seventy are now closed: four were
+overtaken by work that landed while the pass ran, and seven — including the one critical privacy
+defect, both unit-of-measure findings and the duplicate change primitive — were fixed in response
+to it. Each says so under *Resolution*. The remaining 59 stand against the current tree and are
+the input to the rest of V2.1.
 
 ## What the refutation pass changed
 
@@ -76,7 +76,7 @@ credential, a device, a paid provider) or infrastructure that does not exist in 
 | `eval-categories-covered-only-as-component-tests` | medium | CONFIRMED | PARTIAL | yes | open |
 | `eval-zero-tax-presentation` | medium | OVERSTATED | MISSING | yes | open |
 | `export-ceiling-checked-after-the-file-is-written` | medium | CONFIRMED | PARTIAL | yes | closed |
-| `growth-calculator-second-primitive` | medium | CONFIRMED | PARTIAL | yes | open |
+| `growth-calculator-second-primitive` | medium | CONFIRMED | PARTIAL | yes | closed |
 | `head-does-not-match-the-brief` | medium | CONFIRMED | UNVERIFIED | owner/infra | open |
 | `mockchat-fixtures-untested` | medium | CONFIRMED | UNVERIFIED | yes | open |
 | `multi-step-is-a-tool-loop` | medium | CONFIRMED | PARTIAL | yes | open |
@@ -595,7 +595,7 @@ medium · CONFIRMED · PARTIAL · fixable here: yes
 
 *Evidence.* Still true at HEAD, and the tracker's own characterisation of it checks out. backend/app/Domain/Analytics/Kpi/GrowthCalculator.php:27-96 `compare()` has no points channel and no equivalent of backend/app/Domain/Intelligence/Delta.php:104-118's different-currency withhold (Delta returns MISSING_EXCHANGE_RATE with a sentence; GrowthCalculator reaches `$currentMoney->minus($previousMoney)` at line 104 and throws). `grep -rn "growth->compare(" app/ | wc -l` → 11, all in backend/app/Domain/Analytics/KpiService.php (lines 62, 66, 70, 74, 78, 82, 86, 90, 137, 186, 190), and every argument is a money or count metric — `gross_margin_percent` is produced at KpiService.php:172 and is never handed to it…
 
-*Remaining action.* Either route KpiService's eleven call sites through Delta::between() with the MetricDefinition, or add a guard test asserting no percentage-typed metric reaches GrowthCalculator; the current protection is that no caller happens to do it.
+*Resolution (closed).* Both halves of the remaining action were done, because each covers a different failure. `GrowthCalculator::compare()` now owns no arithmetic at all: it calls `Delta::between()` and maps the result onto the four keys the dashboard payload has published since the first release (`current`, `previous`, `change`, `percent`), adding `points`, `direction` and `favourable`, which is additive and breaks no reader. So the points channel and the different-currency refusal reach the KPI path by construction rather than by a second implementation agreeing with the first. `KpiService` passes each figure's id through a new `change()` helper, which hands `Delta` the registry's own `MetricDefinition` wherever the registry holds that metric — four of the eight headlines (`order_count`, `average_order_value`, `gross_profit`, `collections`) — so the registry, not a client, decides whether a movement is per cent or points and whether a rise is good news. The other four ids this service alone publishes fall through to the defaults, which are right for all four. The guard test is `Tests\Feature\Analytics\KpiGrowthPrimitiveTest` (5 tests, 91 assertions): it compares `compare()` against `Delta::between()` field by field over eight pairs including a zero and a negative baseline, checks a percentage definition comes back in points with the percentage withheld, checks two currencies are refused with `missing_exchange_rate` where the old code threw, asserts no headline id is a percentage-typed or inverted registry metric, and reads the served dashboard payload to pin the eight-key list and the seven-field block shape. Both clients were then wired to the new fields so the registry's verdict reaches the screen: `MetricTile`, `ChangeBadge`, the dashboard hero, the finance tiles and the sales lede on the web, and the handset hero through `MetricSeries`, whose reader already accepted all seven. `direction` had been tucked inside the percentage's `meta`, where it disappeared entirely whenever the percentage was withheld — so a figure that fell against a zero baseline reached the badge with no direction at all, and the badge guessed from a sign it did not have.
 
 ### `head-does-not-match-the-brief`
 
