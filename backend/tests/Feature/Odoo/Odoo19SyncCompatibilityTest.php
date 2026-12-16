@@ -107,6 +107,15 @@ final class Odoo19SyncCompatibilityTest extends TestCase
     public function every_registered_model_keeps_its_required_fields_in_odoo_19(): void
     {
         foreach (ModelRegistry::all() as $model => $spec) {
+            if ($spec['tier'] === 'discovery') {
+                // Registered so the subscription probe may ask whether they exist, and on a
+                // stock Odoo 19 database they do not: `sale.subscription` was removed in 17 and
+                // the contract models belong to a community module. The fixture is what base
+                // Odoo 19 answers, so there is nothing here to check them against — which is
+                // exactly the condition `SubscriptionSourceTest` covers instead.
+                continue;
+            }
+
             $fields = self::$fieldsGet[$model] ?? [];
 
             foreach ($spec['required'] as $field) {
@@ -130,6 +139,10 @@ final class Odoo19SyncCompatibilityTest extends TestCase
         ];
 
         foreach (ModelRegistry::all() as $model => $spec) {
+            if ($spec['tier'] === 'discovery') {
+                continue;
+            }
+
             $capability = $this->capability($model, self::$fieldsGet[$model]);
             $requested = CapabilityDiscovery::fieldsFor($model, $capability);
 

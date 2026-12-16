@@ -9,6 +9,7 @@ use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Business\Profiles\BusinessProfile;
+use App\Domain\Business\Subscriptions\SubscriptionAvailability;
 use App\Domain\Intelligence\Aggregation;
 use App\Domain\Intelligence\ComparisonEngine;
 use App\Domain\Intelligence\ComparisonMode;
@@ -32,6 +33,7 @@ use App\Http\Requests\AnalyticsQueryRequest;
 use App\Http\Requests\AnalyticsRequest;
 use App\Http\Requests\ForecastRequest;
 use App\Models\Company;
+use App\Models\OdooConnection;
 use App\Models\SyncCheckpoint;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
@@ -92,8 +94,46 @@ class AnalyticsController extends Controller
                 // "everything else" instead of pretending they do not exist.
                 'off_profile' => $offProfile,
                 'profile' => $profile->describe(),
+                // Whether recurring revenue is even possible here. Published for the profiles
+                // that would otherwise show a subscription module: §17 forbids inferring
+                // subscriptions from repeated invoices, so a SaaS company whose Odoo records
+                // none must be told that, not shown an MRR tile reading zero.
+                'subscriptions' => $this->subscriptionSource($profile),
             ],
         ]);
+    }
+
+    /**
+     * The subscription source behind the companies in scope, for the profiles that need one.
+     *
+     * Null for every other profile: a trading company has no subscription question to answer,
+     * and an answer it did not ask for is noise on the only screen that matters.
+     *
+     * Read from what the probe recorded on each account, never worked out here. A screen reads
+     * the mirror; only the mirror reads Odoo.
+     *
+     * @return array{relevant:bool, connections:list<array{connection_id:int, state:string, shape:?string, label:?string, label_ar:?string, probed_at:?string, reason:?string, message:array{en:string, ar:string}}>}|null
+     */
+    private function subscriptionSource(BusinessProfile $profile): ?array
+    {
+        if (array_intersect($profile->activities, ['saas', 'software']) === []) {
+            return null;
+        }
+
+        $connections = OdooConnection::query()
+            ->whereIn('id', Company::withoutGlobalScopes()
+                ->whereIn('id', app(CompanyContext::class)->ids())
+                ->distinct()
+                ->pluck('odoo_connection_id'))
+            ->orderBy('id')
+            ->get();
+
+        return [
+            'relevant' => true,
+            'connections' => $connections
+                ->map(fn (OdooConnection $connection): array => SubscriptionAvailability::of($connection)->toArray())
+                ->all(),
+        ];
     }
 
     /** The dimensions, including the ones the mirror cannot support, each with its reason. */

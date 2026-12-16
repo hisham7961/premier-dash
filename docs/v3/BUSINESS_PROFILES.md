@@ -155,3 +155,9 @@ and services reaches first for the specialists both agree on.
   is M8.
 - **§16–§23's per-profile analytics** — ABC analysis, demand forecasting, smart reorder, the SaaS
   and services metric families. Those are M5 and the sections after §16, not §15.
+
+The first of those sections is now under way: §17's subscription intelligence begins with finding
+out whether the connected Odoo records subscriptions at all, which is
+[SUBSCRIPTION_SOURCE.md](SUBSCRIPTION_SOURCE.md). A company that picks the **saas** or **software**
+profile is told, on `analytics/metrics`, whether recurring revenue is possible from its own
+database — rather than being shown a subscription module full of zeros.

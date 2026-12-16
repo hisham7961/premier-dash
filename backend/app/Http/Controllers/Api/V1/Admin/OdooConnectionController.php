@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1\Admin;
 
 use App\Domain\Access\AuditLogger;
+use App\Domain\Business\Subscriptions\BillingPeriod;
 use App\Domain\Odoo\CapabilityDiscovery;
 use App\Domain\Odoo\ConnectionRetention;
 use App\Domain\Odoo\Exceptions\OdooException;
 use App\Domain\Odoo\HostApprovals;
 use App\Domain\Odoo\ProviderFactory;
 use App\Domain\Odoo\ServerIdentity;
+use App\Domain\Odoo\SubscriptionSource;
 use App\Domain\Odoo\Support\HostGuard;
 use App\Domain\Support\Redactor;
 use App\Domain\Sync\ConnectionConcurrency;
@@ -662,6 +664,97 @@ final class OdooConnectionController extends Controller
                 )->count(),
             ],
         ]);
+    }
+
+    /**
+     * Whether this Odoo database records subscriptions, and under which of Odoo's three names.
+     *
+     * A pure read of what the capability probes already found. §17's first instruction is to
+     * discover the source rather than hardcode it, and this is where the answer is reported: the
+     * shape, every candidate that was considered, which fields of it this database has, and —
+     * the answer that matters most — whether anyone has asked yet.
+     */
+    public function subscriptions(OdooConnection $connection, SubscriptionSource $source): JsonResponse
+    {
+        return response()->json([
+            'data' => $source->report($connection),
+            'meta' => [
+                'models' => SubscriptionSource::probeModels(),
+                'periods' => $this->billingPeriods(),
+            ],
+        ]);
+    }
+
+    /**
+     * Ask Odoo now, for the subscription models only.
+     *
+     * The nightly capability refresh covers these as well, because they are registered models.
+     * This endpoint exists because the owner should not have to wait a day to find out, and
+     * because a database that has just had the subscriptions module installed answers
+     * differently from the one that was probed yesterday.
+     *
+     * Every call here is `fields_get` and a `search_count` of an id that cannot exist. A model
+     * this database does not have answers 404, which is recorded as an answer.
+     */
+    public function probeSubscriptions(
+        Request $request,
+        OdooConnection $connection,
+        ProviderFactory $providers,
+        SubscriptionSource $source,
+    ): JsonResponse {
+        $request->validate(['confirm' => ['required', 'accepted']]);
+
+        $discovery = new CapabilityDiscovery($providers->for($connection), $connection);
+        $failed = [];
+
+        foreach (SubscriptionSource::probeModels() as $model) {
+            try {
+                $discovery->discover($model);
+            } catch (Throwable $e) {
+                // A model this database does not have is not a failure — `CapabilityDiscovery`
+                // records a 404 as an answer. What lands here is a transport or permission
+                // problem, which is reported next to the result rather than instead of it.
+                $failed[$model] = Redactor::string($e->getMessage());
+            }
+        }
+
+        // Worked out once and written onto the account, so the dashboards that need the answer
+        // read a recorded fact rather than reaching back through the integration for it.
+        $source->record($connection);
+
+        $report = $source->report($connection);
+
+        $this->audit->log('odoo.subscription_source_probed', $connection, context: [
+            'state' => $report['state'],
+            'shape' => $report['shape'],
+            'unreachable' => array_keys($failed),
+        ]);
+
+        return response()->json([
+            'data' => $report,
+            'meta' => [
+                'models' => SubscriptionSource::probeModels(),
+                'unreachable' => $failed,
+                'periods' => $this->billingPeriods(),
+            ],
+        ]);
+    }
+
+    /**
+     * The billing cycles this platform can restate per month, and which of them are exact.
+     *
+     * Published with the discovery report rather than hidden inside the metric layer, because a
+     * monthly figure derived from a weekly plan rests on a calendar convention and the owner is
+     * entitled to know which figures those are before reading one.
+     *
+     * @return list<array{unit:string, interval:int, key:string, label:string, label_ar:string, months_per_cycle:string, exact:bool}>
+     */
+    private function billingPeriods(): array
+    {
+        return array_map(
+            fn (string $unit): array => BillingPeriod::of($unit)->toArray(),
+            BillingPeriod::UNITS,
+        );
     }
 
     /**

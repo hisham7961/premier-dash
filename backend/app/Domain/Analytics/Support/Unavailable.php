@@ -69,6 +69,15 @@ final class Unavailable
     public const DIMENSION_NOT_AVAILABLE = 'dimension_not_available';
 
     /**
+     * This Odoo database records no subscriptions, under any of the names Odoo has given them.
+     *
+     * `SubscriptionSource` asks the database itself, because the answer differs by version and by
+     * installed module. A trading company's Odoo has no subscription model and never will, and
+     * the recurring-revenue figures say so rather than reading zero.
+     */
+    public const NO_SUBSCRIPTION_SOURCE = 'no_subscription_source';
+
+    /**
      * The figure is itself a percentage, so its movement is published as points, not as a
      * percentage of a percentage.
      *
@@ -140,6 +149,10 @@ final class Unavailable
             self::DIMENSION_NOT_AVAILABLE => [
                 'en' => 'The field this grouping needs is not imported from Odoo.',
                 'ar' => 'الحقل الذي يحتاجه هذا التجميع غير مستورد من أودو.',
+            ],
+            self::NO_SUBSCRIPTION_SOURCE => [
+                'en' => 'No subscription records were found in this Odoo database, so recurring revenue cannot be measured from it.',
+                'ar' => 'لم يُعثر على سجلات اشتراكات في قاعدة بيانات أودو هذه، لذلك لا يمكن قياس الإيراد المتكرر منها.',
             ],
             self::NO_COMPANY_IN_SCOPE => [
                 'en' => 'No company is selected.',

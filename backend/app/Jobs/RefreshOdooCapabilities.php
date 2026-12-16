@@ -8,6 +8,7 @@ use App\Domain\Odoo\CapabilityDiscovery;
 use App\Domain\Odoo\Exceptions\OdooException;
 use App\Domain\Odoo\ModelRegistry;
 use App\Domain\Odoo\ProviderFactory;
+use App\Domain\Odoo\SubscriptionSource;
 use App\Domain\Support\Redactor;
 use App\Domain\Sync\SyncLane;
 use App\Models\OdooConnection;
@@ -76,6 +77,10 @@ class RefreshOdooCapabilities implements ShouldBeUnique, ShouldQueue
 
             $run?->increment('steps_done');
         }
+
+        // The subscription candidates were among those models, so what they answered is now
+        // known: record the conclusion on the account while it is (V3 §17).
+        app(SubscriptionSource::class)->record($connection);
 
         $run?->forceFill([
             'status' => $failed === 0 ? 'succeeded' : ($failed >= count($models) ? 'failed' : 'partial'),

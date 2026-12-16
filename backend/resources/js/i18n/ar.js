@@ -612,6 +612,7 @@ export default {
             result_too_large: 'عدد المجموعات أكبر من أن يُحسب دفعة واحدة',
             insufficient_history: 'لا يوجد تاريخ كافٍ خلف هذا الرقم',
             dimension_not_available: 'هذا التجميع غير مستورد من أودو',
+            no_subscription_source: 'لم يُعثر على سجلات اشتراكات في قاعدة بيانات أودو هذه',
             measured_in_points: 'التغيّر معروض بنقاط مئوية',
             units_do_not_convert: 'وحدات قياس لا يُحوَّل بعضها إلى بعض',
         },

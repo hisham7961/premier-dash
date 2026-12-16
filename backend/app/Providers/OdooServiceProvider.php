@@ -15,6 +15,7 @@ use App\Domain\Odoo\Contracts\OdooProvider;
 use App\Domain\Odoo\Exceptions\OdooNotConfiguredException;
 use App\Domain\Odoo\OdooClient;
 use App\Domain\Odoo\ProviderFactory;
+use App\Domain\Odoo\SubscriptionConnectors;
 use App\Domain\Odoo\Support\FixtureStore;
 use App\Domain\Odoo\Support\HostGuard;
 use App\Models\OdooConnection;
@@ -43,6 +44,12 @@ class OdooServiceProvider extends ServiceProvider
         $this->app->scoped(SqlMoneyFold::class, fn ($app) => new SqlMoneyFold($app->make(DatabaseConversion::class)));
 
         $this->app->singleton(FixtureStore::class, fn () => FixtureStore::default());
+
+        // Zero external billing connectors, which is the whole point: §17 asks for the interface
+        // so a company whose subscriptions live outside Odoo can be read one day, and forbids
+        // inventing subscription records in the meantime. Scoped rather than singleton so a test
+        // that registers a fake cannot leave it registered for the next one.
+        $this->app->scoped(SubscriptionConnectors::class, fn () => new SubscriptionConnectors);
 
         $this->app->bind(HostGuard::class, fn () => HostGuard::fromConfig());
 

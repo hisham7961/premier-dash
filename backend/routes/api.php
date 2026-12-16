@@ -577,6 +577,12 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                         Route::get('/', [OdooConnectionController::class, 'show'])->name('show');
                         Route::get('capabilities', [OdooConnectionController::class, 'capabilities'])->name('capabilities');
 
+                        // Whether this database records subscriptions at all, and the probe that
+                        // asks it. Read and probe are separate verbs because the probe reaches
+                        // the Odoo host and the report does not.
+                        Route::get('subscriptions', [OdooConnectionController::class, 'subscriptions'])->name('subscriptions');
+                        Route::post('subscriptions/probe', [OdooConnectionController::class, 'probeSubscriptions'])->name('subscriptions.probe');
+
                         // Testing the connection reads; pointing it somewhere else, installing a
                         // key or clearing one decides what this server can reach at all.
                         Route::post('test', [OdooConnectionController::class, 'test'])->name('test');

@@ -336,6 +336,65 @@ final class ModelRegistry
                 'tier' => 'transaction',
                 'company_field' => 'company_id',
             ],
+
+            // Not mirrored. Registered so that the subscription probe may ask whether they
+            // exist at all: the transport refuses any model this list does not name, and
+            // §17 requires the source to be *discovered* rather than assumed. Which of these
+            // a database has depends on its version and its installed modules —
+            // `sale.subscription` and `sale.subscription.template` are the Odoo 16-and-older
+            // enterprise shape, `sale.subscription.plan` the 17-and-newer one, and the two
+            // `contract.*` models belong to the community `contract` module. A database that
+            // has none answers every one of these with a 404, which is recorded as an answer
+            // rather than treated as a failure. Required fields are kept to `id` and `name`
+            // deliberately: this probe asks whether the model is there, and a field rename
+            // between versions must not make the answer "no".
+            'sale.subscription' => [
+                'required' => ['id', 'name'],
+                'optional' => [
+                    'company_id', 'partner_id', 'currency_id', 'code', 'stage_id', 'stage_category',
+                    'date_start', 'date', 'next_invoice_date', 'recurring_total', 'recurring_monthly',
+                    'recurring_rule_type', 'recurring_interval', 'template_id', 'pricelist_id',
+                    'to_renew', 'close_reason_id', 'create_date', 'write_date',
+                ],
+                'order' => 'write_date asc, id asc',
+                'tier' => 'discovery',
+                'company_field' => 'company_id',
+            ],
+            'sale.subscription.template' => [
+                'required' => ['id', 'name'],
+                'optional' => ['code', 'recurring_rule_type', 'recurring_rule_count', 'recurring_interval', 'active', 'write_date'],
+                'order' => 'id asc',
+                'tier' => 'discovery',
+                'company_field' => null,
+            ],
+            'sale.subscription.plan' => [
+                'required' => ['id', 'name'],
+                'optional' => ['billing_period_value', 'billing_period_unit', 'auto_close_limit', 'user_closable', 'active', 'write_date'],
+                'order' => 'id asc',
+                'tier' => 'discovery',
+                'company_field' => null,
+            ],
+            'contract.contract' => [
+                'required' => ['id', 'name'],
+                'optional' => [
+                    'company_id', 'partner_id', 'currency_id', 'contract_type', 'date_start', 'date_end',
+                    'recurring_next_date', 'active', 'create_date', 'write_date',
+                ],
+                'order' => 'write_date asc, id asc',
+                'tier' => 'discovery',
+                'company_field' => 'company_id',
+            ],
+            'contract.line' => [
+                'required' => ['id', 'contract_id'],
+                'optional' => [
+                    'product_id', 'name', 'quantity', 'price_unit', 'price_subtotal', 'discount',
+                    'recurring_rule_type', 'recurring_interval', 'recurring_next_date',
+                    'date_start', 'date_end', 'company_id', 'write_date',
+                ],
+                'order' => 'write_date asc, id asc',
+                'tier' => 'discovery',
+                'company_field' => 'company_id',
+            ],
         ];
     }
 

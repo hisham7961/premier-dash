@@ -775,6 +775,8 @@ final class GenerateOpenApi extends Command
         'api.v1.admin.odoo.provider' => 'Switch between demo data and the live server. Live requires an installed, unexpired key.',
         'api.v1.admin.odoo.test' => 'Attempt a live connection. The only endpoint that does, and only when asked.',
         'api.v1.admin.odoo.capabilities' => 'What this Odoo server was found to expose, model by model.',
+        'api.v1.admin.odoo.subscriptions' => 'Whether this Odoo database records subscriptions, and under which of the names Odoo has used for them across versions and modules. Reports every candidate that was considered, and says plainly when none has been probed yet.',
+        'api.v1.admin.odoo.subscriptions.probe' => 'Ask this Odoo database now whether it exposes a subscription, recurring plan or recurring contract model. Reads field metadata and a count of an id that cannot exist; a model the database does not have answers 404, which is recorded as an answer.',
         'api.v1.admin.sync.status' => 'Per-step freshness, recent runs and unresolved errors.',
         'api.v1.admin.sync.errors' => 'Synchronisation errors.',
         'api.v1.admin.sync.errors.resolve' => 'Acknowledge errors so the count reflects what still needs attention.',

@@ -574,6 +574,7 @@ export default {
             result_too_large: 'Too many groups to fold at once',
             insufficient_history: 'Not enough history behind this figure',
             dimension_not_available: 'This grouping is not imported from Odoo',
+            no_subscription_source: 'No subscription records were found in this Odoo database',
             measured_in_points: 'Change shown in percentage points',
             units_do_not_convert: 'Units of measure that do not convert into one another',
         },
