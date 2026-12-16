@@ -79,6 +79,22 @@ final class DimensionRegistry
         ];
 
         /*
+         * The partner the key names, which is not always the partner the row names.
+         *
+         * A dimension keyed on the commercial parent has to be *labelled* from the parent too.
+         * Without this join the label comes off whichever contact's row the grouping happened to
+         * see first, so a supplier billed through its warehouse branch appeared in a breakdown as
+         * "Gulf Medical Warehouse" while holding the parent's whole spend. The key was right and
+         * the name over it was a branch.
+         */
+        $parentJoin = static fn (string $onKey): array => [
+            'alias' => 'dim_parent',
+            'sql' => "left join partners as dim_parent on dim_parent.odoo_id = {$onKey}"
+                .' and dim_parent.odoo_connection_id = f.odoo_connection_id'
+                .' and dim_parent.removed_at is null',
+        ];
+
+        /*
          * The words for a coded vocabulary, taken from the class that owns it rather than
          * written out again here. One definition of what `zero_or_exempt` means, used by the
          * tax settings screen, the reports and this registry alike.
@@ -108,6 +124,8 @@ final class DimensionRegistry
                     FactSource::PAYMENTS => ['key' => 'f.company_id', 'label' => 'dim_company.name', 'joins' => [['alias' => 'dim_company', 'sql' => 'left join companies as dim_company on dim_company.id = f.company_id']]],
                     FactSource::TAX_LINES => ['key' => 'f.company_id', 'label' => 'dim_company.name', 'joins' => [['alias' => 'dim_company', 'sql' => 'left join companies as dim_company on dim_company.id = f.company_id']]],
                     FactSource::INVENTORY => ['key' => 'f.company_id', 'label' => 'dim_company.name', 'joins' => [['alias' => 'dim_company', 'sql' => 'left join companies as dim_company on dim_company.id = f.company_id']]],
+                    FactSource::PURCHASE_LINES => ['key' => 'f.company_id', 'label' => 'dim_company.name', 'joins' => [['alias' => 'dim_company', 'sql' => 'left join companies as dim_company on dim_company.id = f.company_id']]],
+                    FactSource::PURCHASE_ORDERS => ['key' => 'f.company_id', 'label' => 'dim_company.name', 'joins' => [['alias' => 'dim_company', 'sql' => 'left join companies as dim_company on dim_company.id = f.company_id']]],
                 ],
             ),
             new DimensionDefinition(
@@ -116,6 +134,7 @@ final class DimensionRegistry
                     FactSource::SALES_LINES => ['key' => 'f.product_id', 'label' => 'coalesce(dim_product.name, f.name)', 'joins' => [['alias' => 'dim_product', 'sql' => 'left join products as dim_product on dim_product.id = f.product_id']]],
                     FactSource::INVOICE_LINES => ['key' => 'f.product_id', 'label' => 'coalesce(dim_product.name, f.name)', 'joins' => [['alias' => 'dim_product', 'sql' => 'left join products as dim_product on dim_product.id = f.product_id']]],
                     FactSource::INVENTORY => ['key' => 'f.product_id', 'label' => 'dim_product.name', 'joins' => [['alias' => 'dim_product', 'sql' => 'left join products as dim_product on dim_product.id = f.product_id']]],
+                    FactSource::PURCHASE_LINES => ['key' => 'f.product_id', 'label' => 'coalesce(dim_product.name, f.name)', 'joins' => [['alias' => 'dim_product', 'sql' => 'left join products as dim_product on dim_product.id = f.product_id']]],
                 ],
             ),
             new DimensionDefinition(
@@ -124,6 +143,7 @@ final class DimensionRegistry
                     FactSource::SALES_LINES => ['key' => 'f.product_brand_id', 'label' => 'dim_brand.name', 'joins' => [['alias' => 'dim_brand', 'sql' => 'left join product_brands as dim_brand on dim_brand.id = f.product_brand_id']]],
                     FactSource::INVOICE_LINES => ['key' => 'f.product_brand_id', 'label' => 'dim_brand.name', 'joins' => [['alias' => 'dim_brand', 'sql' => 'left join product_brands as dim_brand on dim_brand.id = f.product_brand_id']]],
                     FactSource::INVENTORY => ['key' => 'dim_product.product_brand_id', 'label' => 'dim_brand.name', 'joins' => [['alias' => 'dim_product', 'sql' => 'left join products as dim_product on dim_product.id = f.product_id'], ['alias' => 'dim_brand', 'sql' => 'left join product_brands as dim_brand on dim_brand.id = dim_product.product_brand_id']]],
+                    FactSource::PURCHASE_LINES => ['key' => 'f.product_brand_id', 'label' => 'dim_brand.name', 'joins' => [['alias' => 'dim_brand', 'sql' => 'left join product_brands as dim_brand on dim_brand.id = f.product_brand_id']]],
                 ],
             ),
             new DimensionDefinition(
@@ -138,6 +158,14 @@ final class DimensionRegistry
                         ],
                     ],
                     FactSource::INVENTORY => [
+                        'key' => 'dim_cat.odoo_id',
+                        'label' => 'coalesce(dim_cat.complete_name, dim_cat.name)',
+                        'joins' => [
+                            ['alias' => 'dim_product', 'sql' => 'left join products as dim_product on dim_product.id = f.product_id'],
+                            ['alias' => 'dim_cat', 'sql' => 'left join product_categories as dim_cat on dim_cat.odoo_id = dim_product.category_odoo_id'],
+                        ],
+                    ],
+                    FactSource::PURCHASE_LINES => [
                         'key' => 'dim_cat.odoo_id',
                         'label' => 'coalesce(dim_cat.complete_name, dim_cat.name)',
                         'joins' => [
@@ -165,7 +193,16 @@ final class DimensionRegistry
                      * three customers in a collections breakdown, each holding a third of its
                      * money, and ranked below single-contact customers that had paid less.
                      */
-                    FactSource::PAYMENTS => ['key' => 'coalesce(dim_partner.commercial_partner_odoo_id, f.partner_odoo_id)', 'label' => 'coalesce(dim_partner.display_name, dim_partner.name, f.partner_name)', 'joins' => [$partnerJoin('f.partner_odoo_id')]],
+                    FactSource::PAYMENTS => [
+                        'key' => 'coalesce(dim_partner.commercial_partner_odoo_id, f.partner_odoo_id)',
+                        // Labelled from the parent, for the reason `$parentJoin` gives: keyed on
+                        // the parent and labelled from the contact, a company paying through its
+                        // Salmiya branch grouped correctly under one row and that row was called
+                        // "Salmiya branch". `CollectionsDefinitionTest` pins the name as well as
+                        // the grouping now.
+                        'label' => 'coalesce(dim_parent.display_name, dim_parent.name, dim_partner.display_name, dim_partner.name, f.partner_name)',
+                        'joins' => [$partnerJoin('f.partner_odoo_id'), $parentJoin('coalesce(dim_partner.commercial_partner_odoo_id, f.partner_odoo_id)')],
+                    ],
                 ],
             ),
             new DimensionDefinition(
@@ -205,6 +242,8 @@ final class DimensionRegistry
                     FactSource::INVOICE_LINES => ['key' => 'f.currency_code', 'label' => 'f.currency_code'],
                     FactSource::INVOICES => ['key' => 'f.currency_code', 'label' => 'f.currency_code'],
                     FactSource::PAYMENTS => ['key' => 'f.currency_code', 'label' => 'f.currency_code'],
+                    FactSource::PURCHASE_LINES => ['key' => 'f.currency_code', 'label' => 'f.currency_code'],
+                    FactSource::PURCHASE_ORDERS => ['key' => 'f.currency_code', 'label' => 'f.currency_code'],
                 ],
             ),
             new DimensionDefinition(
@@ -345,6 +384,31 @@ final class DimensionRegistry
                         'key' => 'coalesce(h.commercial_partner_odoo_id, h.partner_odoo_id)',
                         'label' => "coalesce(dim_partner.display_name, dim_partner.name, h.partner_name, 'Unnamed')",
                         'joins' => [$partnerJoin('coalesce(h.commercial_partner_odoo_id, h.partner_odoo_id)')],
+                    ],
+                ],
+            ),
+            /*
+             * The supplier, keyed the way the customer is: on Odoo's commercial partner.
+             *
+             * `purchase_orders` carries no `commercial_partner_odoo_id` of its own — Odoo does not
+             * write one on `purchase.order` — so the invoicing parent comes off the partner row
+             * this dimension already joins for its label, exactly as the payments arm of
+             * `customer` does. Keyed on the contact instead, a supplier billed through three of
+             * its own branches would read as three suppliers, each holding a third of the spend
+             * and each ranked below single-contact suppliers that were paid less.
+             */
+            new DimensionDefinition(
+                id: 'supplier', label: 'Supplier', labelAr: 'المورّد', group: 'business',
+                expressions: [
+                    FactSource::PURCHASE_LINES => [
+                        'key' => 'coalesce(dim_partner.commercial_partner_odoo_id, h.partner_odoo_id)',
+                        'label' => "coalesce(dim_parent.display_name, dim_parent.name, dim_partner.display_name, dim_partner.name, h.partner_name, 'Unnamed')",
+                        'joins' => [$partnerJoin('h.partner_odoo_id'), $parentJoin('coalesce(dim_partner.commercial_partner_odoo_id, h.partner_odoo_id)')],
+                    ],
+                    FactSource::PURCHASE_ORDERS => [
+                        'key' => 'coalesce(dim_partner.commercial_partner_odoo_id, f.partner_odoo_id)',
+                        'label' => "coalesce(dim_parent.display_name, dim_parent.name, dim_partner.display_name, dim_partner.name, f.partner_name, 'Unnamed')",
+                        'joins' => [$partnerJoin('f.partner_odoo_id'), $parentJoin('coalesce(dim_partner.commercial_partner_odoo_id, f.partner_odoo_id)')],
                     ],
                 ],
             ),

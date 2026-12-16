@@ -8,6 +8,7 @@ use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Models\Invoice;
 use App\Models\Payment;
+use App\Models\PurchaseOrder;
 use App\Models\SalesOrder;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
@@ -61,10 +62,30 @@ final class FactSource
      */
     public const INVENTORY = 'inventory';
 
+    /**
+     * Lines of confirmed purchase orders — what the business agreed to buy, and at what cost.
+     *
+     * §16 asks for purchasing costs and supplier performance. Both were already in the mirror:
+     * `purchase_orders` and `purchase_order_items` have synced since V2, and nothing in the
+     * analytics engine could read them, so the figures existed as rows and not as answers.
+     *
+     * Kept apart from the sales sources for the reason this class exists: a purchase and a sale
+     * are both trade and they are not the same trade. No metric spans the two, and no single
+     * query mixes them.
+     */
+    public const PURCHASE_LINES = 'purchase_lines';
+
+    /** Confirmed purchase orders themselves, for the figures that count documents and suppliers. */
+    public const PURCHASE_ORDERS = 'purchase_orders';
+
     /** @return list<string> */
     public static function all(): array
     {
-        return [self::SALES_LINES, self::SALES_ORDERS, self::INVOICE_LINES, self::INVOICES, self::PAYMENTS, self::TAX_LINES, self::INVENTORY];
+        return [
+            self::SALES_LINES, self::SALES_ORDERS, self::INVOICE_LINES, self::INVOICES,
+            self::PAYMENTS, self::TAX_LINES, self::INVENTORY,
+            self::PURCHASE_LINES, self::PURCHASE_ORDERS,
+        ];
     }
 
     public static function valid(string $source): bool
@@ -85,7 +106,8 @@ final class FactSource
     public static function currencyColumn(string $source): string
     {
         return match ($source) {
-            self::SALES_LINES, self::SALES_ORDERS, self::INVOICE_LINES, self::PAYMENTS, self::INVENTORY => 'f.currency_code',
+            self::SALES_LINES, self::SALES_ORDERS, self::INVOICE_LINES, self::PAYMENTS, self::INVENTORY,
+            self::PURCHASE_LINES, self::PURCHASE_ORDERS => 'f.currency_code',
             /*
              * The company's currency, not the document's. Every money metric on the invoice
              * header reads an `amount_*_signed` column, and Odoo writes those in the company's
@@ -117,6 +139,8 @@ final class FactSource
             self::PAYMENTS => 'f.date',
             self::TAX_LINES => 'f.invoice_date',
             self::INVENTORY => 'f.inventory_date',
+            self::PURCHASE_LINES => BusinessTime::localDate('f.order_date'),
+            self::PURCHASE_ORDERS => BusinessTime::localDate('f.date_order'),
             default => throw new \InvalidArgumentException("Unknown fact source '{$source}'."),
         };
     }
@@ -158,6 +182,7 @@ final class FactSource
             self::INVOICE_LINES, self::INVOICES, self::TAX_LINES => 'invoice_date',
             self::PAYMENTS => 'payment_date',
             self::INVENTORY => 'as_of_last_sync',
+            self::PURCHASE_LINES, self::PURCHASE_ORDERS => 'order_date',
             default => throw new \InvalidArgumentException("Unknown fact source '{$source}'."),
         };
     }
@@ -181,6 +206,8 @@ final class FactSource
             self::PAYMENTS => 'payments as f',
             self::TAX_LINES => 'invoice_taxes as f inner join invoices as h on h.id = f.invoice_id',
             self::INVENTORY => 'inventory_balances as f',
+            self::PURCHASE_LINES => 'purchase_order_items as f inner join purchase_orders as h on h.id = f.purchase_order_id',
+            self::PURCHASE_ORDERS => 'purchase_orders as f',
             default => throw new \InvalidArgumentException("Unknown fact source '{$source}'."),
         };
     }
@@ -284,6 +311,25 @@ final class FactSource
                 ->whereNull('f.removed_at')
                 ->where('f.location_usage', 'internal'),
 
+            /*
+             * Confirmed purchases only, which is the same bar the sales sources set: `purchase`
+             * and `done` are what `PurchaseOrder::ELIGIBLE_STATES` names, and a request for
+             * quotation commits the business to nothing. Counting one as a purchasing cost would
+             * put money against a period in which nobody agreed to spend it.
+             */
+            self::PURCHASE_LINES => $query
+                ->whereNull('f.removed_at')
+                ->whereNull('h.removed_at')
+                ->whereIn('h.state', PurchaseOrder::ELIGIBLE_STATES)
+                ->where('f.order_date', '>=', $range->utcStart())
+                ->where('f.order_date', '<', $range->utcEndExclusive()),
+
+            self::PURCHASE_ORDERS => $query
+                ->whereNull('f.removed_at')
+                ->whereIn('f.state', PurchaseOrder::ELIGIBLE_STATES)
+                ->where('f.date_order', '>=', $range->utcStart())
+                ->where('f.date_order', '<', $range->utcEndExclusive()),
+
             default => throw new \InvalidArgumentException("Unknown fact source '{$source}'."),
         };
     }
@@ -308,6 +354,8 @@ final class FactSource
             self::PAYMENTS => ['payments'],
             self::TAX_LINES => ['invoices', 'invoice_taxes'],
             self::INVENTORY => ['quants'],
+            self::PURCHASE_LINES => ['purchase_orders', 'purchase_order_lines'],
+            self::PURCHASE_ORDERS => ['purchase_orders'],
             default => throw new \InvalidArgumentException("Unknown fact source '{$source}'."),
         };
     }
@@ -348,6 +396,14 @@ final class FactSource
             self::INVENTORY => [
                 'en' => 'Stock held in internal locations, as the last synchronisation recorded it. Not filtered by the reporting period, because a balance has no period.',
                 'ar' => 'المخزون الموجود في المواقع الداخلية كما سجَّلته آخر مزامنة. لا يُرشَّح بفترة التقرير، لأن الرصيد لا فترة له.',
+            ],
+            self::PURCHASE_LINES => [
+                'en' => 'Lines of confirmed purchase orders (state Purchase or Done), measured on the order date.',
+                'ar' => 'بنود أوامر الشراء المؤكدة (حالة «شراء» أو «منتهٍ»)، مقاسة على تاريخ الأمر.',
+            ],
+            self::PURCHASE_ORDERS => [
+                'en' => 'Confirmed purchase orders (state Purchase or Done), measured on the order date.',
+                'ar' => 'أوامر الشراء المؤكدة (حالة «شراء» أو «منتهٍ»)، مقاسة على تاريخ الأمر.',
             ],
 
             default => throw new \InvalidArgumentException("Unknown fact source '{$source}'."),

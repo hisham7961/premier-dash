@@ -189,6 +189,11 @@ final class CollectionsDefinitionTest extends TestCase
 
         self::assertCount(1, $rows);
         self::assertSame('100.000', (string) $rows[0]->metrics['collections']->decimal());
+
+        // And the row carries the company's name, not the branch's. Keyed on the parent and
+        // labelled from whichever contact the grouping saw first, this row held Al Rayan's whole
+        // collections under the name of one of its branches.
+        self::assertSame('Al Rayan Trading', $rows[0]->labels['customer']);
     }
 
     /**
