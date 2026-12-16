@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Domain\Ai\Answer;
 
 use App\Domain\Access\CompanyContext;
+use App\Domain\Ai\Agents\AgentProfile;
+use App\Domain\Ai\Agents\TaskClassifier;
 use App\Domain\Ai\Attachments\Attached;
 use App\Domain\Ai\Budget\BudgetKeeper;
 use App\Domain\Ai\Chat\AskedAbout;
@@ -29,6 +31,7 @@ use App\Domain\Support\Redactor;
 use App\Models\AiAttachment;
 use App\Models\AiMessage;
 use App\Models\AiModel;
+use App\Models\AiRoutingProfile;
 use App\Models\User;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
@@ -60,7 +63,13 @@ use Brick\Math\RoundingMode;
  */
 final class Answerer implements Answers
 {
-    /** Enough to look something up, check how fresh it is, and look up one more thing. */
+    /**
+     * Enough to look something up, check how fresh it is, and look up one more thing.
+     *
+     * The ceiling. Each runtime specialist declares its own `maxTurns` and this is the most any
+     * of them may ask for, so a profile cannot widen the loop — only shorten it, which Data
+     * quality and Audit both do.
+     */
     private const MAX_TURNS = 6;
 
     /**
@@ -103,6 +112,7 @@ final class Answerer implements Answers
         private readonly BudgetKeeper $budgets,
         private readonly AiChat $chat,
         private readonly ToolRegistry $tools,
+        private readonly TaskClassifier $classifier,
     ) {}
 
     /**
@@ -155,12 +165,36 @@ final class Answerer implements Answers
             $registry = (clone $registry)->add(new AttachmentTool($attachments));
         }
 
-        $classification = $attachments === []
+        $readerCeiling = $attachments === []
             ? $this->classify($context)
             // An uploaded file may hold a customer list, a bank statement or a contract, and
             // the minimiser cannot pseudonymise what it cannot identify. A question with a
             // file attached is confidential whatever the reader's permissions say.
             : Classification::CONFIDENTIAL;
+
+        /*
+         * 2b. Which specialist answers, decided from the question itself.
+         *
+         * In PHP, before anything leaves: §17 asks for classification by task, complexity,
+         * language, context size and privacy, and doing it with a model would mean a second
+         * request whose answer decides the tools and the privacy ceiling of the first. The
+         * profile it returns is a narrowing of the one call this method was already making —
+         * its prompt, its tool subset, its capability demands, its ceiling and its limits.
+         */
+        $class = $this->classifier->classify($question, $context, $about, $attachments, $history);
+        $agent = $class->agent;
+
+        // The specialist's tools, which can only be fewer. Permission filtering and
+        // re-authorisation both still happen below, on every definition and every call.
+        $registry = $registry->restrictedTo(
+            $attachments === [] ? $agent->tools : [...$agent->tools, 'read_attachment'],
+        );
+
+        // The stricter of the two ceilings. The reader's is computed from the tools their
+        // permissions unlock and may not be exceeded; a specialist may pull it down further,
+        // and Statistics, Forecasting, Product, Inventory, Data quality and Audit all do —
+        // a distribution and a stock balance need nobody's name.
+        $classification = $agent->ceilingWith($readerCeiling);
 
         // 3. Which model, with the policy applied to every step of the profile.
         try {
@@ -171,7 +205,12 @@ final class Answerer implements Answers
             // receive file contents, the operation is refused: *"if no approved model can
             // process the requested data under the configured privacy policy, refuse that AI
             // operation safely."*
-            $choice = $this->choose($profileKey, $classification, mayReduce: $attachments === []);
+            $choice = $this->choose(
+                $this->routingKeyFor($agent, $profileKey),
+                $classification,
+                mayReduce: $attachments === [],
+                needs: $agent->capabilities,
+            );
         } catch (AiGatewayException $e) {
             return Answer::refused($e->failure, $e->describe(), $context->companyIds(), Redactor::string($e->getMessage()));
         }
@@ -239,7 +278,7 @@ final class Answerer implements Answers
             return Answer::refused($e->failure, $e->describe(), $context->companyIds(), Redactor::string($e->getMessage()));
         }
 
-        $messages = $this->opening($question, $history, $minimiser, $definitions === [], $attachments, $about, $context->isArabic());
+        $messages = $this->opening($question, $history, $minimiser, $definitions === [], $attachments, $about, $context->isArabic(), $agent);
         $figures = new FigureCheck;
         $evidence = [];
         $sources = [];
@@ -252,14 +291,28 @@ final class Answerer implements Answers
         $spent = ['prompt' => 0, 'completion' => 0, 'cost' => null, 'known' => false, 'callId' => null];
 
         $startedAt = microtime(true);
-        $deadline = $this->deadlineSeconds();
         $readTimeout = AiGateway::timeouts()['read'];
+
+        /*
+         * The specialist's clock, inside the configured one and above one gateway read.
+         *
+         * The configured deadline is the outer ceiling and a profile may only come in under it:
+         * Data quality answers from one lookup and has no business holding the connection for
+         * ninety seconds. The floor is there because the loop refuses to *start* a turn whose
+         * read timeout would not fit in what is left, so a deadline below one read makes every
+         * turn after the first impossible — the model asks for a lookup, the lookup is made,
+         * and the answer that would have reported it is never requested. Declaring 45 against a
+         * 60-second read did exactly that and the reader got a timeout refusal instead of the
+         * freshness they asked for.
+         */
+        $deadline = min($this->deadlineSeconds(), max($agent->deadlineSeconds, $readTimeout + 10));
+        $maxTurns = min(self::MAX_TURNS, $agent->maxTurns);
         $ranOutOfTime = false;
 
         try {
             // 6. The loop, bounded three ways: by turns here, by the registry's own call
             //    ceiling, and by the clock.
-            for ($turn = 0; $turn < self::MAX_TURNS; $turn++) {
+            for ($turn = 0; $turn < $maxTurns; $turn++) {
                 // A turn is never started unless its read timeout fits in what is left, so the
                 // answer comes back as this application's own sentence rather than as a gateway
                 // error page. The first turn always runs: refusing it would mean answering
@@ -471,6 +524,7 @@ final class Answerer implements Answers
             costKnown: $spent['known'],
             callId: $spent['callId'],
             toolCalls: count($evidence),
+            task: $class,
         );
     }
 
@@ -507,16 +561,51 @@ final class Answerer implements Answers
      *
      * @throws AiGatewayException
      */
-    private function choose(string $profileKey, string $classification, bool $mayReduce = true): Choice
+    /**
+     * The routing profile this specialist's work belongs in.
+     *
+     * The client sends a profile key and until V2.1 that was the end of it — the controller
+     * validated it as `['sometimes', 'string']`, so a browser could name any key at all and the
+     * server would look it up. It is still honoured where it fits: if the requested profile is
+     * enabled and its purpose is the one this specialist routes through, that is the profile,
+     * because the owner may have more than one `chat` profile configured and the client knows
+     * which the reader picked.
+     *
+     * Where it does not fit, the purpose decides and the client's choice is discarded. Where no
+     * enabled profile serves that purpose, the requested key is passed through unchanged so the
+     * router produces its own stated refusal naming the profile — a refusal the Control Center
+     * can act on, rather than one invented here.
+     */
+    private function routingKeyFor(AgentProfile $agent, string $requested): string
+    {
+        $wanted = AiRoutingProfile::query()
+            ->where('key', $requested)
+            ->where('is_enabled', true)
+            ->first();
+
+        if ($wanted instanceof AiRoutingProfile && (string) $wanted->purpose === $agent->routingPurpose) {
+            return $requested;
+        }
+
+        $byPurpose = AiRoutingProfile::query()
+            ->where('purpose', $agent->routingPurpose)
+            ->where('is_enabled', true)
+            ->orderBy('id')
+            ->value('key');
+
+        return is_string($byPurpose) ? $byPurpose : $requested;
+    }
+
+    private function choose(string $profileKey, string $classification, bool $mayReduce = true, array $needs = []): Choice
     {
         try {
-            return $this->router->choose($profileKey, $classification);
+            return $this->router->choose($profileKey, $classification, $needs);
         } catch (AiGatewayException $refusal) {
             if (! $mayReduce || $classification !== Classification::CONFIDENTIAL) {
                 throw $refusal;
             }
 
-            $reduced = $this->router->choose($profileKey, Classification::INTERNAL);
+            $reduced = $this->router->choose($profileKey, Classification::INTERNAL, $needs);
 
             if (! $reduced->mustMinimise()) {
                 throw $refusal;
@@ -791,8 +880,25 @@ final class Answerer implements Answers
         array $attachments = [],
         ?AskedAbout $about = null,
         bool $arabic = false,
+        ?AgentProfile $agent = null,
     ): array {
         $system = self::SYSTEM;
+
+        /*
+         * The specialist's own instructions, appended rather than substituted.
+         *
+         * Everything in `SYSTEM` is a rule about honesty — read figures from the tools, say
+         * when one is unavailable, never invent a name — and a persona must not be able to
+         * replace any of it. What a profile adds is how to *present* its subject: name the
+         * currency and the tax basis, say which date a figure is measured on, report the
+         * engine's forecast rather than guessing a direction. Its own name goes in too, because
+         * an answer that opens "as the tax specialist" when the reader asked about stock is a
+         * visible misclassification rather than a silent one.
+         */
+        if ($agent !== null) {
+            $system .= "\n\nYou are answering as the ".$agent->label.' specialist: '
+                .$agent->purpose."\n".trim($agent->instructions);
+        }
 
         if ($attachments !== []) {
             $system .= Attached::guidance();

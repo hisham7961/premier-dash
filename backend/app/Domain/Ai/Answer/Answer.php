@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Ai\Answer;
 
+use App\Domain\Ai\Agents\TaskClass;
 use App\Models\AiMessage;
 use App\Models\AiModel;
 
@@ -54,6 +55,15 @@ final class Answer
         /** @var array{en: string, ar: string}|null */
         public readonly ?array $said = null,
         public readonly ?string $detail = null,
+        /**
+         * Which runtime specialist answered, why it was chosen, and the limits it ran under.
+         *
+         * Null on a refusal that never reached classification — no company in scope, the
+         * gateway switched off. §15 asks for owner-visible execution history, and a history
+         * that records only the model would not answer the question the owner would actually
+         * ask of it: why did the Tax specialist take a question about stock.
+         */
+        public readonly ?TaskClass $task = null,
     ) {}
 
     /**

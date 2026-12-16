@@ -16,12 +16,12 @@ and not a different AI model.** Every finding below points at a file and a line,
 was run, or a test that was executed; where a verifier could not establish something it is
 marked `UNVERIFIED` rather than assumed either way. Sixteen agents, 929 tool calls.
 
-The pass was launched against `046b0ac`. Sixteen of the seventy are now closed: four were
-overtaken by work that landed while the pass ran, and twelve — including the one critical privacy
-defect, both unit-of-measure findings, the duplicate change primitive, the collections gates and
-both misstated performance citations — were fixed in response to it. Each says so under
-*Resolution*. The remaining 54 stand against the current tree and are the input to the rest of
-V2.1.
+The pass was launched against `046b0ac`. Eighteen of the seventy are now closed: four were
+overtaken by work that landed while the pass ran, and fourteen — including the one critical privacy
+defect, both unit-of-measure findings, the duplicate change primitive, the collections gates, both
+misstated performance citations, the absent runtime agents and the absent task classification —
+were fixed in response to it. Each says so under *Resolution*. The remaining 52 stand against the
+current tree and are the input to the rest of V2.1.
 
 ## What the refutation pass changed
 
@@ -55,8 +55,8 @@ credential, a device, a paid provider) or infrastructure that does not exist in 
 | `insights-residual-correlated-subquery` | high | CONFIRMED | PARTIAL | yes | open |
 | `no-ai-financial-audit` | high | CONFIRMED | MISSING | yes | open |
 | `no-ai-report-generation` | high | CONFIRMED | MISSING | yes | open |
-| `no-runtime-agents` | high | CONFIRMED | MISSING | yes | open |
-| `no-task-classification` | high | CONFIRMED | MISSING | yes | open |
+| `no-runtime-agents` | high | CONFIRMED | MISSING | yes | closed |
+| `no-task-classification` | high | CONFIRMED | MISSING | yes | closed |
 | `order-invoice-subject-never-minimised` | high | CONFIRMED | PARTIAL | yes | closed |
 | `parity-auth-lock-setup-not-photographed` | high | CONFIRMED | MISMARKED | yes | open |
 | `parity-panelscreen-zero-coverage` | high | CONFIRMED | MISMARKED | yes | open |
@@ -314,7 +314,39 @@ high · CONFIRMED · MISSING · fixable here: yes
 
 *Evidence.* `grep -rni "class .*Agent|interface .*Agent|Agent::" backend/app/` returns zero matches. The whole runtime AI path is one class: /home/user/premier-dash/backend/app/Domain/Ai/Answer/Answerer.php:61 `final class Answerer implements Answers`, with a single hard-coded role prompt at Answerer.php:79-99 ("You are the analyst inside Premier Dashboard"). There is no second role, no delegation and no per-task persona. The 30 files in /home/user/premier-dash/.claude/agents/ are development review roles, as /home/user/premier-dash/docs/v2/MASTER_V2_REQUIREMENTS.md:145-146 states itself: "The agent definitions under `.claude/agents/` are review roles worked through one at a time, not people."
 
-*Remaining action.* Either build runtime agent roles (distinct system prompts, tool subsets and routing profiles per task type, dispatched server-side), or record in docs/v2/AI_CORE.md §11 that §14's "specialized agents" is deliberately answered by one generic analyst and say why.
+*Resolution (closed, V2.1).* The first option was taken: fourteen runtime specialists now exist
+as data, in `backend/app/Domain/Ai/Agents/AgentRegistry.php` — Executive, CFO, Accounting, Sales,
+Product, Customer, Inventory, Purchasing, Tax, Statistics, Forecasting, Data Quality, Audit and
+Report, in §15's own order. Each is an `AgentProfile` declaring the ten things §15 asks for:
+purpose, supported tasks, required permissions, approved tools, model capability requirements,
+data sensitivity ceiling, execution limits (turns and seconds), budget restriction, output schema
+and evidence requirements, plus the instructions appended to the system prompt.
+
+The dispatch is server-side and the three things that vary per specialist actually vary.
+`Answerer::answer()` classifies the task, then narrows the tool registry to the profile's own
+subset (`ToolRegistry::restrictedTo()`, a clone, so the shared binding is untouched), applies the
+stricter of the reader's privacy ceiling and the profile's (`AgentProfile::ceilingWith()`, which
+narrows and never widens), resolves the routing profile by the specialist's purpose rather than by
+whatever the client asked for (`Answerer::routingKeyFor()`), passes the profile's capability
+requirements to the router as needs, and caps the turn loop and the deadline at the profile's own
+limits. The specialist's label and instructions are appended after `Answerer::SYSTEM`, never in
+place of it, so the grounding rules it carries apply to all fourteen.
+
+The claim about the development roles stands and is not what this answers: the `.claude/agents/`
+definitions are still review roles, and nothing in the runtime reads them.
+
+*Evidence.* `backend/app/Domain/Ai/Agents/AgentProfile.php`, `AgentRegistry.php`;
+`Answerer.php` step 2b; `ToolRegistry::restrictedTo()`.
+`tests/Feature/Ai/AgentRegistryTest.php` — 11 tests, 356 assertions — pins the fourteen names and
+their order, that every profile declares all ten things, that no profile names a tool, permission
+or capability that does not exist, that two profiles never claim the same task, that every
+`routingPurpose` is one of `AiRoutingProfile::PURPOSES`, that no profile asks for more turns than
+the orchestrator allows, that `ceilingWith` narrows but never widens, and that a sales-only reader
+is offered Executive, Sales and Statistics but not CFO, Accounting, Tax, Audit or Report.
+`php artisan test tests/Feature/Ai` → 400 passed, 2,245 assertions.
+
+*Remaining (separate finding).* §15's owner-visible configuration and execution history is the
+Control Center work tracked under §23, not here.
 
 ### `no-task-classification`
 
@@ -326,7 +358,38 @@ high · CONFIRMED · MISSING · fixable here: yes
 
 *Evidence.* The only method named classify is /home/user/premier-dash/backend/app/Domain/Ai/Answer/Answerer.php:455-460, and it returns a privacy level, not a task type: `return $this->tools->couldReturnIdentities($context) ? Classification::CONFIDENTIAL : Classification::INTERNAL;`. Its input is the reader's permissions, not the question — ToolRegistry.php:137-140 `couldReturnIdentities()` walks the tools the user may use (ToolRegistry.php:113-128 `ceiling()`). The question text is never inspected. Which routing profile answers is supplied by the client and otherwise defaulted: /home/user/premier-dash/backend/app/Http/Controllers/Api/V1/AiChatController.php:134 validates `'profile' => ['sometimes', 'st…
 
-*Remaining action.* Add a server-side classification step that reads the question (and resolved subject) and selects the purpose/profile, and validate `profile` against AiRoutingProfile::PURPOSES at AiChatController.php:134 so the client cannot name an arbitrary profile key.
+*Resolution (closed, V2.1).* Both halves were done.
+
+`backend/app/Domain/Ai/Agents/TaskClassifier.php` reads the question before the model sees it. It
+is deterministic PHP, not a model call: eleven bilingual topic vocabularies (profitability, cash,
+receivables, invoicing, sales, product, customer, inventory, purchasing, tax, statistics) and six
+groups of explicit task words (report, forecast, audit, freshness, comparison, ranking), matched as
+substrings because Arabic attaches its articles and conjunctions to the following word — `الأرباح`
+has to match inside `والأرباح`. An explicit task word wins over a topic beside it, so *"give me a
+tax report"* is a report and not a tax question; a topic wins over the screen the reader is on, so
+*"how much VAT was charged on this?"* asked from a product page is still a tax question; the screen
+places a question the words cannot, so *"how is this doing?"* on a product page is a product
+question. Two topics that tie are reported as `unclassified` rather than broken by declaration
+order, and the Executive generalist answers — which is what used to happen to every question. A
+specialist whose permissions the reader does not hold hands the question back to the generalist
+under the reader's own ceiling instead of refusing. It also records complexity (length, history
+turns, attachments), the answer's language (Arabic script in the question wins over the interface
+locale), and the reason it chose, all of which travel on `Answer::$task` for the execution history.
+
+The client's `profile` field is now validated at `AiChatController.php:134`: it must be one of the
+five purposes the server resolves itself, or the key of a routing profile the owner actually
+configured. A made-up key is refused with 422 before a conversation row is written, and
+`Answerer::routingKeyFor()` independently ignores a key whose purpose does not match the specialist
+answering, so neither layer relies on the other.
+
+*Evidence.* `backend/app/Domain/Ai/Agents/TaskClassifier.php`, `TaskClass.php`; `Answerer.php` step
+2b; `AiChatController.php:133-148`. `tests/Feature/Ai/TaskClassifierTest.php` — 11 tests, 63
+assertions — pins every rule with sentences a person would type in both languages, including the
+tie, the subject fallback, the permission fallback and the Arabic-script language detection.
+`tests/Feature/Ai/AiConversationTest.php` adds
+`a_profile_this_installation_does_not_route_is_refused_before_the_gateway` and
+`the_five_purposes_and_a_configured_profile_are_both_accepted` (19 passed, 113 assertions).
+`php artisan test tests/Feature/Ai` → 400 passed, 2,245 assertions.
 
 ### `order-invoice-subject-never-minimised`
 

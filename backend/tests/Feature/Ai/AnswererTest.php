@@ -6,6 +6,7 @@ namespace Tests\Feature\Ai;
 
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\Permissions;
+use App\Domain\Ai\Agents\TaskClassifier;
 use App\Domain\Ai\Answer\Answer;
 use App\Domain\Ai\Answer\Answerer;
 use App\Domain\Ai\Answer\Block;
@@ -132,6 +133,7 @@ final class AnswererTest extends TestCase
             app(BudgetKeeper::class),
             new AiChat($http),
             $registry ?? $this->registry(),
+            new TaskClassifier,
         );
     }
 

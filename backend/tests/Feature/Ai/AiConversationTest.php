@@ -16,6 +16,7 @@ use App\Domain\Ai\Privacy\Classification;
 use App\Models\AiConversation;
 use App\Models\AiMessage;
 use App\Models\AiMessageSource;
+use App\Models\AiRoutingProfile;
 use App\Models\Company;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -141,6 +142,51 @@ final class AiConversationTest extends TestCase
         $turns = AiMessage::query()->orderBy('id')->get();
         $this->assertSame([AiMessage::USER, AiMessage::ASSISTANT], $turns->pluck('role')->all());
         $this->assertSame('What was revenue last month?', $turns[0]->content);
+    }
+
+    #[Test]
+    public function a_profile_this_installation_does_not_route_is_refused_before_the_gateway(): void
+    {
+        $this->stubAnswer();
+        $user = $this->reader([$this->alpha->id]);
+
+        // The client picks which routing profile answers. Until V2.1 that field was any string
+        // of up to 64 characters, so a client could name a profile nobody configured and have
+        // the request travel all the way to the router before anything noticed.
+        $this->actingAs($user)->postJson('/api/v1/ai/conversations/ask', [
+            'question' => 'What was revenue last month?',
+            'profile' => 'cheapest-model-available',
+        ])->assertUnprocessable()->assertJsonValidationErrors('profile');
+
+        $this->assertSame(0, AiConversation::query()->count());
+    }
+
+    #[Test]
+    public function the_five_purposes_and_a_configured_profile_are_both_accepted(): void
+    {
+        $this->stubAnswer();
+        $user = $this->reader([$this->alpha->id]);
+
+        foreach (AiRoutingProfile::PURPOSES as $purpose) {
+            $this->actingAs($user)->postJson('/api/v1/ai/conversations/ask', [
+                'question' => 'What was revenue last month?',
+                'profile' => $purpose,
+            ])->assertCreated();
+        }
+
+        // And a key the owner named themselves, which is what the admin screen writes.
+        AiRoutingProfile::query()->create([
+            'key' => 'board-pack',
+            'purpose' => 'report',
+            'name' => 'Board pack',
+            'name_ar' => 'ملف المجلس',
+            'is_enabled' => true,
+        ]);
+
+        $this->actingAs($user)->postJson('/api/v1/ai/conversations/ask', [
+            'question' => 'What was revenue last month?',
+            'profile' => 'board-pack',
+        ])->assertCreated();
     }
 
     #[Test]

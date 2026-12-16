@@ -307,6 +307,85 @@ of them — in `a_comparison_grouped_by_customer_is_read_as_the_engine_returns_i
 comparison returns no rows at all (the figure lives in `totals`), so only the grouped case walks
 a paired row, and only the grouped case would have caught this.
 
+## 6a. Who answers, and how that is decided
+
+Until V2.1 every question was answered by one analyst with one system prompt, one tool set and
+one deadline. §14 and §15 ask for specialists, and for the server to decide which one — not for a
+list of fallback models, and not for the development review roles under `.claude/agents/`, which
+are a different thing entirely and are never read at runtime.
+
+### The fourteen
+
+`AgentRegistry` holds fourteen `AgentProfile` records, in §15's own order: Executive, CFO,
+Accounting, Sales, Product, Customer, Inventory, Purchasing, Tax, Statistics, Forecasting, Data
+Quality, Audit, Report. They are data, not classes — a profile declares and does not execute.
+Each one states its purpose, the tasks it claims, the permissions a reader must hold to reach it,
+the tools it may call, the model capabilities it needs, its data sensitivity ceiling, its turn and
+time limits, its budget kind, the shape of its output, the evidence it must cite, the routing
+purpose it answers under, and the instructions appended to the system prompt.
+
+Four things actually vary per specialist, and each is enforced in `Answerer::answer()` rather than
+asked of the model:
+
+- **The tools.** `ToolRegistry::restrictedTo()` returns a clone holding only the profile's own
+  subset, so the Inventory specialist cannot read receivables and only the Executive generalist is
+  offered `read_attachment` — and the shared container binding is left untouched.
+- **The ceiling.** `AgentProfile::ceilingWith()` takes the stricter of the reader's privacy
+  ceiling and the profile's. It narrows and never widens: a profile capped at `internal` stays
+  there for an owner who may see everything.
+- **The model.** The profile's capability requirements are passed to `Router::choose()` as needs,
+  and the routing profile is resolved from the specialist's purpose. A `profile` key the client
+  sent is honoured only when that profile is enabled *and* its purpose matches the specialist
+  answering; otherwise it is resolved by purpose.
+- **The limits.** The turn loop and the answer deadline are capped at the profile's own, floored
+  at the gateway read timeout plus ten seconds so a short-deadline specialist cannot be left
+  unable to start a second turn.
+
+The specialist's label and instructions are appended **after** `Answerer::SYSTEM`, never in place
+of it. The grounding rules — cite the tool, never invent a figure, say when something is
+unavailable — apply to all fourteen.
+
+These are fourteen *profiles*, not fourteen calls. One question is answered by one specialist, in
+the same single tool loop as before. §15 says so itself: *"They do not require fourteen separate
+external model calls."*
+
+### How the task is read
+
+`TaskClassifier` is deterministic PHP. It never calls a model, and it runs before the model sees
+anything.
+
+| Signal | Example | Result |
+|---|---|---|
+| An explicit task word | "give me a **tax report**" | `report` — Report specialist |
+| A topic vocabulary | "how much **VAT** did we charge?" | `tax` — Tax specialist |
+| The screen the reader is on | "how is **this** doing?" from a product page | `product` — Product specialist |
+| Nothing, or two topics tied | "how are we doing?" | `unclassified` — Executive generalist |
+
+Read in that order. An explicit task word beats a topic beside it, so a tax *report* is a report;
+a topic beats the screen, so a VAT question asked from a product page is still a tax question. The
+vocabularies are bilingual and matched as substrings, because Arabic attaches its articles and
+conjunctions to the following word — `الأرباح` has to match inside `والأرباح`, which a whole-word
+match would miss.
+
+Two things it deliberately does not do. It does not break a tie: two topics with equal evidence
+produce `unclassified` rather than an answer that depends on the order of a constant. And it does
+not refuse — a specialist whose permissions the reader does not hold hands the question back to
+the generalist under the reader's own ceiling, which is exactly what used to happen to every
+question.
+
+Alongside the task it records the complexity (question length, history turns, attachments), the
+language (Arabic script in the question wins over the interface locale) and the reason it chose.
+All of it travels on `Answer::$task`, which is what the execution history is drawn from.
+
+### Which profile the client may ask for
+
+`POST /ai/conversations/ask` still accepts a `profile`, because the reader may legitimately want a
+report profile for a report. It is now validated: the value must be one of the five purposes the
+server resolves itself, or the key of a routing profile the owner actually configured. Anything
+else is refused with 422 before a conversation row is written. `Answerer::routingKeyFor()`
+independently ignores a key whose purpose does not match the specialist answering, so neither
+layer depends on the other being correct.
+
 ## 7. Money
 
 `BudgetKeeper` holds money **before** the request leaves, inside a transaction, with the budget
@@ -620,7 +699,7 @@ model under a budget, but it cannot invent a budget nobody set.
 
 ## 13. The tests
 
-`backend/tests/Feature/Ai/` — **376 tests, 1,814 assertions** as of V2.1, all passing, all
+`backend/tests/Feature/Ai/` — **400 tests, 2,245 assertions** as of V2.1, all passing, all
 against `MockChat`, `MockTranscribe` or a faked HTTP client. The insight detectors and their
 endpoint add 29 more in `backend/tests/Feature/Intelligence/`, and the two clients carry their
 own: 139 on the web (`node:test`) and 499 on the handset (`flutter test`), of which 81 are the
@@ -643,7 +722,9 @@ questions across these files and no corpus. That gap is `eval-corpus-absent` and
 | `AiControlStatusTest` | 17 | off by default, each blocker named, a narrow reader's four keys and the absence of the rest, the masked key, and `capabilities` filtered by permission |
 | `AiAdministrationTest` | 25 | a public gateway refused before storage, a tick withdrawn when the address changes, discovery recording only "listed", an approval stamped, and a paid test refused twice over |
 | `AnswererTest` | 36 | the twelve steps between a question and an answer: the figures come from the engine, a table says how many groups there were, a refusal is a state rather than a sentence, and no arithmetic is left to the model |
-| `AiConversationTest` | 14 | memory in Premier's own database, re-checked against today's permissions on every read: a company taken away hides the turns that named it, and says how many |
+| `AiConversationTest` | 19 | memory in Premier's own database, re-checked against today's permissions on every read: a company taken away hides the turns that named it, and says how many; and a `profile` key this installation does not route refused before a conversation row is written |
+| `AgentRegistryTest` | 11 | the fourteen specialists: §15's own order, all ten declarations present, no tool or permission or capability that does not exist, no two claiming one task, every routing purpose real, no profile asking for more turns than the orchestrator allows, `ceilingWith` narrowing and never widening, and a sales-only reader offered three of the fourteen |
+| `TaskClassifierTest` | 11 | every classification rule, in sentences a person would type in both languages: an explicit task word beating the topic beside it, a topic beating the screen, the screen placing what the words cannot, a tie left unplaced, a specialist the reader cannot reach handing the question back, and Arabic script deciding the answer's language |
 | `Intelligence/InsightEngineTest` | 19 | each detector's threshold and its arithmetic, the figures as clean strings, and the prose isolated so a currency code cannot move inside an Arabic sentence |
 | `VoiceTest` | 24 | the parts the gateway is actually sent and nothing more, a recording refused to every hosted provider under protected mode, a released reservation when the gateway fails, non-audio bytes refused before anything leaves, silence refused rather than asked, and one spend row that holds no filename |
 | `Intelligence/InsightApiTest` | 10 | an unknown period refused rather than failing, counts that describe what came back, a period total that keeps its own number, and a reader with no company given an explained answer rather than an empty one |

@@ -139,6 +139,27 @@ final class ToolRegistry
         return Classification::exceeds($this->ceiling($context), Classification::INTERNAL);
     }
 
+    /**
+     * The same registry holding only these tools.
+     *
+     * A runtime specialist declares the tools it may reach and this is how that declaration is
+     * applied: a copy, so the shared registry is untouched, and intersection rather than
+     * assignment, so a profile naming a tool that does not exist gains nothing. It only ever
+     * narrows — `definitions()` still filters by permission afterwards and `invoke()` still
+     * re-authorises every call, so a profile cannot hand a reader a tool their permissions do
+     * not already unlock. The call counter carries over, because the allowance is per answer
+     * and an answer that narrows its tools mid-flight has not earned a fresh twelve.
+     *
+     * @param  list<string>  $keys
+     */
+    public function restrictedTo(array $keys): self
+    {
+        $copy = clone $this;
+        $copy->tools = array_intersect_key($this->tools, array_flip($keys));
+
+        return $copy;
+    }
+
     public function callsMade(): int
     {
         return $this->calls;

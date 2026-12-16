@@ -6,6 +6,7 @@ namespace Tests\Feature\Ai;
 
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\Permissions;
+use App\Domain\Ai\Agents\TaskClassifier;
 use App\Domain\Ai\Answer\Answerer;
 use App\Domain\Ai\Budget\BudgetKeeper;
 use App\Domain\Ai\Gateway\AiChat;
@@ -92,6 +93,7 @@ final class AttachmentAnswerTest extends TestCase
                 app(AnalyticsQueryTool::class),
                 new SyncStatusTool,
             ]),
+            new TaskClassifier,
         );
     }
 

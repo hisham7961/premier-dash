@@ -23,6 +23,8 @@ use App\Http\Controllers\Controller;
 use App\Models\AiAttachment;
 use App\Models\AiConversation;
 use App\Models\AiMessage;
+use App\Models\AiRoutingProfile;
+use Closure;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -131,7 +133,22 @@ class AiChatController extends Controller
             // case the server writes the question and the client sends only which button.
             'question' => ['required_without:intent', 'nullable', 'string', 'min:2', 'max:'.Conversations::MAX_QUESTION],
             'conversation_id' => ['sometimes', 'nullable', 'integer'],
-            'profile' => ['sometimes', 'string', 'max:64'],
+            // A routing profile the owner actually configured, or one of the five purposes the
+            // server resolves by itself. Anything else is refused here rather than carried
+            // down to the router: `Answerer` already ignores a key whose purpose does not
+            // match the specialist answering, but a client should not be able to name a
+            // profile that does not exist and have the request reach the gateway at all.
+            'profile' => ['sometimes', 'string', 'max:64', function (string $attribute, mixed $value, Closure $fail): void {
+                if (in_array($value, AiRoutingProfile::PURPOSES, true)) {
+                    return;
+                }
+
+                if (AiRoutingProfile::query()->where('key', $value)->exists()) {
+                    return;
+                }
+
+                $fail('The selected profile is not one this installation routes.');
+            }],
             // The screen the question came from. Shape-checked here; resolved, re-authorised
             // and read off the record in `Subjects`, which is where the real work is.
             'context' => ['sometimes', 'nullable', 'array'],
