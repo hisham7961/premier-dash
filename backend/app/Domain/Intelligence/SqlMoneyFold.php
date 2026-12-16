@@ -97,9 +97,18 @@ final class SqlMoneyFold
         $date = FactSource::dateExpression($source);
 
         // Level one: the cells, exactly as the PHP fold reads them.
+        //
+        // The cell's currency code is normalised and tested for usability HERE, once per cell,
+        // rather than in the dozen places level two needs the answer. PostgreSQL does not
+        // eliminate a repeated sub-expression, so leaving it there meant running `btrim(upper(…))`
+        // and the regular expression five times per metric per cell: on a year of sales grouped
+        // by product that was 1.1 million regex matches and a third of the whole query —
+        // 930 ms against 625 ms, measured over 114,070 cells on premier_bench.
         $cellSelects = [
             ...$dimensionSelects,
             "{$currency} as agg_currency",
+            'btrim(upper(coalesce('.$currency.", ''))) as agg_code",
+            '(btrim(upper(coalesce('.$currency.", ''))) ".self::VALID_CODE.') as agg_usable',
             "({$date})::date as agg_date",
             'f.company_id as agg_company',
             'count(*) as agg_count',
@@ -132,8 +141,8 @@ final class SqlMoneyFold
             $groupBy[] = 'c.time_bucket';
         }
 
-        $code = "btrim(upper(coalesce(c.agg_currency, '')))";
-        $usable = "{$code} ".self::VALID_CODE;
+        $code = 'c.agg_code';
+        $usable = 'c.agg_usable';
 
         $outer[] = 'sum(c.agg_count) as agg_count';
 
@@ -199,7 +208,7 @@ final class SqlMoneyFold
             ->leftJoin(RateCalendar::TABLE.' as rf', function ($join) use ($reportingCurrency): void {
                 $join->whereRaw('rf.company_key = coalesce(c.agg_company, ?)', [RateCalendar::NO_COMPANY])
                     ->whereRaw('rf.base_currency_code = coalesce(co.currency_code, ?)', [$reportingCurrency])
-                    ->whereRaw("rf.currency_code = btrim(upper(coalesce(c.agg_currency, '')))")
+                    ->whereRaw('rf.currency_code = c.agg_code')
                     ->whereRaw('rf.rate_date = c.agg_date');
             })
             ->leftJoin(RateCalendar::TABLE.' as rt', function ($join) use ($reportingCurrency): void {

@@ -262,6 +262,64 @@ final class SqlConversionEquivalenceTest extends TestCase
     // ------------------------------------------------------------------ helpers
 
     /**
+     * The SQL function against the library the converter divides with, on amounts and rates
+     * nobody chose.
+     *
+     * The corpus cases are hand-calculated, which is what makes them readable and what limits
+     * them: twenty-four points cannot show that an algebraic rearrangement of half-up rounding
+     * holds everywhere. This runs the rearrangement against `Brick\Math` itself — the same
+     * division at scale twelve, the same `RoundingMode::HalfUp`, the same final scale — over ten
+     * thousand pseudo-random triples, including the rate magnitudes a real table holds (a dinar
+     * against a riyal, a fils against a dollar) and amounts at both ends of a ledger.
+     *
+     * The seed is fixed, so a failure is reproducible and the suite does not change its mind
+     * between runs.
+     */
+    #[Test]
+    public function the_sql_function_agrees_with_brick_math_on_amounts_nobody_chose(): void
+    {
+        mt_srand(20261216);
+
+        $disagreements = [];
+        $checked = 0;
+
+        for ($i = 0; $i < 10000; $i++) {
+            $amount = BigDecimal::of((string) mt_rand(-2_000_000_000_000, 2_000_000_000_000))
+                ->dividedBy('1000000', 6, RoundingMode::Unnecessary);
+
+            // Rates as the table holds them: twelve decimals, from a fraction of a unit to a
+            // few hundred units of the quoted currency per unit of the base.
+            $rateFrom = BigDecimal::of((string) mt_rand(1, 500_000_000_000))
+                ->dividedBy('1000000000', 12, RoundingMode::Unnecessary);
+            $rateTo = BigDecimal::of((string) mt_rand(1, 500_000_000_000))
+                ->dividedBy('1000000000', 12, RoundingMode::Unnecessary);
+
+            $expected = (string) $amount
+                ->dividedBy($rateFrom, 12, RoundingMode::HalfUp)
+                ->multipliedBy($rateTo)
+                ->toScale(6, RoundingMode::HalfUp);
+
+            $actual = (string) BigDecimal::of((string) DB::selectOne(
+                'select premier_convert_money(?::numeric, ?::numeric, ?::numeric) as converted',
+                [(string) $amount, (string) $rateFrom, (string) $rateTo],
+            )->converted)->toScale(6, RoundingMode::Unnecessary);
+
+            $checked++;
+
+            if ($actual !== $expected) {
+                $disagreements[] = "{$amount} / {$rateFrom} * {$rateTo}: database {$actual}, Brick\\Math {$expected}";
+
+                if (count($disagreements) >= 5) {
+                    break;
+                }
+            }
+        }
+
+        self::assertSame(10000, $checked, 'the loop stopped early, so the claim is narrower than it reads');
+        self::assertSame([], $disagreements, implode("\n", $disagreements));
+    }
+
+    /**
      * The expression `SqlMoneyFold` builds, run on one value.
      *
      * The two short-circuits are part of it: an amount already in the reporting currency is
