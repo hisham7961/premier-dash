@@ -115,7 +115,7 @@ final class ActivityRegistry
                 descriptionAr: 'شراء وبيع سلع مادية تُحفظ في المخزون وتُسلَّم.',
                 // Everything: this is the business Premier was built for, and the activity whose
                 // relevance filter removes nothing is the honest default.
-                metricGroups: ['sales', 'quantity', 'profit', 'inventory', 'products', 'customers', 'finance', 'tax', 'purchasing'],
+                metricGroups: ['sales', 'quantity', 'profit', 'inventory', 'products', 'customers', 'finance', 'tax', 'purchasing', 'logistics'],
                 sections: [
                     'dashboard', 'statistics', 'explorer', 'outlook', 'insights',
                     'sales', 'finance', 'inventory', 'orders', 'customers',
@@ -132,7 +132,7 @@ final class ActivityRegistry
                 labelAr: 'البيع بالتجزئة',
                 description: 'Selling to end customers, where the basket and the branch matter more than the account.',
                 descriptionAr: 'البيع للمستهلك النهائي، حيث تهم السلة والفرع أكثر من الحساب.',
-                metricGroups: ['sales', 'quantity', 'profit', 'inventory', 'products', 'finance', 'tax', 'purchasing'],
+                metricGroups: ['sales', 'quantity', 'profit', 'inventory', 'products', 'finance', 'tax', 'purchasing', 'logistics'],
                 sections: [
                     'dashboard', 'statistics', 'explorer', 'outlook', 'insights',
                     'sales', 'finance', 'inventory', 'orders', 'invoices', 'payments',
@@ -153,7 +153,7 @@ final class ActivityRegistry
                 labelAr: 'البيع بالجملة',
                 description: 'Selling in bulk to trade customers on account, where terms and collection matter.',
                 descriptionAr: 'البيع بالجملة لعملاء تجاريين بالحساب، حيث تهم الشروط والتحصيل.',
-                metricGroups: ['sales', 'quantity', 'profit', 'inventory', 'customers', 'finance', 'tax', 'purchasing'],
+                metricGroups: ['sales', 'quantity', 'profit', 'inventory', 'customers', 'finance', 'tax', 'purchasing', 'logistics'],
                 sections: [
                     'dashboard', 'statistics', 'explorer', 'outlook', 'insights',
                     'sales', 'finance', 'inventory', 'orders', 'customers',
@@ -170,7 +170,7 @@ final class ActivityRegistry
                 labelAr: 'التجارة الإلكترونية',
                 description: 'Selling online, where the channel and the delivery are part of the sale.',
                 descriptionAr: 'البيع عبر الإنترنت، حيث تُعد القناة والتسليم جزءًا من البيع.',
-                metricGroups: ['sales', 'quantity', 'profit', 'inventory', 'products', 'customers', 'finance', 'tax', 'purchasing'],
+                metricGroups: ['sales', 'quantity', 'profit', 'inventory', 'products', 'customers', 'finance', 'tax', 'purchasing', 'logistics'],
                 sections: [
                     'dashboard', 'statistics', 'explorer', 'outlook', 'insights',
                     'sales', 'finance', 'inventory', 'orders', 'customers',
@@ -240,7 +240,7 @@ final class ActivityRegistry
                 labelAr: 'المشاريع والعقود',
                 description: 'Delivering against contracts, where the figure that matters is invoiced against committed.',
                 descriptionAr: 'التنفيذ وفق عقود، حيث الرقم المهم هو المفوتر مقابل الملتزم به.',
-                metricGroups: ['sales', 'customers', 'finance', 'tax', 'profit', 'quantity', 'purchasing'],
+                metricGroups: ['sales', 'customers', 'finance', 'tax', 'profit', 'quantity', 'purchasing', 'logistics'],
                 sections: [
                     'dashboard', 'statistics', 'explorer', 'outlook', 'insights',
                     'sales', 'finance', 'orders', 'customers', 'purchase-orders', 'suppliers',

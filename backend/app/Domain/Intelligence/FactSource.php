@@ -78,6 +78,26 @@ final class FactSource
     /** Confirmed purchase orders themselves, for the figures that count documents and suppliers. */
     public const PURCHASE_ORDERS = 'purchase_orders';
 
+    /**
+     * Outgoing transfers — what was promised a customer, and when it actually left.
+     *
+     * §19 asks for delivery performance and §16 for supplier performance, and one pair of columns
+     * answers both: `scheduled_date` is the day the transfer was committed for, `date_done` the day
+     * it happened. Neither order table carries the second, which is why no sales or purchase source
+     * could answer either question — a sales order records what was promised and never records what
+     * arrived.
+     *
+     * Deliveries and receipts are two sources rather than one with a direction column, for two
+     * reasons. A single on-time rate mixing customer deliveries with supplier receipts answers
+     * neither question. And the two are read under different permissions: were they one source, a
+     * user who may see sales could learn which suppliers the business buys from by grouping it by
+     * counterparty, because the rows a group is built from are the source's, not the metric's.
+     */
+    public const DELIVERIES = 'deliveries';
+
+    /** Incoming transfers — what a supplier committed to, and when it arrived. */
+    public const RECEIPTS = 'receipts';
+
     /** @return list<string> */
     public static function all(): array
     {
@@ -85,6 +105,7 @@ final class FactSource
             self::SALES_LINES, self::SALES_ORDERS, self::INVOICE_LINES, self::INVOICES,
             self::PAYMENTS, self::TAX_LINES, self::INVENTORY,
             self::PURCHASE_LINES, self::PURCHASE_ORDERS,
+            self::DELIVERIES, self::RECEIPTS,
         ];
     }
 
@@ -118,6 +139,16 @@ final class FactSource
             self::INVOICES => 'f.company_currency_code',
             // The company's currency, not the document's: see the constant's own note.
             self::TAX_LINES => 'f.company_currency_code',
+            /*
+             * A transfer carries no money. `shipments` has no currency column because a picking
+             * records goods moving and not an amount, and every figure drawn from these two
+             * sources is a count, a share or a number of days. Named here rather than left to the
+             * unknown-source arm so that putting a money metric on one of them fails saying what
+             * is actually wrong: the amount would have to come from the order, not from here.
+             */
+            self::DELIVERIES, self::RECEIPTS => throw new \InvalidArgumentException(
+                "Fact source '{$source}' records no amounts, so it has no currency column."
+            ),
             default => throw new \InvalidArgumentException("Unknown fact source '{$source}'."),
         };
     }
@@ -141,6 +172,10 @@ final class FactSource
             self::INVENTORY => 'f.inventory_date',
             self::PURCHASE_LINES => BusinessTime::localDate('f.order_date'),
             self::PURCHASE_ORDERS => BusinessTime::localDate('f.date_order'),
+            // The day the transfer was promised for, not the day it happened. A delivery
+            // promised in June and shipped in July belongs to June's promises, which is the
+            // period whose performance it bears on.
+            self::DELIVERIES, self::RECEIPTS => BusinessTime::localDate('f.scheduled_date'),
             default => throw new \InvalidArgumentException("Unknown fact source '{$source}'."),
         };
     }
@@ -183,6 +218,7 @@ final class FactSource
             self::PAYMENTS => 'payment_date',
             self::INVENTORY => 'as_of_last_sync',
             self::PURCHASE_LINES, self::PURCHASE_ORDERS => 'order_date',
+            self::DELIVERIES, self::RECEIPTS => 'scheduled_date',
             default => throw new \InvalidArgumentException("Unknown fact source '{$source}'."),
         };
     }
@@ -208,6 +244,7 @@ final class FactSource
             self::INVENTORY => 'inventory_balances as f',
             self::PURCHASE_LINES => 'purchase_order_items as f inner join purchase_orders as h on h.id = f.purchase_order_id',
             self::PURCHASE_ORDERS => 'purchase_orders as f',
+            self::DELIVERIES, self::RECEIPTS => 'shipments as f',
             default => throw new \InvalidArgumentException("Unknown fact source '{$source}'."),
         };
     }
@@ -330,6 +367,37 @@ final class FactSource
                 ->where('f.date_order', '>=', $range->utcStart())
                 ->where('f.date_order', '<', $range->utcEndExclusive()),
 
+            /*
+             * Three conditions, each one a decision about what counts as a promise.
+             *
+             * `picking_type_code` is nullable in the mirror, and `= 'outgoing'` drops the nulls
+             * with it: a transfer whose type Odoo did not give us is neither a delivery nor a
+             * receipt, and guessing which would be the invention §58 forbids. A cancelled
+             * transfer is not a missed promise — it is a promise withdrawn, by agreement more
+             * often than not — so it leaves the denominator rather than counting against it.
+             * Everything else stays, drafts included: a transfer sitting in draft past the day it
+             * was promised for is exactly the case these figures exist to surface, and excluding
+             * it would flatter the rate by hiding the worst rows.
+             *
+             * A transfer with no scheduled date was never promised for a day, so there is
+             * nothing for it to be early or late against.
+             */
+            self::DELIVERIES => $query
+                ->whereNull('f.removed_at')
+                ->where('f.picking_type_code', 'outgoing')
+                ->where('f.state', '<>', 'cancel')
+                ->whereNotNull('f.scheduled_date')
+                ->where('f.scheduled_date', '>=', $range->utcStart())
+                ->where('f.scheduled_date', '<', $range->utcEndExclusive()),
+
+            self::RECEIPTS => $query
+                ->whereNull('f.removed_at')
+                ->where('f.picking_type_code', 'incoming')
+                ->where('f.state', '<>', 'cancel')
+                ->whereNotNull('f.scheduled_date')
+                ->where('f.scheduled_date', '>=', $range->utcStart())
+                ->where('f.scheduled_date', '<', $range->utcEndExclusive()),
+
             default => throw new \InvalidArgumentException("Unknown fact source '{$source}'."),
         };
     }
@@ -356,6 +424,7 @@ final class FactSource
             self::INVENTORY => ['quants'],
             self::PURCHASE_LINES => ['purchase_orders', 'purchase_order_lines'],
             self::PURCHASE_ORDERS => ['purchase_orders'],
+            self::DELIVERIES, self::RECEIPTS => ['shipments'],
             default => throw new \InvalidArgumentException("Unknown fact source '{$source}'."),
         };
     }
@@ -404,6 +473,14 @@ final class FactSource
             self::PURCHASE_ORDERS => [
                 'en' => 'Confirmed purchase orders (state Purchase or Done), measured on the order date.',
                 'ar' => 'أوامر الشراء المؤكدة (حالة «شراء» أو «منتهٍ»)، مقاسة على تاريخ الأمر.',
+            ],
+            self::DELIVERIES => [
+                'en' => 'Outgoing transfers that carry a scheduled date and were not cancelled, measured on the day they were promised for. Drafts included.',
+                'ar' => 'التحويلات الصادرة التي تحمل تاريخاً مجدولاً ولم تُلغَ، مقاسة على اليوم الذي وُعد بالتسليم فيه. وتشمل المسودات.',
+            ],
+            self::RECEIPTS => [
+                'en' => 'Incoming transfers that carry a scheduled date and were not cancelled, measured on the day they were due. Drafts included.',
+                'ar' => 'التحويلات الواردة التي تحمل تاريخاً مجدولاً ولم تُلغَ، مقاسة على اليوم المستحق للاستلام فيه. وتشمل المسودات.',
             ],
 
             default => throw new \InvalidArgumentException("Unknown fact source '{$source}'."),

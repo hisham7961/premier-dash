@@ -126,6 +126,8 @@ final class DimensionRegistry
                     FactSource::INVENTORY => ['key' => 'f.company_id', 'label' => 'dim_company.name', 'joins' => [['alias' => 'dim_company', 'sql' => 'left join companies as dim_company on dim_company.id = f.company_id']]],
                     FactSource::PURCHASE_LINES => ['key' => 'f.company_id', 'label' => 'dim_company.name', 'joins' => [['alias' => 'dim_company', 'sql' => 'left join companies as dim_company on dim_company.id = f.company_id']]],
                     FactSource::PURCHASE_ORDERS => ['key' => 'f.company_id', 'label' => 'dim_company.name', 'joins' => [['alias' => 'dim_company', 'sql' => 'left join companies as dim_company on dim_company.id = f.company_id']]],
+                    FactSource::DELIVERIES => ['key' => 'f.company_id', 'label' => 'dim_company.name', 'joins' => [['alias' => 'dim_company', 'sql' => 'left join companies as dim_company on dim_company.id = f.company_id']]],
+                    FactSource::RECEIPTS => ['key' => 'f.company_id', 'label' => 'dim_company.name', 'joins' => [['alias' => 'dim_company', 'sql' => 'left join companies as dim_company on dim_company.id = f.company_id']]],
                 ],
             ),
             new DimensionDefinition(
@@ -203,6 +205,19 @@ final class DimensionRegistry
                         'label' => 'coalesce(dim_parent.display_name, dim_parent.name, dim_partner.display_name, dim_partner.name, f.partner_name)',
                         'joins' => [$partnerJoin('f.partner_odoo_id'), $parentJoin('coalesce(dim_partner.commercial_partner_odoo_id, f.partner_odoo_id)')],
                     ],
+                    /*
+                     * The customer a delivery was going to, read exactly as the payments arm reads
+                     * the one that paid: `shipments` carries no commercial-partner column either,
+                     * so the invoicing parent comes off the partner row and the label comes off
+                     * the parent. A customer taking delivery at three of its own sites is one
+                     * customer with three addresses, not three customers each a third as
+                     * well-served.
+                     */
+                    FactSource::DELIVERIES => [
+                        'key' => 'coalesce(dim_partner.commercial_partner_odoo_id, f.partner_odoo_id)',
+                        'label' => 'coalesce(dim_parent.display_name, dim_parent.name, dim_partner.display_name, dim_partner.name, f.partner_name)',
+                        'joins' => [$partnerJoin('f.partner_odoo_id'), $parentJoin('coalesce(dim_partner.commercial_partner_odoo_id, f.partner_odoo_id)')],
+                    ],
                 ],
             ),
             new DimensionDefinition(
@@ -265,6 +280,36 @@ final class DimensionRegistry
                 expressions: [
                     FactSource::SALES_LINES => ['key' => 'h.state', 'label' => 'h.state'],
                     FactSource::SALES_ORDERS => ['key' => 'f.state', 'label' => 'f.state'],
+                ],
+            ),
+            new DimensionDefinition(
+                /*
+                 * The transfer's own state, which is not `delivery_status`.
+                 *
+                 * `delivery_status` is a field on the sales order — Odoo's summary of how much of
+                 * that order has gone out. This is the state of a single transfer. Adding a
+                 * shipments arm to the other dimension would head one column with two different
+                 * Odoo fields depending on which source the question happened to be answered
+                 * from, so they stay apart.
+                 *
+                 * It earns its place by saying why something was not completed: a transfer still
+                 * waiting on stock and one that is packed and ready are both missing from the
+                 * on-time figure, and only one of them is the warehouse's to fix.
+                 */
+                id: 'transfer_status', label: 'Transfer status', labelAr: 'حالة التحويل', group: 'status',
+                expressions: [
+                    FactSource::DELIVERIES => ['key' => 'f.state', 'label' => 'f.state'],
+                    FactSource::RECEIPTS => ['key' => 'f.state', 'label' => 'f.state'],
+                ],
+                // Odoo's own vocabulary for `stock.picking.state`, less `cancel`, which neither
+                // source carries. Written out here rather than taken from a class because no
+                // class in this codebase owns these words — the mirror stores Odoo's string.
+                valueLabels: [
+                    'draft' => ['en' => 'Draft', 'ar' => 'مسودة'],
+                    'waiting' => ['en' => 'Waiting another operation', 'ar' => 'بانتظار عملية أخرى'],
+                    'confirmed' => ['en' => 'Waiting for stock', 'ar' => 'بانتظار توفر المخزون'],
+                    'assigned' => ['en' => 'Ready', 'ar' => 'جاهز'],
+                    'done' => ['en' => 'Done', 'ar' => 'منتهٍ'],
                 ],
             ),
             new DimensionDefinition(
@@ -406,6 +451,15 @@ final class DimensionRegistry
                         'joins' => [$partnerJoin('h.partner_odoo_id'), $parentJoin('coalesce(dim_partner.commercial_partner_odoo_id, h.partner_odoo_id)')],
                     ],
                     FactSource::PURCHASE_ORDERS => [
+                        'key' => 'coalesce(dim_partner.commercial_partner_odoo_id, f.partner_odoo_id)',
+                        'label' => "coalesce(dim_parent.display_name, dim_parent.name, dim_partner.display_name, dim_partner.name, f.partner_name, 'Unnamed')",
+                        'joins' => [$partnerJoin('f.partner_odoo_id'), $parentJoin('coalesce(dim_partner.commercial_partner_odoo_id, f.partner_odoo_id)')],
+                    ],
+                    // The supplier a receipt came from, keyed and labelled as the order arms are.
+                    // This is the arm that makes supplier reliability readable per supplier, which
+                    // is what §16 asks of supplier performance: a rate for the business as a whole
+                    // says something is wrong without saying who to call about it.
+                    FactSource::RECEIPTS => [
                         'key' => 'coalesce(dim_partner.commercial_partner_odoo_id, f.partner_odoo_id)',
                         'label' => "coalesce(dim_parent.display_name, dim_parent.name, dim_partner.display_name, dim_partner.name, f.partner_name, 'Unnamed')",
                         'joins' => [$partnerJoin('f.partner_odoo_id'), $parentJoin('coalesce(dim_partner.commercial_partner_odoo_id, f.partner_odoo_id)')],

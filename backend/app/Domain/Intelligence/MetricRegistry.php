@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Intelligence;
 
 use App\Domain\Access\Permissions;
+use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Analytics\Support\UnitBasis;
@@ -344,6 +345,34 @@ final class MetricRegistry
     /** @return array<string, MetricDefinition> */
     private static function build(): array
     {
+        /*
+         * What "completed" and "on time" mean, written once.
+         *
+         * Both sides of the trade are judged by the same rule, and the rule being one expression
+         * rather than four is the point: a receipt counted on-time by a test that a delivery would
+         * fail is a reporting bug nobody would find by reading either figure on its own.
+         *
+         * The comparison is between calendar days in the business timezone, not between instants,
+         * for the reason `DeliveryController::present()` gives where it says the same thing: Odoo
+         * writes a time of day on `scheduled_date` that is usually a default, so a transfer
+         * promised for the 3rd and shipped at 16:00 on the 3rd has met its promise. Subtracting
+         * timestamps would call it late by an afternoon.
+         *
+         * The timezone is read here, as the registry is built. It is deployment configuration and
+         * does not change inside a process; a reader changing `premier.business_timezone` should
+         * know that these expressions carry the value it had at boot.
+         */
+        $promisedOn = BusinessTime::localDate('f.scheduled_date');
+        $completedOn = BusinessTime::localDate('f.date_done');
+
+        $completed = "f.state = 'done' AND f.date_done IS NOT NULL";
+        $onTime = "{$completed} AND {$completedOn} <= {$promisedOn}";
+
+        // Lateness only, never earliness. An early transfer contributes nought days rather than a
+        // negative number, because a week gained on one delivery does not undo a week lost on
+        // another, and an average that lets it would report a fleet of late shipments as punctual.
+        $daysLate = "GREATEST({$completedOn} - {$promisedOn}, 0)";
+
         $definitions = [
             new MetricDefinition(
                 id: 'revenue',
@@ -1370,6 +1399,227 @@ final class MetricRegistry
                 group: 'purchasing',
                 ratio: ['numerator' => 'purchase_total', 'denominator' => 'purchase_order_count'],
                 drilldown: 'purchase-orders',
+            ),
+
+            /*
+             * Whether what was promised actually happened, on both sides of the trade.
+             *
+             * §19 asks for delivery performance and §16 for supplier performance. Until now the
+             * product could say which transfers were still outstanding — the deliveries screen
+             * answers that against today — and could not say whether a transfer that did happen
+             * met the day it was promised for. The two dates were in the mirror the whole time.
+             *
+             * Three figures rather than one, because an on-time rate on its own is two different
+             * failures wearing one number. `*_on_time_rate` judges what was completed against its
+             * promise. `*_completion_rate` says how much of what was promised happened at all, so
+             * a period half of whose transfers are still in flight cannot read as a punctuality
+             * problem. Group either by `transfer_status` to see what the remainder is waiting on.
+             */
+            new MetricDefinition(
+                id: 'deliveries_due',
+                label: 'Deliveries promised',
+                labelAr: 'عمليات التسليم الموعودة',
+                description: 'How many outgoing transfers were promised for a day in this period, cancelled ones aside.',
+                descriptionAr: 'عدد التحويلات الصادرة الموعود بها في يوم ضمن هذه الفترة، باستثناء الملغاة.',
+                source: FactSource::DELIVERIES,
+                valueType: ValueType::COUNT,
+                aggregation: Aggregation::ADDITIVE,
+                permission: Permissions::SALES_VIEW,
+                group: 'logistics',
+                expression: 'COUNT(*)',
+                drilldown: 'deliveries',
+            ),
+            new MetricDefinition(
+                id: 'deliveries_completed',
+                label: 'Deliveries completed',
+                labelAr: 'عمليات التسليم المنفَّذة',
+                description: 'Of the outgoing transfers promised in this period, how many have actually gone out, whenever they went.',
+                descriptionAr: 'من بين التحويلات الصادرة الموعود بها في هذه الفترة، كم منها خرج فعلاً، أياً كان موعد خروجه.',
+                source: FactSource::DELIVERIES,
+                valueType: ValueType::COUNT,
+                aggregation: Aggregation::ADDITIVE,
+                permission: Permissions::SALES_VIEW,
+                group: 'logistics',
+                expression: "COUNT(*) FILTER (WHERE {$completed})",
+                drilldown: 'deliveries',
+            ),
+            new MetricDefinition(
+                id: 'deliveries_on_time',
+                label: 'Deliveries completed on time',
+                labelAr: 'عمليات التسليم المنفَّذة في موعدها',
+                description: 'Outgoing transfers that went out on or before the day they were promised for, counted as calendar days in the business timezone.',
+                descriptionAr: 'التحويلات الصادرة التي خرجت في اليوم الموعود أو قبله، محسوبةً بالأيام التقويمية بتوقيت العمل.',
+                source: FactSource::DELIVERIES,
+                valueType: ValueType::COUNT,
+                aggregation: Aggregation::ADDITIVE,
+                permission: Permissions::SALES_VIEW,
+                group: 'logistics',
+                expression: "COUNT(*) FILTER (WHERE {$onTime})",
+                drilldown: 'deliveries',
+            ),
+            new MetricDefinition(
+                id: 'delivery_days_late',
+                label: 'Delivery days late (completed)',
+                labelAr: 'أيام تأخّر التسليم (للمنفَّذ)',
+                description: 'Days late added up across the deliveries that were completed. An early delivery adds nothing; it is not credit against a late one.',
+                descriptionAr: 'مجموع أيام التأخّر عبر عمليات التسليم المنفَّذة. والتسليم المبكر لا يضيف شيئاً، فهو ليس رصيداً يقابل تأخّر غيره.',
+                source: FactSource::DELIVERIES,
+                valueType: ValueType::DECIMAL,
+                aggregation: Aggregation::ADDITIVE,
+                permission: Permissions::SALES_VIEW,
+                group: 'logistics',
+                expression: "SUM({$daysLate}) FILTER (WHERE {$completed})",
+                higherIsBetter: false,
+                drilldown: 'deliveries',
+            ),
+            new MetricDefinition(
+                id: 'delivery_on_time_rate',
+                label: 'On-time delivery rate',
+                labelAr: 'نسبة التسليم في الموعد',
+                description: 'Of the deliveries completed, the share that met the day they were promised for. A delivery still outstanding is not in this figure at all — `delivery_completion_rate` is where that shows.',
+                descriptionAr: 'من بين عمليات التسليم المنفَّذة، نسبة ما التزم باليوم الموعود. أما التسليم الذي لم يتم بعد فلا يدخل في هذا الرقم إطلاقاً — ومكانه مؤشر نسبة التنفيذ.',
+                source: FactSource::DELIVERIES,
+                valueType: ValueType::PERCENT,
+                aggregation: Aggregation::RATIO,
+                permission: Permissions::SALES_VIEW,
+                group: 'logistics',
+                ratio: ['numerator' => 'deliveries_on_time', 'denominator' => 'deliveries_completed', 'scale' => 100],
+                drilldown: 'deliveries',
+            ),
+            new MetricDefinition(
+                id: 'delivery_completion_rate',
+                label: 'Completed share of deliveries promised',
+                labelAr: 'نسبة المنفَّذ من عمليات التسليم الموعودة',
+                description: 'Of the deliveries promised for a day in this period, the share that has gone out. The remainder is outstanding; group by transfer status to see what it is waiting on.',
+                descriptionAr: 'من بين عمليات التسليم الموعود بها في هذه الفترة، نسبة ما خرج فعلاً. والباقي معلَّق؛ ويمكن التجميع حسب حالة التحويل لمعرفة سبب انتظاره.',
+                source: FactSource::DELIVERIES,
+                valueType: ValueType::PERCENT,
+                aggregation: Aggregation::RATIO,
+                permission: Permissions::SALES_VIEW,
+                group: 'logistics',
+                ratio: ['numerator' => 'deliveries_completed', 'denominator' => 'deliveries_due', 'scale' => 100],
+                drilldown: 'deliveries',
+            ),
+            new MetricDefinition(
+                id: 'average_delivery_delay',
+                label: 'Average delivery days late (completed)',
+                labelAr: 'متوسط أيام تأخّر التسليم (للمنفَّذ)',
+                description: 'Days late per delivery completed. A period in which nothing was completed reports no figure rather than nought, because nought days late would read as everything on time.',
+                descriptionAr: 'أيام التأخّر لكل عملية تسليم منفَّذة. والفترة التي لم يُنفَّذ فيها شيء لا تُعطي رقماً بدل الصفر، لأن صفر يوم تأخّر يُقرأ وكأن كل شيء كان في موعده.',
+                source: FactSource::DELIVERIES,
+                valueType: ValueType::DECIMAL,
+                aggregation: Aggregation::RATIO,
+                permission: Permissions::SALES_VIEW,
+                group: 'logistics',
+                ratio: ['numerator' => 'delivery_days_late', 'denominator' => 'deliveries_completed'],
+                higherIsBetter: false,
+                drilldown: 'deliveries',
+            ),
+
+            /*
+             * The same seven questions asked of suppliers. Separate metrics over a separate
+             * source, so that a user who may see sales cannot read the business's suppliers out
+             * of a delivery report, and so that neither rate is an average of the two sides.
+             */
+            new MetricDefinition(
+                id: 'receipts_due',
+                label: 'Receipts due',
+                labelAr: 'عمليات الاستلام المستحقة',
+                description: 'How many incoming transfers were due on a day in this period, cancelled ones aside.',
+                descriptionAr: 'عدد التحويلات الواردة المستحقة في يوم ضمن هذه الفترة، باستثناء الملغاة.',
+                source: FactSource::RECEIPTS,
+                valueType: ValueType::COUNT,
+                aggregation: Aggregation::ADDITIVE,
+                permission: Permissions::PURCHASES_VIEW,
+                group: 'logistics',
+                expression: 'COUNT(*)',
+                drilldown: 'deliveries',
+            ),
+            new MetricDefinition(
+                id: 'receipts_completed',
+                label: 'Receipts completed',
+                labelAr: 'عمليات الاستلام المنفَّذة',
+                description: 'Of the incoming transfers due in this period, how many have actually arrived, whenever they arrived.',
+                descriptionAr: 'من بين التحويلات الواردة المستحقة في هذه الفترة، كم منها وصل فعلاً، أياً كان موعد وصوله.',
+                source: FactSource::RECEIPTS,
+                valueType: ValueType::COUNT,
+                aggregation: Aggregation::ADDITIVE,
+                permission: Permissions::PURCHASES_VIEW,
+                group: 'logistics',
+                expression: "COUNT(*) FILTER (WHERE {$completed})",
+                drilldown: 'deliveries',
+            ),
+            new MetricDefinition(
+                id: 'receipts_on_time',
+                label: 'Receipts completed on time',
+                labelAr: 'عمليات الاستلام المنفَّذة في موعدها',
+                description: 'Incoming transfers that arrived on or before the day they were due, counted as calendar days in the business timezone.',
+                descriptionAr: 'التحويلات الواردة التي وصلت في اليوم المستحق أو قبله، محسوبةً بالأيام التقويمية بتوقيت العمل.',
+                source: FactSource::RECEIPTS,
+                valueType: ValueType::COUNT,
+                aggregation: Aggregation::ADDITIVE,
+                permission: Permissions::PURCHASES_VIEW,
+                group: 'logistics',
+                expression: "COUNT(*) FILTER (WHERE {$onTime})",
+                drilldown: 'deliveries',
+            ),
+            new MetricDefinition(
+                id: 'receipt_days_late',
+                label: 'Receipt days late (completed)',
+                labelAr: 'أيام تأخّر الاستلام (للمنفَّذ)',
+                description: 'Days late added up across the receipts that arrived. An early delivery from a supplier adds nothing; it is not credit against a late one.',
+                descriptionAr: 'مجموع أيام التأخّر عبر عمليات الاستلام التي وصلت. والتوريد المبكر لا يضيف شيئاً، فهو ليس رصيداً يقابل تأخّر غيره.',
+                source: FactSource::RECEIPTS,
+                valueType: ValueType::DECIMAL,
+                aggregation: Aggregation::ADDITIVE,
+                permission: Permissions::PURCHASES_VIEW,
+                group: 'logistics',
+                expression: "SUM({$daysLate}) FILTER (WHERE {$completed})",
+                higherIsBetter: false,
+                drilldown: 'deliveries',
+            ),
+            new MetricDefinition(
+                id: 'receipt_on_time_rate',
+                label: 'On-time receipt rate',
+                labelAr: 'نسبة الاستلام في الموعد',
+                description: 'Of the receipts that arrived, the share that met the day they were due. Grouped by supplier, this is the figure that says which supplier to call.',
+                descriptionAr: 'من بين عمليات الاستلام التي وصلت، نسبة ما التزم باليوم المستحق. وعند التجميع حسب المورّد، هذا هو الرقم الذي يحدد أي مورّد ينبغي مخاطبته.',
+                source: FactSource::RECEIPTS,
+                valueType: ValueType::PERCENT,
+                aggregation: Aggregation::RATIO,
+                permission: Permissions::PURCHASES_VIEW,
+                group: 'logistics',
+                ratio: ['numerator' => 'receipts_on_time', 'denominator' => 'receipts_completed', 'scale' => 100],
+                drilldown: 'deliveries',
+            ),
+            new MetricDefinition(
+                id: 'receipt_completion_rate',
+                label: 'Completed share of receipts due',
+                labelAr: 'نسبة المنفَّذ من عمليات الاستلام المستحقة',
+                description: 'Of the receipts due on a day in this period, the share that has arrived. The remainder is outstanding; group by transfer status to see what it is waiting on.',
+                descriptionAr: 'من بين عمليات الاستلام المستحقة في هذه الفترة، نسبة ما وصل فعلاً. والباقي معلَّق؛ ويمكن التجميع حسب حالة التحويل لمعرفة سبب انتظاره.',
+                source: FactSource::RECEIPTS,
+                valueType: ValueType::PERCENT,
+                aggregation: Aggregation::RATIO,
+                permission: Permissions::PURCHASES_VIEW,
+                group: 'logistics',
+                ratio: ['numerator' => 'receipts_completed', 'denominator' => 'receipts_due', 'scale' => 100],
+                drilldown: 'deliveries',
+            ),
+            new MetricDefinition(
+                id: 'average_receipt_delay',
+                label: 'Average receipt days late (completed)',
+                labelAr: 'متوسط أيام تأخّر الاستلام (للمنفَّذ)',
+                description: 'Days late per receipt that arrived. A period in which nothing arrived reports no figure rather than nought, because nought days late would read as every supplier on time.',
+                descriptionAr: 'أيام التأخّر لكل عملية استلام وصلت. والفترة التي لم يصل فيها شيء لا تُعطي رقماً بدل الصفر، لأن صفر يوم تأخّر يُقرأ وكأن كل المورّدين التزموا بمواعيدهم.',
+                source: FactSource::RECEIPTS,
+                valueType: ValueType::DECIMAL,
+                aggregation: Aggregation::RATIO,
+                permission: Permissions::PURCHASES_VIEW,
+                group: 'logistics',
+                ratio: ['numerator' => 'receipt_days_late', 'denominator' => 'receipts_completed'],
+                higherIsBetter: false,
+                drilldown: 'deliveries',
             ),
         ];
 

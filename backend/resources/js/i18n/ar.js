@@ -323,6 +323,7 @@ export default {
             order_date: 'تاريخ الطلب',
             invoice_date: 'تاريخ الفاتورة',
             payment_date: 'تاريخ الدفعة',
+            scheduled_date: 'اليوم الموعود',
             as_of: 'التاريخ المرجعي',
             snapshot_date: 'تاريخ اللقطة',
         },

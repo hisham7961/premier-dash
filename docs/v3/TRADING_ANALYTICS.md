@@ -106,10 +106,10 @@ now pins the name as well as the figure.
   per compatible unit, never a single number over a mixed catalogue.
 - **Expiration analysis** — `inventory_lots` carries `expiration_date`, `removal_date` and
   `product_qty`, so this is a source and a set of ageing bands, not a data gap.
-- **On-time receipts** — a purchase order cannot answer it. `purchase_orders.date_planned` is what
-  was promised; the order carries no date for what arrived. The pair of dates is on the receipt
-  itself: `shipments` holds `picking_type_code`, `scheduled_date` and `date_done`, which gives
-  on-time receipts for §16 and on-time deliveries for §19 from one source.
+- **On-time receipts** — **built**, in a `receipts` fact source over `shipments`, together with
+  on-time deliveries for §19. A purchase order could not answer it: `purchase_orders.date_planned`
+  is what was promised and the order carries no date for what arrived. The pair of dates is on the
+  receipt itself. See [TRANSFER_PERFORMANCE.md](TRANSFER_PERFORMANCE.md).
 - **ABC analysis, demand forecasting, smart reorder** — M5 by §51, not §16's to deliver here.
 
 ## 6. Which profiles see it
