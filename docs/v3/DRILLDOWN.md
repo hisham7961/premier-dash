@@ -1,0 +1,141 @@
+# Opening a figure
+
+V3 §20 asks that every figure, row, customer, product, invoice, order or payment support
+meaningful navigation into the records behind it, through a shared drilldown registry declaring
+target, scope, filters and permissions — and that nothing be made clickable that has no meaningful
+destination.
+
+Most of that had been half-built since V2 and nobody could see it, because the half that was
+missing was the half that fails silently.
+
+## 1. What was already there
+
+`MetricDefinition` and `ReportDefinition` have each carried a `drilldown` string since V2. Both are
+serialised into the API. Sixty-two metrics declare one and eleven reports do.
+
+Nothing validated either of them, and nothing read them. The web client never used either string to
+navigate — `resources/js` mentions the word twice, both times in a comment — so the strings had no
+consequence, and with no consequence they drifted:
+
+| | Metrics said | Reports said |
+|---|---|---|
+| Purchase orders | `purchase-orders` | `purchase_order` |
+| Invoices | `invoices` | `invoice` |
+| Customers | `customers` | `customer` |
+| Deliveries | `deliveries` | `delivery` |
+| Products | `products` | `product` |
+| Stock | `stock` | — |
+
+Two vocabularies for one idea, and `stock` named neither a route nor a page. The first client to
+try navigating by these strings would have found about a third of its links dead, and would have
+found it on the owner's screen rather than in a test.
+
+## 2. The registry
+
+`App\Domain\Navigation\DrilldownRegistry` names each target once: the list route, the record route
+where there is one, the permission that route's own middleware enforces, the filters that carry a
+figure's grouping into the list, and whether the list has a period to carry.
+
+Nine targets: sales orders, invoices, payments, customers, suppliers, products, purchase orders,
+transfers, stock. The reports now use the metrics' spelling, because it was the spelling used by
+five times as many declarations and it matches the route paths.
+
+`DrilldownRegistryTest` is what keeps it one vocabulary, and the checks are the three ways a
+drilldown breaks its promise to a reader:
+
+- every string either registry declares names a registered target;
+- every target's route and record route exist in the router;
+- **every target's permission is the one its route's middleware actually enforces.**
+
+The third is the one worth having. A target naming a permission its route does not require is a
+link that 403s on click — a failure that happens to the owner and not to the test suite. Reading the
+permission off the route means the registry cannot promise a destination the router will refuse, and
+cannot fall behind when a route is tightened.
+
+Two more hold the edges: no target is registered that no figure opens, and every filter carries a
+dimension that exists.
+
+## 3. What a target deliberately does not carry
+
+§20 asks each drilldown to declare its company and connection scope. It does not, and the reason is
+that scope is not a drilldown's to declare. Every one of these endpoints reads a model carrying
+`CompanyScoped`, whose global scope fails closed when a caller has no companies, and every
+controller re-checks the resolved scope besides. A drilldown carrying its own scope would be a
+second answer to a question already answered structurally — and a second answer is a second thing to
+get wrong. `IsolationGateTest` proves the first answer holds, including §49's rule that a drilldown
+cannot leave the scope it started in.
+
+Status filters are also absent. `state` on orders and `payment_state` on invoices take a list rather
+than a scalar, and mapping a dimension onto them would hand a client a parameter whose encoding this
+registry has not stated and no test has exercised. The counterparty, the company and the product are
+what a drilldown needs to preserve its context, and those are all scalars.
+
+Stock is the one target with no record page and no period. A quant is not a document an owner opens,
+and a balance has no from and to — `FactSource::INVENTORY` ignores the reporting range for the same
+reason. Declaring a period for it would return a list answering a different question from the figure
+that was clicked.
+
+## 4. The filters, which is where this was actually broken
+
+A customer page is keyed on the **commercial partner**. The routes file says so and `PartnerIdentity`
+is the machinery for it: a hospital ordering to three wards is one customer with one page, one row
+in every figure, one receivables balance.
+
+Every record list disagreed with that.
+
+| List | Counterparty filter before | What it meant |
+|---|---|---|
+| Sales orders | **none** | — |
+| Invoices | **none** | — |
+| Payments | `partner_id` | one contact, by local row id |
+| Purchase orders | `partner_odoo_id` | one contact, by Odoo id |
+| Transfers | `partner_id` | one contact, by local row id |
+
+So a customer page could not open its own orders or invoices at all, and pointing it at the other
+three with the id it is keyed on would have returned the group's head record and silently dropped
+every document addressed to a branch. On a transfer list that is most of them: a delivery is
+addressed to a ward or a depot far more often than to a group's registered office. The figure would
+say eleven and the drilldown would show two, with nothing on screen saying why — the same class of
+fault as the collections dimension that filed a company's payments under one of its branches, which
+§16's work found and fixed.
+
+Each of the five now takes `commercial_partner_odoo_id`, meaning the counterparty as the customer
+and supplier pages are keyed, by the two routes the mirror allows:
+
+- `sales_orders` and `invoices` carry their own `commercial_partner_odoo_id`, so the filter is
+  `PartnerIdentity::onDocument()` — the identity every other surface already groups those tables by.
+- `purchase_orders`, `payments` and `shipments` carry no such column, because Odoo's own models have
+  none. The identity goes in as the set of contacts under it, through
+  `PartnerIdentity::contactsUnder()`, which is the route `SupplierDirectory` already takes and
+  documents for exactly this reason.
+
+The contact-level filters are untouched. `partner_odoo_id` on purchase orders and `partner_id` on
+payments and transfers still mean one contact, which is a real question a contact page asks;
+redefining them would have moved every existing caller's answer.
+
+`DrilldownFilterTest` asks all five the same question against a group with a branch: does the
+group's page show the branch's documents? It also asks every filter the registry declares to be
+accepted by the endpoint it names — a parameter name no endpoint accepts is worse than no name,
+because the client sends it, the request is rejected, and the figure that offered the link looks
+broken. Nothing static can check that, since the parameter lives in a validation array, so it is
+checked by asking.
+
+## 5. What is not built
+
+- **The client does not navigate by this yet.** The registry is served to nothing; the web and
+  handset navigation that reads it is M8's. What exists today is the declaration, validated, and the
+  filters that make it true — in that order deliberately, because a registry published before its
+  filters worked would have been the same broken promise in a tidier shape.
+- **Figures that cannot be traced to records.** §20 asks that a metric with no record list explain
+  its derivation instead. Ratios and cross-source figures — `inventory_turnover`, `stock_cover_days`,
+  every on-time rate — declare no drilldown at all today, which is honest but silent: the reader is
+  told nothing rather than told why. The explanation belongs beside the figure and wants the
+  client-side work to show it.
+- **Product and account filters on the document lists.** A product page cannot yet open "the orders
+  containing this product", and the expense breakdown of §18 cannot open the journal lines behind one
+  account. Both are `whereExists` filters over the line tables rather than new architecture, and both
+  want the detail pages of §22–§26 to land in.
+- **Order 360, Invoice 360, Payment 360, Product 360, Supplier 360** as §22–§25 describe them. The
+  endpoints exist and return a record with its lines; what §21–§25 ask for on top is the related
+  records beside it — an order's invoices and shipments, an invoice's reconciliations and payments —
+  and the tabs that show them.

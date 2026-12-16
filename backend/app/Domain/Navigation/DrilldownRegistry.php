@@ -1,0 +1,200 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Navigation;
+
+use App\Domain\Access\Permissions;
+
+/**
+ * Every record list a figure can be opened into, declared once.
+ *
+ * V3 §20 asks for a shared drilldown registry. Two things were already shared and neither was a
+ * registry: `MetricDefinition::$drilldown` and `ReportDefinition::$drilldown`, both free-form
+ * strings, both serialised into the API, both validated by nothing. They had drifted into two
+ * vocabularies — 62 metrics said `purchase-orders`, `invoices`, `customers`, while eleven reports
+ * said `purchase_order`, `invoice`, `customer` — and seven metrics named `stock`, which is neither
+ * a route nor a page. Nothing failed, because nothing read them: the front end never used either
+ * one to navigate. The first client to try would have found a third of the links broken.
+ *
+ * So this registry is the vocabulary, and `DrilldownRegistryTest` is what keeps it one vocabulary:
+ * every string either registry declares must name a target here, every target's route must exist,
+ * and every target's permission must be the one that route's own middleware enforces. That last
+ * check is the point of writing the permission down at all — a figure must never offer a reader a
+ * destination the router will refuse them, which is a worse experience than offering nothing.
+ *
+ * Route names carry the `api.v1.` prefix the route file's own group applies, and are written out
+ * in full rather than assembled from it, so that grepping for a route name finds every place it
+ * is declared.
+ *
+ * What a target does NOT carry is company and connection scope. §20 asks for it, and the honest
+ * answer is that it is not a drilldown's to declare: every one of these endpoints reads a model
+ * carrying `CompanyScoped`, whose global scope fails closed, and every controller re-checks the
+ * resolved scope besides. A drilldown that carried its own scope would be a second answer to a
+ * question already answered structurally, and `IsolationGateTest` exists to prove the first answer
+ * holds — including, since §49, that a drilldown cannot leave the scope it started in.
+ */
+final class DrilldownRegistry
+{
+    /** @var array<string, DrilldownTarget>|null */
+    private static ?array $targets = null;
+
+    /** @return array<string, DrilldownTarget> */
+    public static function all(): array
+    {
+        return self::$targets ??= self::build();
+    }
+
+    public static function valid(string $id): bool
+    {
+        return isset(self::all()[$id]);
+    }
+
+    public static function get(string $id): DrilldownTarget
+    {
+        return self::all()[$id] ?? throw new \InvalidArgumentException("Unknown drilldown target '{$id}'.");
+    }
+
+    /** Only for tests that mutate the registry; the catalogue is otherwise immutable. */
+    public static function flush(): void
+    {
+        self::$targets = null;
+    }
+
+    /** @return array<string, DrilldownTarget> */
+    private static function build(): array
+    {
+        /*
+         * Status filters are deliberately absent from these maps. `state` on orders and
+         * `payment_state` on invoices take a list rather than a scalar, so mapping a dimension
+         * onto them would hand a client a parameter name whose encoding this registry has not
+         * stated and no test has exercised. The counterparty, the company and the product are the
+         * filters a drilldown actually needs to preserve its context, and those are all scalars.
+         */
+        $targets = [
+            new DrilldownTarget(
+                id: 'orders',
+                label: 'Sales orders',
+                labelAr: 'طلبات البيع',
+                route: 'api.v1.orders.index',
+                detailRoute: 'api.v1.orders.show',
+                permission: Permissions::SALES_VIEW,
+                filters: [
+                    'customer' => 'commercial_partner_odoo_id',
+                    'company' => 'company_id',
+                    'salesperson' => 'salesperson_odoo_id',
+                ],
+            ),
+            new DrilldownTarget(
+                id: 'invoices',
+                label: 'Invoices',
+                labelAr: 'الفواتير',
+                route: 'api.v1.invoices.index',
+                detailRoute: 'api.v1.invoices.show',
+                permission: Permissions::FINANCE_VIEW,
+                filters: [
+                    'customer' => 'commercial_partner_odoo_id',
+                    'supplier' => 'commercial_partner_odoo_id',
+                    'company' => 'company_id',
+                ],
+            ),
+            new DrilldownTarget(
+                id: 'payments',
+                label: 'Payments',
+                labelAr: 'المدفوعات',
+                route: 'api.v1.payments.index',
+                detailRoute: 'api.v1.payments.show',
+                permission: Permissions::FINANCE_VIEW,
+                filters: [
+                    'customer' => 'commercial_partner_odoo_id',
+                    'supplier' => 'commercial_partner_odoo_id',
+                    'company' => 'company_id',
+                ],
+            ),
+            new DrilldownTarget(
+                id: 'customers',
+                label: 'Customers',
+                labelAr: 'العملاء',
+                route: 'api.v1.customers.index',
+                detailRoute: 'api.v1.customers.show',
+                permission: Permissions::SALES_VIEW_CUSTOMERS,
+                filters: ['company' => 'company_id'],
+            ),
+            new DrilldownTarget(
+                id: 'suppliers',
+                label: 'Suppliers',
+                labelAr: 'الموردون',
+                route: 'api.v1.suppliers.index',
+                detailRoute: 'api.v1.suppliers.show',
+                permission: Permissions::PURCHASES_VIEW,
+                filters: ['company' => 'company_id'],
+            ),
+            new DrilldownTarget(
+                id: 'products',
+                label: 'Products',
+                labelAr: 'المنتجات',
+                route: 'api.v1.products.index',
+                detailRoute: 'api.v1.products.show',
+                permission: Permissions::PRODUCTS_VIEW,
+                filters: [
+                    'brand' => 'brand_id',
+                    'company' => 'company_id',
+                ],
+            ),
+            new DrilldownTarget(
+                id: 'purchase-orders',
+                label: 'Purchase orders',
+                labelAr: 'أوامر الشراء',
+                route: 'api.v1.purchase-orders.index',
+                detailRoute: 'api.v1.purchase-orders.show',
+                permission: Permissions::PURCHASES_VIEW,
+                filters: [
+                    'supplier' => 'commercial_partner_odoo_id',
+                    'company' => 'company_id',
+                ],
+            ),
+            new DrilldownTarget(
+                id: 'deliveries',
+                label: 'Transfers',
+                labelAr: 'التحويلات',
+                route: 'api.v1.deliveries.index',
+                detailRoute: 'api.v1.deliveries.show',
+                permission: Permissions::INVENTORY_VIEW,
+                filters: [
+                    'customer' => 'commercial_partner_odoo_id',
+                    'supplier' => 'commercial_partner_odoo_id',
+                    'company' => 'company_id',
+                ],
+            ),
+            /*
+             * Stock is the one target with no detail page and no period. A quant is not a document
+             * an owner opens — there is nothing in it that the row did not already show — and a
+             * balance has no from and to, which is why `FactSource::INVENTORY` ignores the range
+             * too. Mapping `from` and `to` onto it would hand back a filtered list that answered a
+             * different question from the figure that was clicked.
+             */
+            new DrilldownTarget(
+                id: 'stock',
+                label: 'Stock on hand',
+                labelAr: 'المخزون المتاح',
+                route: 'api.v1.inventory.balances',
+                detailRoute: null,
+                permission: Permissions::INVENTORY_VIEW,
+                filters: [
+                    'product' => 'product_id',
+                    'warehouse' => 'warehouse_id',
+                    'company' => 'company_id',
+                ],
+                ranged: false,
+            ),
+        ];
+
+        $keyed = [];
+
+        foreach ($targets as $target) {
+            $keyed[$target->id] = $target;
+        }
+
+        return $keyed;
+    }
+}

@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\Permissions;
+use App\Domain\Analytics\Kpi\PartnerIdentity;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Http\Controllers\Controller;
 use App\Http\Support\ListQuery;
@@ -46,7 +47,10 @@ final class PurchaseOrderController extends Controller
         'synced_at' => 'synced_at',
     ];
 
-    public function __construct(private readonly CompanyContext $companies) {}
+    public function __construct(
+        private readonly CompanyContext $companies,
+        private readonly PartnerIdentity $partners,
+    ) {}
 
     public function index(Request $request): JsonResponse
     {
@@ -65,6 +69,7 @@ final class PurchaseOrderController extends Controller
             'min_amount' => ['sometimes', 'numeric', 'min:0'],
             'company_id' => ['sometimes', 'integer'],
             'partner_odoo_id' => ['sometimes', 'integer'],
+            'commercial_partner_odoo_id' => ['sometimes', 'integer'],
         ]);
 
         $query = PurchaseOrder::query()
@@ -86,6 +91,18 @@ final class PurchaseOrderController extends Controller
             ->when($request->filled('to'), fn ($q) => $q->where('date_order', '<', BusinessTime::dayStart($request->string('to')->value())->addDay()))
             ->when($request->filled('min_amount'), fn ($q) => $q->where('amount_total', '>=', $request->float('min_amount')))
             ->when($request->filled('partner_odoo_id'), fn ($q) => $q->where('partner_odoo_id', $request->integer('partner_odoo_id')))
+            /*
+             * The counterparty as a supplier page is keyed. `purchase.order` carries no
+             * commercial partner column — Odoo's own model has none — so the identity is applied
+             * as the set of contacts under it, which is the route `SupplierDirectory` already
+             * takes for exactly this reason. Filtering on `partner_odoo_id` against a page's id
+             * returns only the orders placed with the group's head record and drops every one
+             * placed with a branch, which on this table is most of them.
+             */
+            ->when($request->filled('commercial_partner_odoo_id'), fn ($q) => $q->whereIn(
+                'partner_odoo_id',
+                $this->partners->contactsUnder($request->integer('commercial_partner_odoo_id')),
+            ))
             ->when($request->filled('search'), function ($q) use ($request): void {
                 $term = '%'.$request->string('search')->trim()->value().'%';
                 $q->where(fn ($inner) => $inner

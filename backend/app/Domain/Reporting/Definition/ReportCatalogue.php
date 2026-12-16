@@ -125,7 +125,7 @@ final class ReportCatalogue
                 respondsToTaxSwitch: true,
                 methodology: 'Grouped by the commercial partner, so a branch counts towards the company it belongs to rather than as a customer of its own.',
                 methodologyAr: 'مُجمّعة حسب الشريك التجاري، فيُحتسب الفرع ضمن الشركة التابع لها لا كعميل مستقل.',
-                drilldown: 'customer',
+                drilldown: 'customers',
             ),
             new ReportDefinition(
                 id: 'sales_by_product',
@@ -147,7 +147,7 @@ final class ReportCatalogue
                 respondsToTaxSwitch: true,
                 methodology: 'Quantities are only added across products that share a unit of measure; where they do not, the figure says so instead of presenting a combined piece count.',
                 methodologyAr: 'تُجمع الكميات فقط بين المنتجات التي تشترك في وحدة القياس؛ وحين تختلف الوحدات يُصرَّح بذلك بدل عرض عدد قطع مُجمَّع بلا معنى.',
-                drilldown: 'product',
+                drilldown: 'products',
             ),
             new ReportDefinition(
                 id: 'sales_by_brand',
@@ -238,7 +238,7 @@ final class ReportCatalogue
                 respondsToCurrency: false,
                 methodology: 'Each order is in the currency it was taken in, so the amount columns cannot be added across rows of different currencies. Measured on the order date.',
                 methodologyAr: 'كل طلب بعملته التي حُرِّر بها، فلا يصح جمع أعمدة المبالغ بين صفوف مختلفة العملات. مقاسة على تاريخ الطلب.',
-                drilldown: 'order',
+                drilldown: 'orders',
             ),
 
             // -------------------------------------------------------------- finance
@@ -324,7 +324,7 @@ final class ReportCatalogue
                 respondsToCurrency: false,
                 methodology: "The signed company-currency total is the figure that adds up correctly: a credit note is negative. The document total is in the invoice's own currency and must not be summed across currencies.",
                 methodologyAr: 'الإجمالي الموقَّع بعملة الشركة هو الرقم الذي يُجمع جمعاً صحيحاً: فإشعار الدائن سالب. أما إجمالي المستند فبعملته هو ولا يصح جمعه بين عملات مختلفة.',
-                drilldown: 'invoice',
+                drilldown: 'invoices',
             ),
             new ReportDefinition(
                 id: 'receivables_ageing',
@@ -418,7 +418,7 @@ final class ReportCatalogue
                 respondsToCurrency: false,
                 methodology: 'Transfers between the business\'s own accounts are excluded. Each amount is in the currency it was paid in, so amounts here cannot be added together; the converted collections total is in "Collections over time".',
                 methodologyAr: 'التحويلات بين حسابات المنشأة نفسها مستبعدة. وكل مبلغ بالعملة التي دُفع بها، فلا تُجمع المبالغ هنا؛ أما الإجمالي المحوَّل فهو في «التحصيلات عبر الزمن».',
-                drilldown: 'payment',
+                drilldown: 'payments',
             ),
             new ReportDefinition(
                 id: 'returns_and_credits',
@@ -567,7 +567,7 @@ final class ReportCatalogue
                 respondsToCurrency: false,
                 methodology: 'Filtered and sorted by the date the movement was scheduled for, which is the only date a pending movement has. A finished or cancelled movement is never late.',
                 methodologyAr: 'التصفية والترتيب بالتاريخ المجدول للحركة، وهو التاريخ الوحيد المتاح لحركة لم تُنفَّذ بعد. والحركة المنفَّذة أو الملغاة لا تُعد متأخرة.',
-                drilldown: 'delivery',
+                drilldown: 'deliveries',
             ),
 
             // ----------------------------------------------- products and purchasing
@@ -605,7 +605,7 @@ final class ReportCatalogue
                 respondsToCurrency: false,
                 methodology: 'Prices are the list prices recorded against each product, in the currency that product is priced in.',
                 methodologyAr: 'الأسعار هي أسعار القائمة المسجّلة لكل منتج، بعملة تسعير ذلك المنتج.',
-                drilldown: 'product',
+                drilldown: 'products',
             ),
             new ReportDefinition(
                 id: 'purchase_orders',
@@ -635,7 +635,7 @@ final class ReportCatalogue
                 respondsToCurrency: false,
                 methodology: 'Each order is in the currency it was placed in. Measured on the order date.',
                 methodologyAr: 'كل طلب بالعملة التي حُرِّر بها. مقاسة على تاريخ الطلب.',
-                drilldown: 'purchase_order',
+                drilldown: 'purchase-orders',
             ),
 
             /*
@@ -875,7 +875,7 @@ final class ReportCatalogue
                 respondsToCurrency: false,
                 methodology: 'Two different things in one list, told apart by the last column. "None recorded" is a line Odoo holds no tax on. "Not read" is a line synchronised before this mirror began reading tax references, and its tax is unknown rather than absent. Amounts are in each document\'s own currency and must not be summed across them.',
                 methodologyAr: 'شيئان مختلفان في قائمة واحدة، يفرّق بينهما العمود الأخير. «لا ضريبة مسجَّلة» بند لا يحمل أودو عليه ضريبة. و«لم تُقرأ» بند تمت مزامنته قبل أن تبدأ هذه النسخة بقراءة مراجع الضريبة، فضريبته مجهولة لا معدومة. والمبالغ بعملة كل مستند ولا يصح جمعها بين العملات.',
-                drilldown: 'invoice',
+                drilldown: 'invoices',
             ),
             new ReportDefinition(
                 id: 'tax_documents',
@@ -909,7 +909,7 @@ final class ReportCatalogue
                 respondsToCurrency: false,
                 methodology: 'The signed figures: a credit note is negative here, so the column adds up to the period\'s tax rather than to the gross of charges and reversals. Both amounts are in the company\'s own currency, which is the currency Odoo records a taxable base in. The rate is the one held on the tax record itself, not the tax divided by its base: Odoo rounds per line and a base can carry more than one tax, so that quotient would be a rate this application invented. A fixed-amount tax, a group of taxes and a tax this mirror has not read each say so instead of showing a percentage.',
                 methodologyAr: 'الأرقام موقَّعة: فإشعار الدائن سالب هنا، ليجمع العمود ضريبة الفترة لا مجموع الاحتسابات والعكوسات. وكلا المبلغين بعملة الشركة، وهي العملة التي يسجل أودو الوعاء الخاضع بها. والنسبة هي المسجَّلة على سجل الضريبة نفسه لا الضريبة مقسومة على وعائها: فأودو يقرِّب لكل سطر وقد يحمل الوعاء أكثر من ضريبة، فيكون ذلك القسمة نسبةً اخترعها التطبيق. والضريبة ذات المبلغ الثابت ومجموعة الضرائب والضريبة التي لم تقرأها هذه النسخة، كلٌّ منها يُصرِّح بذلك بدل عرض نسبة.',
-                drilldown: 'invoice',
+                drilldown: 'invoices',
             ),
             new ReportDefinition(
                 id: 'tax_reconciliation',
@@ -937,7 +937,7 @@ final class ReportCatalogue
                 respondsToCurrency: false,
                 methodology: 'Both figures are in the document\'s own currency: the header total Odoo wrote, and the sum of the tax lines it posted. They should be equal, and a difference is a synchronisation gap or a document Odoo itself holds inconsistently — either way it is shown rather than reconciled away. Rows are ordered by the largest difference first.',
                 methodologyAr: 'كلا الرقمين بعملة المستند: الإجمالي الذي كتبه أودو في الترويسة، ومجموع السطور الضريبية التي رحَّلها. ويُفترض تساويهما، والفرق إما فجوة مزامنة أو مستند يحمله أودو نفسه متعارضاً — وفي الحالين يُعرض بدل تسويته. والسطور مرتَّبة بالأكبر فرقاً أولاً.',
-                drilldown: 'invoice',
+                drilldown: 'invoices',
             ),
             new ReportDefinition(
                 id: 'tax_settings_review',

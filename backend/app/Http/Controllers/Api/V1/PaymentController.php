@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\Permissions;
+use App\Domain\Analytics\Kpi\PartnerIdentity;
 use App\Domain\Business\PaymentAllocations;
 use App\Http\Controllers\Controller;
 use App\Http\Support\ListQuery;
@@ -47,7 +48,10 @@ final class PaymentController extends Controller
         'synced_at' => 'synced_at',
     ];
 
-    public function __construct(private readonly CompanyContext $companies) {}
+    public function __construct(
+        private readonly CompanyContext $companies,
+        private readonly PartnerIdentity $partners,
+    ) {}
 
     public function index(Request $request): JsonResponse
     {
@@ -60,6 +64,7 @@ final class PaymentController extends Controller
             'payment_type' => ['sometimes', Rule::in(['inbound', 'outbound'])],
             'partner_type' => ['sometimes', Rule::in(['customer', 'supplier'])],
             'partner_id' => ['sometimes', 'integer'],
+            'commercial_partner_odoo_id' => ['sometimes', 'integer'],
             'state' => ['sometimes', 'array'],
             'state.*' => ['string', 'max:40'],
             'reconciled' => ['sometimes', 'boolean'],
@@ -99,6 +104,16 @@ final class PaymentController extends Controller
             ->whereIn('state', $states)
             ->when($request->filled('partner_type'), fn ($q) => $q->where('partner_type', $request->string('partner_type')->value()))
             ->when($request->filled('partner_id'), fn ($q) => $q->where('partner_id', $request->integer('partner_id')))
+            /*
+             * The counterparty as a customer or supplier page is keyed, which `partner_id` above
+             * is not: that one takes a local row id and names one contact. `account.payment`
+             * carries no commercial partner column, so the identity goes in as its set of
+             * contacts — the same route `PartnerIdentity` documents for this table.
+             */
+            ->when($request->filled('commercial_partner_odoo_id'), fn ($q) => $q->whereIn(
+                'partner_odoo_id',
+                $this->partners->contactsUnder($request->integer('commercial_partner_odoo_id')),
+            ))
             ->when($request->filled('company_id'), fn ($q) => $q->where('company_id', $request->integer('company_id')))
             ->when($request->has('reconciled'), fn ($q) => $q->where('is_reconciled', $request->boolean('reconciled')))
             ->when($request->filled('from'), fn ($q) => $q->where('date', '>=', $request->date('from')->toDateString()))

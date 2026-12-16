@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\Permissions;
+use App\Domain\Analytics\Kpi\PartnerIdentity;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Http\Controllers\Controller;
 use App\Http\Support\ListQuery;
@@ -50,7 +51,10 @@ final class DeliveryController extends Controller
 
     private const KINDS = ['outgoing', 'incoming', 'internal'];
 
-    public function __construct(private readonly CompanyContext $companies) {}
+    public function __construct(
+        private readonly CompanyContext $companies,
+        private readonly PartnerIdentity $partners,
+    ) {}
 
     public function index(Request $request): JsonResponse
     {
@@ -65,6 +69,7 @@ final class DeliveryController extends Controller
             'date_basis' => ['sometimes', Rule::in(['scheduled', 'completed'])],
             'late' => ['sometimes', 'boolean'],
             'partner_id' => ['sometimes', 'integer'],
+            'commercial_partner_odoo_id' => ['sometimes', 'integer'],
             'sale_order_id' => ['sometimes', 'integer'],
             ...RequestedRange::rules(),
             'company_id' => ['sometimes', 'integer'],
@@ -97,6 +102,16 @@ final class DeliveryController extends Controller
             ->when($request->filled('state'), fn ($q) => $q->whereIn('state', $request->array('state')))
             ->when($request->filled('company_id'), fn ($q) => $q->where('company_id', $request->integer('company_id')))
             ->when($request->filled('partner_id'), fn ($q) => $q->where('partner_id', $request->integer('partner_id')))
+            /*
+             * The counterparty as a customer or supplier page is keyed. `stock.picking` carries
+             * no commercial partner column, so the identity goes in as its set of contacts. This
+             * matters more here than anywhere: a delivery is addressed to a ward or a warehouse
+             * far more often than to the group's head record.
+             */
+            ->when($request->filled('commercial_partner_odoo_id'), fn ($q) => $q->whereIn(
+                'partner_odoo_id',
+                $this->partners->contactsUnder($request->integer('commercial_partner_odoo_id')),
+            ))
             ->when($request->boolean('late'), function ($q): void {
                 // Late means it was due before today and has not happened. A picking already
                 // completed is not late however badly it ran over, because the question this

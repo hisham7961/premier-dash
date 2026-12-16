@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\Permissions;
+use App\Domain\Analytics\Kpi\PartnerIdentity;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Http\Controllers\Controller;
 use App\Http\Support\ListQuery;
@@ -58,6 +59,7 @@ final class OrderController extends Controller
             'min_amount' => ['sometimes', 'numeric', 'min:0'],
             'company_id' => ['sometimes', 'integer'],
             'salesperson_odoo_id' => ['sometimes', 'integer'],
+            'commercial_partner_odoo_id' => ['sometimes', 'integer'],
         ]);
 
         $query = SalesOrder::query()
@@ -81,6 +83,18 @@ final class OrderController extends Controller
             ->when($request->filled('to'), fn ($q) => $q->where('date_order', '<', BusinessTime::dayStart($request->string('to')->value())->addDay()))
             ->when($request->filled('min_amount'), fn ($q) => $q->where('amount_total', '>=', $request->float('min_amount')))
             ->when($request->filled('salesperson_odoo_id'), fn ($q) => $q->where('salesperson_odoo_id', $request->integer('salesperson_odoo_id')))
+            /*
+             * The counterparty as a customer page is keyed, which is the commercial partner and
+             * not the contact the order happens to name. A hospital that orders to three wards
+             * is one customer with one page, so its page's own orders have to include all three;
+             * filtering on `partner_odoo_id` would return whichever of them matched the page's id
+             * and silently drop the rest. `PartnerIdentity::onDocument` is the identity every
+             * other surface already groups this table by.
+             */
+            ->when($request->filled('commercial_partner_odoo_id'), fn ($q) => $q->whereRaw(
+                PartnerIdentity::onDocument('sales_orders').' = ?',
+                [$request->integer('commercial_partner_odoo_id')],
+            ))
             ->when($request->filled('search'), function ($q) use ($request): void {
                 $term = '%'.$request->string('search')->trim()->value().'%';
                 $q->where(fn ($inner) => $inner

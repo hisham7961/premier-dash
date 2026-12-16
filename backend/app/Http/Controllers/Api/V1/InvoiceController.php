@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\Permissions;
+use App\Domain\Analytics\Kpi\PartnerIdentity;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Http\Controllers\Controller;
 use App\Http\Support\ListQuery;
@@ -66,6 +67,7 @@ final class InvoiceController extends Controller
             'overdue' => ['sometimes', 'boolean'],
             ...RequestedRange::rules(),
             'company_id' => ['sometimes', 'integer'],
+            'commercial_partner_odoo_id' => ['sometimes', 'integer'],
         ]);
 
         $wantsVendor = $request->string('direction_type')->value() === 'vendor'
@@ -94,6 +96,14 @@ final class InvoiceController extends Controller
             ->whereIn('move_type', $types)
             ->where('state', $state)
             ->when($request->filled('company_id'), fn ($q) => $q->where('company_id', $request->integer('company_id')))
+            // The counterparty as the customer and supplier pages are keyed: the commercial
+            // partner, so a group's invoices raised against one of its branches are on the
+            // group's page rather than lost between them. Same identity the receivables and
+            // payables figures already group this table by.
+            ->when($request->filled('commercial_partner_odoo_id'), fn ($q) => $q->whereRaw(
+                PartnerIdentity::onDocument('invoices').' = ?',
+                [$request->integer('commercial_partner_odoo_id')],
+            ))
             ->when($request->filled('payment_state'), fn ($q) => $q->whereIn('payment_state', $request->array('payment_state')))
             ->when($request->boolean('overdue'), function ($q): void {
                 // Overdue means a due date in the past AND money still outstanding. Due date
