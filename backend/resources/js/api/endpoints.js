@@ -266,7 +266,8 @@ export const admin = {
     installKey: (id, payload) => api.put(`/admin/odoo/${id}/key`, payload),
     clearKey: (id, payload) => api.delete(`/admin/odoo/${id}/key`, { body: payload ?? {} }),
     switchProvider: (id, payload) => api.post(`/admin/odoo/${id}/provider`, payload),
-    testOdoo: (id) => api.post(`/admin/odoo/${id}/test`),
+    // The server refuses a live test without an explicit `confirm: true`; the page asks first.
+    testOdoo: (id) => api.post(`/admin/odoo/${id}/test`, { confirm: true }),
     capabilities: (id) => api.get(`/admin/odoo/${id}/capabilities`),
 
     syncStatus: () => api.get('/admin/sync/status'),

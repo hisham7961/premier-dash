@@ -158,10 +158,11 @@ async function switchProvider(provider) {
 }
 
 async function testConnection() {
+    if (!window.confirm(t('admin.odoo.testConfirm'))) return;
     busy.value = true;
     try {
         const result = await admin.testOdoo(CONNECTION_ID);
-        ui.toast(result.meta?.note ?? t('app.saved'), 'success');
+        ui.toast(result.meta?.warning ?? result.meta?.result?.message ?? t('app.saved'), result.meta?.warning ? 'warning' : 'success');
         await load();
     } catch (cause) {
         ui.toast(cause.message, 'danger');

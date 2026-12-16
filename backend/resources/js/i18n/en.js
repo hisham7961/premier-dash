@@ -1598,6 +1598,7 @@ export default {
             currentPassword: 'Your password',
             currentPasswordHint: 'Confirming with your own password keeps a stolen session from installing a key.',
             testConnection: 'Test the connection',
+            testConfirm: 'Send a live, read-only test request to Odoo now?',
             capabilities: 'Readable models',
             capabilitiesHint: 'Green: this platform reads it today. Amber: the model is in your Odoo but the integration user cannot read it. Grey: this database does not have it.',
             readOnlyNote: 'This platform only ever reads from Odoo. Write methods are refused before a request is sent, and the integration user should also be read-only in Odoo itself.',

@@ -241,22 +241,17 @@ final class OdooConnectionController extends Controller
         try {
             $result = $provider->testConnection();
         } catch (Throwable $e) {
-            $connection->forceFill([
-                'health_state' => 'failing',
-                'last_health_check_at' => CarbonImmutable::now(),
-                'last_error' => mb_substr(Redactor::string($e->getMessage()), 0, 1000),
-            ])->save();
+            return $this->failedTest($connection, Redactor::string($e->getMessage()), $e::class);
+        }
 
-            $this->audit->log('odoo.connection_tested', $connection, context: [
-                'outcome' => 'failed',
-                'error_class' => $e::class,
-            ]);
-
-            return response()->json([
-                'error' => 'connection_failed',
-                'message' => Redactor::string($e->getMessage()),
-                'data' => $this->present($connection->fresh()),
-            ], 502);
+        // The live provider reports an authentication or transport failure as a result with
+        // `ok => false` rather than throwing. That is a failed test, not a healthy connection.
+        if (($result['ok'] ?? true) === false) {
+            return $this->failedTest(
+                $connection,
+                Redactor::string((string) ($result['message'] ?? 'The connection test failed.')),
+                (string) ($result['error_code'] ?? 'unknown'),
+            );
         }
 
         $connection->forceFill([
@@ -279,6 +274,29 @@ final class OdooConnectionController extends Controller
                     : 'Connected, but Odoo has not yet confirmed that this user cannot write. Run the read-only verification.',
             ],
         ]);
+    }
+
+    /**
+     * Record a failed connection test and answer with the redacted reason.
+     */
+    private function failedTest(OdooConnection $connection, string $message, string $errorClass): JsonResponse
+    {
+        $connection->forceFill([
+            'health_state' => 'failing',
+            'last_health_check_at' => CarbonImmutable::now(),
+            'last_error' => mb_substr(Redactor::string($message), 0, 1000),
+        ])->save();
+
+        $this->audit->log('odoo.connection_tested', $connection, context: [
+            'outcome' => 'failed',
+            'error_class' => $errorClass,
+        ]);
+
+        return response()->json([
+            'error' => 'connection_failed',
+            'message' => Redactor::string($message),
+            'data' => $this->present($connection->fresh()),
+        ], 502);
     }
 
     /**
