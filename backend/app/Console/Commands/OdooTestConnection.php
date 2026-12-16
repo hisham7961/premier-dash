@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
+use App\Console\Commands\Concerns\TargetsOdooConnections;
 use App\Domain\Odoo\Contracts\OdooProvider;
+use App\Domain\Odoo\ProviderFactory;
 use App\Models\OdooConnection;
 use Carbon\CarbonImmutable;
 use Illuminate\Console\Command;
@@ -18,11 +20,36 @@ use Illuminate\Console\Command;
  */
 class OdooTestConnection extends Command
 {
-    protected $signature = 'odoo:test-connection';
+    use TargetsOdooConnections;
+
+    protected $signature = 'odoo:test-connection
+                            {--connection= : The Odoo account to test (id or name)}
+                            {--all : Test every active Odoo account}';
 
     protected $description = 'Test the Odoo connection (read-only) and record its health';
 
-    public function handle(OdooProvider $provider, OdooConnection $connection): int
+    public function handle(ProviderFactory $providers): int
+    {
+        $connections = $this->selectedConnections();
+
+        if ($connections === null) {
+            return self::FAILURE;
+        }
+
+        $worst = self::SUCCESS;
+
+        foreach ($connections as $connection) {
+            $this->announceConnection($connection, $connections->count());
+            $worst = max($worst, $this->runFor($providers->for($connection), $connection));
+        }
+
+        return $worst;
+    }
+
+    /**
+     * The command's work, for ONE named account.
+     */
+    private function runFor(OdooProvider $provider, OdooConnection $connection): int
     {
         $this->line("Provider:  {$provider->name()}");
         $this->line("Endpoint:  {$connection->base_url}");

@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
+use App\Console\Commands\Concerns\TargetsOdooConnections;
 use App\Domain\Analytics\KpiCacheVersion;
 use App\Domain\Odoo\Contracts\OdooProvider;
+use App\Domain\Odoo\ProviderFactory;
 use App\Domain\Sync\DataSource;
 use App\Domain\Sync\MapperRegistry;
 use App\Domain\Sync\PostSyncPasses;
@@ -17,7 +19,11 @@ use Illuminate\Support\Facades\Schema;
 
 class OdooSync extends Command
 {
+    use TargetsOdooConnections;
+
     protected $signature = 'odoo:sync
+                            {--connection= : The Odoo account this is about (id or name)}
+                            {--all : Every active Odoo account}
                             {--step=* : Specific step keys to run (default: all, in dependency order)}
                             {--mode=incremental : initial|incremental|backfill|reconcile}
                             {--pages= : Stop after this many pages per step (for smoke tests)}
@@ -26,7 +32,28 @@ class OdooSync extends Command
 
     protected $description = 'Synchronise Odoo data into the local mirror';
 
-    public function handle(OdooProvider $provider, OdooConnection $connection): int
+    public function handle(ProviderFactory $providers): int
+    {
+        $connections = $this->selectedConnections();
+
+        if ($connections === null) {
+            return self::FAILURE;
+        }
+
+        $worst = self::SUCCESS;
+
+        foreach ($connections as $connection) {
+            $this->announceConnection($connection, $connections->count());
+            $worst = max($worst, $this->runFor($providers->for($connection), $connection));
+        }
+
+        return $worst;
+    }
+
+    /**
+     * The command's work, for ONE named account.
+     */
+    private function runFor(OdooProvider $provider, OdooConnection $connection): int
     {
         $mode = (string) $this->option('mode');
 
@@ -57,7 +84,9 @@ class OdooSync extends Command
         // probe by hand. An initial sync is the one moment it is certainly worth the calls.
         if ($mode === 'initial') {
             $this->comment('Re-reading the field map before a full sync…');
-            $this->callSilently('odoo:discover');
+            // The same account, named explicitly: without it the probe would fall back to
+            // whichever connection is oldest and map a different database's fields.
+            $this->callSilently('odoo:discover', ['--connection' => (string) $connection->id]);
         }
 
         $this->newLine();

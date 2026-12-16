@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
+use App\Console\Commands\Concerns\TargetsOdooConnections;
 use App\Domain\Odoo\CapabilityDiscovery;
 use App\Domain\Odoo\Contracts\OdooProvider;
 use App\Domain\Odoo\Exceptions\OdooException;
 use App\Domain\Odoo\ModelRegistry;
+use App\Domain\Odoo\ProviderFactory;
 use App\Domain\Support\Redactor;
 use App\Models\OdooConnection;
 use Illuminate\Console\Command;
@@ -21,11 +23,37 @@ use Illuminate\Console\Command;
  */
 class OdooDiscover extends Command
 {
-    protected $signature = 'odoo:discover {--json : Output machine-readable JSON}';
+    use TargetsOdooConnections;
+
+    protected $signature = 'odoo:discover
+                            {--connection= : The Odoo account to probe (id or name)}
+                            {--all : Probe every active Odoo account}
+                            {--json : Output machine-readable JSON}';
 
     protected $description = 'Discover which Odoo models and fields this database exposes to the integration user';
 
-    public function handle(OdooProvider $provider, OdooConnection $connection): int
+    public function handle(ProviderFactory $providers): int
+    {
+        $connections = $this->selectedConnections();
+
+        if ($connections === null) {
+            return self::FAILURE;
+        }
+
+        $worst = self::SUCCESS;
+
+        foreach ($connections as $connection) {
+            $this->announceConnection($connection, $connections->count());
+            $worst = max($worst, $this->runFor($providers->for($connection), $connection));
+        }
+
+        return $worst;
+    }
+
+    /**
+     * The command's work, for ONE named account.
+     */
+    private function runFor(OdooProvider $provider, OdooConnection $connection): int
     {
         $this->info("Probing {$connection->base_url} via the '{$provider->name()}' provider…");
         $this->newLine();

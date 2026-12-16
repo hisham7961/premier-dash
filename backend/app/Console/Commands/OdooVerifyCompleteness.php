@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
+use App\Console\Commands\Concerns\TargetsOdooConnections;
 use App\Domain\Odoo\Contracts\OdooProvider;
+use App\Domain\Odoo\ProviderFactory;
 use App\Domain\Sync\CompletenessVerifier;
 use App\Domain\Sync\MapperRegistry;
 use App\Models\Company;
@@ -20,7 +22,11 @@ use Illuminate\Console\Command;
  */
 class OdooVerifyCompleteness extends Command
 {
+    use TargetsOdooConnections;
+
     protected $signature = 'odoo:verify-completeness
+                            {--connection= : The Odoo account this is about (id or name)}
+                            {--all : Every active Odoo account}
                             {--step=* : Only these step keys}
                             {--no-ids : Compare counts only; do not read ids}
                             {--no-companies : Skip the per-company breakdown}
@@ -28,7 +34,28 @@ class OdooVerifyCompleteness extends Command
 
     protected $description = 'Read-only: compare Odoo record counts (and ids) with the local mirror';
 
-    public function handle(OdooProvider $provider, OdooConnection $connection): int
+    public function handle(ProviderFactory $providers): int
+    {
+        $connections = $this->selectedConnections();
+
+        if ($connections === null) {
+            return self::FAILURE;
+        }
+
+        $worst = self::SUCCESS;
+
+        foreach ($connections as $connection) {
+            $this->announceConnection($connection, $connections->count());
+            $worst = max($worst, $this->runFor($providers->for($connection), $connection));
+        }
+
+        return $worst;
+    }
+
+    /**
+     * The command's work, for ONE named account.
+     */
+    private function runFor(OdooProvider $provider, OdooConnection $connection): int
     {
         $steps = $this->option('step') ?: null;
 

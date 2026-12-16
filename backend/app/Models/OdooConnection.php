@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -68,9 +69,31 @@ class OdooConnection extends Model
         return $this->belongsTo(User::class, 'created_by');
     }
 
+    /**
+     * Every account the owner has connected and not disabled, in a stable order.
+     *
+     * @return Collection<int, self>
+     */
+    public static function activeConnections(): Collection
+    {
+        return static::query()->where('is_active', true)->orderBy('id')->get();
+    }
+
+    /**
+     * The account to use when the caller has not named one.
+     *
+     * Ordered by id, so the answer is the same on every call rather than whatever the
+     * database happened to return first. It is the OLDEST connection — the one installed
+     * before the platform supported more than one.
+     *
+     * Anything that already knows which account it means must not use this. With several
+     * accounts connected there is no such thing as "the" connection, and a caller that asks
+     * for one anyway gets the first, which is an answer about a different business than the
+     * one it was probably asking about.
+     */
     public static function active(): ?self
     {
-        return static::query()->where('is_active', true)->first();
+        return static::query()->where('is_active', true)->orderBy('id')->first();
     }
 
     /**

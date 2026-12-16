@@ -1,0 +1,165 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature\Sync;
+
+use App\Jobs\RunOdooSyncCycle;
+use App\Models\OdooConnection;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Bus;
+use PHPUnit\Framework\Attributes\Test;
+use Tests\TestCase;
+
+/**
+ * Every connected account gets read, and a command says which account it is about.
+ *
+ * The scheduler used to resolve one id — `where('is_active', true)->value('id')` — and queue
+ * a single cycle. A second Odoo account the owner connected was therefore never synchronised
+ * at all: no incremental read, no nightly reconcile, no error. Its mirror stayed as empty as
+ * the day it was added and the dashboard served that without a word.
+ *
+ * The console commands had the same shape from the other end: they took the connection from
+ * the container, so with two accounts connected `odoo:verify-readonly` could clear a database
+ * it had never contacted.
+ */
+final class MultiConnectionScheduleTest extends TestCase
+{
+    use RefreshDatabase;
+
+    #[Test]
+    public function a_cycle_is_queued_for_every_connected_account(): void
+    {
+        [$alpha, , , $beta] = $this->seedTwoConnections();
+        Bus::fake();
+
+        $queued = RunOdooSyncCycle::dispatchForEveryActiveConnection('incremental', true);
+
+        self::assertSame([$alpha->id, $beta->id], $queued);
+
+        Bus::assertDispatchedTimes(RunOdooSyncCycle::class, 2);
+
+        foreach ([$alpha->id, $beta->id] as $id) {
+            Bus::assertDispatched(
+                RunOdooSyncCycle::class,
+                fn (RunOdooSyncCycle $job): bool => $job->connectionId === $id && $job->mode === 'incremental' && $job->onlyDue,
+            );
+        }
+    }
+
+    #[Test]
+    public function a_disabled_account_is_not_queued_and_does_not_stop_the_others(): void
+    {
+        [$alpha, , , $beta] = $this->seedTwoConnections();
+        $alpha->forceFill(['is_active' => false])->save();
+        Bus::fake();
+
+        $queued = RunOdooSyncCycle::dispatchForEveryActiveConnection('reconcile', false);
+
+        self::assertSame([$beta->id], $queued, 'V3 §9: disabling one connection must not interrupt the others');
+        Bus::assertDispatchedTimes(RunOdooSyncCycle::class, 1);
+    }
+
+    #[Test]
+    public function two_accounts_cycles_are_separate_jobs_rather_than_one_suppressing_the_other(): void
+    {
+        [$alpha, , , $beta] = $this->seedTwoConnections();
+
+        // Uniqueness is what stops a slow cycle being overtaken by the next tick. Keyed
+        // without the connection it would also stop the second account ever being read.
+        self::assertNotSame(
+            (new RunOdooSyncCycle($alpha->id))->uniqueId(),
+            (new RunOdooSyncCycle($beta->id))->uniqueId(),
+        );
+    }
+
+    #[Test]
+    public function the_default_account_is_the_same_one_on_every_call(): void
+    {
+        [$alpha, , , $beta] = $this->seedTwoConnections();
+
+        // Without an order the answer is whatever the database returns first, which can
+        // change when a row is updated. The oldest connection is the stable answer.
+        self::assertSame($alpha->id, OdooConnection::active()?->id);
+        $beta->forceFill(['health_state' => 'healthy'])->save();
+        self::assertSame($alpha->id, OdooConnection::active()?->id);
+
+        self::assertSame([$alpha->id, $beta->id], OdooConnection::activeConnections()->pluck('id')->all());
+    }
+
+    #[Test]
+    public function a_command_refuses_to_guess_which_account_it_is_about(): void
+    {
+        $this->seedTwoConnections();
+
+        $this->artisan('odoo:verify-readonly')
+            ->expectsOutputToContain('2 Odoo connections are active')
+            ->assertFailed();
+    }
+
+    #[Test]
+    public function one_connection_is_answer_enough_on_its_own(): void
+    {
+        [$only] = $this->seedCompanies();
+
+        // A single-connection install must read exactly as it did before: no --connection,
+        // no refusal, and no per-account heading.
+        $this->artisan('odoo:test-connection')
+            ->doesntExpectOutputToContain('Name one with --connection')
+            ->doesntExpectOutputToContain('── Connection #')
+            ->assertSuccessful();
+
+        self::assertSame('healthy', $only->fresh()->health_state);
+    }
+
+    #[Test]
+    public function a_named_account_is_the_one_worked_on(): void
+    {
+        [, , , $beta] = $this->seedTwoConnections();
+
+        $this->artisan('odoo:test-connection', ['--connection' => $beta->name])
+            ->expectsOutputToContain($beta->base_url)
+            ->assertSuccessful();
+    }
+
+    #[Test]
+    public function a_disabled_account_can_still_be_named_and_says_so(): void
+    {
+        [, , , $beta] = $this->seedTwoConnections();
+        $beta->forceFill(['is_active' => false])->save();
+
+        $this->artisan('odoo:test-connection', ['--connection' => (string) $beta->id])
+            ->expectsOutputToContain('is disabled')
+            ->assertSuccessful();
+    }
+
+    #[Test]
+    public function an_account_that_does_not_exist_is_refused_rather_than_substituted(): void
+    {
+        [$alpha] = $this->seedTwoConnections();
+
+        $this->artisan('odoo:test-connection', ['--connection' => 'Third account'])
+            ->expectsOutputToContain("No Odoo connection matches 'Third account'")
+            ->assertFailed();
+
+        self::assertSame(
+            'unknown',
+            $alpha->fresh()->health_state,
+            'a mistyped name must not end up testing, or stamping health on, another account',
+        );
+    }
+
+    #[Test]
+    public function all_works_through_every_active_account(): void
+    {
+        [$alpha, , , $beta] = $this->seedTwoConnections();
+
+        $this->artisan('odoo:test-connection', ['--all' => true])
+            ->expectsOutputToContain("Connection #{$alpha->id}")
+            ->expectsOutputToContain("Connection #{$beta->id}")
+            ->assertSuccessful();
+
+        self::assertSame('healthy', $alpha->fresh()->health_state);
+        self::assertSame('healthy', $beta->fresh()->health_state);
+    }
+}

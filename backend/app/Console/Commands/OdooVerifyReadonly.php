@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
+use App\Console\Commands\Concerns\TargetsOdooConnections;
 use App\Domain\Odoo\Contracts\OdooProvider;
 use App\Domain\Odoo\MethodAllowlist;
 use App\Domain\Odoo\ModelRegistry;
+use App\Domain\Odoo\ProviderFactory;
 use App\Models\OdooConnection;
 use Carbon\CarbonImmutable;
 use Illuminate\Console\Command;
@@ -25,11 +27,37 @@ use Illuminate\Support\Facades\Log;
  */
 class OdooVerifyReadonly extends Command
 {
-    protected $signature = 'odoo:verify-readonly {--mark : Record the result on the connection when it passes}';
+    use TargetsOdooConnections;
+
+    protected $signature = 'odoo:verify-readonly
+                            {--connection= : The Odoo account to check (id or name)}
+                            {--all : Check every active Odoo account}
+                            {--mark : Record the result on the connection when it passes}';
 
     protected $description = 'Verify that the Odoo integration user holds read access only';
 
-    public function handle(OdooProvider $provider, OdooConnection $connection): int
+    public function handle(ProviderFactory $providers): int
+    {
+        $connections = $this->selectedConnections();
+
+        if ($connections === null) {
+            return self::FAILURE;
+        }
+
+        $worst = self::SUCCESS;
+
+        foreach ($connections as $connection) {
+            $this->announceConnection($connection, $connections->count());
+            $worst = max($worst, $this->runFor($providers->for($connection), $connection));
+        }
+
+        return $worst;
+    }
+
+    /**
+     * The command's work, for ONE named account.
+     */
+    private function runFor(OdooProvider $provider, OdooConnection $connection): int
     {
         $this->info("Checking access rights for the integration user on {$connection->base_url}…");
 

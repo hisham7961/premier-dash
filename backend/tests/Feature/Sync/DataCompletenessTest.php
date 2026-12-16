@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tests\Feature\Sync;
 
 use App\Domain\Analytics\KpiCacheVersion;
-use App\Domain\Odoo\Contracts\OdooProvider;
 use App\Domain\Sync\CompletenessVerifier;
 use App\Domain\Sync\SyncCursors;
 use App\Domain\Sync\SyncRunner;

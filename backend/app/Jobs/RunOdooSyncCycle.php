@@ -45,6 +45,42 @@ class RunOdooSyncCycle implements ShouldBeUnique, ShouldQueue
         $this->onQueue('sync');
     }
 
+    /**
+     * Queue a cycle for every account the owner has connected.
+     *
+     * The scheduler used to read a single id — `where('is_active', true)->value('id')` —
+     * and queue one cycle for it. A second connected account was therefore never read: not
+     * incrementally, not on the nightly reconcile, with nothing on screen to say so. Its
+     * mirror simply stayed as empty or as stale as the day it was added, and the dashboard
+     * served that without complaint.
+     *
+     * One account's failure must not stop the others (V3 §14), so each dispatch is attempted
+     * on its own and a throw is logged against that connection rather than abandoning the
+     * rest of the fan-out. `uniqueId()` already carries the connection id, so two accounts'
+     * cycles are separate jobs and neither suppresses the other.
+     *
+     * @return list<int> the connections a cycle was queued for
+     */
+    public static function dispatchForEveryActiveConnection(string $mode, bool $onlyDue): array
+    {
+        $queued = [];
+
+        foreach (OdooConnection::activeConnections() as $connection) {
+            try {
+                self::dispatch($connection->id, null, $mode, $onlyDue);
+                $queued[] = $connection->id;
+            } catch (\Throwable $e) {
+                Log::channel('odoo')->error('sync.cycle_not_queued', [
+                    'connection_id' => $connection->id,
+                    'mode' => $mode,
+                    'error' => Redactor::string($e->getMessage()),
+                ]);
+            }
+        }
+
+        return $queued;
+    }
+
     public function uniqueId(): string
     {
         return "sync-cycle:{$this->connectionId}:".($this->failedOnly ? 'retry-failed:' : '')

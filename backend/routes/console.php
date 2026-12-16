@@ -3,7 +3,6 @@
 declare(strict_types=1);
 
 use App\Jobs\RunOdooSyncCycle;
-use App\Models\OdooConnection;
 use Illuminate\Support\Facades\Schedule;
 
 /*
@@ -15,37 +14,34 @@ use Illuminate\Support\Facades\Schedule;
 | frequently and each cycle job filters down to the steps whose own interval has elapsed
 | (see SyncCheckpoint::isDue), so a model's cadence is configuration, not a cron line.
 |
-| Nothing here contacts Odoo on its own: every cycle goes through the connection's active
+| Nothing here contacts Odoo on its own: every cycle goes through its own connection's
 | provider, which is the mock provider until the owner installs a key and switches it.
+|
+| EVERY connected account is queued, not one. These two entries used to read a single id
+| (`where('is_active', true)->value('id')`), so a second Odoo account the owner connected
+| was never synchronised at all — no incremental read, no nightly reconcile, and no error
+| anywhere to say its mirror had stopped moving.
 */
 
-$connectionId = static function (): ?int {
+$fanOut = static function (string $mode, bool $onlyDue): void {
     // Resolved per tick (not at boot) so installing a connection does not need a restart.
     try {
-        return OdooConnection::query()->where('is_active', true)->value('id');
+        RunOdooSyncCycle::dispatchForEveryActiveConnection($mode, $onlyDue);
     } catch (Throwable) {
-        return null; // Database not migrated yet — scheduling must not break artisan.
+        // Database not migrated yet — scheduling must not break artisan.
     }
 };
 
-Schedule::call(function () use ($connectionId): void {
-    if ($id = $connectionId()) {
-        RunOdooSyncCycle::dispatch($id, null, 'incremental', onlyDue: true);
-    }
-})
+Schedule::call(fn () => $fanOut('incremental', true))
     ->everyMinute()
     ->name('odoo-sync-cycle')
     ->withoutOverlapping(10)
     ->onOneServer()
-    ->description('Queue the Odoo steps whose sync interval has elapsed');
+    ->description('Queue the due Odoo steps for every connected account');
 
 // A nightly reconcile pass re-reads recent history in full, so a record whose write_date
 // was never bumped (or that was missed during an outage) is still corrected.
-Schedule::call(function () use ($connectionId): void {
-    if ($id = $connectionId()) {
-        RunOdooSyncCycle::dispatch($id, null, 'reconcile', onlyDue: false);
-    }
-})
+Schedule::call(fn () => $fanOut('reconcile', false))
     ->dailyAt('03:17')
     ->timezone(config('premier.business_timezone', 'Asia/Kuwait'))
     ->name('odoo-nightly-reconcile')
@@ -55,7 +51,7 @@ Schedule::call(function () use ($connectionId): void {
 // The field map goes stale silently: a module installed in Odoo, or an upgrade that adds a
 // field, changes nothing here until the database is probed again. Weekly is often enough for
 // a change nobody announces, and cheap — one fields_get per model.
-Schedule::command('odoo:discover')
+Schedule::command('odoo:discover --all')
     ->weeklyOn(1, '02:05')
     ->timezone(config('premier.business_timezone', 'Asia/Kuwait'))
     ->name('odoo-rediscover')
