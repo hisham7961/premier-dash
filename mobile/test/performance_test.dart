@@ -54,9 +54,15 @@ class _FakeStore extends SecureStore {
 /// The recorded product answer, optionally with the sales figures taken away — which is
 /// how the test asks what a reader whose role excludes them is shown.
 class _ProductClient extends http.BaseClient {
-  _ProductClient({this.forbidden = false});
+  _ProductClient({this.forbidden = false, this.unitBasis});
 
   final bool forbidden;
+
+  /// Replaces the delivered-quantity figure's `meta` with a unit-of-measure verdict, so the
+  /// handset's unit note can be read for a case the recorded fixture does not contain. The
+  /// decision itself is the server's — `UnitBasis` — and five cases of it are held in
+  /// `QueryEngineTest`; what is tested here is that the phone prints the verdict it was sent.
+  final Map<String, dynamic>? unitBasis;
   final List<Uri> asked = [];
 
   @override
@@ -75,6 +81,27 @@ class _ProductClient extends http.BaseClient {
     var body = name == null || !File('../tools/screens/fixtures/$name.json').existsSync()
         ? {'data': <dynamic>[], 'meta': <String, dynamic>{}}
         : _fixture(name);
+
+    if (name == 'product' && unitBasis != null) {
+      final data = (body['data'] as Map).cast<String, dynamic>();
+      final performance = (data['performance'] as Map).cast<String, dynamic>();
+      final period = (performance['period'] as Map).cast<String, dynamic>();
+      final delivered = (period['qty_delivered'] as Map).cast<String, dynamic>();
+
+      body = {
+        ...body,
+        'data': {
+          ...data,
+          'performance': {
+            ...performance,
+            'period': {
+              ...period,
+              'qty_delivered': {...delivered, 'meta': unitBasis},
+            },
+          },
+        },
+      };
+    }
 
     if (name == 'product' && forbidden) {
       final data = (body['data'] as Map).cast<String, dynamic>();
@@ -165,13 +192,13 @@ void main() {
     late AuthController auth;
     late FiltersController filters;
 
-    Future<void> start({bool forbidden = false}) async {
+    Future<void> start({bool forbidden = false, Map<String, dynamic>? unitBasis}) async {
       SharedPreferences.setMockInitialValues({
         'premier.server_base': 'https://fixtures.test/api/v1',
         'premier.locale': 'en',
       });
 
-      client = _ProductClient(forbidden: forbidden);
+      client = _ProductClient(forbidden: forbidden, unitBasis: unitBasis);
       auth = AuthController(store: _FakeStore(), httpClient: client);
       filters = FiltersController();
       await auth.bootstrap(biometricRequired: false);
@@ -252,6 +279,38 @@ void main() {
       // keeps its own shaping without dragging the row's alignment with it.
       expect(find.textContaining('Orion Clinics Group'), findsOneWidget);
       expect(find.text('68 units sold'), findsOneWidget);
+    });
+
+    testWidgets('a quantity converted from several units says so and names them', (tester) async {
+      await start(
+        unitBasis: const {
+          'units': ['Units'],
+          'converted_from': ['Dozens', 'Units'],
+          'converted_to': 'Units',
+        },
+      );
+      await open(tester);
+
+      expect(
+        find.textContaining('Converted to Units from Dozens، Units'),
+        findsOneWidget,
+        reason: 'a converted total must not read as one that needed no conversion',
+      );
+    });
+
+    testWidgets('a quantity the server could only partly place names the units it mixed', (
+      tester,
+    ) async {
+      await start(
+        unitBasis: const {
+          'units': ['Dozens', 'Units'],
+          'mixed_units': true,
+          'lines_without_unit': 3,
+        },
+      );
+      await open(tester);
+
+      expect(find.textContaining('more than one unit of measure'), findsOneWidget);
     });
 
     testWidgets('a reader whose role excludes sales figures is told so', (tester) async {

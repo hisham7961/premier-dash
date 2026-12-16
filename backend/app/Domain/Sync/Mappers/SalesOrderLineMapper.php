@@ -28,6 +28,10 @@ final class SalesOrderLineMapper extends BaseMapper
     {
         $resolver->preload('companies', $this->idsOf($records, 'company_id'));
         $resolver->preload('products', $this->idsOf($records, 'product_id'));
+        $resolver->preload('units_of_measure', array_values(array_filter(array_map(
+            static fn (array $record): ?int => self::unitOf($record),
+            $records,
+        ))));
 
         // Order date is denormalised onto the line so period aggregation never needs a
         // join; load it for the whole page in one query.
@@ -80,6 +84,12 @@ final class SalesOrderLineMapper extends BaseMapper
             'product_brand_id' => null, // assigned by the brand-mapping pass after sync
             'name' => OdooValue::string($record['name'] ?? null),
             'product_uom_qty' => OdooValue::decimal($record['product_uom_qty'] ?? null),
+            // The unit this line was written in. Odoo keeps it on the line, not only on the
+            // product, so the same product can be sold in Units on one line and Dozens on the
+            // next; a quantity metric reads this to decide whether it is adding comparable
+            // things. Null when Odoo did not expose the field, which reads as "unknown unit".
+            'uom_id' => $resolver->resolve('units_of_measure', self::unitOf($record)),
+            'uom_odoo_id' => self::unitOf($record),
             'qty_delivered' => OdooValue::decimal($record['qty_delivered'] ?? null),
             'qty_invoiced' => OdooValue::decimal($record['qty_invoiced'] ?? null),
             'price_unit' => OdooValue::decimal($record['price_unit'] ?? null),
@@ -96,5 +106,19 @@ final class SalesOrderLineMapper extends BaseMapper
             'display_type' => OdooValue::string($record['display_type'] ?? null),
             'order_date' => $order['date'],
         ];
+    }
+
+    /**
+     * The Odoo id of the unit this line was written in.
+     *
+     * Odoo 18 renamed `product_uom` to `product_uom_id`; both are requested and whichever came
+     * back is read, so one mirror serves both versions and a database that exposes neither
+     * leaves the unit unknown rather than assumed.
+     *
+     * @param  array<string, mixed>  $record
+     */
+    private static function unitOf(array $record): ?int
+    {
+        return OdooValue::id($record['product_uom_id'] ?? null) ?? OdooValue::id($record['product_uom'] ?? null);
     }
 }

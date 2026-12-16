@@ -7,6 +7,7 @@ namespace App\Domain\Intelligence;
 use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
+use App\Domain\Analytics\Support\UnitBasis;
 use App\Models\User;
 
 /**
@@ -248,31 +249,48 @@ final class MetricRegistry
     }
 
     /**
-     * Unit-of-measure honesty for quantity figures.
+     * What a quantity metric has to read to know whether it may add its quantities up.
      *
-     * `uom_name` is a label, not a conversion factor: this mirror does not carry Odoo's unit
-     * categories or their ratios, so twelve pieces and one carton cannot be added into thirteen of
-     * anything. When a bucket spans more than one unit the sum is still shown — the owner asked for
-     * it — but it is badged as an estimate and names the units it mixed, so nobody reads it as a
-     * piece count.
+     * Odoo keeps the unit on the line, not only on the product, and converts quantities only
+     * inside one unit category: pieces into dozens, grams into kilograms, and nothing at all
+     * across the two. This mirror now carries both halves of that — `units_of_measure` holds
+     * Odoo's own ratio per unit, and every quantity-bearing line carries `uom_id`. The decision
+     * itself lives in {@see UnitBasis}, which the home dashboard's own `units_sold` KPI also
+     * calls, so the two surfaces cannot answer the same question differently.
+     *
+     * @param  string  $quantity  the metric's own quantity expression, so the converted figure is
+     *                            the same arithmetic as the raw one and not an approximation of it
+     * @param  string  $rows  the metric's own row predicate, so a metric that reads only credit
+     *                        notes does not count an unrelated line's missing unit against itself
+     * @return array<string, string>
+     */
+    private static function unitCompanions(string $quantity, string $rows = 'true'): array
+    {
+        return UnitBasis::columns($quantity, $rows);
+    }
+
+    /**
+     * The joins those companions need.
+     *
+     * @return list<array{alias: string, sql: string}>
+     */
+    private static function unitJoins(string $via = 'line'): array
+    {
+        $product = ['alias' => 'dim_product', 'sql' => 'left join products as dim_product on dim_product.id = f.product_id'];
+
+        $unit = $via === 'product'
+            ? ['alias' => 'dim_uom', 'sql' => 'left join units_of_measure as dim_uom on dim_uom.id = dim_product.uom_id']
+            : ['alias' => 'dim_uom', 'sql' => 'left join units_of_measure as dim_uom on dim_uom.id = f.uom_id'];
+
+        return [$product, $unit];
+    }
+
+    /**
+     * Unit-of-measure honesty for quantity figures: see {@see UnitBasis}, which decides it.
      */
     private static function unitState(): \Closure
     {
-        return static function (Metric $metric, array $companions): Metric {
-            $count = (int) ($companions['unit_count'] ?? 0);
-            $units = array_values(array_filter(explode('|', (string) ($companions['units'] ?? ''))));
-
-            if (! $metric->isAvailable() || $count <= 1) {
-                return $metric->withMeta($units === [] ? [] : ['units' => $units]);
-            }
-
-            return Metric::estimated(
-                $metric->value,
-                'Adds quantities recorded in '.$count.' different units of measure ('.implode(', ', $units).'). This mirror does not carry Odoo\'s unit conversion factors, so the total is a count of lines\' quantities, not a piece count.',
-                [...$metric->meta, 'units' => $units, 'mixed_units' => true],
-                'يجمع كميات مسجّلة بـ'.$count.' وحدات قياس مختلفة ('.implode('، ', $units).'). هذه النسخة لا تحمل معاملات التحويل بين الوحدات في أودو، فالمجموع حاصل جمع كميات البنود لا عدد القطع.',
-            );
-        };
+        return static fn (Metric $metric, array $companions): Metric => UnitBasis::decide($metric, $companions);
     }
 
     /**
@@ -385,8 +403,8 @@ final class MetricRegistry
                 permission: Permissions::SALES_VIEW,
                 group: 'quantity',
                 expression: 'SUM(f.product_uom_qty)',
-                companions: ['unit_count' => "COUNT(DISTINCT coalesce(dim_product.uom_name, '?'))", 'units' => "string_agg(DISTINCT coalesce(dim_product.uom_name, '?'), '|')"],
-                joins: [['alias' => 'dim_product', 'sql' => 'left join products as dim_product on dim_product.id = f.product_id']],
+                companions: self::unitCompanions('f.product_uom_qty'),
+                joins: self::unitJoins(),
                 stateResolver: self::unitState(),
                 drilldown: 'orders',
                 unit: 'uom',
@@ -403,8 +421,8 @@ final class MetricRegistry
                 permission: Permissions::SALES_VIEW,
                 group: 'quantity',
                 expression: 'SUM(f.qty_delivered)',
-                companions: ['unit_count' => "COUNT(DISTINCT coalesce(dim_product.uom_name, '?'))", 'units' => "string_agg(DISTINCT coalesce(dim_product.uom_name, '?'), '|')"],
-                joins: [['alias' => 'dim_product', 'sql' => 'left join products as dim_product on dim_product.id = f.product_id']],
+                companions: self::unitCompanions('f.qty_delivered'),
+                joins: self::unitJoins(),
                 stateResolver: self::unitState(),
                 drilldown: 'orders',
                 unit: 'uom',
@@ -421,8 +439,8 @@ final class MetricRegistry
                 permission: Permissions::SALES_VIEW,
                 group: 'quantity',
                 expression: 'SUM(f.qty_invoiced)',
-                companions: ['unit_count' => "COUNT(DISTINCT coalesce(dim_product.uom_name, '?'))", 'units' => "string_agg(DISTINCT coalesce(dim_product.uom_name, '?'), '|')"],
-                joins: [['alias' => 'dim_product', 'sql' => 'left join products as dim_product on dim_product.id = f.product_id']],
+                companions: self::unitCompanions('f.qty_invoiced'),
+                joins: self::unitJoins(),
                 stateResolver: self::unitState(),
                 drilldown: 'orders',
                 unit: 'uom',
@@ -439,8 +457,8 @@ final class MetricRegistry
                 permission: Permissions::SALES_VIEW,
                 group: 'quantity',
                 expression: 'SUM(GREATEST(f.product_uom_qty - f.qty_delivered, 0))',
-                companions: ['unit_count' => "COUNT(DISTINCT coalesce(dim_product.uom_name, '?'))", 'units' => "string_agg(DISTINCT coalesce(dim_product.uom_name, '?'), '|')"],
-                joins: [['alias' => 'dim_product', 'sql' => 'left join products as dim_product on dim_product.id = f.product_id']],
+                companions: self::unitCompanions('GREATEST(f.product_uom_qty - f.qty_delivered, 0)'),
+                joins: self::unitJoins(),
                 stateResolver: self::unitState(),
                 drilldown: 'orders',
                 unit: 'uom',
@@ -702,8 +720,8 @@ final class MetricRegistry
                 permission: Permissions::FINANCE_VIEW,
                 group: 'quantity',
                 expression: 'SUM(f.quantity * f.sign)',
-                companions: ['unit_count' => "COUNT(DISTINCT coalesce(dim_product.uom_name, '?'))", 'units' => "string_agg(DISTINCT coalesce(dim_product.uom_name, '?'), '|')"],
-                joins: [['alias' => 'dim_product', 'sql' => 'left join products as dim_product on dim_product.id = f.product_id']],
+                companions: self::unitCompanions('f.quantity * f.sign'),
+                joins: self::unitJoins(),
                 stateResolver: self::unitState(),
                 drilldown: 'invoices',
                 unit: 'uom',
@@ -720,8 +738,8 @@ final class MetricRegistry
                 permission: Permissions::FINANCE_VIEW,
                 group: 'quantity',
                 expression: 'SUM(f.quantity) FILTER (WHERE f.move_type = \'out_refund\')',
-                companions: ['unit_count' => "COUNT(DISTINCT coalesce(dim_product.uom_name, '?'))", 'units' => "string_agg(DISTINCT coalesce(dim_product.uom_name, '?'), '|')"],
-                joins: [['alias' => 'dim_product', 'sql' => 'left join products as dim_product on dim_product.id = f.product_id']],
+                companions: self::unitCompanions('f.quantity', rows: 'f.move_type = \'out_refund\''),
+                joins: self::unitJoins(),
                 stateResolver: self::unitState(),
                 higherIsBetter: false,
                 drilldown: 'invoices',
@@ -943,8 +961,8 @@ final class MetricRegistry
                 permission: Permissions::INVENTORY_VIEW,
                 group: 'inventory',
                 expression: 'SUM(f.quantity)',
-                companions: ['unit_count' => "COUNT(DISTINCT coalesce(dim_product.uom_name, '?'))", 'units' => "string_agg(DISTINCT coalesce(dim_product.uom_name, '?'), '|')"],
-                joins: [['alias' => 'dim_product', 'sql' => 'left join products as dim_product on dim_product.id = f.product_id']],
+                companions: self::unitCompanions('f.quantity'),
+                joins: self::unitJoins('product'),
                 stateResolver: self::unitState(),
                 drilldown: 'stock',
                 unit: 'uom',
@@ -961,8 +979,8 @@ final class MetricRegistry
                 permission: Permissions::INVENTORY_VIEW,
                 group: 'inventory',
                 expression: 'SUM(f.available_quantity)',
-                companions: ['unit_count' => "COUNT(DISTINCT coalesce(dim_product.uom_name, '?'))", 'units' => "string_agg(DISTINCT coalesce(dim_product.uom_name, '?'), '|')"],
-                joins: [['alias' => 'dim_product', 'sql' => 'left join products as dim_product on dim_product.id = f.product_id']],
+                companions: self::unitCompanions('f.available_quantity'),
+                joins: self::unitJoins('product'),
                 stateResolver: self::unitState(),
                 drilldown: 'stock',
                 unit: 'uom',
@@ -979,8 +997,8 @@ final class MetricRegistry
                 permission: Permissions::INVENTORY_VIEW,
                 group: 'inventory',
                 expression: 'SUM(f.reserved_quantity)',
-                companions: ['unit_count' => "COUNT(DISTINCT coalesce(dim_product.uom_name, '?'))", 'units' => "string_agg(DISTINCT coalesce(dim_product.uom_name, '?'), '|')"],
-                joins: [['alias' => 'dim_product', 'sql' => 'left join products as dim_product on dim_product.id = f.product_id']],
+                companions: self::unitCompanions('f.reserved_quantity'),
+                joins: self::unitJoins('product'),
                 stateResolver: self::unitState(),
                 drilldown: 'stock',
                 unit: 'uom',

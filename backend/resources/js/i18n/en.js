@@ -575,6 +575,7 @@ export default {
             insufficient_history: 'Not enough history behind this figure',
             dimension_not_available: 'This grouping is not imported from Odoo',
             measured_in_points: 'Change shown in percentage points',
+            units_do_not_convert: 'Units of measure that do not convert into one another',
         },
         pointsUnit: 'pts',
         vsPrevious: 'vs previous period',
@@ -1109,6 +1110,7 @@ export default {
         notComparable: 'The earlier period is a different length, so percentage changes are withheld.',
         shortBuckets: 'The period does not cover {buckets} in full.',
         mixedUnits: 'Sold in more than one unit of measure: {units}.',
+        convertedUnits: 'Converted to {to} from {from}, using the conversion factors recorded in Odoo.',
     },
     stock: {
         company: 'Company',

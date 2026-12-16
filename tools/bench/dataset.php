@@ -215,7 +215,7 @@ $tables = [
     'invoice_taxes', 'invoice_items', 'invoices', 'payments',
     'sales_order_items', 'sales_orders',
     'inventory_balances', 'inventory_locations',
-    'products', 'product_brands', 'product_categories', 'partners',
+    'products', 'product_brands', 'product_categories', 'units_of_measure', 'partners',
     'accounting_accounts', 'journals',
     'currency_rates', 'currencies', 'sync_checkpoints',
     'user_company_access', 'companies', 'odoo_connections',
@@ -390,12 +390,34 @@ $load('partners', <<<SQL
 
 $connection->statement('select setval(pg_get_serial_sequence(?, ?), ?)', ['partners', 'id', max(1, $partners)]);
 
+// Units of measure. Three categories, each with a reference unit of factor 1, which is what a
+// real uom.uom holds. Products are spread across the three so a ranking that crosses them has
+// to refuse a combined piece count rather than add kilograms to cartons, and lines are spread
+// across the units *within* a category so the conversion path carries production volume too.
+$load('units_of_measure', <<<SQL
+    insert into units_of_measure (
+        id, odoo_connection_id, odoo_id, name, category_odoo_id, category_name,
+        factor, factor_inv, rounding, uom_type, reference_name, active, synced_at,
+        created_at, updated_at
+    )
+    values
+        (1,  1, 1,  'Units',      1, 'Unit',         1,                1,     0.01,  'reference', 'Units',     true, now(), now(), now()),
+        (2,  1, 2,  'Dozens',     1, 'Unit',         0.083333333333,   12,    0.01,  'bigger',    'Units',     true, now(), now(), now()),
+        (3,  1, 3,  'Box of 24',  1, 'Unit',         0.041666666667,   24,    1,     'bigger',    'Units',     true, now(), now(), now()),
+        (11, 1, 11, 'Kilograms',  3, 'Weight',       1,                1,     0.001, 'reference', 'Kilograms', true, now(), now(), now()),
+        (12, 1, 12, 'Grams',      3, 'Weight',       1000,             0.001, 0.01,  'smaller',   'Kilograms', true, now(), now(), now()),
+        (21, 1, 21, 'Hours',      4, 'Working Time', 1,                1,     0.01,  'reference', 'Hours',     true, now(), now(), now())
+    SQL, []);
+
+$connection->statement('select setval(pg_get_serial_sequence(?, ?), ?)', ['units_of_measure', 'id', 21]);
+
 // Products. One in ten carries no standard cost, which is the case that makes a margin figure
 // withhold itself rather than report a profit it cannot support.
 $load('products', <<<SQL
     insert into products (
         id, odoo_connection_id, odoo_id, template_odoo_id, company_id, name, default_code, barcode,
         category_odoo_id, product_brand_id, brand_locked, product_type, is_storable, uom_name,
+        uom_id, uom_odoo_id,
         list_price, standard_price, currency_code, active, created_at, updated_at
     )
     select
@@ -404,7 +426,10 @@ $load('products', <<<SQL
         w.first||' '||w.second||' '||n,
         'SKU-'||lpad(n::text, 7, '0'),
         '628'||lpad(n::text, 10, '0'),
-        1 + (n % 60), 1 + (n % 40), false, 'consu', true, 'Units',
+        1 + (n % 60), 1 + (n % 40), false, 'consu', true,
+        (case when n % 17 = 0 then 'Kilograms' when n % 53 = 0 then 'Hours' else 'Units' end),
+        (case when n % 17 = 0 then 11 when n % 53 = 0 then 21 else 1 end),
+        (case when n % 17 = 0 then 11 when n % 53 = 0 then 21 else 1 end),
         round((5 + {$spread('n', '4000')} / 10.0)::numeric, 3),
         case when n % 10 = 0 then null else round((3 + {$spread('n', '2600', 7)} / 10.0)::numeric, 3) end,
         case when n <= ? then 'KWD' else 'AED' end,
@@ -516,6 +541,7 @@ $load('sales_order_items', <<<SQL
     insert into sales_order_items (
         odoo_connection_id, odoo_id, sales_order_id, order_odoo_id, company_id,
         product_id, product_odoo_id, product_brand_id, name,
+        uom_id, uom_odoo_id,
         product_uom_qty, qty_delivered, qty_invoiced,
         price_unit, discount, price_subtotal, price_total, price_tax, purchase_price,
         currency_code, sequence, order_date, created_at, updated_at
@@ -523,6 +549,7 @@ $load('sales_order_items', <<<SQL
     select
         1, o.id * 8 + k, o.id, o.odoo_id, o.company_id,
         pr.id, pr.odoo_id, pr.product_brand_id, pr.name,
+        u.uom, u.uom,
         v.qty,
         case when o.state = 'cancel' then 0 else v.qty end,
         case when o.invoice_status = 'invoiced' then v.qty else 0 end,
@@ -534,6 +561,13 @@ $load('sales_order_items', <<<SQL
     cross join generate_series(1, 5) as k
     cross join lateral (select (case when o.company_id = 1 then 0 else ? end) + 1 + ((o.id * 7 + k * 13) % ?) as pid) as s
     join products pr on pr.id = s.pid
+    -- A piece product is occasionally sold by the dozen or the box, exactly as Odoo allows;
+    -- a product sold by weight or by the hour only ever uses its own unit.
+    cross join lateral (select case
+        when pr.uom_odoo_id <> 1 then pr.uom_odoo_id
+        when (o.id + k) % 9 = 0 then 2
+        when (o.id + k) % 29 = 0 then 3
+        else 1 end as uom) as u
     cross join lateral (select
         q.qty, q.price, q.discount,
         round(q.qty * q.price * (1 - q.discount / 100), 6) as subtotal
@@ -598,6 +632,7 @@ $load('invoice_items', <<<SQL
     insert into invoice_items (
         odoo_connection_id, odoo_id, invoice_id, move_odoo_id, company_id,
         product_id, product_odoo_id, product_brand_id, name,
+        uom_id, uom_odoo_id,
         quantity, price_unit, discount, price_subtotal, price_total,
         currency_code, account_odoo_id, move_type, move_state, invoice_date, sign,
         created_at, updated_at
@@ -605,6 +640,7 @@ $load('invoice_items', <<<SQL
     select
         1, i.id * 8 + k, i.id, i.odoo_id, i.company_id,
         pr.id, pr.odoo_id, pr.product_brand_id, pr.name,
+        u.uom, u.uom,
         v.qty, v.price, v.discount, v.subtotal, round(v.subtotal * 1.05, 6),
         i.currency_code, i.company_id * 10 + 4, i.move_type, i.state, i.invoice_date,
         case when i.move_type = 'out_refund' then -1 else 1 end,
@@ -613,6 +649,11 @@ $load('invoice_items', <<<SQL
     cross join generate_series(1, 5) as k
     cross join lateral (select (case when i.company_id = 1 then 0 else ? end) + 1 + ((i.id * 11 + k * 17) % ?) as pid) as s
     join products pr on pr.id = s.pid
+    cross join lateral (select case
+        when pr.uom_odoo_id <> 1 then pr.uom_odoo_id
+        when (i.id + k) % 9 = 0 then 2
+        when (i.id + k) % 29 = 0 then 3
+        else 1 end as uom) as u
     cross join lateral (select
         q.qty, q.price, q.discount,
         round(q.qty * q.price * (1 - q.discount / 100), 6) as subtotal

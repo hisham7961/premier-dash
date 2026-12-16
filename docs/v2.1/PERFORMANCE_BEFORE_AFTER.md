@@ -476,3 +476,67 @@ PGPASSWORD=premier_dev psql -h 127.0.0.1 -U premier -d premier_bench -c 'delete 
 ```bash
 PREMIER_ANALYTICS_MAX_FOLD_ROWS=2000000 php tools/bench/fold-answers.php /tmp/php.json && diff /tmp/sql.json /tmp/php.json && echo identical
 ```
+
+
+## 11. What the unit-of-measure correction cost, measured afterwards
+
+§6 required the engine to read Odoo's units of measure and convert only compatible ones. Doing
+that correctly means joining `units_of_measure` to every quantity-bearing line and computing
+seven companion aggregates per group — the decision cannot be made from the product's default
+unit, which is what the engine used to read. `docs/v2/BI_ENGINE.md` records why. The work landed
+after the measurement above, so it is measured here rather than folded silently into it.
+
+### How this was measured
+
+The same harness, the same database, the same host, in one session, with no code change between
+the passes other than `MetricRegistry.php` itself. Two passes of fifteen runs each, interleaved
+`before → after → before → after`, so host drift shows up as disagreement between a variant's
+own two passes rather than as a result. Both `sales_order_items` and `invoice_items` were
+`VACUUM FULL`-ed first: the backfill that gave 1.35 million lines their unit had doubled both
+tables on disk, and measuring against that bloat would have overstated both sides.
+
+These absolute figures are **not** comparable with §3's: that table was taken on an earlier host
+(§1 records the container replacement), and the three cases here all read more rows per request
+than the dashboard cases do. Only the before-and-after pair within this section is comparable.
+
+| Case | Before p50 | After p50 | Before p95 | After p95 | p50 change | Target |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `query: revenue by product` | 1,678.9 | 1,937.1 | 1,758.9 | 2,088.9 | +15.4% | 1,000 |
+| `report: sales by product` | 2,277.2 | 2,438.4 | 2,414.1 | 2,559.2 | +7.1% | 1,500 |
+| `panel: product ranking` | 2,175.9 | 2,228.6 | 2,315.6 | 2,323.1 | +2.4% | 1,000 |
+| `report: inventory balances` | 61.2 | 62.2 | 73.6 | 71.1 | +1.8% | 1,500 |
+
+Read honestly: the three heavy cases were **already over target before this change** and remain
+over it. None crosses a threshold because of the join, and the only case comfortably inside its
+target — inventory balances, which reads the product's unit rather than the line's — is unmoved.
+The fourth column is the one that matters for §13's acceptance: every case still returns
+complete, correct results at benchmark volume, and `query: revenue by product` is one of the
+three functions §7 required to stop refusing. It still answers.
+
+The cost is concentrated in `query: revenue by product` because it is the only benchmark case
+that asks for a quantity metric alongside revenue (`metrics[]=revenue&metrics[]=qty_invoiced`),
+so it pays for the join twice over: once in the grouped statement and once in the totals.
+
+### An optimisation that was tried and rejected on the measurement
+
+Three of the seven companions are `DISTINCT` aggregates, and PostgreSQL sorts each group once per
+distinct aggregate. The obvious saving was to derive the unit count from the names already being
+collected and to replace the category count with `min()`/`max()` of the category id, leaving one
+sort instead of three. It was implemented and measured: across two passes of twenty-one runs on
+`report: sales by product`, the cheaper-looking form was **8% slower** — p50 2,486 ms against
+2,308 ms, consistently in both passes.
+
+It was reverted. The exact counts are back, the comment in `UnitBasis::columns()` records the
+measurement so the idea is not tried again, and no claim of an optimisation appears anywhere it
+was not earned. The reason PostgreSQL prefers three sorts to one sort plus two aggregates over a
+wider projection was not chased further; it is noted as unexplained rather than guessed at.
+
+### Reproducing it
+
+```bash
+php tools/bench/api.php --runs=15 --filter='revenue by product' --json=/tmp/after.json
+```
+
+```bash
+git show e1d5620:backend/app/Domain/Intelligence/MetricRegistry.php > /tmp/before-registry.php
+```

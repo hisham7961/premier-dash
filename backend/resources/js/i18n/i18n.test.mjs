@@ -150,6 +150,7 @@ test('every unavailable reason the server can send has a sentence in both langua
         'insufficient_history',
         'dimension_not_available',
         'measured_in_points',
+        'units_do_not_convert',
     ];
 
     for (const reason of reasons) {

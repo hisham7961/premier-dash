@@ -1,0 +1,169 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Analytics\Support;
+
+use Brick\Math\BigDecimal;
+
+/**
+ * Whether a quantity is a quantity, and in what.
+ *
+ * Odoo records the unit on the document *line*, so one period's "quantity sold" can be a mix of
+ * pieces, dozens, boxes and kilograms. Inside one unit category Odoo publishes the ratio and a
+ * conversion is exact; across categories there is no such number, and a sum of pieces and
+ * kilograms is a fabricated figure with a plausible shape. §9 of the master prompt is explicit:
+ * "Convert only compatible units using verified conversion factors. Do not present incompatible
+ * quantities as a meaningful combined piece count."
+ *
+ * Both readers of quantity — the Business Intelligence engine's quantity metrics and the home
+ * dashboard's own `units_sold` KPI — make that decision here, once, so the two surfaces cannot
+ * answer the same question differently. The conversion is never this application's arithmetic:
+ * it multiplies by `units_of_measure.factor_inv`, which is Odoo's own ratio, copied unchanged.
+ *
+ * Five cases, and they are genuinely different answers:
+ *
+ *  1. **The mirror knows no units at all** — `uom.uom` has never synced, or this Odoo does not
+ *     expose the line's unit. The sum is shown exactly as before, with nothing claimed about
+ *     what it counts. This is what every installation looked like before V2.1.
+ *  2. **One unit** — the sum is that unit's own, named in the metric's meta. Nothing is
+ *     converted, because there is nothing to convert: a hundred dozen is reported as a hundred,
+ *     in dozens, which is what the owner's own screen in Odoo says.
+ *  3. **Several units in one category** — converted with Odoo's ratio and reported in the
+ *     category's reference unit. Twelve pieces and one dozen are twenty-four pieces, not
+ *     thirteen of anything.
+ *  4. **More than one category** — unavailable. The detail names the units it refused to mix.
+ *  5. **Partly unknown** — some lines carry a usable unit and some do not. The raw sum is
+ *     shown, badged as an estimate that says how many lines it could not place.
+ */
+final class UnitBasis
+{
+    /** The joined unit row, as every caller aliases it. */
+    public const ALIAS = 'dim_uom';
+
+    /**
+     * The SQL that turns a line's own unit into the category's reference unit.
+     *
+     * Odoo holds one of the ratio's two halves exactly and computes the other: for a unit bigger
+     * than the reference the owner types `factor_inv` (a dozen is 12) and `factor` is derived;
+     * for a smaller one it is the other way round. Multiplying by `factor_inv` where there is
+     * one keeps the arithmetic exact — dividing by a `factor` truncated to twelve decimal places
+     * turns one dozen into 12.000000000048 pieces, and a quantity is not a figure to approximate.
+     */
+    public static function toReference(string $alias = self::ALIAS): string
+    {
+        return "(case when {$alias}.factor_inv is not null and {$alias}.factor_inv > 0 "
+            ."then {$alias}.factor_inv else 1 / {$alias}.factor end)";
+    }
+
+    /**
+     * Whether the joined unit row can be converted at all.
+     *
+     * A unit with no category is not convertible whatever ratio it carries: the ratio says how
+     * many of the category's reference unit it holds, and without the category there is no
+     * reference unit for it to be a ratio of.
+     */
+    public static function usable(string $alias = self::ALIAS): string
+    {
+        return "{$alias}.id is not null and {$alias}.category_odoo_id is not null and ("
+            ."({$alias}.factor_inv is not null and {$alias}.factor_inv > 0) "
+            ."or ({$alias}.factor is not null and {$alias}.factor > 0))";
+    }
+
+    /**
+     * The aggregates `decide()` needs, keyed by the name it reads them back under.
+     *
+     * @param  string  $quantity  the caller's own quantity expression, so the converted figure is
+     *                            the same arithmetic as the raw one and not an approximation
+     * @param  string  $rows  the caller's own row predicate, so a metric reading only credit
+     *                        notes does not count an unrelated line's missing unit against itself
+     * @return array<string, string>
+     */
+    public static function columns(string $quantity, string $rows = 'true', string $alias = self::ALIAS): array
+    {
+        $usable = self::usable($alias);
+        $toReference = self::toReference($alias);
+
+        return [
+            // Three DISTINCT aggregates, and they were measured against one: replacing the two
+            // counts with min()/max() of the category id, which needs no sort per group, made
+            // `report: sales by product` 8% SLOWER on this host across two 21-run passes
+            // (p50 2,308 ms against 2,486 ms). The exact counts are kept because they are exact
+            // and because the cheaper-looking form was not cheaper. Distinct units are counted by
+            // identity, not by name: two categories can both call a unit "Unit" and they still do
+            // not convert into each other.
+            'uom_count' => "COUNT(DISTINCT {$alias}.odoo_id) FILTER (WHERE {$rows})",
+            'uom_categories' => "COUNT(DISTINCT {$alias}.category_odoo_id) FILTER (WHERE {$rows})",
+            'uom_units' => "string_agg(DISTINCT {$alias}.name, '|') FILTER (WHERE {$rows})",
+            // The category's reference unit, which is what a converted total is counted in.
+            'uom_reference' => "max(coalesce({$alias}.reference_name, {$alias}.name)) FILTER (WHERE {$rows})",
+            'uom_rows' => "COUNT(*) FILTER (WHERE {$rows})",
+            'uom_unknown_rows' => "COUNT(*) FILTER (WHERE ({$rows}) and not ({$usable}))",
+            // The same quantity in the category's reference unit. Null when nothing in the
+            // bucket could be converted.
+            'uom_converted' => "SUM(({$quantity}) * {$toReference}) FILTER (WHERE ({$rows}) and {$usable})",
+        ];
+    }
+
+    /**
+     * Apply the five cases to a figure already summed, given the aggregates above.
+     *
+     * @param  array<string, mixed>  $companions
+     */
+    public static function decide(Metric $metric, array $companions): Metric
+    {
+        if (! $metric->isAvailable()) {
+            return $metric;
+        }
+
+        $count = (int) ($companions['uom_count'] ?? 0);
+        $categories = (int) ($companions['uom_categories'] ?? 0);
+        $rows = (int) ($companions['uom_rows'] ?? 0);
+        $unknown = (int) ($companions['uom_unknown_rows'] ?? 0);
+        $reference = $companions['uom_reference'] ?? null;
+        $converted = $companions['uom_converted'] ?? null;
+        $units = array_values(array_filter(explode('|', (string) ($companions['uom_units'] ?? ''))));
+
+        // 1. Nothing known.
+        if ($count === 0) {
+            return $rows > 0
+                ? $metric->withMeta(['units_unknown' => true])
+                : $metric;
+        }
+
+        // 2. One unit, every line placed.
+        if ($count === 1 && $unknown === 0) {
+            return $metric->withMeta(['units' => $units]);
+        }
+
+        // 4. Units that do not convert. Checked before the partial case: a sum across categories
+        //    is wrong whether or not every line was placed.
+        if ($categories > 1) {
+            return Metric::unavailable(
+                Unavailable::UNITS_DO_NOT_CONVERT,
+                implode(', ', $units),
+                [...$metric->meta, 'units' => $units, 'unit_categories' => $categories],
+            );
+        }
+
+        // 3. One category, several units, all of them convertible.
+        if ($unknown === 0 && $converted !== null && $reference !== null) {
+            return Metric::ok(BigDecimal::of((string) $converted), [
+                ...$metric->meta,
+                'units' => [(string) $reference],
+                'converted_from' => $units,
+                'converted_to' => (string) $reference,
+            ]);
+        }
+
+        // 5. Partly placed.
+        $placed = max($rows - $unknown, 0);
+
+        return Metric::estimated(
+            $metric->value,
+            "Adds quantities from {$rows} lines, of which {$unknown} carry no unit this mirror can convert. The {$placed} that do are in ".implode(', ', $units).'; the rest are added as recorded.',
+            [...$metric->meta, 'units' => $units, 'mixed_units' => true, 'lines_without_unit' => $unknown],
+            "يجمع كميات من {$rows} بنداً، منها {$unknown} بلا وحدة قياس يمكن لهذه النسخة تحويلها. البنود الـ{$placed} الباقية بوحدة ".implode('، ', $units).'، وما عداها يُجمع كما هو مسجَّل.',
+        );
+    }
+}

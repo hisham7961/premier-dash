@@ -491,6 +491,7 @@ const Map<String, String> _en = {
   'metric.reason.insufficient_history': 'Not enough history behind this figure',
   'metric.reason.dimension_not_available': 'This grouping is not imported from Odoo',
   'metric.reason.measured_in_points': 'Change shown in percentage points',
+  'metric.reason.units_do_not_convert': 'Units of measure that do not convert into one another',
   'metric.pointsUnit': 'pts',
   'metric.basis.current_standard_cost':
       "Valued at each product's cost as it stands today, not the cost it was bought at.",
@@ -992,6 +993,8 @@ const Map<String, String> _en = {
   'products.noReturns': 'Nothing was returned in this period.',
   'products.returnedLine': '{qty} returned, worth {value} — {rate} of revenue.',
   'products.mixedUnits': 'Sold in more than one unit of measure: {units}.',
+  'products.convertedUnits':
+      'Converted to {to} from {from}, using the conversion factors recorded in Odoo.',
   'products.trend': 'Revenue over the period',
   'products.shortBuckets': 'The period does not cover {buckets} in full.',
   'products.buyers': 'Who buys it',
@@ -1749,6 +1752,7 @@ const Map<String, String> _ar = {
   'metric.reason.insufficient_history': 'لا يوجد تاريخ كافٍ خلف هذا الرقم',
   'metric.reason.dimension_not_available': 'هذا التجميع غير مستورد من أودو',
   'metric.reason.measured_in_points': 'التغيّر معروض بنقاط مئوية',
+  'metric.reason.units_do_not_convert': 'وحدات قياس لا يُحوَّل بعضها إلى بعض',
   'metric.pointsUnit': 'نقطة',
   'metric.basis.current_standard_cost':
       'يُقيَّم بتكلفة المنتج كما هي اليوم، لا بالتكلفة التي اشتُري بها.',
@@ -2274,6 +2278,7 @@ const Map<String, String> _ar = {
   'products.noReturns': 'لا مرتجعات في هذه المدة.',
   'products.returnedLine': 'مرتجع {qty}، بقيمة {value} — {rate} من الإيراد.',
   'products.mixedUnits': 'يُباع بأكثر من وحدة قياس: {units}.',
+  'products.convertedUnits': 'محوَّل إلى {to} من {from}، بمعاملات التحويل المسجَّلة في أودو.',
   'products.trend': 'الإيراد خلال المدة',
   'products.shortBuckets': 'المدة لا تغطي {buckets} بالكامل.',
   'products.buyers': 'من يشتريه',

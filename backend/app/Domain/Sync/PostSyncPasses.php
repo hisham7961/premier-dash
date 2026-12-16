@@ -28,7 +28,36 @@ final class PostSyncPasses
             'brands' => $this->assignBrands(),
             'denormalised_dates' => $this->refreshDenormalisedDates(),
             'rate_calendar' => $this->rebuildRateCalendar(),
+            'uom_reference_names' => $this->nameUnitReferences(),
         ];
+    }
+
+    /**
+     * Give every unit of measure the name of its category's reference unit.
+     *
+     * Two quantities can be added only inside one unit category, and the sum is expressed in
+     * that category's reference unit — the one Odoo types `reference`, whose factor is 1. The analytics engine needs
+     * that unit's *name* to say what a converted total is counted in, and reaching it in SQL
+     * means a self-join on every quantity query. Odoo changes it about as often as it changes
+     * the definition of a kilogram, so it is derived once per sync and stored.
+     *
+     * A category with no reference unit — which should not happen, and does if a sync was
+     * interrupted mid-model — leaves the name null, and the engine then reports a mixed-unit
+     * total as unconvertible rather than inventing a label for it.
+     */
+    public function nameUnitReferences(): int
+    {
+        return DB::update(<<<'SQL'
+            update units_of_measure as u
+               set reference_name = r.name
+              from units_of_measure as r
+             where r.odoo_connection_id = u.odoo_connection_id
+               and r.category_odoo_id = u.category_odoo_id
+               and (r.uom_type = 'reference' or r.factor = 1)
+               and u.odoo_connection_id = ?
+               and u.category_odoo_id is not null
+               and (u.reference_name is distinct from r.name)
+        SQL, [$this->connection->id]);
     }
 
     /**

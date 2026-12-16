@@ -31,6 +31,7 @@ final class ProductMapper extends BaseMapper
     public function preload(array $records, ReferenceResolver $resolver): void
     {
         $resolver->preload('companies', $this->idsOf($records, 'company_id'));
+        $resolver->preload('units_of_measure', $this->idsOf($records, 'uom_id'));
     }
 
     public function map(array $record, OdooConnection $connection, ReferenceResolver $resolver): ?array
@@ -54,7 +55,12 @@ final class ProductMapper extends BaseMapper
             'product_type' => $type,
             // Odoo 19 split the old 'product' type into type + is_storable.
             'is_storable' => OdooValue::bool($record['is_storable'] ?? null, $type === 'product'),
+            // The product's default unit, as a label for display and as a reference for the
+            // inventory metrics: Odoo holds stock quants in this unit, so it is the line unit
+            // for a quant in the way `sale.order.line.product_uom_id` is for an order line.
             'uom_name' => OdooValue::label($record['uom_id'] ?? null),
+            'uom_id' => $resolver->resolve('units_of_measure', OdooValue::id($record['uom_id'] ?? null)),
+            'uom_odoo_id' => OdooValue::id($record['uom_id'] ?? null),
             'list_price' => OdooValue::decimal($record['lst_price'] ?? $record['list_price'] ?? null),
             'standard_price' => OdooValue::nullableDecimal($record['standard_price'] ?? null),
             'currency_code' => OdooValue::currencyCode($record['currency_id'] ?? null),

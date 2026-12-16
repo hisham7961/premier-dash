@@ -9,6 +9,7 @@ use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Analytics\Support\Metric;
+use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Intelligence\AnalyticsQuery;
 use App\Domain\Intelligence\Grain;
 use App\Domain\Intelligence\InvalidAnalyticsQuery;
@@ -21,6 +22,7 @@ use App\Models\Product;
 use App\Models\ProductBrand;
 use App\Models\SalesOrder;
 use App\Models\SalesOrderItem;
+use App\Models\UnitOfMeasure;
 use App\Models\User;
 use Brick\Math\BigDecimal;
 use Carbon\CarbonImmutable;
@@ -50,7 +52,7 @@ use Tests\TestCase;
  *   Revenue of those four lines    50 + 36 + 25 + 20  = 131.000
  *   Gross profit                                     =  44.000
  *   Gross margin           44 / 131                   =  33.59%
- *   Ordered quantity       10 + 2 + 5 + 3 + 1         =  21  (two different units)
+ *   Ordered quantity       10 + 2 + 5 + 3 + 1         =  21  (two unit categories: not a total)
  *   Distinct orders                                   =   3
  *   Distinct customers                                =   2
  */
@@ -63,6 +65,16 @@ final class QueryEngineTest extends TestCase
     private int $brandOil;
 
     private int $brandDates;
+
+    private UnitOfMeasure $unitPiece;
+
+    private UnitOfMeasure $unitDozen;
+
+    private UnitOfMeasure $unitCarton;
+
+    private SalesOrder $lastOrder;
+
+    private Product $oilBottle;
 
     private User $user;
 
@@ -79,19 +91,25 @@ final class QueryEngineTest extends TestCase
         $this->brandOil = ProductBrand::query()->create(['name' => 'Olive House', 'name_ar' => 'بيت الزيتون', 'slug' => 'olive-house', 'is_active' => true, 'sort_order' => 1])->id;
         $this->brandDates = ProductBrand::query()->create(['name' => 'Date Garden', 'name_ar' => 'بستان التمر', 'slug' => 'date-garden', 'is_active' => true, 'sort_order' => 2])->id;
 
-        $p1 = $this->product($connection->id, 901, 'Olive Oil 1L', 'Units', $this->brandOil);
-        $p2 = $this->product($connection->id, 902, 'Olive Oil 5L', 'Units', $this->brandOil);
-        $p3 = $this->product($connection->id, 903, 'Dates Carton', 'Cartons', $this->brandDates);
+        // Odoo's own unit table, two categories deep: pieces convert into each other, a carton
+        // of dates does not convert into a bottle of oil, and nothing here guesses that it does.
+        $this->unitPiece = $this->unit($connection->id, 1, 'Units', 1, 'Unit', '1', '1', 'reference');
+        $this->unitDozen = $this->unit($connection->id, 2, 'Dozens', 1, 'Unit', '0.083333333333', '12', 'bigger');
+        $this->unitCarton = $this->unit($connection->id, 9, 'Cartons', 4, 'Carton', '1', '1', 'reference');
+
+        $this->oilBottle = $p1 = $this->product($connection->id, 901, 'Olive Oil 1L', 'Units', $this->brandOil, $this->unitPiece);
+        $p2 = $this->product($connection->id, 902, 'Olive Oil 5L', 'Units', $this->brandOil, $this->unitPiece);
+        $p3 = $this->product($connection->id, 903, 'Dates Carton', 'Cartons', $this->brandDates, $this->unitCarton);
 
         $so1 = $this->order($connection->id, 5001, 'SO/2026/0001', '2026-06-02', 101, 'Gulf Trading');
         $so2 = $this->order($connection->id, 5002, 'SO/2026/0002', '2026-06-10', 102, 'Desert Markets');
-        $so3 = $this->order($connection->id, 5003, 'SO/2026/0003', '2026-06-20', 101, 'Gulf Trading');
+        $this->lastOrder = $so3 = $this->order($connection->id, 5003, 'SO/2026/0003', '2026-06-20', 101, 'Gulf Trading');
 
-        $this->line($so1, $p1, qty: '10', delivered: '10', price: '5.000', discount: '0', net: '50.000', tax: '2.500', cost: '3.000');
-        $this->line($so1, $p2, qty: '2', delivered: '2', price: '20.000', discount: '10', net: '36.000', tax: '1.800', cost: '14.000');
-        $this->line($so2, $p1, qty: '5', delivered: '5', price: '5.000', discount: '0', net: '25.000', tax: '1.250', cost: '3.000');
-        $this->line($so2, $p3, qty: '3', delivered: '0', price: '12.000', discount: '0', net: '36.000', tax: '1.800', cost: null);
-        $this->line($so3, $p2, qty: '1', delivered: '0', price: '20.000', discount: '0', net: '20.000', tax: '1.000', cost: '14.000');
+        $this->line($so1, $p1, qty: '10', delivered: '10', price: '5.000', discount: '0', net: '50.000', tax: '2.500', cost: '3.000', uom: $this->unitPiece);
+        $this->line($so1, $p2, qty: '2', delivered: '2', price: '20.000', discount: '10', net: '36.000', tax: '1.800', cost: '14.000', uom: $this->unitPiece);
+        $this->line($so2, $p1, qty: '5', delivered: '5', price: '5.000', discount: '0', net: '25.000', tax: '1.250', cost: '3.000', uom: $this->unitPiece);
+        $this->line($so2, $p3, qty: '3', delivered: '0', price: '12.000', discount: '0', net: '36.000', tax: '1.800', cost: null, uom: $this->unitCarton);
+        $this->line($so3, $p2, qty: '1', delivered: '0', price: '20.000', discount: '0', net: '20.000', tax: '1.000', cost: '14.000', uom: $this->unitPiece);
 
         $this->user = $this->userWithEverything([$this->companyId]);
         $this->actingAs($this->user);
@@ -232,16 +250,17 @@ final class QueryEngineTest extends TestCase
     // ------------------------------------------------------------ units of measure
 
     #[Test]
-    public function adding_two_units_of_measure_is_flagged_rather_than_hidden(): void
+    public function pieces_and_cartons_do_not_add_up_to_a_quantity(): void
     {
-        $result = $this->ask(['qty_ordered']);
+        $quantity = $this->ask(['qty_ordered'])->totals['qty_ordered'];
 
-        $quantity = $result->totals['qty_ordered'];
-
-        self::assertSame('21', (string) $quantity->value);
-        self::assertSame(Metric::ESTIMATED, $quantity->state);
-        self::assertTrue($quantity->meta['mixed_units']);
-        self::assertEqualsCanonicalizing(['Units', 'Cartons'], $quantity->meta['units']);
+        // 18 pieces and 3 cartons is not 21 of anything, and the figure Odoo itself refuses to
+        // produce is not one this engine produces either.
+        self::assertFalse($quantity->isAvailable());
+        self::assertSame(Unavailable::UNITS_DO_NOT_CONVERT, $quantity->reason);
+        self::assertStringContainsString('Cartons', (string) $quantity->detail);
+        self::assertStringContainsString('Units', (string) $quantity->detail);
+        self::assertSame(2, $quantity->meta['unit_categories']);
     }
 
     #[Test]
@@ -254,6 +273,64 @@ final class QueryEngineTest extends TestCase
         self::assertSame(Metric::OK, $oil->metrics['qty_ordered']->state);
         self::assertSame('18', (string) $oil->metrics['qty_ordered']->value);
         self::assertSame(['Units'], $oil->metrics['qty_ordered']->meta['units']);
+    }
+
+    #[Test]
+    public function two_units_of_one_category_are_converted_with_odoos_own_factor(): void
+    {
+        // One more oil line, in dozens. 18 pieces + 2 dozen = 42 pieces, not 20 of anything.
+        $this->line(
+            $this->lastOrder,
+            $this->oilBottle,
+            qty: '2', delivered: '0', price: '60.000', discount: '0', net: '120.000', tax: '6.000',
+            cost: '36.000', uom: $this->unitDozen,
+        );
+
+        $oil = $this->rowByLabel($this->ask(['qty_ordered'], dimensions: ['brand']), 'brand', 'Olive House');
+        $quantity = $oil->metrics['qty_ordered'];
+
+        self::assertSame(Metric::OK, $quantity->state);
+        self::assertSame(0, BigDecimal::of((string) $quantity->value)->compareTo(BigDecimal::of('42')), 'Got '.$quantity->value);
+        self::assertSame('Units', $quantity->meta['converted_to']);
+        self::assertEqualsCanonicalizing(['Units', 'Dozens'], $quantity->meta['converted_from']);
+    }
+
+    #[Test]
+    public function a_line_whose_unit_the_mirror_cannot_place_downgrades_the_total(): void
+    {
+        // A line that arrived before `uom.uom` had synced: the unit is simply not known.
+        $this->line(
+            $this->lastOrder,
+            $this->oilBottle,
+            qty: '4', delivered: '0', price: '5.000', discount: '0', net: '20.000', tax: '1.000',
+            cost: '12.000', uom: null,
+        );
+
+        $oil = $this->rowByLabel($this->ask(['qty_ordered'], dimensions: ['brand']), 'brand', 'Olive House');
+        $quantity = $oil->metrics['qty_ordered'];
+
+        self::assertSame(Metric::ESTIMATED, $quantity->state);
+        self::assertSame('22', (string) $quantity->value);
+        self::assertSame(1, $quantity->meta['lines_without_unit']);
+        self::assertStringContainsString('carry no unit', (string) $quantity->basis);
+    }
+
+    #[Test]
+    public function a_mirror_that_knows_no_units_at_all_says_so_rather_than_claiming_pieces(): void
+    {
+        SalesOrderItem::query()->update(['uom_id' => null, 'uom_odoo_id' => null]);
+        Product::query()->update(['uom_id' => null, 'uom_odoo_id' => null]);
+        UnitOfMeasure::query()->delete();
+
+        $quantity = $this->ask(['qty_ordered'])->totals['qty_ordered'];
+
+        // The pre-V2.1 answer, kept deliberately: the sum of the recorded numbers, with nothing
+        // asserted about what it counts. This is what an Odoo that does not expose `uom.uom`
+        // looks like, and it must not read as a verified piece count.
+        self::assertSame(Metric::OK, $quantity->state);
+        self::assertSame('21', (string) $quantity->value);
+        self::assertTrue($quantity->meta['units_unknown']);
+        self::assertArrayNotHasKey('units', $quantity->meta);
     }
 
     // ------------------------------------------------------------------ cuts
@@ -666,11 +743,41 @@ final class QueryEngineTest extends TestCase
         self::fail("No row labelled '{$label}' for dimension '{$dimension}'.");
     }
 
-    private function product(int $connectionId, int $odooId, string $name, string $uom, int $brandId): Product
+    private function unit(
+        int $connectionId,
+        int $odooId,
+        string $name,
+        int $categoryOdooId,
+        string $categoryName,
+        string $factor,
+        string $factorInv,
+        string $type,
+    ): UnitOfMeasure {
+        return UnitOfMeasure::query()->create([
+            'odoo_connection_id' => $connectionId,
+            'odoo_id' => $odooId,
+            'name' => $name,
+            'category_odoo_id' => $categoryOdooId,
+            'category_name' => $categoryName,
+            'factor' => $factor,
+            'factor_inv' => $factorInv,
+            'rounding' => '0.010000',
+            'uom_type' => $type,
+            // What the post-sync pass would fill in; set here because these tests exercise the
+            // engine, not the sync.
+            'reference_name' => $categoryOdooId === 1 ? 'Units' : $name,
+            'active' => true,
+            'synced_at' => now(),
+        ]);
+    }
+
+    private function product(int $connectionId, int $odooId, string $name, string $uom, int $brandId, ?UnitOfMeasure $unit = null): Product
     {
         return Product::query()->create([
             'odoo_connection_id' => $connectionId,
             'odoo_id' => $odooId,
+            'uom_id' => $unit?->id,
+            'uom_odoo_id' => $unit?->odoo_id,
             'company_id' => null,
             'name' => $name,
             'default_code' => 'SKU-'.$odooId,
@@ -721,6 +828,7 @@ final class QueryEngineTest extends TestCase
         string $net,
         string $tax,
         ?string $cost,
+        ?UnitOfMeasure $uom = null,
     ): SalesOrderItem {
         static $odooId = 60000;
 
@@ -734,6 +842,8 @@ final class QueryEngineTest extends TestCase
             'product_odoo_id' => $product->odoo_id,
             'product_brand_id' => $product->product_brand_id,
             'name' => $product->name,
+            'uom_id' => $uom?->id,
+            'uom_odoo_id' => $uom?->odoo_id,
             'product_uom_qty' => $qty,
             'qty_delivered' => $delivered,
             'qty_invoiced' => '0',

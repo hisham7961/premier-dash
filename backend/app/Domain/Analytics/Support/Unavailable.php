@@ -79,6 +79,16 @@ final class Unavailable
     public const MEASURED_IN_POINTS = 'measured_in_points';
 
     /**
+     * The quantities in this bucket are measured in units that do not convert into one another.
+     *
+     * Odoo converts only inside one unit category — pieces to dozens, grams to kilograms — and
+     * refuses across them, because there is no number of grams that is a piece. So does this.
+     * The figure is not missing: it is a sum that would mean nothing, and the detail names the
+     * units it would have mixed.
+     */
+    public const UNITS_DO_NOT_CONVERT = 'units_do_not_convert';
+
+    /**
      * Wording shown to the owner. Deliberately plain: it says what is missing and, where
      * there is one, what would fix it.
      *
@@ -150,6 +160,10 @@ final class Unavailable
             self::NO_TARGET_SET => [
                 'en' => 'No target has been set for this period.',
                 'ar' => 'لم يتم تحديد هدف لهذه الفترة.',
+            ],
+            self::UNITS_DO_NOT_CONVERT => [
+                'en' => 'These quantities are recorded in units that cannot be converted into one another, so they are not added together.',
+                'ar' => 'هذه الكميات مسجَّلة بوحدات قياس لا يمكن تحويل بعضها إلى بعض، لذلك لا تُجمع معاً.',
             ],
             self::MEASURED_IN_POINTS => [
                 'en' => 'This figure is a percentage, so its change is shown in percentage points.',

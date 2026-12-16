@@ -345,6 +345,13 @@ class _Facts extends StatelessWidget {
       for (final unit in (performance.figure(id).meta['units'] as List?) ?? const []) '$unit',
     ];
 
+    /// Where several units of one category were added, the units they came from. The figure
+    /// itself is already in the category's reference unit, converted with Odoo's own ratios.
+    List<String> convertedFrom(String id) => [
+      for (final unit in (performance.figure(id).meta['converted_from'] as List?) ?? const [])
+        '$unit',
+    ];
+
     final hasUnits = ids.any((id) => unitsOf(id).isNotEmpty);
     final hasMovement = ids.any((id) => performance.movement(id) != null);
 
@@ -378,10 +385,16 @@ class _Facts extends StatelessWidget {
             children: row((id) {
               final units = unitsOf(id);
               if (units.isEmpty) return const SizedBox.shrink();
+              final from = convertedFrom(id);
               return Text(
-                units.length == 1
-                    ? units.first
-                    : strings('products.mixedUnits', {'units': units.join('، ')}),
+                units.length > 1
+                    ? strings('products.mixedUnits', {'units': units.join('، ')})
+                    : from.length > 1
+                    ? strings('products.convertedUnits', {
+                        'to': units.first,
+                        'from': from.join('، '),
+                      })
+                    : units.first,
                 style: theme.textTheme.bodySmall?.copyWith(color: colors.subtle, fontSize: 11),
               );
             }),

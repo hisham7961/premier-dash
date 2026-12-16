@@ -446,6 +446,20 @@ final class DemoDatasetGenerator
             ['id' => 16, 'name' => 'Services', 'parent_id' => false],
         ];
 
+        // Odoo's own unit table, as a real database has it: three categories, and inside each
+        // one a reference unit of factor 1 with the rest expressed against it. Odoo will not let
+        // a line be written in a unit from another category, so the mixing this dataset has to
+        // exercise is the mixing that happens when a *total* crosses products — pieces and
+        // kilograms in one ranking — not within one line.
+        $this->out['uom.uom'] = [
+            ['id' => 1, 'name' => 'Units', 'category_id' => [1, 'Unit'], 'factor' => 1.0, 'factor_inv' => 1.0, 'rounding' => 0.01, 'uom_type' => 'reference', 'active' => true, 'write_date' => $this->ts(CarbonImmutable::now()->subMonths(18))],
+            ['id' => 2, 'name' => 'Dozens', 'category_id' => [1, 'Unit'], 'factor' => 0.08333333333333333, 'factor_inv' => 12.0, 'rounding' => 0.01, 'uom_type' => 'bigger', 'active' => true, 'write_date' => $this->ts(CarbonImmutable::now()->subMonths(18))],
+            ['id' => 3, 'name' => 'Box of 24', 'category_id' => [1, 'Unit'], 'factor' => 0.041666666666666664, 'factor_inv' => 24.0, 'rounding' => 1.0, 'uom_type' => 'bigger', 'active' => true, 'write_date' => $this->ts(CarbonImmutable::now()->subMonths(14))],
+            ['id' => 11, 'name' => 'Kilograms', 'category_id' => [3, 'Weight'], 'factor' => 1.0, 'factor_inv' => 1.0, 'rounding' => 0.001, 'uom_type' => 'reference', 'active' => true, 'write_date' => $this->ts(CarbonImmutable::now()->subMonths(18))],
+            ['id' => 12, 'name' => 'Grams', 'category_id' => [3, 'Weight'], 'factor' => 1000.0, 'factor_inv' => 0.001, 'rounding' => 0.01, 'uom_type' => 'smaller', 'active' => true, 'write_date' => $this->ts(CarbonImmutable::now()->subMonths(18))],
+            ['id' => 21, 'name' => 'Hours', 'category_id' => [4, 'Working Time'], 'factor' => 1.0, 'factor_inv' => 1.0, 'rounding' => 0.01, 'uom_type' => 'reference', 'active' => true, 'write_date' => $this->ts(CarbonImmutable::now()->subMonths(18))],
+        ];
+
         $this->out['product.category'] = array_map(fn (array $c) => [
             ...$c,
             'complete_name' => is_array($c['parent_id']) ? $c['parent_id'][1].' / '.$c['name'] : $c['name'],
@@ -478,6 +492,14 @@ final class DemoDatasetGenerator
                 $name = $brandName.' '.$this->pick($nouns).' '.$this->pick($variants);
                 $sku = $prefix.'-'.str_pad((string) (100 + $index), 4, '0', STR_PAD_LEFT);
                 $isService = $cat === 16;
+                // A service is sold by the hour, nutrition powders by weight, everything else
+                // by the piece. Three unit categories across the catalogue, so a ranking that
+                // mixes them has something real to refuse.
+                $unitOfMeasure = match (true) {
+                    $isService => [21, 'Hours'],
+                    $cat === 12 || $cat === 15 => [11, 'Kilograms'],
+                    default => [1, 'Units'],
+                };
                 $listPrice = BigDecimal::of((string) ($this->int(150, 42000) / 100));
                 // ~11% of products have no cost recorded, so "estimated gross profit" and
                 // the "no cost basis" unavailable path both get exercised.
@@ -510,7 +532,7 @@ final class DemoDatasetGenerator
                     'company_id' => false,
                     'type' => $isService ? 'service' : 'consu',
                     'is_storable' => ! $isService,
-                    'uom_id' => [1, 'Units'],
+                    'uom_id' => $unitOfMeasure,
                     'list_price' => $this->money($listPrice),
                     'lst_price' => $this->money($listPrice),
                     'standard_price' => $this->money($cost, 4),
@@ -523,6 +545,7 @@ final class DemoDatasetGenerator
                 $this->ids['product_name.'.$prodId] = $name;
                 $this->ids['product_price.'.$prodId] = (string) $listPrice;
                 $this->ids['product_cost.'.$prodId] = $hasCost ? (string) $cost : null;
+                $this->ids['product_uom.'.$prodId] = $unitOfMeasure;
                 $tmplId++;
                 $prodId++;
                 $index++;
@@ -721,7 +744,9 @@ final class DemoDatasetGenerator
                     $fx = match ($currency) {
                         'KWD' => '1', 'AED' => '11.95', 'USD' => '3.254', 'SAR' => '12.20', 'OMR' => '1.252', default => '1',
                     };
-                    $unit = $listPrice->multipliedBy($fx)->multipliedBy((string) ($this->int(92, 108) / 100))->toScale($dp, RoundingMode::HalfUp);
+                    $lineUom = $this->lineUnit($productId);
+                    $uomScale = $this->unitScale($lineUom[0]);
+                    $unit = $listPrice->multipliedBy($fx)->multipliedBy($uomScale)->multipliedBy((string) ($this->int(92, 108) / 100))->toScale($dp, RoundingMode::HalfUp);
                     $discount = $this->int(0, 100) < 22 ? $this->int(2, 15) : 0;
 
                     $gross = $unit->multipliedBy((string) $qty);
@@ -740,6 +765,7 @@ final class DemoDatasetGenerator
                         'product_id' => [$productId, $this->productLabel($productId)],
                         'name' => $this->productLabel($productId),
                         'product_uom_qty' => (string) $qty,
+                        'product_uom_id' => $lineUom,
                         'qty_delivered' => $state === 'sale' ? (string) ($this->int(0, 100) < 85 ? $qty : $this->int(0, $qty)) : '0',
                         'qty_invoiced' => '0',
                         'price_unit' => (string) $unit,
@@ -755,7 +781,7 @@ final class DemoDatasetGenerator
                         'tax_id' => $tax['tax'] === null ? [] : [$tax['tax']],
                         // sale_margin's captured cost. Null where the product has no cost,
                         // which drives the "estimated / unavailable gross profit" paths.
-                        'purchase_price' => $cost !== null ? $this->money(BigDecimal::of($cost)->multipliedBy($fx), 4) : false,
+                        'purchase_price' => $cost !== null ? $this->money(BigDecimal::of($cost)->multipliedBy($fx)->multipliedBy($uomScale), 4) : false,
                         'write_date' => $this->ts($date->addHours($this->int(0, 48))),
                         '_product_index' => $pIndex,
                         '_qty' => $qty,
@@ -883,6 +909,7 @@ final class DemoDatasetGenerator
                             $tl['product_id'][0] ?? false,
                             [
                                 'quantity' => $tl['product_uom_qty'],
+                                'product_uom_id' => $tl['product_uom_id'],
                                 'price_unit' => $tl['price_unit'],
                                 'discount' => $tl['discount'],
                                 'price_subtotal' => $tl['price_subtotal'],
@@ -1383,10 +1410,12 @@ final class DemoDatasetGenerator
                     $productId = $this->ids['product.'.$pIndex];
                     $qty = $this->int(10, 400);
                     $cost = $this->ids['product_cost.'.$productId] ?? '1.5';
+                    $poUom = $this->lineUnit($productId);
                     $unit = BigDecimal::of($cost ?? '1.5')
                         ->multipliedBy(match ($currency) {
                             'KWD' => '1', 'AED' => '11.95', 'USD' => '3.254', 'EUR' => '2.995', default => '1'
                         })
+                        ->multipliedBy($this->unitScale($poUom[0]))
                         ->multipliedBy((string) ($this->int(88, 112) / 100))
                         ->toScale($dp, RoundingMode::HalfUp);
                     $subtotal = $unit->multipliedBy((string) $qty)->toScale($dp, RoundingMode::HalfUp);
@@ -1407,6 +1436,7 @@ final class DemoDatasetGenerator
                         'product_id' => [$productId, $this->productLabel($productId)],
                         'name' => $this->productLabel($productId),
                         'product_qty' => (string) $qty,
+                        'product_uom_id' => $poUom,
                         'qty_received' => (string) $received,
                         'qty_invoiced' => $billed ? (string) $qty : '0',
                         'price_unit' => (string) $unit,
@@ -1630,6 +1660,45 @@ final class DemoDatasetGenerator
      * debit/credit/balance are COMPANY currency; amount_currency is the foreign amount when
      * the document is in another currency. Exactly one of debit/credit is non-zero.
      */
+    /**
+     * The unit a document line is written in.
+     *
+     * Odoo allows the line's unit to differ from the product's default, but only inside the
+     * product's own unit category: a box of 24 pieces is a legal unit for a piece product and
+     * illegal for one sold by weight. One line in eight of a piece product is written in a
+     * bigger unit, which is what makes the conversion path real in the demo data rather than a
+     * branch nothing reaches.
+     *
+     * @return array{0:int, 1:string}
+     */
+    private function lineUnit(int $productId): array
+    {
+        $unit = $this->ids['product_uom.'.$productId] ?? [1, 'Units'];
+
+        if ($unit[0] !== 1 || $this->int(0, 100) >= 12) {
+            return $unit;
+        }
+
+        return $this->int(0, 100) < 60 ? [2, 'Dozens'] : [3, 'Box of 24'];
+    }
+
+    /**
+     * How many reference units one of this unit holds — `uom.uom.factor_inv`.
+     *
+     * A price in Odoo is per unit of the line's own unit, so a line written in dozens carries a
+     * price twelve times the per-piece one. Scaling it here keeps the dataset arithmetically
+     * honest: the quantity is a count of dozens, the money is the money, and a reader converting
+     * the quantity to pieces gets a figure that still divides into the revenue sensibly.
+     */
+    private function unitScale(int $uomId): string
+    {
+        return match ($uomId) {
+            2 => '12',
+            3 => '24',
+            default => '1',
+        };
+    }
+
     private function ledgerLine(
         int $id,
         int $moveId,
@@ -1833,6 +1902,9 @@ final class DemoDatasetGenerator
                     'date' => $this->ts($date),
                     'quantity' => (string) $this->int(1, 120),
                     'product_uom_qty' => (string) $this->int(1, 120),
+                    // A quant and its moves are always in the product's own unit, which is how
+                    // Odoo stores stock; no alternative unit here.
+                    'product_uom' => $this->ids['product_uom.'.$this->ids['product.'.$pIndex]] ?? [1, 'Units'],
                     'location_id' => [$isReturn ? $this->ids['loc.customer'] : $this->pick($this->ids['wh_leaves.'.$this->ids["wh.{$companyId}.{$warehouseCodes[0]}"]]), 'From'],
                     'location_dest_id' => [$isReturn ? $this->pick($this->ids['wh_leaves.'.$this->ids["wh.{$companyId}.{$warehouseCodes[0]}"]]) : $this->ids['loc.customer'], 'To'],
                     'picking_id' => [$pickId, 'Picking'],

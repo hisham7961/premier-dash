@@ -67,6 +67,57 @@ because Odoo records exchange rates against each company's own functional curren
 adds the results with `BigDecimal`. A missing rate makes the figure **unavailable** with
 the reason stated — never a total that silently omits part of the business.
 
+## Units of measure
+
+A quantity is only a quantity once you know what it counts. Odoo records the unit on the
+document **line**, not only on the product — `sale.order.line.product_uom_id`, renamed from
+`product_uom` in 18.0 — so the same product can be sold in Units on one line and in Dozens on
+the next, and a catalogue selling powders by the kilogram alongside dressings by the piece has
+no combined piece count at all.
+
+V2 mirrored one unit per *product*, as the label `products.uom_name`, and the quantity metrics
+decided whether they were adding comparable things by counting distinct values of that label.
+That is not the same question. Both lines of a product carry its single label, the distinct
+count comes back as one, and twelve pieces plus one dozen is reported as thirteen of something.
+
+V2.1 mirrors `uom.uom` into `units_of_measure` — the category, both halves of Odoo's ratio
+(`factor` and `factor_inv`), the unit type, and a `reference_name` derived once per sync by
+`PostSyncPasses::nameUnitReferences()` — and carries `uom_id` on `sales_order_items`,
+`invoice_items`, `inventory_movements`, `purchase_order_items` and `products`. Inventory is the
+deliberate exception: Odoo holds a quant in the product's own unit, so the three stock metrics
+read the product's.
+
+`App\Domain\Analytics\Support\UnitBasis` then decides, once, for both the engine's ten
+quantity metrics and the home dashboard's own `units_sold` KPI, so the two surfaces cannot
+answer the same question differently:
+
+| What the group holds | The answer |
+| --- | --- |
+| No unit the mirror knows at all | The sum, exactly as before, with `meta.units_unknown` and no claim about what it counts |
+| One unit | The sum, in that unit, named in `meta.units` |
+| Several units of **one** category | Converted and summed in the category's reference unit; `meta.converted_from` names the originals and `meta.converted_to` the result |
+| More than one category | **Unavailable**, reason `units_do_not_convert`, detail naming the units it refused to mix |
+| Some lines placed, some not | The raw sum, **estimated**, saying how many lines carry no unit it can convert |
+
+Two details matter:
+
+* The conversion is never this application's arithmetic. It multiplies by `factor_inv`, Odoo's
+  own ratio, copied unchanged — and multiplies rather than dividing by `factor` because a
+  `factor` truncated to twelve decimal places turns one dozen into 12.000000000048 pieces.
+* A unit with no category is unconvertible whatever ratio it carries, because the ratio is a
+  ratio *of* the category's reference unit.
+
+`Tests\Feature\Intelligence\QueryEngineTest` holds the five cases against a ledger small
+enough to add up by hand, and `Tests\Feature\Sync\UnitOfMeasureSyncTest` holds the Odoo side:
+both field names, the missing-unit paths, the reference-name pass, and the sync order that must
+put `uom.uom` before anything pointing at it.
+
+The join is not free. Measured on the 750,000-line benchmark, two interleaved passes of fifteen
+runs each: `query: revenue by product` p50 1,679 → 1,937 ms, `report: sales by product`
+2,277 → 2,438 ms, `panel: product ranking` 2,176 → 2,229 ms, `report: inventory balances`
+61 → 62 ms. All three heavy cases were already over target and none crosses a threshold because
+of this; `docs/v2.1/PERFORMANCE_BEFORE_AFTER.md` §11 records it with the rejected optimisation.
+
 ## Cost and profit
 
 Gross profit uses the cost carried on the sales line itself — Odoo's `purchase_price`,

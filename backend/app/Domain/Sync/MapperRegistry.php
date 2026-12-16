@@ -32,6 +32,7 @@ use App\Domain\Sync\Mappers\SalesOrderMapper;
 use App\Domain\Sync\Mappers\StockMoveMapper;
 use App\Domain\Sync\Mappers\TaxGroupMapper;
 use App\Domain\Sync\Mappers\TaxMapper;
+use App\Domain\Sync\Mappers\UomMapper;
 use App\Domain\Sync\Mappers\WarehouseMapper;
 
 /**
@@ -63,6 +64,10 @@ final class MapperRegistry
             ['key' => 'fiscal_positions', 'model' => 'account.fiscal.position', 'mapper' => FiscalPositionMapper::class, 'domain' => [], 'tier' => 'core'],
 
             ['key' => 'partners', 'model' => 'res.partner', 'mapper' => PartnerMapper::class, 'domain' => [], 'tier' => 'master'],
+            // Units before anything that is counted in them: a quantity metric reads the
+            // line's unit to decide whether the quantities it is adding are the same kind of
+            // thing, and an unmirrored unit reads as "unknown", not as pieces.
+            ['key' => 'units_of_measure', 'model' => 'uom.uom', 'mapper' => UomMapper::class, 'domain' => [], 'tier' => 'master'],
             ['key' => 'product_categories', 'model' => 'product.category', 'mapper' => ProductCategoryMapper::class, 'domain' => [], 'tier' => 'master'],
             ['key' => 'products', 'model' => 'product.product', 'mapper' => ProductMapper::class, 'domain' => [], 'tier' => 'master'],
 

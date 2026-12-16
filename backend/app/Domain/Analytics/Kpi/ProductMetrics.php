@@ -7,6 +7,7 @@ namespace App\Domain\Analytics\Kpi;
 use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
+use App\Domain\Analytics\Support\UnitBasis;
 use App\Models\SalesOrder;
 use App\Models\SalesOrderItem;
 use App\Models\Scopes\CompanyScope;
@@ -91,16 +92,36 @@ class ProductMetrics
         return $this->rank($groups, $context, $by, $limit, 'brand');
     }
 
-    /** Total units sold in the period. */
+    /**
+     * Total quantity ordered in the period, in a unit it is honestly in.
+     *
+     * The label used to be a flat "units", which was a claim this figure could not support: a
+     * line is written in whatever unit Odoo recorded on it, and a catalogue that sells powders
+     * by the kilogram and dressings by the piece has no combined piece count at all. The same
+     * {@see UnitBasis} the Business Intelligence engine's quantity metrics use makes that
+     * decision here, so the home dashboard and the Statistics Center cannot disagree about it.
+     */
     public function unitsSold(MetricContext $context): Metric
     {
         if (($guard = $this->guard($context)) !== null) {
             return $guard;
         }
 
-        $qty = (string) ($this->baseQuery($context)->sum('product_uom_qty') ?: '0');
+        $selects = ['SUM(sales_order_items.product_uom_qty) as raw_qty'];
 
-        return Metric::ok(BigDecimal::of($qty), ['unit' => 'units']);
+        foreach (UnitBasis::columns('sales_order_items.product_uom_qty') as $name => $expression) {
+            $selects[] = "{$expression} as {$name}";
+        }
+
+        $row = $this->baseQuery($context)
+            ->leftJoin('units_of_measure as dim_uom', 'dim_uom.id', '=', 'sales_order_items.uom_id')
+            ->selectRaw(implode(', ', $selects))
+            ->toBase()
+            ->first();
+
+        $metric = Metric::ok(BigDecimal::of((string) ($row?->raw_qty ?? '0') ?: '0'));
+
+        return UnitBasis::decide($metric, (array) $row);
     }
 
     /**

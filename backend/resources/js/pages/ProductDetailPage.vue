@@ -110,6 +110,7 @@ function reading(id) {
     }
 
     const units = metric.meta?.units ?? [];
+    const convertedFrom = metric.meta?.converted_from ?? [];
 
     return {
         text: formatNumber(metric.value, { locale: locale.value, decimals: 0 }),
@@ -118,6 +119,11 @@ function reading(id) {
         // are named instead of a single one being assumed.
         unit: units.length === 1 ? units[0] : null,
         mixedUnits: units.length > 1 ? units.join('، ') : null,
+        // Several units of one category: the figure IS a sum, converted with Odoo's own
+        // ratios, and says so rather than looking like a figure that needed no conversion.
+        convertedUnits: convertedFrom.length > 1
+            ? { to: metric.meta?.converted_to ?? units[0], from: convertedFrom.join('، ') }
+            : null,
     };
 }
 
@@ -292,6 +298,14 @@ watch(() => route.params.id, () => load());
                             </dd>
                             <dd v-if="fact.reading?.mixedUnits" class="fact__note">
                                 {{ t('products.mixedUnits', { units: fact.reading.mixedUnits }) }}
+                            </dd>
+                            <dd v-else-if="fact.reading?.convertedUnits" class="fact__note">
+                                {{
+                                    t('products.convertedUnits', {
+                                        to: fact.reading.convertedUnits.to,
+                                        from: fact.reading.convertedUnits.from,
+                                    })
+                                }}
                             </dd>
                         </div>
                     </dl>

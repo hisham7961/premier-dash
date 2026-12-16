@@ -79,6 +79,18 @@ final class ModelRegistry
                 'tier' => 'master',
                 'company_field' => 'company_id',
             ],
+            'uom.uom' => [
+                'required' => ['id', 'name'],
+                // `factor` is the conversion ratio to the category's reference unit and
+                // `category_id` is what makes two units comparable at all. Both are optional
+                // here because a database without the uom module installed answers without
+                // them, and a missing factor has to read as "cannot convert" rather than as a
+                // failed sync.
+                'optional' => ['category_id', 'factor', 'factor_inv', 'rounding', 'uom_type', 'active', 'write_date'],
+                'order' => 'id asc',
+                'tier' => 'master',
+                'company_field' => null,
+            ],
             'product.category' => [
                 'required' => ['id', 'name'],
                 'optional' => ['complete_name', 'parent_id', 'write_date'],
@@ -126,6 +138,11 @@ final class ModelRegistry
                     'product_id', 'name', 'qty_delivered', 'qty_invoiced', 'price_unit',
                     'discount', 'price_total', 'price_tax', 'currency_id', 'sequence',
                     'display_type', 'purchase_price', 'margin', 'write_date',
+                    // The unit this line was written in, which is not always the product's
+                    // default. Odoo 18 renamed the field from `product_uom` to
+                    // `product_uom_id`; both are probed and the mapper reads whichever came
+                    // back, so one mirror serves both versions.
+                    'product_uom_id', 'product_uom',
                 ],
                 'order' => 'write_date asc, id asc',
                 'tier' => 'transaction',
@@ -209,6 +226,8 @@ final class ModelRegistry
                     // `tax_line_id` marks a line that *is* a tax, and carries the base and
                     // amount Odoo actually posted for it.
                     'tax_ids', 'tax_line_id', 'tax_group_id', 'tax_base_amount',
+                    // The invoice line's own unit, for the same reason as sale.order.line.
+                    'product_uom_id',
                 ],
                 'order' => 'write_date asc, id asc',
                 'tier' => 'transaction',
@@ -280,6 +299,7 @@ final class ModelRegistry
                     'reference', 'quantity', 'product_uom_qty', 'location_id',
                     'location_dest_id', 'picking_id', 'origin', 'partner_id',
                     'origin_returned_move_id', 'write_date',
+                    'product_uom', 'product_uom_id',
                 ],
                 'order' => 'write_date asc, id asc',
                 'tier' => 'inventory',
@@ -294,7 +314,7 @@ final class ModelRegistry
             ],
             'purchase.order.line' => [
                 'required' => ['id', 'order_id', 'company_id', 'product_qty', 'price_subtotal'],
-                'optional' => ['product_id', 'name', 'qty_received', 'qty_invoiced', 'price_unit', 'discount', 'price_total', 'price_tax', 'currency_id', 'date_planned', 'write_date'],
+                'optional' => ['product_id', 'name', 'qty_received', 'qty_invoiced', 'price_unit', 'discount', 'price_total', 'price_tax', 'currency_id', 'date_planned', 'write_date', 'product_uom_id', 'product_uom'],
                 'order' => 'write_date asc, id asc',
                 'tier' => 'transaction',
                 'company_field' => 'company_id',
@@ -378,7 +398,7 @@ final class ModelRegistry
             'res.company', 'res.currency', 'res.currency.rate',
             'account.account', 'account.journal',
             'account.tax.group', 'account.tax', 'account.fiscal.position',
-            'res.partner', 'product.category', 'product.template', 'product.product',
+            'res.partner', 'uom.uom', 'product.category', 'product.template', 'product.product',
             'stock.warehouse', 'stock.location', 'stock.lot',
             'sale.order', 'sale.order.line',
             'purchase.order', 'purchase.order.line',

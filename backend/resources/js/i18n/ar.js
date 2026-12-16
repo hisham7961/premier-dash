@@ -613,6 +613,7 @@ export default {
             insufficient_history: 'لا يوجد تاريخ كافٍ خلف هذا الرقم',
             dimension_not_available: 'هذا التجميع غير مستورد من أودو',
             measured_in_points: 'التغيّر معروض بنقاط مئوية',
+            units_do_not_convert: 'وحدات قياس لا يُحوَّل بعضها إلى بعض',
         },
         pointsUnit: 'نقطة',
         vsPrevious: 'مقارنة بالفترة السابقة',
@@ -1164,6 +1165,7 @@ export default {
         notComparable: 'المدة السابقة بطول مختلف، لذلك لا تُعرض نسب التغير.',
         shortBuckets: 'المدة لا تغطي {buckets} بالكامل.',
         mixedUnits: 'يُباع بأكثر من وحدة قياس: {units}.',
+        convertedUnits: 'محوَّل إلى {to} من {from}، بمعاملات التحويل المسجَّلة في أودو.',
     },
     stock: {
         company: 'الشركة',

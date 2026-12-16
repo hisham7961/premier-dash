@@ -16,10 +16,11 @@ and not a different AI model.** Every finding below points at a file and a line,
 was run, or a test that was executed; where a verifier could not establish something it is
 marked `UNVERIFIED` rather than assumed either way. Sixteen agents, 929 tool calls.
 
-The pass was launched against `046b0ac`. Eight of the seventy are now closed: four were
-overtaken by work that landed while the pass ran, and four — including the one critical
-privacy defect — were fixed in response to it. Each says so under *Resolution*. The remaining
-62 stand against the current tree and are the input to the rest of V2.1.
+The pass was launched against `046b0ac`. Ten of the seventy are now closed: four were
+overtaken by work that landed while the pass ran, and six — including the one critical privacy
+defect and both unit-of-measure findings — were fixed in response to it. Each says so under
+*Resolution*. The remaining 60 stand against the current tree and are the input to the rest of
+V2.1.
 
 ## What the refutation pass changed
 
@@ -63,8 +64,8 @@ credential, a device, a paid provider) or infrastructure that does not exist in 
 | `reconciliations-no-composite-index` | high | CONFIRMED | MISSING | yes | open |
 | `refused-functions-one-cell-from-re-refusal` | high | CONFIRMED | UNVERIFIED | yes | open |
 | `refused-functions-unverified-at-head` | high | CONFIRMED | UNVERIFIED | yes | closed |
-| `uom-line-level-never-synced` | high | CONFIRMED | PARTIAL | yes | open |
-| `uom-line-unit-not-mirrored` | high | CONFIRMED | MISMARKED | yes | open |
+| `uom-line-level-never-synced` | high | CONFIRMED | PARTIAL | yes | closed |
+| `uom-line-unit-not-mirrored` | high | CONFIRMED | MISMARKED | yes | closed |
 | `ai-generated-reports-absent` | medium | OVERSTATED | MISSING | yes | open |
 | `askedabout-templates-asserted-only-by-length` | medium | CONFIRMED | UNVERIFIED | yes | open |
 | `ceiling-test-only-exercises-the-slow-path` | medium | CONFIRMED | UNVERIFIED | yes | open |
@@ -134,6 +135,7 @@ next pass does not reopen it. Recorded in full in each agent's own notes; the su
 * Mixed units of measure across products are flagged rather than silently summed, and the
   disclosure reaches both clients. The gap is narrower and is recorded as
   `uom-line-level-never-synced`: the unit a *line* was recorded in is not mirrored at all.
+  **Both closed in V2.1** — see their *Resolution* entries.
 * No fix recorded as applied in an earlier cycle was found absent from the code at HEAD
   (`fixed-findings-sweep-no-absent-fix`).
 
@@ -439,6 +441,8 @@ high · CONFIRMED · PARTIAL · fixable here: yes
 
 *Remaining action.* Add `product_uom` to the `sale.order.line` optional field list and `product_uom_id` to `account.move.line` in ModelRegistry, write a `product_uom_name` column on `sales_order_items` and `invoice_items` via migration + the two line mappers, then point the `unit_count`/`units` companions at the fact row (`f.product_uom_name`) instead of `dim_product.uom_name`. Add a regression fixture with ONE product and two lines in …
 
+*Resolution (closed).* Fixed rather than patched: `uom.uom` is mirrored into `units_of_measure` with both halves of Odoo's ratio, its category and a derived `reference_name`, and `uom_id` / `uom_odoo_id` are carried on `sales_order_items`, `invoice_items`, `inventory_movements`, `purchase_order_items` and `products` (migration `2026_12_16_140000_create_units_of_measure.php`, `UomMapper`, the four line mappers, `ProductMapper`, `PostSyncPasses::nameUnitReferences()`, and `uom.uom` placed ahead of `product.product` in `ModelRegistry::syncOrder()`). `App\Domain\Analytics\Support\UnitBasis` makes the decision once for the engine's ten quantity metrics and for the home dashboard's `units_sold` KPI, which carried the same defect under the label "units": one unit is named, several of one category are converted with Odoo's own `factor_inv`, more than one category is `unavailable` with reason `units_do_not_convert`, a partly-placed group is `estimated` naming the shortfall, and a mirror that knows no units keeps the old sum with nothing claimed about it. Evidence: `Tests\Feature\Sync\UnitOfMeasureSyncTest` (11 tests, both Odoo field names, the reference-name pass, the sync order) and five cases in `Tests\Feature\Intelligence\QueryEngineTest` against a hand-added ledger, including 18 pieces + 3 cartons refused and 18 pieces + 2 dozen converted to exactly 42. The demo and bench dataset generators now emit units and per-line units, and the measured cost of the join is published in `PERFORMANCE_BEFORE_AFTER.md` §11.
+
 ### `uom-line-unit-not-mirrored`
 
 **The unit a line was recorded in is not mirrored; the "units" companion reports the product's default unit instead, and the doc claims otherwise**
@@ -450,6 +454,8 @@ high · CONFIRMED · MISMARKED · fixable here: yes
 *Evidence.* `product_uom` (Odoo's `sale.order.line.product_uom` / `account.move.line.product_uom_id`) appears NOWHERE in the repo: `grep -rn "product_uom\b|'product_uom'" --include=*.php . | grep -v vendor` returned zero hits (only `product_uom_qty` exists). `uom_name` is stored on PRODUCTS only — backend/database/migrations/2026_01_01_000400_create_partner_product_tables.php:116 (`$table->string('uom_name', 48)->nullable();`), written by backend/app/Domain/Sync/Mappers/ProductMapper.php:57 (`'uom_name' => OdooValue::label($record['uom_id'] ?? null)`). `grep -rni uom app/Domain/Sync/` returns exactly four hits: ProductMapper.php:57, InvoiceLineMapper.php:95, SalesOrderLineMapper.php:82, StockMoveMapper.…
 
 *Remaining action.* Two separate fixes. (a) Correct docs/v2/MASTER_V2_REQUIREMENTS.md:57 — the mirror carries the PRODUCT's default unit name, not each line's. (b) The mixed-unit disclosure under-detects: a bucket whose lines all belong to one product reports unit_count = 1 and is returned as plainly available even if those lines were booked in different Odoo units (e.g. 3 Dozen + 5 Units summed to 8 and labelled with the product's defa…
+
+*Resolution (closed).* Fixed rather than patched: `uom.uom` is mirrored into `units_of_measure` with both halves of Odoo's ratio, its category and a derived `reference_name`, and `uom_id` / `uom_odoo_id` are carried on `sales_order_items`, `invoice_items`, `inventory_movements`, `purchase_order_items` and `products` (migration `2026_12_16_140000_create_units_of_measure.php`, `UomMapper`, the four line mappers, `ProductMapper`, `PostSyncPasses::nameUnitReferences()`, and `uom.uom` placed ahead of `product.product` in `ModelRegistry::syncOrder()`). `App\Domain\Analytics\Support\UnitBasis` makes the decision once for the engine's ten quantity metrics and for the home dashboard's `units_sold` KPI, which carried the same defect under the label "units": one unit is named, several of one category are converted with Odoo's own `factor_inv`, more than one category is `unavailable` with reason `units_do_not_convert`, a partly-placed group is `estimated` naming the shortfall, and a mirror that knows no units keeps the old sum with nothing claimed about it. Evidence: `Tests\Feature\Sync\UnitOfMeasureSyncTest` (11 tests, both Odoo field names, the reference-name pass, the sync order) and five cases in `Tests\Feature\Intelligence\QueryEngineTest` against a hand-added ledger, including 18 pieces + 3 cartons refused and 18 pieces + 2 dozen converted to exactly 42. The demo and bench dataset generators now emit units and per-line units, and the measured cost of the join is published in `PERFORMANCE_BEFORE_AFTER.md` §11.
 
 ### `ai-generated-reports-absent`
 
