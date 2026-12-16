@@ -7,6 +7,7 @@ namespace App\Providers;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Intelligence\SqlMoneyFold;
 use App\Domain\Money\CurrencyConverter;
+use App\Domain\Money\DatabaseConversion;
 use App\Domain\Money\RateCalendar;
 use App\Domain\Odoo\CircuitBreaker;
 use App\Domain\Odoo\Contracts\OdooProvider;
@@ -38,7 +39,8 @@ class OdooServiceProvider extends ServiceProvider
         // Scoped, not singleton: the calendar memoises its freshness for the life of an instance,
         // and a queue worker that ran for hours would otherwise never notice a rebuild.
         $this->app->scoped(RateCalendar::class, fn () => RateCalendar::make());
-        $this->app->scoped(SqlMoneyFold::class, fn ($app) => new SqlMoneyFold($app->make(RateCalendar::class)));
+        $this->app->scoped(DatabaseConversion::class, fn ($app) => new DatabaseConversion($app->make(RateCalendar::class)));
+        $this->app->scoped(SqlMoneyFold::class, fn ($app) => new SqlMoneyFold($app->make(DatabaseConversion::class)));
 
         $this->app->singleton(FixtureStore::class, fn () => FixtureStore::default());
 

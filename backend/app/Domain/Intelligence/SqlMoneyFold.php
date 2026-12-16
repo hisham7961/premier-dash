@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Intelligence;
 
-use App\Domain\Money\RateCalendar;
+use App\Domain\Money\DatabaseConversion;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 
@@ -48,17 +48,18 @@ use Illuminate\Support\Facades\DB;
  * So this path serves the clean case exactly, and refers everything else to the authoritative
  * one. `Tests\Feature\Intelligence\SqlFoldEquivalenceTest` runs both over the same fixtures and
  * compares every figure.
+ *
+ * The SQL itself — which rate joins to which cell, what converts an amount, what counts as a
+ * cell this path must not answer — is `DatabaseConversion`'s, shared with `MoneyAggregator`, so
+ * that the two folds cannot drift apart.
  */
 final class SqlMoneyFold
 {
-    /** Matches `MoneySum`'s own test for a usable code. */
-    private const VALID_CODE = "~ '^[A-Z]{3}$'";
-
-    public function __construct(private readonly RateCalendar $calendar) {}
+    public function __construct(private readonly DatabaseConversion $conversion) {}
 
     public static function make(): self
     {
-        return new self(RateCalendar::make());
+        return new self(DatabaseConversion::make());
     }
 
     /**
@@ -69,7 +70,7 @@ final class SqlMoneyFold
      */
     public function available(): bool
     {
-        return $this->calendar->isFresh();
+        return $this->conversion->available();
     }
 
     /**
@@ -97,21 +98,9 @@ final class SqlMoneyFold
         $date = FactSource::dateExpression($source);
 
         // Level one: the cells, exactly as the PHP fold reads them.
-        //
-        // The cell's currency code is normalised and tested for usability HERE, once per cell,
-        // rather than in the dozen places level two needs the answer. PostgreSQL does not
-        // eliminate a repeated sub-expression, so leaving it there meant running `btrim(upper(…))`
-        // and the regular expression five times per metric per cell: on a year of sales grouped
-        // by product that was 1.1 million regex matches and a third of the whole query —
-        // 930 ms against 625 ms, measured over 114,070 cells on premier_bench.
         $cellSelects = [
             ...$dimensionSelects,
-            "{$currency} as agg_currency",
-            'btrim(upper(coalesce('.$currency.", ''))) as agg_code",
-            '(btrim(upper(coalesce('.$currency.", ''))) ".self::VALID_CODE.') as agg_usable',
-            "({$date})::date as agg_date",
-            'f.company_id as agg_company',
-            'count(*) as agg_count',
+            ...DatabaseConversion::cellColumns($currency, $date, 'f.company_id'),
         ];
 
         foreach ($money as $id => $definition) {
@@ -120,7 +109,9 @@ final class SqlMoneyFold
 
         $cells = (clone $base)->selectRaw(implode(', ', $cellSelects));
 
-        foreach ([...$groupExpressions, $currency, "({$date})::date", 'f.company_id'] as $expression) {
+        $cellGroupings = DatabaseConversion::cellGroupings($currency, $date, 'f.company_id');
+
+        foreach ([...$groupExpressions, ...$cellGroupings] as $expression) {
             $cells->groupByRaw($expression);
         }
 
@@ -141,55 +132,16 @@ final class SqlMoneyFold
             $groupBy[] = 'c.time_bucket';
         }
 
-        $code = 'c.agg_code';
-        $usable = 'c.agg_usable';
-
         $outer[] = 'sum(c.agg_count) as agg_count';
 
         foreach (array_keys($money) as $id) {
             $amount = "c.m_{$id}";
-            $present = "{$amount} is not null";
-            $contributes = "{$present} and {$usable}";
 
-            // The converted total. A cell already in the reporting currency is passed through at
-            // scale six without touching a rate, and a cell that rounds to zero contributes zero
-            // without one: both are `convert()`'s own short-circuits, and a currency with no rate
-            // at all would otherwise make an untraded period unavailable.
-            $outer[] = <<<SQL
-                sum(case
-                    when not ({$contributes}) then 0
-                    when {$code} = ? then round({$amount}, 6)
-                    when round({$amount}, 6) = 0 then 0
-                    else premier_convert_money({$amount}, rf.rate, rt.rate)
-                end) as m_{$id}
-            SQL;
+            $outer[] = DatabaseConversion::convertedSum($amount)." as m_{$id}";
 
-            // How many fact rows went into the figure, which is what `MoneyAggregator::fold()`
-            // reports, as distinct from how many are in the group at all.
-            $outer[] = "sum(c.agg_count) filter (where {$contributes}) as rows_{$id}";
-            $outer[] = "count(*) filter (where {$contributes}) as cells_{$id}";
-
-            // An amount with no usable currency code. Zero needs no code, so it is counted
-            // apart: `foldMoney` tests the raw amount for zero here, before any rounding.
-            $outer[] = "count(*) filter (where {$present} and not ({$usable}) and {$amount} <> 0) as dirty_{$id}";
-            $outer[] = "count(*) filter (where {$present} and not ({$usable}) and {$amount} = 0) as zeroes_{$id}";
-
-            // A cell that needs a rate the calendar does not hold. The figure above would be
-            // short by that cell, so the group goes back to PHP to be reported unavailable in
-            // the words that path already uses.
-            $outer[] = <<<SQL
-                count(*) filter (
-                    where {$contributes} and {$code} <> ? and round({$amount}, 6) <> 0
-                      and (rf.rate is null or rt.rate is null)
-                ) as norate_{$id}
-            SQL;
-
-            $outer[] = <<<SQL
-                array_to_string(
-                    array_agg(distinct {$code}) filter (where {$contributes}),
-                    ','
-                ) as currencies_{$id}
-            SQL;
+            foreach (DatabaseConversion::diagnostics($amount, $id) as $diagnostic) {
+                $outer[] = $diagnostic;
+            }
         }
 
         $bindings = [];
@@ -199,24 +151,7 @@ final class SqlMoneyFold
             $bindings[] = $reportingCurrency;   // the needs-a-rate test
         }
 
-        $query = DB::query()
-            ->fromSub($cells, 'c')
-            // A fact row with no company has no books of its own, so `convert()` treats the
-            // reporting currency as its base. That is why the base is coalesced rather than
-            // required, and why the calendar holds a series per base for the zero key.
-            ->leftJoin('companies as co', 'co.id', '=', 'c.agg_company')
-            ->leftJoin(RateCalendar::TABLE.' as rf', function ($join) use ($reportingCurrency): void {
-                $join->whereRaw('rf.company_key = coalesce(c.agg_company, ?)', [RateCalendar::NO_COMPANY])
-                    ->whereRaw('rf.base_currency_code = coalesce(co.currency_code, ?)', [$reportingCurrency])
-                    ->whereRaw('rf.currency_code = c.agg_code')
-                    ->whereRaw('rf.rate_date = c.agg_date');
-            })
-            ->leftJoin(RateCalendar::TABLE.' as rt', function ($join) use ($reportingCurrency): void {
-                $join->whereRaw('rt.company_key = coalesce(c.agg_company, ?)', [RateCalendar::NO_COMPANY])
-                    ->whereRaw('rt.base_currency_code = coalesce(co.currency_code, ?)', [$reportingCurrency])
-                    ->whereRaw('rt.currency_code = ?', [$reportingCurrency])
-                    ->whereRaw('rt.rate_date = c.agg_date');
-            })
+        $query = DatabaseConversion::join(DB::query()->fromSub($cells, 'c'), $reportingCurrency)
             ->selectRaw(implode(', ', $outer), $bindings);
 
         foreach ($groupBy as $expression) {
@@ -235,12 +170,6 @@ final class SqlMoneyFold
      */
     public static function mustDefer(object $record, array $money): bool
     {
-        foreach (array_keys($money) as $id) {
-            if ((int) ($record->{'dirty_'.$id} ?? 0) > 0 || (int) ($record->{'norate_'.$id} ?? 0) > 0) {
-                return true;
-            }
-        }
-
-        return false;
+        return DatabaseConversion::mustDefer($record, array_keys($money));
     }
 }

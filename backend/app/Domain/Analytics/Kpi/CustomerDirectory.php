@@ -529,19 +529,14 @@ class CustomerDirectory
             return $out;
         }
 
-        $groups = (clone $query)
-            ->selectRaw(self::IDENTITY.' as identity, '.$currencyColumn.' as agg_currency, '.$dateExpression.' as agg_date, company_id as agg_company, SUM('.$amountExpression.') as agg_amount, COUNT(*) as agg_count')
-            ->groupBy('identity', 'agg_currency', 'agg_date', 'agg_company')
-            ->get()
-            ->groupBy('identity');
-
-        $out = [];
-
-        foreach ($groups as $identity => $group) {
-            $out[(int) $identity] = $this->aggregator->fold($group, $context->reportingCurrency);
-        }
-
-        return $out;
+        return $this->aggregator->sumByKey(
+            $query,
+            self::IDENTITY,
+            $amountExpression,
+            $currencyColumn,
+            $dateExpression,
+            $context->reportingCurrency,
+        );
     }
 
     /** @return array<int, Metric> */

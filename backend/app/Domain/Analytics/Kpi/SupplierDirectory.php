@@ -433,23 +433,17 @@ class SupplierDirectory
                 'supplier',
                 fn ($join) => $join->on('supplier.odoo_id', '=', 'purchase_orders.partner_odoo_id'),
             )
-            ->when($only !== null, fn (Builder $q) => $q->whereIn('supplier.identity', $only ?? []))
-            ->selectRaw(
-                'supplier.identity as identity, purchase_orders.currency_code as agg_currency, '
-                .BusinessTime::localDate('purchase_orders.date_order').' as agg_date, '
-                .'purchase_orders.company_id as agg_company, SUM(purchase_orders.'.$amount.') as agg_amount, COUNT(*) as agg_count'
-            )
-            ->groupBy('identity', 'agg_currency', 'agg_date', 'agg_company')
-            ->get()
-            ->groupBy('identity');
+            ->when($only !== null, fn (Builder $q) => $q->whereIn('supplier.identity', $only ?? []));
 
-        $out = [];
-
-        foreach ($rows as $identity => $group) {
-            $out[(int) $identity] = $this->aggregator->fold($group, $context->reportingCurrency);
-        }
-
-        return $out;
+        return $this->aggregator->sumByKey(
+            $rows,
+            'supplier.identity',
+            'purchase_orders.'.$amount,
+            'purchase_orders.currency_code',
+            BusinessTime::localDate('purchase_orders.date_order'),
+            $context->reportingCurrency,
+            'purchase_orders.company_id',
+        );
     }
 
     /**
@@ -464,24 +458,18 @@ class SupplierDirectory
 
         $rows = $this->openBillQuery($companyIds)
             ->when($identity !== null, fn (Builder $q) => $q->whereRaw(self::INVOICE_IDENTITY.' = ?', [$identity]))
-            ->when($only !== null, fn (Builder $q) => $q->whereIn(DB::raw(self::INVOICE_IDENTITY), $only ?? []))
-            ->selectRaw(
-                // `company_currency_code`, because the amount being summed is the signed
-                // residual and Odoo signs it into the company's books, not the document's.
-                self::INVOICE_IDENTITY.' as identity, company_currency_code as agg_currency, invoice_date::date as agg_date, '
-                .'company_id as agg_company, SUM(-amount_residual_signed) as agg_amount, COUNT(*) as agg_count'
-            )
-            ->groupBy('identity', 'agg_currency', 'agg_date', 'agg_company')
-            ->get()
-            ->groupBy('identity');
+            ->when($only !== null, fn (Builder $q) => $q->whereIn(DB::raw(self::INVOICE_IDENTITY), $only ?? []));
 
-        $out = [];
-
-        foreach ($rows as $key => $group) {
-            $out[(int) $key] = $this->aggregator->fold($group, $context->reportingCurrency);
-        }
-
-        return $out;
+        return $this->aggregator->sumByKey(
+            $rows,
+            self::INVOICE_IDENTITY,
+            '-amount_residual_signed',
+            // `company_currency_code`, because the amount being summed is the signed residual
+            // and Odoo signs it into the company's books, not the document's.
+            'company_currency_code',
+            'invoice_date',
+            $context->reportingCurrency,
+        );
     }
 
     /**

@@ -7,6 +7,7 @@ namespace App\Domain\Analytics\Kpi;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Money\CurrencyConverter;
+use App\Domain\Money\DatabaseConversion;
 use App\Domain\Money\Money;
 use App\Domain\Money\MoneySum;
 use App\Domain\Support\DataVersion;
@@ -45,6 +46,7 @@ class MoneyAggregator
     public function __construct(
         private readonly CurrencyConverter $converter,
         private readonly DataVersion $version,
+        private readonly DatabaseConversion $conversion,
     ) {}
 
     /**
@@ -144,6 +146,126 @@ class MoneyAggregator
         return (clone $query)
             ->whereRaw("upper(btrim(coalesce({$currencyColumn}, ''))) <> ?", [$reporting])
             ->exists();
+    }
+
+    /**
+     * One figure per key, converted in the database where that is possible.
+     *
+     * The same fold as `sum()`, asked of many groups at once. A directory of customers or
+     * suppliers wants one total per identity, and it cannot read them off a page: the largest
+     * balance is not findable from the first twenty-five rows, so the whole filtered set has to
+     * be ranked before a page can be cut.
+     *
+     * That is why this exists. Grouping by (key, currency, day, company) and folding in PHP does
+     * work proportional to the facts rather than to the answer: measured on premier_bench, the
+     * customer list sorted by open balance read 118,066 cells for 6,000 customers and spent
+     * 2,112 ms of a 2,585 ms request converting them, 82% of the whole. Converted in the
+     * database the same question returns one row per customer.
+     *
+     * The figures do not change, and this class does not decide any of them. Which rate applies
+     * is `CurrencyConverter`'s; the arithmetic is `premier_convert_money`'s; the SQL that reads
+     * both is `DatabaseConversion`'s, shared with the BI engine's own fold. Where the database
+     * cannot answer — the calendar is not built, or some cell has no usable currency code or
+     * needs a rate the calendar does not hold — the whole question goes to the PHP fold, which
+     * reports the absence in the words it already uses. So the fast path answers the clean case
+     * and nothing else.
+     *
+     * `Tests\Feature\Money\KeyedFoldEquivalenceTest` runs both paths over the same fixtures and
+     * compares every figure, reason and record count.
+     *
+     * @param  EloquentBuilder<covariant \Illuminate\Database\Eloquent\Model>|QueryBuilder  $query
+     *                                                                                              A query already filtered to the companies, states and date range in question.
+     * @param  string  $keyExpression  SQL producing the key each figure belongs to. Written by
+     *                                 this codebase only, never from user input.
+     * @param  string  $amountExpression  SQL producing the signed amount
+     * @param  string  $currencyColumn  the column holding the amount's ISO currency code
+     * @param  string  $dateColumn  SQL producing the date whose rate converts the amount
+     * @return array<int|string, Metric>
+     */
+    public function sumByKey(
+        EloquentBuilder|QueryBuilder $query,
+        string $keyExpression,
+        string $amountExpression,
+        string $currencyColumn,
+        string $dateColumn,
+        string $reportingCurrency,
+        string $companyColumn = 'company_id',
+    ): array {
+        $base = $query instanceof EloquentBuilder ? $query->getQuery() : $query;
+
+        $cells = (clone $base)->selectRaw(implode(', ', [
+            "{$keyExpression} as agg_key",
+            ...DatabaseConversion::cellColumns($currencyColumn, $dateColumn, $companyColumn),
+            // Named as `fold()` reads it, because the PHP path folds these very rows.
+            "SUM({$amountExpression}) as agg_amount",
+        ]));
+
+        foreach (['agg_key', ...DatabaseConversion::cellGroupings($currencyColumn, $dateColumn, $companyColumn)] as $expression) {
+            $cells->groupByRaw($expression);
+        }
+
+        if ($this->conversion->available()) {
+            $folded = $this->keyedFoldInDatabase($cells, $reportingCurrency);
+
+            if ($folded !== null) {
+                return $folded;
+            }
+        }
+
+        $out = [];
+
+        foreach ((clone $cells)->get()->groupBy('agg_key') as $key => $group) {
+            $out[is_numeric($key) ? (int) $key : $key] = $this->fold($group, $reportingCurrency);
+        }
+
+        return $out;
+    }
+
+    /**
+     * The keyed fold, run in the database.
+     *
+     * Returns null when any group holds a cell this path must not answer, which sends the whole
+     * question — not just that group — back to PHP. Answering the clean groups here and the rest
+     * there would mean two code paths deciding one screen's figures, which is how the two drift.
+     *
+     * @param  QueryBuilder  $cells  level one: one row per (key, currency, day, company)
+     * @return array<int|string, Metric>|null
+     */
+    private function keyedFoldInDatabase(QueryBuilder $cells, string $reportingCurrency): ?array
+    {
+        $records = DatabaseConversion::join(DB::query()->fromSub($cells, 'c'), $reportingCurrency)
+            ->selectRaw(implode(', ', [
+                'c.agg_key as agg_key',
+                DatabaseConversion::convertedSum('c.agg_amount').' as agg_total',
+                ...DatabaseConversion::diagnostics('c.agg_amount', 'total'),
+            ]), [$reportingCurrency, $reportingCurrency])
+            ->groupByRaw('c.agg_key')
+            ->get();
+
+        $out = [];
+
+        foreach ($records as $record) {
+            if (DatabaseConversion::mustDefer($record, ['total'])) {
+                return null;
+            }
+
+            $key = (string) $record->agg_key;
+            $currencies = (string) ($record->currencies_total ?? '');
+
+            $out[is_numeric($key) ? (int) $key : $key] = Metric::ok(
+                // A decimal string from PostgreSQL's numeric type: never cast to float.
+                Money::of((string) $record->agg_total, $reportingCurrency),
+                [
+                    'records' => (int) ($record->rows_total ?? 0),
+                    // The same set the PHP fold collects. Neither path promises an order: one
+                    // follows the rows the database returned, the other the sort `array_agg`
+                    // applies, and a set of currencies has no meaningful order in either.
+                    'currencies' => $currencies === '' ? [] : explode(',', $currencies),
+                ],
+            );
+        }
+
+        return $out;
     }
 
     /**

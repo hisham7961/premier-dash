@@ -331,19 +331,16 @@ final class RfmSegmentation
         $amount = $context->includeTax ? 'amount_total' : 'amount_untaxed';
 
         $rows = $this->orderQuery($context->companyIds, $start, $end)
-            ->whereIn(DB::raw(self::IDENTITY), $identities)
-            ->selectRaw(self::IDENTITY.' as identity, currency_code as agg_currency, '.BusinessTime::localDate('date_order').' as agg_date, company_id as agg_company, SUM('.$amount.') as agg_amount, COUNT(*) as agg_count')
-            ->groupBy('identity', 'agg_currency', 'agg_date', 'agg_company')
-            ->get()
-            ->groupBy('identity');
+            ->whereIn(DB::raw(self::IDENTITY), $identities);
 
-        $out = [];
-
-        foreach ($rows as $identity => $group) {
-            $out[(int) $identity] = $this->aggregator->fold($group, $currency);
-        }
-
-        return $out;
+        return $this->aggregator->sumByKey(
+            $rows,
+            self::IDENTITY,
+            $amount,
+            'currency_code',
+            BusinessTime::localDate('date_order'),
+            $currency,
+        );
     }
 
     /**
