@@ -8,6 +8,7 @@ use App\Domain\Access\CompanyContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Access\ScopeSelection;
 use App\Domain\Odoo\Contracts\OdooProvider;
+use App\Domain\Odoo\HostApprovals;
 use App\Domain\Odoo\ProviderFactory;
 use App\Models\Company;
 use App\Models\Currency;
@@ -219,6 +220,24 @@ abstract class TestCase extends BaseTestCase
         ]);
 
         return [$alpha, $alphaFirst, $alphaSecond, $beta, $betaFirst, $betaSecond];
+    }
+
+    /**
+     * Put this connection's host on its approval record — V3 §12.
+     *
+     * `OdooClient` refuses a request to a host this account has not been approved for, so a
+     * test that means to exercise a real request has to say that the destination was approved,
+     * the same as the owner does in the Integration Center. Tests that mean the opposite leave
+     * it off and assert the refusal; `HostApprovalTest` does both.
+     */
+    protected function approveHost(OdooConnection $connection, ?string $host = null): void
+    {
+        HostApprovals::approve(
+            $connection,
+            $host ?? HostApprovals::hostOf((string) $connection->base_url),
+            null,
+            'Approved by a test.',
+        );
     }
 
     /**

@@ -41,6 +41,10 @@ final class ConnectionTestEndpointTest extends TestCase
         $this->connection->setApiKey(self::KEY);
         $this->connection->save();
 
+        // The destination is approved for this account, which is what the owner does in the
+        // Integration Center; `HostApprovalTest` covers what happens when it is not.
+        $this->approveHost($this->connection);
+
         // Admin routes require 2FA; the security gate itself is not what is under test.
         $admin = $this->userWithEverything();
         $admin->forceFill(['two_factor_secret' => 'unused', 'two_factor_confirmed_at' => now()])->save();

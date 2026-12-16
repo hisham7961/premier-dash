@@ -94,6 +94,10 @@ final class Odoo19SyncCompatibilityTest extends TestCase
         $this->connection->setApiKey(self::KEY);
         $this->connection->save();
 
+        // The destination is approved for this account, which is what the owner does in the
+        // Integration Center; `HostApprovalTest` covers what happens when it is not.
+        $this->approveHost($this->connection);
+
         self::$fieldsGet = json_decode((string) file_get_contents(base_path('tests/Fixtures/odoo19/fields_get.json')), true);
     }
 

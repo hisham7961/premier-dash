@@ -299,6 +299,10 @@ final class ServerIdentityTest extends TestCase
         config(['odoo.allowed_hosts' => ['odoo.example.test'], 'odoo.resolve_dns' => false]);
 
         $connection->forceFill(['base_url' => 'https://odoo.example.test', 'provider' => 'json2']);
+
+        // The destination is approved for this account, which is what the owner does in the
+        // Integration Center; `HostApprovalTest` covers what happens when it is not.
+        $this->approveHost($connection);
         $connection->setApiKey(self::KEY);
         $connection->save();
 

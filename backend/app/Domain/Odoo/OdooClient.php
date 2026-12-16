@@ -86,7 +86,17 @@ final class OdooClient
         }
 
         $url = $this->endpoint($model, $method);
+
+        // What this server may reach at all: scheme, port, allowlist, and the address the host
+        // resolves to right now, so a host that has since been repointed into the private range
+        // is refused on this request and not only when it was saved.
         $this->hostGuard->assertSafe($url);
+
+        // And then, separately: was this host approved for *this* account? The allowlist is one
+        // deployment-wide variable, so without this a host added for one connection is reachable
+        // by every connection. Checked per request, like the DNS check and for the same reason:
+        // a revocation that only took effect at the next save would not be a revocation.
+        HostApprovals::assertApproved($this->connection, $url);
 
         $attempt = 0;
         $maxAttempts = max(1, $this->connection->max_retries + 1);

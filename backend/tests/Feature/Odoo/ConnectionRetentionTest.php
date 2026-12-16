@@ -47,7 +47,8 @@ final class ConnectionRetentionTest extends TestCase
             where tc.constraint_type = 'FOREIGN KEY' and kcu.column_name = 'odoo_connection_id'
         SQL))->pluck('table_name')->sort()->values()->all();
 
-        $listed = collect(ConnectionRetention::SCOPED_TABLES)->sort()->values()->all();
+        $listed = collect([...ConnectionRetention::SCOPED_TABLES, ...ConnectionRetention::CONNECTION_RECORD_TABLES])
+            ->sort()->values()->all();
 
         // A table added later must not escape the inventory: it would be counted as nothing
         // and then deleted by the cascade anyway, which is the silent deletion §9 forbids.

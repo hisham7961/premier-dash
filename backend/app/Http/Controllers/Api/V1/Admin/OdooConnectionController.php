@@ -8,6 +8,7 @@ use App\Domain\Access\AuditLogger;
 use App\Domain\Odoo\CapabilityDiscovery;
 use App\Domain\Odoo\ConnectionRetention;
 use App\Domain\Odoo\Exceptions\OdooException;
+use App\Domain\Odoo\HostApprovals;
 use App\Domain\Odoo\ProviderFactory;
 use App\Domain\Odoo\ServerIdentity;
 use App\Domain\Odoo\Support\HostGuard;
@@ -143,6 +144,7 @@ final class OdooConnectionController extends Controller
                 'hosting_type_suggestion' => $connection->hosting_type
                     ?? ServerIdentity::suggestHosting($connection->base_url),
                 'next_steps' => [
+                    'Approve this connection\'s host, so requests to it are permitted for this account.',
                     'Install the API key of a read-only Odoo user.',
                     'Run the read-only verification so Odoo itself confirms that user cannot write.',
                     'Test the connection.',
@@ -663,6 +665,90 @@ final class OdooConnectionController extends Controller
     }
 
     /**
+     * Approve the host this account's base URL names — V3 §12.
+     *
+     * Only the current host, never an arbitrary one from the request body: an endpoint that
+     * approved whatever host it was handed would be a way to pre-authorise a destination before
+     * pointing a connection at it, which is the shape of the attack the approval exists to stop.
+     * To approve a different host, change the base URL first — which runs `HostGuard` — and then
+     * approve what it now points at.
+     *
+     * Approving adds nothing to any allowlist. A host the deployment does not permit stays
+     * unreachable, approved or not.
+     */
+    public function approveHost(Request $request, OdooConnection $connection): JsonResponse
+    {
+        $data = $request->validate([
+            'note' => ['sometimes', 'nullable', 'string', 'max:500'],
+            // Typed back by the person approving, so that approving is a deliberate act about a
+            // named destination rather than a button whose meaning depends on state they cannot
+            // see. Mismatches are refused rather than corrected.
+            'host' => ['required', 'string', 'max:255'],
+        ]);
+
+        $current = HostApprovals::hostOf((string) $connection->base_url);
+
+        if ($current === '' || strtolower(trim($data['host'])) !== $current) {
+            return response()->json([
+                'error' => 'host_does_not_match',
+                'message' => "This connection's base URL names the host [{$current}]. Approve that, or change the base URL first.",
+                'message_ar' => 'عنوان هذا الاتصال يشير إلى مضيف آخر. وافق على المضيف الحالي، أو غيّر العنوان أولًا.',
+                'current_host' => $current === '' ? null : $current,
+            ], 422);
+        }
+
+        // The guard again, here, even though the base URL passed it when it was saved: the
+        // allowlist is deployment configuration and may have changed since, and approving a host
+        // this server would refuse to reach would put a record on file that means nothing.
+        try {
+            HostGuard::fromConfig()->assertSafe((string) $connection->base_url);
+        } catch (OdooException $e) {
+            return response()->json([
+                'error' => 'host_not_allowed',
+                'message' => Redactor::string($e->getMessage()),
+            ], 422);
+        }
+
+        $approval = HostApprovals::approve($connection, $current, $request->user(), $data['note'] ?? null);
+
+        $this->audit->log('admin.odoo_host_approved', $connection, context: [
+            'host' => $approval->host,
+            'note' => $approval->note,
+        ]);
+
+        return response()->json(['data' => $this->present($connection->fresh())]);
+    }
+
+    /**
+     * Take a host off this account's record.
+     *
+     * The next request to it is refused, not the next save: `HostApprovals::assertApproved()`
+     * runs on every call, so a revocation stops a synchronisation that is already running at its
+     * next request. The connection is left exactly as it is — nothing is disabled, nothing is
+     * deleted — because revoking says "not this destination", not "not this account".
+     */
+    public function revokeHost(Request $request, OdooConnection $connection): JsonResponse
+    {
+        $data = $request->validate([
+            'host' => ['required', 'string', 'max:255'],
+        ]);
+
+        $approval = HostApprovals::revoke($connection, $data['host'], $request->user());
+
+        if ($approval === null) {
+            return response()->json([
+                'error' => 'no_live_approval',
+                'message' => 'There is no live approval for that host on this connection.',
+                'message_ar' => 'لا توجد موافقة سارية لهذا المضيف على هذا الاتصال.',
+            ], 422);
+        }
+
+        $this->audit->log('admin.odoo_host_revoked', $connection, context: ['host' => $approval->host]);
+
+        return response()->json(['data' => $this->present($connection->fresh())]);
+    }
+
+    /**
      * @return array<string, mixed>
      */
     private function present(OdooConnection $connection): array
@@ -684,6 +770,12 @@ final class OdooConnectionController extends Controller
                 'expired' => $connection->keyIsExpired(),
             ],
             'source_identity' => $connection->source_identity,
+            /*
+             * Whether this account is permitted to reach the host its base URL names — §12's
+             * "explicit approval of custom hosts". Separate from `HostGuard`, which decides what
+             * this server may reach at all and still runs first: this only narrows.
+             */
+            'host' => HostApprovals::describe($connection),
             'server' => ServerIdentity::of($connection)->toArray(),
             'read_only_verified_at' => $connection->verified_at?->toIso8601String(),
             'health' => [

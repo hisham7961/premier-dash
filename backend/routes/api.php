@@ -579,6 +579,12 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                             Route::delete('key', [OdooConnectionController::class, 'clearKey'])->name('key.clear');
                             Route::post('provider', [OdooConnectionController::class, 'switchProvider'])->name('provider');
 
+                            // Which host this account may reach. Behind re-authentication with
+                            // the rest of them, because it decides a destination, and revoking
+                            // takes effect on the next request rather than the next save.
+                            Route::post('host-approval', [OdooConnectionController::class, 'approveHost'])->name('host.approve');
+                            Route::delete('host-approval', [OdooConnectionController::class, 'revokeHost'])->name('host.revoke');
+
                             // Removing an account, in the only order that is safe: see what
                             // it holds, delete that explicitly, then delete the connection.
                             // Every foreign key to odoo_connections cascades, so the model

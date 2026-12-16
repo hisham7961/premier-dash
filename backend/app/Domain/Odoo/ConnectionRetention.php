@@ -41,8 +41,9 @@ final class ConnectionRetention
      * Every table keyed by `odoo_connection_id`, except the connection itself.
      *
      * `ConnectionRetentionTest::the_table_list_covers_every_table_keyed_by_a_connection`
-     * compares this with the live schema, so a table added later cannot quietly escape the
-     * inventory and be deleted without ever being counted.
+     * compares this, together with {@see self::CONNECTION_RECORD_TABLES}, with the live schema,
+     * so a table added later cannot quietly escape the inventory and be deleted without ever
+     * being counted.
      *
      * @var list<string>
      */
@@ -62,6 +63,25 @@ final class ConnectionRetention
     ];
 
     /**
+     * Tables that describe the connection rather than hold anything under it.
+     *
+     * Keyed by `odoo_connection_id` like the rest, and deleted with the connection like the
+     * rest, but deliberately NOT part of the mirror: a host approval is a security record about
+     * where this account may connect, not a row of the owner's business. Keeping it out of
+     * `holdsData()` matters, because otherwise a connection that was added and approved and has
+     * never synchronised anything would report that it holds data and refuse to be removed until
+     * the owner "purged" a single approval row. The inventory exists so the choice is made with
+     * accurate numbers; one of its numbers meaning something else would defeat it.
+     *
+     * Still purged, and still counted — under its own heading, where it reads as what it is.
+     *
+     * @var list<string>
+     */
+    public const CONNECTION_RECORD_TABLES = [
+        'odoo_host_approvals',
+    ];
+
+    /**
      * Local configuration that is NOT Odoo's and would go with the companies: the owner's own
      * work, reported separately because losing it is the part nobody expects.
      *
@@ -75,7 +95,7 @@ final class ConnectionRetention
     /**
      * What this account holds right now.
      *
-     * @return array{mirror: array<string, int>, local_configuration: array<string, int>, mirror_total: int, local_configuration_total: int, companies: list<array{id:int, name:string}>}
+     * @return array{mirror: array<string, int>, mirror_total: int, connection_records: array<string, int>, connection_records_total: int, local_configuration: array<string, int>, local_configuration_total: int, companies: list<array{id:int, name:string}>}
      */
     public static function inventory(OdooConnection $connection): array
     {
@@ -92,6 +112,20 @@ final class ConnectionRetention
 
             if ($count > 0) {
                 $mirror[$table] = $count;
+            }
+        }
+
+        $records = [];
+
+        foreach (self::CONNECTION_RECORD_TABLES as $table) {
+            if (! Schema::hasTable($table) || ! Schema::hasColumn($table, 'odoo_connection_id')) {
+                continue;
+            }
+
+            $count = DB::table($table)->where('odoo_connection_id', $connection->id)->count();
+
+            if ($count > 0) {
+                $records[$table] = $count;
             }
         }
 
@@ -112,6 +146,8 @@ final class ConnectionRetention
         return [
             'mirror' => $mirror,
             'mirror_total' => array_sum($mirror),
+            'connection_records' => $records,
+            'connection_records_total' => array_sum($records),
             'local_configuration' => $local,
             'local_configuration_total' => array_sum($local),
             'companies' => DB::table('companies')
@@ -145,14 +181,14 @@ final class ConnectionRetention
      * One transaction: a purge that half-finished would leave orders without their lines and
      * a dashboard quietly reporting smaller numbers.
      *
-     * @return array{mirror: array<string, int>, local_configuration: array<string, int>, mirror_total: int, local_configuration_total: int, companies: list<array{id:int, name:string}>}
+     * @return array{mirror: array<string, int>, mirror_total: int, connection_records: array<string, int>, connection_records_total: int, local_configuration: array<string, int>, local_configuration_total: int, companies: list<array{id:int, name:string}>}
      */
     public static function purge(OdooConnection $connection): array
     {
         $inventory = self::inventory($connection);
 
         DB::transaction(function () use ($connection): void {
-            foreach (self::SCOPED_TABLES as $table) {
+            foreach ([...self::SCOPED_TABLES, ...self::CONNECTION_RECORD_TABLES] as $table) {
                 if (! Schema::hasTable($table) || ! Schema::hasColumn($table, 'odoo_connection_id')) {
                     continue;
                 }

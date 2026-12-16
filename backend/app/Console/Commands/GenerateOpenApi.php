@@ -762,6 +762,8 @@ final class GenerateOpenApi extends Command
         'api.v1.admin.odoo.index' => 'The Integration Center: every connected Odoo account, with its companies, health, key expiry and unresolved errors. No key is ever returned.',
         'api.v1.admin.odoo.store' => 'Add an Odoo account. It starts disabled, on demo data, with no key: adding one must not be what first sends a credential to a third party. The host is checked against the allowlist.',
         'api.v1.admin.odoo.destroy' => 'Remove a connection. Refused with 409 while it still holds mirrored rows, because every foreign key to it cascades. Password and the connection name are required.',
+        'api.v1.admin.odoo.host.approve' => "Approve the host this connection's base URL names, so requests to it are permitted for this connection. Narrows only: the deployment allowlist and the SSRF checks still decide what the server may reach at all.",
+        'api.v1.admin.odoo.host.revoke' => 'Take a host off this connection\'s record. The next request to it is refused; the connection itself is left enabled.',
         'api.v1.admin.odoo.data' => 'What this account holds locally: mirrored rows per table, and separately the configuration that is the owner\'s own work and cannot be re-read from Odoo.',
         'api.v1.admin.odoo.data.purge' => 'Delete this account\'s local data. Local rows only; Odoo is not contacted. Password and the connection name are required, and the account must be disabled first.',
         'api.v1.admin.odoo.show' => 'Connection settings, key expiry and health. The key itself is never returned.',

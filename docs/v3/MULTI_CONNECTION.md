@@ -479,7 +479,71 @@ risk leaving a `SyncRun` recorded as in progress that never finishes, for a guar
 essentially never fire. The job that pages through tens of thousands of records is the one the
 slots are for.
 
-## 14. §10–§14: what is not built
+## 14. Which host each account may reach
+
+§12 asks for "explicit approval of custom hosts" among the protections a custom Odoo domain has
+to come with. Every other clause on that list was already enforced by `HostGuard`, before any
+connection and again on every request: HTTPS only, the port, the allowlist, the resolved
+address, with the DNS lookup repeated at request time so a host repointed into the private range
+after it was saved is still refused, plus the cloud-metadata and private-range blocks. The
+approval was the clause with nothing behind it.
+
+What was missing is a record that **a person approved this host for this account**. The
+allowlist is one environment variable, `ODOO_ALLOWED_HOSTS`, shared by every connection on the
+platform. To add a second account on its own domain the owner edits that variable — and the
+moment they do, the new host is reachable by every connection, including one whose API key
+belongs to a different company. Nothing recorded who widened it, when, or for which account.
+
+`odoo_host_approvals` is that record: one row per host per account, with who approved it, when,
+and why in the owner's own words. `HostApprovals::assertApproved()` runs in `OdooClient`
+immediately after `HostGuard::assertSafe()`, on every request.
+
+**It can only narrow.** The guard runs first and is unchanged. An approval adds nothing to any
+allowlist, so approving a host the deployment does not permit leaves it exactly as unreachable
+as it was — two keys, two locks. Approving a host for one account does not approve it for
+another, even when both point at the same server. The test for this approves a host the
+allowlist does not contain and then watches the request still be refused.
+
+Three further properties worth stating, because each is a way the record could have been useless:
+
+- **The check is per request, not per save.** A revocation stops a synchronisation that is
+  already running, at its next request. One that only took effect the next time something was
+  saved would not be a revocation.
+- **Only the host the connection currently names can be approved.** An endpoint that approved
+  whatever host it was handed would be a way to authorise a destination in advance and point a
+  connection at it afterwards, which is the shape of the attack the approval exists to stop. To
+  approve a different host, change the base URL first — which runs the guard — and approve what
+  it then points at. Repointing a connection does not carry its approval along.
+- **Nothing leaves the process before the check.** An unapproved destination never receives the
+  API key, not once; the test asserts on `Http::assertNothingSent()` rather than on the response.
+
+### Grandfathered, not approved
+
+Enforcing this on a mirror that is already synchronising would stop the owner's live connection
+at the next cycle, which is the one thing this work may not do. So the migration wrote a row for
+every connection that already existed, naming the host it was already using, marked
+`grandfathered`. The guard honours it, so nothing stopped; the Integration Center reports it as
+what it is — "recorded when approval records were introduced, from the host the connection was
+already using. Nobody has approved it" — in English and Arabic, with `approved_by_a_person`
+false beside it.
+
+Writing it as an approval with a null approver would have been simpler and would have read
+correctly on every screen. It would also have been a false entry in a security record, which is
+a worse thing to carry than an awkward label.
+
+### Where it sits in the retention inventory
+
+A host approval is keyed by `odoo_connection_id` like everything else, and
+`ConnectionRetentionTest` compares that list against the live schema, so the new table could not
+quietly escape it. It is deliberately **not** part of the mirror, though: it is a security record
+about where an account may connect, not a row of the owner's business. Counting it there would
+make an account that had been added and approved and had synchronised nothing report that it
+held data and refuse to be removed until the owner "purged" a single approval row — and the
+inventory exists precisely so that the keep-or-delete decision is made with accurate numbers. It
+is reported under `connection_records`, and it is still purged with the account, so no row is
+left behind saying that a connection which no longer exists may reach a host.
+
+## 15. §10–§14: what is not built
 
 Stated plainly so the tracker does not have to claim otherwise.
 
@@ -494,9 +558,11 @@ Stated plainly so the tracker does not have to claim otherwise.
   (add, install key, verify read-only, test, discover, sync) but not as a guided flow, and
   steps 8 and 10 (choosing companies, choosing each company's business profile) have nothing
   behind them yet.
-- **§12 custom domains** — partially. `HostGuard` already enforces HTTPS, an allowlist, DNS
-  resolution checks and the cloud-metadata and private-range blocks, and it now runs on add as
-  well as on change. There is no per-connection host approval record.
+- **§12 custom domains** — now built; see §14 below. `HostGuard` enforces HTTPS, the port, the
+  allowlist, DNS re-resolution at request time and the cloud-metadata and private-range blocks,
+  it runs on add as well as on change, and each account now carries an explicit record of the
+  host it was approved for. What remains of §12 is a controlled internal connector for a
+  privately hosted instance, which is a deployment question rather than a code one.
 - **§13 canonical model** — largely already true: 27 mirror tables carry
   `(odoo_connection_id, odoo_id)`, every metric declares the models and fields it needs, and a
   missing field produces a named unavailable reason rather than a figure. No change was needed
@@ -505,7 +571,7 @@ Stated plainly so the tracker does not have to claim otherwise.
   requests-per-interval budget per account, and driving historical backfill and
   company-specific synchronisation from the Integration Center rather than the command line.
 
-## 15. What was tested, and against what
+## 16. What was tested, and against what
 
 | Claim | How it was checked |
 |---|---|
@@ -564,6 +630,19 @@ Stated plainly so the tracker does not have to claim otherwise.
 | a slot is given back when the step finishes | same file |
 | one account's slots are not another's | same file |
 | the slot count is clamped to the range the endpoint validates | same file, five values |
+| an unapproved host is refused although the allowlist permits it | `HostApprovalTest` |
+| nothing is sent to an unapproved host, not even once | same file, on `Http::assertNothingSent()` |
+| approving a host adds it to no allowlist | same file: approved, still refused |
+| one account's approval is not another's on the same host | same file |
+| repointing a connection leaves the new host unapproved | same file |
+| a revocation stops the next request, not the next save | same file, with the provider already built |
+| a grandfathered row keeps a live account running and says nobody approved it | same file, both languages |
+| re-approving a revoked host revives one record rather than writing a second | same file |
+| only the host the connection names can be approved | same file, through the endpoint |
+| a host the deployment refuses cannot be approved either | same file, with `169.254.169.254` |
+| revoking leaves the connection enabled and its data alone | same file |
+| an added account is told to approve its host first | same file |
+| the approval is not counted as business data, and is still purged | same file, against the inventory |
 
 **Not tested, and why:**
 

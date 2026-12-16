@@ -21,7 +21,7 @@ Last updated: 2026-12-16. Branch `claude/affectionate-cray-1vk336`.
 | Flutter | **not installed in this container** — `flutter` is not on PATH, so no Dart analysis, test or build ran here |
 | Backend suite at session start | `php artisan test` → 1702 passed, 12 failed, 1 skipped (344.76 s) |
 | Cause of those 12 | `bcmath` absent from the container. CI installs it; `php-bcmath` was installed and all 12 pass. Effective baseline **1714 passed, 1 skipped, 0 failed** |
-| Backend suite now | `php artisan test` → **1839 passed, 1 skipped, 0 failed**, 25,422 assertions |
+| Backend suite now | `php artisan test` → **1855 passed, 1 skipped, 0 failed**, 25,482 assertions |
 
 ## 2. Milestones
 
@@ -30,7 +30,7 @@ Last updated: 2026-12-16. Branch `claude/affectionate-cray-1vk336`.
 | M0 | Baseline, specifications, tracker | V3 §2, §55 | **done** | This file; `docs/specifications/*`; suite baseline above |
 | M0b | Verify V2.1 status and the three Odoo hotfixes | V2.1 §3–§6, V3 §3 | **gate evaluated** | `docs/v2.1/REQUIREMENT_COMPLETION_MATRIX.md` — 52 open findings re-checked: 10 closed, 3 re-confirmed open, 39 not re-checked (13 of them blocked on a device or the owner's Odoo) |
 | M1 | Isolation foundation | V3 §4–§8, §49, §52 | **done** | `docs/v3/DATA_ISOLATION_ARCHITECTURE.md`, `docs/v3/ISOLATION_TEST_MATRIX.md` (18 of 20 §49 proofs green, 2 recorded as not proven and why), `docs/v3/MIGRATION_AND_ROLLBACK.md`; suite 1739 passed |
-| M2 | Multi-Odoo integration | V3 §9–§14 | **partly done** | `docs/v3/MULTI_CONNECTION.md` — four defects found and fixed, §9's operations complete, §10's version awareness built and its adapters honestly not; the companies Premier shows are the owner's choice and sync-proof; §14's queue lanes, cadence and concurrency connected to something at last; the §11 wizard and §12's host record listed clause by clause; suite 1839 passed |
+| M2 | Multi-Odoo integration | V3 §9–§14 | **partly done** | `docs/v3/MULTI_CONNECTION.md` — four defects found and fixed, §9's operations complete, §10's version awareness built and its adapters honestly not; the companies Premier shows are the owner's choice and sync-proof; §14's queue lanes, cadence and concurrency connected to something at last, §12's per-account host approval built; the §11 wizard listed clause by clause; suite 1855 passed |
 | M3 | Adaptive business profiles | V3 §15–§19 | not started | |
 | M4 | Deep business details | V3 §20–§26 | not started | |
 | M5 | Advanced analytics | V3 §32–§37, §39 | not started | |
@@ -113,6 +113,7 @@ clause-by-clause state of §9–§14.
 | Nothing recorded what the server is | `version_info` held a JSON transcript, not a field | `server_series`, `server_major`, `server_detected_at`, `hosting_type`, `edition`, `source_identity`; `ServerIdentity` says whether this platform has been tested against the series |
 | The owner could not say which companies belong in Premier | every company Odoo had was mirrored, scoped and folded into every total; the only flag that looked like a choice, `is_active`, is Odoo's own and is rewritten by every sync | `companies.is_selected`, written by nothing in the sync path, applied once in the resolved scope |
 | Three §14 controls governed nothing | one worker process for every account, so a second account's cycle waited behind 29 chained steps at 1800s each; `sync_checkpoints.interval_seconds` had no writer anywhere; `max_concurrency` was validated, stored, displayed and read by nothing | a queue lane per account with Horizon reading all four, a cadence floor on the account and a per-step cadence endpoint, and `max_concurrency` limiting the one thing it can limit |
+| §12's host approval was the one clause with nothing behind it | the allowlist is one environment variable shared by every connection, so adding a host for one account made it reachable by all of them, and nothing recorded who widened it or for which account | `odoo_host_approvals`, checked in `OdooClient` after `HostGuard` and on every request; it narrows only, and adds nothing to any allowlist |
 
 A further defect, not from the single-connection assumption but from the schema: every one of the 35
 foreign keys to `odoo_connections.id` is `ON DELETE CASCADE`, and `companies` is one of them
@@ -127,6 +128,17 @@ container broke route-model binding for every `/admin/odoo/{connection}` route w
 account was active — which the Integration Center exists to handle, since a newly added
 account starts disabled; and `LayeringTest` refused the delete guard inside the model, because
 a model may not import the Odoo layer.
+
+§12's "explicit approval of custom hosts" now exists as a record rather than as a deployment
+variable. Each account carries the host it was approved for, with who approved it and why;
+`OdooClient` checks it immediately after `HostGuard`, on every request, so a revocation reaches
+a synchronisation already in flight. It can only narrow — approving adds nothing to any
+allowlist, and a host the deployment refuses stays refused — and only the host a connection
+currently names can be approved, so it cannot be used to authorise a destination in advance.
+Connections that predate the record were written as `grandfathered` rather than `approved`:
+the guard honours them so the live mirror never stopped, and the screen says plainly that
+nobody approved them, because a null approver on a row marked approved would be a false entry
+in a security record.
 
 §14's three controls are now connected to something. Each Odoo account synchronises on its own
 queue lane, so a long import on one no longer holds up another — what kept one account's steps
