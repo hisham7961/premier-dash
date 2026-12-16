@@ -21,6 +21,7 @@ Last updated: 2026-12-16. Branch `claude/affectionate-cray-1vk336`.
 | Flutter | **not installed in this container** — `flutter` is not on PATH, so no Dart analysis, test or build ran here |
 | Backend suite at session start | `php artisan test` → 1702 passed, 12 failed, 1 skipped (344.76 s) |
 | Cause of those 12 | `bcmath` absent from the container. CI installs it; `php-bcmath` was installed and all 12 pass. Effective baseline **1714 passed, 1 skipped, 0 failed** |
+| Backend suite now | `php artisan test` → **1739 passed, 1 skipped, 0 failed**, 24,767 assertions (317.29 s) |
 
 ## 2. Milestones
 
@@ -28,7 +29,7 @@ Last updated: 2026-12-16. Branch `claude/affectionate-cray-1vk336`.
 |---|---|---|---|---|
 | M0 | Baseline, specifications, tracker | V3 §2, §55 | **done** | This file; `docs/specifications/*`; suite baseline above |
 | M0b | Verify V2.1 status and the three Odoo hotfixes | V2.1 §3–§6, V3 §3 | in progress | `docs/v2.1/REQUIREMENT_COMPLETION_MATRIX.md` |
-| M1 | Isolation foundation | V3 §4–§8, §49, §52 | in progress | `docs/v3/DATA_ISOLATION_ARCHITECTURE.md`, `docs/v3/ISOLATION_TEST_MATRIX.md` |
+| M1 | Isolation foundation | V3 §4–§8, §49, §52 | **done** | `docs/v3/DATA_ISOLATION_ARCHITECTURE.md`, `docs/v3/ISOLATION_TEST_MATRIX.md` (18 of 20 §49 proofs green, 2 recorded as not proven and why), `docs/v3/MIGRATION_AND_ROLLBACK.md`; suite 1739 passed |
 | M2 | Multi-Odoo integration | V3 §9–§14 | not started | |
 | M3 | Adaptive business profiles | V3 §15–§19 | not started | |
 | M4 | Deep business details | V3 §20–§26 | not started | |
@@ -59,14 +60,52 @@ Read from the branch's 181 commits and verified by running the suite, not assume
   (capability discovery before every step), and data completeness (checkpoint/latch
   correctness, sync control centre, read-only completeness verification).
 
-## 4. Open V2.1 findings carried in
+## 4. M1 — what the isolation foundation changed
+
+Four cross-connection defects were found by writing a failing test first, and each was
+confirmed reproducibly before anything was changed. All four were latent in a
+single-connection installation and would have become real on the second connection — which is
+what M2 installs, so they were fixed before it rather than after.
+
+| Defect | Reached by | Fix |
+|---|---|---|
+| Shared (null-company) partners, products, locations, lots and balances were readable from any connection | `CompanyScope`'s nullable-company branch matched `company_id IS NULL` with no connection predicate | the branch now requires the row's `odoo_connection_id` to be one the reader's companies belong to, and fails closed when that list is empty |
+| A second account's rate sync failed outright on a unique violation | `currency_rates_unique` covered `(currency_code, company_key, rate_date)` with no connection | key widened; migration `2026_12_16_230000` |
+| `CurrencyConverter` mixed two accounts' shared rate series | `series()` filtered on company but not on connection | `?int $connectionId` threaded through `convert()`, `convertRaw()`, `canConvert()`, `rateOn()`; memo and series keys gained the dimension |
+| The SQL fold and the PHP fold would silently disagree about which rate governs a day | `currency_rate_days`'s zero key meant "whichever account was rebuilt last" | `connection_key` added to the primary key; migration `2026_12_16_234500`; `DatabaseConversion` joins on it |
+
+Verified as already sound before any change, by tests that passed first time: the
+`(odoo_connection_id, odoo_id)` composite keys on 27 mirrored tables; the same SKU in two
+accounts staying two products; an unauthorised company being dropped from a requested scope.
+
+**The owner's reported defect** — several companies from one Odoo account mixed together
+throughout the application — was `CompanyContext::resolve()` reading "no companies requested"
+as "every company I may see". `Domain\Access\ScopeSelection` now answers that question: one
+company unless more are asked for explicitly, combining requires
+`reports.view_combined`, and the choice is remembered per user and re-validated against the
+grant on every request. 27 existing tests had to say which companies they cover; each was
+updated rather than relaxed.
+
+Configuration is not viewing: an administrative screen whose subject *is* a company now asks
+`isGranted()` rather than `allows()`. That distinction was found by `TaxScreenFixtureTest`
+failing — a user granted two companies could not configure the one they were not currently
+looking at.
+
+Documents: `docs/v3/DATA_ISOLATION_ARCHITECTURE.md`, `docs/v3/ISOLATION_TEST_MATRIX.md`,
+`docs/v3/MIGRATION_AND_ROLLBACK.md`.
+
+Not proven, and recorded as such in the matrix: §49.13 (stale responses after a company
+switch) is a client property whose server half is proven and whose client half is M8; §49.20
+(business profiles) concerns a feature that does not exist until M3.
+
+## 5. Open V2.1 findings carried in
 
 `docs/v2.1/VERIFICATION_GAP_REGISTER.md` is the register of record: 70 findings from the
 Phase A pass, of which 21 were closed during V2.1 and 49 stood at `046b0ac`. Several more
 closed in the commits after that pass. M0b re-checks which remain actionable against the
 current tree rather than trusting either count.
 
-## 5. Rules this session is held to
+## 6. Rules this session is held to
 
 From V3 §58 and V2.1 §29, the ones that constrain day-to-day choices here:
 

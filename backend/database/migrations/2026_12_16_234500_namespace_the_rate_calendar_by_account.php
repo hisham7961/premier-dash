@@ -23,7 +23,7 @@ use Illuminate\Support\Facades\Schema;
  * was built to make impossible.
  *
  * So the key gains `connection_key`, and every row records the account whose rate policy
- * produced it. The table is derived; it is truncated here and rebuilt by `premier:rates-build`
+ * produced it. The table is derived; it is truncated here and rebuilt by `premier:rate-calendar`
  * rather than migrated row by row, because a rebuild is a few seconds and a half-migrated
  * calendar is a calendar nobody can prove right. `isFresh()` reports false against an empty
  * calendar, so the fast path stays off and figures keep coming from PHP until the rebuild runs.
