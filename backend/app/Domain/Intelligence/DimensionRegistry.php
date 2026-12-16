@@ -102,6 +102,8 @@ final class DimensionRegistry
          * and that is a different thing from a lot with no expiry date recorded. The banding below
          * keeps them apart rather than filing both under "unknown".
          */
+        $productJoin = ['alias' => 'dim_product', 'sql' => 'left join products as dim_product on dim_product.id = f.product_id'];
+
         $lotJoin = ['alias' => 'dim_lot', 'sql' => 'left join inventory_lots as dim_lot on dim_lot.id = f.inventory_lot_id'];
 
         /*
@@ -200,6 +202,37 @@ final class DimensionRegistry
                             ['alias' => 'dim_cat', 'sql' => 'left join product_categories as dim_cat on dim_cat.odoo_id = dim_product.category_odoo_id'],
                         ],
                     ],
+                ],
+            ),
+            new DimensionDefinition(
+                /*
+                 * What kind of thing was sold, which is how §18 asks for revenue by service type.
+                 *
+                 * `products.product_type` is Odoo's own `type`, mirrored since V2 and read by
+                 * nothing. It is the only field in this mirror that tells a service apart from a
+                 * good, and without it a company that sells both could not ask what share of its
+                 * revenue was labour — the question every service business starts from.
+                 *
+                 * Odoo 19 split the old `product` type into `type` plus `is_storable`, so a
+                 * database of either generation answers `consu` for a non-service product and
+                 * `service` for a service; `ProductMapper` records both columns and this reads
+                 * the one both generations agree on.
+                 */
+                id: 'product_type', label: 'Kind of product', labelAr: 'نوع الصنف', group: 'catalogue',
+                expressions: [
+                    FactSource::SALES_LINES => ['key' => "coalesce(dim_product.product_type, 'unknown')", 'label' => "coalesce(dim_product.product_type, 'unknown')", 'joins' => [$productJoin]],
+                    FactSource::INVOICE_LINES => ['key' => "coalesce(dim_product.product_type, 'unknown')", 'label' => "coalesce(dim_product.product_type, 'unknown')", 'joins' => [$productJoin]],
+                    FactSource::PURCHASE_LINES => ['key' => "coalesce(dim_product.product_type, 'unknown')", 'label' => "coalesce(dim_product.product_type, 'unknown')", 'joins' => [$productJoin]],
+                    FactSource::INVENTORY => ['key' => "coalesce(dim_product.product_type, 'unknown')", 'label' => "coalesce(dim_product.product_type, 'unknown')", 'joins' => [$productJoin]],
+                ],
+                valueLabels: [
+                    'service' => ['en' => 'Service', 'ar' => 'خدمة'],
+                    'consu' => ['en' => 'Goods', 'ar' => 'سلعة'],
+                    // Odoo before 19 called a stock-tracked good `product`; 19 calls it `consu`
+                    // and marks it storable. Both words appear in a mirror that has seen both.
+                    'product' => ['en' => 'Goods (stock tracked)', 'ar' => 'سلعة (متتبَّعة بالمخزون)'],
+                    'combo' => ['en' => 'Combination', 'ar' => 'باقة'],
+                    'unknown' => ['en' => 'Kind not recorded', 'ar' => 'النوع غير مسجَّل'],
                 ],
             ),
             new DimensionDefinition(
@@ -524,6 +557,36 @@ final class DimensionRegistry
                         'key' => 'coalesce(dim_partner.commercial_partner_odoo_id, f.partner_odoo_id)',
                         'label' => "coalesce(dim_parent.display_name, dim_parent.name, dim_partner.display_name, dim_partner.name, f.partner_name, 'Unnamed')",
                         'joins' => [$partnerJoin('f.partner_odoo_id'), $parentJoin('coalesce(dim_partner.commercial_partner_odoo_id, f.partner_odoo_id)')],
+                    ],
+                ],
+            ),
+            new DimensionDefinition(
+                /*
+                 * Which journal the money came through, §19's "payment methods where available".
+                 *
+                 * Odoo records a payment method on `account.payment.method.line`, which this
+                 * mirror does not carry. What it does carry is the journal, by id and by type, and
+                 * the journal is how an owner actually separates ways of being paid: a KNET
+                 * journal, a cash drawer, a bank account. Labelled from the journal's own name
+                 * where the mirror has reached it, because that is the word the owner chose in
+                 * Odoo, and from the journal type where it has not — `bank` and `cash` are
+                 * coarser than a name and still true.
+                 *
+                 * Named for the journal rather than for the method, because calling a journal a
+                 * payment method would be the mislabel this registry keeps having to undo: two
+                 * methods can share one journal, and a report headed "Payment method" would be
+                 * claiming a distinction the records do not hold.
+                 */
+                id: 'payment_journal', label: 'Received through', labelAr: 'وردت عبر', group: 'finance',
+                expressions: [
+                    FactSource::PAYMENTS => [
+                        'key' => 'f.journal_odoo_id',
+                        'label' => "coalesce(dim_journal.name, f.journal_type, 'Not recorded')",
+                        'joins' => [[
+                            'alias' => 'dim_journal',
+                            'sql' => 'left join journals as dim_journal on dim_journal.odoo_id = f.journal_odoo_id'
+                                .' and dim_journal.odoo_connection_id = f.odoo_connection_id',
+                        ]],
                     ],
                 ],
             ),
