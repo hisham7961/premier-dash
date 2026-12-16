@@ -297,3 +297,23 @@ Odoo 19 keys last at most three months. The platform warns at 30, 14, 7 and 1 da
 app and through a notification. Rotation is manual: automating it would require giving the
 integration user the right to manage API keys, which is a larger permission than reading
 data, and a larger permission is a worse trade than a reminder.
+
+### Completeness: what "succeeded" does and does not mean
+
+- **Incremental** reads `write_date >= cursor − overlap` up to the run's start. It is never
+  recorded as a full import.
+- **Initial / backfill / reconcile** read the whole model. A run that walked every page records
+  `full_import_completed_at` and the provider on the step's checkpoint. A page-limited run
+  (`--pages`) is marked `partial` + `truncated`, keeps its previous cursor and claims nothing.
+- **Switching provider** (demo ↔ live) clears every checkpoint's cursor and completeness flags,
+  so the next run of each step reads its model whole. Mirrored rows are not touched.
+- **Unique counts** on the status endpoint (`unique_records`) count distinct non-removed rows;
+  `total_records` / `records_written_total` is a cumulative write counter and double counts
+  re-reads.
+- **Verification** (`odoo:verify-completeness`, `POST /admin/sync/verify`) asks Odoo to count
+  each step's records with the step's own domain and company scope (invoices count invoice
+  move types only; invoice lines count product lines of invoices) and compares with the mirror,
+  overall and per company. Up to 50,000 records it also compares ids and names the missing and
+  unexpected ones. Read-only on both sides. States: `complete`, `incomplete`,
+  `incremental_only`, `diverged`, `in_progress`, `failed`, `access_restricted`, `unavailable`,
+  `unverifiable` — a count that could not be obtained is never reported as zero.

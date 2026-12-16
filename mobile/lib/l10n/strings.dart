@@ -590,8 +590,25 @@ const Map<String, String> _en = {
   'sales.byCustomer': 'Top customers',
 
   'customers.title': 'Customers',
-  'customers.empty': 'No customers traded in this period.',
+  'customers.empty': 'No customers match this view.',
   'customers.searchPlaceholder': 'Search by name, email, phone or tax number',
+  'customers.view.all': 'All customers',
+  'customers.view.active': 'Active in period',
+  'customers.view.with_orders': 'With orders',
+  'customers.view.with_invoices': 'With invoices',
+  'customers.view.outstanding': 'Outstanding balance',
+  'customers.view.dormant': 'Dormant',
+  'customers.view.suppliers': 'Suppliers',
+  'customers.viewNote.all': 'Every customer imported from Odoo for your companies, including those with no orders in the selected period.',
+  'customers.viewNote.active':
+      'Customers with a confirmed order or a posted invoice in the selected period.',
+  'customers.viewNote.with_orders':
+      'Customers with a confirmed sales order in the selected period.',
+  'customers.viewNote.with_invoices': 'Customers with a posted invoice or credit note at any time.',
+  'customers.viewNote.outstanding': 'Customers with a posted invoice that is not fully paid.',
+  'customers.viewNote.dormant': 'Customers who traded before but not in the selected period.',
+  'customers.viewNote.suppliers':
+      'Partners Odoo marks as suppliers, or with purchase orders or vendor bills.',
   'customers.scopeNote':
       'Customers that traded in the selected period. Widen the date range to see dormant ones.',
   'customers.ordersCount': '{count} orders',
@@ -1858,8 +1875,24 @@ const Map<String, String> _ar = {
   'sales.byCustomer': 'أعلى العملاء',
 
   'customers.title': 'العملاء',
-  'customers.empty': 'لا يوجد عملاء تعاملوا خلال هذه الفترة.',
+  'customers.empty': 'لا يوجد عملاء ضمن هذا العرض.',
   'customers.searchPlaceholder': 'ابحث بالاسم أو البريد أو الهاتف أو الرقم الضريبي',
+  'customers.view.all': 'كل العملاء',
+  'customers.view.active': 'النشطون في الفترة',
+  'customers.view.with_orders': 'لديهم أوامر',
+  'customers.view.with_invoices': 'لديهم فواتير',
+  'customers.view.outstanding': 'رصيد مستحق',
+  'customers.view.dormant': 'غير النشطين',
+  'customers.view.suppliers': 'الموردون',
+  'customers.viewNote.all':
+      'كل العملاء المستوردين من Odoo لشركاتك، بمن فيهم من ليس لديهم أوامر في الفترة المحددة.',
+  'customers.viewNote.active': 'العملاء الذين لديهم أمر مؤكد أو فاتورة مرحّلة في الفترة المحددة.',
+  'customers.viewNote.with_orders': 'العملاء الذين لديهم أمر بيع مؤكد في الفترة المحددة.',
+  'customers.viewNote.with_invoices': 'العملاء الذين لديهم فاتورة أو إشعار دائن مرحّل في أي وقت.',
+  'customers.viewNote.outstanding': 'العملاء الذين لديهم فاتورة مرحّلة لم تُسدَّد بالكامل.',
+  'customers.viewNote.dormant': 'العملاء الذين تعاملوا سابقًا وليس في الفترة المحددة.',
+  'customers.viewNote.suppliers':
+      'الشركاء الذين يصنّفهم Odoo موردين، أو لديهم أوامر شراء أو فواتير موردين.',
   'customers.scopeNote':
       'العملاء الذين تعاملوا خلال الفترة المحددة. وسّع نطاق التاريخ لعرض العملاء غير النشطين.',
   'customers.ordersCount': '{count} طلب',

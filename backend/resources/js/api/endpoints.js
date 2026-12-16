@@ -274,6 +274,11 @@ export const admin = {
     syncErrors: (params) => api.get('/admin/sync/errors', { params }),
     resolveSyncErrors: (payload) => api.post('/admin/sync/errors/resolve', payload),
     runSync: (payload) => api.post('/admin/sync/run', payload),
+    // Re-read every model's field map from Odoo. Read-only.
+    refreshDiscovery: () => api.post('/admin/sync/discover', {}),
+    // Read-only comparison of Odoo with the mirror; heavy, so confirmed explicitly.
+    verifySync: (payload = {}) => api.post('/admin/sync/verify', { ...payload, confirm: true }),
+    syncCompleteness: () => api.get('/admin/sync/completeness'),
 
     brands: () => api.get('/admin/brands'),
     createBrand: (payload) => api.post('/admin/brands', payload),

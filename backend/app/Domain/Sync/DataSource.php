@@ -84,6 +84,19 @@ final class DataSource
     }
 
     /**
+     * Drop the cached demo-residue answer, so a sync that just replaced rows is reflected on
+     * the next page load rather than up to ten minutes later.
+     */
+    public static function forget(OdooConnection $connection): void
+    {
+        $liveSince = self::liveSince($connection);
+
+        if ($liveSince !== null) {
+            Cache::forget("data-source:mixed:{$connection->id}:{$liveSince->getTimestamp()}");
+        }
+    }
+
+    /**
      * When this connection started reading a real Odoo: the last switch to the live provider,
      * or failing a recorded switch, its first live sync run.
      */

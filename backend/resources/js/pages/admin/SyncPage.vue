@@ -6,7 +6,7 @@
  * that, not this page, so the mobile app and the dashboard agree on what behind means.
  * Running a sync queues a job; the button does not pretend the work finished.
  */
-import { computed, onMounted, ref } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import PageBody from '../../components/PageBody.vue';
 import PageHeader from '../../components/PageHeader.vue';
 import UiCard from '../../components/UiCard.vue';
@@ -28,6 +28,7 @@ const { t, tn, locale } = useI18n();
 
 const status = useResource(() => admin.syncStatus());
 const errors = useResource(() => admin.syncErrors({ per_page: 50 }));
+const completeness = useResource(() => admin.syncCompleteness());
 
 const payload = computed(() => status.data.value?.data ?? null);
 const meta = computed(() => status.data.value?.meta ?? null);
@@ -37,6 +38,67 @@ const errorRows = computed(() => errors.data.value?.data ?? []);
 
 const running = ref(false);
 const failedSteps = computed(() => meta.value?.failed_steps ?? []);
+const activeRun = computed(() => payload.value?.active_run ?? null);
+const lastRun = computed(() => payload.value?.last_run ?? null);
+const history = computed(() => payload.value?.historical_import ?? null);
+const checks = computed(() => completeness.data.value?.data ?? []);
+const checksMeta = computed(() => completeness.data.value?.meta ?? null);
+const canRun = computed(() => auth.can('admin.run_sync'));
+
+const COVERAGE_TONES = {
+    full_import_complete: 'positive', incremental_only: 'warning', in_progress: 'info', failed: 'danger',
+    access_restricted: 'danger', unavailable: 'neutral', never_synced: 'neutral',
+};
+const CHECK_TONES = {
+    complete: 'positive', incomplete: 'danger', incremental_only: 'warning', diverged: 'warning',
+    in_progress: 'info', failed: 'danger', access_restricted: 'danger', unavailable: 'neutral', unverifiable: 'neutral',
+};
+const RUN_TONES = {
+    queued: 'neutral', running: 'info', succeeded: 'positive', partial: 'warning', failed: 'danger', abandoned: 'danger',
+};
+
+/*
+ * The heavy actions. Each one is confirmed in words that say what it does, and none of them
+ * can be started while another run holds the connection: the server answers 409 and this
+ * page says so instead of queueing a second, interleaved run.
+ */
+const CONTROL_ACTIONS = [
+    { key: 'full', confirm: 'fullConfirm', call: () => admin.runSync({ mode: 'initial', confirm: true }) },
+    { key: 'backfill', confirm: 'backfillConfirm', call: () => admin.runSync({ mode: 'backfill', confirm: true }) },
+    { key: 'reconcile', confirm: 'reconcileConfirm', call: () => admin.runSync({ mode: 'reconcile', confirm: true }) },
+    { key: 'discovery', confirm: 'discoveryConfirm', call: () => admin.refreshDiscovery() },
+    { key: 'verify', confirm: 'verifyConfirm', call: () => admin.verifySync() },
+];
+
+async function control(action) {
+    if (!window.confirm(t(`admin.sync.control.${action.confirm}`))) return;
+    running.value = true;
+    try {
+        await action.call();
+        ui.toast(t('admin.sync.control.queued'), 'success');
+        await status.load();
+    } catch (cause) {
+        ui.toast(cause?.status === 409 ? t('admin.sync.control.busy') : cause.message, 'danger');
+    } finally {
+        running.value = false;
+    }
+}
+
+/* While a run is active the page refreshes itself, so progress is visible without reloading. */
+let poll = null;
+watch(activeRun, (run) => {
+    if (run && !poll) {
+        poll = window.setInterval(() => status.load(), 5000);
+    } else if (!run && poll) {
+        window.clearInterval(poll);
+        poll = null;
+        completeness.load();
+        errors.load();
+    }
+});
+onBeforeUnmount(() => { if (poll) window.clearInterval(poll); });
+
+const runLabel = (run) => t(`admin.sync.run.modes.${run.mode}`, {}, run.mode);
 
 // The server's own vocabulary for a checkpoint and for a job, each with the colour it
 // should wear. `fresh` and `never_synced` are what the API actually sends; the older
@@ -63,7 +125,8 @@ const stepColumns = computed(() => [
     { key: 'step_key', label: t('admin.sync.step') },
     { key: 'state', label: t('admin.sync.state'), align: 'center' },
     { key: 'last_success_at', label: t('admin.sync.lastSuccess'), nowrap: true },
-    { key: 'total_records', label: t('admin.sync.records'), align: 'end', numeric: true },
+    { key: 'coverage', label: t('admin.sync.coverage.title'), align: 'center' },
+    { key: 'unique_records', label: t('admin.sync.mirrored'), align: 'end', numeric: true },
     { key: 'consecutive_failures', label: t('admin.sync.errors'), align: 'end', numeric: true },
 ]);
 
@@ -71,8 +134,22 @@ const jobColumns = computed(() => [
     { key: 'step_key', label: t('admin.sync.step') },
     { key: 'status', label: t('admin.sync.state'), align: 'center' },
     { key: 'started_at', label: t('admin.sync.lastRun'), nowrap: true },
-    { key: 'records_written', label: t('admin.sync.records'), align: 'end', numeric: true },
+    { key: 'records_read', label: t('admin.sync.run.read'), align: 'end', numeric: true },
+    { key: 'records_inserted', label: t('admin.sync.run.inserted'), align: 'end', numeric: true },
+    { key: 'records_updated', label: t('admin.sync.run.updated'), align: 'end', numeric: true },
+    { key: 'records_skipped', label: t('admin.sync.skipped'), align: 'end', numeric: true },
     { key: 'duration_ms', label: t('admin.sync.durationMs'), align: 'end', numeric: true },
+]);
+
+const checkColumns = computed(() => [
+    { key: 'step_key', label: t('admin.sync.step') },
+    { key: 'company_name', label: t('admin.sync.completeness.company') },
+    { key: 'status', label: t('admin.sync.state'), align: 'center' },
+    { key: 'source_count', label: t('admin.sync.completeness.source'), align: 'end', numeric: true },
+    { key: 'local_count', label: t('admin.sync.completeness.mirror'), align: 'end', numeric: true },
+    { key: 'missing_count', label: t('admin.sync.completeness.missing'), align: 'end', numeric: true },
+    { key: 'unexpected_count', label: t('admin.sync.completeness.unexpected'), align: 'end', numeric: true },
+    { key: 'demo_count', label: t('admin.sync.completeness.demo'), align: 'end', numeric: true },
 ]);
 
 const errorColumns = computed(() => [
@@ -89,7 +166,7 @@ async function runNow() {
         ui.toast(t('admin.sync.running'), 'success');
         await status.load();
     } catch (cause) {
-        ui.toast(cause.message, 'danger');
+        ui.toast(cause?.status === 409 ? t('admin.sync.control.busy') : cause.message, 'danger');
     } finally {
         running.value = false;
     }
@@ -104,7 +181,7 @@ async function retryFailed() {
         ui.toast(t('admin.sync.retryQueued', { n: failedSteps.value.length }), 'success');
         await status.load();
     } catch (cause) {
-        ui.toast(cause.message, 'danger');
+        ui.toast(cause?.status === 409 ? t('admin.sync.control.busy') : cause.message, 'danger');
     } finally {
         running.value = false;
     }
@@ -126,6 +203,7 @@ async function resolveVisible() {
 onMounted(() => {
     status.load();
     errors.load();
+    completeness.load();
 });
 </script>
 
@@ -133,11 +211,11 @@ onMounted(() => {
     <PageBody>
         <PageHeader :title="t('admin.sync.title')" :subtitle="staleAfter">
             <template #actions>
-                <UiButton v-if="auth.can('admin.run_sync') && failedSteps.length" size="sm" :loading="running" @click="retryFailed">
+                <UiButton v-if="canRun && failedSteps.length" size="sm" :loading="running" :disabled="!!activeRun" @click="retryFailed">
                     {{ t('admin.sync.retryFailed', { n: failedSteps.length }) }}
                 </UiButton>
-                <UiButton v-if="auth.can('admin.run_sync')" variant="primary" size="sm" :loading="running" @click="runNow">
-                    {{ t('admin.sync.runNow') }}
+                <UiButton v-if="canRun" variant="primary" size="sm" :loading="running" :disabled="!!activeRun" :title="t('admin.sync.control.incrementalHint')" @click="runNow">
+                    {{ t('admin.sync.control.incremental') }}
                 </UiButton>
             </template>
         </PageHeader>
@@ -160,6 +238,50 @@ onMounted(() => {
                 :title="t('admin.sync.stale')"
                 :body="formatList((meta?.stale_steps ?? []).map(stepName), locale)"
             />
+
+            <AlertBanner
+                v-if="history && !history.complete && !payload.connection?.is_demo"
+                tone="warning"
+                icon="!"
+                :title="t('admin.sync.history.incompleteTitle')"
+                :body="t('admin.sync.history.incompleteBody', { done: history.steps_complete, total: history.steps_applicable })"
+            />
+            <AlertBanner
+                v-else-if="history?.complete"
+                tone="positive"
+                icon="✓"
+                :title="t('admin.sync.history.completeTitle')"
+                :body="t('admin.sync.history.completeBody', { date: formatDateTime(history.completed_at, locale) })"
+            />
+
+            <UiCard v-if="canRun" :title="t('admin.sync.control.title')">
+                <p class="hint">{{ t('admin.sync.control.body') }}</p>
+                <div class="controls">
+                    <div v-for="action in CONTROL_ACTIONS" :key="action.key" class="control">
+                        <UiButton size="sm" :loading="running" :disabled="!!activeRun" @click="control(action)">
+                            {{ t(`admin.sync.control.${action.key}`) }}
+                        </UiButton>
+                        <span class="hint">{{ t(`admin.sync.control.${action.key}Hint`) }}</span>
+                    </div>
+                </div>
+            </UiCard>
+
+            <UiCard v-for="run in [activeRun ?? lastRun].filter(Boolean)" :key="run.id" :title="activeRun ? t('admin.sync.run.title') : t('admin.sync.run.lastTitle')">
+                <div class="chips">
+                    <StatusChip tone="neutral" :label="runLabel(run)" />
+                    <StatusChip :tone="RUN_TONES[run.status] ?? 'neutral'" :label="t(`admin.sync.run.statuses.${run.status}`, {}, run.status)" />
+                    <StatusChip v-if="run.current_step" tone="info" :label="`${t('admin.sync.run.current')}: ${stepName(run.current_step)}`" />
+                </div>
+                <dl class="progress">
+                    <div><dt>{{ t('admin.sync.run.steps', { done: run.steps_done, total: run.steps_total }) }}</dt>
+                        <dd><progress :max="Math.max(run.steps_total, 1)" :value="run.steps_done" /></dd></div>
+                    <div><dt>{{ t('admin.sync.run.pages') }}</dt><dd>{{ formatNumber(run.pages_processed, { locale }) }}</dd></div>
+                    <div><dt>{{ t('admin.sync.run.read') }}</dt><dd>{{ formatNumber(run.records_read, { locale }) }}</dd></div>
+                    <div><dt>{{ t('admin.sync.run.inserted') }}</dt><dd>{{ formatNumber(run.records_inserted, { locale }) }}</dd></div>
+                    <div><dt>{{ t('admin.sync.run.updated') }}</dt><dd>{{ formatNumber(run.records_updated, { locale }) }}</dd></div>
+                    <div><dt>{{ t('admin.sync.run.skipped') }}</dt><dd>{{ formatNumber(run.records_skipped, { locale }) }}</dd></div>
+                </dl>
+            </UiCard>
 
             <UiCard :title="payload.connection?.name">
                 <div class="chips">
@@ -191,7 +313,12 @@ onMounted(() => {
                             {{ formatAge(row.seconds_since_success, tn) }}
                         </span>
                     </template>
-                    <template #cell-total_records="{ row }">{{ formatNumber(row.total_records, { locale }) }}</template>
+                    <template #cell-coverage="{ row }">
+                        <StatusChip :tone="COVERAGE_TONES[row.coverage] ?? 'neutral'" :label="t(`admin.sync.coverage.${row.coverage}`, {}, row.coverage)" />
+                    </template>
+                    <template #cell-unique_records="{ row }">
+                        <span :title="t('admin.sync.mirroredHint')">{{ row.unique_records === null ? '—' : formatNumber(row.unique_records, { locale }) }}</span>
+                    </template>
                 </DataTable>
             </UiCard>
 
@@ -204,8 +331,38 @@ onMounted(() => {
                         <StatusChip :tone="JOB_TONES[row.status] ?? 'neutral'" :label="t(`admin.sync.job${row.status.charAt(0).toUpperCase()}${row.status.slice(1)}`, {}, row.status)" />
                     </template>
                     <template #cell-started_at="{ row }">{{ formatDateTime(row.started_at, locale) }}</template>
-                    <template #cell-records_written="{ row }">{{ formatNumber(row.records_written, { locale }) }}</template>
+                    <template #cell-records_read="{ row }">{{ formatNumber(row.records_read, { locale }) }}</template>
+                    <template #cell-records_inserted="{ row }">{{ formatNumber(row.records_inserted, { locale }) }}</template>
+                    <template #cell-records_updated="{ row }">{{ formatNumber(row.records_updated, { locale }) }}</template>
+                    <template #cell-records_skipped="{ row }">
+                        <span :title="row.skipped_sample?.length ? `${t('admin.sync.completeness.sample')}: ${row.skipped_sample.join(', ')}` : ''">
+                            {{ formatNumber(row.records_skipped, { locale }) }}
+                        </span>
+                        <StatusChip v-if="row.truncated" tone="warning" :label="t('admin.sync.truncated')" />
+                    </template>
                     <template #cell-duration_ms="{ row }">{{ formatNumber(row.duration_ms, { locale }) }}</template>
+                </DataTable>
+            </UiCard>
+
+            <UiCard :title="t('admin.sync.completeness.title')" :subtitle="checksMeta?.checked_at ? t('admin.sync.completeness.checkedAt', { date: formatDateTime(checksMeta.checked_at, locale) }) : null" padded="false">
+                <DataTable
+                    :columns="checkColumns"
+                    :rows="checks"
+                    :loading="completeness.isLoading.value && !checks.length"
+                    :empty-text="t('admin.sync.completeness.none')"
+                >
+                    <template #cell-step_key="{ row }">
+                        <span :title="row.missing_sample?.length ? `${t('admin.sync.completeness.sample')}: ${row.missing_sample.join(', ')}` : row.step_key">{{ stepName(row.step_key) }}</span>
+                    </template>
+                    <template #cell-company_name="{ row }">{{ row.company_id === null ? t('admin.sync.completeness.all') : row.company_name }}</template>
+                    <template #cell-status="{ row }">
+                        <StatusChip :tone="CHECK_TONES[row.status] ?? 'neutral'" :label="t(`admin.sync.completeness.statuses.${row.status}`, {}, row.status)" :title="row.note ?? ''" />
+                    </template>
+                    <template #cell-source_count="{ row }">{{ row.source_count === null ? '—' : formatNumber(row.source_count, { locale }) }}</template>
+                    <template #cell-local_count="{ row }">{{ formatNumber(row.local_count, { locale }) }}</template>
+                    <template #cell-missing_count="{ row }">{{ row.missing_count === null ? '—' : formatNumber(row.missing_count, { locale }) }}</template>
+                    <template #cell-unexpected_count="{ row }">{{ row.unexpected_count === null ? '—' : formatNumber(row.unexpected_count, { locale }) }}</template>
+                    <template #cell-demo_count="{ row }">{{ formatNumber(row.demo_count, { locale }) }}</template>
                 </DataTable>
             </UiCard>
 
@@ -231,4 +388,11 @@ onMounted(() => {
 
 <style scoped>
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.hint { color: var(--text-muted, inherit); font-size: 0.85em; margin: 0; }
+.controls { display: grid; gap: 10px; margin-top: 10px; }
+.control { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.progress { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; margin: 12px 0 0; }
+.progress dt { font-size: 0.8em; color: var(--text-muted, inherit); }
+.progress dd { margin: 2px 0 0; font-variant-numeric: tabular-nums; }
+.progress progress { width: 100%; }
 </style>

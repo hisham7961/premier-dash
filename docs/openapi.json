@@ -1272,6 +1272,104 @@
                 "x-rate-limit": "api"
             }
         },
+        "/api/v1/admin/sync/completeness": {
+            "get": {
+                "operationId": "adminSyncCompleteness",
+                "summary": "The latest completeness verification: per step and company, Odoo count, mirror count, missing and unexpected records.",
+                "tags": [
+                    "Synchronisation"
+                ],
+                "parameters": [
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "admin.view",
+                    "admin.view_sync_health"
+                ],
+                "description": "Requires: admin.view, admin.view_sync_health. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
+        "/api/v1/admin/sync/discover": {
+            "post": {
+                "operationId": "adminSyncDiscover",
+                "summary": "Queue a re-read of every model's field map from Odoo (read-only). 409 while another run holds the connection.",
+                "tags": [
+                    "Synchronisation"
+                ],
+                "parameters": [],
+                "responses": {
+                    "201": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "admin.view",
+                    "admin.run_sync"
+                ],
+                "description": "Requires: admin.view, admin.run_sync. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api, sync",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/v1/admin/sync/errors": {
             "get": {
                 "operationId": "adminSyncErrors",
@@ -1373,7 +1471,7 @@
         "/api/v1/admin/sync/run": {
             "post": {
                 "operationId": "adminSyncRun",
-                "summary": "Queue a sync run. One cycle per connection at a time.",
+                "summary": "Queue a sync run: incremental, or a confirmed full historical import, backfill or reconciliation. 409 while another run holds the connection.",
                 "tags": [
                     "Synchronisation"
                 ],
@@ -1466,6 +1564,56 @@
                 ],
                 "description": "Requires: admin.view, admin.view_sync_health. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api"
+            }
+        },
+        "/api/v1/admin/sync/verify": {
+            "post": {
+                "operationId": "adminSyncVerify",
+                "summary": "Queue the read-only source-to-mirror completeness verification. Requires confirm.",
+                "tags": [
+                    "Synchronisation"
+                ],
+                "parameters": [],
+                "responses": {
+                    "201": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "admin.view",
+                    "admin.run_sync"
+                ],
+                "description": "Requires: admin.view, admin.run_sync. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api, sync",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
             }
         },
         "/api/v1/admin/thresholds": {

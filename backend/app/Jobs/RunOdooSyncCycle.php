@@ -9,6 +9,7 @@ use App\Domain\Sync\MapperRegistry;
 use App\Models\OdooConnection;
 use App\Models\SyncCheckpoint;
 use App\Models\SyncJob;
+use App\Models\SyncRun;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
@@ -39,6 +40,7 @@ class RunOdooSyncCycle implements ShouldBeUnique, ShouldQueue
         public readonly string $mode = 'incremental',
         public readonly bool $onlyDue = true,
         public readonly bool $failedOnly = false,
+        public readonly ?int $syncRunId = null,
     ) {
         $this->onQueue('sync');
     }
@@ -58,7 +60,11 @@ class RunOdooSyncCycle implements ShouldBeUnique, ShouldQueue
     {
         $connection = OdooConnection::find($this->connectionId);
 
+        $run = $this->syncRunId !== null ? SyncRun::find($this->syncRunId) : null;
+
         if ($connection === null || ! $connection->is_active) {
+            $run?->forceFill(['status' => 'failed', 'finished_at' => now()])->save();
+
             return;
         }
 
@@ -71,19 +77,30 @@ class RunOdooSyncCycle implements ShouldBeUnique, ShouldQueue
         }
 
         if ($keys === []) {
+            $run?->forceFill(['status' => 'succeeded', 'steps' => [], 'steps_total' => 0, 'finished_at' => now()])->save();
+
             return;
         }
 
+        $run?->forceFill(['steps' => $keys, 'steps_total' => count($keys)])->save();
+        $run?->beat();
+
         $jobs = array_map(
-            fn (string $key) => new SyncOdooStep($connection->id, $key, $this->failedOnly ? self::retryMode($connection, $key) : $this->mode),
+            fn (string $key) => new SyncOdooStep($connection->id, $key, $this->failedOnly ? self::retryMode($connection, $key) : $this->mode, $this->syncRunId),
             $keys,
         );
 
-        $jobs[] = new RunPostSyncPasses($connection->id);
+        $jobs[] = new RunPostSyncPasses($connection->id, $this->syncRunId);
+        $runId = $this->syncRunId;
 
         Bus::chain($jobs)
             ->onQueue('sync')
-            ->catch(function (\Throwable $e) use ($connection): void {
+            ->catch(function (\Throwable $e) use ($connection, $runId): void {
+                if ($runId !== null) {
+                    SyncRun::query()->whereKey($runId)->whereIn('status', SyncRun::ACTIVE)
+                        ->update(['status' => 'failed', 'finished_at' => now()]);
+                }
+
                 Log::channel('odoo')->error('sync.cycle_failed', [
                     'connection_id' => $connection->id,
                     'error' => Redactor::string($e->getMessage()),

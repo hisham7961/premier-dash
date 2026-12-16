@@ -60,6 +60,23 @@ final class SyncRunner
 
     private int $recordsRestored = 0;
 
+    private int $pagesProcessed = 0;
+
+    private int $recordsInserted = 0;
+
+    private int $recordsUpdated = 0;
+
+    /** A page limit stopped the read while Odoo still had records to give. */
+    private bool $truncated = false;
+
+    /** @var list<int> a bounded sample of Odoo ids the mapper could not place */
+    private array $skippedSample = [];
+
+    private ?SyncJob $job = null;
+
+    /** Above this many skipped ids only the count grows; the sample is for investigation. */
+    private const SKIPPED_SAMPLE = 25;
+
     /**
      * Where in the step the run is, so a failure names it: `discovery` (asking Odoo for the
      * field map), `validation` (checking the request against it), `read` (search_read),
@@ -76,7 +93,7 @@ final class SyncRunner
     /**
      * @param  'initial'|'incremental'|'backfill'|'reconcile'  $mode
      */
-    public function run(string $stepKey, string $mode = 'incremental', ?int $pageLimit = null): SyncJob
+    public function run(string $stepKey, string $mode = 'incremental', ?int $pageLimit = null, ?int $syncRunId = null): SyncJob
     {
         $step = MapperRegistry::step($stepKey);
 
@@ -100,8 +117,15 @@ final class SyncRunner
             'provider' => $this->provider->name(),
             'batch_id' => (string) Str::uuid(),
             'started_at' => $runStartedAt,
+            'sync_run_id' => $syncRunId,
+            'page_limit' => $pageLimit,
+            'progress_at' => $runStartedAt,
         ]);
+        $this->job = $job;
 
+        $this->pagesProcessed = $this->recordsInserted = $this->recordsUpdated = 0;
+        $this->truncated = false;
+        $this->skippedSample = [];
         $this->recordsRead = $this->recordsWritten = $this->recordsSkipped = $this->apiCalls = 0;
         $this->recordsRemoved = $this->recordsRestored = 0;
         $this->stage = 'start';
@@ -133,7 +157,14 @@ final class SyncRunner
 
             $this->stage = 'checkpoint';
             $this->advanceCheckpoint($checkpoint, $mode, $runStartedAt);
-            $this->finish($job, 'succeeded', $startedAt, null, $window);
+
+            if ($this->truncated) {
+                // A page limit is a smoke test, never an import. The job says so, and the
+                // checkpoint above neither moved its cursor nor claimed completeness.
+                $this->finish($job, 'partial', $startedAt, "Stopped after {$pageLimit} page(s) by the page limit; Odoo had more records. This read is NOT complete.", $window);
+            } else {
+                $this->finish($job, 'succeeded', $startedAt, null, $window);
+            }
         } catch (OdooPermissionException $e) {
             // A permission failure says NOTHING about whether records were deleted. The
             // checkpoint is left untouched and nothing is removed.
@@ -193,11 +224,12 @@ final class SyncRunner
         if ($window['from'] !== null) {
             // Overlapping window: >= rather than >, so a record written in the same second
             // as the last cursor is re-read rather than lost.
-            $domain[] = ['write_date', '>=', $window['from']->format('Y-m-d H:i:s')];
+            // Odoo compares datetimes in UTC, whatever this application's timezone is.
+            $domain[] = ['write_date', '>=', $window['from']->utc()->format('Y-m-d H:i:s')];
         }
 
         if ($window['to'] !== null) {
-            $domain[] = ['write_date', '<=', $window['to']->format('Y-m-d H:i:s')];
+            $domain[] = ['write_date', '<=', $window['to']->utc()->format('Y-m-d H:i:s')];
         }
 
         $companyIds = $this->companyOdooIds();
@@ -302,6 +334,8 @@ final class SyncRunner
             }
 
             $pages++;
+            $this->pagesProcessed++;
+            $this->reportProgress();
 
             if ($keyset) {
                 $cursor = self::cursorOf($page->records);
@@ -320,6 +354,8 @@ final class SyncRunner
             }
 
             if ($pageLimit !== null && $pages >= $pageLimit) {
+                $this->truncated = true;
+
                 break;
             }
         }
@@ -572,6 +608,7 @@ final class SyncRunner
                 $row = $mapper->map($record, $this->connection, $resolver);
             } catch (\Throwable $e) {
                 $this->recordsSkipped++;
+                $this->noteSkipped($record);
                 Log::channel(config('odoo.log_channel', 'stack'))->warning('sync.map_failed', [
                     'model' => $mapper->model(),
                     'odoo_id' => $record['id'] ?? null,
@@ -583,6 +620,7 @@ final class SyncRunner
 
             if ($row === null) {
                 $this->recordsSkipped++;
+                $this->noteSkipped($record);
 
                 continue;
             }
@@ -599,9 +637,57 @@ final class SyncRunner
         $uniqueBy = $mapper->uniqueBy();
         $update = array_values(array_diff(array_keys($rows[0]), [...$uniqueBy, 'created_at']));
 
+        $byOdooId = $uniqueBy === ['odoo_connection_id', 'odoo_id'];
+
         foreach (array_chunk($rows, 500) as $chunk) {
+            if ($byOdooId) {
+                // Inserted versus updated, so a re-read is visibly a re-read and not new data.
+                $existing = DB::table($mapper->table())
+                    ->where('odoo_connection_id', $this->connection->id)
+                    ->whereIn('odoo_id', array_column($chunk, 'odoo_id'))
+                    ->count();
+                $this->recordsUpdated += $existing;
+                $this->recordsInserted += count($chunk) - $existing;
+            }
+
             DB::table($mapper->table())->upsert($chunk, $uniqueBy, $update);
             $this->recordsWritten += count($chunk);
+        }
+    }
+
+    /**
+     * @param  array<string, mixed>  $record
+     */
+    private function noteSkipped(array $record): void
+    {
+        if (count($this->skippedSample) < self::SKIPPED_SAMPLE && is_int($record['id'] ?? null)) {
+            $this->skippedSample[] = $record['id'];
+        }
+    }
+
+    /**
+     * Publish the running counters on the job row, once per page, so the control centre can
+     * show which model is being read and how far it has got while it is still running.
+     */
+    private function reportProgress(): void
+    {
+        if ($this->job === null) {
+            return;
+        }
+
+        SyncJob::query()->whereKey($this->job->id)->update([
+            'records_read' => $this->recordsRead,
+            'records_written' => $this->recordsWritten,
+            'records_skipped' => $this->recordsSkipped,
+            'records_inserted' => $this->recordsInserted,
+            'records_updated' => $this->recordsUpdated,
+            'pages_processed' => $this->pagesProcessed,
+            'api_calls' => $this->apiCalls,
+            'progress_at' => CarbonImmutable::now(),
+        ]);
+
+        if ($this->job->sync_run_id !== null) {
+            DB::table('sync_runs')->where('id', $this->job->sync_run_id)->update(['heartbeat_at' => CarbonImmutable::now()]);
         }
     }
 
@@ -694,6 +780,21 @@ final class SyncRunner
 
     private function advanceCheckpoint(SyncCheckpoint $checkpoint, string $mode, CarbonImmutable $runStartedAt): void
     {
+        if ($this->truncated) {
+            // A truncated read proves nothing about the records it never reached. Moving the
+            // cursor to this run's start would put every one of them behind the next
+            // incremental window for good, so the cursor stays where it was and no
+            // completeness flag is touched.
+            $checkpoint->forceFill([
+                'last_attempt_at' => CarbonImmutable::now(),
+                'total_records' => $checkpoint->total_records + $this->recordsWritten,
+            ])->save();
+
+            return;
+        }
+
+        $full = in_array($mode, ['initial', 'backfill', 'reconcile'], true);
+
         $checkpoint->forceFill([
             // Advance to when this run STARTED, not to now.
             //
@@ -715,6 +816,12 @@ final class SyncRunner
             'last_error_code' => null,
             'total_records' => $checkpoint->total_records + $this->recordsWritten,
             'backfill_complete' => in_array($mode, ['initial', 'backfill'], true) ? true : $checkpoint->backfill_complete,
+            // The last read that walked the WHOLE model, every page, from this provider. An
+            // incremental run never sets it: a window of recent edits says nothing about
+            // the history before it.
+            'full_import_completed_at' => $full ? CarbonImmutable::now() : $checkpoint->full_import_completed_at,
+            'full_import_provider' => $full ? $this->provider->name() : $checkpoint->full_import_provider,
+            'full_import_mode' => $full ? $mode : $checkpoint->full_import_mode,
         ])->save();
 
         $this->latchInitialSyncCompletion();
@@ -735,7 +842,19 @@ final class SyncRunner
             return;
         }
 
-        $keys = array_column(MapperRegistry::steps(), 'key');
+        // A step whose model is not installed on this database cannot complete and has
+        // nothing to read; waiting for it would keep the latch open for ever.
+        $notInstalled = OdooCapability::query()
+            ->where('odoo_connection_id', $this->connection->id)
+            ->where('available', false)
+            ->whereNotNull('probed_at')
+            ->pluck('model')
+            ->all();
+
+        $keys = array_column(array_filter(
+            MapperRegistry::steps(),
+            static fn (array $step): bool => ! in_array($step['model'], $notInstalled, true),
+        ), 'key');
 
         $complete = SyncCheckpoint::query()
             ->where('odoo_connection_id', $this->connection->id)
@@ -799,6 +918,12 @@ final class SyncRunner
             'records_skipped' => $this->recordsSkipped,
             'records_removed' => $this->recordsRemoved,
             'records_restored' => $this->recordsRestored,
+            'records_inserted' => $this->recordsInserted,
+            'records_updated' => $this->recordsUpdated,
+            'pages_processed' => $this->pagesProcessed,
+            'truncated' => $this->truncated,
+            'skipped_sample' => $this->skippedSample === [] ? null : $this->skippedSample,
+            'progress_at' => CarbonImmutable::now(),
             'api_calls' => $this->apiCalls,
             'window_start' => $window['from'] ?? null,
             'window_end' => $window['to'] ?? null,

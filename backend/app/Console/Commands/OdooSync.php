@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
+use App\Domain\Analytics\KpiCacheVersion;
 use App\Domain\Odoo\Contracts\OdooProvider;
+use App\Domain\Sync\DataSource;
 use App\Domain\Sync\MapperRegistry;
 use App\Domain\Sync\PostSyncPasses;
 use App\Domain\Sync\SyncRunner;
@@ -101,6 +103,17 @@ class OdooSync extends Command
             }
         }
 
+        // Every cached figure was computed from rows this run may just have replaced. The
+        // queued cycle does this in RunPostSyncPasses; a run from the command line has to do
+        // it too, or the dashboard keeps serving the old totals until their cache expires.
+        KpiCacheVersion::bump();
+        DataSource::forget($connection);
+
+        if ($pageLimit !== null) {
+            $this->newLine();
+            $this->warn('A page limit was set: this was a smoke test, not an import. Steps that stopped early are marked partial and NOT complete.');
+        }
+
         if ($failed > 0) {
             $this->newLine();
             $this->error("{$failed} step(s) failed. See sync_errors for detail.");
@@ -175,6 +188,8 @@ class OdooSync extends Command
                 DB::table($table)->where('odoo_connection_id', $connection->id)->delete();
             }
         });
+
+        $connection->forceFill(['initial_sync_completed_at' => null])->save();
 
         $this->info("Mirror cleared ({$total} row(s)).");
 

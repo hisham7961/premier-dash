@@ -35,6 +35,7 @@ class SyncCheckpoint extends Model
             'last_failure_kind' => 'string',
             'total_records' => 'integer',
             'interval_seconds' => 'integer',
+            'full_import_completed_at' => 'datetime',
         ];
     }
 

@@ -50,6 +50,19 @@ class _CustomersScreenState extends State<CustomersScreen> {
 
   String _term = '';
   String _view = 'list';
+
+  /// Which customers the list is about. Every customer the mirror holds by default — not
+  /// only those who ordered in the selected period.
+  static const _customerViews = [
+    'all',
+    'active',
+    'with_orders',
+    'with_invoices',
+    'outstanding',
+    'dormant',
+    'suppliers',
+  ];
+  String _customerView = 'all';
   String? _chosen;
 
   @override
@@ -257,8 +270,24 @@ class _CustomersScreenState extends State<CustomersScreen> {
               onSubmitted: _onSearch,
             ),
             const SizedBox(height: 8),
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: _Toggle(
+                options: [
+                  for (final view in _customerViews)
+                    (id: view, label: strings('customers.view.$view')),
+                ],
+                selected: _customerView,
+                onSelect: (value) {
+                  if (value == _customerView) return;
+                  setState(() => _customerView = value);
+                  _reload();
+                },
+              ),
+            ),
+            const SizedBox(height: 8),
             Text(
-              strings('customers.scopeNote'),
+              strings('customers.viewNote.$_customerView'),
               style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted),
             ),
           ],
@@ -269,6 +298,7 @@ class _CustomersScreenState extends State<CustomersScreen> {
         'per_page': 25,
         'sort': 'revenue',
         'direction': 'desc',
+        'view': _customerView,
         if (_term.isNotEmpty) 'search': _term,
         ...widget.filters.query,
       }),

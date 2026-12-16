@@ -8,9 +8,11 @@ use App\Domain\Odoo\Contracts\OdooProvider;
 use App\Domain\Sync\MapperRegistry;
 use App\Domain\Sync\SyncRunner;
 use App\Models\OdooConnection;
+use App\Models\SyncRun;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
 /**
@@ -31,6 +33,7 @@ class SyncOdooStep implements ShouldBeUnique, ShouldQueue
         public readonly int $connectionId,
         public readonly string $stepKey,
         public readonly string $mode = 'incremental',
+        public readonly ?int $syncRunId = null,
     ) {
         $this->onQueue('sync');
     }
@@ -64,7 +67,23 @@ class SyncOdooStep implements ShouldBeUnique, ShouldQueue
 
         /** @var OdooProvider $provider */
         $provider = app(OdooProvider::class);
+        $run = $this->syncRunId !== null ? SyncRun::find($this->syncRunId) : null;
 
-        (new SyncRunner($connection, $provider))->run($this->stepKey, $this->mode);
+        if ($run !== null && ! in_array($run->status, SyncRun::ACTIVE, true)) {
+            // The run was closed (abandoned after a stall); its remaining steps do nothing.
+            return;
+        }
+
+        $run?->beat($this->stepKey);
+
+        $job = (new SyncRunner($connection, $provider))->run($this->stepKey, $this->mode, null, $this->syncRunId);
+
+        if ($run !== null) {
+            SyncRun::query()->whereKey($run->id)->update([
+                'steps_done' => DB::raw('steps_done + 1'),
+                'steps_failed' => DB::raw('steps_failed + '.(in_array($job->status, ['failed', 'partial'], true) ? 1 : 0)),
+                'heartbeat_at' => now(),
+            ]);
+        }
     }
 }

@@ -5,16 +5,27 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1\Admin;
 
 use App\Domain\Access\AuditLogger;
+use App\Domain\Odoo\CapabilityDiscovery;
+use App\Domain\Sync\CompletenessVerifier;
 use App\Domain\Sync\MapperRegistry;
 use App\Http\Controllers\Controller;
+use App\Jobs\RefreshOdooCapabilities;
 use App\Jobs\RunOdooSyncCycle;
+use App\Jobs\VerifySyncCompleteness;
+use App\Models\Company;
+use App\Models\OdooCapability;
 use App\Models\OdooConnection;
 use App\Models\SyncCheckpoint;
+use App\Models\SyncCompletenessCheck;
 use App\Models\SyncError;
 use App\Models\SyncJob;
+use App\Models\SyncRun;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\Rule;
 
 /**
@@ -48,7 +59,13 @@ final class SyncController extends Controller
             ->get()
             ->keyBy('step_key');
 
-        $steps = $checkpoints->map(function (SyncCheckpoint $checkpoint) use ($now, $latest): array {
+        $unique = $this->uniqueCounts($connection);
+        $capabilities = OdooCapability::query()
+            ->where('odoo_connection_id', $connection->id)
+            ->get(['model', 'available', 'readable'])
+            ->keyBy('model');
+
+        $steps = $checkpoints->map(function (SyncCheckpoint $checkpoint) use ($now, $latest, $unique, $capabilities, $connection): array {
             $interval = $checkpoint->intervalSeconds();
             $age = $checkpoint->last_success_at === null
                 ? null
@@ -70,6 +87,14 @@ final class SyncController extends Controller
                 'last_run_stage' => $latest[$checkpoint->step_key]?->stage ?? null,
                 'last_failure_kind' => $checkpoint->last_failure_kind,
                 'last_error_code' => $checkpoint->last_error_code,
+                // Distinct records the mirror holds for this step right now — NOT the
+                // cumulative number of writes, which counts every re-read again.
+                'unique_records' => $unique[$checkpoint->step_key] ?? null,
+                'records_written_total' => $checkpoint->total_records,
+                'full_import_completed_at' => $checkpoint->full_import_completed_at?->toIso8601String(),
+                'full_import_provider' => $checkpoint->full_import_provider,
+                'coverage' => $this->coverage($checkpoint, $connection, $latest[$checkpoint->step_key] ?? null, $capabilities),
+                'last_run_skipped' => $latest[$checkpoint->step_key]?->records_skipped ?? null,
             ];
         })->all();
 
@@ -88,6 +113,13 @@ final class SyncController extends Controller
                 'duration_ms' => $job->duration_ms,
                 'records_read' => $job->records_read,
                 'records_written' => $job->records_written,
+                'records_inserted' => $job->records_inserted,
+                'records_updated' => $job->records_updated,
+                'records_skipped' => $job->records_skipped,
+                'skipped_sample' => $job->skipped_sample,
+                'pages_processed' => $job->pages_processed,
+                'truncated' => $job->truncated,
+                'progress_at' => $job->progress_at?->toIso8601String(),
                 'api_calls' => $job->api_calls,
                 'error_summary' => $job->error_summary,
                 'stage' => $job->stage,
@@ -110,6 +142,13 @@ final class SyncController extends Controller
                 ],
                 'steps' => $steps,
                 'recent_jobs' => $recent,
+                'active_run' => $this->presentRun(SyncRun::active($connection->id), $connection),
+                'last_run' => $this->presentRun(
+                    SyncRun::query()->where('odoo_connection_id', $connection->id)->whereNotIn('status', SyncRun::ACTIVE)->latest('id')->first(),
+                    $connection,
+                ),
+                'historical_import' => $this->historicalImport($steps, $connection, $capabilities),
+                'last_successful_sync_at' => collect($steps)->pluck('last_success_at')->filter()->max(),
             ],
             'meta' => [
                 'registered_steps' => count(MapperRegistry::keys()),
@@ -136,64 +175,228 @@ final class SyncController extends Controller
         $data = $request->validate([
             'steps' => ['sometimes', 'array'],
             'steps.*' => [Rule::in(MapperRegistry::keys())],
-            'mode' => ['sometimes', Rule::in(['incremental', 'initial'])],
+            // incremental: records Odoo changed since the last run.
+            // initial: a full historical import — every record of every model, from the start.
+            // backfill: the same full read, for steps whose history was never completed.
+            // reconcile: a full read that also marks mirrored records Odoo no longer has.
+            'mode' => ['sometimes', Rule::in(['incremental', 'initial', 'backfill', 'reconcile'])],
             'only_due' => ['sometimes', 'boolean'],
             // Re-run only the models whose last run failed or stopped part-way, each in the
             // mode it needs. Nothing that succeeded is re-read.
             'failed_only' => ['sometimes', 'boolean'],
+            // The heavy modes read every record Odoo holds. Asked for explicitly, every time.
+            'confirm' => ['sometimes', 'boolean'],
         ]);
 
         $mode = $data['mode'] ?? 'incremental';
         $failedOnly = (bool) ($data['failed_only'] ?? false);
 
-        if ($failedOnly) {
-            $retry = RunOdooSyncCycle::failedSteps($connection, $data['steps'] ?? MapperRegistry::keys());
+        if (! $failedOnly && $mode !== 'incremental' && ! ($data['confirm'] ?? false)) {
+            return response()->json([
+                'error' => 'confirmation_required',
+                'message' => 'A full read of every model is heavy. Confirm it explicitly (confirm: true).',
+            ], 422);
+        }
 
-            if ($retry === []) {
+        if (($busy = $this->busy($connection)) !== null) {
+            return $busy;
+        }
+
+        $steps = $data['steps'] ?? null;
+
+        if ($failedOnly) {
+            $steps = RunOdooSyncCycle::failedSteps($connection, $steps ?? MapperRegistry::keys());
+
+            if ($steps === []) {
                 return response()->json([
                     'data' => ['queued' => false, 'steps' => []],
                     'meta' => ['note' => 'No model is in a failed or partial state. Nothing was queued.'],
                 ]);
             }
-
-            RunOdooSyncCycle::dispatch(
-                connectionId: $connection->id,
-                stepKeys: $retry,
-                mode: $mode,
-                onlyDue: false,
-                failedOnly: true,
-            );
-
-            $this->audit->log('admin.sync_retry_failed', $connection, context: ['steps' => $retry]);
-
-            return response()->json([
-                'data' => ['queued' => true, 'steps' => $retry],
-                'meta' => [
-                    'note' => 'Queued a retry of the failed models only. Each one re-reads from Odoo; records already imported are kept, and a checkpoint moves only when its model succeeds.',
-                ],
-            ], 202);
         }
 
-        // An initial run re-reads history from the beginning. It is safe — every write is an
-        // upsert keyed on the Odoo id — but it is heavy, so it is never the default.
-        RunOdooSyncCycle::dispatch(
-            connectionId: $connection->id,
-            stepKeys: $data['steps'] ?? null,
-            mode: $mode,
-            onlyDue: $data['only_due'] ?? ($mode === 'incremental'),
-        );
-
-        $this->audit->log('admin.sync_triggered', $connection, context: [
-            'steps' => $data['steps'] ?? 'all',
-            'mode' => $mode,
+        $run = SyncRun::create([
+            'odoo_connection_id' => $connection->id,
+            'mode' => $failedOnly ? 'retry' : $mode,
+            'scope' => $failedOnly ? 'failed' : ($steps === null ? 'all' : 'steps'),
+            'steps' => $steps,
+            'requested_by' => $request->user()?->id,
+            'provider' => $connection->provider,
+            'status' => 'queued',
         ]);
 
+        RunOdooSyncCycle::dispatch(
+            connectionId: $connection->id,
+            stepKeys: $steps,
+            mode: $mode,
+            onlyDue: $failedOnly ? false : ($data['only_due'] ?? ($mode === 'incremental')),
+            failedOnly: $failedOnly,
+            syncRunId: $run->id,
+        );
+
+        if ($failedOnly) {
+            $this->audit->log('admin.sync_retry_failed', $connection, context: ['steps' => $steps, 'run' => $run->id]);
+        } else {
+            $this->audit->log('admin.sync_triggered', $connection, context: [
+                'steps' => $steps ?? 'all',
+                'mode' => $mode,
+                'run' => $run->id,
+            ]);
+        }
+
         return response()->json([
-            'data' => ['queued' => true],
+            'data' => ['queued' => true, 'run_id' => $run->id, 'steps' => $steps ?? []],
             'meta' => [
-                'note' => 'Queued on the sync queue. Only one cycle for this connection runs at a time, so a second request while one is running is ignored rather than doubled.',
+                'note' => match (true) {
+                    $failedOnly => 'Queued a retry of the failed models only. Each one re-reads from Odoo; records already imported are kept, and a checkpoint moves only when its model succeeds.',
+                    $mode === 'incremental' => 'Queued an incremental sync: records Odoo changed since the last run. This does not import older history.',
+                    default => 'Queued a full read of every record. Records already imported are updated in place, never duplicated or deleted.',
+                },
             ],
         ], 202);
+    }
+
+    /**
+     * Re-read the field map of every model from Odoo (read-only).
+     */
+    public function discover(Request $request): JsonResponse
+    {
+        $connection = $this->connection($request);
+
+        if (($busy = $this->busy($connection)) !== null) {
+            return $busy;
+        }
+
+        $run = SyncRun::create([
+            'odoo_connection_id' => $connection->id,
+            'mode' => 'discovery',
+            'scope' => 'all',
+            'requested_by' => $request->user()?->id,
+            'provider' => $connection->provider,
+            'status' => 'queued',
+        ]);
+
+        CapabilityDiscovery::invalidate($connection);
+        RefreshOdooCapabilities::dispatch($connection->id, $run->id);
+        $this->audit->log('admin.sync_discovery_refreshed', $connection, context: ['run' => $run->id]);
+
+        return response()->json([
+            'data' => ['queued' => true, 'run_id' => $run->id],
+            'meta' => ['note' => 'Queued: every model\'s field map will be re-read from Odoo. Nothing is written to Odoo.'],
+        ], 202);
+    }
+
+    /**
+     * Queue the read-only source-to-mirror verification.
+     */
+    public function verify(Request $request): JsonResponse
+    {
+        $connection = $this->connection($request);
+
+        $data = $request->validate([
+            'steps' => ['sometimes', 'array'],
+            'steps.*' => [Rule::in(MapperRegistry::keys())],
+            'confirm' => ['required', 'accepted'],
+        ]);
+
+        if (($busy = $this->busy($connection)) !== null) {
+            return $busy;
+        }
+
+        $run = SyncRun::create([
+            'odoo_connection_id' => $connection->id,
+            'mode' => 'verify',
+            'scope' => isset($data['steps']) ? 'steps' : 'all',
+            'steps' => $data['steps'] ?? null,
+            'requested_by' => $request->user()?->id,
+            'provider' => $connection->provider,
+            'status' => 'queued',
+        ]);
+
+        VerifySyncCompleteness::dispatch($connection->id, $data['steps'] ?? null, $run->id);
+        $this->audit->log('admin.sync_verification_requested', $connection, context: ['run' => $run->id]);
+
+        return response()->json([
+            'data' => ['queued' => true, 'run_id' => $run->id],
+            'meta' => ['note' => 'Queued a read-only comparison of Odoo with the mirror. Odoo is only counted and read, never written.'],
+        ], 202);
+    }
+
+    /**
+     * The latest verification, one row per step (and per company where compared).
+     */
+    public function completeness(Request $request): JsonResponse
+    {
+        $connection = $this->connection($request);
+
+        $batch = SyncCompletenessCheck::query()
+            ->where('odoo_connection_id', $connection->id)
+            ->latest('id')
+            ->value('batch_id');
+
+        $rows = $batch === null ? collect() : SyncCompletenessCheck::query()
+            ->where('odoo_connection_id', $connection->id)
+            ->where('batch_id', $batch)
+            ->orderBy('id')
+            ->get();
+
+        $companies = Company::query()->withoutGlobalScopes()->whereIn('id', $rows->pluck('company_id')->filter()->unique())->pluck('name', 'id');
+
+        return response()->json([
+            'data' => $rows->map(fn (SyncCompletenessCheck $r): array => [
+                'step_key' => $r->step_key,
+                'model' => $r->model,
+                'company_id' => $r->company_id,
+                'company_name' => $r->company_id === null ? null : ($companies[$r->company_id] ?? null),
+                'status' => $r->status,
+                'source_count' => $r->source_count,
+                'local_count' => $r->local_count,
+                'demo_count' => $r->demo_count,
+                'missing_count' => $r->missing_count,
+                'unexpected_count' => $r->unexpected_count,
+                'ids_compared' => $r->ids_compared,
+                'missing_sample' => $r->missing_sample,
+                'unexpected_sample' => $r->unexpected_sample,
+                'note' => $r->note,
+            ])->values()->all(),
+            'meta' => [
+                'batch_id' => $batch,
+                'checked_at' => $rows->first()?->checked_at?->toIso8601String(),
+                'complete' => $batch !== null && $rows->whereNull('company_id')->every(
+                    fn (SyncCompletenessCheck $r): bool => in_array($r->status, ['complete', 'unavailable'], true)
+                ),
+                'states' => CompletenessVerifier::STATES,
+            ],
+        ]);
+    }
+
+    /**
+     * A 409 if something is already reading this connection, so two runs never interleave.
+     */
+    private function busy(OdooConnection $connection): ?JsonResponse
+    {
+        $active = SyncRun::active($connection->id);
+
+        $runningJob = SyncJob::query()
+            ->where('odoo_connection_id', $connection->id)
+            ->where('status', 'running')
+            ->where('progress_at', '>=', CarbonImmutable::now()->subMinutes(SyncRun::STALE_AFTER_MINUTES))
+            ->latest('id')
+            ->first();
+
+        if ($active === null && $runningJob === null) {
+            return null;
+        }
+
+        return response()->json([
+            'error' => 'sync_in_progress',
+            'message' => 'A synchronisation is already running for this connection. Wait for it to finish.',
+            'meta' => [
+                'run_id' => $active?->id,
+                'mode' => $active?->mode,
+                'current_step' => $active?->current_step ?? $runningJob?->step_key,
+            ],
+        ], 409);
     }
 
     public function errors(Request $request): JsonResponse
@@ -259,6 +462,149 @@ final class SyncController extends Controller
         return $request->filled('connection_id')
             ? OdooConnection::query()->findOrFail($request->integer('connection_id'))
             : OdooConnection::query()->where('is_active', true)->orderBy('id')->firstOrFail();
+    }
+
+    /**
+     * Distinct mirrored records per step: rows the mirror holds for this connection that
+     * Odoo has not been seen to remove.
+     *
+     * @return array<string, int>
+     */
+    private function uniqueCounts(OdooConnection $connection): array
+    {
+        $out = [];
+
+        foreach (MapperRegistry::steps() as $step) {
+            $table = app($step['mapper'])->table();
+
+            if (! Schema::hasColumn($table, 'odoo_connection_id') || ! Schema::hasColumn($table, 'odoo_id')) {
+                continue;
+            }
+
+            $out[$step['key']] = DB::table($table)
+                ->where('odoo_connection_id', $connection->id)
+                ->when(Schema::hasColumn($table, 'removed_at'), fn ($q) => $q->whereNull('removed_at'))
+                ->count();
+        }
+
+        return $out;
+    }
+
+    /**
+     * What the mirror can honestly claim about one step's history.
+     *
+     *  - unavailable / access_restricted: Odoo will not give us this model.
+     *  - in_progress: a run is reading it now.
+     *  - failed: its latest run failed.
+     *  - full_import_complete: a full read of the whole model finished, from this provider.
+     *  - incremental_only: it has synced, but only recent changes; no complete historical
+     *    read from this provider is recorded.
+     *  - never_synced.
+     *
+     * @param  Collection<string, OdooCapability>  $capabilities
+     */
+    private function coverage(SyncCheckpoint $checkpoint, OdooConnection $connection, ?SyncJob $latest, $capabilities): string
+    {
+        $capability = $capabilities[$checkpoint->model] ?? null;
+
+        return match (true) {
+            $capability !== null && ! $capability->available => 'unavailable',
+            $capability !== null && ! $capability->readable => 'access_restricted',
+            $latest?->status === 'running' && $latest->progress_at?->gt(CarbonImmutable::now()->subMinutes(SyncRun::STALE_AFTER_MINUTES)) => 'in_progress',
+            $checkpoint->consecutive_failures > 0 => 'failed',
+            $checkpoint->full_import_completed_at !== null && $checkpoint->full_import_provider === $connection->provider => 'full_import_complete',
+            $checkpoint->last_success_at !== null => 'incremental_only',
+            default => 'never_synced',
+        };
+    }
+
+    /**
+     * @param  list<array<string, mixed>>  $steps
+     * @return array<string, mixed>
+     */
+    private function historicalImport(array $steps, OdooConnection $connection, $capabilities): array
+    {
+        $byKey = collect($steps)->keyBy('step_key');
+        $applicable = 0;
+        $complete = 0;
+        $pending = [];
+
+        foreach (MapperRegistry::steps() as $step) {
+            $key = $step['key'];
+            $capability = $capabilities[$step['model']] ?? null;
+            // A model that is not installed has no checkpoint at all (its step is skipped
+            // before one is made), and nothing to import.
+            $coverage = $byKey[$key]['coverage'] ?? ($capability !== null && ! $capability->available ? 'unavailable' : 'never_synced');
+
+            if ($coverage === 'unavailable') {
+                continue;
+            }
+
+            $applicable++;
+
+            if ($coverage === 'full_import_complete') {
+                $complete++;
+            } else {
+                $pending[] = $key;
+            }
+        }
+
+        return [
+            'complete' => $applicable > 0 && $complete === $applicable,
+            'steps_complete' => $complete,
+            'steps_applicable' => $applicable,
+            'steps_pending' => $pending,
+            'completed_at' => $applicable > 0 && $complete === $applicable
+                ? collect($steps)->pluck('full_import_completed_at')->filter()->max()
+                : null,
+            'provider' => $connection->provider,
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    private function presentRun(?SyncRun $run, OdooConnection $connection): ?array
+    {
+        if ($run === null) {
+            return null;
+        }
+
+        $current = SyncJob::query()
+            ->where('sync_run_id', $run->id)
+            ->latest('id')
+            ->first();
+
+        $totals = SyncJob::query()
+            ->where('sync_run_id', $run->id)
+            ->selectRaw('COALESCE(SUM(records_read),0) as read, COALESCE(SUM(records_inserted),0) as inserted, COALESCE(SUM(records_updated),0) as updated, COALESCE(SUM(records_skipped),0) as skipped, COALESCE(SUM(pages_processed),0) as pages')
+            ->first();
+
+        return [
+            'id' => $run->id,
+            'mode' => $run->mode,
+            'scope' => $run->scope,
+            'status' => $run->status,
+            'current_step' => $run->current_step,
+            'steps_total' => $run->steps_total,
+            'steps_done' => $run->steps_done,
+            'steps_failed' => $run->steps_failed,
+            'started_at' => $run->started_at?->toIso8601String(),
+            'heartbeat_at' => $run->heartbeat_at?->toIso8601String(),
+            'finished_at' => $run->finished_at?->toIso8601String(),
+            'records_read' => (int) ($totals->read ?? 0),
+            'records_inserted' => (int) ($totals->inserted ?? 0),
+            'records_updated' => (int) ($totals->updated ?? 0),
+            'records_skipped' => (int) ($totals->skipped ?? 0),
+            'pages_processed' => (int) ($totals->pages ?? 0),
+            'current_job' => $current === null ? null : [
+                'step_key' => $current->step_key,
+                'model' => $current->model,
+                'status' => $current->status,
+                'pages_processed' => $current->pages_processed,
+                'records_read' => $current->records_read,
+            ],
+        ];
     }
 
     private function stepState(SyncCheckpoint $checkpoint, ?int $age, int $interval): string

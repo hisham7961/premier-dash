@@ -223,6 +223,45 @@ Removing them is a rebuild of the mirror, and it needs the owner's explicit auth
 
 ---
 
+### Full historical import and completeness verification
+
+A step that reports *success* has only read the window it was asked for. An incremental run
+reads records Odoo changed since the previous run; it never proves that older history was
+imported. Until this release, switching the connection from demo data to the live server kept
+the demo run's cursors, so every later run read only records edited **after** the demo sync —
+and reported success. The switch now clears the cursors (bookkeeping only; no mirrored row is
+touched), but a connection switched before this release still carries them. On such a
+connection, run one full historical import:
+
+1. Back up first (section 6): `scripts/backup.sh`.
+2. In the dashboard: **Admin → Synchronisation → Full historical import** (confirm). Or on the
+   server, inside the app container / backend directory:
+
+   ```bash
+   php artisan odoo:sync --mode=initial
+   ```
+
+   This is read-only towards Odoo and **does not** reset the mirror: every record is upserted
+   on its Odoo id, so existing rows are updated in place and nothing is deleted or duplicated.
+   Do not add `--reset-mirror`. Do not use `--pages` for an import: a page-limited run is a
+   smoke test and is recorded as partial, never as complete.
+3. Watch progress on the same page (current data set, pages, read / new / updated / skipped).
+   A second run cannot be started while one is active.
+4. Verify against Odoo (read-only — counts and ids only):
+
+   ```bash
+   php artisan odoo:verify-completeness
+   ```
+
+   or **Verify completeness** on the Synchronisation page. Every installed data set should read
+   `complete`. `incremental_only` / `incomplete` name the missing Odoo ids; `diverged` means the
+   mirror holds rows Odoo did not return (usually demo residue — see the next section);
+   `access_restricted` means the integration user cannot read that model.
+
+The Synchronisation page shows *Full historical import complete* only when every installed data
+set has a full read recorded from the current provider. The per-step "In mirror" figure is the
+number of distinct records held, not the cumulative number of writes.
+
 ## 6. Backups
 
 ```bash

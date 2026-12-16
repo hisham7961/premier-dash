@@ -261,13 +261,122 @@ final class CustomerDirectoryTest extends TestCase
     }
 
     #[Test]
-    public function a_customer_who_did_not_trade_in_the_window_is_not_in_the_list(): void
+    public function a_customer_who_did_not_trade_in_the_window_is_not_in_the_with_orders_view(): void
     {
         $response = $this->actingAs($this->owner())
-            ->getJson('/api/v1/customers?range=custom&start=2026-07-01&end=2026-07-31');
+            ->getJson('/api/v1/customers?view=with_orders&range=custom&start=2026-07-01&end=2026-07-31');
 
         $response->assertOk()->assertJsonCount(0, 'data');
         self::assertSame(0, $response->json('meta.total'));
+    }
+
+    #[Test]
+    public function the_default_view_lists_every_customer_even_with_no_trade_in_the_window(): void
+    {
+        // The owner asked for every customer, not only those who ordered this month. Their
+        // figures for the empty period are zero because the mirror holds no order in it.
+        $response = $this->actingAs($this->owner())
+            ->getJson('/api/v1/customers?range=custom&start=2026-07-01&end=2026-07-31');
+
+        $response->assertOk()->assertJsonCount(2, 'data');
+        self::assertSame('all', $response->json('meta.view'));
+        self::assertSame(0, $response->json('data.0.orders'));
+
+        $dormant = $this->actingAs($this->owner())
+            ->getJson('/api/v1/customers?view=dormant&range=custom&start=2026-07-01&end=2026-07-31');
+        $dormant->assertOk()->assertJsonCount(2, 'data');
+    }
+
+    #[Test]
+    public function a_customer_with_no_orders_is_in_all_but_not_in_the_trading_views(): void
+    {
+        $this->rankedPartner(3000, 'Quiet Clinic', $this->companyId, customerRank: 1);
+
+        $ids = fn (string $view): array => array_column(
+            $this->actingAs($this->owner())->getJson($this->url().'&view='.$view)->assertOk()->json('data'),
+            'id',
+        );
+
+        self::assertContains(3000, $ids('all'));
+        self::assertNotContains(3000, $ids('active'));
+        self::assertNotContains(3000, $ids('with_orders'));
+        self::assertNotContains(3000, $ids('dormant'), 'It never traded, so it is not dormant either.');
+
+        // The profile opens although the customer has no order in the period or ever; its
+        // activity is zero because the mirror holds no order for it, not because of a filter.
+        $profile = $this->actingAs($this->owner())->getJson($this->url('/3000'))->assertOk();
+        self::assertSame(0, $profile->json('data.lifetime.orders'));
+        self::assertSame('0.000', $profile->json('data.window.revenue.value'));
+    }
+
+    #[Test]
+    public function an_invoice_only_customer_is_listed_with_its_invoices(): void
+    {
+        $this->rankedPartner(4000, 'Invoice Only Labs', $this->companyId, customerRank: 0);
+        $this->invoice('INV-4', 4000, '900.000', '900.000', '2026-06-20', commercialParent: 4000);
+
+        $ids = fn (string $view): array => array_column(
+            $this->actingAs($this->owner())->getJson($this->url().'&view='.$view)->assertOk()->json('data'),
+            'id',
+        );
+
+        self::assertContains(4000, $ids('all'));
+        self::assertContains(4000, $ids('active'));
+        self::assertContains(4000, $ids('with_invoices'));
+        self::assertContains(4000, $ids('outstanding'));
+        self::assertNotContains(4000, $ids('with_orders'));
+        // 2000 settled its invoice in full, so it owes nothing.
+        self::assertNotContains(2000, $ids('outstanding'));
+    }
+
+    #[Test]
+    public function a_customer_of_another_company_never_leaks_into_the_list(): void
+    {
+        $this->rankedPartner(5000, 'Other Company Customer', $this->otherCompanyId, customerRank: 3);
+
+        foreach (['all', 'suppliers', 'dormant', 'active'] as $view) {
+            $ids = array_column($this->actingAs($this->owner())->getJson($this->url().'&view='.$view)->assertOk()->json('data'), 'id');
+            self::assertNotContains(5000, $ids, "visible in the {$view} view");
+        }
+
+        $this->actingAs($this->owner())->getJson($this->url('/5000'))->assertNotFound();
+    }
+
+    #[Test]
+    public function the_suppliers_view_lists_partners_odoo_ranks_as_suppliers(): void
+    {
+        $this->rankedPartner(6000, 'Gulf Medical Supplies', $this->companyId, customerRank: 0, supplierRank: 2);
+
+        $response = $this->actingAs($this->owner())->getJson($this->url().'&view=suppliers')->assertOk();
+
+        self::assertSame([6000], array_column($response->json('data'), 'id'));
+        self::assertTrue($response->json('data.0.is_supplier'));
+        self::assertNotContains(6000, array_column($this->actingAs($this->owner())->getJson($this->url())->json('data'), 'id'),
+            'A supplier that is not a customer is not listed as one.');
+    }
+
+    #[Test]
+    public function an_unknown_view_is_refused(): void
+    {
+        $this->actingAs($this->owner())->getJson($this->url().'&view=everyone')->assertUnprocessable();
+    }
+
+    private function rankedPartner(int $odooId, string $name, int $companyId, int $customerRank = 0, int $supplierRank = 0): void
+    {
+        Partner::query()->create([
+            'odoo_connection_id' => $this->connectionId,
+            'odoo_id' => $odooId,
+            'company_id' => $companyId,
+            'name' => $name,
+            'display_name' => $name,
+            'is_company' => true,
+            'commercial_partner_odoo_id' => $odooId,
+            'is_customer' => $customerRank > 0,
+            'is_supplier' => $supplierRank > 0,
+            'customer_rank' => $customerRank,
+            'supplier_rank' => $supplierRank,
+            'active' => true,
+        ]);
     }
 
     private function url(string $suffix = ''): string

@@ -27,6 +27,9 @@ class SyncJob extends Model
             'finished_at' => 'datetime',
             'window_start' => 'datetime',
             'window_end' => 'datetime',
+            'progress_at' => 'datetime',
+            'truncated' => 'boolean',
+            'skipped_sample' => 'array',
         ];
     }
 

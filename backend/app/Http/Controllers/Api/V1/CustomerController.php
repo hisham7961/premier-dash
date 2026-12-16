@@ -48,11 +48,14 @@ final class CustomerController extends Controller
         $page = max($request->integer('page', 1), 1);
         $perPage = min(max($request->integer('per_page', ListQuery::DEFAULT_PER_PAGE), 1), ListQuery::MAX_PER_PAGE);
 
+        $view = (string) $request->string('view', 'all');
+
         $result = $this->directory->list($context, [
             'search' => $request->string('search')->trim()->value() ?: null,
             'sort' => (string) $request->string('sort', 'revenue'),
             'direction' => (string) $request->string('direction', 'desc'),
             'company_id' => $request->filled('company_id') ? $request->integer('company_id') : null,
+            'view' => $view,
         ], $page, $perPage);
 
         return response()->json([
@@ -69,7 +72,18 @@ final class CustomerController extends Controller
                 'company_scope' => $context->companyIds,
                 // Said plainly, because an owner who opens "Customers" and sees 40 names when
                 // they have 300 should know why rather than assume the sync is broken.
-                'scope_note' => 'Customers that traded inside the selected period. Widen the date range to see dormant ones.',
+                'view' => $view,
+                'views' => CustomerDirectory::VIEWS,
+                'scope_note' => match ($view) {
+                    'all' => 'Every customer the mirror holds for your companies, whether or not they traded in the selected period. Revenue and orders are for the period.',
+                    'active' => 'Customers with a confirmed order or a posted invoice inside the selected period.',
+                    'with_orders' => 'Customers with a confirmed sales order inside the selected period.',
+                    'with_invoices' => 'Customers with a posted invoice or credit note at any time.',
+                    'outstanding' => 'Customers with a posted invoice that still has an open balance.',
+                    'dormant' => 'Customers who traded before but have no confirmed order or posted invoice in the selected period.',
+                    'suppliers' => 'Partners Odoo ranks as suppliers, or with a purchase order or vendor bill. Revenue columns are customer revenue.',
+                    default => null,
+                },
             ],
         ]);
     }

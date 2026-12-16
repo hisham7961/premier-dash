@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests;
 
+use App\Domain\Analytics\Kpi\CustomerDirectory;
 use Illuminate\Validation\Rule;
 
 /**
@@ -28,6 +29,7 @@ class CustomerListRequest extends AnalyticsRequest
             'sort' => ['sometimes', Rule::in(self::SORTABLE)],
             'direction' => ['sometimes', Rule::in(['asc', 'desc'])],
             'company_id' => ['sometimes', 'integer', 'min:1'],
+            'view' => ['sometimes', Rule::in(CustomerDirectory::VIEWS)],
             'page' => ['sometimes', 'integer', 'min:1'],
             'per_page' => ['sometimes', 'integer', 'min:1', 'max:200'],
             // Overrides the analytics default of 100. The segmentation answer carries one row

@@ -10,6 +10,7 @@ use App\Domain\Odoo\Contracts\OdooProvider;
 use App\Domain\Odoo\Exceptions\OdooException;
 use App\Domain\Odoo\Support\HostGuard;
 use App\Domain\Support\Redactor;
+use App\Domain\Sync\SyncCursors;
 use App\Http\Controllers\Controller;
 use App\Models\OdooCapability;
 use App\Models\OdooConnection;
@@ -233,16 +234,27 @@ final class OdooConnectionController extends Controller
         // The mock's field map is not Odoo's, and Odoo's is not the mock's.
         CapabilityDiscovery::invalidate($connection);
 
+        // Neither are its cursors. A checkpoint written while reading the demo dataset says
+        // "everything up to the demo run has been read"; left in place, the first live run
+        // reads only records Odoo edited AFTER that moment and every older invoice, order and
+        // customer is never asked for — while every step reports success. Clearing the cursor
+        // makes the next run of each step read the model whole. Sync bookkeeping only: no
+        // mirrored row is touched.
+        if ($from !== $data['provider']) {
+            $reset = SyncCursors::reset($connection);
+        }
+
         $this->audit->log('odoo.provider_switched', $connection, context: [
             'from' => $from,
             'to' => $data['provider'],
+            'checkpoints_reset' => $reset ?? 0,
         ]);
 
         return response()->json([
             'data' => $this->present($connection),
             'meta' => [
                 'note' => $data['provider'] === 'json2'
-                    ? 'Clear the mirror and run an initial sync. Demo records are never merged with real ones.'
+                    ? 'Run a full historical import from the Sync page. Every step will read its model whole on the next run.'
                     : 'The dashboard will show demo data, labelled as demo, until you switch back.',
             ],
         ]);

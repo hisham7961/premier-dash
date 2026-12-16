@@ -23,6 +23,7 @@ import PageHeader from '../components/PageHeader.vue';
 import DateFilterSheet from '../components/DateFilterSheet.vue';
 import UiCard from '../components/UiCard.vue';
 import UiInput from '../components/UiInput.vue';
+import UiSelect from '../components/UiSelect.vue';
 import DataTable from '../components/DataTable.vue';
 import TablePager from '../components/TablePager.vue';
 import MoneyText from '../components/MoneyText.vue';
@@ -59,6 +60,12 @@ const { data, state, load, blocked } = useResource((signal) =>
 );
 
 const rows = computed(() => data.value?.data ?? []);
+
+/* Which customers: every one the mirror holds by default, not only those who ordered in the
+   period — an owner who has 300 customers must not see 2 because only 2 ordered this month. */
+const CUSTOMER_VIEWS = ['all', 'active', 'with_orders', 'with_invoices', 'outstanding', 'dormant', 'suppliers'];
+const customerViews = computed(() => CUSTOMER_VIEWS.map((value) => ({ value, label: t(`customers.views.${value}`) })));
+const currentView = computed(() => query.view ?? 'all');
 const meta = computed(() => data.value?.meta ?? null);
 
 /*
@@ -138,7 +145,14 @@ watch(() => filters.query, () => load(), { deep: true });
                 :placeholder="t('customers.searchPlaceholder')"
                 @update:model-value="setFilter('search', $event)"
             />
-            <p class="note">{{ t('customers.scopeNote') }}</p>
+            <UiSelect
+                class="view-select"
+                :model-value="currentView"
+                :options="customerViews"
+                :aria-label="t('customers.views.label')"
+                @update:model-value="setFilter('view', $event === 'all' ? null : $event)"
+            />
+            <p class="note">{{ t(`customers.viewNotes.${currentView}`) }}</p>
         </UiCard>
 
         <UiCard padded="false">
@@ -212,4 +226,5 @@ watch(() => filters.query, () => load(), { deep: true });
     color: var(--text-muted);
     cursor: help;
 }
+.view-select { margin-top: 10px; max-width: 320px; }
 </style>

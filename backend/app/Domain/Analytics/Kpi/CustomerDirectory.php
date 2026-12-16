@@ -53,6 +53,22 @@ class CustomerDirectory
     /** The expression that identifies one customer across contacts and companies. */
     private const IDENTITY = 'COALESCE(commercial_partner_odoo_id, partner_odoo_id)';
 
+    /**
+     * Which customers the list is about.
+     *
+     *  - all: every authorised customer the mirror knows — a commercial partner Odoo ranks as
+     *    a customer, or one with a confirmed order or a posted customer invoice in the
+     *    caller's companies, whether or not they traded in the selected period.
+     *  - active: a confirmed order or a posted customer invoice inside the period.
+     *  - with_orders: a confirmed order inside the period (the list's original meaning).
+     *  - with_invoices: a posted customer invoice or credit note, ever.
+     *  - outstanding: a posted customer document with an open balance.
+     *  - dormant: traded before, but nothing inside the period.
+     *  - suppliers: a partner Odoo ranks as a supplier, or one with a purchase order or a
+     *    vendor bill in the caller's companies.
+     */
+    public const VIEWS = ['all', 'active', 'with_orders', 'with_invoices', 'outstanding', 'dormant', 'suppliers'];
+
     public function __construct(
         private readonly MoneyAggregator $aggregator,
         private readonly PartnerIdentity $partners,
@@ -89,6 +105,11 @@ class CustomerDirectory
         }
 
         $offset = max(0, ($page - 1) * $perPage);
+        $view = in_array($options['view'] ?? 'all', self::VIEWS, true) ? ($options['view'] ?? 'all') : 'all';
+
+        if ($view !== 'with_orders') {
+            return $this->listView($context, $companyIds, $matching, $view, $sort, $descending, $page, $perPage);
+        }
 
         // Name, order count and last order are properties of rows the database already holds,
         // so the page is cut in SQL. Revenue and balance are not: see the note on this class.
@@ -146,6 +167,166 @@ class CustomerDirectory
     }
 
     /**
+     * The list for every view but `with_orders`: the identity set comes from the view, and the
+     * order figures beside each row are the period's (zero only when the mirror holds no
+     * confirmed order for that customer in the period).
+     *
+     * @param  list<int>  $companyIds
+     * @param  list<int>|null  $matching
+     * @return array{rows: list<array<string, mixed>>, total: int}
+     */
+    private function listView(
+        MetricContext $context,
+        array $companyIds,
+        ?array $matching,
+        string $view,
+        string $sort,
+        bool $descending,
+        int $page,
+        int $perPage,
+    ): array {
+        $direction = $descending ? 'desc' : 'asc';
+        $offset = max(0, ($page - 1) * $perPage);
+
+        $windowOrders = $this->orderQuery($companyIds)
+            ->where('date_order', '>=', $context->range->utcStart())
+            ->where('date_order', '<', $context->range->utcEndExclusive())
+            ->toBase()
+            ->selectRaw(self::IDENTITY.' as identity, COUNT(*) as orders, MIN('.BusinessTime::localDate('date_order').') as first_order, MAX('.BusinessTime::localDate('date_order').') as last_order')
+            ->groupByRaw(self::IDENTITY);
+
+        $base = DB::query()
+            ->fromSub($this->viewIdentities($context, $companyIds, $view), 'seg')
+            ->joinSub($this->partners->heads($companyIds), 'customer', 'customer.identity', '=', 'seg.identity')
+            ->leftJoinSub($windowOrders, 'o', 'o.identity', '=', 'seg.identity')
+            ->when($matching !== null, fn ($q) => $q->whereIn('seg.identity', $matching ?? []));
+
+        $total = (clone $base)->count();
+
+        $query = (clone $base)->selectRaw('seg.identity as identity, customer.display_name as display_name, COALESCE(o.orders, 0) as orders, o.first_order as first_order, o.last_order as last_order');
+
+        $paged = in_array($sort, ['name', 'orders', 'last_order'], true);
+
+        $query = match ($sort) {
+            'name' => $query->orderByRaw('customer.display_name '.$direction),
+            'orders' => $query->orderByRaw('COALESCE(o.orders, 0) '.$direction),
+            'last_order' => $query->orderByRaw('o.last_order '.$direction.' NULLS LAST'),
+            default => $query,
+        };
+        $query->orderBy('seg.identity');
+
+        if ($paged) {
+            $query->limit($perPage)->offset($offset);
+        }
+
+        $candidates = [];
+
+        foreach ($query->get() as $row) {
+            $candidates[(int) $row->identity] = [
+                'name' => (string) $row->display_name,
+                'orders' => (int) $row->orders,
+                'first_order' => $row->first_order ? CarbonImmutable::parse($row->first_order)->toIso8601String() : null,
+                'last_order' => $row->last_order ? CarbonImmutable::parse($row->last_order)->toIso8601String() : null,
+            ];
+        }
+
+        if ($paged) {
+            return [
+                'rows' => $this->decorate($context, $companyIds, array_keys($candidates), $candidates),
+                'total' => $total,
+            ];
+        }
+
+        $identities = array_keys($candidates);
+        $byBalance = $sort === 'balance';
+        $revenue = $byBalance ? [] : $this->revenueByCustomer($context, $companyIds, $identities);
+        $balances = $byBalance && $context->can(Permissions::FINANCE_VIEW_RECEIVABLES)
+            ? $this->openReceivableByCustomer($context, $companyIds, only: $identities)
+            : [];
+
+        $ranked = [];
+
+        foreach ($identities as $identity) {
+            $ranked[] = [
+                'identity' => $identity,
+                'rank' => PartnerIdentity::rankOf($byBalance
+                    ? ($balances[$identity] ?? Metric::ok(BigDecimal::zero()))
+                    : ($revenue[$identity] ?? Metric::ok(BigDecimal::zero()))),
+            ];
+        }
+
+        usort($ranked, static fn (array $a, array $b): int => $descending
+            ? PartnerIdentity::compareRanks($b['rank'], $a['rank'])
+            : PartnerIdentity::compareRanks($a['rank'], $b['rank']));
+
+        $pageIdentities = array_column(array_slice($ranked, $offset, $perPage), 'identity');
+
+        return [
+            'rows' => $this->decorate($context, $companyIds, $pageIdentities, $candidates, $revenue, $balances),
+            'total' => $total,
+        ];
+    }
+
+    /**
+     * The set of customer identities a view is about, as a one-column subquery.
+     *
+     * Every source is narrowed to the caller's companies. A contact Odoo shares across
+     * companies (no company of its own) is visible to every company in Odoo too, so its
+     * customer rank counts here; its TRADE is still only ever read from documents in the
+     * caller's companies.
+     *
+     * @param  list<int>  $companyIds
+     */
+    private function viewIdentities(MetricContext $context, array $companyIds, string $view): \Illuminate\Database\Query\Builder
+    {
+        $orders = fn (bool $window) => $this->orderQuery($companyIds)
+            ->when($window, fn (Builder $q) => $q
+                ->where('date_order', '>=', $context->range->utcStart())
+                ->where('date_order', '<', $context->range->utcEndExclusive()))
+            ->toBase()
+            ->selectRaw(self::IDENTITY.' as identity');
+
+        $invoices = fn (bool $window) => $this->invoiceQuery($companyIds)
+            ->when($window, fn (Builder $q) => $q
+                ->where('invoice_date', '>=', $context->range->startDate())
+                ->where('invoice_date', '<=', $context->range->endDate()))
+            ->toBase()
+            ->selectRaw(self::IDENTITY.' as identity');
+
+        $ranked = fn (string $column) => DB::table('partners')
+            ->where(fn ($q) => $q->whereIn('company_id', $companyIds)->orWhereNull('company_id'))
+            ->whereNull('removed_at')
+            ->where($column, '>', 0)
+            ->selectRaw(PartnerIdentity::PARTNER.' as identity');
+
+        $union = match ($view) {
+            'active' => $orders(true)->union($invoices(true)),
+            'with_invoices' => $invoices(false),
+            'outstanding' => $this->openInvoiceQuery($companyIds)->toBase()->selectRaw(self::IDENTITY.' as identity'),
+            'dormant' => DB::query()
+                ->fromSub($orders(false)->union($invoices(false)), 'traded')
+                ->select('identity')
+                ->whereNotIn('identity', DB::query()->fromSub($orders(true)->union($invoices(true)), 'recent')->select('identity')),
+            'suppliers' => $ranked('supplier_rank')
+                ->union(DB::table('purchase_orders')
+                    ->whereIn('company_id', $companyIds)
+                    ->whereNull('removed_at')
+                    ->whereNotNull('partner_odoo_id')
+                    ->selectRaw('COALESCE((SELECT '.PartnerIdentity::PARTNER.' FROM partners p WHERE p.odoo_id = purchase_orders.partner_odoo_id AND p.odoo_connection_id = purchase_orders.odoo_connection_id LIMIT 1), partner_odoo_id) as identity'))
+                ->union(Invoice::query()
+                    ->withoutGlobalScope(CompanyScope::class)
+                    ->whereIn('company_id', $companyIds)
+                    ->whereIn('move_type', Invoice::SUPPLIER_TYPES)
+                    ->posted()
+                    ->toBase()
+                    ->selectRaw(self::IDENTITY.' as identity')),
+            default => $ranked('customer_rank')->union($orders(false))->union($invoices(false)),
+        };
+
+        return DB::query()->fromSub($union, 'ids')->select('identity')->whereNotNull('identity')->distinct();
+    }
+
+    /**
      * Fill in one page of customers: the contact details, the money, the activity.
      *
      * Only the identities on the page are passed here, so the profile and money queries are
@@ -200,6 +381,8 @@ class CustomerDirectory
                 'city' => $profile['city'],
                 'country' => $profile['country_name'],
                 'company_ids' => $profile['company_ids'],
+                'is_customer' => $profile['is_customer'] ?? null,
+                'is_supplier' => $profile['is_supplier'] ?? null,
                 'revenue' => $revenue[$identity] ?? Metric::ok(BigDecimal::zero()),
                 'orders' => $candidate['orders'] ?? 0,
                 'first_order_at' => $candidate['first_order'] ?? null,

@@ -579,6 +579,12 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                         ->middleware('permission:admin.view_sync_health')->name('errors.resolve');
                     Route::post('run', [SyncController::class, 'run'])
                         ->middleware(['permission:admin.run_sync', 'throttle:sync'])->name('run');
+                    Route::post('discover', [SyncController::class, 'discover'])
+                        ->middleware(['permission:admin.run_sync', 'throttle:sync'])->name('discover');
+                    Route::post('verify', [SyncController::class, 'verify'])
+                        ->middleware(['permission:admin.run_sync', 'throttle:sync'])->name('verify');
+                    Route::get('completeness', [SyncController::class, 'completeness'])
+                        ->middleware('permission:admin.view_sync_health')->name('completeness');
                 });
 
                 Route::middleware('permission:products.manage_brands')

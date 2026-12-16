@@ -173,6 +173,9 @@ final class PartnerIdentity
                 'vat' => $head->vat,
                 'contacts' => $group->count(),
                 'company_ids' => $group->pluck('company_id')->filter()->unique()->values()->all(),
+                // Odoo's own roles, from any contact under the identity.
+                'is_customer' => $group->contains(fn ($row): bool => (int) $row->customer_rank > 0),
+                'is_supplier' => $group->contains(fn ($row): bool => (int) $row->supplier_rank > 0),
             ];
         }
 
