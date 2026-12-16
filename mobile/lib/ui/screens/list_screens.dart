@@ -19,7 +19,12 @@ import '../widgets/states.dart';
 import 'filter_sheet.dart';
 import 'record_detail_screens.dart';
 
-/// Scroll-to-load paging, shared by the three lists.
+/// Scroll-to-load paging, shared by every list in the app.
+///
+/// Ten screens, in five files: the orders, invoices and payments lists here, the customer
+/// directory, the supplier directory, the purchase-order list, and the four lists in
+/// `logistics_screens.dart`. It said "the three lists" from the release when there were three,
+/// and was still saying it at ten.
 class PagedList<T> extends StatefulWidget {
   const PagedList({
     super.key,

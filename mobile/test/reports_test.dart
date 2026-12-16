@@ -136,7 +136,11 @@ void main() {
   });
 
   group('an answer', () {
-    test('a record report keeps its declared columns and its rows', () {
+    // Parsing only — what `ReportAnswer` made of the envelope, not what a screen drew from it.
+    // Named "keeps its declared columns" before, which read as coverage of the money column
+    // reaching the handset; that is a widget test and it lives at the bottom of this file,
+    // 'a record report shows the money it is about, not only its dates'.
+    test('a record report parses its declared columns and rows out of the envelope', () {
       final answer = ReportAnswer.from(_fixture('report-receivables-ageing'));
 
       expect(answer.isRecords, isTrue);

@@ -16,10 +16,10 @@ and not a different AI model.** Every finding below points at a file and a line,
 was run, or a test that was executed; where a verifier could not establish something it is
 marked `UNVERIFIED` rather than assumed either way. Sixteen agents, 929 tool calls.
 
-The pass was launched against `046b0ac`. Twelve of the seventy are now closed: four were
-overtaken by work that landed while the pass ran, and eight — including the one critical privacy
+The pass was launched against `046b0ac`. Fourteen of the seventy are now closed: four were
+overtaken by work that landed while the pass ran, and ten — including the one critical privacy
 defect, both unit-of-measure findings, the duplicate change primitive and the collections gates —
-were fixed in response to it. Each says so under *Resolution*. The remaining 58 stand against the
+were fixed in response to it. Each says so under *Resolution*. The remaining 56 stand against the
 current tree and are the input to the rest of V2.1.
 
 ## What the refutation pass changed
@@ -96,7 +96,7 @@ credential, a device, a paid provider) or infrastructure that does not exist in 
 | `customer-list-php-fold-not-on-sql-path` | low | REFUTED | PARTIAL | yes | closed |
 | `fixed-findings-sweep-no-absent-fix` | low | CONFIRMED | UNVERIFIED | owner/infra | open |
 | `gross-profit-unit-consistency` | low | CONFIRMED | UNVERIFIED | owner/infra | open |
-| `list-screens-docstring` | low | CONFIRMED | PARTIAL | yes | open |
+| `list-screens-docstring` | low | CONFIRMED | PARTIAL | yes | closed |
 | `locale-ref-guard-reach` | low | CONFIRMED | PARTIAL | yes | open |
 | `model-errors-not-minimised` | low | OVERSTATED | PARTIAL | yes | open |
 | `moneysum-null-amount-throws` | low | CONFIRMED | PARTIAL | yes | open |
@@ -105,7 +105,7 @@ credential, a device, a paid provider) or infrastructure that does not exist in 
 | `provider-log-suppression-unasserted` | low | CONFIRMED | UNVERIFIED | owner/infra | open |
 | `qty-returned-absent` | low | CONFIRMED | MISSING | owner/infra | open |
 | `rate-calendar-not-scheduled-and-adds-per-request-probes` | low | OVERSTATED | PARTIAL | yes | open |
-| `reports-test-money-column` | low | CONFIRMED | PARTIAL | yes | open |
+| `reports-test-money-column` | low | CONFIRMED | PARTIAL | yes | closed |
 | `stale-test-counts` | low | CONFIRMED | MISMARKED | yes | open |
 | `tool-arguments-echoed-unminimised` | low | CONFIRMED | PARTIAL | yes | closed |
 | `tree-not-clean` | low | CONFIRMED | UNVERIFIED | owner/infra | open |
@@ -849,7 +849,7 @@ low · CONFIRMED · PARTIAL · fixable here: yes
 
 *Evidence.* Still true. mobile/lib/ui/screens/list_screens.dart:22 — "/// Scroll-to-load paging, shared by the three lists." `grep -rn "PagedList<" lib/ | grep -v "class PagedList\|class PagedListState\|State<PagedList"` returns ten instantiations: customers_screen.dart:241, logistics_screens.dart:125/284/553/675, list_screens.dart:299/414/567, suppliers_screen.dart:82, purchase_orders_screen.dart:112. The tracker says "ten instantiations across six files" — ten is right, the file count is five, not six.
 
-*Remaining action.* Change the docstring at list_screens.dart:22 and correct "six files" to five in the two still-open lists (REMEDIATION_TRACKER.md:3756 and :3822).
+*Resolution (closed).* The docstring now names what it is actually shared by — ten screens across **five** files, each named — and says that it said "the three lists" from the release when there were three and was still saying it at ten. The file count was recounted rather than copied: `grep -rn "PagedList<" lib/ | grep -v "class PagedList\|class PagedListState\|State<PagedList"` gives ten instantiations: six in `list_screens.dart`, four in `logistics_screens.dart`, and one each in `customers_screen.dart`, `suppliers_screen.dart` and `purchase_orders_screen.dart`. Both still-open lists in `REMEDIATION_TRACKER.md` are struck through and say the six was wrong.
 
 ### `locale-ref-guard-reach`
 
@@ -965,7 +965,7 @@ low · CONFIRMED · PARTIAL · fixable here: yes
 
 *Evidence.* Literally still true: mobile/test/reports_test.dart:139 opens `test('a record report keeps its declared columns and its rows', ...)` — a plain `test`, not `testWidgets` — and lines 147-152 assert on `ReportAnswer.from(_fixture(...))` columns only, with no widget. The substance is covered: mobile/test/reports_test.dart:321-351 `testWidgets('a record report shows the money it is about, not only its dates')` opens ReportsScreen, asserts the money column occupies one of the four handset slots (line 335-339), that its name is drawn (line 342) and that the amount 28,473.122 itself is on screen (line 343-347). `flutter test test/reports_test.dart` → "00:02 +16: All tests passed!", including that te…
 
-*Remaining action.* Either drop this from the still-open lists (REMEDIATION_TRACKER.md:3757 and :3823), since reports_test.dart:321-351 supplies the widget coverage, or rename the test at line 139 so it does not read as money-column coverage.
+*Resolution (closed).* Renamed, which was the honest half: it is now *"a record report parses its declared columns and rows out of the envelope"*, with a comment saying it tests parsing and pointing at the widget test that covers the money column reaching the handset (`reports_test.dart:321-351`, *"a record report shows the money it is about, not only its dates"*). Nothing was added, because nothing was missing — the finding was that the name overstated the test, not that the coverage was absent. `flutter test` → 501 passed, 1 skipped. Both still-open lists in `REMEDIATION_TRACKER.md` are struck through.
 
 ### `stale-test-counts`
 

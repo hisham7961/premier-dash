@@ -3751,9 +3751,12 @@ The nine "found while verifying" items drop to seven: `login_screen.dart:288`'s 
 fixed, and `reports_test.dart:311` is superseded — it was never a lock, so a test was added beside
 it rather than changed. Newly recorded, from the verifiers:
 
-* `list_screens.dart`'s own docstring still says "the three lists"; there are ten instantiations
-  across six files.
-* `reports_test.dart:139-153` reads like money-column coverage and never builds a widget.
+* ~~`list_screens.dart`'s own docstring still says "the three lists".~~ **Closed in V2.1**: the
+  docstring now names all ten instantiations, across **five** files — the count of six recorded
+  here was itself wrong.
+* ~~`reports_test.dart:139-153` reads like money-column coverage and never builds a widget.~~
+  **Closed in V2.1**: renamed to say what it does assert. The widget coverage it was taken for
+  already existed at `reports_test.dart:321-351`.
 
 ## Second cycle, fourteenth pass — 2026-12-15
 
@@ -3820,9 +3823,10 @@ every file was restored and checked with `md5sum`.
 
 ### Still open after this pass
 
-* `list_screens.dart`'s own docstring still says "the three lists"; there are ten
-  instantiations across six files.
-* `reports_test.dart:139-153` reads like money-column coverage and never builds a widget.
+* ~~`list_screens.dart`'s own docstring still says "the three lists".~~ **Closed in V2.1**; the
+  file count of six recorded here was wrong, it is five.
+* ~~`reports_test.dart:139-153` reads like money-column coverage and never builds a widget.~~
+  **Closed in V2.1**: renamed. The widget coverage exists at `reports_test.dart:321-351`.
 * DB-02's 1,047 ms all-history query, recorded against §50's one-second target.
 * ~~`GrowthCalculator` remains a second change primitive beside the BI engine's own.~~ **Closed in
   V2.1**: it now calls `Delta::between()` and maps the result onto the keys the dashboard payload
