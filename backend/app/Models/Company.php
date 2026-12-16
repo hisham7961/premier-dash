@@ -26,6 +26,8 @@ class Company extends Model
     {
         return [
             'is_active' => 'boolean',
+            'is_selected' => 'boolean',
+            'deselected_at' => 'datetime',
             'sequence' => 'integer',
             'odoo_write_date' => 'datetime',
             'synced_at' => 'datetime',
@@ -64,5 +66,16 @@ class Company extends Model
     public function scopeActive($query)
     {
         return $query->where('is_active', true);
+    }
+
+    /**
+     * The companies the owner has chosen to see in Premier (V3 §9, §11 step 8).
+     *
+     * Distinct from `active`, which mirrors Odoo's own `res.company.active` and is rewritten
+     * by every sync. This one is local and the sync never touches it.
+     */
+    public function scopeSelected($query)
+    {
+        return $query->where('is_selected', true);
     }
 }

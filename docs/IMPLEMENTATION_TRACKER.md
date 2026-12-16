@@ -21,7 +21,7 @@ Last updated: 2026-12-16. Branch `claude/affectionate-cray-1vk336`.
 | Flutter | **not installed in this container** — `flutter` is not on PATH, so no Dart analysis, test or build ran here |
 | Backend suite at session start | `php artisan test` → 1702 passed, 12 failed, 1 skipped (344.76 s) |
 | Cause of those 12 | `bcmath` absent from the container. CI installs it; `php-bcmath` was installed and all 12 pass. Effective baseline **1714 passed, 1 skipped, 0 failed** |
-| Backend suite now | `php artisan test` → **1806 passed, 1 skipped, 0 failed**, 25,291 assertions |
+| Backend suite now | `php artisan test` → **1815 passed, 1 skipped, 0 failed**, 25,333 assertions |
 
 ## 2. Milestones
 
@@ -30,7 +30,7 @@ Last updated: 2026-12-16. Branch `claude/affectionate-cray-1vk336`.
 | M0 | Baseline, specifications, tracker | V3 §2, §55 | **done** | This file; `docs/specifications/*`; suite baseline above |
 | M0b | Verify V2.1 status and the three Odoo hotfixes | V2.1 §3–§6, V3 §3 | **gate evaluated** | `docs/v2.1/REQUIREMENT_COMPLETION_MATRIX.md` — 52 open findings re-checked: 10 closed, 3 re-confirmed open, 39 not re-checked (13 of them blocked on a device or the owner's Odoo) |
 | M1 | Isolation foundation | V3 §4–§8, §49, §52 | **done** | `docs/v3/DATA_ISOLATION_ARCHITECTURE.md`, `docs/v3/ISOLATION_TEST_MATRIX.md` (18 of 20 §49 proofs green, 2 recorded as not proven and why), `docs/v3/MIGRATION_AND_ROLLBACK.md`; suite 1739 passed |
-| M2 | Multi-Odoo integration | V3 §9–§14 | **partly done** | `docs/v3/MULTI_CONNECTION.md` — four defects found and fixed, §9's operations complete, §10's version awareness built and its adapters honestly not; the §11 wizard and §12's host record listed clause by clause; suite 1806 passed |
+| M2 | Multi-Odoo integration | V3 §9–§14 | **partly done** | `docs/v3/MULTI_CONNECTION.md` — four defects found and fixed, §9's operations complete, §10's version awareness built and its adapters honestly not; the companies Premier shows are the owner's choice and sync-proof; the §11 wizard and §12's host record listed clause by clause; suite 1815 passed |
 | M3 | Adaptive business profiles | V3 §15–§19 | not started | |
 | M4 | Deep business details | V3 §20–§26 | not started | |
 | M5 | Advanced analytics | V3 §32–§37, §39 | not started | |
@@ -111,6 +111,7 @@ clause-by-clause state of §9–§14.
 | A second connected account was never synchronised | the scheduler read one id and queued one cycle | `dispatchForEveryActiveConnection`, which logs a failed dispatch and carries on |
 | The demo badge spoke for one account | `describe()` read `active()` | every active account is folded; a demo account beside a live one reads `mixed` |
 | Nothing recorded what the server is | `version_info` held a JSON transcript, not a field | `server_series`, `server_major`, `server_detected_at`, `hosting_type`, `edition`, `source_identity`; `ServerIdentity` says whether this platform has been tested against the series |
+| The owner could not say which companies belong in Premier | every company Odoo had was mirrored, scoped and folded into every total; the only flag that looked like a choice, `is_active`, is Odoo's own and is rewritten by every sync | `companies.is_selected`, written by nothing in the sync path, applied once in the resolved scope |
 
 A further defect, not from the single-connection assumption but from the schema: every one of the 35
 foreign keys to `odoo_connections.id` is `ON DELETE CASCADE`, and `companies` is one of them
@@ -125,6 +126,14 @@ container broke route-model binding for every `/admin/odoo/{connection}` route w
 account was active — which the Integration Center exists to handle, since a newly added
 account starts disabled; and `LayeringTest` refused the delete guard inside the model, because
 a model may not import the Odoo layer.
+
+Which companies Premier shows is now the owner's to decide and the sync's to leave alone. The
+choice lives in a column no mapper writes, and it is applied in one place — the resolved
+company scope — so it reaches every scoped query, export, AI answer and cache fingerprint at
+once, including a staff member who holds an explicit grant to a company the owner removed.
+Deselecting hides and excludes; the Integration Center's purge is still the only thing that
+deletes. §11 step 8 asks for the choice to be made before the first import, narrowing the
+reads themselves; that part is not built and is recorded as not built.
 
 §10's version *awareness* is built: the connection test reads the series out of whatever shape
 Odoo reported it in, records it as a field, and `ServerIdentity` compares it against a registry
@@ -141,8 +150,9 @@ Odoo will not tell a read-only user either and §10 says not to rely on them reg
 **Not built, and recorded as not built:** §10's version-aware *adapters* (one transport exists;
 an XML-RPC or JSON-RPC transport for 14–18 cannot be exercised by any test here, and shipping
 one unexercised is itself the claim §10 forbids), §11's thirteen-step wizard
-(the steps exist as separate endpoints, not a flow; choosing which companies to import and
-each company's business profile have nothing behind them), §12's per-connection host approval
+(the steps exist as separate endpoints, not a flow; the companies a connection shows can now
+be chosen, but after the first sync rather than before it, so the reads are not narrowed, and
+each company's business profile still has nothing behind it), §12's per-connection host approval
 record (`HostGuard` itself already enforces HTTPS, the allowlist, DNS and rebinding checks and
 the metadata/private-range blocks, and now runs on add as well as on change), and §14's queue
 isolation (locking, uniqueness, checkpoints, errors and breakers are per account; the `sync`

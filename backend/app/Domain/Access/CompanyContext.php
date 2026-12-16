@@ -144,12 +144,47 @@ final class CompanyContext
         }
 
         // The owner sees every company discovered from Odoo, including ones added later,
-        // with no configuration change.
+        // with no configuration change — except any they have deselected.
         if ($user->is_owner) {
-            return Company::query()->where('is_active', true)->orderBy('sequence')->pluck('id')->all();
+            return Company::query()
+                ->where('is_active', true)
+                ->where('is_selected', true)
+                ->orderBy('sequence')
+                ->pluck('id')
+                ->all();
         }
 
-        return $user->companyAccess()->pluck('company_id')->map(intval(...))->values()->all();
+        /*
+         * Deselection is applied here, to the granted list, rather than left to each caller.
+         *
+         * Everything downstream — every scoped query, every export, every AI tool, every
+         * cache key — reads the resolved context and nothing else, so this is the one place
+         * that makes "the owner does not want this company in Premier" true everywhere at
+         * once. Filtering in the UI instead would be the frontend filter V3 §58 forbids as a
+         * security boundary, and would leave the AI and the exports answering about a company
+         * the owner had removed.
+         *
+         * NOTE, and deliberately not changed here: this branch does not filter on `is_active`
+         * the way the owner's branch above does. A member of staff granted a company that
+         * Odoo has since archived still sees it. That asymmetry predates V3; whether an
+         * archived company's history should vanish from a staff view is a different question
+         * from the one §9 asks, and guessing at it inside a selection change would hide data
+         * somebody may be relying on.
+         */
+        $granted = $user->companyAccess()->pluck('company_id')->map(intval(...))->values()->all();
+
+        if ($granted === []) {
+            return [];
+        }
+
+        return Company::query()
+            ->whereIn('id', $granted)
+            ->where('is_selected', true)
+            ->orderBy('sequence')
+            ->pluck('id')
+            ->map(intval(...))
+            ->values()
+            ->all();
     }
 
     /**

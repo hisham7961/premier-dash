@@ -329,7 +329,7 @@ stands:
 | data quality status | ◐ | `sync_completeness_checks` per connection and company; not summarised per connection |
 | detected version | ✅ | `server_series`, `server_major`, `server_detected_at`, recorded by the connection test; `ServerIdentity::support()` says whether anything here has been tested against it |
 | API transport | ◐ | `provider` is `mock` or `json2` only, and `ServerIdentity::VERIFIED` is keyed by it. No XML-RPC or JSON-RPC adapter (§10). |
-| selected companies | ◐ | companies are discovered and all of them are imported; there is no per-company "import this one" choice (§11 step 8) |
+| selected companies | ◐ | `companies.is_selected` — the owner chooses which companies Premier shows, and nothing in the sync path writes that column (§12 below). What is *read from Odoo* is still every company the account has; the choice applies after the read, not to it. |
 | source identity | ✅ | `source_identity`, a name for the source itself, so two connections pointing at one database can record that they are the same source |
 | hosting type | ◐ | `hosting_type`, **declared** by the owner and labelled as declared; `suggestHosting()` prefills from the hostname where it can |
 | edition | ◐ | `edition`, **declared**; Odoo will not tell a minimal read-only user, and §10 says not to rely on it anyway |
@@ -341,7 +341,49 @@ Operations §9 asks for: **adding** ✅, **editing** ✅, **testing** ✅, **dis
 re-probes capabilities), **deleting without silently deleting data** ✅, **a separate explicit
 retention or deletion workflow with safeguards** ✅.
 
-## 12. §10–§14: what is not built
+## 12. Which companies Premier shows
+
+§9 lists "selected companies" among the things a connection carries, and §11's step 8 is
+"select the companies to import". An owner with twelve companies in Odoo and three that matter
+had no way to say so: every company the sync found was mirrored, scoped, offered in every
+picker and folded into every combined total.
+
+The obvious column for it was already taken. `companies.is_active` is **Odoo's** answer, not
+the owner's: `CompanyMapper` writes it from `res.company.active` on every run. Anything the
+owner set there would survive until the next sync and then be overwritten, at whatever hour
+the scheduler happened to run, with nothing to say it had happened. So the choice is a column
+of its own, `is_selected`, that no mapper and no sync step writes. The first test in
+`CompanySelectionTest` is precisely that: sync, deselect, sync again, and assert the company
+is still deselected while `is_active` still reads whatever Odoo last said.
+
+**Where it takes effect.** One place — `CompanyContext::allowedIdsFor()`, and the same filter
+in `ScopeSelection`. Everything downstream reads the resolved scope and nothing else: every
+scoped query, every export, every AI tool, every cache fingerprint. Filtering in the UI
+instead would be the frontend filter §58 forbids as a boundary, and would leave the AI and the
+exports still answering about a company the owner had removed. A deselected company is gone
+from the owner's scope and from a staff member's, *including* a staff member who holds an
+explicit grant to it — a grant does not outrank the owner's choice — and asking for it by id
+intersects with nothing, which fails closed rather than falling back.
+
+**What it does not do.** It deletes nothing. A deselected company's mirrored rows stay where
+they are, keeping the `(odoo_connection_id, odoo_id)` provenance §13 requires, which is also
+why reselecting it needs no re-import. Deleting is the Integration Center's retention
+workflow (§8 above) and only that.
+
+**What it refuses.** Deselecting the last selected company, with a 422 and
+`last_selected_company`. An empty scope fails closed everywhere, so the alternative is a blank
+dashboard with nothing on screen to explain it.
+
+A selection change bumps `KpiCacheVersion`, because a combined total computed over the old set
+of companies must not keep being served, and writes `admin.company_selected` or
+`admin.company_deselected` to the audit log.
+
+Step 8 of §11 asks for this choice to be made *during setup*, before the first import, so that
+the reads themselves are narrowed. That is not built: the sync still reads every company the
+account has. The choice is offered after the first sync, in Administration → Companies, and it
+governs what Premier shows rather than what Premier fetches.
+
+## 13. §10–§14: what is not built
 
 Stated plainly so the tracker does not have to claim otherwise.
 
@@ -368,7 +410,7 @@ Stated plainly so the tracker does not have to claim otherwise.
   still share one `sync` queue, so a very large import on one account delays another's jobs
   without corrupting them.
 
-## 13. What was tested, and against what
+## 14. What was tested, and against what
 
 | Claim | How it was checked |
 |---|---|
@@ -404,6 +446,13 @@ Stated plainly so the tracker does not have to claim otherwise.
 | the owner may go ahead once they have said so | same file |
 | a verified or unknown series needs no second acknowledgement | same file, two cases |
 | hosting and edition come back labelled as declared | same file |
+| a sync does not undo the owner's company choice | `CompanySelectionTest`; fails when the mapper is made to write `is_selected`, which is how `is_active` already behaves |
+| a deselected company leaves the owner's scope | same file |
+| a deselected company leaves a granted staff member's scope too | same file |
+| asking for a deselected company by id yields an empty scope | same file |
+| the last selected company cannot be removed | same file, asserting the 422 |
+| a selection change is audited and drops the cached totals | same file |
+| deselecting deletes nothing | same file, counting rows unscoped |
 
 **Not tested, and why:**
 

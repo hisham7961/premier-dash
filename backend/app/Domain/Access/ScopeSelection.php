@@ -152,9 +152,15 @@ final class ScopeSelection
      */
     private function allowedIdsFor(User $user): array
     {
+        // `is_selected` is the owner's answer to "does this company belong in Premier at all"
+        // (V3 §9, §11 step 8), and `is_active` is Odoo's own archive flag. Both narrow the
+        // scope, and both are applied here rather than by each caller: everything downstream
+        // reads the resolved scope, so this is the one place that makes a deselected company
+        // disappear from reports, exports, the assistant and the cache keys at once.
         if ($user->is_owner) {
             return Company::query()
                 ->where('is_active', true)
+                ->where('is_selected', true)
                 ->orderBy('sequence')
                 ->orderBy('id')
                 ->pluck('id')
@@ -169,6 +175,7 @@ final class ScopeSelection
         return Company::query()
             ->whereIn('id', $user->companyAccess()->pluck('company_id'))
             ->where('is_active', true)
+            ->where('is_selected', true)
             ->orderBy('sequence')
             ->orderBy('id')
             ->pluck('id')

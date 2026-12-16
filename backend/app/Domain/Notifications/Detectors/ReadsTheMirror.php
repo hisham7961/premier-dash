@@ -76,6 +76,9 @@ trait ReadsTheMirror
     {
         return Company::query()
             ->where('is_active', true)
+            // A company the owner has taken out of Premier should not raise alerts about
+            // itself either (V3 §9).
+            ->where('is_selected', true)
             ->orderBy('sequence')
             ->pluck('id')
             ->map(intval(...))
