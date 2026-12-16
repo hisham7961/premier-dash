@@ -3317,7 +3317,7 @@ read occupies every worker), LAR-01 (the voice capability has no write path in t
 | `AI_CORE.md` presents `supports_transcription` as read on every request and "how the router finds a model that can hear", while the flag cannot be set from the product at all. The document conceals LAR-01. | `docs/v2/AI_CORE.md:577` |
 | GW-03 is worse than filed: `www.conf` sets no `request_terminate_timeout`, and PHP's `max_execution_time` does not count time blocked in socket I/O, so neither the 120-second ceiling nor nginx closing the client actually interrupts a hung gateway read. | `infrastructure/php/www.conf` |
 | The pending wording question about `unusually_high observed=1000.000 expected=0.0000` should not be closed as phrasing: the same signature is produced by a genuine false positive, an ordinary 3,465 KWD Thursday scored at 16.94 against a zero baseline. | `AnomalousPeriod.php` |
-| DB-02's fix measured 737 ms → 52 ms for one year but 9,460 ms → 1,047 ms for all history in two currencies, still above the §50 500 ms line. The bench figures appear in a commit message and in no document. | `docs/audit/DATABASE_PERFORMANCE_AUDIT.md:43` |
+| DB-02's fix measured 737 ms → 52 ms for one year but 9,460 ms → 1,047 ms for all history in two currencies, still above the §50 500 ms line. The bench figures appear in a commit message and in no document. | commit `2130628`'s message (`git log --format='%b' -1 2130628`). **Citation corrected in V2.1**: this row pointed at `docs/audit/DATABASE_PERFORMANCE_AUDIT.md:43`, which is a search-latency row — 21.0 ms p95 — with no DB-02 content. The figures are now published, re-measured, in `docs/v2.1/PERFORMANCE_BEFORE_AFTER.md`. |
 
 ---
 
@@ -3827,7 +3827,12 @@ every file was restored and checked with `md5sum`.
   file count of six recorded here was wrong, it is five.
 * ~~`reports_test.dart:139-153` reads like money-column coverage and never builds a widget.~~
   **Closed in V2.1**: renamed. The widget coverage exists at `reports_test.dart:321-351`.
-* DB-02's 1,047 ms all-history query, recorded against §50's one-second target.
+* ~~DB-02's 1,047 ms all-history query, recorded against §50's one-second target.~~ **Superseded
+  in V2.1.** This line understated the picture twice over: the customer list's target is 500 ms,
+  not one second (`docs/v2/PERFORMANCE.md:171`), and DB-02's query was one of twelve cases over
+  target, not the only one. All 43 benchmark cases were re-measured and published before and
+  after in `docs/v2.1/PERFORMANCE_BEFORE_AFTER.md`, which is now the one place the performance
+  picture is stated; read that rather than this line.
 * ~~`GrowthCalculator` remains a second change primitive beside the BI engine's own.~~ **Closed in
   V2.1**: it now calls `Delta::between()` and maps the result onto the keys the dashboard payload
   publishes, so it holds no arithmetic of its own. See the gap register's

@@ -16,11 +16,12 @@ and not a different AI model.** Every finding below points at a file and a line,
 was run, or a test that was executed; where a verifier could not establish something it is
 marked `UNVERIFIED` rather than assumed either way. Sixteen agents, 929 tool calls.
 
-The pass was launched against `046b0ac`. Fourteen of the seventy are now closed: four were
-overtaken by work that landed while the pass ran, and ten — including the one critical privacy
-defect, both unit-of-measure findings, the duplicate change primitive and the collections gates —
-were fixed in response to it. Each says so under *Resolution*. The remaining 56 stand against the
-current tree and are the input to the rest of V2.1.
+The pass was launched against `046b0ac`. Sixteen of the seventy are now closed: four were
+overtaken by work that landed while the pass ran, and twelve — including the one critical privacy
+defect, both unit-of-measure findings, the duplicate change primitive, the collections gates and
+both misstated performance citations — were fixed in response to it. Each says so under
+*Resolution*. The remaining 54 stand against the current tree and are the input to the rest of
+V2.1.
 
 ## What the refutation pass changed
 
@@ -84,8 +85,8 @@ credential, a device, a paid provider) or infrastructure that does not exist in 
 | `no-document-comparison` | medium | CONFIRMED | MISSING | yes | open |
 | `no-result-cache-outside-the-four-kpi-views` | medium | CONFIRMED | MISSING | yes | open |
 | `no-trigram-index-for-global-search` | medium | CONFIRMED | MISSING | yes | open |
-| `perf-citation-does-not-support` | medium | CONFIRMED | MISMARKED | yes | open |
-| `perf-still-open-understates` | medium | OVERSTATED | MISMARKED | yes | open |
+| `perf-citation-does-not-support` | medium | CONFIRMED | MISMARKED | yes | closed |
+| `perf-still-open-understates` | medium | OVERSTATED | MISMARKED | yes | closed |
 | `product-analysis-not-specialised` | medium | CONFIRMED | PARTIAL | yes | open |
 | `shots-untracked-and-web-shotlist-uncommitted` | medium | CONFIRMED | UNVERIFIED | owner/infra | open |
 | `sumbykey-zero-nocurrency-divergence` | medium | CONFIRMED | PARTIAL | yes | open |
@@ -695,7 +696,7 @@ medium · CONFIRMED · MISMARKED · fixable here: yes
 
 *Evidence.* docs/audit/REMEDIATION_TRACKER.md:3320 cites `docs/audit/DATABASE_PERFORMANCE_AUDIT.md:43` for DB-02's 737/52/9,460/1,047 ms figures. `sed -n '43p' docs/audit/DATABASE_PERFORMANCE_AUDIT.md` returns: "| Search p95 < 500 ms, within a list | **21.0 ms** (worst: customers) | 24× |" — a search-latency row with no DB-02 content. The real source of those figures is the commit message of 2130628 (`git log --format='%b' -1 2130628` quotes "the revenue sort spent 9,460ms in six queries").
 
-*Remaining action.* Repoint the citation at commit 2130628's message, which is where the figures actually live, or publish them in the audit document the row points at.
+*Resolution (closed).* Both halves done. The citation now names commit `2130628`'s message with the command that reads it, and says plainly what the old citation was — a 21.0 ms search-latency row with no DB-02 content — so the correction is visible rather than silent. The figures are also published now, re-measured on a production-volume dataset, in `docs/v2.1/PERFORMANCE_BEFORE_AFTER.md`.
 
 ### `perf-still-open-understates`
 
@@ -709,7 +710,7 @@ medium · OVERSTATED · MISMARKED · fixable here: yes
 
 *Challenge.* Every cited line checks out: REMEDIATION_TRACKER.md:3826 says "recorded against §50's one-second target"; PERFORMANCE.md:171 heads "### The customer list — target 500 ms" with 175-177 at 1,347.6/1,325.1/3,159.4 all "over"; :184 sets 1,000 ms with :190 at 2,057.3; :199 insights 4,340.7; :207-216 the uncached dashboard; :3320 does say "still above the §50 500 ms line", contradicting :3826; and `grep -rln "1,047" docs/`…
 
-*Remaining action.* Rewrite the still-open entry to name every over-target case docs/v2/PERFORMANCE.md §3 records (customer list ×3, customer ranking, insights, plus the uncached dashboard at §207-216) against their real targets, and either publish the DB-02 bench figures in DATABASE_PERFORMANCE_AUDIT.md or drop the claim that they are recorded.
+*Resolution (closed).* The still-open entry is struck through and replaced by one that names what it got wrong: the customer list's target is 500 ms, not the one second it cited, and DB-02's query was one of twelve cases over target rather than the only one. Rather than re-list the over-target cases in a tracker line that would go stale again, it points at `docs/v2.1/PERFORMANCE_BEFORE_AFTER.md`, where all 43 benchmark cases are published before and after against their real targets — which is also where the DB-02 figures now live, so the claim that they are recorded is true for the first time. No code defect was involved: the measurements were real and the one-line summary of them was not.
 
 ### `product-analysis-not-specialised`
 
