@@ -155,6 +155,25 @@ final class MetricBasisLabelTest extends TestCase
                 continue;
             }
 
+            // Operating expenses is exempt for the same reason and on the same terms. The BI
+            // engine's entry was added so the explorer could *group* a figure the dashboard had
+            // published since V2 and could only ever show as one total; it reads the same posted
+            // journal lines, on the same accounting date, with the same cost-of-revenue exclusion
+            // taken from the same `AccountingEntryLine::COGS_TYPES`. There is no difference of
+            // basis to name, so a second wording would invent one — a report headed "Expenses by
+            // account" that did not add up to "Operating expenses" beside it is precisely the
+            // confusion this test exists to prevent, and giving the two different names would
+            // cause it rather than cure it.
+            //
+            // What makes the shared label safe is a test that the two agree on real lines:
+            // `ExpenseBreakdownQueryTest::both_engines_answer_the_same_total_for_the_same_lines`.
+            // If this entry is ever removed, that one has to say why.
+            if ($id === 'operating_expenses') {
+                $shared[] = $id;
+
+                continue;
+            }
+
             // Counts are exempt, and that is a finding rather than a loophole. `order_count` is
             // declared by both engines: the ledger engine counts orders in state sale or done,
             // the BI engine counts distinct order ids on their lines. Those are the same orders,
@@ -180,10 +199,11 @@ final class MetricBasisLabelTest extends TestCase
             );
         }
 
-        // Four money or per-cent ids are declared by both engines today: cost of sales, gross
-        // profit, gross margin and collections. If that number falls, either an engine lost a
-        // metric or this test stopped finding them; either way it should be looked at rather than
-        // passing quietly.
-        self::assertGreaterThanOrEqual(4, count($shared), 'Shared ids: '.implode(', ', $shared));
+        // Four money or per-cent ids are declared by both engines today under two labels each:
+        // cost of sales, gross profit, gross margin and collections. Two more are declared under
+        // one label apiece and exempted above, each with a test that the two engines agree. If
+        // this number falls, either an engine lost a metric or this test stopped finding them;
+        // either way it should be looked at rather than passing quietly.
+        self::assertGreaterThanOrEqual(6, count($shared), 'Shared ids: '.implode(', ', $shared));
     }
 }

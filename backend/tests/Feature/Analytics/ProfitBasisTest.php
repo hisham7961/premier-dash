@@ -37,13 +37,19 @@ use Tests\TestCase;
  *
  *   **The books** — `FinanceMetrics::grossProfit()`. Posted ledger income less posted
  *   cost-of-revenue, on the accounting date. This is what an accountant will reconcile, and it
- *   is the only one of the two that can be. It is not grouped by product, brand or customer,
- *   and the reason is `FactSource`: the BI engine declares seven fact sources and not one of
- *   them is `accounting_entry_lines`, so the ledger is not reachable by a grouped query at
- *   all. (The ledger table does carry `product_odoo_id` and `partner_odoo_id` — an earlier
- *   draft of this comment said it did not, which was wrong. It carries no brand or category
- *   column, and whether Odoo fills the product in on a cost-of-goods entry is not established
- *   here: the fixtures leave it null, which says nothing either way about a real instance.)
+ *   is the only one of the two that can be. It is not grouped by product, brand or customer.
+ *   (The ledger table does carry `product_odoo_id` and `partner_odoo_id` — an earlier draft of
+ *   this comment said it did not, which was wrong. It carries no brand or category column, and
+ *   whether Odoo fills the product in on a cost-of-goods entry is not established here: the
+ *   fixtures leave it null, which says nothing either way about a real instance.)
+ *
+ *   An earlier draft also said the ledger was not reachable by a grouped query at all, because
+ *   no fact source read `accounting_entry_lines`. That stopped being true with
+ *   `FactSource::OPERATING_EXPENSE_LINES`, which reads posted expense lines so §18's operating
+ *   expenses can be cut by account. It changes nothing about gross profit: that source holds
+ *   the cost side of the ledger with cost of revenue deliberately excluded, so neither of the
+ *   two figures below is computed from it, and the reason the books cannot be grouped by
+ *   product is now the columns rather than the reach.
  *
  *   **The sale** — `MetricRegistry`'s `gross_profit`. Line revenue less the cost Odoo recorded
  *   on that line, on the order date. This one *has* a product dimension, which is the whole
@@ -378,6 +384,7 @@ final class ProfitBasisTest extends TestCase
             'gross_profit' => $this->finance->grossProfit($this->context()),
             'cost_of_sales' => $this->finance->costOfSales($this->context()),
             'collections' => $this->finance->collections($this->context()),
+            'operating_expenses' => $this->finance->operatingExpenses($this->context()),
             'order_count' => app(SalesMetrics::class)->confirmedOrderCount($this->context()),
             'average_order_value' => app(SalesMetrics::class)->averageOrderValue($this->context()),
             default => null,

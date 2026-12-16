@@ -6,6 +6,7 @@ namespace App\Domain\Intelligence;
 
 use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Analytics\Support\BusinessTime;
+use App\Models\AccountingEntryLine;
 use App\Models\Invoice;
 use App\Models\Payment;
 use App\Models\PurchaseOrder;
@@ -98,6 +99,31 @@ final class FactSource
     /** Incoming transfers — what a supplier committed to, and when it arrived. */
     public const RECEIPTS = 'receipts';
 
+    /**
+     * Posted journal lines on expense accounts — the cost side of the general ledger.
+     *
+     * §18 asks for operating expenses, and the figure itself was never missing: the dashboard has
+     * published `operating_expenses` from these same lines since V2. What was missing is the only
+     * thing an owner actually asks next, which is what the money went on. The ledger engine groups
+     * expenses by nothing, so the total stood alone, and the mirror had carried `account_odoo_id`
+     * on every line and a whole `accounting_accounts` table beside it the entire time.
+     *
+     * Narrowed to `internal_group = 'expense'` in the source rather than in the metric, and that
+     * is a disclosure boundary and not a convenience. A group's rows come from the source, so a
+     * source over the whole ledger would let a holder of `finance.view_expenses` read the bank and
+     * receivable accounts out of an expense report simply by grouping it by account. Expense lines
+     * are what the permission names; expense lines are what the source holds.
+     *
+     * Cost of revenue is excluded here too, and the name says so rather than leaving it to be
+     * discovered. Odoo files cost of goods sold under `expense_direct_cost`, which is an expense
+     * account by its own classification, so `internal_group = 'expense'` picks it up; leaving it
+     * in would subtract it twice, because net profit is revenue less cost of sales less operating
+     * expenses and cost of sales has already been taken off by then. Excluding it in the source
+     * rather than in each metric also keeps it out of the groups: an expense report cut by account
+     * would otherwise carry a cost-of-goods row reading nought, which is true and useless.
+     */
+    public const OPERATING_EXPENSE_LINES = 'operating_expense_lines';
+
     /** @return list<string> */
     public static function all(): array
     {
@@ -106,6 +132,7 @@ final class FactSource
             self::PAYMENTS, self::TAX_LINES, self::INVENTORY,
             self::PURCHASE_LINES, self::PURCHASE_ORDERS,
             self::DELIVERIES, self::RECEIPTS,
+            self::OPERATING_EXPENSE_LINES,
         ];
     }
 
@@ -139,6 +166,13 @@ final class FactSource
             self::INVOICES => 'f.company_currency_code',
             // The company's currency, not the document's: see the constant's own note.
             self::TAX_LINES => 'f.company_currency_code',
+            /*
+             * Debit and credit are in the company's currency — Odoo's convention, and
+             * `AccountingEntryLine`'s own docblock says so. `currency_code` on the line is the
+             * foreign currency `amount_currency` is denominated in, and reading the figure under
+             * that would label a dinar amount with the dirham the bill arrived in.
+             */
+            self::OPERATING_EXPENSE_LINES => 'f.company_currency_code',
             /*
              * A transfer carries no money. `shipments` has no currency column because a picking
              * records goods moving and not an amount, and every figure drawn from these two
@@ -176,6 +210,11 @@ final class FactSource
             // promised in June and shipped in July belongs to June's promises, which is the
             // period whose performance it bears on.
             self::DELIVERIES, self::RECEIPTS => BusinessTime::localDate('f.scheduled_date'),
+            // A plain date, and the one the books are kept on. A journal line's accounting date is
+            // chosen by the bookkeeper and is the date every ledger figure on the dashboard is
+            // measured on; reading the expense breakdown on any other date would stop it adding
+            // up to the total beside it.
+            self::OPERATING_EXPENSE_LINES => 'f.date',
             default => throw new \InvalidArgumentException("Unknown fact source '{$source}'."),
         };
     }
@@ -219,6 +258,7 @@ final class FactSource
             self::INVENTORY => 'as_of_last_sync',
             self::PURCHASE_LINES, self::PURCHASE_ORDERS => 'order_date',
             self::DELIVERIES, self::RECEIPTS => 'scheduled_date',
+            self::OPERATING_EXPENSE_LINES => 'accounting_date',
             default => throw new \InvalidArgumentException("Unknown fact source '{$source}'."),
         };
     }
@@ -245,6 +285,7 @@ final class FactSource
             self::PURCHASE_LINES => 'purchase_order_items as f inner join purchase_orders as h on h.id = f.purchase_order_id',
             self::PURCHASE_ORDERS => 'purchase_orders as f',
             self::DELIVERIES, self::RECEIPTS => 'shipments as f',
+            self::OPERATING_EXPENSE_LINES => 'accounting_entry_lines as f',
             default => throw new \InvalidArgumentException("Unknown fact source '{$source}'."),
         };
     }
@@ -398,6 +439,33 @@ final class FactSource
                 ->where('f.scheduled_date', '>=', $range->utcStart())
                 ->where('f.scheduled_date', '<', $range->utcEndExclusive()),
 
+            /*
+             * Clause for clause the query `FinanceMetrics::operatingExpenses()` runs: the same
+             * company scope, the same `posted`, the same `expense()`, the same exclusion read from
+             * the same `AccountingEntryLine::COGS_TYPES`, on the same date column. That is
+             * deliberate and it is the whole requirement — a breakdown that does not add up to the
+             * total beside it is worse than no breakdown. `ExpenseBreakdownQueryTest` asserts the
+             * two engines agree on real lines, so a future edit to either one is caught here
+             * rather than read as a discrepancy by an owner.
+             *
+             * `whereNotIn` and not `NOT IN ... OR IS NULL`, which is the same three-valued logic
+             * the dashboard has always had: a line whose account type the mirror never recorded is
+             * dropped by both. Being more careful on one side alone would put the two a few fils
+             * apart, which is worse than the gap it closes; an expense line with no account type
+             * is a gap in the sync and the sync is where to answer it.
+             *
+             * Only posted lines are real — `AccountingEntryLine::scopePosted` is the house rule
+             * and a draft move has charged nobody anything. `internal_group` is Odoo's own
+             * classification of the account, so the narrowing needs no list of types to maintain.
+             */
+            self::OPERATING_EXPENSE_LINES => $query
+                ->whereNull('f.removed_at')
+                ->where('f.move_state', 'posted')
+                ->where('f.internal_group', 'expense')
+                ->whereNotIn('f.account_type', AccountingEntryLine::COGS_TYPES)
+                ->where('f.date', '>=', $range->startDate())
+                ->where('f.date', '<=', $range->endDate()),
+
             default => throw new \InvalidArgumentException("Unknown fact source '{$source}'."),
         };
     }
@@ -425,6 +493,8 @@ final class FactSource
             self::PURCHASE_LINES => ['purchase_orders', 'purchase_order_lines'],
             self::PURCHASE_ORDERS => ['purchase_orders'],
             self::DELIVERIES, self::RECEIPTS => ['shipments'],
+            // The same step `FinanceMetrics::LEDGER_STEP` names.
+            self::OPERATING_EXPENSE_LINES => ['ledger_lines'],
             default => throw new \InvalidArgumentException("Unknown fact source '{$source}'."),
         };
     }
@@ -481,6 +551,10 @@ final class FactSource
             self::RECEIPTS => [
                 'en' => 'Incoming transfers that carry a scheduled date and were not cancelled, measured on the day they were due. Drafts included.',
                 'ar' => 'التحويلات الواردة التي تحمل تاريخاً مجدولاً ولم تُلغَ، مقاسة على اليوم المستحق للاستلام فيه. وتشمل المسودات.',
+            ],
+            self::OPERATING_EXPENSE_LINES => [
+                'en' => 'Lines of posted journal entries on expense accounts other than cost of revenue, in the company\'s own currency, measured on the accounting date.',
+                'ar' => 'بنود القيود المحاسبية المرحَّلة على حسابات المصروفات، باستثناء تكلفة الإيراد، بعملة الشركة نفسها، مقاسة على التاريخ المحاسبي.',
             ],
 
             default => throw new \InvalidArgumentException("Unknown fact source '{$source}'."),

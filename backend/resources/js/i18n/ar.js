@@ -324,6 +324,7 @@ export default {
             invoice_date: 'تاريخ الفاتورة',
             payment_date: 'تاريخ الدفعة',
             scheduled_date: 'اليوم الموعود',
+            accounting_date: 'التاريخ المحاسبي',
             as_of: 'التاريخ المرجعي',
             snapshot_date: 'تاريخ اللقطة',
         },

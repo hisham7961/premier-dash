@@ -21,7 +21,7 @@ way to waste this work is to build a figure that already exists under another na
 | Revenue by channel | the `sales_channel` dimension, registered **unavailable** with its reason |
 | Payment methods, where available | the `payment_journal` dimension, new — see §3 |
 | Repeat customers | `new_vs_returning`, in the ledger engine — see §5 |
-| Customer cohorts | not built — see §6 |
+| Customer cohorts | not built — see §7 |
 
 Two of those deserve a word. **Revenue by channel** has been registered since V2 as a dimension
 that exists and cannot be answered: no channel field is imported from Odoo, and the registry says
@@ -46,8 +46,8 @@ until a provider is authorized.
 | Revenue by service type | the `product_type` dimension, new — see §3 |
 | Service revenue | `revenue` filtered to `product_type = service` |
 | Billable services | `qty_invoiced` against `qty_ordered` on service lines |
-| Operating expenses | `operating_expenses`, in the ledger engine — see §5 |
-| Project revenue, project costs | not built: no project model is mirrored — see §6 |
+| Operating expenses | `operating_expenses`, in both engines: the total on the dashboard, by account in the explorer — see §5 and §6 |
+| Project revenue, project costs | not built: no project model is mirrored — see §7 |
 | Contract revenue, recurring income, contract expiration | [SUBSCRIPTION_SOURCE.md](SUBSCRIPTION_SOURCE.md) |
 
 §17 already asked this database what it has, and recorded the answer per connection: whether the
@@ -61,7 +61,7 @@ users, usage events, conversion funnels and acquisition costs need their own ver
 accounting records are not those sources. An invoice says somebody was billed; it does not say
 anybody logged in. The adapter seam is §17's.
 
-## 3. The two dimensions this added
+## 3. Two dimensions for the sales side
 
 **`product_type` — what kind of thing was sold.** `products.product_type` is Odoo's own `type`,
 mirrored since V2 and read by nothing. It is the only field in this mirror that tells a service
@@ -86,7 +86,7 @@ column headed "Payment method" would claim a distinction the records do not hold
 the one this registry has had to undo twice already. Two journals of one type stay two rows: the
 owner separated them for a reason.
 
-## 4. Which profiles see them
+## 4. Which profiles see those two
 
 `product_type` is offered to **services, SaaS, software and projects** — the activities that sell
 labour and for which the split is the first question — and to **trading**, which sells both.
@@ -112,37 +112,86 @@ Cost of sales is excluded from operating expenses deliberately, so that revenue 
 less expenses is a chain with nothing subtracted twice. `net_profit` is that chain, and it names
 both of its parts in its own provenance.
 
-**None of the three was rebuilt in the BI engine, and the reason is a test.**
+**None of the three was rebuilt on a second basis, and the reason is a test.**
 `MetricBasisLabelTest::the_two_engines_never_label_a_shared_money_figure_the_same_way` exists
-because a figure published twice under one name is two numbers an owner cannot tell apart. A
-vendor-bill `operating_expenses` in `MetricRegistry` would be precisely that, and the two would not
-agree: a bill is dated when it arrived and a journal line when it was posted, and an expense with
+because a figure published twice under one name is two numbers an owner cannot tell apart. The
+obvious way to answer §18 would have been a vendor-bill `operating_expenses` in `MetricRegistry`,
+and it would have been precisely that: a bill is dated when it arrived and a journal line when it
+was posted, `InvoiceLineMapper` drops every bill line that carries no product, and an expense with
 no bill at all — a bank charge, a payroll journal, a depreciation entry — has a line and nothing to
-read it from. The ledger figure is the correct one, it is already on the dashboard, and the honest
-course is to leave it there.
+read it from. The ledger figure is the correct one and it is already on the dashboard.
 
-What the BI engine's silence costs is **grouping**, not the figure. `operating_expenses` is a
-single total; an owner can see what was spent and cannot see what it was spent on. That is the real
-remaining gap in §18, and it is the first entry below.
+What the BI engine's silence cost was **grouping**, not the figure. `operating_expenses` was a
+single total: an owner could see what was spent and not what it was spent on. §6 is what closed
+that, and it closed it by reading the very same ledger lines rather than by finding a second
+source for them — which is why the figure stays one figure under one name.
 
-## 6. What is not built, and what each needs
+Payables and repeat customers are left where they are. Payables already has the breakdown that
+matters — `SupplierDirectory::openPayableBySupplier()` gives it per supplier, which is the cut an
+owner chasing a balance actually wants — and repeat customers is a count, not a sum, so grouping it
+raises a different problem that §7 names.
 
-- **Operating expenses broken down by account** — the figure exists, the breakdown does not, in
-  either engine. `accounting_entry_lines` carries `account_odoo_id`, and the mirrored
-  `accounting_accounts` table carries `code`, `name`, `account_type` and `internal_group`, so the
-  join is already there. Building it means a fact source over the posted ledger lines and an
-  `account` dimension — which is to a cost what `product_type` is to revenue — with the metric
-  defined from the same lines and the same COGS exclusion as `FinanceMetrics::operatingExpenses()`,
-  so the breakdown totals to the figure on the dashboard rather than offering a second opinion
-  about it. That agreement is the work, and the pattern for it is already in the suite: the answer
-  to a figure published by both engines is not a longer label but a test that the two agree, which
-  is what `ProfitBasisTest::on_one_clean_trade_every_shared_id_gives_the_same_answer` does for
-  `average_order_value`.
-- **Expenses by account read off supplier bills** would *not* do it, and the obstacle is upstream of
-  reporting: `InvoiceLineMapper` returns null for a line with no product, so rent, utilities and
-  professional fees — the expense lines that matter most — are not in `invoice_items` at all. A
-  breakdown built on bills would report whatever happened to carry a product. Changing that is a
-  sync decision before it is an analytics one, and it is not made here.
+## 6. Expenses, by what the money went on
+
+One fact source and one dimension, and the arithmetic is a plain sum because every decision is in
+the source. The figure itself is the one the dashboard already published; what is new is that it
+can now be cut.
+
+**`FactSource::OPERATING_EXPENSE_LINES`** reads `accounting_entry_lines` clause for clause as
+`FinanceMetrics::operatingExpenses()` reads it: the same company scope, posted moves only,
+`internal_group = 'expense'`, cost of revenue excluded through the same
+`AccountingEntryLine::COGS_TYPES`, measured on the accounting date, in the company's own currency
+because that is the currency Odoo writes debit and credit in. Restating a definition is how two
+surfaces come to disagree, so the restatement is pinned by a test rather than by care:
+`ExpenseBreakdownQueryTest::both_engines_answer_the_same_total_for_the_same_lines` asserts the
+dashboard and the explorer give the same figure on real posted lines, and a second test asserts
+they stay together when a posting is added under them.
+
+Cost of revenue is excluded **in the source** and not in each metric, which also keeps it out of
+the groups: an expense report cut by account would otherwise carry a cost-of-goods row reading
+nought, which is true and useless. Income lines are not in the source at all.
+
+The source is narrowed to expense accounts for a second reason, and it is a disclosure boundary
+rather than a convenience. A group's rows come from the source, so a source over the whole ledger
+would let a holder of `finance.view_expenses` read the bank and receivable accounts out of an
+expense report simply by grouping it by account. Expense accounts are what the permission names;
+expense accounts are what the source holds. That permission, incidentally, has described itself as
+covering "operating expense totals **and breakdown**" since V2, and until now there was no
+breakdown and no metric in `MetricRegistry` read it at all.
+
+**The `account` dimension** is keyed on the mirror's own row id and not on the account code. Two
+companies keep two charts, and an account coded 6100 in one is not the account coded 6100 in the
+other; keying on the code would have added two unrelated accounts into one row — harmless where a
+group shares one chart, silently wrong where it does not. It is labelled with the code and the name
+the owner chose in Odoo, and where the mirror has not reached the account itself the line's own
+denormalised code still names it, which is coarser than a name and still true.
+
+Two metrics: `operating_expenses`, the figure, and `expense_entry_count`, how many postings it is
+made of — a total spread over three postings and one spread over three hundred are different things
+to check. Both are behind `finance.view_expenses`. The dimension is offered to every profile,
+because every business has expenses and none of them is a trading question.
+
+`operating_expenses` is deliberately the **same id and the same label** in both engines.
+`MetricBasisLabelTest::the_two_engines_never_label_a_shared_money_figure_the_same_way` normally
+forbids that, and the exemption it grants is conditional on the agreement test named above. A
+second wording would have invented a distinction that does not exist: a report headed "Expenses by
+account" that did not add up to "Operating expenses" beside it is the confusion that test exists to
+prevent, and renaming one of them would cause it rather than cure it.
+
+## 7. What is not built, and what each needs
+
+- **Expenses by account read off supplier bills** are deliberately not how §6 was built, and the
+  obstacle is upstream of reporting: `InvoiceLineMapper` returns null for a line with no product,
+  so rent, utilities and professional fees — the expense lines that matter most — are not in
+  `invoice_items` at all. A breakdown built on bills would report whatever happened to carry a
+  product, and would disagree with the dashboard besides: a bill is dated when it arrived and a
+  journal line when it was posted, and a bank charge or a payroll journal has a line and no bill to
+  read it from. Changing the mapper is a sync decision before it is an analytics one, and it is not
+  made here.
+- **Expenses cut by supplier, project or department** — the ledger line carries
+  `partner_odoo_id`, so a supplier cut is a dimension away; whether Odoo fills it in on an expense
+  posting is not established here and the fixtures say nothing either way about a real instance.
+  Project and department are analytic-account fields and `account.analytic.line` is not mirrored.
 - **Repeat customers as a figure inside a filtered report** — the count is built, in the ledger
   engine, and is listed in §5. What the BI engine cannot express is "customers with more than one
   order in this period" as a metric: its expressions are aggregates over the fact rows, and that

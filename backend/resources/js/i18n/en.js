@@ -314,6 +314,7 @@ export default {
             invoice_date: 'the invoice date',
             payment_date: 'the payment date',
             scheduled_date: 'the day it was promised for',
+            accounting_date: 'the accounting date',
             as_of: 'the as-of date',
             snapshot_date: 'the snapshot date',
         },

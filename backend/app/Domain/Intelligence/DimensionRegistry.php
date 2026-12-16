@@ -155,6 +155,7 @@ final class DimensionRegistry
                     FactSource::PURCHASE_ORDERS => ['key' => 'f.company_id', 'label' => 'dim_company.name', 'joins' => [['alias' => 'dim_company', 'sql' => 'left join companies as dim_company on dim_company.id = f.company_id']]],
                     FactSource::DELIVERIES => ['key' => 'f.company_id', 'label' => 'dim_company.name', 'joins' => [['alias' => 'dim_company', 'sql' => 'left join companies as dim_company on dim_company.id = f.company_id']]],
                     FactSource::RECEIPTS => ['key' => 'f.company_id', 'label' => 'dim_company.name', 'joins' => [['alias' => 'dim_company', 'sql' => 'left join companies as dim_company on dim_company.id = f.company_id']]],
+                    FactSource::OPERATING_EXPENSE_LINES => ['key' => 'f.company_id', 'label' => 'dim_company.name', 'joins' => [['alias' => 'dim_company', 'sql' => 'left join companies as dim_company on dim_company.id = f.company_id']]],
                 ],
             ),
             new DimensionDefinition(
@@ -586,6 +587,36 @@ final class DimensionRegistry
                             'alias' => 'dim_journal',
                             'sql' => 'left join journals as dim_journal on dim_journal.odoo_id = f.journal_odoo_id'
                                 .' and dim_journal.odoo_connection_id = f.odoo_connection_id',
+                        ]],
+                    ],
+                ],
+            ),
+            new DimensionDefinition(
+                /*
+                 * What the money went on, read off the account the bookkeeper posted it to.
+                 *
+                 * §18's operating expenses were never a missing figure — the dashboard has
+                 * published the total since V2 — and this is the thing an owner asks the moment
+                 * they see it. The chart of accounts is the business's own answer to "on what",
+                 * written by whoever set the books up, and it is already mirrored: every line
+                 * carries `accounting_account_id`, and `accounting_accounts` carries the code and
+                 * the name the owner chose.
+                 *
+                 * Keyed on the local row id and not on the code. Two companies keep two charts,
+                 * and in a consolidated report an account coded 6100 in one is not the same
+                 * account as 6100 in the other; keying on the code would silently add two
+                 * unrelated accounts into one row. Where the mirror has not reached the account
+                 * itself, the line's own denormalised code still names it, which is coarser than
+                 * a name and still true.
+                 */
+                id: 'account', label: 'Account', labelAr: 'الحساب', group: 'finance',
+                expressions: [
+                    FactSource::OPERATING_EXPENSE_LINES => [
+                        'key' => 'f.accounting_account_id',
+                        'label' => "coalesce(dim_account.code || ' ' || dim_account.name, f.account_code, 'Not recorded')",
+                        'joins' => [[
+                            'alias' => 'dim_account',
+                            'sql' => 'left join accounting_accounts as dim_account on dim_account.id = f.accounting_account_id',
                         ]],
                     ],
                 ],

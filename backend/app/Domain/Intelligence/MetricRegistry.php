@@ -998,6 +998,64 @@ final class MetricRegistry
                 ratio: ['numerator' => 'collections', 'denominator' => 'payment_count'],
             ),
             new MetricDefinition(
+                /*
+                 * The same figure the dashboard publishes, and deliberately the same id.
+                 *
+                 * The arithmetic is a plain sum because every decision is in the source: posted
+                 * lines, expense accounts, cost of revenue excluded, measured on the accounting
+                 * date, in the company's own currency. `FactSource::OPERATING_EXPENSE_LINES`
+                 * states each of those and why.
+                 *
+                 * `KpiDefinitions::operating_expenses` has shown this total since V2, computed by
+                 * `FinanceMetrics::operatingExpenses()` from these same posted lines with the same
+                 * cost-of-revenue exclusion. What the dashboard cannot do is cut it: the ledger
+                 * engine groups by nothing, so an owner could see what was spent and never what it
+                 * was spent on. This entry exists so the explorer can group it — by account, by
+                 * company, by month — and for no other reason.
+                 *
+                 * Two engines publishing one money id is what
+                 * `MetricBasisLabelTest::the_two_engines_never_label_a_shared_money_figure_the_same_way`
+                 * exists to catch, and the exemption it grants this id is conditional on
+                 * `ExpenseBreakdownQueryTest::both_engines_answer_the_same_total_for_the_same_lines`,
+                 * which asserts on real posted lines that the two agree to the last fils. The
+                 * label is shared because the figure is shared: a second wording for one number
+                 * would invent a distinction that does not exist, which is the error this registry
+                 * has had to undo twice elsewhere. What makes that safe is the test, not the
+                 * wording.
+                 *
+                 * Not built from supplier bills, which would have been the obvious source and the
+                 * wrong one. A bill is dated when it arrived and a journal line when it was
+                 * posted, `InvoiceLineMapper` drops every bill line that carries no product —
+                 * which is rent, utilities and professional fees — and an expense with no bill at
+                 * all, a bank charge or a payroll journal, has a line and nothing to read it from.
+                 */
+                id: 'operating_expenses',
+                label: 'Operating expenses',
+                labelAr: 'المصروفات التشغيلية',
+                description: 'Debits less credits on posted journal lines over expense accounts, excluding cost of revenue. The same figure the dashboard publishes, which this can group by account.',
+                descriptionAr: 'المدين ناقص الدائن على بنود القيود المرحَّلة في حسابات المصروفات، باستثناء تكلفة الإيراد. وهو الرقم نفسه الذي تعرضه اللوحة، ويمكن تقسيمه هنا حسب الحساب.',
+                source: FactSource::OPERATING_EXPENSE_LINES,
+                valueType: ValueType::MONEY,
+                aggregation: Aggregation::ADDITIVE,
+                permission: Permissions::FINANCE_VIEW_EXPENSES,
+                group: 'finance',
+                expression: 'SUM(f.debit - f.credit)',
+                higherIsBetter: false,
+            ),
+            new MetricDefinition(
+                id: 'expense_entry_count',
+                label: 'Expense postings',
+                labelAr: 'قيود المصروفات',
+                description: 'How many journal lines make up the expense figure. A total spread over three postings and one spread over three hundred are different things to check.',
+                descriptionAr: 'عدد بنود القيود التي يتكوَّن منها رقم المصروفات. فالإجمالي الموزَّع على ثلاثة قيود يختلف عن الموزَّع على ثلاثمائة حين تُراجَع الأرقام.',
+                source: FactSource::OPERATING_EXPENSE_LINES,
+                valueType: ValueType::COUNT,
+                aggregation: Aggregation::ADDITIVE,
+                permission: Permissions::FINANCE_VIEW_EXPENSES,
+                group: 'finance',
+                expression: 'COUNT(*)',
+            ),
+            new MetricDefinition(
                 id: 'stock_quantity',
                 label: 'Stock on hand',
                 labelAr: 'المخزون المتاح',
