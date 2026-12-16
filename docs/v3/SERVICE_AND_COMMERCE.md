@@ -20,8 +20,8 @@ way to waste this work is to build a figure that already exists under another na
 | Delivery performance | [TRANSFER_PERFORMANCE.md](TRANSFER_PERFORMANCE.md) |
 | Revenue by channel | the `sales_channel` dimension, registered **unavailable** with its reason |
 | Payment methods, where available | the `payment_journal` dimension, new — see §3 |
-| Repeat customers | not built — see §5 |
-| Customer cohorts | not built — see §5 |
+| Repeat customers | `new_vs_returning`, in the ledger engine — see §5 |
+| Customer cohorts | not built — see §6 |
 
 Two of those deserve a word. **Revenue by channel** has been registered since V2 as a dimension
 that exists and cannot be answered: no channel field is imported from Odoo, and the registry says
@@ -46,8 +46,8 @@ until a provider is authorized.
 | Revenue by service type | the `product_type` dimension, new — see §3 |
 | Service revenue | `revenue` filtered to `product_type = service` |
 | Billable services | `qty_invoiced` against `qty_ordered` on service lines |
-| Operating expenses | not built — see §5 |
-| Project revenue, project costs | not built: no project model is mirrored |
+| Operating expenses | `operating_expenses`, in the ledger engine — see §5 |
+| Project revenue, project costs | not built: no project model is mirrored — see §6 |
 | Contract revenue, recurring income, contract expiration | [SUBSCRIPTION_SOURCE.md](SUBSCRIPTION_SOURCE.md) |
 
 §17 already asked this database what it has, and recorded the answer per connection: whether the
@@ -94,23 +94,64 @@ labour and for which the split is the first question — and to **trading**, whi
 question rather than an accounting one. As everywhere in `BusinessProfile`, a dimension left off a
 profile is narrowed out of what is offered, not hidden.
 
-## 5. What is not built, and what each needs
+## 5. Two of these were already answered, by the other engine
 
-- **Operating expenses** — posted supplier bills are in the mirror and no metric reads them. The
-  `invoices` fact source is filtered to `Invoice::CUSTOMER_TYPES`, so the three supplier types are
-  invisible to the engine, and `invoice_items.account_odoo_id` with the mirrored
-  `accounting_accounts` table would give expenses by account — which is to a cost what
-  `product_type` is to revenue. This is the largest buildable gap left in §18: a supplier-side
-  source, an account dimension, and the payables figures (`amount_residual_signed` and
-  `invoice_date_due` are both on the header) that mirror the receivables side.
-- **Repeat customers** — customers with more than one order in the period. Not expressible as a
-  metric today: the registry's expressions are aggregates over the fact rows, and "distinct
-  customers having more than one order" needs a grouped subquery the engine has no way to declare.
-  It needs either a metric kind that carries its own derived table, or to live as a statistic
-  computed above the engine.
+The first draft of this document named operating expenses and repeat customers as the largest gaps
+left in §18 and §19. That was wrong, and the error is recorded here rather than quietly deleted,
+because it is the exact error this audit existed to prevent: both figures are built, and they are
+built in the **ledger** engine, which the audit had read past. A tracker that names a shipped
+feature as the largest remaining gap sends the next session to build it twice.
+
+| Figure | Where | Basis |
+|---|---|---|
+| Operating expenses | `KpiDefinitions::operating_expenses`, computed by `FinanceMetrics::operatingExpenses()`, served at `finance.profitability.operating_expenses` | Debits less credits on posted journal lines over expense accounts, excluding `AccountingEntryLine::COGS_TYPES`, in company currency at the accounting date's rate. Behind `finance.view_expenses`. |
+| Owed to suppliers | `KpiDefinitions::payables`, computed by `FinanceMetrics::payablesAsOf()`, served at `finance.working_capital.payables` | The balance of the payable accounts up to the end of the period. `SupplierDirectory::openPayableBySupplier()` already breaks it down per supplier. Behind `finance.view_payables`. |
+| Repeat customers | `KpiDefinitions::new_vs_returning`, computed by `CustomerMetrics::newVersusReturning()` | Confirmed orders, counted by parent company. "New" means the first confirmed order **ever** falls inside the period, so a customer returning after a quiet year is not counted as new. Behind `sales.view_customers`. |
+
+Cost of sales is excluded from operating expenses deliberately, so that revenue less cost of sales
+less expenses is a chain with nothing subtracted twice. `net_profit` is that chain, and it names
+both of its parts in its own provenance.
+
+**None of the three was rebuilt in the BI engine, and the reason is a test.**
+`MetricBasisLabelTest::the_two_engines_never_label_a_shared_money_figure_the_same_way` exists
+because a figure published twice under one name is two numbers an owner cannot tell apart. A
+vendor-bill `operating_expenses` in `MetricRegistry` would be precisely that, and the two would not
+agree: a bill is dated when it arrived and a journal line when it was posted, and an expense with
+no bill at all — a bank charge, a payroll journal, a depreciation entry — has a line and nothing to
+read it from. The ledger figure is the correct one, it is already on the dashboard, and the honest
+course is to leave it there.
+
+What the BI engine's silence costs is **grouping**, not the figure. `operating_expenses` is a
+single total; an owner can see what was spent and cannot see what it was spent on. That is the real
+remaining gap in §18, and it is the first entry below.
+
+## 6. What is not built, and what each needs
+
+- **Operating expenses broken down by account** — the figure exists, the breakdown does not, in
+  either engine. `accounting_entry_lines` carries `account_odoo_id`, and the mirrored
+  `accounting_accounts` table carries `code`, `name`, `account_type` and `internal_group`, so the
+  join is already there. Building it means a fact source over the posted ledger lines and an
+  `account` dimension — which is to a cost what `product_type` is to revenue — with the metric
+  defined from the same lines and the same COGS exclusion as `FinanceMetrics::operatingExpenses()`,
+  so the breakdown totals to the figure on the dashboard rather than offering a second opinion
+  about it. That agreement is the work, and the pattern for it is already in the suite: the answer
+  to a figure published by both engines is not a longer label but a test that the two agree, which
+  is what `ProfitBasisTest::on_one_clean_trade_every_shared_id_gives_the_same_answer` does for
+  `average_order_value`.
+- **Expenses by account read off supplier bills** would *not* do it, and the obstacle is upstream of
+  reporting: `InvoiceLineMapper` returns null for a line with no product, so rent, utilities and
+  professional fees — the expense lines that matter most — are not in `invoice_items` at all. A
+  breakdown built on bills would report whatever happened to carry a product. Changing that is a
+  sync decision before it is an analytics one, and it is not made here.
+- **Repeat customers as a figure inside a filtered report** — the count is built, in the ledger
+  engine, and is listed in §5. What the BI engine cannot express is "customers with more than one
+  order in this period" as a metric: its expressions are aggregates over the fact rows, and that
+  needs a grouped subquery the engine has no way to declare. It wants either a metric kind that
+  carries its own derived table, or a statistic computed above the engine. The business question is
+  answered today; what is missing is asking it of an arbitrary slice.
 - **Customer cohorts** — needs each customer's first purchase date, which is not a column but a
   query over all history, and then a grid rather than a row. It is a screen, not a metric, and
-  belongs with the drilldown architecture of §20.
+  belongs with the drilldown architecture of §20. Nothing in `app/` implements a cohort today.
 - **Project revenue and costs** — `project.project` and `project.task` are not in `ModelRegistry`
   and nothing is mirrored for them. §17's discovery pattern applies: ask the deployment whether it
   has the models before building figures that assume them.
