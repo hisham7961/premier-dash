@@ -22,9 +22,10 @@ class AnswerBlock {
     this.rows = const [],
     this.totalRows,
     this.tone,
+    this.report,
   });
 
-  /// 'paragraph' | 'list' | 'figures' | 'table' | 'note'.
+  /// 'paragraph' | 'list' | 'figures' | 'table' | 'note' | 'report'.
   final String type;
 
   final String text;
@@ -49,9 +50,15 @@ class AnswerBlock {
   /// For a note block: 'info' | 'warning' | 'danger'.
   final String? tone;
 
+  /// For a report block: the report the Reports Centre actually ran, and what the reader may
+  /// do with it. Every value in it was put there by the server from the catalogue's own
+  /// definition — the key, the label, the route, the formats this reader may ask for. The model
+  /// names a report; it never composes a link or a format list, and it cannot produce a file.
+  final ReportOffer? report;
+
   bool get truncated => totalRows != null && totalRows! > rows.length;
 
-  static const vocabulary = {'paragraph', 'list', 'figures', 'table', 'note'};
+  static const vocabulary = {'paragraph', 'list', 'figures', 'table', 'note', 'report'};
 
   static AnswerBlock? from(Object? node) {
     if (node is! Map) return null;
@@ -85,6 +92,77 @@ class AnswerBlock {
       ],
       totalRows: map['total_rows'] is int ? map['total_rows'] as int : null,
       tone: map['tone'] == null ? null : '${map['tone']}',
+      report: type == 'report' ? ReportOffer.from(map) : null,
+    );
+  }
+}
+
+/// A report that was run, and the offers attached to it.
+///
+/// The buttons the handset draws from this call the same export and saved-report endpoints the
+/// Reports Centre uses, as the reader's own request, so the `reports.export` permission, the
+/// throttle and the audit row all still apply. Showing the card produces nothing.
+class ReportOffer {
+  const ReportOffer({
+    required this.key,
+    required this.label,
+    required this.labelAr,
+    required this.kind,
+    required this.href,
+    this.formats = const [],
+    this.canExport = false,
+    this.canSave = false,
+    this.methodology = '',
+    this.methodologyAr = '',
+    this.rangePreset,
+    this.rangeStart,
+    this.rangeEnd,
+  });
+
+  final String key;
+  final String label;
+  final String labelAr;
+
+  /// 'analysis' for a grouped report, 'records' for a register of individual documents. A
+  /// register's rows stay on the server, so the card says to open it rather than listing them.
+  final String kind;
+
+  /// The application's own route. Followed only when it starts with a single slash.
+  final String href;
+
+  final List<String> formats;
+  final bool canExport;
+  final bool canSave;
+  final String methodology;
+  final String methodologyAr;
+
+  /// What the report ran under, so an export covers the period the answer describes rather
+  /// than whatever the reader's filters say now.
+  final String? rangePreset;
+  final String? rangeStart;
+  final String? rangeEnd;
+
+  static ReportOffer? from(Map<String, dynamic> map) {
+    final key = '${map['key'] ?? ''}';
+    if (key.isEmpty) return null;
+
+    final parameters = (map['parameters'] as Map?)?.cast<String, dynamic>() ?? const {};
+    final range = (parameters['range'] as Map?)?.cast<String, dynamic>();
+
+    return ReportOffer(
+      key: key,
+      label: '${map['label'] ?? ''}',
+      labelAr: '${map['label_ar'] ?? ''}',
+      kind: '${map['kind'] ?? ''}',
+      href: '${map['href'] ?? ''}',
+      formats: ((map['formats'] as List?) ?? const []).map((f) => '$f').toList(),
+      canExport: map['can_export'] == true,
+      canSave: map['can_save'] == true,
+      methodology: '${map['methodology'] ?? ''}',
+      methodologyAr: '${map['methodology_ar'] ?? ''}',
+      rangePreset: range?['preset'] == null ? null : '${range!['preset']}',
+      rangeStart: range?['start'] == null ? null : '${range!['start']}',
+      rangeEnd: range?['end'] == null ? null : '${range!['end']}',
     );
   }
 }

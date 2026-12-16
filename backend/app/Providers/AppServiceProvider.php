@@ -15,6 +15,8 @@ use App\Domain\Ai\Attachments\Readers\WorkbookReader;
 use App\Domain\Ai\Tools\Definitions\AnalyticsQueryTool;
 use App\Domain\Ai\Tools\Definitions\InsightTool;
 use App\Domain\Ai\Tools\Definitions\MetricCatalogueTool;
+use App\Domain\Ai\Tools\Definitions\ReportCatalogueTool;
+use App\Domain\Ai\Tools\Definitions\ReportTool;
 use App\Domain\Ai\Tools\Definitions\SyncStatusTool;
 use App\Domain\Ai\Tools\ToolRegistry;
 use App\Domain\Analytics\Kpi\MoneyAggregator;
@@ -92,6 +94,8 @@ class AppServiceProvider extends ServiceProvider
             app(AnalyticsQueryTool::class),
             new SyncStatusTool,
             app(InsightTool::class),
+            new ReportCatalogueTool,
+            new ReportTool,
         ]));
     }
 

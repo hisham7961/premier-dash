@@ -21,12 +21,15 @@
  * model invented, arrives as a note block in the same list, in reading order. They are not
  * styled away and they are not moved to the bottom.
  */
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import AlertBanner from './AlertBanner.vue';
 import StatusChip from './StatusChip.vue';
+import UiButton from './UiButton.vue';
 import UiIcon from './UiIcon.vue';
 import { canSpeak, spokenText } from '../lib/voice.js';
+import { exportsApi } from '../api/endpoints.js';
 import { useI18n } from '../i18n/index.js';
+import { useUiStore } from '../stores/ui.js';
 
 const props = defineProps({
     message: { type: Object, required: true },
@@ -38,7 +41,38 @@ const props = defineProps({
 
 defineEmits(['speak']);
 
-const { t, tn } = useI18n();
+const { t, tn, locale } = useI18n();
+const ui = useUiStore();
+
+/*
+ * Exporting a report the assistant ran.
+ *
+ * The request is the reader's own, through the same endpoint the Reports Centre uses, so the
+ * `reports.export` gate, the throttle and the audit row all still apply. The assistant produced
+ * no file and this is not a second export path — it is the same one, reached from a different
+ * screen. The parameters come off the block, which the server built from the report it actually
+ * ran, so the file covers the period the answer describes rather than today's filters.
+ */
+const exporting = ref(null);
+
+async function exportReport(block, format) {
+    exporting.value = `${block.key}:${format}`;
+
+    try {
+        await exportsApi.create({
+            report: block.key,
+            format,
+            ...(block.parameters?.range?.preset ? { range: block.parameters.range.preset } : {}),
+            ...(block.parameters?.range?.start ? { from: block.parameters.range.start } : {}),
+            ...(block.parameters?.range?.end ? { to: block.parameters.range.end } : {}),
+        });
+        ui.toast(t('assistant.report.exportQueued'), 'success');
+    } catch (cause) {
+        ui.toast(cause?.message ?? t('assistant.report.exportFailed'), 'danger');
+    } finally {
+        exporting.value = null;
+    }
+}
 
 /*
  * What the reader was looking at when they asked.
@@ -199,6 +233,54 @@ function internal(href) {
                         }) }}
                     </p>
                 </div>
+
+                <!--
+                    A report the application ran, and what the reader may do with it.
+
+                    Bordered rather than shadowed, and placed above the figures it produced:
+                    the reader sees what they are looking at before the numbers. Every value
+                    here came from the server — the name, the link, which formats are offered —
+                    so a model that claims to have made a report produces no card at all.
+                -->
+                <section v-else-if="block.type === 'report'" class="block-report">
+                    <p class="block-report__head">
+                        <span class="block-report__kicker">{{ t('assistant.report.ran') }}</span>
+                        <span class="block-report__name" dir="auto">{{
+                            locale === 'ar' ? block.label_ar : block.label
+                        }}</span>
+                    </p>
+
+                    <p
+                        v-if="locale === 'ar' ? block.methodology_ar : block.methodology"
+                        class="block-report__how"
+                        dir="auto"
+                    >{{ locale === 'ar' ? block.methodology_ar : block.methodology }}</p>
+
+                    <p v-if="block.kind === 'records'" class="block-report__how" dir="auto">
+                        {{ t('assistant.report.register') }}
+                    </p>
+
+                    <div class="block-report__actions">
+                        <!--
+                            Followed only when the server's own href names a path inside this
+                            application, the same rule the citations below are held to.
+                        -->
+                        <router-link
+                            v-if="internal(block.href)"
+                            :to="block.href"
+                            class="block-report__open"
+                        >{{ t('assistant.report.open') }}</router-link>
+
+                        <UiButton
+                            v-for="format in block.formats"
+                            :key="format"
+                            variant="ghost"
+                            size="sm"
+                            :loading="exporting === `${block.key}:${format}`"
+                            @click="exportReport(block, format)"
+                        >{{ t('assistant.report.exportAs', { format: format.toUpperCase() }) }}</UiButton>
+                    </div>
+                </section>
 
                 <AlertBanner
                     v-else-if="block.type === 'note'"
@@ -400,6 +482,71 @@ function internal(href) {
     margin: 0.375rem 0 0;
     color: var(--text-muted);
     font-size: 0.75rem;
+}
+
+/*
+ * The report card: a hairline and a change of surface, no shadow.
+ *
+ * It is not floating above the answer, it is part of it — the same reason the tables here are
+ * bordered rather than raised. The name is the one thing set large; the methodology and the
+ * buttons stay quiet beneath it.
+ */
+.block-report {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface-sunken);
+    padding: 0.75rem 0.875rem;
+    display: grid;
+    gap: 0.5rem;
+}
+
+.block-report__head {
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.5rem;
+}
+
+.block-report__kicker {
+    color: var(--text-muted);
+    font-size: 0.75rem;
+}
+
+.block-report__name {
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.block-report__how {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 0.8125rem;
+    line-height: 1.6;
+}
+
+.block-report__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.375rem;
+}
+
+.block-report__open {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    padding: 0 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    font-size: 14px;
+    font-weight: 600;
+    color: inherit;
+    text-decoration: none;
+}
+
+.block-report__open:hover {
+    background: var(--surface-raised);
 }
 
 .sources {

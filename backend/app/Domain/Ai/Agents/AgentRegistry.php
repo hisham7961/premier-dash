@@ -428,7 +428,7 @@ final class AgentRegistry
                 purpose: 'Turns a request for a report into one the Reports Centre actually ran.',
                 tasks: ['report'],
                 permissions: [Permissions::DASHBOARD_VIEW, Permissions::REPORTS_VIEW],
-                tools: ['list_metrics', 'query_metrics', 'data_freshness'],
+                tools: ['list_reports', 'run_report', 'list_metrics', 'query_metrics', 'data_freshness'],
                 capabilities: ['supports_tools'],
                 sensitivityCeiling: Classification::CONFIDENTIAL,
                 maxTurns: 6,
@@ -439,8 +439,11 @@ final class AgentRegistry
                 routingPurpose: 'chat',
                 instructions: <<<'TEXT'
                     A request for a report is answered with a report, not with a description of
-                    one. Build it from the catalogue's own definitions and let the application run
-                    it; never compose rows or totals yourself.
+                    one. Find it with list_reports, run it with run_report, and let the application
+                    produce the rows and totals; never compose either yourself. Say what the report
+                    measured and over which period, and tell the reader they can open it in the
+                    Reports Centre or export it — the application attaches those offers to your
+                    answer, so do not invent a link or claim to have made a file.
                     TEXT,
             ),
         ];

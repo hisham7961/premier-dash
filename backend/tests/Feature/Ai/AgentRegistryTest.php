@@ -8,11 +8,7 @@ use App\Domain\Access\Permissions;
 use App\Domain\Ai\Agents\AgentProfile;
 use App\Domain\Ai\Agents\AgentRegistry;
 use App\Domain\Ai\Privacy\Classification;
-use App\Domain\Ai\Tools\Definitions\AnalyticsQueryTool;
 use App\Domain\Ai\Tools\Definitions\AttachmentTool;
-use App\Domain\Ai\Tools\Definitions\InsightTool;
-use App\Domain\Ai\Tools\Definitions\MetricCatalogueTool;
-use App\Domain\Ai\Tools\Definitions\SyncStatusTool;
 use App\Domain\Ai\Tools\ToolContext;
 use App\Domain\Ai\Tools\ToolRegistry;
 use App\Models\AiModel;
@@ -73,13 +69,14 @@ final class AgentRegistryTest extends TestCase
     #[Test]
     public function no_specialist_names_a_tool_that_does_not_exist(): void
     {
-        $real = (new ToolRegistry([
-            new MetricCatalogueTool,
-            app(AnalyticsQueryTool::class),
-            new SyncStatusTool,
-            app(InsightTool::class),
-            new AttachmentTool([]),
-        ]))->keys();
+        // Resolved from the container, not hand-listed here. A copy of the provider's list
+        // would pass this test while the application registered something else — which is the
+        // failure the test exists to catch.
+        $real = [
+            ...app(ToolRegistry::class)->keys(),
+            // Added per question rather than bound, so it is never in the container's own list.
+            (new AttachmentTool([]))->key(),
+        ];
 
         foreach (AgentRegistry::all() as $key => $profile) {
             foreach ($profile->tools as $tool) {

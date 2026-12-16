@@ -1259,6 +1259,12 @@ const Map<String, String> _en = {
   'assistant.deleteAsk': 'Delete this conversation and every turn in it? This cannot be undone.',
   'assistant.refused': 'Refused',
   'assistant.notReady': 'The assistant is not switched on yet',
+
+  // A report the assistant actually ran. The name, the link and the formats all come from the
+  // server; only these labels are translated here.
+  'assistant.reportRan': 'Report',
+  'assistant.reportOpen': 'Open in Reports',
+  'assistant.reportRegister': 'This report lists individual documents. Open it to read the rows.',
   'assistant.turns': '{n} turns',
   'assistant.turnsOne': '{n} turn',
   'assistant.tableTruncated': 'Showing {shown} of {total} rows.',
@@ -2564,6 +2570,10 @@ const Map<String, String> _ar = {
   'assistant.deleteAsk': 'حذف هذه المحادثة وكل أدوارها؟ لا يمكن التراجع عن ذلك.',
   'assistant.refused': 'مرفوض',
   'assistant.notReady': 'المساعد غير مُفعَّل بعد',
+
+  'assistant.reportRan': 'تقرير',
+  'assistant.reportOpen': 'افتحه في التقارير',
+  'assistant.reportRegister': 'هذا التقرير يسرد مستندات مفردة. افتحه لقراءة الصفوف.',
   'assistant.turns': '{n} دور',
   'assistant.turnsZero': 'بلا أدوار',
   'assistant.turnsOne': 'دور واحد',

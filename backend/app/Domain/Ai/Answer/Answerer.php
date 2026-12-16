@@ -644,13 +644,27 @@ final class Answerer implements Answers
             return [];
         }
 
+        $blocks = [];
+
+        // A report that was run comes first, before its own figures: the reader sees what they
+        // are looking at, and the offers to open or export it, above the table. Built here from
+        // the tool's payload, so a model that merely *says* it ran a report produces no block.
+        if (is_array($payload['report'] ?? null)) {
+            $blocks[] = Block::report($payload['report']);
+        }
+
+        // A register of individual documents: its shape came back and its rows did not, on
+        // purpose. The report block above is the whole offer; there is no table to draw.
+        if (is_array($payload['register'] ?? null)) {
+            return $blocks;
+        }
+
         $columns = is_array($payload['columns'] ?? null) ? $payload['columns'] : [];
 
         if ($columns === []) {
-            return [];
+            return $blocks;
         }
 
-        $blocks = [];
         $currency = is_string($payload['currency'] ?? null) ? $payload['currency'] : null;
 
         // The period total first, when the query asked for one: the headline before the detail.

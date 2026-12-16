@@ -31,7 +31,10 @@ final class Block
     /** Something the reader must know about the answer itself: staleness, a limit, a doubt. */
     public const NOTE = 'note';
 
-    public const TYPES = [self::PARAGRAPH, self::LIST, self::FIGURES, self::TABLE, self::NOTE];
+    /** A report the Reports Centre ran, and what the reader may do with it. */
+    public const REPORT = 'report';
+
+    public const TYPES = [self::PARAGRAPH, self::LIST, self::FIGURES, self::TABLE, self::NOTE, self::REPORT];
 
     /** @return array{type: string, text: string} */
     public static function paragraph(string $text): array
@@ -73,6 +76,48 @@ final class Block
             // exists or the two thousandth does, and "some rows are hidden" does not say
             // which. Null where the count is unknown; never a guess.
             'total_rows' => $totalRows,
+        ];
+    }
+
+    /**
+     * A report that was actually run, with the offers attached to it.
+     *
+     * Everything here was put in by `ReportTool` from the catalogue's own definition: the key,
+     * the label, the application's own route, the formats this reader may ask for, and the
+     * parameters the report ran under. The model names a report; it does not compose a link, a
+     * format list or a permission, and the clients render this by type rather than by following
+     * anything the model wrote.
+     *
+     * The buttons a client draws from it call the existing export and saved-report endpoints as
+     * the reader's own request, so `reports.export`, the throttle and the audit row all still
+     * apply. Nothing is produced by showing this block.
+     *
+     * @param  array<string, mixed>  $report  The `report` key of the tool's payload.
+     * @return array<string, mixed>
+     */
+    public static function report(array $report): array
+    {
+        $formats = array_values(array_filter(
+            (array) ($report['formats'] ?? []),
+            static fn (mixed $format): bool => is_string($format),
+        ));
+
+        return [
+            'type' => self::REPORT,
+            'key' => (string) ($report['key'] ?? ''),
+            'label' => (string) ($report['label'] ?? ''),
+            'label_ar' => (string) ($report['label_ar'] ?? ''),
+            'category' => (string) ($report['category'] ?? ''),
+            'kind' => (string) ($report['kind'] ?? ''),
+            'href' => (string) ($report['href'] ?? ''),
+            'formats' => $formats,
+            'can_export' => (bool) ($report['can_export'] ?? false) && $formats !== [],
+            'can_save' => (bool) ($report['can_save'] ?? false),
+            'methodology' => (string) ($report['methodology'] ?? ''),
+            'methodology_ar' => (string) ($report['methodology_ar'] ?? ''),
+            // What it ran under, so the button opens the same report the answer describes and
+            // not the Reports Centre's defaults.
+            'parameters' => is_array($report['parameters'] ?? null) ? $report['parameters'] : [],
         ];
     }
 

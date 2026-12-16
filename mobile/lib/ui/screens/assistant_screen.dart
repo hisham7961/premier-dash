@@ -32,6 +32,7 @@ import 'assistant_files.dart';
 import 'assistant_voice.dart';
 import 'customers_screen.dart';
 import 'record_detail_screens.dart';
+import 'reports_screen.dart';
 import 'suppliers_screen.dart';
 
 /// Everything the screen needs to open: whether the assistant may be used, and what has been
@@ -1137,7 +1138,8 @@ class AnswerTurn extends StatelessWidget {
               child: StatusChip(strings('assistant.refused'), tone: Tone.warning),
             ),
 
-          for (final block in message.blocks) AnswerBlockView(block: block),
+          for (final block in message.blocks)
+            AnswerBlockView(block: block, auth: auth, filters: filters),
 
           if (message.sources.isNotEmpty) ...[
             const SizedBox(height: 8),
@@ -1199,9 +1201,14 @@ class AnswerTurn extends StatelessWidget {
 /// One block, drawn by type. A type this build does not know never reaches here: the model
 /// layer drops it rather than guessing.
 class AnswerBlockView extends StatelessWidget {
-  const AnswerBlockView({super.key, required this.block});
+  const AnswerBlockView({super.key, required this.block, this.auth, this.filters});
 
   final AnswerBlock block;
+
+  /// Only a report block uses these: it opens the Reports screen and asks for an export
+  /// through the reader's own account, the same way the Reports screen itself does.
+  final AuthController? auth;
+  final FiltersController? filters;
 
   @override
   Widget build(BuildContext context) {
@@ -1372,9 +1379,158 @@ class AnswerBlockView extends StatelessWidget {
           ),
         );
 
+      case 'report':
+        final report = block.report;
+        final controller = auth;
+
+        if (report == null || controller == null) return const SizedBox.shrink();
+
+        return _ReportCard(report: report, auth: controller, filters: filters);
+
       default:
         return const SizedBox.shrink();
     }
+  }
+}
+
+/// A report the Reports Centre ran, with what the reader may do with it.
+///
+/// A hairline and a change of surface, not a raised card: it belongs to the answer rather than
+/// floating above it. The report's name is the one thing set large.
+///
+/// Both actions are the reader's own. Opening pushes the Reports screen at the same report;
+/// exporting posts to the same endpoint the Reports screen posts to, so the `reports.export`
+/// permission, the throttle and the audit row all still apply. Nothing here was produced by
+/// the assistant, and the formats listed are only the ones the server said this reader may ask
+/// for — a button that answers 403 is worse than no button.
+class _ReportCard extends StatefulWidget {
+  const _ReportCard({required this.report, required this.auth, this.filters});
+
+  final ReportOffer report;
+  final AuthController auth;
+  final FiltersController? filters;
+
+  @override
+  State<_ReportCard> createState() => _ReportCardState();
+}
+
+class _ReportCardState extends State<_ReportCard> {
+  String? _exporting;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final colors = PremierColors.of(context);
+    final theme = Theme.of(context);
+    final arabic = Directionality.of(context) == TextDirection.rtl;
+
+    final report = widget.report;
+    final name = arabic && report.labelAr.isNotEmpty ? report.labelAr : report.label;
+    final how = arabic && report.methodologyAr.isNotEmpty
+        ? report.methodologyAr
+        : report.methodology;
+
+    return Container(
+      margin: const EdgeInsets.symmetric(vertical: 6),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surfaceContainerHighest,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: colors.subtle.withValues(alpha: 0.4)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            strings('assistant.reportRan'),
+            style: theme.textTheme.bodySmall?.copyWith(color: colors.muted),
+          ),
+          const SizedBox(height: 2),
+          Text(name, style: theme.textTheme.titleSmall, textDirection: directionOf(name)),
+
+          if (how.isNotEmpty) ...[
+            const SizedBox(height: 6),
+            Text(
+              how,
+              style: theme.textTheme.bodySmall?.copyWith(color: colors.muted),
+              textDirection: directionOf(how),
+            ),
+          ],
+
+          // A register's rows stay on the server, so the card says where to read them rather
+          // than leaving the reader waiting for a table that is not coming.
+          if (report.kind == 'records') ...[
+            const SizedBox(height: 6),
+            Text(
+              strings('assistant.reportRegister'),
+              style: theme.textTheme.bodySmall?.copyWith(color: colors.muted),
+            ),
+          ],
+
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              OutlinedButton(onPressed: _open, child: Text(strings('assistant.reportOpen'))),
+              for (final format in report.formats)
+                OutlinedButton(
+                  onPressed: _exporting == null ? () => _export(format) : null,
+                  child: Text(
+                    _exporting == format ? strings('reports.exportQueued') : format.toUpperCase(),
+                  ),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _open() {
+    final filters = widget.filters;
+
+    // The Reports screen needs the reader's filter controller to run anything. Without one
+    // there is nothing to push, so the button is not drawn at all rather than opening a
+    // screen that cannot load.
+    if (filters == null) return;
+
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) =>
+            ReportsScreen(auth: widget.auth, filters: filters, opening: widget.report.key),
+      ),
+    );
+  }
+
+  Future<void> _export(String format) async {
+    final strings = Strings.of(context);
+    setState(() => _exporting = format);
+
+    try {
+      // The period the report actually ran under, not whatever the reader's filters say now:
+      // the file has to cover the figures the answer describes.
+      await widget.auth.exports.run(
+        report: widget.report.key,
+        format: format,
+        range: widget.report.rangePreset,
+        from: widget.report.rangeStart,
+        to: widget.report.rangeEnd,
+      );
+      if (!mounted) return;
+      _say(strings('reports.exportQueued'));
+    } on ApiException catch (cause) {
+      if (!mounted) return;
+      _say(cause.message, bad: true);
+    } finally {
+      if (mounted) setState(() => _exporting = null);
+    }
+  }
+
+  void _say(String message, {bool bad = false}) {
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message), backgroundColor: bad ? Tone.negative : null));
   }
 }
 

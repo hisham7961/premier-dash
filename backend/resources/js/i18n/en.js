@@ -1479,6 +1479,18 @@ export default {
             one: 'Showing {shown} of {total} row.',
             other: 'Showing {shown} of {total} rows.',
         },
+
+        // A report the assistant actually ran. Every value in the card — its name, its link,
+        // which formats are offered — came from the server; only these labels are translated.
+        report: {
+            ran: 'Report',
+            open: 'Open in Reports',
+            save: 'Save as a view',
+            exportAs: 'Export as {format}',
+            exportQueued: 'The export is being prepared. It will appear under Exports.',
+            exportFailed: 'The export could not be started.',
+            register: 'This report lists individual documents. Open it to read the rows.',
+        },
         withheld: {
             one: '{n} earlier turn covers a company you no longer have access to and is not shown.',
             other: '{n} earlier turns cover companies you no longer have access to and are not shown.',

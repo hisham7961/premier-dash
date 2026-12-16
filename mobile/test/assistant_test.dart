@@ -135,6 +135,43 @@ void main() {
       expect(table.rows.first['revenue'], contains('KWD'));
     });
 
+    test('a report block carries the offers the server attached to it', () {
+      final report = AnswerBlock.from({
+        'type': 'report',
+        'key': 'sales_by_customer',
+        'label': 'Sales by customer',
+        'label_ar': 'المبيعات حسب العميل',
+        'category': 'sales',
+        'kind': 'analysis',
+        'href': '/reports?report=sales_by_customer',
+        'formats': ['csv', 'xlsx', 'pdf'],
+        'can_export': true,
+        'can_save': true,
+        'methodology': 'Grouped by the commercial partner.',
+        'methodology_ar': 'مُجمّعة حسب الشريك التجاري.',
+        'parameters': {
+          'range': {'preset': 'last_30_days', 'start': '2026-11-16', 'end': '2026-12-16'},
+        },
+      })!;
+
+      expect(report.report, isNotNull);
+      expect(report.report!.key, 'sales_by_customer');
+      expect(report.report!.formats, ['csv', 'xlsx', 'pdf']);
+      expect(report.report!.canExport, isTrue);
+      // The period the report ran under, so an export covers the figures the answer describes
+      // rather than whatever the reader's filters say now.
+      expect(report.report!.rangePreset, 'last_30_days');
+      expect(report.report!.rangeStart, '2026-11-16');
+    });
+
+    test('a report block with no key is not drawn at all', () {
+      // Only the server puts a key here. A block without one came from somewhere else, and a
+      // card with no report behind it would offer buttons that open nothing.
+      final empty = AnswerBlock.from({'type': 'report', 'label': 'Something'})!;
+
+      expect(empty.report, isNull);
+    });
+
     test('a whole table is not a shortened one', () {
       final table = AnswerBlock.from({
         'type': 'table',

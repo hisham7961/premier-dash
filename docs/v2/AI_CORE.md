@@ -254,8 +254,8 @@ the application discloses, not about what the owner chooses to write.
 ## 6. What a model may ask for
 
 `ToolRegistry` holds typed tools and nothing else. There is no SQL, no shell, no filesystem, no
-Odoo credential, and no generic query. Four tools are registered for every conversation, and a
-fifth exists only for a question that carries files:
+Odoo credential, and no generic query. Six tools are registered for every conversation, and a
+seventh exists only for a question that carries files:
 
 | Tool | Permission | Answers |
 |---|---|---|
@@ -263,7 +263,15 @@ fifth exists only for a question that carries files:
 | `query_metrics` | `dashboard.view` | figures, through the same `QueryEngine` the dashboard uses |
 | `data_freshness` | `dashboard.view` | when the data was last synchronised, and whether it is stale |
 | `business_insights` | `dashboard.view` | what the detectors found in a period, and which checks could not run |
+| `list_reports` | `reports.view` | the reports this user may run, and what each measures (§6b) |
+| `run_report` | `reports.view` | one of those reports, run through the Reports Centre's own executor (§6b) |
 | `read_attachment` | — (ownership) | one part of one file this question attached, as quoted material (§10a) |
+
+Six rather than four because §16 asks for the assistant to reach what the dashboard reaches,
+and because §18 asks a request for a report to produce one. It is deliberately not sixteen:
+*"Do not artificially create dozens of redundant wrappers merely to increase the tool count."*
+Rankings, comparisons, quantities, margins, tax presentation and time grains are all `query_metrics`
+with different arguments, because that is what they are in the engine too.
 
 Five properties, each tested:
 
@@ -385,6 +393,62 @@ server resolves itself, or the key of a routing profile the owner actually confi
 else is refused with 422 before a conversation row is written. `Answerer::routingKeyFor()`
 independently ignores a key whose purpose does not match the specialist answering, so neither
 layer depends on the other being correct.
+
+## 6b. A report, when a report is what was asked for
+
+§18 is blunt about the failure it is preventing: *"Do not return only a text explanation when
+the user requests an actual report. Do not let the language model independently fabricate report
+data or files."* Those are two different failures and they are prevented in two different places.
+
+### The report is the Reports Centre's
+
+`run_report` names a report from `ReportCatalogue` and a period. Everything else — which metrics,
+which columns, which permissions, what the methodology note says — comes from the
+`ReportDefinition`, and the rows come from `ReportExecutor`, the same class `/reports/{id}` calls.
+A report the assistant produced and the same report opened on the screen are one execution, not
+two implementations that agree for now. There is no path for the model to define a report of its
+own.
+
+A report this reader may not run is refused in the same words as one that does not exist, because
+which reports exist is itself information — the same reason the HTTP endpoint answers 404 rather
+than 403. The refusal lists the reader's own permitted reports, so it is useful to the model
+without widening what it can learn.
+
+### Two kinds of report, handled differently on purpose
+
+An **analysis** report is grouped — by customer, product, brand, month. Its rows carry the
+grouping's own identifiers, so names in them are tokenised by identity before anything leaves and
+restored afterwards, exactly as `query_metrics` does.
+
+A **records** report is a register: one row per order, invoice or payment, with the customer's
+name as free text and no identifier beside it. Nothing can tokenise a name it cannot tie to a
+record, so **those rows are not sent to the model at all**. What comes back is the register's
+shape — columns, row count, totals — and the link that opens it. §21 asks whether protecting tool
+output protects the whole request; for a register the honest answer is that it cannot, so the
+register stays in the application and the answer says so.
+
+### The file is the reader's
+
+No tool here writes a file. What the answer carries is a `report` block: the report's name, the
+application's own route to it, the export formats **this** reader may ask for, and the parameters
+it ran under. Both clients render it as a card with an *Open in Reports* link and one button per
+format.
+
+Pressing a button is the reader's own request through the existing `/exports` endpoint, which
+holds `reports.export`, the throttle and the audit row. An assistant that could write files would
+be a second, ungated export path — and §19's rule that the application creates every artefact
+would hold only by convention. A reader without `reports.export` is offered no formats at all,
+because a button that answers 403 is worse than no button.
+
+The parameters travel with the block so the export covers the period the answer describes rather
+than whatever the reader's filters say at the moment they press it.
+
+### What a claim is worth
+
+A model that writes *"I have generated your report and saved it as report-2026.pdf"* without
+calling the tool produces no card, no link and no file. The block is built from the tool's payload
+in `Answerer::measured()`, so the offer exists only where an execution does. There is a test for
+exactly that sentence.
 
 ## 7. Money
 
@@ -667,6 +731,8 @@ reader may already read.
 - **No optical character recognition.** A photograph or a scan of a document is accepted,
   stored, listed and reported as a file nothing could be read from — never guessed at, and
   never described as processed. Image formats are refused at upload with that reason.
+- **A register's rows are never sent to a model.** A report of individual documents returns its
+  shape and its totals; the rows are read in the Reports Centre. See §6b.
 - **No real model has ever answered.** Every test runs against `MockChat` or a faked HTTP
   client. The pipeline is proven; no provider has been paid.
 - **No provider credential exists.** The owner holds those.

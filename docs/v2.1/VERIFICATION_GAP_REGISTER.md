@@ -16,12 +16,12 @@ and not a different AI model.** Every finding below points at a file and a line,
 was run, or a test that was executed; where a verifier could not establish something it is
 marked `UNVERIFIED` rather than assumed either way. Sixteen agents, 929 tool calls.
 
-The pass was launched against `046b0ac`. Eighteen of the seventy are now closed: four were
-overtaken by work that landed while the pass ran, and fourteen — including the one critical privacy
-defect, both unit-of-measure findings, the duplicate change primitive, the collections gates, both
-misstated performance citations, the absent runtime agents and the absent task classification —
-were fixed in response to it. Each says so under *Resolution*. The remaining 52 stand against the
-current tree and are the input to the rest of V2.1.
+The pass was launched against `046b0ac`. Twenty of the seventy are now closed: four were overtaken
+by work that landed while the pass ran, and sixteen — including the one critical privacy defect,
+both unit-of-measure findings, the duplicate change primitive, the collections gates, both
+misstated performance citations, the absent runtime agents, the absent task classification and
+both report-generation findings — were fixed in response to it. Each says so under *Resolution*.
+The remaining 50 stand against the current tree and are the input to the rest of V2.1.
 
 ## What the refutation pass changed
 
@@ -54,7 +54,7 @@ credential, a device, a paid provider) or infrastructure that does not exist in 
 | `exports-synchronous-no-queue` | high | CONFIRMED | MISSING | yes | closed |
 | `insights-residual-correlated-subquery` | high | CONFIRMED | PARTIAL | yes | open |
 | `no-ai-financial-audit` | high | CONFIRMED | MISSING | yes | open |
-| `no-ai-report-generation` | high | CONFIRMED | MISSING | yes | open |
+| `no-ai-report-generation` | high | CONFIRMED | MISSING | yes | closed |
 | `no-runtime-agents` | high | CONFIRMED | MISSING | yes | closed |
 | `no-task-classification` | high | CONFIRMED | MISSING | yes | closed |
 | `order-invoice-subject-never-minimised` | high | CONFIRMED | PARTIAL | yes | closed |
@@ -67,7 +67,7 @@ credential, a device, a paid provider) or infrastructure that does not exist in 
 | `refused-functions-unverified-at-head` | high | CONFIRMED | UNVERIFIED | yes | closed |
 | `uom-line-level-never-synced` | high | CONFIRMED | PARTIAL | yes | closed |
 | `uom-line-unit-not-mirrored` | high | CONFIRMED | MISMARKED | yes | closed |
-| `ai-generated-reports-absent` | medium | OVERSTATED | MISSING | yes | open |
+| `ai-generated-reports-absent` | medium | OVERSTATED | MISSING | yes | closed |
 | `askedabout-templates-asserted-only-by-length` | medium | CONFIRMED | UNVERIFIED | yes | open |
 | `ceiling-test-only-exercises-the-slow-path` | medium | CONFIRMED | UNVERIFIED | yes | open |
 | `collections-permission-gate-ineffective` | medium | CONFIRMED | PARTIAL | yes | closed |
@@ -302,7 +302,42 @@ high · CONFIRMED · MISSING · fixable here: yes
 
 *Evidence.* The registry is bound with exactly four tools in /home/user/premier-dash/backend/app/Providers/AppServiceProvider.php:90-95 (MetricCatalogueTool, AnalyticsQueryTool, SyncStatusTool, InsightTool); the fifth is added per-question at Answerer.php:155 (`new AttachmentTool($attachments)`). None generates a report. The AI route block /home/user/premier-dash/backend/routes/api.php:184-250 exposes only status, capabilities, conversations (index/ask/show/update/destroy), attachments (store/download/destroy), voice/transcribe and the ai.manage administration calls — no generation endpoint. The Reports Centre is deterministic and has no AI path: `grep -rli "ai\b" backend/app/Domain/Reporting/` matches …
 
-*Remaining action.* Decide whether §14's "report generation" means an AI-composed narrative report or AI-driven invocation of the existing Reports Centre, then either add a tool bridging to ReportRunner under reports.view, or record the absence in AI_CORE.md §11.
+*Resolution (closed, V2.1).* The second reading was taken, and the question it settles is the one
+§18 asks: a request for a report produces a report the Reports Centre ran, not a narrative the
+model wrote about one.
+
+Two tools, under `reports.view`, mirroring `list_metrics`/`query_metrics`: `list_reports` names
+the reports **this reader** may run, and `run_report` runs one through `ReportExecutor` — the same
+class `/reports/{id}` calls, from the same `ReportDefinition`, with the same permissions, columns
+and methodology note. There is no path for the model to define a report of its own. A report the
+reader may not run is refused in the same words as one that does not exist, because which reports
+exist is itself information.
+
+Registers are handled differently from grouped reports, on purpose. An analysis report's rows
+carry the grouping's own identifiers, so names in them are tokenised by identity and restored, as
+`query_metrics` does. A records report is one row per document with the customer's name as free
+text and no identifier beside it; nothing can tokenise a name it cannot tie to a record, so those
+rows are not sent to the model at all. The answer carries the register's shape, its totals and the
+link that opens it, and says that the rows are read in the Reports Centre.
+
+No tool writes a file. The answer carries a `report` block — name, the application's own route,
+the formats this reader may ask for, and the parameters it ran under — which both clients render
+as a card with an *Open in Reports* link and one button per format. Pressing one is the reader's
+own request through the existing `/exports` endpoint, so `reports.export`, the throttle and the
+audit row all still apply; a reader without that permission is offered no formats.
+
+*Evidence.* `backend/app/Domain/Ai/Tools/Definitions/ReportTool.php`, `ReportCatalogueTool.php`;
+`Block::report()`; `Answerer::measured()`; `AppServiceProvider.php` registry;
+`resources/js/components/AnswerTurn.vue` and `mobile/lib/ui/screens/assistant_screen.dart`
+(`_ReportCard`). `tests/Feature/Ai/ReportAnswerTest.php` — 9 tests, 56 assertions — covers the
+catalogue listing only permitted reports, the unknown and not-permitted refusals being the same
+sentence, a grouped report's rows and identities, a register withholding its rows (asserted by
+searching the serialised payload for the customer's name), the formats matching the reader's
+permission, an end-to-end answer carrying the card, and a model that merely claims to have made a
+report producing no card. `docs/v2/AI_CORE.md` §6b records the design.
+
+*Remaining (separate finding).* §18's "save as a reusable template" is offered by the card's
+`can_save` flag and the existing saved-report endpoints; no new saving path was added.
 
 ### `no-runtime-agents`
 
@@ -533,7 +568,17 @@ medium · OVERSTATED · MISSING · fixable here: yes
 
 *Challenge.* Every factual claim checks out: the AI group is routes/api.php:184-228 (status, capabilities, conversations index/ask/show/update/destroy, attachments store/download/destroy, voice/transcribe) with no report route; Tools/Definitions/ holds exactly AnalyticsQueryTool, AttachmentTool, InsightTool, MetricCatalogueTool, SyncStatusTool; the export greps match only comments (AssistantPage.vue:321,345,1005 and assistant_scr…
 
-*Remaining action.* Decide whether §25's 'AI-generated reports' means an AI tool that runs a catalogue report, or an export of an AI answer, then add a matrix row for it in either case so the gap is visible; it is currently absent from both clients and from the register.
+*Resolution (closed, V2.1).* The first reading, for the reasons under `no-ai-report-generation`:
+an AI tool that runs a catalogue report, and a `report` block both clients render with an *Open in
+Reports* link and one export button per format the reader may ask for. The export itself is the
+reader's own request through the endpoint that already holds `reports.export`, the throttle and
+the audit row, rather than a second path that writes files from inside a conversation.
+
+The second reading — exporting the *answer* itself as a document — was not built, and is recorded
+under `no-answer-export`, which remains open.
+
+*Evidence.* As for `no-ai-report-generation`, plus `test/assistant_test.dart` on the handset
+(the block's offers, and a block with no key drawing no card).
 
 ### `askedabout-templates-asserted-only-by-length`
 
