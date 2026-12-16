@@ -65,8 +65,11 @@ final class TaskClassifier
             'ربح', 'أرباح', 'هامش', 'مربح', 'تكلفة المبيعات', 'التكلفة',
         ],
         'cash' => [
+            // `payment` was in no vocabulary at all, in either language, so "what was the average
+            // payment we received last month" and "كم عدد الدفعات المستلمة؟" were both unplaced.
             'cash', 'collected', 'collection', 'receipts', 'paid in', 'bank balance',
-            'نقد', 'محصل', 'تحصيل', 'مقبوضات', 'رصيد البنك',
+            'payment', 'payments',
+            'نقد', 'محصل', 'تحصيل', 'مقبوضات', 'رصيد البنك', 'دفعة', 'دفعات', 'مدفوعات',
         ],
         'receivables' => [
             'receivable', 'outstanding', 'overdue', 'owes', 'owed', 'ageing', 'aging', 'unpaid',
@@ -105,7 +108,10 @@ final class TaskClassifier
         ],
         'customer' => [
             'customer', 'client', 'buyer', 'account', 'segment',
-            'عميل', 'عملاء', 'زبون', 'شريحة',
+            // `كل عميل` and `لكل عميل` because مشتريات means both "purchases" and, of a
+            // customer, "what they bought from us". "ما إجمالي مشتريات كل عميل؟" was read as a
+            // procurement question; the phrase "each customer" is what settles it.
+            'عميل', 'عملاء', 'زبون', 'شريحة', 'كل عميل', 'لكل عميل',
         ],
         'inventory' => [
             'stock', 'inventory', 'on hand', 'warehouse', 'running out', 'expiry', 'valuation',
@@ -146,7 +152,7 @@ final class TaskClassifier
         ],
         'freshness' => [
             'up to date', 'last sync', 'synchronis', 'synchroniz', 'how fresh', 'stale',
-            'محدث', 'آخر مزامنة', 'مزامنة', 'قديمة',
+            'محدث', 'حداثة', 'آخر مزامنة', 'مزامنة', 'قديمة',
         ],
         'comparison' => [
             'compare', 'versus', ' vs ', 'against last', 'year on year', 'month on month',

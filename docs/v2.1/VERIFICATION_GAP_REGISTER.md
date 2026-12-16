@@ -707,11 +707,21 @@ whole of our history.") and `brand-10` ("كم عدد العملاء لكل عل�
 carry one subject noun and one measure noun of the same length, tie, and come back
 `unclassified`. A person reads the first as a product question and the second as a customer one.
 
+*A second failure mode, same cause.* Length is a poor proxy for specificity when the specific
+word is short. "What tax do we owe on last month's sales?" (case `tax-06`) scores `tax` at three
+against `sales` at five and goes to the sales specialist, though `tax` is by far the more
+specific of the two; `vat`, `sku` and `نقد` are exposed the same way. A third: an over-broad
+phrase can capture a question that is not about it — `against last` in the comparison vocabulary
+matched "invoiced against last month's orders", turning an invoicing question into a comparison,
+which is why that case is now worded differently.
+
 *Why it is low.* The outcome is safe rather than wrong: the executive profile can call the same
 tools with the same permissions, so the answer is still measured and still scoped. What is lost
 is the specialist's instructions and evidence requirements, not correctness.
 
-*Remaining action.* Break the tie rather than refusing it, in a way that keeps
+*Remaining action.* Weighting needs to carry specificity rather than approximate it with
+length — an explicit weight per vocabulary entry would do it, and would let `tax` outrank
+`sales`. Separately, break the tie rather than refusing it, in a way that keeps
 `a_question_that_is_honestly_two_topics_is_left_unplaced` true: the two cases differ in that the
 subject noun is the grammatical object of the question while the measure noun sits behind a
 preposition. A positional tie-break (prefer the topic whose matched phrase appears earliest)

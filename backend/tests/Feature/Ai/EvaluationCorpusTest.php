@@ -280,13 +280,13 @@ final class EvaluationCorpusTest extends TestCase
         }
 
         foreach ((array) ($expect['holds'] ?? []) as $needle) {
-            if (! str_contains(json_encode($payload, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE), (string) $needle)) {
+            if (! str_contains(json_encode($payload, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), (string) $needle)) {
                 $failures[] = "does not mention '{$needle}'";
             }
         }
 
         foreach ((array) ($expect['absent'] ?? []) as $needle) {
-            if (str_contains(json_encode($payload, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE), (string) $needle)) {
+            if (str_contains(json_encode($payload, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), (string) $needle)) {
                 $failures[] = "leaks '{$needle}'";
             }
         }

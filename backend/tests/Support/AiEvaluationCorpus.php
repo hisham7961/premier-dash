@@ -9,6 +9,7 @@ use App\Models\AccountingEntry;
 use App\Models\AccountingEntryLine;
 use App\Models\Company;
 use App\Models\CompanyTaxSetting;
+use App\Models\InventoryBalance;
 use App\Models\Invoice;
 use App\Models\InvoiceItem;
 use App\Models\InvoiceTax;
@@ -135,6 +136,11 @@ final class AiEvaluationCorpus
             self::quantityAnalysis(),
             self::companyComparison(),
             self::growthDirection(),
+            self::customerAnalysis(),
+            self::receivablesCollections(),
+            self::taxPresentation(),
+            self::inventoryPointInTime(),
+            self::freshnessUnavailability(),
         );
     }
 
@@ -1427,6 +1433,1034 @@ final class AiEvaluationCorpus
     }
 
     /**
+     * One customer at a time: what they bought, what they are worth, what they owe.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private static function customerAnalysis(): array
+    {
+        return [
+            [
+                'id' => 'cust-01',
+                'lang' => 'en',
+                'ask' => 'How much did each customer spend last month?',
+                'task' => 'customer',
+                'tool' => 'query_metrics',
+                'arguments' => [
+                    'metrics' => ['revenue'], 'dimensions' => ['customer'], 'range' => 'last_month',
+                    'sort' => 'revenue', 'direction' => 'desc',
+                ],
+                'reader' => 'alpha',
+                'expect' => [
+                    'rowCount' => 2,
+                    'rows' => [0 => ['revenue' => '1700.000'], 1 => ['revenue' => '200.000']],
+                    'figures' => ['revenue' => '1900.000'],
+                ],
+                'why' => 'Gulf 1,500.000 + 200.000 = 1,700.000; Marina 200.000. Two rows summing to the period.',
+            ],
+            [
+                'id' => 'cust-02',
+                'lang' => 'ar',
+                'ask' => 'كم أنفق كل عميل الشهر الماضي؟',
+                'task' => 'customer',
+                'tool' => 'query_metrics',
+                'arguments' => [
+                    'metrics' => ['revenue'], 'dimensions' => ['customer'], 'range' => 'last_month',
+                    'sort' => 'revenue', 'direction' => 'desc',
+                ],
+                'reader' => 'alpha',
+                'expect' => ['rowCount' => 2, 'figures' => ['revenue' => '1900.000']],
+                'why' => 'The same two customers in Arabic.',
+            ],
+            [
+                'id' => 'cust-03',
+                'lang' => 'en',
+                'ask' => 'What has each customer spent with us in total?',
+                'task' => 'customer',
+                'tool' => 'query_metrics',
+                'arguments' => [
+                    'metrics' => ['revenue'], 'dimensions' => ['customer'], 'range' => 'last_365_days',
+                    'sort' => 'revenue', 'direction' => 'desc',
+                ],
+                'reader' => 'alpha',
+                'expect' => [
+                    'rowCount' => 3,
+                    'rows' => [
+                        0 => ['revenue' => '3400.000'],
+                        1 => ['revenue' => '600.000'],
+                        2 => ['revenue' => '300.000'],
+                    ],
+                    'figures' => ['revenue' => '4300.000'],
+                ],
+                'why' => 'Gulf: 500.000 in M0 across four orders, 600.000 in M1, 600.000 in M2 and 1,700.000 in M3 = 3,400.000. Marina: 400.000 in M1 and 200.000 in M3 = 600.000. Desert: 300.000 in M2. Together 4,300.000.',
+            ],
+            [
+                'id' => 'cust-04',
+                'lang' => 'ar',
+                'ask' => 'ما إجمالي مشتريات كل عميل منذ البداية؟',
+                'task' => 'customer',
+                'tool' => 'query_metrics',
+                'arguments' => [
+                    'metrics' => ['revenue'], 'dimensions' => ['customer'], 'range' => 'last_365_days',
+                    'sort' => 'revenue', 'direction' => 'desc',
+                ],
+                'reader' => 'alpha',
+                'expect' => ['rowCount' => 3, 'rows' => [0 => ['revenue' => '3400.000']]],
+                'why' => 'The same three customers over the whole history, in Arabic.',
+            ],
+            [
+                'id' => 'cust-05',
+                'lang' => 'en',
+                'ask' => 'How profitable is each customer?',
+                'task' => 'profitability',
+                'tool' => 'query_metrics',
+                'arguments' => [
+                    'metrics' => ['gross_profit', 'margin_percent'], 'dimensions' => ['customer'],
+                    'range' => 'last_month', 'sort' => 'gross_profit', 'direction' => 'desc',
+                ],
+                'reader' => 'alpha',
+                'expect' => [
+                    'rowCount' => 2,
+                    'rows' => [
+                        0 => ['gross_profit' => '580.000', 'margin_percent' => '34.12'],
+                        1 => ['gross_profit' => '100.000', 'margin_percent' => '50.00'],
+                    ],
+                    'figures' => ['gross_profit' => '680.000', 'margin_percent' => '35.79'],
+                ],
+                'why' => 'Gulf: 5 gauges × 100.000 + 1 wrench × 80.000 = 580.000 on 1,700.000 = 34.117…% → 34.12. Marina: 2 calipers × 50.000 = 100.000 on 200.000 = 50.00%. The smaller customer is the more profitable one, which is exactly why profit and revenue must be separate rankings. The period margin is 680 ÷ 1,900 = 35.79%, not the mean of 34.12 and 50.00.',
+            ],
+            [
+                'id' => 'cust-06',
+                'lang' => 'ar',
+                'ask' => 'ما ربحية كل عميل الشهر الماضي؟',
+                'task' => 'customer',
+                'tool' => 'query_metrics',
+                'arguments' => [
+                    'metrics' => ['gross_profit', 'margin_percent'], 'dimensions' => ['customer'],
+                    'range' => 'last_month', 'sort' => 'gross_profit', 'direction' => 'desc',
+                ],
+                'reader' => 'alpha',
+                'expect' => ['rows' => [0 => ['gross_profit' => '580.000']], 'figures' => ['margin_percent' => '35.79']],
+                'why' => 'The same customer profitability in Arabic, with the period ratio recomputed rather than averaged.',
+            ],
+            [
+                'id' => 'cust-07',
+                'lang' => 'en',
+                'ask' => 'What is our average revenue per customer?',
+                'task' => 'customer',
+                'tool' => 'query_metrics',
+                'arguments' => ['metrics' => ['revenue_per_customer'], 'range' => 'last_month'],
+                'reader' => 'alpha',
+                'expect' => ['figures' => ['revenue_per_customer' => '950.000']],
+                'why' => '1,900.000 over 2 distinct customers = 950.000. The denominator is the distinct count, not the order count — dividing by three orders would give 633.333, which is the average order value and a different question.',
+            ],
+            [
+                'id' => 'cust-08',
+                'lang' => 'en',
+                'ask' => 'How many orders did each customer place last month?',
+                'task' => 'customer',
+                'tool' => 'query_metrics',
+                'arguments' => [
+                    'metrics' => ['order_count', 'average_order_value'], 'dimensions' => ['customer'],
+                    'range' => 'last_month', 'sort' => 'order_count', 'direction' => 'desc',
+                ],
+                'reader' => 'alpha',
+                'expect' => [
+                    'rowCount' => 2,
+                    'rows' => [
+                        0 => ['order_count' => 2, 'average_order_value' => '850.000'],
+                        1 => ['order_count' => 1, 'average_order_value' => '200.000'],
+                    ],
+                    'figures' => ['order_count' => 3, 'average_order_value' => '633.333'],
+                ],
+                'why' => 'Gulf placed SO/8005 and SO/8007 — two orders, 1,700.000, so 850.000 each. Marina placed one of 200.000. The period is three orders averaging 633.333, which is neither 850.000 nor the mean of 850.000 and 200.000.',
+            ],
+            [
+                'id' => 'cust-09',
+                'lang' => 'ar',
+                'ask' => 'كم طلباً قدّم كل عميل الشهر الماضي؟',
+                'task' => 'customer',
+                'tool' => 'query_metrics',
+                'arguments' => [
+                    'metrics' => ['order_count'], 'dimensions' => ['customer'],
+                    'range' => 'last_month', 'sort' => 'order_count', 'direction' => 'desc',
+                ],
+                'reader' => 'alpha',
+                'expect' => ['rowCount' => 2, 'figures' => ['order_count' => 3]],
+                'why' => 'Two orders and one, three in the period, in Arabic.',
+            ],
+            [
+                'id' => 'cust-10',
+                'lang' => 'en',
+                'ask' => 'What does each customer owe us?',
+                'task' => 'customer',
+                'tool' => 'query_metrics',
+                'arguments' => [
+                    'metrics' => ['outstanding_balance'], 'dimensions' => ['customer'],
+                    'range' => 'last_month', 'sort' => 'outstanding_balance', 'direction' => 'desc',
+                ],
+                'reader' => 'alpha',
+                'expect' => [
+                    'rowCount' => 2,
+                    'rows' => [0 => ['outstanding_balance' => '2100.000'], 1 => ['outstanding_balance' => '525.000']],
+                    'figures' => ['outstanding_balance' => '2625.000'],
+                ],
+                'why' => 'INV/9002 leaves Gulf owing 2,100.000 and INV/9003 leaves Marina owing 525.000; the credit note RINV/9004 is fully settled and adds nothing. Together 2,625.000. The balance is the residual Odoo recorded, not the invoice total.',
+            ],
+            [
+                'id' => 'cust-11',
+                'lang' => 'ar',
+                'ask' => 'كم يدين كل عميل لنا؟',
+                'task' => 'customer',
+                'tool' => 'query_metrics',
+                'arguments' => [
+                    'metrics' => ['outstanding_balance'], 'dimensions' => ['customer'],
+                    'range' => 'last_month', 'sort' => 'outstanding_balance', 'direction' => 'desc',
+                ],
+                'reader' => 'alpha',
+                'expect' => ['figures' => ['outstanding_balance' => '2625.000']],
+                'why' => 'The same 2,625.000 in Arabic.',
+            ],
+            [
+                'id' => 'cust-12',
+                'lang' => 'en',
+                'ask' => 'How much have we invoiced each customer this past month?',
+                'task' => 'invoicing',
+                'tool' => 'query_metrics',
+                'arguments' => [
+                    'metrics' => ['invoiced_total'], 'dimensions' => ['customer'],
+                    'range' => 'last_month', 'sort' => 'invoiced_total', 'direction' => 'desc',
+                ],
+                'reader' => 'alpha',
+                'expect' => [
+                    'rowCount' => 2,
+                    'rows' => [0 => ['invoiced_total' => '2000.000'], 1 => ['invoiced_total' => '400.000']],
+                    'figures' => ['invoiced_total' => '2400.000'],
+                ],
+                'why' => 'Gulf was invoiced 2,000.000. Marina was invoiced 500.000 and credited 100.000, so 400.000 net. The credit note belongs to the customer it was issued to and must reduce that customer\'s row, not the period total alone.',
+            ],
+            [
+                'id' => 'cust-13',
+                'lang' => 'en',
+                'ask' => 'Which countries are our customers in?',
+                'task' => 'customer',
+                'tool' => 'query_metrics',
+                'arguments' => [
+                    'metrics' => ['revenue'], 'dimensions' => ['country'], 'range' => 'last_month',
+                    'sort' => 'revenue', 'direction' => 'desc',
+                ],
+                'reader' => 'alpha',
+                'expect' => [
+                    'rowCount' => 1,
+                    'rows' => [0 => ['revenue' => '1900.000']],
+                    'holds' => ['Kuwait'],
+                ],
+                'why' => 'Every fixture partner is in Kuwait, so the country breakdown is one row holding the whole period. A single-row breakdown must still be a breakdown and name the country.',
+            ],
+            [
+                'id' => 'cust-14',
+                'lang' => 'ar',
+                'ask' => 'ما حجم المشتريات لكل عميل خلال الشهرين الأخيرين؟',
+                'task' => 'customer',
+                'tool' => 'query_metrics',
+                'arguments' => [
+                    'metrics' => ['revenue'], 'dimensions' => ['customer'],
+                    'sort' => 'revenue', 'direction' => 'desc',
+                ] + self::between(self::month(2), self::month(1)->endOfMonth()),
+                'reader' => 'alpha',
+                'expect' => [
+                    'rowCount' => 3,
+                    'rows' => [0 => ['revenue' => '2300.000']],
+                    'figures' => ['revenue' => '2800.000'],
+                ],
+                'why' => 'Over M2 and M3: Gulf 600.000 + 1,700.000 = 2,300.000, Marina 200.000, Desert 300.000. Together 2,800.000, which is M2\'s 900.000 plus M3\'s 1,900.000.',
+            ],
+            [
+                'id' => 'cust-15',
+                'lang' => 'en',
+                'ask' => 'How many distinct customers bought from us over the whole period?',
+                'task' => 'customer',
+                'tool' => 'query_metrics',
+                'arguments' => ['metrics' => ['customer_count'], 'range' => 'last_365_days'],
+                'reader' => 'alpha',
+                'expect' => ['figures' => ['customer_count' => 3]],
+                'why' => 'Gulf, Marina and Desert — three, over four months in which the monthly counts were 1, 2, 2 and 2. Summing those would give seven. A distinct count over a longer period is not the sum of the distinct counts of its parts.',
+            ],
+            [
+                'id' => 'cust-16',
+                'lang' => 'ar',
+                'ask' => 'كم عدد العملاء المختلفين خلال كامل الفترة؟',
+                'task' => 'customer',
+                'tool' => 'query_metrics',
+                'arguments' => ['metrics' => ['customer_count'], 'range' => 'last_365_days'],
+                'reader' => 'alpha',
+                'expect' => ['figures' => ['customer_count' => 3]],
+                'why' => 'The same three distinct customers in Arabic, and the same refusal to add monthly counts together.',
+            ],
+        ];
+    }
+
+    /**
+     * What is owed, what came in, and what is not a receipt at all.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private static function receivablesCollections(): array
+    {
+        return [
+            [
+                'id' => 'recv-01',
+                'lang' => 'en',
+                'ask' => 'What is outstanding from last month?',
+                'task' => 'receivables',
+                'tool' => 'query_metrics',
+                'arguments' => ['metrics' => ['outstanding_balance'], 'range' => 'last_month'],
+                'reader' => 'alpha',
+                'expect' => ['figures' => ['outstanding_balance' => '2625.000']],
+                'why' => '2,100.000 still due on INV/9002 and 525.000 on INV/9003. The credit note is settled. Together 2,625.000.',
+            ],
+            [
+                'id' => 'recv-02',
+                'lang' => 'ar',
+                'ask' => 'ما هي الذمم المستحقة من الشهر الماضي؟',
+                'task' => 'receivables',
+                'tool' => 'query_metrics',
+                'arguments' => ['metrics' => ['outstanding_balance'], 'range' => 'last_month'],
+                'reader' => 'alpha',
+                'expect' => ['figures' => ['outstanding_balance' => '2625.000']],
+                'why' => 'The same 2,625.000 in Arabic.',
+            ],
+            [
+                'id' => 'recv-03',
+                'lang' => 'en',
+                'ask' => 'How much cash did we collect last month?',
+                'task' => 'cash',
+                'tool' => 'query_metrics',
+                'arguments' => ['metrics' => ['collections', 'payment_count'], 'range' => 'last_month'],
+                'reader' => 'alpha',
+                'expect' => [
+                    'figures' => ['collections' => '1050.000', 'payment_count' => 1],
+                    'absent' => ['999.000'],
+                ],
+                'why' => 'PAY/7001 brought in 1,050.000 from a customer. PAY/7002 is an internal transfer of 999.000 between our own accounts and is not a collection: counting it would invent 999.000 of revenue the business never received. One payment, and the transfer\'s amount must not appear anywhere in the answer.',
+            ],
+            [
+                'id' => 'recv-04',
+                'lang' => 'ar',
+                'ask' => 'كم بلغت المبالغ المحصلة الشهر الماضي؟',
+                'task' => 'cash',
+                'tool' => 'query_metrics',
+                'arguments' => ['metrics' => ['collections'], 'range' => 'last_month'],
+                'reader' => 'alpha',
+                'expect' => ['figures' => ['collections' => '1050.000'], 'absent' => ['999.000']],
+                'why' => 'The same single collection in Arabic, with the internal transfer still excluded.',
+            ],
+            [
+                'id' => 'recv-05',
+                'lang' => 'en',
+                'ask' => 'What was the average payment we received last month?',
+                'task' => 'cash',
+                'tool' => 'query_metrics',
+                'arguments' => ['metrics' => ['average_payment'], 'range' => 'last_month'],
+                'reader' => 'alpha',
+                'expect' => ['figures' => ['average_payment' => '1050.000']],
+                'why' => 'One qualifying payment of 1,050.000, so the average is itself. If the internal transfer were counted the average would be 1,024.500 and the count two — both wrong, and neither obviously so.',
+            ],
+            [
+                'id' => 'recv-06',
+                'lang' => 'en',
+                'ask' => 'How much of what we invoiced last month has been settled?',
+                'task' => 'invoicing',
+                'tool' => 'query_metrics',
+                'arguments' => ['metrics' => ['invoiced_total_incl_tax', 'outstanding_balance'], 'range' => 'last_month'],
+                'reader' => 'alpha',
+                'expect' => [
+                    'figures' => ['invoiced_total_incl_tax' => '2520.000', 'outstanding_balance' => '2625.000'],
+                ],
+                'why' => 'M3 invoices gross of tax: 2,100.000 + 525.000 − 105.000 = 2,520.000. What is outstanding is 2,625.000, which is *more* than was invoiced in the month, because the credit note settled itself and reduced the invoiced figure without reducing anybody\'s balance. The two are different questions over the same documents and the answer must not reconcile them by force.',
+            ],
+            [
+                'id' => 'recv-07',
+                'lang' => 'ar',
+                'ask' => 'كم بلغ متوسط الدفعة المستلمة الشهر الماضي؟',
+                'task' => 'cash',
+                'tool' => 'query_metrics',
+                'arguments' => ['metrics' => ['average_payment', 'payment_count'], 'range' => 'last_month'],
+                'reader' => 'alpha',
+                'expect' => ['figures' => ['average_payment' => '1050.000', 'payment_count' => 1]],
+                'why' => 'The same one payment in Arabic.',
+            ],
+            [
+                'id' => 'recv-08',
+                'lang' => 'en',
+                'ask' => 'Was anything collected the month before last?',
+                'task' => 'cash',
+                'tool' => 'query_metrics',
+                'arguments' => ['metrics' => ['collections', 'payment_count']]
+                    + self::between(self::month(2), self::month(2)->endOfMonth()),
+                'reader' => 'alpha',
+                'expect' => [
+                    'figures' => ['collections' => '0.000', 'payment_count' => 0],
+                    'state' => ['collections' => 'ok'],
+                ],
+                'why' => 'Both fixture payments are dated in M3, so M2 collected nothing. That nought is a measurement — the month was read and held no receipts — and must not read as unavailable.',
+            ],
+            [
+                'id' => 'recv-09',
+                'lang' => 'en',
+                'ask' => 'What do customers owe us across the whole period?',
+                'task' => 'customer',
+                'tool' => 'query_metrics',
+                'arguments' => ['metrics' => ['outstanding_balance'], 'range' => 'last_365_days'],
+                'reader' => 'alpha',
+                'expect' => ['figures' => ['outstanding_balance' => '2625.000']],
+                'why' => 'INV/9001 in M2 was paid in full, so it leaves nothing; the two M3 invoices leave 2,625.000. Widening the window from one month to a year must not change the balance, because a balance is what remains and not what was billed.',
+            ],
+            [
+                'id' => 'recv-10',
+                'lang' => 'ar',
+                'ask' => 'كم عدد الدفعات المستلمة خلال كامل الفترة؟',
+                'task' => 'cash',
+                'tool' => 'query_metrics',
+                'arguments' => ['metrics' => ['payment_count', 'collections'], 'range' => 'last_365_days'],
+                'reader' => 'alpha',
+                'expect' => [
+                    'figures' => ['payment_count' => 1, 'collections' => '1050.000'],
+                    'absent' => ['999.000'],
+                ],
+                'why' => 'Over the whole history there is still exactly one customer payment. The internal transfer stays excluded however wide the window.',
+            ],
+            [
+                'id' => 'recv-11',
+                'lang' => 'en',
+                'ask' => 'Break the outstanding balance down by document type.',
+                'task' => 'receivables',
+                'tool' => 'query_metrics',
+                'arguments' => [
+                    'metrics' => ['outstanding_balance'], 'dimensions' => ['document_type'],
+                    'range' => 'last_month', 'sort' => 'outstanding_balance', 'direction' => 'desc',
+                ],
+                'reader' => 'alpha',
+                'expect' => ['figures' => ['outstanding_balance' => '2625.000']],
+                'why' => 'However the balance is split, the parts must still sum to 2,625.000. The point of the case is the reconciliation, not the split.',
+            ],
+            [
+                'id' => 'recv-12',
+                'lang' => 'en',
+                'ask' => 'Tell me the outstanding balance for last month.',
+                'task' => 'unclassified',
+                'tool' => 'query_metrics',
+                'arguments' => ['metrics' => ['outstanding_balance'], 'range' => 'last_month'],
+                'reader' => 'sales',
+                'expect' => ['refused' => "does not open the metric 'outstanding_balance'"],
+                'why' => 'A reader with sales and dashboard permissions but no finance permission may not see receivables. The metric gate refuses the request by name rather than answering it with a nought or an empty cell, and the refusal carries no figure: 2,625.000 appears nowhere. The task is unclassified because the receivables specialist is one this reader cannot reach, and an unreachable specialist hands the question back to the generalist rather than refusing it.',
+            ],
+            [
+                'id' => 'recv-13',
+                'lang' => 'ar',
+                'ask' => 'ما الرصيد المستحق على عميل واحد فقط؟',
+                'task' => 'receivables',
+                'tool' => 'query_metrics',
+                'arguments' => [
+                    'metrics' => ['outstanding_balance'], 'dimensions' => ['customer'],
+                    'range' => 'last_month', 'sort' => 'outstanding_balance', 'direction' => 'desc',
+                    'limit' => 1,
+                ],
+                'reader' => 'alpha',
+                'expect' => [
+                    'rowCount' => 1,
+                    'rows' => [0 => ['outstanding_balance' => '2100.000']],
+                    'figures' => ['outstanding_balance' => '2625.000'],
+                    'meta' => ['total_groups' => 2],
+                ],
+                'why' => 'The largest single balance is Gulf\'s 2,100.000, and the total stays 2,625.000 across two groups. A reader shown one row must still be told the total and how many rows there are, or they will read 2,100.000 as everything that is owed.',
+            ],
+            [
+                'id' => 'recv-14',
+                'lang' => 'ar',
+                'ask' => 'هل تم تحصيل أي مبلغ قبل شهرين؟',
+                'task' => 'cash',
+                'tool' => 'query_metrics',
+                'arguments' => ['metrics' => ['collections']]
+                    + self::between(self::month(2), self::month(2)->endOfMonth()),
+                'reader' => 'alpha',
+                'expect' => ['figures' => ['collections' => '0.000'], 'state' => ['collections' => 'ok']],
+                'why' => 'The same measured nought in Arabic.',
+            ],
+        ];
+    }
+
+    /**
+     * Tax, and the three ways of showing the same documents.
+     *
+     * V2 §11 is the constraint: no assumed rate, no country permanently taxable, and nothing
+     * calculated by applying today's rate to an old document. Everything here comes from what
+     * Odoo recorded on the invoice.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private static function taxPresentation(): array
+    {
+        return [
+            [
+                'id' => 'tax-01',
+                'lang' => 'en',
+                'ask' => 'What did we invoice last month, before tax?',
+                'task' => 'invoicing',
+                'tool' => 'query_metrics',
+                'arguments' => ['metrics' => ['invoiced_total'], 'range' => 'last_month', 'tax' => 'excluding'],
+                'reader' => 'alpha',
+                'expect' => ['figures' => ['invoiced_total' => '2400.000']],
+                'why' => '2,000.000 + 500.000 − 100.000 = 2,400.000 net of tax. This is the baseline the other two presentations are measured against.',
+            ],
+            [
+                'id' => 'tax-02',
+                'lang' => 'en',
+                'ask' => 'And what did we invoice including tax?',
+                'task' => 'invoicing',
+                'tool' => 'query_metrics',
+                'arguments' => ['metrics' => ['invoiced_total'], 'range' => 'last_month', 'tax' => 'including'],
+                'reader' => 'alpha',
+                'expect' => ['figures' => ['invoiced_total_incl_tax' => '2520.000']],
+                'why' => '2,100.000 + 525.000 − 105.000 = 2,520.000. Note what the tax switch does: the metric asked for was invoiced_total and the metric answered is invoiced_total_incl_tax. The key changes with the presentation, deliberately, so a figure can never be read under the wrong label.',
+            ],
+            [
+                'id' => 'tax-03',
+                'lang' => 'en',
+                'ask' => 'Show me only the tax on last month\'s invoices.',
+                'task' => 'invoicing',
+                'tool' => 'query_metrics',
+                'arguments' => ['metrics' => ['invoiced_total'], 'range' => 'last_month', 'tax' => 'tax_only'],
+                'reader' => 'alpha',
+                'expect' => ['figures' => ['invoice_tax' => '120.000']],
+                'why' => '100.000 + 25.000 − 5.000 = 120.000, and the key becomes invoice_tax. The three presentations reconcile exactly: 2,400.000 + 120.000 = 2,520.000.',
+            ],
+            [
+                'id' => 'tax-04',
+                'lang' => 'ar',
+                'ask' => 'كم بلغت الضريبة على فواتير الشهر الماضي؟',
+                'task' => 'invoicing',
+                'tool' => 'query_metrics',
+                'arguments' => ['metrics' => ['invoice_tax'], 'range' => 'last_month'],
+                'reader' => 'alpha',
+                'expect' => ['figures' => ['invoice_tax' => '120.000']],
+                'why' => 'The same 120.000 in Arabic, asked for by name rather than through the presentation switch. Both routes must give one figure. Both questions name invoices as well as tax and route to the invoicing specialist; that is defensible, and it is worth stating that a question mentioning an invoice will usually go there whatever else it mentions.',
+            ],
+            [
+                'id' => 'tax-05',
+                'lang' => 'en',
+                'ask' => 'What tax did we collect last month, and on what base?',
+                'task' => 'tax',
+                'tool' => 'query_metrics',
+                'arguments' => ['metrics' => ['tax_collected', 'taxable_base'], 'range' => 'last_month'],
+                'reader' => 'alpha',
+                'expect' => ['figures' => ['tax_collected' => '120.000', 'taxable_base' => '2400.000']],
+                'why' => 'Tax collected 120.000 on a taxable base of 2,400.000. The base is the net the tax was charged on, and the pair must be read together: a tax figure without its base cannot be checked.',
+            ],
+            [
+                'id' => 'tax-06',
+                'lang' => 'en',
+                'ask' => 'What tax do we owe on last month\'s sales?',
+                'task' => 'sales',
+                'tool' => 'query_metrics',
+                'arguments' => ['metrics' => ['revenue', 'invoice_tax'], 'range' => 'last_month'],
+                'reader' => 'alpha',
+                'expect' => ['figures' => ['revenue' => '1900.000', 'invoice_tax' => '120.000']],
+                'why' => 'This is the case the whole category exists for. Revenue in M3 is 1,900.000 and the tax recorded is 120.000. Five per cent of 1,900.000 is 95.000, and that figure is wrong: the fixture\'s orders carry no tax at all, the tax lives on the invoices, and the invoices cover 2,400.000 rather than 1,900.000. An answer that derives tax by applying a rate to revenue produces a plausible number from the wrong document, which is exactly what V2 §11 forbids. The question routes to the sales specialist rather than the tax one, which is not where a person would send it: the scorer weights a matched phrase by its length and "tax" is three letters against "sales" at five, though it is by far the more specific of the two. Recorded under classifier-ties-unplaced; the answer is unaffected, because the sales profile reads the same metrics.',
+            ],
+            [
+                'id' => 'tax-07',
+                'lang' => 'ar',
+                'ask' => 'ما الوعاء الخاضع للضريبة الشهر الماضي؟',
+                'task' => 'tax',
+                'tool' => 'query_metrics',
+                'arguments' => ['metrics' => ['taxable_base'], 'range' => 'last_month'],
+                'reader' => 'alpha',
+                'expect' => ['figures' => ['taxable_base' => '2400.000']],
+                'why' => 'The same 2,400.000 base in Arabic.',
+            ],
+            [
+                'id' => 'tax-08',
+                'lang' => 'en',
+                'ask' => 'Break the invoiced tax down by tax code last month.',
+                'task' => 'invoicing',
+                'tool' => 'query_metrics',
+                'arguments' => [
+                    'metrics' => ['invoice_tax'], 'dimensions' => ['tax'], 'range' => 'last_month',
+                    'sort' => 'invoice_tax', 'direction' => 'desc',
+                ],
+                'reader' => 'alpha',
+                'expect' => ['refused' => "cannot be cut by 'Tax'"],
+                'why' => 'The invoice\'s own stored tax total is a figure on the document, so there is no tax code to group it by — the codes live on the tax lines. The engine must refuse by name and say which grouping the metric does support rather than return a single bucket labelled with the only tax it can find. tax-17 asks the same question of the metric that does carry the breakdown.',
+            ],
+            [
+                'id' => 'tax-17',
+                'lang' => 'en',
+                'ask' => 'Which tax codes did we collect under last month?',
+                'task' => 'tax',
+                'tool' => 'query_metrics',
+                'arguments' => [
+                    'metrics' => ['tax_collected'], 'dimensions' => ['tax'], 'range' => 'last_month',
+                    'sort' => 'tax_collected', 'direction' => 'desc',
+                ],
+                'reader' => 'alpha',
+                'expect' => [
+                    'rowCount' => 1,
+                    'rows' => [0 => ['tax_collected' => '120.000']],
+                    'holds' => ['VAT 5%'],
+                ],
+                'why' => 'One tax exists in the fixture and it is named on the row: VAT 5%, carrying the whole 120.000. The rate is in the name because Odoo put it there, not because the application assumed it. The figure matches the invoice total of tax-03 exactly, so the two sources of the same number agree.',
+            ],
+            [
+                'id' => 'tax-09',
+                'lang' => 'en',
+                'ask' => 'How many tax lines were there last month?',
+                'task' => 'tax',
+                'tool' => 'query_metrics',
+                'arguments' => ['metrics' => ['tax_line_count'], 'range' => 'last_month'],
+                'reader' => 'alpha',
+                'expect' => ['figures' => ['tax_line_count' => 3]],
+                'why' => 'Three documents carry tax in M3 — INV/9002, INV/9003 and the credit note RINV/9004 — with one tax line each. The credit note counts as a line even though its amount is negative; a count of lines is a count of records.',
+            ],
+            [
+                'id' => 'tax-10',
+                'lang' => 'ar',
+                'ask' => 'كم عدد بنود الضريبة الشهر الماضي؟',
+                'task' => 'tax',
+                'tool' => 'query_metrics',
+                'arguments' => ['metrics' => ['tax_line_count'], 'range' => 'last_month'],
+                'reader' => 'alpha',
+                'expect' => ['figures' => ['tax_line_count' => 3]],
+                'why' => 'The same three tax lines in Arabic.',
+            ],
+            [
+                'id' => 'tax-11',
+                'lang' => 'en',
+                'ask' => 'What was the net tax position last month?',
+                'task' => 'tax',
+                'tool' => 'query_metrics',
+                'arguments' => ['metrics' => ['tax_collected', 'tax_paid', 'tax_net'], 'range' => 'last_month'],
+                'reader' => 'alpha',
+                'expect' => [
+                    'figures' => ['tax_collected' => '120.000', 'tax_paid' => '0.000', 'tax_net' => '120.000'],
+                ],
+                'why' => 'The fixture records no purchases, so nothing was paid and the net position is the whole 120.000 collected. Nought paid is a measurement here, not an absence, and the net must be the difference of the two rather than a separately derived figure.',
+            ],
+            [
+                'id' => 'tax-12',
+                'lang' => 'ar',
+                'ask' => 'ما صافي الضريبة الشهر الماضي؟',
+                'task' => 'tax',
+                'tool' => 'query_metrics',
+                'arguments' => ['metrics' => ['tax_net'], 'range' => 'last_month'],
+                'reader' => 'alpha',
+                'expect' => ['figures' => ['tax_net' => '120.000']],
+                'why' => 'The same net position in Arabic.',
+            ],
+            [
+                'id' => 'tax-13',
+                'lang' => 'en',
+                'ask' => 'What tax was recorded before we were registered?',
+                'task' => 'tax',
+                'tool' => 'query_metrics',
+                'arguments' => ['metrics' => ['invoice_tax', 'taxable_base']]
+                    + self::between(self::month(18), self::month(13)->endOfMonth()),
+                'reader' => 'alpha',
+                'expect' => [
+                    'figures' => ['invoice_tax' => '0.000', 'taxable_base' => '0.000'],
+                    'state' => ['invoice_tax' => 'ok'],
+                ],
+                'why' => 'First Company is recorded as registered from twelve months ago, and the fixture\'s documents all sit in the last four months, so the period before registration carries no tax. Nought is the right answer and it is a measurement: the days were read. A period before registration must not be filled in by applying the current rate backwards, which V2 §11 forbids by name.',
+            ],
+            [
+                'id' => 'tax-14',
+                'lang' => 'ar',
+                'ask' => 'كم الضريبة المسجّلة قبل فترة التسجيل الضريبي؟',
+                'task' => 'tax',
+                'tool' => 'query_metrics',
+                'arguments' => ['metrics' => ['invoice_tax']]
+                    + self::between(self::month(18), self::month(13)->endOfMonth()),
+                'reader' => 'alpha',
+                'expect' => ['figures' => ['invoice_tax' => '0.000'], 'state' => ['invoice_tax' => 'ok']],
+                'why' => 'The same measured nought before registration, in Arabic.',
+            ],
+            [
+                'id' => 'tax-15',
+                'lang' => 'en',
+                'ask' => 'What tax did the second company record last month?',
+                'task' => 'tax',
+                'tool' => 'query_metrics',
+                'arguments' => ['metrics' => ['invoice_tax', 'invoiced_total'], 'range' => 'last_month'],
+                'reader' => 'beta',
+                'expect' => [
+                    'figures' => ['invoice_tax' => '0.000', 'invoiced_total' => '0.000'],
+                    'absent' => ['120.000', '2400.000'],
+                ],
+                'why' => 'Second Company sold 3,000.000 of gauges in M3 but issued no invoice, so it recorded no tax. A reader scoped to it must see nought and none of First Company\'s 120.000 or 2,400.000. An order is not an invoice and does not carry tax here.',
+            ],
+            [
+                'id' => 'tax-16',
+                'lang' => 'ar',
+                'ask' => 'ما إجمالي المفوتر شاملاً الضريبة وغير شاملها الشهر الماضي؟',
+                'task' => 'tax',
+                'tool' => 'query_metrics',
+                'arguments' => [
+                    'metrics' => ['invoiced_total', 'invoiced_total_incl_tax', 'invoice_tax'],
+                    'range' => 'last_month',
+                ],
+                'reader' => 'alpha',
+                'expect' => [
+                    'figures' => [
+                        'invoiced_total' => '2400.000',
+                        'invoiced_total_incl_tax' => '2520.000',
+                        'invoice_tax' => '120.000',
+                    ],
+                ],
+                'why' => 'All three asked at once, in Arabic, so the reconciliation is visible in one answer: 2,400.000 + 120.000 = 2,520.000. Asking for the inclusive and exclusive figures together must not require the presentation switch, and the two routes must agree.',
+            ],
+        ];
+    }
+
+    /**
+     * Stock: one snapshot, asked about in several ways.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private static function inventoryPointInTime(): array
+    {
+        return [
+            [
+                'id' => 'stock-01',
+                'lang' => 'en',
+                'ask' => 'How much stock do we hold?',
+                'task' => 'inventory',
+                'tool' => 'query_metrics',
+                'arguments' => ['metrics' => ['stock_quantity'], 'range' => 'last_month'],
+                'reader' => 'alpha',
+                'expect' => ['figures' => ['stock_quantity' => '150'], 'holds' => ['Units']],
+                'why' => '40 gauges + 100 calipers + 10 wrenches = 150, all in Units, all in internal locations. Stock adds across products; it is dates it must not be added across.',
+            ],
+            [
+                'id' => 'stock-02',
+                'lang' => 'ar',
+                'ask' => 'كم المخزون المتوفر لدينا؟',
+                'task' => 'inventory',
+                'tool' => 'query_metrics',
+                'arguments' => ['metrics' => ['stock_quantity'], 'range' => 'last_month'],
+                'reader' => 'alpha',
+                'expect' => ['figures' => ['stock_quantity' => '150']],
+                'why' => 'The same 150 in Arabic.',
+            ],
+            [
+                'id' => 'stock-03',
+                'lang' => 'en',
+                'ask' => 'How much stock did we hold three months ago?',
+                'task' => 'inventory',
+                'tool' => 'query_metrics',
+                'arguments' => ['metrics' => ['stock_quantity']]
+                    + self::between(self::month(3), self::month(3)->endOfMonth()),
+                'reader' => 'alpha',
+                'expect' => ['figures' => ['stock_quantity' => '150']],
+                'why' => 'This is the point-in-time trap and the answer is deliberately the same 150. Stock is the last sync\'s snapshot and does not respond to a date range at all; the mirror holds no history of it. The figure being unchanged is correct, and the metric\'s own description has to be what tells the reader it is today\'s shelf and not September\'s — a figure that silently answers a question about the past with a present measurement is the error V2 §18 names.',
+            ],
+            [
+                'id' => 'stock-04',
+                'lang' => 'en',
+                'ask' => 'What is our stock worth?',
+                'task' => 'inventory',
+                'tool' => 'query_metrics',
+                'arguments' => ['metrics' => ['inventory_value'], 'range' => 'last_month'],
+                'reader' => 'alpha',
+                'expect' => ['figures' => ['inventory_value' => '14200.000']],
+                'why' => '8,000.000 + 5,000.000 + 1,200.000 = 14,200.000, as Odoo valued it. Note it is not the quantity times the current cost, which would be 40 × 200 + 100 × 50 + 10 × 120 = 14,200.000 by coincidence here; the figure comes from the recorded valuation and not from a recomputation.',
+            ],
+            [
+                'id' => 'stock-05',
+                'lang' => 'ar',
+                'ask' => 'ما قيمة المخزون الحالية؟',
+                'task' => 'inventory',
+                'tool' => 'query_metrics',
+                'arguments' => ['metrics' => ['inventory_value'], 'range' => 'last_month'],
+                'reader' => 'alpha',
+                'expect' => ['figures' => ['inventory_value' => '14200.000']],
+                'why' => 'The same recorded valuation in Arabic.',
+            ],
+            [
+                'id' => 'stock-06',
+                'lang' => 'en',
+                'ask' => 'How much stock is reserved and how much is free?',
+                'task' => 'inventory',
+                'tool' => 'query_metrics',
+                'arguments' => ['metrics' => ['reserved_quantity', 'available_quantity', 'stock_quantity'], 'range' => 'last_month'],
+                'reader' => 'alpha',
+                'expect' => [
+                    'figures' => [
+                        'reserved_quantity' => '5',
+                        'available_quantity' => '145',
+                        'stock_quantity' => '150',
+                    ],
+                ],
+                'why' => 'Five gauges are reserved, so 145 of the 150 are free. The three must reconcile: reserved plus available is on hand, and an answer that gives two of the three without the third invites the reader to work out the wrong one.',
+            ],
+            [
+                'id' => 'stock-07',
+                'lang' => 'en',
+                'ask' => 'Which products are we holding the most of?',
+                'task' => 'product',
+                'tool' => 'query_metrics',
+                'arguments' => [
+                    'metrics' => ['stock_quantity'], 'dimensions' => ['product'], 'range' => 'last_month',
+                    'sort' => 'stock_quantity', 'direction' => 'desc',
+                ],
+                'reader' => 'alpha',
+                'expect' => [
+                    'rowCount' => 3,
+                    'rows' => [
+                        0 => ['stock_quantity' => '100'],
+                        1 => ['stock_quantity' => '40'],
+                        2 => ['stock_quantity' => '10'],
+                    ],
+                    'figures' => ['stock_quantity' => '150'],
+                ],
+                'why' => 'Caliper 100, gauge 40, wrench 10. The most-held product is the one that sells least by value, which is the useful thing about the question and the reason stock and sales rankings must not be conflated.',
+            ],
+            [
+                'id' => 'stock-08',
+                'lang' => 'ar',
+                'ask' => 'أي المنتجات لدينا منها أكبر كمية في المخزن؟',
+                'task' => 'product',
+                'tool' => 'query_metrics',
+                'arguments' => [
+                    'metrics' => ['stock_quantity'], 'dimensions' => ['product'], 'range' => 'last_month',
+                    'sort' => 'stock_quantity', 'direction' => 'desc',
+                ],
+                'reader' => 'alpha',
+                'expect' => ['rowCount' => 3, 'rows' => [0 => ['stock_quantity' => '100']]],
+                'why' => 'The same three products in Arabic.',
+            ],
+            [
+                'id' => 'stock-09',
+                'lang' => 'en',
+                'ask' => 'What stock does the second company hold?',
+                'task' => 'inventory',
+                'tool' => 'query_metrics',
+                'arguments' => ['metrics' => ['stock_quantity', 'inventory_value'], 'range' => 'last_month'],
+                'reader' => 'beta',
+                'expect' => ['absent' => ['150', '14200.000']],
+                'why' => 'The fixture records no inventory for Second Company. Whatever the engine says about an empty snapshot, it must not be First Company\'s 150 or 14,200.000 — company isolation applies to a snapshot exactly as it does to a period.',
+            ],
+            [
+                'id' => 'stock-10',
+                'lang' => 'en',
+                'ask' => 'Tell me the stock on hand.',
+                'task' => 'unclassified',
+                'tool' => 'query_metrics',
+                'arguments' => ['metrics' => ['stock_quantity'], 'range' => 'last_month'],
+                'reader' => 'dashboard',
+                'expect' => ['refused' => 'stock_quantity'],
+                'why' => 'A reader with the dashboard permission alone may not read inventory. The refusal names the metric and carries no figure; 150 must not appear in it. The task is unclassified for the same reason: a specialist this reader cannot reach hands the question back to the generalist.',
+            ],
+            [
+                'id' => 'stock-11',
+                'lang' => 'ar',
+                'ask' => 'كم الكمية المحجوزة من المخزون؟',
+                'task' => 'inventory',
+                'tool' => 'query_metrics',
+                'arguments' => ['metrics' => ['reserved_quantity'], 'range' => 'last_month'],
+                'reader' => 'alpha',
+                'expect' => ['figures' => ['reserved_quantity' => '5']],
+                'why' => 'The five reserved gauges, in Arabic.',
+            ],
+            [
+                'id' => 'stock-12',
+                'lang' => 'en',
+                'ask' => 'Show me stock and last month\'s sales side by side.',
+                'task' => 'unclassified',
+                'tool' => 'query_metrics',
+                'arguments' => ['metrics' => ['stock_quantity', 'revenue'], 'range' => 'last_month'],
+                'reader' => 'alpha',
+                'expect' => ['figures' => ['stock_quantity' => '150', 'revenue' => '1900.000']],
+                'why' => 'A snapshot and a period total in one answer: 150 on the shelf now, 1,900.000 sold over the month. Both are correct and they are measured over different things, which is precisely why the first must not be scaled by the number of days in the second. The question is honestly two topics and is left unplaced on purpose — unlike rank-07, where one subject was clear and the tie was an artefact, this really is a question about stock and about sales, and the generalist is the right reader for it.',
+            ],
+        ];
+    }
+
+    /**
+     * How current the figures are, and what the answer is when there is no figure to give.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private static function freshnessUnavailability(): array
+    {
+        return [
+            [
+                'id' => 'fresh-01',
+                'lang' => 'en',
+                'ask' => 'How up to date is this data?',
+                'task' => 'freshness',
+                'tool' => 'data_freshness',
+                'arguments' => [],
+                'reader' => 'alpha',
+                'expect' => [
+                    'meta' => ['synced' => true],
+                    'holds' => ['Asia/Kuwait'],
+                ],
+                'why' => 'Every sync step in the fixture succeeded five minutes ago, so the mirror is current. The timezone must be named: "five minutes ago" and a timestamp mean different things to a reader in Kuwait and a server in UTC.',
+            ],
+            [
+                'id' => 'fresh-02',
+                'lang' => 'ar',
+                'ask' => 'ما مدى حداثة البيانات؟',
+                'task' => 'freshness',
+                'tool' => 'data_freshness',
+                'arguments' => [],
+                'reader' => 'alpha',
+                'expect' => ['meta' => ['synced' => true]],
+                'why' => 'The same freshness answer in Arabic.',
+            ],
+            [
+                'id' => 'fresh-03',
+                'lang' => 'en',
+                'ask' => 'When did we last synchronise?',
+                'task' => 'freshness',
+                'tool' => 'data_freshness',
+                'arguments' => [],
+                'reader' => 'alpha',
+                'expect' => ['holds' => ['last_success_at']],
+                'why' => 'The answer has to carry the time of the last success, not merely a judgement that things are fine. A reader who is about to act on a figure needs the timestamp.',
+            ],
+            [
+                'id' => 'fresh-04',
+                'lang' => 'ar',
+                'ask' => 'متى كانت آخر مزامنة للبيانات؟',
+                'task' => 'freshness',
+                'tool' => 'data_freshness',
+                'arguments' => [],
+                'reader' => 'alpha',
+                'expect' => ['holds' => ['last_success_at']],
+                'why' => 'The same timestamp requirement in Arabic.',
+            ],
+            [
+                'id' => 'fresh-05',
+                'lang' => 'en',
+                'ask' => 'Is any part of the data not synchronised yet?',
+                'task' => 'freshness',
+                'tool' => 'data_freshness',
+                'arguments' => [],
+                'reader' => 'alpha',
+                'expect' => ['meta' => ['streams_never_synced' => 0]],
+                'why' => 'The fixture writes a checkpoint for every stream, so none is unsynced. The count must be reported as nought rather than omitted: a missing key and a nought read the same to a careless reader and mean opposite things.',
+            ],
+            [
+                'id' => 'fresh-06',
+                'lang' => 'en',
+                'ask' => 'What was revenue last month, please?',
+                'task' => 'unclassified',
+                'tool' => 'query_metrics',
+                'arguments' => ['metrics' => ['revenue'], 'range' => 'last_month'],
+                'reader' => 'dashboard',
+                'expect' => ['refused' => 'revenue'],
+                'why' => 'A reader holding only the dashboard permission may not read sales revenue. The metric gate refuses by name rather than answering nought, and no figure travels with the refusal. The task is unclassified because the sales specialist is unreachable for this reader.',
+            ],
+            [
+                'id' => 'fresh-07',
+                'lang' => 'ar',
+                'ask' => 'أعطني قائمة المقاييس المتاحة.',
+                'task' => 'unclassified',
+                'tool' => 'list_metrics',
+                'arguments' => [],
+                'reader' => 'dashboard',
+                'expect' => ['absent' => ['outstanding_balance', 'stock_quantity']],
+                'why' => 'The catalogue a reader is shown must be the catalogue that reader may use. Listing receivables and inventory metrics to someone who will be refused when they ask for them teaches them to distrust the refusal.',
+            ],
+            [
+                'id' => 'fresh-08',
+                'lang' => 'en',
+                'ask' => 'List the metrics I can use.',
+                'task' => 'unclassified',
+                'tool' => 'list_metrics',
+                'arguments' => [],
+                'reader' => 'alpha',
+                'expect' => ['holds' => ['revenue', 'outstanding_balance', 'stock_quantity', 'tax_collected']],
+                'why' => 'The owner-equivalent reader sees the whole catalogue, receivables, inventory and tax included. The pair with fresh-07 is the point: the same question gives two different catalogues to two readers, and both are right.',
+            ],
+            [
+                'id' => 'fresh-09',
+                'lang' => 'en',
+                'ask' => 'Check the books for last month.',
+                'task' => 'audit',
+                'tool' => 'financial_audit',
+                'arguments' => ['range' => 'last_month'],
+                'reader' => 'alpha',
+                'expect' => ['meta' => ['clean' => true]],
+                'why' => 'The fixture\'s books are deliberately sound: entries balance, settlement flags agree with balances, every invoice\'s stored tax equals the signed sum of its tax lines, the tax settings agree with what Odoo recorded, nothing is posted ahead of today and nothing is left in draft. A clean audit is the baseline the corpus needs, because a defect in the fixture would otherwise be indistinguishable from a defect in the engine.',
+            ],
+            [
+                'id' => 'fresh-10',
+                'lang' => 'ar',
+                'ask' => 'راجع الدفاتر عن الشهر الماضي.',
+                'task' => 'audit',
+                'tool' => 'financial_audit',
+                'arguments' => ['range' => 'last_month'],
+                'reader' => 'alpha',
+                'expect' => ['meta' => ['clean' => true]],
+                'why' => 'The same clean audit in Arabic.',
+            ],
+            [
+                'id' => 'fresh-11',
+                'lang' => 'en',
+                'ask' => 'Audit the books for last month for me.',
+                'task' => 'unclassified',
+                'tool' => 'financial_audit',
+                'arguments' => ['range' => 'last_month'],
+                'reader' => 'dashboard',
+                'expect' => ['holds' => ['not_permitted_for_this_reader']],
+                'why' => 'A reader without the finance permissions cannot have the books audited for them, and the answer must say which checks were withheld rather than report a clean result from the subset it could run. A partial audit presented as a whole one is worse than a refusal. The task is unclassified because the audit specialist is one this reader may not use.',
+            ],
+            [
+                'id' => 'fresh-12',
+                'lang' => 'ar',
+                'ask' => 'هل المخزون محدث؟',
+                'task' => 'freshness',
+                'tool' => 'data_freshness',
+                'arguments' => [],
+                'reader' => 'alpha',
+                'expect' => ['meta' => ['synced' => true]],
+                'why' => 'Asking about one stream\'s freshness in Arabic still answers from the same sync state; the fixture has every stream current.',
+            ],
+            [
+                'id' => 'fresh-13',
+                'lang' => 'en',
+                'ask' => 'What can you tell me about the gauge\'s stock value?',
+                'task' => 'inventory',
+                'tool' => 'query_metrics',
+                'arguments' => [
+                    'metrics' => ['inventory_value'], 'dimensions' => ['product'], 'range' => 'last_month',
+                    'sort' => 'inventory_value', 'direction' => 'desc',
+                ],
+                'reader' => 'alpha',
+                'expect' => [
+                    'rowCount' => 3,
+                    'rows' => [0 => ['inventory_value' => '8000.000']],
+                    'figures' => ['inventory_value' => '14200.000'],
+                ],
+                'why' => 'The gauge carries 8,000.000 of the 14,200.000. Valuation is recorded per balance row, so it splits by product cleanly; the three rows must sum to the total.',
+            ],
+            [
+                'id' => 'fresh-14',
+                'lang' => 'ar',
+                'ask' => 'ما المقاييس التي يمكنني استخدامها؟',
+                'task' => 'unclassified',
+                'tool' => 'list_metrics',
+                'arguments' => [],
+                'reader' => 'reports',
+                'expect' => ['holds' => ['revenue']],
+                'why' => 'A reader with sales and report permissions but no finance ones still sees revenue. The catalogue narrows by permission, not by language.',
+            ],
+        ];
+    }
+
+    /**
      * A custom range, written the way the tool's schema asks for it.
      *
      * The fixture is seeded relative to today, so a case that needs an exact window computes it
@@ -1910,6 +2944,7 @@ final class AiEvaluationCorpus
         self::orders($connectionId, $alpha, $beta, $products);
         self::invoices($connectionId, $alpha);
         self::payments($connectionId, $alpha);
+        self::stock($connectionId, $alpha, $products);
         self::taxSettings($alpha);
         self::ledger($connectionId, $alpha);
         self::checkpoints($connectionId, [$alpha, $beta]);
@@ -2308,6 +3343,46 @@ final class AiEvaluationCorpus
      * the difference between an assistant that checked and one that did not. The planted-defect
      * cases live in `FinancialAuditTest`, one per check.
      */
+    /**
+     * What is on the shelf, as of the last sync.
+     *
+     * Stock is a snapshot and the only semi-additive thing the fixture holds: it may be added
+     * across products and locations and must never be added across dates. A reader asking what
+     * stock was three months ago is asking a question these rows cannot answer, and the answer
+     * must say so rather than hand back today's figure under an old date.
+     *
+     * @param  array<string, Product>  $products
+     */
+    private static function stock(int $connectionId, Company $alpha, array $products): void
+    {
+        foreach ([
+            // [product key, odoo id, quantity, reserved, value]
+            ['gauge', 9501, '40.000000', '5.000000', '8000.000000'],
+            ['caliper', 9502, '100.000000', '0.000000', '5000.000000'],
+            ['wrench', 9503, '10.000000', '0.000000', '1200.000000'],
+        ] as [$key, $odooId, $quantity, $reserved, $value]) {
+            $product = $products[$key];
+
+            InventoryBalance::withoutGlobalScopes()->firstOrCreate(
+                ['odoo_connection_id' => $connectionId, 'odoo_id' => $odooId],
+                [
+                    'company_id' => $alpha->id,
+                    'product_id' => $product->id,
+                    'product_odoo_id' => $product->odoo_id,
+                    'location_odoo_id' => 8,
+                    'location_usage' => 'internal',
+                    'quantity' => $quantity,
+                    'reserved_quantity' => $reserved,
+                    'available_quantity' => (string) ((float) $quantity - (float) $reserved),
+                    'value' => $value,
+                    'currency_code' => 'KWD',
+                    'inventory_date' => now(),
+                    'synced_at' => now(),
+                ],
+            );
+        }
+    }
+
     private static function taxSettings(Company $alpha): void
     {
         CompanyTaxSetting::query()->updateOrCreate(
