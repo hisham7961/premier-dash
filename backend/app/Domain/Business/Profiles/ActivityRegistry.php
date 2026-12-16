@@ -122,7 +122,7 @@ final class ActivityRegistry
                     'purchase-orders', 'suppliers', 'invoices', 'payments',
                     'products', 'stock', 'deliveries', 'reports', 'targets',
                 ],
-                dimensions: ['product', 'brand', 'category', 'customer', 'warehouse', 'stock_location', 'delivery_status', 'country', 'city'],
+                dimensions: ['product', 'brand', 'category', 'customer', 'warehouse', 'stock_location', 'expiry_window', 'transfer_status', 'delivery_status', 'country', 'city'],
                 forecastMetrics: ['revenue', 'gross_profit', 'qty_delivered', 'collections'],
                 agents: ['executive', 'sales', 'inventory', 'purchasing', 'product', 'cfo'],
             ),
@@ -141,7 +141,7 @@ final class ActivityRegistry
                 // No `customer` dimension by default: a retail counter sale is usually booked to
                 // one walk-in partner, so cutting revenue by customer produces one enormous bar
                 // and says nothing. It is still available to anyone who asks for it.
-                dimensions: ['product', 'brand', 'category', 'warehouse', 'city', 'payment_status'],
+                dimensions: ['product', 'brand', 'category', 'warehouse', 'expiry_window', 'city', 'payment_status'],
                 forecastMetrics: ['revenue', 'gross_profit', 'order_count'],
                 agents: ['executive', 'sales', 'inventory', 'product', 'cfo'],
                 terminology: ['order' => 'Sale', 'orders' => 'Sales', 'customer' => 'Shopper'],
@@ -160,7 +160,7 @@ final class ActivityRegistry
                     'purchase-orders', 'suppliers', 'invoices', 'payments',
                     'products', 'stock', 'deliveries', 'reports', 'targets',
                 ],
-                dimensions: ['customer', 'product', 'brand', 'category', 'warehouse', 'salesperson', 'payment_status', 'country'],
+                dimensions: ['customer', 'product', 'brand', 'category', 'warehouse', 'expiry_window', 'supplier', 'salesperson', 'payment_status', 'country'],
                 forecastMetrics: ['revenue', 'gross_profit', 'outstanding_balance', 'collections'],
                 agents: ['executive', 'cfo', 'sales', 'customer', 'inventory', 'purchasing'],
             ),
@@ -176,7 +176,7 @@ final class ActivityRegistry
                     'sales', 'finance', 'inventory', 'orders', 'customers',
                     'invoices', 'payments', 'products', 'stock', 'deliveries', 'reports', 'targets',
                 ],
-                dimensions: ['sales_channel', 'product', 'brand', 'category', 'customer', 'country', 'city', 'delivery_status', 'payment_status'],
+                dimensions: ['sales_channel', 'product', 'brand', 'category', 'customer', 'country', 'city', 'delivery_status', 'transfer_status', 'payment_status'],
                 forecastMetrics: ['revenue', 'order_count', 'average_order_value', 'qty_delivered'],
                 agents: ['executive', 'sales', 'customer', 'product', 'inventory', 'forecasting'],
             ),

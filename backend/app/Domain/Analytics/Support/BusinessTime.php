@@ -87,6 +87,23 @@ final class BusinessTime
     }
 
     /**
+     * SQL for today's date in the business timezone, evaluated by the database.
+     *
+     * Deliberately not `localDate('now()')`. That form is written for the mirror's naive
+     * `timestamp` columns: it reads the column as UTC and converts it to the business zone.
+     * `now()` is already a `timestamptz`, so one conversion is all it takes, and running the
+     * column form over it moves the instant three hours the wrong way — at 22:44 UTC the two
+     * forms answer different days.
+     *
+     * Read from the database rather than from PHP because an expression built once and held in a
+     * registry's static cache would freeze today's date for the life of the worker process.
+     */
+    public static function todaySql(): string
+    {
+        return "(now() AT TIME ZONE '".self::zone()."')::date";
+    }
+
+    /**
      * Today, in the business timezone.
      *
      * The application timezone is UTC, so `now()->startOfDay()` is three hours behind the

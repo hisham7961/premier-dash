@@ -373,6 +373,18 @@ final class MetricRegistry
         // another, and an average that lets it would report a fleet of late shipments as punctual.
         $daysLate = "GREATEST({$completedOn} - {$promisedOn}, 0)";
 
+        /*
+         * Stock that is already past its expiry date, §16's one expiration figure that needs no
+         * policy to state. How much is *about to* expire depends on how far ahead you choose to
+         * look, which is a presentation and belongs to the `expiry_window` dimension; how much has
+         * expired does not.
+         *
+         * The lot join is the metric's own, because `inventory_balances` carries the lot and the
+         * expiry date is on it. `todaySql()` leaves `now()` in the SQL so the comparison is made
+         * on the day the question is asked.
+         */
+        $expired = 'dim_lot.expiration_date IS NOT NULL AND dim_lot.expiration_date < '.BusinessTime::todaySql();
+
         $definitions = [
             new MetricDefinition(
                 id: 'revenue',
@@ -1052,6 +1064,31 @@ final class MetricRegistry
                 // nothing — see `MetricDefinition::$nullableMeasure`.
                 nullableMeasure: true,
                 drilldown: 'stock',
+            ),
+            new MetricDefinition(
+                id: 'expired_quantity',
+                label: 'Stock past its expiry date',
+                labelAr: 'المخزون المنتهية صلاحيته',
+                description: 'Quantity still on hand in internal locations whose lot expired before today. A snapshot, like the rest of the stock figures. Stock the lot of which carries no expiry date is not counted as expired, because no date is not a date in the past.',
+                descriptionAr: 'الكمية التي ما تزال في المواقع الداخلية وقد انتهت صلاحية دفعتها قبل اليوم. لقطة لحظية كبقية أرقام المخزون. والمخزون الذي لا تحمل دفعته تاريخ انتهاء لا يُحتسب منتهياً، لأن غياب التاريخ ليس تاريخاً في الماضي.',
+                source: FactSource::INVENTORY,
+                valueType: ValueType::QUANTITY,
+                aggregation: Aggregation::SEMI_ADDITIVE,
+                permission: Permissions::INVENTORY_VIEW,
+                group: 'inventory',
+                expression: "SUM(f.quantity) FILTER (WHERE {$expired})",
+                // The unit companions are filtered the same way, or a warehouse holding one
+                // expired box among a thousand loose units would report the expired box in a
+                // unit nothing expired was measured in.
+                companions: self::unitCompanions('f.quantity', $expired),
+                joins: [
+                    ...self::unitJoins('product'),
+                    ['alias' => 'dim_lot', 'sql' => 'left join inventory_lots as dim_lot on dim_lot.id = f.inventory_lot_id'],
+                ],
+                stateResolver: self::unitState(),
+                higherIsBetter: false,
+                drilldown: 'stock',
+                unit: 'uom',
             ),
 
             /*

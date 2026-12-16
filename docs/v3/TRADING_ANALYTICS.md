@@ -95,7 +95,62 @@ asserted the grouping — one row, 100.000 — and never the name, so a company 
 Salmiya branch had its whole collections filed under the branch. Both arms are fixed, and that test
 now pins the name as well as the figure.
 
-## 5. What is not built, and what each needs
+## 5. Expiry, read off the stock that is on hand
+
+`ExpiringStockDetector` has raised one alert per lot since V2, judged against whatever
+`expiry_warning_days` the owner set for that product, brand or company. What the product could not
+do was *total* it: how much stock sits in each expiry band, by product or brand or warehouse, as a
+figure to look at rather than a stream of alerts.
+
+That is a **dimension**, `expiry_window`, and not a fact source. The stock is already per lot:
+`inventory_balances.inventory_lot_id` carries it, so the quantity actually held in internal
+locations is a quant figure and the expiry date is one join away. Read the other way round —
+summing `inventory_lots.product_qty` — the answer would be the quantity the lot was *received* in,
+which is neither what is left nor narrowed to the owner's own locations.
+
+Being a dimension is the point: every inventory figure becomes expiry-aware at once. The value of
+stock about to expire is `inventory_value` grouped by the bands, carrying the valuation honesty
+that figure already has — a band whose quants Odoo never valued reports no figure rather than
+nought, and there is no second valuation metric repeating the rule.
+
+| Band | Condition |
+|---|---|
+| `expired` | expiry date before today |
+| `within_30` / `within_90` / `within_180` | expiry date within that many days |
+| `later` | more than 180 days away |
+| `no_expiry` | the lot exists and carries no expiry date |
+| `not_tracked` | the product is not tracked by lot at all |
+
+Three decisions in that table:
+
+- **The bands are a presentation, stated openly and labelled in both languages**, not a threshold
+  hidden inside a figure. The owner's `expiry_warning_days` rules decide what they are *alerted*
+  about, which is a different question and stays with the detector. A report that silently used
+  those rules would change shape per product and could not be totalled.
+- **No date is not a date in the past.** Stock whose lot carries no expiry date is never counted as
+  expired. Making it so fails seven tests.
+- **`no_expiry` and `not_tracked` are kept apart.** A lot with a blank date and a product Odoo does
+  not track by lot are different answers to "when does this go off", and filing both under one
+  label would say the platform knows less than it does.
+
+Today's date comes from the database, through `BusinessTime::todaySql()`, which puts the business
+timezone in the expression and leaves `now()` in it. Built from PHP instead, the expression would
+be frozen in the registry's static cache at whatever day the worker process last restarted.
+It is deliberately not `localDate('now()')`: that form is written for the mirror's naive
+`timestamp` columns and moves an already-zoned instant three hours the wrong way — at 22:44 UTC the
+two forms answer different days.
+
+One metric joins it, `expired_quantity`: stock still on hand whose lot expired before today. It is
+the one expiry figure that needs no policy to state — how much is *about to* expire depends on how
+far ahead you choose to look, how much *has* expired does not. Its unit-of-measure companions are
+filtered with the figure, so a warehouse holding one expired box among five hundred loose rolls
+names boxes and not rolls. `higherIsBetter` is false: stock going bad is not an achievement.
+
+`removal_date` is in the mirror and the bands do not read it. Odoo's removal date is a separate
+policy — when an item should leave the shelf under FEFO, which is often earlier than expiry and
+frequently blank. Answering against it is a second question, not a correction to this one.
+
+## 6. What is not built, and what each needs
 
 - **Inventory turnover** — cost of sales ÷ average inventory value. Both figures exist; the
   arithmetic spans a period source and a snapshot source, which the engine deliberately does not
@@ -104,15 +159,15 @@ now pins the name as well as the figure.
 - **Stock coverage** — days of stock, which is stock on hand ÷ average daily sales quantity. Same
   shape as turnover, and the same unit-of-measure honesty applies: it is a figure per product or
   per compatible unit, never a single number over a mixed catalogue.
-- **Expiration analysis** — `inventory_lots` carries `expiration_date`, `removal_date` and
-  `product_qty`, so this is a source and a set of ageing bands, not a data gap.
+- **Expiration analysis** — **built**, as the `expiry_window` dimension and the
+  `expired_quantity` figure; see §5 above.
 - **On-time receipts** — **built**, in a `receipts` fact source over `shipments`, together with
   on-time deliveries for §19. A purchase order could not answer it: `purchase_orders.date_planned`
   is what was promised and the order carries no date for what arrived. The pair of dates is on the
   receipt itself. See [TRANSFER_PERFORMANCE.md](TRANSFER_PERFORMANCE.md).
 - **ABC analysis, demand forecasting, smart reorder** — M5 by §51, not §16's to deliver here.
 
-## 6. Which profiles see it
+## 7. Which profiles see it
 
 The `purchasing` metric group is enabled for **trading, retail, wholesale, e-commerce** and
 **projects** — every activity that buys something to sell or to build with. `services`, `saas` and

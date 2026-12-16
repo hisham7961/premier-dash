@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Intelligence;
 
+use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Tax\TaxCategory;
 use App\Domain\Tax\TaxClassification;
 
@@ -93,6 +94,30 @@ final class DimensionRegistry
                 .' and dim_parent.odoo_connection_id = f.odoo_connection_id'
                 .' and dim_parent.removed_at is null',
         ];
+
+        /*
+         * The lot a quant belongs to, which is where its expiry date lives.
+         *
+         * `inventory_balances.inventory_lot_id` is null for a product Odoo does not track by lot,
+         * and that is a different thing from a lot with no expiry date recorded. The banding below
+         * keeps them apart rather than filing both under "unknown".
+         */
+        $lotJoin = ['alias' => 'dim_lot', 'sql' => 'left join inventory_lots as dim_lot on dim_lot.id = f.inventory_lot_id'];
+
+        /*
+         * The bands, and the one piece of SQL that decides them. `todaySql()` puts the business
+         * timezone in the expression and leaves `now()` in it, so the day is the database's at
+         * the moment the question is asked and not the day this registry was first built — which
+         * on a long-lived worker would be whenever it last restarted.
+         */
+        $today = BusinessTime::todaySql();
+        $expiryBand = "CASE WHEN f.inventory_lot_id IS NULL THEN 'not_tracked'"
+            ." WHEN dim_lot.expiration_date IS NULL THEN 'no_expiry'"
+            ." WHEN dim_lot.expiration_date < {$today} THEN 'expired'"
+            ." WHEN dim_lot.expiration_date <= {$today} + 30 THEN 'within_30'"
+            ." WHEN dim_lot.expiration_date <= {$today} + 90 THEN 'within_90'"
+            ." WHEN dim_lot.expiration_date <= {$today} + 180 THEN 'within_180'"
+            .' ELSE \'later\' END';
 
         /*
          * The words for a coded vocabulary, taken from the class that owns it rather than
@@ -344,6 +369,42 @@ final class DimensionRegistry
                 id: 'stock_location', label: 'Stock location', labelAr: 'موقع التخزين', group: 'operations',
                 expressions: [
                     FactSource::INVENTORY => ['key' => 'f.inventory_location_id', 'label' => 'coalesce(dim_loc.complete_name, dim_loc.name)', 'joins' => [['alias' => 'dim_loc', 'sql' => 'left join inventory_locations as dim_loc on dim_loc.id = f.inventory_location_id']]],
+                ],
+            ),
+            new DimensionDefinition(
+                /*
+                 * How long the stock on hand has left, §16's expiration analysis.
+                 *
+                 * This is a dimension and not a fact source, because the stock is already per lot:
+                 * `inventory_balances` carries `inventory_lot_id`, so the quantity actually held in
+                 * internal locations is a quant figure and the expiry date is one join away. Read
+                 * the other way — summing `inventory_lots.product_qty` — it would be the quantity
+                 * the lot was received in, which is neither what is left nor filtered to the
+                 * owner's own locations.
+                 *
+                 * Being a dimension rather than a metric is the point: every inventory figure
+                 * becomes expiry-aware at once, so the value of stock about to expire is
+                 * `inventory_value` grouped by this, with the valuation honesty that figure
+                 * already carries, and not a second valuation metric that has to repeat it.
+                 *
+                 * The bands are a presentation, stated openly and labelled, rather than a
+                 * threshold hidden inside a figure. The owner's own `expiry_warning_days` rules
+                 * decide what they are *alerted* about, which is a different question and is
+                 * answered by `ExpiringStockDetector`; a report that silently used those rules
+                 * would change shape per product and could not be totalled.
+                 */
+                id: 'expiry_window', label: 'Time to expiry', labelAr: 'المدة حتى انتهاء الصلاحية', group: 'operations',
+                expressions: [
+                    FactSource::INVENTORY => ['key' => $expiryBand, 'label' => $expiryBand, 'joins' => [$lotJoin]],
+                ],
+                valueLabels: [
+                    'expired' => ['en' => 'Already expired', 'ar' => 'منتهية الصلاحية'],
+                    'within_30' => ['en' => 'Within 30 days', 'ar' => 'خلال ٣٠ يوماً'],
+                    'within_90' => ['en' => 'Within 90 days', 'ar' => 'خلال ٩٠ يوماً'],
+                    'within_180' => ['en' => 'Within 180 days', 'ar' => 'خلال ١٨٠ يوماً'],
+                    'later' => ['en' => 'More than 180 days', 'ar' => 'أكثر من ١٨٠ يوماً'],
+                    'no_expiry' => ['en' => 'Lot carries no expiry date', 'ar' => 'الدفعة بلا تاريخ انتهاء'],
+                    'not_tracked' => ['en' => 'Not tracked by lot', 'ar' => 'غير متتبَّعة بالدفعات'],
                 ],
             ),
             /*
