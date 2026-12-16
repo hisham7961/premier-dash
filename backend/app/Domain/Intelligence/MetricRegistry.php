@@ -111,7 +111,14 @@ final class MetricRegistry
      */
     public static function permitted(User $user): array
     {
-        return array_filter(self::all(), static fn (MetricDefinition $m): bool => $user->hasPermission($m->permission));
+        // A derived figure needs its components, so the components' permissions govern it too —
+        // the same rule `readableBy()` applies, and for the same reason. Without this, a reader
+        // holding stock valuation but not profit would be offered inventory turnover and told 403
+        // when they asked for it, which is exactly what this method exists to prevent.
+        return array_filter(
+            self::all(),
+            static fn (MetricDefinition $m): bool => self::readableBy($user, [$m->id]) !== [],
+        );
     }
 
     /**
@@ -1063,6 +1070,38 @@ final class MetricRegistry
                 // is therefore stock whose worth the platform does not hold, not stock worth
                 // nothing — see `MetricDefinition::$nullableMeasure`.
                 nullableMeasure: true,
+                drilldown: 'stock',
+            ),
+            new MetricDefinition(
+                id: 'inventory_turnover',
+                label: 'Stock turns (against closing stock)',
+                labelAr: 'معدل دوران المخزون (مقابل مخزون الإقفال)',
+                description: 'Cost of sales over the period divided by the value of stock on hand now. Deliberately not the accounting ratio, which divides by AVERAGE stock over the period: this mirror holds one current snapshot of stock and no history of it, so the only honest denominator is the stock there is. Reads high for a period whose stock was run down, and low for one that ended overstocked.',
+                descriptionAr: 'تكلفة المبيعات خلال الفترة مقسومة على قيمة المخزون المتاح الآن. وهي عمداً ليست النسبة المحاسبية التي تقسم على متوسط المخزون خلال الفترة: فالنسخة المحلية تحتفظ بلقطة واحدة حالية للمخزون دون تاريخه، والمقام الأمين الوحيد هو المخزون الموجود. ترتفع في فترة استُنفد فيها المخزون، وتنخفض في فترة انتهت بمخزون فائض.',
+                source: FactSource::INVENTORY,
+                valueType: ValueType::DECIMAL,
+                aggregation: Aggregation::RATIO,
+                permission: Permissions::INVENTORY_VIEW_VALUATION,
+                group: 'inventory',
+                ratio: ['numerator' => 'cost_of_sales', 'denominator' => 'inventory_value'],
+                drilldown: 'stock',
+            ),
+            new MetricDefinition(
+                id: 'stock_cover_days',
+                label: 'Days of stock at this period\'s rate',
+                labelAr: 'أيام تغطية المخزون بمعدل هذه الفترة',
+                description: 'How long the stock on hand would last if it kept going out at the rate this period consumed it: stock value times the days in the period, divided by the period\'s cost of sales. A rate, not a forecast — it assumes the next days look like the ones measured, and says nothing about seasonality or what is already on order.',
+                descriptionAr: 'كم تكفي البضاعة المتاحة لو استمر صرفها بالمعدل الذي استهلكته هذه الفترة: قيمة المخزون مضروبة بعدد أيام الفترة، مقسومة على تكلفة المبيعات فيها. وهو معدل لا تنبؤ — يفترض أن الأيام القادمة كالأيام المقيسة، ولا يقول شيئاً عن الموسمية ولا عما هو مطلوب أصلاً.',
+                source: FactSource::INVENTORY,
+                valueType: ValueType::DECIMAL,
+                aggregation: Aggregation::RATIO,
+                permission: Permissions::INVENTORY_VIEW_VALUATION,
+                group: 'inventory',
+                ratio: [
+                    'numerator' => 'inventory_value',
+                    'denominator' => 'cost_of_sales',
+                    'scale' => MetricDefinition::SCALE_DAYS,
+                ],
                 drilldown: 'stock',
             ),
             new MetricDefinition(

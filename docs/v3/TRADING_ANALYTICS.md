@@ -150,15 +150,74 @@ names boxes and not rolls. `higherIsBetter` is false: stock going bad is not an 
 policy — when an item should leave the shelf under FEFO, which is often earlier than expiry and
 frequently blank. Answering against it is a second question, not a correction to this one.
 
-## 6. What is not built, and what each needs
+## 6. Turnover and coverage, against the stock there is
 
-- **Inventory turnover** — cost of sales ÷ average inventory value. Both figures exist; the
-  arithmetic spans a period source and a snapshot source, which the engine deliberately does not
-  mix in one query, so this needs a derived metric that reads the two results rather than a new
-  SQL expression. Next.
-- **Stock coverage** — days of stock, which is stock on hand ÷ average daily sales quantity. Same
-  shape as turnover, and the same unit-of-measure honesty applies: it is a figure per product or
-  per compatible unit, never a single number over a mixed catalogue.
+§16's last two named figures. Both span a period and a snapshot — what went out over the month
+against what is on the shelf now — and neither needed new SQL: the engine already merges rows from
+several sources by their dimension keys before it recomputes the derived figures, so a ratio whose
+numerator is on `sales_lines` and whose denominator is on `inventory` works as written.
+
+| Figure | Arithmetic |
+|---|---|
+| `inventory_turnover` | `cost_of_sales` ÷ `inventory_value` |
+| `stock_cover_days` | `inventory_value` × days in the period ÷ `cost_of_sales` |
+
+**The denominator is closing stock, not average stock, and the label says so.** The accounting
+ratio divides by average inventory over the period. This mirror holds one current snapshot of
+stock and no history of it — `inventory_balances` is overwritten by each sync and nothing records
+what the shelf held last month — so average inventory is not a figure the platform has. Calling the
+result "inventory turnover" without qualification would be stating the accounting ratio and
+computing something else. It is labelled *Stock turns (against closing stock)*, and its description
+says which periods it flatters: one that ended run down reads high, one that ended overstocked
+reads low.
+
+**Coverage needs the period's own length**, and is the only figure in the registry that does. A
+balance divided by a period's consumption is a fraction of a period; multiplying by the period's
+days makes it a number of days. That is `MetricDefinition::SCALE_DAYS`, a named ratio scale the
+engine resolves from `MetricContext::$range` — written as a scale rather than as SQL because both
+components are already computed and converted, and a second expression reading the range would be a
+second definition of it. An architecture assertion keeps it to figures that actually measure a
+period, and there is exactly one.
+
+**Coverage is measured in money, deliberately.** The quantity form — stock on hand ÷ units sold per
+day — mixes a quantity from the quant with a quantity from the order line, and those are in
+whatever units Odoo wrote on each. The engine's unit-of-measure honesty guards sums, not ratios, so
+a quantity ratio across two sources would silently divide boxes by dozens. Both money components
+are already converted to the reporting currency, so the ratio is sound.
+
+**Both inherit their components' honesty, which is the reason to build them this way.** Stock whose
+value Odoo never exposed makes `inventory_value` unavailable, and the ratio reports the same reason
+rather than dividing by zero. A period whose lines carry some costs and not others makes
+`cost_of_sales` an estimate, and the ratio is badged an estimate too. A period in which nothing was
+sold answers `no_cost_basis` and the derived figures say so — "the stock turned over 0.00 times"
+would be a claim about trading that did not happen.
+
+**A wrinkle, observed and left alone.** `cost_of_sales` answers an empty period with
+`no_cost_basis`, but a *product* in that period that happens to have no sales row at all is filled
+with nought by the engine's own missing-metric rule, before any state resolver runs. So a grouped
+report can show rows of 0.000 under a total reading "no cost basis". That asymmetry predates these
+figures and belongs to `cost_of_sales`, `gross_profit` and `margin_percent` alike; fixing it means
+deciding whether an absent group and an uncosted group are the same answer, which would change
+shipped margin behaviour across the product and is not §16's to settle here.
+
+**Permissions.** These are the first figures built from two different permissions — stock valuation
+for the denominator, profit for the numerator. `MetricRegistry::permitted()` now applies the rule
+`readableBy()` always has, checking a derived figure's components as well as itself, because its
+own contract is that the interface never offers a switch that answers 403. A reader holding
+valuation but not profit is not offered turnover, and asking for it anyway is refused by naming
+`cost_of_sales`.
+
+## 7. What is not built, and what each needs
+
+- **Inventory turnover and stock coverage** — **built**; see §6 above. Against closing stock
+  rather than average stock, because the mirror holds no stock history.
+- **Average inventory over a period** — would need the platform to record what the shelf held, as
+  a periodic snapshot written by the sync rather than read from Odoo, which holds no history of it
+  either. That is a data-retention decision for the owner, not a reporting gap.
+- **Stock movement analysis** — `inventory_movements` mirrors `stock.move` in full (dates, states,
+  source and destination location usage, returns, units) and no analytics reads it. It is the
+  natural source for goods in and goods out as flows, which would also give turnover a physical
+  basis beside the valuation one.
 - **Expiration analysis** — **built**, as the `expiry_window` dimension and the
   `expired_quantity` figure; see §5 above.
 - **On-time receipts** — **built**, in a `receipts` fact source over `shipments`, together with
@@ -167,7 +226,7 @@ frequently blank. Answering against it is a second question, not a correction to
   receipt itself. See [TRANSFER_PERFORMANCE.md](TRANSFER_PERFORMANCE.md).
 - **ABC analysis, demand forecasting, smart reorder** — M5 by §51, not §16's to deliver here.
 
-## 7. Which profiles see it
+## 8. Which profiles see it
 
 The `purchasing` metric group is enabled for **trading, retail, wholesale, e-commerce** and
 **projects** — every activity that buys something to sell or to build with. `services`, `saas` and

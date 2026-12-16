@@ -65,6 +65,16 @@ final class MetricDefinition implements JsonSerializable
         public readonly string $expression = '',
         public readonly array $companions = [],
         public readonly array $joins = [],
+        /**
+         * numerator, denominator, and optionally scale.
+         *
+         * `scale` multiplies the numerator before the division: 100 turns a share into a
+         * percentage. {@see self::SCALE_DAYS} is the one scale that is not a constant — it
+         * resolves to the length of the reporting period in days, which is what turns a stock
+         * balance over a period's consumption into a number of days of cover.
+         *
+         * @var array{numerator: string, denominator: string, scale?: int|string}|null
+         */
         public readonly ?array $ratio = null,
         public readonly ?array $difference = null,
         public readonly ?Closure $stateResolver = null,
@@ -94,6 +104,17 @@ final class MetricDefinition implements JsonSerializable
     {
         return $this->valueType === ValueType::MONEY;
     }
+
+    /**
+     * A ratio scale meaning "the number of days in the reporting period".
+     *
+     * Stock coverage is the only figure in this registry that needs the period's own length
+     * inside its arithmetic: a balance divided by a period's consumption is a fraction of a
+     * period, and multiplying by the period's days is what makes it a number of days. Written as
+     * a named scale rather than resolved in SQL because the components are already computed and
+     * converted, and a second expression reading the range would be a second definition of it.
+     */
+    public const SCALE_DAYS = 'days_in_range';
 
     public function isRatio(): bool
     {

@@ -1052,6 +1052,13 @@ final class QueryEngine
         }
 
         $scale = $definition->ratio['scale'] ?? 1;
+
+        if ($scale === MetricDefinition::SCALE_DAYS) {
+            // The reporting period's own length, which is what makes a balance over a period's
+            // consumption a number of days rather than a fraction of the period.
+            $scale = $context->range->days();
+        }
+
         $decimals = $definition->valueType === ValueType::MONEY
             ? CurrencyPrecision::for($context->reportingCurrency)
             : 2;
