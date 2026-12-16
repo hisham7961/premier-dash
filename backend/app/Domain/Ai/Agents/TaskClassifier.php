@@ -142,7 +142,8 @@ final class TaskClassifier
             'تقرير', 'تقريرا', 'تصدير', 'ملف',
         ],
         'forecast' => [
-            'forecast', 'predict', 'projection', 'expect', 'next month', 'next quarter', 'trend',
+            'forecast', 'predict', 'projection', 'project ', 'expect', 'next month',
+            'next quarter', 'trend',
             'توقع', 'تنبؤ', 'إسقاط', 'الشهر القادم', 'الربع القادم', 'اتجاه',
         ],
         'audit' => [

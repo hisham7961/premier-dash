@@ -32,6 +32,7 @@ final class EngineReading
     /** Dimensions that name a real-world party or thing, and so carry an identity. */
     public const IDENTIFYING = [
         'customer', 'customer_group', 'supplier', 'salesperson', 'sales_team', 'product', 'variant', 'brand',
+        'company',
     ];
 
     /** Five years. A model asking for more is asking for a dump, not an answer. */
@@ -68,6 +69,7 @@ final class EngineReading
             'product', 'variant' => 'product',
             'brand' => 'brand',
             'salesperson', 'sales_team' => 'person',
+            'company' => 'company',
             default => 'customer',
         };
     }

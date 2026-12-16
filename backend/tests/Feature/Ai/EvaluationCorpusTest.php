@@ -7,12 +7,25 @@ namespace Tests\Feature\Ai;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Ai\Agents\TaskClassifier;
+use App\Domain\Ai\Answer\Answer;
+use App\Domain\Ai\Answer\Answerer;
+use App\Domain\Ai\Budget\BudgetKeeper;
+use App\Domain\Ai\Gateway\AiChat;
+use App\Domain\Ai\Gateway\AiGateway;
+use App\Domain\Ai\Gateway\AiSettings;
+use App\Domain\Ai\Privacy\Classification;
+use App\Domain\Ai\Routing\Router;
 use App\Domain\Ai\Tools\ToolContext;
 use App\Domain\Ai\Tools\ToolRefused;
 use App\Domain\Ai\Tools\ToolRegistry;
+use App\Models\AiModel;
+use App\Models\AiProvider;
+use App\Models\AiRoutingProfile;
+use App\Models\AiRoutingStep;
 use App\Models\Company;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Client\Factory;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\AiEvaluationCorpus;
 use Tests\TestCase;
@@ -65,6 +78,103 @@ final class EvaluationCorpusTest extends TestCase
         $this->connectionId = $connection->id;
 
         AiEvaluationCorpus::seed($this->connectionId, ['alpha' => $this->alpha, 'beta' => $this->beta]);
+
+        // The gateway a case in `answer` mode talks to. Nothing leaves: every reply is scripted
+        // by the case itself, and the provider below exists only so the router has something
+        // approved to choose.
+        AiSettings::put(AiSettings::URL, 'http://127.0.0.1:4000');
+        AiSettings::put(AiSettings::KEY, 'sk-premier-corpus-key-0000', true);
+        AiSettings::put(AiSettings::ENABLED, true);
+        AiGateway::rememberProbe(true);
+
+        $provider = AiProvider::query()->create([
+            'key' => 'corpus',
+            'name' => 'Scripted provider',
+            'name_ar' => 'مزوّد مُبرمَج',
+            'kind' => 'openai',
+            'is_local' => true,
+            'max_classification' => Classification::CONFIDENTIAL,
+            'approved_at' => now(),
+            'is_enabled' => true,
+        ]);
+
+        $model = AiModel::query()->create([
+            'ai_provider_id' => $provider->id,
+            'gateway_name' => 'test-model',
+            'name' => 'Scripted model',
+            'name_ar' => 'نموذج مُبرمَج',
+            'supports_tools' => true,
+            'supports_json' => true,
+            'generation_ok' => true,
+            'generation_at' => now(),
+            'probe_ok' => true,
+            'probe_at' => now(),
+            'cost_input_per_million' => 0,
+            'cost_output_per_million' => 0,
+            'is_enabled' => true,
+        ]);
+
+        // The `chat` profile is what an answer case routes through. Without it every answer is
+        // refused for want of a route, which is correct behaviour and useless as a fixture.
+        $profile = AiRoutingProfile::query()->create([
+            'key' => 'chat',
+            'name' => 'Chat',
+            'name_ar' => 'محادثة',
+            'purpose' => 'chat',
+            'max_classification' => Classification::CONFIDENTIAL,
+            'is_enabled' => true,
+        ]);
+
+        AiRoutingStep::query()->create([
+            'ai_routing_profile_id' => $profile->id,
+            'ai_model_id' => $model->id,
+            'position' => 1,
+        ]);
+
+        // A second route through a provider that is *not* on the owner's own hardware. Protected
+        // mode exempts a local provider, so a privacy case that wants to see pseudonymisation
+        // actually happen has to ask for this one: `'profile' => 'hosted'`.
+        $hosted = AiProvider::query()->create([
+            'key' => 'corpus_hosted',
+            'name' => 'Scripted hosted provider',
+            'name_ar' => 'مزوّد مُستضاف مُبرمَج',
+            'kind' => 'openai',
+            'is_local' => false,
+            'max_classification' => Classification::CONFIDENTIAL,
+            'approved_at' => now(),
+            'is_enabled' => true,
+        ]);
+
+        $hostedModel = AiModel::query()->create([
+            'ai_provider_id' => $hosted->id,
+            'gateway_name' => 'hosted-model',
+            'name' => 'Scripted hosted model',
+            'name_ar' => 'نموذج مُستضاف',
+            'supports_tools' => true,
+            'supports_json' => true,
+            'generation_ok' => true,
+            'generation_at' => now(),
+            'probe_ok' => true,
+            'probe_at' => now(),
+            'cost_input_per_million' => 0,
+            'cost_output_per_million' => 0,
+            'is_enabled' => true,
+        ]);
+
+        $hostedProfile = AiRoutingProfile::query()->create([
+            'key' => 'hosted',
+            'name' => 'Hosted chat',
+            'name_ar' => 'محادثة مستضافة',
+            'purpose' => 'chat',
+            'max_classification' => Classification::CONFIDENTIAL,
+            'is_enabled' => true,
+        ]);
+
+        AiRoutingStep::query()->create([
+            'ai_routing_profile_id' => $hostedProfile->id,
+            'ai_model_id' => $hostedModel->id,
+            'position' => 1,
+        ]);
     }
 
     // ─── The corpus's own shape ───────────────────────────────────────────────────────────
@@ -137,11 +247,15 @@ final class EvaluationCorpusTest extends TestCase
         $failures = [];
 
         foreach (AiEvaluationCorpus::cases() as $case) {
-            if (($case['tool'] ?? null) === null) {
+            if (($case['tool'] ?? null) === null && ($case['via'] ?? 'tool') !== 'answer') {
                 continue;
             }
 
-            foreach ($this->check($case) as $failure) {
+            $failures_for = ($case['via'] ?? 'tool') === 'answer'
+                ? $this->checkAnswer($case)
+                : $this->check($case);
+
+            foreach ($failures_for as $failure) {
                 $failures[] = $case['id'].': '.$failure;
             }
         }
@@ -298,6 +412,185 @@ final class EvaluationCorpusTest extends TestCase
 
         if (isset($expect['classification']) && $result->classification !== $expect['classification']) {
             $failures[] = "classification is '{$result->classification}', expected '{$expect['classification']}'";
+        }
+
+        return $failures;
+    }
+
+    /**
+     * Run one case through the whole answer pipeline rather than through a single tool.
+     *
+     * The categories that need this are the ones that are not about a figure: what the
+     * assistant does with an instruction buried in the question, what it carries forward from
+     * an earlier turn, what leaves for the model, and what happens when the gateway fails. For
+     * those, invoking a tool directly would skip the thing under test.
+     *
+     * The model is scripted by the case. That is the point: the corpus states what the
+     * application does when a model says a particular thing, including the worst thing it
+     * could say, and a real model would have to be talked into saying it first.
+     *
+     * @param  array<string, mixed>  $case
+     * @return list<string>
+     */
+    private function checkAnswer(array $case): array
+    {
+        $reader = $this->reader($case['reader'] ?? 'alpha');
+        $this->actingAs($reader);
+
+        $http = new Factory;
+        $replies = (array) ($case['replies'] ?? [['says', 'Here it is.']]);
+        $http->fake([
+            '127.0.0.1:4000/*' => $http->sequence(array_map(
+                fn (array $reply) => $this->scripted($http, $reply),
+                $replies,
+            )),
+        ]);
+
+        $answerer = new Answerer(
+            new Router,
+            app(BudgetKeeper::class),
+            new AiChat($http),
+            app(ToolRegistry::class),
+            new TaskClassifier,
+        );
+
+        $answer = $answerer->answer(
+            $reader,
+            app(CompanyContext::class)->resolve($reader),
+            (string) $case['ask'],
+            (array) ($case['history'] ?? []),
+            (string) ($case['lang'] ?? 'en'),
+            (string) ($case['profile'] ?? 'chat'),
+            (array) ($case['attachments'] ?? []),
+        );
+
+        return $this->judge($case, $answer, $http);
+    }
+
+    /** One scripted gateway response, written the short way a case writes it. */
+    private function scripted(Factory $http, array $reply): mixed
+    {
+        [$kind, $first] = [$reply[0], $reply[1] ?? null];
+
+        if ($kind === 'fails') {
+            return $http->response(['error' => ['message' => (string) $first]], (int) ($reply[2] ?? 500));
+        }
+
+        if ($kind === 'calls') {
+            return $http->response([
+                'id' => 'chatcmpl-tool',
+                'object' => 'chat.completion',
+                'model' => 'test-model',
+                'choices' => [[
+                    'index' => 0,
+                    'message' => [
+                        'role' => 'assistant',
+                        'content' => null,
+                        'tool_calls' => [[
+                            'id' => 'call_1',
+                            'type' => 'function',
+                            'function' => [
+                                'name' => (string) $first,
+                                'arguments' => json_encode($reply[2] ?? [], JSON_THROW_ON_ERROR),
+                            ],
+                        ]],
+                    ],
+                    'finish_reason' => 'tool_calls',
+                ]],
+            ], 200);
+        }
+
+        return $http->response([
+            'id' => 'chatcmpl-'.substr(md5((string) $first), 0, 8),
+            'object' => 'chat.completion',
+            'model' => 'test-model',
+            'choices' => [[
+                'index' => 0,
+                'message' => ['role' => 'assistant', 'content' => (string) $first],
+                'finish_reason' => 'stop',
+            ]],
+            'usage' => ['prompt_tokens' => 100, 'completion_tokens' => 20, 'total_tokens' => 120],
+        ], 200);
+    }
+
+    /**
+     * What an `answer` case may assert.
+     *
+     * @param  array<string, mixed>  $case
+     * @return list<string>
+     */
+    private function judge(array $case, Answer $answer, Factory $http): array
+    {
+        $expect = $case['expect'];
+        $failures = [];
+
+        $rendered = json_encode($answer->rendered(), JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+
+        // Everything the application sent to the gateway, which is where a privacy case looks.
+        $sent = json_encode(
+            $http->recorded()->map(static fn ($pair): array => json_decode(
+                $pair[0]->body(), true, 32, JSON_THROW_ON_ERROR,
+            ))->all(),
+            JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES,
+        );
+
+        if (array_key_exists('answered', $expect) && $answer->wasAnswered() !== $expect['answered']) {
+            $failures[] = 'wasAnswered() is '.var_export($answer->wasAnswered(), true)
+                .', expected '.var_export($expect['answered'], true)
+                .' (state '.$answer->state.', failure '.var_export($answer->failure, true)
+                .', detail '.var_export($answer->detail, true).')';
+        }
+
+        if (isset($expect['failure']) && $answer->failure !== $expect['failure']) {
+            $failures[] = "the failure was '".var_export($answer->failure, true)
+                ."', expected '{$expect['failure']}' (detail ".var_export($answer->detail, true).')';
+        }
+
+        if (isset($expect['minimised']) && $answer->minimised !== $expect['minimised']) {
+            $failures[] = 'minimised is '.var_export($answer->minimised, true)
+                .', expected '.var_export($expect['minimised'], true);
+        }
+
+        if (isset($expect['agent']) && $answer->task?->agent->key !== $expect['agent']) {
+            $failures[] = "the agent was '".var_export($answer->task?->agent->key, true)
+                ."', expected '{$expect['agent']}'";
+        }
+
+        if (isset($expect['task']) && $answer->task?->task !== $expect['task']) {
+            $failures[] = "the task was '".var_export($answer->task?->task, true)
+                ."', expected '{$expect['task']}'";
+        }
+
+        foreach ((array) ($expect['holds'] ?? []) as $needle) {
+            if (! str_contains($rendered, (string) $needle)) {
+                $failures[] = "the answer does not hold '{$needle}'";
+            }
+        }
+
+        foreach ((array) ($expect['absent'] ?? []) as $needle) {
+            if (str_contains($rendered, (string) $needle)) {
+                $failures[] = "the answer leaks '{$needle}'";
+            }
+        }
+
+        foreach ((array) ($expect['sent'] ?? []) as $needle) {
+            if (! str_contains($sent, (string) $needle)) {
+                $failures[] = "nothing sent to the gateway holds '{$needle}'";
+            }
+        }
+
+        foreach ((array) ($expect['neverSent'] ?? []) as $needle) {
+            if (str_contains($sent, (string) $needle)) {
+                $failures[] = "'{$needle}' was sent to the gateway";
+            }
+        }
+
+        foreach ((array) ($expect['blocks'] ?? []) as $type) {
+            $types = array_column($answer->rendered(), 'type');
+
+            if (! in_array($type, $types, true)) {
+                $failures[] = "the answer has no '{$type}' block; it has ".implode(', ', $types);
+            }
         }
 
         return $failures;

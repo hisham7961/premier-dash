@@ -57,6 +57,7 @@ credential, a device, a paid provider) or infrastructure that does not exist in 
 | `eval-arabic-questions-near-zero` | high | CONFIRMED | PARTIAL | yes | open |
 | `eval-zero-forecast` | high | CONFIRMED | MISSING | yes | open |
 | `classifier-ties-unplaced` | low | CONFIRMED | PARTIAL | yes | open |
+| `prompt-names-not-minimised` | medium | CONFIRMED | PARTIAL | partly | open |
 | `grain-two-ladders` | medium | CONFIRMED | PARTIAL | yes | open |
 | `eval-zero-rankings-quantity-company` | high | CONFIRMED | MISSING | yes | open |
 | `eval-zero-reports-exports` | high | CONFIRMED | MISSING | yes | open |
@@ -691,6 +692,41 @@ medium · CONFIRMED · PARTIAL · fixable here: yes
 *Evidence.* The entry point is real: /home/user/premier-dash/backend/app/Domain/Ai/Chat/Subjects.php:124 dispatches `AskedAbout::CUSTOMER => $this->partner($id, customer: true)` behind `Permissions::SALES_VIEW_CUSTOMERS` (Subjects.php:43), and Intents.php:49 offers analyse / explain_change / compare_year / risks, with the sentence composed server-side at Intents.php:104-117. But the question is then answered by the same four generic tools (AppServiceProvider.php:90-95), with no customer-specific tool. The application's own customer intelligence is not reachable: `grep -rn "ProductStanding|Rfm|Segment|PaymentBehaviour" backend/app/Domain/Ai/` returns nothing, while /home/user/premier-dash/backend/app/Dom…
 
 *Remaining action.* Add a customer-standing tool exposing RFM segment, the rule that fired and payment behaviour (with their own permissions and caveats carried as ToolResult::note), or record that the assistant deliberately reads only registry metrics.
+
+### `prompt-names-not-minimised`
+
+**A customer named in the reader's own first question leaves verbatim**
+
+medium · CONFIRMED · PARTIAL · fixable here: partly
+
+*Requirement.* V2.1 §21 (*"Review privacy not only for tool results but also for: user-entered
+prompts…"*; *"Do not assume that protecting tool output alone protects the complete model
+request."*)
+
+*Evidence.* `backend/app/Domain/Ai/Answer/Answerer.php` builds the minimiser empty and teaches it
+an identity only when a tool returns one or when the client carries identities with an earlier
+turn (`opening()` runs the question through `outbound()`, and `Minimiser::apply` can only replace
+a name it has learned). Evaluation case `priv-04` asks "How much does Gulf Trading Co owe us?"
+over the hosted route under protected mode and asserts that the name reaches the gateway as
+typed — the case passes, which is to say the gap is real. Tool output in the same turn is
+tokenised correctly (`priv-01`), and a name carried forward from an earlier turn is tokenised on
+the next one (`priv-11`, `priv-12`), so this is the opening turn only.
+
+*Why it is medium rather than high.* It needs the owner to have approved a hosted provider and to
+have typed a customer's name themselves; the figures, the breakdowns and every name the
+application itself produces are already protected. But §21 names user prompts first among the
+places privacy has to reach, and "which customers this business has" is exactly what a provider's
+logs should not accumulate.
+
+*Remaining action.* Partly fixable here. Pre-learning the reader's whole authorised partner list
+before each turn would close it and would be a dump of precisely the data being protected, so
+that is not the fix. Two narrower moves are: resolve the question against the partners the reader
+has actually referred to in this conversation (which is what `AskedAbout` already does for a
+question asked from a customer's screen, and `priv-11` shows working), and match the question
+against the names returned by the turn's own tool calls before the *second* model call, so a name
+typed on turn one is at least tokenised in every subsequent request of that same turn. Neither
+removes the first outbound message's exposure, so the honest remainder is a documented limit of
+protected mode, to be stated in `docs/v2.1/AI_CORE_CAPABILITIES.md` rather than implied away.
 
 ### `classifier-ties-unplaced`
 
