@@ -14,6 +14,16 @@ larger one"* — is the question this one settles. The answer is: partly.
 Twelve of forty-three measured cases miss their target, three more cannot be answered at all at
 this volume, and the cause of eleven of the twelve is one thing, named in §4 below.
 
+> **Superseded in part.** Everything measured here predates the V2.1 conversion work. The three
+> unanswerable cases now answer; of the cases over target, eleven are between 2% and 42% faster
+> and two are slower; and the root cause §4 names is no longer the dominant one. (The count of
+> misses is thirteen there rather than twelve here: the container was replaced mid-cycle onto a
+> slower host, which is why that document measures its own before column rather than citing this
+> one.) The current figures, measured case by
+> case on one machine state, are in **`docs/v2.1/PERFORMANCE_BEFORE_AFTER.md`**. This document is
+> kept because its method, its ruled-out levers and its statement-level breakdowns are still the
+> reasoning behind that one; where the two disagree, the later measurement wins.
+
 ---
 
 ## 1. The dataset
@@ -263,17 +273,28 @@ dataset, **22,688 cells to return 50 rows**.
 analytical request is arithmetic performed one cell at a time in PHP** — 463.5 ms of 955.7 ms,
 against 492.2 ms of SQL.
 
-**The remedy, and why it was not attempted.** The fix is to push conversion into SQL by joining
-the rate table and converting in the aggregate — this is exactly §8's "Currency Conversion
-Engine". It was deliberately **not** attempted in this pass, for a reason worth stating rather
-than hiding: §59 forbids introducing duplicate financial calculation engines, and a SQL
-conversion path is a second implementation of `CurrencyConverter`'s semantics — including its
-31-day rate tolerance and its "how many units buy one unit of base" direction, both of which are
-easy to get subtly wrong and would then be wrong *silently*, in money. Doing it safely means an
-equivalence test that drives both paths over the same rows and asserts they agree to the last
-decimal, and that is a piece of work, not an afternoon's change. It is the single highest-value
-performance change available to this product and it should be done next, with that test written
-first.
+**The remedy, and what became of it. Superseded — this was done.** The fix is to push conversion
+into SQL by joining the rate table and converting in the aggregate, which is exactly §8's
+"Currency Conversion Engine". This section used to say it had been deliberately not attempted,
+and gave the reason: §59 forbids duplicate financial calculation engines, and a SQL conversion
+path is a second implementation of `CurrencyConverter`'s semantics — its 31-day rate tolerance,
+its "how many units buy one unit of base" direction — both easy to get subtly wrong and then
+wrong *silently*, in money.
+
+It was attempted in the V2.1 cycle, with the equivalence test written first, and it shipped:
+`App\Domain\Intelligence\SqlMoneyFold` joins the day-by-day calendar built by
+`App\Domain\Money\RateCalendar` and converts with the `premier_convert_money` SQL function,
+falling back to the PHP fold whenever the calendar does not describe the rate table. The two
+paths are compared figure by figure in `backend/tests/Feature/Intelligence/SqlFoldEquivalenceTest.php`
+and `backend/tests/Feature/Money/SqlConversionEquivalenceTest.php`, and at benchmark volume their
+answers are byte-identical. The three refused functions below now answer.
+
+**Read `docs/v2.1/PERFORMANCE_BEFORE_AFTER.md` for the current figures.** Everything in this
+document predates that change. Every case was re-measured there on one machine state: of the
+thirteen that missed their targets, eleven are faster (by 2% to 42%) and two are slower, and
+**none of them crossed into its target** — the per-cell conversion named here was the reason they
+could not answer, and is no longer the reason they are slow. That is now four separate
+aggregations over the same fact rows, measured statement by statement in that document's §5.
 
 **What was ruled out.** `work_mem` is not the lever it looks like. At 4 MB the plan is a
 parallel Sort + GroupAggregate with a 4.2 MB external merge per worker; at 64 MB it becomes a
@@ -298,9 +319,14 @@ mandatory, and *"ranked by revenue, units, orders, profit, margin, customer coun
 decline, returns, slow-moving"* is not satisfied by a refusal.
 
 **This is a functional gap at production volume, not merely a slow path.** It is the same root
-cause as §4 and the same fix closes it: converting in SQL removes the fold, and with it the
-ceiling's reason to exist at this size. Recorded here rather than worked around, because raising
-`MAX_FOLD_ROWS` would trade an honest refusal for an unbounded request, which is worse.
+cause as §4 and the same fix closed it. Raising `MAX_FOLD_ROWS` would have traded an honest
+refusal for an unbounded request, which is worse, so it was not raised — it is still 100,000 and
+still enforced, and the fast path simply does not reach it.
+
+**Closed in V2.1.** All three answer at this volume:
+`query: revenue by product` 2,118.9 ms, `report: sales by product` 3,256.3 ms,
+`panel: product ranking` 2,916.1 ms — over their targets, with complete and correct results, and
+the reasons are published case by case in `docs/v2.1/PERFORMANCE_BEFORE_AFTER.md` §4 and §6.
 
 ---
 
@@ -524,16 +550,27 @@ it is the figure to watch if that fold ever grows.
 
 ## 12. What to do next, in order
 
-1. **Convert currency in SQL** (§4, §5). Write the equivalence test against `CurrencyConverter`
-   first. This closes eleven of the twelve misses and restores product-dimensioned rankings.
-2. **Count the rows of an export before writing the file** (§7.5). 49 seconds of work currently
-   precedes a refusal.
-3. **Move export generation to a queued job** (§8). §50 asks for it and §43 already expects
-   background report generation on the handset.
-4. **Decide whether the Statistics Centre panels should be cached** (§6). One of the five is
-   over target and the rest are between 92 ms and 877 ms, so this is a judgement about headroom
-   rather than a fix. If a cache is the answer, build it; if it is not, say so in the
-   architecture notes, so the next reader does not assume one exists.
-5. **Add `pg_trgm` to the searched columns** when the next index migration is written (§9).
+Items 1, 2 and 3 were done in the V2.1 cycle; they are kept here, struck through in words rather
+than deleted, because a list that quietly loses its finished entries reads as though the work was
+never planned. The current list is in `docs/v2.1/PERFORMANCE_BEFORE_AFTER.md` §8.
 
-Items 1 and 3 are the two that change what the product can do. The rest are tidying.
+1. ~~**Convert currency in SQL** (§4, §5).~~ **Done.** The equivalence test was written first, as
+   this item asked. It restored the three product-dimensioned functions and made eleven cases
+   between 2% and 42% faster; it did not bring any of them inside its target, because the
+   remaining cost is elsewhere — see §4 above and the V2.1 document's §5.
+2. ~~**Count the rows of an export before writing the file** (§7.5).~~ **Done** in `6b20c8a`:
+   `App\Domain\Reporting\BoundedRows` refuses at the row that crosses the ceiling, so a refusal
+   no longer follows 49 seconds of writing. It also publishes progress and honours a cancellation.
+3. ~~**Move export generation to a queued job** (§8).~~ **Done** in `6b20c8a`:
+   `App\Jobs\RunReportExport`, with the export row carrying `queued_at`, `progress_rows`,
+   `cancel_requested_at` and `attempts`. Web and handset both watch and can stop a running export;
+   see `docs/v2/REPORTS.md` §7.
+4. **Decide whether the Statistics Centre panels should be cached** (§6). Still open, and now the
+   stronger case of the two: on the V2.1 re-measurement three of the five panels are over target
+   (revenue over time 1,125.5 ms, customer ranking 1,693.4 ms, product ranking 2,916.1 ms) and two
+   are comfortable (collection trend 210.5 ms, outstanding position 107.8 ms). If a cache is the answer, build it; if it is not, say so in the
+   architecture notes, so the next reader does not assume one exists. The gap register has this as
+   `no-result-cache-outside-the-four-kpi-views`.
+5. **Add `pg_trgm` to the searched columns** when the next index migration is written (§9). Still
+   open — `no-trigram-index-for-global-search` in the register. Search meets its target at this
+   volume (466.4 ms and 493.3 ms against 500 ms), with no headroom left.

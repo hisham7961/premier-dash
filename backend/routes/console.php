@@ -62,6 +62,19 @@ Schedule::command('odoo:discover')
     ->onOneServer()
     ->description('Re-probe which Odoo models and fields this database exposes');
 
+// The SQL conversion path joins a day-by-day rate calendar, and falls back to converting in PHP
+// — same figures, several times slower — whenever that calendar no longer describes the rate
+// table. A sync rebuilds it (PostSyncPasses::rebuildRateCalendar), but a database that has been
+// migrated and not yet synced, or one whose rebuild failed, would otherwise stay on the slow path
+// with nothing on screen to say so. The command returns immediately when the calendar is already
+// fresh, so running it hourly costs one freshness check an hour.
+Schedule::command('premier:rate-calendar')
+    ->hourly()
+    ->name('rate-calendar')
+    ->onOneServer()
+    ->withoutOverlapping(30)
+    ->description('Rebuild the exchange rate calendar when it no longer describes the rate table');
+
 Schedule::command('odoo:key-reminders')
     ->dailyAt('08:00')
     ->timezone(config('premier.business_timezone', 'Asia/Kuwait'))

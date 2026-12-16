@@ -116,3 +116,25 @@ claims cannot be read as a clean pass.
 
 The period under test is read from the data rather than assumed, so a dataset whose trading
 stopped last year is still measured over months that have something in them.
+
+---
+
+## The other scripts here
+
+`api.php` answers "how long does this request take". These answer the questions that follow.
+
+| Script | What it does |
+|---|---|
+| `before-after.sh` | The three passes published in `docs/v2.1/PERFORMANCE_BEFORE_AFTER.md`: the PHP conversion fold with the ceiling lifted, the PHP fold as shipped, and the SQL fold — run back to back on one machine state, because figures taken on different machines are not comparable. Writes three JSON files. |
+| `before-after-table.py` | Turns those three files into the markdown tables in that document. |
+| `statements.php` | One case, with every statement it runs timed; `EXPLAIN ANALYZE` on a chosen statement; which statements repeat; and a statement run with and without PostgreSQL JIT. This is where a published root cause comes from. |
+| `fold-answers.php` | Captures the three widest money answers as JSON so the SQL fold and the PHP fold can be compared at production volume with `diff`. An identical diff is the evidence that moving conversion into SQL moved no figure. |
+
+```bash
+bash tools/bench/before-after.sh storage/bench 5
+python3 tools/bench/before-after-table.py storage/bench
+```
+
+Forcing the PHP fold means deleting the rate calendar's state row, which is what
+`RateCalendar::isFresh()` reads. That is not a contrivance for the benchmark: it is the state of a
+database that has been migrated and has not yet synced.
