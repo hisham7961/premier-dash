@@ -18,11 +18,11 @@
 | Forecast demand | `ForecastEngine` — [`DEMAND_FORECASTING.md`](DEMAND_FORECASTING.md) | Built, not yet read here |
 | ABC class | `AbcEngine` — [`ABC_ANALYSIS.md`](ABC_ANALYSIS.md) | Built, not yet read here |
 | Product expiration | `inventory_lots.expiration_date` | Mirrored, not yet read here |
-| Supplier lead time, and its variability | Measurable from `purchase_orders.date_order` against the receipt's `date_done` on `shipments` | **Not built — §3** |
-| Safety stock, service level, coverage days, review frequency | Local configuration | **Not built — §3** |
-| Minimum order quantity, order multiples, supplier constraints, purchase budget | Local configuration | **Not built — §3** |
-| Reorder point, forecast shortage, recommended quantity, depletion date, risk, explanation | — | **Not built — §3** |
-| Supplier-grouped reports; local approval, rejection, notes, export | — | **Not built — §3** |
+| Supplier lead time, and its variability | `LeadTime`, `LeadTimeReader` | Done — §3 |
+| Safety stock, service level, coverage days, review frequency | Local configuration | **Not built — §5** |
+| Minimum order quantity, order multiples, supplier constraints, purchase budget | Local configuration | **Not built — §5** |
+| Reorder point, forecast shortage, recommended quantity, depletion date, risk, explanation | — | **Not built — §5** |
+| Supplier-grouped reports; local approval, rejection, notes, export | — | **Not built — §5** |
 | Never create purchase orders inside Odoo | Nothing here writes to Odoo; the mirror is read-only by construction | Holds |
 
 Per company and product. **Not per warehouse**, and that is a limit of the mirror rather than a
@@ -96,7 +96,81 @@ in pieces — refuse the position outright, in both languages. Boxes against pie
 
 ---
 
-## 3. Verification
+## 3. Supplier lead time
+
+Odoo keeps a supplier's quoted lead time on `product.supplierinfo.delay`, which this mirror does
+not hold — and which is in any case what the supplier says rather than what the supplier does.
+What the mirror holds is every purchase order and every receipt against it, which is the same
+question answered by the evidence.
+
+The measurement is the days from a purchase order's own date to the day the **last** of its
+receipts completed, in whole days, in business time. The last and not the first, because a reorder
+asks for a quantity and needs all of it: a supplier who ships a tenth in two days and the rest in
+twelve waited twelve, and reading the first receipt would put the reorder point at a sixth of
+where it belongs. Whole days because `date_done` is when somebody in the warehouse pressed the
+button, and a lead time to the hour is precision this question does not have.
+
+An order with no completed receipt contributes nothing. Reading an unfinished wait as finished
+today would measure the calendar rather than the supplier.
+
+### Which supplier, and which orders
+
+**The supplier this product was most recently bought from**, named as that and not as "the
+preferred supplier": a preference is a field on `product.supplierinfo` that this mirror cannot
+see, and calling a recency a preference would put a claim on the screen no record supports.
+
+Then, in order:
+
+| Source | When | Label |
+|---|---|---|
+| `measured_for_this_product` | three or more completed orders of this product from that supplier | *"Measured over N completed purchase orders for this product"* |
+| `measured_across_this_supplier` | fewer, and the supplier's wider history has more | *"…for this supplier's orders, this product among them"* |
+| `configured` | nothing measured and the owner entered a figure | *"This lead time was entered, not measured."* |
+| refused | neither | the reason, naming what would answer it |
+
+The supplier-wide fallback is a real answer rather than a worse one — a wholesaler who takes nine
+days takes nine days — and it is labelled so a reader is not told a figure is about this product
+when it is not. A measured wait always beats an entered one: the owner's figure is a stand-in for
+evidence, not an override of it.
+
+### Variability, and the warning §34 asks for
+
+Mean, median, shortest and longest from the first observation. **A spread only from the third.**
+A standard deviation from two observations is one subtraction wearing a statistic's name, and a
+safety stock built on it would carry the confidence of one built on twenty; below three the answer
+says so in both languages, and `hasSpread()` is false, so nothing downstream can quietly use a
+spread that was never measured.
+
+The deviation is the **population** form. These are not a sample of some larger population of
+orders: they are every order the mirror holds, and the spread wanted is the spread of what
+happened. Bessel's correction would widen it on the assumption that more orders exist to be
+drawn, which is a claim about the business rather than about the data. It is computed with
+`BigDecimal::sqrt()` rather than PHP's, so no float is involved — the float form worked and would
+have needed an entry on `FinancialEngineTest`'s list of floats that are not money, and the rule is
+better served by one fewer exception than by a well-worded one.
+
+Where the longest wait is at least double the shortest, the answer says so with both figures,
+because a mean of nine across three, three and twenty days is arithmetically correct and would
+send a reader away believing the supplier is reliable.
+
+### Two things left out
+
+- **A receipt dated before its order** is excluded and counted, not clamped to nought. A negative
+  wait is evidence that one of the two dates is not what this engine reads it as, and clamping
+  would fold it into the average as a very fast supplier — the direction that lowers a reorder
+  point.
+- **Outgoing shipments**, even on a purchase order. Returning goods to a supplier creates an
+  outgoing picking against the same order, usually dated long after the receipt: read as a receipt
+  it would make the wait as long as the time the warehouse took to notice the problem.
+
+The join carries the connection as well as the company, because `odoo_id` is unique per connection
+and not across them: two Odoo accounts can each hold a purchase order 4001, and joining on the
+number alone would pair one account's order with another's receipt and measure a wait that never
+happened.
+
+---
+
+## 4. Verification
 
 | Claim | Where |
 |---|---|
@@ -112,6 +186,18 @@ in pieces — refuse the position outright, in both languages. Boxes against pie
 | Another company's stock, promises and arrivals stay out | Same file |
 | Stock outside an internal location is not on the shelf | Same file |
 | A line whose unit Odoo never set keeps its quantity | Same file |
+| The wait is measured to the day the last receipt completed | `tests/Feature/Intelligence/LeadTimeTest.php` |
+| One order, and two, give a figure and no spread; the third gives one | Same file |
+| Three orders give mean 8, median 9, population deviation 2.16 | Same file |
+| A wait that doubles says the average is a poor single answer | Same file |
+| The supplier's other orders answer for a product bought once, and say so | Same file |
+| The product's own orders are preferred once there are enough | Same file |
+| The supplier is the one last bought from | Same file |
+| An order still waiting, and a product never bought, are refused | Same file |
+| An entered lead time is used only where nothing was measured | Same file |
+| A receipt dated before its order is left out and counted | Same file |
+| Goods returned to the supplier are not the wait for them to arrive | Same file |
+| Another company's purchase history, and another connection's order of the same number | Same file |
 
 Eleven mutations were applied and all eleven caught: the position built on Odoo's available
 quantity; `greatest()` dropped from each of the two readings; unconfirmed sales orders and
@@ -121,18 +207,23 @@ reservation netted off; and the next-incoming date taken from every line rather 
 lines still owing something. One survived the first pass — over-receipt — and the test for it
 was added.
 
+Twelve more were applied to the lead time and all twelve were caught: the first receipt read
+instead of the last; negative waits clamped rather than dropped; the supplier taken as the first
+bought from; one order treated as enough for the product; the connection dropped from the receipt
+join; the company dropped from the wait; an unfinished receipt counted; a spread published from
+two observations; the sample deviation used in place of the population one; an entered lead time
+preferred over a measured one; outgoing shipments counted; and the doubling warning removed. Two
+survived the first pass — the two-observation boundary and the outgoing shipment — and both were
+fixtures that had no such row in them.
+
 ---
 
-## 4. What is not built
+## 5. What is not built
 
-- **Lead time.** The measurement is there to be made: `purchase_orders.date_order` against the
-  `date_done` of the receipt that `shipments` links to it by `purchase_order_odoo_id`. What it
-  needs beside it is the honest handling of a supplier with two deliveries on record, where a mean
-  is a number and not a lead time, and of a product never purchased at all.
-- **Everything downstream of lead time** — reorder point, projected depletion, recommended
-  quantity, risk, the explanation §34 asks to be shown with each figure. None of it can be
-  computed without a lead time, and guessing one would make every figure after it a guess
-  wearing an exact decimal.
+- **Everything downstream of the lead time** — reorder point, projected depletion, recommended
+  quantity, risk, the explanation §34 asks to be shown with each figure. The two inputs are now
+  here: the position of §2 and the lead time of §3, with the forecast's own measured error
+  available as the demand uncertainty a safety stock needs.
 - **The local configuration** §34 lists: service level, safety stock method, coverage bounds,
   review frequency, minimum order quantity, order multiples, supplier constraints, purchase
   budget. `inventory_thresholds` holds a V2 low-stock quantity per company, product, brand or
