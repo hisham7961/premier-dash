@@ -9,12 +9,17 @@ use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Intelligence\CashFlow\Cadence;
 use App\Domain\Intelligence\CashFlow\CashFlowEngine;
 use App\Domain\Intelligence\CashFlow\Horizon;
+use App\Domain\Intelligence\CashFlow\PlanningAssumptionLog;
 use App\Domain\Intelligence\CashFlow\RecurringCostReader;
 use App\Domain\Intelligence\CashFlow\Scenario;
 use App\Domain\Intelligence\CashFlow\Stratum;
 use App\Domain\Intelligence\Receivables\PaymentBehaviour;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\AnalyticsRequest;
+use App\Http\Requests\CashFlowPlanDecisionRequest;
+use App\Http\Requests\CashFlowPlanRequest;
 use App\Http\Requests\CashFlowRequest;
+use App\Models\CashFlowAssumption;
 use App\Models\SyncCheckpoint;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
@@ -31,14 +36,19 @@ use Illuminate\Http\JsonResponse;
  * component, naming the permission each missing part needed. Where anything is withheld the balance
  * chain stops rather than treating the withheld part as nought.
  *
- * Nothing here writes. The statement is arithmetic over records already in the mirror, and no
- * assumption, plan or scenario of the owner's is stored by this endpoint — §35's *"local approved
- * planning assumptions"* is not built, and the payload says so rather than leaving a reader to
- * assume their plans are in the figures.
+ * The statement itself writes nothing: it is arithmetic over records already in the mirror. The
+ * three endpoints beside it are §35's *"local approved planning assumptions"* — entering a planned
+ * receipt or payment, listing them, and deciding on one. Those write to this platform's own table
+ * and to nothing else: no accounting record is created and nothing is sent to Odoo. Entering needs
+ * `finance.plan_cash`, which is an authority of its own, because adding money to a forecast on
+ * nobody's evidence but a person's word is not the same act as reading one.
  */
 class CashFlowController extends Controller
 {
-    public function __construct(private readonly CashFlowEngine $engine) {}
+    public function __construct(
+        private readonly CashFlowEngine $engine,
+        private readonly PlanningAssumptionLog $plans,
+    ) {}
 
     public function statement(CashFlowRequest $request): JsonResponse
     {
@@ -100,6 +110,10 @@ class CashFlowController extends Controller
                     Permissions::FINANCE_VIEW_PAYABLES => $context->can(Permissions::FINANCE_VIEW_PAYABLES),
                     Permissions::PURCHASES_VIEW => $context->can(Permissions::PURCHASES_VIEW),
                     Permissions::FINANCE_VIEW_EXPENSES => $context->can(Permissions::FINANCE_VIEW_EXPENSES),
+                    // Not a withholding like the four above: this one says whether the reader may
+                    // add a figure to the statement, which is what the screen needs to know before
+                    // it offers them the form.
+                    Permissions::FINANCE_PLAN_CASH => $request->user()->hasPermission(Permissions::FINANCE_PLAN_CASH),
                 ],
                 /*
                  * Said on the payload and not only in the documentation. §35's demand is that
@@ -119,21 +133,101 @@ class CashFlowController extends Controller
                  * expected kind, and a second column distinguishes it in a way a label cannot.
                  */
                 'assumptions_are_a_separate_chain' => 'Closing cash counts only what is on a '
-                    .'document. Recurring costs inferred from the ledger are added in '
-                    .'closing_cash_with_assumptions, beside it, never into it.',
+                    .'document. Recurring costs inferred from the ledger and planning assumptions '
+                    .'entered by hand are added in closing_cash_with_assumptions, beside it, never '
+                    .'into it.',
                 'assumptions_are_a_separate_chain_ar' => 'يحتسب النقد الختامي ما على المستندات '
-                    .'فقط. أما التكاليف المتكرّرة المستنتَجة من القيود فتُضاف في '
-                    .'closing_cash_with_assumptions بجانبه لا فيه.',
-                'not_built' => [
-                    'planning_assumptions' => 'There is nowhere to enter a planned receipt or '
-                        .'payment of your own, so the only assumption in this statement is the '
-                        .'recurring cost inferred from your own ledger.',
-                    'planning_assumptions_ar' => 'لا مكان لإدخال مقبوض أو مدفوع مخطَّط من عندك، '
-                        .'فالافتراض الوحيد في هذا البيان هو التكلفة المتكرّرة المستنتَجة من '
-                        .'قيودك.',
-                ],
+                    .'فقط. أما التكاليف المتكرّرة المستنتَجة من القيود وافتراضات التخطيط المدخلة '
+                    .'يدوياً فتُضاف في closing_cash_with_assumptions بجانبه لا فيه.',
+                'plan_statuses' => CashFlowAssumption::STATUSES,
+                'plan_decisions' => CashFlowAssumption::DECISIONS,
+                'plan_directions' => CashFlowAssumption::DIRECTIONS,
             ],
         ]);
+    }
+
+    /**
+     * Every planning assumption in scope, decided or not.
+     *
+     * Unfiltered on purpose. A plan that was rejected or withdrawn is part of what the owner needs
+     * to see — it is the record of a decision somebody took — and each row says for itself whether
+     * it is counted in the statement, so a list that quietly held some back would be answering a
+     * question nobody asked. Reading the list needs `finance.view`, the same grant the statement
+     * needs; changing anything needs `finance.plan_cash`.
+     */
+    public function plans(AnalyticsRequest $request): JsonResponse
+    {
+        abort_unless($request->user()->hasPermission(Permissions::FINANCE_VIEW), 403);
+
+        $context = $request->metricContext();
+
+        return response()->json([
+            'data' => $this->plans->all($context),
+            'meta' => [
+                'companies' => $context->companyIds,
+                'statuses' => CashFlowAssumption::STATUSES,
+                'decisions' => CashFlowAssumption::DECISIONS,
+                'directions' => CashFlowAssumption::DIRECTIONS,
+                'permissions' => [
+                    Permissions::FINANCE_PLAN_CASH => $request->user()->hasPermission(Permissions::FINANCE_PLAN_CASH),
+                ],
+                'local_only' => 'A planning assumption is entered here and lives here. Nothing is '
+                    .'written to Odoo and no accounting record is created.',
+                'local_only_ar' => 'افتراض التخطيط يُدخَل هنا ويبقى هنا. فلا شيء يُكتب في أودو '
+                    .'ولا يُنشَأ أي قيد محاسبي.',
+            ],
+        ]);
+    }
+
+    /**
+     * Enter one planned receipt or payment. It starts proposed and is in no statement yet.
+     *
+     * A company outside the reader's scope is a 404 rather than a 403: a request naming a company
+     * id is a request and not an authority, and telling the sender which ids exist is itself a
+     * disclosure. The log makes that check against the resolved context rather than this method,
+     * because the context is the only thing that knows.
+     */
+    public function plan(CashFlowPlanRequest $request): JsonResponse
+    {
+        abort_unless($request->user()->hasPermission(Permissions::FINANCE_PLAN_CASH), 403);
+
+        $plan = $this->plans->record(
+            $request->metricContext(),
+            $request->companyId(),
+            $request->direction(),
+            $request->label(),
+            $request->amount(),
+            $request->amountCurrency(),
+            $request->expectedOn(),
+            $request->user(),
+            $request->note(),
+        );
+
+        abort_if($plan === null, 404);
+
+        return response()->json(['data' => $plan], 201);
+    }
+
+    /**
+     * Approve, reject or withdraw one plan.
+     *
+     * A decision that the log refuses — a plan already decided on, a row in another company — is a
+     * 404 for the same reason as above, and a 409 would be telling the sender that the row exists.
+     */
+    public function decide(CashFlowPlanDecisionRequest $request, int $assumption): JsonResponse
+    {
+        abort_unless($request->user()->hasPermission(Permissions::FINANCE_PLAN_CASH), 403);
+
+        $plan = $this->plans->decide(
+            $request->metricContext(),
+            $assumption,
+            $request->status(),
+            $request->user(),
+        );
+
+        abort_if($plan === null, 404);
+
+        return response()->json(['data' => $plan]);
     }
 
     /** When the mirror these figures were read from last caught up with Odoo. */

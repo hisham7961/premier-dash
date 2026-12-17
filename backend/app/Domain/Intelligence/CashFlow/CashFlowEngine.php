@@ -28,12 +28,14 @@ use App\Domain\Money\Money;
  * So the statement is schedule arithmetic over documents that exist. What it cannot see is money
  * from sales not yet made, and it says so rather than letting a flat tail read as a quiet quarter.
  *
- * The one exception is §35's recurring expenses, which exist on no document at all: nothing in Odoo
- * says "this is the rent". `RecurringCostReader` infers them from how often a cost has actually
- * repeated, and because that is an inference rather than a record it is published in a **balance
- * chain of its own** beside the recorded one, never added into it. §35 asks for assumed cash flow to
- * be distinguished from the confirmed and expected kind, and two columns distinguish it in a way a
- * label cannot.
+ * Two of §35's inputs exist on no document at all, and both are kept out of the recorded figures
+ * and published in a **balance chain of their own** beside them. Nothing in Odoo says "this is the
+ * rent", so `RecurringCostReader` infers a recurring cost from how often it has actually repeated;
+ * and nothing anywhere records a plan, so `PlannedCashSchedule` publishes the ones a person entered
+ * and somebody approved. An inference and a person's word are different kinds of claim and are
+ * published as separate figures, but neither is a record, and §35 asks for assumed cash flow to be
+ * distinguished from the confirmed and expected kind. Two columns distinguish it in a way a label
+ * cannot.
  *
  * ## The two bases
  *
@@ -62,6 +64,7 @@ final class CashFlowEngine
         private readonly CommitmentSchedule $commitments,
         private readonly PaymentBehaviour $behaviour,
         private readonly RecurringCostReader $recurring,
+        private readonly PlannedCashSchedule $planned,
     ) {}
 
     /** Both bases, named so a request can be validated against them. */
@@ -104,6 +107,11 @@ final class CashFlowEngine
         // figures above and published as a second chain beside them.
         $recurring = $this->recurring->schedule($context, $horizon);
 
+        // And §35's local approved planning assumptions, which exist on no document either, and
+        // ride in the same second chain: the two are different in where they come from and alike in
+        // what they are worth, which is nothing until somebody says so.
+        $planned = $this->planned->schedule($context, $horizon);
+
         return CashFlowStatement::walk(
             horizon: $horizon,
             basis: $basis,
@@ -112,9 +120,14 @@ final class CashFlowEngine
             inflows: $receivables['buckets'],
             outflows: $outflows,
             assumed: $recurring['buckets'],
-            hasAssumptions: $recurring['series'] !== [] || ! $recurring['total']->isAvailable(),
+            plannedIn: $planned['inflows'],
+            plannedOut: $planned['outflows'],
+            hasAssumptions: $recurring['series'] !== []
+                || $planned['items'] !== []
+                || ! $recurring['total']->isAvailable()
+                || ! $planned['out_total']->isAvailable(),
             strata: $this->strata($basis, $shift),
-            warnings: $this->warnings($context, $basis, $delays, $shift, $receivables, $commitments, $recurring),
+            warnings: $this->warnings($context, $basis, $delays, $shift, $receivables, $commitments, $recurring, $planned),
             inputs: [
                 'opening_cash' => [
                     'figure' => $opening,
@@ -152,6 +165,17 @@ final class CashFlowEngine
                     'series' => $recurring['series'],
                     'lookback_months' => RecurringCostReader::LOOKBACK_MONTHS,
                     'minimum_occurrences' => RecurringCostReader::MIN_OCCURRENCES,
+                    'stratum' => Stratum::ASSUMED,
+                ],
+                'planning_assumptions' => [
+                    'expected_in' => $planned['in_total'],
+                    'expected_out' => $planned['out_total'],
+                    'approved' => $planned['items'],
+                    'awaiting_decision' => $planned['awaiting_decision'],
+                    'expected_before_the_as_of_date' => $planned['expected_before_the_as_of_date'],
+                    'due_beyond_horizon' => $planned['beyond'],
+                    'beyond_count' => $planned['beyond_count'],
+                    'converted_on' => $horizon->from->toDateString(),
                     'stratum' => Stratum::ASSUMED,
                 ],
             ],
@@ -281,6 +305,7 @@ final class CashFlowEngine
         array $receivables,
         array $commitments,
         array $recurring,
+        array $planned,
     ): array {
         $warnings = [];
 
@@ -453,6 +478,53 @@ final class CashFlowEngine
                     .'عن المعتاد بأكثر من '.RecurringCostReader::VARIES_BY_PERCENT.' في المئة. '
                     .'والرقم المستخدَم هو المبلغ المعتاد، فالتكلفة التي ارتفعت مُقدَّرة بأقل مما '
                     .'هي، والتي كانت مرتفعة استثنائياً آخر مرة لا تُسقَط إلى الأمام.',
+            ];
+        }
+
+        if (($planned['items'] ?? []) !== []) {
+            $warnings[] = [
+                'code' => 'planning_assumptions_are_entered_by_hand',
+                'assumptions' => count($planned['items']),
+                'en' => 'Some money in the assumed chain is a planning assumption somebody entered '
+                    .'and approved here. No record in Odoo contains it, and its only evidence is '
+                    .'the two names on the row. Nothing matches a plan against a document, so a '
+                    .'plan entered for a bill that is already on the payables schedule is counted '
+                    .'twice in the assumed balance and once in the recorded one. Amounts in another '
+                    .'currency are converted at the as-of date\'s rate, because no rate exists for '
+                    .'a day that has not happened.',
+                'ar' => 'بعض المال في السلسلة المفترَضة افتراضُ تخطيط أدخله أحدهم واعتمده هنا. ولا '
+                    .'يتضمّنه أي سجل في أودو، ودليله الوحيد الاسمان المدوَّنان عليه. ولا يُطابَق أي '
+                    .'افتراض مع مستند، فالافتراض المُدخَل لمطالبة مدرجة أصلاً في جدول الذمم '
+                    .'الدائنة يُحتسب مرتين في الرصيد المفترَض ومرة في المسجَّل. والمبالغ بعملة '
+                    .'أخرى تُحوَّل بسعر تاريخ الأساس، إذ لا سعر ليوم لم يأتِ بعد.',
+            ];
+        }
+
+        if (($planned['awaiting_decision'] ?? 0) > 0) {
+            $warnings[] = [
+                'code' => 'planning_assumptions_await_approval',
+                'assumptions' => $planned['awaiting_decision'],
+                'en' => 'Planning assumptions have been entered for these companies and not yet '
+                    .'decided on, so they are in no figure here. Section 35 asks for approved '
+                    .'assumptions, and a proposal nobody has approved is not one.',
+                'ar' => 'أُدخِلت لهذه الشركات افتراضات تخطيط لم يُبَتَّ فيها بعد، فليست في أي رقم '
+                    .'هنا. فالبند 35 يطلب الافتراضات المعتمَدة، والمقترح الذي لم يعتمده أحد ليس '
+                    .'منها.',
+            ];
+        }
+
+        if (($planned['expected_before_the_as_of_date_count'] ?? 0) > 0) {
+            $warnings[] = [
+                'code' => 'planned_cash_due_before_the_statement_begins',
+                'assumptions' => $planned['expected_before_the_as_of_date_count'],
+                'figure' => $planned['expected_before_the_as_of_date'],
+                'en' => 'An approved planning assumption was expected before this statement begins '
+                    .'and is in no bucket. Whether it happened and was recorded as an ordinary '
+                    .'payment, or did not happen at all, is not something this platform can tell '
+                    .'from a plan, so it is reported rather than moved to the first bucket.',
+                'ar' => 'كان افتراض تخطيط معتمَد متوقَّعاً قبل بداية هذا البيان وليس في أي فترة. '
+                    .'وما إذا كان قد وقع وسُجِّل دفعةً عادية أو لم يقع أصلاً ليس مما تستطيع هذه '
+                    .'المنصّة تبيّنه من خطة، فيُعرض بدل نقله إلى الفترة الأولى.',
             ];
         }
 

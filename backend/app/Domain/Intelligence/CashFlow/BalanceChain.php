@@ -12,7 +12,8 @@ use App\Domain\Money\Money;
  * One running balance, walked bucket by bucket, with a memory of where it stopped being knowable.
  *
  * `CashFlowStatement` keeps two of these: one over the records alone and one with V3 §35's assumed
- * costs added. They were a single loop with a second set of variables threaded through it, which is
+ * money added — the recurring costs this platform inferred and the planning assumptions somebody
+ * entered and approved. They were a single loop with a second set of variables threaded through it, which is
  * how a statement ends up reporting the record chain's minimum under the assumed chain's date. A
  * chain that holds its own state cannot make that mistake, and the two are demonstrably the same
  * arithmetic because they are the same class.
@@ -52,7 +53,9 @@ final class BalanceChain
     /**
      * Take one bucket's flows and return its opening and closing balances.
      *
-     * @param  Metric|null  $extra  a further outflow, for the chain that counts assumptions
+     * @param  list<Metric>  $extraOut  further outflows, for the chain that counts assumptions: an
+     *                                  inferred recurring cost, an approved planned payment
+     * @param  list<Metric>  $extraIn  further inflows, likewise: an approved planned receipt
      * @param  string|null  $inherited  a hole another chain has already fallen into, which this one
      *                                  inherits: a balance that could not be computed without an
      *                                  assumption cannot be computed with it either
@@ -62,7 +65,8 @@ final class BalanceChain
         string $bucket,
         Metric $in,
         Metric $out,
-        ?Metric $extra = null,
+        array $extraOut = [],
+        array $extraIn = [],
         ?string $inherited = null,
     ): array {
         $openedAt = $this->broken === null ? $this->running : null;
@@ -71,8 +75,8 @@ final class BalanceChain
 
         // The flows themselves are still shown past a hole: "we could not value this week's inflow"
         // and "nothing is due this week" are different statements and a reader needs both.
-        foreach ([$in, $out, $extra] as $flow) {
-            if ($this->broken === null && $flow !== null && ! $flow->isAvailable()) {
+        foreach ([$in, $out, ...$extraOut, ...$extraIn] as $flow) {
+            if ($this->broken === null && ! $flow->isAvailable()) {
                 $this->broken = $flow->reason ?? Unavailable::MISSING_EXCHANGE_RATE;
             }
         }
@@ -82,8 +86,15 @@ final class BalanceChain
         if ($openedAt !== null && $this->broken === null) {
             $closing = $openedAt
                 ->plus($in->money() ?? Money::zero($this->currency))
-                ->minus($out->money() ?? Money::zero($this->currency))
-                ->minus($extra?->money() ?? Money::zero($this->currency));
+                ->minus($out->money() ?? Money::zero($this->currency));
+
+            foreach ($extraIn as $flow) {
+                $closing = $closing->plus($flow->money() ?? Money::zero($this->currency));
+            }
+
+            foreach ($extraOut as $flow) {
+                $closing = $closing->minus($flow->money() ?? Money::zero($this->currency));
+            }
 
             $this->running = $closing;
 

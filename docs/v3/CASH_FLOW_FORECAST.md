@@ -18,7 +18,7 @@
 | Confirmed commitments | `CommitmentSchedule::outflows()`, unbilled part of confirmed purchase orders | Done — §5 |
 | Expected purchasing obligations where available | The same, which is as far as the records reach | Done — §5 |
 | Recurring expenses | `RecurringCostReader`, `Cadence` — inferred from the ledger, in a chain of its own | Done — §6 |
-| Local approved planning assumptions | There is nowhere to enter one | **Not built — §9** |
+| Local approved planning assumptions | `PlanningAssumptionLog` to enter and decide, `PlannedCashSchedule` to lay them out, in the assumed chain | Done — §6 |
 | Subscription collections | `SubscriptionReader` where Odoo exposes a source; its invoices are already on the receivables schedule | Counted as invoices — §9 |
 | Distinguish actual, confirmed, expected and assumed | `Stratum` on every bucket, and two balance chains rather than one | Done — §2, §6 |
 | Prevent double counting invoices, payments and commitments | Residual as at the as-of date; unbilled fraction of a purchase order; a projection that begins where the records end | Done — §3, §5, §6 |
@@ -27,12 +27,15 @@
 | Opening cash, expected inflows, expected outflows, closing cash | `CashFlowStatement::walk()`, over two `BalanceChain`s | Done — §7 |
 | Minimum expected cash, shortfall dates, liquidity warnings | `minimum_cash`, `minimum_on`, `shortfalls`, `warnings` | Done — §7 |
 | Scenario ranges; optimistic, base and conservative | `Scenario`, the measured quartiles of the delay distribution | Done — §4 |
-| Expose assumptions and underlying records | `inputs` on every statement, and twelve warning codes | Done — §7 |
+| Expose assumptions and underlying records | `inputs` on every statement, fifteen warning codes, and every approved plan published with the names that are its evidence | Done — §6, §7 |
 | Never present projected cash as actual cash | `stratum` on every bucket; `not_actual_cash` on every payload; assumptions in a chain of their own | Holds — §2, §6 |
 | Do not use current exchange rates for historical accounting values | Every amount converted at the date its own debt was raised | Holds — §3 |
 
-One route, `GET|POST /api/v1/analytics/cash-flow`, behind `finance.view` and `throttle:analytics`.
-Nothing on it writes anything, here or in Odoo.
+One route for the statement, `GET|POST /api/v1/analytics/cash-flow`, behind `finance.view` and
+`throttle:analytics`, which writes nothing at all. Three beside it for the planning assumptions —
+`GET` and `POST /api/v1/analytics/cash-flow/assumptions` and
+`PATCH /api/v1/analytics/cash-flow/assumptions/{id}` — which write to this platform's own table and
+to nothing else. Nothing anywhere here writes to Odoo.
 
 ---
 
@@ -48,11 +51,18 @@ named.
 | `actual` | Money in a bank or cash account per the posted ledger | A bank statement balance — the two differ while anything is unreconciled |
 | `confirmed` | An amount on a document already recorded, on that document's own date | A promise that the money moves on that day |
 | `expected` | A confirmed amount on a date moved by something measured | A forecast of the amount, which is never projected |
-| `assumed` | A figure resting on an assumption nobody measured | Anything currently in this module — see §8 |
+| `assumed` | A figure on no document: inferred from a history, or entered by a person | A figure anybody measured, and never part of `closing_cash` |
 
-One thing published is `assumed`: the recurring costs of §6, which exist on no document at all and
-are therefore kept in a balance chain of their own rather than added to the rest. The other §35 input
-that would produce an assumed figure — local planning assumptions — is named in §9 as not built.
+Two things are published as `assumed`, both of them in §6 and both in a balance chain of their own
+rather than added to the rest: the recurring costs this platform infers from the ledger, and the
+planning assumptions somebody entered and approved. They are published as separate figures because
+an inference and a person's word are different kinds of claim, and together rather than beside the
+records because neither is a record.
+
+A statement whose flows are all on documents is `confirmed` or `expected` even when a plan exists
+beside it, because the stratum names what the *recorded* chain rests on; where anything assumed is
+counted, the statement's own stratum weakens to `assumed` so that no reader takes the pair of
+columns for one.
 
 The weakest stratum travels **on each bucket and on the statement**, not in a legend beside them. A
 closing balance is opening cash (`actual`) plus flows that may be `expected`, and the whole point of
@@ -61,7 +71,7 @@ thing in a sentence, in both languages, on every response.
 
 ### The horizon
 
-`Horizon` is a start date, a number of days and a grain. The start is always today: see §8 for why
+`Horizon` is a start date, a number of days and a grain. The start is always today: see §9 for why
 there is no as-of parameter. The grain is `day`, `week` or `month`, defaulting to what a statement of
 that length is read in — daily to 31 days, weekly to 92, monthly beyond — and a client may override
 it with any grain it likes up to 120 buckets, past which the request is refused with the grain that
@@ -242,13 +252,18 @@ beside the statement as `no_planned_date`, with a warning, and is in no bucket.
 
 ---
 
-## 6. Recurring costs, and the second balance chain
+## 6. What is on no document: recurring costs and planning assumptions
+
+Two of §35's inputs are on no document at all, and both are in the statement's second balance chain
+rather than beside the records: a **recurring expense**, which this platform infers, and a **planning
+assumption**, which a person enters. Everything else in the module is a document with a residual, a
+quantity or a date on it. These two are not, and the whole of this section is about keeping that
+difference visible.
 
 §35 asks for recurring expenses and this platform has no record of one. Nothing in Odoo's accounting
 models says "this is the rent", and §26's expense classification maps accounts to categories without
 saying anything about cadence. So a recurring cost here is **inferred from the ledger's own history**
-and labelled `assumed` for exactly that reason. It is the only figure in the module that is not on a
-document.
+and labelled `assumed` for exactly that reason.
 
 ### What a series is
 
@@ -322,6 +337,57 @@ The one comparison worth making between them has a field of its own:
 `shortfall_only_with_assumptions`. *"You are fine unless the rent keeps coming"* is a different
 answer from either chain alone, and it is the answer an owner most needs.
 
+### The other kind: a plan somebody typed
+
+A recurring cost is inferred from a history. A **planning assumption** has no history and no
+document either: it is an owner saying *"the loan instalment leaves on the fifth"* about money no
+system has heard of. §35 asks for them by name — *local approved planning assumptions* — and they
+ride in the same second chain as the inferred costs, published as a figure of their own beside them.
+
+Two figures rather than one total, because they are not worth the same. An inferred cost rests on
+four occurrences at a steady interval; a plan rests on two people's names. A reader weighing a
+closing balance against them is entitled to see which is which, and `assumed_outflow`,
+`planned_outflow` and `planned_inflow` are in every bucket for that reason.
+
+| Rule | Why |
+|---|---|
+| Only `approved` rows are counted | §35 says *approved*. A proposal nobody has decided on is not an assumption, and the count of those waiting travels with the statement as a warning so nobody wonders where their entry went |
+| The money cannot be amended, only the status | Approving is the act of putting a figure into a forecast, so the figure has to stay the one the approver saw. A different amount is a withdrawal and a new row, which keeps each approval attached permanently to what it was about |
+| A plan is entered for one company | The same rule as every other row in the platform. A request body naming a company id is a request and not an authority, and the check is made against the resolved scope in `PlanningAssumptionLog`, not in the controller |
+| Entering, approving, rejecting and withdrawing need `finance.plan_cash` | Reading a cash statement and adding money to one are different acts. The grant sits on no system role but the owner's, exactly as `inventory.decide_reorder` does |
+| An approved plan may be withdrawn; a rejected one may not be revived | Withdrawal is how a plan that has happened, or has changed, leaves the forecast without its figure being edited. Reviving a rejection would overwrite whose rejection it was |
+
+### The rate for a day that has not come
+
+A plan is dated in the future, and no exchange rate exists for a future date. §35's rule — never use
+current rates for *historical accounting values* — is about history, and a plan is not history: it is
+a figure somebody typed this morning. So an amount in another currency is converted at the **as-of
+date's** rate, the only rate that exists, and `converted_on` says which date that was. Where even
+that rate is missing the whole planned layer is withheld rather than published smaller, as the
+recurring costs are.
+
+### What a plan is not allowed to do
+
+It cannot reach the recorded chain. `closing_cash` counts documents, whatever anybody has approved,
+and a plan that would take the business under appears only in `closing_cash_with_assumptions` and
+`shortfall_only_with_assumptions`. It is also not reconciled against any document, and that
+has a consequence worth stating plainly: if an owner plans a payment for a supplier bill that is
+already on the payables schedule, the bill is in **both** chains and the plan is in the assumed one,
+so the assumed balance counts that money twice. Nothing in a typed plan names the document it refers
+to, and matching one on an amount and a date would be a guess with somebody's cash forecast resting
+on it. The warning on every statement that carries a plan says so, and the owner who entered it is
+better placed to see the overlap than any rule here would be.
+
+A plan whose day has passed with no document is reported and put in no bucket, exactly as a missing
+recurring occurrence is, and for the same reason: nothing records whether it happened. An overdue
+invoice is a recorded debt whose residual proves it unpaid. A plan proves nothing.
+
+Every approved plan up to the end of the window is published in `inputs.planning_assumptions`, with
+the amount as entered, the amount as converted, where it landed and who decided on it. The ones
+dated past the window are a figure and a count — `due_beyond_horizon`, `beyond_count` — and not a
+list, the same treatment receivables and commitments get, so an install that has been planning for
+years does not carry its whole future in every statement.
+
 The assumed chain inherits every hole the recorded chain has, plus its own. A balance that could not
 be computed without an assumption cannot be computed with it either. As both chains are handed the
 same inflows and outflows today, that inheritance is also implied — the assumed chain would fall into
@@ -365,10 +431,12 @@ short, it has run level, and crying wolf on that figure costs the module the rea
 figure that matters.
 
 `inputs` is §35's *"expose assumptions and underlying records"*: what each component contributed, its
-stratum, the delay applied per company, the delay measured per company, and the minimum invoice count
-behind it.
+stratum, the delay applied per company, the delay measured per company, the minimum invoice count
+behind it, every inferred cost series with its cadence and its evidence, and every approved planning
+assumption with the amount as entered, the amount as converted, where it landed and who decided on
+it.
 
-### The twelve warnings
+### The fifteen warnings
 
 | Code | Why it is always or sometimes there |
 |---|---|
@@ -385,13 +453,17 @@ behind it.
 | `irregular_costs_not_projected` | When a cost repeats but not steadily, with how many |
 | `recurring_cost_due_before_the_statement_begins` | When an expected occurrence has passed with no record, with the figure |
 | `recurring_cost_amount_varies` | When the latest charge is more than `VARIES_BY_PERCENT` from the typical one |
+| `planning_assumptions_are_entered_by_hand` | When any approved plan is counted: no record contains it, and its evidence is the names on the row |
+| `planning_assumptions_await_approval` | When plans are entered and undecided, with how many, so nobody wonders where their entry went |
+| `planned_cash_due_before_the_statement_begins` | When an approved plan's day has passed with no document, with how many |
 
 Each carries `en` and `ar`, and a test holds that it does.
 
 ### Two balance figures per bucket
 
 Every bucket publishes `opening`, `inflow`, `outflow`, `closing` — the records — and beside them
-`assumed_outflow`, `opening_with_assumptions` and `closing_with_assumptions`. The statement publishes
+`assumed_outflow` (inferred), `planned_outflow` and `planned_inflow` (entered),
+`opening_with_assumptions` and `closing_with_assumptions`. The statement publishes
 `closing_cash`, `minimum_cash`, `minimum_on`, `shortfalls` and `first_shortfall` for the first chain
 and the `_with_assumptions` equivalents for the second, plus `has_assumptions` and
 `shortfall_only_with_assumptions`. See §6 for why.
@@ -400,7 +472,7 @@ and the `_with_assumptions` equivalents for the second, plus `has_assumptions` a
 
 ## 8. Permissions
 
-`finance.view` on the route, and nothing narrower. Four separate grants reach into one statement:
+`finance.view` on the route, and nothing narrower. Five separate grants reach into one statement:
 
 | Component | Grant | Withheld how |
 |---|---|---|
@@ -408,14 +480,42 @@ and the `_with_assumptions` equivalents for the second, plus `has_assumptions` a
 | Inflows | `finance.view_receivables` | `CashFlowEngine::withheld()`, every bucket |
 | Supplier bills | `finance.view_payables` | The same |
 | Purchase commitments | `purchases.view` | `CommitmentSchedule::outflows()`'s own guard |
+| Inferred recurring costs | `finance.view_expenses` | `RecurringCostReader`'s own guard |
+
+A planning assumption is in none of that table: it is not read from the ledger, so no ledger
+authority is bypassed by publishing it, and it is visible to anybody who may see the statement. What
+it takes to *create* one is a grant of its own:
+
+| Act | Grant |
+|---|---|
+| Read the list of plans | `finance.view` — the same grant the statement needs |
+| Enter, approve, reject or withdraw a plan | `finance.plan_cash`, on no system role but the owner's |
+
+Adding money to a forecast on nobody's evidence but a person's word is not the same act as reading
+one, which is why it is not folded into `finance.view`; and handing it to Accountant or Manager by
+default would give every existing holder of those roles a say over the cash forecast on the morning
+this ships. §27's "deny unless authorized", read as written. The grant is not marked sensitive,
+because it creates figures rather than revealing any.
+
+Adding it turned up a gap that had nothing to do with §35. A permission is declared in
+`Permissions::catalogue()` and reaches the `permissions` table only when `RolePermissionSeeder` runs,
+and the production entrypoint runs `php artisan migrate --force` and no seeder. So on a database that
+is already live, a permission added in code arrived nowhere: the owner could use it, because
+`User::hasPermission()` short-circuits for an owner, and nobody could be *granted* it.
+`inventory.decide_reorder` had shipped that way with §34.
+`2026_12_18_040000_bring_the_permission_catalogue_into_a_deployed_database` closes it for both and
+for every future one — insert-missing only, nothing updated, nothing in `permission_role` touched,
+and a `down()` that deliberately does nothing, because revoking a grant is not what a code rollback
+is for.
 
 §27 forbids reading one grant as implying another. Requiring all four on the route would hide the
 receivables half of the statement from a credit controller entitled to it; requiring the widest would
 hand a bank balance to a reader holding only `finance.view`. So the route opens and the engine
 withholds component by component, naming the permission each missing part needed — and wherever
 anything is withheld **the balance chain stops rather than treating the withheld part as nought**.
-`meta.permissions` reports which of the four the reader holds, so a client can label the gaps rather
-than render them as empty.
+`meta.permissions` reports which of them the reader holds, `finance.plan_cash` included, so a client
+can label the gaps rather than render them as empty and can offer the form only where it would be
+accepted.
 
 Company isolation is `MetricContext::$companyIds` throughout, which `ResolveCompanyContext` has
 already intersected with the reader's grants. Every query in the module filters on it explicitly and
@@ -428,16 +528,24 @@ the difference.
 
 ## 9. What is not built
 
-**Local approved planning assumptions.** §35 lists them and there is nowhere to enter one. The only
-assumption in a statement is the recurring cost §6 infers from the ledger; nothing in it was typed by
-anybody here. The table for them would follow `reorder_decisions`: append-only, local, never written
-to Odoo, and landing in the same `assumed` chain the recurring costs already use.
+**A cost that has never been billed is not detected as recurring.** §6's inference works from
+history, so a contract signed last week with its first payment due next month is in no statement
+until that payment has happened four times. That is the deliberate direction of the trade: the
+alternative is a detector that calls three charges a pattern, and a confident wrong outflow is worse
+than a named absent one. A reader who knows about the new cost is not stuck with that, though —
+entering it as a planning assumption is exactly what §6's second half is for, and the statement then
+shows it as somebody's word rather than as a measured cadence, which is what it is.
 
-**A cost that has never been billed is not recurring.** §6 works from history, so a contract signed
-last week with its first payment due next month is in no statement until that payment has happened
-four times. That is the deliberate direction of the trade: the alternative is a detector that calls
-three charges a pattern, and a confident wrong outflow is worse than a named absent one. A reader who
-knows about a new cost has nowhere to enter it, which is the gap above.
+**A plan is not matched against a document.** If a payment is both planned by hand and already on
+the payables schedule as a supplier bill, both are counted, in different chains. Nothing in a typed
+plan names the document it refers to, and inventing a match on an amount and a date would be a guess
+with somebody's cash forecast resting on it. The statement warns, and the owner who entered the plan
+is better placed to see the overlap than any rule here.
+
+**A planning assumption does not repeat.** One row is one dated amount. A monthly plan is entered as
+several, deliberately: a recurring *plan* beside an inferred recurring *cost* on the same rent is the
+easiest double count in the module to create and the hardest to see, and there is no record either
+side to reconcile it against.
 
 **No as-of parameter.** A statement starts from the money that is there now. A back-dated one would
 be only half back-dated: a residual can be computed as at any date, but how much of a purchase order
@@ -544,13 +652,50 @@ and checks the inference and the second chain. Both files share the fixture thro
 | A statement that holds on records but not on assumptions says so | `a_statement_that_holds_up_on_records_and_not_on_assumptions_says_so` |
 | Every recurring warning is bilingual | `every_recurring_warning_is_written_in_both_languages` |
 
+`tests/Feature/Intelligence/CashFlowPlanningAssumptionTest.php` covers the plans: entering them,
+deciding on them, and what they do to the second chain. It shares the same ledger, in which nothing
+recurs, so every assumed figure in that file is one somebody typed.
+
+| What is checked | Test |
+|---|---|
+| An approved plan is in the assumed chain and in no recorded closing | `an_approved_plan_is_in_the_assumed_chain_and_in_no_recorded_closing` |
+| A planned receipt raises the assumed balance and no recorded one | `a_planned_receipt_raises_the_assumed_balance_and_no_recorded_one` |
+| An inferred cost and an entered plan are two figures in one chain | `an_inferred_cost_and_an_entered_plan_are_two_figures_and_one_chain` |
+| With no plan and nothing recurring the two chains are the same | `with_no_plan_and_nothing_recurring_the_two_chains_are_the_same` |
+| A plan can be the difference between a shortfall and none | `a_plan_can_be_the_difference_between_a_shortfall_and_none` |
+| A proposal is in no figure, and is counted out loud | `a_proposed_plan_is_in_no_figure_and_is_counted_out_loud` |
+| A rejected or withdrawn plan is counted nowhere | `a_rejected_or_withdrawn_plan_is_counted_nowhere_and_waits_for_nothing` |
+| A plan beyond the horizon is reported beside the statement | `a_plan_dated_beyond_the_horizon_is_reported_beside_the_statement` |
+| A plan whose day has passed is reported and bucketed nowhere | `a_plan_whose_day_has_passed_is_reported_and_put_in_no_bucket` |
+| Another company's plans are not in this statement | `another_companys_plans_are_not_in_this_statement` |
+| Another currency is converted at the as-of date's rate | `a_plan_in_another_currency_is_converted_at_the_as_of_dates_rate` |
+| A plan months out is still valued at that rate, not at one that does not exist | `a_plan_far_in_the_future_is_still_valued_at_the_as_of_dates_rate` |
+| No rate at all withholds the whole planned layer | `a_plan_in_a_currency_with_no_rate_withholds_the_whole_planned_layer` |
+| The list carries the names that are a plan's evidence | `the_list_holds_every_plan_with_the_names_that_are_its_evidence` |
+| The list keeps a decision somebody took rather than hiding it | `the_list_keeps_a_decision_somebody_took_rather_than_hiding_it` |
+| Another company's plans are not in the list | `another_companys_plans_are_not_in_the_list` |
+| Approving puts a plan in the statement, with the decider's name | `approving_a_plan_puts_it_in_the_statement_with_the_deciders_name_on_it` |
+| An approved plan can be withdrawn, and leaves the statement | `an_approved_plan_can_be_withdrawn_and_leaves_the_statement` |
+| A decided plan is not decided on again | `a_decided_plan_is_not_decided_on_again` |
+| A decision cannot change the money it is about | `a_decision_cannot_change_the_money_it_is_about` |
+| A plan in another company cannot be decided on | `a_plan_in_another_company_cannot_be_decided_on` |
+| A company outside the reader's scope is not found | `a_plan_for_a_company_outside_the_readers_scope_is_not_found` |
+| A day that has gone is refused at the form | `a_plan_about_a_day_that_has_gone_is_refused_at_the_form` |
+| An amount that is not plain positive money is refused | `an_amount_that_is_not_plain_positive_money_is_refused` |
+| An unknown direction or decision is refused | `an_unknown_direction_or_decision_is_refused` |
+| Entering and deciding need the planning grant; reading does not | `entering_or_deciding_needs_the_planning_grant` |
+| The list is closed without `finance.view` | `the_list_is_closed_without_finance_view` |
+| The payload says whether this reader may plan | `the_payload_says_whether_this_reader_may_plan` |
+| An entered plan is never passed off as a record | `an_entered_plan_is_never_passed_off_as_a_record` |
+| Every planning warning is bilingual | `every_planning_warning_is_written_in_both_languages` |
+
 ### Mutation testing
 
-Sixty-four deliberate defects were introduced into `Horizon`, `OpenItemSchedule`,
+Seventy-eight deliberate defects were introduced into `Horizon`, `OpenItemSchedule`,
 `CommitmentSchedule`, `CashFlowStatement`, `BalanceChain`, `CashFlowEngine`, `Scenario`,
-`RecurringCostReader` and the part of `PaymentBehaviour` this module depends on, one at a time, and
-the suite was run against each. **Fifty-nine were caught, and the five that survive are equivalent
-by construction.**
+`RecurringCostReader`, `PlannedCashSchedule`, `PlanningAssumptionLog` and the part of
+`PaymentBehaviour` this module depends on, one at a time, and the suite was run against each.
+**Seventy-three were caught, and the five that survive are equivalent by construction.**
 
 The first pass over the schedule and the statement caught twenty-five of thirty-nine; eleven of the
 fourteen survivors were real gaps in the fixture rather than equivalent code — a boundary the ledger
@@ -571,6 +716,17 @@ account codes and partners on its receivable and payable legs and a pair of draf
 irregular days, which is what `money_outside_the_expense_group_is_not_a_recurring_cost`,
 `cost_of_sales_is_not_a_recurring_cost` and `a_draft_entry_is_not_part_of_the_history` exist to
 prove. A fixture that cannot tell a right filter from a missing one is not a test of the filter.
+
+The fifteen aimed at the planning assumptions were all caught first time, which says more about what
+they are than about the tests: a plan is a row somebody wrote, so there is no inference to get
+subtly wrong and every rule about it — only approved rows count, a decided row is not decided on
+again, a withdrawn one leaves the statement, another company's are not here, the rate is the as-of
+date's and not the expected date's, a plan past the window is a figure and not a list — is a
+statement about one row that a test can put in front of it. The one that mattered most was
+**PL6**, which valued a plan at its own expected date: with a rate on file for today and a plan two
+months out, the conversion fails outside the tolerance the converter allows, and
+`a_plan_far_in_the_future_is_still_valued_at_the_as_of_dates_rate` exists to make that the
+difference between a figure and a refusal rather than a comment in the code.
 
 The most useful of them was **O1**, which replaced the as-at-date residual with the raw ledger
 balance — the exact double count §3 exists to prevent — and survived the first pass. It survived

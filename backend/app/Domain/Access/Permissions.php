@@ -54,6 +54,26 @@ final class Permissions
 
     public const FINANCE_VIEW_BANK_BALANCES = 'finance.view_bank_balances';
 
+    /**
+     * Enter and decide on a planning assumption in the cash flow forecast.
+     *
+     * V3 §35 asks for *local approved* planning assumptions, which makes approval an authority of
+     * its own. Reading a cash statement and putting a figure into one are different acts: the first
+     * reports what the records say, the second adds money to the forecast on nobody's evidence but
+     * a person's word. A reader holding `finance.view` sees the plans and the statement; it takes
+     * this grant to add one, approve one, reject one or withdraw one, and the row keeps the name of
+     * whoever did.
+     *
+     * Deliberately on no system role but the owner's, exactly as `inventory.decide_reorder` is.
+     * Granting it to Accountant or Manager on the morning this ships would hand every existing
+     * holder of those roles a say over the cash forecast that nobody asked for. The owner grants it
+     * per person, which is §27's "deny unless authorized" read as written.
+     *
+     * It is not marked sensitive: the grant creates figures rather than revealing any, and what a
+     * plan is worth is already withheld behind the statement's own permissions.
+     */
+    public const FINANCE_PLAN_CASH = 'finance.plan_cash';
+
     // Inventory
     public const INVENTORY_VIEW = 'inventory.view';
 
@@ -154,6 +174,7 @@ final class Permissions
             self::FINANCE_VIEW_RECEIVABLES => ['finance', 'View receivables', 'عرض الذمم المدينة', false, 'Outstanding customer balances and ageing.'],
             self::FINANCE_VIEW_PAYABLES => ['finance', 'View payables', 'عرض الذمم الدائنة', true, 'Outstanding supplier balances and ageing.'],
             self::FINANCE_VIEW_BANK_BALANCES => ['finance', 'View bank and cash balances', 'عرض أرصدة البنوك والنقد', true, 'Balances recorded in Odoo for bank and cash accounts.'],
+            self::FINANCE_PLAN_CASH => ['finance', 'Plan cash flow assumptions', 'إدارة افتراضات التدفق النقدي', false, 'Enter, approve, reject or withdraw a planning assumption in the cash flow forecast. Local only: nothing is written to Odoo and no accounting record is created.'],
 
             self::INVENTORY_VIEW => ['inventory', 'View inventory', 'عرض المخزون', false, 'Stock on hand, movements and low-stock alerts.'],
             self::INVENTORY_VIEW_VALUATION => ['inventory', 'View inventory valuation', 'عرض تقييم المخزون', true, 'Stock value based on cost.'],

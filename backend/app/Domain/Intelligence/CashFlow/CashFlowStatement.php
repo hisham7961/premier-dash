@@ -72,6 +72,9 @@ final class CashFlowStatement implements JsonSerializable
      * @param  array<string, Metric>  $inflows  bucket key → money in
      * @param  array<string, Metric>  $outflows  bucket key → money out, on a document
      * @param  array<string, Metric>  $assumed  bucket key → money out, inferred rather than recorded
+     * @param  array<string, Metric>  $plannedIn  bucket key → money in, entered and approved by a
+     *                                            person rather than recorded anywhere
+     * @param  array<string, Metric>  $plannedOut  bucket key → money out, likewise
      * @param  list<string>  $strata  which strata the flows were drawn from
      * @param  list<array<string, mixed>>  $warnings
      * @param  array<string, mixed>  $inputs  what each component contributed, for the payload
@@ -84,6 +87,8 @@ final class CashFlowStatement implements JsonSerializable
         array $inflows,
         array $outflows,
         array $assumed,
+        array $plannedIn,
+        array $plannedOut,
         array $strata,
         array $warnings,
         array $inputs,
@@ -99,11 +104,20 @@ final class CashFlowStatement implements JsonSerializable
             $in = $inflows[$key] ?? Metric::ok(Money::zero($currency));
             $out = $outflows[$key] ?? Metric::ok(Money::zero($currency));
             $assume = $assumed[$key] ?? Metric::ok(Money::zero($currency));
+            $planIn = $plannedIn[$key] ?? Metric::ok(Money::zero($currency));
+            $planOut = $plannedOut[$key] ?? Metric::ok(Money::zero($currency));
 
             $recorded = $record->step($key, $in, $out);
             // The assumed chain carries every hole the record chain has, plus its own: a balance
             // that could not be computed without the assumption cannot be computed with it either.
-            $assuming = $withAssumptions->step($key, $in, $out, $assume, $recorded['broken']);
+            $assuming = $withAssumptions->step(
+                $key,
+                $in,
+                $out,
+                extraOut: [$assume, $planOut],
+                extraIn: [$planIn],
+                inherited: $recorded['broken'],
+            );
 
             $buckets[] = [
                 'bucket' => $key,
@@ -111,7 +125,12 @@ final class CashFlowStatement implements JsonSerializable
                 'inflow' => $in,
                 'outflow' => $out,
                 'closing' => $recorded['closing'],
+                // Three figures rather than one total, because they are worth different amounts: an
+                // inferred cost rests on a history, a planned one on somebody's word, and a reader
+                // weighing the closing balance against them needs to see which is which.
                 'assumed_outflow' => $assume,
+                'planned_inflow' => $planIn,
+                'planned_outflow' => $planOut,
                 'opening_with_assumptions' => $assuming['opening'],
                 'closing_with_assumptions' => $assuming['closing'],
                 'stratum' => $stratum,
@@ -161,6 +180,8 @@ final class CashFlowStatement implements JsonSerializable
                 'outflow' => $withheld,
                 'closing' => $withheld,
                 'assumed_outflow' => $withheld,
+                'planned_inflow' => $withheld,
+                'planned_outflow' => $withheld,
                 'opening_with_assumptions' => $withheld,
                 'closing_with_assumptions' => $withheld,
                 'stratum' => Stratum::ACTUAL,

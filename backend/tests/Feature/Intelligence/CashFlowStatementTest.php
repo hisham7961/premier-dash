@@ -686,21 +686,33 @@ final class CashFlowStatementTest extends TestCase
     }
 
     #[Test]
-    public function the_payload_names_the_section_35_input_that_is_not_built(): void
+    public function every_input_section_35_names_has_a_place_in_the_payload(): void
     {
         $this->actingAs($this->userWithEverything([$this->companyId]));
 
-        $meta = $this->fetch()->json('meta');
+        $response = $this->fetch();
 
-        self::assertArrayHasKey('planning_assumptions', $meta['not_built']);
-        self::assertNotSame('', trim($meta['not_built']['planning_assumptions_ar']));
+        // §35's input list, each in `inputs` whether or not this particular ledger has any of it.
+        // A component that published nothing at all would leave a reader unable to tell an empty
+        // schedule from a missing one.
+        self::assertSame([
+            'opening_cash',
+            'receivables',
+            'payables',
+            'commitments',
+            'collection_delay',
+            'recurring_costs',
+            'planning_assumptions',
+        ], array_keys($response->json('data.inputs')));
 
-        // And it says where the assumptions that ARE built end up, which is beside the closing
-        // balance rather than inside it.
-        self::assertStringContainsString(
-            'never into it',
-            $meta['assumptions_are_a_separate_chain'],
-        );
+        $meta = $response->json('meta');
+
+        // Nothing in §35 is left unbuilt now, so the payload no longer carries a list of omissions.
+        self::assertArrayNotHasKey('not_built', $meta);
+
+        // It still says where the assumed figures end up, which is beside the closing balance
+        // rather than inside it.
+        self::assertStringContainsString('never into it', $meta['assumptions_are_a_separate_chain']);
     }
 
     #[Test]

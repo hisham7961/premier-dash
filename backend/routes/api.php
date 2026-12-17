@@ -263,6 +263,31 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
             Route::match(['get', 'post'], 'cash-flow', [CashFlowController::class, 'statement'])
                 ->middleware(['permission:finance.view', 'throttle:analytics'])
                 ->name('cash-flow');
+
+            /*
+            |------------------------------------------------------------------
+            | V3 §35's local planning assumptions
+            |------------------------------------------------------------------
+            |
+            | Reading the list needs the same grant the statement needs. Putting a figure into a
+            | cash forecast is a different act from reading one, so entering, approving, rejecting
+            | and withdrawing all need `finance.plan_cash` as well, which no system role but the
+            | owner's carries.
+            |
+            | Registered after `cash-flow`, which is an exact path, so neither can shadow the other.
+            */
+            Route::get('cash-flow/assumptions', [CashFlowController::class, 'plans'])
+                ->middleware(['permission:finance.view', 'throttle:analytics'])
+                ->name('cash-flow.assumptions');
+
+            Route::post('cash-flow/assumptions', [CashFlowController::class, 'plan'])
+                ->middleware(['permission:finance.plan_cash', 'throttle:analytics'])
+                ->name('cash-flow.assumptions.store');
+
+            Route::patch('cash-flow/assumptions/{assumption}', [CashFlowController::class, 'decide'])
+                ->whereNumber('assumption')
+                ->middleware(['permission:finance.plan_cash', 'throttle:analytics'])
+                ->name('cash-flow.assumptions.decide');
         });
 
         /*
