@@ -90,6 +90,71 @@ final class TaskClassifierTest extends TestCase
         }
     }
 
+    /**
+     * V3 §41's eight example questions, each to the specialist that can actually answer it.
+     *
+     * This is the test §41 is really asking for. Every one of these sentences used to reach a
+     * specialist that could not answer it, and in five of the eight the reason was a word that
+     * was in the sentence but was not what the sentence was about — *generate a* and *forecast*
+     * in the cash flow question, *compare* in the recurring-revenue one. A specialist that cannot
+     * reach the engine behind the question does not say so: it answers from the metric catalogue,
+     * competently, about something else.
+     */
+    #[Test]
+    public function the_eight_questions_v3_names_reach_the_specialist_that_can_answer_them(): void
+    {
+        $cases = [
+            'Compare the recurring revenue of my SaaS companies.' => AgentRegistry::SUBSCRIPTION,
+            'Why are operating expenses higher this month?' => AgentRegistry::EXPENSE,
+            'Which products should I reorder?' => AgentRegistry::REORDER,
+            'Generate a cash flow forecast for the next 90 days.' => AgentRegistry::CASH_PLANNING,
+            'Which customers represent 80% of revenue?' => AgentRegistry::CONCENTRATION,
+            'What happens to profit if supplier prices rise by 10%?' => AgentRegistry::SCENARIO,
+            'Create a report showing every invoice and payment for this customer.' => AgentRegistry::REPORT,
+            'Check whether the sales data imported from Odoo is complete.' => AgentRegistry::DATA_QUALITY,
+        ];
+
+        foreach ($cases as $question => $expected) {
+            self::assertSame($expected, $this->classify($question)->agent->key, $question);
+        }
+    }
+
+    #[Test]
+    public function the_same_eight_questions_in_arabic_reach_the_same_specialists(): void
+    {
+        $cases = [
+            'قارن الإيراد المتكرر بين شركاتي' => AgentRegistry::SUBSCRIPTION,
+            'لماذا ارتفعت المصروفات التشغيلية هذا الشهر؟' => AgentRegistry::EXPENSE,
+            'ما المنتجات التي ينبغي إعادة الطلب عليها؟' => AgentRegistry::REORDER,
+            'أعطني توقع التدفق النقدي للتسعين يوماً القادمة' => AgentRegistry::CASH_PLANNING,
+            'ما حصة العملاء الذين يمثلون 80% من الإيراد؟' => AgentRegistry::CONCENTRATION,
+            'ماذا لو ارتفعت أسعار الموردين 10%؟' => AgentRegistry::SCENARIO,
+            'هل البيانات المستوردة من أودو مكتملة؟' => AgentRegistry::DATA_QUALITY,
+        ];
+
+        foreach ($cases as $question => $expected) {
+            $class = $this->classify($question);
+            self::assertSame($expected, $class->agent->key, $question);
+            self::assertSame('ar', $class->language, $question);
+        }
+    }
+
+    /**
+     * The one that is a trap: a period described as complete is not a question about the data.
+     *
+     * The evaluation corpus asks for "the last three completed months", and a completeness
+     * vocabulary wide enough to catch `مكتملة` on its own reads that as a data quality question
+     * and answers it with a list of conditions instead of a revenue figure.
+     */
+    #[Test]
+    public function a_completed_period_is_not_a_completeness_question(): void
+    {
+        self::assertSame(
+            'sales',
+            $this->classify('ما إجمالي الإيرادات خلال الأشهر الثلاثة المكتملة الأخيرة؟')->task,
+        );
+    }
+
     #[Test]
     public function topics_go_to_their_own_specialists_in_arabic(): void
     {

@@ -129,6 +129,17 @@ final class TaskClassifier
             'distribution', 'share of', 'concentration', 'spread', 'average per', 'median',
             'توزيع', 'حصة', 'تركز', 'الوسيط', 'متوسط لكل',
         ],
+        /*
+         * V3 §41's Expense Analysis specialist. A topic rather than an explicit ask, because
+         * "why are operating expenses higher this month" names no task — it names a figure and
+         * asks which parts of it moved, which is what the specialist is for. `التكلفة` stays
+         * with profitability: cost of sales and operating expenses are different questions and
+         * the second is not a kind of the first.
+         */
+        'expense' => [
+            'expense', 'expenses', 'operating cost', 'opex', 'overhead', 'spend on', 'spending',
+            'مصروف', 'مصاريف', 'المصروفات', 'نفقات', 'النفقات', 'الإنفاق', 'الانفاق',
+        ],
     ];
 
     /**
@@ -137,6 +148,56 @@ final class TaskClassifier
      * @var array<string, list<string>>
      */
     private const EXPLICIT = [
+        /*
+         * V3 §41's five named questions come first, ahead of `report`, `forecast` and
+         * `comparison`, because each of them would otherwise be caught by a word that is in the
+         * sentence but is not what the sentence is about. §41's own examples are the proof:
+         * *"Generate a cash flow forecast for the next 90 days"* matches `generate a` and
+         * `forecast` before it reaches anything about cash, and *"Compare the recurring revenue
+         * of my SaaS companies"* matches `compare` and would be answered by the generalist, which
+         * cannot reach the subscription engine at all. A question about recurring revenue is a
+         * subscription question whether or not it says compare.
+         */
+        'cash_planning' => [
+            'cash flow forecast', 'cash flow for the next', 'cash flow over the next',
+            'cash flow statement', 'runway', 'run out of cash', 'running out of cash',
+            'enough cash', 'cash shortfall', 'short of cash', 'cash position over',
+            'التدفق النقدي', 'نفاد النقد', 'عجز نقدي', 'السيولة القادمة', 'يكفي النقد',
+        ],
+        'scenario' => [
+            'what happens if', 'what happens to', 'what if', 'simulate', 'scenario',
+            'ماذا لو', 'محاكاة', 'سيناريو',
+        ],
+        'reorder' => [
+            'reorder', 're-order', 'should i order', 'should we order', 'restock', 'replenish',
+            'how much should i buy', 'how much to order', 'what to order',
+            'إعادة الطلب', 'اعادة الطلب', 'نعيد الطلب', 'كم نطلب', 'تجديد المخزون',
+        ],
+        'concentration' => [
+            'abc analysis', 'abc classification', 'pareto', '% of revenue', 'per cent of revenue',
+            'account for most', 'how concentrated', 'what share of', 'how dependent',
+            'تحليل abc', 'باريتو', 'ما حصة', 'مدى التركز', 'نسبة من الإيراد',
+        ],
+        /*
+         * Before `comparison`, after nothing. §41's first example is a comparison *of* recurring
+         * revenue, and the subscription specialist compares it perfectly well — with the coverage
+         * caveat the generalist would not know to give.
+         */
+        'subscription' => [
+            'subscription', 'subscriptions', 'recurring revenue', ' mrr', ' arr', 'churn',
+            'renewal', 'renewals', 'net revenue retention', 'cohort',
+            'اشتراك', 'الاشتراكات', 'الإيراد المتكرر', 'الايراد المتكرر', 'تجديد العقد',
+            'التسرب', 'معدل الاحتفاظ',
+        ],
+        /*
+         * After `reorder`, so "should I order" is sized by the reorder engine rather than
+         * answered as a general recommendation.
+         */
+        'decisions' => [
+            'what should i do', 'what should we do', 'what do you recommend', 'your recommendation',
+            'what needs my attention', 'what should i look at', 'what should i worry about',
+            'ماذا أفعل', 'ماذا افعل', 'ما توصيتك', 'ما الخطوة التالية', 'ما الذي يحتاج انتباهي',
+        ],
         'report' => [
             'report', 'export', 'pdf', 'spreadsheet', 'xlsx', 'csv', 'generate a',
             'تقرير', 'تقريرا', 'تصدير', 'ملف',
@@ -154,6 +215,22 @@ final class TaskClassifier
         'freshness' => [
             'up to date', 'last sync', 'synchronis', 'synchroniz', 'how fresh', 'stale',
             'محدث', 'حداثة', 'آخر مزامنة', 'مزامنة', 'قديمة',
+        ],
+        /*
+         * V3 §30's question, which is not §30's other question. *"Check whether the sales data
+         * imported from Odoo is complete"* — §41's eighth example — read as an ordinary sales
+         * question before this existed, and would have been answered with a revenue figure. It
+         * is a separate task from `freshness` because the answers differ: a mirror written an
+         * hour ago can still be missing a year of product costs, and the Data Quality specialist
+         * answers both with a different tool for each.
+         */
+        'completeness' => [
+            'data imported', 'imported from', 'is complete', 'are complete', 'data quality',
+            'missing data', 'data missing', 'trust the data', 'data is correct', 'anything missing',
+            // Not a bare `مكتملة`: the corpus asks about "the last three completed months", and a
+            // question about a period is not a question about the data in it.
+            'اكتمال البيانات', 'البيانات مكتملة', 'هل البيانات', 'المستوردة من', 'جودة البيانات',
+            'بيانات ناقصة', 'بيانات مفقودة', 'نثق بالبيانات',
         ],
         'comparison' => [
             'compare', 'versus', ' vs ', 'against last', 'year on year', 'month on month',

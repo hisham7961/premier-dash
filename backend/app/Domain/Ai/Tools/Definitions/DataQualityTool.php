@@ -1,0 +1,256 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Ai\Tools\Definitions;
+
+use App\Domain\Access\Permissions;
+use App\Domain\Ai\Privacy\Classification;
+use App\Domain\Ai\Tools\AiTool;
+use App\Domain\Ai\Tools\EngineReading;
+use App\Domain\Ai\Tools\ToolContext;
+use App\Domain\Ai\Tools\ToolRefused;
+use App\Domain\Ai\Tools\ToolResult;
+use App\Domain\Quality\Finding;
+use App\Domain\Quality\QualityCenter;
+use App\Domain\Quality\QualityRegistry;
+use App\Domain\Quality\QualityScope;
+
+/**
+ * §30's twenty-four conditions, so the assistant can answer *"is the imported data complete?"*
+ *
+ * §41 asks for exactly that question — *"Check whether the sales data imported from Odoo is
+ * complete"* — and §30 ends with *"The AI must consume relevant data quality warnings."* Until this
+ * tool existed the assistant had `data_freshness`, which answers a different and smaller question:
+ * **when** the mirror was last written. A mirror written an hour ago can still be missing a year of
+ * product costs, a currency rate, or every tax line on a month of invoices, and an assistant that
+ * reports "synchronised 40 minutes ago" to the question above has answered confidently and wrongly.
+ *
+ * It runs the same `QualityCenter` the Data Quality Center screen runs, over the same
+ * `QualityScope`, so the page and the answer cannot disagree. Nothing here contacts Odoo.
+ *
+ * ## The four states travel, and the unknowns are the point
+ *
+ * The payload keeps §30's four states apart — confirmed, warnings, unknowns, healthy — and the
+ * direction tells the model what each one licenses it to say. The distinction that matters most is
+ * the one a model will otherwise collapse: an `unknown` is a condition that could **not be
+ * evaluated**, and summarising a report with four unknowns as "the data is clean" is the failure
+ * §30's *"Do not convert a failed check into a healthy result"* exists to prevent. So the count
+ * travels in the payload, the note states it in both languages, and the direction forbids the
+ * summary that leaves it out.
+ *
+ * ## No score, and no score invented either
+ *
+ * `methodology.score` is null on purpose and `why_no_score` says why. A model handed twenty-four
+ * boolean-ish conditions will offer a percentage if nobody stops it, and a percentage over
+ * conditions of wildly different consequence is a number nobody can act on. The direction forbids
+ * computing one.
+ */
+final class DataQualityTool implements AiTool
+{
+    /** Findings sent per state. The ranking is the centre's, so these are the worst ones. */
+    private const PER_STATE = 8;
+
+    public function key(): string
+    {
+        return 'data_quality';
+    }
+
+    public function purpose(): string
+    {
+        return 'Check whether the data imported from the accounting system is complete and usable: '
+            .'twenty-four measured conditions covering synchronisation completeness, missing models '
+            .'and fields, missing historical periods, currency rates, product costs, unresolved '
+            .'relationships, duplicate identities, incomplete invoice and order lines, tax data, '
+            .'unit conversions, warehouse mappings, stale records, subscription support, skipped '
+            .'records, mapper failures, source schema changes and reconciliation discrepancies. '
+            .'Each finding names the dataset, the evidence, the figures it affects and whether '
+            .'retrying would close it. Use this for "is the data complete / correct / trustworthy"; '
+            .'use data_freshness for "how old is it". Confirmed findings, warnings, unknowns and '
+            .'healthy checks are separate and must stay separate in the answer.';
+    }
+
+    public function schema(): array
+    {
+        return [
+            'type' => 'object',
+            'properties' => [
+                'checks' => [
+                    'type' => 'array',
+                    'items' => ['type' => 'string', 'enum' => QualityRegistry::keys()],
+                    'description' => 'Narrow to these condition keys. Omit to run all twenty-four. '
+                        .'Narrowing changes which conditions were evaluated, so the answer must say '
+                        .'that it looked at a subset.',
+                ],
+            ],
+            'required' => [],
+            'additionalProperties' => false,
+        ];
+    }
+
+    public function ceiling(): string
+    {
+        // Counts, dataset names and example record ids — the owner's own operational facts about
+        // their own mirror. No customer, supplier or product is named by any check's evidence.
+        return Classification::INTERNAL;
+    }
+
+    public function permission(): ?string
+    {
+        // The same permission the Data Quality Center screen is behind. The assistant is not a
+        // second door into a page: §27's rule is that hiding a menu is not authorisation, and the
+        // converse holds too — authorising a page does not authorise a tool that reads it.
+        return Permissions::ADMIN_VIEW_SYNC_HEALTH;
+    }
+
+    public function run(array $arguments, ToolContext $context): ToolResult
+    {
+        $companies = $context->companyIds();
+
+        if ($companies === []) {
+            throw ToolRefused::noCompanies();
+        }
+
+        $only = $this->only($arguments);
+        $scope = QualityScope::of($context->user, $companies);
+
+        if ($scope->isEmpty()) {
+            throw ToolRefused::noCompanies();
+        }
+
+        $report = QualityCenter::make()->report($scope, $only);
+        $arabic = $context->isArabic();
+
+        return new ToolResult(
+            data: [
+                'conditions_total' => $report['methodology']['conditions_total'],
+                'conditions_checked' => $report['methodology']['checks_run'],
+                'checks_asked_for' => $only,
+                'counts' => $report['counts'],
+                'severities' => $report['severities'],
+                'confirmed' => $this->findings($report['confirmed'], $arabic),
+                'warnings' => $this->findings($report['warnings'], $arabic),
+                'could_not_be_evaluated' => $this->findings($report['unknowns'], $arabic),
+                'healthy' => array_map(
+                    static fn (Finding $finding): string => $finding->check,
+                    $report['healthy'],
+                ),
+                'score' => $report['methodology']['score'],
+                'why_no_score' => $arabic
+                    ? $report['methodology']['why_no_score']['ar']
+                    : $report['methodology']['why_no_score']['en'],
+                'findings_per_state_capped_at' => self::PER_STATE,
+            ],
+            classification: Classification::INTERNAL,
+            note: $this->note($report, $arabic),
+            direction: 'Keep the four states apart. A confirmed finding is a measured defect; a '
+                .'warning is correct behaviour reported honestly, such as a field this Odoo does not '
+                .'expose; a condition under `could_not_be_evaluated` was not checked at all. Never '
+                .'summarise a report containing unknowns as clean, and never add the states '
+                .'together into one number. Do not compute a quality percentage or a score — '
+                .'`score` is null deliberately and `why_no_score` says why. Where a finding names '
+                .'`affected_metrics`, say which figures are affected rather than describing the '
+                .'defect in the abstract, and where `retry_available` is true say that re-running '
+                .'the named step may close it. If `checks_asked_for` is not empty, say that only '
+                .'those conditions were examined.',
+        );
+    }
+
+    // ------------------------------------------------------------------ helpers
+
+    /**
+     * The condition keys asked for, validated against the registry.
+     *
+     * @param  array<string, mixed>  $arguments
+     * @return list<string>|null
+     */
+    private function only(array $arguments): ?array
+    {
+        $asked = $arguments['checks'] ?? null;
+
+        if (! is_array($asked) || $asked === []) {
+            return null;
+        }
+
+        $keys = QualityRegistry::keys();
+        $only = [];
+
+        foreach ($asked as $key) {
+            if (! is_string($key) || ! in_array($key, $keys, true)) {
+                throw ToolRefused::badArguments(
+                    'Unknown data quality condition. The conditions are: '.implode(', ', $keys).'.'
+                );
+            }
+
+            $only[] = $key;
+        }
+
+        return array_values(array_unique($only));
+    }
+
+    /**
+     * Findings as a model can read them, worst first and capped.
+     *
+     * The cap is per state rather than overall, so a report with thirty warnings cannot push the
+     * one confirmed defect out of the payload.
+     *
+     * @param  list<Finding>  $findings
+     * @return list<array<string, mixed>>
+     */
+    private function findings(array $findings, bool $arabic): array
+    {
+        $read = [];
+
+        foreach (array_slice($findings, 0, self::PER_STATE) as $finding) {
+            $read[] = [
+                'check' => $finding->check,
+                'severity' => $finding->severity,
+                'dataset' => $finding->dataset,
+                'connection' => $finding->connection,
+                'company' => $finding->company,
+                'finding' => $arabic ? $finding->title['ar'] : $finding->title['en'],
+                'detail' => $arabic ? ($finding->detail['ar'] ?? null) : ($finding->detail['en'] ?? null),
+                'evidence' => EngineReading::plain($finding->evidence),
+                'affected_metrics' => $finding->affectedMetrics,
+                'remediation' => $arabic ? $finding->remediation['ar'] : $finding->remediation['en'],
+                'retry_available' => $finding->retryAvailable,
+                'last_verified_at' => $finding->lastVerifiedAt,
+            ];
+        }
+
+        return $read;
+    }
+
+    /**
+     * @param  array<string, mixed>  $report
+     * @return array{en: string, ar: string}|null
+     */
+    private function note(array $report, bool $arabic): ?array
+    {
+        $unknown = (int) $report['counts']['unknowns'];
+        $confirmed = (int) $report['counts']['confirmed'];
+
+        if ($unknown === 0 && $confirmed === 0) {
+            return null;
+        }
+
+        $parts = ['en' => [], 'ar' => []];
+
+        if ($confirmed > 0) {
+            $parts['en'][] = $confirmed.' confirmed data quality '
+                .($confirmed === 1 ? 'issue affects' : 'issues affect').' these figures.';
+            $parts['ar'][] = $confirmed.' مشكلة جودة بيانات مؤكَّدة تؤثر في هذه الأرقام.';
+        }
+
+        if ($unknown > 0) {
+            $parts['en'][] = $unknown.' of the '.$report['methodology']['conditions_total']
+                .' conditions could not be evaluated at all, so this is not a statement that '
+                .'nothing else is wrong.';
+            $parts['ar'][] = 'تعذّر تقييم '.$unknown.' من حالات الجودة الـ'
+                .$report['methodology']['conditions_total']
+                .' إطلاقاً، فليس هذا تصريحاً بأن لا خطأ سواها.';
+        }
+
+        return ['en' => implode(' ', $parts['en']), 'ar' => implode(' ', $parts['ar'])];
+    }
+}

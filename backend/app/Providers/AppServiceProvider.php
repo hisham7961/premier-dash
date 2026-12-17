@@ -12,13 +12,19 @@ use App\Domain\Ai\Attachments\Readers\DocumentReader;
 use App\Domain\Ai\Attachments\Readers\PdfReader;
 use App\Domain\Ai\Attachments\Readers\TextReader;
 use App\Domain\Ai\Attachments\Readers\WorkbookReader;
+use App\Domain\Ai\Tools\Definitions\AbcTool;
 use App\Domain\Ai\Tools\Definitions\AnalyticsQueryTool;
 use App\Domain\Ai\Tools\Definitions\AuditTool;
+use App\Domain\Ai\Tools\Definitions\CashFlowTool;
+use App\Domain\Ai\Tools\Definitions\DataQualityTool;
 use App\Domain\Ai\Tools\Definitions\ForecastTool;
 use App\Domain\Ai\Tools\Definitions\InsightTool;
 use App\Domain\Ai\Tools\Definitions\MetricCatalogueTool;
+use App\Domain\Ai\Tools\Definitions\ReorderTool;
 use App\Domain\Ai\Tools\Definitions\ReportCatalogueTool;
 use App\Domain\Ai\Tools\Definitions\ReportTool;
+use App\Domain\Ai\Tools\Definitions\ScenarioTool;
+use App\Domain\Ai\Tools\Definitions\SubscriptionTool;
 use App\Domain\Ai\Tools\Definitions\SyncStatusTool;
 use App\Domain\Ai\Tools\ToolRegistry;
 use App\Domain\Analytics\Kpi\MoneyAggregator;
@@ -124,6 +130,15 @@ class AppServiceProvider extends ServiceProvider
             new ReportTool,
             app(AuditTool::class),
             app(ForecastTool::class),
+            // V3 §41's specialists read the V3 engines through these, never through arithmetic of
+            // their own: recurring revenue, concentration, reorder sizing, the forward cash
+            // statement, the simulator and the twenty-four data quality conditions.
+            new SubscriptionTool,
+            new DataQualityTool,
+            app(AbcTool::class),
+            app(ReorderTool::class),
+            new CashFlowTool,
+            app(ScenarioTool::class),
         ]));
     }
 

@@ -18,7 +18,7 @@ use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 /**
- * The fourteen specialists, held to their own declarations.
+ * The twenty-one specialists, held to their own declarations.
  *
  * §15 requires each to declare ten things, and `AgentProfile`'s constructor makes nine of them
  * unforgettable by being required parameters. What a constructor cannot check is whether the
@@ -33,16 +33,56 @@ final class AgentRegistryTest extends TestCase
 {
     use RefreshDatabase;
 
-    /** The names §15 gives, in the order it gives them. */
+    /** The names V2.1 §15 gives, in the order it gives them. */
     private const REQUIRED = [
         'executive', 'cfo', 'accounting', 'sales', 'product', 'customer', 'inventory',
         'purchasing', 'tax', 'statistics', 'forecasting', 'data_quality', 'audit', 'report',
     ];
 
+    /**
+     * V3 §41's ten, as that paragraph names them, against the key each one is.
+     *
+     * Three of them are not new. §41 asks to *"add or improve"* the specialists it lists, and Data
+     * Quality, Demand Forecasting and Supplier Intelligence already existed as `data_quality`,
+     * `forecasting` and `purchasing` — so those three were improved (the first gained §30's
+     * twenty-four conditions, the third gained measured supplier prices and dependence) rather
+     * than duplicated beside themselves, which is what §41's *"Do not create separate duplicate
+     * calculation engines"* is about one layer down.
+     */
+    private const REQUIRED_V3 = [
+        'Subscription Intelligence' => 'subscription',
+        'Expense Analysis' => 'expense',
+        'Data Quality' => 'data_quality',
+        'Demand Forecasting' => 'forecasting',
+        'Smart Reorder' => 'reorder',
+        'Cash Flow Planning' => 'cash_planning',
+        'Scenario Planning' => 'scenario',
+        'ABC Analysis' => 'concentration',
+        'Executive Decisions' => 'decisions',
+        'Supplier Intelligence' => 'purchasing',
+    ];
+
     #[Test]
     public function the_fourteen_specialists_the_brief_names_all_exist(): void
     {
-        self::assertSame(self::REQUIRED, AgentRegistry::keys());
+        // A subset, and in §15's own order among themselves: V3 added seven more after them, and
+        // the order of the fourteen is what a reader of §15 checks this against.
+        self::assertSame(self::REQUIRED, array_values(array_filter(
+            AgentRegistry::keys(),
+            static fn (string $key): bool => in_array($key, self::REQUIRED, true),
+        )));
+    }
+
+    #[Test]
+    public function the_ten_specialists_v3_names_all_exist(): void
+    {
+        foreach (self::REQUIRED_V3 as $named => $key) {
+            self::assertArrayHasKey(
+                $key,
+                AgentRegistry::all(),
+                "V3 §41 names {$named}; no specialist answers it",
+            );
+        }
     }
 
     #[Test]

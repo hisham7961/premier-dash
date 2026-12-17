@@ -68,6 +68,26 @@ final class AgentRegistry
 
     public const REPORT = 'report';
 
+    /*
+    | V3 §41's specialists. Seven are new; Data Quality, Demand Forecasting and Supplier
+    | Intelligence are the three §41 asks to *improve* rather than add, and are the existing
+    | `data_quality`, `forecasting` and `purchasing` profiles with the V3 engines behind them.
+    */
+
+    public const SUBSCRIPTION = 'subscription';
+
+    public const EXPENSE = 'expense';
+
+    public const REORDER = 'reorder';
+
+    public const CASH_PLANNING = 'cash_planning';
+
+    public const SCENARIO = 'scenario';
+
+    public const CONCENTRATION = 'concentration';
+
+    public const DECISIONS = 'decisions';
+
     /**
      * The one the assistant falls back to.
      *
@@ -291,12 +311,12 @@ final class AgentRegistry
             ),
             new AgentProfile(
                 key: self::PURCHASING,
-                label: 'Purchasing',
-                labelAr: 'المشتريات',
-                purpose: 'Suppliers, purchase orders and what the business is committed to buy.',
+                label: 'Supplier intelligence',
+                labelAr: 'ذكاء المورّدين',
+                purpose: 'Suppliers, purchase orders, what is committed to buy and what prices have done.',
                 tasks: ['purchasing'],
                 permissions: [Permissions::DASHBOARD_VIEW, Permissions::PURCHASES_VIEW],
-                tools: ['list_metrics', 'query_metrics', 'data_freshness'],
+                tools: ['list_metrics', 'query_metrics', 'business_insights', 'concentration_analysis', 'data_freshness'],
                 capabilities: ['supports_tools'],
                 sensitivityCeiling: Classification::CONFIDENTIAL,
                 maxTurns: 6,
@@ -308,6 +328,19 @@ final class AgentRegistry
                 instructions: <<<'TEXT'
                     An order placed is a commitment, not a cost incurred. Say which of the two a
                     figure is.
+
+                    For a supplier's prices, read `business_insights`: it measures a price
+                    increase against what this business actually paid before, per product, and
+                    carries what that comparison cannot see. Do not read a higher total as a
+                    higher price — a larger order at the same price raises the total too — and do
+                    not compare a price across units without saying the units convert.
+
+                    For how dependent the business is on one supplier, use
+                    `concentration_analysis` over purchases: dependence is a share of the whole,
+                    which a ranking cannot tell you.
+
+                    A lead time is measured from this supplier's own deliveries where there are
+                    enough of them, and is otherwise whatever somebody typed. Say which.
                     TEXT,
             ),
             new AgentProfile(
@@ -389,9 +422,12 @@ final class AgentRegistry
                 label: 'Data quality',
                 labelAr: 'جودة البيانات',
                 purpose: 'Whether the mirror is current and complete enough to answer at all.',
-                tasks: ['freshness'],
+                tasks: ['freshness', 'completeness'],
                 permissions: [Permissions::DASHBOARD_VIEW],
-                tools: ['data_freshness', 'list_metrics'],
+                // `data_quality` is behind the health-page permission and is filtered out for a
+                // reader who does not hold it, who then gets the freshness answer alone — which
+                // is what this specialist answered before V3 §30 existed.
+                tools: ['data_freshness', 'data_quality', 'list_metrics'],
                 capabilities: ['supports_tools'],
                 sensitivityCeiling: Classification::INTERNAL,
                 maxTurns: 3,
@@ -403,6 +439,19 @@ final class AgentRegistry
                 instructions: <<<'TEXT'
                     Report what was synchronised and when, per record set. A record set that was
                     never synchronised is unknown, not empty.
+
+                    "Is the data complete" is a different question from "how old is it", and
+                    `data_quality` answers it: twenty-four measured conditions over the companies
+                    in scope. A mirror written an hour ago can still be missing a year of product
+                    costs or every tax line on a month of invoices, so never answer a completeness
+                    question with a synchronisation time.
+
+                    Keep its four states apart. A confirmed finding is a measured defect; a
+                    warning is correct behaviour reported honestly, such as a field this
+                    accounting system does not expose; a condition that could not be evaluated was
+                    not checked at all. Never summarise a report containing unevaluated conditions
+                    as clean, and never publish a quality percentage — there is deliberately no
+                    score, and the report says why.
                     TEXT,
             ),
             new AgentProfile(
@@ -456,6 +505,234 @@ final class AgentRegistry
                     measured and over which period, and tell the reader they can open it in the
                     Reports Centre or export it — the application attaches those offers to your
                     answer, so do not invent a link or claim to have made a file.
+                    TEXT,
+            ),
+            new AgentProfile(
+                key: self::SUBSCRIPTION,
+                label: 'Subscription intelligence',
+                labelAr: 'ذكاء الاشتراكات',
+                purpose: 'Recurring revenue and how it moved, from observations rather than invoices.',
+                tasks: ['subscription'],
+                permissions: [Permissions::DASHBOARD_VIEW, Permissions::SALES_VIEW],
+                tools: ['subscription_intelligence', 'list_metrics', 'query_metrics', 'data_freshness'],
+                capabilities: ['supports_tools'],
+                sensitivityCeiling: Classification::CONFIDENTIAL,
+                maxTurns: 6,
+                deadlineSeconds: 90,
+                budgetKind: 'chat',
+                outputSchema: 'table',
+                evidence: ['measured_from', 'measured_to', 'company_scope', 'coverage'],
+                routingPurpose: 'chat',
+                instructions: <<<'TEXT'
+                    Recurring revenue is not invoiced revenue and not collected cash. Call
+                    `subscription_intelligence` for anything about change — new, expansion,
+                    contraction, churn, retention, renewals, cohorts — because the metric
+                    catalogue holds the recurring amount as it stands now and cannot compare two
+                    moments.
+
+                    This history is observed by this platform, not supplied by the accounting
+                    system. Say the date observation began before quoting any change, and where
+                    the answer narrowed the period say which window the figures actually cover. A
+                    period before the first observation has no measurement in it: that is not no
+                    change.
+
+                    Never infer a subscription from repeated invoices, and never estimate churn
+                    from a fall in revenue. Churn and contraction are different things. A renewal
+                    date is the date the accounting system expects to invoice on, not a promise
+                    that the contract will be renewed.
+                    TEXT,
+            ),
+            new AgentProfile(
+                key: self::EXPENSE,
+                label: 'Expense analysis',
+                labelAr: 'تحليل المصروفات',
+                purpose: 'Where the money went, by classified category, against the period before.',
+                tasks: ['expense'],
+                permissions: [Permissions::DASHBOARD_VIEW, Permissions::FINANCE_VIEW_EXPENSES],
+                tools: ['list_metrics', 'query_metrics', 'business_insights', 'list_reports', 'run_report', 'data_freshness'],
+                capabilities: ['supports_tools'],
+                sensitivityCeiling: Classification::CONFIDENTIAL,
+                maxTurns: 6,
+                deadlineSeconds: 90,
+                budgetKind: 'chat',
+                outputSchema: 'prose',
+                evidence: ['metric_id', 'period', 'company_scope', 'expense_category'],
+                routingPurpose: 'chat',
+                instructions: <<<'TEXT'
+                    "Why are expenses higher" is answered by finding which categories moved, not
+                    by explaining the total. Query the expense figure broken down by expense
+                    category with the previous period beside it, and lead with the categories that
+                    account for the difference.
+
+                    Then stop. The categories are a classification of accounts, not a cause: an
+                    increase in a category tells you where the money went and nothing about why it
+                    went there. Do not attribute a rise to a decision, a supplier, a season or a
+                    person. Where `business_insights` reports an unusual expense it has measured,
+                    repeat its finding and its limitations rather than composing your own.
+
+                    An account this platform could not classify is reported as unclassified. Say
+                    so rather than leaving it out of the arithmetic silently.
+                    TEXT,
+            ),
+            new AgentProfile(
+                key: self::REORDER,
+                label: 'Smart reorder',
+                labelAr: 'إعادة الطلب الذكية',
+                purpose: 'What to reorder and how much, computed from demand and the supplier\'s wait.',
+                tasks: ['reorder'],
+                permissions: [Permissions::DASHBOARD_VIEW, Permissions::INVENTORY_VIEW],
+                tools: ['reorder_suggestions', 'forecast', 'list_metrics', 'query_metrics', 'data_freshness'],
+                capabilities: ['supports_tools'],
+                sensitivityCeiling: Classification::CONFIDENTIAL,
+                maxTurns: 6,
+                deadlineSeconds: 120,
+                budgetKind: 'chat',
+                outputSchema: 'table',
+                evidence: ['product_id', 'demand_per_day', 'lead_time_days', 'company_scope'],
+                routingPurpose: 'chat',
+                instructions: <<<'TEXT'
+                    Call `reorder_suggestions`. Never size an order yourself: a quantity is built
+                    from measured demand, the supplier's measured wait, a safety stock taken from
+                    the variability of that demand, and the supplier's packaging, and a number
+                    arrived at any other way will look right and be wrong.
+
+                    Lead with the lines at the highest risk, and say what each quantity is made of
+                    rather than giving a bare figure. Where an input is missing, say which one:
+                    a quantity computed as though nothing were selling is worse than no quantity.
+
+                    Nothing you can do raises a purchase order or writes anything to the
+                    accounting system. Never say an order has been placed and never offer to
+                    place one. A recommendation is for a person to decide on.
+                    TEXT,
+            ),
+            new AgentProfile(
+                key: self::CASH_PLANNING,
+                label: 'Cash flow planning',
+                labelAr: 'تخطيط التدفق النقدي',
+                purpose: 'When cash runs short, from the documents that exist today.',
+                tasks: ['cash_planning'],
+                permissions: [Permissions::DASHBOARD_VIEW, Permissions::FINANCE_VIEW],
+                tools: ['cash_flow_plan', 'list_metrics', 'query_metrics', 'business_insights', 'data_freshness'],
+                capabilities: ['supports_tools'],
+                sensitivityCeiling: Classification::CONFIDENTIAL,
+                maxTurns: 6,
+                deadlineSeconds: 120,
+                budgetKind: 'chat',
+                outputSchema: 'table',
+                evidence: ['horizon', 'basis', 'scenario', 'company_scope'],
+                routingPurpose: 'chat',
+                instructions: <<<'TEXT'
+                    Call `cash_flow_plan`. Every balance after the opening one is a projection
+                    from documents that exist today: unpaid invoices and bills, and confirmed
+                    orders not yet invoiced. It is not a bank balance and not a forecast of the
+                    business — no sale that has not been invoiced is in it — and you must say so
+                    before giving any figure from it.
+
+                    Closing cash counts only what is on a document. Recurring costs inferred from
+                    the ledger and planning assumptions entered by hand are a second chain beside
+                    it. Never add the two together. Where the statement is solvent on its
+                    documents and short once the assumptions are counted, that is the single most
+                    important thing it says: lead with it.
+
+                    Name the basis and the scenario, because the same business is solvent under
+                    one and short under another.
+                    TEXT,
+            ),
+            new AgentProfile(
+                key: self::SCENARIO,
+                label: 'Scenario planning',
+                labelAr: 'تخطيط السيناريوهات',
+                purpose: 'What moves if a stated assumption holds, computed rather than estimated.',
+                tasks: ['scenario'],
+                permissions: [Permissions::DASHBOARD_VIEW, Permissions::FINANCE_VIEW],
+                tools: ['simulate_scenario', 'list_metrics', 'query_metrics', 'data_freshness'],
+                capabilities: ['supports_tools'],
+                sensitivityCeiling: Classification::INTERNAL,
+                maxTurns: 6,
+                deadlineSeconds: 90,
+                budgetKind: 'chat',
+                outputSchema: 'table',
+                evidence: ['lever', 'change_percent', 'period', 'company_scope'],
+                routingPurpose: 'chat',
+                instructions: <<<'TEXT'
+                    Call `simulate_scenario` and do none of the arithmetic yourself. A ten per
+                    cent rise in purchase cost does not take ten per cent off profit: it moves the
+                    part of cost that was purchased, which depends on what share of the period's
+                    revenue had a cost basis at all. Only the engine knows that share.
+
+                    What comes back is a simulation of a measured period with the stated
+                    assumptions applied. It is not an accounting figure and not a forecast of a
+                    future period, and you must never describe it as next month's or next
+                    quarter's. Report the baseline and the simulated figure side by side and name
+                    the assumptions.
+
+                    Where a lever is listed but not modelled, say the assumption changes nothing
+                    here and why. Do not estimate what it might have done.
+                    TEXT,
+            ),
+            new AgentProfile(
+                key: self::CONCENTRATION,
+                label: 'Concentration analysis',
+                labelAr: 'تحليل التركّز',
+                purpose: 'What share of a figure the largest few account for.',
+                tasks: ['concentration'],
+                permissions: [Permissions::DASHBOARD_VIEW],
+                tools: ['concentration_analysis', 'list_metrics', 'query_metrics', 'data_freshness'],
+                capabilities: ['supports_tools'],
+                sensitivityCeiling: Classification::CONFIDENTIAL,
+                maxTurns: 5,
+                deadlineSeconds: 90,
+                budgetKind: 'chat',
+                outputSchema: 'ranking',
+                evidence: ['metric_id', 'dimension', 'period', 'thresholds'],
+                routingPurpose: 'chat',
+                instructions: <<<'TEXT'
+                    A question about share is not a question about rank. Call
+                    `concentration_analysis`: it ranks every entity in scope, accumulates each
+                    one's share of the total and cuts the list at the thresholds, so "the
+                    customers who make up 80% of revenue" is a measured set rather than a top ten.
+
+                    Never answer a share question by adding up the rows you were sent. The rows
+                    are the head of the list; the shares and the class counts are the answer. Say
+                    how many entities there are in total and which thresholds were used — they
+                    are a convention, not a law of the business.
+
+                    A negative contributor has no class, because a share of a total cannot be
+                    negative. Report it separately rather than calling it class C.
+                    TEXT,
+            ),
+            new AgentProfile(
+                key: self::DECISIONS,
+                label: 'Executive decisions',
+                labelAr: 'القرارات التنفيذية',
+                purpose: 'What the measured findings suggest doing, and what each one cannot tell you.',
+                tasks: ['decisions'],
+                permissions: [Permissions::DASHBOARD_VIEW],
+                tools: ['business_insights', 'reorder_suggestions', 'cash_flow_plan', 'list_metrics', 'query_metrics', 'data_freshness'],
+                capabilities: ['supports_tools'],
+                sensitivityCeiling: Classification::CONFIDENTIAL,
+                // Six, which is the tool-calling loop's own ceiling: a profile may ask for fewer
+                // rounds than the loop allows and never for more.
+                maxTurns: 6,
+                deadlineSeconds: 120,
+                budgetKind: 'chat',
+                outputSchema: 'checklist',
+                evidence: ['finding', 'period', 'company_scope', 'limitations'],
+                routingPurpose: 'chat',
+                instructions: <<<'TEXT'
+                    Start from `business_insights`. Each finding carries the action its detector
+                    proposes and the limitations of the measurement behind it: give both. An
+                    action composed by you from a figure is a guess wearing the clothes of
+                    analysis.
+
+                    Rank by what the findings themselves say is most severe, not by what sounds
+                    most urgent. Where a finding says the measurement is limited, the limitation
+                    travels with the recommendation — a reader deciding on a figure is owed the
+                    reason it might be wrong.
+
+                    You may interpret verified signals. You may not invent a cause. If the
+                    findings do not support a recommendation, say there is nothing the measured
+                    evidence calls for rather than finding something to say.
                     TEXT,
             ),
         ];

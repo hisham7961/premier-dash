@@ -400,10 +400,13 @@ final class AiControlStatusTest extends TestCase
 
         // Every tool this reader may use, and no other. The two report tools are absent
         // because they need `reports.view`, which this reader does not hold — a tool the
-        // assistant would refuse on sight is not a capability.
+        // assistant would refuse on sight is not a capability. Of V3 §41's six, only
+        // `concentration_analysis` is here for the same reason in reverse: it needs nothing
+        // beyond `dashboard.view`, because the metric and the dimension it is asked for carry
+        // their own permissions and are refused by name inside the query.
         $this->assertSame(
             ['list_metrics', 'query_metrics', 'data_freshness', 'business_insights', 'financial_audit',
-                'forecast'],
+                'forecast', 'concentration_analysis'],
             array_column($all['tools'], 'name'),
         );
 
@@ -414,7 +417,7 @@ final class AiControlStatusTest extends TestCase
 
         $this->assertSame(
             ['list_metrics', 'query_metrics', 'data_freshness', 'business_insights',
-                'list_reports', 'run_report', 'financial_audit', 'forecast'],
+                'list_reports', 'run_report', 'financial_audit', 'forecast', 'concentration_analysis'],
             array_column(
                 $this->actingAs($reporting)->getJson('/api/v1/ai/capabilities')->assertOk()->json('data.tools'),
                 'name',

@@ -38,6 +38,42 @@ final class SubscriptionCoverage
     public const GAP_TOLERANCE = 0.10;
 
     /**
+     * The observation record of every connection these companies belong to.
+     *
+     * One list, read by the coverage endpoint and by the assistant's subscription tool, because
+     * *"how far back can you tell me anything"* must have one answer. `observing` is whether this
+     * platform is recording a history for the connection at all — deliberately not *"is this Odoo
+     * shape mirrored"*, which is the admin subscription report's question and would mean reaching
+     * into the Odoo layer from a screen.
+     *
+     * @param  list<int>  $companyIds
+     * @return list<array{connection_id: int, connection: string, discovery_state: ?string, shape: ?string, observing: bool, history_from: ?string, observation: array<string, mixed>}>
+     */
+    public static function forCompanies(array $companyIds): array
+    {
+        if ($companyIds === []) {
+            return [];
+        }
+
+        return DB::table('companies')
+            ->join('odoo_connections as c', 'c.id', '=', 'companies.odoo_connection_id')
+            ->whereIn('companies.id', $companyIds)
+            ->select('c.id', 'c.name', 'c.subscription_state as discovery_state', 'c.subscription_shape', 'c.subscription_history_from')
+            ->distinct()
+            ->get()
+            ->map(static fn (object $row): array => [
+                'connection_id' => (int) $row->id,
+                'connection' => (string) $row->name,
+                'discovery_state' => $row->discovery_state,
+                'shape' => $row->subscription_shape,
+                'observing' => $row->subscription_history_from !== null,
+                'history_from' => $row->subscription_history_from === null ? null : (string) $row->subscription_history_from,
+                'observation' => self::forConnection((int) $row->id),
+            ])
+            ->all();
+    }
+
+    /**
      * What is known about one connection's observation record.
      *
      * @return array{from: ?string, to: ?string, days_observed: int, span_days: int, gap_days: int, subscriptions_last_seen: int}

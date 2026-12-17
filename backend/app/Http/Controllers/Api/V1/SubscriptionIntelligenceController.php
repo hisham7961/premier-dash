@@ -14,7 +14,6 @@ use App\Domain\Business\Subscriptions\SubscriptionState;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\SubscriptionIntelligenceRequest;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Support\Facades\DB;
 
 /**
  * V3 §17's change figures: how a book of recurring revenue moved, and how far back that is knowable.
@@ -117,32 +116,9 @@ final class SubscriptionIntelligenceController extends Controller
     {
         $ids = $this->companies->ids();
 
-        $connections = $ids === []
-            ? collect()
-            : DB::table('companies')
-                ->join('odoo_connections as c', 'c.id', '=', 'companies.odoo_connection_id')
-                ->whereIn('companies.id', $ids)
-                ->select('c.id', 'c.name', 'c.subscription_state as discovery_state', 'c.subscription_shape', 'c.subscription_history_from')
-                ->distinct()
-                ->get();
-
-        $perConnection = $connections->map(fn (object $row): array => [
-            'connection_id' => (int) $row->id,
-            'connection' => (string) $row->name,
-            'discovery_state' => $row->discovery_state,
-            'shape' => $row->subscription_shape,
-            /*
-             * Whether this platform is recording a history for this connection, which is the
-             * question a coverage screen is actually asking. Deliberately not "is this Odoo shape
-             * mirrored": that is the admin subscription report's answer, and reaching into the
-             * Odoo layer from a screen is what `LayeringTest`'s third rule forbids. A connection
-             * on a shape the mirror reads begins observing at its next synchronisation, and until
-             * then the honest answer here is that nothing has been observed.
-             */
-            'observing' => $row->subscription_history_from !== null,
-            'history_from' => $row->subscription_history_from === null ? null : (string) $row->subscription_history_from,
-            'observation' => SubscriptionCoverage::forConnection((int) $row->id),
-        ])->all();
+        // One list, shared with the assistant's subscription tool: see
+        // `SubscriptionCoverage::forCompanies()` for why `observing` is the question it is.
+        $perConnection = SubscriptionCoverage::forCompanies($ids);
 
         $range = $request->dateRange();
 
