@@ -482,6 +482,44 @@ The cough syrup is the boundary this detector exists to draw. Three hundred unit
 stock, and a business whose supplier takes ten days holding a month of stock is a business doing its
 job; a detector that reported it would be reporting inventory for existing.
 
+## 3g. The words on the card, and the four dictionaries that hold them
+
+A finding carries two machine codes a person is meant to read as words: its `kind`, which heads the
+card, and the keys of its `figures`, which label the rows of evidence underneath. Each client turns
+those into a phrase out of its own dictionary — `insights.kind.<kind>` and `insights.figure.<key>` —
+and each falls back to the code itself when the dictionary has no entry.
+
+That fallback is why this was invisible. Seven detectors were added after the dictionaries were
+written, and **all seven kinds and 51 of their figure keys had no entry in any of the four
+dictionaries** (`en.js`, `ar.js` and the handset's two tables). Nothing broke and no test failed: an
+Arabic reader was shown `ceiling_days` and `gaps_missed` in a column of otherwise careful prose, and
+an English one read a card headed `supplier_price_increase`. Three further entries were wrong rather
+than missing — `bucket`, `found` and `anomalous_period` read "Day", "Days flagged" and "Unusual
+day", written when the only anomaly scan ran by day, while both scans take their grain from the
+range and a year-long range already reported months.
+
+`tests/Architecture/InsightVocabularyCoverageTest.php` is the index that keeps the four honest, in
+the shape of `UnavailableReasonCoverageTest` one register further out: it asks the engine for its
+registered kinds, reads the figure keys out of the detectors' own source, and demands each appear in
+all four dictionaries. It reads the client files as text, so it needs neither Node nor the Dart SDK.
+
+Writing it found a 52nd key. The first version anchored on the sixteen spaces this codebase indents
+one key per line with, which made the single-line arrays `StaleData` writes invisible to it —
+`never_synchronised` was unlabelled in all four dictionaries while the test passed. A formatting
+convention is not a parser; the scan now reads by bracket depth. It also reads only a *literal*
+`figures:` argument, because `StaleData` passes its figures on from a private helper and the next
+bracket after `figures: $figures` belongs to the `where:` beside it, which is how `route` first
+arrived as a figure key. All three mechanisms were negative-verified: removing one entry from
+`ar.js` and one from `strings.dart` failed exactly those two tests with the key and the detector
+named, and hiding one detector's `figures:` from the scan failed the coverage assertion naming the
+file.
+
+What is **not** covered is the figure *values*. `cover_basis` is labelled, and the
+`nothing_going_out` it carries still reaches the screen as a code, as do `out_of_stock`,
+`unusually_high`, `with_assumptions` and the booleans that render as "true". That needs a vocabulary
+per figure and a screen that looks it up, and it is listed in §6 with the rest of the interface work
+rather than half-done here.
+
 ## 4. The endpoints
 
 | Method | Path | What it does |
@@ -508,6 +546,7 @@ would otherwise surface in a follow-up list the reader just said they were done 
 
 | Test | What it holds to account |
 |---|---|
+| `tests/Architecture/InsightVocabularyCoverageTest.php` | Every registered kind and every figure key a detector reports is named in all four client dictionaries, read from the registry and from detector source rather than from a hand-written list |
 | `tests/Architecture/InsightContractTest.php` | Every `new Insight(...)` under `Detectors/` passes an action and limitations; every declared report id exists in the catalogue; every registered detector lives in the directory the scan covers; `Insight` still carries §39's fields |
 | `tests/Feature/Intelligence/InsightDecisionTest.php` | The eight fields on a real finding; dismiss, save, follow-up; per-reader isolation of rows and of their existence; the period and the subject as parts of the identity; the refusals |
 | `tests/Feature/Intelligence/InsightApiTest.php` | The three-part response, and the difference between an empty screen and a quiet one |
@@ -538,6 +577,12 @@ detector behind them today:
 | Upcoming subscription renewals | A subscription source; `docs/v3/SUBSCRIPTION_SOURCE.md` records what the mirror does and does not hold |
 | Increasing churn | The same source, plus a definition of churn the owner agrees with |
 | Declining recurring revenue | The same source |
+
+A third piece is presentational and named in §3g: the figure **values** reach both screens as codes
+(`nothing_going_out`, `out_of_stock`, `unusually_high`, and booleans as "true"), because only the
+row labels have a vocabulary. The card's own title, body and method say the same thing in prose in
+both languages, so nothing is unreadable — but the evidence table beneath them is not yet written in
+the reader's language, and that belongs with the interface work rather than with the detectors.
 
 Two further pieces of §39 are not built: the **daily executive brief** inside the application, and
 the **scheduled generation** that respects permissions and scope. The scope half is already true of
