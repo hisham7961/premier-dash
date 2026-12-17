@@ -1,14 +1,18 @@
 # Subscription intelligence: finding the source first
 
 **V3 §17.** Status: discovery, normalisation, the external seam, the **mirror for the Odoo 17+
-shape** and **five recurring-revenue figures** over it are built and tested. Two of Odoo's three
-shapes are recognised without being read, and five of §17's figures are deliberately absent rather
-than approximated — both, and the reasons for both, are the whole point of this document.
+shape**, **five recurring-revenue figures** over it and an **observed history** carrying movement,
+retention, cohorts and lifetime are built and tested. Two of Odoo's three shapes are recognised
+without being read, and the figures that need a past Odoo does not keep are answered from this
+platform's own observations — which begin on the day observation began and are never backfilled.
+What that costs, and why it is the only honest shape for the answer, is the whole point of §8.
 
 Tested by `SubscriptionSourceTest` (the question), `SubscriptionMirrorTest` (the answer being read,
 against a database with Odoo's subscription module, one without it, and one on 16.4's field names),
-`BillingPeriodTest` (restating a cycle per month), `RecurringRevenueQueryTest` (the figures) and
-`DrilldownFilterTest` (the record list they open into).
+`BillingPeriodTest` (restating a cycle per month), `RecurringRevenueQueryTest` (the figures),
+`SubscriptionHistoryTest` (the observations, the bridge, the cohorts and the three endpoints),
+`SubscriptionInsightTest` (the renewal window, the fall in the book, the churn comparison and the
+refusals all three rest on) and `DrilldownFilterTest` (the record list they open into).
 
 ## 1. The requirement that rules out the obvious implementation
 
@@ -166,7 +170,7 @@ per candidate (`candidates[...].mirrored`) and for the account as a whole (`mirr
 | `sale_order_subscription` (Odoo 17+) | yes | **yes** | the field names are on `sale.order`, a model this platform already mirrors, and they can be checked against published documentation and community code |
 | `sale_subscription` (Odoo 16 and older) | yes | no | the enterprise `sale_subscription` module is not in the public Odoo source, so its field list cannot be verified against anything |
 | `contract_contract` (community module) | yes | no | the contract module's field names move between its own releases |
-| `external_connector` | yes | no | there is no implementation, by design — §8 below |
+| `external_connector` | yes | no | there is no implementation, by design — §9 below |
 
 The three unread shapes are not silently absent. An account on one of them is told which shape it
 has and that this platform does not read it. That is a different sentence from "you have no
@@ -221,7 +225,7 @@ the `sales_orders` step alone (`SyncCursors::resetStep`). Nothing is deleted, no
 Odoo by the reset itself, the account's own first-import latch is left alone, and a nightly refresh
 that finds yesterday's answer does nothing.
 
-## 7. The figures, and the five that are not here
+## 7. The figures the registry carries, and the five it cannot
 
 Five figures read the mirror, all in the `subscriptions` metric group, all permissioned, all
 opening into the subscriptions themselves:
@@ -276,27 +280,122 @@ month, which excludes every contract signed earlier and still running.
 not yet received, converted at the day the mirror says it next will be. A future date resolves to
 the latest rate held, which is the only rate there is.
 
-### The five figures §17 names that are not here
+### The five figures that are not in the registry, and where they are instead
 
-| Figure | Why not |
+| Figure | Why not a registry metric |
 | --- | --- |
-| expansion | needs a history of each contract's amount; the mirror holds today's |
+| expansion | needs a history of each contract's amount, which Odoo does not keep and the registry's fact sources cannot read |
 | contraction | the same |
-| churn as a rate of revenue | the same — a count of churned contracts is derivable, the revenue they took with them is not |
+| churn as a rate of revenue | the same — a count of churned contracts is derivable from a stage, the revenue they took with them is not |
 | net revenue retention | both of the above, so neither |
-| cohort retention over time | `first_contract_date` is mirrored, so cohort *membership* is available; retention *over time* needs the history again |
+| cohort retention over time | `first_contract_date` is mirrored, so cohort *membership* is available from the registry; retention *over time* needs the history again |
 
-Each would be a number this platform could compute and could not defend. Keeping a history of
-subscription amounts is a mirror change — a slowly-changing dimension over
-`sales_orders.recurring_monthly` — not a figure change, and it is listed in §9 rather than
-attempted here.
+None of the five is a figure the metric registry can carry, and that is a statement about the
+registry rather than about the figures: every one of them is a comparison between two dates, and
+`FactSource::SUBSCRIPTIONS` is a snapshot of today (§6). A snapshot source refuses comparisons on
+purpose, so a metric over it can answer *what is the book worth* and can never answer *what did the
+book do*.
 
-Three things §17 asks for *are* now derivable from mirrored columns and are not yet built:
+All five are built, and they are built on a history this platform observes for itself rather than
+one it reads out of Odoo — §8 is about nothing else. They live behind
+`GET /api/v1/analytics/subscriptions/movement` and `.../cohorts`, outside the registry, because the
+answer carries a coverage statement that a metric tile has nowhere to put.
+
+Three further things §17 asks for *are* derivable from mirrored columns without any history:
 renewals due in a window (`next_invoice_date`), churn dated by `subscription_end_date`, and new
 subscriptions by `subscription_start_date`. They are detectors and reports rather than metrics,
-which is why they are not in the table above.
+which is why they are not in the table above. **Upcoming renewals is built**, as
+`GET /analytics/subscriptions/renewals` and as the `upcoming_renewals` finding
+([`INSIGHTS.md`](INSIGHTS.md) §3f-bis): `RenewalSchedule` reads `next_invoice_date` verbatim rather
+than computing a date from a start and a cycle, because Odoo's own scheduler moves that field for
+pauses, postponements and plan changes.
 
-## 8. The external seam
+## 8. The history Odoo does not keep
+
+Everything in §7 that is absent is absent for one reason: `sale.order` holds what a subscription is
+worth **now**. There is no `recurring_monthly` as at last March anywhere in Odoo, no log of stage
+changes a figure could read, and no amount history on the subscription itself. A contract that is
+running today, at 300 a month, on a plan called Standard, is indistinguishable from one that has
+been running at 300 on Standard since 2019 and one that was 150 on Basic until last week.
+
+So the past has to be recorded as it happens, or not reported at all. This platform records it.
+
+### What is recorded
+
+`subscription_observations` holds **one measurement per subscription per day on which something
+about it changed**: its stage, its monthly amount, its currency and its plan, with the billing cycle
+and the commercial partner alongside so a figure never has to join back to a row that has since
+moved. A day on which nothing changed writes nothing, which is why the table stays small over years.
+
+The measurement is taken by `SubscriptionObserver`, a post-sync pass, so an observation can only be
+as fresh as the mirror it was read from and can never be fresher. It lives in the sync layer
+because it has to ask which subscription shape the connection was discovered to have, and
+`LayeringTest`'s first rule forbids the business layer from knowing that — correctly: the three
+engines that read these observations do so without caring where they came from, which is exactly
+the property that rule protects.
+
+### Three properties, each of them a refusal
+
+**Nothing is backfilled.** The first time a subscription is seen, its row is dated **today** and
+marked `first_sighting`, whatever `subscription_start_date` says. A contract signed in 2019 and
+first observed this morning has exactly one observation, dated this morning. The alternative —
+writing today's amount under the contract's own start date — would manufacture a flat history
+stretching back years, and every one of those years would read as a period in which nothing
+churned, nothing expanded and nothing contracted. That is a fabrication §17 forbids in as many
+words, and it is the comfortable kind: the numbers look plausible, the chart looks full, and it is
+wrong in a direction nobody checks.
+
+**The looking is recorded apart from what was seen.** `subscription_observation_runs` holds one row
+per connection per day on which the pass ran, with how many subscriptions it saw and how many rows
+it wrote. This matters more than it sounds: a day on which nothing changed and a day on which nobody
+looked are *identical* in `subscription_observations` and opposite in meaning. Without the run
+ledger, a week the worker was down reads as a week of perfect stability. `SubscriptionCoverage`
+counts days observed from the ledger and never from the measurements.
+
+**Coverage is published, and a period outside it is refused.** `odoo_connections.subscription_history_from`
+is set on the first run and never moves forward. `GET /api/v1/analytics/subscriptions/coverage`
+answers `covered`, `partial` or `not_covered` for the period in view, with the first day observed
+and a sentence in either language. The movement route refuses a period that begins before that day
+rather than answering it from a shorter history — a half-covered period would report every
+subscription alive at the first observation as **new**, which is the single most misleading figure
+this module could produce.
+
+### What is built on it
+
+| Route | Answers |
+| --- | --- |
+| `GET /analytics/subscriptions/coverage` | the first day observed, the days observed, the span, the gap, and whether the period in view is covered |
+| `GET /analytics/subscriptions/movement` | opening book, new, expansion, contraction, churn, closing book — the five parts reconciled to the two ends — plus gross and net revenue retention, revenue churn and customer churn |
+| `GET /analytics/subscriptions/cohorts` | retention by the month a contract was first signed, and subscription lifetime |
+| `GET /analytics/subscriptions/renewals` | subscriptions billing inside a forward window, soonest first — the one route here that needs no observed history |
+
+Three decisions inside them are worth stating here rather than only in the code:
+
+- **Both ends convert at the closing date's rate.** Converting each end at its own date would report
+  a currency that moved against the reporting currency as expansion or contraction, and a contract
+  whose price has not changed since the day it was signed must appear in neither column. A currency
+  with no rate on that date is reported apart, per currency, with the rate that is missing — not
+  counted as nothing.
+- **A paused contract leaves the book as churn**, because a paused contract bills nothing, and
+  returns as new if it resumes. Blunt, and honest; the stage travels on the row so a reader can see
+  what actually happened.
+- **Lifetime is two figures that are never averaged together**: contracts that have ended, measured
+  between the start and end dates Odoo itself records, and contracts still running, measured to
+  today — which is a floor on their eventual life, not an estimate of it. Mixing them understates a
+  healthy book by counting every live contract as though it ended this morning.
+
+A cohort month the platform had not yet begun observing is `observed: false` with null counts, never
+nought: an empty cohort row and a cohort that lost everybody are the same shape and opposite facts.
+
+### What this costs, said plainly
+
+For as long as this platform is younger than the business, the early months of an old cohort are
+blank and the movement route refuses periods that predate installation. That is the cost, it is
+permanent for those periods, and it is the correct cost. The owner's first useful churn figure
+arrives a month after the first sync and the first useful cohort chart a year after it — and every
+figure in between is measured rather than imagined.
+
+## 9. The external seam
 
 `App\Domain\Odoo\Contracts\SubscriptionBillingProvider` is the interface §17 asks for, and
 `SubscriptionConnectors` is where one would be registered. **It is registered empty, on every
@@ -313,7 +412,7 @@ Two rules the tests hold:
 Writing an implementation needs a credential, a host on that connection's approval record (§12),
 and the owner's authorisation. None of those may be assumed, so none of them is.
 
-## 9. What the owner is told, and where
+## 10. What the owner is told, and where
 
 | Surface | What it says |
 | --- | --- |
@@ -325,17 +424,21 @@ and the owner's authorisation. None of those may be assumed, so none of them is.
 A trading profile is asked no subscription question and gets `meta.subscriptions: null`. An answer
 nobody asked for is noise on the only screen that matters.
 
-## 10. What is not built
+## 11. What is not built
 
-- **No history of a subscription's amount is kept**, so expansion, contraction, revenue churn and
-  retention are absent rather than approximated — §7 says which and why. The mirror change that
-  would make them possible is a slowly-changing dimension over `sales_orders.recurring_monthly`,
-  written on each sync where the amount differs from the last one read. It is not attempted here
-  because a partial history is worse than none: a figure that measures growth from the day the
-  table was created reads as a business that started growing that day.
-- **Renewals due, churn by end date, and new subscriptions by start date are not built**, though
-  all three are derivable from columns already mirrored (§7). They belong with the insight
-  detectors and the report catalogue rather than with the metric registry.
+- **No history reaches further back than the day observation began**, and none ever will for the
+  periods before it — §8 says why that is a refusal rather than a gap. Expansion, contraction,
+  revenue churn, retention and cohort retention are all built, and all of them answer
+  `not_covered` for a period that predates the first observation instead of being computed from a
+  shorter history.
+- **Churn by end date and new subscriptions by start date are not metrics**, though both are
+  derivable from columns already mirrored and need no history at all (§7). They belong with the
+  report catalogue rather than with the metric registry. Renewals due, the third of that set, is
+  built — as a route and as a finding, not as a metric, for the same reason.
+- **No stage-change log is kept, only a daily measurement.** A contract that churned and was
+  reinstated between two syncs is one unchanged observation, and a figure cannot tell that from
+  nothing having happened. Odoo's `mail.tracking.value` would carry it; reading it would mean
+  mirroring the message log of every subscription, which is a far larger decision than this.
 - **`reports_figures` is now true for the one mirrored shape**, and is still a separate key from
   `mirrored`: mirroring a second shape would make the second true before any figure read it, and
   that is the moment a screen must not offer an MRR tile.
@@ -344,7 +447,7 @@ nobody asked for is noise on the only screen that matters.
 - **No subscription figure is derived from invoices.** Not as a fallback, not as an estimate, not
   behind a badge. §17 forbids it and the mirror is full of invoices, so this is stated here rather
   than left to be noticed.
-- **The connector interface has no implementation**, by design (§7 above).
+- **The connector interface has no implementation**, by design (§9 above).
 - **Trial and churn vocabularies are not mapped beyond the stage itself.** `subscription_state` is
   mirrored verbatim and `SubscriptionState` names Odoo's seven stages in both languages, which is
   as far as the vocabulary goes. Which stage counts as a trial is a per-deployment convention and

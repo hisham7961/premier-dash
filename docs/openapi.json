@@ -5285,6 +5285,198 @@
                 }
             }
         },
+        "/api/v1/analytics/subscriptions/cohorts": {
+            "get": {
+                "operationId": "analyticsSubscriptionsCohorts",
+                "summary": "How long subscriptions last, grouped by the month they began. The cohort is cut on the first contract date Odoo records, falling back to the subscription start date, so a contract that has been renewed three times belongs to the month it was first signed and not to the month of its current term — the other reading would show every renewal as a new customer and no churn at all. For each cohort the response follows the months after it opened and reports how many of its subscriptions were still billing at the end of each, as a count and as a share of the cohort. A month this platform had not yet begun observing is marked observed=false with null counts rather than nought, because an empty cohort row and a cohort that lost everybody are the same shape and opposite facts; the coverage block says where the record begins, and the first months of an old cohort will legitimately be blank for as long as the platform is younger than the business. Lifetime is published separately and in two parts that are never added or averaged together: subscriptions that have ended, measured between the start and end dates Odoo itself records, with a mean and a median; and subscriptions still running, measured from their start to today, which is a floor on their eventual life and not an estimate of it. Mixing the two understates the lifetime of a healthy book by counting every live contract as though it ended this morning, so each carries its own basis sentence in either language. Needs sales.view_customers as well as dashboard.view: a cohort table is a statement about named groups of customers, which is a different grant from reading the revenue total.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "dashboard.view",
+                    "sales.view_customers"
+                ],
+                "description": "Requires: dashboard.view, sales.view_customers. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api, analytics"
+            }
+        },
+        "/api/v1/analytics/subscriptions/coverage": {
+            "get": {
+                "operationId": "analyticsSubscriptionsCoverage",
+                "summary": "How much subscription history this platform actually has, per connection and for the period in view. Odoo keeps a subscription's present state and not its past: there is no table of what a contract was worth last March, so churn, expansion, contraction, retention and cohort retention cannot be read out of the mirror the way revenue can. What exists instead is a record this platform writes for itself — one measurement per subscription per day on which something about it changed — and it begins on the day observation began, never earlier. Nothing is backfilled and nothing is inferred backwards from the state a contract is in now, because a contract that is running today tells you nothing about whether it was running, paused or worth half as much a year ago. So this route exists to be called before the movement and cohort routes rather than after them: it reports the first day observed, the number of days on which the look was taken, the span those days cover, the gap between the two, and how many subscriptions were in the last look. For the period asked about it answers covered, partial or not_covered, with the reason and a sentence in either language naming the first day there is any history for, so a screen can say the period starts before the record does rather than drawing a flat line through months nobody measured. The days observed are counted from the run ledger and not from the measurements, which is what separates a day on which nothing changed from a day on which nobody looked — the two are identical in the data and opposite in meaning. A connection whose Odoo subscriptions live in a model this platform does not mirror is observed not at all and says so. Needs sales.view with dashboard.view.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "dashboard.view",
+                    "sales.view"
+                ],
+                "description": "Requires: dashboard.view, sales.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
+        "/api/v1/analytics/subscriptions/movement": {
+            "get": {
+                "operationId": "analyticsSubscriptionsMovement",
+                "summary": "What recurring revenue did over a period and which contracts did it: the opening book, new subscriptions, expansion, contraction, churn and the closing book, with the five parts guaranteed to reconcile to the two ends. Both ends are read from this platform's own observations rather than from Odoo, for the reason the coverage route gives, so a period that begins before observation did is refused by name instead of answered from a shorter history — a period half-covered would report every subscription alive at the first observation as new, which is the single most misleading number this module could produce. Each subscription is classified once and only once by comparing its last measurement at or before the opening date with its last at or before the closing date: absent then and billing now is new, billing then and not now is churn, worth more is expansion, worth less is contraction. A contract that was paused is out of the billing book and leaves it as churn, because a paused contract bills nothing, and it returns as new rather than as expansion if it resumes — which is honest, if blunt, and the stage it is in travels on the row so a reader can see what happened. Both ends are converted at the closing date's rate, deliberately: converting each end at its own date would report a currency that moved against the reporting currency as expansion or contraction, and a subscription whose price has not changed since the day it was signed must not appear in either column. A subscription in a currency with no rate on that date is reported apart, per currency, with its count and the rate that is missing, and is left out of all five parts rather than counted as nothing. Retention is published beside the bridge — gross revenue retention, net revenue retention, revenue churn and customer churn — each withheld rather than returned as nought or a hundred where its denominator is nought, because a period that opened with no subscriptions has no retention to report. Every figure is measured; none is projected. Needs sales.view with dashboard.view.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "dashboard.view",
+                    "sales.view"
+                ],
+                "description": "Requires: dashboard.view, sales.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api, analytics"
+            }
+        },
+        "/api/v1/analytics/subscriptions/renewals": {
+            "get": {
+                "operationId": "analyticsSubscriptionsRenewals",
+                "summary": "Subscriptions billing inside a forward window, soonest first — the one subscription figure that needs no observed history, because `next_invoice_date` is Odoo's own field and is mirrored verbatim. No renewal date is computed here from a start date and a cycle length: Odoo's scheduler moves that field itself for pauses, manual postponements and plan changes, and a date this platform worked out would disagree with the one the customer is actually invoiced on. It is not a metric because the subscription fact source is a snapshot and takes no date filter, so the registry cannot ask a forward-looking question of it at all; and the period selected on the dashboard is deliberately ignored for the same reason the reorder list ignores it — a renewal due next week is due next week whichever month is in view. Only contracts in Odoo's running stage are counted: one already moved to a renewal quotation, to churn or to a pause is not something coming up, and the stage travels on every row. Each monthly amount is converted at the date it bills, through its own company's base currency, and a contract with no rate on that date is counted in the number due and left out of the amount rather than converted at a rate nobody recorded. Two things the response says about itself rather than leaving to be inferred: a billing date is the date Odoo expects to invoice on and not a promise, since a customer can cancel the day before; and the amount is what each contract is worth per month, which is not what the next invoice will come to unless it bills monthly, so `billing_cycle_key` travels with every row instead of the figure being multiplied up. A date Odoo has left in the past is reported with a negative `days_until` and counted in `overdue` rather than hidden, because an uninvoiced renewal is worth seeing. Where the contract's own term ends inside the window, that is a term finishing and not a renewal, and the end date is on the row. Needs sales.view with dashboard.view; the window defaults to 30 days and reaches at most a year.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "dashboard.view",
+                    "sales.view"
+                ],
+                "description": "Requires: dashboard.view, sales.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
         "/api/v1/analytics/what-if": {
             "get": {
                 "operationId": "analyticsWhatIf",

@@ -482,6 +482,80 @@ The cough syrup is the boundary this detector exists to draw. Three hundred unit
 stock, and a business whose supplier takes ten days holding a month of stock is a business doing its
 job; a detector that reported it would be reporting inventory for existing.
 
+## 3f-bis. The three subscription observations, and the history two of them need
+
+§39 names three subscription findings — *upcoming subscription renewals*, *increasing churn* and
+*declining recurring revenue* — and they divide on one line: whether they need a past.
+
+### `upcoming_renewals` — needs no history at all
+
+Read from `sale.order.next_invoice_date` as Odoo maintains it. No renewal date is computed from a
+start date and a cycle length, because Odoo's own scheduler moves that field for pauses, manual
+postponements and plan changes, and a date this platform worked out for itself would disagree with
+the one the customer is actually invoiced on.
+
+It is not a metric, and that is a statement about the registry rather than about the question:
+`FactSource::SUBSCRIPTIONS` is a snapshot and takes no date filter, so the engine cannot ask "which
+renew in the next thirty days" at all. The dashboard's selected period is ignored for the same
+reason the reorder list ignores it — a renewal due next week is due next week whichever month is on
+screen.
+
+Two cards, deliberately separate. A window of renewals is a **workload**: thirty contracts billing
+this month is a fact about the month, not a problem. A single large renewal is a **risk on one
+date**. Reporting them together buries the second in the first, so the block gets one card and each
+renewal worth at least a tenth of the window gets its own. The floor is a share of a measured total
+rather than an amount in a config file, so it moves with the business. Where the window holds one
+renewal and nothing else, the block already *is* that card and no second is produced.
+
+Three things the card says about itself rather than leaving to be inferred:
+
+- **A billing date is not a promise.** A customer can cancel the day before, and nothing here says
+  a renewal will happen.
+- **The amount is not the invoice.** It is what the contract is worth *per month*; a contract billed
+  yearly renews once for twelve times that figure. A non-monthly cycle adds a limitation saying so
+  rather than the figure being multiplied up, because the amount Odoo will actually invoice is on
+  the invoice and not in this field.
+- **A term ending is not a renewal.** Where `subscription_end_date` falls inside the window the
+  contract is finishing, and the card says that in its title.
+
+Only Odoo's running stage is counted. A contract already moved to a renewal quotation, to churn or
+to a pause is not something coming up. A date Odoo has left in the past is reported with a negative
+`days_until` and counted in `overdue` rather than hidden.
+
+### `recurring_revenue_shift` and `churn_rising` — need the observed history
+
+Both read `SubscriptionMovement`, the five-part bridge over observations this platform records as it
+synchronises ([`SUBSCRIPTION_SOURCE.md`](SUBSCRIPTION_SOURCE.md) §8). Odoo keeps no history of what
+a subscription was worth, so neither question was answerable before that record existed, and both
+**refuse** a period the record does not reach rather than answering it from a shorter history. The
+refusal is the point: an empty insight list reads as *recurring revenue is holding steady*, which is
+exactly the wrong thing to tell an owner whose history starts after the period they are looking at.
+
+`recurring_revenue_shift` reports a fall in the book past 2% of its opening, and leads the page past
+10%. Because the five parts reconcile to the two ends by construction, the card can name which of
+churn and contraction did most of it — and that is arithmetic, not attribution. It says what the
+movement was **made of** and never **why** it happened, which §39 forbids inventing. Growth produces
+no card: §39 asks for *declining* recurring revenue, and a book that grew is on the dashboard where
+it belongs.
+
+`churn_rising` is deliberately not the same question. A book can grow while churn rises, because new
+subscriptions mask departures, and an owner told only that recurring revenue went up learns nothing
+about a retention problem that sales is papering over. It measures the period against the period of
+the same length immediately before, both through the same bridge, so the two rates are commensurable
+by construction. The **earlier** window is the one the record fails to reach first, and it is checked
+first: a window measured from a later start has a shorter denominator and would manufacture a rise,
+which is the single most likely way this detector could lie. Both revenue churn and customer churn
+are on the card and the title names whichever rose more — they diverge in the way that matters most,
+because a month in which one large account and no small ones leave has low customer churn and high
+revenue churn. Neither rate is reported over fewer than four subscriptions at the start of a period:
+one departure out of three is a swing, not a trend, and that is said as *too little history* rather
+than returned as silence.
+
+A paused contract counts as churn in both, because a paused contract bills nothing, and returns as
+new if it resumes. Blunt, and honest; the limitation says so on every card.
+
+---
+
 ## 3g. The words on the card, and the four dictionaries that hold them
 
 A finding carries two machine codes a person is meant to read as words: its `kind`, which heads the
@@ -574,6 +648,10 @@ reader, and it carries `withoutOverlapping` so a slow morning is never joined by
 | `POST` | `/api/v1/insights/decisions` | Dismiss, save or mark for follow-up |
 | `DELETE` | `/api/v1/insights/decisions/{decision}` | Undo a decision |
 
+One finding opens into an endpoint of its own rather than into a report: `upcoming_renewals` links
+to `/api/v1/analytics/subscriptions/renewals`, which lists the window the card counts. It sits
+behind `sales.view` with the rest of the subscription module.
+
 All four sit behind `dashboard.view`, and each detector's own permission still governs whether its
 check runs at all — a reader who may not see margins is told that a margin check exists and nothing
 about their margins. The decision endpoints are deliberately outside `throttle:analytics`: filing a
@@ -603,6 +681,7 @@ would otherwise surface in a follow-up list the reader just said they were done 
 | `tests/Feature/Intelligence/ExcessInventoryInsightTest.php` | The seven products above, the three shapes told apart, measured nought against no measurement at all, the configured ceiling and the derived one, a cover in days withheld where neither exists, and the extrapolation note |
 | `tests/Feature/Intelligence/CustomerInactivityInsightTest.php` | The six customers above, the floor, the two uncomputable rhythms, ranking by missed gaps rather than by days, and a return in July not undoing a quiet June |
 | `tests/Feature/Intelligence/SupplierPriceInsightTest.php` | The mix that is not a price change, the units that do not convert and its control, ranking by money rather than by percentage, a fall and a small rise staying off the screen, a free-text line having no price, and a first purchase having no baseline |
+| `tests/Feature/Intelligence/SubscriptionInsightTest.php` | The three subscription findings: the window and what falls outside it, a contract Odoo has already moved on, a renewal worth a tenth of the window against one that is not, a term ending rather than renewing, conversion at the billing date and a currency with no rate on it, a billing date left in the past, a yearly cycle saying the invoice is not the monthly figure, a fall in the book with churn and with contraction as its larger part, growth and a trivial fall producing nothing, churn measured against the window before it, the earlier window being the one the record must reach, a rate over three subscriptions refused, and the endpoint behind the window |
 | `tests/Feature/Intelligence/CashShortageInsightTest.php` | §35's own fixture: credit raises nothing, a bill larger than the cash is dated, the window looks forward, the assumptions chain is its own finding, and a balance that cannot be read is not reported as solvency |
 
 The contract test reads source rather than responses on purpose. A behavioural test can only assert
@@ -615,16 +694,13 @@ does not exist — and failed with the file and the id named.
 
 ## 6. What §39 asks for that is not here yet
 
-Thirteen detectors exist. §39 names fourteen kinds of observation, and these are the ones with no
-detector behind them today:
+**Every one of §39's fourteen kinds of observation now has a detector behind it.** Sixteen detectors
+exist, because `customer_concentration` was already there and `upcoming_renewals`,
+`recurring_revenue_shift` and `churn_rising` close the last three. The data gap that blocked two of
+them — no history of what a subscription was worth — is closed by observation rather than by
+inference, and §3f-bis says what that costs.
 
-| §39 names | What it needs |
-|---|---|
-| Upcoming subscription renewals | Nothing further from the mirror: `next_invoice_date` and `subscription_state` are mirrored and the recurring-revenue figures now read them ([`SUBSCRIPTION_SOURCE.md`](SUBSCRIPTION_SOURCE.md) §7). What is missing is the detector itself — a window, a materiality floor, and the judgement of which renewal is worth an owner's attention — which is detector work and not a data gap |
-| Increasing churn | A definition of churn the owner agrees with. `subscription_state` is mirrored verbatim and `SubscriptionState` names Odoo's seven stages, but which stage counts as churn for *this* business is a judgement, not a mapping. The count of contracts in `6_churn` is available today; a churn **rate** needs the denominator agreed too |
-| Declining recurring revenue | A history of the figure, which the mirror does not keep. `recurring_revenue` is a snapshot — the mirror holds each subscription's current amount and no record of what it was — so "declining" has nothing to measure a decline against. `SUBSCRIPTION_SOURCE.md` §10 names the mirror change that would make it possible and why a partial history would be worse than none |
-
-One remaining piece is presentational and named in §3g: the figure **values** reach both screens as codes
+What remains is presentational and named in §3g: the figure **values** reach both screens as codes
 (`nothing_going_out`, `out_of_stock`, `unusually_high`, and booleans as "true"), because only the
 row labels have a vocabulary. The card's own title, body and method say the same thing in prose in
 both languages, so nothing is unreadable — but the evidence table beneath them is not yet written in
@@ -634,3 +710,8 @@ The **daily executive brief** and its **scheduled generation** are built, and §
 
 `customer_concentration` is worth naming for the opposite reason: §39 does not ask for it and it was
 already there. It is kept.
+
+The remaining limit is not a missing detector but a permanent property of two of them: for as long
+as this platform is younger than the business, `recurring_revenue_shift` and `churn_rising` refuse
+periods that predate installation, and they will refuse them for ever. That is the correct answer,
+not a gap to be closed.

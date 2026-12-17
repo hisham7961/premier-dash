@@ -12,7 +12,7 @@ use RuntimeException;
 /**
  * What a connection holds, and what it would cost to remove it.
  *
- * Every foreign key that references `odoo_connections.id` is ON DELETE CASCADE — 35 of them
+ * Every foreign key that references `odoo_connections.id` is ON DELETE CASCADE — 37 of them
  * — and `companies` is one of them, with 33 more cascading keys of its own. So
  * `$connection->delete()` would take out every mirrored invoice, payment, order, customer
  * and product of that account, and with them the owner's OWN work: sales targets, inventory
@@ -50,6 +50,10 @@ final class ConnectionRetention
     public const SCOPED_TABLES = [
         'accounting_reconciliations', 'accounting_entry_lines', 'accounting_entries',
         'invoice_taxes', 'invoice_items', 'invoices', 'payments',
+        // Before `sales_orders`, whose cascade would otherwise take the observations with it
+        // mid-purge and leave the count in the returned inventory describing rows that an
+        // earlier statement had already removed.
+        'subscription_observations', 'subscription_observation_runs',
         'sales_order_items', 'sales_orders', 'purchase_order_items', 'purchase_orders',
         'inventory_movements', 'shipments', 'inventory_balances', 'inventory_lots',
         'inventory_locations', 'warehouses',

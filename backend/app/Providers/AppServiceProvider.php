@@ -25,16 +25,19 @@ use App\Domain\Analytics\Kpi\MoneyAggregator;
 use App\Domain\Intelligence\Insights\Detectors\AnomalousPeriod;
 use App\Domain\Intelligence\Insights\Detectors\BudgetVariance;
 use App\Domain\Intelligence\Insights\Detectors\CashShortage;
+use App\Domain\Intelligence\Insights\Detectors\ChurnRising;
 use App\Domain\Intelligence\Insights\Detectors\Concentration;
 use App\Domain\Intelligence\Insights\Detectors\CustomerInactivity;
 use App\Domain\Intelligence\Insights\Detectors\ExcessInventory;
 use App\Domain\Intelligence\Insights\Detectors\InventoryShortage;
 use App\Domain\Intelligence\Insights\Detectors\MarginCompression;
 use App\Domain\Intelligence\Insights\Detectors\Receivables;
+use App\Domain\Intelligence\Insights\Detectors\RecurringRevenueShift;
 use App\Domain\Intelligence\Insights\Detectors\RevenueShift;
 use App\Domain\Intelligence\Insights\Detectors\StaleData;
 use App\Domain\Intelligence\Insights\Detectors\SupplierPriceIncrease;
 use App\Domain\Intelligence\Insights\Detectors\UnusualExpense;
+use App\Domain\Intelligence\Insights\Detectors\UpcomingRenewals;
 use App\Domain\Intelligence\Insights\InsightEngine;
 use App\Domain\Intelligence\Insights\Reading;
 use App\Domain\Support\DataVersion;
@@ -88,6 +91,9 @@ class AppServiceProvider extends ServiceProvider
             $app->make(CustomerInactivity::class),
             $app->make(InventoryShortage::class),
             $app->make(ExcessInventory::class),
+            $app->make(UpcomingRenewals::class),
+            $app->make(RecurringRevenueShift::class),
+            $app->make(ChurnRising::class),
         ]));
 
         // One implementation, named by its interface so the conversation store can be exercised

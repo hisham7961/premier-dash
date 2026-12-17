@@ -32,7 +32,24 @@ final class PostSyncPasses
             'uom_tree_factors' => $this->normaliseUnitTree(),
             'uom_reference_names' => $this->nameUnitReferences(),
             'relinked_references' => $this->relinkReferences(),
+            'subscription_observations' => $this->observeSubscriptions(),
         ];
+    }
+
+    /**
+     * Record what each subscription is worth today — V3 §17.
+     *
+     * The only pass here that *adds* a measurement rather than deriving one from rows already
+     * present, and it is here for the same reason as the others: it can only be done once
+     * `sales_orders` has landed. Odoo keeps no history of a subscription's amount, so a comparison
+     * over time is possible only because this ran yesterday. See `SubscriptionObserver` for what
+     * is recorded, and `SubscriptionCoverage` for how a reader is told which periods it covers.
+     *
+     * @return array{observed: bool, observed_on: ?string, subscriptions: int, written: int, reason: ?string}
+     */
+    public function observeSubscriptions(): array
+    {
+        return (new SubscriptionObserver($this->connection))->observe();
     }
 
     /**

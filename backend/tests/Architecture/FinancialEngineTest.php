@@ -162,6 +162,16 @@ final class FinancialEngineTest extends TestCase
         'Domain/Intelligence/Insights/Detectors/SupplierPriceIncrease.php' => 'a ranking weight',
         'Domain/Intelligence/Insights/Detectors/InventoryShortage.php' => 'a ranking weight',
         'Domain/Intelligence/Insights/Detectors/ExcessInventory.php' => 'a ranking weight',
+        // The weight is the number of subscriptions billing in the window, or one renewal's share
+        // of it in percent. Every amount on the card is a decimal string out of `RenewalSchedule`,
+        // which converts through `Money` and never leaves it.
+        'Domain/Intelligence/Insights/Detectors/UpcomingRenewals.php' => 'a ranking weight',
+        // The weight is the fall in percent. The opening and closing books, and all four
+        // components between them, are decimal strings out of `SubscriptionMovement`.
+        'Domain/Intelligence/Insights/Detectors/RecurringRevenueShift.php' => 'a ranking weight',
+        // The weight is the rise in percentage points. Both churn rates and the amount behind them
+        // are decimal strings from the same bridge.
+        'Domain/Intelligence/Insights/Detectors/ChurnRising.php' => 'a ranking weight',
         'Domain/Intelligence/Insights/Detectors/Concentration.php' => 'a ranking weight',
         'Domain/Intelligence/Insights/Detectors/MarginCompression.php' => 'a ranking weight',
         'Domain/Intelligence/Insights/Detectors/Receivables.php' => 'a ranking weight',

@@ -1,0 +1,224 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Business\Subscriptions;
+
+use App\Domain\Analytics\Support\BusinessTime;
+use App\Domain\Money\CurrencyConverter;
+use App\Domain\Money\MissingExchangeRateException;
+use App\Domain\Money\Money;
+use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * Which subscriptions bill next, and when.
+ *
+ * §17 asks for upcoming renewals and §39 asks for an insight about them. Both are answered from
+ * `sale.order.next_invoice_date`, which Odoo maintains itself and this platform mirrors verbatim:
+ * no renewal date is computed here from a start date and a billing cycle, because Odoo's own
+ * scheduler moves that field for pauses, manual postponements and plan changes, and a date this
+ * platform worked out for itself would disagree with the one the customer is actually invoiced on.
+ *
+ * ## Why this is not a metric
+ *
+ * `FactSource::SUBSCRIPTIONS` is a snapshot and takes no date filter (see
+ * `docs/v3/SUBSCRIPTION_SOURCE.md` §6), so the registry cannot ask "which renew in the next thirty
+ * days" — the engine would have to filter a snapshot by a date, which is the one thing its
+ * semantics forbid. The question is a forward window rather than a period of history, and the
+ * dashboard's selected period is deliberately ignored for the same reason the reorder list ignores
+ * it: a renewal due next week is due next week whichever month the owner is looking at.
+ *
+ * ## What it does not claim
+ *
+ * **Nothing here says a renewal will happen.** A date is the date Odoo expects to invoice on; a
+ * customer can cancel the day before. The window is read from the running book only, so a contract
+ * already in Odoo's churn or renewal-quotation stage is not counted among what is coming — the
+ * stage travels on each row so a caller can say which.
+ *
+ * **It is not revenue.** The amount against a renewal is the contract's monthly amount, which is
+ * what the subscription is worth per month and not what the next invoice will be: a contract
+ * billed yearly renews once for twelve times this figure. `billing_cycle_key` travels so a reader
+ * can tell the two apart, and the detector says so on its card rather than multiplying up, because
+ * the amount Odoo will actually invoice is on the invoice and not in this field.
+ */
+final class RenewalSchedule
+{
+    /** The furthest ahead a caller may ask. A year of renewals is a report, not a warning. */
+    public const MAX_DAYS = 365;
+
+    public function __construct(private readonly CurrencyConverter $converter) {}
+
+    public static function make(): self
+    {
+        return new self(CurrencyConverter::make());
+    }
+
+    /**
+     * Subscriptions whose next invoice date falls inside the window, soonest first.
+     *
+     * @param  list<int>  $companies
+     * @return array{
+     *     from: string,
+     *     to: string,
+     *     days: int,
+     *     currency: string,
+     *     total: string,
+     *     count: int,
+     *     customers: int,
+     *     renewals: list<array<string, mixed>>,
+     *     unconvertible: list<array{currency: string, count: int}>,
+     *     overdue: int,
+     * }
+     */
+    public function dueWithin(array $companies, int $days, string $currency, ?int $limit = null): array
+    {
+        $days = max(1, min($days, self::MAX_DAYS));
+        $today = BusinessTime::today();
+        $to = $today->addDays($days);
+
+        $empty = [
+            'from' => $today->toDateString(),
+            'to' => $to->toDateString(),
+            'days' => $days,
+            'currency' => $currency,
+            'total' => Money::zero($currency)->toResponseString(),
+            'count' => 0,
+            'customers' => 0,
+            'renewals' => [],
+            'unconvertible' => [],
+            'overdue' => 0,
+        ];
+
+        if ($companies === []) {
+            return $empty;
+        }
+
+        $rows = DB::table('sales_orders as o')
+            ->leftJoin('subscription_plans as p', 'p.id', '=', 'o.subscription_plan_id')
+            ->leftJoin('partners as c', 'c.odoo_id', '=', DB::raw('coalesce(o.commercial_partner_odoo_id, o.partner_odoo_id)'))
+            ->whereIn('o.company_id', $companies)
+            ->whereNull('o.removed_at')
+            ->where('o.is_subscription', true)
+            // The running book only. A contract Odoo has already moved to churn or to a renewal
+            // quotation keeps its last invoice date and is not something coming up.
+            ->whereIn('o.subscription_state', SubscriptionState::BILLING)
+            ->whereNotNull('o.next_invoice_date')
+            ->where('o.next_invoice_date', '<=', $to->toDateString())
+            ->select([
+                'o.id as order_id',
+                'o.odoo_id as order_odoo_id',
+                'o.name as order_name',
+                'o.company_id',
+                'o.next_invoice_date',
+                'o.recurring_monthly',
+                'o.currency_code',
+                'o.subscription_state',
+                'o.subscription_end_date',
+                DB::raw('coalesce(o.commercial_partner_odoo_id, o.partner_odoo_id) as customer_odoo_id'),
+                DB::raw('coalesce(max(c.name), max(o.partner_name)) as customer_name'),
+                DB::raw('max(p.name) as plan_name'),
+                DB::raw('max(p.billing_cycle_key) as billing_cycle_key'),
+            ])
+            ->groupBy([
+                'o.id', 'o.odoo_id', 'o.name', 'o.company_id', 'o.next_invoice_date',
+                'o.recurring_monthly', 'o.currency_code', 'o.subscription_state',
+                'o.subscription_end_date', 'o.commercial_partner_odoo_id', 'o.partner_odoo_id',
+            ])
+            ->orderBy('o.next_invoice_date')
+            ->orderBy('o.id')
+            ->get();
+
+        if ($rows->isEmpty()) {
+            return $empty;
+        }
+
+        $total = Money::zero($currency);
+        $unconvertible = [];
+        $customers = [];
+        $renewals = [];
+        $overdue = 0;
+        $todayDate = $today->toDateString();
+
+        foreach ($rows as $row) {
+            $due = (string) $row->next_invoice_date;
+            $isOverdue = $due < $todayDate;
+
+            if ($isOverdue) {
+                $overdue++;
+            }
+
+            $customers[(int) $row->customer_odoo_id] = true;
+            $amount = null;
+            $converted = null;
+
+            if ($row->recurring_monthly !== null && $row->currency_code !== null) {
+                $amount = Money::fromDatabase((string) $row->recurring_monthly, (string) $row->currency_code);
+
+                try {
+                    // Converted at the day it bills, which is the day the money is expected.
+                    $converted = $this->converter->convert(
+                        $amount,
+                        $currency,
+                        CarbonImmutable::parse($due),
+                        (int) $row->company_id,
+                    );
+                    $total = $total->plus($converted);
+                } catch (MissingExchangeRateException) {
+                    $code = (string) $row->currency_code;
+                    $unconvertible[$code] = ($unconvertible[$code] ?? 0) + 1;
+                }
+            }
+
+            $renewals[] = [
+                'order_id' => (int) $row->order_id,
+                'order_odoo_id' => (int) $row->order_odoo_id,
+                'order_name' => $row->order_name,
+                'company_id' => (int) $row->company_id,
+                'customer_odoo_id' => (int) $row->customer_odoo_id,
+                'customer_name' => $row->customer_name,
+                'due_on' => $due,
+                // Negative where the date has passed and Odoo has not moved it on. Reported rather
+                // than hidden: a renewal date in the past is a fact about the mirror or about a
+                // contract nobody has invoiced, and both are worth seeing.
+                'days_until' => (int) $today->diffInDays(CarbonImmutable::parse($due), false),
+                'overdue' => $isOverdue,
+                'plan_name' => $row->plan_name,
+                'billing_cycle_key' => $row->billing_cycle_key,
+                'subscription_state' => $row->subscription_state,
+                'ends_on' => $row->subscription_end_date === null ? null : (string) $row->subscription_end_date,
+                'recurring_monthly' => $amount?->toResponseString(),
+                'recurring_currency' => $row->currency_code,
+                'recurring_monthly_converted' => $converted?->toResponseString(),
+            ];
+        }
+
+        return [
+            'from' => $todayDate,
+            'to' => $to->toDateString(),
+            'days' => $days,
+            'currency' => $currency,
+            'total' => $total->toResponseString(),
+            'count' => count($renewals),
+            'customers' => count($customers),
+            'renewals' => $limit === null ? $renewals : array_slice($renewals, 0, $limit),
+            'unconvertible' => self::listUnconvertible($unconvertible),
+            'overdue' => $overdue,
+        ];
+    }
+
+    /**
+     * @param  array<string, int>  $counts
+     * @return list<array{currency: string, count: int}>
+     */
+    private static function listUnconvertible(array $counts): array
+    {
+        $listed = [];
+
+        foreach ($counts as $code => $count) {
+            $listed[] = ['currency' => $code, 'count' => $count];
+        }
+
+        return $listed;
+    }
+}

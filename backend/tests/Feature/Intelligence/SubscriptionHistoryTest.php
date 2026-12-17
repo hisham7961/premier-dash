@@ -1,0 +1,605 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature\Intelligence;
+
+use App\Domain\Access\CompanyContext;
+use App\Domain\Access\Permissions;
+use App\Domain\Analytics\Kpi\MetricContext;
+use App\Domain\Analytics\Support\DateRange;
+use App\Domain\Business\Subscriptions\SubscriptionCohorts;
+use App\Domain\Business\Subscriptions\SubscriptionMovement;
+use App\Domain\Business\Subscriptions\SubscriptionState;
+use App\Domain\Odoo\SubscriptionSource;
+use App\Domain\Sync\SubscriptionObserver;
+use App\Models\CurrencyRate;
+use App\Models\OdooConnection;
+use App\Models\SalesOrder;
+use App\Models\User;
+use Brick\Math\BigDecimal;
+use Brick\Math\RoundingMode;
+use Carbon\CarbonImmutable;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use PHPUnit\Framework\Attributes\Test;
+use Tests\TestCase;
+
+/**
+ * The history this platform records about recurring revenue, and the questions it refuses.
+ *
+ * §17 asks for expansion, contraction, churned recurring revenue, revenue churn, customer churn,
+ * net and gross revenue retention and cohort retention. Every one needs two measurements of the
+ * same contract and Odoo supplies one, so this platform takes its own — which creates exactly the
+ * failure mode this file exists to prevent: a figure that looks like history and is actually an
+ * assumption about a period nobody observed.
+ *
+ * The temptations, in the order they are tested:
+ *
+ * - **Backfilling from the start date.** A contract that began in 2024 and was first seen today
+ *   must have one observation, dated today, marked as a first sighting. An observation dated 2024
+ *   would be a measurement nobody took, of an amount that may have changed five times since.
+ * - **Reading an unobserved period as no change.** A bridge over last March, before observation
+ *   began, must be refused and must name the day the record starts.
+ * - **A bridge whose parts do not reconcile.** `closing = opening + new + expansion − contraction
+ *   − churned` is asserted against the published components, not assumed.
+ * - **Currency movement read as expansion.** Both ends are converted at one rate, so a dirham plan
+ *   is not reported as having grown because the dinar moved.
+ * - **Cohort retention of nought where nobody looked.** An unobserved month end is `observed:
+ *   false` with a null share, never a zero.
+ */
+final class SubscriptionHistoryTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private OdooConnection $connection;
+
+    private int $kuwait;
+
+    private int $emirates;
+
+    private User $user;
+
+    private string $today;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->seedPermissions();
+        [$connection, $first, $second] = $this->seedCompanies();
+        $this->connection = $connection;
+        $this->kuwait = $first->id;
+        $this->emirates = $second->id;
+        $this->today = CarbonImmutable::now(config('premier.timezone', 'Asia/Kuwait'))->toDateString();
+
+        // The mirror only observes a shape it reads.
+        $connection->forceFill([
+            'subscription_state' => SubscriptionSource::DISCOVERED,
+            'subscription_shape' => SubscriptionSource::ORDER_FLAG,
+        ])->save();
+
+        $this->rate('AED', '12.5');
+
+        $this->user = $this->userWithEverything([$this->kuwait, $this->emirates]);
+        $this->actingAs($this->user);
+    }
+
+    // ── Nothing is backfilled ───────────────────────────────────────────────────────
+
+    #[Test]
+    public function a_contract_signed_years_ago_is_observed_today_and_marked_as_a_first_sighting(): void
+    {
+        $order = $this->subscription('95.000', start: '2024-03-01', firstContract: '2024-03-01');
+
+        $result = $this->observe();
+
+        self::assertTrue($result['observed']);
+        self::assertSame(1, $result['subscriptions']);
+        self::assertSame(1, $result['written']);
+
+        $rows = DB::table('subscription_observations')->where('sales_order_id', $order->id)->get();
+
+        self::assertCount(1, $rows, 'A first sighting is one observation, not a history reconstructed from the start date.');
+        self::assertSame($this->today, (string) $rows[0]->observed_on);
+        self::assertTrue((bool) $rows[0]->first_sighting);
+        self::assertSame('95.000000', (string) $rows[0]->recurring_monthly);
+
+        // And nothing was dated to the contract's own start.
+        self::assertSame(
+            0,
+            DB::table('subscription_observations')->where('observed_on', '<', $this->today)->count(),
+            'No observation may predate the day this platform first looked.',
+        );
+    }
+
+    #[Test]
+    public function observing_twice_in_one_day_is_one_measurement_of_that_day(): void
+    {
+        $order = $this->subscription('95.000');
+
+        $this->observe();
+        DB::table('sales_orders')->where('id', $order->id)->update(['recurring_monthly' => '120.000']);
+        $second = $this->observe();
+
+        self::assertSame(1, $second['written']);
+        self::assertSame(1, DB::table('subscription_observations')->where('sales_order_id', $order->id)->count());
+        self::assertSame(
+            '120.000000',
+            (string) DB::table('subscription_observations')->where('sales_order_id', $order->id)->value('recurring_monthly'),
+            "The day's own measurement is corrected, not duplicated.",
+        );
+    }
+
+    #[Test]
+    public function a_subscription_that_has_not_changed_writes_nothing_the_second_day(): void
+    {
+        $order = $this->subscription('95.000');
+
+        $this->observe();
+        $this->ageObservations(1);
+
+        $second = $this->observe();
+
+        self::assertSame(0, $second['written'], 'An unchanged subscription is not re-recorded every day.');
+        self::assertSame(1, DB::table('subscription_observations')->where('sales_order_id', $order->id)->count());
+
+        // The run is still recorded, which is what makes the day observed.
+        self::assertSame(2, DB::table('subscription_observation_runs')->count());
+    }
+
+    #[Test]
+    public function an_account_whose_shape_the_mirror_does_not_read_is_not_observed(): void
+    {
+        $this->connection->forceFill(['subscription_shape' => SubscriptionSource::SUBSCRIPTION_MODEL])->save();
+        $this->subscription('95.000');
+
+        $result = $this->observe();
+
+        self::assertFalse($result['observed']);
+        self::assertSame('no_mirrored_subscription_source', $result['reason']);
+        self::assertSame(0, DB::table('subscription_observation_runs')->count());
+        self::assertNull($this->connection->fresh()->subscription_history_from);
+    }
+
+    #[Test]
+    public function an_account_with_no_subscriptions_still_records_that_it_was_looked_at(): void
+    {
+        $result = $this->observe();
+
+        self::assertTrue($result['observed']);
+        self::assertSame(0, $result['subscriptions']);
+        self::assertSame(1, DB::table('subscription_observation_runs')->count());
+        self::assertSame(
+            0,
+            (int) DB::table('subscription_observation_runs')->value('subscriptions_seen'),
+            'Nought seen is an answer; nobody looking is a gap, and these must not be the same row.',
+        );
+    }
+
+    // ── An unobserved period is refused ─────────────────────────────────────────────
+
+    #[Test]
+    public function a_period_before_observation_began_is_refused_and_names_the_first_observed_day(): void
+    {
+        $this->subscription('95.000');
+        $this->observe();
+
+        $bridge = $this->bridge(DateRange::of('2026-01-01', '2026-01-31'));
+
+        self::assertFalse($bridge['available']);
+        self::assertSame('no_subscription_history', $bridge['reason']);
+        self::assertNull($bridge['opening']);
+        self::assertNull($bridge['closing']);
+        self::assertStringContainsString($this->today, (string) $bridge['basis']);
+        self::assertNotSame('', trim((string) $bridge['basis_ar']));
+    }
+
+    #[Test]
+    public function a_platform_that_has_never_observed_says_so_rather_than_reporting_no_change(): void
+    {
+        $this->subscription('95.000');
+
+        $bridge = $this->bridge(DateRange::of($this->today, $this->today));
+
+        self::assertFalse($bridge['available']);
+        self::assertSame('no_subscription_history', $bridge['reason']);
+        self::assertStringContainsString('has not yet recorded', (string) $bridge['basis']);
+    }
+
+    #[Test]
+    public function a_period_that_begins_before_the_record_is_measured_from_the_record_and_says_so(): void
+    {
+        $this->subscription('95.000');
+        $this->observe();
+
+        // A month-long window whose start predates the single observation.
+        $start = CarbonImmutable::parse($this->today)->subDays(20)->toDateString();
+        $bridge = $this->bridge(DateRange::of($start, $this->today));
+
+        self::assertTrue($bridge['available']);
+        self::assertSame('partial', $bridge['coverage']['state']);
+        self::assertSame($this->today, $bridge['measured_from'], 'The comparison starts where the measurements start.');
+        self::assertStringContainsString('began on '.$this->today, (string) $bridge['coverage']['detail']);
+        self::assertStringContainsString($this->today, (string) $bridge['coverage']['detail_ar']);
+    }
+
+    // ── The bridge reconciles ───────────────────────────────────────────────────────
+
+    #[Test]
+    public function the_five_parts_add_up_to_the_two_ends(): void
+    {
+        $steady = $this->subscription('100.000');
+        $growing = $this->subscription('200.000');
+        $shrinking = $this->subscription('300.000');
+        $leaving = $this->subscription('400.000');
+
+        $this->observe();
+        $this->ageObservations(30);
+        $opened = CarbonImmutable::parse($this->today)->subDays(30)->toDateString();
+
+        // A month later: one grew, one shrank, one churned, one arrived.
+        DB::table('sales_orders')->where('id', $growing->id)->update(['recurring_monthly' => '260.000']);
+        DB::table('sales_orders')->where('id', $shrinking->id)->update(['recurring_monthly' => '250.000']);
+        DB::table('sales_orders')->where('id', $leaving->id)->update(['subscription_state' => SubscriptionState::CHURNED]);
+        $arriving = $this->subscription('500.000');
+
+        $this->observe();
+
+        $bridge = $this->bridge(DateRange::of($opened, $this->today));
+
+        self::assertTrue($bridge['available']);
+        self::assertSame('1000.000', $bridge['opening'], '100 + 200 + 300 + 400');
+        self::assertSame('500.000', $bridge['new']);
+        self::assertSame('60.000', $bridge['expansion']);
+        self::assertSame('50.000', $bridge['contraction']);
+        self::assertSame('400.000', $bridge['churned']);
+        self::assertSame('1110.000', $bridge['closing'], '100 + 260 + 250 + 500');
+        self::assertTrue($bridge['reconciles'], 'opening + new + expansion - contraction - churned must equal closing');
+
+        self::assertSame(4, $bridge['counts']['opening']);
+        self::assertSame(4, $bridge['counts']['closing']);
+        self::assertSame(1, $bridge['counts']['new']);
+        self::assertSame(1, $bridge['counts']['expanded']);
+        self::assertSame(1, $bridge['counts']['contracted']);
+        self::assertSame(1, $bridge['counts']['churned']);
+        self::assertSame(1, $bridge['counts']['unchanged']);
+
+        // The identity, recomputed here from the published strings rather than trusted.
+        $sum = BigDecimal::of($bridge['opening'])
+            ->plus($bridge['new'])
+            ->plus($bridge['expansion'])
+            ->minus($bridge['contraction'])
+            ->minus($bridge['churned']);
+
+        self::assertSame(0, $sum->compareTo(BigDecimal::of($bridge['closing'])));
+
+        // And so do the four rates §17 names.
+        self::assertSame('55.00', $bridge['rates']['gross_revenue_retention'], '(1000 - 400 - 50) / 1000');
+        self::assertSame('61.00', $bridge['rates']['net_revenue_retention'], '(1000 - 400 - 50 + 60) / 1000');
+        self::assertSame('40.00', $bridge['rates']['revenue_churn']);
+        self::assertSame('25.00', $bridge['rates']['customer_churn'], 'one of four customers left');
+    }
+
+    #[Test]
+    public function a_paused_subscription_leaves_the_book_and_returning_rejoins_it(): void
+    {
+        $order = $this->subscription('100.000');
+        $this->observe();
+        $this->ageObservations(10);
+        $opened = CarbonImmutable::parse($this->today)->subDays(10)->toDateString();
+
+        DB::table('sales_orders')->where('id', $order->id)->update(['subscription_state' => SubscriptionState::PAUSED]);
+        $this->observe();
+
+        $bridge = $this->bridge(DateRange::of($opened, $this->today));
+
+        self::assertSame('100.000', $bridge['opening']);
+        self::assertSame('0.000', $bridge['closing'], 'A paused contract bills nothing.');
+        self::assertSame('100.000', $bridge['churned'], 'and leaves the recurring book while it is paused');
+        self::assertTrue($bridge['reconciles']);
+    }
+
+    #[Test]
+    public function a_subscription_with_no_recorded_amount_is_not_in_the_book_at_either_end(): void
+    {
+        $measured = $this->subscription('100.000');
+        $unmeasured = $this->subscription(null);
+
+        $this->observe();
+        $this->ageObservations(5);
+        $opened = CarbonImmutable::parse($this->today)->subDays(5)->toDateString();
+
+        // The unmeasured one gains an amount: that is new recurring revenue, correctly.
+        DB::table('sales_orders')->where('id', $unmeasured->id)->update(['recurring_monthly' => '70.000']);
+        $this->observe();
+
+        $bridge = $this->bridge(DateRange::of($opened, $this->today));
+
+        self::assertSame('100.000', $bridge['opening']);
+        self::assertSame('70.000', $bridge['new']);
+        self::assertSame('170.000', $bridge['closing']);
+        self::assertTrue($bridge['reconciles']);
+        unset($measured);
+    }
+
+    // ── One exchange rate ───────────────────────────────────────────────────────────
+
+    #[Test]
+    public function a_currency_that_moved_is_not_reported_as_expansion(): void
+    {
+        $this->subscription('1250.000', companyId: $this->emirates, currency: 'AED');
+
+        $this->observe();
+        $this->ageObservations(30);
+        $opened = CarbonImmutable::parse($this->today)->subDays(30)->toDateString();
+
+        // The dinar moves: 12.5 dirhams became 10. Nothing about the contract changed.
+        $this->rate('AED', '10', on: $this->today);
+        $this->observe();
+
+        $bridge = $this->bridge(DateRange::of($opened, $this->today));
+
+        self::assertSame('125.000', $bridge['opening'], '1250 AED at the closing rate of 10');
+        self::assertSame('125.000', $bridge['closing']);
+        self::assertSame('0.000', $bridge['expansion'], 'A rate movement is not a renegotiation.');
+        self::assertSame('0.000', $bridge['contraction']);
+        self::assertStringContainsString("closing date's exchange rate", (string) $bridge['basis']);
+    }
+
+    #[Test]
+    public function a_subscription_whose_currency_has_no_rate_is_counted_apart_rather_than_as_nothing(): void
+    {
+        // JPY is deliberately absent from the seeded rates.
+        $this->subscription('1000.000', currency: 'JPY');
+        $this->subscription('100.000');
+
+        $this->observe();
+        $this->ageObservations(3);
+        $opened = CarbonImmutable::parse($this->today)->subDays(3)->toDateString();
+        $this->observe();
+
+        $bridge = $this->bridge(DateRange::of($opened, $this->today));
+
+        self::assertSame('100.000', $bridge['opening'], 'the convertible one only');
+        self::assertSame([['currency' => 'JPY', 'subscriptions' => 1]], $bridge['unconvertible']);
+    }
+
+    // ── Company isolation ───────────────────────────────────────────────────────────
+
+    #[Test]
+    public function a_company_outside_the_scope_is_not_in_the_bridge(): void
+    {
+        $this->subscription('100.000');
+        $this->subscription('1250.000', companyId: $this->emirates, currency: 'AED');
+
+        $this->observe();
+        $this->ageObservations(7);
+        $opened = CarbonImmutable::parse($this->today)->subDays(7)->toDateString();
+        $this->observe();
+
+        $onlyKuwait = SubscriptionMovement::make()->bridge(
+            MetricContext::from(
+                app(CompanyContext::class)->resolve($this->user, [$this->kuwait]),
+                DateRange::of($opened, $this->today),
+                'KWD',
+            ),
+            DateRange::of($opened, $this->today),
+        );
+
+        self::assertSame('100.000', $onlyKuwait['opening']);
+        self::assertSame(1, $onlyKuwait['counts']['opening']);
+    }
+
+    // ── Cohorts ─────────────────────────────────────────────────────────────────────
+
+    #[Test]
+    public function a_cohort_month_before_observation_began_is_unobserved_and_not_nought(): void
+    {
+        $this->subscription('100.000', start: CarbonImmutable::parse($this->today)->subMonths(3)->toDateString(), firstContract: CarbonImmutable::parse($this->today)->subMonths(3)->toDateString());
+        $this->observe();
+
+        $cohorts = SubscriptionCohorts::retention([$this->kuwait, $this->emirates], 6);
+
+        self::assertNotEmpty($cohorts['cohorts']);
+
+        $periods = $cohorts['cohorts'][0]['periods'];
+        $unobserved = array_values(array_filter($periods, static fn (array $p): bool => ! $p['observed']));
+
+        self::assertNotEmpty($unobserved, 'Months before the first observation must be marked unobserved.');
+
+        foreach ($unobserved as $period) {
+            self::assertNull($period['still_billing'], 'An unobserved month has no count, not a count of nought.');
+            self::assertNull($period['retention_percent']);
+        }
+    }
+
+    #[Test]
+    public function a_cohorts_membership_comes_from_odoos_own_first_contract_date(): void
+    {
+        $month = CarbonImmutable::parse($this->today)->subMonths(2)->format('Y-m');
+        $this->subscription('100.000', start: $month.'-05', firstContract: $month.'-05');
+        $this->subscription('200.000', start: $month.'-20', firstContract: $month.'-20');
+
+        $this->observe();
+
+        $cohorts = SubscriptionCohorts::retention([$this->kuwait, $this->emirates], 6);
+        $byMonth = collect($cohorts['cohorts'])->keyBy('cohort');
+
+        self::assertSame(2, $byMonth[$month]['subscriptions']);
+        self::assertStringContainsString('first contract', $cohorts['basis']);
+    }
+
+    #[Test]
+    public function lifetime_keeps_completed_and_running_contracts_apart(): void
+    {
+        // One ended after 100 days; one has been running for 50 and is not finished.
+        $this->subscription('100.000', start: '2026-01-01', firstContract: '2026-01-01', end: '2026-04-11', state: SubscriptionState::CHURNED);
+        $this->subscription('200.000', start: CarbonImmutable::parse($this->today)->subDays(50)->toDateString(), firstContract: CarbonImmutable::parse($this->today)->subDays(50)->toDateString());
+
+        $lifetime = SubscriptionCohorts::lifetime([$this->kuwait, $this->emirates]);
+
+        self::assertSame(1, $lifetime['completed']['subscriptions']);
+        self::assertSame('100.0', $lifetime['completed']['mean_days']);
+        self::assertSame(1, $lifetime['running']['subscriptions']);
+        self::assertSame('50.0', $lifetime['running']['mean_days_so_far']);
+        self::assertStringContainsString('reported apart', $lifetime['basis']);
+    }
+
+    // ── The endpoints ───────────────────────────────────────────────────────────────
+
+    #[Test]
+    public function the_coverage_endpoint_leads_with_what_was_observed(): void
+    {
+        $this->subscription('100.000');
+        $this->observe();
+
+        $response = $this->getJson('/api/v1/analytics/subscriptions/coverage')->assertOk();
+
+        $response->assertJsonPath('data.connections.0.observing', true);
+        $response->assertJsonPath('data.connections.0.history_from', $this->today);
+        $response->assertJsonPath('data.connections.0.observation.days_observed', 1);
+        $response->assertJsonPath('data.today', $this->today);
+
+        self::assertStringContainsString('observed by Premier', $response->json('meta.note'));
+        self::assertMatchesRegularExpression('/\p{Arabic}/u', (string) $response->json('meta.note_ar'));
+    }
+
+    #[Test]
+    public function the_movement_endpoint_publishes_the_identity_it_guarantees(): void
+    {
+        $this->subscription('100.000');
+        $this->observe();
+        $this->ageObservations(2);
+        $this->observe();
+
+        $from = CarbonImmutable::parse($this->today)->subDays(2)->toDateString();
+
+        $response = $this->getJson('/api/v1/analytics/subscriptions/movement?'.http_build_query([
+            'range' => 'custom',
+            'start' => $from,
+            'end' => $this->today,
+        ]))->assertOk();
+
+        $response->assertJsonPath('data.available', true);
+        $response->assertJsonPath('data.reconciles', true);
+        self::assertSame('closing = opening + new + expansion − contraction − churned', $response->json('meta.identity'));
+        self::assertSame(SubscriptionState::BILLING, $response->json('meta.states.billing'));
+    }
+
+    #[Test]
+    public function a_reader_without_the_customers_permission_cannot_open_the_cohorts(): void
+    {
+        // The analytics group itself needs `dashboard.view`, so a reader of these figures holds
+        // that and `sales.view` and not the customers permission.
+        $limited = $this->userWith([Permissions::DASHBOARD_VIEW, Permissions::SALES_VIEW], [$this->kuwait]);
+
+        $this->actingAs($limited)
+            ->getJson('/api/v1/analytics/subscriptions/cohorts')
+            ->assertForbidden();
+
+        // The bridge itself needs only sales.view, which this reader has.
+        $this->actingAs($limited)
+            ->getJson('/api/v1/analytics/subscriptions/movement')
+            ->assertOk();
+    }
+
+    // ── Fixture ─────────────────────────────────────────────────────────────────────
+
+    /** @return array{observed: bool, observed_on: ?string, subscriptions: int, written: int, reason: ?string} */
+    private function observe(): array
+    {
+        return (new SubscriptionObserver($this->connection->fresh()))->observe();
+    }
+
+    /** Pretend the observations and runs recorded so far happened this many days ago. */
+    private function ageObservations(int $days): void
+    {
+        DB::table('subscription_observations')->update([
+            'observed_on' => DB::raw("observed_on - interval '{$days} days'"),
+        ]);
+
+        DB::table('subscription_observation_runs')->update([
+            'observed_on' => DB::raw("observed_on - interval '{$days} days'"),
+        ]);
+
+        DB::table('odoo_connections')
+            ->where('id', $this->connection->id)
+            ->whereNotNull('subscription_history_from')
+            ->update(['subscription_history_from' => DB::raw("subscription_history_from - interval '{$days} days'")]);
+    }
+
+    /** @return array<string, mixed> */
+    private function bridge(DateRange $range): array
+    {
+        return SubscriptionMovement::make()->bridge(
+            MetricContext::from(
+                app(CompanyContext::class)->resolve($this->user, [$this->kuwait, $this->emirates]),
+                $range,
+                'KWD',
+            ),
+            $range,
+        );
+    }
+
+    private function subscription(
+        ?string $monthly,
+        string $state = SubscriptionState::RUNNING,
+        ?int $companyId = null,
+        string $currency = 'KWD',
+        ?string $start = null,
+        ?string $firstContract = null,
+        ?string $end = null,
+    ): SalesOrder {
+        static $odooId = 81000;
+        $odooId++;
+
+        return SalesOrder::query()->create([
+            'odoo_connection_id' => $this->connection->id,
+            'odoo_id' => $odooId,
+            'company_id' => $companyId ?? $this->kuwait,
+            'name' => 'SUB'.$odooId,
+            'partner_odoo_id' => $odooId,
+            'commercial_partner_odoo_id' => $odooId,
+            'partner_name' => 'Customer '.$odooId,
+            'date_order' => ($start ?? $this->today).' 09:00:00',
+            'state' => 'sale',
+            'currency_code' => $currency,
+            'company_currency_code' => $currency,
+            'amount_untaxed' => '0',
+            'amount_tax' => '0',
+            'amount_total' => '0',
+            'is_subscription' => true,
+            'subscription_state' => $state,
+            'recurring_monthly' => $monthly,
+            'next_invoice_date' => $this->today,
+            'subscription_start_date' => $start,
+            'first_contract_date' => $firstContract,
+            'subscription_end_date' => $end,
+            'synced_at' => now(),
+        ]);
+    }
+
+    private function rate(string $currency, string $rate, ?string $on = null): void
+    {
+        $this->rateRow($currency, 'KWD', $rate, $on);
+        $this->rateRow('KWD', $currency, (string) BigDecimal::one()->dividedBy($rate, 12, RoundingMode::HalfUp), $on);
+    }
+
+    private function rateRow(string $currency, string $base, string $rate, ?string $on): void
+    {
+        CurrencyRate::query()->updateOrCreate(
+            [
+                'odoo_connection_id' => $this->connection->id,
+                'currency_code' => $currency,
+                'base_currency_code' => $base,
+                'rate_date' => $on ?? CarbonImmutable::parse($this->today)->subYear()->toDateString(),
+            ],
+            [
+                'rate' => $rate,
+                'inverse_rate' => (string) BigDecimal::one()->dividedBy($rate, 12, RoundingMode::HalfUp),
+                'source' => 'test',
+            ],
+        );
+    }
+}

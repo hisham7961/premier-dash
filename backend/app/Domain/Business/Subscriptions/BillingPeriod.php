@@ -204,6 +204,41 @@ final class BillingPeriod
         return $this->interval === 1 ? $this->unit : "{$this->interval}_{$this->unit}";
     }
 
+    /**
+     * Read back a key this class wrote, or answer null.
+     *
+     * The inverse of {@see self::key()}, and deliberately not of {@see self::tryFrom()}: a key is
+     * this platform's own vocabulary, written by `SubscriptionPlanMapper` into
+     * `subscription_plans.billing_cycle_key`, so anything that is not one of the four units with
+     * an optional positive interval in front of it was not written here and is answered with null
+     * rather than guessed at.
+     */
+    public static function fromKey(?string $key): ?self
+    {
+        if ($key === null || trim($key) === '') {
+            return null;
+        }
+
+        $parts = explode('_', trim($key), 2);
+        $unit = count($parts) === 2 ? $parts[1] : $parts[0];
+        $interval = count($parts) === 2 ? $parts[0] : '1';
+
+        if (! in_array($unit, self::UNITS, true) || ! ctype_digit($interval) || (int) $interval < 1) {
+            return null;
+        }
+
+        return new self($unit, (int) $interval);
+    }
+
+    /**
+     * True for a cycle that bills once a month, where the monthly amount Odoo records and the
+     * amount of the next invoice are the same figure.
+     */
+    public function isMonthly(): bool
+    {
+        return $this->unit === self::MONTH && $this->interval === 1;
+    }
+
     public function label(): string
     {
         $plural = ['day' => 'days', 'week' => 'weeks', 'month' => 'months', 'year' => 'years'][$this->unit];

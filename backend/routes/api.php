@@ -50,6 +50,7 @@ use App\Http\Controllers\Api\V1\SavedAnalysisController;
 use App\Http\Controllers\Api\V1\SavedReportController;
 use App\Http\Controllers\Api\V1\SearchController;
 use App\Http\Controllers\Api\V1\StatisticsController;
+use App\Http\Controllers\Api\V1\SubscriptionIntelligenceController;
 use App\Http\Controllers\Api\V1\SupplierController;
 use App\Http\Controllers\Api\V1\TaxController;
 use App\Http\Controllers\Api\V1\WhatIfController;
@@ -194,6 +195,35 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                 Route::match(['get', 'post'], '/', [AbcController::class, 'index'])
                     ->middleware('throttle:analytics')
                     ->name('index');
+            });
+
+            /*
+            | V3 §17's subscription change figures: the recurring-revenue bridge, cohorts and
+            | observation coverage.
+            |
+            | Behind `sales.view`, because recurring revenue is revenue. Separate from the metric
+            | catalogue because every figure here compares two measurements of one contract and the
+            | five parts of the bridge must add to its two ends — an identity the flat registry
+            | cannot state. The coverage route is deliberately not throttled with the analytics
+            | group: it reads two small indexed tables and a client is expected to lead with it, so
+            | that a screen can say "observation began on the 18th" before it draws anything.
+            */
+            Route::prefix('subscriptions')->name('subscriptions.')->group(function (): void {
+                Route::get('coverage', [SubscriptionIntelligenceController::class, 'coverage'])
+                    ->middleware('permission:sales.view')
+                    ->name('coverage');
+
+                Route::get('renewals', [SubscriptionIntelligenceController::class, 'renewals'])
+                    ->middleware('permission:sales.view')
+                    ->name('renewals');
+
+                Route::get('movement', [SubscriptionIntelligenceController::class, 'movement'])
+                    ->middleware(['permission:sales.view', 'throttle:analytics'])
+                    ->name('movement');
+
+                Route::get('cohorts', [SubscriptionIntelligenceController::class, 'cohorts'])
+                    ->middleware(['permission:sales.view_customers', 'throttle:analytics'])
+                    ->name('cohorts');
             });
 
             /*

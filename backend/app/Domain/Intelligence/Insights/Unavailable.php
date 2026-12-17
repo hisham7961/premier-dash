@@ -39,6 +39,17 @@ final class Unavailable implements JsonSerializable
     public const NO_BASELINE = 'no_baseline';
 
     /**
+     * The period asked about begins before this platform started observing.
+     *
+     * Distinct from too little history, which says the record is short. This says the record does
+     * not reach the period at all, and never will: subscription movement is measured from
+     * observations this platform writes as they happen and nothing is backfilled
+     * (`docs/v3/SUBSCRIPTION_SOURCE.md` §8), so a period before the first observation has no
+     * measurement in it and cannot acquire one later.
+     */
+    public const NO_OBSERVED_HISTORY = 'no_observed_history';
+
+    /**
      * @param  array{en: string, ar: string}  $said
      */
     public function __construct(
@@ -103,6 +114,29 @@ final class Unavailable implements JsonSerializable
         return new self(self::NOT_PERMITTED, [
             'en' => 'This check needs '.$what.', which your permissions do not open.',
             'ar' => 'يحتاج هذا الفحص إلى '.($whatAr ?? $what).'، وصلاحياتك لا تتيحه.',
+        ]);
+    }
+
+    /**
+     * @param  string  $what  what is observed, as a noun phrase in English
+     * @param  string  $whatAr  the same phrase in Arabic
+     * @param  string|null  $from  the first day observed, or null where nothing has been
+     */
+    public static function noObservedHistory(string $what, string $whatAr, ?string $from): self
+    {
+        return new self(self::NO_OBSERVED_HISTORY, [
+            'en' => $from === null
+                ? 'No '.$what.' has been recorded yet. It is observed from each synchronisation '
+                    .'onwards and never reconstructed from the past, so this becomes answerable '
+                    .'once there is a record to measure over.'
+                : 'This period begins before '.$from.', the first day '.$what.' was observed. The '
+                    .'record is never filled in backwards, so earlier periods stay unanswerable '
+                    .'rather than being measured from a shorter history.',
+            'ar' => $from === null
+                ? 'لم يُسجَّل '.$whatAr.' بعد. فهو يُلاحَظ من كل مزامنة فصاعداً ولا يُعاد بناؤه من '
+                    .'الماضي، فيصير هذا قابلاً للإجابة متى وُجد سجلّ يُقاس عليه.'
+                : 'تبدأ هذه المدة قبل '.$from.'، وهو أول يوم لوحظ فيه '.$whatAr.'. والسجلّ لا '
+                    .'يُملأ إلى الوراء أبداً، فتبقى المدد الأسبق بلا جواب بدل قياسها على تاريخ أقصر.',
         ]);
     }
 
