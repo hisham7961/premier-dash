@@ -5121,6 +5121,148 @@
                 }
             }
         },
+        "/api/v1/analytics/what-if": {
+            "get": {
+                "operationId": "analyticsWhatIf",
+                "summary": "The period that has happened, recomputed under assumptions somebody supplied. The baseline column is not a second opinion: it is the same revenue, cost of sales, gross profit, margin, operating expenses and net profit the finance screen shows, read through the same permission guards against the same ledger, so an owner can never be shown a simulator whose starting point disagrees with their dashboard. Every hole propagates for the same reason — a reader without finance.view_profit gets a withheld profit in both columns, a company with no cost of sales posted gets no simulated cost, and nothing is stood in at nought to fill a gap. Five of the thirteen assumptions section 36 names are modelled, because five of them are arithmetic over figures this ledger measures: selling price and discount move revenue, sales volume moves revenue and cost of sales together, purchase cost moves cost of sales, and operating expenses move as a block. The other eight are declared beside them with the reason each is not modelled rather than accepted and quietly ignored, because an assumption the server dropped comes back looking exactly like an answer. A price or discount assumption is refused unless a sales volume assumption arrives with it: section 36 forbids supposing that volume holds unless that is explicitly selected, and nought is a perfectly good answer that is now a stated one. Every figure in the scenario column is marked estimated and carries the sentence saying it is simulated and not an accounting figure, so no client can render it beside a measured one without the difference showing. Comes back with the baseline, the scenario, the change in each figure in money and in share of itself, the margin change in percentage points rather than per cent, a sensitivity row per assumption that moves that one lever to either side of what was asked while holding the rest, a break-even revenue with the assumption that cost of sales moves with revenue and operating expenses do not written beside it, and the undated size of the cash effect. The cash figure carries no date on purpose: a supposed sale writes no invoice, so there is nothing for the cash flow forecast to schedule, and the two assumptions that genuinely move cash — when customers pay and when suppliers are paid — change dates rather than amounts and belong to that forecast instead. Nothing here writes: no historical record is touched, nothing is sent to Odoo, and a simulation lives as long as the request that asked for it. Needs finance.view; profit and expenses each need their own grant on top, which the answer reports.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "dashboard.view",
+                    "finance.view"
+                ],
+                "description": "Requires: dashboard.view, finance.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api, analytics"
+            },
+            "post": {
+                "operationId": "analyticsWhatIf",
+                "summary": "The period that has happened, recomputed under assumptions somebody supplied. The baseline column is not a second opinion: it is the same revenue, cost of sales, gross profit, margin, operating expenses and net profit the finance screen shows, read through the same permission guards against the same ledger, so an owner can never be shown a simulator whose starting point disagrees with their dashboard. Every hole propagates for the same reason — a reader without finance.view_profit gets a withheld profit in both columns, a company with no cost of sales posted gets no simulated cost, and nothing is stood in at nought to fill a gap. Five of the thirteen assumptions section 36 names are modelled, because five of them are arithmetic over figures this ledger measures: selling price and discount move revenue, sales volume moves revenue and cost of sales together, purchase cost moves cost of sales, and operating expenses move as a block. The other eight are declared beside them with the reason each is not modelled rather than accepted and quietly ignored, because an assumption the server dropped comes back looking exactly like an answer. A price or discount assumption is refused unless a sales volume assumption arrives with it: section 36 forbids supposing that volume holds unless that is explicitly selected, and nought is a perfectly good answer that is now a stated one. Every figure in the scenario column is marked estimated and carries the sentence saying it is simulated and not an accounting figure, so no client can render it beside a measured one without the difference showing. Comes back with the baseline, the scenario, the change in each figure in money and in share of itself, the margin change in percentage points rather than per cent, a sensitivity row per assumption that moves that one lever to either side of what was asked while holding the rest, a break-even revenue with the assumption that cost of sales moves with revenue and operating expenses do not written beside it, and the undated size of the cash effect. The cash figure carries no date on purpose: a supposed sale writes no invoice, so there is nothing for the cash flow forecast to schedule, and the two assumptions that genuinely move cash — when customers pay and when suppliers are paid — change dates rather than amounts and belong to that forecast instead. Nothing here writes: no historical record is touched, nothing is sent to Odoo, and a simulation lives as long as the request that asked for it. Needs finance.view; profit and expenses each need their own grant on top, which the answer reports.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "dashboard.view",
+                    "finance.view"
+                ],
+                "description": "Requires: dashboard.view, finance.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api, analytics"
+            }
+        },
+        "/api/v1/analytics/what-if/levers": {
+            "get": {
+                "operationId": "analyticsWhatIfLevers",
+                "summary": "What may be supposed, and the reason beside each thing that may not. Thirteen assumptions are declared, in the order section 36 names them, each with the figure it touches, its label in both languages, and whether it is modelled. Five are: selling price, discount, sales volume, purchase cost and operating expenses. Eight are not, and each says why in a sentence an owner can act on rather than a code — an exchange rate assumption would need the currency mix of the period's revenue, which no figure here publishes yet; tax is not a line in this profit chain because what is recoverable depends on each company's registration; buying more stock changes cash and the warehouse rather than the profit of a period that has already happened; the three subscription assumptions need a subscription source in Odoo, and no subscription may be inferred from repeated invoices; and the two payment-timing assumptions move cash between dates while leaving profit exactly where it was, which is the cash flow forecast's work and not this module's. Also carries the widest a single assumption may be and the rule that a price or discount assumption needs a volume assumption beside it. Needs finance.view.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "dashboard.view",
+                    "finance.view"
+                ],
+                "description": "Requires: dashboard.view, finance.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api, analytics"
+            }
+        },
         "/api/v1/auth/devices": {
             "get": {
                 "operationId": "authDevicesIndex",

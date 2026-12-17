@@ -50,6 +50,7 @@ use App\Http\Controllers\Api\V1\SearchController;
 use App\Http\Controllers\Api\V1\StatisticsController;
 use App\Http\Controllers\Api\V1\SupplierController;
 use App\Http\Controllers\Api\V1\TaxController;
+use App\Http\Controllers\Api\V1\WhatIfController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -288,6 +289,27 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                 ->whereNumber('assumption')
                 ->middleware(['permission:finance.plan_cash', 'throttle:analytics'])
                 ->name('cash-flow.assumptions.decide');
+
+            /*
+            |------------------------------------------------------------------
+            | V3 §36: business simulation
+            |------------------------------------------------------------------
+            |
+            | Behind `finance.view` alone, like the cash flow statement and for the same reason:
+            | the profit chain guards itself figure by figure, so a reader entitled to revenue and
+            | not to profit gets a simulated revenue and a withheld profit. Neither endpoint
+            | writes anything, which is how §36's "do not modify historical data" is kept.
+            |
+            | The assumptions travel in a body, so the simulation accepts POST as well as GET:
+            | a set of levers does not fit comfortably in a query string.
+            */
+            Route::get('what-if/levers', [WhatIfController::class, 'levers'])
+                ->middleware(['permission:finance.view', 'throttle:analytics'])
+                ->name('what-if.levers');
+
+            Route::match(['get', 'post'], 'what-if', [WhatIfController::class, 'simulate'])
+                ->middleware(['permission:finance.view', 'throttle:analytics'])
+                ->name('what-if');
         });
 
         /*
