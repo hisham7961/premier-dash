@@ -19,12 +19,17 @@ use Illuminate\Support\Facades\DB;
  * `purchase_order_items`. Joining them would multiply the rows of each by the rows of the others
  * and the sums would be wrong by whatever the row counts happen to be — the classic fan-out, and
  * the hardest kind of wrong to see, because every figure stays plausible.
+ *
+ * All three group by company as well as by product, so each company in view gets its own position
+ * out of one pass over each table. A company with no record of a product gets a position of nought
+ * rather than no entry: nothing on hand, nothing promised and nothing coming is an answer, and it
+ * is a different answer from "this product is not in your scope".
  */
 final class PositionReader
 {
     /**
      * @param  list<int>  $productIds
-     * @return array<int, InventoryPosition> keyed by product id
+     * @return array<int, array<int, InventoryPosition>> company id, then product id
      */
     public function read(array $productIds, MetricContext $context): array
     {
@@ -42,50 +47,73 @@ final class PositionReader
 
         $out = [];
 
-        foreach ($productIds as $productId) {
-            $name = (string) ($names[$productId] ?? '—');
-            $units = array_filter([
-                $onHand[$productId]['group'] ?? null,
-                $demand[$productId]['group'] ?? null,
-                $incoming[$productId]['group'] ?? null,
-            ]);
-
-            if (count(array_unique($units)) > 1) {
-                /*
-                 * A promise in kilograms against a shelf counted in pieces. Subtracting one from
-                 * the other produces a figure in no unit at all, and a reorder built on it would
-                 * be a confident recommendation to buy a quantity of nothing in particular.
-                 */
-                $out[$productId] = InventoryPosition::unreadable(
+        foreach ($context->companyIds as $companyId) {
+            foreach ($productIds as $productId) {
+                $out[$companyId][$productId] = $this->one(
+                    $companyId,
                     $productId,
-                    $name,
-                    'The stock, the open orders and the incoming purchases for this product are '
-                        .'written in units that do not convert into one another, so they cannot be '
-                        .'added or subtracted. A position needs one unit.',
-                    'المخزون والطلبات المفتوحة والمشتريات الواردة لهذا المنتج مكتوبة بوحدات لا '
-                        .'تتحوّل إحداها إلى الأخرى، فلا يمكن جمعها ولا طرحها. والمركز يحتاج وحدة واحدة.',
+                    (string) ($names[$productId] ?? '—'),
+                    $onHand[$companyId][$productId] ?? [],
+                    $demand[$companyId][$productId] ?? [],
+                    $incoming[$companyId][$productId] ?? [],
                 );
-
-                continue;
             }
-
-            $out[$productId] = InventoryPosition::of(
-                productId: $productId,
-                productName: $name,
-                onHand: $onHand[$productId]['quantity'] ?? BigDecimal::zero(),
-                reserved: $onHand[$productId]['reserved'] ?? BigDecimal::zero(),
-                odooAvailable: $onHand[$productId]['available'] ?? BigDecimal::zero(),
-                outstandingDemand: $demand[$productId]['quantity'] ?? BigDecimal::zero(),
-                incoming: $incoming[$productId]['quantity'] ?? BigDecimal::zero(),
-                unit: $onHand[$productId]['unit']
-                    ?? $demand[$productId]['unit']
-                    ?? $incoming[$productId]['unit']
-                    ?? null,
-                nextIncomingDate: $incoming[$productId]['next'] ?? null,
-            );
         }
 
         return $out;
+    }
+
+    /**
+     * One product's position in one company.
+     *
+     * @param  array<string, mixed>  $onHand
+     * @param  array<string, mixed>  $demand
+     * @param  array<string, mixed>  $incoming
+     */
+    private function one(
+        int $companyId,
+        int $productId,
+        string $name,
+        array $onHand,
+        array $demand,
+        array $incoming,
+    ): InventoryPosition {
+        $units = array_filter([
+            $onHand['group'] ?? null,
+            $demand['group'] ?? null,
+            $incoming['group'] ?? null,
+        ]);
+
+        if (count(array_unique($units)) > 1) {
+            /*
+             * A promise in kilograms against a shelf counted in pieces. Subtracting one from
+             * the other produces a figure in no unit at all, and a reorder built on it would
+             * be a confident recommendation to buy a quantity of nothing in particular.
+             */
+            return InventoryPosition::unreadable(
+                $productId,
+                $companyId,
+                $name,
+                'The stock, the open orders and the incoming purchases for this product are '
+                    .'written in units that do not convert into one another, so they cannot be '
+                    .'added or subtracted. A position needs one unit.',
+                'المخزون والطلبات المفتوحة والمشتريات الواردة لهذا المنتج مكتوبة بوحدات لا '
+                    .'تتحوّل إحداها إلى الأخرى، فلا يمكن جمعها ولا طرحها. والمركز يحتاج وحدة واحدة.',
+            );
+        }
+
+        return InventoryPosition::of(
+            productId: $productId,
+            companyId: $companyId,
+            productName: $name,
+            onHand: $onHand['quantity'] ?? BigDecimal::zero(),
+            reserved: $onHand['reserved'] ?? BigDecimal::zero(),
+            odooAvailable: $onHand['available'] ?? BigDecimal::zero(),
+            outstandingDemand: $demand['quantity'] ?? BigDecimal::zero(),
+            incoming: $incoming['quantity'] ?? BigDecimal::zero(),
+            unit: $onHand['unit'] ?? $demand['unit'] ?? $incoming['unit'] ?? null,
+            nextIncomingDate: $incoming['next'] ?? null,
+        );
     }
 
     /**
@@ -108,9 +136,9 @@ final class PositionReader
             // Physical stock. A quant in a customer or supplier location records goods that have
             // left or have not yet arrived, and both are counted elsewhere in this position.
             ->where('f.location_usage', 'internal')
-            ->groupBy('f.product_id', 'u.name', 'u.reference_name', 'u.unit_group', 'u.category_odoo_id')
+            ->groupBy('f.company_id', 'f.product_id', 'u.name', 'u.reference_name', 'u.unit_group', 'u.category_odoo_id')
             ->selectRaw(
-                'f.product_id, sum(f.quantity) as quantity, '
+                'f.company_id, f.product_id, sum(f.quantity) as quantity, '
                     .'sum(f.reserved_quantity) as reserved, sum(f.available_quantity) as available, '
                     .'coalesce(u.reference_name, u.name) as unit, '
                     .UnitBasis::group('u').' as grp'
@@ -141,9 +169,9 @@ final class PositionReader
             ->whereIn('f.company_id', $context->companyIds)
             ->whereIn('f.product_id', $productIds)
             ->whereIn('h.state', SalesOrder::ELIGIBLE_STATES)
-            ->groupBy('f.product_id', 'u.name', 'u.reference_name', 'u.unit_group', 'u.category_odoo_id')
+            ->groupBy('f.company_id', 'f.product_id', 'u.name', 'u.reference_name', 'u.unit_group', 'u.category_odoo_id')
             ->selectRaw(
-                'f.product_id, '
+                'f.company_id, f.product_id, '
                     // Coalesced to 1, and this is not a nicety: `toReference()` is null when the
                     // join found no unit row, null multiplies the quantity away, and the line
                     // would leave the sum without appearing anywhere as missing — a promise to a
@@ -175,9 +203,9 @@ final class PositionReader
             ->whereIn('f.company_id', $context->companyIds)
             ->whereIn('f.product_id', $productIds)
             ->whereIn('h.state', PurchaseOrder::ELIGIBLE_STATES)
-            ->groupBy('f.product_id', 'u.name', 'u.reference_name', 'u.unit_group', 'u.category_odoo_id')
+            ->groupBy('f.company_id', 'f.product_id', 'u.name', 'u.reference_name', 'u.unit_group', 'u.category_odoo_id')
             ->selectRaw(
-                'f.product_id, '
+                'f.company_id, f.product_id, '
                     .'sum(greatest(f.product_qty - f.qty_received, 0) * '
                     .'coalesce('.UnitBasis::toReference('u').', 1)) as quantity, '
                     .'coalesce(u.reference_name, u.name) as unit, '
@@ -202,34 +230,35 @@ final class PositionReader
      *
      * @param  iterable<object>  $rows
      * @param  list<string>  $columns
-     * @return array<int, array<string, mixed>>
+     * @return array<int, array<int, array<string, mixed>>>
      */
     private function fold(iterable $rows, array $columns, ?string $earliest = null): array
     {
         $out = [];
 
         foreach ($rows as $row) {
+            $company = (int) $row->company_id;
             $id = (int) $row->product_id;
-            $out[$id] ??= array_fill_keys($columns, BigDecimal::zero())
+            $out[$company][$id] ??= array_fill_keys($columns, BigDecimal::zero())
                 + ['unit' => null, 'group' => null]
                 + ($earliest !== null ? [$earliest => null] : []);
 
             foreach ($columns as $column) {
-                $out[$id][$column] = $out[$id][$column]->plus(
+                $out[$company][$id][$column] = $out[$company][$id][$column]->plus(
                     BigDecimal::of((string) ($row->{$column} ?? '0')),
                 );
             }
 
             if ($row->grp !== null) {
-                $out[$id]['group'] = (string) $row->grp;
-                $out[$id]['unit'] ??= $row->unit !== null ? (string) $row->unit : null;
+                $out[$company][$id]['group'] = (string) $row->grp;
+                $out[$company][$id]['unit'] ??= $row->unit !== null ? (string) $row->unit : null;
             }
 
             if ($earliest !== null && $row->{$earliest} !== null) {
                 $value = substr((string) $row->{$earliest}, 0, 10);
-                $out[$id][$earliest] = $out[$id][$earliest] === null
+                $out[$company][$id][$earliest] = $out[$company][$id][$earliest] === null
                     ? $value
-                    : min($out[$id][$earliest], $value);
+                    : min($out[$company][$id][$earliest], $value);
             }
         }
 

@@ -373,6 +373,132 @@ final class LeadTimeTest extends TestCase
         self::assertSame('10.00', $this->read()->jsonSerialize()['days']);
     }
 
+    #[Test]
+    public function each_company_measures_its_own_wait_rather_than_one_between_them(): void
+    {
+        /*
+         * The same wholesaler, two companies, two different waits — which is ordinary: a stocking
+         * agreement with one company and none with the other is a commercial arrangement, not an
+         * anomaly. Measured across the scope the two average to eight and neither company's reorder
+         * point is right. The cost of splitting them is visible in the answer rather than hidden in
+         * it: each figure says it rests on three orders.
+         */
+        $this->completedOrder(7001, 900, '2026-03-01', '2026-03-04');
+        $this->completedOrder(7002, 900, '2026-03-10', '2026-03-13');
+        $this->completedOrder(7003, 900, '2026-03-20', '2026-03-23');
+
+        $this->completedOrder(7011, 900, '2026-03-01', '2026-03-14', companyId: $this->otherCompanyId);
+        $this->completedOrder(7012, 900, '2026-03-10', '2026-03-23', companyId: $this->otherCompanyId);
+        $this->completedOrder(7013, 900, '2026-03-20', '2026-04-02', companyId: $this->otherCompanyId);
+
+        $leads = $this->readAcross([$this->companyId, $this->otherCompanyId]);
+
+        $mine = $leads[$this->companyId][$this->productId];
+        $theirs = $leads[$this->otherCompanyId][$this->productId];
+
+        self::assertSame('3.00', $mine->jsonSerialize()['days']);
+        self::assertSame(3, $mine->observations);
+        self::assertSame('13.00', $theirs->jsonSerialize()['days']);
+        self::assertSame(3, $theirs->observations);
+    }
+
+    #[Test]
+    public function a_company_that_has_never_bought_it_is_told_so_rather_than_handed_the_others_answer(): void
+    {
+        $this->completedOrder(7021, 900, '2026-03-01', '2026-03-04');
+        $this->completedOrder(7022, 900, '2026-03-10', '2026-03-13');
+        $this->completedOrder(7023, 900, '2026-03-20', '2026-03-23');
+
+        $leads = $this->readAcross([$this->companyId, $this->otherCompanyId]);
+        $theirs = $leads[$this->otherCompanyId][$this->productId];
+
+        self::assertFalse($theirs->measured);
+        self::assertStringContainsString('never been bought', (string) $theirs->reason);
+        self::assertFalse($theirs->hasSpread());
+    }
+
+    #[Test]
+    public function the_suppliers_wider_history_is_that_companys_own_history(): void
+    {
+        /*
+         * The fallback that reads a supplier's orders of anything, when the product's own are too
+         * few, reads only the orders of the company being answered. Both companies buy from this
+         * wholesaler and one of them waits a month; folding the two together would answer a company
+         * that waits five days with a figure of twenty, and the label would still read "measured
+         * across this supplier", which would be true of the supplier and false of the company.
+         */
+        $partnerId = $this->partner(900, 'Wholesaler 900');
+        $other = $this->product(602, 'Syringe');
+
+        $this->completedOrder(7051, 900, '2026-03-01', '2026-03-05', partnerId: $partnerId);
+        $this->completedOrder(7052, 900, '2026-03-10', '2026-03-16', product: $other, partnerId: $partnerId);
+
+        foreach ([['7061', '2026-03-01', '2026-04-01'], ['7062', '2026-03-10', '2026-04-10'], ['7063', '2026-03-20', '2026-04-20']] as [$id, $from, $to]) {
+            $this->completedOrder(
+                (int) $id, 900, $from, $to,
+                product: $other, companyId: $this->otherCompanyId, partnerId: $partnerId,
+            );
+        }
+
+        $lead = $this->readAcross([$this->companyId, $this->otherCompanyId])[$this->companyId][$this->productId];
+
+        self::assertSame(LeadTime::MEASURED_SUPPLIER, $lead->source);
+        self::assertSame(2, $lead->observations);
+        self::assertSame('5.00', $lead->jsonSerialize()['days']);
+        self::assertSame($partnerId, $lead->supplierId);
+    }
+
+    #[Test]
+    public function a_wait_entered_against_the_supplier_answers_where_the_product_has_none(): void
+    {
+        /*
+         * A wait belongs to a supplier, not to a product: one wholesaler against four hundred
+         * products should be entered once. It is still only read where nothing was measured, since
+         * what a supplier does outranks what anybody says it does.
+         */
+        $partnerId = $this->partner(900, 'Wholesaler 900');
+        $this->order(7031, 900, '2026-03-01', partnerId: $partnerId);
+
+        $lead = $this->readAcross(
+            [$this->companyId],
+            bySupplier: [$this->companyId => [$partnerId => '11']],
+        )[$this->companyId][$this->productId];
+
+        self::assertTrue($lead->measured);
+        self::assertSame(LeadTime::CONFIGURED, $lead->source);
+        self::assertSame('11.00', $lead->jsonSerialize()['days']);
+        self::assertSame($partnerId, $lead->supplierId);
+
+        // The product's own entered wait is the narrower of the two and is preferred.
+        $narrower = $this->readAcross(
+            [$this->companyId],
+            byProduct: [$this->companyId => [$this->productId => '4']],
+            bySupplier: [$this->companyId => [$partnerId => '11']],
+        )[$this->companyId][$this->productId];
+
+        self::assertSame('4.00', $narrower->jsonSerialize()['days']);
+    }
+
+    #[Test]
+    public function the_suppliers_local_id_travels_with_the_wait(): void
+    {
+        /*
+         * An Odoo partner id is unique within one connection and not across them, so a setting
+         * keyed on it would let two servers' partner 900 mean each other's wholesaler. The local
+         * row is the identity, and it has to reach whatever matches a supplier's own rule.
+         */
+        $partnerId = $this->partner(900, 'Wholesaler 900');
+        $this->completedOrder(7041, 900, '2026-03-01', '2026-03-04', partnerId: $partnerId);
+        $this->completedOrder(7042, 900, '2026-03-10', '2026-03-13', partnerId: $partnerId);
+        $this->completedOrder(7043, 900, '2026-03-20', '2026-03-23', partnerId: $partnerId);
+
+        $lead = $this->read();
+
+        self::assertSame($partnerId, $lead->supplierId);
+        self::assertSame(900, $lead->supplierOdooId);
+        self::assertSame($partnerId, $lead->jsonSerialize()['supplier_id']);
+    }
+
     // ── Fixture ────────────────────────────────────────────────────────────────────────
 
     private function read(): LeadTime
@@ -383,7 +509,7 @@ final class LeadTimeTest extends TestCase
     /** @param list<string> $configured */
     private function readWithConfigured(array $configured): LeadTime
     {
-        $map = $configured === [] ? [] : [$this->productId => $configured[0]];
+        $map = $configured === [] ? [] : [$this->companyId => [$this->productId => $configured[0]]];
 
         $leads = $this->reader->read([$this->productId], MetricContext::from(
             app(CompanyContext::class)->resolve(
@@ -394,9 +520,33 @@ final class LeadTimeTest extends TestCase
             'KWD',
         ), $map);
 
-        self::assertArrayHasKey($this->productId, $leads);
+        self::assertArrayHasKey($this->companyId, $leads);
+        self::assertArrayHasKey($this->productId, $leads[$this->companyId]);
 
-        return $leads[$this->productId];
+        return $leads[$this->companyId][$this->productId];
+    }
+
+    /**
+     * @param  array<int, array<int, string>>  $byProduct
+     * @param  array<int, array<int, string>>  $bySupplier
+     * @return array<int, array<int, LeadTime>>
+     */
+    private function readAcross(array $companyIds, array $byProduct = [], array $bySupplier = []): array
+    {
+        return $this->reader->read([$this->productId], MetricContext::from(
+            app(CompanyContext::class)->resolve($this->userWithEverything($companyIds), $companyIds),
+            DateRange::of('2026-01-01', '2026-12-31'),
+            'KWD',
+        ), $byProduct, $bySupplier);
+    }
+
+    private function partner(int $odooId, string $name): int
+    {
+        return DB::table('partners')->insertGetId([
+            'odoo_connection_id' => $this->connectionId, 'odoo_id' => $odooId, 'company_id' => null,
+            'name' => $name, 'is_company' => true, 'is_supplier' => true, 'supplier_rank' => 2,
+            'active' => true, 'created_at' => now(), 'updated_at' => now(),
+        ]);
     }
 
     private function product(int $odooId, string $name): int
@@ -416,8 +566,9 @@ final class LeadTimeTest extends TestCase
         string $doneOn,
         ?int $product = null,
         ?int $companyId = null,
+        ?int $partnerId = null,
     ): void {
-        $order = $this->order($odooId, $supplier, $orderedOn, $product, $companyId);
+        $order = $this->order($odooId, $supplier, $orderedOn, $product, $companyId, $partnerId);
         $this->receipt($order, $odooId + 5000, $doneOn, companyId: $companyId);
     }
 
@@ -427,12 +578,14 @@ final class LeadTimeTest extends TestCase
         string $orderedOn,
         ?int $product = null,
         ?int $companyId = null,
+        ?int $partnerId = null,
     ): int {
         $companyId ??= $this->companyId;
 
         $orderId = DB::table('purchase_orders')->insertGetId([
             'odoo_connection_id' => $this->connectionId, 'odoo_id' => $odooId,
             'company_id' => $companyId, 'name' => 'PO/'.$odooId,
+            'partner_id' => $partnerId,
             'partner_odoo_id' => $supplier, 'partner_name' => 'Wholesaler '.$supplier,
             'date_order' => $orderedOn.' 10:00:00', 'state' => 'purchase',
             'currency_code' => 'KWD', 'company_currency_code' => 'KWD',

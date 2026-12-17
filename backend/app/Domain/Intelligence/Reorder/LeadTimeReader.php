@@ -38,11 +38,16 @@ final class LeadTimeReader
 
     /**
      * @param  list<int>  $productIds
-     * @param  array<int, string>  $configuredDays  product id to a lead time the owner entered
-     * @return array<int, LeadTime> keyed by product id
+     * @param  array<int, array<int, string>>  $configuredDays  company id, then product id, to a lead time the owner entered
+     * @param  array<int, array<int, string>>  $configuredBySupplier  company id, then `partners.id`, to the same
+     * @return array<int, array<int, LeadTime>> company id, then product id
      */
-    public function read(array $productIds, MetricContext $context, array $configuredDays = []): array
-    {
+    public function read(
+        array $productIds,
+        MetricContext $context,
+        array $configuredDays = [],
+        array $configuredBySupplier = [],
+    ): array {
         if ($productIds === [] || ! $context->hasCompanies()) {
             return [];
         }
@@ -51,30 +56,39 @@ final class LeadTimeReader
         $observations = $this->observations($productIds, $context);
         $out = [];
 
-        foreach ($productIds as $productId) {
-            $supplier = $suppliers[$productId] ?? null;
-            $out[$productId] = $this->decide(
-                $productId,
-                $supplier,
-                $observations,
-                $configuredDays[$productId] ?? null,
-            );
+        foreach ($context->companyIds as $companyId) {
+            foreach ($productIds as $productId) {
+                $supplier = $suppliers[$companyId][$productId] ?? null;
+                $partnerId = $supplier['id'] ?? null;
+
+                $out[$companyId][$productId] = $this->decide(
+                    $companyId,
+                    $productId,
+                    $supplier,
+                    $observations,
+                    $configuredDays[$companyId][$productId]
+                        ?? ($partnerId === null ? null : ($configuredBySupplier[$companyId][$partnerId] ?? null)),
+                );
+            }
         }
 
         return $out;
     }
 
     /**
-     * @param  array{odoo_id: int, name: ?string}|null  $supplier
-     * @param  array{byPair: array<string, list<int>>, bySupplier: array<int, list<int>>, ignored: array<int, int>}  $observations
+     * @param  array{id: ?int, odoo_id: int, name: ?string}|null  $supplier
+     * @param  array{byPair: array<string, list<int>>, bySupplier: array<int, array<int, list<int>>>, ignored: array<int, array<int, int>>}  $observations
      */
     private function decide(
+        int $companyId,
         int $productId,
         ?array $supplier,
         array $observations,
         ?string $configured,
     ): LeadTime {
-        $ignored = $supplier !== null ? ($observations['ignored'][$supplier['odoo_id']] ?? 0) : 0;
+        $ignored = $supplier !== null
+            ? ($observations['ignored'][$companyId][$supplier['odoo_id']] ?? 0)
+            : 0;
 
         if ($supplier === null) {
             return LeadTime::unknown(
@@ -86,15 +100,16 @@ final class LeadTimeReader
             );
         }
 
-        $pair = $observations['byPair'][$productId.':'.$supplier['odoo_id']] ?? [];
+        $pair = $observations['byPair'][$companyId.':'.$productId.':'.$supplier['odoo_id']] ?? [];
 
         if (count($pair) >= self::PRODUCT_NEEDS) {
             return LeadTime::from(
-                $pair, LeadTime::MEASURED_PRODUCT, $supplier['odoo_id'], $supplier['name'], $ignored,
+                $pair, LeadTime::MEASURED_PRODUCT, $supplier['odoo_id'], $supplier['name'],
+                $ignored, $supplier['id'],
             );
         }
 
-        $across = $observations['bySupplier'][$supplier['odoo_id']] ?? [];
+        $across = $observations['bySupplier'][$companyId][$supplier['odoo_id']] ?? [];
 
         // The product's own orders are preferred even below the floor when the supplier's wider
         // history is no larger: reading "across this supplier" when the only orders it covers are
@@ -105,12 +120,14 @@ final class LeadTimeReader
             : LeadTime::MEASURED_SUPPLIER;
 
         if ($chosen !== []) {
-            return LeadTime::from($chosen, $source, $supplier['odoo_id'], $supplier['name'], $ignored);
+            return LeadTime::from(
+                $chosen, $source, $supplier['odoo_id'], $supplier['name'], $ignored, $supplier['id'],
+            );
         }
 
         if ($configured !== null) {
             return LeadTime::configured(
-                BigDecimal::of($configured), $supplier['odoo_id'], $supplier['name'],
+                BigDecimal::of($configured), $supplier['odoo_id'], $supplier['name'], $supplier['id'],
             );
         }
 
@@ -125,10 +142,14 @@ final class LeadTimeReader
     }
 
     /**
-     * The supplier each product was most recently bought from.
+     * The supplier each product was most recently bought from, in each company.
+     *
+     * `partner_id` travels with the Odoo id because it is the unambiguous identity: an Odoo partner
+     * id is unique within one connection and not across them, so a supplier-scoped setting has to
+     * key on the local row. It is nullable in the mirror, hence nullable here.
      *
      * @param  list<int>  $productIds
-     * @return array<int, array{odoo_id: int, name: ?string}>
+     * @return array<int, array<int, array{id: ?int, odoo_id: int, name: ?string}>>
      */
     private function lastSupplierOf(array $productIds, MetricContext $context): array
     {
@@ -140,16 +161,19 @@ final class LeadTimeReader
             ->whereIn('f.product_id', $productIds)
             ->whereIn('h.state', PurchaseOrder::ELIGIBLE_STATES)
             ->whereNotNull('h.partner_odoo_id')
+            ->orderBy('f.company_id')
             ->orderBy('f.product_id')
             ->orderByDesc('h.date_order')
             ->orderByDesc('h.id')
-            ->get(['f.product_id', 'h.partner_odoo_id', 'h.partner_name']);
+            ->get(['f.company_id', 'f.product_id', 'h.partner_id', 'h.partner_odoo_id', 'h.partner_name']);
 
         $out = [];
 
         foreach ($rows as $row) {
-            // Ordered newest first, so the first row seen for a product is its latest purchase.
-            $out[(int) $row->product_id] ??= [
+            // Ordered newest first, so the first row seen for a product in a company is that
+            // company's latest purchase of it.
+            $out[(int) $row->company_id][(int) $row->product_id] ??= [
+                'id' => $row->partner_id === null ? null : (int) $row->partner_id,
                 'odoo_id' => (int) $row->partner_odoo_id,
                 'name' => $row->partner_name !== null ? (string) $row->partner_name : null,
             ];
@@ -169,7 +193,7 @@ final class LeadTimeReader
      * reading it as finished today would measure the calendar rather than the supplier.
      *
      * @param  list<int>  $productIds
-     * @return array{byPair: array<string, list<int>>, bySupplier: array<int, list<int>>, ignored: array<int, int>}
+     * @return array{byPair: array<string, list<int>>, bySupplier: array<int, array<int, list<int>>>, ignored: array<int, array<int, int>>}
      */
     private function observations(array $productIds, MetricContext $context): array
     {
@@ -211,9 +235,9 @@ final class LeadTimeReader
             ->where('s.picking_type_code', 'incoming')
             ->where('s.state', 'done')
             ->whereNotNull('s.date_done')
-            ->groupBy('h.id', 'h.partner_odoo_id', 'h.date_order')
+            ->groupBy('h.id', 'h.company_id', 'h.partner_odoo_id', 'h.date_order')
             ->selectRaw(
-                'h.id as order_id, h.partner_odoo_id as supplier, '
+                'h.id as order_id, h.company_id, h.partner_odoo_id as supplier, '
                     .BusinessTime::localDate('max(s.date_done)').' - '
                     .BusinessTime::localDate('h.date_order').' as days'
             )
@@ -226,6 +250,7 @@ final class LeadTimeReader
         foreach ($completed as $row) {
             $days = (int) $row->days;
             $supplier = (int) $row->supplier;
+            $company = (int) $row->company_id;
 
             if ($days < 0) {
                 /*
@@ -233,13 +258,13 @@ final class LeadTimeReader
                  * evidence that one of the two dates is not what this engine reads it as, and
                  * clamping would fold that into the average as a very fast supplier.
                  */
-                $ignored[$supplier] = ($ignored[$supplier] ?? 0) + 1;
+                $ignored[$company][$supplier] = ($ignored[$company][$supplier] ?? 0) + 1;
 
                 continue;
             }
 
             $byOrder[(int) $row->order_id] = $days;
-            $bySupplier[$supplier][] = $days;
+            $bySupplier[$company][$supplier][] = $days;
         }
 
         return [
@@ -272,12 +297,12 @@ final class LeadTimeReader
             ->whereIn('f.product_id', $productIds)
             ->whereIn('f.purchase_order_id', array_keys($byOrder))
             ->distinct()
-            ->get(['f.product_id', 'f.purchase_order_id', 'h.partner_odoo_id']);
+            ->get(['f.company_id', 'f.product_id', 'f.purchase_order_id', 'h.partner_odoo_id']);
 
         $out = [];
 
         foreach ($rows as $row) {
-            $key = (int) $row->product_id.':'.(int) $row->partner_odoo_id;
+            $key = (int) $row->company_id.':'.(int) $row->product_id.':'.(int) $row->partner_odoo_id;
             $out[$key][] = $byOrder[(int) $row->purchase_order_id];
         }
 

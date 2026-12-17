@@ -53,6 +53,12 @@ final class LeadTime implements JsonSerializable
         public readonly ?int $supplierOdooId = null,
         public readonly ?string $supplierName = null,
         public readonly int $ignoredOutOfOrder = 0,
+        /**
+         * The supplier's local `partners.id`, which is the identity a setting keys on: an Odoo
+         * partner id is unique within one connection and not across them. Nullable because the
+         * mirror's own column is.
+         */
+        public readonly ?int $supplierId = null,
         public readonly ?string $reason = null,
         public readonly ?string $reasonAr = null,
     ) {}
@@ -66,6 +72,7 @@ final class LeadTime implements JsonSerializable
         ?int $supplierOdooId,
         ?string $supplierName,
         int $ignoredOutOfOrder = 0,
+        ?int $supplierId = null,
     ): self {
         sort($days);
         $count = count($days);
@@ -85,11 +92,16 @@ final class LeadTime implements JsonSerializable
             supplierOdooId: $supplierOdooId,
             supplierName: $supplierName,
             ignoredOutOfOrder: $ignoredOutOfOrder,
+            supplierId: $supplierId,
         );
     }
 
-    public static function configured(BigDecimal $days, ?int $supplierOdooId, ?string $supplierName): self
-    {
+    public static function configured(
+        BigDecimal $days,
+        ?int $supplierOdooId,
+        ?string $supplierName,
+        ?int $supplierId = null,
+    ): self {
         return new self(
             measured: true,
             days: $days,
@@ -97,6 +109,7 @@ final class LeadTime implements JsonSerializable
             source: self::CONFIGURED,
             supplierOdooId: $supplierOdooId,
             supplierName: $supplierName,
+            supplierId: $supplierId,
         );
     }
 
@@ -142,6 +155,7 @@ final class LeadTime implements JsonSerializable
             'observations' => $this->observations,
             'ignored_out_of_order' => $this->ignoredOutOfOrder,
             'source' => $this->source,
+            'supplier_id' => $this->supplierId,
             'supplier_odoo_id' => $this->supplierOdooId,
             'supplier' => $this->supplierName,
             ...$this->sentence(),

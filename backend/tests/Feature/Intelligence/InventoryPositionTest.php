@@ -298,6 +298,63 @@ final class InventoryPositionTest extends TestCase
         self::assertSame('85.000', $this->figure($position, 'position'));
     }
 
+    #[Test]
+    public function each_company_gets_its_own_position_rather_than_one_between_them(): void
+    {
+        /*
+         * The reason a position is read per company rather than across the scope. V3 §34 asks for
+         * recommendations "per company, product, and warehouse" and §58 forbids combining companies
+         * by default, and this is what the combination would cost: the second company holds none of
+         * this product and owes forty units of it, so its own position is forty short, while added
+         * to the first company's hundred the pair comes to a comfortable surplus and a reorder read
+         * off it would say do nothing. A measurement may be added across the companies in view —
+         * that is what a scope is for — but the buying is done by one company.
+         */
+        $this->salesOrder(ordered: '40', delivered: '0', odooId: 2003, companyId: $this->otherCompanyId);
+
+        $positions = $this->reader->read([$this->productId], MetricContext::from(
+            app(CompanyContext::class)->resolve(
+                $this->userWithEverything([$this->companyId, $this->otherCompanyId]),
+                [$this->companyId, $this->otherCompanyId],
+            ),
+            DateRange::of('2026-01-01', '2026-12-31'),
+            'KWD',
+        ));
+
+        self::assertSame('85.000', $this->figure($positions[$this->companyId][$this->productId], 'position'));
+        self::assertSame('100.000', $this->figure($positions[$this->companyId][$this->productId], 'on_hand'));
+
+        $other = $positions[$this->otherCompanyId][$this->productId];
+        self::assertSame($this->otherCompanyId, $other->companyId);
+        self::assertSame('0.000', $this->figure($other, 'on_hand'));
+        self::assertSame('40.000', $this->figure($other, 'outstanding_demand'));
+        self::assertSame('-40.000', $this->figure($other, 'position'));
+    }
+
+    #[Test]
+    public function a_product_a_company_has_no_record_of_reads_as_nought_and_not_as_missing(): void
+    {
+        /*
+         * Nought on hand, nothing promised, nothing coming. A company that has never touched this
+         * product has a position, and it is nought — distinct from a product whose units do not
+         * convert, which refuses, and from one outside the scope, which is absent.
+         */
+        $positions = $this->reader->read([$this->productId], MetricContext::from(
+            app(CompanyContext::class)->resolve(
+                $this->userWithEverything([$this->otherCompanyId]),
+                [$this->otherCompanyId],
+            ),
+            DateRange::of('2026-01-01', '2026-12-31'),
+            'KWD',
+        ));
+
+        $position = $positions[$this->otherCompanyId][$this->productId];
+
+        self::assertTrue($position->convertible);
+        self::assertSame('0.000', $this->figure($position, 'position'));
+        self::assertNull($position->jsonSerialize()['next_incoming_date']);
+    }
+
     // ── Fixture ────────────────────────────────────────────────────────────────────────
 
     private function read(): InventoryPosition
@@ -311,9 +368,10 @@ final class InventoryPositionTest extends TestCase
             'KWD',
         ));
 
-        self::assertArrayHasKey($this->productId, $positions);
+        self::assertArrayHasKey($this->companyId, $positions);
+        self::assertArrayHasKey($this->productId, $positions[$this->companyId]);
 
-        return $positions[$this->productId];
+        return $positions[$this->companyId][$this->productId];
     }
 
     private function figure(InventoryPosition $position, string $key): string

@@ -19,6 +19,13 @@ use JsonSerializable;
  * position  =  on hand  −  outstanding demand  +  incoming
  * ```
  *
+ * One company's position, and never a scope's. V3 §34 asks for recommendations *"per company,
+ * product, and warehouse"* and §58 forbids combining companies by default, and the reason is the
+ * same one that makes this a position rather than a stock figure: two companies selling the same
+ * product, one holding five hundred units and one holding none, have a combined position that says
+ * do nothing and a real answer that says one of them is out of stock today. A measurement may be
+ * added across the companies in view; the buying is done by one company.
+ *
  * **On hand** is every unit in an internal location, reserved or not. **Outstanding demand** is
  * every unit promised to a customer on a confirmed order and not yet delivered. **Incoming** is
  * every unit ordered from a supplier on a confirmed order and not yet received.
@@ -49,6 +56,7 @@ final class InventoryPosition implements JsonSerializable
 {
     private function __construct(
         public readonly int $productId,
+        public readonly int $companyId,
         public readonly string $productName,
         public readonly BigDecimal $onHand,
         public readonly BigDecimal $reserved,
@@ -64,6 +72,7 @@ final class InventoryPosition implements JsonSerializable
 
     public static function of(
         int $productId,
+        int $companyId,
         string $productName,
         BigDecimal $onHand,
         BigDecimal $reserved,
@@ -74,16 +83,17 @@ final class InventoryPosition implements JsonSerializable
         ?string $nextIncomingDate,
     ): self {
         return new self(
-            $productId, $productName, $onHand, $reserved, $odooAvailable,
+            $productId, $companyId, $productName, $onHand, $reserved, $odooAvailable,
             $outstandingDemand, $incoming, $unit, $nextIncomingDate,
         );
     }
 
     /** A product whose quantities are written in units that do not convert into one another. */
-    public static function unreadable(int $productId, string $productName, string $reason, string $reasonAr): self
+    public static function unreadable(int $productId, int $companyId, string $productName, string $reason, string $reasonAr): self
     {
         return new self(
             $productId,
+            $companyId,
             $productName,
             BigDecimal::zero(),
             BigDecimal::zero(),
@@ -129,6 +139,7 @@ final class InventoryPosition implements JsonSerializable
         if (! $this->convertible) {
             return [
                 'product_id' => $this->productId,
+                'company_id' => $this->companyId,
                 'product' => $this->productName,
                 'readable' => false,
                 'reason' => $this->reason,
@@ -138,6 +149,7 @@ final class InventoryPosition implements JsonSerializable
 
         return [
             'product_id' => $this->productId,
+            'company_id' => $this->companyId,
             'product' => $this->productName,
             'readable' => true,
             'on_hand' => self::scaled($this->onHand),

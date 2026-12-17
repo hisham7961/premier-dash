@@ -25,9 +25,10 @@
 | Supplier-grouped reports; local approval, rejection, notes, export | — | **Not built — §6** |
 | Never create purchase orders inside Odoo | Nothing here writes to Odoo; the mirror is read-only by construction | Holds |
 
-Per company and product. The policy of §4 resolves per company and product; the position of §2 and
-the lead time of §3 still read across whichever companies are in view, which §6 records as the next
-thing to put right. **Not per warehouse**, and that is a limit of the mirror rather than a
+Per company and product, all three of them: the position of §2, the lead time of §3 and the policy
+of §4 each resolve per company, because §34 asks for recommendations *"per company, product, and
+warehouse"* and §58 forbids combining companies by default. **Not per warehouse**, and that is a
+limit of the mirror rather than a
 decision: `inventory_balances` carries a warehouse, but `sales_orders`, `purchase_orders` and
 `shipments` do not, so a per-warehouse position could divide the stock and not the promises
 against it. Splitting the demand across warehouses by any rule this engine could invent would
@@ -67,6 +68,19 @@ outstanding — the position is **85** with 25 on the way, and the double-subtra
 The figure is reported all the same, named `odoo_available`, because a reader comparing this
 screen with Odoo's will see Odoo's number and is owed the reconciliation rather than left to
 guess which of the two is wrong.
+
+### One company's position, and never a scope's
+
+A measurement may be added across the companies in view — that is what a scope is for — but a
+recommendation to buy cannot be, because the buying is done by one company, from one supplier,
+under one policy. Two companies selling the same product, one holding five hundred units and one
+holding none, have a combined position that says *do nothing* and a real answer that says one of
+them is out of stock today.
+
+So all three readings group by company as well as by product and each company in view gets its own
+position out of one pass over each table. A company with no record of a product gets a position of
+nought rather than no entry: nothing on hand, nothing promised and nothing coming is an answer, and
+it is a different answer from *this product is not in your scope*, which is an absence.
 
 ### When the reservation says something the demand does not
 
@@ -134,6 +148,30 @@ The supplier-wide fallback is a real answer rather than a worse one — a wholes
 days takes nine days — and it is labelled so a reader is not told a figure is about this product
 when it is not. A measured wait always beats an entered one: the owner's figure is a stand-in for
 evidence, not an override of it.
+
+### Measured from the company's own orders
+
+A wait is measured from one company's own purchase history, and a company that has never bought a
+product is told so rather than handed its sister company's answer. The same supplier can hold a
+stocking agreement with one company and none with the other, and the wait is what sets the reorder
+point that decides when each of them buys — the combination is not a rounding difference. Measured
+across a scope, a company that waits five days and one that waits a month average to a figure that
+is right for neither.
+
+The fallback that reads a supplier's orders of *anything* reads only that company's orders of
+anything, for the same reason and more sharply: folded together it would answer a five-day company
+with a figure of twenty and still label it *measured across this supplier*, which would be true of
+the supplier and false of the company.
+
+It costs evidence — ten orders split five and five are two measurements of five rather than one of
+ten — and that cost is the right way round. A figure says how many orders it rests on, and below
+three it refuses a spread and says why, so a thinner measurement is visible as one rather than
+borrowed from a company that is not the one buying.
+
+The supplier's local `partners.id` travels with the wait beside its Odoo id. An Odoo partner id is
+unique within one connection and not across them, so a setting keyed on it would let two servers'
+partner 900 mean each other's wholesaler; the local row is the identity a supplier-scoped rule
+matches on, and the configured wait on such a rule is read where the product's own chain is silent.
 
 ### Variability, and the warning §34 asks for
 
@@ -308,6 +346,7 @@ done by one company, from one supplier, under one policy.
 | Excess reservation is reported and not netted | Same file |
 | Units that do not convert refuse; boxes convert to pieces | Same file |
 | Another company's stock, promises and arrivals stay out | Same file |
+| Each company gets its own position; one with no record of the product reads as nought | Same file |
 | Stock outside an internal location is not on the shelf | Same file |
 | A line whose unit Odoo never set keeps its quantity | Same file |
 | The wait is measured to the day the last receipt completed | `tests/Feature/Intelligence/LeadTimeTest.php` |
@@ -322,6 +361,10 @@ done by one company, from one supplier, under one policy.
 | A receipt dated before its order is left out and counted | Same file |
 | Goods returned to the supplier are not the wait for them to arrive | Same file |
 | Another company's purchase history, and another connection's order of the same number | Same file |
+| Each company measures its own wait; one that has never bought it is told so | Same file |
+| The supplier's wider history is that company's own history | Same file |
+| A wait entered against the supplier answers where the product's own chain is silent | Same file |
+| The supplier's local id travels with the wait, on both measured paths | Same file |
 
 Eleven mutations were applied and all eleven caught: the position built on Odoo's available
 quantity; `greatest()` dropped from each of the two readings; unconfirmed sales orders and
@@ -361,6 +404,14 @@ fixtures that had no such row in them.
 | A supplier the caller cannot see, and a partner who is not a supplier, are refused | Same file |
 | Writing a policy needs the permission to manage thresholds | Same file |
 
+Nine more were applied to the per-company keying and all nine caught: the companies collapsed into
+one bucket; the unit-group check emptied; the supplier looked up without the company; the pair key,
+the supplier-wide waits and the out-of-order count each stripped of it; an entered supplier wait
+never read; that wait allowed to outrank the product's own; and the local supplier id dropped from
+each of the two measured paths. Three of the nine first ran as no-ops — two rewrites that were
+equivalent to the original and one unreachable branch — which is worth recording, because a mutation
+that cannot change behaviour reports as survived and reads exactly like a test gap.
+
 Sixteen mutations were applied to the resolver and all sixteen caught: the company condition
 ignored; a broader rule allowed to overwrite a narrower one; warehouse rules read as company rules;
 inactive rules read; brand placed above supplier; a supplier rule allowed to set anything; naming a
@@ -375,11 +426,6 @@ unimplemented method, which no test wrote — and a test was added or rewritten 
 
 ## 6. What is not built
 
-- **The position and the lead time read across the companies in view, not per company.** §4
-  resolves a policy per company because a recommendation to buy has to name who buys; §2 and §3
-  still aggregate across the scope, which is right for a measurement and wrong for the input to an
-  act. This is the next thing to put right, and it has to be right before the engine is written,
-  because the engine's shape follows from how its inputs are keyed.
 - **Everything downstream** — reorder point, projected depletion, recommended quantity, risk, the
   explanation §34 asks to be shown with each figure. Three of the four inputs are now here: the
   position of §2, the lead time of §3 and the policy of §4, with the forecast's own measured error
@@ -393,9 +439,10 @@ unimplemented method, which no test wrote — and a test was added or rewritten 
   published no error, which is to say where it had fewer than two folds to measure one from.
 - **The admin screen for the new settings.** The API writes them and the list reads them back; the
   Vue screen still offers only the low-stock quantity and the expiry days. Client work, M8.
-- **A supplier rule has no effect yet**, because nothing downstream yet knows which supplier a
-  product's recommendation belongs to. `LeadTimeReader` finds it and does not publish it; the
-  per-company rekeying above is where that gets exposed.
+- **Nothing reads any of this yet.** The three readers are built, tested and uncalled: no route
+  serves a recommendation, because there is no recommendation to serve until the arithmetic above
+  exists. What a supplier-scoped rule needs to reach it is in place — `LeadTime` now carries the
+  supplier's local id — and the engine is what will pass it.
 - **Supplier-grouped reports, approval, rejection, notes and export.** The status has to be local
   and explicit: §34 forbids marking a recommendation as ordered without evidence, which means a
   recommendation's state is this platform's own and is never inferred from a purchase order
