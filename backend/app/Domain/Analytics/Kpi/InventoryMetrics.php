@@ -197,20 +197,38 @@ class InventoryMetrics
             ->selectRaw('product_id, company_id, SUM(quantity) as qty')
             ->groupBy('product_id', 'company_id');
 
-        // Same three-way COALESCE the low-stock query uses, inverted: a product is unconfigured
-        // when none of product, brand or company supplies a threshold. Keeping the join shape
-        // identical is what guarantees the two lists partition the catalogue rather than overlap.
+        /*
+         * Same three-way COALESCE the low-stock query uses, inverted: a product is unconfigured
+         * when none of product, brand or company supplies a threshold. Keeping the join shape
+         * identical is what guarantees the two lists partition the catalogue rather than overlap.
+         *
+         * Each level is matched on its own company as well as on its own subject, which the
+         * product and brand levels were not. `inventory_thresholds.company_id` is nullable and the
+         * admin screen offers it: a null means every company the owner holds — deliberate, since
+         * one owner keeps several companies over one catalogue — and a company named on the row
+         * means that company. Matched on the product alone, a rule naming the first company set
+         * the second company's threshold for that product, so a hundred units sat on a low-stock
+         * list against a five-thousand threshold nobody there had asked for; and two companies
+         * each setting their own rule made the left join match both rows, listing the product
+         * twice in a list whose whole purpose is to be short enough to act on.
+         */
         $base = fn () => DB::query()
             ->fromSub($onHand, 'oh')
             ->join('products', 'products.id', '=', 'oh.product_id')
             ->leftJoin('inventory_thresholds as t_product', function ($join): void {
                 $join->on('t_product.product_id', '=', 'oh.product_id')
-                    ->where('t_product.is_active', true);
+                    ->where('t_product.is_active', true)
+                    ->where(static fn ($scope) => $scope
+                        ->whereNull('t_product.company_id')
+                        ->orOn('t_product.company_id', '=', 'oh.company_id'));
             })
             ->leftJoin('inventory_thresholds as t_brand', function ($join): void {
                 $join->on('t_brand.product_brand_id', '=', 'products.product_brand_id')
                     ->whereNull('t_brand.product_id')
-                    ->where('t_brand.is_active', true);
+                    ->where('t_brand.is_active', true)
+                    ->where(static fn ($scope) => $scope
+                        ->whereNull('t_brand.company_id')
+                        ->orOn('t_brand.company_id', '=', 'oh.company_id'));
             })
             ->leftJoin('inventory_thresholds as t_company', function ($join): void {
                 $join->on('t_company.company_id', '=', 'oh.company_id')
@@ -294,12 +312,18 @@ class InventoryMetrics
             ->join('products', 'products.id', '=', 'oh.product_id')
             ->leftJoin('inventory_thresholds as t_product', function ($join): void {
                 $join->on('t_product.product_id', '=', 'oh.product_id')
-                    ->where('t_product.is_active', true);
+                    ->where('t_product.is_active', true)
+                    ->where(static fn ($scope) => $scope
+                        ->whereNull('t_product.company_id')
+                        ->orOn('t_product.company_id', '=', 'oh.company_id'));
             })
             ->leftJoin('inventory_thresholds as t_brand', function ($join): void {
                 $join->on('t_brand.product_brand_id', '=', 'products.product_brand_id')
                     ->whereNull('t_brand.product_id')
-                    ->where('t_brand.is_active', true);
+                    ->where('t_brand.is_active', true)
+                    ->where(static fn ($scope) => $scope
+                        ->whereNull('t_brand.company_id')
+                        ->orOn('t_brand.company_id', '=', 'oh.company_id'));
             })
             ->leftJoin('inventory_thresholds as t_company', function ($join): void {
                 $join->on('t_company.company_id', '=', 'oh.company_id')
