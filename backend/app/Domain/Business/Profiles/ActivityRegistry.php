@@ -115,7 +115,7 @@ final class ActivityRegistry
                 descriptionAr: 'شراء وبيع سلع مادية تُحفظ في المخزون وتُسلَّم.',
                 // Everything: this is the business Premier was built for, and the activity whose
                 // relevance filter removes nothing is the honest default.
-                metricGroups: ['sales', 'quantity', 'profit', 'inventory', 'products', 'customers', 'finance', 'tax', 'purchasing', 'logistics'],
+                metricGroups: ['sales', 'quantity', 'profit', 'inventory', 'products', 'customers', 'finance', 'tax', 'purchasing', 'logistics', 'subscriptions'],
                 sections: [
                     'dashboard', 'statistics', 'explorer', 'outlook', 'insights',
                     'sales', 'finance', 'inventory', 'orders', 'customers',
@@ -206,7 +206,7 @@ final class ActivityRegistry
                 labelAr: 'البرمجيات كخدمة والاشتراكات',
                 description: 'Recurring revenue, where what matters is renewal and retention rather than a delivered quantity.',
                 descriptionAr: 'إيراد متكرر، حيث يهم التجديد والاحتفاظ لا الكمية المسلَّمة.',
-                metricGroups: ['sales', 'customers', 'finance', 'tax', 'profit'],
+                metricGroups: ['sales', 'customers', 'finance', 'tax', 'profit', 'subscriptions'],
                 sections: [
                     'dashboard', 'statistics', 'explorer', 'outlook', 'insights',
                     'sales', 'finance', 'orders', 'customers', 'invoices', 'payments', 'reports', 'targets',
@@ -223,7 +223,7 @@ final class ActivityRegistry
                 labelAr: 'البرمجيات والتطبيقات',
                 description: 'Selling licences and bespoke development, invoiced against milestones rather than shipped.',
                 descriptionAr: 'بيع التراخيص والتطوير المخصص، يُفوتر وفق مراحل لا يُشحن.',
-                metricGroups: ['sales', 'customers', 'finance', 'tax', 'profit'],
+                metricGroups: ['sales', 'customers', 'finance', 'tax', 'profit', 'subscriptions'],
                 sections: [
                     'dashboard', 'statistics', 'explorer', 'outlook', 'insights',
                     'sales', 'finance', 'orders', 'customers', 'invoices', 'payments', 'reports', 'targets',

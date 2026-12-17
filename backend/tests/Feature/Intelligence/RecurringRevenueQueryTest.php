@@ -1,0 +1,539 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature\Intelligence;
+
+use App\Domain\Access\CompanyContext;
+use App\Domain\Access\Permissions;
+use App\Domain\Analytics\Kpi\MetricContext;
+use App\Domain\Analytics\Support\DateRange;
+use App\Domain\Business\Subscriptions\BillingPeriod;
+use App\Domain\Business\Subscriptions\SubscriptionState;
+use App\Domain\Intelligence\AnalyticsQuery;
+use App\Domain\Intelligence\ComparisonEngine;
+use App\Domain\Intelligence\ComparisonMode;
+use App\Domain\Intelligence\DimensionRegistry;
+use App\Domain\Intelligence\InvalidAnalyticsQuery;
+use App\Domain\Intelligence\QueryEngine;
+use App\Domain\Intelligence\QueryResult;
+use App\Models\CurrencyRate;
+use App\Models\SalesOrder;
+use App\Models\SubscriptionPlan;
+use App\Models\User;
+use Brick\Math\BigDecimal;
+use Brick\Math\RoundingMode;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\Test;
+use Tests\TestCase;
+
+/**
+ * What the platform may say about recurring revenue, and what it must refuse to say — V3 §17.
+ *
+ * Five figures read the mirrored subscriptions, and every one of them is shaped by something the
+ * mirror does not hold. The temptations each test guards against, in order:
+ *
+ * - **Summing the order total.** A subscription order can carry a one-off line beside its
+ *   recurring ones and nothing in this mirror distinguishes them, so MRR is Odoo's own
+ *   `recurring_monthly` or it is nothing.
+ * - **Treating an unrecorded amount as nought.** `recurring_monthly` arrives with the
+ *   subscription module; a database can hold the contracts and no amount against them. Summing
+ *   the ones it does hold and publishing that as the total is a figure of the wrong size with
+ *   nothing on it to say so.
+ * - **Counting a contract that is not billing.** Paused, churned, renewed into a successor, still
+ *   a quotation: each is excluded from the money and only some from the count, because those are
+ *   different questions.
+ * - **Answering a past period.** The mirror holds each subscription's current state and no
+ *   history of it, so "what was MRR in March" has no honest answer and the comparison is refused
+ *   rather than served this month's number twice.
+ * - **Counting one customer twice.** Two subscriptions held by one commercial partner are one
+ *   subscribed customer, and ARPA divides by that.
+ *
+ * The fixture is the same two companies every analytics test uses — Kuwaiti, reporting in KWD, and
+ * Emirati, whose own books are in AED — so that the company and the currency are both exercised.
+ */
+final class RecurringRevenueQueryTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private int $connectionId;
+
+    private int $kuwait;
+
+    private int $emirates;
+
+    private User $user;
+
+    private QueryEngine $engine;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->seedPermissions();
+        [$connection, $first, $second] = $this->seedCompanies();
+        $this->connectionId = $connection->id;
+        $this->kuwait = $first->id;
+        $this->emirates = $second->id;
+
+        // 12.5 dirhams to the dinar, in the direction this mirror stores: units of the named
+        // currency per one unit of its base.
+        $this->rate('AED', '12.5');
+
+        $this->user = $this->userWithEverything([$this->kuwait, $this->emirates]);
+        $this->actingAs($this->user);
+        $this->engine = app(QueryEngine::class);
+    }
+
+    // ── The amount is Odoo's own ────────────────────────────────────────────────────
+
+    #[Test]
+    public function recurring_revenue_is_the_monthly_amount_odoo_records_and_not_the_order_total(): void
+    {
+        // 120.000 a month on a contract whose order total is a year of it plus a 500 setup fee.
+        // Nothing in the mirror says which of those lines recurs, so only the monthly amount may
+        // be read, and the 1,940 total must not reach the figure by any route.
+        $this->subscription(monthly: '120.000', total: '1940.000');
+
+        $totals = $this->ask(['recurring_revenue', 'annual_recurring_revenue'])->totals;
+
+        self::assertSame('120.000', $totals['recurring_revenue']->money()->toResponseString());
+        self::assertSame('1440.000', $totals['annual_recurring_revenue']->money()->toResponseString());
+    }
+
+    #[Test]
+    public function an_order_that_is_not_a_subscription_contributes_nothing(): void
+    {
+        $this->subscription(monthly: '120.000');
+        $this->order(isSubscription: false, monthly: '9999.000');
+        $this->order(isSubscription: null, monthly: '8888.000');
+
+        $totals = $this->ask(['recurring_revenue', 'active_subscriptions'])->totals;
+
+        self::assertSame('120.000', $totals['recurring_revenue']->money()->toResponseString());
+        self::assertSame(1, $totals['active_subscriptions']->value);
+    }
+
+    #[Test]
+    public function a_row_the_mirror_never_confirmed_as_a_subscription_is_not_counted_as_one(): void
+    {
+        $this->subscription(monthly: '120.000');
+
+        // A row carrying a stage and an amount whose `is_subscription` is null: not a shape this
+        // mapper writes today, and precisely the shape §17 forbids guessing at. Null means the
+        // field was never read, and a figure built on "not false" would count it. In PostgreSQL
+        // `= true` excludes it and `!= false` does not, which is the whole of the difference.
+        $this->order(
+            isSubscription: null,
+            monthly: '9999.000',
+            state: SubscriptionState::RUNNING,
+        );
+
+        $totals = $this->ask(['recurring_revenue', 'active_subscriptions'])->totals;
+
+        self::assertSame('120.000', $totals['recurring_revenue']->money()->toResponseString());
+        self::assertSame(1, $totals['active_subscriptions']->value);
+
+        // And it is not reported as a subscription whose amount is missing either: it is not in
+        // scope at all, so the figure stays measured rather than turning into an estimate.
+        self::assertFalse($totals['recurring_revenue']->isEstimated());
+    }
+
+    #[Test]
+    public function a_subscription_in_a_second_currency_is_converted_at_the_day_it_next_bills(): void
+    {
+        $this->subscription(monthly: '120.000');
+        // 1,000 AED a month on the Emirati company, next billing on the 1st of June.
+        $this->subscription(
+            monthly: '1000.000',
+            companyId: $this->emirates,
+            currency: 'AED',
+            nextInvoice: '2026-06-01',
+        );
+
+        // 1,000 ÷ 12.5 = 80.000, on top of the 120.
+        self::assertSame(
+            '200.000',
+            $this->ask(['recurring_revenue'])->totals['recurring_revenue']->money()->toResponseString(),
+        );
+    }
+
+    // ── An unrecorded amount is not a nought ────────────────────────────────────────
+
+    #[Test]
+    public function subscriptions_odoo_records_no_monthly_amount_for_are_unavailable_and_not_zero(): void
+    {
+        $this->subscription(monthly: null);
+        $this->subscription(monthly: null);
+
+        $totals = $this->ask(['recurring_revenue', 'annual_recurring_revenue', 'active_subscriptions'])->totals;
+
+        foreach (['recurring_revenue', 'annual_recurring_revenue'] as $id) {
+            self::assertFalse($totals[$id]->isAvailable(), $id.' reported a figure it never measured.');
+            self::assertSame('recurring_amount_not_recorded', $totals[$id]->reason);
+            self::assertStringContainsString('2 running subscriptions', (string) $totals[$id]->detail);
+            self::assertSame(2, $totals[$id]->meta['unmeasured_subscriptions'] ?? null);
+        }
+
+        // The subscriptions themselves were counted. Only their worth is missing.
+        self::assertTrue($totals['active_subscriptions']->isAvailable());
+        self::assertSame(2, $totals['active_subscriptions']->value);
+    }
+
+    #[Test]
+    public function a_partly_recorded_total_is_estimated_and_names_its_coverage(): void
+    {
+        $this->subscription(monthly: '120.000');
+        $this->subscription(monthly: '80.000');
+        $this->subscription(monthly: null);
+
+        $figure = $this->ask(['recurring_revenue'])->totals['recurring_revenue'];
+
+        self::assertTrue($figure->isEstimated(), 'Two thirds of a total is not the total.');
+        self::assertSame('200.000', $figure->money()->toResponseString());
+        self::assertSame(2, $figure->meta['measured_subscriptions']);
+        self::assertSame(1, $figure->meta['unmeasured_subscriptions']);
+        self::assertSame(67, $figure->meta['recurring_coverage_percent']);
+        self::assertStringContainsString('excluded rather than counted as nothing', (string) $figure->basis);
+        self::assertStringContainsString('مستبعَدة ولم تُحتسب صفراً', (string) $figure->basisAr);
+    }
+
+    #[Test]
+    public function a_scope_with_no_subscriptions_at_all_is_a_genuine_nought(): void
+    {
+        $this->order(isSubscription: false, monthly: null);
+
+        $figure = $this->ask(['recurring_revenue'])->totals['recurring_revenue'];
+
+        self::assertTrue($figure->isAvailable(), 'No subscriptions is nothing recurring, which is a measured zero.');
+        self::assertSame('0.000', $figure->money()->toResponseString());
+    }
+
+    // ── Only a running subscription bills ───────────────────────────────────────────
+
+    #[Test]
+    public function each_stage_counts_where_it_belongs_and_nowhere_else(): void
+    {
+        $this->subscription(monthly: '100.000', state: SubscriptionState::RUNNING);
+        $this->subscription(monthly: '200.000', state: SubscriptionState::PAUSED);
+        $this->subscription(monthly: '400.000', state: SubscriptionState::DRAFT);
+        $this->subscription(monthly: '800.000', state: SubscriptionState::RENEWAL_QUOTATION);
+        $this->subscription(monthly: '1600.000', state: SubscriptionState::RENEWED);
+        $this->subscription(monthly: '3200.000', state: SubscriptionState::CHURNED);
+        $this->subscription(monthly: '6400.000', state: SubscriptionState::UPSELL);
+
+        $totals = $this->ask(['recurring_revenue', 'active_subscriptions'])->totals;
+
+        // Only the running one bills. The amounts double so that any other combination of states
+        // produces a different number and this assertion names which went wrong.
+        self::assertSame('100.000', $totals['recurring_revenue']->money()->toResponseString());
+
+        // Running and paused are both live contracts.
+        self::assertSame(2, $totals['active_subscriptions']->value);
+    }
+
+    #[Test]
+    public function the_paused_contract_is_not_treated_as_an_unrecorded_amount(): void
+    {
+        // Every running subscription has an amount; a paused one has none. The state resolver
+        // counts only what the figure itself sums, or an ordinary month of paused contracts would
+        // report the whole total as an estimate.
+        $this->subscription(monthly: '100.000', state: SubscriptionState::RUNNING);
+        $this->subscription(monthly: null, state: SubscriptionState::PAUSED);
+
+        $figure = $this->ask(['recurring_revenue'])->totals['recurring_revenue'];
+
+        self::assertTrue($figure->isAvailable());
+        self::assertFalse($figure->isEstimated());
+        self::assertSame('100.000', $figure->money()->toResponseString());
+    }
+
+    // ── A customer, not a contract ──────────────────────────────────────────────────
+
+    #[Test]
+    public function two_subscriptions_held_by_one_customer_are_one_subscribed_customer(): void
+    {
+        $this->subscription(monthly: '100.000', partnerOdooId: 5001, commercialOdooId: 5000);
+        $this->subscription(monthly: '140.000', partnerOdooId: 5002, commercialOdooId: 5000);
+        $this->subscription(monthly: '60.000', partnerOdooId: 6000, commercialOdooId: 6000);
+
+        $totals = $this->ask([
+            'recurring_revenue',
+            'active_subscriptions',
+            'subscribed_customers',
+            'revenue_per_subscribed_customer',
+        ])->totals;
+
+        self::assertSame(3, $totals['active_subscriptions']->value);
+        self::assertSame(2, $totals['subscribed_customers']->value);
+        self::assertSame('300.000', $totals['recurring_revenue']->money()->toResponseString());
+        self::assertSame('150.000', $totals['revenue_per_subscribed_customer']->money()->toResponseString());
+    }
+
+    // ── A snapshot has no earlier period ────────────────────────────────────────────
+
+    #[Test]
+    public function recurring_revenue_cannot_be_compared_against_a_period_the_mirror_has_no_history_for(): void
+    {
+        $this->subscription(monthly: '120.000');
+
+        try {
+            app(ComparisonEngine::class)->run(
+                $this->question(['recurring_revenue']),
+                $this->context(),
+                ComparisonMode::LAST_YEAR,
+            );
+
+            self::fail('A snapshot compared against last year answers from the same rows twice.');
+        } catch (InvalidAnalyticsQuery $e) {
+            self::assertSame('compare', $e->field);
+            self::assertSame(422, $e->status);
+            self::assertStringContainsString('not a flow', $e->getMessage());
+        }
+    }
+
+    // ── Cut by plan, cycle and stage ────────────────────────────────────────────────
+
+    #[Test]
+    public function revenue_is_cut_by_plan_and_by_billing_cycle(): void
+    {
+        $monthly = $this->plan(7, 'Standard monthly', 1, 'month');
+        $yearly = $this->plan(8, 'Standard yearly', 1, 'year');
+
+        $this->subscription(monthly: '100.000', plan: $monthly);
+        $this->subscription(monthly: '50.000', plan: $monthly);
+        $this->subscription(monthly: '300.000', plan: $yearly);
+
+        $byPlan = $this->ask(['recurring_revenue'], dimensions: ['subscription_plan'])->rows;
+        $labels = [];
+
+        foreach ($byPlan as $row) {
+            $labels[$row->labels['subscription_plan']] = $row->metrics['recurring_revenue']->money()->toResponseString();
+        }
+
+        self::assertSame(['Standard yearly' => '300.000', 'Standard monthly' => '150.000'], $labels);
+
+        $byCycle = $this->ask(['recurring_revenue'], dimensions: ['billing_cycle'])->rows;
+        $cycles = [];
+
+        foreach ($byCycle as $row) {
+            $cycles[$row->keys['billing_cycle']] = $row->metrics['recurring_revenue']->money()->toResponseString();
+        }
+
+        // Keyed on what `BillingPeriod` computed at sync time, so a database that called the same
+        // cycle `yearly` and one that called it `year`/1 land in one bucket.
+        self::assertSame(['year' => '300.000', 'month' => '150.000'], $cycles);
+    }
+
+    #[Test]
+    public function the_billing_cycle_dimension_carries_its_own_words(): void
+    {
+        $labels = DimensionRegistry::get('billing_cycle')->valueLabels;
+
+        self::assertSame(['en' => 'Monthly', 'ar' => 'شهري'], $labels['month']);
+        self::assertSame(['en' => 'Every 3 months', 'ar' => 'كل 3 أشهر'], $labels['3_month']);
+        self::assertSame(BillingPeriod::of('year')->label(), $labels['year']['en']);
+
+        $stages = DimensionRegistry::get('subscription_state')->valueLabels;
+
+        self::assertSame(SubscriptionState::label(SubscriptionState::CHURNED), $stages[SubscriptionState::CHURNED]['en']);
+        self::assertCount(count(SubscriptionState::ALL), $stages);
+    }
+
+    #[Test]
+    public function the_stage_a_contract_is_in_can_be_grouped_by_even_though_the_money_excludes_it(): void
+    {
+        $this->subscription(monthly: '100.000', state: SubscriptionState::RUNNING);
+        $this->subscription(monthly: '200.000', state: SubscriptionState::CHURNED);
+
+        $rows = $this->ask(['active_subscriptions'], dimensions: ['subscription_state'])->rows;
+        $counts = [];
+
+        foreach ($rows as $row) {
+            $counts[$row->keys['subscription_state']] = $row->metrics['active_subscriptions']->value;
+        }
+
+        // The churned contract is a row of the cut and counts as none of the live subscriptions.
+        self::assertSame(1, $counts[SubscriptionState::RUNNING]);
+        self::assertSame(0, $counts[SubscriptionState::CHURNED] ?? 0);
+    }
+
+    // ── Scope ───────────────────────────────────────────────────────────────────────
+
+    #[Test]
+    public function a_company_outside_the_scope_contributes_nothing(): void
+    {
+        $this->subscription(monthly: '120.000');
+        $this->subscription(monthly: '1000.000', companyId: $this->emirates, currency: 'AED');
+
+        self::assertSame(
+            '120.000',
+            $this->ask(['recurring_revenue'], companies: [$this->kuwait])
+                ->totals['recurring_revenue']->money()->toResponseString(),
+        );
+    }
+
+    #[Test]
+    public function a_reader_without_the_customers_permission_is_refused_the_customer_figures(): void
+    {
+        $this->subscription(monthly: '120.000');
+
+        $limited = $this->userWith([Permissions::SALES_VIEW], [$this->kuwait]);
+
+        $this->expectException(InvalidAnalyticsQuery::class);
+
+        AnalyticsQuery::fromArray(
+            ['metrics' => ['subscribed_customers'], 'limit' => 50],
+            $limited,
+            $this->range(),
+        );
+    }
+
+    // ── Fixture ─────────────────────────────────────────────────────────────────────
+
+    /**
+     * @param  list<string>  $metrics
+     * @param  list<string>  $dimensions
+     * @param  list<int>|null  $companies
+     */
+    private function ask(array $metrics, array $dimensions = [], ?array $companies = null): QueryResult
+    {
+        return $this->engine->run(
+            $this->question($metrics, $dimensions),
+            $this->context($companies),
+        );
+    }
+
+    /**
+     * @param  list<string>  $metrics
+     * @param  list<string>  $dimensions
+     */
+    private function question(array $metrics, array $dimensions = []): AnalyticsQuery
+    {
+        return AnalyticsQuery::fromArray(
+            ['metrics' => $metrics, 'dimensions' => $dimensions, 'limit' => 50],
+            $this->user,
+            $this->range(),
+        );
+    }
+
+    /** @param list<int>|null $companies */
+    private function context(?array $companies = null): MetricContext
+    {
+        $companies ??= [$this->kuwait, $this->emirates];
+
+        return MetricContext::from(
+            app(CompanyContext::class)->resolve($this->user, $companies),
+            $this->range(),
+            'KWD',
+        );
+    }
+
+    private function range(): DateRange
+    {
+        return DateRange::of('2026-06-01', '2026-06-30');
+    }
+
+    private function rate(string $currency, string $rate): void
+    {
+        $this->rateRow($currency, 'KWD', $rate);
+        $this->rateRow('KWD', $currency, (string) BigDecimal::one()->dividedBy($rate, 12, RoundingMode::HalfUp));
+    }
+
+    private function rateRow(string $currency, string $base, string $rate): void
+    {
+        CurrencyRate::query()->create([
+            'odoo_connection_id' => $this->connectionId,
+            'currency_code' => $currency,
+            'base_currency_code' => $base,
+            'rate_date' => '2026-06-01',
+            'rate' => $rate,
+            'inverse_rate' => (string) BigDecimal::one()->dividedBy($rate, 12, RoundingMode::HalfUp),
+            'source' => 'test',
+        ]);
+    }
+
+    private function plan(int $odooId, string $name, int $value, string $unit): SubscriptionPlan
+    {
+        return SubscriptionPlan::query()->create([
+            'odoo_connection_id' => $this->connectionId,
+            'odoo_id' => $odooId,
+            'name' => $name,
+            'billing_period_value' => $value,
+            'billing_period_unit' => $unit,
+            'billing_cycle_key' => BillingPeriod::of($unit, $value)->key(),
+            'active' => true,
+            'synced_at' => now(),
+        ]);
+    }
+
+    private function subscription(
+        ?string $monthly,
+        ?string $state = SubscriptionState::RUNNING,
+        ?int $companyId = null,
+        string $currency = 'KWD',
+        string $nextInvoice = '2026-06-15',
+        ?SubscriptionPlan $plan = null,
+        int $partnerOdooId = 2000,
+        ?int $commercialOdooId = null,
+        string $total = '0',
+    ): SalesOrder {
+        return $this->order(
+            isSubscription: true,
+            monthly: $monthly,
+            state: $state,
+            companyId: $companyId,
+            currency: $currency,
+            nextInvoice: $nextInvoice,
+            plan: $plan,
+            partnerOdooId: $partnerOdooId,
+            commercialOdooId: $commercialOdooId,
+            total: $total,
+        );
+    }
+
+    private function order(
+        ?bool $isSubscription,
+        ?string $monthly,
+        ?string $state = null,
+        ?int $companyId = null,
+        string $currency = 'KWD',
+        string $nextInvoice = '2026-06-15',
+        ?SubscriptionPlan $plan = null,
+        int $partnerOdooId = 2000,
+        ?int $commercialOdooId = null,
+        string $total = '0',
+    ): SalesOrder {
+        static $odooId = 71000;
+        $odooId++;
+
+        $companyId ??= $this->kuwait;
+
+        return SalesOrder::query()->create([
+            'odoo_connection_id' => $this->connectionId,
+            'odoo_id' => $odooId,
+            'company_id' => $companyId,
+            'name' => 'SO'.$odooId,
+            'partner_odoo_id' => $partnerOdooId,
+            'commercial_partner_odoo_id' => $commercialOdooId ?? $partnerOdooId,
+            'partner_name' => 'Al Rayan Trading',
+            'date_order' => '2026-06-02 09:00:00',
+            'state' => 'sale',
+            'invoice_status' => 'to invoice',
+            'delivery_status' => 'full',
+            'currency_code' => $currency,
+            'company_currency_code' => $currency,
+            'amount_untaxed' => $total,
+            'amount_tax' => '0',
+            'amount_total' => $total,
+            'is_subscription' => $isSubscription,
+            'subscription_state' => $state,
+            'subscription_plan_id' => $plan?->id,
+            'subscription_plan_odoo_id' => $plan?->odoo_id,
+            'subscription_plan_name' => $plan?->name,
+            'recurring_monthly' => $monthly,
+            'next_invoice_date' => $state === null ? null : $nextInvoice,
+            'synced_at' => now(),
+        ]);
+    }
+}

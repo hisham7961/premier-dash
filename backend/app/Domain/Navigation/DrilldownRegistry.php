@@ -93,6 +93,32 @@ final class DrilldownRegistry
                 ],
             ),
             new DrilldownTarget(
+                /*
+                 * The subscriptions among the sales orders — V3 §17's figures open into this.
+                 *
+                 * Shares the orders route and pins the filter, exactly as `returns` shares the
+                 * deliveries route: on this Odoo shape a subscription IS a sales order, so a
+                 * separate endpoint would be a second query over one table. `ranged` is false
+                 * because every subscription figure is a snapshot of how things stand now —
+                 * carrying a figure's period over would list the subscriptions *ordered* in that
+                 * month, which is a different set from the ones the figure counted and would read
+                 * as the figure disagreeing with its own record list.
+                 */
+                id: 'subscriptions',
+                label: 'Subscriptions',
+                labelAr: 'الاشتراكات',
+                route: 'api.v1.orders.index',
+                detailRoute: 'api.v1.orders.show',
+                permission: Permissions::SALES_VIEW,
+                filters: [
+                    'customer' => 'commercial_partner_odoo_id',
+                    'company' => 'company_id',
+                    'salesperson' => 'salesperson_odoo_id',
+                ],
+                ranged: false,
+                fixed: ['subscriptions' => '1'],
+            ),
+            new DrilldownTarget(
                 id: 'invoices',
                 label: 'Invoices',
                 labelAr: 'الفواتير',

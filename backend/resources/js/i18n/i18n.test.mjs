@@ -151,6 +151,7 @@ test('every unavailable reason the server can send has a sentence in both langua
         'dimension_not_available',
         'no_subscription_source',
         'measured_in_points',
+        'recurring_amount_not_recorded',
         'units_do_not_convert',
     ];
 

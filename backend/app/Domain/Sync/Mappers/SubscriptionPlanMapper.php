@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Sync\Mappers;
 
+use App\Domain\Business\Subscriptions\BillingPeriod;
 use App\Domain\Sync\Support\OdooValue;
 use App\Domain\Sync\Support\ReferenceResolver;
 use App\Models\OdooConnection;
@@ -47,14 +48,21 @@ final class SubscriptionPlanMapper extends BaseMapper
             return null;
         }
 
+        $value = OdooValue::int($record['billing_period_value'] ?? null);
+        $unit = OdooValue::string($record['billing_period_unit'] ?? null);
+
         return [
             ...$this->envelope($record, $connection),
             'name' => $name,
             // `int()` answers null for Odoo's `false`, so a plan whose cycle the database did not
             // give us stays unknown. `BillingPeriod::tryFrom` then returns null and the
             // subscription contributes to no recurring figure, which is the honest outcome.
-            'billing_period_value' => OdooValue::int($record['billing_period_value'] ?? null),
-            'billing_period_unit' => OdooValue::string($record['billing_period_unit'] ?? null),
+            'billing_period_value' => $value,
+            'billing_period_unit' => $unit,
+            // Derived once, here, by the class that owns the arithmetic — see the migration. Null
+            // when the cycle could not be read, which keeps a plan of unknown cycle out of every
+            // grouping by cycle instead of filing it under a guess.
+            'billing_cycle_key' => BillingPeriod::tryFrom($unit, $value)?->key(),
             'auto_close_limit' => OdooValue::int($record['auto_close_limit'] ?? null),
             'user_closable' => array_key_exists('user_closable', $record)
                 ? OdooValue::bool($record['user_closable'], false)

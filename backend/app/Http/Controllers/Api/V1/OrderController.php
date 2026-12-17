@@ -9,6 +9,7 @@ use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Kpi\PartnerIdentity;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Business\RelatedDocuments;
+use App\Domain\Business\Subscriptions\SubscriptionState;
 use App\Http\Controllers\Controller;
 use App\Http\Support\ListQuery;
 use App\Http\Support\RequestedRange;
@@ -62,6 +63,9 @@ final class OrderController extends Controller
             'salesperson_odoo_id' => ['sometimes', 'integer'],
             'commercial_partner_odoo_id' => ['sometimes', 'integer'],
             'product_id' => ['sometimes', 'integer'],
+            'subscriptions' => ['sometimes', 'boolean'],
+            'subscription_state' => ['sometimes', 'array'],
+            'subscription_state.*' => [Rule::in(SubscriptionState::ALL)],
         ]);
 
         $query = SalesOrder::query()
@@ -85,6 +89,20 @@ final class OrderController extends Controller
             ->when($request->filled('to'), fn ($q) => $q->where('date_order', '<', BusinessTime::dayStart($request->string('to')->value())->addDay()))
             ->when($request->filled('min_amount'), fn ($q) => $q->where('amount_total', '>=', $request->float('min_amount')))
             ->when($request->filled('salesperson_odoo_id'), fn ($q) => $q->where('salesperson_odoo_id', $request->integer('salesperson_odoo_id')))
+            /*
+             * The subscriptions among these orders, which is what §17's figures are opened into.
+             *
+             * `is_subscription` is nullable in the mirror and null means the field was never read,
+             * so this tests for TRUE and `subscriptions=0` tests for "not true" — the asymmetry is
+             * deliberate and is the same rule `FactSource::SUBSCRIPTIONS` follows. A database
+             * without Odoo's subscription module answers an empty list to the first and every
+             * order to the second, which is correct: it has no subscriptions, and all of its
+             * orders are not subscriptions.
+             */
+            ->when($request->filled('subscriptions'), fn ($q) => $request->boolean('subscriptions')
+                ? $q->where('is_subscription', true)
+                : $q->where(fn ($inner) => $inner->where('is_subscription', false)->orWhereNull('is_subscription')))
+            ->when($request->filled('subscription_state'), fn ($q) => $q->whereIn('subscription_state', $request->array('subscription_state')))
             /*
              * The counterparty as a customer page is keyed, which is the commercial partner and
              * not the contact the order happens to name. A hospital that orders to three wards
@@ -206,6 +224,25 @@ final class OrderController extends Controller
             'amount_total_company' => (string) $order->amount_total_company,
             'salesperson' => $order->salesperson_name,
             'customer_reference' => $order->client_order_ref,
+            /*
+             * The subscription facts, on every order rather than only the subscriptions, because
+             * a client cannot tell "this order is not a subscription" from "nothing here was
+             * read" without seeing the null. `is_subscription` is passed through as it is stored:
+             * true, false, or null for a database whose Odoo never offered the field.
+             */
+            'is_subscription' => $order->is_subscription,
+            'subscription' => $order->is_subscription === true ? [
+                'state' => $order->subscription_state,
+                'state_label' => $order->subscription_state === null ? null : SubscriptionState::label($order->subscription_state),
+                'state_label_ar' => $order->subscription_state === null ? null : SubscriptionState::labelAr($order->subscription_state),
+                'plan_id' => $order->subscription_plan_id,
+                'plan_name' => $order->subscription_plan_name,
+                'recurring_monthly' => $order->recurring_monthly === null ? null : (string) $order->recurring_monthly,
+                'next_invoice_date' => $order->next_invoice_date?->toDateString(),
+                'start_date' => $order->subscription_start_date?->toDateString(),
+                'end_date' => $order->subscription_end_date?->toDateString(),
+                'first_contract_date' => $order->first_contract_date?->toDateString(),
+            ] : null,
             'synced_at' => $order->synced_at?->toIso8601String(),
         ];
     }

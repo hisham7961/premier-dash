@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Domain\Intelligence;
 
 use App\Domain\Analytics\Support\BusinessTime;
+use App\Domain\Business\Subscriptions\BillingPeriod;
+use App\Domain\Business\Subscriptions\SubscriptionState;
 use App\Domain\Tax\TaxCategory;
 use App\Domain\Tax\TaxClassification;
 
@@ -60,6 +62,32 @@ final class DimensionRegistry
     /** @return array<string, DimensionDefinition> */
     private static function build(): array
     {
+        /*
+         * The words for the two coded dimensions a subscription brings, taken from the classes
+         * that own them instead of retyped here.
+         *
+         * A stage is a closed set, so every one of Odoo's seven is labelled. A billing cycle is
+         * not — `BillingPeriod::key()` will name any interval of any unit, and "every 37 days" is
+         * a cycle somebody can configure — so the cycles anyone plausibly bills on are labelled
+         * and anything past them reaches the screen as its own key. That is a legible fallback
+         * (`14_month`) rather than a wrong word, and the alternative is shipping several hundred
+         * labels in the metadata of every request to cover cycles nobody uses.
+         */
+        $stateLabels = [];
+
+        foreach (SubscriptionState::ALL as $state) {
+            $stateLabels[$state] = ['en' => SubscriptionState::label($state), 'ar' => SubscriptionState::labelAr($state)];
+        }
+
+        $cycleLabels = [];
+
+        foreach (BillingPeriod::UNITS as $unit) {
+            foreach ([1, 2, 3, 4, 6, 12] as $interval) {
+                $period = BillingPeriod::of($unit, $interval);
+                $cycleLabels[$period->key()] = ['en' => $period->label(), 'ar' => $period->labelAr()];
+            }
+        }
+
         /*
          * An Odoo id is unique within one database and nowhere else. `PartnerIdentity` guards that
          * explicitly where the dashboard joins partners, and this join — which serves the customer,
@@ -146,6 +174,7 @@ final class DimensionRegistry
                 expressions: [
                     FactSource::SALES_LINES => ['key' => 'f.company_id', 'label' => 'dim_company.name', 'joins' => [['alias' => 'dim_company', 'sql' => 'left join companies as dim_company on dim_company.id = f.company_id']]],
                     FactSource::SALES_ORDERS => ['key' => 'f.company_id', 'label' => 'dim_company.name', 'joins' => [['alias' => 'dim_company', 'sql' => 'left join companies as dim_company on dim_company.id = f.company_id']]],
+                    FactSource::SUBSCRIPTIONS => ['key' => 'f.company_id', 'label' => 'dim_company.name', 'joins' => [['alias' => 'dim_company', 'sql' => 'left join companies as dim_company on dim_company.id = f.company_id']]],
                     FactSource::INVOICE_LINES => ['key' => 'f.company_id', 'label' => 'dim_company.name', 'joins' => [['alias' => 'dim_company', 'sql' => 'left join companies as dim_company on dim_company.id = f.company_id']]],
                     FactSource::INVOICES => ['key' => 'f.company_id', 'label' => 'dim_company.name', 'joins' => [['alias' => 'dim_company', 'sql' => 'left join companies as dim_company on dim_company.id = f.company_id']]],
                     FactSource::PAYMENTS => ['key' => 'f.company_id', 'label' => 'dim_company.name', 'joins' => [['alias' => 'dim_company', 'sql' => 'left join companies as dim_company on dim_company.id = f.company_id']]],
@@ -257,6 +286,7 @@ final class DimensionRegistry
                 expressions: [
                     FactSource::SALES_LINES => ['key' => 'coalesce(h.commercial_partner_odoo_id, h.partner_odoo_id)', 'label' => 'coalesce(dim_partner.display_name, dim_partner.name, h.partner_name)', 'joins' => [$partnerJoin('coalesce(h.commercial_partner_odoo_id, h.partner_odoo_id)')]],
                     FactSource::SALES_ORDERS => ['key' => 'coalesce(f.commercial_partner_odoo_id, f.partner_odoo_id)', 'label' => 'coalesce(dim_partner.display_name, dim_partner.name, f.partner_name)', 'joins' => [$partnerJoin('coalesce(f.commercial_partner_odoo_id, f.partner_odoo_id)')]],
+                    FactSource::SUBSCRIPTIONS => ['key' => 'coalesce(f.commercial_partner_odoo_id, f.partner_odoo_id)', 'label' => 'coalesce(dim_partner.display_name, dim_partner.name, f.partner_name)', 'joins' => [$partnerJoin('coalesce(f.commercial_partner_odoo_id, f.partner_odoo_id)')]],
                     FactSource::INVOICE_LINES => ['key' => 'coalesce(h.commercial_partner_odoo_id, h.partner_odoo_id)', 'label' => 'coalesce(dim_partner.display_name, dim_partner.name, h.partner_name)', 'joins' => [$partnerJoin('coalesce(h.commercial_partner_odoo_id, h.partner_odoo_id)')]],
                     FactSource::INVOICES => ['key' => 'coalesce(f.commercial_partner_odoo_id, f.partner_odoo_id)', 'label' => 'coalesce(dim_partner.display_name, dim_partner.name, f.partner_name)', 'joins' => [$partnerJoin('coalesce(f.commercial_partner_odoo_id, f.partner_odoo_id)')]],
                     /*
@@ -316,6 +346,7 @@ final class DimensionRegistry
                 expressions: [
                     FactSource::SALES_LINES => ['key' => 'h.salesperson_odoo_id', 'label' => 'h.salesperson_name'],
                     FactSource::SALES_ORDERS => ['key' => 'f.salesperson_odoo_id', 'label' => 'f.salesperson_name'],
+                    FactSource::SUBSCRIPTIONS => ['key' => 'f.salesperson_odoo_id', 'label' => 'f.salesperson_name'],
                 ],
             ),
             new DimensionDefinition(
@@ -323,6 +354,7 @@ final class DimensionRegistry
                 expressions: [
                     FactSource::SALES_LINES => ['key' => 'h.team_odoo_id', 'label' => 'h.team_name'],
                     FactSource::SALES_ORDERS => ['key' => 'f.team_odoo_id', 'label' => 'f.team_name'],
+                    FactSource::SUBSCRIPTIONS => ['key' => 'f.team_odoo_id', 'label' => 'f.team_name'],
                 ],
             ),
             new DimensionDefinition(
@@ -330,6 +362,7 @@ final class DimensionRegistry
                 expressions: [
                     FactSource::SALES_LINES => ['key' => 'dim_partner.country_code', 'label' => 'coalesce(dim_partner.country_name, dim_partner.country_code)', 'joins' => [$partnerJoin('coalesce(h.commercial_partner_odoo_id, h.partner_odoo_id)')]],
                     FactSource::SALES_ORDERS => ['key' => 'dim_partner.country_code', 'label' => 'coalesce(dim_partner.country_name, dim_partner.country_code)', 'joins' => [$partnerJoin('coalesce(f.commercial_partner_odoo_id, f.partner_odoo_id)')]],
+                    FactSource::SUBSCRIPTIONS => ['key' => 'dim_partner.country_code', 'label' => 'coalesce(dim_partner.country_name, dim_partner.country_code)', 'joins' => [$partnerJoin('coalesce(f.commercial_partner_odoo_id, f.partner_odoo_id)')]],
                     FactSource::INVOICES => ['key' => 'dim_partner.country_code', 'label' => 'coalesce(dim_partner.country_name, dim_partner.country_code)', 'joins' => [$partnerJoin('coalesce(f.commercial_partner_odoo_id, f.partner_odoo_id)')]],
                 ],
             ),
@@ -338,6 +371,7 @@ final class DimensionRegistry
                 expressions: [
                     FactSource::SALES_LINES => ['key' => 'dim_partner.city', 'label' => 'dim_partner.city', 'joins' => [$partnerJoin('coalesce(h.commercial_partner_odoo_id, h.partner_odoo_id)')]],
                     FactSource::SALES_ORDERS => ['key' => 'dim_partner.city', 'label' => 'dim_partner.city', 'joins' => [$partnerJoin('coalesce(f.commercial_partner_odoo_id, f.partner_odoo_id)')]],
+                    FactSource::SUBSCRIPTIONS => ['key' => 'dim_partner.city', 'label' => 'dim_partner.city', 'joins' => [$partnerJoin('coalesce(f.commercial_partner_odoo_id, f.partner_odoo_id)')]],
                 ],
             ),
             new DimensionDefinition(
@@ -345,6 +379,7 @@ final class DimensionRegistry
                 expressions: [
                     FactSource::SALES_LINES => ['key' => 'f.currency_code', 'label' => 'f.currency_code'],
                     FactSource::SALES_ORDERS => ['key' => 'f.currency_code', 'label' => 'f.currency_code'],
+                    FactSource::SUBSCRIPTIONS => ['key' => 'f.currency_code', 'label' => 'f.currency_code'],
                     FactSource::INVOICE_LINES => ['key' => 'f.currency_code', 'label' => 'f.currency_code'],
                     FactSource::INVOICES => ['key' => 'f.currency_code', 'label' => 'f.currency_code'],
                     FactSource::PAYMENTS => ['key' => 'f.currency_code', 'label' => 'f.currency_code'],
@@ -465,6 +500,58 @@ final class DimensionRegistry
                     'assigned' => ['en' => 'Ready', 'ar' => 'جاهز'],
                     'done' => ['en' => 'Done', 'ar' => 'منتهٍ'],
                 ],
+            ),
+            new DimensionDefinition(
+                /*
+                 * Which plan a subscription is on — what §17 calls revenue by plan.
+                 *
+                 * Keyed on the Odoo id rather than the mirror's own foreign key, because a
+                 * database on Odoo 16.4 has no plan model to point at: `SalesOrderMapper` reads
+                 * its `recurrence_id` into this column and its name into the label, and resolves
+                 * no foreign key from it. Keying on `subscription_plan_id` would therefore group
+                 * every subscription on those databases under one empty bucket.
+                 */
+                id: 'subscription_plan', label: 'Subscription plan', labelAr: 'خطة الاشتراك', group: 'business',
+                expressions: [
+                    FactSource::SUBSCRIPTIONS => ['key' => 'f.subscription_plan_odoo_id', 'label' => 'f.subscription_plan_name'],
+                ],
+            ),
+            new DimensionDefinition(
+                /*
+                 * How often it bills — §17's revenue by billing cycle.
+                 *
+                 * The key is the one `BillingPeriod::key()` computes, stored on the plan at sync
+                 * time rather than derived here. A `CASE` over the unit and the interval could
+                 * produce most of it, but not the part that matters: `tryFrom()` also reconciles
+                 * Odoo 16's vocabulary with Odoo 17's, so that a database calling a cycle
+                 * `quarterly` and one calling it `month`/3 land in the same bucket. That
+                 * reconciliation lives in one class and the column carries its answer.
+                 */
+                id: 'billing_cycle', label: 'Billing cycle', labelAr: 'دورة الفوترة', group: 'business',
+                expressions: [
+                    FactSource::SUBSCRIPTIONS => [
+                        'key' => 'dim_plan.billing_cycle_key',
+                        'label' => 'dim_plan.billing_cycle_key',
+                        'joins' => [['alias' => 'dim_plan', 'sql' => 'left join subscription_plans as dim_plan on dim_plan.id = f.subscription_plan_id']],
+                    ],
+                ],
+                valueLabels: $cycleLabels,
+            ),
+            new DimensionDefinition(
+                /*
+                 * Where the subscription stands in its own life.
+                 *
+                 * Worth cutting by even though the revenue figures already restrict themselves to
+                 * the running ones: it is how an owner sees that the figure fell because four
+                 * contracts went to `6_churn` rather than because one was renewed into a
+                 * successor. The words come from {@see SubscriptionState}, which is also what the
+                 * metrics filter on, so the column and the figure cannot drift apart.
+                 */
+                id: 'subscription_state', label: 'Subscription stage', labelAr: 'مرحلة الاشتراك', group: 'status',
+                expressions: [
+                    FactSource::SUBSCRIPTIONS => ['key' => 'f.subscription_state', 'label' => 'f.subscription_state'],
+                ],
+                valueLabels: $stateLabels,
             ),
             new DimensionDefinition(
                 id: 'payment_status', label: 'Payment status', labelAr: 'حالة السداد', group: 'status',

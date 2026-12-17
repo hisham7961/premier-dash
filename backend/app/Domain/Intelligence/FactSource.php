@@ -68,6 +68,27 @@ final class FactSource
     public const INVENTORY = 'inventory';
 
     /**
+     * Subscriptions as they stand — V3 §17.
+     *
+     * Confirmed sales orders that say they are subscriptions. On the shape Odoo 17 and newer use
+     * there is no subscription record to read: a subscription *is* one of these orders, so this
+     * source is `sales_orders` narrowed to them rather than a table of its own.
+     *
+     * A snapshot, like `INVENTORY`, and for a stronger reason than inventory has. The mirror holds
+     * the subscriptions' *current* state and no history of it: a contract that ended last month now
+     * reads `6_churn`, and nothing records what it was worth before it did. So "what is the
+     * recurring revenue now" is answerable and "what was it in March" is not — and a source that
+     * accepted the date range would answer the second question with the first question's number.
+     * §58 forbids fabricating a financial result; silently reinterpreting the period is how that
+     * happens without anybody deciding to.
+     *
+     * `is_subscription IS TRUE` and never `<> false`. The column is nullable because a database
+     * without Odoo's subscription module does not have the field at all, and null there means "not
+     * read", which is not the same fact as "not a subscription".
+     */
+    public const SUBSCRIPTIONS = 'subscriptions';
+
+    /**
      * Lines of confirmed purchase orders — what the business agreed to buy, and at what cost.
      *
      * §16 asks for purchasing costs and supplier performance. Both were already in the mirror:
@@ -193,7 +214,7 @@ final class FactSource
     {
         return [
             self::SALES_LINES, self::SALES_ORDERS, self::INVOICE_LINES, self::INVOICES,
-            self::PAYMENTS, self::TAX_LINES, self::INVENTORY,
+            self::PAYMENTS, self::TAX_LINES, self::INVENTORY, self::SUBSCRIPTIONS,
             self::PURCHASE_LINES, self::PURCHASE_ORDERS,
             self::DELIVERIES, self::RECEIPTS, self::RETURNED_GOODS,
             self::OPERATING_EXPENSE_LINES, self::INCOME_LINES,
@@ -219,7 +240,7 @@ final class FactSource
     {
         return match ($source) {
             self::SALES_LINES, self::SALES_ORDERS, self::INVOICE_LINES, self::PAYMENTS, self::INVENTORY,
-            self::PURCHASE_LINES, self::PURCHASE_ORDERS => 'f.currency_code',
+            self::PURCHASE_LINES, self::PURCHASE_ORDERS, self::SUBSCRIPTIONS => 'f.currency_code',
             /*
              * The company's currency, not the document's. Every money metric on the invoice
              * header reads an `amount_*_signed` column, and Odoo writes those in the company's
@@ -286,6 +307,18 @@ final class FactSource
             self::PAYMENTS => 'f.date',
             self::TAX_LINES => 'f.invoice_date',
             self::INVENTORY => 'f.inventory_date',
+            /*
+             * The day a subscription is next due to bill, falling back to the day it was agreed.
+             *
+             * This source is a snapshot, so the expression never filters anything; what it decides
+             * is the day each row's money is converted at. A subscription's monthly amount is money
+             * not yet received, so the defensible day is the next one it bills on — and a date in
+             * the future resolves to the latest rate the mirror holds, which is what a figure
+             * about now should be converted at. The order's own date is the fallback, used only
+             * where Odoo records no next invoice date; converting a running contract at a rate two
+             * years old would misstate what it is worth today.
+             */
+            self::SUBSCRIPTIONS => 'coalesce(f.next_invoice_date, '.BusinessTime::localDate('f.date_order').')',
             self::PURCHASE_LINES => BusinessTime::localDate('f.order_date'),
             self::PURCHASE_ORDERS => BusinessTime::localDate('f.date_order'),
             // The day the transfer was promised for, not the day it happened. A delivery
@@ -326,7 +359,7 @@ final class FactSource
      */
     public static function isSnapshot(string $source): bool
     {
-        return $source === self::INVENTORY;
+        return in_array($source, [self::INVENTORY, self::SUBSCRIPTIONS], true);
     }
 
     public static function supportsHour(string $source): bool
@@ -341,7 +374,7 @@ final class FactSource
             self::SALES_LINES, self::SALES_ORDERS => 'order_date',
             self::INVOICE_LINES, self::INVOICES, self::TAX_LINES => 'invoice_date',
             self::PAYMENTS => 'payment_date',
-            self::INVENTORY => 'as_of_last_sync',
+            self::INVENTORY, self::SUBSCRIPTIONS => 'as_of_last_sync',
             self::PURCHASE_LINES, self::PURCHASE_ORDERS => 'order_date',
             self::DELIVERIES, self::RECEIPTS => 'scheduled_date',
             self::RETURNED_GOODS => 'movement_date',
@@ -369,6 +402,7 @@ final class FactSource
             self::PAYMENTS => 'payments as f',
             self::TAX_LINES => 'invoice_taxes as f inner join invoices as h on h.id = f.invoice_id',
             self::INVENTORY => 'inventory_balances as f',
+            self::SUBSCRIPTIONS => 'sales_orders as f',
             self::PURCHASE_LINES => 'purchase_order_items as f inner join purchase_orders as h on h.id = f.purchase_order_id',
             self::PURCHASE_ORDERS => 'purchase_orders as f',
             self::DELIVERIES, self::RECEIPTS => 'shipments as f',
@@ -476,6 +510,27 @@ final class FactSource
             self::INVENTORY => $query
                 ->whereNull('f.removed_at')
                 ->where('f.location_usage', 'internal'),
+
+            /*
+             * Confirmed subscription orders, as they stand. No date filter: see the constant.
+             *
+             * `where('f.is_subscription', true)` compiles to `= true`, which in Postgres excludes
+             * null as well as false — and that is the whole point. A database without Odoo's
+             * subscription module has no such field, so the mirror wrote null, and null is "not
+             * read" rather than "not a subscription". Writing this as `<> false` would pull in
+             * every ordinary order on every database that never had the module, and report a
+             * trading company's entire order book as its subscriptions.
+             *
+             * `ELIGIBLE_STATES` is the same bar every other sales source sets: a quotation commits
+             * nobody to anything. The subscription's own lifecycle is a second, finer question —
+             * `SubscriptionState` holds it, and the metrics apply it per figure, because a paused
+             * contract is an honest yes to "how many subscriptions" and an honest no to "what do
+             * they pay us each month".
+             */
+            self::SUBSCRIPTIONS => $query
+                ->whereNull('f.removed_at')
+                ->where('f.is_subscription', true)
+                ->whereIn('f.state', SalesOrder::ELIGIBLE_STATES),
 
             /*
              * Confirmed purchases only, which is the same bar the sales sources set: `purchase`
@@ -694,6 +749,9 @@ final class FactSource
             self::PAYMENTS => ['payments'],
             self::TAX_LINES => ['invoices', 'invoice_taxes'],
             self::INVENTORY => ['quants'],
+            // Both halves: a subscription's plan is what its billing cycle is read from, so a
+            // period the plan step has not reached is a period this source cannot fully answer.
+            self::SUBSCRIPTIONS => ['sales_orders', 'subscription_plans'],
             self::PURCHASE_LINES => ['purchase_orders', 'purchase_order_lines'],
             self::PURCHASE_ORDERS => ['purchase_orders'],
             self::DELIVERIES, self::RECEIPTS => ['shipments'],
@@ -740,6 +798,10 @@ final class FactSource
             self::INVENTORY => [
                 'en' => 'Stock held in internal locations, as the last synchronisation recorded it. Not filtered by the reporting period, because a balance has no period.',
                 'ar' => 'المخزون الموجود في المواقع الداخلية كما سجَّلته آخر مزامنة. لا يُرشَّح بفترة التقرير، لأن الرصيد لا فترة له.',
+            ],
+            self::SUBSCRIPTIONS => [
+                'en' => 'Confirmed sales orders Odoo marks as subscriptions, as the last synchronisation recorded them. Not filtered by the reporting period: the mirror holds each subscription\'s current state and no history of it, so these figures describe how things stand and cannot be asked about a past period.',
+                'ar' => 'طلبات البيع المؤكدة التي يصنّفها أودو اشتراكات، كما سجَّلتها آخر مزامنة. لا تُرشَّح بفترة التقرير: تحتفظ النسخة المحلية بالحالة الحالية لكل اشتراك دون تاريخها، لذلك تصف هذه الأرقام الوضع القائم ولا يمكن سؤالها عن فترة ماضية.',
             ],
             self::PURCHASE_LINES => [
                 'en' => 'Lines of confirmed purchase orders (state Purchase or Done), measured on the order date.',

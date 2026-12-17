@@ -6,6 +6,7 @@ namespace Tests\Feature\Odoo;
 
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Business\Profiles\BusinessProfile;
+use App\Domain\Intelligence\MetricRegistry;
 use App\Domain\Odoo\Contracts\SubscriptionBillingProvider;
 use App\Domain\Odoo\ModelRegistry;
 use App\Domain\Odoo\SubscriptionConnectors;
@@ -37,12 +38,13 @@ use Tests\TestCase;
  * up as any of the other three: "we found no subscriptions" and "we never looked" are different
  * sentences, and only one of them is evidence.
  *
- * What is deliberately not here is a subscription figure. The mirror reads the 17-and-newer shape
- * now — `SubscriptionMirrorTest` covers that — but nothing derives recurring revenue from it yet,
- * so `reports_figures` is false everywhere and every state but `discovered` carries
+ * What is deliberately not here is a subscription figure derived from anything but a subscription.
+ * The mirror reads the 17-and-newer shape (`SubscriptionMirrorTest`) and `MetricRegistry` now
+ * produces recurring revenue from it (`RecurringRevenueQueryTest`), so `reports_figures` is true
+ * for that one shape and false for every other state, each of which carries
  * `no_subscription_source`. §17 is explicit that active subscriptions must not be inferred from
- * repeated invoices, and this platform has invoices — so the one thing the module must not do is
- * produce a number from them.
+ * repeated invoices, and this platform is full of invoices — so the one thing this module must not
+ * do is produce a number from them.
  */
 final class SubscriptionSourceTest extends TestCase
 {
@@ -182,8 +184,48 @@ final class SubscriptionSourceTest extends TestCase
         // Nothing has been probed, so no shape was found, so nothing is being read.
         self::assertFalse($report['mirrored']);
 
-        // And reading records is still not producing figures from them.
+        // Nothing read, so no figures are claimed either.
         self::assertFalse($report['reports_figures']);
+    }
+
+    /**
+     * The figures landed, so the claim flipped — for the one shape, and only that one.
+     *
+     * `reports_figures` was false through the whole of the mirror commit even though the records
+     * were being read, because reading records and producing figures from them are different
+     * claims and a screen reading the first as the second would offer an MRR tile nothing
+     * computed. §17's figures now exist, so it is true here. It is still a separate key, because
+     * mirroring a second shape would make `mirrored` true before any figure read it.
+     */
+    #[Test]
+    public function an_account_on_the_shape_the_mirror_reads_now_reports_figures_too(): void
+    {
+        $this->probedWithNothing($this->connection);
+
+        OdooCapability::query()
+            ->where('odoo_connection_id', $this->connection->id)
+            ->where('model', 'sale.order')
+            ->update(['fields' => json_encode(['id' => [], 'is_subscription' => ['type' => 'boolean']])]);
+
+        $report = $this->source()->report($this->connection);
+
+        self::assertSame(SubscriptionSource::ORDER_FLAG, $report['shape']);
+        self::assertTrue($report['mirrored']);
+        self::assertTrue($report['reports_figures']);
+
+        // And the figures it is claiming are registered, under the one group that names them.
+        $subscriptionFigures = array_keys(array_filter(
+            MetricRegistry::all(),
+            static fn ($metric): bool => $metric->group === 'subscriptions',
+        ));
+
+        self::assertSame([
+            'recurring_revenue',
+            'annual_recurring_revenue',
+            'active_subscriptions',
+            'subscribed_customers',
+            'revenue_per_subscribed_customer',
+        ], $subscriptionFigures);
     }
 
     // ── Nobody has asked ───────────────────────────────────────────────────────────────

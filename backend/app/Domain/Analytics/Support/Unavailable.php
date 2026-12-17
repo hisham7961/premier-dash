@@ -98,6 +98,20 @@ final class Unavailable
     public const UNITS_DO_NOT_CONVERT = 'units_do_not_convert';
 
     /**
+     * The subscriptions are here; the monthly amount Odoo would put on them is not.
+     *
+     * Distinct from {@see self::NO_SUBSCRIPTION_SOURCE}, and the distinction matters to the
+     * owner reading it: that one means this database keeps no subscriptions, this one means it
+     * keeps them and records nothing about what they are worth per month. `recurring_monthly`
+     * arrives with Odoo's subscription module and a deployment can carry the contracts without
+     * it. Summing the subscriptions that do have an amount and presenting that as the total
+     * would be a figure of the wrong size with nothing on it to say so, and deriving one from
+     * the order totals would be worse — a subscription order may also carry a one-off line, and
+     * this mirror cannot tell the two apart.
+     */
+    public const RECURRING_AMOUNT_NOT_RECORDED = 'recurring_amount_not_recorded';
+
+    /**
      * Wording shown to the owner. Deliberately plain: it says what is missing and, where
      * there is one, what would fix it.
      *
@@ -181,6 +195,10 @@ final class Unavailable
             self::MEASURED_IN_POINTS => [
                 'en' => 'This figure is a percentage, so its change is shown in percentage points.',
                 'ar' => 'هذا الرقم نسبة مئوية، لذلك يُعرض تغيّره بنقاط مئوية.',
+            ],
+            self::RECURRING_AMOUNT_NOT_RECORDED => [
+                'en' => 'This Odoo database keeps the subscriptions but records no monthly amount against them, so recurring revenue cannot be measured from it.',
+                'ar' => 'تحتفظ قاعدة بيانات أودو هذه بالاشتراكات لكنها لا تسجّل مبلغاً شهرياً مقابلها، لذلك لا يمكن قياس الإيراد المتكرر منها.',
             ],
             default => [
                 'en' => 'This figure is not available.',

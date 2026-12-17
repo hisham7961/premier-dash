@@ -41,6 +41,20 @@ class SalesOrder extends Model
             'odoo_create_date' => 'datetime',
             'odoo_write_date' => 'datetime',
             'synced_at' => 'datetime',
+            /*
+             * The subscription columns — V3 §17. `is_subscription` is deliberately NOT cast to a
+             * boolean: the column is nullable and null means Odoo never offered the field, which
+             * a boolean cast would flatten into false. `boolean` casting in Laravel leaves null
+             * as null, but writing the cast at all invites the next reader to treat the three
+             * states as two, so the raw value is passed through and every caller tests for true.
+             */
+            'subscription_plan_id' => 'integer',
+            'subscription_plan_odoo_id' => 'integer',
+            'recurring_monthly' => 'decimal:6',
+            'next_invoice_date' => 'date',
+            'subscription_start_date' => 'date',
+            'subscription_end_date' => 'date',
+            'first_contract_date' => 'date',
         ];
     }
 

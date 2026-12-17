@@ -61,6 +61,12 @@ Can be cut by: `company`, `tax`, `tax_group`, `tax_category`, `tax_classificatio
 
 Can be cut by: `company`, `product`, `brand`, `category`, `product_type`, `warehouse`, `stock_location`, `expiry_window`
 
+**`subscriptions`** — Confirmed sales orders Odoo marks as subscriptions, as the last synchronisation recorded them. Not filtered by the reporting period: the mirror holds each subscription's current state and no history of it, so these figures describe how things stand and cannot be asked about a past period.
+
+> طلبات البيع المؤكدة التي يصنّفها أودو اشتراكات، كما سجَّلتها آخر مزامنة. لا تُرشَّح بفترة التقرير: تحتفظ النسخة المحلية بالحالة الحالية لكل اشتراك دون تاريخها، لذلك تصف هذه الأرقام الوضع القائم ولا يمكن سؤالها عن فترة ماضية.
+
+Can be cut by: `company`, `customer`, `salesperson`, `sales_team`, `country`, `city`, `currency`, `subscription_plan`, `billing_cycle`, `subscription_state`
+
 **`purchase_lines`** — Lines of confirmed purchase orders (state Purchase or Done), measured on the order date.
 
 > بنود أوامر الشراء المؤكدة (حالة «شراء» أو «منتهٍ»)، مقاسة على تاريخ الأمر.
@@ -434,6 +440,28 @@ Recomputed as `revenue` ÷ `order_count`.
 
 Recomputed as `discount_amount` ÷ `gross_sales` × 100.
 
+### Subscriptions
+
+| Metric | Arabic | Type | Combines | Measured on | Tax | Permission |
+| --- | --- | --- | --- | --- | --- | --- |
+| `recurring_revenue` — Monthly recurring revenue | الإيراد الشهري المتكرر | money | `semi_additive` | as_of_last_sync | `net` | `sales.view` |
+| `annual_recurring_revenue` — Annual recurring revenue | الإيراد السنوي المتكرر | money | `semi_additive` | as_of_last_sync | `net` | `sales.view` |
+| `active_subscriptions` — Live subscriptions | الاشتراكات القائمة | count | `semi_additive` | as_of_last_sync | `none` | `sales.view` |
+| `subscribed_customers` — Customers on a subscription | العملاء المشتركون | count | `non_additive` | as_of_last_sync | `none` | `sales.view_customers` |
+| `revenue_per_subscribed_customer` — Monthly revenue per subscribed customer | الإيراد الشهري لكل عميل مشترك | money | `ratio` | as_of_last_sync | `net` | `sales.view_customers` |
+
+**`recurring_revenue`** · What the running subscriptions are contracted to bill each month, as Odoo itself computes it. Contracted, not invoiced and not collected. A snapshot of how things stand: the mirror keeps no history of what a subscription was worth, so this figure cannot be asked about a past period. Subscriptions that are paused, ended, renewed into a successor, or still a quotation are excluded.
+
+**`annual_recurring_revenue`** · Twelve months of the monthly recurring revenue beside it. The annualised monthly figure, which is the definition recurring revenue is normally quoted on: a subscription billed 1,200 once a year and one billed 100 every month are the same annual recurring revenue. Not the amount billed in any calendar year, and not a forecast.
+
+**`active_subscriptions`** · How many subscriptions are live — running or paused. Wider than the revenue figures on purpose: a paused contract is still a subscription and is billing nothing, so it is counted here and not there. A snapshot.
+
+**`subscribed_customers`** · How many different customers hold a live subscription, keyed on the Odoo commercial partner so a company ordering through two site contacts is one customer. A snapshot.
+
+**`revenue_per_subscribed_customer`** · Monthly recurring revenue divided by the customers holding a live subscription — ARPA, on the two figures beside it. A customer on two subscriptions counts once, so this is revenue per customer and not per subscription.
+
+Recomputed as `recurring_revenue` ÷ `subscribed_customers`.
+
 ### Tax
 
 | Metric | Arabic | Type | Combines | Measured on | Tax | Permission |
@@ -470,23 +498,26 @@ Recomputed as `discount_amount` ÷ `gross_sales` × 100.
 
 | Dimension | Arabic | Group | Available | Record sets |
 | --- | --- | --- | --- | --- |
-| `company` — Company | الشركة | business | yes | `sales_lines`, `sales_orders`, `invoice_lines`, `invoices`, `payments`, `tax_lines`, `inventory`, `purchase_lines`, `purchase_orders`, `deliveries`, `receipts`, `returned_goods`, `operating_expense_lines`, `income_lines` |
+| `company` — Company | الشركة | business | yes | `sales_lines`, `sales_orders`, `subscriptions`, `invoice_lines`, `invoices`, `payments`, `tax_lines`, `inventory`, `purchase_lines`, `purchase_orders`, `deliveries`, `receipts`, `returned_goods`, `operating_expense_lines`, `income_lines` |
 | `product` — Product | المنتج | catalogue | yes | `sales_lines`, `invoice_lines`, `inventory`, `purchase_lines`, `returned_goods` |
 | `brand` — Brand | العلامة التجارية | catalogue | yes | `sales_lines`, `invoice_lines`, `inventory`, `purchase_lines`, `returned_goods` |
 | `category` — Product category | فئة المنتج | catalogue | yes | `sales_lines`, `inventory`, `purchase_lines`, `returned_goods` |
 | `product_type` — Kind of product | نوع الصنف | catalogue | yes | `sales_lines`, `invoice_lines`, `purchase_lines`, `inventory` |
-| `customer` — Customer | العميل | business | yes | `sales_lines`, `sales_orders`, `invoice_lines`, `invoices`, `payments`, `deliveries`, `returned_goods` |
-| `salesperson` — Salesperson | مندوب المبيعات | business | yes | `sales_lines`, `sales_orders` |
-| `sales_team` — Sales team | فريق المبيعات | business | yes | `sales_lines`, `sales_orders` |
-| `country` — Customer country | دولة العميل | geography | yes | `sales_lines`, `sales_orders`, `invoices` |
-| `city` — Customer city | مدينة العميل | geography | yes | `sales_lines`, `sales_orders` |
-| `currency` — Transaction currency | عملة المعاملة | finance | yes | `sales_lines`, `sales_orders`, `invoice_lines`, `invoices`, `payments`, `purchase_lines`, `purchase_orders` |
+| `customer` — Customer | العميل | business | yes | `sales_lines`, `sales_orders`, `subscriptions`, `invoice_lines`, `invoices`, `payments`, `deliveries`, `returned_goods` |
+| `salesperson` — Salesperson | مندوب المبيعات | business | yes | `sales_lines`, `sales_orders`, `subscriptions` |
+| `sales_team` — Sales team | فريق المبيعات | business | yes | `sales_lines`, `sales_orders`, `subscriptions` |
+| `country` — Customer country | دولة العميل | geography | yes | `sales_lines`, `sales_orders`, `subscriptions`, `invoices` |
+| `city` — Customer city | مدينة العميل | geography | yes | `sales_lines`, `sales_orders`, `subscriptions` |
+| `currency` — Transaction currency | عملة المعاملة | finance | yes | `sales_lines`, `sales_orders`, `subscriptions`, `invoice_lines`, `invoices`, `payments`, `purchase_lines`, `purchase_orders` |
 | `expense_category` — Expense category | تصنيف المصروف | finance | yes | `operating_expense_lines` |
 | `revenue_category` — Revenue category | تصنيف الإيراد | finance | yes | `income_lines` |
 | `invoice_status` — Invoicing status | حالة الفوترة | status | yes | `sales_lines`, `sales_orders` |
 | `delivery_status` — Delivery status | حالة التسليم | status | yes | `sales_lines`, `sales_orders` |
 | `order_status` — Order status | حالة الطلب | status | yes | `sales_lines`, `sales_orders` |
 | `transfer_status` — Transfer status | حالة التحويل | status | yes | `deliveries`, `receipts` |
+| `subscription_plan` — Subscription plan | خطة الاشتراك | business | yes | `subscriptions` |
+| `billing_cycle` — Billing cycle | دورة الفوترة | business | yes | `subscriptions` |
+| `subscription_state` — Subscription stage | مرحلة الاشتراك | status | yes | `subscriptions` |
 | `payment_status` — Payment status | حالة السداد | status | yes | `invoices`, `invoice_lines` |
 | `document_type` — Document type | نوع المستند | status | yes | `invoices`, `invoice_lines` |
 | `warehouse` — Warehouse | المستودع | operations | yes | `inventory` |
@@ -514,4 +545,4 @@ filter that silently returns nothing.
 
 ---
 
-87 metrics across 10 groups, 33 dimensions, 14 record sets, 4 aggregation classes.
+92 metrics across 11 groups, 36 dimensions, 15 record sets, 4 aggregation classes.

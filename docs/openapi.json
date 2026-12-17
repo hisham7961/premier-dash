@@ -9149,7 +9149,7 @@
         "/api/v1/orders": {
             "get": {
                 "operationId": "ordersIndex",
-                "summary": "Sales orders. Drafts and cancellations are excluded unless states are named.",
+                "summary": "Sales orders. Drafts and cancellations are excluded unless states are named. On a database carrying Odoo subscriptions, `subscriptions=1` narrows the list to them and `subscription_state` to a stage; each order carries `is_subscription` as the mirror holds it, so null means the field was never read rather than that the order is not a subscription.",
                 "tags": [
                     "Records"
                 ],

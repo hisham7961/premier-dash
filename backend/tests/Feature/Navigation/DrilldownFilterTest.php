@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Navigation;
 
+use App\Domain\Business\Subscriptions\SubscriptionState;
 use App\Domain\Navigation\DrilldownRegistry;
 use App\Models\Company;
 use App\Models\Invoice;
@@ -269,6 +270,76 @@ final class DrilldownFilterTest extends TestCase
         self::assertSame([], $response->json('data'));
     }
 
+    // ── Opening a recurring-revenue figure ──────────────────────────────────────────────
+
+    #[Test]
+    public function the_subscriptions_target_lists_the_subscriptions_and_not_every_order(): void
+    {
+        $this->subscriptionOrder('SO-SUB-RUNNING', SubscriptionState::RUNNING);
+        $this->subscriptionOrder('SO-SUB-CHURNED', SubscriptionState::CHURNED);
+
+        $target = DrilldownRegistry::get('subscriptions');
+        $url = route($target->route, $target->fixed, absolute: false);
+
+        $names = $this->names($url, 'number');
+        sort($names);
+
+        self::assertSame(['SO-SUB-CHURNED', 'SO-SUB-RUNNING'], $names, 'the ordinary orders are not subscriptions');
+
+        // And a stage narrows it further, which is what a figure grouped by stage opens into.
+        self::assertSame(
+            ['SO-SUB-RUNNING'],
+            $this->names($url.'&subscription_state[]='.SubscriptionState::RUNNING, 'number'),
+        );
+    }
+
+    /**
+     * Null is not false here either.
+     *
+     * Every order in the main fixture predates subscriptions and carries a null `is_subscription`,
+     * which means the field was never read. `subscriptions=1` must not return them, and the
+     * negative must: they are not subscriptions, whatever the mirror does or does not know.
+     */
+    #[Test]
+    public function an_order_whose_subscription_flag_was_never_read_is_not_listed_as_one(): void
+    {
+        $this->subscriptionOrder('SO-SUB-RUNNING', SubscriptionState::RUNNING);
+
+        self::assertSame(['SO-SUB-RUNNING'], $this->names('/api/v1/orders?subscriptions=1', 'number'));
+
+        $others = $this->names('/api/v1/orders?subscriptions=0', 'number');
+
+        self::assertNotEmpty($others);
+        self::assertNotContains('SO-SUB-RUNNING', $others);
+    }
+
+    /** The stage a subscription is in travels with the record, in both languages. */
+    #[Test]
+    public function a_listed_subscription_carries_its_stage_in_words(): void
+    {
+        $this->subscriptionOrder('SO-SUB-RUNNING', SubscriptionState::RUNNING);
+
+        $rows = $this->actingAs($this->user)
+            ->getJson('/api/v1/orders?subscriptions=1')
+            ->assertOk()
+            ->json('data');
+
+        self::assertTrue($rows[0]['is_subscription']);
+        self::assertSame(SubscriptionState::RUNNING, $rows[0]['subscription']['state']);
+        self::assertSame('Running', $rows[0]['subscription']['state_label']);
+        self::assertMatchesRegularExpression('/\p{Arabic}/u', $rows[0]['subscription']['state_label_ar']);
+        self::assertSame('95.000000', $rows[0]['subscription']['recurring_monthly']);
+
+        // An ordinary order says null rather than claiming to be a subscription that is not one.
+        $ordinary = $this->actingAs($this->user)
+            ->getJson('/api/v1/orders?subscriptions=0')
+            ->assertOk()
+            ->json('data');
+
+        self::assertNull($ordinary[0]['is_subscription']);
+        self::assertNull($ordinary[0]['subscription']);
+    }
+
     // ── Every filter the registry declares ──────────────────────────────────────────────
 
     /**
@@ -306,6 +377,23 @@ final class DrilldownFilterTest extends TestCase
 
                 $checked++;
             }
+
+            /*
+             * And the parameters a target always sends, which are the same promise and were
+             * checked nowhere. Two targets share one route and differ only in these — `returns`
+             * off the deliveries list, `subscriptions` off the orders list — so a pinned parameter
+             * the endpoint rejects breaks the only thing that distinguishes them, and breaks it
+             * for every figure pointing at that target rather than for one grouping of one figure.
+             */
+            foreach ($target->fixed as $parameter => $value) {
+                $url = route($target->route, [$parameter => $value], absolute: false);
+
+                $this->actingAs($this->user)
+                    ->getJson($url)
+                    ->assertOk("target `{$id}` always sends `{$parameter}={$value}`, which {$target->route} rejects");
+
+                $checked++;
+            }
         }
 
         self::assertGreaterThan(15, $checked, 'the registry declares almost no filters');
@@ -323,11 +411,18 @@ final class DrilldownFilterTest extends TestCase
             if ($target->ranged) {
                 $response->assertOk("target `{$id}` says it takes a period and {$target->route} refuses one");
             } else {
-                // Stock is the only one. It does not have to *refuse* a period — an ignored
-                // parameter is not an error — but it must not be declared as taking one, because a
-                // balance filtered by last month would answer a different question from the figure
-                // that was clicked.
-                self::assertSame('stock', $id, 'a second target claims to have no period');
+                /*
+                 * Two, and both are balances rather than flows. A target does not have to *refuse*
+                 * a period — an ignored parameter is not an error — but it must not be declared as
+                 * taking one, because a balance filtered by last month answers a different
+                 * question from the figure that was clicked.
+                 *
+                 * `stock` is what is on the shelf. `subscriptions` is which contracts are live:
+                 * carrying a period over would list the ones *ordered* that month, a set that
+                 * excludes every subscription signed earlier and still running — which is most of
+                 * them, and all of the recurring revenue.
+                 */
+                self::assertContains($id, ['stock', 'subscriptions'], 'a third target claims to have no period');
             }
         }
     }
@@ -377,6 +472,33 @@ final class DrilldownFilterTest extends TestCase
             'company_currency_code' => 'KWD',
             'amount_untaxed_company' => '1000',
             'amount_total_company' => '1000',
+            'synced_at' => now(),
+        ]);
+    }
+
+    private function subscriptionOrder(string $name, string $state): void
+    {
+        SalesOrder::query()->create([
+            'odoo_connection_id' => $this->connectionId,
+            'odoo_id' => crc32($name),
+            'company_id' => $this->companyId,
+            'name' => $name,
+            'partner_odoo_id' => self::GROUP,
+            'commercial_partner_odoo_id' => self::GROUP,
+            'partner_name' => 'Partner '.self::GROUP,
+            'date_order' => CarbonImmutable::parse('2026-06-10 09:00:00'),
+            'state' => 'sale',
+            'currency_code' => 'KWD',
+            'amount_untaxed' => '1000',
+            'amount_tax' => '0',
+            'amount_total' => '1000',
+            'company_currency_code' => 'KWD',
+            'amount_untaxed_company' => '1000',
+            'amount_total_company' => '1000',
+            'is_subscription' => true,
+            'subscription_state' => $state,
+            'recurring_monthly' => '95.000000',
+            'next_invoice_date' => '2026-07-01',
             'synced_at' => now(),
         ]);
     }

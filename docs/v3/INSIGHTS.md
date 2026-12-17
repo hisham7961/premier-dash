@@ -620,9 +620,9 @@ detector behind them today:
 
 | §39 names | What it needs |
 |---|---|
-| Upcoming subscription renewals | A recurring-revenue figure. The records are now mirrored on Odoo's 17+ shape — `next_invoice_date` and `subscription_state` among them — but no metric reads them yet; [`SUBSCRIPTION_SOURCE.md`](SUBSCRIPTION_SOURCE.md) §6 and §9 record exactly what the mirror holds and what it does not |
-| Increasing churn | The same figures, plus a definition of churn the owner agrees with. `subscription_state` is mirrored verbatim on purpose: which of its values counts as churn differs by deployment, and that is a judgement, not a mapping |
-| Declining recurring revenue | The same figures |
+| Upcoming subscription renewals | Nothing further from the mirror: `next_invoice_date` and `subscription_state` are mirrored and the recurring-revenue figures now read them ([`SUBSCRIPTION_SOURCE.md`](SUBSCRIPTION_SOURCE.md) §7). What is missing is the detector itself — a window, a materiality floor, and the judgement of which renewal is worth an owner's attention — which is detector work and not a data gap |
+| Increasing churn | A definition of churn the owner agrees with. `subscription_state` is mirrored verbatim and `SubscriptionState` names Odoo's seven stages, but which stage counts as churn for *this* business is a judgement, not a mapping. The count of contracts in `6_churn` is available today; a churn **rate** needs the denominator agreed too |
+| Declining recurring revenue | A history of the figure, which the mirror does not keep. `recurring_revenue` is a snapshot — the mirror holds each subscription's current amount and no record of what it was — so "declining" has nothing to measure a decline against. `SUBSCRIPTION_SOURCE.md` §10 names the mirror change that would make it possible and why a partial history would be worse than none |
 
 One remaining piece is presentational and named in §3g: the figure **values** reach both screens as codes
 (`nothing_going_out`, `out_of_stock`, `unusually_high`, and booleans as "true"), because only the

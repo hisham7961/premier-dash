@@ -297,13 +297,20 @@ final class SubscriptionSource
             'candidates' => $candidates,
             'connector' => $this->connectors->describe(),
             /*
-             * The mirror now reads the 17-and-newer shape — `candidates[...]['mirrored']` says
-             * which — but no recurring-revenue figure is derived from it yet, so this stays
-             * false. It is the one claim a screen must not get wrong: a dashboard that showed an
-             * MRR tile here would be showing a number nothing computes. It becomes true per shape
-             * when the figures land, not when the records do.
+             * The figures have landed for the one shape the mirror reads, so this is now true
+             * exactly where `mirrored` is: `MetricRegistry` computes monthly and annual recurring
+             * revenue, live subscriptions, subscribed customers and revenue per subscribed
+             * customer from `sales_orders`, cut by plan, billing cycle and stage.
+             *
+             * The two keys stay separate even though they currently agree, because their
+             * agreement is a fact about today and not a definition. Mirroring a second shape
+             * would make `mirrored` true before any figure read it, and that is the moment a
+             * screen must not show an MRR tile. What this key does NOT promise is that a given
+             * database records an amount: a deployment can hold the contracts and no
+             * `recurring_monthly`, and the figure itself then answers
+             * `recurring_amount_not_recorded`. That is a per-figure state, not a per-account one.
              */
-            'reports_figures' => false,
+            'reports_figures' => self::mirrors($found),
             'mirrored' => self::mirrors($found),
             'reason' => SubscriptionAvailability::fromParts($state, $found)->reason(),
             'message' => $this->describe($state, $found),

@@ -1,13 +1,14 @@
 # Subscription intelligence: finding the source first
 
-**V3 §17.** Status: discovery, normalisation, the external seam and the **mirror for the Odoo 17+
-shape** are built and tested. No recurring-revenue figure is produced yet, and two of Odoo's three
-shapes are recognised without being read — both deliberately, and the reasons are the whole point
-of this document.
+**V3 §17.** Status: discovery, normalisation, the external seam, the **mirror for the Odoo 17+
+shape** and **five recurring-revenue figures** over it are built and tested. Two of Odoo's three
+shapes are recognised without being read, and five of §17's figures are deliberately absent rather
+than approximated — both, and the reasons for both, are the whole point of this document.
 
 Tested by `SubscriptionSourceTest` (the question), `SubscriptionMirrorTest` (the answer being read,
-against a database with Odoo's subscription module, one without it, and one on 16.4's field names)
-and `BillingPeriodTest` (restating a cycle per month).
+against a database with Odoo's subscription module, one without it, and one on 16.4's field names),
+`BillingPeriodTest` (restating a cycle per month), `RecurringRevenueQueryTest` (the figures) and
+`DrilldownFilterTest` (the record list they open into).
 
 ## 1. The requirement that rules out the obvious implementation
 
@@ -165,7 +166,7 @@ per candidate (`candidates[...].mirrored`) and for the account as a whole (`mirr
 | `sale_order_subscription` (Odoo 17+) | yes | **yes** | the field names are on `sale.order`, a model this platform already mirrors, and they can be checked against published documentation and community code |
 | `sale_subscription` (Odoo 16 and older) | yes | no | the enterprise `sale_subscription` module is not in the public Odoo source, so its field list cannot be verified against anything |
 | `contract_contract` (community module) | yes | no | the contract module's field names move between its own releases |
-| `external_connector` | yes | no | there is no implementation, by design — §7 below |
+| `external_connector` | yes | no | there is no implementation, by design — §8 below |
 
 The three unread shapes are not silently absent. An account on one of them is told which shape it
 has and that this platform does not read it. That is a different sentence from "you have no
@@ -220,7 +221,82 @@ the `sales_orders` step alone (`SyncCursors::resetStep`). Nothing is deleted, no
 Odoo by the reset itself, the account's own first-import latch is left alone, and a nightly refresh
 that finds yesterday's answer does nothing.
 
-## 7. The external seam
+## 7. The figures, and the five that are not here
+
+Five figures read the mirror, all in the `subscriptions` metric group, all permissioned, all
+opening into the subscriptions themselves:
+
+| Figure | What it is | Over which stages |
+| --- | --- | --- |
+| `recurring_revenue` | `SUM(recurring_monthly)` — Odoo's own monthly amount | running |
+| `annual_recurring_revenue` | twelve months of it | running |
+| `active_subscriptions` | how many contracts are live | running, paused |
+| `subscribed_customers` | distinct commercial partners holding one | running, paused |
+| `revenue_per_subscribed_customer` | ARPA — the first divided by the fourth | running / live |
+
+Cut by `subscription_plan` (§17's revenue by plan), `billing_cycle` (its revenue by billing cycle),
+`subscription_state`, and by every dimension a sales order already answers: company, customer,
+salesperson, sales team, country, city and transaction currency.
+
+### Five decisions, each a decision not to publish a plausible number
+
+**The amount is Odoo's own, never derived from the order total.** A subscription order can carry a
+one-off line beside its recurring ones — a setup fee, a year of hardware — and nothing in this
+mirror distinguishes them. Dividing `amount_untaxed` by the plan's cycle would produce a figure of
+the right shape, moving in the right direction, and wrong by however much of the order was not
+recurring. §17 forbids inferring subscriptions from repeated invoices; inferring the *amount* from
+an order total is the same mistake one level down. `BillingPeriod` is still what normalises a
+cycle — it is what `billing_cycle_key` is computed with, and what the admin screen publishes — but
+it is not used to reconstruct an amount Odoo already states.
+
+**A database that records no amount says so.** `recurring_monthly` arrives with Odoo's subscription
+module and a deployment can hold the contracts without it. Two companion aggregates count the
+running subscriptions that carry an amount and the ones that do not, and the figure is downgraded
+on them: none measured is `recurring_amount_not_recorded`, naming how many contracts are excluded;
+some measured is `estimated`, naming the coverage as a percentage in both languages. This is the
+rule `inventory_value` already followed for stock Odoo never valued, and §58's "never treat missing
+data as zero" one column further down.
+
+**Only a running subscription bills.** `SubscriptionState` holds Odoo's seven stages and the
+reasoning for each exclusion: a renewal quotation is not yet revenue, a renewed contract would
+count its successor's revenue twice, an upsell is already inside the amount on the contract it
+upsells. `BILLING` is the money's stage set and `LIVE` the count's, and they differ by exactly one
+stage — a paused contract is still a subscription and is billing nothing. The stage is also a
+dimension, so an owner can see that the figure fell because four contracts churned rather than
+because one was renewed.
+
+**They are snapshots, and refuse to be compared.** The mirror holds each subscription's current
+state and no history of it. `FactSource::isSnapshot` therefore includes `subscriptions`, so
+`ComparisonEngine` refuses a period comparison rather than running the same query twice and
+reporting that March's recurring revenue was today's. The drilldown is `ranged: false` for the same
+reason: carrying a figure's month into the record list would show the subscriptions *ordered* that
+month, which excludes every contract signed earlier and still running.
+
+**Conversion is dated to the day it next bills.** `coalesce(next_invoice_date, date_order)` — money
+not yet received, converted at the day the mirror says it next will be. A future date resolves to
+the latest rate held, which is the only rate there is.
+
+### The five figures §17 names that are not here
+
+| Figure | Why not |
+| --- | --- |
+| expansion | needs a history of each contract's amount; the mirror holds today's |
+| contraction | the same |
+| churn as a rate of revenue | the same — a count of churned contracts is derivable, the revenue they took with them is not |
+| net revenue retention | both of the above, so neither |
+| cohort retention over time | `first_contract_date` is mirrored, so cohort *membership* is available; retention *over time* needs the history again |
+
+Each would be a number this platform could compute and could not defend. Keeping a history of
+subscription amounts is a mirror change — a slowly-changing dimension over
+`sales_orders.recurring_monthly` — not a figure change, and it is listed in §9 rather than
+attempted here.
+
+Three things §17 asks for *are* now derivable from mirrored columns and are not yet built:
+renewals due in a window (`next_invoice_date`), churn dated by `subscription_end_date`, and new
+subscriptions by `subscription_start_date`. They are detectors and reports rather than metrics,
+which is why they are not in the table above.
+
+## 8. The external seam
 
 `App\Domain\Odoo\Contracts\SubscriptionBillingProvider` is the interface §17 asks for, and
 `SubscriptionConnectors` is where one would be registered. **It is registered empty, on every
@@ -237,7 +313,7 @@ Two rules the tests hold:
 Writing an implementation needs a credential, a host on that connection's approval record (§12),
 and the owner's authorisation. None of those may be assumed, so none of them is.
 
-## 8. What the owner is told, and where
+## 9. What the owner is told, and where
 
 | Surface | What it says |
 | --- | --- |
@@ -249,22 +325,29 @@ and the owner's authorisation. None of those may be assumed, so none of them is.
 A trading profile is asked no subscription question and gets `meta.subscriptions: null`. An answer
 nobody asked for is noise on the only screen that matters.
 
-## 9. What is not built
+## 10. What is not built
 
-- **No subscription figure is produced yet.** The records are mirrored on the Odoo 17+ shape (§6)
-  and nothing derives recurring revenue from them, so `reports_figures` is `false` in every report
-  and no figure from §17's list — MRR, ARR, expansion, contraction, churn, retention, ARPA,
-  cohorts, revenue by plan or by billing cycle — exists. `reports_figures` and `mirrored` are
-  separate keys for exactly this reason: a screen that read the second as the first would offer a
-  tile nothing computes.
+- **No history of a subscription's amount is kept**, so expansion, contraction, revenue churn and
+  retention are absent rather than approximated — §7 says which and why. The mirror change that
+  would make them possible is a slowly-changing dimension over `sales_orders.recurring_monthly`,
+  written on each sync where the amount differs from the last one read. It is not attempted here
+  because a partial history is worse than none: a figure that measures growth from the day the
+  table was created reads as a business that started growing that day.
+- **Renewals due, churn by end date, and new subscriptions by start date are not built**, though
+  all three are derivable from columns already mirrored (§7). They belong with the insight
+  detectors and the report catalogue rather than with the metric registry.
+- **`reports_figures` is now true for the one mirrored shape**, and is still a separate key from
+  `mirrored`: mirroring a second shape would make the second true before any figure read it, and
+  that is the moment a screen must not offer an MRR tile.
 - **Two of the three Odoo shapes are not mirrored**, and the external one has no implementation.
   §6 says which, and why each is recognised rather than read.
 - **No subscription figure is derived from invoices.** Not as a fallback, not as an estimate, not
   behind a badge. §17 forbids it and the mirror is full of invoices, so this is stated here rather
   than left to be noticed.
 - **The connector interface has no implementation**, by design (§7 above).
-- **Trial, renewal and churn vocabularies are not mapped.** `subscription_state` is mirrored
-  verbatim, which is the right place to stop: which of its values counts as churn, as a renewal or
-  as a trial differs by deployment, and the mapping belongs with the figures that read it rather
-  than in the mapper that stores it. `auto_close_limit` and `user_closable` are mirrored for the
-  same reason — they are the plan's own churn settings, read rather than assumed.
+- **Trial and churn vocabularies are not mapped beyond the stage itself.** `subscription_state` is
+  mirrored verbatim and `SubscriptionState` names Odoo's seven stages in both languages, which is
+  as far as the vocabulary goes. Which stage counts as a trial is a per-deployment convention and
+  is not guessed at. `auto_close_limit` and `user_closable` are mirrored and unread for the same
+  reason — they are the plan's own churn settings, available to a figure that needs them rather
+  than interpreted by the mapper that stores them.

@@ -735,7 +735,7 @@ final class GenerateOpenApi extends Command
         'api.v1.finance' => 'Revenue, profit, collections, receivables, payables and cash.',
         'api.v1.inventory' => 'Stock position, low-stock list, expiring lots, and products with no stock rule set.',
         'api.v1.kpis.definitions' => 'How each figure is produced: source, formula, date basis, currency handling and when it refuses. Filtered to the caller\'s permissions.',
-        'api.v1.orders.index' => 'Sales orders. Drafts and cancellations are excluded unless states are named.',
+        'api.v1.orders.index' => 'Sales orders. Drafts and cancellations are excluded unless states are named. On a database carrying Odoo subscriptions, `subscriptions=1` narrows the list to them and `subscription_state` to a stage; each order carries `is_subscription` as the mirror holds it, so null means the field was never read rather than that the order is not a subscription.',
         'api.v1.orders.show' => 'One order. Line items need sales.view_order_detail.',
         'api.v1.customers.index' => 'Customers ranked by revenue, orders, balance or name, with a per-customer receivable where finance.view_receivables is held.',
         'api.v1.customers.show' => 'One customer by Odoo commercial partner id: profile, ageing and recent orders, invoices and payments, plus their segment and their settlement history, each carrying the rule or the caveat that produced it.',

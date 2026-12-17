@@ -9,6 +9,7 @@ use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Analytics\Support\UnitBasis;
+use App\Domain\Business\Subscriptions\SubscriptionState;
 use App\Models\User;
 
 /**
@@ -352,6 +353,68 @@ final class MetricRegistry
     /** @return array<string, MetricDefinition> */
     private static function build(): array
     {
+        /*
+         * The two state sets §17's figures turn on, as SQL, from the class that holds them.
+         *
+         * Quoted here rather than interpolated from request input — like every other expression in
+         * this file — but written out of `SubscriptionState::BILLING` and `::LIVE` so there is one
+         * answer to "which states bill" in the codebase, and it is the one with the reasoning
+         * attached to it.
+         */
+        $states = static fn (array $values): string => 'f.subscription_state IN ('
+            .implode(', ', array_map(static fn (string $v): string => "'".$v."'", $values))
+            .')';
+
+        $billing = $states(SubscriptionState::BILLING);
+        $live = $states(SubscriptionState::LIVE);
+
+        /*
+         * Whether the database records a monthly amount against the subscriptions it has.
+         *
+         * `recurring_monthly` is nullable in the mirror for two different reasons, and only one of
+         * them is a gap: Odoo writes no amount on a subscription it has nothing to compute one
+         * from, and a deployment without the field never gave us one at all. Either way the
+         * honest answer over rows that exist and carry no amount is "not measured", not nought —
+         * the same rule `inventory_value` follows, for the same reason.
+         */
+        $recurringCompanions = [
+            'measured_subscriptions' => "COUNT(f.recurring_monthly) FILTER (WHERE {$billing})",
+            'unmeasured_subscriptions' => "COUNT(*) FILTER (WHERE {$billing} AND f.recurring_monthly IS NULL)",
+        ];
+
+        $recurringState = static function (Metric $metric, array $companions): Metric {
+            $measured = (int) ($companions['measured_subscriptions'] ?? 0);
+            $unmeasured = (int) ($companions['unmeasured_subscriptions'] ?? 0);
+
+            if ($measured === 0) {
+                // No running subscriptions at all is a genuine nought, already reported as one.
+                if ($unmeasured === 0) {
+                    return $metric;
+                }
+
+                return Metric::unavailable(
+                    Unavailable::RECURRING_AMOUNT_NOT_RECORDED,
+                    'None of the '.$unmeasured.' running subscription'.($unmeasured === 1 ? '' : 's')
+                        .' in scope carries a monthly amount in Odoo.',
+                    ['measured_subscriptions' => 0, 'unmeasured_subscriptions' => $unmeasured],
+                );
+            }
+
+            if ($unmeasured === 0 || ! $metric->isAvailable()) {
+                return $metric->withMeta(['measured_subscriptions' => $measured, 'unmeasured_subscriptions' => $unmeasured]);
+            }
+
+            $total = $measured + $unmeasured;
+            $percent = (int) round($measured / $total * 100);
+
+            return Metric::estimated(
+                $metric->value,
+                "Covers the {$measured} of {$total} running subscriptions ({$percent}%) Odoo records a monthly amount against. The remaining {$unmeasured} are excluded rather than counted as nothing.",
+                [...$metric->meta, 'measured_subscriptions' => $measured, 'unmeasured_subscriptions' => $unmeasured, 'recurring_coverage_percent' => $percent],
+                "يغطي {$measured} من {$total} اشتراك جارٍ ({$percent}%) يسجّل أودو مبلغاً شهرياً لها. والاشتراكات الـ{$unmeasured} الباقية مستبعَدة ولم تُحتسب صفراً.",
+            );
+        };
+
         /*
          * What "completed" and "on time" mean, written once.
          *
@@ -1340,6 +1403,114 @@ final class MetricRegistry
                 higherIsBetter: false,
                 drilldown: 'stock',
                 unit: 'uom',
+            ),
+
+            /*
+             * Recurring revenue, read from the subscriptions Odoo records — V3 §17.
+             *
+             * Four decisions sit under these five figures, and each one is a decision not to
+             * produce a number that would look fine and mean nothing.
+             *
+             * **The amount is Odoo's own.** `recurring_monthly` is what Odoo computes a
+             * subscription to be worth per month, and it is read rather than derived. The
+             * alternative — dividing the order's untaxed total by its billing cycle — is wrong
+             * whenever a subscription order also carries a one-off line, and this mirror cannot
+             * tell a recurring line from a one-off one. §17 forbids inferring subscriptions from
+             * repeated invoices; inferring the *amount* from an order total is the same mistake
+             * one level down.
+             *
+             * **A database that records no amount says so.** `recurring_monthly` arrives with
+             * Odoo's subscription module, and a deployment can have the subscriptions without the
+             * field. `$recurringState` reports that as unavailable, naming how many subscriptions
+             * carry no amount, rather than summing the ones that do and calling it the total.
+             *
+             * **Only a running subscription is billing.** `SubscriptionState` holds that judgement
+             * and the reasoning for every state it excludes. A paused contract counts in
+             * `active_subscriptions` and not in `recurring_revenue`, because those are different
+             * questions.
+             *
+             * **These are snapshots.** The mirror holds each subscription's current state and no
+             * history of it, so there is no honest answer to "what was MRR in March" and none is
+             * offered. Expansion, contraction, revenue churn and a retention rate all need that
+             * history and are therefore absent rather than approximated — `docs/v3/SUBSCRIPTION_SOURCE.md`
+             * records which, and why, where an owner can read it.
+             */
+            new MetricDefinition(
+                id: 'recurring_revenue',
+                label: 'Monthly recurring revenue',
+                labelAr: 'الإيراد الشهري المتكرر',
+                description: 'What the running subscriptions are contracted to bill each month, as Odoo itself computes it. Contracted, not invoiced and not collected. A snapshot of how things stand: the mirror keeps no history of what a subscription was worth, so this figure cannot be asked about a past period. Subscriptions that are paused, ended, renewed into a successor, or still a quotation are excluded.',
+                descriptionAr: 'ما تلتزم الاشتراكات الجارية بفوترته شهرياً، كما يحسبه أودو نفسه. مبلغ متعاقَد عليه، لا مفوتر ولا محصَّل. لقطة للوضع القائم: لا تحتفظ النسخة المحلية بتاريخ قيمة الاشتراك، لذلك لا يمكن سؤال هذا الرقم عن فترة ماضية. وتُستبعد الاشتراكات الموقوفة والمنتهية والمجدَّدة إلى اشتراك لاحق وتلك التي ما تزال عرض سعر.',
+                source: FactSource::SUBSCRIPTIONS,
+                valueType: ValueType::MONEY,
+                aggregation: Aggregation::SEMI_ADDITIVE,
+                permission: Permissions::SALES_VIEW,
+                group: 'subscriptions',
+                expression: "SUM(f.recurring_monthly) FILTER (WHERE {$billing})",
+                companions: $recurringCompanions,
+                stateResolver: $recurringState,
+                taxBasis: 'net',
+                drilldown: 'subscriptions',
+            ),
+            new MetricDefinition(
+                id: 'annual_recurring_revenue',
+                label: 'Annual recurring revenue',
+                labelAr: 'الإيراد السنوي المتكرر',
+                description: 'Twelve months of the monthly recurring revenue beside it. The annualised monthly figure, which is the definition recurring revenue is normally quoted on: a subscription billed 1,200 once a year and one billed 100 every month are the same annual recurring revenue. Not the amount billed in any calendar year, and not a forecast.',
+                descriptionAr: 'اثنا عشر شهراً من الإيراد الشهري المتكرر المجاور له. وهو الرقم الشهري مُسنوَياً، وهو التعريف المعتاد للإيراد المتكرر: اشتراك قيمته 1200 يُفوتر مرة واحدة في السنة، وآخر قيمته 100 يُفوتر كل شهر، لهما الإيراد السنوي المتكرر نفسه. وليس المبلغ المفوتر في سنة تقويمية، وليس توقّعاً.',
+                source: FactSource::SUBSCRIPTIONS,
+                valueType: ValueType::MONEY,
+                aggregation: Aggregation::SEMI_ADDITIVE,
+                permission: Permissions::SALES_VIEW,
+                group: 'subscriptions',
+                expression: "SUM(f.recurring_monthly) FILTER (WHERE {$billing}) * 12",
+                companions: $recurringCompanions,
+                stateResolver: $recurringState,
+                taxBasis: 'net',
+                drilldown: 'subscriptions',
+            ),
+            new MetricDefinition(
+                id: 'active_subscriptions',
+                label: 'Live subscriptions',
+                labelAr: 'الاشتراكات القائمة',
+                description: 'How many subscriptions are live — running or paused. Wider than the revenue figures on purpose: a paused contract is still a subscription and is billing nothing, so it is counted here and not there. A snapshot.',
+                descriptionAr: 'عدد الاشتراكات القائمة — الجارية والموقوفة مؤقتاً. وهو أوسع عمداً من أرقام الإيراد: العقد الموقوف مؤقتاً يظل اشتراكاً ولا يُفوتر شيئاً، فيُحتسب هنا لا هناك. لقطة لحظية.',
+                source: FactSource::SUBSCRIPTIONS,
+                valueType: ValueType::COUNT,
+                aggregation: Aggregation::SEMI_ADDITIVE,
+                permission: Permissions::SALES_VIEW,
+                group: 'subscriptions',
+                expression: "COUNT(*) FILTER (WHERE {$live})",
+                drilldown: 'subscriptions',
+            ),
+            new MetricDefinition(
+                id: 'subscribed_customers',
+                label: 'Customers on a subscription',
+                labelAr: 'العملاء المشتركون',
+                description: 'How many different customers hold a live subscription, keyed on the Odoo commercial partner so a company ordering through two site contacts is one customer. A snapshot.',
+                descriptionAr: 'عدد العملاء المختلفين الذين يملكون اشتراكاً قائماً، بالاعتماد على الشريك التجاري في أودو حتى تُحتسب الشركة التي تطلب عبر عنوانَي تسليم عميلاً واحداً. لقطة لحظية.',
+                source: FactSource::SUBSCRIPTIONS,
+                valueType: ValueType::COUNT,
+                aggregation: Aggregation::NON_ADDITIVE,
+                permission: Permissions::SALES_VIEW_CUSTOMERS,
+                group: 'subscriptions',
+                expression: "COUNT(DISTINCT coalesce(f.commercial_partner_odoo_id, f.partner_odoo_id)) FILTER (WHERE {$live})",
+                drilldown: 'subscriptions',
+            ),
+            new MetricDefinition(
+                id: 'revenue_per_subscribed_customer',
+                label: 'Monthly revenue per subscribed customer',
+                labelAr: 'الإيراد الشهري لكل عميل مشترك',
+                description: 'Monthly recurring revenue divided by the customers holding a live subscription — ARPA, on the two figures beside it. A customer on two subscriptions counts once, so this is revenue per customer and not per subscription.',
+                descriptionAr: 'الإيراد الشهري المتكرر مقسوماً على العملاء الذين يملكون اشتراكاً قائماً — متوسط الإيراد لكل حساب، محسوباً من الرقمين المجاورين. العميل صاحب اشتراكين يُحتسب مرة واحدة، فهذا إيراد لكل عميل لا لكل اشتراك.',
+                source: FactSource::SUBSCRIPTIONS,
+                valueType: ValueType::MONEY,
+                aggregation: Aggregation::RATIO,
+                permission: Permissions::SALES_VIEW_CUSTOMERS,
+                group: 'subscriptions',
+                ratio: ['numerator' => 'recurring_revenue', 'denominator' => 'subscribed_customers'],
+                taxBasis: 'net',
+                drilldown: 'subscriptions',
             ),
 
             /*
