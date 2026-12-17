@@ -203,6 +203,70 @@ final class PaymentBehaviourTest extends TestCase
     }
 
     /** An invoice closed by one reconciliation whose other side sits in the named journal. */
+    #[Test]
+    public function the_whole_companys_collection_delay_is_the_quartiles_of_its_settled_invoices(): void
+    {
+        // Every settled invoice in the company, both customers together, with a due date and a real
+        // payment against it: −5, +2, +4, +10 and +15 days. The quartiles of those five are 2, 4
+        // and 10, and those three are what the cash flow forecast's optimistic, base and
+        // conservative cases move receivables by.
+        $delays = $this->behaviour->delayByCompany($this->context);
+
+        self::assertSame([$this->companyId], array_keys($delays));
+
+        $company = $delays[$this->companyId];
+
+        self::assertSame(5, $company['invoices']);
+        self::assertTrue($company['sufficient']);
+        self::assertSame(2, $company['optimistic_days']);
+        self::assertSame(4, $company['median_days']);
+        self::assertSame(10, $company['conservative_days']);
+        self::assertSame('5.2', $company['average_days']);
+        self::assertSame(1, $company['on_time']);
+        self::assertSame(4, $company['late']);
+    }
+
+    #[Test]
+    public function a_part_of_a_day_is_always_a_whole_day_of_waiting(): void
+    {
+        // Four invoices settled 1, 2, 2 and 3 days late. The first quartile falls between 1 and 2
+        // at 1.75 days, which is published as 2. Rounding a wait down is the one direction that
+        // flatters a cash forecast: it would have the money arriving before anybody has ever
+        // actually paid that fast.
+        AccountingReconciliation::query()->delete();
+        Invoice::query()->delete();
+
+        $this->settled(21, 9003, '2026-03-01', '2026-03-10', '2026-03-11', 'bank');
+        $this->settled(22, 9003, '2026-03-01', '2026-03-10', '2026-03-12', 'bank');
+        $this->settled(23, 9003, '2026-03-01', '2026-03-10', '2026-03-12', 'bank');
+        $this->settled(24, 9003, '2026-03-01', '2026-03-10', '2026-03-13', 'bank');
+
+        $company = $this->behaviour->delayByCompany($this->context)[$this->companyId];
+
+        self::assertSame(4, $company['invoices']);
+        self::assertSame(2, $company['optimistic_days']);
+        self::assertSame(2, $company['median_days']);
+        self::assertSame(3, $company['conservative_days']);
+    }
+
+    #[Test]
+    public function a_company_with_too_few_settled_invoices_carries_no_day_figures(): void
+    {
+        // Three of the five settlements are not in the mirror, leaving two — one short of the
+        // minimum. The count is still reported, because "we have two" is an answer; the quartiles
+        // are withheld, because a delay read off two settlements is precise about nothing.
+        AccountingReconciliation::query()->whereIn('odoo_id', [7002, 7003, 7012])->delete();
+
+        $company = $this->behaviour->delayByCompany($this->context)[$this->companyId];
+
+        self::assertSame(2, $company['invoices']);
+        self::assertFalse($company['sufficient']);
+        self::assertNull($company['optimistic_days']);
+        self::assertNull($company['median_days']);
+        self::assertNull($company['conservative_days']);
+        self::assertNull($company['average_days']);
+    }
+
     private function settled(int $n, int $identity, string $issued, ?string $due, string $settledOn, string $journal): void
     {
         $invoice = $this->invoice($n, $identity, $issued, $due, '0');

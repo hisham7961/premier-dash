@@ -119,6 +119,75 @@ final class PaymentBehaviour
     }
 
     /**
+     * How late each company's customers pay, as one distribution rather than per customer.
+     *
+     * The cash flow forecast (V3 §35) needs a company's habit, not a customer's: it moves every
+     * open invoice's due date by the same measured delay, because attaching a per-customer delay to
+     * a per-customer invoice would multiply a small sample by a small sample and publish the
+     * product as a date. Three settled invoices are enough to say something about one customer's
+     * habit; they are nowhere near enough to date that customer's next payment to the day.
+     *
+     * Three percentiles rather than one, because §35 asks for optimistic, base and conservative
+     * scenarios and this is the only place in the question where a range can be *measured* instead
+     * of invented. The quartiles are this company's own settled invoices: a quarter of them were
+     * settled by the first figure, half by the second, three quarters by the third.
+     *
+     * Every figure is rounded **up** to a whole day. A delay is a wait, and rounding a wait down is
+     * the one direction that flatters a cash forecast — the same reasoning that rounds a supplier's
+     * lead time up in Smart Reorder. It applies to the optimistic quartile too: prudence in both
+     * directions is a floor on optimism rather than a bias.
+     *
+     * Same `settlements()` as everything else here, so there is one definition of "when did they
+     * pay" and not a second one written for the forecast.
+     *
+     * @return array<int, array{
+     *     invoices: int, sufficient: bool, median_days: ?int, optimistic_days: ?int,
+     *     conservative_days: ?int, average_days: ?string, on_time: int, late: int
+     * }> keyed by company id; a company with no settled invoices is absent
+     */
+    public function delayByCompany(MetricContext $context): array
+    {
+        if ($this->guard($context) !== null) {
+            return [];
+        }
+
+        $rows = DB::query()
+            ->fromSub($this->settlements($context->companyIds), 's')
+            ->where('payment_links', '>', 0)
+            ->selectRaw('company_id,
+                COUNT(*) as invoices,
+                AVG(settled_on - invoice_date_due) as average_days,
+                PERCENTILE_CONT(0.25) WITHIN GROUP (ORDER BY settled_on - invoice_date_due) as optimistic_days,
+                PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY settled_on - invoice_date_due) as median_days,
+                PERCENTILE_CONT(0.75) WITHIN GROUP (ORDER BY settled_on - invoice_date_due) as conservative_days,
+                COUNT(*) FILTER (WHERE settled_on <= invoice_date_due) as on_time')
+            ->groupBy('company_id')
+            ->get();
+
+        $out = [];
+
+        foreach ($rows as $row) {
+            $invoices = (int) $row->invoices;
+            $enough = $invoices >= self::MIN_INVOICES;
+
+            $out[(int) $row->company_id] = [
+                'invoices' => $invoices,
+                'sufficient' => $enough,
+                // Withheld below the minimum rather than shown small: a forecast that moved every
+                // invoice by a delay read off two settlements would be precise about nothing.
+                'median_days' => $enough ? $this->wholeDays($row->median_days) : null,
+                'optimistic_days' => $enough ? $this->wholeDays($row->optimistic_days) : null,
+                'conservative_days' => $enough ? $this->wholeDays($row->conservative_days) : null,
+                'average_days' => $enough ? $this->round($row->average_days) : null,
+                'on_time' => (int) $row->on_time,
+                'late' => $invoices - (int) $row->on_time,
+            ];
+        }
+
+        return $out;
+    }
+
+    /**
      * @param  list<int>  $companyIds
      * @return Collection<int, object>
      */
@@ -175,11 +244,14 @@ final class PaymentBehaviour
             ->whereNull('r.removed_at')
             ->when($identity !== null, fn ($q) => $q->whereRaw('COALESCE(i.commercial_partner_odoo_id, i.partner_odoo_id) = ?', [$identity]))
             ->selectRaw("i.id as invoice_id,
+                i.company_id,
                 COALESCE(i.commercial_partner_odoo_id, i.partner_odoo_id) as identity,
                 i.invoice_date_due,
                 MAX(r.max_date) as settled_on,
                 COUNT(*) FILTER (WHERE cp.journal_type IN ('bank', 'cash')) as payment_links")
-            ->groupBy('i.id', 'identity', 'i.invoice_date_due');
+            // The company is grouped alongside the invoice id, which already determines it, so
+            // this adds a column for `delayByCompany()` without splitting a row for `aggregate()`.
+            ->groupBy('i.id', 'i.company_id', 'identity', 'i.invoice_date_due');
     }
 
     /**
@@ -276,5 +348,17 @@ final class PaymentBehaviour
     private function round(mixed $value): ?string
     {
         return $value === null ? null : number_format((float) $value, 1, '.', '');
+    }
+
+    /**
+     * A measured delay as a whole number of days, never rounded towards today.
+     *
+     * A negative delay — settled before it was due — is kept as it is. Flooring it at nought would
+     * turn a company whose customers pay early into one whose customers pay on the day, which is a
+     * different and worse forecast.
+     */
+    private function wholeDays(mixed $value): ?int
+    {
+        return $value === null ? null : (int) ceil((float) $value);
     }
 }

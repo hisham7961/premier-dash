@@ -24,6 +24,7 @@ use App\Http\Controllers\Api\V1\Auth\ReauthenticationController;
 use App\Http\Controllers\Api\V1\Auth\SessionController;
 use App\Http\Controllers\Api\V1\Auth\TwoFactorChallengeController;
 use App\Http\Controllers\Api\V1\Auth\TwoFactorSetupController;
+use App\Http\Controllers\Api\V1\CashFlowController;
 use App\Http\Controllers\Api\V1\CompanyController;
 use App\Http\Controllers\Api\V1\CustomerController;
 use App\Http\Controllers\Api\V1\DashboardController;
@@ -242,6 +243,26 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
             Route::post('reorder/export', [ReorderController::class, 'export'])
                 ->middleware(['permission:inventory.view', 'permission:reports.export', 'throttle:exports'])
                 ->name('reorder.export');
+
+            /*
+            | §35's cash flow statement: opening cash, what is due in, what is due out, what is
+            | left, and the first day it goes below nothing.
+            |
+            | `finance.view` and nothing narrower. Four separate grants reach into one statement —
+            | bank balances for the opening figure, receivables for the inflows, payables and
+            | purchases for the two kinds of outflow — and §27 forbids reading one as implying
+            | another. Requiring all four would hide the receivables half from a credit controller
+            | entitled to it; requiring the widest would hand a bank balance to a reader holding
+            | only `finance.view`. So the route opens and the engine withholds component by
+            | component, naming the permission each missing part needed, and stops the balance
+            | chain wherever something is withheld rather than treating it as nought.
+            |
+            | GET and POST, like the rest of analytics: a company list long enough to matter does
+            | not fit in a query string.
+            */
+            Route::match(['get', 'post'], 'cash-flow', [CashFlowController::class, 'statement'])
+                ->middleware(['permission:finance.view', 'throttle:analytics'])
+                ->name('cash-flow');
         });
 
         /*
