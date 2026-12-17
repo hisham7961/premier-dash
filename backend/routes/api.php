@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\Api\V1\AbcController;
 use App\Http\Controllers\Api\V1\Admin\AuditLogController;
 use App\Http\Controllers\Api\V1\Admin\BrandController;
 use App\Http\Controllers\Api\V1\Admin\CompanyAdminController;
@@ -172,6 +173,23 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
             Route::match(['get', 'post'], 'forecast', [AnalyticsController::class, 'forecast'])
                 ->middleware('throttle:analytics')
                 ->name('forecast');
+
+            /*
+            | ABC analysis: the same engine's answer, ranked by cumulative contribution.
+            |
+            | A module of its own because the answer has a different shape — a class, a share and
+            | a cumulative share per entity — but not a second definition of anything: the figure
+            | a product is classified on is the figure the dashboard shows for it, and the total
+            | the shares are shares of is the engine's own total rather than one this module
+            | added up for itself. `options` is read from the aggregation classes, so a figure it
+            | offers is a figure the ranking accepts.
+            */
+            Route::prefix('abc')->name('abc.')->group(function (): void {
+                Route::get('options', [AbcController::class, 'options'])->name('options');
+                Route::match(['get', 'post'], '/', [AbcController::class, 'index'])
+                    ->middleware('throttle:analytics')
+                    ->name('index');
+            });
         });
 
         /*

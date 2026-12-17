@@ -4066,6 +4066,145 @@
                 "x-rate-limit": "api"
             }
         },
+        "/api/v1/analytics/abc": {
+            "get": {
+                "operationId": "analyticsAbcIndex",
+                "summary": "Ranked cumulative contribution over one figure and one kind of entity: which few products, customers, suppliers, brands or categories account for most of it, and which many account for little. The figure is read through the same engine as every other question, so the revenue a product is classified on is the revenue the dashboard shows for it, and the total the shares are shares of is the engine's own total rather than one this module added up — a figure the engine will not total, such as quantities in units that do not convert, is not classified either, and comes back with that reason. Thresholds default to the first 80% of contribution for class A and the next 15% for class B, and both are the caller's to change. The entity that carries the cumulative across a threshold is inside the class below it, so class A reaches its share rather than stopping short of it, and a run of equal contributions is never split: every member takes the class its first member reached, with the realised share of each class reported beside the threshold asked for. Shares are shares of the positive contribution, because a cumulative share only runs from nought to a hundred when nothing in it subtracts; an entity that contributed nothing, took value out, or whose figure could not be measured is reported in a class of its own with its own reason rather than filed at the bottom of the tail, and the positive, negative and net totals are given together. Classification happens over the whole filtered set before any page is taken, so the first page of a catalogue is not class A by construction.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "dashboard.view"
+                ],
+                "description": "Requires: dashboard.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api, analytics"
+            },
+            "post": {
+                "operationId": "analyticsAbcIndex",
+                "summary": "Ranked cumulative contribution over one figure and one kind of entity: which few products, customers, suppliers, brands or categories account for most of it, and which many account for little. The figure is read through the same engine as every other question, so the revenue a product is classified on is the revenue the dashboard shows for it, and the total the shares are shares of is the engine's own total rather than one this module added up — a figure the engine will not total, such as quantities in units that do not convert, is not classified either, and comes back with that reason. Thresholds default to the first 80% of contribution for class A and the next 15% for class B, and both are the caller's to change. The entity that carries the cumulative across a threshold is inside the class below it, so class A reaches its share rather than stopping short of it, and a run of equal contributions is never split: every member takes the class its first member reached, with the realised share of each class reported beside the threshold asked for. Shares are shares of the positive contribution, because a cumulative share only runs from nought to a hundred when nothing in it subtracts; an entity that contributed nothing, took value out, or whose figure could not be measured is reported in a class of its own with its own reason rather than filed at the bottom of the tail, and the positive, negative and net totals are given together. Classification happens over the whole filtered set before any page is taken, so the first page of a catalogue is not class A by construction.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "dashboard.view"
+                ],
+                "description": "Requires: dashboard.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api, analytics"
+            }
+        },
+        "/api/v1/analytics/abc/options": {
+            "get": {
+                "operationId": "analyticsAbcOptions",
+                "summary": "What ABC analysis may be run on: the figures whose parts add to a whole, and the entity kinds a ranking classifies. Read from the metrics' own aggregation classes rather than listed, so a figure offered here is a figure the ranking accepts. Distinct counts and ratios are excluded and the reason is given: a cumulative share is a share of a total, and one customer buying two products is one customer in the total and two in the rows, while a percentage has no parts to apportion at all. The entity list is what a picker offers rather than what the engine permits — any dimension the figure's own fact source supports will be ranked.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "dashboard.view"
+                ],
+                "description": "Requires: dashboard.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
         "/api/v1/analytics/coverage": {
             "get": {
                 "operationId": "analyticsCoverage",
