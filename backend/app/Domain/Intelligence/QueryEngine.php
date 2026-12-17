@@ -711,28 +711,13 @@ final class QueryEngine
 
     private function bucketExpression(string $source, string $grain): string
     {
-        $unit = Grain::truncUnit($grain);
-
         $expression = $grain === Grain::HOUR
             ? FactSource::timestampExpression($source)
             : '('.FactSource::dateExpression($source).')::timestamp';
 
-        /*
-         * `date_trunc('week', …)` always floors to Monday; PostgreSQL offers no week-start
-         * option. The business week starts on Saturday here, so the timestamp is shifted
-         * into a Monday-aligned week, truncated, and shifted back. Without this the SQL
-         * buckets are Mondays while PHP's axis is Saturdays, nothing lines up, and every
-         * weekly figure reads as zero.
-         */
-        if ($grain === Grain::WEEK) {
-            $shift = BusinessTime::weekShiftDays();
-
-            if ($shift > 0) {
-                return "(date_trunc('week', {$expression} + interval '{$shift} days') - interval '{$shift} days')";
-            }
-        }
-
-        return "date_trunc('{$unit}', {$expression})";
+        // Including the week shift that keeps the SQL buckets on the same days as the axis this
+        // engine builds in PHP. {@see Grain::truncSql} says what happens when they disagree.
+        return Grain::truncSql($grain, $expression);
     }
 
     /** @param list<string> $dimensions @return array<string, scalar|null> */

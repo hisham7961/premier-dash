@@ -569,6 +569,40 @@ for a scope of companies.
 
 ---
 
+## 9a. A defect found later, and what it cost
+
+Found in December 2026 while building §39's `forecast_cash_shortage` detector, which asks this
+engine for a 90-day statement.
+
+`Horizon::bucketSql()` put each row into a bucket with PostgreSQL's `date_trunc('week', …)`, which
+always floors to **Monday** — the function takes no week-start option. `Horizon::buckets()` built the
+statement's own axis from `Grain::bucketStart()`, which floors to the **business** week start, a
+Saturday here. So the two disagreed by two days and never met: every row landed on a key no bucket
+carried, and was dropped from the walk.
+
+What a reader saw:
+
+- the first bucket correct, because everything already due on the as-of date is clamped into it;
+- every bucket after it showing nothing in and nothing out;
+- a closing balance equal to the opening;
+- and the totals in `inputs` — receivables in window, payables in window, commitments — all correct,
+  because those are sums and never touched the bucket expression.
+
+A quarter in which the business neither received nor paid anything, printed beside a correct figure
+for everything it was owed. `Horizon::suggestGrain()` asks for weeks from 31 to 92 days, so the 60-
+and 90-day presets of §35's own three used the broken grain; only the 30-day preset, which the
+tests in `CashFlowStatementTest` were all written against, ran by day and was right.
+
+The fix is that the week shift now lives in `Grain::truncSql()`, which both this engine and
+`QueryEngine` call. `QueryEngine` had always done it correctly and carried the explanation in a
+comment beside its own copy; a comment in one caller is not a guarantee for the next one.
+`CashFlowStatementTest::a_weekly_statement_puts_each_document_in_its_own_week` now checks each
+document against the fixture's own figures, bucket by bucket, and the closing balance under them.
+
+Worth recording for its own sake: this was caught by a feature that *read* the engine rather than by
+a test of the engine. A detector asking for 90 days is a different caller from a test asking for 30,
+and it found in one run what forty-one passing tests had not.
+
 ## 10. Verification
 
 `tests/Feature/Intelligence/CashFlowStatementTest.php` builds a ledger small enough to add up by

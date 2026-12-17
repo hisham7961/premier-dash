@@ -97,6 +97,38 @@ final class Grain
     }
 
     /**
+     * `date_trunc` for one grain, with the business week start honoured.
+     *
+     * PostgreSQL's `date_trunc('week', ...)` always floors to Monday and offers no week-start
+     * option, so a Saturday business week needs the timestamp shifted into a Monday-aligned week,
+     * truncated, and shifted back.
+     *
+     * Written here rather than at each call site because every place that buckets in SQL has to
+     * agree with `bucketStart()` above and with the others. Where one did not, the damage was
+     * silent and total: the cash-flow horizon truncated to Mondays while its own axis was built
+     * from Saturdays, so no row matched any bucket, every bucket read as nothing due, and a
+     * ninety-day statement - the grain §35's own presets ask for - published a quarter in which
+     * the business neither received nor paid anything. The totals beside it were right, which is
+     * what made it convincing.
+     *
+     * The string is written by this file and the grain is validated before it arrives, so no
+     * request input reaches the SQL.
+     */
+    public static function truncSql(string $grain, string $expression): string
+    {
+        if ($grain === self::WEEK) {
+            $shift = BusinessTime::weekShiftDays();
+
+            if ($shift > 0) {
+                return "(date_trunc('week', {$expression} + interval '{$shift} days')"
+                    ." - interval '{$shift} days')";
+            }
+        }
+
+        return "date_trunc('".self::truncUnit($grain)."', {$expression})";
+    }
+
+    /**
      * The first moment of the bucket a given instant falls in, in the business timezone.
      *
      * The mirror image of `bucketEnd`, and needed for the same reason at the other end of a

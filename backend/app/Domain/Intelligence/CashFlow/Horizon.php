@@ -138,8 +138,15 @@ final class Horizon
     public function bucketSql(string $dateExpression): string
     {
         $first = "'".Grain::bucketStart($this->grain, $this->from)->toDateString()."'::date";
-        $unit = "'".Grain::truncUnit($this->grain)."'";
-        $trunc = "date_trunc({$unit}, ({$dateExpression})::timestamp)::date";
+
+        /*
+         * Through `Grain::truncSql`, which honours the business week start. `date_trunc('week')`
+         * alone floors to Monday while `buckets()` above is built from `Grain::bucketStart` and
+         * floors to Saturday, so every row landed on a key no bucket carried and the whole
+         * statement read as "nothing is due" past the first bucket. The two have to be one
+         * expression, and now are.
+         */
+        $trunc = Grain::truncSql($this->grain, "({$dateExpression})::timestamp").'::date';
 
         return "GREATEST({$trunc}, {$first})";
     }

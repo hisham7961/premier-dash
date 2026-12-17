@@ -87,6 +87,25 @@ final class Unavailable implements JsonSerializable
         ]);
     }
 
+    /**
+     * The reader holds the detector's own permission and not what the check would have to read.
+     *
+     * Distinct from the engine's `withheld` list, which names a check that was never run at all.
+     * This is a check that ran as far as finding out that there was nothing in it this reader may
+     * see - a budget on a figure their role does not open, for instance - and said so rather than
+     * returning an empty list that reads as "nothing is wrong".
+     *
+     * @param  string  $what  what could not be read, as a noun phrase in English
+     * @param  string|null  $whatAr  the same phrase in Arabic
+     */
+    public static function notPermitted(string $what, ?string $whatAr = null): self
+    {
+        return new self(self::NOT_PERMITTED, [
+            'en' => 'This check needs '.$what.', which your permissions do not open.',
+            'ar' => 'يحتاج هذا الفحص إلى '.($whatAr ?? $what).'، وصلاحياتك لا تتيحه.',
+        ]);
+    }
+
     public static function metricUnavailable(string $metric): self
     {
         return new self(self::METRIC_UNAVAILABLE, [

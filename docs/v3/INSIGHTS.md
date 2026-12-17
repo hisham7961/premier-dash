@@ -89,6 +89,8 @@ a finding is information, and only the detector knows which ones apply. The ones
 | `customer_concentration` | A share of order revenue, which says nothing about whether that customer pays; branches Odoo does not link to a parent read as separate customers |
 | `anomalous_period` | A short or irregular series makes a weaker claim; the mirror cannot tell a closed day from a day with no trade |
 | `stale_data` | Every figure is at most as fresh as the last read; a checkpoint records the last successful read and not whether Odoo changed since |
+| `budget_variance` | A budget is a management plan and never an accounting figure; it is measured over the whole budget period, which may run past the dates on screen; pace is a straight line and not a forecast |
+| `forecast_cash_shortage` | A forecast of records and not of trading — nothing yet to invoice is in it; settlement dates come from how each customer has paid before, and nobody has promised anything |
 
 The receivables list is built at runtime: the cohort sentence is appended only when the body
 carries the cohort figure, because a limitation about a figure that is not shown is noise.
@@ -167,6 +169,83 @@ forgetting it are different things, and only one of them is a workspace.
 
 ---
 
+## 3a. Two findings read from engines that already existed
+
+§39 names fourteen observations. Two of them had their arithmetic built already, in §37 and §35, and
+the detectors for them do not repeat it — they ask the same engine the same question the screen asks
+and turn its answer into a card. That is the whole design: a figure announced on the insights page
+and the same figure on its own screen are one measurement, to the fils, including every refusal.
+
+### `budget_variance`
+
+Reads {@see BudgetProgress}, which answers each budget with one grained query per subject in the
+reader's own reporting currency. What it reports:
+
+- **`over`** on a spending budget — urgent. The plan has been passed.
+- **`at_risk`** on either kind — notable. A spending budget has reached the share of itself the owner
+  asked to be warned at; an earning one is more than ten points behind an even pace past the
+  half-way mark.
+
+`met` and `on_track` are the screen's business. An insight list that carries good news about every
+budget is a list nobody reads to the bottom of.
+
+Three choices worth stating:
+
+- **The period is the budget's, not the reader's.** A monthly budget seen through a ten-day window is
+  a fact about the month, so that is what the card carries and what a dismissal is filed against.
+- **The subject is what the budget is about** — `measure/scope/member_key` — and deliberately not the
+  budget row's id. Editing a budget would otherwise unfile a decision an owner had already taken
+  about the same plan.
+- **At most five findings per request, worst first**, with the full count in `figures.budgets_found`
+  and in the method sentence. Twelve months of one crossed budget is an archive, not an insight.
+
+Permission is §37's own, twice over: `targets.view` to run at all, and `BudgetMeasure::readableBy()`
+narrowing the query before it runs, so a budget on a figure this reader's role does not open is
+absent rather than withheld. A withheld row still says a budget exists and what it is about. A
+reader with `targets.view` and no readable measure gets `not_permitted` rather than silence.
+
+### `forecast_cash_shortage`
+
+Reads {@see CashFlowEngine}, which walks today's cash position forward through open receivables and
+payables on each customer's own measured payment behaviour, and already names the buckets where the
+balance goes below nothing.
+
+- It runs over the **next 90 days from today** whatever range is selected, because a forecast of a
+  period that has closed is a contradiction. The window travels in the insight's own `period`, which
+  is what the presenter publishes and what the dismissal is filed against — so a shortage dismissed
+  in October is reported again in November, being a forecast of a different month.
+- **The second chain is a second finding.** §35 publishes one balance chain over records and another
+  that also carries recurring costs and the owner's approved planning assumptions. A statement that
+  holds up on records and fails once the rent keeps coming is reported as notable, and the body says
+  which chain it came from: "you will run short" and "you will run short if these assumptions hold"
+  are a fact and a plan.
+- **A broken chain is not a clean bill.** Where a component is withheld or a figure cannot be valued,
+  every balance after the hole is unknown and the shortfall list is empty — empty for want of an
+  answer, not for want of a problem. The minimum balance is checked for availability first, so
+  silence never reads as solvency. A reader with `finance.view` and no receivables permission gets
+  `metric_unavailable`, not an all-clear.
+
+The report it links is `receivables_ageing`: a forecast has no report of its own, and that is where
+the open items the inflow half is built from are listed.
+
+### A defect this work found
+
+Writing the second of these turned up a shipped bug in §35 itself. `Horizon::bucketSql()` bucketed
+rows with PostgreSQL's `date_trunc('week', …)`, which always floors to Monday, while
+`Horizon::buckets()` built its axis from `Grain::bucketStart()`, which floors to the business week
+start — Saturday here. The two never met: every row landed on a key no bucket carried and was
+dropped from the walk.
+
+The damage was silent and total. A weekly statement showed nothing due in any bucket past the first
+(everything already overdue is clamped into the first, which is what made it look plausible), the
+closing balance equalled the opening, and the totals printed beside it were correct throughout. And
+`Horizon::suggestGrain()` asks for weeks between 31 and 92 days, so two of §35's own three presets —
+60 and 90 days — used the broken grain.
+
+The fix is one expression in one place: `Grain::truncSql()` now holds the week shift that
+`QueryEngine` had always applied correctly, and both callers use it. `CashFlowStatementTest` carries
+a regression test that checks each document lands in its own week, against the fixture's own figures.
+
 ## 4. The endpoints
 
 | Method | Path | What it does |
@@ -197,6 +276,8 @@ would otherwise surface in a follow-up list the reader just said they were done 
 | `tests/Feature/Intelligence/InsightDecisionTest.php` | The eight fields on a real finding; dismiss, save, follow-up; per-reader isolation of rows and of their existence; the period and the subject as parts of the identity; the refusals |
 | `tests/Feature/Intelligence/InsightApiTest.php` | The three-part response, and the difference between an empty screen and a quiet one |
 | `tests/Feature/Intelligence/InsightEngineTest.php` | Permission-first, one failure is not all failures, deterministic order |
+| `tests/Feature/Intelligence/BudgetVarianceInsightTest.php` | §37's own fixture: what is reported and what is left to the screen, the budget's period as the identity, the five-finding cap, and a budget on an unreadable figure being absent rather than withheld |
+| `tests/Feature/Intelligence/CashShortageInsightTest.php` | §35's own fixture: credit raises nothing, a bill larger than the cash is dated, the window looks forward, the assumptions chain is its own finding, and a balance that cannot be read is not reported as solvency |
 
 The contract test reads source rather than responses on purpose. A behavioural test can only assert
 the fields on findings its fixture manages to trip, and a detector that needs a year of history, a
@@ -208,7 +289,7 @@ does not exist — and failed with the file and the id named.
 
 ## 6. What §39 asks for that is not here yet
 
-Six detectors exist. §39 names fourteen kinds of observation, and these are the ones with no
+Eight detectors exist. §39 names fourteen kinds of observation, and these are the ones with no
 detector behind them today:
 
 | §39 names | What it needs |
@@ -220,8 +301,6 @@ detector behind them today:
 | Upcoming subscription renewals | A subscription source; `docs/v3/SUBSCRIPTION_SOURCE.md` records what the mirror does and does not hold |
 | Increasing churn | The same source, plus a definition of churn the owner agrees with |
 | Declining recurring revenue | The same source |
-| Forecast cash shortages | §35's cash-flow forecast, which is built and would be read rather than recomputed |
-| Budget variance | §37's budgets, which are built; a detector would read `BudgetProgress` |
 | Unusual expenses | Partly covered — `anomalous_period` scans revenue only; the same statistic over §26's expense categories is the gap |
 
 Two further pieces of §39 are not built: the **daily executive brief** inside the application, and

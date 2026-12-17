@@ -152,6 +152,12 @@ final class FinancialEngineTest extends TestCase
         // strings alongside it.
         'Domain/Intelligence/Insights/Insight.php' => 'a ranking weight',
         'Domain/Intelligence/Insights/Detectors/AnomalousPeriod.php' => 'a ranking weight',
+        // The weight is how far past its plan a budget is, in percentage points. The budget, the
+        // actual, the variance and the remainder beside it are all `Money` and never touch a float.
+        'Domain/Intelligence/Insights/Detectors/BudgetVariance.php' => 'a ranking weight',
+        // The weight is a count of the buckets the balance falls below nothing in. Every balance
+        // in the statement it reads is a `Metric` carrying `Money`.
+        'Domain/Intelligence/Insights/Detectors/CashShortage.php' => 'a ranking weight',
         'Domain/Intelligence/Insights/Detectors/Concentration.php' => 'a ranking weight',
         'Domain/Intelligence/Insights/Detectors/MarginCompression.php' => 'a ranking weight',
         'Domain/Intelligence/Insights/Detectors/Receivables.php' => 'a ranking weight',

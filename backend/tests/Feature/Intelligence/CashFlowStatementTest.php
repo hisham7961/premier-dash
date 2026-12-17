@@ -813,6 +813,52 @@ final class CashFlowStatementTest extends TestCase
      * @param  array<string, mixed>  $query
      * @return array<string, mixed>
      */
+    #[Test]
+    public function a_weekly_statement_puts_each_document_in_its_own_week(): void
+    {
+        /*
+         * The regression this file exists to prevent a second time. `date_trunc('week', ...)`
+         * floors to Monday and the business week starts on Saturday, so the SQL that bucketed a
+         * row and the axis the statement was built on disagreed by two days. Nothing matched, so
+         * every bucket past the first read as nothing due - and the first read correctly, because
+         * everything already overdue is clamped into it, which is what made the statement look
+         * plausible. The totals beside it were right throughout.
+         *
+         * `suggestGrain` asks for weeks at 60 and 90 days, both of them §35's own presets, so the
+         * broken grain was the one two of the three presets used.
+         */
+        $data = $this->statement(['horizon' => 90, 'grain' => 'week']);
+
+        self::assertSame('week', $data['horizon']['grain']);
+
+        $byBucket = [];
+
+        foreach ($data['buckets'] as $bucket) {
+            $byBucket[$bucket['bucket']] = [
+                'in' => $bucket['inflow']['value'] ?? null,
+                'out' => $bucket['outflow']['value'] ?? null,
+            ];
+        }
+
+        // Weeks start on Saturday, so 2026-07-15 sits in the week of the 11th. Everything already
+        // overdue on the as-of date lands there; nothing is due out that week.
+        self::assertSame(['in' => '10000.000', 'out' => '0.000'], $byBucket['2026-07-11']);
+
+        // R-1 due the 20th and P-1 due the 18th, both in the week of the 18th, with PO-2's
+        // unbilled 600 planned for the 20th beside it.
+        self::assertSame(['in' => '6000.000', 'out' => '2600.000'], $byBucket['2026-07-18']);
+
+        // R-2 due 2026-08-05, PO-1's 8,000 planned for the 10th, P-2 due 2026-09-01, and R-4 due
+        // 2026-10-01 - each in the week that holds its own date and in no other.
+        self::assertSame(['in' => '3000.000', 'out' => '0.000'], $byBucket['2026-08-01']);
+        self::assertSame(['in' => '0.000', 'out' => '8000.000'], $byBucket['2026-08-08']);
+        self::assertSame(['in' => '0.000', 'out' => '1000.000'], $byBucket['2026-08-29']);
+        self::assertSame(['in' => '4000.000', 'out' => '0.000'], $byBucket['2026-09-26']);
+
+        // And the walk ends where the documents say it should: 25,000 + 23,000 - 11,600.
+        self::assertSame('36400.000', $data['closing_cash']['value']);
+    }
+
     private function statement(array $query = []): array
     {
         return $this->fetch($query)->json('data');

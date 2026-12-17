@@ -23,6 +23,8 @@ use App\Domain\Ai\Tools\Definitions\SyncStatusTool;
 use App\Domain\Ai\Tools\ToolRegistry;
 use App\Domain\Analytics\Kpi\MoneyAggregator;
 use App\Domain\Intelligence\Insights\Detectors\AnomalousPeriod;
+use App\Domain\Intelligence\Insights\Detectors\BudgetVariance;
+use App\Domain\Intelligence\Insights\Detectors\CashShortage;
 use App\Domain\Intelligence\Insights\Detectors\Concentration;
 use App\Domain\Intelligence\Insights\Detectors\MarginCompression;
 use App\Domain\Intelligence\Insights\Detectors\Receivables;
@@ -74,6 +76,8 @@ class AppServiceProvider extends ServiceProvider
             $app->make(Receivables::class),
             $app->make(Concentration::class),
             $app->make(AnomalousPeriod::class),
+            $app->make(BudgetVariance::class),
+            $app->make(CashShortage::class),
         ]));
 
         // One implementation, named by its interface so the conversation store can be exercised
