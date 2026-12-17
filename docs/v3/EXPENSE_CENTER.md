@@ -161,20 +161,64 @@ Also not built, and each for a stated reason rather than for lack of time:
   can read it.
 - **`hr.expense`.** Employee expense claims are a separate module that may not be installed. §26
   says "where installed", which means discovery, not assumption.
-- **Capital expenditure and depreciation**, which §26 asks to distinguish from operating expense.
-  `expense_depreciation` is a distinct `account_type` the ledger already carries, so the data is
-  there; what is missing is the presentation that separates it rather than letting it sit inside the
-  expense group.
-- **Expense-to-revenue ratios, comparisons and trends.** The BI engine can already express a ratio
-  across two sources, so this is composition rather than new machinery.
 
-## 5. Where the figures come from
+## 5. Capital versus operating, and the ratio
+
+§26 asks that capital expenditure be distinguished from operating expense, and the honest answer is
+not a third expense figure: **capital expenditure is not in the expense figure at all.** Odoo books
+the purchase of an asset to a fixed-asset account, which is `internal_group = 'asset'` and so
+outside `FactSource::OPERATING_EXPENSE_LINES` entirely. What reaches the expense figure is the
+*depreciation* of it, spread over the asset's life, and Odoo gives that an account type of its own.
+
+So the distinction worth drawing is the one an owner asks for when they ask what running the
+business cost. `depreciation_expense` is the periodic charge against assets already bought;
+`cash_operating_expenses` is operating expenses with that charge taken out. Both are read off
+`expense_depreciation`, which Odoo types itself, so neither needs the classification layer.
+
+Two things about them are deliberate.
+
+**They add back to the whole.** A third opinion about expenses is worse than no third figure, so
+`DepreciationSplitTest` asserts `depreciation_expense + cash_operating_expenses = operating_expenses`
+rather than trusting the two filters to be complements.
+
+**`cash_operating_expenses` is not a cash-flow figure, and its name does not claim to be** — an
+expense posted this month may be paid next month, and nothing here says when it was settled. It is
+the expense less the non-cash charge, which is what the label says.
+
+One finding from writing them is worth keeping. The ex-depreciation filter is spelled
+`IS DISTINCT FROM` rather than `<>`, and the first draft of its comment claimed that was what made
+the sum add up. It is not. A journal line whose `account_type` is null — denormalised from the chart
+and backfilled by `PostSyncPasses`, so null between a sync and its next pass — never reaches any
+metric on this source at all, because the source's own cost-of-revenue exclusion is
+`whereNotIn('f.account_type', COGS_TYPES)` and `NOT IN` over a null is unknown. That is the §18
+decision, matching the dashboard's own query clause for clause, so all three figures are short of
+the book by exactly the same rows and stay consistent with each other and with the dashboard. A
+mutation confirms it: downgrading the spelling to `<>` breaks nothing. The spelling is kept as a
+guard against the day that filter is made null-safe, and the comment now says so. The behaviour
+itself is pinned by a test, so making the filter null-safe is a deliberate act with a failing test
+in front of it rather than an accidental edit to the dashboard's headline figure.
+
+**The ratio.** `expense_to_revenue` is operating expenses over invoiced revenue as a percentage.
+Numerator and denominator come from the same book through different tables and on different dates —
+the expense on its accounting date, the revenue on its invoice date — so a document straddling a
+month end can sit on one side and not the other. The description says that rather than leaving a
+reader to discover it from a ratio that jumps at a month boundary; `inventory_turnover` is the
+precedent, both for spanning two sources and for being explicit about the cost. It needs both
+permissions, which `MetricRegistry::readableBy()` enforces by checking a derived figure's
+components, and it reports unavailable rather than nought when nothing was invoiced — a zero there
+would read as "expenses were nothing next to revenue" when what happened is that there was no
+revenue to compare them to.
+
+## 6. Where the figures come from
 
 | Figure | Engine | Source | Basis |
 |---|---|---|---|
 | `operating_expenses` (dashboard) | Ledger | `accounting_entry_lines`, posted, expense group, excluding cost of revenue | Accounting date, company currency |
 | `operating_expenses` (reports) | BI | `FactSource::OPERATING_EXPENSE_LINES` | The same, clause for clause |
 | `expense_entry_count` | BI | The same source | How many postings make up the figure |
+| `depreciation_expense` | BI | The same source, `account_type = 'expense_depreciation'` | The non-cash charge, typed by Odoo itself |
+| `cash_operating_expenses` | BI | The same source, everything else | Operating expenses less depreciation |
+| `expense_to_revenue` | BI | Both of the above over `invoiced_revenue` | Two tables of one book, on two date bases |
 | Journal lines | — | `GET /api/v1/ledger/entry-lines` | Accounting date, company currency, posted unless asked |
 | Expenses by category | BI | The same source, joined to `expense_account_categories` | This company's own classification; `other` where nobody has classified |
 

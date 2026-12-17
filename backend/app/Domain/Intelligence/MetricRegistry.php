@@ -1046,6 +1046,98 @@ final class MetricRegistry
                 // not as records — and `ledger-lines` is it.
                 drilldown: 'ledger-lines',
             ),
+            /*
+             * §26 asks that capital expenditure be distinguished from operating expense, and the
+             * honest answer to that is not a third expense figure: capital expenditure is not in
+             * the expense figure at all. Odoo books the purchase of an asset to a fixed-asset
+             * account, which is `internal_group = 'asset'` and therefore outside this source
+             * entirely. What reaches the expense figure is the DEPRECIATION of it, spread over the
+             * asset's life, and Odoo gives that an account type of its own.
+             *
+             * So the distinction worth drawing here is the one an owner actually asks for when they
+             * ask what running the business cost: depreciation is a real expense and not a payment,
+             * and a month with a large one did not spend that money that month. The two figures
+             * below say which is which, and both still add to `operating_expenses`, so a reader
+             * comparing all three finds them consistent rather than finding a third opinion.
+             */
+            new MetricDefinition(
+                id: 'depreciation_expense',
+                label: 'Depreciation',
+                labelAr: 'الإهلاك',
+                description: 'Debits less credits on posted journal lines over depreciation accounts — the periodic charge against assets already bought, not money spent in this period. Odoo types these accounts itself, so this needs no classification.',
+                descriptionAr: 'المدين ناقص الدائن على بنود القيود المرحَّلة في حسابات الإهلاك، أي العبء الدوري على أصول اشتُريت من قبل، لا مالاً أُنفق في هذه الفترة. وأودو يصنّف هذه الحسابات بنفسه فلا تحتاج تصنيفاً.',
+                source: FactSource::OPERATING_EXPENSE_LINES,
+                valueType: ValueType::MONEY,
+                aggregation: Aggregation::ADDITIVE,
+                permission: Permissions::FINANCE_VIEW_EXPENSES,
+                group: 'finance',
+                expression: "SUM(f.debit - f.credit) FILTER (WHERE f.account_type = 'expense_depreciation')",
+                higherIsBetter: false,
+                drilldown: 'ledger-lines',
+            ),
+            new MetricDefinition(
+                id: 'cash_operating_expenses',
+                label: 'Operating expenses excluding depreciation',
+                labelAr: 'المصروفات التشغيلية باستثناء الإهلاك',
+                description: 'Operating expenses with the depreciation charge taken out — what running the business actually cost in this period, as opposed to what it was charged. Not a cash-flow figure: an expense posted this month may be paid next month, and this says nothing about when it was settled.',
+                descriptionAr: 'المصروفات التشغيلية بعد استبعاد عبء الإهلاك، أي ما كلّفه تشغيل العمل فعلاً في هذه الفترة لا ما حُمِّل عليه. وليست رقم تدفق نقدي: فالمصروف المرحَّل هذا الشهر قد يُسدَّد في الشهر التالي، ولا يقول هذا الرقم شيئاً عن موعد سداده.',
+                source: FactSource::OPERATING_EXPENSE_LINES,
+                valueType: ValueType::MONEY,
+                aggregation: Aggregation::ADDITIVE,
+                permission: Permissions::FINANCE_VIEW_EXPENSES,
+                group: 'finance',
+                /*
+                 * `IS DISTINCT FROM` rather than `<>`, and it is worth being exact about why,
+                 * because it is NOT what makes this figure add up today.
+                 *
+                 * `accounting_entry_lines.account_type` is nullable — denormalised from the chart
+                 * by `AccountingEntryLineMapper` and backfilled by `PostSyncPasses`, so a line
+                 * posted to an account the mirror has not reached yet carries null until the next
+                 * pass. Under `<>` such a row would fall out of this filter and the two halves
+                 * would come to less than `operating_expenses`. They cannot, because the source
+                 * already drops those rows: `whereNotIn('f.account_type', COGS_TYPES)` is itself
+                 * three-valued, so a null-typed line never reaches any metric here. That is the §18
+                 * decision, deliberately matching the dashboard's own query, and
+                 * `DepreciationSplitTest` pins it.
+                 *
+                 * So this spelling is a guard against the day that filter is made null-safe, not
+                 * the reason the sum is right. It is kept because a line whose type Odoo has not
+                 * told us is genuinely not depreciation, and because the alternative is a metric
+                 * whose correctness depends on a three-valued accident two files away.
+                 */
+                expression: "SUM(f.debit - f.credit) FILTER (WHERE f.account_type IS DISTINCT FROM 'expense_depreciation')",
+                higherIsBetter: false,
+                drilldown: 'ledger-lines',
+            ),
+            /*
+             * §26's expense-to-revenue ratio, and the one thing it needs said out loud.
+             *
+             * The numerator is posted journal lines on expense accounts; the denominator is posted
+             * customer invoice lines. Both are the same book — an Odoo invoice IS a journal entry —
+             * but they are read through different tables and measured on different columns: the
+             * expense on the bookkeeper's accounting date, the revenue on the invoice date. They
+             * agree for most documents and not for all, so the description says so rather than
+             * leaving a reader to discover it from a ratio that moves at a month end.
+             *
+             * `inventory_turnover` is the precedent for a ratio spanning two sources and for being
+             * explicit about what that costs; the engine has merged sources by dimension key since
+             * then. It needs both permissions, which `MetricRegistry::readableBy()` already
+             * enforces by checking a derived figure's components.
+             */
+            new MetricDefinition(
+                id: 'expense_to_revenue',
+                label: 'Operating expenses as a share of invoiced revenue',
+                labelAr: 'المصروفات التشغيلية كنسبة من الإيراد المفوتر',
+                description: 'Operating expenses over invoiced revenue, as a percentage. Numerator and denominator are read from the same book through different tables, and on different dates — the expense on its accounting date and the revenue on its invoice date — so a document straddling a month end can sit on one side of the ratio and not the other.',
+                descriptionAr: 'المصروفات التشغيلية مقسومة على الإيراد المفوتر كنسبة مئوية. البسط والمقام من الدفتر نفسه لكن عبر جدولين وبتاريخين مختلفين: المصروف بتاريخه المحاسبي والإيراد بتاريخ الفاتورة، فقد يقع مستند عند مفصل الشهر في أحد طرفي النسبة دون الآخر.',
+                source: FactSource::OPERATING_EXPENSE_LINES,
+                valueType: ValueType::PERCENT,
+                aggregation: Aggregation::RATIO,
+                permission: Permissions::FINANCE_VIEW_EXPENSES,
+                group: 'finance',
+                ratio: ['numerator' => 'operating_expenses', 'denominator' => 'invoiced_revenue', 'scale' => 100],
+                higherIsBetter: false,
+            ),
             new MetricDefinition(
                 id: 'expense_entry_count',
                 label: 'Expense postings',

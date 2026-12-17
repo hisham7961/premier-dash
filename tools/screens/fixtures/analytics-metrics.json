@@ -1474,6 +1474,93 @@
             "totals_by_sum": true
         },
         {
+            "id": "depreciation_expense",
+            "label": "Depreciation",
+            "label_ar": "\u0627\u0644\u0625\u0647\u0644\u0627\u0643",
+            "description": "Debits less credits on posted journal lines over depreciation accounts \u2014 the periodic charge against assets already bought, not money spent in this period. Odoo types these accounts itself, so this needs no classification.",
+            "description_ar": "\u0627\u0644\u0645\u062f\u064a\u0646 \u0646\u0627\u0642\u0635 \u0627\u0644\u062f\u0627\u0626\u0646 \u0639\u0644\u0649 \u0628\u0646\u0648\u062f \u0627\u0644\u0642\u064a\u0648\u062f \u0627\u0644\u0645\u0631\u062d\u064e\u0651\u0644\u0629 \u0641\u064a \u062d\u0633\u0627\u0628\u0627\u062a \u0627\u0644\u0625\u0647\u0644\u0627\u0643\u060c \u0623\u064a \u0627\u0644\u0639\u0628\u0621 \u0627\u0644\u062f\u0648\u0631\u064a \u0639\u0644\u0649 \u0623\u0635\u0648\u0644 \u0627\u0634\u062a\u064f\u0631\u064a\u062a \u0645\u0646 \u0642\u0628\u0644\u060c \u0644\u0627 \u0645\u0627\u0644\u0627\u064b \u0623\u064f\u0646\u0641\u0642 \u0641\u064a \u0647\u0630\u0647 \u0627\u0644\u0641\u062a\u0631\u0629. \u0648\u0623\u0648\u062f\u0648 \u064a\u0635\u0646\u0651\u0641 \u0647\u0630\u0647 \u0627\u0644\u062d\u0633\u0627\u0628\u0627\u062a \u0628\u0646\u0641\u0633\u0647 \u0641\u0644\u0627 \u062a\u062d\u062a\u0627\u062c \u062a\u0635\u0646\u064a\u0641\u0627\u064b.",
+            "group": "finance",
+            "source": "operating_expense_lines",
+            "source_description": "Lines of posted journal entries on expense accounts other than cost of revenue, in the company's own currency, measured on the accounting date.",
+            "source_description_ar": "\u0628\u0646\u0648\u062f \u0627\u0644\u0642\u064a\u0648\u062f \u0627\u0644\u0645\u062d\u0627\u0633\u0628\u064a\u0629 \u0627\u0644\u0645\u0631\u062d\u064e\u0651\u0644\u0629 \u0639\u0644\u0649 \u062d\u0633\u0627\u0628\u0627\u062a \u0627\u0644\u0645\u0635\u0631\u0648\u0641\u0627\u062a\u060c \u0628\u0627\u0633\u062a\u062b\u0646\u0627\u0621 \u062a\u0643\u0644\u0641\u0629 \u0627\u0644\u0625\u064a\u0631\u0627\u062f\u060c \u0628\u0639\u0645\u0644\u0629 \u0627\u0644\u0634\u0631\u0643\u0629 \u0646\u0641\u0633\u0647\u0627\u060c \u0645\u0642\u0627\u0633\u0629 \u0639\u0644\u0649 \u0627\u0644\u062a\u0627\u0631\u064a\u062e \u0627\u0644\u0645\u062d\u0627\u0633\u0628\u064a.",
+            "value_type": "money",
+            "aggregation": "additive",
+            "unit": null,
+            "currency_behaviour": "converted_at_transaction_date",
+            "tax_basis": "none",
+            "responds_to_tax_switch": false,
+            "date_basis": "accounting_date",
+            "permission": "finance.view_expenses",
+            "nullable_measure": false,
+            "dimensions": [
+                "company",
+                "expense_category",
+                "account"
+            ],
+            "sortable": true,
+            "higher_is_better": false,
+            "drilldown": "ledger-lines",
+            "totals_by_sum": true
+        },
+        {
+            "id": "cash_operating_expenses",
+            "label": "Operating expenses excluding depreciation",
+            "label_ar": "\u0627\u0644\u0645\u0635\u0631\u0648\u0641\u0627\u062a \u0627\u0644\u062a\u0634\u063a\u064a\u0644\u064a\u0629 \u0628\u0627\u0633\u062a\u062b\u0646\u0627\u0621 \u0627\u0644\u0625\u0647\u0644\u0627\u0643",
+            "description": "Operating expenses with the depreciation charge taken out \u2014 what running the business actually cost in this period, as opposed to what it was charged. Not a cash-flow figure: an expense posted this month may be paid next month, and this says nothing about when it was settled.",
+            "description_ar": "\u0627\u0644\u0645\u0635\u0631\u0648\u0641\u0627\u062a \u0627\u0644\u062a\u0634\u063a\u064a\u0644\u064a\u0629 \u0628\u0639\u062f \u0627\u0633\u062a\u0628\u0639\u0627\u062f \u0639\u0628\u0621 \u0627\u0644\u0625\u0647\u0644\u0627\u0643\u060c \u0623\u064a \u0645\u0627 \u0643\u0644\u0651\u0641\u0647 \u062a\u0634\u063a\u064a\u0644 \u0627\u0644\u0639\u0645\u0644 \u0641\u0639\u0644\u0627\u064b \u0641\u064a \u0647\u0630\u0647 \u0627\u0644\u0641\u062a\u0631\u0629 \u0644\u0627 \u0645\u0627 \u062d\u064f\u0645\u0650\u0651\u0644 \u0639\u0644\u064a\u0647. \u0648\u0644\u064a\u0633\u062a \u0631\u0642\u0645 \u062a\u062f\u0641\u0642 \u0646\u0642\u062f\u064a: \u0641\u0627\u0644\u0645\u0635\u0631\u0648\u0641 \u0627\u0644\u0645\u0631\u062d\u064e\u0651\u0644 \u0647\u0630\u0627 \u0627\u0644\u0634\u0647\u0631 \u0642\u062f \u064a\u064f\u0633\u062f\u064e\u0651\u062f \u0641\u064a \u0627\u0644\u0634\u0647\u0631 \u0627\u0644\u062a\u0627\u0644\u064a\u060c \u0648\u0644\u0627 \u064a\u0642\u0648\u0644 \u0647\u0630\u0627 \u0627\u0644\u0631\u0642\u0645 \u0634\u064a\u0626\u0627\u064b \u0639\u0646 \u0645\u0648\u0639\u062f \u0633\u062f\u0627\u062f\u0647.",
+            "group": "finance",
+            "source": "operating_expense_lines",
+            "source_description": "Lines of posted journal entries on expense accounts other than cost of revenue, in the company's own currency, measured on the accounting date.",
+            "source_description_ar": "\u0628\u0646\u0648\u062f \u0627\u0644\u0642\u064a\u0648\u062f \u0627\u0644\u0645\u062d\u0627\u0633\u0628\u064a\u0629 \u0627\u0644\u0645\u0631\u062d\u064e\u0651\u0644\u0629 \u0639\u0644\u0649 \u062d\u0633\u0627\u0628\u0627\u062a \u0627\u0644\u0645\u0635\u0631\u0648\u0641\u0627\u062a\u060c \u0628\u0627\u0633\u062a\u062b\u0646\u0627\u0621 \u062a\u0643\u0644\u0641\u0629 \u0627\u0644\u0625\u064a\u0631\u0627\u062f\u060c \u0628\u0639\u0645\u0644\u0629 \u0627\u0644\u0634\u0631\u0643\u0629 \u0646\u0641\u0633\u0647\u0627\u060c \u0645\u0642\u0627\u0633\u0629 \u0639\u0644\u0649 \u0627\u0644\u062a\u0627\u0631\u064a\u062e \u0627\u0644\u0645\u062d\u0627\u0633\u0628\u064a.",
+            "value_type": "money",
+            "aggregation": "additive",
+            "unit": null,
+            "currency_behaviour": "converted_at_transaction_date",
+            "tax_basis": "none",
+            "responds_to_tax_switch": false,
+            "date_basis": "accounting_date",
+            "permission": "finance.view_expenses",
+            "nullable_measure": false,
+            "dimensions": [
+                "company",
+                "expense_category",
+                "account"
+            ],
+            "sortable": true,
+            "higher_is_better": false,
+            "drilldown": "ledger-lines",
+            "totals_by_sum": true
+        },
+        {
+            "id": "expense_to_revenue",
+            "label": "Operating expenses as a share of invoiced revenue",
+            "label_ar": "\u0627\u0644\u0645\u0635\u0631\u0648\u0641\u0627\u062a \u0627\u0644\u062a\u0634\u063a\u064a\u0644\u064a\u0629 \u0643\u0646\u0633\u0628\u0629 \u0645\u0646 \u0627\u0644\u0625\u064a\u0631\u0627\u062f \u0627\u0644\u0645\u0641\u0648\u062a\u0631",
+            "description": "Operating expenses over invoiced revenue, as a percentage. Numerator and denominator are read from the same book through different tables, and on different dates \u2014 the expense on its accounting date and the revenue on its invoice date \u2014 so a document straddling a month end can sit on one side of the ratio and not the other.",
+            "description_ar": "\u0627\u0644\u0645\u0635\u0631\u0648\u0641\u0627\u062a \u0627\u0644\u062a\u0634\u063a\u064a\u0644\u064a\u0629 \u0645\u0642\u0633\u0648\u0645\u0629 \u0639\u0644\u0649 \u0627\u0644\u0625\u064a\u0631\u0627\u062f \u0627\u0644\u0645\u0641\u0648\u062a\u0631 \u0643\u0646\u0633\u0628\u0629 \u0645\u0626\u0648\u064a\u0629. \u0627\u0644\u0628\u0633\u0637 \u0648\u0627\u0644\u0645\u0642\u0627\u0645 \u0645\u0646 \u0627\u0644\u062f\u0641\u062a\u0631 \u0646\u0641\u0633\u0647 \u0644\u0643\u0646 \u0639\u0628\u0631 \u062c\u062f\u0648\u0644\u064a\u0646 \u0648\u0628\u062a\u0627\u0631\u064a\u062e\u064a\u0646 \u0645\u062e\u062a\u0644\u0641\u064a\u0646: \u0627\u0644\u0645\u0635\u0631\u0648\u0641 \u0628\u062a\u0627\u0631\u064a\u062e\u0647 \u0627\u0644\u0645\u062d\u0627\u0633\u0628\u064a \u0648\u0627\u0644\u0625\u064a\u0631\u0627\u062f \u0628\u062a\u0627\u0631\u064a\u062e \u0627\u0644\u0641\u0627\u062a\u0648\u0631\u0629\u060c \u0641\u0642\u062f \u064a\u0642\u0639 \u0645\u0633\u062a\u0646\u062f \u0639\u0646\u062f \u0645\u0641\u0635\u0644 \u0627\u0644\u0634\u0647\u0631 \u0641\u064a \u0623\u062d\u062f \u0637\u0631\u0641\u064a \u0627\u0644\u0646\u0633\u0628\u0629 \u062f\u0648\u0646 \u0627\u0644\u0622\u062e\u0631.",
+            "group": "finance",
+            "source": "operating_expense_lines",
+            "source_description": "Lines of posted journal entries on expense accounts other than cost of revenue, in the company's own currency, measured on the accounting date.",
+            "source_description_ar": "\u0628\u0646\u0648\u062f \u0627\u0644\u0642\u064a\u0648\u062f \u0627\u0644\u0645\u062d\u0627\u0633\u0628\u064a\u0629 \u0627\u0644\u0645\u0631\u062d\u064e\u0651\u0644\u0629 \u0639\u0644\u0649 \u062d\u0633\u0627\u0628\u0627\u062a \u0627\u0644\u0645\u0635\u0631\u0648\u0641\u0627\u062a\u060c \u0628\u0627\u0633\u062a\u062b\u0646\u0627\u0621 \u062a\u0643\u0644\u0641\u0629 \u0627\u0644\u0625\u064a\u0631\u0627\u062f\u060c \u0628\u0639\u0645\u0644\u0629 \u0627\u0644\u0634\u0631\u0643\u0629 \u0646\u0641\u0633\u0647\u0627\u060c \u0645\u0642\u0627\u0633\u0629 \u0639\u0644\u0649 \u0627\u0644\u062a\u0627\u0631\u064a\u062e \u0627\u0644\u0645\u062d\u0627\u0633\u0628\u064a.",
+            "value_type": "percent",
+            "aggregation": "ratio",
+            "unit": null,
+            "currency_behaviour": "not_applicable",
+            "tax_basis": "none",
+            "responds_to_tax_switch": false,
+            "date_basis": "accounting_date",
+            "permission": "finance.view_expenses",
+            "nullable_measure": false,
+            "dimensions": [
+                "company",
+                "expense_category",
+                "account"
+            ],
+            "sortable": true,
+            "higher_is_better": false,
+            "drilldown": null,
+            "totals_by_sum": false
+        },
+        {
             "id": "expense_entry_count",
             "label": "Expense postings",
             "label_ar": "\u0642\u064a\u0648\u062f \u0627\u0644\u0645\u0635\u0631\u0648\u0641\u0627\u062a",
@@ -2890,6 +2977,9 @@
                 "payment_count",
                 "average_payment",
                 "operating_expenses",
+                "depreciation_expense",
+                "cash_operating_expenses",
+                "expense_to_revenue",
                 "expense_entry_count"
             ],
             "inventory": [
@@ -2946,7 +3036,7 @@
             "percent",
             "decimal"
         ],
-        "total": 83,
-        "of": 83
+        "total": 86,
+        "of": 86
     }
 }
