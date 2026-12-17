@@ -412,6 +412,76 @@ can be done — one is losing sales now, the other cannot be prevented by orderi
 are ranked by how soon the stock runs out, and each carries only the company whose shelf it
 measured, not the whole scope.
 
+## 3f. Too much stock, and against whose idea of too much
+
+`excess_inventory` is the companion to the shortage and reads the same two engines from the other
+end. The figure it needs is not the one next door, and reading the wrong one would have reported
+the entire catalogue: `ReorderRecommendation::coverDays` sounds like days of cover and is the
+*window an order has to cover* — the supplier wait plus the review interval. How long the shelf
+actually lasts is `DemandRate::daysToConsume()`, walked a day at a time through the projected
+buckets.
+
+**Three shapes, and they are not the same observation.**
+
+| Shape | What was measured | What the card says |
+|---|---|---|
+| `nothing_going_out` | Demand was measured over the trailing history and came to nothing | No day count at all — naming one would be a claim about a rate of nought |
+| `beyond_horizon` | A positive rate that does not consume the shelf inside ten years | "over 10 years of stock", and no finer figure |
+| `measured` | A cover in days, beyond the ceiling | The day count, the ceiling, and which of the two the ceiling came from |
+
+A product whose demand could not be measured **at all** is not reported. It looks identical to dead
+stock on a stock screen and is the opposite answer here: measured months that came to nothing are a
+rate, and no measured months are silence. Reading the second as the first would report every
+product whose history the mirror has not finished importing — §30's question, not this one.
+
+**The ceiling is the owner's where there is one.** §34 lets a maximum coverage be set per product,
+brand or company, and where it exists it is the business's own answer to how much is too much;
+nothing here improves on it. Where it does not, the comparison is four times the window an order has
+to cover, which is measured rather than invented — a business whose supplier takes ten days has no
+use for two years of stock. The card carries `ceiling_basis`, because `configured` and
+`supply_window` are different claims.
+
+Where **neither** exists — no ceiling set and no supplier wait ever measured — the window is nought,
+four times nought is nought, and every product with any cover at all clears a ceiling of a single
+day. So a cover in days is not reported in that case: there is nothing to call it excessive
+against, and choosing a number of days would be this detector deciding how much stock a business it
+has never measured ought to hold. The other two shapes need no ceiling and stand on their own, with
+a limitation saying the comparison is missing rather than borrowing a figure for it. This was found
+by probing the engine rather than by reading it: the first version wrote `max(1, 4 × targetDays)`
+and would have reported a one-day ceiling as though it meant something.
+
+**No money on the card.** Capital tied up is what makes excess matter, and stock value sits behind
+`inventory.view_valuation` while this detector is behind `inventory.view`. Rather than show a figure
+to some readers and not others, the card gives the quantity and the days, and the linked report
+shows the money to whoever may see it. Candidates are therefore the 25 products with the most *units*
+on hand — which is not the most capital, and the first limitation says so.
+
+**Nothing here is urgent.** Stock already bought cannot be un-bought this morning, and marking it
+urgent would push aside the findings an owner can still act on today. The action says what to read
+before buying more of it — the lots, their expiry dates, and whether any of it is held for a
+contract, which looks exactly like stock nobody wants.
+
+**A cover figure past the forecast says so.** §33 projects six monthly buckets and the rate of the
+last one is carried forward beyond them, so a cover of twenty months is three months of forecast and
+seventeen of extrapolation. The card carries `beyond_forecast` and adds a limitation naming it,
+because "608 days" offered without that is a precision the evidence does not have.
+
+The fixture draws every boundary in one table. On 15 July 2026, seven products:
+
+| | on hand | demand/month | ceiling set | cover | card |
+|---|---|---|---|---|---|
+| Dead stock | 400 | measured nought | — | none exists | yes, first |
+| Reagent kit | 100,000 | 3 | — | beyond ten years | yes, second |
+| Lozenge pack | 900 | 30 | 90 days | ~912 days | yes, against the 90 |
+| Vitamin C | 600 | 30 | — | ~608 days | yes, against 40 derived |
+| Cough syrup | 300 | 300 | — | ~30 days | **no** — inside the window |
+| Gauze pad | 400 | no history | — | — | **no** — nothing measured |
+| Amoxicillin | 0 | 30 | — | — | **no** — nothing on the shelf |
+
+The cough syrup is the boundary this detector exists to draw. Three hundred units is a month of
+stock, and a business whose supplier takes ten days holding a month of stock is a business doing its
+job; a detector that reported it would be reporting inventory for existing.
+
 ## 4. The endpoints
 
 | Method | Path | What it does |
@@ -445,6 +515,7 @@ would otherwise surface in a follow-up list the reader just said they were done 
 | `tests/Feature/Intelligence/BudgetVarianceInsightTest.php` | §37's own fixture: what is reported and what is left to the screen, the budget's period as the identity, the five-finding cap, and a budget on an unreadable figure being absent rather than withheld |
 | `tests/Feature/Intelligence/UnusualExpenseInsightTest.php` | The cost spike and the trough, the part-covered month in both directions, depreciation not being what makes a period unusual, the floor counted on months with costs posted, and another company's spending staying out |
 | `tests/Feature/Intelligence/InventoryShortageInsightTest.php` | The four products above, the two risks that are not reported, a business with no thresholds being quiet, and a finding carrying one company rather than the scope |
+| `tests/Feature/Intelligence/ExcessInventoryInsightTest.php` | The seven products above, the three shapes told apart, measured nought against no measurement at all, the configured ceiling and the derived one, a cover in days withheld where neither exists, and the extrapolation note |
 | `tests/Feature/Intelligence/CustomerInactivityInsightTest.php` | The six customers above, the floor, the two uncomputable rhythms, ranking by missed gaps rather than by days, and a return in July not undoing a quiet June |
 | `tests/Feature/Intelligence/SupplierPriceInsightTest.php` | The mix that is not a price change, the units that do not convert and its control, ranking by money rather than by percentage, a fall and a small rise staying off the screen, a free-text line having no price, and a first purchase having no baseline |
 | `tests/Feature/Intelligence/CashShortageInsightTest.php` | §35's own fixture: credit raises nothing, a bill larger than the cash is dated, the window looks forward, the assumptions chain is its own finding, and a balance that cannot be read is not reported as solvency |
@@ -459,12 +530,11 @@ does not exist — and failed with the file and the id named.
 
 ## 6. What §39 asks for that is not here yet
 
-Twelve detectors exist. §39 names fourteen kinds of observation, and these are the ones with no
+Thirteen detectors exist. §39 names fourteen kinds of observation, and these are the ones with no
 detector behind them today:
 
 | §39 names | What it needs |
 |---|---|
-| Excess inventory | Days of cover from `DemandRate::daysToConsume()` against the ceiling the owner set, plus the §32 ABC class. `ReorderRecommendation::coverDays` is **not** this figure: it is the window an order has to cover, not how long the shelf lasts |
 | Upcoming subscription renewals | A subscription source; `docs/v3/SUBSCRIPTION_SOURCE.md` records what the mirror does and does not hold |
 | Increasing churn | The same source, plus a definition of churn the owner agrees with |
 | Declining recurring revenue | The same source |
