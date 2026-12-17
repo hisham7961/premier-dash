@@ -7,18 +7,34 @@ namespace App\Http\Controllers\Api\V1\Admin;
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Analytics\KpiCacheVersion;
+use App\Domain\Intelligence\Reorder\ReorderPolicy;
+use App\Domain\Intelligence\Reorder\ServiceLevel;
 use App\Http\Controllers\Controller;
 use App\Models\InventoryThreshold;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Exists;
 
 /**
- * Low-stock and expiry rules.
+ * Low-stock, expiry and replenishment rules.
  *
  * Rules are layered from general to specific: per company, then per brand, then per product.
  * The most specific rule that matches a product wins, which is why a company can say "warn me
  * under 600 units" while one fast-moving product says "warn me under 5,000".
+ *
+ * A rule may also carry the replenishment policy V3 §34 asks to be configurable — a service level,
+ * a safety stock method, coverage bounds, a review frequency, an entered lead time, packaging and a
+ * purchase budget. Those resolve through `PolicyReader` by the same precedence, one field at a
+ * time: a rule silent on a field does not claim it.
+ *
+ * Two widths carry restrictions, because a setting that is meaningless at a width should be refused
+ * rather than stored and ignored. A rule scoped to a **supplier** may carry only what a supplier
+ * constrains — the wait, a minimum order, an order multiple, a budget — and not a service level or
+ * coverage days, which are decisions about a product's own risk. A **purchase budget** may be
+ * written only against a named company or one of its suppliers: a budget is a cap on a group of
+ * orders in one currency, and against a single product, or against every company at once, it would
+ * be neither.
  *
  * There is no platform-wide default on purpose. A product with no rule above it is never
  * reported as low, because a default invented here would fire on products whose normal stock
@@ -36,7 +52,11 @@ final class ThresholdController extends Controller
     public function index(): JsonResponse
     {
         $thresholds = InventoryThreshold::query()
-            ->with(['company:id,name,display_name_override', 'product:id,name,default_code'])
+            ->with([
+                'company:id,name,display_name_override',
+                'product:id,name,default_code',
+                'supplier:id,name',
+            ])
             ->where(fn ($q) => $q->whereNull('company_id')->orWhereIn('company_id', $this->companies->ids()))
             ->orderBy('priority')
             ->orderByDesc('id')
@@ -54,15 +74,30 @@ final class ThresholdController extends Controller
                     'sku' => $t->product->default_code,
                 ],
                 'product_brand_id' => $t->product_brand_id,
-                'low_stock_qty' => (string) $t->low_stock_qty,
+                'supplier_id' => $t->supplier_id,
+                'supplier' => $t->supplier?->name,
+                'low_stock_qty' => $t->low_stock_qty === null ? null : (string) $t->low_stock_qty,
                 'expiry_warning_days' => $t->expiry_warning_days,
+                'service_level' => $t->service_level === null ? null : (string) $t->service_level,
+                'safety_stock_method' => $t->safety_stock_method,
+                'safety_stock_days' => $t->safety_stock_days,
+                'min_coverage_days' => $t->min_coverage_days,
+                'max_coverage_days' => $t->max_coverage_days,
+                'review_days' => $t->review_days,
+                'lead_time_days' => $t->lead_time_days === null ? null : (string) $t->lead_time_days,
+                'minimum_order_qty' => $t->minimum_order_qty === null ? null : (string) $t->minimum_order_qty,
+                'order_multiple' => $t->order_multiple === null ? null : (string) $t->order_multiple,
+                'purchase_budget' => $t->purchase_budget === null ? null : (string) $t->purchase_budget,
                 'priority' => $t->priority,
                 'is_active' => $t->is_active,
             ])->all(),
             'meta' => [
-                'levels' => ['product', 'brand', 'company'],
-                'precedence' => 'The most specific active rule wins: product, then brand, then company. A product with no rule above it is not reported as low.',
-                'precedence_ar' => 'تُطبَّق القاعدة الأكثر تحديداً: المنتج، ثم العلامة التجارية، ثم الشركة. المنتج الذي لا توجد له قاعدة لا يُدرج ضمن المخزون المنخفض.',
+                'levels' => ['product', 'supplier', 'brand', 'company'],
+                'precedence' => 'The most specific active rule wins, one field at a time: product, then supplier, then brand, then company. A rule that is silent on a setting does not claim it. A product with no rule above it is not reported as low.',
+                'precedence_ar' => 'تُطبَّق القاعدة الأكثر تحديداً لكل حقل على حدة: المنتج، ثم المورِّد، ثم العلامة التجارية، ثم الشركة. والقاعدة الساكتة عن إعداد لا تطالب به. والمنتج الذي لا توجد له قاعدة لا يُدرج ضمن المخزون المنخفض.',
+                'service_levels' => ServiceLevel::available(),
+                'safety_stock_methods' => ReorderPolicy::SAFETY_METHODS,
+                'supplier_rule_fields' => ['lead_time_days', 'minimum_order_qty', 'order_multiple', 'purchase_budget'],
             ],
         ]);
     }
@@ -88,7 +123,7 @@ final class ThresholdController extends Controller
     {
         $this->authoriseScope($threshold);
 
-        $data = $this->validated($request, creating: false);
+        $data = $this->validated($request, creating: false, threshold: $threshold);
         $before = $threshold->getAttributes();
 
         $threshold->fill($data);
@@ -116,19 +151,117 @@ final class ThresholdController extends Controller
     /**
      * @return array<string, mixed>
      */
-    private function validated(Request $request, bool $creating): array
+    private function validated(Request $request, bool $creating, ?InventoryThreshold $threshold = null): array
     {
-        $required = $creating ? 'required' : 'sometimes';
+        // A rule has to say something. Before the policy columns a low-stock quantity was the only
+        // thing it could say, so it was simply required; now a rule may set a packaging multiple
+        // and nothing else, and requiring a quantity besides would make it assert a low-stock level
+        // its author never chose.
+        $saysSomething = $creating
+            ? 'required_without_all:service_level,safety_stock_method,min_coverage_days,'
+                .'max_coverage_days,review_days,lead_time_days,minimum_order_qty,order_multiple,'
+                .'purchase_budget'
+            : 'sometimes';
 
-        return $request->validate([
+        $data = $request->validate([
             'company_id' => ['nullable', Rule::in($this->companies->ids())],
             'product_id' => ['nullable', Rule::exists('products', 'id')],
             'product_brand_id' => ['nullable', Rule::exists('product_brands', 'id')],
-            'low_stock_qty' => [$required, 'numeric', 'min:0', 'max:99999999'],
+            'supplier_id' => ['nullable', $this->supplierRule()],
+            'low_stock_qty' => [$saysSomething, 'nullable', 'numeric', 'min:0', 'max:99999999'],
             'expiry_warning_days' => ['sometimes', 'integer', 'min:0', 'max:3650'],
+
+            'service_level' => ['sometimes', 'nullable', Rule::in(ServiceLevel::available())],
+            'safety_stock_method' => ['sometimes', 'nullable', Rule::in(ReorderPolicy::SAFETY_METHODS)],
+            'safety_stock_days' => [
+                'nullable',
+                Rule::requiredIf(fn (): bool => $request->input('safety_stock_method') === ReorderPolicy::SAFETY_COVERAGE_DAYS),
+                'integer', 'min:0', 'max:3650',
+            ],
+            'min_coverage_days' => ['sometimes', 'nullable', 'integer', 'min:0', 'max:3650'],
+            'max_coverage_days' => ['sometimes', 'nullable', 'integer', 'min:0', 'max:3650', 'gte:min_coverage_days'],
+            'review_days' => ['sometimes', 'nullable', 'integer', 'min:0', 'max:365'],
+            'lead_time_days' => ['sometimes', 'nullable', 'numeric', 'min:0', 'max:999'],
+            'minimum_order_qty' => ['sometimes', 'nullable', 'numeric', 'min:0', 'max:99999999'],
+            'order_multiple' => ['sometimes', 'nullable', 'numeric', 'min:0.000001', 'max:99999999'],
+            'purchase_budget' => ['sometimes', 'nullable', 'numeric', 'min:0', 'max:999999999999'],
+
             'priority' => ['sometimes', 'integer', 'min:0', 'max:999'],
             'is_active' => ['sometimes', 'boolean'],
         ]);
+
+        $this->assertWidthCanCarry($data, $threshold);
+
+        return $data;
+    }
+
+    /**
+     * A partner the caller can see, which this mirror records as a supplier.
+     *
+     * Scoped for the same reason every other read is: `partners` is mirrored per connection, and a
+     * rule naming a partner the caller cannot see would be a rule they could neither read back nor
+     * explain. A null `company_id` on a partner means shared across that connection's companies.
+     */
+    private function supplierRule(): Exists
+    {
+        return Rule::exists('partners', 'id')
+            ->where('is_supplier', true)
+            ->where(fn ($scope) => $scope
+                ->whereNull('company_id')
+                ->orWhereIn('company_id', $this->companies->ids()));
+    }
+
+    /**
+     * Refuse a setting at a width where it would mean nothing.
+     *
+     * Stored and ignored is the worst of the three options: an administrator who sets a service
+     * level on a supplier rule and sees it saved has been told it will be used. The other two are
+     * to honour it, which would apply a product decision to every product that supplier sells, or
+     * to refuse it here and say why.
+     *
+     * The width is read from the row as it will be after this request, not from the request alone,
+     * because a PATCH that adds a budget to an existing supplier rule names no scope column at all.
+     *
+     * @param  array<string, mixed>  $data
+     */
+    private function assertWidthCanCarry(array $data, ?InventoryThreshold $threshold): void
+    {
+        $after = fn (string $column): mixed => array_key_exists($column, $data)
+            ? $data[$column]
+            : $threshold?->{$column};
+
+        $set = fn (string $field): bool => ($data[$field] ?? null) !== null;
+
+        if ($after('supplier_id') !== null) {
+            $refused = array_values(array_filter(
+                ['service_level', 'safety_stock_method', 'safety_stock_days', 'min_coverage_days', 'max_coverage_days', 'review_days'],
+                $set,
+            ));
+
+            abort_if($refused !== [], 422, 'A rule scoped to a supplier carries what that supplier '
+                .'constrains — the wait, a minimum order, an order multiple, a budget. '
+                .implode(', ', $refused).' describe a product\'s own risk and are set on the '
+                .'product, its brand or the company.');
+        }
+
+        if (! $set('purchase_budget')) {
+            return;
+        }
+
+        abort_if(
+            $after('product_id') !== null || $after('product_brand_id') !== null,
+            422,
+            'A purchase budget caps a run of orders, so it is set on a company or on one of its '
+                .'suppliers. A budget against a single product or brand would not be a budget.',
+        );
+
+        abort_if(
+            $after('company_id') === null,
+            422,
+            'A purchase budget is an amount in one company\'s own currency, so the rule carrying '
+                .'it has to name the company. A rule naming no company applies to every company the '
+                .'owner holds, which have no single currency between them.',
+        );
     }
 
     /**
@@ -140,6 +273,7 @@ final class ThresholdController extends Controller
     {
         return match (true) {
             ($data['product_id'] ?? null) !== null => 10,
+            ($data['supplier_id'] ?? null) !== null => 20,
             ($data['product_brand_id'] ?? null) !== null => 30,
             ($data['company_id'] ?? null) !== null => 70,
             default => 100,
@@ -150,6 +284,7 @@ final class ThresholdController extends Controller
     {
         return match (true) {
             $t->product_id !== null => 'product',
+            $t->supplier_id !== null => 'supplier',
             $t->product_brand_id !== null => 'brand',
             $t->company_id !== null => 'company',
             default => 'all companies',

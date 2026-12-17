@@ -19,13 +19,15 @@
 | ABC class | `AbcEngine` — [`ABC_ANALYSIS.md`](ABC_ANALYSIS.md) | Built, not yet read here |
 | Product expiration | `inventory_lots.expiration_date` | Mirrored, not yet read here |
 | Supplier lead time, and its variability | `LeadTime`, `LeadTimeReader` | Done — §3 |
-| Safety stock, service level, coverage days, review frequency | Local configuration | **Not built — §5** |
-| Minimum order quantity, order multiples, supplier constraints, purchase budget | Local configuration | **Not built — §5** |
-| Reorder point, forecast shortage, recommended quantity, depletion date, risk, explanation | — | **Not built — §5** |
-| Supplier-grouped reports; local approval, rejection, notes, export | — | **Not built — §5** |
+| Safety stock method, service level, coverage days, review frequency | `inventory_thresholds`, `PolicyReader` | Done — §4 |
+| Minimum order quantity, order multiples, supplier constraints, purchase budget | `inventory_thresholds`, `PolicyReader` | Done — §4 |
+| Reorder point, forecast shortage, recommended quantity, depletion date, risk, explanation | — | **Not built — §6** |
+| Supplier-grouped reports; local approval, rejection, notes, export | — | **Not built — §6** |
 | Never create purchase orders inside Odoo | Nothing here writes to Odoo; the mirror is read-only by construction | Holds |
 
-Per company and product. **Not per warehouse**, and that is a limit of the mirror rather than a
+Per company and product. The policy of §4 resolves per company and product; the position of §2 and
+the lead time of §3 still read across whichever companies are in view, which §6 records as the next
+thing to put right. **Not per warehouse**, and that is a limit of the mirror rather than a
 decision: `inventory_balances` carries a warehouse, but `sales_orders`, `purchase_orders` and
 `shipments` do not, so a per-warehouse position could divide the stock and not the promises
 against it. Splitting the demand across warehouses by any rule this engine could invent would
@@ -170,7 +172,129 @@ happened.
 
 ---
 
-## 4. Verification
+## 4. The policy a recommendation is made under
+
+§34 asks for nine things to be configurable — service level, safety stock method, minimum and
+maximum coverage days, review frequency, supplier lead times, purchase budgets, packaging
+multiples, minimum order quantity — and, in a separate sentence, for a *"calculation explanation"*
+beside every figure shown. The two are the same requirement read twice: a reader looking at a
+reorder point of 480 is owed the answer to *who decided that*, and for half the inputs the honest
+answer is *nobody, this is the default*.
+
+### Why this extends the rule table rather than standing beside it
+
+`inventory_thresholds` already is the shape these settings need. It carries a company, a product, a
+brand, a warehouse, a priority and an active flag, with a nullable `company_id` that means *every
+company the owner holds*, an admin screen that writes them, and authorisation that decides who may
+touch a rule naming no company. A second table would duplicate all of that — the scope columns, the
+precedence rule, the company condition on every read, the authorisation — and give the two four
+chances to disagree about which company a rule belongs to. That is the one thing §4 of the V3
+specification says must never be in doubt.
+
+So the policy is eleven new columns on that table, plus a `supplier_id` scope, and `PolicyReader`
+resolves them.
+
+### Every column is nullable with no default
+
+A row written before this change says one thing: warn me below this quantity, and this many days
+before expiry. It goes on saying exactly that. A column with a default would make every existing
+row assert a service level its author never chose, and then *nobody configured this* and *somebody
+configured it to the default* would be the same state in the database — indistinguishable on the
+screen and in the explanation.
+
+Null means the rule is silent on that field. The fallbacks live in the resolver instead, where each
+one is labelled as a default rather than presented as a decision.
+
+One existing column changed with them: `low_stock_qty` is now nullable too. A rule may now say only
+*order in boxes of twelve* and nothing about low stock, and the column's old default was nought —
+a level a product crosses the day its shelf empties. The three queries that read it already
+coalesce across the widths and treat an unmatched join as *this width is silent*, which is exactly
+what a policy-only row means, so a null needed no change to them.
+
+### Precedence
+
+Most specific first: **the product, then its supplier, then its brand, then the company, then a
+rule naming no company at all.** At the same width, a rule naming a company beats one naming none,
+because a null company is the broader claim; then the lower `priority`; then the rule written last.
+
+Supplier sits above brand deliberately. The three fields a supplier rule may carry — the wait, a
+minimum order, an order multiple — are facts about that supplier's trade, and a brand says nothing
+about them. `supplier_id` is a local `partners.id` and not an Odoo partner id, so two connected
+servers cannot have their partner 42 mean each other's supplier.
+
+### Fields resolve one at a time
+
+The most specific rule that *says something* about a field wins that field; a rule silent on it is
+passed over for that field alone. Resolving the whole policy from one winning rule would mean that
+setting an order multiple on a product dropped it out of its company's service level without saying
+so. A setting that quietly unsets four others is a trap, not a setting.
+
+So a company rule setting a 99% service level and a product rule setting only a box size give a
+product with both, and the explanation names a different rule for each.
+
+### A setting is refused at a width where it would mean nothing
+
+Stored and ignored is the worst of the three available answers: an administrator who sets a service
+level on a supplier rule and sees it saved has been told it will be used. The other two are to
+honour it — which would apply one product's risk decision to every product that supplier sells — or
+to refuse it and say why. The API refuses it and says why, and `PolicyReader` ignores it at the
+width as well, so a row written around the API cannot change an answer either.
+
+Two restrictions:
+
+- A **supplier** rule carries the wait, a minimum order, an order multiple and a budget. Not a
+  service level and not coverage days, which are decisions about a product's own risk.
+- A **purchase budget** is written only against a named company or one of its suppliers. Against a
+  single product it would not be a budget, and against *every company the owner holds* it would be
+  an amount with no currency — those companies have no single currency between them.
+
+The width is read from the row the request will leave behind rather than from the request alone,
+because a `PATCH` adding a budget to an existing supplier rule names no scope column at all.
+
+### The safety factor, and no floats
+
+A service level becomes a safety factor through the inverse of the normal distribution's cumulative
+function, which has no closed form: every implementation of it is an approximation in floating
+point. `Domain/Intelligence` holds no floats by construction — `FinancialEngineTest` fails the
+build over one — because a quantity about to be multiplied by a price and shown as money should not
+pick up a binary rounding error on the way.
+
+So `ServiceLevel` is a table of seventeen exact decimals, each the inverse normal at that
+probability to six places, and the levels that may be configured are the levels in the table. That
+is not a restriction in practice: a service level is picked off a short list, and offering 0.9637
+would imply a precision the demand measurement behind it does not have. A level outside the table
+yields null rather than an interpolation.
+
+The factor assumes demand over the wait is normally distributed around the forecast. It very often
+is not — the intermittent demand of [`DEMAND_FORECASTING.md`](DEMAND_FORECASTING.md) is the clearest
+case, where a normal curve around a small mean has a left tail below zero that means nothing.
+Anything that shows a figure resting on this has to say so.
+
+### The defaults, and why each one is the least that could be assumed
+
+| Setting | Default | Why |
+|---|---|---|
+| Service level | 95% | One cycle in twenty expected to run short. A common choice, and named as this platform's rather than the owner's. |
+| Safety stock method | measured | Rests on the forecast's own published error and the measured spread of the wait, so it refuses where neither exists rather than inventing a cushion. |
+| Review frequency | continuous (0 days) | A frequency of seven raises every reorder point by a week of demand. That is a real change to how much stock the business holds and should be a decision somebody made. |
+| Coverage bounds | none | A ceiling changes recommended quantities; a floor raises them. Neither is implied by any record. |
+| Minimum order | 0 | |
+| Order multiple | 1 | |
+| Entered lead time | none | What a supplier does outranks what anybody says it does; §3 measures it. |
+
+### Per company, and why that is not optional
+
+A policy resolves per **(company, product)** even where the rules happen to be identical. §34 asks
+for recommendations *"per company, product, and warehouse"* and §58 forbids combining companies by
+default, and the reason shows in one example: two companies selling the same product, one holding
+five hundred units and one holding none, have a combined position that says *do nothing* and a real
+answer that says one of them is out of stock today. A measurement may be added across the companies
+in view — that is what a scope is for — but a recommendation to buy cannot be, because the buying is
+done by one company, from one supplier, under one policy.
+
+---
+
+## 5. Verification
 
 | Claim | Where |
 |---|---|
@@ -216,18 +340,62 @@ preferred over a measured one; outgoing shipments counted; and the doubling warn
 survived the first pass — the two-observation boundary and the outgoing shipment — and both were
 fixtures that had no such row in them.
 
+| Nothing configured: every figure is a default and the explanation says so | `tests/Feature/Intelligence/ReorderPolicyTest.php` |
+| Product beats brand beats company, and the source names the rule | Same file |
+| At one width, naming a company beats naming none; priority, then recency | Same file |
+| A rule naming one company sets nothing in another | Same file |
+| Each field takes the most specific rule that mentions it | Same file |
+| A supplier's rule sets the wait and the packaging, and outranks the brand for them | Same file |
+| A product rule still outranks its supplier's, field by field | Same file |
+| A service level or a method this platform cannot use, written onto a row, is not read | Same file |
+| An inactive rule, and a rule scoped to a warehouse, are left alone | Same file |
+| Packaging rounds up to the multiple and then up to the minimum | Same file |
+| A budget is read for a company and a supplier, nowhere else, and only in scope | Same file |
+| The safety factor is an exact decimal from the table; an unknown level yields null | Same file |
+| A rule may say only how a product is packaged, and keeps no low-stock level | `tests/Feature/Admin/ThresholdPolicyApiTest.php` |
+| A rule that says nothing at all, and a service level the table lacks, are refused | Same file |
+| A supplier rule carrying a product decision is refused and names the fields | Same file |
+| The width is read from the row the request will leave behind | Same file |
+| A budget against a product, or against every company, is refused | Same file |
+| A coverage ceiling below its floor, and a flat cover with no days, are refused | Same file |
+| A supplier the caller cannot see, and a partner who is not a supplier, are refused | Same file |
+| Writing a policy needs the permission to manage thresholds | Same file |
+
+Sixteen mutations were applied to the resolver and all sixteen caught: the company condition
+ignored; a broader rule allowed to overwrite a narrower one; warehouse rules read as company rules;
+inactive rules read; brand placed above supplier; a supplier rule allowed to set anything; naming a
+company no longer narrowing; priority ignored; a tie broken by age rather than recency; packaging
+rounded down; the minimum applied before the multiple; a budget read off a product row; budgets read
+beyond the companies in view; a product's brand not looked up; the review default set to a week
+nobody chose; and an unimplemented safety method acted on. Three survived the first pass — the two
+tie-breaking terms, each because the test's rules happened to agree with the mutation, and the
+unimplemented method, which no test wrote — and a test was added or rewritten for each.
+
 ---
 
-## 5. What is not built
+## 6. What is not built
 
-- **Everything downstream of the lead time** — reorder point, projected depletion, recommended
-  quantity, risk, the explanation §34 asks to be shown with each figure. The two inputs are now
-  here: the position of §2 and the lead time of §3, with the forecast's own measured error
+- **The position and the lead time read across the companies in view, not per company.** §4
+  resolves a policy per company because a recommendation to buy has to name who buys; §2 and §3
+  still aggregate across the scope, which is right for a measurement and wrong for the input to an
+  act. This is the next thing to put right, and it has to be right before the engine is written,
+  because the engine's shape follows from how its inputs are keyed.
+- **Everything downstream** — reorder point, projected depletion, recommended quantity, risk, the
+  explanation §34 asks to be shown with each figure. Three of the four inputs are now here: the
+  position of §2, the lead time of §3 and the policy of §4, with the forecast's own measured error
   available as the demand uncertainty a safety stock needs.
-- **The local configuration** §34 lists: service level, safety stock method, coverage bounds,
-  review frequency, minimum order quantity, order multiples, supplier constraints, purchase
-  budget. `inventory_thresholds` holds a V2 low-stock quantity per company, product, brand or
-  warehouse, and is the shape this should extend rather than a second table beside it.
+- **The arithmetic itself**, designed and not written: demand over the wait is the daily rate times
+  the wait; safety stock under the measured method is the safety factor times the square root of
+  the forecast's own squared error scaled to the wait plus the squared daily rate times the squared
+  spread of the wait; the reorder point is their sum; the depletion date is today plus free stock
+  over the daily rate; the recommended order date is the depletion date less the wait. Each refuses
+  rather than guesses where its input is missing — a safety stock has no answer where the forecast
+  published no error, which is to say where it had fewer than two folds to measure one from.
+- **The admin screen for the new settings.** The API writes them and the list reads them back; the
+  Vue screen still offers only the low-stock quantity and the expiry days. Client work, M8.
+- **A supplier rule has no effect yet**, because nothing downstream yet knows which supplier a
+  product's recommendation belongs to. `LeadTimeReader` finds it and does not publish it; the
+  per-company rekeying above is where that gets exposed.
 - **Supplier-grouped reports, approval, rejection, notes and export.** The status has to be local
   and explicit: §34 forbids marking a recommendation as ordered without evidence, which means a
   recommendation's state is this platform's own and is never inferred from a purchase order
