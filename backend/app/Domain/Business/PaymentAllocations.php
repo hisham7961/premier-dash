@@ -45,7 +45,26 @@ final class PaymentAllocations
             );
         }
 
+        /*
+         * Narrowed to the payment's own Odoo account at every hop, and that is not belt and
+         * braces — it is the only thing keeping this walk inside one business.
+         *
+         * `move_odoo_id`, the journal item ids and the reconciliation ids are all Odoo's, and
+         * Odoo numbers each database from one. Two connected accounts therefore hold colliding
+         * ids as a matter of course, which is why every mirrored table carries a composite
+         * unique on (odoo_connection_id, odoo_id) rather than a unique on the id alone. Walking
+         * these links on the id alone would let a payment in one account pick up the journal
+         * items of another and report another business's invoices as settled by it — on the
+         * page of a reader entitled to see both, which is exactly the reader V3 §4 is about.
+         *
+         * The company scope narrows to the companies the caller may see; it does not narrow to
+         * one account, because a caller with `reports.view_combined` may legitimately see
+         * companies from several.
+         */
+        $connectionId = (int) $payment->odoo_connection_id;
+
         $ourLines = AccountingEntryLine::query()
+            ->where('odoo_connection_id', $connectionId)
             ->where('move_odoo_id', $payment->move_odoo_id)
             ->pluck('odoo_id')
             ->all();
@@ -58,6 +77,7 @@ final class PaymentAllocations
         }
 
         $reconciliations = AccountingReconciliation::query()
+            ->where('odoo_connection_id', $connectionId)
             ->where(fn ($q) => $q
                 ->whereIn('debit_move_line_odoo_id', $ourLines)
                 ->orWhereIn('credit_move_line_odoo_id', $ourLines))
@@ -90,6 +110,7 @@ final class PaymentAllocations
         }
 
         $lines = AccountingEntryLine::query()
+            ->where('odoo_connection_id', $connectionId)
             ->whereIn('odoo_id', array_keys($counterparts))
             ->get()
             ->keyBy('odoo_id');

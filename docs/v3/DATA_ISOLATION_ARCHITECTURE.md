@@ -34,8 +34,10 @@ rather than share one mirror. That is the safe direction to be wrong in, and it 
 ## 2. Record identity
 
 Every mirrored table is keyed `(odoo_connection_id, odoo_id)` — 27 composite unique indexes,
-which were in place before V3 began. Nothing is keyed on `odoo_id` alone, and no join is made
-on `odoo_id` alone.
+which were in place before V3 began. Nothing is keyed on `odoo_id` alone.
+
+No join is made on `odoo_id` alone either, and until M4 that sentence was not true: four link
+walks on the detail pages resolved a document by its Odoo id and nothing else. Item 5 below.
 
 Identity that is **not** treated as unique, by design, because none of it is unique across
 Odoo databases: account codes, product SKUs, barcodes, customer names, invoice numbers, order
@@ -48,7 +50,7 @@ implemented, so none can be relied on.
 
 ### What V3 found still keyed too loosely
 
-Four places, each found by a test with two connections whose ids deliberately collide, each
+Five places, each found by a test with two connections whose ids deliberately collide, each
 now fixed:
 
 1. **Shared rows carried no connection predicate.** Odoo leaves `company_id` unset on rows it
@@ -68,6 +70,26 @@ now fixed:
    makes the database and PHP disagree about which rate governs a day — silently, both
    returning a figure. Migration `2026_12_16_234500`; the table is derived and is rebuilt by
    `premier:rate-calendar`.
+
+5. **Four link walks resolved a document by Odoo id alone**, all of them on detail pages, all
+   found while building §20's drilldown registry. A transfer resolved its sales or purchase order
+   with `where('odoo_id', ...)` and no connection predicate, so it named whichever account's order
+   carried that number and offered a link to it. Worse, `PaymentAllocations` — the walk behind "what
+   this payment settled" — took three hops by Odoo id: the payment's own journal items by
+   `move_odoo_id`, the reconciliations touching those item ids, and the item on the other side of
+   each. Every hop could cross into another connected account.
+
+   The company scope does not catch any of it, and that is the part worth remembering: it narrows to
+   the companies the caller may see, and a caller holding `reports.view_combined` may legitimately
+   see companies from several accounts. That reader — the one V3 §9 exists to serve — is the only one
+   for whom these were reachable, and the one with the most to lose. The leak is not always a row: in
+   the payment case the invoice reported could be the caller's own, with another account's
+   reconciliation and another account's amount behind the claim that it had been paid. A false
+   settlement is as damaging as a wrong number.
+
+   `CrossConnectionLinkTest` pins all four, each by reverting to its own failure: five tests whose
+   fixtures are the collision itself — the same Odoo id held by both accounts with different
+   documents behind it.
 
 ## 3. The security boundary
 

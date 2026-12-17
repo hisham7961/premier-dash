@@ -217,8 +217,24 @@ final class DeliveryController extends Controller
     {
         $user = $request->user();
 
+        /*
+         * Matched on the transfer's own Odoo account as well as the id, and the account is the
+         * load-bearing half. `sale_order_odoo_id` is Odoo's number for the order and Odoo numbers
+         * each database from one, so two connected accounts hold colliding order ids as a matter
+         * of course — it is why every mirrored table carries a composite unique on
+         * (odoo_connection_id, odoo_id) and not a unique on the id alone. Matching on the id
+         * alone put another business's order number on this transfer's page, and offered a link
+         * to it, for any reader entitled to see companies from both accounts. The company scope
+         * does not catch it: a reader with `reports.view_combined` may legitimately see companies
+         * from several accounts, which is the whole of V3 §9.
+         */
+        $connectionId = (int) $shipment->odoo_connection_id;
+
         if ($shipment->sale_order_odoo_id !== null && $user->hasPermission(Permissions::SALES_VIEW)) {
-            $order = SalesOrder::query()->where('odoo_id', $shipment->sale_order_odoo_id)->first();
+            $order = SalesOrder::query()
+                ->where('odoo_connection_id', $connectionId)
+                ->where('odoo_id', $shipment->sale_order_odoo_id)
+                ->first();
 
             if ($order !== null) {
                 return ['kind' => 'sale', 'id' => $order->id, 'number' => $order->name, 'state' => $order->state];
@@ -226,7 +242,10 @@ final class DeliveryController extends Controller
         }
 
         if ($shipment->purchase_order_odoo_id !== null && $user->hasPermission(Permissions::PURCHASES_VIEW)) {
-            $order = PurchaseOrder::query()->where('odoo_id', $shipment->purchase_order_odoo_id)->first();
+            $order = PurchaseOrder::query()
+                ->where('odoo_connection_id', $connectionId)
+                ->where('odoo_id', $shipment->purchase_order_odoo_id)
+                ->first();
 
             if ($order !== null) {
                 return ['kind' => 'purchase', 'id' => $order->id, 'number' => $order->name, 'state' => $order->state];
