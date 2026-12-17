@@ -83,6 +83,18 @@ final class SupplierPriceIncrease implements Detector
 
     public function detect(MetricContext $context, User $user): array|Unavailable
     {
+        // The gate above opens the unit price; the spend and the quantity beside it sit behind
+        // `purchases.view`, and the engine answers a metric a reader may not see by throwing a
+        // 403 rather than by withholding it. The shipped roles never grant the one without the
+        // other, but a per-user grant can, and that reader should be told a check exists and was
+        // not run - not have the detector fail inside the engine and report a blank.
+        if (! $user->hasPermission(Permissions::PURCHASES_VIEW)) {
+            return Unavailable::notPermitted(
+                'the purchasing figures this comparison is built from',
+                'أرقام المشتريات التي تُبنى عليها هذه المقارنة',
+            );
+        }
+
         $now = $this->pairs($context, $user);
 
         if ($now === []) {

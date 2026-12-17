@@ -160,6 +160,7 @@ final class FinancialEngineTest extends TestCase
         'Domain/Intelligence/Insights/Detectors/CashShortage.php' => 'a ranking weight',
         'Domain/Intelligence/Insights/Detectors/UnusualExpense.php' => 'a ranking weight',
         'Domain/Intelligence/Insights/Detectors/SupplierPriceIncrease.php' => 'a ranking weight',
+        'Domain/Intelligence/Insights/Detectors/InventoryShortage.php' => 'a ranking weight',
         'Domain/Intelligence/Insights/Detectors/Concentration.php' => 'a ranking weight',
         'Domain/Intelligence/Insights/Detectors/MarginCompression.php' => 'a ranking weight',
         'Domain/Intelligence/Insights/Detectors/Receivables.php' => 'a ranking weight',

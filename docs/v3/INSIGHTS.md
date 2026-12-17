@@ -377,6 +377,41 @@ through a company this reader cannot see, a contract renegotiated into one annua
 mirror tells none of those apart from a lost account. The card reports the silence, names what the
 silence cannot distinguish, and sends the reader to the customer's own documents.
 
+## 3e. A shortage, and where the reorder screen's job begins
+
+`inventory_shortage` reads two engines and rebuilds neither.
+`InventoryMetrics::lowStock()` says which products are at or below the threshold the owner set for
+them; `ReorderEngine::recommend()` says what that means — whether the free stock is already gone,
+when it runs out at the measured demand rate, and the date by which an order had to be placed.
+
+**Only two of the five risks are a shortage.** `out_of_stock` is nothing available now; `critical`
+is stock that will be gone before a delivery ordered today could land, which an owner can still act
+on by expediting. `at_risk` means an order is due and the wait is survivable — that is the
+replenishment list's business, and reporting it would put the whole reorder screen on the insights
+page. `adequate` is not a shortage, and `not_assessable` is a different observation: §30's data
+quality, not this.
+
+The fixture draws the boundary in one table. On 15 July 2026, four products:
+
+| | on hand | threshold | runs out | risk | card |
+|---|---|---|---|---|---|
+| Amoxicillin | 0 | 20 | already | `out_of_stock` | yes, first |
+| Saline | 50 | 100 | 6 days | `critical` | yes, second |
+| Bandage | 500 | 600 | over a year | `adequate` | **no** |
+| Gauze | 0 | — | already | `out_of_stock` | **no** |
+
+The bandage is under the threshold its owner set and has well over a year of cover: the
+replenishment screen will suggest an order and there is nothing to tell anyone this morning. The
+gauze is empty and nobody asked to be warned about it — a low-stock threshold is a local setting,
+and the card says the candidates came from it rather than implying a sweep of the catalogue. A
+business with no thresholds at all gets silence, not an unavailable card: that card would otherwise
+appear on every screen of every business on its first day.
+
+Both reported risks are urgent, because the distinction between them is not how bad it is but what
+can be done — one is losing sales now, the other cannot be prevented by ordering today. The cards
+are ranked by how soon the stock runs out, and each carries only the company whose shelf it
+measured, not the whole scope.
+
 ## 4. The endpoints
 
 | Method | Path | What it does |
@@ -409,6 +444,7 @@ would otherwise surface in a follow-up list the reader just said they were done 
 | `tests/Feature/Intelligence/InsightEngineTest.php` | Permission-first, one failure is not all failures, deterministic order |
 | `tests/Feature/Intelligence/BudgetVarianceInsightTest.php` | §37's own fixture: what is reported and what is left to the screen, the budget's period as the identity, the five-finding cap, and a budget on an unreadable figure being absent rather than withheld |
 | `tests/Feature/Intelligence/UnusualExpenseInsightTest.php` | The cost spike and the trough, the part-covered month in both directions, depreciation not being what makes a period unusual, the floor counted on months with costs posted, and another company's spending staying out |
+| `tests/Feature/Intelligence/InventoryShortageInsightTest.php` | The four products above, the two risks that are not reported, a business with no thresholds being quiet, and a finding carrying one company rather than the scope |
 | `tests/Feature/Intelligence/CustomerInactivityInsightTest.php` | The six customers above, the floor, the two uncomputable rhythms, ranking by missed gaps rather than by days, and a return in July not undoing a quiet June |
 | `tests/Feature/Intelligence/SupplierPriceInsightTest.php` | The mix that is not a price change, the units that do not convert and its control, ranking by money rather than by percentage, a fall and a small rise staying off the screen, a free-text line having no price, and a first purchase having no baseline |
 | `tests/Feature/Intelligence/CashShortageInsightTest.php` | §35's own fixture: credit raises nothing, a bill larger than the cash is dated, the window looks forward, the assumptions chain is its own finding, and a balance that cannot be read is not reported as solvency |
@@ -423,13 +459,12 @@ does not exist — and failed with the file and the id named.
 
 ## 6. What §39 asks for that is not here yet
 
-Eleven detectors exist. §39 names fourteen kinds of observation, and these are the ones with no
+Twelve detectors exist. §39 names fourteen kinds of observation, and these are the ones with no
 detector behind them today:
 
 | §39 names | What it needs |
 |---|---|
-| Inventory shortages | Cover against demand — the §33 forecast and §34's reorder arithmetic are built |
-| Excess inventory | The same arithmetic read the other way, plus the §32 ABC class |
+| Excess inventory | Days of cover from `DemandRate::daysToConsume()` against the ceiling the owner set, plus the §32 ABC class. `ReorderRecommendation::coverDays` is **not** this figure: it is the window an order has to cover, not how long the shelf lasts |
 | Upcoming subscription renewals | A subscription source; `docs/v3/SUBSCRIPTION_SOURCE.md` records what the mirror does and does not hold |
 | Increasing churn | The same source, plus a definition of churn the owner agrees with |
 | Declining recurring revenue | The same source |
