@@ -82,9 +82,10 @@ Schedule::command('odoo:key-reminders')
 // or that throws must not hold up the next read from Odoo, and the mirror it reads is
 // whatever the sync has most recently put there.
 //
-// The daily summary and the target digests are excluded here and run once each morning —
-// evaluating them every ten minutes would do the same expensive work 144 times to produce
-// one notification that the dedupe key would discard 143 times.
+// The daily summary, the executive brief and the target digests are excluded here and run
+// once each morning — evaluating them every ten minutes would do the same expensive work 144
+// times to produce one notification that the dedupe key would discard 143 times. The brief is
+// the most expensive of the three by far: it runs every insight detector once per reader.
 Schedule::command('notifications:evaluate --type=sync_failing --type=security_event '
     .'--type=large_order --type=large_payment --type=overdue_invoice '
     .'--type=low_stock --type=expiring_stock')
@@ -100,6 +101,18 @@ Schedule::command('notifications:evaluate --type=daily_summary --type=target_rea
     ->name('notifications-morning')
     ->onOneServer()
     ->description('Yesterday\'s summary and where the month\'s targets stand');
+
+// V3 §39's executive brief, a quarter of an hour behind the rest of the morning. It runs
+// every insight detector once for every reader, so it is given its own slot rather than
+// holding up the summary that is three queries long, and `withoutOverlapping` so a slow run
+// is never joined by the next morning's.
+Schedule::command('notifications:evaluate --type=executive_brief')
+    ->dailyAt('07:25')
+    ->timezone(config('premier.business_timezone', 'Asia/Kuwait'))
+    ->name('notifications-executive-brief')
+    ->withoutOverlapping(60)
+    ->onOneServer()
+    ->description('What the Insights Center found, per reader');
 
 /*
  | Scheduled reports are produced hourly rather than at a fixed minute: each schedule names

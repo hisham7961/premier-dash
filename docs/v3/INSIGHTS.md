@@ -520,6 +520,51 @@ What is **not** covered is the figure *values*. `cover_basis` is labelled, and t
 per figure and a screen that looks it up, and it is listed in §6 with the rest of the interface work
 rather than half-done here.
 
+## 3h. The daily executive brief
+
+§39 asks for an optional daily executive brief inside the application, generated on a schedule that
+respects permissions, budgets and data scope. It is a notification type — `executive_brief` — rather
+than a screen of its own, which gives it the three things it needs without inventing any of them:
+the rules screen can switch it off (that is §39's "optional"), the dedupe key makes it one per
+reader per day, and it is delivered where the owner already looks.
+
+**It is a pointer, not a copy.** The brief names the worst three findings in the detectors' own
+words, says how many more are on the page, and links there. It does not restate their figures. That
+is the same rule the decision workspace keeps: a finding re-measures when it is opened, so nothing
+in the channel can present this morning's figure under this afternoon's heading. What the payload
+does carry is each named finding's fingerprint, computed by the same `InsightPresenter::periodFor()`
+the endpoint uses, so a client can match a line of the brief to the card it came from.
+
+**Generated per reader, not per company and filtered after.** The scope is resolved for that person
+exactly as a request resolves it, and the engine is handed a `MetricContext` that cannot be asked
+for a company they may not see. Each detector's own permission still governs whether its check runs,
+so two readers of one business receive different briefs and neither can learn a figure from the
+other's. §37's budgets are respected by being read: the budget finding is one of the checks, with
+the budget's own period and its own scope. And no model is called anywhere in the path — every
+finding is arithmetic — so a brief for every reader every morning cannot incur an AI charge, which
+is the other reading of "respect budgets" and the one that would otherwise be a standing bill
+nobody authorised.
+
+**Month to date, not yesterday.** The daily summary beside it reports yesterday, because a closed
+day is a fact that will not change. A finding is a comparison, and most of these have nothing to say
+about a single day: margin compression, receivables growth and budget variance each read a period
+against the one before it, and a one-day window would report an unavailable check rather than a
+quiet business. The brief reads the month to date, which is what the dashboard opens on, so the card
+a reader taps through to is the card the brief named.
+
+**What it refuses to send.** Nothing found, nothing sent — an empty brief every morning teaches
+people to ignore the channel. Checks that *could not run* are counted on the face of any brief that
+has something to say ("2 checks could not be run, and the page says why"), because a reader told of
+one finding and nothing else would reasonably assume the other twelve checks came back clean. But
+they raise no brief of their own: a business with no budgets configured would otherwise be told
+every morning, for ever, that the budget check did not run. A check the reader's permissions do not
+open is counted separately again, in the payload only — a role does not change daily, and repeating
+it each morning is noise the page already carries.
+
+It runs at 07:25 Kuwait time, a quarter of an hour behind the rest of the morning and in a slot of
+its own: it is the most expensive scheduled pass in the system, running every detector once per
+reader, and it carries `withoutOverlapping` so a slow morning is never joined by the next one.
+
 ## 4. The endpoints
 
 | Method | Path | What it does |
@@ -546,6 +591,7 @@ would otherwise surface in a follow-up list the reader just said they were done 
 
 | Test | What it holds to account |
 |---|---|
+| `tests/Feature/Notifications/ExecutiveBriefTest.php` | The brief's composition against a real engine driven by stub detectors — the worst three named in the engine's own order, the rest counted, an urgent one in the title, a check that could not run on the face of it, the fingerprints matching the endpoint's — and that nothing is sent when nothing is found, that two readers get two different briefs, and one end-to-end pass through the registered engine |
 | `tests/Architecture/InsightVocabularyCoverageTest.php` | Every registered kind and every figure key a detector reports is named in all four client dictionaries, read from the registry and from detector source rather than from a hand-written list |
 | `tests/Architecture/InsightContractTest.php` | Every `new Insight(...)` under `Detectors/` passes an action and limitations; every declared report id exists in the catalogue; every registered detector lives in the directory the scan covers; `Insight` still carries §39's fields |
 | `tests/Feature/Intelligence/InsightDecisionTest.php` | The eight fields on a real finding; dismiss, save, follow-up; per-reader isolation of rows and of their existence; the period and the subject as parts of the identity; the refusals |
@@ -578,17 +624,13 @@ detector behind them today:
 | Increasing churn | The same source, plus a definition of churn the owner agrees with |
 | Declining recurring revenue | The same source |
 
-A third piece is presentational and named in §3g: the figure **values** reach both screens as codes
+One remaining piece is presentational and named in §3g: the figure **values** reach both screens as codes
 (`nothing_going_out`, `out_of_stock`, `unusually_high`, and booleans as "true"), because only the
 row labels have a vocabulary. The card's own title, body and method say the same thing in prose in
 both languages, so nothing is unreadable — but the evidence table beneath them is not yet written in
 the reader's language, and that belongs with the interface work rather than with the detectors.
 
-Two further pieces of §39 are not built: the **daily executive brief** inside the application, and
-the **scheduled generation** that respects permissions and scope. The scope half is already true of
-every path here — the engine takes a resolved `MetricContext` and cannot be asked for a company a
-reader may not see — but a schedule generates for a reader who is not present, and that is the part
-that needs writing rather than inheriting.
+The **daily executive brief** and its **scheduled generation** are built, and §3h describes them.
 
 `customer_concentration` is worth naming for the opposite reason: §39 does not ask for it and it was
 already there. It is kept.

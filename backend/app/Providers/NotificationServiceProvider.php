@@ -9,9 +9,11 @@ use App\Domain\Analytics\Kpi\InventoryMetrics;
 use App\Domain\Analytics\Kpi\SalesMetrics;
 use App\Domain\Analytics\Kpi\TargetMetrics;
 use App\Domain\Budgeting\BudgetProgress;
+use App\Domain\Intelligence\Insights\InsightEngine;
 use App\Domain\Money\CurrencyConverter;
 use App\Domain\Notifications\Detectors\BudgetDetector;
 use App\Domain\Notifications\Detectors\DailySummaryDetector;
+use App\Domain\Notifications\Detectors\ExecutiveBriefDetector;
 use App\Domain\Notifications\Detectors\ExpiringStockDetector;
 use App\Domain\Notifications\Detectors\LargeOrderDetector;
 use App\Domain\Notifications\Detectors\LargePaymentDetector;
@@ -59,6 +61,7 @@ class NotificationServiceProvider extends ServiceProvider
                 $app->make(SalesMetrics::class),
                 $app->make(FinanceMetrics::class),
             ),
+            new ExecutiveBriefDetector($app->make(InsightEngine::class)),
         ));
 
         // Null by default. A push transport is only as safe as the credential behind it, so

@@ -18,6 +18,8 @@ final class NotificationTypes
 {
     public const DAILY_SUMMARY = 'daily_summary';
 
+    public const EXECUTIVE_BRIEF = 'executive_brief';
+
     public const LARGE_ORDER = 'large_order';
 
     public const LARGE_PAYMENT = 'large_payment';
@@ -62,6 +64,17 @@ final class NotificationTypes
                 'description' => 'Yesterday\'s figures, once each morning.',
                 'push_body' => 'Yesterday\'s figures are ready.',
                 'push_body_ar' => 'ملخص الأمس جاهز.',
+            ],
+            self::EXECUTIVE_BRIEF => [
+                'name' => 'Executive brief',
+                'name_ar' => 'الموجز التنفيذي',
+                'permission' => Permissions::DASHBOARD_VIEW,
+                'configurable' => true,
+                'thresholds' => [],
+                'description' => 'What the Insights Center found, once each morning. Each check '
+                    .'still answers to your own permissions and companies.',
+                'push_body' => 'Your executive brief is ready.',
+                'push_body_ar' => 'موجزك التنفيذي جاهز.',
             ],
             self::LARGE_ORDER => [
                 'name' => 'Large order confirmed',

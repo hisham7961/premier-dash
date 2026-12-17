@@ -29,7 +29,7 @@ being up — exactly when it most needs not to.
 
 ---
 
-## 2. The twelve types
+## 2. The fourteen types
 
 `App\Domain\Notifications\NotificationTypes::catalogue()` is the single list. Each entry
 declares the permission a person must hold to receive it, so a notification can never carry
@@ -38,6 +38,7 @@ a figure that person's own dashboard would refuse to show them.
 | Type | Raised when | Permission | Can be silenced |
 |---|---|---|---|
 | `daily_summary` | Each morning, for yesterday | `dashboard.view` | yes |
+| `executive_brief` | Each morning, for what the Insights Center found | `dashboard.view` | yes |
 | `large_order` | A sales order is confirmed | `sales.view` | yes |
 | `large_payment` | An inbound customer payment lands | `finance.view` | yes |
 | `overdue_invoice` | An invoice crosses 1, 7, 14, 30, 60 or 90 days late | `finance.view_receivables` | yes |
@@ -45,6 +46,7 @@ a figure that person's own dashboard would refuse to show them.
 | `expiring_stock` | A lot enters its own warning window | `inventory.view` | yes |
 | `target_reached` | A month's target is met | `targets.view` | yes |
 | `target_at_risk` | Behind an even run-rate, period more than half gone | `targets.view` | yes |
+| `budget_overspent` | A spending budget reaches the share its owner asked to be warned at | `targets.view` | yes |
 | `sync_failing` | Data has stopped arriving from Odoo | `admin.view_sync_health` | **no** |
 | `odoo_key_expiring` | 30, 14, 7 or 1 day of key life left | `admin.manage_odoo` | **no** |
 | `odoo_key_expired` | The key has lapsed | `admin.manage_odoo` | **no** |
@@ -207,10 +209,15 @@ php artisan notifications:evaluate --type=low_stock
 
 One type only. Known types are listed if you name one that does not exist.
 
-The scheduler runs the event and position types every ten minutes, and the daily summary and
-target digests once each morning at 07:10 Kuwait time. Evaluating a digest every ten minutes
-would do the same expensive work 144 times to produce one notification the dedupe key would
-discard 143 times.
+The scheduler runs the event and position types every ten minutes, the daily summary and
+target digests once each morning at 07:10 Kuwait time, and V3 §39's executive brief at 07:25.
+Evaluating a digest every ten minutes would do the same expensive work 144 times to produce one
+notification the dedupe key would discard 143 times.
+
+The brief has a slot of its own because it is the most expensive of them by a wide margin: it
+runs every insight detector once for every reader, since a finding assembled from what one
+person may see cannot be reused for another. Unlike the other morning entry it carries
+`withoutOverlapping`, so a slow run is never joined by the next morning's.
 
 ### The watermark
 
@@ -219,9 +226,9 @@ type**. It advances to the moment a run *began*, not the moment it ended, the sa
 as the sync checkpoint: a record landing while a detector is halfway through its table has to
 fall inside the next window, or neither run ever sees it.
 
-Per type, because there are two schedules. With one shared watermark the 07:10 pass advanced
-it past the ten-minute pass's unread window, so everything that happened in the ten minutes
-before 07:10 was examined by neither — once a day, every day. It also handed the morning
+Per type, because there are three schedules. With one shared watermark the morning pass
+advanced it past the ten-minute pass's unread window, so everything that happened in the ten
+minutes before it was examined by neither — once a day, every day. It also handed the morning
 digests a ten-minute window, because whichever pass ran last had set it.
 
 A type's watermark advances only if its detector finished. A detector that throws keeps its
@@ -270,6 +277,8 @@ Every candidate carries a `dedupe_key`, unique per user. The key says what the a
 | `expiring_stock` | `expiring_stock:{lot}:{date}` | daily while it lasts |
 | `target_at_risk` | `target_at_risk:{period}:week{n}` | weekly |
 | `daily_summary` | `daily_summary:{date}` | once per day |
+| `executive_brief` | `executive_brief:{date}` | once per day |
+| `budget_overspent` | `budget_{status}:{budget}:{period start}` | once per budget period per status |
 | `sync_failing` | `sync_failing:{connection}:{date}` | daily while it lasts |
 | `security_event` | `security:{audit_log_id}` | never |
 
