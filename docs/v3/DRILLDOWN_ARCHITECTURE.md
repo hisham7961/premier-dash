@@ -292,17 +292,51 @@ reverting it leaves the tests green, because an unescaped pattern matches a supe
 test rejects the extras. It is kept so that a number full of wildcards does not hand most of the
 table to the 47 ms test.
 
-## 8. What is not built
+## 8. Figures that explain themselves
+
+§20 asks that a figure with no record list explain its derivation instead. This half of §20 was the
+one that failed silently: a reader clicking a ratio got nothing, and nothing told them why nothing.
+
+Working through it found that most of those figures could be opened perfectly well and simply had
+no target declared. Sixteen now do. Ten same-source ratios — `margin_percent`,
+`average_order_value`, `discount_rate`, `return_rate`, `collection_rate` and the rest — trace to the
+records of their own source and now name them, and six additive figures that had been written as
+helper denominators (`gross_sales`, `cost_of_sales`, `revenue_with_cost`, `line_count`,
+`invoiced_revenue_gross_of_returns`, `settled_amount`) name `orders` or `invoices`.
+
+That leaves exactly one figure in the registry that cannot be opened, and for a specific reason
+rather than an oversight: `expense_to_revenue`'s numerator is journal lines on expense accounts and
+its denominator is customer invoice lines, so there is no single list whose rows are the figure —
+the ledger list is half of it and the invoice list the other half. `DerivationCoverageTest` asserts
+it is the only one, so a second silent figure arriving is a failing test rather than a figure nobody
+can follow.
+
+**The sentence is built, not written.** Every derived figure here is derived one of two ways: a
+ratio of two metrics or the difference of two. So `MetricDefinition::derivation()` composes the
+sentence from the components' own labels — "Gross profit (orders) divided by Revenue of costed lines
+(orders), as a percentage" — rather than carrying a hand-written one beside the arithmetic it
+restates. A written one would part company with the formula the first time a numerator was renamed;
+this one cannot. It is served on every metric as `derivation` and `derivation_ar`.
+
+The scale is the part a reader cannot infer from the component names, so each of the three gets its
+own clause rather than a multiplier: a percentage says so, a plain ratio says nothing, and
+`SCALE_DAYS` — the reporting period's own length, which is what turns a balance over a period's
+consumption into a number of days — says "multiplied by the number of days in the period".
+
+**A figure may offer both, and thirteen do.** Writing the guard test first assumed a figure should
+offer a link or a sentence and not both, which would have stripped the link off thirteen shipped
+ratios to satisfy a rule nobody asked for. A derived figure over a single source traces to that
+source's records perfectly well: `delivery_on_time_rate` is two counts of transfers over one
+another, and the transfers list is exactly what a reader clicking it wants. The link says which
+records; the sentence says what was done to them. The test now asserts that some figures offer both,
+so removing the link would be the failure.
+
+## 9. What is not built
 
 - **The client does not navigate by this yet.** The map is served and nothing reads it: the web and
   handset navigation is M8's. What exists today is the declaration, validated, the filters that make
   it true, and the payload — in that order deliberately, because a registry published before its
   filters worked would have been the same broken promise in a tidier shape.
-- **Figures that cannot be traced to records.** §20 asks that a metric with no record list explain
-  its derivation instead. Ratios and cross-source figures — `inventory_turnover`, `stock_cover_days`,
-  every on-time rate — declare no drilldown at all today, which is honest but silent: the reader is
-  told nothing rather than told why. The explanation belongs beside the figure and wants the
-  client-side work to show it.
 - ~~An account filter on the ledger.~~ Built: `GET /api/v1/ledger/entry-lines`, registered as the
   target `ledger-lines`, which `operating_expenses` and `expense_entry_count` now declare. Its rows
   are narrowed by `LedgerDisclosure` to the account segments the reader's finance permissions open,

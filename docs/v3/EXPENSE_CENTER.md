@@ -209,6 +209,13 @@ components, and it reports unavailable rather than nought when nothing was invoi
 would read as "expenses were nothing next to revenue" when what happened is that there was no
 revenue to compare them to.
 
+That two-table basis is also why it is the one figure in the registry that opens into no record
+list: the ledger list is half of it and the invoice list the other half, so there is no single list
+whose rows are the figure. It carries the §20 derivation sentence instead — "Operating expenses
+divided by Invoiced revenue, as a percentage" — and `DerivationCoverageTest` asserts it is the only
+figure in that position, so a second silent one is a failing test. See
+`docs/v3/DRILLDOWN_ARCHITECTURE.md` §8.
+
 ## 6. Where the figures come from
 
 | Figure | Engine | Source | Basis |

@@ -523,6 +523,7 @@ final class MetricRegistry
                 permission: Permissions::SALES_VIEW,
                 group: 'sales',
                 expression: 'COUNT(*)',
+                drilldown: 'orders',
             ),
             new MetricDefinition(
                 id: 'order_count',
@@ -595,6 +596,7 @@ final class MetricRegistry
                 taxBasis: 'net',
                 group: 'sales',
                 expression: 'SUM(f.price_unit * f.product_uom_qty)',
+                drilldown: 'orders',
             ),
             new MetricDefinition(
                 id: 'gross_profit',
@@ -629,6 +631,7 @@ final class MetricRegistry
                 companions: ['lines_with_cost' => 'COUNT(*) FILTER (WHERE f.purchase_price IS NOT NULL)', 'lines_without_cost' => 'COUNT(*) FILTER (WHERE f.purchase_price IS NULL)'],
                 stateResolver: self::costState(),
                 higherIsBetter: false,
+                drilldown: 'orders',
             ),
             new MetricDefinition(
                 id: 'revenue_with_cost',
@@ -643,6 +646,7 @@ final class MetricRegistry
                 taxBasis: 'net',
                 group: 'profit',
                 expression: 'SUM(f.price_subtotal) FILTER (WHERE f.purchase_price IS NOT NULL)',
+                drilldown: 'orders',
             ),
             new MetricDefinition(
                 id: 'margin_percent',
@@ -657,6 +661,7 @@ final class MetricRegistry
                 taxBasis: 'net',
                 group: 'profit',
                 ratio: ['numerator' => 'gross_profit', 'denominator' => 'revenue_with_cost', 'scale' => 100],
+                drilldown: 'orders',
             ),
             new MetricDefinition(
                 id: 'average_selling_price',
@@ -671,6 +676,7 @@ final class MetricRegistry
                 taxBasis: 'net',
                 group: 'sales',
                 ratio: ['numerator' => 'revenue', 'denominator' => 'qty_ordered'],
+                drilldown: 'orders',
             ),
             new MetricDefinition(
                 id: 'average_order_value',
@@ -685,6 +691,7 @@ final class MetricRegistry
                 taxBasis: 'net',
                 group: 'sales',
                 ratio: ['numerator' => 'revenue', 'denominator' => 'order_count'],
+                drilldown: 'orders',
             ),
             new MetricDefinition(
                 id: 'average_order_quantity',
@@ -698,6 +705,7 @@ final class MetricRegistry
                 permission: Permissions::SALES_VIEW,
                 group: 'quantity',
                 ratio: ['numerator' => 'qty_ordered', 'denominator' => 'order_count'],
+                drilldown: 'orders',
             ),
             new MetricDefinition(
                 id: 'revenue_per_customer',
@@ -712,6 +720,7 @@ final class MetricRegistry
                 taxBasis: 'net',
                 group: 'customers',
                 ratio: ['numerator' => 'revenue', 'denominator' => 'customer_count'],
+                drilldown: 'customers',
             ),
             new MetricDefinition(
                 id: 'discount_rate',
@@ -727,6 +736,7 @@ final class MetricRegistry
                 group: 'sales',
                 ratio: ['numerator' => 'discount_amount', 'denominator' => 'gross_sales', 'scale' => 100],
                 higherIsBetter: false,
+                drilldown: 'orders',
             ),
             new MetricDefinition(
                 id: 'delivery_rate',
@@ -740,6 +750,7 @@ final class MetricRegistry
                 permission: Permissions::SALES_VIEW,
                 group: 'quantity',
                 ratio: ['numerator' => 'qty_delivered', 'denominator' => 'qty_ordered', 'scale' => 100],
+                drilldown: 'orders',
             ),
             new MetricDefinition(
                 id: 'invoiced_revenue',
@@ -822,6 +833,7 @@ final class MetricRegistry
                 taxBasis: 'net',
                 group: 'finance',
                 expression: 'SUM(f.price_subtotal) FILTER (WHERE f.move_type <> \'out_refund\')',
+                drilldown: 'invoices',
             ),
             new MetricDefinition(
                 id: 'return_rate',
@@ -837,6 +849,7 @@ final class MetricRegistry
                 group: 'finance',
                 ratio: ['numerator' => 'returned_value', 'denominator' => 'invoiced_revenue_gross_of_returns', 'scale' => 100],
                 higherIsBetter: false,
+                drilldown: 'invoices',
             ),
             new MetricDefinition(
                 id: 'invoice_count',
@@ -927,6 +940,7 @@ final class MetricRegistry
                 taxBasis: 'gross',
                 group: 'finance',
                 ratio: ['numerator' => 'settled_amount', 'denominator' => 'invoiced_total_incl_tax', 'scale' => 100],
+                drilldown: 'invoices',
             ),
             new MetricDefinition(
                 id: 'settled_amount',
@@ -953,6 +967,7 @@ final class MetricRegistry
                 taxBasis: 'gross',
                 group: 'finance',
                 expression: 'SUM(f.amount_total_signed - f.amount_residual_signed)',
+                drilldown: 'invoices',
             ),
             new MetricDefinition(
                 id: 'collections',
@@ -996,6 +1011,7 @@ final class MetricRegistry
                 taxBasis: 'gross',
                 group: 'finance',
                 ratio: ['numerator' => 'collections', 'denominator' => 'payment_count'],
+                drilldown: 'payments',
             ),
             new MetricDefinition(
                 /*

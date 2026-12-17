@@ -38,6 +38,8 @@
             "sortable": true,
             "higher_is_better": true,
             "drilldown": "orders",
+            "derivation": null,
+            "derivation_ar": null,
             "totals_by_sum": true
         },
         {
@@ -78,6 +80,8 @@
             "sortable": true,
             "higher_is_better": true,
             "drilldown": "orders",
+            "derivation": null,
+            "derivation_ar": null,
             "totals_by_sum": true
         },
         {
@@ -118,6 +122,8 @@
             "sortable": true,
             "higher_is_better": true,
             "drilldown": "orders",
+            "derivation": null,
+            "derivation_ar": null,
             "totals_by_sum": true
         },
         {
@@ -158,6 +164,8 @@
             "sortable": true,
             "higher_is_better": true,
             "drilldown": "orders",
+            "derivation": null,
+            "derivation_ar": null,
             "totals_by_sum": true
         },
         {
@@ -198,6 +206,8 @@
             "sortable": true,
             "higher_is_better": true,
             "drilldown": "orders",
+            "derivation": null,
+            "derivation_ar": null,
             "totals_by_sum": true
         },
         {
@@ -238,6 +248,8 @@
             "sortable": true,
             "higher_is_better": true,
             "drilldown": "orders",
+            "derivation": null,
+            "derivation_ar": null,
             "totals_by_sum": true
         },
         {
@@ -278,6 +290,8 @@
             "sortable": true,
             "higher_is_better": true,
             "drilldown": "orders",
+            "derivation": null,
+            "derivation_ar": null,
             "totals_by_sum": true
         },
         {
@@ -317,7 +331,9 @@
             ],
             "sortable": true,
             "higher_is_better": true,
-            "drilldown": null,
+            "drilldown": "orders",
+            "derivation": null,
+            "derivation_ar": null,
             "totals_by_sum": true
         },
         {
@@ -358,6 +374,8 @@
             "sortable": true,
             "higher_is_better": true,
             "drilldown": "orders",
+            "derivation": null,
+            "derivation_ar": null,
             "totals_by_sum": false
         },
         {
@@ -398,6 +416,8 @@
             "sortable": true,
             "higher_is_better": true,
             "drilldown": "customers",
+            "derivation": null,
+            "derivation_ar": null,
             "totals_by_sum": false
         },
         {
@@ -438,6 +458,8 @@
             "sortable": true,
             "higher_is_better": true,
             "drilldown": "products",
+            "derivation": null,
+            "derivation_ar": null,
             "totals_by_sum": false
         },
         {
@@ -478,6 +500,8 @@
             "sortable": true,
             "higher_is_better": false,
             "drilldown": "orders",
+            "derivation": null,
+            "derivation_ar": null,
             "totals_by_sum": true
         },
         {
@@ -517,7 +541,9 @@
             ],
             "sortable": true,
             "higher_is_better": true,
-            "drilldown": null,
+            "drilldown": "orders",
+            "derivation": null,
+            "derivation_ar": null,
             "totals_by_sum": true
         },
         {
@@ -558,6 +584,8 @@
             "sortable": true,
             "higher_is_better": true,
             "drilldown": "orders",
+            "derivation": null,
+            "derivation_ar": null,
             "totals_by_sum": true
         },
         {
@@ -597,7 +625,9 @@
             ],
             "sortable": true,
             "higher_is_better": false,
-            "drilldown": null,
+            "drilldown": "orders",
+            "derivation": null,
+            "derivation_ar": null,
             "totals_by_sum": true
         },
         {
@@ -637,7 +667,9 @@
             ],
             "sortable": true,
             "higher_is_better": true,
-            "drilldown": null,
+            "drilldown": "orders",
+            "derivation": null,
+            "derivation_ar": null,
             "totals_by_sum": true
         },
         {
@@ -677,7 +709,9 @@
             ],
             "sortable": true,
             "higher_is_better": true,
-            "drilldown": null,
+            "drilldown": "orders",
+            "derivation": "Gross profit (orders) divided by Revenue of costed lines (orders), as a percentage.",
+            "derivation_ar": "\u0625\u062c\u0645\u0627\u0644\u064a \u0627\u0644\u0631\u0628\u062d (\u062d\u0633\u0628 \u0623\u0648\u0627\u0645\u0631 \u0627\u0644\u0628\u064a\u0639) \u0645\u0642\u0633\u0648\u0645\u0627\u064b \u0639\u0644\u0649 \u0625\u064a\u0631\u0627\u062f \u0627\u0644\u0628\u0646\u0648\u062f \u0630\u0627\u062a \u0627\u0644\u062a\u0643\u0644\u0641\u0629 (\u062d\u0633\u0628 \u0623\u0648\u0627\u0645\u0631 \u0627\u0644\u0628\u064a\u0639)\u060c \u0643\u0646\u0633\u0628\u0629 \u0645\u0626\u0648\u064a\u0629.",
             "totals_by_sum": false
         },
         {
@@ -717,7 +751,9 @@
             ],
             "sortable": true,
             "higher_is_better": true,
-            "drilldown": null,
+            "drilldown": "orders",
+            "derivation": "Revenue (orders) divided by Ordered quantity.",
+            "derivation_ar": "\u0627\u0644\u0625\u064a\u0631\u0627\u062f (\u062d\u0633\u0628 \u0623\u0648\u0627\u0645\u0631 \u0627\u0644\u0628\u064a\u0639) \u0645\u0642\u0633\u0648\u0645\u0627\u064b \u0639\u0644\u0649 \u0627\u0644\u0643\u0645\u064a\u0629 \u0627\u0644\u0645\u0637\u0644\u0648\u0628\u0629.",
             "totals_by_sum": false
         },
         {
@@ -757,7 +793,9 @@
             ],
             "sortable": true,
             "higher_is_better": true,
-            "drilldown": null,
+            "drilldown": "orders",
+            "derivation": "Revenue (orders) divided by Orders.",
+            "derivation_ar": "\u0627\u0644\u0625\u064a\u0631\u0627\u062f (\u062d\u0633\u0628 \u0623\u0648\u0627\u0645\u0631 \u0627\u0644\u0628\u064a\u0639) \u0645\u0642\u0633\u0648\u0645\u0627\u064b \u0639\u0644\u0649 \u0639\u062f\u062f \u0627\u0644\u0637\u0644\u0628\u0627\u062a.",
             "totals_by_sum": false
         },
         {
@@ -797,7 +835,9 @@
             ],
             "sortable": true,
             "higher_is_better": true,
-            "drilldown": null,
+            "drilldown": "orders",
+            "derivation": "Ordered quantity divided by Orders.",
+            "derivation_ar": "\u0627\u0644\u0643\u0645\u064a\u0629 \u0627\u0644\u0645\u0637\u0644\u0648\u0628\u0629 \u0645\u0642\u0633\u0648\u0645\u0627\u064b \u0639\u0644\u0649 \u0639\u062f\u062f \u0627\u0644\u0637\u0644\u0628\u0627\u062a.",
             "totals_by_sum": false
         },
         {
@@ -837,7 +877,9 @@
             ],
             "sortable": true,
             "higher_is_better": true,
-            "drilldown": null,
+            "drilldown": "customers",
+            "derivation": "Revenue (orders) divided by Distinct customers.",
+            "derivation_ar": "\u0627\u0644\u0625\u064a\u0631\u0627\u062f (\u062d\u0633\u0628 \u0623\u0648\u0627\u0645\u0631 \u0627\u0644\u0628\u064a\u0639) \u0645\u0642\u0633\u0648\u0645\u0627\u064b \u0639\u0644\u0649 \u0639\u062f\u062f \u0627\u0644\u0639\u0645\u0644\u0627\u0621.",
             "totals_by_sum": false
         },
         {
@@ -877,7 +919,9 @@
             ],
             "sortable": true,
             "higher_is_better": false,
-            "drilldown": null,
+            "drilldown": "orders",
+            "derivation": "Discounts divided by Gross sales before discount (orders), as a percentage.",
+            "derivation_ar": "\u0627\u0644\u062e\u0635\u0648\u0645\u0627\u062a \u0645\u0642\u0633\u0648\u0645\u0627\u064b \u0639\u0644\u0649 \u0627\u0644\u0645\u0628\u064a\u0639\u0627\u062a \u0642\u0628\u0644 \u0627\u0644\u062e\u0635\u0645 (\u062d\u0633\u0628 \u0623\u0648\u0627\u0645\u0631 \u0627\u0644\u0628\u064a\u0639)\u060c \u0643\u0646\u0633\u0628\u0629 \u0645\u0626\u0648\u064a\u0629.",
             "totals_by_sum": false
         },
         {
@@ -917,7 +961,9 @@
             ],
             "sortable": true,
             "higher_is_better": true,
-            "drilldown": null,
+            "drilldown": "orders",
+            "derivation": "Delivered quantity divided by Ordered quantity, as a percentage.",
+            "derivation_ar": "\u0627\u0644\u0643\u0645\u064a\u0629 \u0627\u0644\u0645\u0633\u0644\u064e\u0651\u0645\u0629 \u0645\u0642\u0633\u0648\u0645\u0627\u064b \u0639\u0644\u0649 \u0627\u0644\u0643\u0645\u064a\u0629 \u0627\u0644\u0645\u0637\u0644\u0648\u0628\u0629\u060c \u0643\u0646\u0633\u0628\u0629 \u0645\u0626\u0648\u064a\u0629.",
             "totals_by_sum": false
         },
         {
@@ -953,6 +999,8 @@
             "sortable": true,
             "higher_is_better": true,
             "drilldown": "invoices",
+            "derivation": null,
+            "derivation_ar": null,
             "totals_by_sum": true
         },
         {
@@ -988,6 +1036,8 @@
             "sortable": true,
             "higher_is_better": true,
             "drilldown": "invoices",
+            "derivation": null,
+            "derivation_ar": null,
             "totals_by_sum": true
         },
         {
@@ -1023,6 +1073,8 @@
             "sortable": true,
             "higher_is_better": false,
             "drilldown": "invoices",
+            "derivation": null,
+            "derivation_ar": null,
             "totals_by_sum": true
         },
         {
@@ -1058,6 +1110,8 @@
             "sortable": true,
             "higher_is_better": false,
             "drilldown": "invoices",
+            "derivation": null,
+            "derivation_ar": null,
             "totals_by_sum": true
         },
         {
@@ -1092,7 +1146,9 @@
             ],
             "sortable": true,
             "higher_is_better": true,
-            "drilldown": null,
+            "drilldown": "invoices",
+            "derivation": null,
+            "derivation_ar": null,
             "totals_by_sum": true
         },
         {
@@ -1127,7 +1183,9 @@
             ],
             "sortable": true,
             "higher_is_better": false,
-            "drilldown": null,
+            "drilldown": "invoices",
+            "derivation": "Credit-noted value divided by Invoiced revenue before returns, as a percentage.",
+            "derivation_ar": "\u0642\u064a\u0645\u0629 \u0625\u0634\u0639\u0627\u0631\u0627\u062a \u0627\u0644\u062f\u0627\u0626\u0646 \u0645\u0642\u0633\u0648\u0645\u0627\u064b \u0639\u0644\u0649 \u0627\u0644\u0625\u064a\u0631\u0627\u062f \u0627\u0644\u0645\u0641\u0648\u062a\u0631 \u0642\u0628\u0644 \u0627\u0644\u0645\u0631\u062a\u062c\u0639\u0627\u062a\u060c \u0643\u0646\u0633\u0628\u0629 \u0645\u0626\u0648\u064a\u0629.",
             "totals_by_sum": false
         },
         {
@@ -1160,6 +1218,8 @@
             "sortable": true,
             "higher_is_better": true,
             "drilldown": "invoices",
+            "derivation": null,
+            "derivation_ar": null,
             "totals_by_sum": true
         },
         {
@@ -1192,6 +1252,8 @@
             "sortable": true,
             "higher_is_better": true,
             "drilldown": "invoices",
+            "derivation": null,
+            "derivation_ar": null,
             "totals_by_sum": true
         },
         {
@@ -1224,6 +1286,8 @@
             "sortable": true,
             "higher_is_better": true,
             "drilldown": "invoices",
+            "derivation": null,
+            "derivation_ar": null,
             "totals_by_sum": true
         },
         {
@@ -1256,6 +1320,8 @@
             "sortable": true,
             "higher_is_better": true,
             "drilldown": "invoices",
+            "derivation": null,
+            "derivation_ar": null,
             "totals_by_sum": true
         },
         {
@@ -1288,6 +1354,8 @@
             "sortable": true,
             "higher_is_better": false,
             "drilldown": "invoices",
+            "derivation": null,
+            "derivation_ar": null,
             "totals_by_sum": false
         },
         {
@@ -1319,7 +1387,9 @@
             ],
             "sortable": true,
             "higher_is_better": true,
-            "drilldown": null,
+            "drilldown": "invoices",
+            "derivation": "Settled on invoices divided by Invoiced total including tax, as a percentage.",
+            "derivation_ar": "\u0627\u0644\u0645\u0633\u062f\u064e\u0651\u062f \u0639\u0644\u0649 \u0627\u0644\u0641\u0648\u0627\u062a\u064a\u0631 \u0645\u0642\u0633\u0648\u0645\u0627\u064b \u0639\u0644\u0649 \u0625\u062c\u0645\u0627\u0644\u064a \u0627\u0644\u0641\u0648\u0627\u062a\u064a\u0631 \u0634\u0627\u0645\u0644\u0627\u064b \u0627\u0644\u0636\u0631\u064a\u0628\u0629\u060c \u0643\u0646\u0633\u0628\u0629 \u0645\u0626\u0648\u064a\u0629.",
             "totals_by_sum": false
         },
         {
@@ -1351,7 +1421,9 @@
             ],
             "sortable": true,
             "higher_is_better": true,
-            "drilldown": null,
+            "drilldown": "invoices",
+            "derivation": null,
+            "derivation_ar": null,
             "totals_by_sum": true
         },
         {
@@ -1382,6 +1454,8 @@
             "sortable": true,
             "higher_is_better": true,
             "drilldown": "payments",
+            "derivation": null,
+            "derivation_ar": null,
             "totals_by_sum": true
         },
         {
@@ -1412,6 +1486,8 @@
             "sortable": true,
             "higher_is_better": true,
             "drilldown": "payments",
+            "derivation": null,
+            "derivation_ar": null,
             "totals_by_sum": true
         },
         {
@@ -1441,7 +1517,9 @@
             ],
             "sortable": true,
             "higher_is_better": true,
-            "drilldown": null,
+            "drilldown": "payments",
+            "derivation": "Collected payments divided by Payments received.",
+            "derivation_ar": "\u0627\u0644\u0645\u062f\u0641\u0648\u0639\u0627\u062a \u0627\u0644\u0645\u062d\u0635\u064e\u0651\u0644\u0629 \u0645\u0642\u0633\u0648\u0645\u0627\u064b \u0639\u0644\u0649 \u0639\u062f\u062f \u0627\u0644\u0645\u062f\u0641\u0648\u0639\u0627\u062a.",
             "totals_by_sum": false
         },
         {
@@ -1471,6 +1549,8 @@
             "sortable": true,
             "higher_is_better": false,
             "drilldown": "ledger-lines",
+            "derivation": null,
+            "derivation_ar": null,
             "totals_by_sum": true
         },
         {
@@ -1500,6 +1580,8 @@
             "sortable": true,
             "higher_is_better": false,
             "drilldown": "ledger-lines",
+            "derivation": null,
+            "derivation_ar": null,
             "totals_by_sum": true
         },
         {
@@ -1529,6 +1611,8 @@
             "sortable": true,
             "higher_is_better": false,
             "drilldown": "ledger-lines",
+            "derivation": null,
+            "derivation_ar": null,
             "totals_by_sum": true
         },
         {
@@ -1558,6 +1642,8 @@
             "sortable": true,
             "higher_is_better": false,
             "drilldown": null,
+            "derivation": "Operating expenses divided by Invoiced revenue, as a percentage.",
+            "derivation_ar": "\u0627\u0644\u0645\u0635\u0631\u0648\u0641\u0627\u062a \u0627\u0644\u062a\u0634\u063a\u064a\u0644\u064a\u0629 \u0645\u0642\u0633\u0648\u0645\u0627\u064b \u0639\u0644\u0649 \u0627\u0644\u0625\u064a\u0631\u0627\u062f \u0627\u0644\u0645\u0641\u0648\u062a\u0631\u060c \u0643\u0646\u0633\u0628\u0629 \u0645\u0626\u0648\u064a\u0629.",
             "totals_by_sum": false
         },
         {
@@ -1587,6 +1673,8 @@
             "sortable": true,
             "higher_is_better": true,
             "drilldown": "ledger-lines",
+            "derivation": null,
+            "derivation_ar": null,
             "totals_by_sum": true
         },
         {
@@ -1621,6 +1709,8 @@
             "sortable": true,
             "higher_is_better": true,
             "drilldown": "stock",
+            "derivation": null,
+            "derivation_ar": null,
             "totals_by_sum": false
         },
         {
@@ -1655,6 +1745,8 @@
             "sortable": true,
             "higher_is_better": true,
             "drilldown": "stock",
+            "derivation": null,
+            "derivation_ar": null,
             "totals_by_sum": false
         },
         {
@@ -1689,6 +1781,8 @@
             "sortable": true,
             "higher_is_better": true,
             "drilldown": "stock",
+            "derivation": null,
+            "derivation_ar": null,
             "totals_by_sum": false
         },
         {
@@ -1723,6 +1817,8 @@
             "sortable": true,
             "higher_is_better": true,
             "drilldown": "stock",
+            "derivation": null,
+            "derivation_ar": null,
             "totals_by_sum": false
         },
         {
@@ -1757,6 +1853,8 @@
             "sortable": true,
             "higher_is_better": true,
             "drilldown": "stock",
+            "derivation": "Cost of sales (orders) divided by Inventory value.",
+            "derivation_ar": "\u062a\u0643\u0644\u0641\u0629 \u0627\u0644\u0645\u0628\u064a\u0639\u0627\u062a (\u062d\u0633\u0628 \u0623\u0648\u0627\u0645\u0631 \u0627\u0644\u0628\u064a\u0639) \u0645\u0642\u0633\u0648\u0645\u0627\u064b \u0639\u0644\u0649 \u0642\u064a\u0645\u0629 \u0627\u0644\u0645\u062e\u0632\u0648\u0646.",
             "totals_by_sum": false
         },
         {
@@ -1791,6 +1889,8 @@
             "sortable": true,
             "higher_is_better": true,
             "drilldown": "stock",
+            "derivation": "Inventory value divided by Cost of sales (orders), multiplied by the number of days in the period.",
+            "derivation_ar": "\u0642\u064a\u0645\u0629 \u0627\u0644\u0645\u062e\u0632\u0648\u0646 \u0645\u0642\u0633\u0648\u0645\u0627\u064b \u0639\u0644\u0649 \u062a\u0643\u0644\u0641\u0629 \u0627\u0644\u0645\u0628\u064a\u0639\u0627\u062a (\u062d\u0633\u0628 \u0623\u0648\u0627\u0645\u0631 \u0627\u0644\u0628\u064a\u0639)\u060c \u0645\u0636\u0631\u0648\u0628\u0627\u064b \u0641\u064a \u0639\u062f\u062f \u0623\u064a\u0627\u0645 \u0627\u0644\u0641\u062a\u0631\u0629.",
             "totals_by_sum": false
         },
         {
@@ -1825,6 +1925,8 @@
             "sortable": true,
             "higher_is_better": false,
             "drilldown": "stock",
+            "derivation": null,
+            "derivation_ar": null,
             "totals_by_sum": false
         },
         {
@@ -1859,6 +1961,8 @@
             "sortable": true,
             "higher_is_better": true,
             "drilldown": "invoices",
+            "derivation": null,
+            "derivation_ar": null,
             "totals_by_sum": true
         },
         {
@@ -1893,6 +1997,8 @@
             "sortable": true,
             "higher_is_better": true,
             "drilldown": "invoices",
+            "derivation": null,
+            "derivation_ar": null,
             "totals_by_sum": true
         },
         {
@@ -1927,6 +2033,8 @@
             "sortable": true,
             "higher_is_better": true,
             "drilldown": "invoices",
+            "derivation": "Tax collected less Tax paid on purchases.",
+            "derivation_ar": "\u0627\u0644\u0636\u0631\u064a\u0628\u0629 \u0627\u0644\u0645\u062d\u0635\u064e\u0651\u0644\u0629 \u0646\u0627\u0642\u0635 \u0627\u0644\u0636\u0631\u064a\u0628\u0629 \u0627\u0644\u0645\u062f\u0641\u0648\u0639\u0629 \u0639\u0644\u0649 \u0627\u0644\u0645\u0634\u062a\u0631\u064a\u0627\u062a.",
             "totals_by_sum": true
         },
         {
@@ -1961,6 +2069,8 @@
             "sortable": true,
             "higher_is_better": true,
             "drilldown": "invoices",
+            "derivation": null,
+            "derivation_ar": null,
             "totals_by_sum": true
         },
         {
@@ -1995,6 +2105,8 @@
             "sortable": true,
             "higher_is_better": true,
             "drilldown": "invoices",
+            "derivation": null,
+            "derivation_ar": null,
             "totals_by_sum": true
         },
         {
@@ -2029,6 +2141,8 @@
             "sortable": true,
             "higher_is_better": true,
             "drilldown": "invoices",
+            "derivation": null,
+            "derivation_ar": null,
             "totals_by_sum": true
         },
         {
@@ -2063,6 +2177,8 @@
             "sortable": true,
             "higher_is_better": true,
             "drilldown": "invoices",
+            "derivation": null,
+            "derivation_ar": null,
             "totals_by_sum": true
         },
         {
@@ -2096,6 +2212,8 @@
             "sortable": true,
             "higher_is_better": true,
             "drilldown": "purchase-orders",
+            "derivation": null,
+            "derivation_ar": null,
             "totals_by_sum": true
         },
         {
@@ -2129,6 +2247,8 @@
             "sortable": true,
             "higher_is_better": true,
             "drilldown": "purchase-orders",
+            "derivation": null,
+            "derivation_ar": null,
             "totals_by_sum": true
         },
         {
@@ -2162,6 +2282,8 @@
             "sortable": true,
             "higher_is_better": true,
             "drilldown": "purchase-orders",
+            "derivation": null,
+            "derivation_ar": null,
             "totals_by_sum": true
         },
         {
@@ -2195,6 +2317,8 @@
             "sortable": true,
             "higher_is_better": true,
             "drilldown": "purchase-orders",
+            "derivation": null,
+            "derivation_ar": null,
             "totals_by_sum": true
         },
         {
@@ -2228,6 +2352,8 @@
             "sortable": true,
             "higher_is_better": true,
             "drilldown": "purchase-orders",
+            "derivation": null,
+            "derivation_ar": null,
             "totals_by_sum": true
         },
         {
@@ -2261,6 +2387,8 @@
             "sortable": true,
             "higher_is_better": true,
             "drilldown": "purchase-orders",
+            "derivation": "Quantity ordered from suppliers less Quantity received.",
+            "derivation_ar": "\u0627\u0644\u0643\u0645\u064a\u0629 \u0627\u0644\u0645\u0637\u0644\u0648\u0628\u0629 \u0645\u0646 \u0627\u0644\u0645\u0648\u0631\u062f\u064a\u0646 \u0646\u0627\u0642\u0635 \u0627\u0644\u0643\u0645\u064a\u0629 \u0627\u0644\u0645\u0633\u062a\u0644\u0645\u0629.",
             "totals_by_sum": true
         },
         {
@@ -2294,6 +2422,8 @@
             "sortable": true,
             "higher_is_better": true,
             "drilldown": "purchase-orders",
+            "derivation": "Quantity received divided by Quantity ordered from suppliers, as a percentage.",
+            "derivation_ar": "\u0627\u0644\u0643\u0645\u064a\u0629 \u0627\u0644\u0645\u0633\u062a\u0644\u0645\u0629 \u0645\u0642\u0633\u0648\u0645\u0627\u064b \u0639\u0644\u0649 \u0627\u0644\u0643\u0645\u064a\u0629 \u0627\u0644\u0645\u0637\u0644\u0648\u0628\u0629 \u0645\u0646 \u0627\u0644\u0645\u0648\u0631\u062f\u064a\u0646\u060c \u0643\u0646\u0633\u0628\u0629 \u0645\u0626\u0648\u064a\u0629.",
             "totals_by_sum": false
         },
         {
@@ -2327,6 +2457,8 @@
             "sortable": true,
             "higher_is_better": true,
             "drilldown": "purchase-orders",
+            "derivation": "Purchasing cost divided by Quantity ordered from suppliers.",
+            "derivation_ar": "\u062a\u0643\u0644\u0641\u0629 \u0627\u0644\u0645\u0634\u062a\u0631\u064a\u0627\u062a \u0645\u0642\u0633\u0648\u0645\u0627\u064b \u0639\u0644\u0649 \u0627\u0644\u0643\u0645\u064a\u0629 \u0627\u0644\u0645\u0637\u0644\u0648\u0628\u0629 \u0645\u0646 \u0627\u0644\u0645\u0648\u0631\u062f\u064a\u0646.",
             "totals_by_sum": false
         },
         {
@@ -2356,6 +2488,8 @@
             "sortable": true,
             "higher_is_better": true,
             "drilldown": "purchase-orders",
+            "derivation": null,
+            "derivation_ar": null,
             "totals_by_sum": true
         },
         {
@@ -2385,6 +2519,8 @@
             "sortable": true,
             "higher_is_better": true,
             "drilldown": "purchase-orders",
+            "derivation": null,
+            "derivation_ar": null,
             "totals_by_sum": true
         },
         {
@@ -2414,6 +2550,8 @@
             "sortable": true,
             "higher_is_better": true,
             "drilldown": "suppliers",
+            "derivation": null,
+            "derivation_ar": null,
             "totals_by_sum": false
         },
         {
@@ -2443,6 +2581,8 @@
             "sortable": true,
             "higher_is_better": true,
             "drilldown": "purchase-orders",
+            "derivation": "Purchase order value divided by Purchase orders.",
+            "derivation_ar": "\u0642\u064a\u0645\u0629 \u0623\u0648\u0627\u0645\u0631 \u0627\u0644\u0634\u0631\u0627\u0621 \u0645\u0642\u0633\u0648\u0645\u0627\u064b \u0639\u0644\u0649 \u0639\u062f\u062f \u0623\u0648\u0627\u0645\u0631 \u0627\u0644\u0634\u0631\u0627\u0621.",
             "totals_by_sum": false
         },
         {
@@ -2472,6 +2612,8 @@
             "sortable": true,
             "higher_is_better": true,
             "drilldown": "deliveries",
+            "derivation": null,
+            "derivation_ar": null,
             "totals_by_sum": true
         },
         {
@@ -2501,6 +2643,8 @@
             "sortable": true,
             "higher_is_better": true,
             "drilldown": "deliveries",
+            "derivation": null,
+            "derivation_ar": null,
             "totals_by_sum": true
         },
         {
@@ -2530,6 +2674,8 @@
             "sortable": true,
             "higher_is_better": true,
             "drilldown": "deliveries",
+            "derivation": null,
+            "derivation_ar": null,
             "totals_by_sum": true
         },
         {
@@ -2559,6 +2705,8 @@
             "sortable": true,
             "higher_is_better": false,
             "drilldown": "deliveries",
+            "derivation": null,
+            "derivation_ar": null,
             "totals_by_sum": true
         },
         {
@@ -2588,6 +2736,8 @@
             "sortable": true,
             "higher_is_better": true,
             "drilldown": "deliveries",
+            "derivation": "Deliveries completed on time divided by Deliveries completed, as a percentage.",
+            "derivation_ar": "\u0639\u0645\u0644\u064a\u0627\u062a \u0627\u0644\u062a\u0633\u0644\u064a\u0645 \u0627\u0644\u0645\u0646\u0641\u064e\u0651\u0630\u0629 \u0641\u064a \u0645\u0648\u0639\u062f\u0647\u0627 \u0645\u0642\u0633\u0648\u0645\u0627\u064b \u0639\u0644\u0649 \u0639\u0645\u0644\u064a\u0627\u062a \u0627\u0644\u062a\u0633\u0644\u064a\u0645 \u0627\u0644\u0645\u0646\u0641\u064e\u0651\u0630\u0629\u060c \u0643\u0646\u0633\u0628\u0629 \u0645\u0626\u0648\u064a\u0629.",
             "totals_by_sum": false
         },
         {
@@ -2617,6 +2767,8 @@
             "sortable": true,
             "higher_is_better": true,
             "drilldown": "deliveries",
+            "derivation": "Deliveries completed divided by Deliveries promised, as a percentage.",
+            "derivation_ar": "\u0639\u0645\u0644\u064a\u0627\u062a \u0627\u0644\u062a\u0633\u0644\u064a\u0645 \u0627\u0644\u0645\u0646\u0641\u064e\u0651\u0630\u0629 \u0645\u0642\u0633\u0648\u0645\u0627\u064b \u0639\u0644\u0649 \u0639\u0645\u0644\u064a\u0627\u062a \u0627\u0644\u062a\u0633\u0644\u064a\u0645 \u0627\u0644\u0645\u0648\u0639\u0648\u062f\u0629\u060c \u0643\u0646\u0633\u0628\u0629 \u0645\u0626\u0648\u064a\u0629.",
             "totals_by_sum": false
         },
         {
@@ -2646,6 +2798,8 @@
             "sortable": true,
             "higher_is_better": false,
             "drilldown": "deliveries",
+            "derivation": "Delivery days late (completed) divided by Deliveries completed.",
+            "derivation_ar": "\u0623\u064a\u0627\u0645 \u062a\u0623\u062e\u0651\u0631 \u0627\u0644\u062a\u0633\u0644\u064a\u0645 (\u0644\u0644\u0645\u0646\u0641\u064e\u0651\u0630) \u0645\u0642\u0633\u0648\u0645\u0627\u064b \u0639\u0644\u0649 \u0639\u0645\u0644\u064a\u0627\u062a \u0627\u0644\u062a\u0633\u0644\u064a\u0645 \u0627\u0644\u0645\u0646\u0641\u064e\u0651\u0630\u0629.",
             "totals_by_sum": false
         },
         {
@@ -2675,6 +2829,8 @@
             "sortable": true,
             "higher_is_better": true,
             "drilldown": "deliveries",
+            "derivation": null,
+            "derivation_ar": null,
             "totals_by_sum": true
         },
         {
@@ -2704,6 +2860,8 @@
             "sortable": true,
             "higher_is_better": true,
             "drilldown": "deliveries",
+            "derivation": null,
+            "derivation_ar": null,
             "totals_by_sum": true
         },
         {
@@ -2733,6 +2891,8 @@
             "sortable": true,
             "higher_is_better": true,
             "drilldown": "deliveries",
+            "derivation": null,
+            "derivation_ar": null,
             "totals_by_sum": true
         },
         {
@@ -2762,6 +2922,8 @@
             "sortable": true,
             "higher_is_better": false,
             "drilldown": "deliveries",
+            "derivation": null,
+            "derivation_ar": null,
             "totals_by_sum": true
         },
         {
@@ -2791,6 +2953,8 @@
             "sortable": true,
             "higher_is_better": true,
             "drilldown": "deliveries",
+            "derivation": "Receipts completed on time divided by Receipts completed, as a percentage.",
+            "derivation_ar": "\u0639\u0645\u0644\u064a\u0627\u062a \u0627\u0644\u0627\u0633\u062a\u0644\u0627\u0645 \u0627\u0644\u0645\u0646\u0641\u064e\u0651\u0630\u0629 \u0641\u064a \u0645\u0648\u0639\u062f\u0647\u0627 \u0645\u0642\u0633\u0648\u0645\u0627\u064b \u0639\u0644\u0649 \u0639\u0645\u0644\u064a\u0627\u062a \u0627\u0644\u0627\u0633\u062a\u0644\u0627\u0645 \u0627\u0644\u0645\u0646\u0641\u064e\u0651\u0630\u0629\u060c \u0643\u0646\u0633\u0628\u0629 \u0645\u0626\u0648\u064a\u0629.",
             "totals_by_sum": false
         },
         {
@@ -2820,6 +2984,8 @@
             "sortable": true,
             "higher_is_better": true,
             "drilldown": "deliveries",
+            "derivation": "Receipts completed divided by Receipts due, as a percentage.",
+            "derivation_ar": "\u0639\u0645\u0644\u064a\u0627\u062a \u0627\u0644\u0627\u0633\u062a\u0644\u0627\u0645 \u0627\u0644\u0645\u0646\u0641\u064e\u0651\u0630\u0629 \u0645\u0642\u0633\u0648\u0645\u0627\u064b \u0639\u0644\u0649 \u0639\u0645\u0644\u064a\u0627\u062a \u0627\u0644\u0627\u0633\u062a\u0644\u0627\u0645 \u0627\u0644\u0645\u0633\u062a\u062d\u0642\u0629\u060c \u0643\u0646\u0633\u0628\u0629 \u0645\u0626\u0648\u064a\u0629.",
             "totals_by_sum": false
         },
         {
@@ -2849,6 +3015,8 @@
             "sortable": true,
             "higher_is_better": false,
             "drilldown": "deliveries",
+            "derivation": "Receipt days late (completed) divided by Receipts completed.",
+            "derivation_ar": "\u0623\u064a\u0627\u0645 \u062a\u0623\u062e\u0651\u0631 \u0627\u0644\u0627\u0633\u062a\u0644\u0627\u0645 (\u0644\u0644\u0645\u0646\u0641\u064e\u0651\u0630) \u0645\u0642\u0633\u0648\u0645\u0627\u064b \u0639\u0644\u0649 \u0639\u0645\u0644\u064a\u0627\u062a \u0627\u0644\u0627\u0633\u062a\u0644\u0627\u0645 \u0627\u0644\u0645\u0646\u0641\u064e\u0651\u0630\u0629.",
             "totals_by_sum": false
         },
         {
@@ -2880,6 +3048,8 @@
             "sortable": true,
             "higher_is_better": false,
             "drilldown": "returns",
+            "derivation": null,
+            "derivation_ar": null,
             "totals_by_sum": true
         },
         {
@@ -2911,6 +3081,8 @@
             "sortable": true,
             "higher_is_better": false,
             "drilldown": "returns",
+            "derivation": null,
+            "derivation_ar": null,
             "totals_by_sum": true
         }
     ],

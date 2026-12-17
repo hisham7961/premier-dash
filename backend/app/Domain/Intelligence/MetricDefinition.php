@@ -201,7 +201,83 @@ final class MetricDefinition implements JsonSerializable
             'sortable' => $this->sortable,
             'higher_is_better' => $this->higherIsBetter,
             'drilldown' => $this->drilldown,
+            /*
+             * V3 §20: a figure that cannot be opened into a list of records must explain how it
+             * was derived instead. Every derived figure in this registry is derived the same two
+             * ways — a ratio of two metrics or the difference of two — so the sentence is BUILT
+             * from the components rather than written beside them. A hand-written one would be a
+             * second statement of the same arithmetic, and the two would part company the first
+             * time a numerator was renamed.
+             *
+             * Null for a figure that traces to records; `DerivationCoverageTest` holds the two
+             * together, so a metric can have a drilldown or a derivation and never neither.
+             */
+            'derivation' => $this->derivation()['en'],
+            'derivation_ar' => $this->derivation()['ar'],
             'totals_by_sum' => Aggregation::totalsBySum($this->aggregation),
         ];
+    }
+
+    /**
+     * How a derived figure was arrived at, in both languages, or nulls where it was not derived.
+     *
+     * @return array{en: ?string, ar: ?string}
+     */
+    public function derivation(): array
+    {
+        if ($this->ratio !== null) {
+            $numerator = self::labelsOf($this->ratio['numerator']);
+            $denominator = self::labelsOf($this->ratio['denominator']);
+            $scale = $this->ratio['scale'] ?? 1;
+
+            // The three scales, each a different sentence rather than a multiplier a reader has to
+            // interpret. `SCALE_DAYS` is the only one that is not a constant: it is the reporting
+            // period's own length, which is what turns a balance over a period's consumption into
+            // a number of days.
+            [$suffix, $suffixAr] = match (true) {
+                $scale === self::SCALE_DAYS => [
+                    ', multiplied by the number of days in the period',
+                    '، مضروباً في عدد أيام الفترة',
+                ],
+                $scale === 100 => [', as a percentage', '، كنسبة مئوية'],
+                default => ['', ''],
+            };
+
+            return [
+                'en' => "{$numerator['en']} divided by {$denominator['en']}{$suffix}.",
+                'ar' => "{$numerator['ar']} مقسوماً على {$denominator['ar']}{$suffixAr}.",
+            ];
+        }
+
+        if ($this->difference !== null) {
+            $minuend = self::labelsOf($this->difference['minuend']);
+            $subtrahend = self::labelsOf($this->difference['subtrahend']);
+
+            return [
+                'en' => "{$minuend['en']} less {$subtrahend['en']}.",
+                'ar' => "{$minuend['ar']} ناقص {$subtrahend['ar']}.",
+            ];
+        }
+
+        return ['en' => null, 'ar' => null];
+    }
+
+    /**
+     * One component's own labels, or its id where the registry does not hold it.
+     *
+     * The fallback is the id rather than an exception, because this is called while serialising a
+     * catalogue: a component that has been renamed out from under a ratio should show up as a
+     * sentence naming an id — visibly wrong, in the response, where someone will see it — and not
+     * as a 500 on the screen that lists every figure.
+     *
+     * @return array{en: string, ar: string}
+     */
+    private static function labelsOf(string $id): array
+    {
+        $component = MetricRegistry::all()[$id] ?? null;
+
+        return $component === null
+            ? ['en' => $id, 'ar' => $id]
+            : ['en' => $component->label, 'ar' => $component->labelAr];
     }
 }
