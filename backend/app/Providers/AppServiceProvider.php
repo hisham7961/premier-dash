@@ -28,6 +28,7 @@ use App\Domain\Intelligence\Insights\Detectors\CashShortage;
 use App\Domain\Intelligence\Insights\Detectors\ChurnRising;
 use App\Domain\Intelligence\Insights\Detectors\Concentration;
 use App\Domain\Intelligence\Insights\Detectors\CustomerInactivity;
+use App\Domain\Intelligence\Insights\Detectors\DataQualityIssues;
 use App\Domain\Intelligence\Insights\Detectors\ExcessInventory;
 use App\Domain\Intelligence\Insights\Detectors\InventoryShortage;
 use App\Domain\Intelligence\Insights\Detectors\MarginCompression;
@@ -94,6 +95,9 @@ class AppServiceProvider extends ServiceProvider
             $app->make(UpcomingRenewals::class),
             $app->make(RecurringRevenueShift::class),
             $app->make(ChurnRising::class),
+            // §30's own requirement that the AI consume data quality warnings, met where §39 asks
+            // for them: in the Insights Center, beside the figures they spoil.
+            $app->make(DataQualityIssues::class),
         ]));
 
         // One implementation, named by its interface so the conversation store can be exercised

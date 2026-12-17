@@ -1,0 +1,30 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+
+/**
+ * One line of V3 §31's financial reconciliation: one measure, one company, one currency, one
+ * period, and what each side made it add up to.
+ *
+ * Deliberately not company-scoped. A reconciliation line is administration of the connection, read
+ * behind `admin.view_sync_health`, and the company scope is applied by the endpoint that reads it —
+ * a reader entitled to one company's figures sees that company's lines and no others. Scoping the
+ * model would also make the per-connection view impossible to assemble without bypassing it.
+ */
+class ReconciliationCheck extends Model
+{
+    protected $guarded = ['id'];
+
+    protected function casts(): array
+    {
+        return [
+            'source_records' => 'integer',
+            'local_records' => 'integer',
+            'checked_at' => 'datetime',
+        ];
+    }
+}

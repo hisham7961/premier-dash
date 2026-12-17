@@ -556,6 +556,56 @@ new if it resumes. Blunt, and honest; the limitation says so on every card.
 
 ---
 
+## 3f-ter. Two answers to "can I trust this", and why they are two detectors
+
+§39 lists *data quality issues* among the fourteen observations, and §30 ends with *"The AI must
+consume relevant data quality warnings."* Both describe the same failure: a finding that exists, is
+correct, and is on a page nobody opens until after they have acted on the figure it explains.
+
+Two detectors answer it, because the questions are genuinely different.
+
+**`stale_data`** answers the one that comes first — *how old are these numbers* — and it answers it
+for every reader, with no permission beyond being signed in, and before everything else. It reports
+the **oldest** dataset in scope rather than a list, because "can I trust today's figures" is decided
+by the worst one. An insight list computed on a three-day-old mirror and presented without that fact
+is the most expensive kind of wrong: confident, specific, and about last week.
+
+**`data_quality_issues`** answers the second — *what, specifically, is wrong with the data behind
+them* — by reading the Data Quality Center's twenty-four conditions for the companies in scope and
+carrying the **confirmed** findings into the same list as the revenue and margin observations, with
+the names of the figures they affect and a route to the full page.
+
+Four decisions inside it are worth stating:
+
+- **Only confirmed findings.** Warnings are correct behaviour reported honestly — an optional field
+  Odoo does not expose, two customers sharing a name — and putting those in front of somebody reading
+  a revenue card teaches them to dismiss the whole list. They stay on the Data Quality Center.
+- **Severity follows the worst finding, not the count.** One critical finding outranks twenty low
+  ones, because one figure that is wrong matters more than twenty that are slightly incomplete. The
+  weight is the severity rank, so the ordering here matches the ordering on the Data Quality Center
+  and a reader moving between the two sees the same thing in the same order.
+- **The unknown count is a limitation on the card.** If two of the twenty-four conditions could not
+  be evaluated, the card says so, because otherwise it reads as "these are the problems" when it
+  means "these are the problems we could see".
+- **It is gated on `admin.view_sync_health`, and `stale_data` is not.** Every sentence this card can
+  produce ends in the same place — open the Data Quality Center, read the evidence, run the step
+  again — and that page is `admin.view_sync_health`. A reader without it would be handed a card
+  whose only action is a door they cannot open, which is §27's rule read backwards. The gate also
+  settles a second thing: the card names the figures a finding spoils, `gross_margin` among them,
+  and a reader barred from the margin is not told the margin exists by a card about data quality.
+  Nothing a reader of figures needs is lost to the gate, because `stale_data` still answers *how old
+  are these numbers* for everyone — age is a property of the figure in front of them rather than of
+  the machinery behind it.
+
+Neither detector contacts Odoo. The checks read the mirror and what the synchronisation and the
+reconciliation already wrote down, which matters because insight lists are generated on a schedule
+as well as on demand: a detector that cost seventy aggregate reads against a production ERP every
+morning would be its own incident.
+
+`docs/v3/DATA_QUALITY_CENTER.md` is the full account of what is checked and how.
+
+---
+
 ## 3g. The words on the card, and the four dictionaries that hold them
 
 A finding carries two machine codes a person is meant to read as words: its `kind`, which heads the
@@ -682,6 +732,8 @@ would otherwise surface in a follow-up list the reader just said they were done 
 | `tests/Feature/Intelligence/CustomerInactivityInsightTest.php` | The six customers above, the floor, the two uncomputable rhythms, ranking by missed gaps rather than by days, and a return in July not undoing a quiet June |
 | `tests/Feature/Intelligence/SupplierPriceInsightTest.php` | The mix that is not a price change, the units that do not convert and its control, ranking by money rather than by percentage, a fall and a small rise staying off the screen, a free-text line having no price, and a first purchase having no baseline |
 | `tests/Feature/Intelligence/SubscriptionInsightTest.php` | The three subscription findings: the window and what falls outside it, a contract Odoo has already moved on, a renewal worth a tenth of the window against one that is not, a term ending rather than renewing, conversion at the billing date and a currency with no rate on it, a billing date left in the past, a yearly cycle saying the invoice is not the monthly figure, a fall in the book with churn and with contraction as its larger part, growth and a trivial fall producing nothing, churn measured against the window before it, the earlier window being the one the record must reach, a rate over three subscriptions refused, and the endpoint behind the window |
+| `tests/Feature/Intelligence/DataQualityInsightTest.php` | The card itself: confirmed findings only, severity from the worst rather than the count, the unknown count as a limitation, and the engine withholding it from a reader who could not open the page it points at |
+| `tests/Feature/Quality/DataQualityCenterTest.php` | The twenty-four conditions behind `data_quality_issues`, each against a mirror seeded to trip it and nothing else, and a check that throws becoming an unknown rather than a clean result |
 | `tests/Feature/Intelligence/CashShortageInsightTest.php` | §35's own fixture: credit raises nothing, a bill larger than the cash is dated, the window looks forward, the assumptions chain is its own finding, and a balance that cannot be read is not reported as solvency |
 
 The contract test reads source rather than responses on purpose. A behavioural test can only assert
@@ -694,11 +746,13 @@ does not exist — and failed with the file and the id named.
 
 ## 6. What §39 asks for that is not here yet
 
-**Every one of §39's fourteen kinds of observation now has a detector behind it.** Sixteen detectors
-exist, because `customer_concentration` was already there and `upcoming_renewals`,
-`recurring_revenue_shift` and `churn_rising` close the last three. The data gap that blocked two of
-them — no history of what a subscription was worth — is closed by observation rather than by
-inference, and §3f-bis says what that costs.
+**Every one of §39's fourteen kinds of observation now has a detector behind it.** Seventeen
+detectors exist, because `customer_concentration` was already there and `data_quality_issues` was
+added alongside `stale_data` rather than in place of it — the two answer different questions, and
+§3f-ter says why both are needed. `upcoming_renewals`, `recurring_revenue_shift` and `churn_rising`
+closed the last three kinds. The data gap that blocked two of them — no history of what a
+subscription was worth — is closed by observation rather than by inference, and §3f-bis says what
+that costs.
 
 What remains is presentational and named in §3g: the figure **values** reach both screens as codes
 (`nothing_going_out`, `out_of_stock`, `unusually_high`, and booleans as "true"), because only the

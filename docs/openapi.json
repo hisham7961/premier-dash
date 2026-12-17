@@ -763,6 +763,54 @@
                 "x-rate-limit": "api"
             }
         },
+        "/api/v1/admin/data-quality": {
+            "get": {
+                "operationId": "adminDataQuality",
+                "summary": "V3 §30's Data Quality Center: every one of the twenty-four conditions evaluated over the companies you hold, grouped into confirmed discrepancies, warnings, unknowns and healthy checks. Each finding carries its connection, company, dataset, severity, evidence, affected metrics, remediation, whether a retry would help, and when the data it reads was last written. Pass connection_id for the per-connection view or company_ids for an independent company view. No quality percentage is published, and the methodology block says why. Odoo is not contacted.",
+                "tags": [
+                    "Administration"
+                ],
+                "parameters": [
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "admin.view",
+                    "admin.view_sync_health"
+                ],
+                "description": "Requires: admin.view, admin.view_sync_health. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
         "/api/v1/admin/expense-categories": {
             "get": {
                 "operationId": "adminExpenseCategoriesIndex",
@@ -1826,6 +1874,152 @@
                 "description": "Requires: admin.view, admin.manage_odoo. The owner account holds every permission implicitly. A confirmed second factor is required, including for the owner.",
                 "x-requires-two-factor": true,
                 "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/admin/reconciliation": {
+            "get": {
+                "operationId": "adminReconciliationShow",
+                "summary": "The latest financial reconciliation: the run, how far it got, and one row per measure, company, currency and period with what each side reported and the difference between them. Neither figure is adjusted to meet the other.",
+                "tags": [
+                    "Administration"
+                ],
+                "parameters": [
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "admin.view",
+                    "admin.view_sync_health"
+                ],
+                "description": "Requires: admin.view, admin.view_sync_health. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
+        "/api/v1/admin/reconciliation/export": {
+            "get": {
+                "operationId": "adminReconciliationExport",
+                "summary": "V3 §31's discrepancy report as CSV, one row per comparison, scoped to the companies you hold. Figures are written as stored, unrounded, so the column adds up.",
+                "tags": [
+                    "Administration"
+                ],
+                "parameters": [
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "admin.view",
+                    "admin.view_sync_health"
+                ],
+                "description": "Requires: admin.view, admin.view_sync_health. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api, exports"
+            }
+        },
+        "/api/v1/admin/reconciliation/run": {
+            "post": {
+                "operationId": "adminReconciliationRun",
+                "summary": "Queue V3 §31's financial reconciliation: eight measures — sales totals, invoiced revenue, payments, receivables, payables, tax, inventory quantity and inventory value — compared between Odoo and the mirror per company, currency and month. Read-only: Odoo is aggregated with read_group and never written. Bounded and resumable, so an interrupted run continues rather than restarting.",
+                "tags": [
+                    "Administration"
+                ],
+                "parameters": [],
+                "responses": {
+                    "201": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "admin.view",
+                    "admin.run_sync"
+                ],
+                "description": "Requires: admin.view, admin.run_sync. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api, sync",
                 "requestBody": {
                     "required": true,
                     "content": {

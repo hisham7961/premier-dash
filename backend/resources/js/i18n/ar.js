@@ -1533,6 +1533,7 @@ export default {
             upcoming_renewals: 'تجديدات مستحقة',
             recurring_revenue_shift: 'الإيراد المتكرر',
             churn_rising: 'انتهاء الاشتراكات',
+            data_quality_issues: 'جودة البيانات',
         },
         figure: {
             renewals_due: 'اشتراكات تُفوتر',
@@ -1567,6 +1568,10 @@ export default {
             customer_churn_before: 'انتهاء العملاء في المدة السابقة',
             churn_change_points: 'تغيّر الانتهاء (نقاط)',
             leading_rate: 'المعدّل الأكثر ارتفاعاً',
+            confirmed_findings: 'نتائج مؤكَّدة',
+            worst_severity: 'الأشدّ خطورة',
+            unknown_conditions: 'حالات لم تُقيَّم',
+            affected_figures: 'الأرقام المتأثرة',
             current: 'هذه الفترة',
             previous: 'الفترة المقارَنة',
             change_percent: 'نسبة التغير',

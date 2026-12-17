@@ -1,0 +1,687 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature\Reconciliation;
+
+use App\Domain\Access\Permissions;
+use App\Domain\Odoo\Contracts\OdooProvider;
+use App\Domain\Odoo\DTO\OdooPage;
+use App\Domain\Odoo\Exceptions\OdooPermissionException;
+use App\Domain\Reconciliation\DiscrepancyReport;
+use App\Domain\Reconciliation\FinancialMeasure;
+use App\Domain\Reconciliation\FinancialReconciler;
+use App\Jobs\ReconcileOdooFinancials;
+use App\Models\Company;
+use App\Models\OdooConnection;
+use App\Models\ReconciliationCheck;
+use App\Models\ReconciliationRun;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Queue;
+use PHPUnit\Framework\Attributes\Test;
+use Tests\TestCase;
+
+/**
+ * V3 §31's financial half: Odoo's aggregate against the mirror's, measure by measure.
+ *
+ * Odoo is a controlled stand-in here rather than the bundled fixture dataset, because what has to be
+ * proven is the comparison itself: that a figure the two sides agree on reads as agreement, that a
+ * figure they disagree on reports both numbers and corrects neither, and — the one that matters
+ * most — that a question Odoo could not answer never becomes a clean result. A fixture that happened
+ * to agree would prove only that it happened to agree.
+ *
+ * Nothing in this file writes to Odoo. The stand-in has no write path at all, which is the point.
+ */
+final class FinancialReconciliationTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private OdooConnection $connection;
+
+    private Company $first;
+
+    private Company $second;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->seedPermissions();
+        [$this->connection, $this->first, $this->second] = $this->seedCompanies();
+    }
+
+    // ---------------------------------------------------------------- planning
+
+    #[Test]
+    public function a_run_enumerates_a_month_per_flow_measure_and_one_unit_per_balance(): void
+    {
+        $run = FinancialReconciler::plan($this->connection, null, '2026-01-01', '2026-03-31');
+
+        // Four flow measures over three months, plus four balances as at the closing date.
+        self::assertSame(4 * 3 + 4, $run->units_total);
+        self::assertSame('2026-01-01', $run->from_date);
+        self::assertSame('2026-03-31', $run->to_date);
+        self::assertSame(ReconciliationRun::RUNNING, $run->state);
+        self::assertSame(0, $run->units_done);
+    }
+
+    #[Test]
+    public function a_run_can_be_narrowed_to_one_measure(): void
+    {
+        $run = FinancialReconciler::plan(
+            $this->connection, [FinancialMeasure::SALES_TOTAL], '2026-01-01', '2026-02-28',
+        );
+
+        self::assertSame(2, $run->units_total);
+    }
+
+    #[Test]
+    public function a_window_longer_than_the_limit_is_shortened_rather_than_refused(): void
+    {
+        $run = FinancialReconciler::plan($this->connection, [FinancialMeasure::SALES_TOTAL],
+            '2000-01-01', '2026-12-31');
+
+        self::assertSame(FinancialReconciler::MAX_MONTHS + 1, $run->units_total);
+        self::assertSame('2023-12-01', $run->from_date);
+    }
+
+    // ---------------------------------------------------------------- the comparison
+
+    #[Test]
+    public function figures_that_match_are_reported_as_agreeing(): void
+    {
+        $this->order($this->first->id, '1000', 'KWD', '2026-02-10');
+        $this->order($this->first->id, '500', 'KWD', '2026-02-20');
+
+        $this->reconcile(['sale.order' => [
+            ['company_id' => [1, 'First Company'], 'currency_id' => [1, 'KWD'],
+                'amount_untaxed' => '1500', '__count' => 2],
+        ]]);
+
+        $row = $this->row(FinancialMeasure::SALES_TOTAL, '2026-02-01');
+
+        self::assertSame(FinancialReconciler::AGREES, $row->status);
+        self::assertSame('1500.000000', $row->source_value);
+        self::assertSame('1500.000000', $row->local_value);
+        self::assertSame('0.000000', $row->difference);
+        self::assertSame(2, $row->source_records);
+        self::assertSame(2, $row->local_records);
+    }
+
+    #[Test]
+    public function a_gap_reports_both_numbers_and_corrects_neither(): void
+    {
+        $this->order($this->first->id, '900', 'KWD', '2026-02-10');
+
+        $this->reconcile(['sale.order' => [
+            ['company_id' => [1, 'First Company'], 'currency_id' => [1, 'KWD'],
+                'amount_untaxed' => '1500', '__count' => 2],
+        ]]);
+
+        $row = $this->row(FinancialMeasure::SALES_TOTAL, '2026-02-01');
+
+        self::assertSame(FinancialReconciler::DIFFERS, $row->status);
+        self::assertSame('1500.000000', $row->source_value);
+        self::assertSame('900.000000', $row->local_value);
+        self::assertSame('-600.000000', $row->difference);
+    }
+
+    #[Test]
+    public function each_currency_is_compared_inside_itself(): void
+    {
+        $this->order($this->first->id, '1000', 'KWD', '2026-02-10');
+        $this->order($this->first->id, '300', 'USD', '2026-02-11');
+
+        $this->reconcile(['sale.order' => [
+            ['company_id' => [1, 'First Company'], 'currency_id' => [1, 'KWD'],
+                'amount_untaxed' => '1000', '__count' => 1],
+            ['company_id' => [1, 'First Company'], 'currency_id' => [3, 'USD'],
+                'amount_untaxed' => '250', '__count' => 1],
+        ]]);
+
+        $kwd = $this->row(FinancialMeasure::SALES_TOTAL, '2026-02-01', 'KWD');
+        $usd = $this->row(FinancialMeasure::SALES_TOTAL, '2026-02-01', 'USD');
+
+        self::assertSame(FinancialReconciler::AGREES, $kwd->status);
+        self::assertSame(FinancialReconciler::DIFFERS, $usd->status);
+        self::assertSame('50.000000', $usd->difference);
+    }
+
+    #[Test]
+    public function a_difference_inside_the_currencys_smallest_unit_is_agreement(): void
+    {
+        // KWD carries three decimals, so one fil of drift between two rounded aggregates is
+        // rounding, not a missing record.
+        $this->order($this->first->id, '1000.001', 'KWD', '2026-02-10');
+
+        $this->reconcile(['sale.order' => [
+            ['company_id' => [1, 'First Company'], 'currency_id' => [1, 'KWD'],
+                'amount_untaxed' => '1000', '__count' => 1],
+        ]]);
+
+        $row = $this->row(FinancialMeasure::SALES_TOTAL, '2026-02-01');
+
+        self::assertSame(FinancialReconciler::AGREES, $row->status);
+        self::assertSame('0.001000', $row->tolerance);
+    }
+
+    #[Test]
+    public function a_figure_odoo_reports_and_the_mirror_does_not_is_a_gap_with_a_note(): void
+    {
+        $this->reconcile(['sale.order' => [
+            ['company_id' => [1, 'First Company'], 'currency_id' => [1, 'KWD'],
+                'amount_untaxed' => '1500', '__count' => 2],
+        ]]);
+
+        $row = $this->row(FinancialMeasure::SALES_TOTAL, '2026-02-01');
+
+        self::assertSame(FinancialReconciler::DIFFERS, $row->status);
+        self::assertSame('0.000000', $row->local_value);
+        self::assertStringContainsString('mirror holds nothing', (string) $row->note);
+    }
+
+    #[Test]
+    public function a_draft_order_is_on_neither_side_of_the_comparison(): void
+    {
+        $this->order($this->first->id, '1000', 'KWD', '2026-02-10');
+        $this->order($this->first->id, '7777', 'KWD', '2026-02-12', state: 'draft');
+
+        $this->reconcile(['sale.order' => [
+            ['company_id' => [1, 'First Company'], 'currency_id' => [1, 'KWD'],
+                'amount_untaxed' => '1000', '__count' => 1],
+        ]]);
+
+        self::assertSame(FinancialReconciler::AGREES,
+            $this->row(FinancialMeasure::SALES_TOTAL, '2026-02-01')->status);
+    }
+
+    #[Test]
+    public function tax_and_untaxed_revenue_are_reconciled_separately(): void
+    {
+        $this->invoice($this->first->id, '1000', '50', '2026-02-10');
+
+        $this->reconcile(['account.move' => [
+            ['company_id' => [1, 'First Company'], 'currency_id' => [1, 'KWD'],
+                'amount_untaxed' => '1000', 'amount_tax' => '75', '__count' => 1],
+        ]]);
+
+        $revenue = $this->row(FinancialMeasure::INVOICED_REVENUE, '2026-02-01');
+        $tax = $this->row(FinancialMeasure::TAXES, '2026-02-01');
+
+        self::assertSame(FinancialReconciler::AGREES, $revenue->status,
+            'revenue agrees, so a tax-inclusive comparison would have hidden the tax gap inside it');
+        self::assertSame(FinancialReconciler::DIFFERS, $tax->status);
+        self::assertSame('-25.000000', $tax->difference);
+    }
+
+    #[Test]
+    public function a_balance_measure_is_read_as_at_the_closing_date(): void
+    {
+        $this->receivable($this->first->id, '400', '2026-01-15');
+        $this->receivable($this->first->id, '600', '2026-02-15');
+        // After the window: must not be counted on either side.
+        $this->receivable($this->first->id, '999', '2026-04-01');
+
+        $this->reconcile(['account.move.line' => [
+            ['company_id' => [1, 'First Company'], 'amount_residual' => '1000', '__count' => 2],
+        ]], from: '2026-01-01', to: '2026-02-28');
+
+        $row = $this->row(FinancialMeasure::RECEIVABLES, '2026-02-28');
+
+        self::assertSame(FinancialReconciler::AGREES, $row->status);
+        self::assertSame('1000.000000', $row->local_value);
+        self::assertSame('2026-02-28', $row->period_end);
+    }
+
+    #[Test]
+    public function stock_says_plainly_that_it_has_no_history(): void
+    {
+        $this->reconcile(['stock.quant' => [
+            ['company_id' => [1, 'First Company'], 'quantity' => '0', 'value' => '0', '__count' => 0],
+        ]], from: '2026-01-01', to: '2026-02-28');
+
+        $row = $this->row(FinancialMeasure::INVENTORY_QUANTITY, '2026-02-28');
+
+        self::assertSame(FinancialReconciler::AGREES, $row->status);
+        self::assertStringContainsString('no history in Odoo', (string) $row->note);
+        self::assertSame('0.001000', $row->tolerance, 'a quantity is not money and has no currency');
+    }
+
+    // ---------------------------------------------------------------- honest failure
+
+    #[Test]
+    public function a_model_that_is_not_installed_is_never_reported_as_agreement(): void
+    {
+        $provider = new StandInOdoo([], unavailable: ['sale.order']);
+        $run = FinancialReconciler::plan($this->connection, [FinancialMeasure::SALES_TOTAL],
+            '2026-02-01', '2026-02-28');
+        (new FinancialReconciler($provider, $this->connection))->pass($run);
+
+        $row = $this->row(FinancialMeasure::SALES_TOTAL, '2026-02-01');
+
+        self::assertSame(FinancialReconciler::SOURCE_UNAVAILABLE, $row->status);
+        self::assertNull($row->source_value);
+        self::assertStringContainsString('not installed', (string) $row->note);
+    }
+
+    #[Test]
+    public function odoo_refusing_the_integration_user_is_recorded_as_access_restricted(): void
+    {
+        $provider = new StandInOdoo([], refuse: ['sale.order']);
+        $run = FinancialReconciler::plan($this->connection, [FinancialMeasure::SALES_TOTAL],
+            '2026-02-01', '2026-02-28');
+        (new FinancialReconciler($provider, $this->connection))->pass($run);
+
+        $row = $this->row(FinancialMeasure::SALES_TOTAL, '2026-02-01');
+
+        self::assertSame(FinancialReconciler::ACCESS_RESTRICTED, $row->status);
+        self::assertNull($row->source_value);
+    }
+
+    #[Test]
+    public function a_run_is_bounded_per_pass_and_resumes_where_it_stopped(): void
+    {
+        $provider = new StandInOdoo(['sale.order' => []]);
+        $run = FinancialReconciler::plan($this->connection, [FinancialMeasure::SALES_TOTAL],
+            '2024-01-01', '2026-12-31');
+        $reconciler = new FinancialReconciler($provider, $this->connection);
+
+        self::assertSame(36, $run->units_total);
+
+        $first = $reconciler->pass($run, 10);
+        self::assertSame(10, $first['done']);
+        self::assertSame(26, $first['remaining']);
+        self::assertFalse($first['complete']);
+        self::assertSame(ReconciliationRun::RUNNING, $run->fresh()->state);
+
+        $reconciler->pass($run->fresh(), 10);
+        $run = $run->fresh();
+        self::assertSame(20, $run->units_done);
+
+        $reconciler->pass($run, 100);
+        $run = $run->fresh();
+        self::assertSame(ReconciliationRun::COMPLETE, $run->state);
+        self::assertSame(36, $run->units_done);
+        self::assertSame(3, $run->passes);
+        self::assertNotNull($run->finished_at);
+    }
+
+    #[Test]
+    public function a_run_that_is_abandoned_marks_what_it_never_reached(): void
+    {
+        $provider = new StandInOdoo(['sale.order' => []]);
+        $run = FinancialReconciler::plan($this->connection, [FinancialMeasure::SALES_TOTAL],
+            '2026-01-01', '2026-03-31');
+        $reconciler = new FinancialReconciler($provider, $this->connection);
+
+        $reconciler->pass($run, 1);
+        $reconciler->abandon($run->fresh(), 'The connection was deactivated.');
+
+        $run = $run->fresh();
+        self::assertSame(ReconciliationRun::STOPPED, $run->state);
+
+        $statuses = ReconciliationCheck::query()
+            ->where('batch_id', $run->batch_id)
+            ->pluck('status')
+            ->countBy()
+            ->all();
+
+        self::assertSame(4, $statuses[FinancialReconciler::NOT_ATTEMPTED] ?? 0,
+            'the two unreached months, for both companies, are marked rather than left silent');
+    }
+
+    #[Test]
+    public function one_aggregate_read_covers_every_company(): void
+    {
+        $provider = new StandInOdoo(['sale.order' => []]);
+        $run = FinancialReconciler::plan($this->connection, [FinancialMeasure::SALES_TOTAL],
+            '2026-02-01', '2026-02-28');
+        (new FinancialReconciler($provider, $this->connection))->pass($run);
+
+        self::assertSame(1, $provider->reads, 'a second company must not cost a second request');
+        self::assertSame(1, $run->fresh()->source_reads);
+    }
+
+    #[Test]
+    public function the_domain_sent_to_odoo_names_the_states_dates_and_companies(): void
+    {
+        $provider = new StandInOdoo(['sale.order' => []]);
+        $run = FinancialReconciler::plan($this->connection, [FinancialMeasure::SALES_TOTAL],
+            '2026-02-01', '2026-02-28');
+        (new FinancialReconciler($provider, $this->connection))->pass($run);
+
+        $call = $provider->calls[0];
+
+        self::assertSame('sale.order', $call['model']);
+        self::assertSame(['company_id', 'currency_id'], $call['group_by']);
+        self::assertSame(['amount_untaxed'], $call['fields']);
+        self::assertContains(['state', 'in', ['sale', 'done']], $call['domain']);
+        self::assertContains(['date_order', '>=', '2026-02-01'], $call['domain']);
+        self::assertContains(['date_order', '<=', '2026-02-28'], $call['domain']);
+        self::assertContains(['company_id', 'in', [1, 2]], $call['domain']);
+    }
+
+    // ---------------------------------------------------------------- the endpoints
+
+    #[Test]
+    public function the_endpoint_refuses_a_reader_who_may_not_run_a_sync(): void
+    {
+        $user = $this->userWith(
+            [Permissions::ADMIN_VIEW, Permissions::ADMIN_VIEW_SYNC_HEALTH],
+            [$this->first->id],
+        );
+
+        $this->actingAs($user)
+            ->postJson('/api/v1/admin/reconciliation/run', ['confirm' => true])
+            ->assertForbidden();
+    }
+
+    #[Test]
+    public function the_endpoint_queues_a_run_and_says_what_it_will_do(): void
+    {
+        Queue::fake();
+
+        $user = $this->userWith(
+            [Permissions::ADMIN_VIEW, Permissions::ADMIN_RUN_SYNC, Permissions::ADMIN_VIEW_SYNC_HEALTH],
+            [$this->first->id],
+        );
+
+        $response = $this->actingAs($user)->postJson('/api/v1/admin/reconciliation/run', [
+            'confirm' => true,
+            'from' => '2026-01-01',
+            'to' => '2026-02-28',
+        ])->assertStatus(202);
+
+        self::assertTrue($response->json('data.queued'));
+        self::assertSame(4 * 2 + 4, $response->json('data.units_total'));
+        self::assertStringContainsString('read-only', $response->json('meta.note'));
+
+        Queue::assertPushed(ReconcileOdooFinancials::class);
+    }
+
+    #[Test]
+    public function a_second_run_is_refused_while_one_is_open(): void
+    {
+        Queue::fake();
+        FinancialReconciler::plan($this->connection, null, '2026-01-01', '2026-01-31');
+
+        $user = $this->userWith(
+            [Permissions::ADMIN_VIEW, Permissions::ADMIN_RUN_SYNC, Permissions::ADMIN_VIEW_SYNC_HEALTH],
+            [$this->first->id],
+        );
+
+        $this->actingAs($user)
+            ->postJson('/api/v1/admin/reconciliation/run', ['confirm' => true])
+            ->assertStatus(409)
+            ->assertJsonPath('error', 'reconciliation_in_progress');
+    }
+
+    #[Test]
+    public function reading_a_connection_with_no_run_says_nothing_has_been_compared(): void
+    {
+        $user = $this->userWith(
+            [Permissions::ADMIN_VIEW, Permissions::ADMIN_VIEW_SYNC_HEALTH],
+            [$this->first->id],
+        );
+
+        $response = $this->actingAs($user)->getJson('/api/v1/admin/reconciliation')->assertOk();
+
+        self::assertNull($response->json('data.run'));
+        self::assertStringContainsString('not the same as agreement', $response->json('meta.note'));
+    }
+
+    #[Test]
+    public function the_result_is_scoped_to_the_readers_own_companies(): void
+    {
+        $this->order($this->first->id, '100', 'KWD', '2026-02-10');
+        $this->order($this->second->id, '200', 'AED', '2026-02-10');
+
+        $this->reconcile(['sale.order' => [
+            ['company_id' => [1, 'First Company'], 'currency_id' => [1, 'KWD'],
+                'amount_untaxed' => '100', '__count' => 1],
+            ['company_id' => [2, 'Second Company'], 'currency_id' => [2, 'AED'],
+                'amount_untaxed' => '200', '__count' => 1],
+        ]]);
+
+        $user = $this->userWith(
+            [Permissions::ADMIN_VIEW, Permissions::ADMIN_VIEW_SYNC_HEALTH],
+            [$this->first->id],
+        );
+
+        $response = $this->actingAs($user)->getJson('/api/v1/admin/reconciliation')->assertOk();
+        $companies = array_unique(array_column($response->json('data.rows'), 'company_id'));
+
+        self::assertSame([$this->first->id], array_values($companies));
+    }
+
+    #[Test]
+    public function the_export_writes_a_row_per_comparison_with_its_figures_unrounded(): void
+    {
+        $this->order($this->first->id, '900.123', 'KWD', '2026-02-10');
+
+        $this->reconcile(['sale.order' => [
+            ['company_id' => [1, 'First Company'], 'currency_id' => [1, 'KWD'],
+                'amount_untaxed' => '1000.456', '__count' => 2],
+        ]]);
+
+        $run = ReconciliationRun::query()->latest('id')->firstOrFail();
+        $csv = DiscrepancyReport::csv($run, [$this->first->id]);
+        $lines = array_values(array_filter(explode("\n", trim($csv))));
+
+        self::assertStringContainsString('measure,measure_label', $lines[0]);
+        self::assertStringContainsString('900.123000', $csv);
+        self::assertStringContainsString('1000.456000', $csv);
+        self::assertStringContainsString('Sales totals', $csv);
+        self::assertStringContainsString('First Company', $csv);
+        self::assertStringNotContainsString('Second Company', $csv);
+    }
+
+    #[Test]
+    public function the_export_endpoint_streams_csv_for_a_permitted_reader(): void
+    {
+        $this->reconcile(['sale.order' => []]);
+
+        $user = $this->userWith(
+            [Permissions::ADMIN_VIEW, Permissions::ADMIN_VIEW_SYNC_HEALTH],
+            [$this->first->id],
+        );
+
+        $response = $this->actingAs($user)->get('/api/v1/admin/reconciliation/export');
+
+        $response->assertOk();
+        self::assertStringContainsString('text/csv', (string) $response->headers->get('content-type'));
+    }
+
+    // ---------------------------------------------------------------- fixtures
+
+    /**
+     * Run one full reconciliation against a controlled Odoo.
+     *
+     * @param  array<string, list<array<string, mixed>>>  $groups  model → the groups Odoo returns
+     */
+    private function reconcile(array $groups, string $from = '2026-02-01', string $to = '2026-02-28'): void
+    {
+        $run = FinancialReconciler::plan($this->connection, null, $from, $to);
+        $reconciler = new FinancialReconciler(new StandInOdoo($groups), $this->connection);
+
+        do {
+            $result = $reconciler->pass($run->fresh(), 100);
+        } while (! $result['complete']);
+    }
+
+    private function row(string $measure, string $periodStart, string $currency = 'KWD'): ReconciliationCheck
+    {
+        return ReconciliationCheck::query()
+            ->where('measure', $measure)
+            ->where('company_id', $this->first->id)
+            ->where('period_start', $periodStart)
+            ->where('currency_code', $currency)
+            ->firstOrFail();
+    }
+
+    private function order(int $companyId, string $total, string $currency, string $on, string $state = 'sale'): void
+    {
+        DB::table('sales_orders')->insert([
+            'odoo_connection_id' => $this->connection->id,
+            'odoo_id' => random_int(100_000, 999_999),
+            'company_id' => $companyId,
+            'name' => 'SO-'.random_int(1000, 9999),
+            'state' => $state,
+            'currency_code' => $currency,
+            'amount_untaxed' => $total,
+            'amount_tax' => '0',
+            'amount_total' => $total,
+            'company_currency_code' => 'KWD',
+            'date_order' => $on.' 10:00:00',
+            'synced_at' => now(),
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+    }
+
+    private function invoice(int $companyId, string $untaxed, string $tax, string $on): void
+    {
+        DB::table('invoices')->insert([
+            'odoo_connection_id' => $this->connection->id,
+            'odoo_id' => random_int(100_000, 999_999),
+            'company_id' => $companyId,
+            'name' => 'INV-'.random_int(1000, 9999),
+            'move_type' => 'out_invoice',
+            'state' => 'posted',
+            'payment_state' => 'not_paid',
+            'invoice_date' => $on,
+            'date' => $on,
+            'currency_code' => 'KWD',
+            'amount_untaxed' => $untaxed,
+            'amount_tax' => $tax,
+            'amount_total' => bcadd($untaxed, $tax, 3),
+            'amount_residual' => bcadd($untaxed, $tax, 3),
+            'company_currency_code' => 'KWD',
+            'synced_at' => now(),
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+    }
+
+    private function receivable(int $companyId, string $residual, string $on): void
+    {
+        DB::table('accounting_entry_lines')->insert([
+            'odoo_connection_id' => $this->connection->id,
+            'odoo_id' => random_int(100_000, 999_999),
+            'company_id' => $companyId,
+            'move_odoo_id' => random_int(100_000, 999_999),
+            'move_name' => 'INV/2026/0001',
+            'move_type' => 'out_invoice',
+            'move_state' => 'posted',
+            'account_odoo_id' => 11,
+            'account_type' => 'asset_receivable',
+            'internal_group' => 'asset',
+            'date' => $on,
+            'name' => 'A receivable',
+            'debit' => $residual,
+            'credit' => '0',
+            'balance' => $residual,
+            'amount_residual' => $residual,
+            'currency_code' => 'KWD',
+            'company_currency_code' => 'KWD',
+            'reconciled' => false,
+            'synced_at' => now(),
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+    }
+}
+
+/**
+ * An Odoo that answers exactly what a test says it answers, and has no write path at all.
+ *
+ * Every method but `readGroup` either refuses or returns nothing: the reconciliation uses only
+ * server-side aggregation, and a stand-in that answered `searchRead` would let a regression that
+ * started reading records pass unnoticed.
+ */
+final class StandInOdoo implements OdooProvider
+{
+    public int $reads = 0;
+
+    /** @var list<array{model: string, domain: list<mixed>, fields: list<string>, group_by: list<string>}> */
+    public array $calls = [];
+
+    /**
+     * @param  array<string, list<array<string, mixed>>>  $groups
+     * @param  list<string>  $unavailable  models this database does not have
+     * @param  list<string>  $refuse  models the integration user may not read
+     */
+    public function __construct(
+        private readonly array $groups,
+        private readonly array $unavailable = [],
+        private readonly array $refuse = [],
+    ) {}
+
+    public function name(): string
+    {
+        return 'stand-in';
+    }
+
+    public function isDemo(): bool
+    {
+        return true;
+    }
+
+    public function testConnection(): array
+    {
+        return ['ok' => true];
+    }
+
+    public function version(): array
+    {
+        return ['server_serie' => '19.0'];
+    }
+
+    public function fieldsGet(string $model, array $attributes = ['string', 'type', 'required', 'store', 'relation']): array
+    {
+        return [];
+    }
+
+    public function searchRead(string $model, array $domain, array $fields, int $offset = 0, int $limit = 200, array $options = []): OdooPage
+    {
+        throw new \LogicException('the financial reconciliation reads aggregates, never records');
+    }
+
+    public function searchCount(string $model, array $domain, array $options = []): int
+    {
+        throw new \LogicException('the financial reconciliation counts nothing; that is the structural half');
+    }
+
+    public function read(string $model, array $ids, array $fields, array $options = []): array
+    {
+        throw new \LogicException('the financial reconciliation reads aggregates, never records');
+    }
+
+    public function readGroup(string $model, array $domain, array $fields, array $groupBy, array $options = []): array
+    {
+        if (in_array($model, $this->refuse, true)) {
+            throw new OdooPermissionException('The integration user may not read '.$model.'.');
+        }
+
+        $this->reads++;
+        $this->calls[] = [
+            'model' => $model,
+            'domain' => $domain,
+            'fields' => $fields,
+            'group_by' => $groupBy,
+        ];
+
+        return $this->groups[$model] ?? [];
+    }
+
+    public function modelIsAvailable(string $model): bool
+    {
+        return ! in_array($model, $this->unavailable, true);
+    }
+
+    public function checkAccessRights(string $model, string $operation): ?bool
+    {
+        return $operation === 'read';
+    }
+}

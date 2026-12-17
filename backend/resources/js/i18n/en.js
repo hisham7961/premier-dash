@@ -1460,6 +1460,7 @@ export default {
             upcoming_renewals: 'Renewals due',
             recurring_revenue_shift: 'Recurring revenue',
             churn_rising: 'Churn',
+            data_quality_issues: 'Data quality',
         },
         figure: {
             renewals_due: 'Subscriptions billing',
@@ -1494,6 +1495,10 @@ export default {
             customer_churn_before: 'Customer churn, period before',
             churn_change_points: 'Change in churn (points)',
             leading_rate: 'Rate that rose most',
+            confirmed_findings: 'Confirmed findings',
+            worst_severity: 'Most severe',
+            unknown_conditions: 'Conditions not evaluated',
+            affected_figures: 'Figures affected',
             current: 'This period',
             previous: 'Compared period',
             change_percent: 'Change %',

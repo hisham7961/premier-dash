@@ -1,0 +1,165 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Quality;
+
+use JsonSerializable;
+
+/**
+ * One thing a quality check found, carrying every field V3 §30 asks a finding to carry.
+ *
+ * > *"For each finding show: connection; company; affected dataset; severity; evidence; affected
+ * > metrics; suggested remediation; whether retry is available; last verification date."*
+ *
+ * Nine fields, all nine required, which is why they are constructor arguments rather than a
+ * free-form array: a finding that reached a screen without its evidence or without the metrics it
+ * affects is a finding a reader cannot act on, and the type system is a cheaper place to discover
+ * that than the screen.
+ *
+ * ## The four states, and why a failed check is never one of the other three
+ *
+ * §30: *"Separate warnings, unknowns, confirmed discrepancies, and healthy checks. Do not convert a
+ * failed check into a healthy result."* The distinction this draws is the whole point of the module:
+ *
+ * - {@see self::CONFIRMED} — the discrepancy was measured. Two numbers that should agree do not, or
+ *   a required record is demonstrably absent.
+ * - {@see self::WARNING} — something worth a look that is not proven wrong. An optional field Odoo
+ *   does not expose is a warning: the figures that need it are unavailable, which is correct
+ *   behaviour, not a defect.
+ * - {@see self::UNKNOWN} — the check could not run. Odoo refused the integration user, the model is
+ *   not installed, the verification has never been attempted. This is the state that makes the
+ *   others trustworthy, because without it every unanswerable question would land in `healthy`.
+ * - {@see self::HEALTHY} — looked at, and clean. Published explicitly so that an empty screen can
+ *   be told apart from a screen nothing ran on.
+ *
+ * ## Severity is about the figures, not about the row count
+ *
+ * A thousand products with no cost is `HIGH` because gross profit is wrong for all of them; one
+ * invoice with no lines is `MEDIUM` because one invoice's total is unexplained. Severity is set by
+ * the check from what the condition does to the figures, never scaled by how many rows tripped it —
+ * a hundred harmless findings must not outrank one that makes a margin wrong.
+ */
+final class Finding implements JsonSerializable
+{
+    /** Measured: two figures that should agree do not, or a required record is absent. */
+    public const CONFIRMED = 'confirmed';
+
+    /** Worth a look, not proven wrong. */
+    public const WARNING = 'warning';
+
+    /** The check could not run. Never folded into any other state. */
+    public const UNKNOWN = 'unknown';
+
+    /** Looked at, and clean. */
+    public const HEALTHY = 'healthy';
+
+    /** @var list<string> */
+    public const STATES = [self::CONFIRMED, self::WARNING, self::UNKNOWN, self::HEALTHY];
+
+    public const CRITICAL = 'critical';
+
+    public const HIGH = 'high';
+
+    public const MEDIUM = 'medium';
+
+    public const LOW = 'low';
+
+    /** For a healthy check and for an unknown one: neither is a problem of a size. */
+    public const NONE = 'none';
+
+    /** @var list<string> */
+    public const SEVERITIES = [self::CRITICAL, self::HIGH, self::MEDIUM, self::LOW, self::NONE];
+
+    /**
+     * @param  array{en: string, ar: string}  $title
+     * @param  array{en: string, ar: string}  $detail
+     * @param  array<string, mixed>  $evidence  the measurements the finding rests on
+     * @param  list<string>  $affectedMetrics  registry metric ids this condition makes wrong or unavailable
+     * @param  array{en: string, ar: string}  $remediation
+     */
+    public function __construct(
+        public readonly string $check,
+        public readonly string $state,
+        public readonly string $severity,
+        public readonly array $title,
+        public readonly array $detail,
+        public readonly string $dataset,
+        public readonly array $evidence = [],
+        public readonly array $affectedMetrics = [],
+        public readonly array $remediation = ['en' => '', 'ar' => ''],
+        public readonly bool $retryAvailable = false,
+        public readonly ?string $retryAction = null,
+        public readonly ?int $connectionId = null,
+        public readonly ?string $connection = null,
+        public readonly ?int $companyId = null,
+        public readonly ?string $company = null,
+        public readonly ?string $lastVerifiedAt = null,
+    ) {}
+
+    /**
+     * The same finding with a different list of affected metrics.
+     *
+     * For the checks whose cost depends on *which* record tripped them: a missing model takes
+     * different figures with it depending on the model, so {@see QualityCheck::affectedMetrics()}
+     * returns nothing for those and each finding names its own.
+     *
+     * @param  list<string>  $metrics
+     */
+    public function withMetrics(array $metrics): self
+    {
+        return new self(
+            check: $this->check,
+            state: $this->state,
+            severity: $this->severity,
+            title: $this->title,
+            detail: $this->detail,
+            dataset: $this->dataset,
+            evidence: $this->evidence,
+            affectedMetrics: $metrics,
+            remediation: $this->remediation,
+            retryAvailable: $this->retryAvailable,
+            retryAction: $this->retryAction,
+            connectionId: $this->connectionId,
+            connection: $this->connection,
+            companyId: $this->companyId,
+            company: $this->company,
+            lastVerifiedAt: $this->lastVerifiedAt,
+        );
+    }
+
+    /** Sorts worst first inside a state. */
+    public function rank(): int
+    {
+        return match ($this->severity) {
+            self::CRITICAL => 0,
+            self::HIGH => 1,
+            self::MEDIUM => 2,
+            self::LOW => 3,
+            default => 4,
+        };
+    }
+
+    /** @return array<string, mixed> */
+    public function jsonSerialize(): array
+    {
+        return [
+            'check' => $this->check,
+            'state' => $this->state,
+            'severity' => $this->severity,
+            'title' => $this->title,
+            'detail' => $this->detail,
+            'connection_id' => $this->connectionId,
+            'connection' => $this->connection,
+            'company_id' => $this->companyId,
+            'company' => $this->company,
+            'dataset' => $this->dataset,
+            'evidence' => $this->evidence,
+            'affected_metrics' => $this->affectedMetrics,
+            'remediation' => $this->remediation,
+            'retry_available' => $this->retryAvailable,
+            'retry_action' => $this->retryAction,
+            'last_verified_at' => $this->lastVerifiedAt,
+        ];
+    }
+}

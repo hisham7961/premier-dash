@@ -206,6 +206,10 @@ final class CapabilityDiscovery
      */
     private function store(string $model, bool $available, bool $readable, array $fields, array $missing, ?string $notes): OdooCapability
     {
+        $previous = $this->stored($model);
+        $signature = self::signature($fields);
+        $shape = self::shapeChange($previous, $fields, $signature);
+
         return OdooCapability::updateOrCreate(
             ['odoo_connection_id' => $this->connection->id, 'model' => $model],
             [
@@ -215,7 +219,68 @@ final class CapabilityDiscovery
                 'missing_fields' => array_values($missing),
                 'notes' => $notes,
                 'probed_at' => CarbonImmutable::now(),
+                'fields_signature' => $signature,
+                // Only on an actual change: a probe that found the same shape must not move the
+                // date, or every connection would look as though Odoo changed under it hourly.
+                ...($shape === null ? [] : [
+                    'shape_changed_at' => CarbonImmutable::now(),
+                    'shape_change' => $shape,
+                ]),
             ],
         );
+    }
+
+    /**
+     * A digest of the field NAMES, deliberately not of their definitions.
+     *
+     * §30 asks about source schema changes, and what breaks a mirror is a field appearing or
+     * disappearing. A help string or a label translation changing would move a digest over the
+     * whole definition every time Odoo is upgraded, and a signal that fires on every upgrade
+     * tells an owner nothing about the one upgrade that cost them a figure.
+     *
+     * @param  array<string, mixed>  $fields
+     */
+    private static function signature(array $fields): ?string
+    {
+        if ($fields === []) {
+            return null;
+        }
+
+        $names = array_keys($fields);
+        sort($names);
+
+        return hash('sha256', implode(',', $names));
+    }
+
+    /**
+     * What moved between the stored shape and this one, or null when nothing did.
+     *
+     * Null is also the answer when there is nothing to compare against — a model probed for the
+     * first time, or one probed before this platform recorded signatures at all. A shape that has
+     * never been compared has not been seen to change, and reporting otherwise would announce an
+     * Odoo upgrade on every connection the moment this shipped.
+     *
+     * @param  array<string, mixed>  $fields
+     * @return array{appeared: list<string>, disappeared: list<string>, fields_before: int, fields_now: int}|null
+     */
+    private static function shapeChange(?OdooCapability $previous, array $fields, ?string $signature): ?array
+    {
+        if ($previous === null || $previous->fields_signature === null || $signature === null) {
+            return null;
+        }
+
+        if ($previous->fields_signature === $signature) {
+            return null;
+        }
+
+        $before = array_keys($previous->fields ?? []);
+        $now = array_keys($fields);
+
+        return [
+            'appeared' => array_values(array_diff($now, $before)),
+            'disappeared' => array_values(array_diff($before, $now)),
+            'fields_before' => count($before),
+            'fields_now' => count($now),
+        ];
     }
 }

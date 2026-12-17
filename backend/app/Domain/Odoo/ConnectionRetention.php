@@ -12,7 +12,7 @@ use RuntimeException;
 /**
  * What a connection holds, and what it would cost to remove it.
  *
- * Every foreign key that references `odoo_connections.id` is ON DELETE CASCADE — 37 of them
+ * Every foreign key that references `odoo_connections.id` is ON DELETE CASCADE — 39 of them
  * — and `companies` is one of them, with 33 more cascading keys of its own. So
  * `$connection->delete()` would take out every mirrored invoice, payment, order, customer
  * and product of that account, and with them the owner's OWN work: sales targets, inventory
@@ -60,6 +60,9 @@ final class ConnectionRetention
         'product_company_costs', 'products', 'product_categories', 'partners',
         'taxes', 'tax_groups', 'fiscal_positions', 'journals', 'accounting_accounts',
         'currency_rates', 'units_of_measure', 'subscription_plans',
+        // Before `companies`, for the same reason the observations are before `sales_orders`:
+        // a reconciliation line is keyed to a company and would be taken by its cascade.
+        'reconciliation_checks', 'reconciliation_runs',
         'sync_completeness_checks', 'sync_errors', 'sync_jobs', 'sync_checkpoints',
         'sync_runs', 'odoo_capabilities',
         // Last: 33 further cascading keys hang off it, which is the point of listing it here.

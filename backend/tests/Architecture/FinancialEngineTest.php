@@ -46,6 +46,12 @@ final class FinancialEngineTest extends TestCase
         // money arithmetic, so the rule follows the work into the room it moved to — which is the
         // reason `Domain/Intelligence` is on this list at all.
         'Domain/Budgeting',
+        // V3 §30 and §31. A reconciliation subtracts one money figure from another and compares
+        // the result against a tolerance, which is the single most float-tempting shape of money
+        // arithmetic in the codebase: the difference is usually small, so a float would look
+        // right in every test and be wrong in the one case that matters.
+        'Domain/Quality',
+        'Domain/Reconciliation',
     ];
 
     /**

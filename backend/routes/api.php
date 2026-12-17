@@ -6,8 +6,10 @@ use App\Http\Controllers\Api\V1\AbcController;
 use App\Http\Controllers\Api\V1\Admin\AuditLogController;
 use App\Http\Controllers\Api\V1\Admin\BrandController;
 use App\Http\Controllers\Api\V1\Admin\CompanyAdminController;
+use App\Http\Controllers\Api\V1\Admin\DataQualityController;
 use App\Http\Controllers\Api\V1\Admin\ExpenseCategoryController;
 use App\Http\Controllers\Api\V1\Admin\OdooConnectionController;
+use App\Http\Controllers\Api\V1\Admin\ReconciliationController;
 use App\Http\Controllers\Api\V1\Admin\RevenueCategoryController;
 use App\Http\Controllers\Api\V1\Admin\RoleAdminController;
 use App\Http\Controllers\Api\V1\Admin\SyncController;
@@ -924,6 +926,27 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                     // running a sync, not behind the one for reading the health page.
                     Route::put('cadence', [SyncController::class, 'cadence'])
                         ->middleware('permission:admin.run_sync')->name('cadence');
+                });
+
+                /*
+                 * V3 §30 and §31, next to the sync health they read from.
+                 *
+                 * The Data Quality Center contacts nothing: it reads the mirror and what the
+                 * synchronisation and the reconciliation already wrote down, so refreshing it
+                 * costs the owner's Odoo server nothing. The reconciliation itself spends that
+                 * server's capacity, so starting one sits behind the permission for running a
+                 * sync while reading the result sits behind the one for the health page.
+                 */
+                Route::get('data-quality', [DataQualityController::class, 'index'])
+                    ->middleware('permission:admin.view_sync_health')->name('data-quality');
+
+                Route::prefix('reconciliation')->name('reconciliation.')->group(function (): void {
+                    Route::post('run', [ReconciliationController::class, 'run'])
+                        ->middleware(['permission:admin.run_sync', 'throttle:sync'])->name('run');
+                    Route::get('/', [ReconciliationController::class, 'show'])
+                        ->middleware('permission:admin.view_sync_health')->name('show');
+                    Route::get('export', [ReconciliationController::class, 'export'])
+                        ->middleware(['permission:admin.view_sync_health', 'throttle:exports'])->name('export');
                 });
 
                 Route::middleware('permission:products.manage_brands')

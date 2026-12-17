@@ -1,0 +1,123 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Quality;
+
+use App\Domain\Quality\Checks\DuplicateSourceIdentities;
+use App\Domain\Quality\Checks\IncompleteInvoiceLines;
+use App\Domain\Quality\Checks\IncompleteOrderLines;
+use App\Domain\Quality\Checks\InvalidCurrencyMappings;
+use App\Domain\Quality\Checks\InvalidUnitConversions;
+use App\Domain\Quality\Checks\MapperFailures;
+use App\Domain\Quality\Checks\MissingCurrencyRates;
+use App\Domain\Quality\Checks\MissingHistoricalPeriods;
+use App\Domain\Quality\Checks\MissingModels;
+use App\Domain\Quality\Checks\MissingOptionalFields;
+use App\Domain\Quality\Checks\MissingProductCosts;
+use App\Domain\Quality\Checks\MissingRequiredFields;
+use App\Domain\Quality\Checks\MissingWarehouseMappings;
+use App\Domain\Quality\Checks\OdooReconciliationDiscrepancies;
+use App\Domain\Quality\Checks\SkippedSyncRecords;
+use App\Domain\Quality\Checks\SourceSchemaChanges;
+use App\Domain\Quality\Checks\StaleRecords;
+use App\Domain\Quality\Checks\SyncCompleteness;
+use App\Domain\Quality\Checks\UnavailableTaxData;
+use App\Domain\Quality\Checks\UnexpectedLocalRecords;
+use App\Domain\Quality\Checks\UnresolvedCompanyRelationships;
+use App\Domain\Quality\Checks\UnresolvedCustomerRelationships;
+use App\Domain\Quality\Checks\UnresolvedDocumentRelationships;
+use App\Domain\Quality\Checks\UnsupportedSubscriptionData;
+
+/**
+ * The twenty-four conditions V3 §30 names, and the check that answers each one.
+ *
+ * The specification lists them in a single sentence; they are kept here in that order, with the
+ * spec's own wording as the key, so that a reader can hold the paragraph and this file side by side
+ * and see that none went missing. `tests/Architecture/DataQualityCoverageTest` asserts exactly that
+ * — a condition without a check is a failing test, not a quiet omission.
+ *
+ * ## Why every check is a class and not a query
+ *
+ * Each condition has a different notion of evidence, a different remediation and a different answer
+ * to "can a retry fix this?", and §30 requires all three for every finding. Expressed as rows in a
+ * table these would have to share a shape, and the ones that did not fit — a schema change, a
+ * reconciliation that never ran — would be the ones quietly dropped.
+ *
+ * ## What this registry deliberately does not have
+ *
+ * A weight. §30 permits a quality score only alongside its weighted methodology, denominator,
+ * unknown coverage and limitations, and the honest answer is that no defensible weighting exists:
+ * one unclassified tax and a month of missing invoices are not commensurable, and any number that
+ * claims they are is a number an owner would act on. {@see QualityCenter} therefore publishes counts
+ * by state and no percentage, and says so on the page.
+ */
+final class QualityRegistry
+{
+    /**
+     * Keyed by §30's own name for the condition, in §30's order.
+     *
+     * @return array<string, class-string<QualityCheck>>
+     */
+    public static function all(): array
+    {
+        return [
+            'synchronization completeness' => SyncCompleteness::class,
+            'missing models' => MissingModels::class,
+            'missing required fields' => MissingRequiredFields::class,
+            'missing optional fields' => MissingOptionalFields::class,
+            'missing historical periods' => MissingHistoricalPeriods::class,
+            'missing currency rates' => MissingCurrencyRates::class,
+            'invalid currency mappings' => InvalidCurrencyMappings::class,
+            'missing product costs' => MissingProductCosts::class,
+            'unresolved customer relationships' => UnresolvedCustomerRelationships::class,
+            'unresolved company relationships' => UnresolvedCompanyRelationships::class,
+            'unresolved document relationships' => UnresolvedDocumentRelationships::class,
+            'duplicate source identities' => DuplicateSourceIdentities::class,
+            'unexpected local records' => UnexpectedLocalRecords::class,
+            'incomplete invoice lines' => IncompleteInvoiceLines::class,
+            'incomplete order lines' => IncompleteOrderLines::class,
+            'unavailable tax data' => UnavailableTaxData::class,
+            'invalid unit conversions' => InvalidUnitConversions::class,
+            'missing warehouse mappings' => MissingWarehouseMappings::class,
+            'stale records' => StaleRecords::class,
+            'unsupported subscription data' => UnsupportedSubscriptionData::class,
+            'skipped synchronization records' => SkippedSyncRecords::class,
+            'mapper failures' => MapperFailures::class,
+            'source schema changes' => SourceSchemaChanges::class,
+            'Odoo reconciliation discrepancies' => OdooReconciliationDiscrepancies::class,
+        ];
+    }
+
+    /** @return list<QualityCheck> */
+    public static function checks(): array
+    {
+        return array_values(array_map(
+            static fn (string $class): QualityCheck => new $class,
+            self::all(),
+        ));
+    }
+
+    /** §30's own names for the conditions, in its order. */
+    public static function conditions(): array
+    {
+        return array_keys(self::all());
+    }
+
+    /** The key each check reports itself under, which is what an API consumer filters on. */
+    public static function keys(): array
+    {
+        return array_map(static fn (QualityCheck $check): string => $check->key(), self::checks());
+    }
+
+    public static function find(string $key): ?QualityCheck
+    {
+        foreach (self::checks() as $check) {
+            if ($check->key() === $key) {
+                return $check;
+            }
+        }
+
+        return null;
+    }
+}

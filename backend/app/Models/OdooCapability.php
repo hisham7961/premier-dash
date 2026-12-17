@@ -28,6 +28,8 @@ class OdooCapability extends Model
             'fields' => 'array',
             'missing_fields' => 'array',
             'probed_at' => 'datetime',
+            'shape_change' => 'array',
+            'shape_changed_at' => 'datetime',
         ];
     }
 
