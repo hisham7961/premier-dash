@@ -201,11 +201,46 @@ lives in the resolver and not only in the controller: the controller already 404
 without it, so the guard is unreachable from there today — and a walk that is safe only because of
 where it happens to be called from is one refactor away from not being safe.
 
+### What settled an invoice
+
+§23 also asks an invoice for its "actual reconciliations" and "related payments", and §24 asks that
+one invoice settled by three payments work as readily as one payment settling three. The forward
+direction has existed since V2 in `PaymentAllocations`; `settlementsOf()` is the same four hops run
+backwards — the invoice's journal items, the reconciliations touching them, the item on the other
+side of each, and the payment that item's entry belongs to.
+
+It starts from `move_odoo_id` and not from the `invoice_id` foreign key. That key is a cache:
+`AccountingEntryLineMapper` fills it only when the invoice landed before the lines, and
+`PostSyncPasses` backfills the rest afterwards on exactly `v.odoo_id = l.move_odoo_id`. A reader
+asking why a paid invoice shows no payments is most likely asking during a partial sync, which is
+precisely when the cache is empty and the raw fact is not.
+
+Three things the walk keeps straight, each pinned by reverting it.
+
+**The amount is the reconciliation's, not the payment's.** A customer paying one cheque against four
+invoices has one payment of 4,000 and four settlements of 1,000. `allocated_company` carries the
+reconciliation's own figure in the company's currency, spelled to the same six decimals
+`PaymentAllocations` has used since V2 — the same number read from either end has to be spelled the
+same way, or a client comparing them sees a mismatch where there is none.
+
+**Not every counterpart is a payment.** An invoice cancelled by a credit note reconciles against
+another document's journal item and no cash moves at all, so each row carries a `kind` —
+`payment`, `document`, `ledger_only` or `unavailable`. Counting a credit note as a payment would
+overstate collections.
+
+**An empty answer has three meanings.** Nothing settled it; the mirror has not reached the journal
+items; or Odoo records it as settled and the mirror holds no reconciliation. §58 forbids treating
+missing data as zero, and from outside those three look identical, so the last two report
+`unavailable` with a reason. `reversed` counts as settled for this purpose, because an invoice
+cancelled by a credit note is settled through a reconciliation against that note rather than left
+unpaid.
+
 | Endpoint | Field | Permission |
 |---|---|---|
 | `GET /api/v1/orders/{order}` | `shipments` | `inventory.view` |
 | `GET /api/v1/purchase-orders/{purchaseOrder}` | `receipts` | `inventory.view` |
 | `GET /api/v1/invoices/{invoice}` | `reversals` | `finance.view`, plus `finance.view_payables` for supplier documents |
+| `GET /api/v1/invoices/{invoice}` | `settlements` | `finance.view`, plus `finance.view_payables` for supplier documents |
 
 ## 8. What is not built
 
@@ -222,10 +257,9 @@ where it happens to be called from is one refactor away from not being safe.
   one account, because there is no journal-line list endpoint to open — the ledger is served as
   figures and not as records. That is a new endpoint with its own permission rather than a filter,
   and it belongs with the Expense Center of §26.
-- **The rest of the 360 views.** §7 above covers the links Odoo recorded by id. Still unbuilt:
-  an order's related invoices and an invoice's related sales or purchase documents, both of which
-  hang off `invoice_origin` and so need the text matching held back from that section; the
-  invoice→payments direction, which is the reverse of `PaymentAllocations::for()` and wants the same
-  careful unavailable states; returns; and Product 360 and Supplier 360's related-record tabs, whose
-  lists are now openable because §6's filters exist but which have no tab to open them from. The
-  tabs themselves are client work, M8's.
+- **The rest of the 360 views.** §7 above covers the links Odoo recorded by id, both directions of
+  the reconciliation walk included. Still unbuilt: an order's related invoices and an invoice's
+  related sales or purchase documents, both of which hang off `invoice_origin` and so need the text
+  matching held back from that section; returns; and Product 360 and Supplier 360's related-record
+  tabs, whose lists are now openable because §6's filters exist but which have no tab to open them
+  from. The tabs themselves are client work, M8's.

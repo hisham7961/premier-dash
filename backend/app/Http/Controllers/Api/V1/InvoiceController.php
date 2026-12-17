@@ -187,6 +187,10 @@ final class InvoiceController extends Controller
         // reversed, so a document in hand may be either end of that pair.
         $detail['reversals'] = RelatedDocuments::reversalsOf($invoice, $request->user());
 
+        // V3 §23's "actual reconciliations" and "related payments", §24's one invoice settled by
+        // several payments: the other end of the walk PaymentAllocations runs from a payment.
+        $detail['settlements'] = RelatedDocuments::settlementsOf($invoice, $request->user());
+
         return response()->json(['data' => $detail]);
     }
 
