@@ -55,6 +55,15 @@ final class RelatedDocuments
     private const SETTLED_STATES = ['paid', 'partial', 'in_payment', 'reversed'];
 
     /**
+     * What a client should tell the reader about an origin-matched link.
+     *
+     * Every other link in this class is an id Odoo wrote. These are a name Odoo wrote in a text
+     * field, and §23 admits related documents only "where verified", so the basis travels with the
+     * answer instead of being left to look as solid as the rest.
+     */
+    public const ORIGIN_BASIS = 'document_name';
+
+    /**
      * Transfers raised from a sales order, newest promise first.
      *
      * @return array{state: string, reason: ?string, reason_ar: ?string, documents: list<array<string, mixed>>}
@@ -364,6 +373,249 @@ final class RelatedDocuments
     private static function noSettlements(string $state, string $reason, string $reasonAr): array
     {
         return ['state' => $state, 'reason' => $reason, 'reason_ar' => $reasonAr, 'settlements' => []];
+    }
+
+    /**
+     * The invoices raised from a sales order, and the bills raised from a purchase order.
+     *
+     * This is the one link in this class that Odoo did not record as an id. `account.move` carries
+     * `invoice_origin`, a text field holding the source document's *name* — and several names,
+     * comma-separated, when an invoice covers more than one order. The mirror holds no line-level
+     * link to fall back on: `invoice_items` has no sale-order-line column, because Odoo's own link
+     * is a many-to-many between lines that the sync does not read.
+     *
+     * §23 admits related documents "where verified", and this is the weaker evidence, so it is
+     * matched narrowly rather than loosely:
+     *
+     *   - Whole tokens only. The origin is split on commas and each token trimmed, then compared
+     *     for equality. A `LIKE '%SO0012%'` would match `SO00120` as readily, and an order list
+     *     numbered past nine thousand is where that starts mattering.
+     *   - Same company. Odoo's document sequences are per-company, so `INV/2026/0001` exists once
+     *     in every company of one account. This is the predicate the id walks above did not need —
+     *     an Odoo id is unique within an account, a document name is not — and the one a name match
+     *     cannot do without.
+     *   - Same Odoo account, as `odoo_connection_id`. Unlike the id walks, this one is not
+     *     load-bearing and the tests say so: mutation-testing these lookups showed that dropping it
+     *     changes no answer, because `companies.odoo_connection_id` is NOT NULL, so a query already
+     *     narrowed by the local `company_id` cannot reach a second account. It is kept as a
+     *     statement of intent and because a later change to how companies are resolved would make
+     *     it load-bearing again — but it is not claimed here as the thing holding the boundary.
+     *     The company predicate is.
+     *
+     * The trigram prefilter narrows the scan before the exact test; the exact test is what decides.
+     *
+     * @return array{state: string, reason: ?string, reason_ar: ?string, documents: list<array<string, mixed>>, basis: string}
+     */
+    public static function invoicesOfSalesOrder(SalesOrder $order, User $user): array
+    {
+        if (! $user->hasPermission(Permissions::FINANCE_VIEW)) {
+            return self::noOrigin(
+                'not_permitted',
+                'Seeing the invoices raised from this order needs permission to view invoices.',
+                'يتطلب عرض الفواتير الصادرة عن هذا الطلب صلاحية عرض الفواتير.',
+            );
+        }
+
+        return [...self::ok(self::documentsNaming(
+            $order->name,
+            (int) $order->odoo_connection_id,
+            (int) $order->company_id,
+            Invoice::CUSTOMER_TYPES,
+        )), 'basis' => self::ORIGIN_BASIS];
+    }
+
+    /**
+     * @return array{state: string, reason: ?string, reason_ar: ?string, documents: list<array<string, mixed>>, basis: string}
+     */
+    public static function billsOfPurchaseOrder(PurchaseOrder $order, User $user): array
+    {
+        if (! $user->hasPermission(Permissions::FINANCE_VIEW_PAYABLES)) {
+            return self::noOrigin(
+                'not_permitted',
+                'Seeing the bills raised against this purchase order needs permission to view payables.',
+                'يتطلب عرض فواتير المورّد لأمر الشراء هذا صلاحية عرض الذمم الدائنة.',
+            );
+        }
+
+        return [...self::ok(self::documentsNaming(
+            $order->name,
+            (int) $order->odoo_connection_id,
+            (int) $order->company_id,
+            Invoice::SUPPLIER_TYPES,
+        )), 'basis' => self::ORIGIN_BASIS];
+    }
+
+    /**
+     * The documents an invoice says it came from, read from its own `invoice_origin`.
+     *
+     * The other direction of the same text. Each token is resolved against the orders of the same
+     * company and account, and a token that resolves to nothing is reported as itself rather than
+     * dropped — "this invoice names SO0012 and the mirror has no such order" is a data-quality
+     * fact worth seeing, and silently returning fewer documents than the invoice claims is not.
+     *
+     * @return array{state: string, reason: ?string, reason_ar: ?string, documents: list<array<string, mixed>>, basis: string}
+     */
+    public static function sourceDocumentsOf(Invoice $invoice, User $user): array
+    {
+        $supplier = in_array($invoice->move_type, Invoice::SUPPLIER_TYPES, true);
+
+        if ($supplier && ! $user->hasPermission(Permissions::PURCHASES_VIEW)) {
+            return self::noOrigin(
+                'not_permitted',
+                'Seeing the purchase order behind this bill needs permission to view purchases.',
+                'يتطلب عرض أمر الشراء وراء هذه الفاتورة صلاحية عرض المشتريات.',
+            );
+        }
+
+        if (! $supplier && ! $user->hasPermission(Permissions::SALES_VIEW)) {
+            return self::noOrigin(
+                'not_permitted',
+                'Seeing the order behind this invoice needs permission to view sales.',
+                'يتطلب عرض الطلب وراء هذه الفاتورة صلاحية عرض المبيعات.',
+            );
+        }
+
+        $tokens = self::originTokens($invoice->invoice_origin);
+
+        if ($tokens === []) {
+            return [...self::ok([]), 'basis' => self::ORIGIN_BASIS];
+        }
+
+        $connectionId = (int) $invoice->odoo_connection_id;
+        $companyId = (int) $invoice->company_id;
+
+        $found = $supplier
+            ? PurchaseOrder::query()
+                ->where('odoo_connection_id', $connectionId)
+                ->where('company_id', $companyId)
+                ->whereIn('name', $tokens)
+                ->get()
+                ->keyBy('name')
+            : SalesOrder::query()
+                ->where('odoo_connection_id', $connectionId)
+                ->where('company_id', $companyId)
+                ->whereIn('name', $tokens)
+                ->get()
+                ->keyBy('name');
+
+        $documents = [];
+
+        foreach ($tokens as $token) {
+            $document = $found->get($token);
+
+            $documents[] = $document === null
+                ? [
+                    'id' => null,
+                    'number' => $token,
+                    'kind' => $supplier ? 'purchase_order' : 'sales_order',
+                    'state' => 'unresolved',
+                    'detail' => 'This invoice names a document the mirror does not hold for this company.',
+                    'detail_ar' => 'تذكر هذه الفاتورة مستندًا غير موجود في النسخة لهذه الشركة.',
+                ]
+                : [
+                    'id' => $document->id,
+                    'number' => $document->name,
+                    'kind' => $supplier ? 'purchase_order' : 'sales_order',
+                    'state' => 'ok',
+                    'date' => $document->date_order?->toDateString(),
+                    'order_state' => $document->state,
+                    'amount_total' => (string) $document->amount_total,
+                    'currency' => $document->currency_code,
+                ];
+        }
+
+        return [...self::ok($documents), 'basis' => self::ORIGIN_BASIS];
+    }
+
+    /**
+     * Invoices whose `invoice_origin` names `$name` as a whole token.
+     *
+     * Two predicates doing different jobs. `LIKE '%name%'` is the prefilter: with a trigram index
+     * on `invoice_origin` the planner serves it from a bitmap index scan. The `unnest`/`btrim` test
+     * after it is what decides, and it compares whole tokens, so `SO0012` does not answer for
+     * `SO00120`.
+     *
+     * The prefilter is written as `LIKE` and not as `position(? in invoice_origin) > 0`, which
+     * reads better and was the first version here. Measured on 200,000 rows, one company, with the
+     * trigram index in place:
+     *
+     *   position() prefilter    11.31 ms   Seq Scan — the planner does not use the index for it
+     *   LIKE prefilter           0.81 ms   Bitmap Index Scan
+     *   token test alone        47.27 ms   Seq Scan
+     *
+     * `pg_trgm` only teaches the planner about `LIKE`, `ILIKE` and the match operators; `position`
+     * is an ordinary function call it cannot see into, so the tidier spelling cost the index
+     * entirely.
+     *
+     * The name is escaped before interpolation because `%` and `_` are `LIKE` wildcards and a
+     * document number is Odoo's data. That escaping cannot change the answer, and the tests say so:
+     * reverting it leaves them green, because an unescaped pattern matches a *superset* — `_`
+     * matches any character including itself — and the whole-token test then rejects the extras. It
+     * is kept because a number full of wildcards would otherwise let the prefilter through to the
+     * 47 ms token test on most of the table, which is the cost this index exists to avoid.
+     *
+     * @param  list<string>  $moveTypes
+     * @return list<array<string, mixed>>
+     */
+    private static function documentsNaming(?string $name, int $connectionId, int $companyId, array $moveTypes): array
+    {
+        if ($name === null || trim($name) === '') {
+            return [];
+        }
+
+        return Invoice::query()
+            ->where('odoo_connection_id', $connectionId)
+            ->where('company_id', $companyId)
+            ->whereIn('move_type', $moveTypes)
+            ->whereNotNull('invoice_origin')
+            ->where('invoice_origin', 'like', '%'.addcslashes($name, '%_\\').'%')
+            ->whereRaw(
+                'exists (select 1 from unnest(string_to_array(invoice_origin, \',\')) as origin_token(token) where btrim(origin_token.token) = ?)',
+                [$name],
+            )
+            ->orderBy('invoice_date')
+            ->orderBy('id')
+            ->get()
+            ->map(static fn (Invoice $invoice): array => [
+                'id' => $invoice->id,
+                'number' => $invoice->name,
+                'state' => 'ok',
+                'move_type' => $invoice->move_type,
+                'payment_state' => $invoice->payment_state,
+                'invoice_date' => $invoice->invoice_date?->toDateString(),
+                'amount_total' => (string) $invoice->amount_total,
+                'amount_residual' => (string) $invoice->amount_residual,
+                'currency' => $invoice->currency_code,
+            ])
+            ->all();
+    }
+
+    /**
+     * Odoo's origin text, split into the document names it holds.
+     *
+     * @return list<string>
+     */
+    private static function originTokens(?string $origin): array
+    {
+        if ($origin === null) {
+            return [];
+        }
+
+        $tokens = array_filter(array_map(trim(...), explode(',', $origin)), static fn (string $t): bool => $t !== '');
+
+        return array_values(array_unique($tokens));
+    }
+
+    /** @return array{state: string, reason: string, reason_ar: string, documents: list<array<string, mixed>>, basis: string} */
+    private static function noOrigin(string $state, string $reason, string $reasonAr): array
+    {
+        return [
+            'state' => $state,
+            'reason' => $reason,
+            'reason_ar' => $reasonAr,
+            'documents' => [],
+            'basis' => self::ORIGIN_BASIS,
+        ];
     }
 
     /** @return list<array<string, mixed>> */

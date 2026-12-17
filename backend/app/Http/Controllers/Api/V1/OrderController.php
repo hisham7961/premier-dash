@@ -173,6 +173,10 @@ final class OrderController extends Controller
         // not.
         $detail['shipments'] = RelatedDocuments::shipmentsOfSalesOrder($order, $request->user());
 
+        // §22's related invoices. Odoo links these by the order's name in a text field and not by
+        // id, so the answer carries its basis — see RelatedDocuments::ORIGIN_BASIS.
+        $detail['invoices'] = RelatedDocuments::invoicesOfSalesOrder($order, $request->user());
+
         return response()->json(['data' => $detail]);
     }
 

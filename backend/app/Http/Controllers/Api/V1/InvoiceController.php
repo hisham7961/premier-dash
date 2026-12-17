@@ -191,6 +191,10 @@ final class InvoiceController extends Controller
         // several payments: the other end of the walk PaymentAllocations runs from a payment.
         $detail['settlements'] = RelatedDocuments::settlementsOf($invoice, $request->user());
 
+        // §23's "related sales or purchase documents where verified" — Odoo's own origin text,
+        // matched on whole document names within this company and account.
+        $detail['source_documents'] = RelatedDocuments::sourceDocumentsOf($invoice, $request->user());
+
         return response()->json(['data' => $detail]);
     }
 

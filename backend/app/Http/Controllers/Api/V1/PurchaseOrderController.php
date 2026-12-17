@@ -197,6 +197,7 @@ final class PurchaseOrderController extends Controller
 
         // V3 §22's other direction: the receipts raised against this purchase order.
         $detail['receipts'] = RelatedDocuments::shipmentsOfPurchaseOrder($purchaseOrder, $request->user());
+        $detail['bills'] = RelatedDocuments::billsOfPurchaseOrder($purchaseOrder, $request->user());
 
         return response()->json(['data' => $detail]);
     }

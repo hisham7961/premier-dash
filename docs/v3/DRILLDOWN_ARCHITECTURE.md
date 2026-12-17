@@ -241,6 +241,56 @@ unpaid.
 | `GET /api/v1/purchase-orders/{purchaseOrder}` | `receipts` | `inventory.view` |
 | `GET /api/v1/invoices/{invoice}` | `reversals` | `finance.view`, plus `finance.view_payables` for supplier documents |
 | `GET /api/v1/invoices/{invoice}` | `settlements` | `finance.view`, plus `finance.view_payables` for supplier documents |
+| `GET /api/v1/orders/{order}` | `invoices` | `finance.view` |
+| `GET /api/v1/purchase-orders/{purchaseOrder}` | `bills` | `finance.view_payables` |
+| `GET /api/v1/invoices/{invoice}` | `source_documents` | `sales.view`, or `purchases.view` for a supplier document |
+
+### The one link Odoo wrote as a name
+
+§22 also asks an order for its related invoices, and §23 for the "related sales or purchase
+documents where verified". That link is the one Odoo did not record as an id. `account.move`
+carries `invoice_origin`, a text field holding the source document's *name*, comma-separated when
+one invoice covers several orders, and the mirror has no line-level link to fall back on —
+`invoice_items` has no sale-order-line column, because Odoo's own link is a many-to-many between
+lines that the sync does not read.
+
+So these four answers carry `basis: "document_name"`, to say they rest on weaker evidence than the
+rest of this page. Three things follow from matching a name instead of an id.
+
+**Whole tokens only.** The origin is split on commas, each token trimmed, and compared for
+equality. `SO0012` is a substring of `SO00120`, and an order book numbered past nine thousand is
+where a business starts noticing. The exact test is
+`exists (select 1 from unnest(string_to_array(invoice_origin, ',')) … where btrim(token) = ?)`.
+
+**Same company, which the id walks did not need.** Odoo numbers documents per company, so
+`INV/2026/0001` exists once in every company of one account. An Odoo id is unique within an
+account; a document name is not. The connection predicate is also present but, unlike on the id
+walks, it is *not* load-bearing here and the tests say so: dropping it changes no answer, because
+`companies.odoo_connection_id` is NOT NULL and a query already narrowed by the local `company_id`
+cannot reach a second account. It is kept as a statement of intent, not claimed as the boundary.
+
+**A name that resolves to nothing is reported as itself.** An invoice naming an order the mirror
+has not reached gets a row with `state: "unresolved"` and the name Odoo wrote. Returning fewer
+documents than the invoice claims, silently, would hide a data-quality fact behind a short list.
+
+The prefilter in front of the exact test is `LIKE '%name%'`, deliberately, and not the tidier
+`position(? in invoice_origin) > 0` that this code was first written with. Measured on 200,000
+rows of realistic origin text, filtered to one company:
+
+| | |
+|---|---|
+| token test alone, no prefilter | 47.27 ms, Seq Scan |
+| `position()` prefilter, trigram index present | 11.31 ms, Seq Scan — index unused |
+| `LIKE` prefilter, trigram index present | 0.81 ms, Bitmap Index Scan |
+
+`pg_trgm` teaches the planner about `LIKE`, `ILIKE` and the match operators only; `position` is an
+ordinary function call it cannot see into, so the tidier spelling silently cost the whole index.
+The index is added in `2026_12_17_200000_make_an_invoices_origin_searchable_by_document_name`.
+
+The name is escaped for `LIKE` before interpolation, and that escaping cannot change the answer —
+reverting it leaves the tests green, because an unescaped pattern matches a superset and the token
+test rejects the extras. It is kept so that a number full of wildcards does not hand most of the
+table to the 47 ms test.
 
 ## 8. What is not built
 
@@ -257,9 +307,8 @@ unpaid.
   one account, because there is no journal-line list endpoint to open — the ledger is served as
   figures and not as records. That is a new endpoint with its own permission rather than a filter,
   and it belongs with the Expense Center of §26.
-- **The rest of the 360 views.** §7 above covers the links Odoo recorded by id, both directions of
-  the reconciliation walk included. Still unbuilt: an order's related invoices and an invoice's
-  related sales or purchase documents, both of which hang off `invoice_origin` and so need the text
-  matching held back from that section; returns; and Product 360 and Supplier 360's related-record
-  tabs, whose lists are now openable because §6's filters exist but which have no tab to open them
-  from. The tabs themselves are client work, M8's.
+- **The rest of the 360 views.** §7 above covers every link the mirror holds: the ids Odoo wrote,
+  both directions of the reconciliation walk, and the origin names. Still unbuilt: returns, which
+  Odoo records as reverse transfers and which need their own reading of `shipments`; and Product 360
+  and Supplier 360's related-record tabs, whose lists are now openable because §6's filters exist
+  but which have no tab to open them from. The tabs themselves are client work, M8's.
