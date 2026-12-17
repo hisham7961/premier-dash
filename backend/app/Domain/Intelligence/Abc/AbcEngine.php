@@ -8,6 +8,8 @@ use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Intelligence\Aggregation;
 use App\Domain\Intelligence\AnalyticsQuery;
+use App\Domain\Intelligence\ComparisonMode;
+use App\Domain\Intelligence\FactSource;
 use App\Domain\Intelligence\InvalidAnalyticsQuery;
 use App\Domain\Intelligence\MetricDefinition;
 use App\Domain\Intelligence\MetricRegistry;
@@ -73,8 +75,149 @@ final class AbcEngine
         }
 
         return [
-            'ranking' => $this->classify($result, $definition, $total, $thresholds, $query, $context),
+            'ranking' => $this->classify($result, $definition, $total, $thresholds, $context),
             'result' => $result,
+        ];
+    }
+
+    /**
+     * The same classification over two periods, paired entity by entity.
+     *
+     * §32 asks for comparison between periods, and the reason it is the most useful thing on this
+     * screen is one row: a product that was class A and is now class C. The contribution figures
+     * beside it may both look unremarkable — a fall from 30% of the catalogue to 3% of a smaller
+     * catalogue can be two ordinary-looking numbers — and the letters are what make it obvious.
+     *
+     * Each period is classified against **its own** positive total, not against a shared one. A
+     * class is a statement about an entity's place among its contemporaries, so a catalogue that
+     * halved has the same class A as one that doubled; measuring this period's entities against
+     * last period's total would report every one of them as having declined in a bad quarter and
+     * as having improved in a good one, which is a statement about the quarter and not about them.
+     *
+     * @param  string  $mode  A {@see ComparisonMode}.
+     * @return array{current: AbcRanking, comparison: AbcRanking, movements: list<array<string, mixed>>, paired: int, meta: array<string, mixed>}
+     *
+     * @throws InvalidAnalyticsQuery
+     */
+    public function compare(
+        AnalyticsQuery $query,
+        MetricContext $context,
+        AbcThresholds $thresholds,
+        string $mode,
+        ?string $start = null,
+        ?string $end = null,
+    ): array {
+        $definition = $this->eligibleMetric($query);
+        $this->refuseSnapshot($definition);
+
+        $range = ComparisonMode::resolve($mode, $context->range, $start, $end);
+
+        if ($range === null) {
+            throw new InvalidAnalyticsQuery('compare', 'No comparison was asked for.');
+        }
+
+        $now = $this->run($query, $context, $thresholds)['ranking'];
+        $before = $this->run($query, $context->withRange($range), $thresholds)['ranking'];
+
+        $movements = $this->pair($now, $before);
+
+        return [
+            'current' => $now->paged($query->offset, $query->limit),
+            'comparison' => $before->paged($query->offset, $query->limit),
+            'movements' => array_slice($movements, $query->offset, $query->limit),
+            'paired' => count($movements),
+            'meta' => [
+                'mode' => $mode,
+                'mode_label' => ComparisonMode::labels()[$mode] ?? null,
+                'current_range' => $context->range,
+                'comparison_range' => $range,
+                'comparable_length' => $context->range->days() === $range->days(),
+                'movement_catalogue' => AbcMovement::catalogue(),
+                'classed_separately' => 'Each period is classified against its own contribution. A class says where an entity stood among its contemporaries, so a catalogue that halved has the same class A as one that doubled, and a movement here is a change of standing rather than of size.',
+                'classed_separately_ar' => 'تُصنَّف كل فترة على أساس مساهمتها هي. فالفئة تقول أين وقف الكيان بين أقرانه في فترته، فالقائمة التي انكمشت إلى النصف لها الفئة أ نفسها التي للقائمة التي تضاعفت، والحركة هنا تغيُّر موقع لا تغيُّر حجم.',
+            ],
+        ];
+    }
+
+    /**
+     * A balance has no second period to be set beside.
+     *
+     * The same refusal `ComparisonEngine` makes, for the same reason and in the same voice: a
+     * snapshot source takes no date filter at all, so running the question over a shifted range
+     * reads today's rows a second time. The answer would not be "the standing has not changed",
+     * it would be today's standing printed twice and reported as a movement of nothing — and in a
+     * ranking that is worse than in a figure, because every entity would read `unchanged`, which
+     * is exactly what a reader checking for movement is looking to be told.
+     *
+     * @throws InvalidAnalyticsQuery
+     */
+    private function refuseSnapshot(MetricDefinition $definition): void
+    {
+        if (FactSource::isSnapshot($definition->source)) {
+            throw new InvalidAnalyticsQuery(
+                'compare',
+                "'{$definition->label}' is stock as it stands now, not a flow. Two periods of it are the same balance read twice, so every entity would report the same class in both and nothing in the answer would say why.",
+            );
+        }
+    }
+
+    /**
+     * Line the two periods' entities up, keeping those that appear in only one of them.
+     *
+     * An entity missing from one side is kept rather than dropped, which is the whole value of
+     * pairing: a product that sold last quarter and not this one is the row worth reading, and it
+     * is exactly the row a join of the two pages would lose. Ordered by this period's rank, with
+     * what has left the ranking after it — a reader scans from the top either way.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function pair(AbcRanking $now, AbcRanking $before): array
+    {
+        $earlier = [];
+
+        foreach ($before->entries as $entry) {
+            $earlier[$entry->fingerprint()] = $entry;
+        }
+
+        $rows = [];
+
+        foreach ($now->entries as $entry) {
+            $was = $earlier[$entry->fingerprint()] ?? null;
+            unset($earlier[$entry->fingerprint()]);
+            $rows[] = $this->movementRow($entry->keys, $entry->labels, $entry, $was);
+        }
+
+        foreach ($earlier as $entry) {
+            $rows[] = $this->movementRow($entry->keys, $entry->labels, null, $entry);
+        }
+
+        usort($rows, static fn (array $left, array $right): int => ($left['rank'] ?? PHP_INT_MAX) <=> ($right['rank'] ?? PHP_INT_MAX));
+
+        return $rows;
+    }
+
+    /**
+     * @param  array<string, scalar|null>  $keys
+     * @param  array<string, string|null>  $labels
+     * @return array<string, mixed>
+     */
+    private function movementRow(array $keys, array $labels, ?AbcEntry $now, ?AbcEntry $before): array
+    {
+        $movement = AbcMovement::between($before?->class, $now?->class);
+
+        return [
+            'keys' => $keys,
+            'labels' => $labels,
+            'rank' => $now?->rank,
+            'class' => $now?->class,
+            'class_before' => $before?->class,
+            'movement' => $movement,
+            'movement_label' => $movement === null ? null : AbcMovement::label($movement)['en'],
+            'movement_label_ar' => $movement === null ? null : AbcMovement::label($movement)['ar'],
+            'contribution' => $now?->metric,
+            'contribution_before' => $before?->metric,
+            'share' => $now?->share?->toScale(4, RoundingMode::HalfUp)->__toString(),
+            'share_before' => $before?->share?->toScale(4, RoundingMode::HalfUp)->__toString(),
         ];
     }
 
@@ -144,7 +287,6 @@ final class AbcEngine
         MetricDefinition $definition,
         Metric $total,
         AbcThresholds $thresholds,
-        AnalyticsQuery $query,
         MetricContext $context,
     ): AbcRanking {
         $positive = [];
@@ -213,7 +355,7 @@ final class AbcEngine
         $ranked = $this->walk($positive, $positiveSum, $thresholds);
 
         return AbcRanking::made(
-            entries: array_slice([...$ranked, ...$outside], $query->offset, $query->limit),
+            entries: [...$ranked, ...$outside],
             classes: $this->summarise([...$ranked, ...$outside], $definition, $positiveSum, $context),
             thresholds: $thresholds,
             positiveTotal: $this->like($total, $positiveSum, $context),

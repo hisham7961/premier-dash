@@ -8,6 +8,7 @@ use App\Domain\Intelligence\Abc\AbcClass;
 use App\Domain\Intelligence\Abc\AbcEngine;
 use App\Domain\Intelligence\Abc\AbcThresholds;
 use App\Domain\Intelligence\Aggregation;
+use App\Domain\Intelligence\ComparisonMode;
 use App\Domain\Intelligence\DimensionRegistry;
 use App\Domain\Intelligence\MetricRegistry;
 use App\Domain\Intelligence\QueryEngine;
@@ -83,11 +84,35 @@ class AbcController extends Controller
     public function index(AbcRequest $request): JsonResponse
     {
         $query = $request->analyticsQuery();
+        $context = $request->metricContext();
+        $thresholds = $request->thresholds();
+        $mode = $request->comparison();
 
-        $answer = $this->abc->run($query, $request->metricContext(), $request->thresholds());
+        if ($mode !== ComparisonMode::NONE) {
+            $comparison = $this->abc->compare(
+                $query,
+                $context,
+                $thresholds,
+                $mode,
+                $request->input('compare_start'),
+                $request->input('compare_end'),
+            );
+
+            return response()->json([
+                'data' => [
+                    'current' => $comparison['current'],
+                    'comparison' => $comparison['comparison'],
+                    'movements' => $comparison['movements'],
+                    'paired' => $comparison['paired'],
+                ],
+                'meta' => ['comparison' => $comparison['meta'], 'query' => $query],
+            ]);
+        }
+
+        $answer = $this->abc->run($query, $context, $thresholds);
 
         return response()->json([
-            'data' => $answer['ranking'],
+            'data' => $answer['ranking']->paged($query->offset, $query->limit),
             'meta' => [...$answer['result']->meta, 'query' => $query],
         ]);
     }

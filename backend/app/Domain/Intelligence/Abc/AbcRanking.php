@@ -20,7 +20,7 @@ use JsonSerializable;
 final class AbcRanking implements JsonSerializable
 {
     /**
-     * @param  list<AbcEntry>  $entries  The page of the ranking, ranked entities first.
+     * @param  list<AbcEntry>  $entries  Every entity, ranked ones first. Paged by {@see self::paged()}.
      * @param  array<string, array{count: int, share: BigDecimal|null, contribution: Metric|null}>  $classes
      */
     private function __construct(
@@ -61,6 +61,32 @@ final class AbcRanking implements JsonSerializable
             $netTotal,
             $totalEntities,
             $rankedEntities,
+        );
+    }
+
+    /**
+     * The same ranking with only one page of entities in it.
+     *
+     * Paging is a step of its own rather than an argument to the classification, because the
+     * order of the two is the whole of §32's correctness here: a page classified on its own is
+     * class A whatever the catalogue says. Keeping the slice out here means the engine cannot
+     * accidentally be given a page to classify, and a comparison can pair two full rankings
+     * before either is cut.
+     */
+    public function paged(int $offset, int $limit): self
+    {
+        return new self(
+            $this->available,
+            array_slice($this->entries, $offset, $limit),
+            $this->classes,
+            $this->thresholds,
+            $this->positiveTotal,
+            $this->negativeTotal,
+            $this->netTotal,
+            $this->totalEntities,
+            $this->rankedEntities,
+            $this->reason,
+            $this->reasonAr,
         );
     }
 

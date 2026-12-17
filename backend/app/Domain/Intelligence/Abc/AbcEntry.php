@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Intelligence\Abc;
 
 use App\Domain\Analytics\Support\Metric;
+use App\Domain\Intelligence\ResultRow;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
 use JsonSerializable;
@@ -34,6 +35,12 @@ final class AbcEntry implements JsonSerializable
         /** True where this entity's class came from the run of equal contributions it sits in. */
         public readonly bool $tied = false,
     ) {}
+
+    /** The identity of this entity, used to pair it with the same entity in another period. */
+    public function fingerprint(): string
+    {
+        return ResultRow::makeFingerprint($this->keys, null);
+    }
 
     /** @return array<string, mixed> */
     public function jsonSerialize(): array

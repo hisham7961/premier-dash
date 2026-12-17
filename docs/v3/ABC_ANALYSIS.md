@@ -4,8 +4,8 @@
 which many account for little between them.
 
 `app/Domain/Intelligence/Abc/` — `AbcEngine`, `AbcThresholds`, `AbcClass`, `AbcEntry`,
-`AbcRanking`. Served at `GET|POST /api/v1/analytics/abc` with `GET /api/v1/analytics/abc/options`
-beside it. Twenty-one tests in `tests/Feature/Intelligence/AbcAnalysisTest.php`.
+`AbcRanking`, `AbcMovement`. Served at `GET|POST /api/v1/analytics/abc` with `GET /api/v1/analytics/abc/options`
+beside it. Thirty-three tests across `tests/Feature/Intelligence/AbcAnalysisTest.php` and `AbcComparisonTest.php`.
 
 ## 1. The one rule the engine is built around
 
@@ -147,9 +147,9 @@ not_over_the_page` asks for two rows of five and asserts that all three classes 
 The ceiling is the engine's own `MAX_GROUPS`, so nothing is silently truncated that the engine would
 not already have refused.
 
-## 7. What the seven mutations showed
+## 7. What the eleven mutations showed
 
-Each of these was applied, the suite run, and the mutation reverted. All seven were caught.
+Each of these was applied, the suite run, and the mutation reverted. Ten were caught at once; M9 needed a test first.
 
 | | Mutation | Caught by |
 |---|---|---|
@@ -160,15 +160,65 @@ Each of these was applied, the suite run, and the mutation reverted. All seven w
 | M5 | No aggregation check — distinct counts and ratios accepted | the distinct-count and ratio refusals |
 | M6 | An unmeasured figure filed as a zero | `a_figure_that_could_not_be_measured_is_not_a_figure_of_nothing` |
 | M7 | Classify without asking the engine for a total | `a_figure_the_engine_will_not_total_is_not_classified_either` |
+| M8 | The comparison range not applied to the earlier period | 6 tests |
+| M9 | Entities present only in the earlier period dropped | **survived**, then caught — see below |
+| M10 | `improved` and `declined` swapped | the declined and improved rows |
+| M11 | A snapshot compared against itself | `a_balance_has_no_second_period...` |
 
-## 8. What is not built
+M9 survived its first run, and the reason was a weak fixture rather than a safe mutation. The
+product that "sold nothing this period" had a line recording that nothing, so the engine returned a
+row for it and it came through the current period's own list; the walk over what remains of the
+earlier period — the one that keeps an entity with no row at all this period — was never exercised.
+A product with no line in the second month at all now pins it. Dropping that walk is exactly what a
+join of the two answers would do, and it loses the row most worth reading: a product that sold last
+quarter and has not been sold since announces itself nowhere else on this screen.
+
+## 8. Comparison between periods
+
+§32 asks for it, and the reason it is the most useful thing on this screen is one row: a product
+that was class A and is now class C. The contribution figures beside it can both look unremarkable —
+a fall from 30% of a catalogue to 3% of a smaller one is two ordinary-looking numbers — and the
+letters are what make it obvious.
+
+**Each period is classified against its own contribution.** A class says where an entity stood among
+its contemporaries, so a catalogue that halved has the same class A as one that doubled. Measuring
+this period's entities against the earlier period's total would report every one of them as having
+declined in a quiet month and as having improved in a busy one, which is a statement about the month
+and not about them — a screen full of red in a month where nothing changed about the standing of
+anything.
+
+That is also what makes the most instructive row in the tests possible. Charlie sells exactly 100 in
+both months and moves from B to A: nothing about Charlie changed, the catalogue around it did, and
+that is precisely what a class is a statement about.
+
+The letter is not the whole answer, which is why both shares travel beside it. Bravo goes from a
+quarter of May to three quarters of June without changing class, both months putting it in the first
+80%. The letter is right and says nothing; the share carries that story.
+
+| Movement | Meaning |
+|---|---|
+| `improved` | Into a better letter — C to B, B to A. |
+| `declined` | Into a worse one. |
+| `unchanged` | The same letter in both periods. |
+| `entered` | Classified now and not in a letter before — new, or back after a quiet period. |
+| `left` | Classified before and not in a letter now. |
+| `null` | Neither period put the entity in a letter. |
+
+The null is deliberate. An entity dormant in one period and negative in the next has genuinely moved,
+and not between classes a threshold put it in; calling that a decline would invite a reader to look
+for a fall in contribution the letters never measured. Both classes are reported as they are, and
+the letters answer what the letters can answer.
+
+**A balance is refused a comparison**, the same refusal `ComparisonEngine` makes and for the same
+reason — a snapshot source takes no date filter, so the second period reads today's rows again. It
+matters more in a ranking than in a figure: every entity would report `unchanged`, which is exactly
+what a reader checking for movement is looking to be told.
+
+## 9. What is not built
 
 - **The Pareto chart.** The payload a Pareto chart needs is what the engine returns — ranked entity,
   share, cumulative share, class, and each class's realised share — so the server side is done and
   the chart itself is client work, M8's, under `docs/v3/` design standards.
-- **Comparison between periods.** §32 asks for it, and the shape is settled by `ComparisonEngine`:
-  run the ranking over both periods and report the class movement, a product that was A and is now C
-  being the single most important row on such a screen. Not built here.
 - **XYZ demand variability.** §32 offers it as optional "where historical data supports it", and the
   support it needs is the demand series §33 builds. It belongs after that, not before, and §32's own
   prohibition — never classify missing historical data as stable or low demand — is a statement

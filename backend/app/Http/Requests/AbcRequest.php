@@ -6,6 +6,7 @@ namespace App\Http\Requests;
 
 use App\Domain\Intelligence\Abc\AbcThresholds;
 use App\Domain\Intelligence\AnalyticsQuery;
+use App\Domain\Intelligence\ComparisonMode;
 use App\Domain\Intelligence\Grain;
 use App\Domain\Intelligence\InvalidAnalyticsQuery;
 use App\Domain\Intelligence\TaxPresentation;
@@ -38,6 +39,9 @@ class AbcRequest extends AnalyticsRequest
             'limit' => ['sometimes', 'integer', 'min:1', 'max:'.AnalyticsQuery::MAX_LIMIT],
             'offset' => ['sometimes', 'integer', 'min:0', 'max:100000'],
             'filters' => ['sometimes', 'array'],
+            'compare' => ['sometimes', Rule::in(ComparisonMode::all())],
+            'compare_start' => ['required_if:compare,custom', 'nullable', 'date_format:Y-m-d'],
+            'compare_end' => ['required_if:compare,custom', 'nullable', 'date_format:Y-m-d', 'after_or_equal:compare_start'],
         ];
     }
 
@@ -69,6 +73,11 @@ class AbcRequest extends AnalyticsRequest
             $this->user(),
             $this->dateRange(),
         );
+    }
+
+    public function comparison(): string
+    {
+        return (string) $this->input('compare', ComparisonMode::NONE);
     }
 
     /** @throws InvalidAnalyticsQuery */
