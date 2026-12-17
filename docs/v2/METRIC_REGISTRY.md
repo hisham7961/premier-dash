@@ -23,7 +23,7 @@ asked.
 
 > بنود طلبات البيع المؤكدة (حالة «مؤكد» أو «منتهٍ»)، باستثناء صفوف الأقسام والملاحظات، ومقاسة على تاريخ الطلب.
 
-Can be cut by: `company`, `product`, `brand`, `category`, `customer`, `salesperson`, `sales_team`, `country`, `city`, `currency`, `invoice_status`, `delivery_status`, `order_status`
+Can be cut by: `company`, `product`, `brand`, `category`, `product_type`, `customer`, `salesperson`, `sales_team`, `country`, `city`, `currency`, `invoice_status`, `delivery_status`, `order_status`
 
 **`sales_orders`** — Confirmed sales orders (state Sale or Done), measured on the order date.
 
@@ -35,7 +35,7 @@ Can be cut by: `company`, `customer`, `salesperson`, `sales_team`, `country`, `c
 
 > بنود فواتير العملاء وإشعارات الدائن المرحَّلة، مقاسة على تاريخ الفاتورة.
 
-Can be cut by: `company`, `product`, `brand`, `customer`, `currency`, `payment_status`, `document_type`, `fiscal_position`
+Can be cut by: `company`, `product`, `brand`, `product_type`, `customer`, `currency`, `payment_status`, `document_type`, `fiscal_position`
 
 **`invoices`** — Posted customer invoices and credit notes, measured on the invoice date.
 
@@ -47,7 +47,7 @@ Can be cut by: `company`, `customer`, `country`, `currency`, `payment_status`, `
 
 > مدفوعات العملاء الواردة المسوّاة، باستثناء التحويلات الداخلية، مقاسة على تاريخ الدفع.
 
-Can be cut by: `company`, `customer`, `currency`
+Can be cut by: `company`, `customer`, `currency`, `payment_journal`
 
 **`tax_lines`** — The tax lines Odoo posted on posted customer and supplier documents — one per tax per document, carrying the tax's own base and amount in the company's currency — measured on the document date.
 
@@ -59,7 +59,49 @@ Can be cut by: `company`, `tax`, `tax_group`, `tax_category`, `tax_classificatio
 
 > المخزون الموجود في المواقع الداخلية كما سجَّلته آخر مزامنة. لا يُرشَّح بفترة التقرير، لأن الرصيد لا فترة له.
 
-Can be cut by: `company`, `product`, `brand`, `category`, `warehouse`, `stock_location`
+Can be cut by: `company`, `product`, `brand`, `category`, `product_type`, `warehouse`, `stock_location`, `expiry_window`
+
+**`purchase_lines`** — Lines of confirmed purchase orders (state Purchase or Done), measured on the order date.
+
+> بنود أوامر الشراء المؤكدة (حالة «شراء» أو «منتهٍ»)، مقاسة على تاريخ الأمر.
+
+Can be cut by: `company`, `product`, `brand`, `category`, `product_type`, `currency`, `supplier`
+
+**`purchase_orders`** — Confirmed purchase orders (state Purchase or Done), measured on the order date.
+
+> أوامر الشراء المؤكدة (حالة «شراء» أو «منتهٍ»)، مقاسة على تاريخ الأمر.
+
+Can be cut by: `company`, `currency`, `supplier`
+
+**`deliveries`** — Outgoing transfers that carry a scheduled date and were not cancelled, measured on the day they were promised for. Drafts included.
+
+> التحويلات الصادرة التي تحمل تاريخاً مجدولاً ولم تُلغَ، مقاسة على اليوم الذي وُعد بالتسليم فيه. وتشمل المسودات.
+
+Can be cut by: `company`, `customer`, `transfer_status`
+
+**`receipts`** — Incoming transfers that carry a scheduled date and were not cancelled, measured on the day they were due. Drafts included.
+
+> التحويلات الواردة التي تحمل تاريخاً مجدولاً ولم تُلغَ، مقاسة على اليوم المستحق للاستلام فيه. وتشمل المسودات.
+
+Can be cut by: `company`, `transfer_status`, `supplier`
+
+**`returned_goods`** — Completed goods movements Odoo marked as customer returns, measured on the day the goods moved. Quantities only: what a return was worth is on its credit note.
+
+> حركات البضائع المنجزة التي صنّفها أودو مرتجعات عملاء، مقاسة على يوم حركة البضاعة. كميات فقط: أما قيمة المرتجع فعلى إشعار الدائن الخاص به.
+
+Can be cut by: `company`, `product`, `brand`, `category`, `customer`
+
+**`operating_expense_lines`** — Lines of posted journal entries on expense accounts other than cost of revenue, in the company's own currency, measured on the accounting date.
+
+> بنود القيود المحاسبية المرحَّلة على حسابات المصروفات، باستثناء تكلفة الإيراد، بعملة الشركة نفسها، مقاسة على التاريخ المحاسبي.
+
+Can be cut by: `company`, `expense_category`, `account`
+
+**`income_lines`** — Lines of posted journal entries on income accounts, in the company's own currency, measured on the accounting date. The figure that ties to the trial balance, which this can group by account and by revenue category.
+
+> بنود القيود المحاسبية المرحَّلة على حسابات الإيراد، بعملة الشركة نفسها، مقاسة على التاريخ المحاسبي. وهو الرقم المطابق لميزان المراجعة، ويمكن تقسيمه هنا حسب الحساب وحسب تصنيف الإيراد.
+
+Can be cut by: `company`, `revenue_category`, `account`
 
 ## Metrics
 
@@ -81,9 +123,9 @@ Recomputed as `revenue` ÷ `customer_count`.
 | Metric | Arabic | Type | Combines | Measured on | Tax | Permission |
 | --- | --- | --- | --- | --- | --- | --- |
 | `invoiced_revenue` — Invoiced revenue | الإيراد المفوتر | money | `additive` | invoice_date | `net` | `finance.view` |
-| `returned_value` — Return value | قيمة المرتجعات | money | `additive` | invoice_date | `net` | `finance.view` |
+| `returned_value` — Credit-noted value | قيمة إشعارات الدائن | money | `additive` | invoice_date | `net` | `finance.view` |
 | `invoiced_revenue_gross_of_returns` — Invoiced revenue before returns | الإيراد المفوتر قبل المرتجعات | money | `additive` | invoice_date | `net` | `finance.view` |
-| `return_rate` — Return rate | نسبة الارتجاع | percent | `ratio` | invoice_date | `net` | `finance.view` |
+| `return_rate` — Credit-note rate | نسبة إشعارات الدائن | percent | `ratio` | invoice_date | `net` | `finance.view` |
 | `invoice_count` — Invoices | عدد الفواتير | count | `additive` | invoice_date | `none` | `finance.view` |
 | `invoiced_total` — Invoiced total | إجمالي الفواتير | money | `additive` | invoice_date | `net` → switches | `finance.view` |
 | `invoiced_total_incl_tax` — Invoiced total including tax | إجمالي الفواتير شاملاً الضريبة | money | `additive` | invoice_date | `gross` | `finance.view` |
@@ -93,14 +135,20 @@ Recomputed as `revenue` ÷ `customer_count`.
 | `collections` — Collected payments | المدفوعات المحصَّلة | money | `additive` | payment_date | `gross` | `finance.view` |
 | `payment_count` — Payments received | عدد المدفوعات | count | `additive` | payment_date | `none` | `finance.view` |
 | `average_payment` — Average payment | متوسط الدفعة | money | `ratio` | payment_date | `gross` | `finance.view` |
+| `ledger_revenue` — Revenue in the ledger | الإيراد في دفتر الأستاذ | money | `additive` | accounting_date | `none` | `finance.view` |
+| `operating_expenses` — Operating expenses | المصروفات التشغيلية | money | `additive` | accounting_date | `none` | `finance.view_expenses` |
+| `depreciation_expense` — Depreciation | الإهلاك | money | `additive` | accounting_date | `none` | `finance.view_expenses` |
+| `cash_operating_expenses` — Operating expenses excluding depreciation | المصروفات التشغيلية باستثناء الإهلاك | money | `additive` | accounting_date | `none` | `finance.view_expenses` |
+| `expense_to_revenue` — Operating expenses as a share of invoiced revenue | المصروفات التشغيلية كنسبة من الإيراد المفوتر | percent | `ratio` | accounting_date | `none` | `finance.view_expenses` |
+| `expense_entry_count` — Expense postings | قيود المصروفات | count | `additive` | accounting_date | `none` | `finance.view_expenses` |
 
 **`invoiced_revenue`** · Net invoiced value on posted customer documents, with credit notes subtracted once through Odoo's own sign.
 
-**`returned_value`** · Net value on posted credit notes alone.
+**`returned_value`** · Net value on posted credit notes alone — what was refunded, which is not always goods coming back and not always all of them.
 
 **`invoiced_revenue_gross_of_returns`** · Net invoiced value on invoices alone, before credit notes are subtracted — the denominator of the return rate.
 
-**`return_rate`** · Credit-note value as a percentage of invoiced value before returns.
+**`return_rate`** · Credit-note value as a percentage of invoiced value before credit notes.
 
 Recomputed as `returned_value` ÷ `invoiced_revenue_gross_of_returns` × 100.
 
@@ -128,6 +176,20 @@ Recomputed as `settled_amount` ÷ `invoiced_total_incl_tax` × 100.
 
 Recomputed as `collections` ÷ `payment_count`.
 
+**`ledger_revenue`** · Credits less debits on posted journal lines over income accounts. The same figure the dashboard publishes, which this can group by account and by revenue category.
+
+**`operating_expenses`** · Debits less credits on posted journal lines over expense accounts, excluding cost of revenue. The same figure the dashboard publishes, which this can group by account.
+
+**`depreciation_expense`** · Debits less credits on posted journal lines over depreciation accounts — the periodic charge against assets already bought, not money spent in this period. Odoo types these accounts itself, so this needs no classification.
+
+**`cash_operating_expenses`** · Operating expenses with the depreciation charge taken out — what running the business actually cost in this period, as opposed to what it was charged. Not a cash-flow figure: an expense posted this month may be paid next month, and this says nothing about when it was settled.
+
+**`expense_to_revenue`** · Operating expenses over invoiced revenue, as a percentage. Numerator and denominator are read from the same book through different tables, and on different dates — the expense on its accounting date and the revenue on its invoice date — so a document straddling a month end can sit on one side of the ratio and not the other.
+
+Recomputed as `operating_expenses` ÷ `invoiced_revenue` × 100.
+
+**`expense_entry_count`** · How many journal lines make up the expense figure. A total spread over three postings and one spread over three hundred are different things to check.
+
 ### Inventory
 
 | Metric | Arabic | Type | Combines | Measured on | Tax | Permission |
@@ -136,6 +198,9 @@ Recomputed as `collections` ÷ `payment_count`.
 | `available_quantity` — Available to sell | المتاح للبيع | quantity | `semi_additive` | as_of_last_sync | `none` | `inventory.view` |
 | `reserved_quantity` — Reserved | المحجوز | quantity | `semi_additive` | as_of_last_sync | `none` | `inventory.view` |
 | `inventory_value` — Inventory value | قيمة المخزون | money | `semi_additive` | as_of_last_sync | `none` | `inventory.view_valuation` |
+| `inventory_turnover` — Stock turns (against closing stock) | معدل دوران المخزون (مقابل مخزون الإقفال) | decimal | `ratio` | as_of_last_sync | `none` | `inventory.view_valuation` |
+| `stock_cover_days` — Days of stock at this period's rate | أيام تغطية المخزون بمعدل هذه الفترة | decimal | `ratio` | as_of_last_sync | `none` | `inventory.view_valuation` |
+| `expired_quantity` — Stock past its expiry date | المخزون المنتهية صلاحيته | quantity | `semi_additive` | as_of_last_sync | `none` | `inventory.view` |
 
 **`stock_quantity`** · Quantity held in internal stock locations as the last sync recorded it. A snapshot: it is never added across dates, and it does not respond to the date range.
 
@@ -144,6 +209,78 @@ Recomputed as `collections` ÷ `payment_count`.
 **`reserved_quantity`** · Stock reserved against orders, as the last sync recorded it.
 
 **`inventory_value`** · The value Odoo records against stock held in internal locations, where it records one at all. A snapshot, never added across dates.
+
+**`inventory_turnover`** · Cost of sales over the period divided by the value of stock on hand now. Deliberately not the accounting ratio, which divides by AVERAGE stock over the period: this mirror holds one current snapshot of stock and no history of it, so the only honest denominator is the stock there is. Reads high for a period whose stock was run down, and low for one that ended overstocked.
+
+Recomputed as `cost_of_sales` ÷ `inventory_value`.
+
+**`stock_cover_days`** · How long the stock on hand would last if it kept going out at the rate this period consumed it: stock value times the days in the period, divided by the period's cost of sales. A rate, not a forecast — it assumes the next days look like the ones measured, and says nothing about seasonality or what is already on order.
+
+Recomputed as `inventory_value` ÷ `cost_of_sales` × days_in_range.
+
+**`expired_quantity`** · Quantity still on hand in internal locations whose lot expired before today. A snapshot, like the rest of the stock figures. Stock the lot of which carries no expiry date is not counted as expired, because no date is not a date in the past.
+
+### Logistics
+
+| Metric | Arabic | Type | Combines | Measured on | Tax | Permission |
+| --- | --- | --- | --- | --- | --- | --- |
+| `deliveries_due` — Deliveries promised | عمليات التسليم الموعودة | count | `additive` | scheduled_date | `none` | `sales.view` |
+| `deliveries_completed` — Deliveries completed | عمليات التسليم المنفَّذة | count | `additive` | scheduled_date | `none` | `sales.view` |
+| `deliveries_on_time` — Deliveries completed on time | عمليات التسليم المنفَّذة في موعدها | count | `additive` | scheduled_date | `none` | `sales.view` |
+| `delivery_days_late` — Delivery days late (completed) | أيام تأخّر التسليم (للمنفَّذ) | decimal | `additive` | scheduled_date | `none` | `sales.view` |
+| `delivery_on_time_rate` — On-time delivery rate | نسبة التسليم في الموعد | percent | `ratio` | scheduled_date | `none` | `sales.view` |
+| `delivery_completion_rate` — Completed share of deliveries promised | نسبة المنفَّذ من عمليات التسليم الموعودة | percent | `ratio` | scheduled_date | `none` | `sales.view` |
+| `average_delivery_delay` — Average delivery days late (completed) | متوسط أيام تأخّر التسليم (للمنفَّذ) | decimal | `ratio` | scheduled_date | `none` | `sales.view` |
+| `receipts_due` — Receipts due | عمليات الاستلام المستحقة | count | `additive` | scheduled_date | `none` | `purchases.view` |
+| `receipts_completed` — Receipts completed | عمليات الاستلام المنفَّذة | count | `additive` | scheduled_date | `none` | `purchases.view` |
+| `receipts_on_time` — Receipts completed on time | عمليات الاستلام المنفَّذة في موعدها | count | `additive` | scheduled_date | `none` | `purchases.view` |
+| `receipt_days_late` — Receipt days late (completed) | أيام تأخّر الاستلام (للمنفَّذ) | decimal | `additive` | scheduled_date | `none` | `purchases.view` |
+| `receipt_on_time_rate` — On-time receipt rate | نسبة الاستلام في الموعد | percent | `ratio` | scheduled_date | `none` | `purchases.view` |
+| `receipt_completion_rate` — Completed share of receipts due | نسبة المنفَّذ من عمليات الاستلام المستحقة | percent | `ratio` | scheduled_date | `none` | `purchases.view` |
+| `average_receipt_delay` — Average receipt days late (completed) | متوسط أيام تأخّر الاستلام (للمنفَّذ) | decimal | `ratio` | scheduled_date | `none` | `purchases.view` |
+| `returned_goods_movements` — Return movements | عدد حركات الارتجاع | count | `additive` | movement_date | `none` | `sales.view` |
+
+**`deliveries_due`** · How many outgoing transfers were promised for a day in this period, cancelled ones aside.
+
+**`deliveries_completed`** · Of the outgoing transfers promised in this period, how many have actually gone out, whenever they went.
+
+**`deliveries_on_time`** · Outgoing transfers that went out on or before the day they were promised for, counted as calendar days in the business timezone.
+
+**`delivery_days_late`** · Days late added up across the deliveries that were completed. An early delivery adds nothing; it is not credit against a late one.
+
+**`delivery_on_time_rate`** · Of the deliveries completed, the share that met the day they were promised for. A delivery still outstanding is not in this figure at all — `delivery_completion_rate` is where that shows.
+
+Recomputed as `deliveries_on_time` ÷ `deliveries_completed` × 100.
+
+**`delivery_completion_rate`** · Of the deliveries promised for a day in this period, the share that has gone out. The remainder is outstanding; group by transfer status to see what it is waiting on.
+
+Recomputed as `deliveries_completed` ÷ `deliveries_due` × 100.
+
+**`average_delivery_delay`** · Days late per delivery completed. A period in which nothing was completed reports no figure rather than nought, because nought days late would read as everything on time.
+
+Recomputed as `delivery_days_late` ÷ `deliveries_completed`.
+
+**`receipts_due`** · How many incoming transfers were due on a day in this period, cancelled ones aside.
+
+**`receipts_completed`** · Of the incoming transfers due in this period, how many have actually arrived, whenever they arrived.
+
+**`receipts_on_time`** · Incoming transfers that arrived on or before the day they were due, counted as calendar days in the business timezone.
+
+**`receipt_days_late`** · Days late added up across the receipts that arrived. An early delivery from a supplier adds nothing; it is not credit against a late one.
+
+**`receipt_on_time_rate`** · Of the receipts that arrived, the share that met the day they were due. Grouped by supplier, this is the figure that says which supplier to call.
+
+Recomputed as `receipts_on_time` ÷ `receipts_completed` × 100.
+
+**`receipt_completion_rate`** · Of the receipts due on a day in this period, the share that has arrived. The remainder is outstanding; group by transfer status to see what it is waiting on.
+
+Recomputed as `receipts_completed` ÷ `receipts_due` × 100.
+
+**`average_receipt_delay`** · Days late per receipt that arrived. A period in which nothing arrived reports no figure rather than nought, because nought days late would read as every supplier on time.
+
+Recomputed as `receipt_days_late` ÷ `receipts_completed`.
+
+**`returned_goods_movements`** · How many completed return movements there were. Counted beside the quantity because one customer sending back a pallet and twenty sending back one item each are the same quantity and not the same problem.
 
 ### Products
 
@@ -172,6 +309,55 @@ Recomputed as `collections` ÷ `payment_count`.
 
 Recomputed as `gross_profit` ÷ `revenue_with_cost` × 100.
 
+### Purchasing
+
+| Metric | Arabic | Type | Combines | Measured on | Tax | Permission |
+| --- | --- | --- | --- | --- | --- | --- |
+| `purchase_cost` — Purchasing cost | تكلفة المشتريات | money | `additive` | order_date | `net` → switches | `purchases.view` |
+| `purchase_cost_incl_tax` — Purchasing cost including tax | تكلفة المشتريات شاملة الضريبة | money | `additive` | order_date | `gross` | `purchases.view` |
+| `purchase_line_count` — Purchase lines | عدد بنود الشراء | count | `additive` | order_date | `none` | `purchases.view` |
+| `purchase_qty_ordered` — Quantity ordered from suppliers | الكمية المطلوبة من الموردين | quantity | `additive` | order_date | `none` | `purchases.view` |
+| `purchase_qty_received` — Quantity received | الكمية المستلمة | quantity | `additive` | order_date | `none` | `purchases.view` |
+| `purchase_qty_outstanding` — Quantity awaited | الكمية المنتظَرة | quantity | `additive` | order_date | `none` | `purchases.view` |
+| `purchase_receipt_rate` — Receipt rate | نسبة الاستلام | percent | `ratio` | order_date | `none` | `purchases.view` |
+| `average_purchase_price` — Average purchase price | متوسط سعر الشراء | money | `ratio` | order_date | `net` | `purchases.view_supplier_pricing` |
+| `purchase_order_count` — Purchase orders | عدد أوامر الشراء | count | `additive` | order_date | `none` | `purchases.view` |
+| `purchase_total` — Purchase order value | قيمة أوامر الشراء | money | `additive` | order_date | `net` | `purchases.view` |
+| `supplier_count` — Distinct suppliers | عدد الموردين | count | `non_additive` | order_date | `none` | `purchases.view` |
+| `average_purchase_order_value` — Average purchase order value | متوسط قيمة أمر الشراء | money | `ratio` | order_date | `net` | `purchases.view` |
+
+**`purchase_cost`** · Value of confirmed purchase order lines, before tax. What the business agreed to pay suppliers in this period — not what was received, invoiced or paid.
+
+Follows the tax switch: including tax becomes ``, tax alone becomes ``.
+
+**`purchase_cost_incl_tax`** · Value of confirmed purchase order lines including the tax Odoo recorded on them.
+
+**`purchase_line_count`** · How many purchase order lines were confirmed in this period.
+
+**`purchase_qty_ordered`** · Quantity on confirmed purchase order lines, in the unit each line was ordered in.
+
+**`purchase_qty_received`** · Quantity actually received against confirmed purchase order lines, as Odoo records it.
+
+**`purchase_qty_outstanding`** · Ordered quantity less what has been received. Subtracted from the two figures at every level, so the three always reconcile.
+
+**`purchase_receipt_rate`** · Received quantity as a share of ordered quantity. Recomputed from the two figures rather than averaged, so a period of many small orders cannot outweigh one large one.
+
+Recomputed as `purchase_qty_received` ÷ `purchase_qty_ordered` × 100.
+
+**`average_purchase_price`** · Purchasing cost divided by quantity ordered — the average unit price agreed with suppliers. Meaningful only where the quantities share a unit of measure.
+
+Recomputed as `purchase_cost` ÷ `purchase_qty_ordered`.
+
+**`purchase_order_count`** · How many purchase orders were confirmed in this period.
+
+**`purchase_total`** · Value of confirmed purchase orders before tax, read from the order rather than summed from its lines.
+
+**`supplier_count`** · How many different suppliers were ordered from, keyed on the Odoo commercial partner so a supplier's branch is not counted as a separate supplier.
+
+**`average_purchase_order_value`** · Purchase order value divided by the number of purchase orders.
+
+Recomputed as `purchase_total` ÷ `purchase_order_count`.
+
 ### Quantity
 
 | Metric | Arabic | Type | Combines | Measured on | Tax | Permission |
@@ -183,7 +369,8 @@ Recomputed as `gross_profit` ÷ `revenue_with_cost` × 100.
 | `average_order_quantity` — Average quantity per order | متوسط الكمية لكل طلب | decimal | `ratio` | order_date | `none` | `sales.view` |
 | `delivery_rate` — Delivered share of ordered | نسبة المسلَّم من المطلوب | percent | `ratio` | order_date | `none` | `sales.view` |
 | `invoiced_qty` — Invoiced quantity (net of returns) | الكمية المفوترة (صافي المرتجعات) | quantity | `additive` | invoice_date | `none` | `finance.view` |
-| `returned_qty` — Returned quantity | الكمية المرتجعة | quantity | `additive` | invoice_date | `none` | `finance.view` |
+| `returned_qty` — Credit-noted quantity | الكمية على إشعارات الدائن | quantity | `additive` | invoice_date | `none` | `finance.view` |
+| `returned_goods_qty` — Returned goods quantity | كمية البضاعة المرتجعة | quantity | `additive` | movement_date | `none` | `sales.view` |
 
 **`qty_ordered`** · Quantity ordered on confirmed order lines, in each line's own unit of measure.
 
@@ -203,7 +390,9 @@ Recomputed as `qty_delivered` ÷ `qty_ordered` × 100.
 
 **`invoiced_qty`** · Quantity on posted customer documents, with credit-note quantities subtracted.
 
-**`returned_qty`** · Quantity on posted credit notes alone.
+**`returned_qty`** · Quantity on posted credit notes alone. The money side of a return — for the goods that physically came back, see returned goods quantity.
+
+**`returned_goods_qty`** · Quantity on completed goods movements Odoo marked as customer returns — what physically came back, measured on the day it moved.
 
 ### Sales
 
@@ -281,29 +470,37 @@ Recomputed as `discount_amount` ÷ `gross_sales` × 100.
 
 | Dimension | Arabic | Group | Available | Record sets |
 | --- | --- | --- | --- | --- |
-| `company` — Company | الشركة | business | yes | `sales_lines`, `sales_orders`, `invoice_lines`, `invoices`, `payments`, `tax_lines`, `inventory` |
-| `product` — Product | المنتج | catalogue | yes | `sales_lines`, `invoice_lines`, `inventory` |
-| `brand` — Brand | العلامة التجارية | catalogue | yes | `sales_lines`, `invoice_lines`, `inventory` |
-| `category` — Product category | فئة المنتج | catalogue | yes | `sales_lines`, `inventory` |
-| `customer` — Customer | العميل | business | yes | `sales_lines`, `sales_orders`, `invoice_lines`, `invoices`, `payments` |
+| `company` — Company | الشركة | business | yes | `sales_lines`, `sales_orders`, `invoice_lines`, `invoices`, `payments`, `tax_lines`, `inventory`, `purchase_lines`, `purchase_orders`, `deliveries`, `receipts`, `returned_goods`, `operating_expense_lines`, `income_lines` |
+| `product` — Product | المنتج | catalogue | yes | `sales_lines`, `invoice_lines`, `inventory`, `purchase_lines`, `returned_goods` |
+| `brand` — Brand | العلامة التجارية | catalogue | yes | `sales_lines`, `invoice_lines`, `inventory`, `purchase_lines`, `returned_goods` |
+| `category` — Product category | فئة المنتج | catalogue | yes | `sales_lines`, `inventory`, `purchase_lines`, `returned_goods` |
+| `product_type` — Kind of product | نوع الصنف | catalogue | yes | `sales_lines`, `invoice_lines`, `purchase_lines`, `inventory` |
+| `customer` — Customer | العميل | business | yes | `sales_lines`, `sales_orders`, `invoice_lines`, `invoices`, `payments`, `deliveries`, `returned_goods` |
 | `salesperson` — Salesperson | مندوب المبيعات | business | yes | `sales_lines`, `sales_orders` |
 | `sales_team` — Sales team | فريق المبيعات | business | yes | `sales_lines`, `sales_orders` |
 | `country` — Customer country | دولة العميل | geography | yes | `sales_lines`, `sales_orders`, `invoices` |
 | `city` — Customer city | مدينة العميل | geography | yes | `sales_lines`, `sales_orders` |
-| `currency` — Transaction currency | عملة المعاملة | finance | yes | `sales_lines`, `sales_orders`, `invoice_lines`, `invoices`, `payments` |
+| `currency` — Transaction currency | عملة المعاملة | finance | yes | `sales_lines`, `sales_orders`, `invoice_lines`, `invoices`, `payments`, `purchase_lines`, `purchase_orders` |
+| `expense_category` — Expense category | تصنيف المصروف | finance | yes | `operating_expense_lines` |
+| `revenue_category` — Revenue category | تصنيف الإيراد | finance | yes | `income_lines` |
 | `invoice_status` — Invoicing status | حالة الفوترة | status | yes | `sales_lines`, `sales_orders` |
 | `delivery_status` — Delivery status | حالة التسليم | status | yes | `sales_lines`, `sales_orders` |
 | `order_status` — Order status | حالة الطلب | status | yes | `sales_lines`, `sales_orders` |
+| `transfer_status` — Transfer status | حالة التحويل | status | yes | `deliveries`, `receipts` |
 | `payment_status` — Payment status | حالة السداد | status | yes | `invoices`, `invoice_lines` |
 | `document_type` — Document type | نوع المستند | status | yes | `invoices`, `invoice_lines` |
 | `warehouse` — Warehouse | المستودع | operations | yes | `inventory` |
 | `stock_location` — Stock location | موقع التخزين | operations | yes | `inventory` |
+| `expiry_window` — Time to expiry | المدة حتى انتهاء الصلاحية | operations | yes | `inventory` |
 | `tax` — Tax | الضريبة | tax | yes | `tax_lines` |
 | `tax_group` — Tax group | مجموعة الضريبة | tax | yes | `tax_lines` |
 | `tax_category` — Reporting category | الفئة التقريرية | tax | yes | `tax_lines` |
 | `tax_classification` — What Odoo recorded | ما سجَّله أودو | tax | yes | `tax_lines` |
 | `tax_direction` — Collected or paid | محصَّلة أم مدفوعة | tax | yes | `tax_lines` |
 | `counterparty` — Customer or supplier | العميل أو المورّد | business | yes | `tax_lines` |
+| `supplier` — Supplier | المورّد | business | yes | `purchase_lines`, `purchase_orders`, `receipts` |
+| `payment_journal` — Received through | وردت عبر | finance | yes | `payments` |
+| `account` — Account | الحساب | finance | yes | `operating_expense_lines`, `income_lines` |
 | `fiscal_position` — Fiscal position | الوضع الضريبي | tax | yes | `tax_lines`, `invoice_lines` |
 | `sales_channel` — Sales channel | قناة البيع | business | no | — |
 
@@ -317,4 +514,4 @@ filter that silently returns nothing.
 
 ---
 
-50 metrics across 8 groups, 25 dimensions, 7 record sets, 4 aggregation classes.
+87 metrics across 10 groups, 33 dimensions, 14 record sets, 4 aggregation classes.

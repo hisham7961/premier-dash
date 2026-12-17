@@ -291,6 +291,54 @@ fixture posted. Verified against the code with the trim removed, where exactly t
 fails. Day-grain ranges are unaffected — a day bucket is never short — which is why
 `AnomalousPeriodInsightTest` passes either way, and why this was a quiet bug rather than a loud one.
 
+## 3c. The price paid, and the three ways a price comparison lies
+
+`supplier_price_increase` compares cost divided by quantity ordered on confirmed purchase orders,
+this period against the one before. Three decisions make it a price comparison rather than a
+plausible-looking one.
+
+**Per supplier and per product, never per supplier alone.** A supplier's average price across
+everything it sells is a mix. Buy more of its dear line this period and the average rises without a
+single price moving. This was measured, not supposed: the fixture in `SupplierPriceInsightTest`
+seeds a supplier whose two products did not move a fils and changes only the proportions bought, and
+a version grouped by supplier alone reports an **urgent** card reading *"the price paid is up 86.4%
+… 380.100 KWD more than the old price would have cost"*.
+
+**A product bought in two units of measure is not compared at all.** The mirror records
+`uom_odoo_id` on the purchase line but holds no conversion between units, so 100 boxes at 1.000
+followed by 10 cartons at 12.000 reads as an 1,100% rise when the real move is 20%.
+`units_do_not_convert` has been a declared reason since V2 for exactly this, and nothing had ever
+produced it. The pair is dropped rather than shown under a caveat: a wrong figure with a footnote is
+still a wrong figure. The guard's test comes with its control — the identical price move in one unit
+throughout, which *is* reported — so the silence is shown to be the guard's doing.
+
+**Ranked by what the rise cost, not by how big it looks.** A 100% rise on something bought twice is
+a smaller problem than 25% on the main line, and an owner reading five cards wants the expensive one
+first. The figure is this period's own quantity at last period's price — arithmetic on two measured
+numbers, labelled as such, with the quantity on the card so it can be checked by hand.
+
+And the title says **the price paid** moved, not that the supplier raised it. A lapsed volume
+discount, a different pack size, freight folded into the unit price: the purchase line records none
+of them. §39 allows interpreting verified signals and forbids inventing causes, and that is the line.
+
+### A direction that was wrong in the registry
+
+Writing this turned up that `average_purchase_price` carried no `higherIsBetter`, so it took the
+default of `true`. `Delta` reads that flag to decide which way is good news, so a unit price that
+rose 14% drew the favourable arrow in green beside the figure; `BudgetMeasure` reads it to decide
+whether exceeding a budget is good, so a purchasing budget set on this figure congratulated the
+buyer for breaching it.
+
+Same family as the three purchasing metrics §37 corrected, and missed for a reason worth recording:
+the others were costs and totals, and this one has a denominator — it does not look like a cost.
+`purchase_qty_outstanding` was wrong the same way and is corrected with it, since more goods a
+supplier has not delivered is not better news, and `purchase_receipt_rate` reads the same lines from
+the other side.
+
+`average_purchase_order_value` is left alone and named here instead: a larger average order can mean
+better consolidation or simply more spending, and the flag has no third value for "it depends". That
+is a question for the owner, not a default to pick quietly.
+
 ## 4. The endpoints
 
 | Method | Path | What it does |
@@ -323,6 +371,7 @@ would otherwise surface in a follow-up list the reader just said they were done 
 | `tests/Feature/Intelligence/InsightEngineTest.php` | Permission-first, one failure is not all failures, deterministic order |
 | `tests/Feature/Intelligence/BudgetVarianceInsightTest.php` | §37's own fixture: what is reported and what is left to the screen, the budget's period as the identity, the five-finding cap, and a budget on an unreadable figure being absent rather than withheld |
 | `tests/Feature/Intelligence/UnusualExpenseInsightTest.php` | The cost spike and the trough, the part-covered month in both directions, depreciation not being what makes a period unusual, the floor counted on months with costs posted, and another company's spending staying out |
+| `tests/Feature/Intelligence/SupplierPriceInsightTest.php` | The mix that is not a price change, the units that do not convert and its control, ranking by money rather than by percentage, a fall and a small rise staying off the screen, a free-text line having no price, and a first purchase having no baseline |
 | `tests/Feature/Intelligence/CashShortageInsightTest.php` | §35's own fixture: credit raises nothing, a bill larger than the cash is dated, the window looks forward, the assumptions chain is its own finding, and a balance that cannot be read is not reported as solvency |
 
 The contract test reads source rather than responses on purpose. A behavioural test can only assert
@@ -335,13 +384,12 @@ does not exist — and failed with the file and the id named.
 
 ## 6. What §39 asks for that is not here yet
 
-Nine detectors exist. §39 names fourteen kinds of observation, and these are the ones with no
+Ten detectors exist. §39 names fourteen kinds of observation, and these are the ones with no
 detector behind them today:
 
 | §39 names | What it needs |
 |---|---|
 | Customer inactivity | A last-order date per customer against that customer's own buying rhythm |
-| Supplier price increases | Purchase price per product per supplier over time, which the purchase lines hold |
 | Inventory shortages | Cover against demand — the §33 forecast and §34's reorder arithmetic are built |
 | Excess inventory | The same arithmetic read the other way, plus the §32 ABC class |
 | Upcoming subscription renewals | A subscription source; `docs/v3/SUBSCRIPTION_SOURCE.md` records what the mirror does and does not hold |

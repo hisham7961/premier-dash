@@ -30,6 +30,7 @@ use App\Domain\Intelligence\Insights\Detectors\MarginCompression;
 use App\Domain\Intelligence\Insights\Detectors\Receivables;
 use App\Domain\Intelligence\Insights\Detectors\RevenueShift;
 use App\Domain\Intelligence\Insights\Detectors\StaleData;
+use App\Domain\Intelligence\Insights\Detectors\SupplierPriceIncrease;
 use App\Domain\Intelligence\Insights\Detectors\UnusualExpense;
 use App\Domain\Intelligence\Insights\InsightEngine;
 use App\Domain\Intelligence\Insights\Reading;
@@ -80,6 +81,7 @@ class AppServiceProvider extends ServiceProvider
             $app->make(BudgetVariance::class),
             $app->make(CashShortage::class),
             $app->make(UnusualExpense::class),
+            $app->make(SupplierPriceIncrease::class),
         ]));
 
         // One implementation, named by its interface so the conversation store can be exercised

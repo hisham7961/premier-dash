@@ -1590,6 +1590,11 @@ final class MetricRegistry
                 permission: Permissions::PURCHASES_VIEW,
                 group: 'purchasing',
                 difference: ['minuend' => 'purchase_qty_ordered', 'subtrahend' => 'purchase_qty_received'],
+                // Goods ordered and not yet delivered. More of them is a supplier keeping the
+                // business waiting, which is the reading §16 puts on the same lines from the
+                // other side in `purchase_receipt_rate`, and the two should not disagree about
+                // which way is good news.
+                higherIsBetter: false,
                 drilldown: 'purchase-orders',
                 unit: 'uom',
             ),
@@ -1629,6 +1634,19 @@ final class MetricRegistry
                 taxBasis: 'net',
                 group: 'purchasing',
                 ratio: ['numerator' => 'purchase_cost', 'denominator' => 'purchase_qty_ordered'],
+                /*
+                 * The flag defaults to true, and on a price paid to a supplier that default is a
+                 * claim nobody made. `Delta` reads it to decide which way is good news, so a unit
+                 * price that rose 14% drew the favourable arrow, in green, next to the figure;
+                 * `BudgetMeasure` reads it to decide whether exceeding a budget is good, so a
+                 * purchasing budget set on this figure congratulated the buyer for breaching it.
+                 *
+                 * Same family as the three purchasing metrics §37 corrected, and found the same
+                 * way: by writing something that reads the registry for a direction and noticing
+                 * the answer was wrong. The others were costs and totals; this is the one with a
+                 * denominator, which is why it was missed — it does not look like a cost.
+                 */
+                higherIsBetter: false,
                 drilldown: 'purchase-orders',
             ),
             new MetricDefinition(
