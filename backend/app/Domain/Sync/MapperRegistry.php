@@ -30,6 +30,7 @@ use App\Domain\Sync\Mappers\ReconciliationMapper;
 use App\Domain\Sync\Mappers\SalesOrderLineMapper;
 use App\Domain\Sync\Mappers\SalesOrderMapper;
 use App\Domain\Sync\Mappers\StockMoveMapper;
+use App\Domain\Sync\Mappers\SubscriptionPlanMapper;
 use App\Domain\Sync\Mappers\TaxGroupMapper;
 use App\Domain\Sync\Mappers\TaxMapper;
 use App\Domain\Sync\Mappers\UomMapper;
@@ -70,6 +71,16 @@ final class MapperRegistry
             ['key' => 'units_of_measure', 'model' => 'uom.uom', 'mapper' => UomMapper::class, 'domain' => [], 'tier' => 'master'],
             ['key' => 'product_categories', 'model' => 'product.category', 'mapper' => ProductCategoryMapper::class, 'domain' => [], 'tier' => 'master'],
             ['key' => 'products', 'model' => 'product.product', 'mapper' => ProductMapper::class, 'domain' => [], 'tier' => 'master'],
+            /*
+             * The billing cycles behind Odoo 17-and-newer subscriptions, before the orders that
+             * point at them (V3 §17).
+             *
+             * Absent on any database without Odoo's enterprise subscription module, which is most
+             * of them. The step is then reported skipped with the model named — the same answer
+             * `delivery_status` and the 19.0 unit scheme get, and the reason §17 asks for the
+             * source to be discovered instead of assumed.
+             */
+            ['key' => 'subscription_plans', 'model' => 'sale.subscription.plan', 'mapper' => SubscriptionPlanMapper::class, 'domain' => [], 'tier' => 'master'],
 
             ['key' => 'warehouses', 'model' => 'stock.warehouse', 'mapper' => WarehouseMapper::class, 'domain' => [], 'tier' => 'inventory'],
             ['key' => 'locations', 'model' => 'stock.location', 'mapper' => LocationMapper::class, 'domain' => [], 'tier' => 'inventory'],

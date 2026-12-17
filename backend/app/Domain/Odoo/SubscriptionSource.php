@@ -128,6 +128,25 @@ final class SubscriptionSource
     ];
 
     /**
+     * The shapes this platform's mirror actually reads.
+     *
+     * Discovery and mirroring are two different claims, and §17 needs both said out loud. The
+     * probe can recognise four sources; the mirror reads one of them — the 17-and-newer shape,
+     * where a subscription is a `sale.order` carrying `is_subscription` and a plan. The others
+     * are recognised and not read, because their field names cannot be checked against anything
+     * public (`sale_subscription` is an enterprise module; the contract module's names move
+     * between its own releases) and §58 forbids inventing an Odoo capability.
+     *
+     * An account on one of those shapes is told which shape it has and that this platform does
+     * not read it. That is a different sentence from "you have no subscriptions", and the owner
+     * can act on it; the alternative — a mapper written from guesswork — produces a figure
+     * nobody can trace back to a record.
+     *
+     * @var list<string>
+     */
+    private const MIRRORED = [self::ORDER_FLAG];
+
+    /**
      * The order the shapes are preferred in.
      *
      * Odoo's own subscriptions come first, newest shape first: a database that has both
@@ -162,6 +181,14 @@ final class SubscriptionSource
         }
 
         return array_values(array_unique($models));
+    }
+
+    /**
+     * Whether the mirror reads subscription records on this shape, as against merely finding it.
+     */
+    public static function mirrors(?string $shape): bool
+    {
+        return $shape !== null && in_array($shape, self::MIRRORED, true);
     }
 
     /**
@@ -216,9 +243,10 @@ final class SubscriptionSource
      *     label: ?string,
      *     label_ar: ?string,
      *     probed_at: ?string,
-     *     candidates: array<string, array{shape:string, model:string, state:string, label:string, label_ar:string, fields_present:list<string>, fields_missing:list<string>, supports_present:list<string>, supports_missing:list<string>, plan_model:?string, plan_state:?string, line_model:?string, line_state:?string, note:?string}>,
+     *     candidates: array<string, array{shape:string, model:string, state:string, label:string, label_ar:string, fields_present:list<string>, fields_missing:list<string>, supports_present:list<string>, supports_missing:list<string>, plan_model:?string, plan_state:?string, line_model:?string, line_state:?string, mirrored:bool, note:?string}>,
      *     connector: array{registered:int, configured:list<string>},
      *     reports_figures: bool,
+     *     mirrored: bool,
      *     reason: ?string,
      *     message: array{en:string, ar:string},
      * }
@@ -268,11 +296,15 @@ final class SubscriptionSource
             'probed_at' => $probedAt,
             'candidates' => $candidates,
             'connector' => $this->connectors->describe(),
-            // No subscription record is mirrored on any shape yet, so no subscription figure is
-            // produced on any shape yet. The honest consequence of discovery is that the module
-            // knows where its data would come from, and says so, rather than showing an MRR of
-            // zero over a database that has subscriptions it has not read.
+            /*
+             * The mirror now reads the 17-and-newer shape — `candidates[...]['mirrored']` says
+             * which — but no recurring-revenue figure is derived from it yet, so this stays
+             * false. It is the one claim a screen must not get wrong: a dashboard that showed an
+             * MRR tile here would be showing a number nothing computes. It becomes true per shape
+             * when the figures land, not when the records do.
+             */
             'reports_figures' => false,
+            'mirrored' => self::mirrors($found),
             'reason' => SubscriptionAvailability::fromParts($state, $found)->reason(),
             'message' => $this->describe($state, $found),
         ];
@@ -281,7 +313,7 @@ final class SubscriptionSource
     /**
      * @param  array<string, array{model:string, requires:list<string>, supports:list<string>, plan_model:?string, line_model:?string, label:string, label_ar:string}>|array{model:string, requires:list<string>, supports:list<string>, plan_model:?string, line_model:?string, label:string, label_ar:string}  $shape
      * @param  Collection<string, OdooCapability>  $capabilities
-     * @return array{shape:string, model:string, state:string, label:string, label_ar:string, fields_present:list<string>, fields_missing:list<string>, supports_present:list<string>, supports_missing:list<string>, plan_model:?string, plan_state:?string, line_model:?string, line_state:?string, note:?string}
+     * @return array{shape:string, model:string, state:string, label:string, label_ar:string, fields_present:list<string>, fields_missing:list<string>, supports_present:list<string>, supports_missing:list<string>, plan_model:?string, plan_state:?string, line_model:?string, line_state:?string, mirrored:bool, note:?string}
      */
     private function assess(string $key, array $shape, $capabilities): array
     {
@@ -320,6 +352,7 @@ final class SubscriptionSource
             'plan_state' => $shape['plan_model'] === null ? null : $this->stateOf($capabilities[$shape['plan_model']] ?? null),
             'line_model' => $shape['line_model'],
             'line_state' => $shape['line_model'] === null ? null : $this->stateOf($capabilities[$shape['line_model']] ?? null),
+            'mirrored' => self::mirrors($key),
             'note' => $note,
         ];
     }

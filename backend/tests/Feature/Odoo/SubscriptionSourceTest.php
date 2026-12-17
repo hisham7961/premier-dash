@@ -37,7 +37,8 @@ use Tests\TestCase;
  * up as any of the other three: "we found no subscriptions" and "we never looked" are different
  * sentences, and only one of them is evidence.
  *
- * What is deliberately not here is a subscription figure. Nothing is mirrored yet on any shape,
+ * What is deliberately not here is a subscription figure. The mirror reads the 17-and-newer shape
+ * now — `SubscriptionMirrorTest` covers that — but nothing derives recurring revenue from it yet,
  * so `reports_figures` is false everywhere and every state but `discovered` carries
  * `no_subscription_source`. §17 is explicit that active subscriptions must not be inferred from
  * repeated invoices, and this platform has invoices — so the one thing the module must not do is
@@ -119,26 +120,70 @@ final class SubscriptionSourceTest extends TestCase
     }
 
     /**
-     * Registered to be asked about, not to be mirrored.
+     * Registered to be asked about, and deliberately not mirrored.
      *
-     * Registering a model is what makes it reachable; it must not also make it synced. No mapper
-     * names any of these, so no sync step reads them, so nothing about this change starts pulling
-     * subscription records into the mirror before there is a table to put them in.
+     * Registering a model is what makes it reachable; it must not also make it synced. Four of the
+     * candidates are here for the question alone — the two `sale.subscription*` models of the
+     * Odoo 16 shape and the two `contract.*` models of the community module. Their field names
+     * cannot be checked against anything public, and §58 forbids inventing an Odoo capability, so
+     * a database on one of those shapes is told which shape it has and that this platform does not
+     * read it, rather than being read from guesswork.
+     *
+     * This is the half of the boundary that has to hold after the mirror arrived: a model moving
+     * from "asked about" to "mirrored" is a reviewable change — a table, a mapper and a migration
+     * — and not something a field list quietly acquires.
      */
     #[Test]
     public function the_discovery_models_are_not_mirrored_by_any_sync_step(): void
     {
         $synced = array_map(fn (array $step): string => $step['model'], MapperRegistry::steps());
 
+        self::assertSame(
+            ['sale.subscription', 'sale.subscription.template', 'contract.contract', 'contract.line'],
+            ModelRegistry::modelsForTier('discovery'),
+            'a candidate that stopped being discovery-only needs a mapper, a table and a line in this test',
+        );
+
         foreach (ModelRegistry::modelsForTier('discovery') as $model) {
             self::assertNotContains($model, $synced, "{$model} is registered for discovery and must not be mirrored");
             self::assertNotContains($model, ModelRegistry::syncOrder(), "{$model} must not be in the sync order");
         }
 
-        // And the three models the shapes lean on that *are* mirrored stay mirrored.
-        foreach (['sale.order', 'sale.order.line'] as $model) {
+        // And the models the mirrored shape leans on are mirrored, plans included.
+        foreach (['sale.order', 'sale.order.line', 'sale.subscription.plan'] as $model) {
             self::assertContains($model, $synced);
+            self::assertContains($model, ModelRegistry::syncOrder());
         }
+    }
+
+    /**
+     * Found and read are two claims, and the report makes both.
+     *
+     * A shape this platform recognises but does not read must not be reported as though its
+     * records were in the mirror. `mirrored` is how the difference is said, per candidate and for
+     * the account as a whole, and it is what a screen has to read before it offers a subscription
+     * figure at all.
+     */
+    #[Test]
+    public function the_report_says_which_shapes_the_mirror_actually_reads(): void
+    {
+        self::assertTrue(SubscriptionSource::mirrors(SubscriptionSource::ORDER_FLAG));
+        self::assertFalse(SubscriptionSource::mirrors(SubscriptionSource::SUBSCRIPTION_MODEL));
+        self::assertFalse(SubscriptionSource::mirrors(SubscriptionSource::CONTRACT_MODEL));
+        self::assertFalse(SubscriptionSource::mirrors(SubscriptionSource::EXTERNAL));
+        self::assertFalse(SubscriptionSource::mirrors(null));
+
+        $report = $this->source()->report($this->connection);
+
+        self::assertTrue($report['candidates'][SubscriptionSource::ORDER_FLAG]['mirrored']);
+        self::assertFalse($report['candidates'][SubscriptionSource::SUBSCRIPTION_MODEL]['mirrored']);
+        self::assertFalse($report['candidates'][SubscriptionSource::CONTRACT_MODEL]['mirrored']);
+
+        // Nothing has been probed, so no shape was found, so nothing is being read.
+        self::assertFalse($report['mirrored']);
+
+        // And reading records is still not producing figures from them.
+        self::assertFalse($report['reports_figures']);
     }
 
     // ── Nobody has asked ───────────────────────────────────────────────────────────────

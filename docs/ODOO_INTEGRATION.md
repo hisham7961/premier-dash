@@ -2,9 +2,9 @@
 
 How Premier Dashboard reads Odoo 19 Enterprise, and why it is built the way it is.
 
-The short version: the backend reads 23 Odoo models over the **JSON-2 External API**, mirrors
-them into PostgreSQL, and computes every figure from that mirror. It never writes to Odoo,
-and the only process that may speak to Odoo at all is the backend.
+The short version: the backend mirrors 28 Odoo models over the **JSON-2 External API** into
+PostgreSQL, and computes every figure from that mirror. It never writes to Odoo, and the only
+process that may speak to Odoo at all is the backend.
 
 ---
 
@@ -67,17 +67,40 @@ In this document, only what matters to someone extending the integration:
 
 ---
 
-## 4. The 23 models
+## 4. The 28 mirrored models, and the 5 that are only asked about
 
 Grouped by tier. The tier decides sync order: core before master, master before transactions,
 because a sales order line is useless without the product it points at.
 
 | Tier | Models |
 |---|---|
-| core | `res.company`, `res.currency`, `res.currency.rate`, `account.account`, `account.journal` |
-| master | `res.partner`, `product.category`, `product.product`, `product.template` |
+| core | `res.company`, `res.currency`, `res.currency.rate`, `account.account`, `account.journal`, `account.tax.group`, `account.tax`, `account.fiscal.position` |
+| master | `res.partner`, `uom.uom`, `sale.subscription.plan`, `product.category`, `product.product`, `product.template` |
 | transaction | `sale.order`, `sale.order.line`, `account.move`, `account.move.line`, `account.payment`, `account.partial.reconcile`, `purchase.order`, `purchase.order.line` |
 | inventory | `stock.warehouse`, `stock.location`, `stock.quant`, `stock.lot`, `stock.picking`, `stock.move` |
+
+Three of those 28 models are read by more than one step, over disjoint domains — `account.move`
+splits into invoices and journal entries, `account.move.line` into the ledger, invoice lines and
+tax lines — which is why there are 30 sync steps for 28 models.
+
+Five further models are **registered without being mirrored**, and the distinction matters.
+Registering a model is what makes it reachable at all: the transport refuses any model
+`ModelRegistry` does not name, so a model cannot even be *asked about* without an entry.
+
+| Tier | Models | Why it is registered |
+|---|---|---|
+| probe | `ir.module.module` | the server's version, which Odoo tells nobody directly — `ServerIdentity` reads `latest_version` off the `base` module, and reports the version as unknown when the integration user may not (Odoo restricts the model to the system group) |
+| discovery | `sale.subscription`, `sale.subscription.template`, `contract.contract`, `contract.line` | the subscription shapes this platform recognises and deliberately does not read — see [v3/SUBSCRIPTION_SOURCE.md](v3/SUBSCRIPTION_SOURCE.md) |
+
+### A model that ships with an Odoo app
+
+`sale.subscription.plan` is mirrored and is **not** part of a base Odoo install: it arrives with
+the enterprise `sale_subscription` module. Its registry entry says so, with `module`, and two
+things follow. `SyncRunner` reports its step **skipped**, with the model named, on any database
+that does not have it — never failed, and never succeeded over nothing. And the Odoo 19
+compatibility tests, which check the registry against a `fields_get` dump of a *base* Odoo 19, skip
+it: a fixture of a base install cannot be evidence about a module it does not contain, and
+`SubscriptionMirrorTest` covers that condition against both kinds of database instead.
 
 Each entry in `ModelRegistry` declares:
 
@@ -88,6 +111,8 @@ Each entry in `ModelRegistry` declares:
 - `order` — the sort that makes paging stable.
 - `company_field` — how a record is attributed to a company, or `null` when the model is
   shared (currencies, product categories).
+- `module` — the Odoo module the model ships with, on the few that are not part of a base
+  install. Absent on all but one.
 
 ### Capability detection
 

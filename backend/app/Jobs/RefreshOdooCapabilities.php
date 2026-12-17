@@ -10,6 +10,7 @@ use App\Domain\Odoo\ModelRegistry;
 use App\Domain\Odoo\ProviderFactory;
 use App\Domain\Odoo\SubscriptionSource;
 use App\Domain\Support\Redactor;
+use App\Domain\Sync\SyncCursors;
 use App\Domain\Sync\SyncLane;
 use App\Models\OdooConnection;
 use App\Models\SyncRun;
@@ -80,7 +81,26 @@ class RefreshOdooCapabilities implements ShouldBeUnique, ShouldQueue
 
         // The subscription candidates were among those models, so what they answered is now
         // known: record the conclusion on the account while it is (V3 §17).
-        app(SubscriptionSource::class)->record($connection);
+        $before = $connection->subscription_shape;
+        $after = app(SubscriptionSource::class)->record($connection)->shape;
+
+        /*
+         * An account that has just become known to carry subscriptions has to have its orders
+         * read again.
+         *
+         * The subscription columns live on `sales_orders`, and incremental synchronisation reads
+         * by `write_date`: every order that existed before the Subscriptions app was installed
+         * would keep a null `is_subscription` forever, which reads exactly like a database that
+         * has no subscriptions at all. Clearing one step's cursor is bookkeeping — nothing is
+         * deleted, and the next run upserts over what is held.
+         *
+         * Only on the transition, and only into a shape the mirror reads. A nightly refresh that
+         * finds the same shape as yesterday changes nothing, so this costs one extra full read of
+         * `sale.order` per account, once, at the moment the answer changed.
+         */
+        if ($after !== $before && SubscriptionSource::mirrors($after)) {
+            SyncCursors::resetStep($connection, 'sales_orders');
+        }
 
         $run?->forceFill([
             'status' => $failed === 0 ? 'succeeded' : ($failed >= count($models) ? 'failed' : 'partial'),

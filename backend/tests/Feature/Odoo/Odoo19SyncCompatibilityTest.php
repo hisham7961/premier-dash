@@ -101,18 +101,38 @@ final class Odoo19SyncCompatibilityTest extends TestCase
         self::$fieldsGet = json_decode((string) file_get_contents(base_path('tests/Fixtures/odoo19/fields_get.json')), true);
     }
 
+    /**
+     * Models the fixture cannot be expected to contain, because base Odoo 19 does not have them.
+     *
+     * Two reasons, and they are different reasons.
+     *
+     * A `discovery` model is registered only so the subscription probe may ask whether it exists:
+     * `sale.subscription` was removed in 17 and the two contract models belong to a community
+     * module, so a stock Odoo 19 answers 404 for all three. Nothing is mirrored from them, and
+     * `SubscriptionSourceTest` covers that condition instead.
+     *
+     * A model declaring a `module` IS mirrored, and ships with an Odoo app that a base install
+     * does not have — `sale.subscription.plan` comes with the enterprise `sale_subscription`
+     * module. The fixture is a `fields_get` dump of base Odoo 19, so it has no entry for one, and
+     * a test asserting the fixture holds its fields would be asserting something about the
+     * fixture rather than about Odoo. What actually protects the mirror there is capability
+     * discovery: `SyncRunner` reports the step skipped, with the model named, on any database
+     * that does not have it, and `SubscriptionMirrorTest` is where that is checked.
+     *
+     * @param  array<string, mixed>  $spec
+     */
+    private static function notInBaseOdoo19(array $spec): bool
+    {
+        return $spec['tier'] === 'discovery' || isset($spec['module']);
+    }
+
     // ── Field compatibility ────────────────────────────────────────────────────────────
 
     #[Test]
     public function every_registered_model_keeps_its_required_fields_in_odoo_19(): void
     {
         foreach (ModelRegistry::all() as $model => $spec) {
-            if ($spec['tier'] === 'discovery') {
-                // Registered so the subscription probe may ask whether they exist, and on a
-                // stock Odoo 19 database they do not: `sale.subscription` was removed in 17 and
-                // the contract models belong to a community module. The fixture is what base
-                // Odoo 19 answers, so there is nothing here to check them against — which is
-                // exactly the condition `SubscriptionSourceTest` covers instead.
+            if (self::notInBaseOdoo19($spec)) {
                 continue;
             }
 
@@ -139,7 +159,7 @@ final class Odoo19SyncCompatibilityTest extends TestCase
         ];
 
         foreach (ModelRegistry::all() as $model => $spec) {
-            if ($spec['tier'] === 'discovery') {
+            if (self::notInBaseOdoo19($spec)) {
                 continue;
             }
 

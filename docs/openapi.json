@@ -1655,7 +1655,7 @@
         "/api/v1/admin/odoo/{connection}/subscriptions": {
             "get": {
                 "operationId": "adminOdooSubscriptions",
-                "summary": "Whether this Odoo database records subscriptions, and under which of the names Odoo has used for them across versions and modules. Reports every candidate that was considered, and says plainly when none has been probed yet.",
+                "summary": "Whether this Odoo database records subscriptions, and under which of the names Odoo has used for them across versions and modules. Reports every candidate that was considered, says plainly when none has been probed yet, and distinguishes a shape that was found from one this platform reads: of the four it recognises, only Odoo 17-and-newer subscription orders are mirrored, and each candidate carries its own answer to that. Reading records is a separate claim from producing figures from them, which nothing does yet.",
                 "tags": [
                     "Odoo connection"
                 ],

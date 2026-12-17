@@ -27,6 +27,8 @@ final class ModelRegistry
      *     tier: string,
      *     company_field: ?string,
      *     company_dependent?: list<string>,
+     *     per_company_context?: bool,
+     *     module?: string,
      * }>
      */
     public static function all(): array
@@ -101,6 +103,29 @@ final class ModelRegistry
                 'tier' => 'master',
                 'company_field' => null,
             ],
+            /*
+             * The plans behind Odoo 17-and-newer subscriptions, mirrored (V3 §17).
+             *
+             * A plan is what says how often a subscription bills, and monthly recurring revenue
+             * cannot be worked out without it: `BillingPeriod` reads `billing_period_unit` and
+             * `billing_period_value` from here. It is master data — a handful of rows, shared by
+             * every company on the database, changed rarely — so it syncs with the other masters,
+             * before the orders that point at it.
+             *
+             * `module` says which Odoo module brings it. The model is absent from a database
+             * without that module, and `SyncRunner` already handles that: the step is reported
+             * skipped, with the model named, rather than failed. The marker exists so the
+             * architecture tests know the Odoo 19 fixture — a base install, with no enterprise
+             * subscription module in it — cannot be expected to contain this model's fields.
+             */
+            'sale.subscription.plan' => [
+                'required' => ['id', 'name'],
+                'optional' => ['billing_period_value', 'billing_period_unit', 'auto_close_limit', 'user_closable', 'active', 'write_date'],
+                'order' => 'id asc',
+                'tier' => 'master',
+                'company_field' => null,
+                'module' => 'sale_subscription',
+            ],
             'product.category' => [
                 'required' => ['id', 'name'],
                 'optional' => ['complete_name', 'parent_id', 'write_date'],
@@ -137,6 +162,26 @@ final class ModelRegistry
                     'amount_untaxed', 'amount_tax', 'invoice_status', 'delivery_status',
                     'commitment_date', 'user_id', 'team_id', 'client_order_ref', 'note',
                     'partner_invoice_id', 'create_date', 'write_date',
+                    /*
+                     * Subscriptions, on the shape Odoo 17 and newer use (V3 §17).
+                     *
+                     * From 17.0 a subscription is not a model of its own: it is a `sale.order`
+                     * that says it is one. The fields arrive with the enterprise
+                     * `sale_subscription` module, so a community database — and an enterprise
+                     * one without the Subscriptions app — has none of them, which is why every
+                     * one is optional. `CapabilityDiscovery::fieldsFor` asks for a field only
+                     * when `fields_get` returned it, so the request made of a database without
+                     * the module is byte-for-byte the request made before this existed, and the
+                     * mirror's subscription columns stay null rather than false.
+                     *
+                     * `recurrence_id` is 16.4's name for what 17.0 renamed `plan_id` (the model
+                     * behind it was `sale.temporal.recurrence`, renamed `sale.subscription.plan`
+                     * in the same release). Both are listed and probed, as with
+                     * `product_uom_id`/`product_uom` on the lines, so one mirror serves both.
+                     */
+                    'is_subscription', 'subscription_state', 'plan_id', 'recurrence_id',
+                    'recurring_monthly', 'next_invoice_date', 'start_date', 'end_date',
+                    'first_contract_date',
                 ],
                 'order' => 'write_date asc, id asc',
                 'tier' => 'transaction',
@@ -337,17 +382,29 @@ final class ModelRegistry
                 'company_field' => 'company_id',
             ],
 
-            // Not mirrored. Registered so that the subscription probe may ask whether they
-            // exist at all: the transport refuses any model this list does not name, and
-            // §17 requires the source to be *discovered* rather than assumed. Which of these
-            // a database has depends on its version and its installed modules —
-            // `sale.subscription` and `sale.subscription.template` are the Odoo 16-and-older
-            // enterprise shape, `sale.subscription.plan` the 17-and-newer one, and the two
-            // `contract.*` models belong to the community `contract` module. A database that
-            // has none answers every one of these with a 404, which is recorded as an answer
-            // rather than treated as a failure. Required fields are kept to `id` and `name`
-            // deliberately: this probe asks whether the model is there, and a field rename
-            // between versions must not make the answer "no".
+            /*
+             * Asked about, and deliberately not mirrored.
+             *
+             * Registered so the subscription probe may ask whether they exist at all: the
+             * transport refuses any model this list does not name, and §17 requires the source
+             * to be *discovered* rather than assumed. `sale.subscription` and
+             * `sale.subscription.template` are the Odoo 16-and-older enterprise shape; the two
+             * `contract.*` models belong to the community `contract` module. A database that has
+             * none answers every one of these with a 404, recorded as an answer rather than
+             * treated as a failure. Required fields are kept to `id` and `name` deliberately:
+             * this probe asks whether the model is there, and a field rename between versions
+             * must not make the answer "no".
+             *
+             * The mirror reads the 17-and-newer shape and only that one — `sale.order` carrying
+             * `is_subscription`, with `sale.subscription.plan` beside it in the master tier.
+             * These four stay here because the fields below cannot be checked against anything:
+             * `sale_subscription` is an enterprise module and is not in the public Odoo source,
+             * the contract module's field names move between its own releases, and §58 forbids
+             * inventing an Odoo capability. A database on one of these shapes is told, in
+             * `SubscriptionAvailability`'s own words, which shape it has and that this platform
+             * does not read it — which is a different sentence from "you have no subscriptions",
+             * and the one that is true.
+             */
             'sale.subscription' => [
                 'required' => ['id', 'name'],
                 'optional' => [
@@ -363,13 +420,6 @@ final class ModelRegistry
             'sale.subscription.template' => [
                 'required' => ['id', 'name'],
                 'optional' => ['code', 'recurring_rule_type', 'recurring_rule_count', 'recurring_interval', 'active', 'write_date'],
-                'order' => 'id asc',
-                'tier' => 'discovery',
-                'company_field' => null,
-            ],
-            'sale.subscription.plan' => [
-                'required' => ['id', 'name'],
-                'optional' => ['billing_period_value', 'billing_period_unit', 'auto_close_limit', 'user_closable', 'active', 'write_date'],
                 'order' => 'id asc',
                 'tier' => 'discovery',
                 'company_field' => null,
@@ -399,7 +449,7 @@ final class ModelRegistry
     }
 
     /**
-     * @return array{required:list<string>, optional:list<string>, order:string, tier:string, company_field:?string}|null
+     * @return array{required:list<string>, optional:list<string>, order:string, tier:string, company_field:?string, company_dependent?:list<string>, per_company_context?:bool, module?:string}|null
      */
     public static function get(string $model): ?array
     {
@@ -478,6 +528,7 @@ final class ModelRegistry
             'account.account', 'account.journal',
             'account.tax.group', 'account.tax', 'account.fiscal.position',
             'res.partner', 'uom.uom', 'product.category', 'product.template', 'product.product',
+            'sale.subscription.plan',
             'stock.warehouse', 'stock.location', 'stock.lot',
             'sale.order', 'sale.order.line',
             'purchase.order', 'purchase.order.line',

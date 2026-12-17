@@ -1,8 +1,13 @@
 # Subscription intelligence: finding the source first
 
-**V3 §17.** Status: discovery, normalisation and the external seam are built and tested. No
-subscription record is mirrored and no recurring-revenue figure is produced yet — deliberately,
-and the reason is the whole point of this document.
+**V3 §17.** Status: discovery, normalisation, the external seam and the **mirror for the Odoo 17+
+shape** are built and tested. No recurring-revenue figure is produced yet, and two of Odoo's three
+shapes are recognised without being read — both deliberately, and the reasons are the whole point
+of this document.
+
+Tested by `SubscriptionSourceTest` (the question), `SubscriptionMirrorTest` (the answer being read,
+against a database with Odoo's subscription module, one without it, and one on 16.4's field names)
+and `BillingPeriodTest` (restating a cycle per month).
 
 ## 1. The requirement that rules out the obvious implementation
 
@@ -150,7 +155,72 @@ Two deliberate properties:
 
 All amounts go through `brick/math`; no money passes through a float.
 
-## 6. The external seam
+## 6. Reading the one shape, and not the other three
+
+The probe recognises four sources. **The mirror reads one of them**, and the report says which,
+per candidate (`candidates[...].mirrored`) and for the account as a whole (`mirrored`).
+
+| Shape | Recognised | Mirrored | Why |
+| --- | --- | --- | --- |
+| `sale_order_subscription` (Odoo 17+) | yes | **yes** | the field names are on `sale.order`, a model this platform already mirrors, and they can be checked against published documentation and community code |
+| `sale_subscription` (Odoo 16 and older) | yes | no | the enterprise `sale_subscription` module is not in the public Odoo source, so its field list cannot be verified against anything |
+| `contract_contract` (community module) | yes | no | the contract module's field names move between its own releases |
+| `external_connector` | yes | no | there is no implementation, by design — §7 below |
+
+The three unread shapes are not silently absent. An account on one of them is told which shape it
+has and that this platform does not read it. That is a different sentence from "you have no
+subscriptions", and it is the one that is true; the alternative — a mapper written from memory of a
+module nobody can read — produces a figure nobody can trace to a record, which §58 forbids in so
+many words ("Never invent unsupported Odoo capabilities").
+
+### What the mirror holds
+
+There is no `subscriptions` table, because on this shape there is no subscription record. A
+subscription **is** a sales order, so the subscription facts are columns on `sales_orders`, and the
+plans they point at are a small master table of their own.
+
+| Where | Column | From |
+| --- | --- | --- |
+| `sales_orders` | `is_subscription` | `is_subscription` — **nullable** |
+| | `subscription_state` | `subscription_state`, verbatim (`3_progress`, `6_churn`, …) |
+| | `subscription_plan_id` | resolved from `plan_id` |
+| | `subscription_plan_odoo_id`, `subscription_plan_name` | `plan_id`, or 16.4's `recurrence_id` |
+| | `recurring_monthly` | Odoo's own monthly figure, in the order's currency |
+| | `next_invoice_date`, `subscription_start_date`, `subscription_end_date` | `next_invoice_date`, `start_date`, `end_date` |
+| | `first_contract_date` | `first_contract_date` — what a cohort is cut on |
+| `subscription_plans` | `billing_period_value`, `billing_period_unit` | the plan's cycle, as Odoo wrote it; §5 restates it |
+| | `auto_close_limit`, `user_closable` | the plan's own churn settings |
+
+Four things are deliberate.
+
+**`is_subscription` is nullable, and null is not false.** A database without the enterprise module
+does not have the field, so the mirror has no answer — and a row written `false` would state a fact
+nobody read. Null also covers an order mirrored before this platform started asking. Every figure
+built on these columns must therefore test whether `is_subscription` **is true**, never whether it
+is not false. This is "never treat missing data as zero" (§58) one column down.
+
+**Every field is capability-detected.** They are all `optional` in `ModelRegistry`, so
+`CapabilityDiscovery::fieldsFor` asks for a field only when `fields_get` returned it. On a database
+without the module the request is byte-for-byte the request made before any of this existed — which
+also means a field name that proves wrong degrades to a null column with a reason, not to a wrong
+number. That is what discovery-first buys.
+
+**The plans are their own table, keyed by connection and not by company.** A plan is configuration
+on the Odoo database, shared by every company in it, as currencies and units are; the company is on
+the order, which is where isolation is enforced and where every subscription figure is scoped. Two
+Odoo databases number their plans from one alike, so the key is `(connection, odoo_id)` — and an id
+read out of 16.4's `recurrence_id` is not looked up among plans at all, because the model behind
+that field (`sale.temporal.recurrence`) is a different model that also numbers from one.
+
+**An account that newly gains subscriptions re-reads its orders, once.** Incremental
+synchronisation reads by `write_date`, so an order untouched since the module was installed would
+keep a null `is_subscription` for ever — indistinguishable from a database that has none. When the
+recorded shape changes into one the mirror reads, `RefreshOdooCapabilities` clears the cursor for
+the `sales_orders` step alone (`SyncCursors::resetStep`). Nothing is deleted, nothing is issued to
+Odoo by the reset itself, the account's own first-import latch is left alone, and a nightly refresh
+that finds yesterday's answer does nothing.
+
+## 7. The external seam
 
 `App\Domain\Odoo\Contracts\SubscriptionBillingProvider` is the interface §17 asks for, and
 `SubscriptionConnectors` is where one would be registered. **It is registered empty, on every
@@ -167,7 +237,7 @@ Two rules the tests hold:
 Writing an implementation needs a credential, a host on that connection's approval record (§12),
 and the owner's authorisation. None of those may be assumed, so none of them is.
 
-## 7. What the owner is told, and where
+## 8. What the owner is told, and where
 
 | Surface | What it says |
 | --- | --- |
@@ -179,18 +249,22 @@ and the owner's authorisation. None of those may be assumed, so none of them is.
 A trading profile is asked no subscription question and gets `meta.subscriptions: null`. An answer
 nobody asked for is noise on the only screen that matters.
 
-## 8. What is not built
+## 9. What is not built
 
-- **No subscription record is mirrored.** There is no `subscriptions` table, no mapper and no sync
-  step for any of the three shapes, so `reports_figures` is `false` in every report and no figure
-  from §17's list — MRR, ARR, expansion, contraction, churn, retention, ARPA, cohorts, revenue by
-  plan or by billing cycle — is produced yet. The discovery layer below them is what decides
-  whether they *can* be, and it is the half that could not be skipped: a metric written first
-  would have had to assume a shape.
+- **No subscription figure is produced yet.** The records are mirrored on the Odoo 17+ shape (§6)
+  and nothing derives recurring revenue from them, so `reports_figures` is `false` in every report
+  and no figure from §17's list — MRR, ARR, expansion, contraction, churn, retention, ARPA,
+  cohorts, revenue by plan or by billing cycle — exists. `reports_figures` and `mirrored` are
+  separate keys for exactly this reason: a screen that read the second as the first would offer a
+  tile nothing computes.
+- **Two of the three Odoo shapes are not mirrored**, and the external one has no implementation.
+  §6 says which, and why each is recognised rather than read.
 - **No subscription figure is derived from invoices.** Not as a fallback, not as an estimate, not
   behind a badge. §17 forbids it and the mirror is full of invoices, so this is stated here rather
   than left to be noticed.
-- **The connector interface has no implementation**, by design (§6 above).
-- **Trial, renewal and churn vocabularies are not mapped.** Odoo's `subscription_state` and
-  `stage_category` carry them, and which values mean what differs by deployment; mapping them is
-  work for the mirror, against a database that has them.
+- **The connector interface has no implementation**, by design (§7 above).
+- **Trial, renewal and churn vocabularies are not mapped.** `subscription_state` is mirrored
+  verbatim, which is the right place to stop: which of its values counts as churn, as a renewal or
+  as a trial differs by deployment, and the mapping belongs with the figures that read it rather
+  than in the mapper that stores it. `auto_close_limit` and `user_closable` are mirrored for the
+  same reason — they are the plan's own churn settings, read rather than assumed.

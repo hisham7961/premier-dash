@@ -620,9 +620,9 @@ detector behind them today:
 
 | §39 names | What it needs |
 |---|---|
-| Upcoming subscription renewals | A subscription source; `docs/v3/SUBSCRIPTION_SOURCE.md` records what the mirror does and does not hold |
-| Increasing churn | The same source, plus a definition of churn the owner agrees with |
-| Declining recurring revenue | The same source |
+| Upcoming subscription renewals | A recurring-revenue figure. The records are now mirrored on Odoo's 17+ shape — `next_invoice_date` and `subscription_state` among them — but no metric reads them yet; [`SUBSCRIPTION_SOURCE.md`](SUBSCRIPTION_SOURCE.md) §6 and §9 record exactly what the mirror holds and what it does not |
+| Increasing churn | The same figures, plus a definition of churn the owner agrees with. `subscription_state` is mirrored verbatim on purpose: which of its values counts as churn differs by deployment, and that is a judgement, not a mapping |
+| Declining recurring revenue | The same figures |
 
 One remaining piece is presentational and named in §3g: the figure **values** reach both screens as codes
 (`nothing_going_out`, `out_of_stock`, `unusually_high`, and booleans as "true"), because only the

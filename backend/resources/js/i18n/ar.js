@@ -1907,6 +1907,7 @@ export default {
                 sales_orders: 'طلبات البيع',
                 shipments: 'التسليمات والاستلامات',
                 stock_moves: 'حركات المخزون',
+                subscription_plans: 'خطط الاشتراك',
                 warehouses: 'المستودعات',
             },
             title: 'المزامنة',

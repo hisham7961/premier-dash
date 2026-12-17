@@ -1806,6 +1806,7 @@ export default {
                 sales_orders: 'Sales orders',
                 shipments: 'Deliveries and receipts',
                 stock_moves: 'Stock moves',
+                subscription_plans: 'Subscription plans',
                 warehouses: 'Warehouses',
             },
             title: 'Synchronisation',

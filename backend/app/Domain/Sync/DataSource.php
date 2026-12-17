@@ -36,6 +36,7 @@ final class DataSource
     public const MIRROR_TABLES = [
         'companies', 'currencies', 'currency_rates', 'accounting_accounts', 'journals',
         'tax_groups', 'taxes', 'fiscal_positions', 'partners', 'units_of_measure',
+        'subscription_plans',
         'product_categories', 'products', 'product_company_costs', 'warehouses',
         'inventory_locations', 'inventory_lots', 'sales_orders', 'sales_order_items',
         'purchase_orders', 'purchase_order_items', 'invoices', 'invoice_items', 'invoice_taxes',

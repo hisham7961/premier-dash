@@ -55,7 +55,7 @@ final class ConnectionRetention
         'inventory_locations', 'warehouses',
         'product_company_costs', 'products', 'product_categories', 'partners',
         'taxes', 'tax_groups', 'fiscal_positions', 'journals', 'accounting_accounts',
-        'currency_rates', 'units_of_measure',
+        'currency_rates', 'units_of_measure', 'subscription_plans',
         'sync_completeness_checks', 'sync_errors', 'sync_jobs', 'sync_checkpoints',
         'sync_runs', 'odoo_capabilities',
         // Last: 33 further cascading keys hang off it, which is the point of listing it here.
