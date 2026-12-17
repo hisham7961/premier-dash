@@ -7996,6 +7996,188 @@
                 "x-rate-limit": "api, analytics"
             }
         },
+        "/api/v1/insights/decisions": {
+            "get": {
+                "operationId": "insightsDecisionsIndex",
+                "summary": "The decision workspace: the findings this reader saved and the ones they marked for follow-up. Dismissals are left out unless state=dismissed asks for them, because a list of everything a person has ever acknowledged is not a workspace. Each row carries the identity of the finding - its kind, its subject, the companies and the period - and the reader's own note, and never a copy of the figures: opening a saved finding measures its period again, so a figure here can never be a stale one under a current heading. What is due on a date sorts before a standing item with no date.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    },
+                    {
+                        "name": "range",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "today",
+                                "yesterday",
+                                "last_7_days",
+                                "last_14_days",
+                                "last_30_days",
+                                "last_60_days",
+                                "last_90_days",
+                                "last_180_days",
+                                "last_365_days",
+                                "this_week",
+                                "last_week",
+                                "this_month",
+                                "last_month",
+                                "this_quarter",
+                                "last_quarter",
+                                "month_to_date",
+                                "this_year",
+                                "year_to_date",
+                                "last_year"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "currency",
+                        "in": "query",
+                        "required": false,
+                        "description": "Reporting currency. A figure whose rate is missing comes back unavailable, never converted at parity.",
+                        "schema": {
+                            "type": "string",
+                            "minLength": 3,
+                            "maxLength": 3
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "dashboard.view"
+                ],
+                "description": "Requires: dashboard.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            },
+            "post": {
+                "operationId": "insightsDecisionsStore",
+                "summary": "Dismiss a finding, save it, or mark it for follow-up - V3 §39's three verbs. Insights are computed on every request and stored nowhere, so a decision attaches to the finding's identity rather than to a row: kind, subject, companies and period, hashed into the fingerprint the insights endpoint returns beside each card. The consequences are deliberate: dismissing this month's finding does not silence next month's, and dismissing one customer's concentration says nothing about another's. One row per reader per finding, so changing your mind replaces the decision rather than filing a second. A follow-up date is kept only on a follow-up; sent with a dismissal it is dropped rather than refused. Decisions are a reader's own and invisible to colleagues.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [],
+                "responses": {
+                    "201": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "dashboard.view"
+                ],
+                "description": "Requires: dashboard.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/insights/decisions/{decision}": {
+            "delete": {
+                "operationId": "insightsDecisionsDestroy",
+                "summary": "Undo a decision, so the finding is shown again. Resolved through this reader's own rows, so another reader's decision answers 404 rather than 403: confirming that the row exists would itself disclose what a colleague has filed.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "decision",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "dashboard.view"
+                ],
+                "description": "Requires: dashboard.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
         "/api/v1/inventory": {
             "get": {
                 "operationId": "inventory",

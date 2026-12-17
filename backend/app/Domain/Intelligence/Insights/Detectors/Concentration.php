@@ -103,6 +103,30 @@ final class Concentration implements Detector
             direction: Insight::FLAT,
             companyIds: $context->companyIds,
             weight: (float) $percent->__toString(),
+            // The customer, so that dismissing this one's concentration says nothing about the
+            // next one's: a decision filed against the kind alone would silence all of them.
+            subject: (string) $top[0]['key'],
+            action: [
+                'en' => 'Open sales by customer and check what share the next few customers hold. '
+                    .'One large account is a risk only where nothing else would replace it.',
+                'ar' => 'افتح المبيعات حسب العميل وانظر حصة العملاء التالين. فالحساب الكبير الواحد '
+                    .'مخاطرة فقط حيث لا يعوّضه غيره.',
+            ],
+            report: ['id' => 'sales_by_customer'],
+            limitations: [
+                [
+                    'en' => 'A share of confirmed order revenue, which says nothing about whether '
+                        .'this customer pays on time.',
+                    'ar' => 'حصة من إيراد الأوامر المؤكّدة، ولا تقول شيئاً عن انتظام سداد هذا '
+                        .'العميل.',
+                ],
+                [
+                    'en' => 'Grouped by buying entity, so a branch that Odoo does not link to its '
+                        .'parent counts as a separate customer and this share reads low.',
+                    'ar' => 'مجمَّعة حسب الكيان الشاري، فالفرع الذي لا يربطه أودو بشركته الأم يُحتسب '
+                        .'عميلاً منفصلاً فتُقرأ الحصة أقل.',
+                ],
+            ],
         )];
     }
 }

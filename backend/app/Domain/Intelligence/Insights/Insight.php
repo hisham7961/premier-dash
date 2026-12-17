@@ -51,6 +51,30 @@ final class Insight implements JsonSerializable
      * @param  array{route: string, query?: array<string, mixed>}|null  $where  Where to look.
      * @param  array{en: string, ar: string}|null  $method  How it was decided, in a sentence.
      * @param  list<int>  $companyIds  Whose figures these are.
+     * @param  string|null  $subject  What inside the kind this is about - a customer id, a
+     *                                category key - so that two findings of one kind are two
+     *                                findings. Null where the kind is about the business as a
+     *                                whole and there is only ever one of it per period.
+     * @param  array{start: string, end: string}|null  $period  The days the evidence covers, where
+     *                                                          they are not the days that were
+     *                                                          asked for. A forward-looking finding
+     *                                                          says so here; everything else leaves
+     *                                                          it null and the presenter fills it
+     *                                                          from the requested range.
+     * @param  array{en: string, ar: string}|null  $action  A possible management action. V3 §39 asks
+     *                                                      for one, and it is a next step rather
+     *                                                      than a cause: §39 also says do not invent
+     *                                                      causes, so this names what to look at and
+     *                                                      never why the figure moved.
+     * @param  array{id: string, query?: array<string, mixed>}|null  $report  The report that holds
+     *                                                                        the records behind this,
+     *                                                                        by `ReportCatalogue` id.
+     *                                                                        `where` is a screen;
+     *                                                                        this is the export.
+     * @param  list<array{en: string, ar: string}>  $limitations  What this finding cannot tell you,
+     *                                                            stated by the detector that knows.
+     *                                                            An empty list is a claim and is
+     *                                                            asserted against, not a default.
      */
     public function __construct(
         public readonly string $kind,
@@ -64,6 +88,11 @@ final class Insight implements JsonSerializable
         public readonly array $companyIds = [],
         /** Higher sorts first within a severity. Set from the size of the effect, not taste. */
         public readonly float $weight = 0.0,
+        public readonly ?string $subject = null,
+        public readonly ?array $period = null,
+        public readonly ?array $action = null,
+        public readonly ?array $report = null,
+        public readonly array $limitations = [],
     ) {}
 
     public function rank(): int
@@ -75,18 +104,57 @@ final class Insight implements JsonSerializable
         };
     }
 
+    /**
+     * What makes this finding *this* finding, for a reader's own decision to be filed against.
+     *
+     * V3 §39 asks that an owner be able to dismiss, save or mark a finding for follow-up, and
+     * insights are computed on every request rather than stored - so a decision has to attach to
+     * something stable that recomputation reproduces. Four things make the identity, and each is
+     * there for a reason:
+     *
+     * - **kind**, so dismissing a margin finding says nothing about a receivables finding.
+     * - **subject**, so dismissing one customer's inactivity does not dismiss the next customer's.
+     * - **companies**, sorted, so a decision taken while looking at one company is not applied to
+     *   another's identical finding.
+     * - **the period**, so dismissing this month's finding does not silence next month's. That is
+     *   the whole point: a dismissal is "I have seen this", not "never tell me this again".
+     *
+     * Hashed so the stored key is one short column with no business data in it, and the readable
+     * parts are stored beside it anyway, so a row can be read without this function.
+     *
+     * @param  array{start: string, end: string}  $period
+     */
+    public function fingerprint(array $period): string
+    {
+        $companies = $this->companyIds;
+        sort($companies);
+
+        return hash('sha256', implode('|', [
+            $this->kind,
+            $this->subject ?? '',
+            implode(',', $companies),
+            $period['start'],
+            $period['end'],
+        ]));
+    }
+
     /** @return array<string, mixed> */
     public function jsonSerialize(): array
     {
         return [
             'kind' => $this->kind,
+            'subject' => $this->subject,
             'severity' => $this->severity,
             'direction' => $this->direction,
             'title' => $this->title,
             'body' => $this->body,
             'figures' => $this->figures,
             'where' => $this->where,
+            'report' => $this->report,
+            'action' => $this->action,
+            'limitations' => $this->limitations,
             'method' => $this->method,
+            'period' => $this->period,
             'companies' => $this->companyIds,
         ];
     }

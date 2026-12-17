@@ -118,6 +118,27 @@ final class MarginCompression implements Detector
             direction: $fell ? Insight::DOWN : Insight::UP,
             companyIds: $context->companyIds,
             weight: (float) $moved->__toString(),
+            action: [
+                'en' => 'Open margin by product for both periods and compare the products that '
+                    .'moved: a change of mix and a change of price read alike in one figure.',
+                'ar' => 'افتح الهامش حسب المنتج للفترتين وقارن المنتجات التي تحرّكت: فتغيّر المزيج '
+                    .'وتغيّر السعر يُقرآن سواءً في رقم واحد.',
+            ],
+            report: ['id' => 'sales_by_product'],
+            limitations: [
+                [
+                    'en' => 'Measured on confirmed sales lines at ordered quantities, not on the '
+                        .'ledger. The dashboard\'s own margin can differ; see docs/v2/PROFIT.md.',
+                    'ar' => 'مقيس على سطور المبيعات المؤكّدة بالكميات المطلوبة لا على دفتر الأستاذ. '
+                        .'وقد يختلف هامش لوحة المعلومات نفسها؛ انظر docs/v2/PROFIT.md.',
+                ],
+                [
+                    'en' => 'Lines with no recorded cost sit outside both halves of the ratio, so a '
+                        .'change in how many lines carry a cost moves this figure too.',
+                    'ar' => 'السطور بلا تكلفة مسجّلة خارج طرفَي النسبة، فتغيّر عدد السطور التي تحمل '
+                        .'تكلفة يحرّك هذا الرقم أيضاً.',
+                ],
+            ],
         )];
     }
 }

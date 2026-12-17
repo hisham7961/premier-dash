@@ -123,6 +123,33 @@ final class Receivables implements Detector
             $body['ar'] .= ' ومن المفوتر في هذه الفترة، سُدِّد '.Figures::inline(Figures::percent($settled)).' حتى الآن.';
         }
 
+        // Stated by the detector that knows them. The first two hold of every finding here; the
+        // third only of a finding whose body carries the cohort figure, so it is appended rather
+        // than written once and hoped over.
+        $limitations = [
+            [
+                'en' => 'A balance read on two dates. An invoice raised and settled between them '
+                    .'leaves no trace in the comparison.',
+                'ar' => 'رصيد مقروء في تاريخين. والفاتورة التي صدرت وسُدِّدت بينهما لا أثر لها في '
+                    .'المقارنة.',
+            ],
+            [
+                'en' => 'Growth says the balance rose, not who owes it: one large new invoice and a '
+                    .'general slowdown in payment read alike here.',
+                'ar' => 'النمو يقول إن الرصيد ارتفع لا من المدين به: ففاتورة جديدة كبيرة وتباطؤ عام '
+                    .'في السداد يُقرآن سواءً هنا.',
+            ],
+        ];
+
+        if ($rate !== null) {
+            $limitations[] = [
+                'en' => 'The settled share is a cohort figure: the share of this period\'s '
+                    .'invoicing collected so far, not of the balance above.',
+                'ar' => 'نسبة المسدَّد رقم أتراب: حصة ما فُوتر في هذه الفترة وحُصّل حتى الآن، لا حصة '
+                    .'الرصيد أعلاه.',
+            ];
+        }
+
         return [new Insight(
             kind: $this->key(),
             severity: $change->isGreaterThanOrEqualTo(BigDecimal::of(self::URGENT)) ? Insight::URGENT : Insight::NOTABLE,
@@ -159,6 +186,14 @@ final class Receivables implements Detector
             direction: $change->isPositive() ? Insight::UP : Insight::DOWN,
             companyIds: $context->companyIds,
             weight: (float) $percent->__toString(),
+            action: [
+                'en' => 'Open the receivables ageing report and work the oldest balances first, '
+                    .'then check whether terms longer than the usual are being granted.',
+                'ar' => 'افتح تقرير أعمار الذمم وابدأ بأقدم الأرصدة، ثم انظر هل تُمنح شروط سداد أطول '
+                    .'من المعتاد.',
+            ],
+            report: ['id' => 'receivables_ageing'],
+            limitations: $limitations,
         )];
     }
 }

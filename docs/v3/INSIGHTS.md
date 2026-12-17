@@ -1,0 +1,234 @@
+# The Insights Center as a decision workspace — V3 §39
+
+> §39: *"Create or enhance the existing Insights Center into an executive decision workspace.
+> Provide evidence-based observations concerning: revenue changes; margin compression; unusual
+> expenses; customer inactivity; overdue collections; supplier price increases; inventory
+> shortages; excess inventory; upcoming subscription renewals; increasing churn; declining
+> recurring revenue; forecast cash shortages; budget variance; data quality issues. Each insight
+> must include: company; connection; relevant period; measured evidence; severity; possible
+> management action; linked source report; data quality limitations. The assistant may interpret
+> verified signals. Do not invent causes. Allow owners to dismiss, save, or mark insights for
+> follow-up. Provide an optional daily executive brief inside the application. Respect permissions,
+> budgets, and data scope during scheduled generation."*
+
+This document covers the part that is built: the shape every finding now publishes, and the
+workspace an owner files decisions in. The observations §39 names that no detector produces yet are
+listed at the end, by name, with what each needs. Nothing here is an estimate of when.
+
+---
+
+## 1. Why the findings are computed and not written
+
+Every insight on this platform comes from a detector that did arithmetic on figures the metric
+registry measured. No model decides what is notable. Three properties follow, and all three are
+the reason the engine was built this way:
+
+- **Reproducible.** The same data produces the same findings in the same order. An owner who asks
+  twice gets the same answer, and a finding that disappears means the figures moved.
+- **Checkable.** `figures` carries the numbers the sentence is built from and `method` names how
+  they were compared, so a reader who disbelieves a card can go and look.
+- **Arithmetic, not opinion.** The assistant may read these findings and write them as sentences.
+  It may not add findings of its own, and the tool it reads them through says so in its own
+  description.
+
+§39 permits the assistant to *interpret verified signals* and forbids it to *invent causes*. That
+boundary is enforced by what the tool is handed, not by asking it nicely: the payload carries the
+finding, the figures, the method, the possible action and the limitations — every element of a
+careful answer — so a model has no gap it needs to fill with a plausible cause.
+
+---
+
+## 2. §39's eight fields, and where each comes from
+
+| § 39 asks for | Where it comes from |
+|---|---|
+| Company | `Insight::$companyIds`, resolved to names by `InsightPresenter` from the request's own scope |
+| Connection | Derived from those companies' `odoo_connection_id`, named from `odoo_connections` |
+| Relevant period | `Insight::$period` where the detector carries one, otherwise the requested range |
+| Measured evidence | `Insight::$figures` and `Insight::$method`, the detector's own |
+| Severity | `Insight::$severity` — urgent, notable, informational |
+| Possible management action | `Insight::$action`, bilingual, a next step and never a cause |
+| Linked source report | `Insight::$report`, a `ReportCatalogue` id resolved to the report's own label |
+| Data quality limitations | `Insight::$limitations`, bilingual, stated by the detector that knows |
+
+Six are the detector's own. Two — the company and connection *names* — are resolved once per
+request by `InsightPresenter` rather than inside each detector, because a dozen detectors each
+loading the same two tables is a dozen queries to print one name.
+
+### Why the connection is not a formality
+
+A platform that reads several Odoo databases can hold two companies of the same name on two
+installations, and they are two businesses. A combined figure that does not say which installations
+it spans is a figure a reader cannot check, so the connection travels beside the company on every
+card rather than being inferred from a company picker the reader may have changed since.
+
+### The action is a next step, never a cause
+
+`action` says what to look at. It never says why the figure moved, because the detector does not
+know why and §39 forbids guessing. The difference in practice:
+
+- *"Open sales over time for both periods and look at which customers and products moved, before
+  reading a cause into the change."* — a next step.
+- *"Revenue fell because your largest customer stopped ordering."* — a cause, and not something the
+  comparison measured.
+
+Margin compression is the clearest case. A fall of 3.6 points can be a price change, a cost change,
+or a shift of mix with neither moving, and one figure cannot tell them apart. The action says so
+and sends the reader to margin by product, where the three look different.
+
+### The limitations are written by the detector, not by the screen
+
+A single sentence about data quality at the top of a page is a disclaimer. A limitation attached to
+a finding is information, and only the detector knows which ones apply. The ones shipped today:
+
+| Detector | What it says it cannot tell you |
+|---|---|
+| `revenue_shift` | Measured on confirmed orders, not invoices; compared against the preceding period of the same length, which is not a seasonal comparison |
+| `margin_compression` | Orders at ordered quantities rather than the ledger; lines with no recorded cost sit outside both halves of the ratio |
+| `receivables_growth` | A balance read on two dates, so an invoice raised and settled between them leaves no trace; growth says the balance rose, not who owes it; the settled share is a cohort figure |
+| `customer_concentration` | A share of order revenue, which says nothing about whether that customer pays; branches Odoo does not link to a parent read as separate customers |
+| `anomalous_period` | A short or irregular series makes a weaker claim; the mirror cannot tell a closed day from a day with no trade |
+| `stale_data` | Every figure is at most as fresh as the last read; a checkpoint records the last successful read and not whether Odoo changed since |
+
+The receivables list is built at runtime: the cohort sentence is appended only when the body
+carries the cohort figure, because a limitation about a figure that is not shown is noise.
+
+### Why some findings link no report
+
+`report` is nullable and two findings use that. A stale mirror is a fact about the synchronisation
+log, and inventing a report link for it would be worse than leaving it empty — a reader who follows
+it learns nothing. What is guaranteed is narrower and more useful: a link that *is* declared
+resolves. `InsightContractTest` asserts every declared id exists in the catalogue, and
+`InsightPresenter::report()` drops an unresolvable one at runtime, so a renamed report cannot leave
+a card pointing at nothing.
+
+---
+
+## 3. The decision workspace
+
+§39: *"Allow owners to dismiss, save, or mark insights for follow-up."*
+
+Insights are computed on every request and stored nowhere. That is what makes them reproducible,
+and it is what makes a decision about one awkward: there is no row to attach a dismissal to.
+
+So the decision attaches to the finding's **identity**, and `Insight::fingerprint()` is what makes
+one. Four parts, each there for a reason:
+
+| Part | Why |
+|---|---|
+| `kind` | Dismissing a margin finding says nothing about a receivables finding |
+| `subject` | Dismissing one customer's concentration does not dismiss the next customer's |
+| companies, sorted | A decision taken while looking at one company is not applied to another's identical finding |
+| the period | Dismissing this month's finding does not silence next month's |
+
+The period is the one people are surprised by, and it is the point. A dismissal is *"I have seen
+this"*, not *"never tell me this again"*. A fall in revenue that an owner acknowledged in June is
+reported again in July, because it is a different fall.
+
+The four parts are hashed into one `sha256` column, so the stored key holds no business data, and
+the readable parts are stored beside it anyway — a row can be read without the hash function.
+
+### Subjects, where a kind can have several findings
+
+`customer_concentration` carries the customer id; `anomalous_period` carries the bucket. Everything
+else is about the business as a whole for a period and carries none. Without a subject, filing one
+unusual day would file every unusual day, which is a quiet way of hiding data.
+
+### A decision belongs to a reader, not to a company
+
+`insight_decisions` is keyed on `user_id` and is deliberately **not** `CompanyScoped`. Two reasons:
+
+- **A dismissal is a reading, not a fact about the business.** The finance manager who has seen a
+  receivables finding has not seen it on the owner's behalf.
+- **The row carries no figures.** Kind, subject, period, company ids, a note. There is nothing in
+  it to leak between companies, and reads are narrowed by `user_id` rather than by scope.
+
+The company ids are validated against the reader's resolved scope all the same, so a decision
+cannot name a company the reader was never shown. It changes nothing they can see either way —
+which is exactly why it would be the check nobody adds until a stored company id turns up in a log.
+
+One reader's decisions are invisible to another, including the fact that they exist: undoing
+someone else's decision answers **404**, not 403, because confirming that the row exists is itself
+a disclosure about what a colleague has filed.
+
+### What is not stored: the figures
+
+A saved finding keeps its identity and not its numbers. Opening it measures the period again. The
+workspace says so in its own response rather than leaving a reader to assume the figures were frozen
+when they filed it — a saved card showing October's receivables under a December heading is the
+kind of error nobody notices and everybody acts on.
+
+### Dismissed, but still counted
+
+A dismissed finding leaves `data` and is counted in `meta.dismissed`, and `meta.found` keeps the
+unfiltered totals. A screen can therefore say *"3 findings, 2 acknowledged"* and offer a way back
+to them; `include_dismissed=1` returns them with the decision attached. Hiding a finding and
+forgetting it are different things, and only one of them is a workspace.
+
+---
+
+## 4. The endpoints
+
+| Method | Path | What it does |
+|---|---|---|
+| `GET` | `/api/v1/insights` | The findings for a period, dismissals removed unless `include_dismissed=1` |
+| `GET` | `/api/v1/insights/decisions` | The workspace: saved and follow-up, or one `state` |
+| `POST` | `/api/v1/insights/decisions` | Dismiss, save or mark for follow-up |
+| `DELETE` | `/api/v1/insights/decisions/{decision}` | Undo a decision |
+
+All four sit behind `dashboard.view`, and each detector's own permission still governs whether its
+check runs at all — a reader who may not see margins is told that a margin check exists and nothing
+about their margins. The decision endpoints are deliberately outside `throttle:analytics`: filing a
+decision measures nothing, and rate-limiting a button that saves a note alongside the queries that
+compute a dashboard is a limit that fires on the wrong action.
+
+`POST` replaces rather than appends — one row per reader per finding — so changing your mind is an
+edit and not a second opinion. A `follow_up_on` date sent with a dismissal is dropped rather than
+refused: the client made a harmless mistake, and what has to be right is the stored row, which
+would otherwise surface in a follow-up list the reader just said they were done with.
+
+---
+
+## 5. What is tested
+
+| Test | What it holds to account |
+|---|---|
+| `tests/Architecture/InsightContractTest.php` | Every `new Insight(...)` under `Detectors/` passes an action and limitations; every declared report id exists in the catalogue; every registered detector lives in the directory the scan covers; `Insight` still carries §39's fields |
+| `tests/Feature/Intelligence/InsightDecisionTest.php` | The eight fields on a real finding; dismiss, save, follow-up; per-reader isolation of rows and of their existence; the period and the subject as parts of the identity; the refusals |
+| `tests/Feature/Intelligence/InsightApiTest.php` | The three-part response, and the difference between an empty screen and a quiet one |
+| `tests/Feature/Intelligence/InsightEngineTest.php` | Permission-first, one failure is not all failures, deterministic order |
+
+The contract test reads source rather than responses on purpose. A behavioural test can only assert
+the fields on findings its fixture manages to trip, and a detector that needs a year of history, a
+subscription module or an expiring lot to say anything is precisely the detector whose fields
+nobody checks. It was verified against a deliberate break — a report id pointed at a report that
+does not exist — and failed with the file and the id named.
+
+---
+
+## 6. What §39 asks for that is not here yet
+
+Six detectors exist. §39 names fourteen kinds of observation, and these are the ones with no
+detector behind them today:
+
+| §39 names | What it needs |
+|---|---|
+| Customer inactivity | A last-order date per customer against that customer's own buying rhythm |
+| Supplier price increases | Purchase price per product per supplier over time, which the purchase lines hold |
+| Inventory shortages | Cover against demand — the §33 forecast and §34's reorder arithmetic are built |
+| Excess inventory | The same arithmetic read the other way, plus the §32 ABC class |
+| Upcoming subscription renewals | A subscription source; `docs/v3/SUBSCRIPTION_SOURCE.md` records what the mirror does and does not hold |
+| Increasing churn | The same source, plus a definition of churn the owner agrees with |
+| Declining recurring revenue | The same source |
+| Forecast cash shortages | §35's cash-flow forecast, which is built and would be read rather than recomputed |
+| Budget variance | §37's budgets, which are built; a detector would read `BudgetProgress` |
+| Unusual expenses | Partly covered — `anomalous_period` scans revenue only; the same statistic over §26's expense categories is the gap |
+
+Two further pieces of §39 are not built: the **daily executive brief** inside the application, and
+the **scheduled generation** that respects permissions and scope. The scope half is already true of
+every path here — the engine takes a resolved `MetricContext` and cannot be asked for a company a
+reader may not see — but a schedule generates for a reader who is not present, and that is the part
+that needs writing rather than inheriting.
+
+`customer_concentration` is worth naming for the opposite reason: §39 does not ask for it and it was
+already there. It is kept.

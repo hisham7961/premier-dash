@@ -450,6 +450,26 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
             ->middleware(['permission:dashboard.view', 'throttle:analytics'])
             ->name('insights');
 
+        /*
+        | V3 §39's decision workspace: "Allow owners to dismiss, save, or mark insights for
+        | follow-up."
+        |
+        | Behind `dashboard.view` and nothing narrower, because a decision is a reading rather
+        | than a record: it stores the identity of a finding this reader was already shown, their
+        | own note and their own date, and no figures at all. A reader who may see the findings
+        | may decide about the findings.
+        |
+        | Not throttled with the analytics group. Marking a card runs no detector and touches one
+        | row; sharing a limit with the engine would make a screen's worth of acknowledgements
+        | compete with the figures behind them.
+        */
+        Route::prefix('insights')->name('insights.')->middleware('permission:dashboard.view')->group(function (): void {
+            Route::get('decisions', [InsightController::class, 'decisions'])->name('decisions.index');
+            Route::post('decisions', [InsightController::class, 'decide'])->name('decisions.store');
+            Route::delete('decisions/{decision}', [InsightController::class, 'undo'])
+                ->whereNumber('decision')->name('decisions.destroy');
+        });
+
         Route::prefix('statistics')->name('statistics.')->middleware('permission:dashboard.view')->group(function (): void {
             Route::get('/', [StatisticsController::class, 'index'])->name('index');
             Route::match(['get', 'post'], 'explore', [StatisticsController::class, 'explore'])

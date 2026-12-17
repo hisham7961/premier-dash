@@ -113,6 +113,27 @@ final class RevenueShift implements Detector
             direction: $rose ? Insight::UP : Insight::DOWN,
             companyIds: $context->companyIds,
             weight: (float) $percent->__toString(),
+            action: [
+                'en' => 'Open sales over time for both periods and look at which customers and '
+                    .'products moved, before reading a cause into the change.',
+                'ar' => 'افتح المبيعات عبر الزمن للفترتين وانظر أي العملاء والمنتجات تحرّك، قبل أن '
+                    .'تنسب سبباً لهذا التغيّر.',
+            ],
+            report: ['id' => 'sales_over_time'],
+            limitations: [
+                [
+                    'en' => 'Measured on confirmed sales orders rather than invoices, so a change '
+                        .'here need not have reached the ledger yet.',
+                    'ar' => 'مقيس على أوامر البيع المؤكّدة لا على الفواتير، فالتغيّر هنا قد لا يكون '
+                        .'قد بلغ دفتر الأستاذ بعد.',
+                ],
+                [
+                    'en' => 'Compared against the preceding period of the same length, which is not '
+                        .'a seasonal comparison: a period that is always quieter reads as a fall.',
+                    'ar' => 'المقارنة مع الفترة السابقة بالطول نفسه، وهي ليست مقارنة موسمية: '
+                        .'فالفترة الأهدأ دائماً تُقرأ انخفاضاً.',
+                ],
+            ],
         )];
     }
 }

@@ -239,6 +239,34 @@ final class AnomalousPeriod implements Detector
             // for the same reason. A collapse carrying a negative score would mark itself urgent and
             // then sort behind every other urgent finding on the page, undoing the ranking above.
             weight: (float) $worst->score->abs()->__toString(),
+            // The bucket, so each unusual period is its own finding: an owner who has looked at
+            // one odd day and filed it has said nothing about the next odd day.
+            subject: $worst->bucket,
+            action: [
+                'en' => 'Open that '.$grain.' on the statistics screen and read the orders it '
+                    .'holds before treating the figure as an error: unusual is not wrong.',
+                'ar' => 'افتح ذلك الـ'.Grain::noun($grain, 'ar').' في شاشة الإحصاءات واقرأ الأوامر '
+                    .'التي يضمّها قبل أن تعدّ الرقم خطأً: فغير المعتاد ليس خطأً.',
+            ],
+            report: ['id' => 'sales_over_time', 'query' => ['grain' => $grain]],
+            limitations: [
+                [
+                    'en' => 'Flagged against the median of this series, so a short or irregular '
+                        .'series makes a weaker claim than a long steady one.',
+                    'ar' => 'تُعلَّم مقابل وسيط هذه السلسلة، فالسلسلة القصيرة أو غير المنتظمة تجعل '
+                        .'الادعاء أضعف من سلسلة طويلة مستقرة.',
+                ],
+                [
+                    'en' => 'The mirror cannot tell a closed '.$grain.' from one with no trade, so '
+                        .'a holiday can read as an unusually low period.',
+                    'ar' => 'المرآة لا تميّز الـ'.Grain::noun($grain, 'ar').' المغلق من الذي لا '
+                        .'تجارة فيه، فالعطلة قد تُقرأ فترة منخفضة بشكل غير معتاد.',
+                ],
+                [
+                    'en' => 'Measured on confirmed sales orders rather than invoices.',
+                    'ar' => 'مقيس على أوامر البيع المؤكّدة لا على الفواتير.',
+                ],
+            ],
         )];
     }
 

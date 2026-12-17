@@ -83,6 +83,18 @@ final class StaleData implements Detector
                 direction: Insight::FLAT,
                 companyIds: $context->companyIds,
                 weight: 1000.0,
+                action: [
+                    'en' => 'Open the synchronisation screen and run the first read. If it refuses, '
+                        .'check the connection before reading anything into the empty screens.',
+                    'ar' => 'افتح شاشة المزامنة وشغّل القراءة الأولى. وإن رُفضت، افحص الاتصال قبل أن '
+                        .'تقرأ شيئاً في الشاشات الفارغة.',
+                ],
+                limitations: [[
+                    'en' => 'Nothing can be measured yet. Every figure is empty because nothing has '
+                        .'been read, which is not the same as nothing having happened.',
+                    'ar' => 'لا شيء يمكن قياسه بعد. كل رقم فارغ لأن شيئاً لم يُقرأ، وهذا غير أن شيئاً '
+                        .'لم يحدث.',
+                ]],
             )];
         }
 
@@ -162,6 +174,26 @@ final class StaleData implements Detector
             direction: Insight::FLAT,
             companyIds: $context->companyIds,
             weight: $weight,
+            action: [
+                'en' => 'Open the synchronisation screen and run a read for the datasets named '
+                    .'above, then check the connection if it fails again.',
+                'ar' => 'افتح شاشة المزامنة وشغّل قراءة لمجموعات البيانات المذكورة أعلاه، ثم افحص '
+                    .'الاتصال إن أخفقت مرة أخرى.',
+            ],
+            limitations: [
+                [
+                    'en' => 'Every figure on every screen is at most as fresh as the reading above: '
+                        .'a period that looks quiet may simply be unread.',
+                    'ar' => 'كل رقم في كل شاشة ليس أحدث من القراءة أعلاه: والفترة التي تبدو هادئة قد '
+                        .'تكون غير مقروءة فحسب.',
+                ],
+                [
+                    'en' => 'A checkpoint records the last successful read, not whether Odoo has '
+                        .'changed since. Fresh does not mean complete.',
+                    'ar' => 'نقطة التحقّق تسجّل آخر قراءة ناجحة، لا ما إذا كان أودو قد تغيّر بعدها. '
+                        .'والحداثة ليست اكتمالاً.',
+                ],
+            ],
         );
     }
 

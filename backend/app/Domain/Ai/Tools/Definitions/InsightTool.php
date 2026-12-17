@@ -47,9 +47,11 @@ final class InsightTool implements AiTool
     {
         return 'What stands out about the business in a period: significant changes, anomalies, '
             .'concentration and data-freshness problems. Each item carries the figures it was computed '
-            .'from and the method used. The application computes these; do not add findings of your own '
-            .'and do not recompute the figures. Also reports what could not be checked and why — say so '
-            .'rather than implying nothing was wrong.';
+            .'from, the method used, a possible next step, and what the finding cannot tell you. The '
+            .'application computes all of these; do not add findings of your own, do not recompute the '
+            .'figures, do not invent a cause for a change, and do not offer an action it does not carry. '
+            .'Repeat its limitations rather than writing your own caveats. Also reports what could not '
+            .'be checked and why — say so rather than implying nothing was wrong.';
     }
 
     public function schema(): array
@@ -140,6 +142,19 @@ final class InsightTool implements AiTool
                 'method' => $insight->method === null
                     ? null
                     : ($context->isArabic() ? $insight->method['ar'] : $insight->method['en']),
+                // V3 §39 asks for a possible management action and the finding's data quality
+                // limitations, and both are handed to the model rather than left to it. A model
+                // asked for a next step with nothing to go on invents one, and a model that has
+                // not been told what a figure cannot tell you will not caveat it. These are the
+                // detector's own words, so the assistant repeats measured prudence instead of
+                // composing plausible prudence.
+                'action' => $insight->action === null
+                    ? null
+                    : ($context->isArabic() ? $insight->action['ar'] : $insight->action['en']),
+                'limitations' => array_map(
+                    fn (array $said): string => $context->isArabic() ? $said['ar'] : $said['en'],
+                    $insight->limitations,
+                ),
             ];
 
             // A named customer is an identity: declared here so the minimiser tokenises it by
