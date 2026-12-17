@@ -4674,6 +4674,201 @@
                 "x-rate-limit": "api, analytics"
             }
         },
+        "/api/v1/analytics/reorder/decisions": {
+            "get": {
+                "operationId": "analyticsReorderDecisions",
+                "summary": "The decision that stands for each product, per company: what somebody here approved, rejected, marked as ordered or withdrew, who they were, when, and against which figure. Section 34 asks for local approval, rejection and notes, and every word of that is local — nothing on this module is written to Odoo and no status here was ever inferred from a purchase order found there, which section 34 forbids outright. Each decision says so on its own payload rather than only in this documentation, because a field called ordered is the one a reader is most likely to take for a fact about Odoo. The log behind it is append-only, so what stands is the latest entry rather than a column anyone edited, and a decision carries the quantity, the reorder point, the cost and the risk it was taken against: a decision is taken about a number, and the number moves as the shelf and the forecast move. Name products to ask about some of them; name none and every product decided about in the companies in view comes back. Reading needs inventory.view with the rest of the module; taking a decision needs inventory.decide_reorder as well, and meta.can_decide says whether this reader holds it.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "dashboard.view",
+                    "inventory.view"
+                ],
+                "description": "Requires: dashboard.view, inventory.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            },
+            "post": {
+                "operationId": "analyticsReorderDecisionsStore",
+                "summary": "Record what somebody decided about one recommendation: approved, rejected, ordered or cleared, with an optional note and an optional reference of their own. Section 34 asks for local approval, rejection and notes and forbids both writing to Odoo and marking a recommendation as ordered without evidence or an explicit local status — this is that explicit local status, and it raises no purchase order anywhere. The company and the product are both required and the company is checked against what the reader was granted rather than defaulted from the scope in view: a decision filed against whichever company happened to be selected is the kind of mistake that is invisible until somebody buys for the wrong branch. The figures the decision is taken against are recomputed here rather than taken from the request, because a quantity a caller supplies is a quantity a caller can invent and the whole value of storing it is that the arithmetic produced it; a cleared decision stores no figures at all, since withdrawing a decision is not a decision about a number. Send against_quantity to name the figure you had on screen and the decision is refused with 409 if it has moved since, with both numbers: an owner clicking approve on two hundred units has not approved two hundred and forty, and filing the larger figure under their name because the page refreshed between the render and the click would forge a decision. Needs inventory.decide_reorder as well as inventory.view, because looking at a recommendation and committing somebody's money to it are different acts.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [],
+                "responses": {
+                    "201": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "dashboard.view",
+                    "inventory.decide_reorder"
+                ],
+                "description": "Requires: dashboard.view, inventory.decide_reorder. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api, analytics",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/analytics/reorder/decisions/history": {
+            "get": {
+                "operationId": "analyticsReorderDecisionsHistory",
+                "summary": "Every decision ever taken about one product in one company, newest first. Both the company and the product are required: a company is never inferred from whatever scope happens to be selected, and a log read across a whole catalogue is a feed rather than an answer. The sequence is the point — approved at two hundred, withdrawn, approved again at two hundred and forty is a different story from approved, and only the log tells it. Nothing in it is edited or deleted; a change of mind is a new entry, which is why a note written months ago still reads as what was thought at the time. Each entry carries the figures the decision was taken against and the person who took it, and says on its face that it is this platform's own record and not anything in Odoo.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "dashboard.view",
+                    "inventory.view"
+                ],
+                "description": "Requires: dashboard.view, inventory.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
+        "/api/v1/analytics/reorder/export": {
+            "post": {
+                "operationId": "analyticsReorderExport",
+                "summary": "The reorder list as a file. Section 34 asks for an export, and this is the one screen in the platform where a file is the natural end of the work: a buyer takes the list to a supplier and a manager takes it to a meeting, and neither of them does that inside a browser tab. The body is the reorder body — the same products, the same risk filter, the same actionable-only switch — plus a format, re-run through the same engine and the same company scope rather than re-specified, so a file cannot disagree with the table it came from. Every term section 34 names gets a column and the explanation travels with the row, because a file carrying a suggested quantity and nothing else is a figure with no argument behind it and the reader of a spreadsheet three weeks from now has no screen to go back to. A product the engine would not size is a row with its reason rather than a gap, since eleven products quietly dropped would leave a file that looks complete. The local decision travels in it too, labelled as this platform's own record in the file's notes: a column headed ordered, read by somebody who was not there, is otherwise taken for a purchase order in Odoo, and there is none. Quantities stay in each product's own unit and costs in the currency the last purchase was agreed in, neither added across products nor converted. Needs reports.export as well as inventory.view, and the answer is an export record: the bytes come down from /exports/download/{token}, once, before it expires.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [],
+                "responses": {
+                    "201": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "dashboard.view",
+                    "inventory.view",
+                    "reports.export"
+                ],
+                "description": "Requires: dashboard.view, inventory.view, reports.export. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api, exports",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/v1/auth/devices": {
             "get": {
                 "operationId": "authDevicesIndex",

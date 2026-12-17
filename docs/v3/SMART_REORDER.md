@@ -16,8 +16,8 @@
 | Incoming purchase quantities and expected dates | `purchase_order_items`, `date_planned` | Done — §2 |
 | Outstanding demand | `sales_order_items`, undelivered on confirmed orders | Done — §2 |
 | Forecast demand | `ForecastEngine`, through `DemandRate` — [`DEMAND_FORECASTING.md`](DEMAND_FORECASTING.md) | Done — §5 |
-| ABC class | `AbcEngine` — [`ABC_ANALYSIS.md`](ABC_ANALYSIS.md) | Built, not yet read here — §7 |
-| Product expiration | `inventory_lots.expiration_date` | Mirrored, not yet read here — §7 |
+| ABC class | `AbcEngine` — [`ABC_ANALYSIS.md`](ABC_ANALYSIS.md) | Built, not yet read here — §8 |
+| Product expiration | `inventory_lots.expiration_date` | Mirrored, not yet read here — §8 |
 | Supplier lead time, and its variability | `LeadTime`, `LeadTimeReader` | Done — §3 |
 | Safety stock method, service level, coverage days, review frequency | `inventory_thresholds`, `PolicyReader` | Done — §4 |
 | Minimum order quantity, order multiples, supplier constraints, purchase budget | `inventory_thresholds`, `PolicyReader` | Done — §4 |
@@ -25,7 +25,9 @@
 | Estimated purchase cost where reliable | `ReorderEngine::lastPurchasePrices()` | Done — §5 |
 | Uncertainty warnings where lead times or demand are insufficiently measured | `ReorderCalculator::warnings()` — nine of them | Done — §5 |
 | Supplier-grouped recommendation reports | `GET \|POST /api/v1/analytics/reorder?group_by=supplier` | Done — §5 |
-| Local approval, rejection, notes, export | — | **Not built — §7** |
+| Local approval, rejection, notes | `ReorderDecision`, `Decision`, `DecisionLog`, `POST /api/v1/analytics/reorder/decisions` | Done — §6 |
+| A recommendation not marked as ordered without evidence or an explicit local status | `ReorderDecision::ORDERED`, set by a person and never inferred | Done — §6 |
+| Export | `ReorderView`, `POST /api/v1/analytics/reorder/export` | Done — §6 |
 | Never create purchase orders inside Odoo | Nothing here writes to Odoo; the mirror is read-only by construction | Holds |
 
 Per company and product, all three of them: the position of §2, the lead time of §3 and the policy
@@ -456,11 +458,173 @@ dropped: a line with no purchase history is exactly the one worth noticing on a 
 
 Nothing on this route writes anything, here or in Odoo. §34 and §58 both forbid it, and this is the
 one screen in the platform where a reader might reasonably assume otherwise — so the promise is on
-the payload, in both languages, and not only in this file.
+the payload, in both languages, and not only in this file. Each row also carries whatever stands
+decided about it, and whether that decision still matches the figure: §6.
+
+The module's five routes, all under `/api/v1/analytics` and all behind `dashboard.view`:
+
+| Route | Also needs | What it is |
+|---|---|---|
+| `GET \| POST reorder` | `inventory.view` | the list, with each row's standing decision |
+| `GET reorder/decisions` | `inventory.view` | what stands, per company and product |
+| `GET reorder/decisions/history` | `inventory.view` | one product's log, newest first |
+| `POST reorder/decisions` | `inventory.decide_reorder` | record a decision |
+| `POST reorder/export` | `inventory.view` + `reports.export` | the list as a file |
+
+The three decision routes are the only ones in the module that write, and they write to this
+platform's own append-only log. Nothing writes to Odoo and nothing raises a purchase order
+anywhere.
 
 ---
 
-## 6. Verification
+## 6. The local decision
+
+§34 asks for *"local recommendation approval, rejection, notes, and export"*, and in the same
+breath: *"Never create purchase orders inside Odoo. Do not mark a recommendation as ordered without
+evidence or an explicit local status."* Those two sentences decide the whole design. The state has
+to exist, it has to be this platform's own, and it has to have been set by a person — which rules
+out the obvious shortcut of watching for a purchase order to appear in the mirror and ticking the
+line when one does.
+
+### Why a decision keeps the figure it was taken against
+
+A recommendation is a read. Ask the same question tomorrow and you get tomorrow's answer: the shelf
+has moved, the forecast has been refitted on one more month, the supplier's wait has one more
+observation behind it. A decision stored as a flag against a product therefore decays the moment it
+is written. Three days later a screen shows a green tick beside a quantity, and the quantity is not
+the one anybody approved.
+
+So each decision records the quantity, the reorder point, the cost and the risk as they stood when
+it was taken, and `Decision::movedSince()` compares that to what the recommendation says now:
+
+```
+This was approved against 46.774 units. The recommendation now asks for 86.774 — an increase of
+40.000. The decision stands for the figure it was taken against, not for this one.
+```
+
+In both languages, with `was`, `now` and `difference` beside the sentence so a client can draw it
+without parsing prose. Null where nothing has moved, which is the common case and reads as silence —
+a warning that fires on every row is a warning nobody reads.
+
+The comparison happens at three decimal places, which is the scale the figure is *published* at. The
+decision stores six and the engine recomputes to eight, so comparing the stored values finds a
+difference in the seventh decimal of a figure nobody has touched and reports *"a decrease of
+0.000"* on every line. The first version of this did exactly that, and the test that caught it is in
+§7. The controller's own staleness check uses the same constant, `Decision::SHOWN`, for a reason
+worth naming: two comparisons at different scales would accept a decision at the door and then
+report it as stale on the very next read.
+
+### Refusing a decision whose figure has already moved
+
+A client may send `against_quantity`: the figure it had on screen. Where it disagrees with what the
+engine says at the moment of the decision, the decision is **refused** — 409, with both numbers and
+a sentence asking the reader to look again — rather than recorded against the new one.
+
+This is the case the rest of the design cannot cover. `movedSince()` tells a reader that a standing
+decision has aged. It cannot help with a page that was rendered at nine o'clock, left open, and
+clicked at eleven: there the owner is looking at 200 and the server would file 240 under their name,
+and a decision nobody took is worse than no decision at all. Where the client sends nothing the
+server's own figure stands, which is what a client that has just loaded the list is doing anyway.
+
+The figures themselves are never taken from the request. They are recomputed here, for the one
+product, because a quantity a caller supplies is a quantity a caller can invent and the entire value
+of storing the figure is that the arithmetic produced it.
+
+### Append-only
+
+`reorder_decisions` has no unique key on (company, product) and nothing updates a row. A change of
+mind is a new entry, so the sequence survives:
+
+> approved at 200 · cleared · approved again at 240
+
+That sequence is the readable thing, and it is why §34's note is worth storing at all: a note is
+only worth writing if it can be read back, and a note written three months ago still reads as what
+was thought at the time rather than as a comment on today's figure. `GET
+/analytics/reorder/decisions/history` returns it, newest first, one product in one company at a
+time — a log read across a catalogue is a feed, not an answer.
+
+What stands for a product is therefore the latest row, not a column. That is computed in SQL, with
+`row_number() over (partition by company_id, product_id order by decided_at desc, id desc)`, because
+a product decided about weekly for two years has a hundred rows and only the last one is an answer.
+The rows are then read **in rank order, first one per pair kept**, which is one belt more than it
+looks: a result set is unordered unless something orders it, a join re-orders freely, and a read
+that overwrote the key as rows arrived would be taking "the latest decision" from whichever row the
+planner happened to emit last. It passed every test it was given while doing so, and §7 records how
+that was found.
+
+### Four statuses, and what each one is not
+
+| Status | Means | Does not mean |
+|---|---|---|
+| `approved` | somebody intends to buy this | an order exists |
+| `rejected` | somebody has decided not to | the recommendation was wrong |
+| `ordered` | somebody placed the order, in their own purchasing system | anything in Odoo |
+| `cleared` | the decision is withdrawn | the row was deleted |
+
+`ordered` is §34's *"explicit local status"*: a person set it, on this row, with their name on it.
+It is never inferred from a purchase order turning up in the mirror, because a purchase order in
+Odoo for the same product in the same week is not evidence that *this* recommendation was acted on —
+and a figure that quietly marks itself done is the one nobody checks.
+
+A `cleared` decision stores **no figures at all**. A withdrawal is not a decision about a number,
+and keeping the quantity would leave a row reading as though forty-six units had been cleared, which
+is not a thing that happened. The guard sits in `DecisionLog` rather than only in the controller,
+because the log is the boundary the next caller will come through.
+
+### Local, said on every payload
+
+Every decision carries `source: "local"` and a sentence in both languages:
+
+> Recorded in this platform by the person named. Nothing was written to Odoo, and no status here was
+> inferred from a purchase order found there.
+
+On the payload rather than only in this file, because `ordered` is the single field in the whole
+platform a reader is most likely to take for a fact about Odoo. The row itself carries no
+`odoo_connection_id`, no `odoo_id` and no `synced_at` — the three columns every mirror table has —
+so it cannot be mistaken for a mirrored record or swept up by a sync. A test asserts all three are
+absent.
+
+### Deciding is its own permission
+
+`inventory.decide_reorder`, on top of `inventory.view`. Looking at a recommendation and committing
+somebody's money to one are different acts, and in most businesses different people: a buyer
+prepares the list, an owner signs it off. §27's rule is to deny unless authorised rather than to
+read one permission as implying another, so it is granted to **no system role but the owner's** —
+handing every existing Manager a new authority over spending on the morning this ships is not a
+default anybody chose. `meta.can_decide` tells a client whether to draw the buttons, and the server
+refuses regardless of what the client drew.
+
+### The export
+
+`POST /analytics/reorder/export`, behind `inventory.view` **and** `reports.export`, through the same
+`ReportRunner` as every other file this platform writes — same audit row, same single-use token,
+same expiry. Being allowed to look at a stock figure and being allowed to carry it out of the
+building are separate grants, and the audit row records the question rather than the act:
+`{view: reorder, companies, products, products_from, risk, actionable_only}`. *"Somebody exported a
+reorder list"* is not an answer to *"which stock levels left the building"*.
+
+The body is the reorder body plus a format, re-run rather than re-specified, so a file cannot
+disagree with the table it came from. Thirty-one columns, which is every term §34 names plus the
+decision and the explanation: a file carrying a suggested quantity and nothing else is a figure with
+no argument behind it, and the reader of a spreadsheet three weeks from now has no screen to go back
+to.
+
+Three things about the shape are deliberate:
+
+- **The refusals are in it.** A product the engine would not size is a row with its reason, not a
+  gap. Eleven products quietly dropped leave a file that looks complete, which is the one failure
+  mode a buying list cannot have. The notes say how many could not be sized.
+- **The decision is in it, labelled.** A column headed *Local decision* reading `approved`, in a
+  spreadsheet opened by somebody who was not in the room, is otherwise taken for a purchase order.
+  The notes say, in both languages, that the decision columns are this platform's own record and do
+  not mean anything was actually ordered from a supplier.
+- **Nothing is added across products or converted.** Quantities stay in each product's own unit;
+  costs stay in the currency the last purchase was agreed in. Both are stated in the notes, because
+  a spreadsheet invites a reader to put `=SUM()` under a column.
+
+---
+
+## 7. Verification
 
 | Claim | Where |
 |---|---|
@@ -581,6 +745,31 @@ fixtures that had no such row in them.
 | A reader who may see stock but not sales is answered rather than refused | Same file |
 | Another company's shelf is not in this answer | Same file |
 | Asking about more products than the limit is refused with the limit | Same file |
+| A reader who may look at the list may not decide on it | `tests/Feature/Intelligence/ReorderDecisionTest.php` |
+| A reader who may decide is told so, and the statuses are named | Same file |
+| A decision keeps the quantity, point, cost and risk it was taken against | Same file |
+| A decision says on its face that it is local and not Odoo | Same file |
+| Nothing about a decision reaches any mirrored table, and the row has none of the three mirror columns | Same file |
+| A withdrawal records no figures at all | Same file |
+| A decision against a figure that has already moved is refused with both numbers | Same file |
+| A decision against the figure actually on screen goes through | Same file |
+| A standing decision whose figure has since moved says so beside the row, in both languages | Same file |
+| A standing decision that still matches says nothing | Same file |
+| The log is append-only and the latest entry is what stands | Same file |
+| What stands is the latest by when it was taken, not by what was written last | Same file |
+| A decision names the person who took it | Same file |
+| A decision cannot be filed against a company the reader was not granted | Same file |
+| Another company's decision is in none of the three reads | Same file |
+| A decision cannot be filed about a product outside the reader's data | Same file |
+| The log refuses an out-of-scope company with no controller in the way | Same file |
+| The log strips the figures off a withdrawal whatever it is handed | Same file |
+| The log refuses a status it does not hold with no validator in the way | Same file |
+| A status this platform does not hold is refused | Same file |
+| A log is read one product in one company at a time | Same file |
+| The export carries every term, the decision, and the warning that it is local | Same file |
+| A product the engine would not size is a row in the file and not a gap | Same file |
+| Carrying the list out of the building is its own permission | Same file |
+| The export is filed with the question it answered | Same file |
 
 Nine more were applied to the per-company keying and all nine caught: the companies collapsed into
 one bucket; the unit-group check emptied; the supplier looked up without the company; the pair key,
@@ -623,15 +812,39 @@ wait. Four survived the first pass — the fractional wait, the review days, the
 surplus, and one mutation that was behaviour-preserving — and three tests were added and one mutation
 corrected.
 
+Nineteen mutations were applied to the decision surface and seventeen caught: the log filing against
+a company out of scope and reading a company out of scope; the ranked rows read first-rank-last; the
+latest decision taken by insertion order rather than by when it was decided; `current()` reading
+every company; a withdrawal keeping the quantity it withdrew; the two figures compared at full
+internal precision, and the comparison disabled altogether; a rejected or already-placed order
+reading as still to be bought; the staleness check disabled; the product check dropped; the standing
+decision not attached to the row; the file dropping the products the engine would not size, losing
+its decision column, losing the figure each decision was taken against, and no longer saying the
+decision columns are local; the export no longer needing `reports.export`; and the list telling
+every reader they may decide.
+
+Two findings came out of it, and both were real.
+
+The first: `movedSince()` compared the stored six-decimal quantity against the recomputed eight-
+decimal one, so every standing decision reported *"a decrease of 0.000"* — a warning on every row,
+about nothing, which is the fastest way to teach a reader to ignore the warning that matters. Both
+comparisons now reduce to `Decision::SHOWN`, the scale the figure is published at.
+
+The second was found by a mutation that **survived**. Dropping `where rn = 1` from `current()`
+changed nothing the tests could see, because the answer is keyed by company and product and a second
+row for the same pair simply overwrote the first. The read was therefore taking "the latest
+decision" from whichever row the planner happened to emit last — a subquery's output is unordered,
+and a join re-orders freely. A test was written that inserts the superseding decision *first* and
+dates it later, and `current()` now reads in rank order and keeps the first row per pair, so the
+answer no longer depends on arrival order at all. Two of the nineteen mutations survive after that
+fix and should: with the filter and the rank-ordered read each sufficient on its own, neither can be
+observed while the other holds. The compound mutation — the naive read, every row with the last one
+winning — is caught.
+
 ---
 
-## 7. What is not built
+## 8. What is not built
 
-- **Local approval, rejection, notes and export.** §34 asks for all four, and the state has to be
-  this platform's own and explicitly set: §34 forbids marking a recommendation as ordered without
-  evidence, which rules out inferring it from a purchase order appearing in Odoo. A recommendation
-  is currently a read: ask the same question tomorrow and you get tomorrow's answer, with no memory
-  of what anyone decided about yesterday's.
 - **ABC class.** §34 asks for the class to be among the inputs and §32 asks for the two to be
   integrated. `AbcEngine` is built and tested and nothing here reads it. The honest use is narrow —
   a class is a ranking of contribution, not a service level, so the useful thing is to *suggest* a
@@ -651,7 +864,10 @@ corrected.
   that a reorder point should be computed instead. A product nobody has configured has to be named.
   Scanning a whole catalogue through the forecast is not a synchronous answer, so this wants a
   background pass that keeps the computed points warm.
-- **The admin screen for the new settings.** The API writes them and the list reads them back; the
-  Vue screen still offers only the low-stock quantity and the expiry days. Client work, M8.
+- **The admin screen for the new settings, and the decision buttons.** The API writes the
+  replenishment settings and the list reads them back; the Vue screen still offers only the
+  low-stock quantity and the expiry days. The decision routes have no client either: approving,
+  rejecting and annotating are server-side and tested, and nothing on the web or the handset calls
+  them yet. `meta.can_decide` is there for whoever draws them. Client work, M8.
 - **The AI tool.** The assistant can reach the forecast and the metric catalogue and not this. The
   framework for it exists — `ToolRegistry`, `AiTool` — and the tool is M7 work.

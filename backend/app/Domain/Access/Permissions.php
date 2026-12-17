@@ -61,6 +61,22 @@ final class Permissions
 
     public const INVENTORY_MANAGE_THRESHOLDS = 'inventory.manage_thresholds';
 
+    /**
+     * Approving, rejecting and annotating a reorder recommendation (V3 §34).
+     *
+     * Separate from managing thresholds, which is the authority to say *when to warn me*. This is
+     * the authority to say *buy this* — a purchasing judgement with the owner's money behind it, and
+     * §27's rule is to deny unless authorised rather than to read one permission as implying
+     * another. Nothing under it writes to Odoo or raises an order anywhere; it records what a named
+     * person decided, which is what §34 means by an explicit local status.
+     *
+     * Deliberately on no system role but the owner's. Granting it to Manager or Inventory viewer
+     * along with the thresholds they already manage would hand every existing holder of those roles
+     * a new authority over spending that nobody asked for, on the morning this ships. The owner
+     * grants it, per person, which is §27's "deny unless authorized" read as written.
+     */
+    public const INVENTORY_DECIDE_REORDER = 'inventory.decide_reorder';
+
     // Products and brands (brands are a local-only concept)
     public const PRODUCTS_VIEW = 'products.view';
 
@@ -141,7 +157,8 @@ final class Permissions
 
             self::INVENTORY_VIEW => ['inventory', 'View inventory', 'عرض المخزون', false, 'Stock on hand, movements and low-stock alerts.'],
             self::INVENTORY_VIEW_VALUATION => ['inventory', 'View inventory valuation', 'عرض تقييم المخزون', true, 'Stock value based on cost.'],
-            self::INVENTORY_MANAGE_THRESHOLDS => ['inventory', 'Manage stock thresholds', 'إدارة حدود المخزون', false, 'Set the local low-stock thresholds used for alerts.'],
+            self::INVENTORY_MANAGE_THRESHOLDS => ['inventory', 'Manage stock thresholds', 'إدارة حدود المخزون', false, 'Set the local low-stock thresholds and the replenishment policy: service level, coverage, lead times, packaging and purchase budgets.'],
+            self::INVENTORY_DECIDE_REORDER => ['inventory', 'Decide on reorder recommendations', 'البتّ في توصيات إعادة الطلب', false, 'Approve, reject or annotate a reorder recommendation. Local only: nothing is written to Odoo and no purchase order is raised.'],
 
             self::PRODUCTS_VIEW => ['products', 'View products', 'عرض المنتجات', false, 'Product catalogue and sales performance.'],
             self::PRODUCTS_VIEW_COST => ['products', 'View product cost', 'عرض تكلفة المنتج', true, 'Unit cost and purchase price.'],

@@ -207,6 +207,41 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
             Route::match(['get', 'post'], 'reorder', [ReorderController::class, 'index'])
                 ->middleware(['permission:inventory.view', 'throttle:analytics'])
                 ->name('reorder');
+
+            /*
+            | §34's local decisions: approve, reject, mark as ordered, or withdraw.
+            |
+            | The only routes in this module that write anything, and they write to this platform's
+            | own append-only log — never to Odoo, which §34 and §58 both forbid, and never a
+            | purchase order anywhere. Reading a decision rides on `inventory.view` with the rest of
+            | the module; taking one needs `inventory.decide_reorder` as well, because looking at a
+            | recommendation and committing somebody's money to it are different acts and an owner
+            | may well want a buyer who can do the first and not the second.
+            |
+            | Registered before nothing and after `reorder`, which is an exact path: these cannot
+            | shadow it and it cannot shadow these.
+            */
+            Route::get('reorder/decisions', [ReorderController::class, 'decisions'])
+                ->middleware('permission:inventory.view')
+                ->name('reorder.decisions');
+
+            Route::get('reorder/decisions/history', [ReorderController::class, 'history'])
+                ->middleware('permission:inventory.view')
+                ->name('reorder.decisions.history');
+
+            Route::post('reorder/decisions', [ReorderController::class, 'decide'])
+                ->middleware(['permission:inventory.decide_reorder', 'throttle:analytics'])
+                ->name('reorder.decisions.store');
+
+            /*
+            | §34's export. Two permissions, as with every other file this platform writes: being
+            | allowed to look at a stock figure and being allowed to carry it out of the building
+            | are separate grants, and the audit row, the single-use token and the expiry are the
+            | same ones the declared reports use.
+            */
+            Route::post('reorder/export', [ReorderController::class, 'export'])
+                ->middleware(['permission:inventory.view', 'permission:reports.export', 'throttle:exports'])
+                ->name('reorder.export');
         });
 
         /*
