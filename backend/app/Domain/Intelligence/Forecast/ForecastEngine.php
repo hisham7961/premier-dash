@@ -651,6 +651,7 @@ final class ForecastEngine
                         .'خطوة تشتّتاً يُرسم منه نطاق.',
                     $needs,
                     $basis,
+                    $total ? $window : 1,
                 ),
                 [],
             ];
@@ -670,7 +671,7 @@ final class ForecastEngine
                 ->sqrt(4, RoundingMode::HalfUp);
         }
 
-        return [Accuracy::of($pairs, $folds, $basis), $spread];
+        return [Accuracy::of($pairs, $folds, $basis, $total ? $window : 1), $spread];
     }
 
     /**

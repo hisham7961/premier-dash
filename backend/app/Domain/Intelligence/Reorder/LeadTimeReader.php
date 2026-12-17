@@ -92,11 +92,13 @@ final class LeadTimeReader
 
         if ($supplier === null) {
             return LeadTime::unknown(
-                'This product has never been bought on a confirmed purchase order in the companies '
-                    .'in view, so there is no lead time to measure and no supplier to ask. Entering '
-                    .'one, or buying it once, would answer it.',
-                'لم يُشترَ هذا المنتج قط على طلب شراء مؤكَّد في الشركات المعروضة، فلا مهلة لقياسها '
-                    .'ولا مورِّد لسؤاله. ويجيب عنه إدخالُ مهلة أو شراؤه مرة.',
+                'This product has never been bought on a confirmed purchase order in this company, '
+                    .'so there is no lead time to measure and no supplier to ask. Another company '
+                    .'in view may buy it; this one has not. Entering a wait, or buying it once, '
+                    .'would answer it.',
+                'لم يُشترَ هذا المنتج قط على طلب شراء مؤكَّد في هذه الشركة، فلا مهلة لقياسها ولا '
+                    .'مورِّد لسؤاله. وقد تشتريه شركة أخرى معروضة، أما هذه فلا. ويجيب عنه إدخالُ '
+                    .'مهلة أو شراؤه مرة.',
             );
         }
 

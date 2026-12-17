@@ -87,7 +87,9 @@ final class ReorderPolicyTest extends TestCase
         $this->assertSame(0, $policy->reviewDays);
         $this->assertNull($policy->leadTimeDays);
         $this->assertTrue($policy->minimumOrderQty->isZero());
-        $this->assertTrue($policy->orderMultiple->isEqualTo(1));
+        // Null and not one: a multiple of one rounds 18.285 up to 19, which is right for a
+        // product counted in pieces and an invention for one weighed in kilograms.
+        $this->assertNull($policy->orderMultiple);
         $this->assertTrue($policy->isEntirelyDefault());
 
         foreach (ReorderPolicy::FIELDS as $field) {
@@ -195,7 +197,7 @@ final class ReorderPolicyTest extends TestCase
 
         $policy = $this->policyFor($this->productId);
 
-        $this->assertTrue($policy->orderMultiple->isEqualTo(12));
+        $this->assertTrue($policy->orderMultiple?->isEqualTo(12));
         $this->assertSame('product', $policy->levelOf('order_multiple'));
         $this->assertSame(2, $policy->reviewDays);
         $this->assertSame('product', $policy->levelOf('review_days'));
@@ -219,7 +221,7 @@ final class ReorderPolicyTest extends TestCase
         $this->assertTrue($policy->leadTimeDays?->isEqualTo('9.5'));
         $this->assertSame('supplier', $policy->levelOf('lead_time_days'));
         $this->assertTrue($policy->minimumOrderQty->isEqualTo(50));
-        $this->assertTrue($policy->orderMultiple->isEqualTo(10));
+        $this->assertTrue($policy->orderMultiple?->isEqualTo(10));
 
         // Without the supplier named for this product, that rule is not this product's rule.
         $this->assertNull($this->policyFor($this->productId)->leadTimeDays);
@@ -268,7 +270,7 @@ final class ReorderPolicyTest extends TestCase
         $this->assertSame('product', $policy->levelOf('lead_time_days'));
 
         // The field the product rule said nothing about still comes from the supplier.
-        $this->assertTrue($policy->orderMultiple->isEqualTo(10));
+        $this->assertTrue($policy->orderMultiple?->isEqualTo(10));
         $this->assertSame('supplier', $policy->levelOf('order_multiple'));
     }
 

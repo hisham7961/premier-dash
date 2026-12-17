@@ -79,6 +79,16 @@ final class Accuracy implements JsonSerializable
          * @var array{en: string, ar: string}|null
          */
         public readonly ?array $basis = null,
+        /**
+         * How many buckets each error spans, which is what `basis` says in words.
+         *
+         * One on an ordinary series. On a sparse one it is the width of the held-out window, and
+         * anything that scales this error to a span of days needs the number rather than the
+         * sentence: a safety stock derived from an error over three months and read as an error
+         * over one would be short by a factor of the square root of three, which is a plausible
+         * figure and a wrong one.
+         */
+        public readonly int $spanBuckets = 1,
     ) {}
 
     public static function none(): self
@@ -114,8 +124,15 @@ final class Accuracy implements JsonSerializable
      * @param  int  $folds  How many held-out windows there were — at least one, and too few.
      * @param  int  $needs  How many observations publishing would have taken.
      */
-    public static function provisional(array $pairs, int $folds, string $reason, string $reasonAr, int $needs, ?array $basis = null): self
-    {
+    public static function provisional(
+        array $pairs,
+        int $folds,
+        string $reason,
+        string $reasonAr,
+        int $needs,
+        ?array $basis = null,
+        int $spanBuckets = 1,
+    ): self {
         return new self(
             mae: null,
             mape: null,
@@ -127,6 +144,7 @@ final class Accuracy implements JsonSerializable
             needs: $needs,
             selectionMae: self::of($pairs, $folds)->mae,
             basis: $basis,
+            spanBuckets: $spanBuckets,
         );
     }
 
@@ -134,8 +152,9 @@ final class Accuracy implements JsonSerializable
      * @param  list<array{actual: BigDecimal, predicted: BigDecimal}>  $pairs
      * @param  array{en: string, ar: string}|null  $basis  What the errors are errors in, where
      *                                                     each pair is not one bucket.
+     * @param  int  $spanBuckets  How many buckets each pair spans; one unless `$basis` says otherwise.
      */
-    public static function of(array $pairs, int $folds, ?array $basis = null): self
+    public static function of(array $pairs, int $folds, ?array $basis = null, int $spanBuckets = 1): self
     {
         if ($pairs === []) {
             return self::none();
@@ -178,6 +197,7 @@ final class Accuracy implements JsonSerializable
             skipped: $count - $scored,
             selectionMae: $mae,
             basis: $basis,
+            spanBuckets: $spanBuckets,
         );
     }
 

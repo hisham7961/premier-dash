@@ -15,14 +15,17 @@
 | On hand, available, reserved | `inventory_balances` | Done — §2 |
 | Incoming purchase quantities and expected dates | `purchase_order_items`, `date_planned` | Done — §2 |
 | Outstanding demand | `sales_order_items`, undelivered on confirmed orders | Done — §2 |
-| Forecast demand | `ForecastEngine` — [`DEMAND_FORECASTING.md`](DEMAND_FORECASTING.md) | Built, not yet read here |
-| ABC class | `AbcEngine` — [`ABC_ANALYSIS.md`](ABC_ANALYSIS.md) | Built, not yet read here |
-| Product expiration | `inventory_lots.expiration_date` | Mirrored, not yet read here |
+| Forecast demand | `ForecastEngine`, through `DemandRate` — [`DEMAND_FORECASTING.md`](DEMAND_FORECASTING.md) | Done — §5 |
+| ABC class | `AbcEngine` — [`ABC_ANALYSIS.md`](ABC_ANALYSIS.md) | Built, not yet read here — §7 |
+| Product expiration | `inventory_lots.expiration_date` | Mirrored, not yet read here — §7 |
 | Supplier lead time, and its variability | `LeadTime`, `LeadTimeReader` | Done — §3 |
 | Safety stock method, service level, coverage days, review frequency | `inventory_thresholds`, `PolicyReader` | Done — §4 |
 | Minimum order quantity, order multiples, supplier constraints, purchase budget | `inventory_thresholds`, `PolicyReader` | Done — §4 |
-| Reorder point, forecast shortage, recommended quantity, depletion date, risk, explanation | — | **Not built — §6** |
-| Supplier-grouped reports; local approval, rejection, notes, export | — | **Not built — §6** |
+| Reorder point, forecast shortage, recommended quantity, depletion date, risk, explanation | `ReorderCalculator`, `ReorderRecommendation`, `ReorderEngine` | Done — §5 |
+| Estimated purchase cost where reliable | `ReorderEngine::lastPurchasePrices()` | Done — §5 |
+| Uncertainty warnings where lead times or demand are insufficiently measured | `ReorderCalculator::warnings()` — nine of them | Done — §5 |
+| Supplier-grouped recommendation reports | `GET \|POST /api/v1/analytics/reorder?group_by=supplier` | Done — §5 |
+| Local approval, rejection, notes, export | — | **Not built — §7** |
 | Never create purchase orders inside Odoo | Nothing here writes to Odoo; the mirror is read-only by construction | Holds |
 
 Per company and product, all three of them: the position of §2, the lead time of §3 and the policy
@@ -332,7 +335,132 @@ done by one company, from one supplier, under one policy.
 
 ---
 
-## 5. Verification
+## 5. The recommendation
+
+Four inputs — the position of §2, the wait of §3, the policy of §4 and a demand rate — and one
+answer. `ReorderCalculator` holds the arithmetic and knows nothing about the database;
+`ReorderEngine` reads the four and hands them over, per company and product.
+
+### The policy, in one paragraph
+
+A reorder point and an order-up-to level: the classic (s, S).
+
+- **Cover** is `ceil(wait) + review days`, at least one day. Rounded **up**, because a day short of
+  cover is a day of stock-out, and a wait measured at 10.4 days is a wait of eleven as often as it
+  is a wait of ten.
+- **Expected demand** is the daily rate walked over the cover window, bucket by bucket: a month of
+  three hundred is 300/31 a day in August and 300/30 in September, and ten days from the fifteenth
+  does not cross a month boundary by accident.
+- **Safety stock** is `z × √(σ_demand² + (rate × σ_wait)²)` — the service level's factor times the
+  combined spread of the two things that can go wrong. σ_demand is the forecast's **own published
+  RMSE**, scaled from its measurement span to the cover window by `√(days / span)`; σ_wait is the
+  **measured** spread of this supplier's deliveries. Both are measurements. Where either was not
+  measured its term is left out rather than set to nought, and a warning says so.
+- **The reorder point** is expected demand plus safety stock. Crossing it is what says *buy now*.
+- **The order-up-to level** is the demand expected over the **target** window plus the same safety
+  stock, where the target is the cover window raised to any configured minimum coverage and then
+  capped by any configured maximum.
+- **The suggested quantity** is the level less the position, lifted to the minimum order quantity
+  and rounded up to the packaging multiple, in that order.
+
+With nothing configured the target window *is* the cover window, so the level equals the point and
+the suggestion is small and frequent — the policy that holds the least stock. §34's coverage
+settings are how an owner changes that, and the difference is not marginal: on a product selling ten
+a day with a ten-day wait, nothing configured asks for 18 units and thirty days of coverage asks for
+228.
+
+### Where a safety stock cannot be measured
+
+A forecast publishes an error figure only where the backtest had at least two held-out windows to
+measure one from, which takes sixteen observations. Below that there is no σ_demand, and there are
+only three things to do about it: invent one, hold none, or say so. Inventing one — a fortnight's
+cover, a flat twenty per cent — would be an assumption wearing an exact decimal, and §33 forbids
+exactly that. So the safety stock is **null**, its basis reads `unmeasurable`, the reorder point is
+published as the expected demand alone, and the warning calls it *a floor rather than a target*.
+
+The owner has a third option the platform will not take for them: `safety_stock_method` set to
+`coverage_days` holds a flat number of days of demand, which is an assumption they chose and can see.
+
+### The demand rate
+
+One `QueryEngine` query — `qty_ordered`, grouped by company, by product and by month over the last
+twenty-four months — sliced into a series per company and product and projected by the same
+`ForecastEngine` the forecast screen uses. Not a second average written here: §16 forbids a duplicate
+calculation engine, and two engines answering *how much of this sells* is how two screens come to
+disagree about one product.
+
+Demand is what customers **asked for**, not what was delivered: a line ordered and not yet shipped is
+demand that happened. Two things are dropped rather than read as nought — a month the engine could
+not measure, and the month still being lived through. The second is the expensive one: half of July
+read as a finished July is a fifty per cent collapse, and a forecast fitted to it recommends half of
+what the business needs. It produces an ordinary-looking figure, which is what makes it dangerous.
+
+### A reorder question is about today
+
+The period picker does not move any of this. What is on the shelf is on the shelf now, the wait
+starts now, and a recommendation measured against a window that closed in March answers a question
+nobody asked. The caller's date range is read for nothing; its companies decide which shelves are
+looked at.
+
+### The estimated purchase cost
+
+The **last price actually paid** for that product in that company, on a confirmed order, excluding
+free lines — in the currency that order was agreed in, with the date it was placed. Not
+`products.standard_price`, which is Odoo's own valuation under a costing method this mirror does not
+reproduce, and not an average, which is a price no order was ever placed at. No cost is attached
+where nothing needs ordering: a figure beside the word *none* is noise.
+
+Totals are reported **per currency and never converted**. Adding dinars to dollars needs a rate, a
+rate belongs to a date, and §35's rule is that a historical figure is not restated at today's rate.
+
+### Risk, and the refusals
+
+`out_of_stock`, `critical`, `at_risk`, `adequate` — and `not_assessable`, which is a refusal naming
+the term that could not be measured. The refusal is ordered **last** on the list rather than first:
+it is not a safe product, nobody knows what it is, but putting the unknown above the demonstrably
+empty buries what an owner can still act on this morning.
+
+The refusals are checked in order — position, then wait, then demand — and each names what would
+answer it. A reader holding `inventory.view` but not `sales.view` is answered this way too: the shelf
+and the supplier's wait are theirs to see, and the quantity is refused by the name of the permission
+it needed. Not a 403 on the whole screen, which hides figures that reader is entitled to; and not a
+quantity computed as though nothing were selling, which is the §27 disclosure dressed as a service.
+
+### Why the policy is read twice
+
+`LeadTimeReader` is what discovers which supplier a product is bought from, and a supplier's own rule
+cannot be matched to a product before that supplier is known. So the policy is resolved once to learn
+the waits entered against products, the reader is given those and the waits entered against
+suppliers, and the policy is resolved again with the suppliers the reader found. Two reads of a
+settings table of tens of rows, both indexed, deliberately — the alternative is deciding a wait in
+two places.
+
+### The budget is reported, not enforced
+
+§34 lists a purchase budget among the inputs, and this is as far as one can honestly be taken:
+`inventory_thresholds.purchase_budget` carries no currency, while a cost is in the currency its last
+purchase order was agreed in. So the budget and the per-currency totals are reported side by side and
+never subtracted, and **no recommendation is withheld to fit one**. Dropping lines to fit a budget
+would be the platform deciding what not to buy, which is the owner's decision and needs the whole
+list in front of them. The envelope says so in both languages.
+
+### What the route is, and what it will never do
+
+`GET | POST /api/v1/analytics/reorder`, behind `dashboard.view` and `inventory.view`, throttled with
+the rest of analytics because an answer runs a forecast per product. Name products to ask about any
+of them, up to a hundred; name none and the configured low-stock list is used — whose limitation is
+stated rather than hidden, since that list needs a threshold somebody typed and §34's whole argument
+is that a reorder point should be computed instead. `group_by=supplier` gives the report the buying
+is actually done from, with a product nobody has ever bought grouped under *unknown* rather than
+dropped: a line with no purchase history is exactly the one worth noticing on a buying list.
+
+Nothing on this route writes anything, here or in Odoo. §34 and §58 both forbid it, and this is the
+one screen in the platform where a reader might reasonably assume otherwise — so the promise is on
+the payload, in both languages, and not only in this file.
+
+---
+
+## 6. Verification
 
 | Claim | Where |
 |---|---|
@@ -403,6 +531,56 @@ fixtures that had no such row in them.
 | A coverage ceiling below its floor, and a flat cover with no days, are refused | Same file |
 | A supplier the caller cannot see, and a partner who is not a supplier, are refused | Same file |
 | Writing a policy needs the permission to manage thresholds | Same file |
+| The point is demand over the wait plus a measured safety stock: 90 + 28.285 = 118.285 | `tests/Unit/Intelligence/ReorderCalculatorTest.php` |
+| A position above the point orders nothing and says when it will need to | Same file |
+| A part-day of waiting is a whole day of cover | Same file |
+| The days until the list is read again are covered too | Same file |
+| A shelf with nothing free on it is out of stock whatever is on its way | Same file |
+| Stock that will not last until a new order arrives is critical | Same file |
+| Units that do not convert, a wait never measured, a demand never projected: each refused by name | Same file |
+| A forecast that published no error gets no safety stock and a warning | Same file |
+| A flat cover of days is a safety stock that needs no measurement | Same file |
+| None by choice reads differently from none for want of evidence | Same file |
+| A wait with no measured spread leaves that term out and says so | Same file |
+| A cover window running past the forecast says the rest is an extension | Same file |
+| A coverage ceiling shorter than the wait is obeyed and reported | Same file |
+| A coverage floor is what stops the order being the reorder point | Same file |
+| Packaging rounds the order up and the sentence says it did | Same file |
+| Stock reserved beyond any open order makes the position optimistic | Same file |
+| A history with a stock-out in it makes every figure a floor | Same file |
+| An entered wait and a supplier-wide wait each say what they are | Same file |
+| A service level the table cannot answer gets no safety stock | Same file |
+| Days before the first projected bucket take its rate | Same file |
+| An error measured over three buckets is not an error over one | Same file |
+| A product with no projected demand has no depletion date | Same file |
+| Ten days of cover at 300 a month is 96.774; the shelf of 50 is short by 46.774 | `tests/Feature/Intelligence/ReorderEngineTest.php` |
+| The wait, the supplier and the observation count come from the purchase history | Same file |
+| A depletion date and a recommended order date are published | Same file |
+| Thirty days of coverage moves the quantity and not the point: 240.323, not 46.774 | Same file |
+| A supplier's own minimum order lifts the quantity, and the raw figure is kept beside it | Same file |
+| A wait an owner entered answers where nothing could be measured | Same file |
+| The cost is the last price paid, with its currency and the date it was paid | Same file |
+| A free line and a draft order are not what a product costs | Same file |
+| A product nobody needs to order carries no cost at all | Same file |
+| A product never bought in this company has no cost and no quantity | Same file |
+| Each company is answered on its own stock and its own sales | Same file |
+| A sister company's full shelf does not hide this one's empty one | Same file |
+| A month the engine cannot measure is a hole the forecast refuses, not a month of nought | Same file |
+| The month still being lived through is not a month of collapsed demand | Same file |
+| A history too short to measure an error publishes a floor and says so | Same file |
+| A month the shelf was empty is published as a floor | Same file |
+| The explanation names every figure, in both languages | Same file |
+| A reader without the sales permission is told which permission the quantity needed | Same file |
+| More products than one answer holds are cut rather than half-answered | Same file |
+| A reader without the inventory permission is refused the route | `tests/Feature/Intelligence/ReorderApiTest.php` |
+| Every figure §34 asks to be shown is on the payload | Same file |
+| The envelope says it never creates a purchase order, and never enforces a budget | Same file |
+| Naming no products asks about the watch list, and says that is what it did | Same file |
+| A supplier-grouped report totals per currency and names the budget | Same file |
+| The list is read worst first, and narrows by risk and by what can be acted on | Same file |
+| A reader who may see stock but not sales is answered rather than refused | Same file |
+| Another company's shelf is not in this answer | Same file |
+| Asking about more products than the limit is refused with the limit | Same file |
 
 Nine more were applied to the per-company keying and all nine caught: the companies collapsed into
 one bucket; the unit-group check emptied; the supplier looked up without the company; the pair key,
@@ -422,28 +600,58 @@ nobody chose; and an unimplemented safety method acted on. Three survived the fi
 tie-breaking terms, each because the test's rules happened to agree with the mutation, and the
 unimplemented method, which no test wrote — and a test was added or rewritten for each.
 
+Thirteen mutations were applied to the engine and all thirteen caught: the inventory permission no
+longer checked; the product cap dropped; the month still filling up kept; a month the engine could
+not measure read as nought; the waits an owner entered never passed to the reader; the suppliers the
+reader found never passed back to the policy; the caller's own date range used as the demand history;
+free lines and draft orders priced; the oldest purchase taken as the cost basis; a cost attached to a
+surplus; the stock-out walk run across the scope instead of per company; and the sales permission
+checked only by the exception the query would have thrown. Two survived the first pass — the
+cross-company walk and the unmeasured month — and both were fixtures, not code: a combined balance
+can only hide a stock-out where a *sister* company held stock, and no test had a bucket the engine
+could not measure. A test was written for each.
+
+Seventeen mutations were applied to the calculator and all seventeen caught: the wait rounded down
+rather than up; the review days dropped from the cover; the safety stock dropped from the point, and
+from the level; the position compared against the level instead of the point; the order-up-to window
+left at the cover window; the coverage floor and the ceiling each ignored; the minimum order quantity
+and the packaging multiple each ignored; the demand variance term and the wait variance term each
+dropped from the square root; the service level factor replaced by one; `out_of_stock` judged on the
+position rather than on free stock; the depletion date measured from the position rather than from
+free stock; and the order date set to the depletion date rather than to the depletion date less the
+wait. Four survived the first pass — the fractional wait, the review days, the raw quantity on a
+surplus, and one mutation that was behaviour-preserving — and three tests were added and one mutation
+corrected.
+
 ---
 
-## 6. What is not built
+## 7. What is not built
 
-- **Everything downstream** — reorder point, projected depletion, recommended quantity, risk, the
-  explanation §34 asks to be shown with each figure. Three of the four inputs are now here: the
-  position of §2, the lead time of §3 and the policy of §4, with the forecast's own measured error
-  available as the demand uncertainty a safety stock needs.
-- **The arithmetic itself**, designed and not written: demand over the wait is the daily rate times
-  the wait; safety stock under the measured method is the safety factor times the square root of
-  the forecast's own squared error scaled to the wait plus the squared daily rate times the squared
-  spread of the wait; the reorder point is their sum; the depletion date is today plus free stock
-  over the daily rate; the recommended order date is the depletion date less the wait. Each refuses
-  rather than guesses where its input is missing — a safety stock has no answer where the forecast
-  published no error, which is to say where it had fewer than two folds to measure one from.
+- **Local approval, rejection, notes and export.** §34 asks for all four, and the state has to be
+  this platform's own and explicitly set: §34 forbids marking a recommendation as ordered without
+  evidence, which rules out inferring it from a purchase order appearing in Odoo. A recommendation
+  is currently a read: ask the same question tomorrow and you get tomorrow's answer, with no memory
+  of what anyone decided about yesterday's.
+- **ABC class.** §34 asks for the class to be among the inputs and §32 asks for the two to be
+  integrated. `AbcEngine` is built and tested and nothing here reads it. The honest use is narrow —
+  a class is a ranking of contribution, not a service level, so the useful thing is to *suggest* a
+  service level per class and let an owner save it as a rule, rather than to let a letter silently
+  change a quantity.
+- **Product expiration.** `inventory_lots.expiration_date` is mirrored and unread here. A reorder
+  that ignores a shelf about to expire recommends too little; one that writes off everything near
+  its date recommends too much. What is missing is the position's own split by remaining life,
+  which the lot table can support and the position deliberately does not yet attempt.
+- **Per warehouse.** §34 asks for it and the mirror cannot answer it: `inventory_balances` carries a
+  warehouse, but `sales_orders`, `purchase_orders` and `shipments` do not, so a per-warehouse
+  position would divide the stock and not the promises against it. Rules scoped to a warehouse are
+  skipped rather than read as company rules, so none of them is applied more widely than its own row
+  says.
+- **A candidate set that does not need a threshold.** Naming no products falls back to the
+  configured low-stock list, which needs a quantity somebody typed — and §34's whole argument is
+  that a reorder point should be computed instead. A product nobody has configured has to be named.
+  Scanning a whole catalogue through the forecast is not a synchronous answer, so this wants a
+  background pass that keeps the computed points warm.
 - **The admin screen for the new settings.** The API writes them and the list reads them back; the
   Vue screen still offers only the low-stock quantity and the expiry days. Client work, M8.
-- **Nothing reads any of this yet.** The three readers are built, tested and uncalled: no route
-  serves a recommendation, because there is no recommendation to serve until the arithmetic above
-  exists. What a supplier-scoped rule needs to reach it is in place — `LeadTime` now carries the
-  supplier's local id — and the engine is what will pass it.
-- **Supplier-grouped reports, approval, rejection, notes and export.** The status has to be local
-  and explicit: §34 forbids marking a recommendation as ordered without evidence, which means a
-  recommendation's state is this platform's own and is never inferred from a purchase order
-  appearing in Odoo.
+- **The AI tool.** The assistant can reach the forecast and the metric catalogue and not this. The
+  framework for it exists — `ToolRegistry`, `AiTool` — and the tool is M7 work.

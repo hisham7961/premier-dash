@@ -4069,7 +4069,7 @@
         "/api/v1/analytics/abc": {
             "get": {
                 "operationId": "analyticsAbcIndex",
-                "summary": "Ranked cumulative contribution over one figure and one kind of entity: which few products, customers, suppliers, brands or categories account for most of it, and which many account for little. The figure is read through the same engine as every other question, so the revenue a product is classified on is the revenue the dashboard shows for it, and the total the shares are shares of is the engine's own total rather than one this module added up — a figure the engine will not total, such as quantities in units that do not convert, is not classified either, and comes back with that reason. Thresholds default to the first 80% of contribution for class A and the next 15% for class B, and both are the caller's to change. The entity that carries the cumulative across a threshold is inside the class below it, so class A reaches its share rather than stopping short of it, and a run of equal contributions is never split: every member takes the class its first member reached, with the realised share of each class reported beside the threshold asked for. Shares are shares of the positive contribution, because a cumulative share only runs from nought to a hundred when nothing in it subtracts; an entity that contributed nothing, took value out, or whose figure could not be measured is reported in a class of its own with its own reason rather than filed at the bottom of the tail, and the positive, negative and net totals are given together. Classification happens over the whole filtered set before any page is taken, so the first page of a catalogue is not class A by construction. Set compare to classify a second period beside this one and pair the two entity by entity: each period is classified against its OWN contribution, so a class says where an entity stood among its contemporaries rather than how big it was \\u2014 a product that sold the same amount in both months can move from B to A because the catalogue around it shrank, and measuring this period against last period's total would instead report every entity as having declined in a quiet month. Each paired row carries both classes, both shares, both figures and the movement between the letters: improved, declined, unchanged, entered (classified now and not before) or left (classified before and not now), and no movement at all where neither period put the entity in a letter, since a dormant line that is now negative has moved but not between classes a threshold put it in. An entity that appears in only one of the two periods is still a row, which is the whole value of pairing. A balance is refused a comparison: a snapshot source takes no date filter, so two periods of it are the same balance read twice and every entity would report an unchanged class.",
+                "summary": "Ranked cumulative contribution over one figure and one kind of entity: which few products, customers, suppliers, brands or categories account for most of it, and which many account for little. The figure is read through the same engine as every other question, so the revenue a product is classified on is the revenue the dashboard shows for it, and the total the shares are shares of is the engine's own total rather than one this module added up — a figure the engine will not total, such as quantities in units that do not convert, is not classified either, and comes back with that reason. Thresholds default to the first 80% of contribution for class A and the next 15% for class B, and both are the caller's to change. The entity that carries the cumulative across a threshold is inside the class below it, so class A reaches its share rather than stopping short of it, and a run of equal contributions is never split: every member takes the class its first member reached, with the realised share of each class reported beside the threshold asked for. Shares are shares of the positive contribution, because a cumulative share only runs from nought to a hundred when nothing in it subtracts; an entity that contributed nothing, took value out, or whose figure could not be measured is reported in a class of its own with its own reason rather than filed at the bottom of the tail, and the positive, negative and net totals are given together. Classification happens over the whole filtered set before any page is taken, so the first page of a catalogue is not class A by construction. Set compare to classify a second period beside this one and pair the two entity by entity: each period is classified against its OWN contribution, so a class says where an entity stood among its contemporaries rather than how big it was — a product that sold the same amount in both months can move from B to A because the catalogue around it shrank, and measuring this period against last period's total would instead report every entity as having declined in a quiet month. Each paired row carries both classes, both shares, both figures and the movement between the letters: improved, declined, unchanged, entered (classified now and not before) or left (classified before and not now), and no movement at all where neither period put the entity in a letter, since a dormant line that is now negative has moved but not between classes a threshold put it in. An entity that appears in only one of the two periods is still a row, which is the whole value of pairing. A balance is refused a comparison: a snapshot source takes no date filter, so two periods of it are the same balance read twice and every entity would report an unchanged class.",
                 "tags": [
                     "Analytics"
                 ],
@@ -4114,7 +4114,7 @@
             },
             "post": {
                 "operationId": "analyticsAbcIndex",
-                "summary": "Ranked cumulative contribution over one figure and one kind of entity: which few products, customers, suppliers, brands or categories account for most of it, and which many account for little. The figure is read through the same engine as every other question, so the revenue a product is classified on is the revenue the dashboard shows for it, and the total the shares are shares of is the engine's own total rather than one this module added up — a figure the engine will not total, such as quantities in units that do not convert, is not classified either, and comes back with that reason. Thresholds default to the first 80% of contribution for class A and the next 15% for class B, and both are the caller's to change. The entity that carries the cumulative across a threshold is inside the class below it, so class A reaches its share rather than stopping short of it, and a run of equal contributions is never split: every member takes the class its first member reached, with the realised share of each class reported beside the threshold asked for. Shares are shares of the positive contribution, because a cumulative share only runs from nought to a hundred when nothing in it subtracts; an entity that contributed nothing, took value out, or whose figure could not be measured is reported in a class of its own with its own reason rather than filed at the bottom of the tail, and the positive, negative and net totals are given together. Classification happens over the whole filtered set before any page is taken, so the first page of a catalogue is not class A by construction. Set compare to classify a second period beside this one and pair the two entity by entity: each period is classified against its OWN contribution, so a class says where an entity stood among its contemporaries rather than how big it was \\u2014 a product that sold the same amount in both months can move from B to A because the catalogue around it shrank, and measuring this period against last period's total would instead report every entity as having declined in a quiet month. Each paired row carries both classes, both shares, both figures and the movement between the letters: improved, declined, unchanged, entered (classified now and not before) or left (classified before and not now), and no movement at all where neither period put the entity in a letter, since a dormant line that is now negative has moved but not between classes a threshold put it in. An entity that appears in only one of the two periods is still a row, which is the whole value of pairing. A balance is refused a comparison: a snapshot source takes no date filter, so two periods of it are the same balance read twice and every entity would report an unchanged class.",
+                "summary": "Ranked cumulative contribution over one figure and one kind of entity: which few products, customers, suppliers, brands or categories account for most of it, and which many account for little. The figure is read through the same engine as every other question, so the revenue a product is classified on is the revenue the dashboard shows for it, and the total the shares are shares of is the engine's own total rather than one this module added up — a figure the engine will not total, such as quantities in units that do not convert, is not classified either, and comes back with that reason. Thresholds default to the first 80% of contribution for class A and the next 15% for class B, and both are the caller's to change. The entity that carries the cumulative across a threshold is inside the class below it, so class A reaches its share rather than stopping short of it, and a run of equal contributions is never split: every member takes the class its first member reached, with the realised share of each class reported beside the threshold asked for. Shares are shares of the positive contribution, because a cumulative share only runs from nought to a hundred when nothing in it subtracts; an entity that contributed nothing, took value out, or whose figure could not be measured is reported in a class of its own with its own reason rather than filed at the bottom of the tail, and the positive, negative and net totals are given together. Classification happens over the whole filtered set before any page is taken, so the first page of a catalogue is not class A by construction. Set compare to classify a second period beside this one and pair the two entity by entity: each period is classified against its OWN contribution, so a class says where an entity stood among its contemporaries rather than how big it was — a product that sold the same amount in both months can move from B to A because the catalogue around it shrank, and measuring this period against last period's total would instead report every entity as having declined in a quiet month. Each paired row carries both classes, both shares, both figures and the movement between the letters: improved, declined, unchanged, entered (classified now and not before) or left (classified before and not now), and no movement at all where neither period put the entity in a letter, since a dormant line that is now negative has moved but not between classes a threshold put it in. An entity that appears in only one of the two periods is still a row, which is the whole value of pairing. A balance is refused a comparison: a snapshot source takes no date filter, so two periods of it are the same balance read twice and every entity would report an unchanged class.",
                 "tags": [
                     "Analytics"
                 ],
@@ -4578,6 +4578,100 @@
                         }
                     }
                 }
+            }
+        },
+        "/api/v1/analytics/reorder": {
+            "get": {
+                "operationId": "analyticsReorder",
+                "summary": "What to buy, how much of it, when, and the arithmetic that said so — per company and product. A reorder point and an order-up-to level: the point is the demand expected over the supplier's wait plus the days until this list is read again, plus a safety stock, and crossing it is what says it is time to buy; the level is the demand expected over the target coverage plus the same safety stock, and the suggested quantity is the difference between it and the inventory position. The position is on hand less what is owed to customers plus what is already coming, with reserved stock counted once rather than subtracted twice, and the definition travels on the payload. Every term is measured rather than assumed: the demand is the same forecast the forecast endpoint publishes, over the last two years of confirmed order lines at a monthly grain, with a month the engine could not measure left out rather than read as a month nobody ordered in and a month still filling up left out of the fit; the wait is measured from this company's own completed purchase orders, falling back to that supplier's wider history and then to a figure an owner entered; and the safety stock is that forecast's own published error scaled to the cover window, combined with the measured spread of the supplier's deliveries, at the configured service level. Where the forecast published no error figure no safety stock is published either, the point covers the expected demand alone, and it is labelled a floor rather than a target. Service level, safety stock method, minimum and maximum coverage days, review frequency, lead time, minimum order quantity, packaging multiple and purchase budget are all configurable, each resolved field by field down a chain of product, supplier, brand, company and every company, and the recommendation reports which width each setting came from and which rule. The estimated purchase cost is the last price actually paid for the product in that company, in the currency that order was agreed in, with the date it was placed; no cost is attached where nothing needs ordering, and totals are reported per currency rather than converted. Risk runs out of stock, critical, at risk, adequate, and not assessable — a refusal naming the term that could not be measured, never a quantity computed as though the missing term were nought. A reader holding inventory.view without sales.view is answered with the shelf and the wait and refused the quantity by name. A period chosen on the dashboard does not move any of this: replenishment is a question about today. Name products to ask about any of them; name none and the configured low-stock list is used, which needs a threshold somebody typed. Group by supplier for the report the buying is actually done from. Nothing on this route creates a purchase order, here or in Odoo, and no recommendation is withheld to fit a budget.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "dashboard.view",
+                    "inventory.view"
+                ],
+                "description": "Requires: dashboard.view, inventory.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api, analytics"
+            },
+            "post": {
+                "operationId": "analyticsReorder",
+                "summary": "What to buy, how much of it, when, and the arithmetic that said so — per company and product. A reorder point and an order-up-to level: the point is the demand expected over the supplier's wait plus the days until this list is read again, plus a safety stock, and crossing it is what says it is time to buy; the level is the demand expected over the target coverage plus the same safety stock, and the suggested quantity is the difference between it and the inventory position. The position is on hand less what is owed to customers plus what is already coming, with reserved stock counted once rather than subtracted twice, and the definition travels on the payload. Every term is measured rather than assumed: the demand is the same forecast the forecast endpoint publishes, over the last two years of confirmed order lines at a monthly grain, with a month the engine could not measure left out rather than read as a month nobody ordered in and a month still filling up left out of the fit; the wait is measured from this company's own completed purchase orders, falling back to that supplier's wider history and then to a figure an owner entered; and the safety stock is that forecast's own published error scaled to the cover window, combined with the measured spread of the supplier's deliveries, at the configured service level. Where the forecast published no error figure no safety stock is published either, the point covers the expected demand alone, and it is labelled a floor rather than a target. Service level, safety stock method, minimum and maximum coverage days, review frequency, lead time, minimum order quantity, packaging multiple and purchase budget are all configurable, each resolved field by field down a chain of product, supplier, brand, company and every company, and the recommendation reports which width each setting came from and which rule. The estimated purchase cost is the last price actually paid for the product in that company, in the currency that order was agreed in, with the date it was placed; no cost is attached where nothing needs ordering, and totals are reported per currency rather than converted. Risk runs out of stock, critical, at risk, adequate, and not assessable — a refusal naming the term that could not be measured, never a quantity computed as though the missing term were nought. A reader holding inventory.view without sales.view is answered with the shelf and the wait and refused the quantity by name. A period chosen on the dashboard does not move any of this: replenishment is a question about today. Name products to ask about any of them; name none and the configured low-stock list is used, which needs a threshold somebody typed. Group by supplier for the report the buying is actually done from. Nothing on this route creates a purchase order, here or in Odoo, and no recommendation is withheld to fit a budget.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "dashboard.view",
+                    "inventory.view"
+                ],
+                "description": "Requires: dashboard.view, inventory.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api, analytics"
             }
         },
         "/api/v1/auth/devices": {

@@ -40,6 +40,7 @@ use App\Http\Controllers\Api\V1\OrderController;
 use App\Http\Controllers\Api\V1\PaymentController;
 use App\Http\Controllers\Api\V1\ProductController;
 use App\Http\Controllers\Api\V1\PurchaseOrderController;
+use App\Http\Controllers\Api\V1\ReorderController;
 use App\Http\Controllers\Api\V1\ReportController;
 use App\Http\Controllers\Api\V1\ReportScheduleController;
 use App\Http\Controllers\Api\V1\SavedAnalysisController;
@@ -190,6 +191,22 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                     ->middleware('throttle:analytics')
                     ->name('index');
             });
+
+            /*
+            | Smart Reorder: what to buy, how much, and why.
+            |
+            | Behind `inventory.view`, and throttled with the rest of analytics because an answer
+            | runs a forecast per product. The demand behind a quantity needs `sales.view` too,
+            | which is deliberately NOT on the route: a reader who may see the shelf but not what
+            | sells gets the position and the supplier's wait, with the quantity refused by name.
+            | A 403 on the whole route would hide figures that reader is entitled to, and a route
+            | without the inventory permission would hand out stock levels.
+            |
+            | Nothing on this route writes anything, here or in Odoo.
+            */
+            Route::match(['get', 'post'], 'reorder', [ReorderController::class, 'index'])
+                ->middleware(['permission:inventory.view', 'throttle:analytics'])
+                ->name('reorder');
         });
 
         /*

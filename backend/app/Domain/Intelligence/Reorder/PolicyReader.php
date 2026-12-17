@@ -135,6 +135,45 @@ final class PolicyReader
     }
 
     /**
+     * The lead times entered against a supplier rather than a product.
+     *
+     * Read on its own because of an ordering problem with no elegant answer: a wait is resolved by
+     * `LeadTimeReader`, which is also what discovers which supplier a product belongs to, and a
+     * supplier's own rule cannot be matched before that supplier is known. The reader takes this
+     * map as an argument, so the rule reaches the one place that decides a wait rather than being
+     * applied a second time afterwards.
+     *
+     * @return array<int, array<int, string>> company id, then `partners.id`, to the entered days
+     */
+    public function supplierLeadTimes(MetricContext $context): array
+    {
+        if (! $context->hasCompanies()) {
+            return [];
+        }
+
+        $rows = DB::table('inventory_thresholds')
+            ->where('is_active', true)
+            ->whereNull('warehouse_id')
+            ->whereNull('product_id')
+            ->whereNull('product_brand_id')
+            ->whereNotNull('supplier_id')
+            ->whereNotNull('lead_time_days')
+            ->whereIn('company_id', $context->companyIds)
+            ->orderBy('priority')
+            ->orderByDesc('id')
+            ->get(['company_id', 'supplier_id', 'lead_time_days']);
+
+        $out = [];
+
+        foreach ($rows as $row) {
+            // Ordered so the first row seen at each key wins, as everywhere else here.
+            $out[(int) $row->company_id][(int) $row->supplier_id] ??= (string) $row->lead_time_days;
+        }
+
+        return $out;
+    }
+
+    /**
      * @param  array<int, list<object>>  $rules
      */
     private function resolve(

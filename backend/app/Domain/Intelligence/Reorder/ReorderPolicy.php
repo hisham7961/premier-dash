@@ -89,7 +89,15 @@ final class ReorderPolicy implements JsonSerializable
         public readonly int $reviewDays,
         public readonly ?BigDecimal $leadTimeDays,
         public readonly BigDecimal $minimumOrderQty,
-        public readonly BigDecimal $orderMultiple,
+        /**
+         * Null where no packaging is configured, which is not the same as a multiple of one.
+         *
+         * A multiple of one rounds 18.285 units up to 19, which is right for a product counted in
+         * pieces and an invention for one weighed in kilograms — and nothing in this mirror says
+         * which of the two a product is. So an unconfigured multiple rounds nothing, and the
+         * reader sees the figure the arithmetic produced.
+         */
+        public readonly ?BigDecimal $orderMultiple,
         public readonly array $sources,
     ) {}
 
@@ -107,7 +115,7 @@ final class ReorderPolicy implements JsonSerializable
         int $reviewDays,
         ?BigDecimal $leadTimeDays,
         BigDecimal $minimumOrderQty,
-        BigDecimal $orderMultiple,
+        ?BigDecimal $orderMultiple,
         array $sources,
     ): self {
         return new self(
@@ -133,7 +141,7 @@ final class ReorderPolicy implements JsonSerializable
             reviewDays: self::REVIEW_DAYS_DEFAULT,
             leadTimeDays: null,
             minimumOrderQty: BigDecimal::zero(),
-            orderMultiple: BigDecimal::one(),
+            orderMultiple: null,
             sources: array_fill_keys(self::FIELDS, ['level' => 'default', 'rule_id' => null]),
         );
     }
@@ -258,7 +266,7 @@ final class ReorderPolicy implements JsonSerializable
             return BigDecimal::zero();
         }
 
-        $rounded = $this->orderMultiple->isPositive()
+        $rounded = $this->orderMultiple !== null && $this->orderMultiple->isPositive()
             ? $quantity->dividedBy($this->orderMultiple, 0, RoundingMode::Ceiling)
                 ->multipliedBy($this->orderMultiple)
             : $quantity;
@@ -329,7 +337,7 @@ final class ReorderPolicy implements JsonSerializable
             'review_days' => $this->reviewDays,
             'lead_time_days' => $this->leadTimeDays?->toScale(2, RoundingMode::HalfUp)->__toString(),
             'minimum_order_qty' => $this->minimumOrderQty->toScale(3, RoundingMode::HalfUp)->__toString(),
-            'order_multiple' => $this->orderMultiple->toScale(3, RoundingMode::HalfUp)->__toString(),
+            'order_multiple' => $this->orderMultiple?->toScale(3, RoundingMode::HalfUp)->__toString(),
             'entirely_default' => $this->isEntirelyDefault(),
             'sources' => $this->sources,
             'explanation' => $explanation,
@@ -355,9 +363,7 @@ final class ReorderPolicy implements JsonSerializable
             'minimum_order_qty' => $this->minimumOrderQty->isZero()
                 ? null
                 : $this->minimumOrderQty->strippedOfTrailingZeros()->__toString(),
-            'order_multiple' => $this->orderMultiple->isEqualTo(1)
-                ? null
-                : $this->orderMultiple->strippedOfTrailingZeros()->__toString(),
+            'order_multiple' => $this->orderMultiple?->strippedOfTrailingZeros()->__toString(),
             default => null,
         };
     }
