@@ -40,6 +40,7 @@ final class Outlook
         private readonly QueryEngine $engine,
         private readonly ForecastEngine $forecasts,
         private readonly AnomalyDetector $anomalies,
+        private readonly StockoutScanner $stockouts,
     ) {}
 
     /**
@@ -47,6 +48,7 @@ final class Outlook
      *     history: list<array{bucket: string, value: string}>,
      *     projection: Projection,
      *     anomalies: list<Anomaly>,
+     *     stockouts: StockoutScan,
      *     meta: array<string, mixed>
      * }
      */
@@ -105,6 +107,24 @@ final class Outlook
             ),
             'projection' => $projection,
             'anomalies' => $this->anomalies->scan($series, $grain, $threshold),
+            /*
+             * §33's flag, beside the projection rather than inside it.
+             *
+             * A bucket in which the shelf was empty records what could be sold, not what was
+             * wanted, and every method in `ForecastMethod` reads the two the same way. Nothing
+             * here adjusts the history — an adjusted figure would be one no record in Odoo
+             * supports — so the scan sits alongside, naming the buckets a reader and a reorder
+             * should treat as a floor. It answers for one product and says why when the question
+             * was not about one.
+             */
+            'stockouts' => $this->stockouts->scan(
+                array_values(array_map(
+                    static fn (mixed $id): int => (int) $id,
+                    $query->filters['product'] ?? [],
+                )),
+                $grain,
+                $context,
+            ),
             'meta' => [
                 ...$result->meta,
                 'metric' => $metric,

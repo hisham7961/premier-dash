@@ -18,7 +18,7 @@
 | Method selection by time-series backtesting | `ForecastEngine::backtest()`, rolling origin, no future data in any fit | Done before §33 — `FORECASTING.md` §4 |
 | Confidence intervals | `ForecastEngine::band()` from the per-step spread of the backtest | Done before §33 — `FORECASTING.md` §4 |
 | Refuse rather than fabricate | `Projection::insufficient()`, and §5 below | Done — §5 |
-| Flag stock-out periods that may suppress observed sales | — | **Not built — §7** |
+| Flag stock-out periods that may suppress observed sales | `StockoutScanner`, `StockoutScan` | Done — §6 |
 | Seasonality and trend decomposition per product | `seasonal_trend`, and the demand decomposition in §4 | Partly — the seasonal arm is the V2 one |
 
 ---
@@ -196,7 +196,98 @@ a forced method the series cannot support — which `FORECASTING.md` §4 covers.
 
 ---
 
-## 6. Verification
+## 6. The buckets where supply, not demand, set the figure
+
+A month in which a line sold four units because four is all anyone wanted and a month in which it
+sold four because the fifth customer was turned away record the same figure, and every method in
+`ForecastMethod` reads the second as the first. The forecast is then low, the reorder built on it
+is low, and next month looks the same for the same reason — the one failure in this engine that
+feeds itself.
+
+**Nothing here corrects a figure.** An adjusted history would put a number on the screen that no
+record in Odoo supports, which §58 forbids, and it would be worse than the understatement it
+fixed: unconstrained demand during a stock-out is not knowable from the sales that did not
+happen. What `StockoutScanner` does is name the buckets, so that a reader and a reorder can both
+be told the history is a floor there rather than a measurement. A test deletes the movements and
+compares the two runs to hold that the history and the projection do not move.
+
+### Reconstructing the shelf
+
+Odoo stores the quantity on hand *now* — `stock.quant`, mirrored into `inventory_balances` — and
+every movement that led to it. It does not store what was on the shelf in March. So March is
+today's balance walked back through every movement since:
+
+```
+on hand at T  =  on hand now  −  net of every done movement between T and now
+```
+
+That is an arithmetic identity rather than an estimate, on one condition: that every movement in
+between is in the mirror. The condition is checked before the walk starts, against the same
+backfill marker `HistoricalCoverage` reads, and a backfill that does not reach the window refuses
+the scan with both dates in the sentence. The failure it prevents is not symmetric — a missing
+receipt subtracts from the past, so an incomplete run invents stock-outs rather than hiding them.
+
+Four things the walk reads carefully, each held by a mutation test:
+
+- **A movement is a pair of locations, not a direction.** Odoo has no direction column. Internal
+  to customer is stock leaving, supplier to internal is stock arriving, and internal to internal
+  is the same goods on another shelf — net nothing. Reading the last as an outbound would invent
+  a stock-out on the day a warehouse reorganised.
+- **`state = 'done'`.** A delivery in any other state is an intention, and the order can be
+  cancelled.
+- **A quant outside an internal location is not on the shelf.** It is the record of goods that
+  have left or have not yet arrived; counting one would add every delivery back to the shelf it
+  left, and no product would read as out of stock again.
+- **Units are converted or the walk refuses.** Odoo keeps the unit on the move, so the same pen
+  can be received in boxes and delivered in units, while the quant is counted in the product's
+  own unit. Boxes are converted through `UnitBasis::toReference()`; kilograms against pieces
+  refuse, because adding them makes the opening balance a figure in no unit at all and the
+  stock-outs read off it arbitrary. A movement whose unit Odoo never set is read as the product's
+  own, which is what an unset one means.
+
+### What is reported
+
+Days, not a boolean. A bucket at nought for one day of thirty is not the bucket at nought for
+twenty-two, and the reader is better placed than this engine to say which matters. A day counts
+when the shelf held nothing **at any point in it**, not when it closed at nothing: a line ordered
+down to nought on the 3rd and restocked on the 4th closed both days with stock and was
+unavailable in between, which is exactly what a pharmacy's stock-outs look like. That
+over-reports an instant at nought between an outbound and the inbound that followed it the same
+hour, and over-reporting sends a reader to look where they need not rather than away from where
+they must.
+
+The scan also carries the derived opening and the measured closing balance, so the arithmetic can
+be checked from outside, and `went_negative`, which says the reconstruction passed below nought —
+either Odoo really did, or the mirror is missing a movement, and both are worth a reader's
+attention rather than silence.
+
+Two questions it declines:
+
+- **A question that is not about one product.** A stock-out is a fact about one shelf. "The
+  catalogue had nothing on hand" is true of a company out of one line in two thousand, so the flag
+  would appear on every bucket of every unfiltered forecast and mean nothing by the third reading.
+- **A reader without the inventory permission.** The forecast may be of revenue, which a sales
+  reader is entitled to; what the shelf held is a second question about a second permission, and
+  answering it as a side effect of a sales question is the "aggregates" route §27 names. The
+  projection is unaffected and the refusal says so.
+
+Both refusals say which, because an empty list of flagged buckets and an unmade scan look
+identical to a reader and are opposite statements about the projection. A clean scan says *"stock
+was on hand throughout every bucket of this history"* in both languages for the same reason.
+
+### Where it is read
+
+On `/api/v1/analytics/forecast` as `data.stockouts`, and in the assistant's `forecast` tool as a
+`stockouts` block with a note and a direction telling it not to describe a flagged bucket as a
+fall in demand. That note takes priority over the general "history is not complete" caveat and is
+not merged with it: a hole is a bucket the mirror could not measure, and a flagged bucket is one
+it measured correctly where the figure is a floor. Collapsing them would lose the only one the
+assistant can be actively wrong about, because a bucket during which nothing was on the shelf
+looks exactly like an ordinary measured low month.
+
+---
+
+## 7. Verification
 
 | Claim | Where |
 |---|---|
@@ -211,6 +302,17 @@ a forced method the series cannot support — which `FORECASTING.md` §4 covers.
 | A forecast can be asked of one product, and the answer moves with the filter | `tests/Feature/Intelligence/ForecastApiTest.php` |
 | A product outside the reader's companies yields noughts, and the figures exist to be leaked | Same file |
 | Every method names and explains itself in both languages | `IntermittentDemandTest`, and `ForecastApiTest` for the API's own list |
+| The months the shelf was empty, with the days each was empty for | `tests/Feature/Intelligence/StockoutScanTest.php` — 12, 15, 22 and 1 day across four months, against a path written out in the fixture's own docblock |
+| The opening balance is derived and the closing one measured | Same file — 50 is nowhere in the database and is 120 less the +70 the movements net to |
+| A clean history says so rather than saying nothing | Same file |
+| The flag changes no figure | Same file — the movements are deleted and the two runs' history and points compared |
+| An internal transfer nets to nothing, and a planned move is not a move | Same file |
+| Another company's balance and movements stay out of this shelf | Same file — 5,000 and 1,000 filed elsewhere leave the opening at 50 |
+| A quant in a customer or supplier location is not on the shelf | Same file |
+| The walk runs to today and the buckets reported stop at the window | Same file — asked to March, April's stock-out is walked through and not reported |
+| Boxes are converted and kilograms against pieces refuse | Same file |
+| A question that is not about one product, and a reader without the permission | Same file |
+| A backfill that does not reach the window refuses the walk | Same file — both dates in the sentence |
 
 Nine mutations were applied to the decisions above and all nine were caught: the repeated-bucket
 gate removed; the scoring window never widened; per-bucket pairs restored on a sparse series; the
@@ -218,18 +320,30 @@ basis sentence dropped; the opening interval measured from the window start; the
 refusal removed; Croston offered on any series; the SBA bias correction dropped; and the sparsity
 threshold loosened from three buckets in four to all of them.
 
+Twelve more were applied to the stock-out walk and all twelve were caught: each of the two
+company clauses removed; the internal-location filter widened; planned movements counted; an
+internal transfer read as a receipt; the backfill check removed; the inventory permission not
+checked; the unit factor not applied; mixed unit categories allowed; the one-product guard
+removed; buckets past the window reported; and only a closing nought counted instead of a nought
+at any point in the day. Three of them survived the first pass and the fixture was the reason
+each time — no balance filed against another company, no quant outside an internal location, and
+no stock-out after the window's end to be wrongly reported — which is recorded here because a
+mutation that survives a thin fixture reads exactly like safe code.
+
 ---
 
-## 7. What is not built
+## 8. What is not built
 
-- **Stock-out flagging.** §33 asks that periods where stock ran out be flagged, because observed
-  sales in them understate demand. The mirror holds current on-hand as a snapshot
-  (`FactSource::isSnapshot()`) and the movements behind it, so a past on-hand has to be
-  reconstructed by walking `inventory_movements` back from today's balance — the same gap
-  `ComparisonEngine`'s docblock records for any historical balance. Until it is built, a bucket
-  during which a line was unavailable is read as a bucket in which it did not sell, and nothing
-  in the answer says otherwise. This is the largest honest gap in §33 and it understates demand
-  rather than overstating it.
+- **The flagged buckets are not yet read by a method.** §6 names them and every method in
+  `ForecastMethod` still fits straight through them. Weighting a flagged bucket down, or fitting
+  only on the unflagged ones, is a decision about what to do with a floor, and it needs §34's
+  reorder beside it to be worth making: the reader who acts on it is the one placing the order.
+  Until then the flag is a statement to a person, and the projection is the same number it would
+  have been.
+- **Lost sales are not estimated.** Nor will they be from this data. What a stock-out cost is the
+  demand that did not become a sale, and no record in Odoo holds it; a figure for it would be a
+  fabrication of exactly the kind §58 names. A business that records refused orders could support
+  one, and nothing of that shape is mirrored.
 - **XYZ variability classification.** §32 asks for it beside ABC, and it needs the demand series
   this document produces. The coefficient of variation is cheap; agreeing what counts as stable
   when most buckets are nought is not, and doing it badly would classify the defibrillator

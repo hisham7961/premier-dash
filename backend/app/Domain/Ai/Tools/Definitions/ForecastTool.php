@@ -169,6 +169,10 @@ final class ForecastTool implements AiTool
                 'rows' => $this->rows($outlook, MetricRegistry::get($metric)->isMoney(), $context->isArabic()),
                 'projection' => $projection,
                 'anomalies' => EngineReading::plain($outlook['anomalies']),
+                // §33's flag. Without it the assistant reads a month the shelf was empty as a
+                // month demand fell, which is the one misreading of this table that sounds most
+                // like analysis — "sales declined in March" about a March nobody could buy in.
+                'stockouts' => EngineReading::plain($outlook['stockouts']),
                 'observations' => $meta['observations'] ?? 0,
                 'buckets_not_measured' => $meta['buckets_not_measured'] ?? 0,
                 'buckets_incomplete' => $meta['buckets_incomplete'] ?? 0,
@@ -176,10 +180,13 @@ final class ForecastTool implements AiTool
                 'anomalies_unavailable' => EngineReading::plain($meta['anomalies_unavailable'] ?? null),
             ],
             classification: Classification::INTERNAL,
-            note: $this->caveat($projection, $meta),
+            note: $this->caveat($projection, $meta, EngineReading::plain($outlook['stockouts'])),
             direction: 'Say which method was chosen and what its measured error was. A projection '
                 .'is the shape of past history extended; it is not a commitment and it knows nothing '
-                .'of a promotion, a holiday, a lost customer or a won tender.',
+                .'of a promotion, a holiday, a lost customer or a won tender. Where `stockouts` '
+                .'names buckets, those buckets record what could be sold rather than what was '
+                .'wanted: do not describe them as a fall in demand, and say the projection built '
+                .'through them is a floor.',
         );
     }
 
@@ -282,7 +289,7 @@ final class ForecastTool implements AiTool
      * @param  array<string, mixed>  $meta
      * @return array{en: string, ar: string}|null
      */
-    private function caveat(array $projection, array $meta): ?array
+    private function caveat(array $projection, array $meta, mixed $stockouts = null): ?array
     {
         if (($projection['available'] ?? false) !== true) {
             // The engine says what it would have needed — "8 months are needed, 5 are
@@ -301,6 +308,29 @@ final class ForecastTool implements AiTool
         $holes = (int) ($meta['buckets_not_measured'] ?? 0)
             + (int) ($meta['buckets_incomplete'] ?? 0)
             + (int) ($meta['buckets_dropped'] ?? 0);
+
+        /*
+         * The stock-out note comes first and is not merged with the holes one.
+         *
+         * They are different warnings about the same history: a hole is a bucket the mirror could
+         * not measure, and a flagged bucket is one it measured correctly where the figure is a
+         * floor. Collapsing them into "not complete" would lose the only one the assistant can be
+         * actively wrong about, because a bucket during which nothing was on the shelf still looks
+         * like an ordinary measured low month.
+         */
+        $flagged = is_array($stockouts) ? (int) ($stockouts['buckets_flagged'] ?? 0) : 0;
+
+        if ($flagged > 0) {
+            return [
+                'en' => $flagged.' '.($flagged === 1 ? 'bucket' : 'buckets').' of this history '
+                    .'had nothing on the shelf, so '.($flagged === 1 ? 'it records' : 'they record')
+                    .' what could be sold rather than what was wanted. The projection is a floor.'
+                    .($holes > 0 ? ' The history is also not complete.' : ''),
+                'ar' => $flagged.' فترة من هذا التاريخ لم يكن فيها شيء على الرف، فهي تسجّل ما '
+                    .'أمكن بيعه لا ما كان مطلوباً. والإسقاط حدٌّ أدنى.'
+                    .($holes > 0 ? ' كما أن التاريخ غير مكتمل.' : ''),
+            ];
+        }
 
         if ($holes === 0) {
             return null;

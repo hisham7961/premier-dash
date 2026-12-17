@@ -381,6 +381,7 @@ class AnalyticsController extends Controller
                 'history' => $outlook['history'],
                 'projection' => $outlook['projection'],
                 'anomalies' => $outlook['anomalies'],
+                'stockouts' => $outlook['stockouts'],
             ],
             'meta' => $outlook['meta'],
         ]);
