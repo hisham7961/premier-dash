@@ -159,7 +159,55 @@ product's list. The subquery adds no company scope of its own: it matches on the
 id, and the parent has already been narrowed by the model's global scope, so the subquery cannot
 reach a document the caller may not see and cannot widen the set.
 
-## 7. What is not built
+## 7. The documents beside a document
+
+§22 asks an order's page for its shipments and §23 asks an invoice's page for its credit notes.
+Both qualify the link rather than just asking for it: §22 forbids inventing an order-to-payment
+relationship "based only on a matching customer or amount", and §23 admits related documents
+"where verified". So `RelatedDocuments` answers from three columns and no heuristic:
+
+| Question | Column read | Nature |
+|---|---|---|
+| Which transfers came from this order? | `shipments.sale_order_odoo_id` | Odoo wrote the order's id |
+| Which receipts came from this purchase order? | `shipments.purchase_order_odoo_id` | Odoo wrote the order's id |
+| What reverses this invoice, and what does it reverse? | `invoices.reversed_entry_odoo_id` | Odoo wrote the reversed document's id |
+
+`invoices.invoice_origin` is deliberately not read. Odoo writes the source document's *name* into
+it as text, and several comma-separated names when documents are merged, so matching on it is
+string work with its own failure modes — it belongs in its own change with its own tests rather
+than mixed in with three exact id links.
+
+Two things the walk gets wrong, and what stops each.
+
+**The collision.** Odoo numbers each database from one, so two connected accounts hold the same ids
+for different documents. Every lookup carries the source record's `odoo_connection_id`; the company
+scope does not substitute for it, because a caller holding `reports.view_combined` may see companies
+from several accounts, which is the reader §9 exists for. This is the same fault
+`CrossConnectionLinkTest` was written for — four walks that resolved on the id alone — and the
+fixtures here hold the clashing id in both accounts, so a missing predicate fails rather than passes
+by luck. Reverting any one of the three predicates fails a test.
+
+**The silent empty list.** "There are no shipments" and "you may not see shipments" are different
+answers, and a page that returns the first when it means the second tells the reader their order was
+never delivered. Each answer carries a `state` — `ok` or `not_permitted` — with a bilingual reason,
+so an order's shipments refused for want of `inventory.view` say so. Three further states exist for
+the same reason: a credit note whose original is not mirrored yet reports `unavailable` rather than
+reversing nothing; one whose original is a supplier bill the reader may not see reports
+`not_permitted` rather than borrowing that wording; and a count of documents `withheld` for want of
+`finance.view_payables` travels with the list, so a figure is never quietly short.
+
+A supplier document's reversals need the payables permission the document itself needs. That check
+lives in the resolver and not only in the controller: the controller already 404s a supplier bill
+without it, so the guard is unreachable from there today — and a walk that is safe only because of
+where it happens to be called from is one refactor away from not being safe.
+
+| Endpoint | Field | Permission |
+|---|---|---|
+| `GET /api/v1/orders/{order}` | `shipments` | `inventory.view` |
+| `GET /api/v1/purchase-orders/{purchaseOrder}` | `receipts` | `inventory.view` |
+| `GET /api/v1/invoices/{invoice}` | `reversals` | `finance.view`, plus `finance.view_payables` for supplier documents |
+
+## 8. What is not built
 
 - **The client does not navigate by this yet.** The map is served and nothing reads it: the web and
   handset navigation is M8's. What exists today is the declaration, validated, the filters that make
@@ -174,7 +222,10 @@ reach a document the caller may not see and cannot widen the set.
   one account, because there is no journal-line list endpoint to open — the ledger is served as
   figures and not as records. That is a new endpoint with its own permission rather than a filter,
   and it belongs with the Expense Center of §26.
-- **Order 360, Invoice 360, Payment 360, Product 360, Supplier 360** as §22–§25 describe them. The
-  endpoints exist and return a record with its lines; what §21–§25 ask for on top is the related
-  records beside it — an order's invoices and shipments, an invoice's reconciliations and payments —
-  and the tabs that show them.
+- **The rest of the 360 views.** §7 above covers the links Odoo recorded by id. Still unbuilt:
+  an order's related invoices and an invoice's related sales or purchase documents, both of which
+  hang off `invoice_origin` and so need the text matching held back from that section; the
+  invoice→payments direction, which is the reverse of `PaymentAllocations::for()` and wants the same
+  careful unavailable states; returns; and Product 360 and Supplier 360's related-record tabs, whose
+  lists are now openable because §6's filters exist but which have no tab to open them from. The
+  tabs themselves are client work, M8's.

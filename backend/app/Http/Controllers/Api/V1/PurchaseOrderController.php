@@ -8,6 +8,7 @@ use App\Domain\Access\CompanyContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Kpi\PartnerIdentity;
 use App\Domain\Analytics\Support\BusinessTime;
+use App\Domain\Business\RelatedDocuments;
 use App\Http\Controllers\Controller;
 use App\Http\Support\ListQuery;
 use App\Http\Support\RequestedRange;
@@ -193,6 +194,9 @@ final class PurchaseOrderController extends Controller
         if (! $canSeePricing) {
             $detail['pricing_unavailable_reason'] = 'not_permitted';
         }
+
+        // V3 §22's other direction: the receipts raised against this purchase order.
+        $detail['receipts'] = RelatedDocuments::shipmentsOfPurchaseOrder($purchaseOrder, $request->user());
 
         return response()->json(['data' => $detail]);
     }

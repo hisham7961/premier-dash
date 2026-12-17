@@ -8,6 +8,7 @@ use App\Domain\Access\CompanyContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Kpi\PartnerIdentity;
 use App\Domain\Analytics\Support\BusinessTime;
+use App\Domain\Business\RelatedDocuments;
 use App\Http\Controllers\Controller;
 use App\Http\Support\ListQuery;
 use App\Http\Support\RequestedRange;
@@ -166,6 +167,11 @@ final class OrderController extends Controller
             $detail['items'] = null;
             $detail['items_unavailable_reason'] = 'not_permitted';
         }
+
+        // V3 §22: the order's own shipments, read from the id Odoo wrote on each transfer. Not a
+        // guess from a matching customer and date — the column either names this order or it does
+        // not.
+        $detail['shipments'] = RelatedDocuments::shipmentsOfSalesOrder($order, $request->user());
 
         return response()->json(['data' => $detail]);
     }

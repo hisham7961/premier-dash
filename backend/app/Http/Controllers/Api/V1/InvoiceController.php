@@ -8,6 +8,7 @@ use App\Domain\Access\CompanyContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Kpi\PartnerIdentity;
 use App\Domain\Analytics\Support\BusinessTime;
+use App\Domain\Business\RelatedDocuments;
 use App\Http\Controllers\Controller;
 use App\Http\Support\ListQuery;
 use App\Http\Support\RequestedRange;
@@ -181,6 +182,10 @@ final class InvoiceController extends Controller
                 'total' => (string) $item->price_total,
                 'currency' => $item->currency_code,
             ])->all();
+
+        // V3 §23: credit notes, both ways round. Odoo points from the reversal to the thing
+        // reversed, so a document in hand may be either end of that pair.
+        $detail['reversals'] = RelatedDocuments::reversalsOf($invoice, $request->user());
 
         return response()->json(['data' => $detail]);
     }
