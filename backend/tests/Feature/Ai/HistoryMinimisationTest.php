@@ -410,7 +410,7 @@ final class HistoryMinimisationTest extends TestCase
             $this->says('They spent 1,200.000 KWD.'),
         ]);
 
-        $conversations = new Conversations($answerer);
+        $conversations = new Conversations($answerer, app(ToolRegistry::class));
         $conversation = $conversations->start($user, $scope);
 
         $first = $conversations->ask($user, $scope, $conversation, 'Who is my largest customer?');

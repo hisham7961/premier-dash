@@ -16,6 +16,7 @@ use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Intelligence\WhatIf\Assumption;
 use App\Domain\Intelligence\WhatIf\Lever;
 use App\Domain\Intelligence\WhatIf\SimulationEngine;
+use App\Domain\Support\Redactor;
 use Brick\Math\BigDecimal;
 use Brick\Math\Exception\MathException;
 
@@ -199,7 +200,17 @@ final class ScenarioTool implements AiTool
             $change = is_array($row) ? ($row['change_percent'] ?? null) : null;
 
             if (! is_string($lever) || ! in_array($lever, Lever::ALL, true)) {
-                throw ToolRefused::badArguments('Unknown lever. The levers are: '.implode(', ', Lever::ALL).'.');
+                // The invented name is echoed back, through the redactor, so the next call can
+                // correct itself rather than guess which of thirteen levers was rejected. A model
+                // that asked for two levers and was told only that one of them was unknown has to
+                // retry both.
+                $named = is_string($lever) && $lever !== ''
+                    ? " '".Redactor::string($lever)."'"
+                    : '';
+
+                throw ToolRefused::badArguments(
+                    "Unknown lever{$named}. The levers are: ".implode(', ', Lever::ALL).'.',
+                );
             }
 
             if (! is_scalar($change)) {

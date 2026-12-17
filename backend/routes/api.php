@@ -17,6 +17,7 @@ use App\Http\Controllers\Api\V1\Admin\TargetController;
 use App\Http\Controllers\Api\V1\Admin\ThresholdController;
 use App\Http\Controllers\Api\V1\Admin\UserAdminController;
 use App\Http\Controllers\Api\V1\AiAdminController;
+use App\Http\Controllers\Api\V1\AiBenchmarkController;
 use App\Http\Controllers\Api\V1\AiChatController;
 use App\Http\Controllers\Api\V1\AiController;
 use App\Http\Controllers\Api\V1\AnalyticsController;
@@ -469,6 +470,33 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                 Route::post('profiles', [AiAdminController::class, 'saveProfile'])->name('profiles.store');
                 Route::put('profiles/{profile}', [AiAdminController::class, 'saveProfile'])->name('profiles.update');
                 Route::put('budgets', [AiAdminController::class, 'saveBudget'])->name('budgets.save');
+
+                /*
+                | V3 §40's Model Benchmark Centre. Behind `ai.manage` with the rest of the
+                | configuration, because what it exists to inform is a configuration decision:
+                | which model the owner routes their questions through.
+                |
+                | `store` is the one call here that can spend money, and it refuses to unless
+                | the request carries the owner's authorisation and a budget. `promote` is the
+                | one call that changes production, and it refuses unless a finished run on the
+                | corpus in use is named in the URL. Neither happens as a consequence of a
+                | score: §40 forbids automatic promotion, and the shape of these routes is how
+                | that is kept rather than remembered.
+                */
+                Route::prefix('benchmarks')->name('benchmarks.')->group(function (): void {
+                    Route::get('/', [AiBenchmarkController::class, 'index'])->name('index');
+                    Route::post('/', [AiBenchmarkController::class, 'store'])->name('store');
+                    Route::get('history', [AiBenchmarkController::class, 'history'])->name('history');
+                    // Declared before `{aiBenchmarkRun}` so the literal segment is matched as
+                    // itself rather than as a run id.
+                    Route::get('compare/{batch}', [AiBenchmarkController::class, 'compare'])->name('compare');
+                    Route::get('{aiBenchmarkRun}', [AiBenchmarkController::class, 'show'])
+                        ->whereNumber('aiBenchmarkRun')->name('show');
+                    Route::post('{aiBenchmarkRun}/stop', [AiBenchmarkController::class, 'stop'])
+                        ->whereNumber('aiBenchmarkRun')->name('stop');
+                    Route::post('{aiBenchmarkRun}/promote', [AiBenchmarkController::class, 'promote'])
+                        ->whereNumber('aiBenchmarkRun')->name('promote');
+                });
             });
         });
 

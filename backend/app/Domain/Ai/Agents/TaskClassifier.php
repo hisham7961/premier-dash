@@ -162,7 +162,12 @@ final class TaskClassifier
             'cash flow forecast', 'cash flow for the next', 'cash flow over the next',
             'cash flow statement', 'runway', 'run out of cash', 'running out of cash',
             'enough cash', 'cash shortfall', 'short of cash', 'cash position over',
+            // A plan is what this specialist produces, so the word reaches it however the
+            // sentence is built around it. Without these, "what does the cash plan look like"
+            // was read as the CFO's general cash topic, which has no plan to show.
+            'cash plan', 'plan cash', 'plan of cash', 'cash in the bank',
             'التدفق النقدي', 'نفاد النقد', 'عجز نقدي', 'السيولة القادمة', 'يكفي النقد',
+            'خطة النقد', 'خطة التدفق', 'الخطة النقدية',
         ],
         'scenario' => [
             'what happens if', 'what happens to', 'what if', 'simulate', 'scenario',
@@ -188,6 +193,11 @@ final class TaskClassifier
             'renewal', 'renewals', 'net revenue retention', 'cohort',
             'اشتراك', 'الاشتراكات', 'الإيراد المتكرر', 'الايراد المتكرر', 'تجديد العقد',
             'التسرب', 'معدل الاحتفاظ',
+            // Arabic puts the qualifier between the two words, so a phrase matched as a
+            // substring has to carry it: `الإيراد الشهري المتكرر` does not contain
+            // `الإيراد المتكرر`.
+            'الإيراد الشهري المتكرر', 'الإيراد السنوي المتكرر',
+            'الايراد الشهري المتكرر', 'الايراد السنوي المتكرر',
         ],
         /*
          * After `reorder`, so "should I order" is sized by the reorder engine rather than

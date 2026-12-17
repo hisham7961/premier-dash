@@ -59,7 +59,11 @@ class InsightController extends Controller
         ]);
 
         $user = $request->user();
-        $companies = $this->companies->resolve($user);
+        // The resolved context, not a fresh resolution: re-resolving with no ids throws away
+        // the request's own company selection and computes every insight across the reader's
+        // whole grant. A revenue shift measured over two businesses added together is not the
+        // shift either of them had. See `AiChatController::scope()` for the same fix.
+        $companies = $this->companies;
         $arabic = $request->header('X-Locale') === 'ar';
 
         // A named preset wins over explicit dates, as it does on every other endpoint: the

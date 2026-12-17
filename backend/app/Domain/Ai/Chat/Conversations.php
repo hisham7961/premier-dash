@@ -9,6 +9,7 @@ use App\Domain\Ai\Answer\Answer;
 use App\Domain\Ai\Answer\Answers;
 use App\Domain\Ai\Answer\Block;
 use App\Domain\Ai\Privacy\Minimiser;
+use App\Domain\Ai\Tools\ToolRegistry;
 use App\Models\AiAttachment;
 use App\Models\AiConversation;
 use App\Models\AiMessage;
@@ -44,7 +45,10 @@ final class Conversations
     /** Nobody types a question longer than this; a prompt-stuffing attempt is longer still. */
     public const MAX_QUESTION = 4000;
 
-    public function __construct(private readonly Answers $answerer) {}
+    public function __construct(
+        private readonly Answers $answerer,
+        private readonly ToolRegistry $tools,
+    ) {}
 
     /**
      * Ask, record both turns, and return the stored answer.
@@ -72,6 +76,10 @@ final class Conversations
             'role' => AiMessage::USER,
             'content' => $question,
             'company_ids' => $companies->ids(),
+            // §42 lists the connection scope among the things a stored turn must retain. On
+            // the question it is the scope the reader asked under; on the answer below it is
+            // the scope the answer was actually built from, which can be narrower.
+            'connection_ids' => $companies->connectionIds(),
             'state' => AiMessage::ANSWERED,
             // Stored on the turn, not the conversation: a conversation that starts on a
             // product screen may carry on about the brand, and reading it back should show
@@ -93,7 +101,7 @@ final class Conversations
             $user,
             $companies,
             $question,
-            $this->context($conversation, $asked, $companies->ids()),
+            $this->context($conversation, $asked, ReadScope::for($user, $companies)),
             $locale,
             $profileKey,
             $attachments,
@@ -105,8 +113,14 @@ final class Conversations
             'content' => $answer->text,
             'blocks' => $answer->rendered($locale === 'ar'),
             'state' => $answer->state,
+            // How sensitive the answer was treated as being, as a property of the turn rather
+            // than a field inside one tool's evidence row. A later export, retention rule or
+            // privacy review starts from this question and should not have to reconstruct it.
+            'classification' => $answer->classification,
             'failure' => $answer->failure,
             'company_ids' => $answer->companyIds,
+            'connection_ids' => $this->connectionsBehind($answer->companyIds, $companies),
+            'required_permissions' => $this->permissionsBehind($answer),
             'ai_model_id' => $answer->model?->id,
             'prompt_tokens' => $answer->promptTokens,
             'completion_tokens' => $answer->completionTokens,
@@ -161,21 +175,38 @@ final class Conversations
             'title' => $title,
             'locale' => $locale,
             'company_ids' => $companies->ids(),
+            'connection_ids' => $companies->connectionIds(),
         ]);
     }
 
     /**
      * The turns this reader may see right now, in order, with the rest replaced.
      *
-     * @param  list<int>  $allowed  the companies the reader may see at this moment
+     * Three scopes are revalidated here, not one — the companies, the Odoo connections behind
+     * them, and the permissions the answer's tools required. See `ReadScope`.
+     *
+     * The turns also carry a marker where the company scope changed from the turn before, so a
+     * client can draw the break: §42 asks that a change of company *"make the context change
+     * visible"*, and a conversation whose second half is about a different company reads as one
+     * continuous answer unless something says otherwise.
+     *
      * @return list<AiMessage>
      */
-    public function readable(AiConversation $conversation, array $allowed, bool $arabic = false): array
+    public function readable(AiConversation $conversation, ReadScope $scope, bool $arabic = false): array
     {
         $out = [];
+        $previous = null;
 
         foreach ($conversation->messages()->with('sources', 'model', 'attachments')->get() as $message) {
-            $out[] = $message->stillReadableBy($allowed) ? $message : $this->withhold($message, $arabic);
+            $companies = $message->companyIds();
+            $row = $scope->permits($message) ? $message : $this->withhold($message, $arabic);
+
+            // Set on the copy that goes out, never saved: it is a property of the sequence
+            // being read, and the sequence changes as turns are withheld.
+            $row->scopeChanged = $previous !== null && $companies !== $previous;
+            $previous = $companies;
+
+            $out[] = $row;
         }
 
         return $out;
@@ -202,6 +233,12 @@ final class Conversations
             'evidence' => null,
             'failure' => $message->failure,
             'company_ids' => $message->company_ids,
+            'connection_ids' => $message->connection_ids,
+            // Not copied: the classification and the permission list describe what the answer
+            // was and what it needed, and a reader who may not see the answer has no business
+            // learning that it was confidential or which permission would unlock it.
+            'classification' => null,
+            'required_permissions' => null,
             // Named explicitly rather than left out: the subject of a withheld question is
             // the name of a customer, product or order belonging to the company the reader
             // has lost. The chips go with the answer.
@@ -230,10 +267,9 @@ final class Conversations
      * the shape of an answer. The question just recorded is excluded — the Answerer appends it
      * itself.
      *
-     * @param  list<int>  $allowed  the companies the reader may see at this moment
      * @return list<array{role: string, content: string, identities?: list<array{kind: string, id: int|string, name: ?string}>}>
      */
-    private function context(AiConversation $conversation, AiMessage $exclude, array $allowed): array
+    private function context(AiConversation $conversation, AiMessage $exclude, ReadScope $scope): array
     {
         $turns = $conversation->messages()
             ->with('sources')
@@ -246,7 +282,7 @@ final class Conversations
             // The same authorisation the read path applies, applied here too. Withholding a
             // turn from the screen and then replaying it to a model would hand back, through
             // the next answer, exactly what the screen refused to show.
-            ->filter(static fn (AiMessage $message): bool => $message->stillReadableBy($allowed))
+            ->filter(static fn (AiMessage $message): bool => $scope->permits($message))
             ->take(self::CONTEXT_TURNS)
             ->reverse()
             ->values();
@@ -300,6 +336,74 @@ final class Conversations
                 'name' => isset($about['label']) ? (string) $about['label'] : null,
             ];
         }
+
+        return $out;
+    }
+
+    /**
+     * The connections behind the companies an answer actually covered.
+     *
+     * Derived from the request's own resolved context, never from the companies table directly:
+     * the context has already established which connections this reader may read, so narrowing
+     * its connection list by the answer's companies cannot widen it. An answer that covered no
+     * company — a refusal — records an empty list, which is true and is checked as true.
+     *
+     * @param  list<int>  $companyIds
+     * @return list<int>
+     */
+    private function connectionsBehind(array $companyIds, CompanyContext $companies): array
+    {
+        if ($companyIds === []) {
+            return [];
+        }
+
+        $wanted = array_map(intval(...), $companyIds);
+
+        $out = $companies->companies()
+            ->filter(static fn ($company): bool => in_array((int) $company->id, $wanted, true))
+            ->map(static fn ($company): int => (int) $company->odoo_connection_id)
+            ->unique()
+            ->sort()
+            ->values()
+            ->all();
+
+        // A company in the answer that the context does not hold would be a scope escape
+        // elsewhere, not a gap to paper over here; recording the context's own connections in
+        // that case keeps the stored row no wider than the request that produced it.
+        return $out === [] ? array_values($companies->connectionIds()) : $out;
+    }
+
+    /**
+     * The permissions the tools behind this answer required.
+     *
+     * Read off the evidence — which is the application's own record of what ran, not the
+     * model's account of it — and resolved through the registry at write time. §42's
+     * *"Revalidate current permissions when retrieving historical content"* needs this list to
+     * exist; it cannot be recovered from prose later, and looking it up at read time would ask
+     * a registry that may have been renamed in the meantime.
+     *
+     * @return list<string>
+     */
+    private function permissionsBehind(Answer $answer): array
+    {
+        $out = [];
+
+        foreach ($answer->evidence as $row) {
+            $tool = is_array($row) ? ($row['tool'] ?? null) : null;
+
+            if (! is_string($tool)) {
+                continue;
+            }
+
+            $permission = $this->tools->permissionOf($tool);
+
+            if ($permission !== null) {
+                $out[$permission] = true;
+            }
+        }
+
+        $out = array_keys($out);
+        sort($out);
 
         return $out;
     }

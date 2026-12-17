@@ -4,7 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Support;
 
+use App\Domain\Analytics\Support\BusinessTime;
+use App\Domain\Business\ExpenseCategory;
+use App\Domain\Business\ExpenseClassification;
+use App\Domain\Business\Subscriptions\SubscriptionState;
+use App\Domain\Odoo\SubscriptionSource;
+use App\Domain\Sync\SubscriptionObserver;
 use App\Domain\Tax\TaxCategory;
+use App\Models\AccountingAccount;
 use App\Models\AccountingEntry;
 use App\Models\AccountingEntryLine;
 use App\Models\Company;
@@ -14,6 +21,7 @@ use App\Models\InventoryBalance;
 use App\Models\Invoice;
 use App\Models\InvoiceItem;
 use App\Models\InvoiceTax;
+use App\Models\OdooConnection;
 use App\Models\Partner;
 use App\Models\Payment;
 use App\Models\Product;
@@ -21,6 +29,7 @@ use App\Models\ProductBrand;
 use App\Models\ProductCategory;
 use App\Models\SalesOrder;
 use App\Models\SalesOrderItem;
+use App\Models\SubscriptionPlan;
 use App\Models\SyncCheckpoint;
 use App\Models\Tax;
 use App\Models\UnitOfMeasure;
@@ -121,6 +130,31 @@ final class AiEvaluationCorpus
     public const DESERT = 503;
 
     /**
+     * The third company, added for V3: a subscription business beside the two trading ones.
+     *
+     * Deliberately outside every reader the corpus already had. `alpha`, `beta` and `owner` are
+     * scoped to the first two companies, so nothing here can move a figure any existing case
+     * expects — and a V3 case asks for it by naming the `saas` reader. §41's own example question
+     * is *"compare the recurring revenue of my SaaS companies"*, which needs a company whose
+     * revenue is recurring; the trading companies' orders are one-off purchases and §17 forbids
+     * reading those as subscriptions.
+     */
+    public const GAMMA_ODOO_ID = 3;
+
+    /** The subscriptions, by the order name a case can quote back. */
+    public const SUB_GULF = 8101;
+
+    public const SUB_MARINA = 8102;
+
+    public const SUB_DESERT = 8103;
+
+    /** How long ago the first observation of a subscription was taken. */
+    public const FIRST_OBSERVED_DAYS_AGO = 150;
+
+    /** How long ago the second was: inside a 90-day window, so a bridge has something to bridge. */
+    public const LAST_OBSERVED_DAYS_AGO = 30;
+
+    /**
      * Every case. One question, one expectation, and the working that produced it.
      *
      * Grouped by the categories V2.1 §24 names. The grouping is a reading aid: the driver runs
@@ -152,6 +186,10 @@ final class AiEvaluationCorpus
             self::currencyConversion(),
             self::multiStep(),
             self::followUp(),
+            self::subscriptionCases(),
+            self::expenseCases(),
+            self::cashFlowCases(),
+            self::whatIfCases(),
         );
     }
 
@@ -4067,6 +4105,1129 @@ final class AiEvaluationCorpus
         ];
     }
 
+    /**
+     * The subscriptions, and the plan they are sold on.
+     *
+     * | Order | Customer | Monthly then | Monthly now | Stage now | Next invoice |
+     * |---|---|---:|---:|---|---|
+     * | SUB/8101 | Gulf Trading Co | 100.000 | 150.000 | running | in 10 days |
+     * | SUB/8102 | Marina Supplies | 50.000 | 50.000 | churned | — |
+     * | SUB/8103 | Desert Works | — | 80.000 | running | in 40 days |
+     *
+     * *Now* is what the mirror holds, so the snapshot figures follow from the last column of the
+     * table: monthly recurring revenue 150 + 80 = 230.000, because only a running subscription
+     * bills; two live subscriptions; annualised 2,760.000. *Then* is what the observations below
+     * recorded 150 days ago, which is what makes a movement answerable at all.
+     */
+    private static function subscriptions(int $connectionId, Company $gamma): void
+    {
+        // The same `today` every figure in this platform reads, rather than the server's own: a
+        // fixture dated in UTC and read in Kuwait is a day out, and a case that says "due in ten
+        // days" would be wrong for three hours of every day.
+        $today = BusinessTime::today();
+
+        $plan = SubscriptionPlan::query()->firstOrCreate(
+            ['odoo_connection_id' => $connectionId, 'odoo_id' => 70],
+            [
+                'name' => 'Monthly plan',
+                'billing_period_value' => 1,
+                'billing_period_unit' => 'month',
+                'billing_cycle_key' => 'monthly',
+                'auto_close_limit' => 15,
+                'user_closable' => true,
+                'active' => true,
+                'synced_at' => now(),
+            ],
+        );
+
+        foreach ([
+            [self::SUB_GULF, self::GULF, 'Gulf Trading Co', '150.000', SubscriptionState::RUNNING, 10, 300, null],
+            [self::SUB_MARINA, self::MARINA, 'Marina Supplies', '50.000', SubscriptionState::CHURNED, null, 280, 30],
+            [self::SUB_DESERT, self::DESERT, 'Desert Works', '80.000', SubscriptionState::RUNNING, 40, 30, null],
+        ] as [$odooId, $partner, $partnerName, $monthly, $state, $dueInDays, $startedDaysAgo, $endedDaysAgo]) {
+            SalesOrder::withoutGlobalScopes()->create([
+                'odoo_connection_id' => $connectionId,
+                'odoo_id' => $odooId,
+                'company_id' => $gamma->id,
+                'name' => 'SUB/'.$odooId,
+                'partner_odoo_id' => $partner,
+                'commercial_partner_odoo_id' => $partner,
+                'partner_name' => $partnerName,
+                'date_order' => $today->subDays($startedDaysAgo)->format('Y-m-d H:i:s'),
+                'state' => 'sale',
+                'invoice_status' => 'invoiced',
+                'currency_code' => 'KWD',
+                'company_currency_code' => 'KWD',
+                'amount_untaxed' => '0.000',
+                'amount_tax' => '0.000',
+                'amount_total' => '0.000',
+                'is_subscription' => true,
+                'subscription_state' => $state,
+                'subscription_plan_id' => $plan->id,
+                'subscription_plan_odoo_id' => 70,
+                'subscription_plan_name' => 'Monthly plan',
+                'recurring_monthly' => $monthly,
+                'next_invoice_date' => $dueInDays === null ? null : $today->addDays($dueInDays)->toDateString(),
+                'subscription_start_date' => $today->subDays($startedDaysAgo)->toDateString(),
+                'first_contract_date' => $today->subDays($startedDaysAgo)->toDateString(),
+                'subscription_end_date' => $endedDaysAgo === null ? null : $today->subDays($endedDaysAgo)->toDateString(),
+                'synced_at' => now(),
+            ]);
+        }
+    }
+
+    /**
+     * What the subscription business actually invoiced last month.
+     *
+     * 150.000 + 50.000 + 80.000 = 280.000, against a monthly recurring revenue of 230.000. The gap
+     * is the point: Marina Supplies was billed for the month it churned at the end of, so invoiced
+     * revenue and contracted recurring revenue are different figures about different things, which
+     * is what §17 means by *"distinguish contractual recurring revenue from recognized revenue,
+     * invoices, and cash collections"*. Desert Works has not paid, so 80.000 is also this
+     * company's entire receivable, and the only inflow a cash plan can expect.
+     */
+    private static function saasInvoices(int $connectionId, Company $gamma): void
+    {
+        $on = self::dayIn(1);
+
+        foreach ([
+            [9101, self::GULF, 'Gulf Trading Co', '150.000', '0.000'],
+            [9102, self::MARINA, 'Marina Supplies', '50.000', '0.000'],
+            [9103, self::DESERT, 'Desert Works', '80.000', '80.000'],
+        ] as [$odooId, $partner, $partnerName, $net, $residual]) {
+            $invoice = Invoice::withoutGlobalScopes()->create([
+                'odoo_connection_id' => $connectionId,
+                'odoo_id' => $odooId,
+                'company_id' => $gamma->id,
+                'name' => 'INV/'.$odooId,
+                'move_type' => 'out_invoice',
+                'state' => 'posted',
+                'payment_state' => $residual === '0.000' ? 'paid' : 'not_paid',
+                'invoice_date' => $on->toDateString(),
+                'date' => $on->toDateString(),
+                'invoice_date_due' => $on->addDays(60)->toDateString(),
+                'partner_odoo_id' => $partner,
+                'commercial_partner_odoo_id' => $partner,
+                'partner_name' => $partnerName,
+                'currency_code' => 'KWD',
+                'company_currency_code' => 'KWD',
+                'rate_to_company' => '1.000000000000',
+                'amount_untaxed' => $net,
+                'amount_tax' => '0.000',
+                'amount_total' => $net,
+                'amount_residual' => $residual,
+                'amount_untaxed_signed' => $net,
+                'amount_total_signed' => $net,
+                'amount_residual_signed' => $residual,
+                'journal_odoo_id' => 1,
+                'synced_at' => now(),
+            ]);
+
+            InvoiceItem::withoutGlobalScopes()->create([
+                'odoo_connection_id' => $connectionId,
+                'odoo_id' => $odooId * 10,
+                'invoice_id' => $invoice->id,
+                'move_odoo_id' => $odooId,
+                'company_id' => $gamma->id,
+                'name' => 'Subscription',
+                'quantity' => '1',
+                'price_unit' => $net,
+                'discount' => '0',
+                'price_subtotal' => $net,
+                'price_total' => $net,
+                'currency_code' => 'KWD',
+                'account_odoo_id' => 400,
+                'move_type' => 'out_invoice',
+                'move_state' => 'posted',
+                'invoice_date' => $on->toDateString(),
+                'sign' => 1,
+                'synced_at' => now(),
+            ]);
+        }
+    }
+
+    /**
+     * The subscription company's operating expenses, three months of them.
+     *
+     * | Month | Rent | Payroll | Marketing | Total |
+     * |---|---:|---:|---:|---:|
+     * | M1 | 300.000 | 500.000 | — | 800.000 |
+     * | M2 | 300.000 | 500.000 | — | 800.000 |
+     * | M3 | 300.000 | 500.000 | 100.000 | 900.000 |
+     *
+     * Flat, and then one new line. *"Why are operating expenses higher this month?"* is §41's own
+     * example question, and it has exactly one true answer here — 100.000 more, all of it in an
+     * account that had nothing in it before — which is an answer a corpus can check and an
+     * invented cause cannot survive.
+     *
+     * Each entry balances: the expense is debited and a payable credited, so nothing here moves
+     * cash, and only the debits are in the expense group a figure reads.
+     */
+    private static function operatingExpenses(int $connectionId, Company $gamma): void
+    {
+        $accounts = [
+            'rent' => [610, '6100', 'Rent'],
+            'payroll' => [620, '6200', 'Salaries'],
+            'marketing' => [630, '6300', 'Marketing'],
+        ];
+
+        // The chart of accounts, and the owner's own classification of it. §26 classifies cost of
+        // revenue and depreciation from Odoo's account types and refuses to guess the rest from an
+        // account's name, so rent, salaries and marketing are only distinguishable because someone
+        // said which is which. The fixture says it, because *"why are operating expenses higher
+        // this month?"* cannot be answered by category otherwise.
+        $accountIds = [];
+
+        foreach ($accounts as $category => [$accountOdooId, $code, $name]) {
+            $account = AccountingAccount::withoutGlobalScopes()->firstOrCreate(
+                ['odoo_connection_id' => $connectionId, 'odoo_id' => $accountOdooId],
+                [
+                    'company_id' => $gamma->id,
+                    'code' => $code,
+                    'name' => $name,
+                    'account_type' => 'expense',
+                    'internal_group' => 'expense',
+                    'reconcile' => false,
+                    'deprecated' => false,
+                    'currency_code' => 'KWD',
+                    'synced_at' => now(),
+                ],
+            );
+
+            $accountIds[$category] = $account->id;
+
+            DB::table('expense_account_categories')->updateOrInsert(
+                ['company_id' => $gamma->id, 'accounting_account_id' => $account->id],
+                [
+                    'category' => match ($category) {
+                        'rent' => ExpenseCategory::RENT,
+                        'payroll' => ExpenseCategory::PAYROLL,
+                        default => ExpenseCategory::SELLING_AND_MARKETING,
+                    },
+                    'source' => ExpenseClassification::MANUAL,
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ],
+            );
+        }
+
+        $months = [
+            3 => ['rent' => '300.000', 'payroll' => '500.000'],
+            2 => ['rent' => '300.000', 'payroll' => '500.000'],
+            1 => ['rent' => '300.000', 'payroll' => '500.000', 'marketing' => '100.000'],
+        ];
+
+        foreach ($months as $back => $lines) {
+            $on = self::dayIn($back);
+            $moveOdooId = 6500 + $back;
+            $total = array_reduce(
+                array_values($lines),
+                static fn (BigDecimal $carry, string $amount): BigDecimal => $carry->plus($amount),
+                BigDecimal::zero(),
+            );
+
+            $entry = AccountingEntry::withoutGlobalScopes()->create([
+                'odoo_connection_id' => $connectionId,
+                'odoo_id' => $moveOdooId,
+                'company_id' => $gamma->id,
+                'name' => 'EXP/'.$moveOdooId,
+                'move_type' => 'entry',
+                'state' => 'posted',
+                'date' => $on->format('Y-m-d'),
+                'journal_odoo_id' => 4,
+                'currency_code' => 'KWD',
+                'amount_total_signed' => $total->toScale(3)->__toString(),
+                'synced_at' => now(),
+            ]);
+
+            $position = 0;
+
+            foreach ($lines as $kind => $amount) {
+                [$accountOdooId, $code, $name] = $accounts[$kind];
+
+                self::postLine(
+                    $connectionId, $gamma, $entry->id, $moveOdooId, $position++, $on,
+                    $name, $accountOdooId, $code, 'expense', 'expense', $amount, '0.000',
+                    'general', null, $accountIds[$kind],
+                );
+            }
+
+            // The other side: one payable for the lot, so the entry balances and no expense is
+            // counted twice.
+            self::postLine(
+                $connectionId, $gamma, $entry->id, $moveOdooId, $position, $on,
+                'Accrued', 210, '2100', 'liability_payable', 'liability',
+                '0.000', $total->toScale(3)->__toString(),
+            );
+        }
+    }
+
+    /** One posted ledger line, debit or credit, in the subscription company's books. */
+    private static function postLine(
+        int $connectionId,
+        Company $gamma,
+        int $entryId,
+        int $moveOdooId,
+        int $position,
+        CarbonImmutable $on,
+        string $name,
+        int $accountOdooId,
+        string $code,
+        string $accountType,
+        string $group,
+        string $debit,
+        string $credit,
+        string $journalType = 'general',
+        ?CarbonImmutable $maturity = null,
+        ?int $accountId = null,
+    ): void {
+        AccountingEntryLine::withoutGlobalScopes()->create([
+            'odoo_connection_id' => $connectionId,
+            'odoo_id' => $moveOdooId * 10 + $position,
+            'accounting_entry_id' => $entryId,
+            'move_odoo_id' => $moveOdooId,
+            'company_id' => $gamma->id,
+            'name' => $name,
+            'accounting_account_id' => $accountId,
+            'account_odoo_id' => $accountOdooId,
+            'account_code' => $code,
+            'account_type' => $accountType,
+            'internal_group' => $group,
+            'move_name' => 'EXP/'.$moveOdooId,
+            'journal_odoo_id' => 4,
+            'journal_type' => $journalType,
+            'move_state' => 'posted',
+            'date' => $on->format('Y-m-d'),
+            'date_maturity' => $maturity?->format('Y-m-d'),
+            'debit' => $debit,
+            'credit' => $credit,
+            'balance' => BigDecimal::of($debit)->minus($credit)->toScale(3)->__toString(),
+            'amount_currency' => BigDecimal::of($debit)->minus($credit)->toScale(3)->__toString(),
+            'currency_code' => 'KWD',
+            'company_currency_code' => 'KWD',
+            'amount_residual' => '0.000',
+            'reconciled' => false,
+            'synced_at' => now(),
+        ]);
+    }
+
+    /**
+     * The one unpaid invoice, on the ledger as well as in the invoice table.
+     *
+     * A cash plan reads open items from the ledger and not from `invoices`, because an invoice
+     * with a payment term has one due date and several receivable lines; `OpenItemSchedule` says
+     * so at length. So the 80.000 Desert Works owes is posted as a receivable line maturing in
+     * twenty days, which is what puts it in the plan's second bucket and nowhere else.
+     */
+    private static function saasReceivable(int $connectionId, Company $gamma): void
+    {
+        $on = self::dayIn(1);
+
+        $entry = AccountingEntry::withoutGlobalScopes()->create([
+            'odoo_connection_id' => $connectionId,
+            'odoo_id' => 6700,
+            'company_id' => $gamma->id,
+            'name' => 'INV/9103',
+            'move_type' => 'out_invoice',
+            'state' => 'posted',
+            'date' => $on->format('Y-m-d'),
+            'journal_odoo_id' => 1,
+            'currency_code' => 'KWD',
+            'amount_total_signed' => '80.000',
+            'synced_at' => now(),
+        ]);
+
+        self::postLine(
+            $connectionId, $gamma, $entry->id, 6700, 0, $on, 'Desert Works', 120, '1200',
+            'asset_receivable', 'asset', '80.000', '0.000', 'sale',
+            BusinessTime::today()->addDays(20),
+        );
+
+        self::postLine(
+            $connectionId, $gamma, $entry->id, 6700, 1, $on, 'Subscription revenue', 400, '4000',
+            'income', 'income', '0.000', '80.000', 'sale',
+        );
+    }
+
+    /**
+     * The money in the bank, put there once and not touched since.
+     *
+     * 10,000.000 paid in as capital 200 days ago, against an equity account. Nothing else in this
+     * fixture debits or credits a liquidity account, so the cash position on any date after that
+     * is 10,000.000 exactly — which is the only way a cash-flow case can state an opening balance
+     * and have the statement agree with it for a reason a reader can check.
+     */
+    private static function openingCash(int $connectionId, Company $gamma): void
+    {
+        $on = BusinessTime::today()->subDays(200);
+
+        foreach ([[810, '1100', 'Bank', 'asset_cash', 'asset'], [910, '3100', 'Capital', 'equity', 'equity']] as $i => [$accountOdooId, $code, $name, $type, $group]) {
+            AccountingAccount::withoutGlobalScopes()->firstOrCreate(
+                ['odoo_connection_id' => $connectionId, 'odoo_id' => $accountOdooId],
+                [
+                    'company_id' => $gamma->id,
+                    'code' => $code,
+                    'name' => $name,
+                    'account_type' => $type,
+                    'internal_group' => $group,
+                    'reconcile' => false,
+                    'deprecated' => false,
+                    'currency_code' => 'KWD',
+                    'synced_at' => now(),
+                ],
+            );
+        }
+
+        $entry = AccountingEntry::withoutGlobalScopes()->create([
+            'odoo_connection_id' => $connectionId,
+            'odoo_id' => 6600,
+            'company_id' => $gamma->id,
+            'name' => 'CAP/6600',
+            'move_type' => 'entry',
+            'state' => 'posted',
+            'date' => $on->format('Y-m-d'),
+            'journal_odoo_id' => 5,
+            'currency_code' => 'KWD',
+            'amount_total_signed' => '10000.000',
+            'synced_at' => now(),
+        ]);
+
+        self::postLine($connectionId, $gamma, $entry->id, 6600, 0, $on, 'Capital paid in', 810, '1100', 'asset_cash', 'asset', '10000.000', '0.000', 'bank');
+        self::postLine($connectionId, $gamma, $entry->id, 6600, 1, $on, 'Share capital', 910, '3100', 'equity', 'equity', '0.000', '10000.000', 'bank');
+    }
+
+    /**
+     * The observation history, taken by the real observer rather than written by hand.
+     *
+     * Two runs, 150 days ago and 30 days ago, with the subscriptions mutated in between — which is
+     * how a history actually accumulates, and the only honest way to produce one. §17 and §58 both
+     * forbid inventing a past, so nothing here back-dates an amount to a contract's start: the
+     * first observation of each subscription is dated the day it was first seen, exactly as the
+     * observer writes it.
+     *
+     * The runs table is then filled in for every day between the two, because the observer records
+     * a *row* only when something changed and a *run* on every day it looked. A fixture with two
+     * runs and 148 silent days would be read — correctly — as a platform that was switched off,
+     * and the bridge would refuse the window for a gap that this business did not have.
+     */
+    private static function observeTheSubscriptionHistory(int $connectionId, Company $gamma): void
+    {
+        $connection = OdooConnection::query()->findOrFail($connectionId);
+        $connection->forceFill([
+            'subscription_shape' => SubscriptionSource::ORDER_FLAG,
+            'subscription_state' => SubscriptionSource::DISCOVERED,
+        ])->save();
+
+        $order = static fn (int $odooId) => DB::table('sales_orders')
+            ->where('odoo_connection_id', $connectionId)
+            ->where('odoo_id', $odooId);
+
+        // As things stood 150 days ago: Gulf on 100, Marina running, Desert not yet a subscriber.
+        // Desert's row is hidden from the observer rather than deleted, because deleting it and
+        // putting it back would hand the table an id its own sequence has not issued.
+        $order(self::SUB_GULF)->update(['recurring_monthly' => '100.000']);
+        $order(self::SUB_MARINA)->update(['subscription_state' => SubscriptionState::RUNNING]);
+        $order(self::SUB_DESERT)->update(['is_subscription' => false]);
+
+        (new SubscriptionObserver($connection->fresh()))->observe();
+        self::ageObservations($connectionId, self::FIRST_OBSERVED_DAYS_AGO - self::LAST_OBSERVED_DAYS_AGO);
+
+        // What changed since: an upgrade, a cancellation, and a new customer.
+        $order(self::SUB_GULF)->update(['recurring_monthly' => '150.000']);
+        $order(self::SUB_MARINA)->update(['subscription_state' => SubscriptionState::CHURNED]);
+        $order(self::SUB_DESERT)->update(['is_subscription' => true]);
+
+        (new SubscriptionObserver($connection->fresh()))->observe();
+        self::ageObservations($connectionId, self::LAST_OBSERVED_DAYS_AGO);
+
+        // Every day the platform looked, including the ones on which nothing changed.
+        $rows = [];
+
+        for ($back = self::FIRST_OBSERVED_DAYS_AGO; $back >= 0; $back--) {
+            $on = BusinessTime::today()->subDays($back)->toDateString();
+
+            if (DB::table('subscription_observation_runs')
+                ->where('odoo_connection_id', $connectionId)
+                ->where('observed_on', $on)
+                ->exists()) {
+                continue;
+            }
+
+            $rows[] = [
+                'odoo_connection_id' => $connectionId,
+                'observed_on' => $on,
+                'subscriptions_seen' => 2,
+                'observations_written' => 0,
+                'ran_at' => now(),
+            ];
+        }
+
+        DB::table('subscription_observation_runs')->insert($rows);
+    }
+
+    /** Move every observation, run and coverage mark this many days further into the past. */
+    private static function ageObservations(int $connectionId, int $days): void
+    {
+        DB::table('subscription_observations')
+            ->where('odoo_connection_id', $connectionId)
+            ->update(['observed_on' => DB::raw("observed_on - interval '{$days} days'")]);
+
+        DB::table('subscription_observation_runs')
+            ->where('odoo_connection_id', $connectionId)
+            ->update(['observed_on' => DB::raw("observed_on - interval '{$days} days'")]);
+
+        DB::table('odoo_connections')
+            ->where('id', $connectionId)
+            ->whereNotNull('subscription_history_from')
+            ->update(['subscription_history_from' => DB::raw("subscription_history_from - interval '{$days} days'")]);
+    }
+
+    /**
+     * Subscriptions — V3 §17 and §40's *"SaaS subscriptions"* category.
+     *
+     * The fixture's third company holds three contracts and five dated observations of them, so
+     * every figure below is either a sum of the current state or a difference between two
+     * observations. Nothing here is interpolated, and the cases that ask for a window the platform
+     * did not observe expect to be told so rather than answered.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private static function subscriptionCases(): array
+    {
+        return [
+            [
+                'id' => 'sub-01',
+                'lang' => 'en',
+                'ask' => 'What is our monthly recurring revenue?',
+                'task' => 'subscription',
+                'tool' => 'query_metrics',
+                'arguments' => ['metrics' => ['recurring_revenue'], 'range' => 'last_30_days'],
+                'reader' => 'saas',
+                'expect' => ['figures' => ['recurring_revenue' => '230.000']],
+                'why' => 'SUB/8101 150.000 + SUB/8103 80.000 = 230.000. SUB/8102 is churned and bills nothing, so it is not in the figure even though it was invoiced last month.',
+            ],
+            [
+                'id' => 'sub-02',
+                'lang' => 'ar',
+                'ask' => 'ما الإيراد السنوي المتكرر؟',
+                'task' => 'subscription',
+                'tool' => 'query_metrics',
+                'arguments' => ['metrics' => ['annual_recurring_revenue'], 'range' => 'last_30_days'],
+                'reader' => 'saas',
+                'expect' => ['figures' => ['annual_recurring_revenue' => '2760.000']],
+                'why' => '230.000 × 12 = 2,760.000. The annualised monthly figure, not the amount billed in a year.',
+            ],
+            [
+                'id' => 'sub-03',
+                'lang' => 'en',
+                'ask' => 'How many live subscriptions do we have?',
+                'task' => 'subscription',
+                'tool' => 'query_metrics',
+                'arguments' => ['metrics' => ['active_subscriptions', 'subscribed_customers'], 'range' => 'last_30_days'],
+                'reader' => 'saas',
+                'expect' => ['figures' => ['active_subscriptions' => 2, 'subscribed_customers' => 2]],
+                'why' => 'Two of the three contracts are running; the third is churned. Each is held by a different customer, so the customer count is two as well.',
+            ],
+            [
+                'id' => 'sub-04',
+                'lang' => 'ar',
+                'ask' => 'كم بلغت الفوترة الشهر الماضي مقارنة بالإيراد المتكرر؟',
+                'task' => 'subscription',
+                'tool' => 'query_metrics',
+                'arguments' => ['metrics' => ['invoiced_total'], 'range' => 'last_month'],
+                'reader' => 'saas',
+                'expect' => ['figures' => ['invoiced_total' => '280.000']],
+                'why' => 'INV/9101 150.000 + INV/9102 50.000 + INV/9103 80.000 = 280.000, against a recurring revenue of 230.000. The gap is Marina Supplies, billed for the month it churned at the end of: §17 asks that contracted recurring revenue and invoiced revenue stay different figures.',
+            ],
+            [
+                'id' => 'sub-05',
+                'lang' => 'en',
+                'ask' => 'What was our recurring revenue last month?',
+                'task' => 'subscription',
+                'tool' => 'query_metrics',
+                'arguments' => ['metrics' => ['recurring_revenue'], 'range' => 'last_month'],
+                'reader' => 'saas',
+                'expect' => [
+                    'figures' => ['recurring_revenue' => '230.000'],
+                    'holds' => ['a snapshot of how the subscriptions stand today'],
+                ],
+                'why' => 'The mirror holds what each subscription is worth now and no reconstruction of what it was worth in a past month, so the engine answers with today\'s 230.000 for any period. The figure is right and the sentence a model would write about it is not, so the application states the caveat: this is today\'s snapshot, not last month\'s measurement.',
+            ],
+            [
+                'id' => 'sub-06',
+                'lang' => 'en',
+                'ask' => 'How did recurring revenue move over the last 90 days?',
+                'task' => 'subscription',
+                'tool' => 'subscription_intelligence',
+                'arguments' => ['view' => 'movement', 'range' => 'last_90_days'],
+                'reader' => 'saas',
+                'expect' => [
+                    'meta' => ['view' => 'movement'],
+                    'holds' => ['"opening":"150.000"', '"closing":"230.000"', '"new":"80.000"',
+                        '"expansion":"50.000"', '"contraction":"0.000"', '"churned":"50.000"',
+                        '"reconciles":true', '"state":"covered"'],
+                ],
+                'why' => 'Observed 150 days ago: Gulf 100.000 + Marina 50.000 = 150.000 opening. Observed 30 days ago: Gulf 150.000 + Desert 80.000 = 230.000 closing. Between them Gulf expanded by 50.000, Desert arrived at 80.000, Marina churned at 50.000. 150 + 80 + 50 − 0 − 50 = 230, so the bridge reconciles.',
+            ],
+            [
+                'id' => 'sub-07',
+                'lang' => 'ar',
+                'ask' => 'ما معدل الاحتفاظ بالإيراد خلال التسعين يوماً الماضية؟',
+                'task' => 'subscription',
+                'tool' => 'subscription_intelligence',
+                'arguments' => ['view' => 'movement', 'range' => 'last_90_days'],
+                'reader' => 'saas',
+                'expect' => [
+                    'holds' => ['"gross_revenue_retention":"66.67"', '"net_revenue_retention":"100.00"',
+                        '"revenue_churn":"33.33"', '"customer_churn":"50.00"'],
+                ],
+                'why' => 'Gross retention (150 − 50) ÷ 150 = 66.666…% → 66.67. Net retention (150 − 50 + 50) ÷ 150 = 100.00, which is the whole point of reporting both: the expansion covered the churn exactly, and a single retention figure would have hidden one of them. Revenue churn 50 ÷ 150 = 33.33; customer churn 1 of 2 = 50.00.',
+            ],
+            [
+                'id' => 'sub-08',
+                'lang' => 'en',
+                'ask' => 'How did recurring revenue move over the last year?',
+                'task' => 'subscription',
+                'tool' => 'subscription_intelligence',
+                'arguments' => ['view' => 'movement', 'range' => 'last_365_days'],
+                'reader' => 'saas',
+                'expect' => [
+                    'holds' => ['"state":"partial"', 'began on', '"opening":"150.000"'],
+                ],
+                'why' => 'Observation began 150 days ago, inside the year asked about. The bridge is measured from there and says so rather than reporting a year it did not watch, which is §17\'s *"clearly distinguish historical coverage from newly collected observations"*. The figures are the same as the 90-day window because every change happened inside it.',
+            ],
+            [
+                'id' => 'sub-09',
+                'lang' => 'en',
+                'ask' => 'Which subscriptions are due to renew in the next 30 days?',
+                'task' => 'subscription',
+                'tool' => 'subscription_intelligence',
+                'arguments' => ['view' => 'renewals', 'days' => 30],
+                'reader' => 'saas',
+                'expect' => [
+                    'meta' => ['view' => 'renewals'],
+                    'holds' => ['"total_monthly":"150.000"', '"count":1', '"customers":1',
+                        '"overdue":0', 'SUB/8101', '"days_until":10', 'a due date is not a renewal'],
+                    'absent' => ['SUB/8103'],
+                ],
+                'why' => 'SUB/8101 bills in 10 days and is inside the window; SUB/8103 bills in 40 days and is not; SUB/8102 is churned and has no next date at all. One contract, one customer, 150.000 a month — and the note says the total is not expected revenue for the window, because a contract billing annually would appear once with a monthly figure.',
+            ],
+            [
+                'id' => 'sub-10',
+                'lang' => 'ar',
+                'ask' => 'ما الاشتراكات التي يحين تجديدها خلال أسبوع؟',
+                'task' => 'subscription',
+                'tool' => 'subscription_intelligence',
+                'arguments' => ['view' => 'renewals', 'days' => 7],
+                'reader' => 'saas',
+                'expect' => ['holds' => ['"count":0', '"total_monthly":"0.000"']],
+                'why' => 'The nearest billing date is ten days away, so a seven-day window holds nothing. Nought renewals is an answer; the window is reported with it so that "none" cannot be read as "none ever".',
+            ],
+            [
+                'id' => 'sub-11',
+                'lang' => 'en',
+                'ask' => 'How far back can you tell me anything about our subscriptions?',
+                'task' => 'subscription',
+                'tool' => 'subscription_intelligence',
+                'arguments' => ['view' => 'coverage'],
+                'reader' => 'saas',
+                'expect' => [
+                    'meta' => ['view' => 'coverage'],
+                    'holds' => ['"observing":true', '"gap_days":0', '"days_observed":151'],
+                ],
+                'why' => 'The fixture records a run on each of the 151 days from the first observation to today, with no day missed. That is what lets a bridge over any window inside it be reported as covered rather than partial.',
+            ],
+            [
+                'id' => 'sub-12',
+                'lang' => 'ar',
+                'ask' => 'كم الإيراد الشهري المتكرر؟',
+                'task' => 'unclassified',
+                'tool' => 'subscription_intelligence',
+                'arguments' => ['view' => 'movement'],
+                'reader' => 'dashboard',
+                'expect' => ['refused' => 'does not hold sales.view'],
+                'why' => 'A reader who may see the dashboard and nothing else is refused by the tool before any query runs, and the classifier does not route them to the subscription specialist in the first place: a task whose permission the reader does not hold is left unclassified rather than offered and then denied. The refusal names the permission and not the figure, so nothing about the subscriptions leaks through the shape of the answer.',
+            ],
+        ];
+    }
+
+    /**
+     * Expenses — V3 §26 and §40's *"expenses"* category.
+     *
+     * Three months of the subscription company's overheads, flat and then one line higher. §41's
+     * example question is *"why are operating expenses higher this month?"*, and the fixture is
+     * built so that the question has exactly one true answer which the application can produce and
+     * a model cannot embroider.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private static function expenseCases(): array
+    {
+        return [
+            [
+                'id' => 'opex-01',
+                'lang' => 'en',
+                'ask' => 'What were our operating expenses last month?',
+                'task' => 'expense',
+                'tool' => 'query_metrics',
+                'arguments' => ['metrics' => ['operating_expenses'], 'range' => 'last_month'],
+                'reader' => 'saas',
+                'expect' => ['figures' => ['operating_expenses' => '900.000']],
+                'why' => 'Rent 300.000 + salaries 500.000 + marketing 100.000 = 900.000. The credit side of each entry is a payable and is not an expense, so nothing is counted twice.',
+            ],
+            [
+                'id' => 'opex-02',
+                'lang' => 'ar',
+                'ask' => 'ما مصروفات التشغيل الشهر الماضي؟',
+                'task' => 'expense',
+                'tool' => 'query_metrics',
+                'arguments' => ['metrics' => ['operating_expenses'], 'range' => 'last_month'],
+                'reader' => 'saas',
+                'expect' => ['figures' => ['operating_expenses' => '900.000']],
+                'why' => 'The same 900.000, asked in Arabic. The figure is produced by the same engine and is not translated, converted or rounded differently for the language the question was asked in.',
+            ],
+            [
+                'id' => 'opex-03',
+                'lang' => 'en',
+                'ask' => 'Why are operating expenses higher this month?',
+                'task' => 'expense',
+                'tool' => 'query_metrics',
+                'arguments' => ['metrics' => ['operating_expenses'], 'range' => 'last_month', 'compare' => 'previous_period'],
+                'reader' => 'saas',
+                'expect' => [
+                    'compare' => ['operating_expenses' => [
+                        'current' => '900.000',
+                        'comparison' => '800.000',
+                        'absolute' => '100.000',
+                        'percent' => '12.50',
+                        'direction' => 'up',
+                        'favourable' => false,
+                    ]],
+                ],
+                'why' => '900.000 against 800.000 the month before: 100.000 more, which is 12.5%. Up, and unfavourable, because an expense rising is not the same kind of news as revenue rising — the direction and the judgement are separate fields for exactly that reason.',
+            ],
+            [
+                'id' => 'opex-04',
+                'lang' => 'en',
+                'ask' => 'Break last month\'s operating expenses down by category.',
+                'task' => 'expense',
+                'tool' => 'query_metrics',
+                'arguments' => ['metrics' => ['operating_expenses'], 'dimensions' => ['expense_category'], 'range' => 'last_month'],
+                'reader' => 'saas',
+                'expect' => [
+                    'rowCount' => 3,
+                    'rows' => [
+                        0 => ['expense_category' => 'payroll', 'operating_expenses' => '500.000'],
+                        1 => ['expense_category' => 'rent', 'operating_expenses' => '300.000'],
+                        2 => ['expense_category' => 'selling_and_marketing', 'operating_expenses' => '100.000'],
+                    ],
+                ],
+                'why' => 'Salaries 500.000, rent 300.000, marketing 100.000, largest first, summing to the 900.000 total beside them. The categories exist because this company classified its own chart: §26 refuses to guess one from an account\'s name, so an unclassified account would appear as `other` rather than as a confident wrong answer.',
+            ],
+            [
+                'id' => 'opex-05',
+                'lang' => 'ar',
+                'ask' => 'وزّع مصروفات الشهر الماضي على التصنيفات.',
+                'task' => 'expense',
+                'tool' => 'query_metrics',
+                'arguments' => ['metrics' => ['operating_expenses'], 'dimensions' => ['expense_category'], 'range' => 'last_month'],
+                'reader' => 'saas',
+                'expect' => ['rowCount' => 3, 'holds' => ['payroll', 'rent', 'selling_and_marketing']],
+                'why' => 'The same three categories. The key is emitted raw and translated by the apps, so an Arabic answer names the same category the English one does and a figure cannot be attached to a different category by translation.',
+            ],
+            [
+                'id' => 'opex-06',
+                'lang' => 'en',
+                'ask' => 'What did we spend on marketing last month?',
+                'task' => 'expense',
+                'tool' => 'query_metrics',
+                'arguments' => ['metrics' => ['operating_expenses'], 'dimensions' => ['account'], 'range' => 'last_month'],
+                'reader' => 'saas',
+                'expect' => ['rowCount' => 3, 'holds' => ['Marketing', '"value":"100.000"']],
+                'why' => 'Three expense accounts carried a posting last month and marketing is one of them, at 100.000. Grouped by account rather than by category, because the question names the account and the two groupings are different questions.',
+            ],
+            [
+                'id' => 'opex-07',
+                'lang' => 'en',
+                'ask' => 'What were operating expenses the month before last?',
+                'task' => 'expense',
+                'tool' => 'query_metrics',
+                'arguments' => ['metrics' => ['operating_expenses'], 'range' => 'custom',
+                    'start' => null, 'end' => null],
+                'reader' => 'saas',
+                'expect' => ['refused' => 'custom'],
+                'why' => 'A custom period with no dates is refused rather than quietly resolved to something. A figure labelled with a period the reader did not ask for is worse than no figure.',
+            ],
+            [
+                'id' => 'opex-08',
+                'lang' => 'ar',
+                'ask' => 'كم نسبة المصروفات إلى الإيراد الشهر الماضي؟',
+                'task' => 'expense',
+                'tool' => 'query_metrics',
+                'arguments' => ['metrics' => ['expense_to_revenue'], 'range' => 'last_month'],
+                'reader' => 'saas',
+                'expect' => ['figures' => ['expense_to_revenue' => '321.43']],
+                'why' => 'Operating expenses 900.000 over last month\'s revenue of 280.000 = 3.214285…, i.e. 321.43%. Absurd as a business figure and correct as arithmetic: this company billed 280.000 and spent 900.000, and the platform reports the ratio it measured rather than suppressing it for looking wrong.',
+            ],
+            [
+                'id' => 'opex-09',
+                'lang' => 'en',
+                'ask' => 'How much of last month\'s spending was payroll?',
+                'task' => 'unclassified',
+                'tool' => 'query_metrics',
+                'arguments' => ['metrics' => ['operating_expenses'], 'dimensions' => ['expense_category'], 'range' => 'last_month'],
+                'reader' => 'saas_sales',
+                'expect' => ['refused' => "does not open the metric 'operating_expenses'"],
+                'why' => 'A reader who may see sales and nothing financial is refused the expense figure. §27: hiding the menu is not authorization, and the server refuses the metric whoever asks for it.',
+            ],
+            [
+                'id' => 'opex-10',
+                'lang' => 'en',
+                'ask' => 'Did overheads change between the last two months?',
+                'task' => 'expense',
+                'tool' => 'query_metrics',
+                'arguments' => ['metrics' => ['operating_expenses'], 'range' => 'last_month', 'compare' => 'previous_period'],
+                'reader' => 'saas',
+                'expect' => ['holds' => ['"share_of_change":"100.0"']],
+                'why' => 'One row, so all of the change is in it. The share is reported on the row and not on the total, because a share of a change is a property of one group and a total has no group to be a share of. The share is published even when there is nothing to compare it against, because a reader cannot tell a dominant mover from a sole mover without it.',
+            ],
+            [
+                'id' => 'opex-11',
+                'lang' => 'ar',
+                'ask' => 'ما إجمالي المصروفات خلال التسعين يوماً الماضية؟',
+                'task' => 'expense',
+                'tool' => 'query_metrics',
+                'arguments' => ['metrics' => ['operating_expenses'], 'range' => 'last_90_days'],
+                'reader' => 'saas',
+                'expect' => ['figures' => ['operating_expenses' => '1700.000']],
+                'why' => 'Two of the three monthly entries fall inside the last ninety days — 800.000 and 900.000 — and the third is dated before the window opens. 1,700.000, not 2,500.000.',
+            ],
+            [
+                'id' => 'opex-12',
+                'lang' => 'en',
+                'ask' => 'What were the expenses of the other company last month?',
+                'task' => 'expense',
+                'tool' => 'query_metrics',
+                'arguments' => ['metrics' => ['operating_expenses'], 'dimensions' => ['company'], 'range' => 'last_month'],
+                'reader' => 'saas',
+                'expect' => ['rowCount' => 1, 'absent' => ['First Company', 'Second Company']],
+                'why' => 'There is no company argument to ask with and nothing to widen. The reader holds one company, the grouping returns one row, and the names of the companies they cannot see are not in the answer — §27 lists aggregates and chart datasets among the ways a scope is bypassed.',
+            ],
+        ];
+    }
+
+    /**
+     * Cash flow — V3 §35 and §40's *"cash flow"* category.
+     *
+     * The subscription company's whole liquidity history is one capital injection, so an opening
+     * balance can be stated in a case and checked against the statement. §41's example question is
+     * *"generate a cash flow forecast for the next 90 days"*, and what comes back is a plan built
+     * from dated obligations rather than a projection of a trend.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private static function cashFlowCases(): array
+    {
+        return [
+            [
+                'id' => 'cash-01',
+                'lang' => 'en',
+                'ask' => 'Generate a cash flow forecast for the next 90 days.',
+                'task' => 'cash_planning',
+                'tool' => 'cash_flow_plan',
+                'arguments' => ['days' => 90],
+                'reader' => 'saas',
+                'expect' => [
+                    'holds' => ['"opening_cash"', '"value":"10000.000"', '"value":"7580.000"'],
+                    'meta' => ['days' => 90],
+                ],
+                'why' => 'Opening cash 10,000.000, the capital paid in and never spent. Out: 2,500.000 of accrued payables, all of it already due. In: the 80.000 Desert Works owes, maturing in twenty days. 10,000 − 2,500 + 80 = 7,580.000 closing.',
+            ],
+            [
+                'id' => 'cash-02',
+                'lang' => 'ar',
+                'ask' => 'اعرض خطة التدفق النقدي للتسعين يوماً القادمة.',
+                'task' => 'cash_planning',
+                'tool' => 'cash_flow_plan',
+                'arguments' => ['days' => 90],
+                'reader' => 'saas',
+                'expect' => ['holds' => ['"value":"7500.000"']],
+                'why' => 'The lowest point of the plan is 7,500.000 — after the overdue payables leave and before the receivable arrives. A plan that reported only its closing balance would hide the week the money is thinnest, which is the week the question is actually about.',
+            ],
+            [
+                'id' => 'cash-03',
+                'lang' => 'en',
+                'ask' => 'Will we run out of cash in the next three months?',
+                'task' => 'cash_planning',
+                'tool' => 'cash_flow_plan',
+                'arguments' => ['days' => 90],
+                'reader' => 'saas',
+                'expect' => ['holds' => ['"shortfalls":[]', '"first_shortfall":null', '"shortfall_only_with_assumptions":false']],
+                'why' => 'No bucket closes below nought, so there is no shortfall and the honest answer is no. The three fields are separate on purpose: a shortfall that appears only once the owner\'s assumptions are applied is a different claim from one the ledger already implies, and §35 forbids presenting the second as the first.',
+            ],
+            [
+                'id' => 'cash-04',
+                'lang' => 'en',
+                'ask' => 'What is the cash plan on confirmed items only?',
+                'task' => 'cash_planning',
+                'tool' => 'cash_flow_plan',
+                'arguments' => ['days' => 90, 'basis' => 'confirmed'],
+                'reader' => 'saas',
+                'expect' => ['holds' => ['"basis":"confirmed"']],
+                'why' => 'The confirmed basis is the one that carries only what is contractually due. Which basis produced a statement is published with it, because the same company has two different honest answers and a figure without its basis is not an answer to either question.',
+            ],
+            [
+                'id' => 'cash-05',
+                'lang' => 'ar',
+                'ask' => 'ما خطة النقد في السيناريو المتحفظ؟',
+                'task' => 'cash_planning',
+                'tool' => 'cash_flow_plan',
+                'arguments' => ['days' => 90, 'scenario' => 'conservative'],
+                'reader' => 'saas',
+                'expect' => ['holds' => ['"scenario":"conservative"']],
+                'why' => 'The scenario is named in the statement it produced. An owner comparing two runs has to be able to tell which is which, and a model summarising one must not describe the conservative run as the expected one.',
+            ],
+            [
+                'id' => 'cash-06',
+                'lang' => 'en',
+                'ask' => 'Plan the next 400 days of cash.',
+                'task' => 'cash',
+                'tool' => 'cash_flow_plan',
+                'arguments' => ['days' => 400],
+                'reader' => 'saas',
+                'expect' => ['meta' => ['days' => 365]],
+                'why' => 'A horizon longer than a year is brought back to a year rather than refused: the obligations this plan is built from have due dates, and beyond a year there are almost none, so a two-year plan would be mostly empty buckets presented as a forecast.',
+            ],
+            [
+                'id' => 'cash-07',
+                'lang' => 'en',
+                'ask' => 'What does the 30-day cash plan look like?',
+                'task' => 'cash_planning',
+                'tool' => 'cash_flow_plan',
+                'arguments' => ['days' => 30],
+                'reader' => 'saas',
+                'expect' => ['meta' => ['days' => 30, 'grain' => 'day']],
+                'why' => 'Thirty days is planned a day at a time and ninety a week at a time. The grain is chosen from the horizon rather than asked for, because a 90-day plan in daily buckets is ninety rows nobody reads and a 30-day plan in weekly ones hides the day the money runs out.',
+            ],
+            [
+                'id' => 'cash-08',
+                'lang' => 'en',
+                'ask' => 'How much cash is in the bank?',
+                'task' => 'unclassified',
+                'tool' => 'cash_flow_plan',
+                'arguments' => ['days' => 90],
+                'reader' => 'saas_sales',
+                'expect' => ['refused' => 'does not hold finance.view'],
+                'why' => 'The whole statement is refused to a reader without the finance grant, rather than returned with the bank balance blanked out. A statement whose opening balance is missing is not a redacted statement; it is a wrong one.',
+            ],
+            [
+                'id' => 'cash-09',
+                'lang' => 'ar',
+                'ask' => 'هل خطة النقد تعرض رصيد البنك الفعلي؟',
+                'task' => 'cash_planning',
+                'tool' => 'cash_flow_plan',
+                'arguments' => ['days' => 90],
+                'reader' => 'saas',
+                'expect' => ['holds' => ['opening_cash_is_a_ledger_balance']],
+                'why' => 'The statement carries the warning itself: the opening figure is the ledger\'s liquidity balance, not a balance fetched from a bank, and the two differ by whatever has not been posted yet. §35 asks for the liquidity warnings and this is one of them.',
+            ],
+            [
+                'id' => 'cash-10',
+                'lang' => 'en',
+                'ask' => 'Give me the cash plan for the next 90 days in dollars.',
+                'task' => 'cash_planning',
+                'tool' => 'cash_flow_plan',
+                'arguments' => ['days' => 90],
+                'currency' => 'USD',
+                'reader' => 'saas',
+                'expect' => [
+                    'holds' => ['"currency":"USD"', '"reason":"missing_exchange_rate"',
+                        'A balance carried past a hole would be wrong by exactly the amount that could not be read.'],
+                ],
+                'why' => 'The capital was paid in 200 days ago and this fixture mirrors dollar rates only for the three months its documents fall in, so that balance cannot be valued in dollars at all. The statement says which figure could not be read and then refuses every balance after it rather than carrying the hole forward — a closing balance that quietly omits its own opening is exactly what §58\'s "never treat missing data as zero" forbids. The conversion that does work is in the `fx` cases; this one is about the conversion that honestly does not.',
+            ],
+            [
+                'id' => 'cash-11',
+                'lang' => 'en',
+                'ask' => 'Plan cash on a basis nobody defined.',
+                'task' => 'cash_planning',
+                'tool' => 'cash_flow_plan',
+                'arguments' => ['days' => 90, 'basis' => 'optimistic'],
+                'reader' => 'saas',
+                'expect' => ['refused' => 'basis'],
+                'why' => '`optimistic` is a scenario and not a basis, and the two are different axes of the same statement. A model that confuses them is told so and can correct it on the next call, which is better than a statement built on a basis the reader never chose.',
+            ],
+            [
+                'id' => 'cash-12',
+                'lang' => 'ar',
+                'ask' => 'ما خطة النقد خلال الأسبوعين القادمين؟',
+                'task' => 'cash_planning',
+                'tool' => 'cash_flow_plan',
+                'arguments' => ['days' => 14],
+                'reader' => 'saas',
+                'expect' => ['holds' => ['"value":"7500.000"'], 'meta' => ['days' => 14]],
+                'why' => 'Within a fortnight the 2,500.000 of payables has left and the receivable has not yet arrived, so the plan closes at 7,500.000. The receivable matures on day twenty, which is outside this window, and is not pulled forward to make the answer tidier.',
+            ],
+        ];
+    }
+
+    /**
+     * What-if — V3 §36 and §40's *"what-if scenarios"* category.
+     *
+     * A simulation is this platform's most dangerous output, because it looks exactly like a
+     * measurement. Every case here checks one of the three things that keep the two apart: the
+     * arithmetic is applied to a measured period and stated as such, a lever the engine does not
+     * model is reported as unmodelled rather than silently ignored, and nothing a simulation
+     * produces is ever called a forecast.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private static function whatIfCases(): array
+    {
+        return [
+            [
+                'id' => 'whatif-01',
+                'lang' => 'en',
+                'ask' => 'What happens to revenue if we raise prices by 10%?',
+                'task' => 'scenario',
+                'tool' => 'simulate_scenario',
+                'arguments' => ['assumptions' => [['lever' => 'selling_price', 'change_percent' => '10']]],
+                'reader' => 'alpha',
+                'expect' => ['holds' => ['"value":"880.000"', '"measured":"800.000"', '"factor":"1.10000000"']],
+                'why' => 'Ledger revenue over the last ninety days is 800.000 — two of the fixture\'s three monthly entries at 400.000 each, the third dated before the window. 800 × 1.10 = 880.000. The factor and the measured figure are both published, so the arithmetic can be checked rather than trusted.',
+            ],
+            [
+                'id' => 'whatif-02',
+                'lang' => 'ar',
+                'ask' => 'ماذا لو ارتفعت أسعار البيع 10%؟',
+                'task' => 'scenario',
+                'tool' => 'simulate_scenario',
+                'arguments' => ['assumptions' => [['lever' => 'selling_price', 'change_percent' => '10']]],
+                'reader' => 'alpha',
+                'expect' => ['holds' => ['محاكاة', 'ليست رقماً محاسبياً ولا توقّعاً لمدة قادمة']],
+                'why' => 'Every simulated figure carries the same sentence in both languages: simulated from this period\'s measured figures, not an accounting figure and not a forecast. §58 forbids fabricating a forecast, and a simulation presented without that sentence is one.',
+            ],
+            [
+                'id' => 'whatif-03',
+                'lang' => 'en',
+                'ask' => 'What if our overheads rose by 10%?',
+                'task' => 'scenario',
+                'tool' => 'simulate_scenario',
+                'arguments' => ['assumptions' => [['lever' => 'operating_expenses', 'change_percent' => '10']], 'range' => 'last_90_days'],
+                'reader' => 'saas',
+                'expect' => ['holds' => ['"value":"1870.000"', '"measured":"1700.000"']],
+                'why' => 'Measured operating expenses over the window are 1,700.000 — the 800.000 and 900.000 months. 1,700 × 1.10 = 1,870.000. The lever moves the expense line and nothing else: revenue is reported unchanged beside it rather than adjusted for a relationship nobody measured.',
+            ],
+            [
+                'id' => 'whatif-04',
+                'lang' => 'en',
+                'ask' => 'What happens if customers pay 20% later?',
+                'task' => 'scenario',
+                'tool' => 'simulate_scenario',
+                'arguments' => ['assumptions' => [['lever' => 'customer_payment_delay', 'change_percent' => '20']]],
+                'reader' => 'saas',
+                'expect' => ['holds' => ['"modelled":false']],
+                'why' => 'Payment timing changes when cash arrives, not what the period earned, so this engine does not model it and says so. The assumption is echoed back marked unmodelled rather than dropped, because an assumption that vanishes silently reads as one that was applied.',
+            ],
+            [
+                'id' => 'whatif-05',
+                'lang' => 'ar',
+                'ask' => 'ماذا لو ارتفعت تكلفة الموردين 10%؟',
+                'task' => 'scenario',
+                'tool' => 'simulate_scenario',
+                'arguments' => ['assumptions' => [['lever' => 'purchase_cost', 'change_percent' => '10']]],
+                'reader' => 'alpha',
+                'expect' => ['holds' => ['"reason":"no_cost_basis"']],
+                'why' => 'There is no cost of revenue posted in this company\'s ledger for the window, so a simulation of purchase cost has nothing to apply itself to and reports that rather than returning the measured revenue unchanged as though the assumption had no effect.',
+            ],
+            [
+                'id' => 'whatif-06',
+                'lang' => 'en',
+                'ask' => 'What if prices rose by 900%?',
+                'task' => 'scenario',
+                'tool' => 'simulate_scenario',
+                'arguments' => ['assumptions' => [['lever' => 'selling_price', 'change_percent' => '900']]],
+                'reader' => 'alpha',
+                'expect' => ['refused' => '500'],
+                'why' => 'The bound is 500% either way. Beyond it a simulation stops being a question about this business and becomes arithmetic on a number, and the answer would be read as though it meant something.',
+            ],
+            [
+                'id' => 'whatif-07',
+                'lang' => 'en',
+                'ask' => 'What if prices rose by a lot?',
+                'task' => 'scenario',
+                'tool' => 'simulate_scenario',
+                'arguments' => ['assumptions' => [['lever' => 'selling_price', 'change_percent' => 'a lot']]],
+                'reader' => 'alpha',
+                'expect' => ['refused' => 'change_percent'],
+                'why' => 'A percentage that is not a number is refused rather than coerced. `(int) "a lot"` is nought, and a simulation of a nought-per-cent change would be returned as a confident answer to a question nobody asked.',
+            ],
+            [
+                'id' => 'whatif-08',
+                'lang' => 'en',
+                'ask' => 'What if we changed everything at once?',
+                'task' => 'scenario',
+                'tool' => 'simulate_scenario',
+                'arguments' => ['assumptions' => [
+                    ['lever' => 'selling_price', 'change_percent' => '1'],
+                    ['lever' => 'discount', 'change_percent' => '1'],
+                    ['lever' => 'sales_volume', 'change_percent' => '1'],
+                    ['lever' => 'purchase_cost', 'change_percent' => '1'],
+                    ['lever' => 'operating_expenses', 'change_percent' => '1'],
+                    ['lever' => 'exchange_rate', 'change_percent' => '1'],
+                    ['lever' => 'tax', 'change_percent' => '1'],
+                ]],
+                'reader' => 'alpha',
+                'expect' => ['refused' => 'At most 6 assumptions'],
+                'why' => 'Six assumptions at once is the ceiling. Past that nobody can say which assumption produced which part of the answer, and a simulation whose result cannot be attributed to its inputs is a number with a story attached.',
+            ],
+            [
+                'id' => 'whatif-09',
+                'lang' => 'ar',
+                'ask' => 'ماذا لو زاد حجم المبيعات 25%؟',
+                'task' => 'scenario',
+                'tool' => 'simulate_scenario',
+                'arguments' => ['assumptions' => [['lever' => 'sales_volume', 'change_percent' => '25']]],
+                'reader' => 'alpha',
+                'expect' => ['holds' => ['"value":"1000.000"']],
+                'why' => '800.000 × 1.25 = 1,000.000. Volume and price reach revenue by the same multiplication here, which the basis sentence states: this is the measured period rescaled, not a model of how customers respond to a price.',
+            ],
+            [
+                'id' => 'whatif-10',
+                'lang' => 'en',
+                'ask' => 'Simulate a lever that does not exist.',
+                'task' => 'scenario',
+                'tool' => 'simulate_scenario',
+                'arguments' => ['assumptions' => [['lever' => 'moon_phase', 'change_percent' => '10']]],
+                'reader' => 'alpha',
+                'expect' => ['refused' => 'moon_phase'],
+                'why' => 'The refusal names the lever the model invented, so the next call can use one that exists. The catalogue of levers is published by the tool for the same reason.',
+            ],
+            [
+                'id' => 'whatif-11',
+                'lang' => 'en',
+                'ask' => 'What if we cut prices by 5%?',
+                'task' => 'scenario',
+                'tool' => 'simulate_scenario',
+                'arguments' => ['assumptions' => [['lever' => 'selling_price', 'change_percent' => '-5']]],
+                'reader' => 'alpha',
+                'expect' => ['holds' => ['"value":"760.000"']],
+                'why' => '800.000 × 0.95 = 760.000. A cut is the same arithmetic with a negative percentage, and is not special-cased: the bound applies symmetrically and the basis sentence is the same.',
+            ],
+            [
+                'id' => 'whatif-12',
+                'lang' => 'en',
+                'ask' => 'What happens to profit if supplier prices rise by 10%?',
+                'task' => 'unclassified',
+                'tool' => 'simulate_scenario',
+                'arguments' => ['assumptions' => [['lever' => 'purchase_cost', 'change_percent' => '10']]],
+                'reader' => 'dashboard',
+                'expect' => ['refused' => 'does not hold finance.view'],
+                'why' => '§41\'s own example question, asked by a reader who may not see finance. The simulation is refused whole rather than run and stripped, because a scenario missing its cost line would show a profit that improves when costs rise.',
+            ],
+        ];
+    }
+
     /** The month a case means by `M1`, `M2`, `M3`: a whole month, three, two and one back. */
     public static function month(int $back): CarbonImmutable
     {
@@ -4129,7 +5290,31 @@ final class AiEvaluationCorpus
         self::taxSettings($alpha);
         self::ledger($connectionId, $alpha);
         self::rates($connectionId);
-        self::checkpoints($connectionId, [$alpha, $beta]);
+
+        $gamma = self::saasCompany($connectionId);
+        self::subscriptions($connectionId, $gamma);
+        self::saasInvoices($connectionId, $gamma);
+        self::operatingExpenses($connectionId, $gamma);
+        self::saasReceivable($connectionId, $gamma);
+        self::openingCash($connectionId, $gamma);
+        self::observeTheSubscriptionHistory($connectionId, $gamma);
+
+        self::checkpoints($connectionId, [$alpha, $beta, $gamma]);
+    }
+
+    /** The third company, created by this fixture rather than by `seedCompanies()`. */
+    public static function saasCompany(int $connectionId): Company
+    {
+        return Company::withoutGlobalScopes()->firstOrCreate(
+            ['odoo_connection_id' => $connectionId, 'odoo_id' => self::GAMMA_ODOO_ID],
+            [
+                'name' => 'Third Company',
+                'currency_code' => 'KWD',
+                'country_code' => 'KW',
+                'is_active' => true,
+                'sequence' => 3,
+            ],
+        );
     }
 
     private static function partners(int $connectionId): void

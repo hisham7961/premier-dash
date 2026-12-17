@@ -39,6 +39,7 @@ class AiConversation extends Model
     {
         return [
             'company_ids' => 'array',
+            'connection_ids' => 'array',
             'title_company_ids' => 'array',
             'is_archived' => 'boolean',
             'last_message_at' => 'datetime',

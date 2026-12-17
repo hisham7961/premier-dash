@@ -3279,6 +3279,385 @@
                 "x-rate-limit": "api"
             }
         },
+        "/api/v1/ai/benchmarks": {
+            "get": {
+                "operationId": "aiBenchmarksIndex",
+                "summary": "What a benchmark run would be made of before anyone starts one: the evaluation corpus and its version, how many questions each of the thirteen categories holds, the sixteen measures with how each is scored and whether the fixture half or the model half produces it, the models eligible to be asked, and the digests of the tool schemas and the specialist prompts that a run would be recorded against. Sample sizes are published here rather than only in a result, because a reader deciding what to compare should see how thin a category is before the comparison is drawn, not after.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "ai.manage"
+                ],
+                "description": "Requires: ai.manage. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            },
+            "post": {
+                "operationId": "aiBenchmarksStore",
+                "summary": "Plan a benchmark run — one row per model and one row per question, all queued, nothing asked yet. A model at a hosted provider is refused unless the request carries an explicit authorisation and a budget in the owner's own currency, because this is the second call in the application that deliberately spends money at a provider and the first one that would spend it hundreds of times. A local provider needs neither, since nothing leaves the building. The corpus version, the metric registry version, the tool schema digest, the prompt digest and the provider settings are stamped on the run at planning time, so a result read next month says what it was obtained from rather than what happens to be configured then. An estimate of the spend is returned with the plan.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [],
+                "responses": {
+                    "201": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "ai.manage"
+                ],
+                "description": "Requires: ai.manage. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/ai/benchmarks/compare/{batch}": {
+            "get": {
+                "operationId": "aiBenchmarksCompare",
+                "summary": "One batch of runs side by side. Each measure is published as the share that passed with the number scored and a Wilson interval at ninety-five per cent, never as a single confident percentage, because thirty questions in a category is a sample and a reader comparing two models on a sample deserves to see how wide the answer is. `comparable` is false when the runs in the batch were taken against different corpus versions; two models scored on different questions are not a comparison, and the endpoint says so rather than drawing the bars anyway. There is no overall score, deliberately: a single number would let a model that invents figures but answers quickly outrank one that refuses honestly.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "batch",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "ai.manage"
+                ],
+                "description": "Requires: ai.manage. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
+        "/api/v1/ai/benchmarks/history": {
+            "get": {
+                "operationId": "aiBenchmarksHistory",
+                "summary": "Past runs, newest first, each with what it was asked, what it was recorded against, what it scored and what it cost. A batch key groups the models that were compared together. Nothing here stores a model's prose: a run keeps a digest of each answer, the figures it stated, whether those figures were grounded, which tool it chose and how long it took — enough to say what happened and not enough to reconstruct a sentence about somebody's business.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "ai.manage"
+                ],
+                "description": "Requires: ai.manage. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
+        "/api/v1/ai/benchmarks/{aiBenchmarkRun}": {
+            "get": {
+                "operationId": "aiBenchmarksShow",
+                "summary": "One run in full: its state, what it was recorded against, every measure it scored, the breakdown by category, and each case with the tool it chose against the tool the question expected, whether the figures it stated were grounded, its latency, its tokens, its cost and — where it failed — what failed. Failed cases are listed rather than counted, since a category that passes nineteen of twenty is only useful if somebody can read the twentieth.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "aiBenchmarkRun",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "ai.manage"
+                ],
+                "description": "Requires: ai.manage. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
+        "/api/v1/ai/benchmarks/{aiBenchmarkRun}/promote": {
+            "post": {
+                "operationId": "aiBenchmarksPromote",
+                "summary": "Make a benchmark result the basis of a routing change. §40 permits the owner to approve a change on the evidence and forbids promoting an unverified model into sensitive production use, so this call refuses a run that has not finished, a run taken against a corpus that has since changed, and any model that has never actually been verified to generate — and it asks for the approval in writing, as the model verification endpoint does. It changes routing and nothing about the run: a result is a reading, and promoting it is a separate decision with a name attached.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "aiBenchmarkRun",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "ai.manage"
+                ],
+                "description": "Requires: ai.manage. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/ai/benchmarks/{aiBenchmarkRun}/stop": {
+            "post": {
+                "operationId": "aiBenchmarksStop",
+                "summary": "Stop a run that is under way and keep the scores it has already earned. A stopped run is reported as stopped, with the questions it did not reach counted as not reached rather than as failures — a run cut short is not evidence that a model got anything wrong.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "aiBenchmarkRun",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "ai.manage"
+                ],
+                "description": "Requires: ai.manage. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/v1/ai/budgets": {
             "put": {
                 "operationId": "aiBudgetsSave",

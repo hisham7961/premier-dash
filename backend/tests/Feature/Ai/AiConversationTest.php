@@ -116,6 +116,24 @@ final class AiConversationTest extends TestCase
         ], $companyIds);
     }
 
+    /**
+     * A reader who may ask about several companies at once.
+     *
+     * Needed because §7 answers a question that names no company for ONE company, so a turn
+     * written under a combined scope only exists if the question asked for one — and §8 makes
+     * asking for one a permission. The tests below are about what happens to such a turn when
+     * access is withdrawn, so they have to be able to create one.
+     */
+    private function combinedReader(array $companyIds): User
+    {
+        return $this->userWith([
+            Permissions::AI_USE,
+            Permissions::DASHBOARD_VIEW,
+            Permissions::SALES_VIEW,
+            Permissions::REPORTS_VIEW_COMBINED,
+        ], $companyIds);
+    }
+
     // ─── Asking ───────────────────────────────────────────────────────────────────────────
 
     #[Test]
@@ -310,9 +328,12 @@ final class AiConversationTest extends TestCase
         // The answer was written when both companies were in scope.
         $this->stubAnswer('Combined revenue is 9,400.000 KWD.', [$this->alpha->id, $this->beta->id]);
 
-        $user = $this->reader([$this->alpha->id, $this->beta->id]);
-        $this->actingAs($user)->postJson('/api/v1/ai/conversations/ask', ['question' => 'Both companies?'])
-            ->assertCreated();
+        $user = $this->combinedReader([$this->alpha->id, $this->beta->id]);
+        $this->actingAs($user)->postJson('/api/v1/ai/conversations/ask', [
+            'question' => 'Both companies?',
+            // Named, because a silent question is answered for one company since §7.
+            'companies' => [$this->alpha->id, $this->beta->id],
+        ])->assertCreated();
 
         $conversation = AiConversation::query()->sole();
 
@@ -351,11 +372,12 @@ final class AiConversationTest extends TestCase
     {
         $this->stubAnswer('Combined revenue is 9,400.000 KWD.', [$this->alpha->id, $this->beta->id]);
 
-        $user = $this->reader([$this->alpha->id, $this->beta->id]);
+        $user = $this->combinedReader([$this->alpha->id, $this->beta->id]);
 
         // The title is the question, cut to eighty characters. This one names a customer.
         $this->actingAs($user)->postJson('/api/v1/ai/conversations/ask', [
             'question' => 'Why did Gulf Trading Co stop ordering from the second company?',
+            'companies' => [$this->alpha->id, $this->beta->id],
         ])->assertCreated();
 
         $conversation = AiConversation::query()->sole();
@@ -418,14 +440,18 @@ final class AiConversationTest extends TestCase
     {
         $this->stubAnswer('Revenue is 1,200.000 KWD.', [$this->alpha->id]);
 
-        $user = $this->reader([$this->alpha->id, $this->beta->id]);
-        $this->actingAs($user)->postJson('/api/v1/ai/conversations/ask', ['question' => 'Anything?'])
-            ->assertCreated();
+        $user = $this->combinedReader([$this->alpha->id, $this->beta->id]);
+        $this->actingAs($user)->postJson('/api/v1/ai/conversations/ask', [
+            'question' => 'Anything?',
+            'companies' => [$this->alpha->id, $this->beta->id],
+        ])->assertCreated();
 
         $conversation = AiConversation::query()->sole();
 
+        // The rename is stamped with the scope it was typed under, so it names both companies.
         $this->actingAs($user)->putJson('/api/v1/ai/conversations/'.$conversation->id, [
             'title' => 'Desert Supplies and the second company',
+            'companies' => [$this->alpha->id, $this->beta->id],
         ])->assertOk();
 
         $user->companies()->sync([$this->alpha->id]);

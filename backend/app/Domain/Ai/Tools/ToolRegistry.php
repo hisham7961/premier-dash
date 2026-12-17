@@ -66,6 +66,47 @@ final class ToolRegistry
     }
 
     /**
+     * Every registered tool's schema, whoever is asking.
+     *
+     * Not `definitions()`, which is what one reader may see and therefore changes with the reader.
+     * This is the surface itself, and it exists so a benchmark run can record a digest of the
+     * schemas it was taken against: §40 asks for *"versioned ... tool schemas"*, because a model
+     * that scored well on one argument shape has not been shown to score well on another.
+     *
+     * @return array<string, array<string, mixed>>
+     */
+    public function schemas(): array
+    {
+        $out = [];
+
+        foreach ($this->tools as $tool) {
+            $out[$tool->key()] = [
+                'purpose' => $tool->purpose(),
+                'permission' => $tool->permission(),
+                'ceiling' => $tool->ceiling(),
+                'schema' => $tool->schema(),
+            ];
+        }
+
+        ksort($out);
+
+        return $out;
+    }
+
+    /**
+     * The permission one tool requires, or null when it requires none or does not exist.
+     *
+     * Read when an answer is stored, so the turn records what it rested on: §42 asks that
+     * historical content be re-authorised against *current* permissions, and that check needs
+     * the requirement written down at the time rather than looked up later against a registry
+     * that may have been renamed since.
+     */
+    public function permissionOf(string $key): ?string
+    {
+        return isset($this->tools[$key]) ? $this->tools[$key]->permission() : null;
+    }
+
+    /**
      * The tools this user may actually use, in the shape the gateway wants.
      *
      * Filtered by permission before the model ever sees them: a reader who cannot export does

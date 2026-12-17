@@ -291,9 +291,20 @@ final class AttachmentApiTest extends TestCase
     #[Test]
     public function a_file_attached_under_a_company_since_lost_is_withheld(): void
     {
-        $user = $this->reader([$this->alpha->id, $this->beta->id]);
+        // The upload has to happen under a scope covering both companies, and since §7 that
+        // means asking for it: a silent request is one company, and §8 makes combining a
+        // permission. What this test is about is the file's fate when one of them is lost.
+        $user = $this->userWith([
+            Permissions::AI_USE,
+            Permissions::DASHBOARD_VIEW,
+            Permissions::SALES_VIEW,
+            Permissions::REPORTS_VIEW_COMBINED,
+        ], [$this->alpha->id, $this->beta->id]);
 
-        $created = $this->actingAs($user)->post('/api/v1/ai/conversations/attachments', ['file' => $this->csv()]);
+        $created = $this->actingAs($user)->post('/api/v1/ai/conversations/attachments', [
+            'file' => $this->csv(),
+            'companies' => [$this->alpha->id, $this->beta->id],
+        ]);
         $conversationId = (int) $created->json('data.conversation.id');
         $attachment = AiAttachment::query()->sole();
 

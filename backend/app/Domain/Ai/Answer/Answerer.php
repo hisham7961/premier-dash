@@ -113,7 +113,24 @@ final class Answerer implements Answers
         private readonly AiChat $chat,
         private readonly ToolRegistry $tools,
         private readonly TaskClassifier $classifier,
+        /**
+         * One named model, for a benchmark run — V3 §40.
+         *
+         * Null everywhere else, which is the normal case: a conversation is routed by profile,
+         * and a question should reach whichever approved model the owner put first. A benchmark
+         * is the one caller that must ask a *particular* model, because the whole output is a
+         * comparison between named models. It is handed to the router as a pin, so every gate
+         * the router applies still applies — including the privacy policy, whose refusal is one
+         * of the things a benchmark is measuring.
+         */
+        private readonly ?AiModel $pinnedModel = null,
     ) {}
+
+    /** The same answerer, asking one named model. */
+    public function pinnedTo(AiModel $model): self
+    {
+        return new self($this->router, $this->budgets, $this->chat, $this->tools, $this->classifier, $model);
+    }
 
     /**
      * @param  list<array{role: string, content: string, identities?: list<array{kind: string, id: int|string, name: ?string}>}>  $history
@@ -599,13 +616,13 @@ final class Answerer implements Answers
     private function choose(string $profileKey, string $classification, bool $mayReduce = true, array $needs = []): Choice
     {
         try {
-            return $this->router->choose($profileKey, $classification, $needs);
+            return $this->router->choose($profileKey, $classification, $needs, $this->pinnedModel);
         } catch (AiGatewayException $refusal) {
             if (! $mayReduce || $classification !== Classification::CONFIDENTIAL) {
                 throw $refusal;
             }
 
-            $reduced = $this->router->choose($profileKey, Classification::INTERNAL, $needs);
+            $reduced = $this->router->choose($profileKey, Classification::INTERNAL, $needs, $this->pinnedModel);
 
             if (! $reduced->mustMinimise()) {
                 throw $refusal;

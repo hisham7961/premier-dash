@@ -14,11 +14,16 @@ use App\Domain\Ai\Tools\ToolContext;
 use App\Domain\Ai\Tools\ToolRefused;
 use App\Domain\Ai\Tools\ToolResult;
 use App\Domain\Analytics\Kpi\MetricContext;
+use App\Domain\Analytics\Support\BusinessTime;
+use App\Domain\Analytics\Support\DateRange;
+use App\Domain\Intelligence\Aggregation;
 use App\Domain\Intelligence\AnalyticsQuery;
 use App\Domain\Intelligence\ComparisonEngine;
 use App\Domain\Intelligence\ComparisonMode;
+use App\Domain\Intelligence\FactSource;
 use App\Domain\Intelligence\Grain;
 use App\Domain\Intelligence\InvalidAnalyticsQuery;
+use App\Domain\Intelligence\MetricRegistry;
 use App\Domain\Intelligence\QueryEngine;
 use App\Domain\Intelligence\ResultRow;
 use App\Domain\Intelligence\TaxPresentation;
@@ -178,10 +183,12 @@ final class AnalyticsQueryTool implements AiTool
             // correctable mistake and not the end of the conversation.
             $compare = Argument::text($arguments, 'compare') ?? ComparisonMode::NONE;
 
+            $snapshot = $this->snapshotNote($query, $range);
+
             if ($compare !== ComparisonMode::NONE) {
                 $paired = $this->comparisons->run($query, $metricContext, $compare, null, null);
 
-                return $this->result($query, $paired['rows'], [
+                return $this->result($query, $paired['rows'], $snapshot, [
                     'totals' => EngineReading::plain($paired['totals']),
                     'total_groups' => $paired['total_groups'],
                     'period' => EngineReading::plain($paired['current']->meta['range'] ?? null),
@@ -192,7 +199,7 @@ final class AnalyticsQueryTool implements AiTool
 
             $result = $this->engine->run($query, $metricContext);
 
-            return $this->result($query, $result->rows, [
+            return $this->result($query, $result->rows, $snapshot, [
                 'totals' => EngineReading::plain($result->totals),
                 'total_groups' => $result->totalGroups,
                 // `range`, which is the key the engine writes. Read as `period` this was `null`
@@ -218,9 +225,10 @@ final class AnalyticsQueryTool implements AiTool
      *
      * @param  iterable<ResultRow|array<string, mixed>>  $rows  Engine rows, or the comparison
      *                                                          engine's already-paired ones.
+     * @param  array{en: string, ar: string}|null  $note
      * @param  array<string, mixed>  $meta
      */
-    private function result(AnalyticsQuery $query, iterable $rows, array $meta): ToolResult
+    private function result(AnalyticsQuery $query, iterable $rows, ?array $note, array $meta): ToolResult
     {
         $dimension = EngineReading::identifying($query->dimensions);
 
@@ -245,6 +253,73 @@ final class AnalyticsQueryTool implements AiTool
             classification: $dimension === null ? Classification::INTERNAL : Classification::CONFIDENTIAL,
             entities: $read['entities'],
             sources: $read['sources'],
+            note: $note,
         );
+    }
+
+    /**
+     * The caveat a subscription figure needs when it is asked about a period that has ended.
+     *
+     * Recurring revenue, live subscriptions and the figures beside them are snapshots: the mirror
+     * holds what each subscription is worth *now* and this platform keeps no reconstruction of
+     * what it was worth in March. Ask the engine for last month and it answers with today's
+     * figure, correctly — the period narrows nothing, because there is nothing in the fact table
+     * to narrow. On a screen that is obvious, because the figure sits under a label that says
+     * snapshot. In a conversation it is not obvious at all: a model handed `230.000` and the
+     * words "last month" will write *"recurring revenue last month was 230"*, which is a sentence
+     * about a measurement nobody took.
+     *
+     * So the application says it, rather than hoping the model infers it, and points at the tool
+     * that can answer the question actually being asked. §17: *"clearly distinguish historical
+     * coverage from newly collected observations"*. The movement bridge is built on observations
+     * and refuses a window it did not observe; this figure is not, and must not be read as though
+     * it were.
+     *
+     * Inventory is deliberately not caught by this. Stock figures are snapshots too, but the
+     * engine reconstructs them as at the date asked about from the movements it mirrored, so a
+     * past date is a measurement and not today's number wearing a past date's label.
+     *
+     * @return array{en: string, ar: string}|null
+     */
+    private function snapshotNote(AnalyticsQuery $query, DateRange $range): ?array
+    {
+        if ($range->end->toDateString() >= BusinessTime::today()->toDateString()) {
+            return null;
+        }
+
+        $snapshots = array_values(array_filter(
+            $query->metrics,
+            static function (string $id): bool {
+                if (! MetricRegistry::has($id)) {
+                    return false;
+                }
+
+                $definition = MetricRegistry::get($id);
+
+                return $definition->source === FactSource::SUBSCRIPTIONS
+                    && $definition->aggregation !== Aggregation::RATIO;
+            },
+        ));
+
+        if ($snapshots === []) {
+            return null;
+        }
+
+        $names = implode(', ', array_map(static fn (string $id): string => MetricRegistry::get($id)->label, $snapshots));
+        $namesAr = implode('، ', array_map(static fn (string $id): string => MetricRegistry::get($id)->labelAr, $snapshots));
+        $ended = $range->end->toDateString();
+
+        return [
+            'en' => "{$names}: a snapshot of how the subscriptions stand today, not a measurement of "
+                ."the period ending {$ended}. This platform keeps no reconstruction of what a "
+                .'subscription was worth on a past date, so do not describe this figure as that '
+                ."period's. For what changed between two dates — new, expansion, contraction, churn "
+                .'— call subscription_intelligence, which is built on dated observations and refuses '
+                .'a window it did not observe.',
+            'ar' => "{$namesAr}: لقطة لوضع الاشتراكات اليوم، لا قياساً للفترة المنتهية في {$ended}. "
+                .'لا تحتفظ هذه المنصة بإعادة بناء لقيمة الاشتراك في تاريخ ماضٍ، فلا تَصِف هذا الرقم '
+                .'على أنه رقم تلك الفترة. ولمعرفة ما تغيّر بين تاريخين — جديد وتوسّع وانكماش وتسرّب — '
+                .'استدعِ subscription_intelligence، فهو مبني على ملاحظات مؤرَّخة ويرفض نافذة لم يلاحظها.',
+        ];
     }
 }

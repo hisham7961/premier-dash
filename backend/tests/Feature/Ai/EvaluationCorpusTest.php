@@ -66,6 +66,8 @@ final class EvaluationCorpusTest extends TestCase
 
     private int $connectionId;
 
+    private ?Company $gamma = null;
+
     /** @var array<string, User> */
     private array $readers = [];
 
@@ -597,6 +599,12 @@ final class EvaluationCorpusTest extends TestCase
     }
 
     /** @param  array<string, mixed>  $case */
+    /** The third company, created by the fixture rather than by `seedCompanies()`. */
+    private function gamma(): Company
+    {
+        return $this->gamma ??= AiEvaluationCorpus::saasCompany($this->connectionId);
+    }
+
     private function context(User $reader, array $case): ToolContext
     {
         return new ToolContext(
@@ -640,6 +648,16 @@ final class EvaluationCorpusTest extends TestCase
                 [$this->alpha->id],
             ),
             'nowhere' => $this->userWith([Permissions::AI_USE, Permissions::DASHBOARD_VIEW], []),
+            // The subscription company, which the V3 categories ask about. It is deliberately
+            // outside every reader above: a case about recurring revenue, operating expenses or
+            // a cash plan names this reader, and no case written before V3 can see any of it.
+            'saas' => $this->userWithEverything([$this->gamma()->id]),
+            // The same company, read by someone who may see sales and nothing financial. What a
+            // subscription figure needs is `sales.view`; what a cash plan needs is not.
+            'saas_sales' => $this->userWith(
+                [Permissions::AI_USE, Permissions::DASHBOARD_VIEW, Permissions::SALES_VIEW],
+                [$this->gamma()->id],
+            ),
             // The same access as `alpha`, reporting in dollars. The assistant reads the same
             // `effectiveReportingCurrency()` the dashboard does, so a reader who has chosen a
             // currency is answered in it without asking for it per question.

@@ -12,6 +12,7 @@ use App\Domain\Ai\Attachments\Limits;
 use App\Domain\Ai\Chat\AskedAbout;
 use App\Domain\Ai\Chat\Conversations;
 use App\Domain\Ai\Chat\Intents;
+use App\Domain\Ai\Chat\ReadScope;
 use App\Domain\Ai\Chat\SubjectRefused;
 use App\Domain\Ai\Chat\Subjects;
 use App\Domain\Ai\Gateway\AiFailure;
@@ -88,8 +89,13 @@ class AiChatController extends Controller
         $this->mine($request, $conversation);
 
         $locale = $this->locale($request);
-        $allowed = $this->scope($request)->ids();
-        $messages = $this->conversations->readable($conversation, $allowed, $locale === 'ar');
+        $companies = $this->scope($request);
+        $allowed = $companies->ids();
+        // Every turn is re-authorised against the companies, the connections and the
+        // permissions the reader holds *now* — see `ReadScope`, and §42's *"Revalidate current
+        // permissions when retrieving historical content."*
+        $readScope = ReadScope::for($request->user(), $companies);
+        $messages = $this->conversations->readable($conversation, $readScope, $locale === 'ar');
 
         $files = $this->attachments->listFor($conversation, $allowed);
 
@@ -106,6 +112,7 @@ class AiChatController extends Controller
             ],
             'meta' => [
                 'companies' => $allowed,
+                'connections' => $companies->connectionIds(),
                 'withheld' => count(array_filter(
                     $messages,
                     static fn (AiMessage $m): bool => $m->state === AiMessage::WITHHELD,
@@ -462,9 +469,25 @@ class AiChatController extends Controller
         return $conversation;
     }
 
+    /**
+     * The companies this request is about.
+     *
+     * The already-resolved context, not a fresh resolution. `ResolveCompanyContext` has
+     * already applied §7 — one company when the request named none, the remembered choice
+     * when there is one, a combined scope only where the reader may combine — and calling
+     * `resolve($user)` again with no ids discards all of that and widens the request to every
+     * company the reader may see.
+     *
+     * Which it did, until this was fixed: the assistant answered across every company in the
+     * reader's grant whatever the selector said, and reported that as the scope. §41: *"Every
+     * answer must use the selected authorized company scope."* §58: *"Never combine companies
+     * by default. Never bypass scope through AI, reports, exports, or caching."* Every other
+     * surface reads the context this way; the AI surface re-resolved it and quietly became the
+     * exception.
+     */
     private function scope(Request $request): CompanyContext
     {
-        return $this->companies->resolve($request->user());
+        return $this->companies;
     }
 
     private function locale(Request $request): string
@@ -578,6 +601,12 @@ class AiChatController extends Controller
             // question rather than guess from the text — and so a conversation read back
             // tomorrow still says which screen each question came from.
             'asked_about' => $message->asked_about,
+            // The scope this turn was answered under, and whether it differs from the turn
+            // before. A conversation that changed company mid-way reads as one continuous
+            // answer unless the client can draw the break, and §42 asks that the change be
+            // visible rather than merely enforced.
+            'companies' => $message->companyIds(),
+            'scope_changed' => $message->scopeChanged,
             'model' => $message->relationLoaded('model') ? $message->model?->name : null,
             'tool_calls' => (int) $message->tool_calls,
             'created_at' => $message->created_at?->toIso8601String(),

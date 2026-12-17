@@ -9,6 +9,7 @@ use App\Domain\Ai\Gateway\AiGatewayException;
 use App\Domain\Ai\Privacy\OutboundPolicy;
 use App\Models\AiModel;
 use App\Models\AiRoutingProfile;
+use App\Models\AiRoutingStep;
 
 /**
  * Picks the model a request goes to — or refuses, and says why.
@@ -68,8 +69,12 @@ final class Router
      *
      * @throws AiGatewayException
      */
-    public function choose(string $profileKey, string $classification, array $needs = []): Choice
-    {
+    public function choose(
+        string $profileKey,
+        string $classification,
+        array $needs = [],
+        ?AiModel $pin = null,
+    ): Choice {
         $profile = AiRoutingProfile::query()
             ->where('key', $profileKey)
             ->where('is_enabled', true)
@@ -87,6 +92,34 @@ final class Router
         }
 
         $steps = $profile->steps()->with('model.provider')->get();
+
+        /*
+         * A benchmark asks one named model and not the profile's first eligible one — V3 §40.
+         *
+         * The four gates below still apply, every one of them, which is the reason this is a
+         * filter here rather than a second code path somewhere else: a model that cannot take
+         * confidential data is refused the question in a benchmark exactly as it would be in a
+         * conversation, and *that refusal is a result*. A benchmark run through a relaxed router
+         * would measure a model nobody is allowed to use.
+         *
+         * A model that is not in the profile is given a step of its own rather than refused.
+         * Deciding whether to route to a model is what an owner benchmarks it for, so insisting
+         * it already be routed would make the centre useless for the only decision it informs.
+         */
+        if ($pin !== null) {
+            $pinned = $steps->first(static fn (AiRoutingStep $step): bool => $step->ai_model_id === $pin->id);
+
+            $steps = collect([$pinned ?? new AiRoutingStep([
+                'ai_routing_profile_id' => $profile->id,
+                'ai_model_id' => $pin->id,
+                'position' => 0,
+            ])]);
+
+            if ($pinned === null) {
+                $steps->first()->setRelation('model', $pin);
+            }
+        }
+
         $passedOver = [];
 
         foreach ($steps as $step) {

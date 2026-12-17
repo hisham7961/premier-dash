@@ -186,7 +186,7 @@ final class AgentRegistry
                 purpose: 'Profit, margin, cash position and the financial shape of a period.',
                 tasks: ['profitability', 'cash'],
                 permissions: [Permissions::DASHBOARD_VIEW, Permissions::FINANCE_VIEW],
-                tools: ['list_metrics', 'query_metrics', 'data_freshness', 'business_insights'],
+                tools: ['list_metrics', 'query_metrics', 'data_freshness', 'business_insights', 'cash_flow_plan'],
                 capabilities: ['supports_tools'],
                 sensitivityCeiling: Classification::CONFIDENTIAL,
                 maxTurns: 6,

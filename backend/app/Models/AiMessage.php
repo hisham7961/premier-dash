@@ -31,6 +31,17 @@ class AiMessage extends Model
     /** The answer could not be shown to this reader now, whatever it said then. */
     public const WITHHELD = 'withheld';
 
+    /**
+     * Did the company scope change at this turn, relative to the turn before it?
+     *
+     * A declared property, not an attribute: it belongs to the sequence being read rather than
+     * to the row, it is set on the way out, and declaring it keeps Eloquent from treating the
+     * assignment as a column that a later save would try to write.
+     *
+     * V3 §42: *"When a user changes company: make the context change visible."*
+     */
+    public bool $scopeChanged = false;
+
     public $timestamps = false;
 
     protected $guarded = ['id'];
@@ -46,8 +57,10 @@ class AiMessage extends Model
         return [
             'blocks' => 'array',
             'company_ids' => 'array',
+            'connection_ids' => 'array',
             'asked_about' => 'array',
             'evidence' => 'array',
+            'required_permissions' => 'array',
             'cost_known' => 'boolean',
             'created_at' => 'datetime',
         ];
@@ -83,6 +96,35 @@ class AiMessage extends Model
     public function companyIds(): array
     {
         return array_map(intval(...), $this->company_ids ?? []);
+    }
+
+    /**
+     * The Odoo connections behind this turn's companies, as they stood when it was written.
+     *
+     * Null, not an empty list, for a turn written before the column existed: nobody recorded
+     * them, and saying "none" would claim a turn touched no mirror when the truth is that
+     * nobody wrote it down. An empty list is a real answer — a refusal reaches no mirror.
+     *
+     * @return ?list<int>
+     */
+    public function connectionIds(): ?array
+    {
+        return $this->connection_ids === null
+            ? null
+            : array_map(intval(...), $this->connection_ids);
+    }
+
+    /**
+     * The permissions the tools behind this answer required.
+     *
+     * Written at answer time, because they cannot be recovered afterwards: the prose does not
+     * say which tool produced which sentence, and the registry may have changed since.
+     *
+     * @return list<string>
+     */
+    public function requiredPermissions(): array
+    {
+        return array_values(array_map(strval(...), $this->required_permissions ?? []));
     }
 
     /**
