@@ -157,6 +157,7 @@ final class DimensionRegistry
                     FactSource::RECEIPTS => ['key' => 'f.company_id', 'label' => 'dim_company.name', 'joins' => [['alias' => 'dim_company', 'sql' => 'left join companies as dim_company on dim_company.id = f.company_id']]],
                     FactSource::RETURNED_GOODS => ['key' => 'f.company_id', 'label' => 'dim_company.name', 'joins' => [['alias' => 'dim_company', 'sql' => 'left join companies as dim_company on dim_company.id = f.company_id']]],
                     FactSource::OPERATING_EXPENSE_LINES => ['key' => 'f.company_id', 'label' => 'dim_company.name', 'joins' => [['alias' => 'dim_company', 'sql' => 'left join companies as dim_company on dim_company.id = f.company_id']]],
+                    FactSource::INCOME_LINES => ['key' => 'f.company_id', 'label' => 'dim_company.name', 'joins' => [['alias' => 'dim_company', 'sql' => 'left join companies as dim_company on dim_company.id = f.company_id']]],
                 ],
             ),
             new DimensionDefinition(
@@ -382,6 +383,34 @@ final class DimensionRegistry
                             'alias' => 'dim_expense_category',
                             'sql' => 'left join expense_account_categories as dim_expense_category'
                                 .' on dim_expense_category.accounting_account_id = f.accounting_account_id',
+                        ]],
+                    ],
+                ],
+            ),
+            new DimensionDefinition(
+                id: 'revenue_category', label: 'Revenue category', labelAr: 'تصنيف الإيراد', group: 'finance',
+                expressions: [
+                    /*
+                     * Where the money came from, as this company classified its own chart.
+                     *
+                     * Built exactly as `expense_category` above is, and every reason given there
+                     * holds here: joined on the account alone because a local account id already
+                     * names one account on one connection; `coalesce(..., 'other')` because an
+                     * income account nobody has classified is not absent from the report but
+                     * unclassified in it, and leaving it out would make the rows silently short of
+                     * the total beside them; the key emitted raw and translated by
+                     * `StatusLabels::REVENUE_CATEGORY` for an export and by the apps for a screen.
+                     *
+                     * This is the dimension V3 §37's revenue-category budgets are measured over.
+                     * Until it existed, that scope was declared and refused by name.
+                     */
+                    FactSource::INCOME_LINES => [
+                        'key' => "coalesce(dim_revenue_category.category, 'other')",
+                        'label' => "coalesce(dim_revenue_category.category, 'other')",
+                        'joins' => [[
+                            'alias' => 'dim_revenue_category',
+                            'sql' => 'left join revenue_account_categories as dim_revenue_category'
+                                .' on dim_revenue_category.accounting_account_id = f.accounting_account_id',
                         ]],
                     ],
                 ],
@@ -678,6 +707,24 @@ final class DimensionRegistry
                 id: 'account', label: 'Account', labelAr: 'الحساب', group: 'finance',
                 expressions: [
                     FactSource::OPERATING_EXPENSE_LINES => [
+                        'key' => 'f.accounting_account_id',
+                        'label' => "coalesce(dim_account.code || ' ' || dim_account.name, f.account_code, 'Not recorded')",
+                        'joins' => [[
+                            'alias' => 'dim_account',
+                            'sql' => 'left join accounting_accounts as dim_account on dim_account.id = f.accounting_account_id',
+                        ]],
+                    ],
+                    /*
+                     * The same expression over the income side of the ledger, added with
+                     * `FactSource::INCOME_LINES` for §37.
+                     *
+                     * Keyed on the mirror's own row id and not on the account code, which is what
+                     * keeps two companies' charts apart: both may code product sales 4000 and both
+                     * may call it that, and keying on the code would add two unrelated accounts
+                     * into one row. The label falls back to the line's denormalised code where the
+                     * mirror has not reached the account itself - coarser than a name, and true.
+                     */
+                    FactSource::INCOME_LINES => [
                         'key' => 'f.accounting_account_id',
                         'label' => "coalesce(dim_account.code || ' ' || dim_account.name, f.account_code, 'Not recorded')",
                         'joins' => [[

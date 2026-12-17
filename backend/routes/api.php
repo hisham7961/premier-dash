@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\V1\Admin\BrandController;
 use App\Http\Controllers\Api\V1\Admin\CompanyAdminController;
 use App\Http\Controllers\Api\V1\Admin\ExpenseCategoryController;
 use App\Http\Controllers\Api\V1\Admin\OdooConnectionController;
+use App\Http\Controllers\Api\V1\Admin\RevenueCategoryController;
 use App\Http\Controllers\Api\V1\Admin\RoleAdminController;
 use App\Http\Controllers\Api\V1\Admin\SyncController;
 use App\Http\Controllers\Api\V1\Admin\TargetController;
@@ -908,6 +909,29 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                         Route::get('/', [ExpenseCategoryController::class, 'index'])->name('index');
                         Route::post('discover', [ExpenseCategoryController::class, 'discover'])->name('discover');
                         Route::patch('{account}', [ExpenseCategoryController::class, 'update'])
+                            ->whereNumber('account')->name('update');
+                    });
+
+                /*
+                | The income half of the same mapping, added for V3 §37.
+                |
+                | §37 asks for budgets by revenue category, and a budget needs a measured actual.
+                | Odoo types other income `income_other` and files every kind of trading revenue
+                | under one `income` group, so where the revenue came from is not in the mirror to
+                | be read either: each company says which of ITS income accounts mean what, and
+                | that is what these three endpoints write.
+                |
+                | Same permission, same place, one difference. No revenue category is a disclosure
+                | boundary — §27 names payroll and nothing on the income side — so a write here
+                | moves figures and groupings but not who may read them. It bumps the KPI cache
+                | version for the first reason and is audited without a disclosure flag for the
+                | second.
+                */
+                Route::middleware('permission:admin.manage_settings')
+                    ->prefix('revenue-categories')->name('revenue-categories.')->group(function (): void {
+                        Route::get('/', [RevenueCategoryController::class, 'index'])->name('index');
+                        Route::post('discover', [RevenueCategoryController::class, 'discover'])->name('discover');
+                        Route::patch('{account}', [RevenueCategoryController::class, 'update'])
                             ->whereNumber('account')->name('update');
                     });
 

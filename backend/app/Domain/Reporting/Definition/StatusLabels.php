@@ -46,6 +46,8 @@ final class StatusLabels
 
     public const EXPENSE_CATEGORY = 'expense_category';
 
+    public const REVENUE_CATEGORY = 'revenue_category';
+
     /**
      * Why a tax line shows no rate. A rate it does have is the number itself, which passes
      * through this vocabulary untranslated because a percentage is already in both languages.
@@ -155,6 +157,22 @@ final class StatusLabels
                 'direct_costs' => ['en' => 'Direct costs', 'ar' => 'التكاليف المباشرة'],
                 'depreciation' => ['en' => 'Depreciation', 'ar' => 'الإهلاك'],
                 'other' => ['en' => 'Other expenses', 'ar' => 'مصروفات أخرى'],
+            ],
+            self::REVENUE_CATEGORY => [
+                // From `RevenueCategory::catalogue()`, repeated here for the reason the expense set
+                // above gives: an export has no app to translate a key, and a register that says
+                // `shipping_and_handling` where the screen says "إيرادات شحن ومناولة" is not the
+                // view it claims to be. `RevenueCategoryLabelTest` holds the two in step.
+                'product_sales' => ['en' => 'Product sales', 'ar' => 'مبيعات بضائع'],
+                'service_revenue' => ['en' => 'Service revenue', 'ar' => 'إيرادات خدمات'],
+                'subscription_revenue' => ['en' => 'Subscription revenue', 'ar' => 'إيرادات اشتراكات'],
+                'rental_income' => ['en' => 'Rental income', 'ar' => 'إيرادات إيجار'],
+                'commission' => ['en' => 'Commission', 'ar' => 'عمولات'],
+                'shipping_and_handling' => ['en' => 'Shipping and handling', 'ar' => 'إيرادات شحن ومناولة'],
+                'other_operating_income' => ['en' => 'Other operating income', 'ar' => 'إيرادات تشغيلية أخرى'],
+                'financial_income' => ['en' => 'Financial income', 'ar' => 'إيرادات تمويلية'],
+                'other_income' => ['en' => 'Other income', 'ar' => 'إيرادات غير تشغيلية'],
+                'other' => ['en' => 'Unclassified revenue', 'ar' => 'إيرادات غير مصنَّفة'],
             ],
             self::TAX_RATE => [
                 'fixed' => ['en' => 'A fixed amount, not a rate', 'ar' => 'مبلغ ثابت لا نسبة'],

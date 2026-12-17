@@ -17,7 +17,7 @@ named subject that is declared and refused rather than quietly dropped.
 | Budget by company | `BudgetScope::COMPANY` | done |
 | Budget by period | `budgets.period_type` — month, quarter, year | done |
 | Budget by expense category | `BudgetScope::EXPENSE_CATEGORY`, over §26's classification | done |
-| Budget by revenue category | `BudgetScope::REVENUE_CATEGORY` | **declared and refused by name** — §5 |
+| Budget by revenue category | `BudgetScope::REVENUE_CATEGORY`, over the income classification built with it | done — §5 and [`REVENUE_CATEGORIES.md`](REVENUE_CATEGORIES.md) |
 | Budget by brand | `BudgetScope::BRAND` | done |
 | Budget by product category | `BudgetScope::PRODUCT_CATEGORY` | done |
 | Budget by business activity | `BudgetScope::BUSINESS_ACTIVITY`, over §15's profile | done, exact for a single-activity company and refused by name for a mixed one |
@@ -142,26 +142,35 @@ mechanism. The fix belongs in the registry, where the flag lives, not in a list 
 
 ---
 
-## 5. The six scopes, and the one that is refused by name
+## 5. The six scopes, and the one that had to be built before it worked
 
-`BudgetScope` declares all six of §37's subjects. Five are measurable. The sixth,
-`revenue_category`, is declared, listed in the catalogue, and refused with its reason in both
-languages:
+`BudgetScope` declares all six of §37's subjects, and all six can now be measured.
 
-> Income accounts are not classified yet, so there is nothing to measure a revenue-category
-> budget against.
+`revenue_category` shipped in the first half of this work **declared and refused by name**, with
+its reason in both languages — *"Income accounts are not classified yet, so there is nothing to
+measure a revenue-category budget against."* §26 had built an expense-account classification and
+nothing equivalent for income, and with no fact source over income lines the explorer could not
+group ledger revenue at all, so a revenue-category budget had nothing to be compared against.
 
-That is deliberate, and it is the §36 pattern for the eight unmodelled levers: a subject the
-specification names is declared and refused by name, because a reader who cannot find
-`revenue_category` in the catalogue cannot tell whether it was considered. §26 built an
-expense-account classification; there is no equivalent for income accounts and no
-`INCOME_LINES` fact source, so the explorer cannot group ledger revenue at all. Completing it
-is a vocabulary, a `revenue_account_categories` table, a classification service, a fact source
-and a dimension — a piece of work in its own right, recorded in §14 below as not built.
+Declaring and refusing was the §36 pattern for the eight unmodelled levers: a subject the
+specification names is listed and refused by name, because a reader who cannot find
+`revenue_category` in the catalogue cannot tell whether it was considered. It was also a promise,
+and the second half of this work kept it. `RevenueCategory`, `revenue_account_categories`,
+`RevenueClassification`, `FactSource::INCOME_LINES`, the `ledger_revenue` metric and the
+`revenue_category` dimension are documented in [`REVENUE_CATEGORIES.md`](REVENUE_CATEGORIES.md);
+`UNSUPPORTED` is now empty, and lifting the refusal was emptying it.
 
 `isSupported()` is derived from the one `UNSUPPORTED` map rather than restated, and
 `catalogue()` derives both the flag and the sentence from the same place, so a scope cannot be
-listed as supported in one response and refused in another.
+listed as supported in one response and refused in another. The map is kept rather than deleted:
+the next scope §37's successors ask for will need the same treatment, and a table with no arms is
+easier to read than a mechanism that has to be rebuilt.
+
+One consequence worth stating. A revenue-category budget can only be set on `ledger_revenue`,
+because that is the only measure the `revenue_category` dimension reaches — an invoice carries no
+account, so `invoiced_total` cannot be cut that way. A reader who asks for one is told which
+scopes their measure does support, by the same rule that governs every other measure and scope
+pair (`supportsDimension()`, asked of the registry). Nothing about that is special to revenue.
 
 Each scope names an explorer dimension, and a measure may only be budgeted by a scope whose
 dimension that measure actually supports — `supportsDimension()`, asked of the registry, not
@@ -360,11 +369,12 @@ figures are straight-line estimates, and that an empty cell is not a nought.
 
 ## 14. What is not built
 
-- **`revenue_category`** — declared and refused by name (§5). It needs an income-account
-  classification mirroring §26's expense one, a `revenue_account_categories` table, a
-  classification service, a `FactSource::INCOME_LINES` with its join, a ledger-revenue metric
-  and a `revenue_category` dimension. Until then the explorer cannot group ledger revenue at
-  all, so there is nothing to measure such a budget against.
+- **A revenue-category budget on an invoice figure.** `ledger_revenue` is the only measure that
+  can be cut by revenue category (§5). Invoiced revenue would need the classification on the
+  invoice line's own account, which the mirror does not carry.
+- **The classification screens.** The API for both charts exists; neither has a Vue or Flutter
+  surface yet. See [`REVENUE_CATEGORIES.md`](REVENUE_CATEGORIES.md) §8 for what else is not built
+  on the income side.
 - **A budget screen.** §37's API is complete and has no Vue or Flutter surface yet; that sits
   in M8 with the other §27–§47 screens. Nothing here is `code-only` — the API was exercised
   through HTTP in tests — but nothing here has been seen by an owner either.
@@ -393,7 +403,16 @@ Every line below is a command run in this repository with its output read.
 | `php artisan test` | **2684 passed, 1 skipped, 31,788 assertions** (421.57 s) |
 | `vendor/bin/pint` | clean |
 
-**65 tests for §37.** The fixture (`BuildsABudgetLedger`) freezes time at 17 September 2026 in
+Then, with the revenue-category half (see [`REVENUE_CATEGORIES.md`](REVENUE_CATEGORIES.md) §9 for
+its own checks):
+
+| Check | Result |
+|---|---|
+| `php artisan test --filter=Budget` | 102 passed, 611 assertions |
+| `php artisan test --filter="Architecture\|ExpenseBreakdown\|Intelligence"` | 950 passed, 8,464 assertions |
+| `php artisan test` | **2726 passed, 1 skipped, 32,250 assertions** (405.44 s) |
+
+**65 tests for §37's first half, and 42 more for the revenue-category half — 107 in all.** The fixture (`BuildsABudgetLedger`) freezes time at 17 September 2026 in
 Kuwait and posts a real ledger: rent 1,000, salaries 3,000 and marketing 500 a month for nine
 months (marketing 900 in September), customer invoices of 20,000 a month (11,000 in
 September), and a second company with 8,000 of rent and a 50,000 invoice. The documented

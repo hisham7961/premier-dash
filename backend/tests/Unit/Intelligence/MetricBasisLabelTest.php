@@ -174,6 +174,23 @@ final class MetricBasisLabelTest extends TestCase
                 continue;
             }
 
+            // Revenue in the ledger is exempt on exactly the same terms, and was added for the same
+            // reason one milestone later: V3 §37 asks for budgets by revenue category, a budget
+            // needs a measured actual, and the ledger engine could publish this total but never cut
+            // it. The BI entry reads the same posted income lines, on the same accounting date, with
+            // the same credits-less-debits arithmetic. There is no difference of basis to name, and
+            // a report headed "Revenue by account" that did not add up to "Revenue in the ledger"
+            // beside it is the confusion this test exists to prevent.
+            //
+            // What makes the shared label safe is the test that the two agree on real lines:
+            // `LedgerRevenueBreakdownQueryTest::both_engines_answer_the_same_total_for_the_same_lines`.
+            // If this entry is ever removed, that one has to say why.
+            if ($id === 'ledger_revenue') {
+                $shared[] = $id;
+
+                continue;
+            }
+
             // Counts are exempt, and that is a finding rather than a loophole. `order_count` is
             // declared by both engines: the ledger engine counts orders in state sale or done,
             // the BI engine counts distinct order ids on their lines. Those are the same orders,
@@ -200,10 +217,10 @@ final class MetricBasisLabelTest extends TestCase
         }
 
         // Four money or per-cent ids are declared by both engines today under two labels each:
-        // cost of sales, gross profit, gross margin and collections. Two more are declared under
+        // cost of sales, gross profit, gross margin and collections. Three more are declared under
         // one label apiece and exempted above, each with a test that the two engines agree. If
         // this number falls, either an engine lost a metric or this test stopped finding them;
         // either way it should be looked at rather than passing quietly.
-        self::assertGreaterThanOrEqual(6, count($shared), 'Shared ids: '.implode(', ', $shared));
+        self::assertGreaterThanOrEqual(7, count($shared), 'Shared ids: '.implode(', ', $shared));
     }
 }

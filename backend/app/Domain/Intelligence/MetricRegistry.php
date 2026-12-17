@@ -1015,6 +1015,47 @@ final class MetricRegistry
             ),
             new MetricDefinition(
                 /*
+                 * The same figure the dashboard publishes, under the same id, for the same reason
+                 * `operating_expenses` below is: so the explorer can cut a total the dashboard can
+                 * only ever show whole.
+                 *
+                 * `FinanceMetrics::ledgerRevenue()` has published this since V2 - credits less
+                 * debits on posted income lines, the figure that ties to the trial balance and that
+                 * can differ from net invoiced sales when revenue is posted by something other than
+                 * a customer invoice. What it cannot do is say what the revenue came from, because
+                 * the ledger engine groups by nothing.
+                 *
+                 * V3 §37 is what turned that into a gap. It asks for budgets by revenue category,
+                 * and a budget is a plan beside a measured actual; with no source over income lines
+                 * there was nothing to measure, so the revenue-category scope shipped declared and
+                 * refused by name. This entry and `FactSource::INCOME_LINES` are what remove the
+                 * refusal, and they are the whole of its arithmetic - every decision is in the
+                 * source.
+                 *
+                 * Sharing an id and a label with the ledger engine is what
+                 * `MetricBasisLabelTest::the_two_engines_never_label_a_shared_money_figure_the_same_way`
+                 * exists to catch, and the exemption granted here is conditional on
+                 * `LedgerRevenueBreakdownQueryTest::both_engines_answer_the_same_total_for_the_same_lines`.
+                 * The figure is shared, so the label is: a second wording for one number would
+                 * invent a distinction an owner would then go looking for.
+                 */
+                id: 'ledger_revenue',
+                label: 'Revenue in the ledger',
+                labelAr: 'الإيراد في دفتر الأستاذ',
+                description: 'Credits less debits on posted journal lines over income accounts. The same figure the dashboard publishes, which this can group by account and by revenue category.',
+                descriptionAr: 'الدائن ناقص المدين على بنود القيود المرحَّلة في حسابات الإيراد. وهو الرقم نفسه الذي تعرضه اللوحة، ويمكن تقسيمه هنا حسب الحساب وحسب تصنيف الإيراد.',
+                source: FactSource::INCOME_LINES,
+                valueType: ValueType::MONEY,
+                aggregation: Aggregation::ADDITIVE,
+                permission: Permissions::FINANCE_VIEW,
+                group: 'finance',
+                expression: 'SUM(f.credit - f.debit)',
+                higherIsBetter: true,
+                // Grouped by account or by category, a row of this opens the postings behind it.
+                drilldown: 'ledger-lines',
+            ),
+            new MetricDefinition(
+                /*
                  * The same figure the dashboard publishes, and deliberately the same id.
                  *
                  * The arithmetic is a plain sum because every decision is in the source: posted

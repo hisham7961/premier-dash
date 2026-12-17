@@ -303,7 +303,6 @@ final class BudgetController extends Controller
 
         $written = $this->planner->generate($plan);
 
-
         $this->audit->logChange('budget_plan_updated', $plan, $before);
 
         return response()->json([

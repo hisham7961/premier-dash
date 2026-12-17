@@ -373,14 +373,24 @@ final class ExpenseBreakdownQueryTest extends TestCase
 
     // ── The registry ───────────────────────────────────────────────────────────────────
 
+    /**
+     * An account is a ledger thing, so the dimension is offered on the ledger's two sources and
+     * nowhere else.
+     *
+     * It was one source when this test was written. V3 §37 added `income_lines` beside it — the same
+     * expression over the same column, because the revenue breakdown asks the same question of the
+     * other side of the books — and an order line or a payment has no account to be grouped by.
+     */
     #[Test]
-    public function the_account_dimension_is_offered_on_this_source_and_no_other(): void
+    public function the_account_dimension_is_offered_on_the_two_ledger_sources_and_no_other(): void
     {
+        $ledger = [FactSource::OPERATING_EXPENSE_LINES, FactSource::INCOME_LINES];
+
         foreach (FactSource::all() as $source) {
             $offered = in_array('account', DimensionRegistry::forSource($source), true);
 
             self::assertSame(
-                $source === FactSource::OPERATING_EXPENSE_LINES,
+                in_array($source, $ledger, true),
                 $offered,
                 "the account dimension on {$source}",
             );

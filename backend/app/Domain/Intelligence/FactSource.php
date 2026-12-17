@@ -8,6 +8,8 @@ use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Business\ExpenseCategory;
 use App\Domain\Business\ExpenseClassification;
+use App\Domain\Business\RevenueCategory;
+use App\Domain\Business\RevenueClassification;
 use App\Models\AccountingEntryLine;
 use App\Models\Invoice;
 use App\Models\Payment;
@@ -159,6 +161,33 @@ final class FactSource
      */
     public const OPERATING_EXPENSE_LINES = 'operating_expense_lines';
 
+    /**
+     * Posted journal lines on income accounts - the revenue side of the general ledger.
+     *
+     * The mirror image of the source above, and it exists for the same reason one milestone later.
+     * `FinanceMetrics::ledgerRevenue()` has published this total since V2 - credits less debits on
+     * income accounts, the figure that ties to the trial balance - and the ledger engine groups by
+     * nothing, so an owner could see that 10,000 dinars came in and never see what it came in from.
+     *
+     * V3 §37 is what made that a gap rather than a shortcoming: it asks for budgets by revenue
+     * category, and a budget needs a measured actual. With no source over income lines there was no
+     * way to measure one, which is why §37's revenue-category scope shipped declared and refused.
+     *
+     * Narrowed to `internal_group = 'income'` in the source rather than in the metric, which is the
+     * same disclosure boundary the expense source draws: a group's rows come from the source, so a
+     * source over the whole ledger would let a reader group an income report by account and read
+     * the bank and receivable accounts out of it.
+     *
+     * Other income is NOT excluded, and that is a deliberate difference from the expense source's
+     * treatment of cost of revenue. The two exclusions would not be symmetric: cost of revenue is
+     * taken off elsewhere in the dashboard's own profit arithmetic, so leaving it in the expense
+     * figure would subtract it twice, whereas nothing subtracts other income anywhere. Excluding it
+     * here would put this source a few dinars below the dashboard's own ledger-revenue figure for
+     * no reason an owner could discover. `income_other` is a category instead - Odoo types those
+     * accounts itself - so the distinction is available as a row rather than imposed as an absence.
+     */
+    public const INCOME_LINES = 'income_lines';
+
     /** @return list<string> */
     public static function all(): array
     {
@@ -167,7 +196,7 @@ final class FactSource
             self::PAYMENTS, self::TAX_LINES, self::INVENTORY,
             self::PURCHASE_LINES, self::PURCHASE_ORDERS,
             self::DELIVERIES, self::RECEIPTS, self::RETURNED_GOODS,
-            self::OPERATING_EXPENSE_LINES,
+            self::OPERATING_EXPENSE_LINES, self::INCOME_LINES,
         ];
     }
 
@@ -208,6 +237,13 @@ final class FactSource
              * that would label a dinar amount with the dirham the bill arrived in.
              */
             self::OPERATING_EXPENSE_LINES => 'f.company_currency_code',
+            /*
+             * The company's currency, for the same reason and from the same columns: `credit` and
+             * `debit` are Odoo's company-currency figures, and `currency_code` on the line names
+             * the foreign currency `amount_currency` is denominated in. An invoice raised in
+             * dirhams is posted to a Kuwaiti company's books in dinars.
+             */
+            self::INCOME_LINES => 'f.company_currency_code',
             /*
              * A transfer carries no money. `shipments` has no currency column because a picking
              * records goods moving and not an amount, and every figure drawn from these two
@@ -264,7 +300,7 @@ final class FactSource
             // chosen by the bookkeeper and is the date every ledger figure on the dashboard is
             // measured on; reading the expense breakdown on any other date would stop it adding
             // up to the total beside it.
-            self::OPERATING_EXPENSE_LINES => 'f.date',
+            self::OPERATING_EXPENSE_LINES, self::INCOME_LINES => 'f.date',
             default => throw new \InvalidArgumentException("Unknown fact source '{$source}'."),
         };
     }
@@ -309,7 +345,7 @@ final class FactSource
             self::PURCHASE_LINES, self::PURCHASE_ORDERS => 'order_date',
             self::DELIVERIES, self::RECEIPTS => 'scheduled_date',
             self::RETURNED_GOODS => 'movement_date',
-            self::OPERATING_EXPENSE_LINES => 'accounting_date',
+            self::OPERATING_EXPENSE_LINES, self::INCOME_LINES => 'accounting_date',
             default => throw new \InvalidArgumentException("Unknown fact source '{$source}'."),
         };
     }
@@ -337,7 +373,7 @@ final class FactSource
             self::PURCHASE_ORDERS => 'purchase_orders as f',
             self::DELIVERIES, self::RECEIPTS => 'shipments as f',
             self::RETURNED_GOODS => 'inventory_movements as f',
-            self::OPERATING_EXPENSE_LINES => 'accounting_entry_lines as f',
+            self::OPERATING_EXPENSE_LINES, self::INCOME_LINES => 'accounting_entry_lines as f',
             default => throw new \InvalidArgumentException("Unknown fact source '{$source}'."),
         };
     }
@@ -540,6 +576,32 @@ final class FactSource
                 $context,
             ),
 
+            /*
+             * Clause for clause the query `FinanceMetrics::ledgerRevenue()` runs: the same company
+             * scope, the same `posted`, the same `income()`, on the same date column. The reason is
+             * the reason the expense arm above gives - a breakdown that does not add up to the
+             * total beside it is worse than no breakdown - and
+             * `LedgerRevenueBreakdownQueryTest::both_engines_answer_the_same_total_for_the_same_lines`
+             * asserts the two agree on real posted lines, which is the condition of this id sharing
+             * a label with the dashboard's own.
+             *
+             * No account-type exclusion, unlike the expense arm: nothing subtracts other income
+             * anywhere else, so taking it out here would put this source below the figure it is
+             * meant to equal. `income_other` is a revenue category instead.
+             *
+             * Only posted lines are real - `AccountingEntryLine::scopePosted` is the house rule and
+             * a draft move has earned nobody anything.
+             */
+            self::INCOME_LINES => self::withoutWithheldRevenue(
+                $query
+                    ->whereNull('f.removed_at')
+                    ->where('f.move_state', 'posted')
+                    ->where('f.internal_group', 'income')
+                    ->where('f.date', '>=', $range->startDate())
+                    ->where('f.date', '<=', $range->endDate()),
+                $context,
+            ),
+
             default => throw new \InvalidArgumentException("Unknown fact source '{$source}'."),
         };
     }
@@ -582,6 +644,37 @@ final class FactSource
     }
 
     /**
+     * Remove the revenue categories this reader is not permitted to see.
+     *
+     * No revenue category declares a permission today, so this removes nothing, and it is here
+     * anyway. The expense twin exists because payroll is a disclosure boundary; this exists because
+     * the day a revenue category acquires one - §27 names only payroll, but a later section may name
+     * another - the figure, the grouped report and §37's budgets should all withhold it because the
+     * catalogue says so, not because somebody remembered to edit the source. `RevenueCategoryLabelTest`
+     * asserts the present fact rather than assuming it, so the day it changes is a failing test.
+     *
+     * With no user - a scheduled job, a console command - nothing is withheld, as above: those paths
+     * carry no reader to protect a figure from, and a job that silently dropped a category from a
+     * company's revenue total would be computing a wrong figure rather than a safe one.
+     */
+    private static function withoutWithheldRevenue(Builder $query, MetricContext $context): Builder
+    {
+        $user = $context->user;
+
+        if ($user === null) {
+            return $query;
+        }
+
+        $withheld = RevenueCategory::withheldFrom($user);
+
+        if ($withheld === []) {
+            return $query;
+        }
+
+        return RevenueClassification::constrain($query, 'f', $withheld, negate: true);
+    }
+
+    /**
      * The synchronisation steps a source's rows are written by.
      *
      * Used to ask the mirror how far back it has actually been read for this source. A source
@@ -606,7 +699,7 @@ final class FactSource
             self::DELIVERIES, self::RECEIPTS => ['shipments'],
             self::RETURNED_GOODS => ['stock_moves'],
             // The same step `FinanceMetrics::LEDGER_STEP` names.
-            self::OPERATING_EXPENSE_LINES => ['ledger_lines'],
+            self::OPERATING_EXPENSE_LINES, self::INCOME_LINES => ['ledger_lines'],
             default => throw new \InvalidArgumentException("Unknown fact source '{$source}'."),
         };
     }
@@ -667,6 +760,10 @@ final class FactSource
             self::RETURNED_GOODS => [
                 'en' => 'Completed goods movements Odoo marked as customer returns, measured on the day the goods moved. Quantities only: what a return was worth is on its credit note.',
                 'ar' => 'حركات البضائع المنجزة التي صنّفها أودو مرتجعات عملاء، مقاسة على يوم حركة البضاعة. كميات فقط: أما قيمة المرتجع فعلى إشعار الدائن الخاص به.',
+            ],
+            self::INCOME_LINES => [
+                'en' => 'Lines of posted journal entries on income accounts, in the company\'s own currency, measured on the accounting date. The figure that ties to the trial balance, which this can group by account and by revenue category.',
+                'ar' => 'بنود القيود المحاسبية المرحَّلة على حسابات الإيراد، بعملة الشركة نفسها، مقاسة على التاريخ المحاسبي. وهو الرقم المطابق لميزان المراجعة، ويمكن تقسيمه هنا حسب الحساب وحسب تصنيف الإيراد.',
             ],
             self::OPERATING_EXPENSE_LINES => [
                 'en' => 'Lines of posted journal entries on expense accounts other than cost of revenue, in the company\'s own currency, measured on the accounting date.',

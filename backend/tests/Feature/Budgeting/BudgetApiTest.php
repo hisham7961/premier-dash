@@ -8,6 +8,7 @@ use App\Domain\Access\Permissions;
 use App\Domain\Budgeting\BudgetScope;
 use App\Domain\Business\ExpenseCategory;
 use App\Domain\Business\Profiles\ActivityRegistry;
+use App\Domain\Business\RevenueCategory;
 use App\Models\Budget;
 use App\Models\BudgetPlan;
 use App\Models\CompanyBusinessActivity;
@@ -79,24 +80,29 @@ final class BudgetApiTest extends TestCase
     }
 
     #[Test]
-    public function a_scope_that_cannot_be_measured_is_named_and_refused_rather_than_hidden(): void
+    public function all_six_of_the_scopes_section_37_names_are_offered_with_their_own_members(): void
     {
         $scopes = collect($this->getJson('/api/v1/budgets/measures')->assertOk()->json('data.scopes'))
             ->keyBy('scope');
 
-        // §37 asks for all six. Five can be measured; the sixth is declared, marked, and carries
-        // the reason in both languages — an owner who looks for it is told why, not left to
-        // wonder whether they misread the list.
+        // §37 asks for all six, and all six can now be measured. `revenue_category` shipped
+        // declared and refused by name, because income accounts had no classification behind them;
+        // this assertion is the one that changed when they got one.
         self::assertCount(6, $scopes);
 
-        $revenue = $scopes[BudgetScope::REVENUE_CATEGORY];
-        self::assertFalse($revenue['supported']);
-        self::assertStringContainsString('Income accounts are not classified', (string) $revenue['reason']);
-        self::assertNotSame('', trim((string) $revenue['reason_ar']));
-        self::assertSame([], $revenue['members']);
+        foreach ($scopes as $scope => $spec) {
+            self::assertTrue($spec['supported'], "{$scope} is not supported");
+            self::assertNull($spec['reason'], "{$scope} carries a refusal it should not");
+        }
 
-        self::assertTrue($scopes[BudgetScope::EXPENSE_CATEGORY]['supported']);
+        // The two classified scopes carry their vocabulary; the member list is where an owner
+        // chooses what to budget.
         self::assertNotSame([], $scopes[BudgetScope::EXPENSE_CATEGORY]['members']);
+
+        $revenue = array_column($scopes[BudgetScope::REVENUE_CATEGORY]['members'], 'label', 'key');
+        self::assertArrayHasKey(RevenueCategory::PRODUCT_SALES, $revenue);
+        self::assertSame('Product sales', $revenue[RevenueCategory::PRODUCT_SALES]);
+        self::assertArrayHasKey(RevenueCategory::OTHER, $revenue, 'the unclassified default is a member too');
     }
 
     // --------------------------------------------------------------------------- setting one
@@ -166,21 +172,101 @@ final class BudgetApiTest extends TestCase
         self::assertStringContainsString('It can be budgeted by: company', $this->errorOn($response, 'scope'));
     }
 
+    /**
+     * A revenue-category budget is measured against the ledger, so it needs the ledger's own figure.
+     *
+     * `invoiced_total` is read from invoices, which carry no account and therefore no revenue
+     * category. The refusal names the scopes that measure does support rather than saying no:
+     * the owner's mistake is choosing the wrong figure, not wanting the wrong thing.
+     */
     #[Test]
-    public function a_revenue_category_budget_is_refused_with_the_reason_it_cannot_be_measured(): void
+    public function a_revenue_category_budget_on_an_invoice_figure_is_refused_naming_what_it_can_be_cut_by(): void
     {
         $response = $this->postJson('/api/v1/budgets', [
             ...$this->marketingBudget(),
             'measure' => 'invoiced_total',
             'scope' => BudgetScope::REVENUE_CATEGORY,
-            'member_key' => 'product_sales',
+            'member_key' => RevenueCategory::PRODUCT_SALES,
         ])->assertStatus(422);
 
         self::assertStringContainsString(
-            'Income accounts are not classified yet',
+            'is not recorded against revenue category',
             $this->errorOn($response, 'scope'),
         );
         self::assertSame(0, Budget::query()->withoutCompanyScope()->count());
+    }
+
+    #[Test]
+    public function a_revenue_category_that_does_not_exist_is_refused_by_name(): void
+    {
+        $response = $this->postJson('/api/v1/budgets', [
+            ...$this->marketingBudget(),
+            'measure' => 'ledger_revenue',
+            'scope' => BudgetScope::REVENUE_CATEGORY,
+            'member_key' => 'crypto_mining',
+        ])->assertStatus(422);
+
+        self::assertStringContainsString("'crypto_mining' is not a revenue category", $this->errorOn($response, 'scope'));
+        self::assertSame(0, Budget::query()->withoutCompanyScope()->count());
+    }
+
+    /**
+     * The scope §37 named and this platform could not answer until the income half of §26's
+     * mapping existed. The figure here is the ledger's own, classified by the company's own chart.
+     */
+    #[Test]
+    public function a_revenue_category_budget_is_set_and_measured_against_the_classified_ledger(): void
+    {
+        $this->classifyRevenue($this->salesAccount, RevenueCategory::PRODUCT_SALES);
+
+        $this->postJson('/api/v1/budgets', [
+            'company_id' => $this->companyId,
+            'measure' => 'ledger_revenue',
+            'scope' => BudgetScope::REVENUE_CATEGORY,
+            'member_key' => RevenueCategory::PRODUCT_SALES,
+            'period_type' => 'month',
+            'period_start' => '2026-09-01',
+            'amount' => '10000.000',
+            'currency_code' => 'KWD',
+        ])->assertCreated();
+
+        $group = $this->getJson(self::INDEX)->assertOk()->json('data.0');
+
+        self::assertSame(BudgetScope::REVENUE_CATEGORY, $group['subject']['scope']);
+        self::assertSame('Product sales', $group['subject']['member_label']);
+        self::assertSame('earn', $group['subject']['direction']);
+
+        $period = $group['periods'][0];
+        self::assertSame('10000.000', $period['budget']['value']);
+        // September's invoice posts 11,000 of revenue to the classified account, and the ledger is
+        // where this figure is read from — the same credits-less-debits the dashboard publishes.
+        self::assertSame('11000.000', $period['actual']['value']);
+        self::assertSame('110.00', $period['achievement_percent']['value']);
+        self::assertSame('met', $period['status']);
+    }
+
+    /** Revenue posted to an account nobody has classified is not product sales. */
+    #[Test]
+    public function an_unclassified_income_account_is_not_counted_in_a_classified_budget(): void
+    {
+        $this->postJson('/api/v1/budgets', [
+            'company_id' => $this->companyId,
+            'measure' => 'ledger_revenue',
+            'scope' => BudgetScope::REVENUE_CATEGORY,
+            'member_key' => RevenueCategory::PRODUCT_SALES,
+            'period_type' => 'month',
+            'period_start' => '2026-09-01',
+            'amount' => '10000.000',
+            'currency_code' => 'KWD',
+        ])->assertCreated();
+
+        $period = $this->getJson(self::INDEX)->assertOk()->json('data.0.periods.0');
+
+        // Nothing is classified in this test, so the whole 11,000 is `other` and none of it is
+        // product sales. A measured nought, not a missing figure: the question was asked and the
+        // answer is none.
+        self::assertSame('0.000', $period['actual']['value']);
+        self::assertSame('ok', $period['actual']['state']);
     }
 
     #[Test]

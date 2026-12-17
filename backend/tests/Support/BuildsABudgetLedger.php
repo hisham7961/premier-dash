@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace Tests\Support;
 
 use App\Domain\Business\ExpenseCategory;
+use App\Domain\Business\RevenueCategory;
 use App\Models\AccountingAccount;
 use App\Models\AccountingEntryLine;
 use App\Models\ExpenseAccountCategory;
 use App\Models\Invoice;
+use App\Models\RevenueAccountCategory;
 use Brick\Math\BigDecimal;
 use Carbon\CarbonImmutable;
 
@@ -31,7 +33,14 @@ use Carbon\CarbonImmutable;
  *   Operating expenses       4,500.000     4,900.000    40,900.000
  *
  *   Invoiced (customers)    20,000.000    11,000.000   171,000.000
+ *   4000 Product sales      20,000.000    11,000.000   171,000.000   posted to the ledger
  * ```
+ *
+ * The income account carries the same figures as the invoicing, because that is what a customer
+ * invoice does to a ledger. It is left UNCLASSIFIED by this fixture, so a test of a revenue-category
+ * budget has to classify it first and a test of the unclassified default does not have to undo
+ * anything. Nine months of ledger revenue is 171,000 and September's is 11,000, the same two numbers
+ * the invoiced figures use, which keeps the arithmetic in these tests checkable by hand.
  *
  * September's marketing is deliberately 900 rather than 500: a 1,000-a-month marketing budget is
  * then 90% consumed with 17 of 30 days gone, which is both over an even run-rate and under its own
@@ -58,6 +67,9 @@ trait BuildsABudgetLedger
 
     protected AccountingAccount $marketingAccount;
 
+    /** 4000 Product sales. Deliberately left unclassified: see the note above. */
+    protected AccountingAccount $salesAccount;
+
     /** 17 September 2026, Kuwait: 17 of September's 30 days, 260 of the year's 365. */
     protected function seedBudgetLedger(): void
     {
@@ -73,6 +85,7 @@ trait BuildsABudgetLedger
         $this->rentAccount = $this->budgetAccount(7100, '6100', 'Rent', 'expense');
         $this->salariesAccount = $this->budgetAccount(7300, '6300', 'Salaries', 'expense');
         $this->marketingAccount = $this->budgetAccount(7400, '6400', 'Marketing', 'expense');
+        $this->salesAccount = $this->budgetAccount(6000, '4000', 'Product sales', 'income');
 
         $this->classify($this->rentAccount, ExpenseCategory::RENT);
         $this->classify($this->salariesAccount, ExpenseCategory::PAYROLL);
@@ -88,6 +101,7 @@ trait BuildsABudgetLedger
             $this->expense($odooId++, $date, $this->marketingAccount, $month === 9 ? '900.000' : '500.000');
 
             $this->customerInvoice($odooId++, $date, $month === 9 ? '11000.000' : '20000.000');
+            $this->revenue($odooId++, $date, $this->salesAccount, $month === 9 ? '11000.000' : '20000.000');
         }
 
         // Second Company's own spending. Present so that every isolation assertion in the suite is
@@ -95,6 +109,9 @@ trait BuildsABudgetLedger
         $otherRent = $this->budgetAccount(7101, '6100', 'Rent', 'expense', $this->secondCompanyId);
         $this->expense(95001, '2026-09-10', $otherRent, '8000.000', $this->secondCompanyId);
         $this->customerInvoice(95002, '2026-09-10', '50000.000', $this->secondCompanyId);
+
+        $otherSales = $this->budgetAccount(6001, '4000', 'Product sales', 'income', $this->secondCompanyId);
+        $this->revenue(95003, '2026-09-10', $otherSales, '50000.000', $this->secondCompanyId);
     }
 
     protected function budgetAccount(
@@ -130,6 +147,17 @@ trait BuildsABudgetLedger
         ]);
     }
 
+    /** The same, on the income side. `$category` is a {@see RevenueCategory} key. */
+    protected function classifyRevenue(AccountingAccount $account, string $category): void
+    {
+        RevenueAccountCategory::query()->create([
+            'company_id' => $account->company_id,
+            'accounting_account_id' => $account->id,
+            'category' => $category,
+            'source' => 'manual',
+        ]);
+    }
+
     protected function expense(
         int $odooId,
         string $date,
@@ -156,6 +184,47 @@ trait BuildsABudgetLedger
             'debit' => $debit,
             'credit' => '0',
             'balance' => (string) BigDecimal::of($debit)->toScale(3),
+            'currency_code' => 'KWD',
+            'company_currency_code' => 'KWD',
+            'amount_residual' => '0',
+            'reconciled' => false,
+            'synced_at' => now(),
+        ]);
+    }
+
+    /**
+     * Revenue as the ledger records it: a credit on an income account.
+     *
+     * `credit - debit` is what `FinanceMetrics::ledgerRevenue()` and `FactSource::INCOME_LINES` both
+     * read, so a credit of 20,000 is 20,000 of revenue and the sign never has to be remembered
+     * anywhere else.
+     */
+    protected function revenue(
+        int $odooId,
+        string $date,
+        AccountingAccount $account,
+        string $credit,
+        ?int $companyId = null,
+    ): void {
+        AccountingEntryLine::query()->create([
+            'odoo_connection_id' => $this->connectionId,
+            'odoo_id' => $odooId,
+            'company_id' => $companyId ?? $this->companyId,
+            'move_odoo_id' => $odooId,
+            'move_name' => 'INV/'.$odooId,
+            'move_type' => 'out_invoice',
+            'move_state' => 'posted',
+            'accounting_account_id' => $account->id,
+            'account_odoo_id' => $account->odoo_id,
+            'account_code' => $account->code,
+            'account_type' => $account->account_type,
+            'internal_group' => $account->internal_group,
+            'journal_type' => 'sale',
+            'date' => $date,
+            'name' => $account->name,
+            'debit' => '0',
+            'credit' => $credit,
+            'balance' => (string) BigDecimal::of($credit)->negated()->toScale(3),
             'currency_code' => 'KWD',
             'company_currency_code' => 'KWD',
             'amount_residual' => '0',

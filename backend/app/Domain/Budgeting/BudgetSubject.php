@@ -6,6 +6,7 @@ namespace App\Domain\Budgeting;
 
 use App\Domain\Business\ExpenseCategory;
 use App\Domain\Business\Profiles\ActivityRegistry;
+use App\Domain\Business\RevenueCategory;
 use App\Models\Company;
 use App\Models\CompanyBusinessActivity;
 use App\Models\ProductBrand;
@@ -106,6 +107,7 @@ final class BudgetSubject
         return match ($this->scope) {
             BudgetScope::COMPANY => Company::query()->find($this->companyId)?->displayName(),
             BudgetScope::EXPENSE_CATEGORY => ExpenseCategory::catalogue()[$this->memberKey]['label'] ?? null,
+            BudgetScope::REVENUE_CATEGORY => RevenueCategory::catalogue()[$this->memberKey]['label'] ?? null,
             BudgetScope::BRAND => ProductBrand::query()->find((int) $this->memberKey)?->name,
             BudgetScope::PRODUCT_CATEGORY => (function (): ?string {
                 $category = ProductCategory::query()->find((int) $this->memberKey);
@@ -158,11 +160,14 @@ final class BudgetSubject
      */
     public function extraPermission(): ?string
     {
-        if ($this->scope !== BudgetScope::EXPENSE_CATEGORY) {
-            return null;
-        }
-
-        return ExpenseCategory::permissionFor($this->memberKey);
+        return match ($this->scope) {
+            BudgetScope::EXPENSE_CATEGORY => ExpenseCategory::permissionFor($this->memberKey),
+            // None today. Asked of the catalogue rather than answered with `null`, so that a
+            // revenue category given a permission tomorrow is enforced on a budget the same day it
+            // is enforced on a figure, by the same declaration.
+            BudgetScope::REVENUE_CATEGORY => RevenueCategory::permissionFor($this->memberKey),
+            default => null,
+        };
     }
 
     /** @return list<string> */
@@ -176,6 +181,10 @@ final class BudgetSubject
             BudgetScope::EXPENSE_CATEGORY => in_array($this->memberKey, ExpenseCategory::all(), true)
                 ? []
                 : ["'{$this->memberKey}' is not an expense category."],
+
+            BudgetScope::REVENUE_CATEGORY => in_array($this->memberKey, RevenueCategory::all(), true)
+                ? []
+                : ["'{$this->memberKey}' is not a revenue category."],
 
             BudgetScope::BRAND => ProductBrand::query()->whereKey((int) $this->memberKey)->exists()
                 ? []

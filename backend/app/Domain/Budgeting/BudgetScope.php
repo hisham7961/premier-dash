@@ -6,6 +6,7 @@ namespace App\Domain\Budgeting;
 
 use App\Domain\Business\ExpenseCategory;
 use App\Domain\Business\Profiles\ActivityRegistry;
+use App\Domain\Business\RevenueCategory;
 use App\Models\Company;
 use App\Models\CompanyBusinessActivity;
 use App\Models\ProductBrand;
@@ -24,14 +25,14 @@ use App\Models\ProductCategory;
  * same dimension, as the figure on the explorer screen. There is no second definition of revenue
  * for budgets to drift away from.
  *
- * ## Two of the six are not alike
+ * ## One of the six is not alike
  *
- * `revenue_category` has no classification behind it yet. Expense accounts can be classified —
- * §26's centre does it, and `expense_category` is a real dimension over real rows — but no
- * equivalent exists for income accounts, so there is nothing for a revenue-category budget to be
- * compared against. It is declared here and refused by name with that reason, rather than quietly
- * dropped from the list: §37 asked for it, and an owner who sends it deserves to be told why it
- * cannot be answered instead of discovering later that their budget was never saved.
+ * `revenue_category` shipped declared and refused by name, because expense accounts could be
+ * classified and income accounts could not: §26 built the expense half of the mapping and left the
+ * income half, so a revenue-category budget had nothing to be measured against. That is now built —
+ * `RevenueCategory`, `revenue_account_categories` and `FactSource::INCOME_LINES` — and the refusal
+ * is gone. Nothing else about the scope changed, which is the point of having declared it rather
+ * than dropped it from the list.
  *
  * `business_activity` is not a property of any transaction. A company is recorded as doing trading
  * or services; a sale is not. So an activity budget is a whole-company budget whose heading names
@@ -66,15 +67,15 @@ final class BudgetScope
     /**
      * The analytics dimension each scope filters on.
      *
-     * `business_activity` filters on the company, for the reason given above. `revenue_category`
-     * has no dimension at all, which is what makes it unsupported.
+     * `business_activity` filters on the company, for the reason given above. Every other scope
+     * names a dimension the engine already understands.
      *
      * @var array<string, ?string>
      */
     private const DIMENSION = [
         self::COMPANY => 'company',
         self::EXPENSE_CATEGORY => 'expense_category',
-        self::REVENUE_CATEGORY => null,
+        self::REVENUE_CATEGORY => 'revenue_category',
         self::BRAND => 'brand',
         self::PRODUCT_CATEGORY => 'category',
         self::BUSINESS_ACTIVITY => 'company',
@@ -86,14 +87,15 @@ final class BudgetScope
      * Bilingual, because the refusal reaches an owner's screen and §2 asks for both languages
      * everywhere a person reads an explanation.
      *
+     * Empty today, and kept rather than removed. `revenue_category` was the one entry, and it was
+     * what made the catalogue honest while the classification behind it did not exist; the next
+     * scope §37's successors ask for will need the same treatment, and a table with one arm is
+     * easier to read than a mechanism that has to be rebuilt. `isSupported()` and `catalogue()`
+     * both derive from this, so emptying it is the whole of lifting the refusal.
+     *
      * @var array<string, array{en: string, ar: string}>
      */
-    private const UNSUPPORTED = [
-        self::REVENUE_CATEGORY => [
-            'en' => 'Income accounts are not classified yet, so there is nothing to measure a revenue-category budget against. Budget revenue by brand or product category, or by the company as a whole.',
-            'ar' => 'حسابات الإيراد غير مصنَّفة بعد، فلا يوجد ما تُقاس عليه ميزانية فئة الإيراد. ضع ميزانية الإيراد حسب العلامة التجارية أو فئة المنتج أو على مستوى الشركة كلها.',
-        ],
-    ];
+    private const UNSUPPORTED = [];
 
     public static function has(string $scope): bool
     {
@@ -206,6 +208,15 @@ final class BudgetScope
                 ExpenseCategory::all(),
             )),
 
+            self::REVENUE_CATEGORY => array_values(array_map(
+                static fn (string $key): array => [
+                    'key' => $key,
+                    'label' => RevenueCategory::catalogue()[$key]['label'],
+                    'label_ar' => RevenueCategory::catalogue()[$key]['label_ar'],
+                ],
+                RevenueCategory::all(),
+            )),
+
             self::BRAND => ProductBrand::query()
                 ->where('is_active', true)
                 ->orderBy('sort_order')
@@ -272,9 +283,9 @@ final class BudgetScope
             ],
             self::REVENUE_CATEGORY => [
                 'label' => 'Revenue category',
-                'label_ar' => 'فئة الإيراد',
-                'description' => 'A classification of income accounts. Not yet available.',
-                'description_ar' => 'تصنيف لحسابات الإيراد. غير متاح بعد.',
+                'label_ar' => 'تصنيف الإيراد',
+                'description' => 'Where the revenue came from, as this company classified its own chart of accounts.',
+                'description_ar' => 'مصدر الإيراد، وفق تصنيف الشركة لدليل حساباتها.',
             ],
             self::BRAND => [
                 'label' => 'Brand',
