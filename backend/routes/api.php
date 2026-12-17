@@ -31,6 +31,7 @@ use App\Http\Controllers\Api\V1\InsightController;
 use App\Http\Controllers\Api\V1\InventoryController;
 use App\Http\Controllers\Api\V1\InvoiceController;
 use App\Http\Controllers\Api\V1\KpiDefinitionController;
+use App\Http\Controllers\Api\V1\LedgerController;
 use App\Http\Controllers\Api\V1\NotificationController;
 use App\Http\Controllers\Api\V1\NotificationRuleController;
 use App\Http\Controllers\Api\V1\OrderController;
@@ -353,6 +354,22 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
             ->middleware('permission:finance.view')->name('payments.index');
         Route::get('payments/{payment}', [PaymentController::class, 'show'])
             ->middleware('permission:finance.view')->whereNumber('payment')->name('payments.show');
+
+        /*
+        | The journal lines behind a financial figure — V3 §26's drilldown into source
+        | transactions. `finance.view` opens the endpoint, as it does for invoices and payments,
+        | and `LedgerDisclosure` then narrows the ROWS to the account segments the caller's five
+        | finance permissions actually open. The narrowing is the security boundary, not this
+        | gate: a single gate on a list of every journal line would hand a reader entitled to
+        | expenses the whole chart of accounts by paging through it.
+        |
+        | The consequence of pairing them, worth knowing before an administrator builds a custom
+        | role: a role granting `finance.view_expenses` and NOT `finance.view` is refused here,
+        | even though the catalogue says it may view expenses. Every system role grants both, and
+        | so should any custom role meant to reach this list.
+        */
+        Route::get('ledger/entry-lines', [LedgerController::class, 'entryLines'])
+            ->middleware('permission:finance.view')->name('ledger.entry-lines');
 
         /*
         | Deliveries, receipts and internal transfers. No single permission covers all three:

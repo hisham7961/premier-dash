@@ -196,6 +196,30 @@ final class DrilldownRegistry
                 ],
                 ranged: false,
             ),
+
+            /*
+             * The journal lines behind a financial figure — V3 §26's drilldown into source
+             * transactions, and the target §18's expense breakdown had nowhere to send a reader
+             * until now. `finance.view` is what the route enforces, which is what this has to
+             * declare for `DrilldownRegistryTest` to hold the two in step; the rows a reader
+             * actually gets are narrowed further by `LedgerDisclosure`, so a link offered here
+             * never 403s but can legitimately return a segment of the book rather than all of it.
+             *
+             * `account` is the filter that makes the expense breakdown clickable: a row reading
+             * "6100 Rent — 1,200" opens the four postings that make it up.
+             */
+            'ledger-lines' => new DrilldownTarget(
+                id: 'ledger-lines',
+                label: 'Journal lines',
+                labelAr: 'بنود القيود',
+                route: 'api.v1.ledger.entry-lines',
+                detailRoute: null,
+                permission: Permissions::FINANCE_VIEW,
+                filters: [
+                    'account' => 'accounting_account_id',
+                    'company' => 'company_id',
+                ],
+            ),
         ];
 
         $keyed = [];

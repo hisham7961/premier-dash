@@ -1041,6 +1041,10 @@ final class MetricRegistry
                 group: 'finance',
                 expression: 'SUM(f.debit - f.credit)',
                 higherIsBetter: false,
+                // Grouped by account, a row of this opens the postings behind it. That list did
+                // not exist when this metric was written — the ledger was served as figures and
+                // not as records — and `ledger-lines` is it.
+                drilldown: 'ledger-lines',
             ),
             new MetricDefinition(
                 id: 'expense_entry_count',
@@ -1054,6 +1058,7 @@ final class MetricRegistry
                 permission: Permissions::FINANCE_VIEW_EXPENSES,
                 group: 'finance',
                 expression: 'COUNT(*)',
+                drilldown: 'ledger-lines',
             ),
             new MetricDefinition(
                 id: 'stock_quantity',

@@ -1469,7 +1469,7 @@
             ],
             "sortable": true,
             "higher_is_better": false,
-            "drilldown": null,
+            "drilldown": "ledger-lines",
             "totals_by_sum": true
         },
         {
@@ -1497,7 +1497,7 @@
             ],
             "sortable": true,
             "higher_is_better": true,
-            "drilldown": null,
+            "drilldown": "ledger-lines",
             "totals_by_sum": true
         },
         {

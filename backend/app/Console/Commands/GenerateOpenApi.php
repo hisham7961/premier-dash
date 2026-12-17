@@ -730,6 +730,7 @@ final class GenerateOpenApi extends Command
         'api.v1.inventory.lots' => 'Lots and how long each has left. Negative days mean stock already past expiry.',
         'api.v1.inventory.warehouses' => 'The warehouses that currently hold stock, for the warehouse filter. Not paginated.',
         'api.v1.payments.index' => 'Customer receipts and supplier payments. Settled states and external payments only unless asked otherwise; inbound needs finance.view_receivables, outbound finance.view_payables.',
+        'api.v1.ledger.entry-lines' => 'Journal lines behind a financial figure, posted only by default. Rows are narrowed to the ledger segments the caller is permitted to read — expenses, income, receivables, payables, bank — so a total taken from this list totals those segments and not the whole ledger.',
         'api.v1.payments.show' => 'One payment, with the invoices it settled and how much of each, walked out of the reconciliation records.',
         'api.v1.deliveries.index' => 'Deliveries, receipts and internal transfers. Filtered by the scheduled date unless date_basis=completed; the kinds returned follow sales.view, purchases.view and inventory.view.',
         'api.v1.deliveries.show' => 'One movement, with its lines (demanded beside done) and the order it belongs to.',

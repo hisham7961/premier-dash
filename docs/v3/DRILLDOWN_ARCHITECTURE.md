@@ -303,10 +303,11 @@ table to the 47 ms test.
   every on-time rate — declare no drilldown at all today, which is honest but silent: the reader is
   told nothing rather than told why. The explanation belongs beside the figure and wants the
   client-side work to show it.
-- **An account filter on the ledger.** §18's expense breakdown cannot open the journal lines behind
-  one account, because there is no journal-line list endpoint to open — the ledger is served as
-  figures and not as records. That is a new endpoint with its own permission rather than a filter,
-  and it belongs with the Expense Center of §26.
+- ~~An account filter on the ledger.~~ Built: `GET /api/v1/ledger/entry-lines`, registered as the
+  target `ledger-lines`, which `operating_expenses` and `expense_entry_count` now declare. Its rows
+  are narrowed by `LedgerDisclosure` to the account segments the reader's finance permissions open,
+  rather than merely gated — see `docs/v3/EXPENSE_CENTER.md` §3. What remains of §26 is the
+  classification layer, not the records.
 - **The rest of the 360 views.** §7 above covers every link the mirror holds: the ids Odoo wrote,
   both directions of the reconciliation walk, and the origin names. Still unbuilt: returns, which
   Odoo records as reverse transfers and which need their own reading of `shipments`; and Product 360

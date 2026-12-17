@@ -287,6 +287,9 @@ final class DrilldownFilterTest extends TestCase
             'brand_id' => '1',
             'product_id' => (string) $this->syringe->id,
             'warehouse_id' => '1',
+            // The journal-line list takes the account's local id. Any integer will do: this test
+            // asks whether the parameter is accepted, not what it returns.
+            'accounting_account_id' => '1',
         ];
 
         $checked = 0;
