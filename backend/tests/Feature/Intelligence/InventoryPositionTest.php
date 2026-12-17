@@ -1,0 +1,402 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature\Intelligence;
+
+use App\Domain\Access\CompanyContext;
+use App\Domain\Analytics\Kpi\MetricContext;
+use App\Domain\Analytics\Support\DateRange;
+use App\Domain\Intelligence\Reorder\InventoryPosition;
+use App\Domain\Intelligence\Reorder\PositionReader;
+use App\Models\Product;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use PHPUnit\Framework\Attributes\Test;
+use Tests\TestCase;
+
+/**
+ * V3 §34's documented inventory position, and the double subtraction it names.
+ *
+ * The fixture is one product with 100 on the shelf, 40 of them reserved against a 40-unit order
+ * that has not shipped, and 25 on their way from a supplier. The right position is 85: a hundred
+ * here, forty owed, twenty-five coming. The wrong one — Odoo's available 60 less the same 40 —
+ * is 45, and it is wrong by exactly the quantity the warehouse was most careful about.
+ */
+final class InventoryPositionTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private int $companyId;
+
+    private int $otherCompanyId;
+
+    private int $connectionId;
+
+    private int $productId;
+
+    private PositionReader $reader;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->seedPermissions();
+        [$connection, $first, $second] = $this->seedCompanies();
+        $this->connectionId = $connection->id;
+        $this->companyId = $first->id;
+        $this->otherCompanyId = $second->id;
+        $this->reader = app(PositionReader::class);
+
+        $this->productId = Product::query()->create([
+            'odoo_connection_id' => $connection->id, 'odoo_id' => 601, 'company_id' => null,
+            'name' => 'Amoxicillin 500mg', 'default_code' => 'AMX-500', 'product_type' => 'consu',
+            'is_storable' => true, 'uom_name' => 'Units', 'list_price' => '3.000',
+            'standard_price' => '1.500', 'currency_code' => 'KWD', 'active' => true, 'synced_at' => now(),
+        ])->id;
+
+        $this->balance(quantity: '100', reserved: '40');
+        $this->salesOrder(ordered: '40', delivered: '0');
+        $this->purchaseOrder(ordered: '25', received: '0', planned: '2026-07-20 00:00:00');
+    }
+
+    #[Test]
+    public function reserved_stock_is_counted_once_and_not_twice(): void
+    {
+        $position = $this->read();
+
+        self::assertTrue($position->convertible);
+        self::assertSame('100.000', $this->figure($position, 'on_hand'));
+        self::assertSame('40.000', $this->figure($position, 'reserved'));
+        self::assertSame('60.000', $this->figure($position, 'odoo_available'));
+        self::assertSame('40.000', $this->figure($position, 'outstanding_demand'));
+        self::assertSame('25.000', $this->figure($position, 'incoming'));
+
+        // 100 − 40 + 25. Not 60 − 40 + 25, which is the double subtraction §34 names and which
+        // would read as a 45-unit position on a line with 60 units free of any promise.
+        self::assertSame('85.000', $this->figure($position, 'position'));
+        self::assertSame('60.000', $this->figure($position, 'free'));
+    }
+
+    #[Test]
+    public function the_definition_travels_with_the_figure_in_both_languages(): void
+    {
+        // §34 asks for a documented position. A definition in a file nobody reading the number
+        // will open is not one, so it is in the payload beside the number it defines.
+        $payload = $this->read()->jsonSerialize();
+
+        self::assertStringContainsString('Reserved stock is counted once', $payload['definition']);
+        self::assertStringContainsString('المخزون المحجوز يُحتسب مرة واحدة', $payload['definition_ar']);
+        self::assertSame(InventoryPosition::definition()['definition'], $payload['definition']);
+    }
+
+    #[Test]
+    public function a_part_delivered_order_owes_only_what_is_left(): void
+    {
+        DB::table('sales_order_items')->update(['qty_delivered' => '30']);
+
+        $position = $this->read();
+
+        self::assertSame('10.000', $this->figure($position, 'outstanding_demand'));
+        self::assertSame('115.000', $this->figure($position, 'position'));
+    }
+
+    #[Test]
+    public function an_over_delivered_line_does_not_lend_the_position_a_quantity(): void
+    {
+        /*
+         * Delivering 45 against an order for 40 leaves −5 outstanding, and summed as it stands
+         * that would lift the position of a product that is short. What went out beyond the order
+         * is already off the shelf and counted in the on-hand figure; it is not owed back.
+         */
+        DB::table('sales_order_items')->update(['qty_delivered' => '45']);
+
+        $position = $this->read();
+
+        self::assertSame('0.000', $this->figure($position, 'outstanding_demand'));
+        self::assertSame('125.000', $this->figure($position, 'position'));
+    }
+
+    #[Test]
+    public function an_over_received_purchase_line_does_not_lend_the_position_a_quantity(): void
+    {
+        /*
+         * The mirror of the over-delivery case, and it happens for real: a wholesaler ships a
+         * full carton against an order for part of one. Summed as it stands, 25 ordered and 30
+         * received leaves −5 incoming and takes five units off a position that has them on the
+         * shelf, because the extra five are already counted in the on-hand figure.
+         */
+        DB::table('purchase_order_items')->update(['qty_received' => '30']);
+
+        $position = $this->read();
+
+        self::assertSame('0.000', $this->figure($position, 'incoming'));
+        self::assertSame('60.000', $this->figure($position, 'position'));
+    }
+
+    #[Test]
+    public function a_received_purchase_line_stops_being_incoming(): void
+    {
+        DB::table('purchase_order_items')->update(['qty_received' => '25']);
+
+        $position = $this->read();
+
+        self::assertSame('0.000', $this->figure($position, 'incoming'));
+        self::assertNull($position->nextIncomingDate);
+        self::assertSame('60.000', $this->figure($position, 'position'));
+    }
+
+    #[Test]
+    public function only_a_confirmed_order_is_a_promise_or_an_arrival(): void
+    {
+        // A quotation is not a promise and a purchase request is not an arrival. Counting either
+        // would move the position on a document anyone can still delete.
+        DB::table('sales_orders')->update(['state' => 'draft']);
+        DB::table('purchase_orders')->update(['state' => 'draft']);
+
+        $position = $this->read();
+
+        self::assertSame('0.000', $this->figure($position, 'outstanding_demand'));
+        self::assertSame('0.000', $this->figure($position, 'incoming'));
+        self::assertSame('100.000', $this->figure($position, 'position'));
+    }
+
+    #[Test]
+    public function the_nearest_date_anything_is_still_expected_on_is_reported(): void
+    {
+        $this->purchaseOrder(
+            ordered: '10', received: '0', planned: '2026-07-05 00:00:00', odooId: 4002,
+        );
+        $this->purchaseOrder(
+            ordered: '60', received: '60', planned: '2026-07-01 00:00:00', odooId: 4003,
+        );
+
+        $position = $this->read();
+
+        self::assertSame('35.000', $this->figure($position, 'incoming'));
+        // The 1st belongs to a line already received in full, which is expected on no date at
+        // all; the earliest date still owing anything is the 5th.
+        self::assertSame('2026-07-05', $position->nextIncomingDate);
+    }
+
+    #[Test]
+    public function stock_reserved_by_something_this_mirror_cannot_see_is_reported_and_not_netted(): void
+    {
+        /*
+         * A manufacturing order or an internal transfer can hold a reservation, and this mirror
+         * holds neither. Where the reservation runs past the open sales demand, the excess is
+         * stock spoken for by something the position cannot see — so the position is optimistic
+         * by that much and says so. Netting it would subtract every ordinary sales reservation
+         * too, which `outstanding_demand` has already counted in full.
+         */
+        DB::table('inventory_balances')->update(['reserved_quantity' => '70', 'available_quantity' => '30']);
+
+        $position = $this->read();
+
+        self::assertSame('30.000', $this->figure($position, 'reserved_beyond_demand'));
+        self::assertSame('85.000', $this->figure($position, 'position'));
+    }
+
+    #[Test]
+    public function quantities_in_units_that_do_not_convert_refuse_a_position(): void
+    {
+        $kilograms = DB::table('units_of_measure')->insertGetId([
+            'odoo_connection_id' => $this->connectionId, 'odoo_id' => 11, 'name' => 'kg',
+            'category_odoo_id' => 2, 'unit_group' => 'category:2', 'reference_name' => 'kg',
+            'factor' => '1', 'factor_inv' => '1', 'synced_at' => now(),
+            'created_at' => now(), 'updated_at' => now(),
+        ]);
+        $pieces = DB::table('units_of_measure')->insertGetId([
+            'odoo_connection_id' => $this->connectionId, 'odoo_id' => 12, 'name' => 'Units',
+            'category_odoo_id' => 1, 'unit_group' => 'category:1', 'reference_name' => 'Units',
+            'factor' => '1', 'factor_inv' => '1', 'synced_at' => now(),
+            'created_at' => now(), 'updated_at' => now(),
+        ]);
+
+        DB::table('products')->where('id', $this->productId)->update(['uom_id' => $pieces]);
+        DB::table('sales_order_items')->update(['uom_id' => $kilograms]);
+
+        $position = $this->read();
+
+        self::assertFalse($position->convertible);
+        self::assertStringContainsString('units that do not convert', (string) $position->reason);
+        self::assertNotSame('', (string) $position->reasonAr);
+        self::assertFalse($position->jsonSerialize()['readable']);
+    }
+
+    #[Test]
+    public function a_promise_in_boxes_is_subtracted_in_pieces(): void
+    {
+        $pieces = DB::table('units_of_measure')->insertGetId([
+            'odoo_connection_id' => $this->connectionId, 'odoo_id' => 13, 'name' => 'Units',
+            'category_odoo_id' => 1, 'unit_group' => 'category:1', 'reference_name' => 'Units',
+            'factor' => '1', 'factor_inv' => '1', 'synced_at' => now(),
+            'created_at' => now(), 'updated_at' => now(),
+        ]);
+        $boxes = DB::table('units_of_measure')->insertGetId([
+            'odoo_connection_id' => $this->connectionId, 'odoo_id' => 14, 'name' => 'Boxes',
+            'category_odoo_id' => 1, 'unit_group' => 'category:1', 'reference_name' => 'Units',
+            'factor' => '0.1', 'factor_inv' => '10', 'synced_at' => now(),
+            'created_at' => now(), 'updated_at' => now(),
+        ]);
+
+        DB::table('products')->where('id', $this->productId)->update(['uom_id' => $pieces]);
+        // Four boxes of ten against a shelf of a hundred pieces: the same forty units.
+        DB::table('sales_order_items')->update(['uom_id' => $boxes, 'product_uom_qty' => '4']);
+
+        $position = $this->read();
+
+        self::assertTrue($position->convertible);
+        self::assertSame('40.000', $this->figure($position, 'outstanding_demand'));
+        self::assertSame('85.000', $this->figure($position, 'position'));
+        self::assertSame('Units', $position->unit);
+    }
+
+    #[Test]
+    public function another_companys_stock_promises_and_arrivals_are_not_in_this_position(): void
+    {
+        $this->balance(quantity: '900', reserved: '0', odooId: 3002, companyId: $this->otherCompanyId);
+        $this->salesOrder(ordered: '900', delivered: '0', odooId: 2002, companyId: $this->otherCompanyId);
+        $this->purchaseOrder(
+            ordered: '900', received: '0', planned: '2026-06-01 00:00:00',
+            odooId: 4009, companyId: $this->otherCompanyId,
+        );
+
+        $position = $this->read();
+
+        self::assertSame('100.000', $this->figure($position, 'on_hand'));
+        self::assertSame('40.000', $this->figure($position, 'outstanding_demand'));
+        self::assertSame('25.000', $this->figure($position, 'incoming'));
+        self::assertSame('2026-07-20', $position->nextIncomingDate);
+        self::assertSame('85.000', $this->figure($position, 'position'));
+    }
+
+    #[Test]
+    public function stock_outside_an_internal_location_is_not_on_the_shelf(): void
+    {
+        $this->balance(quantity: '500', reserved: '0', odooId: 3003, usage: 'customer');
+
+        self::assertSame('100.000', $this->figure($this->read(), 'on_hand'));
+    }
+
+    #[Test]
+    public function a_line_whose_unit_odoo_never_set_keeps_its_quantity(): void
+    {
+        /*
+         * The conversion factor is null when there is no unit row, and null multiplies a quantity
+         * away: the line would leave the sum without appearing anywhere as missing — a promise to
+         * a customer silently worth nothing, on the most ordinary row in Odoo. An unset unit means
+         * the product's own.
+         */
+        DB::table('sales_order_items')->update(['uom_id' => null, 'uom_odoo_id' => null]);
+        DB::table('purchase_order_items')->update(['uom_id' => null, 'uom_odoo_id' => null]);
+
+        $position = $this->read();
+
+        self::assertSame('40.000', $this->figure($position, 'outstanding_demand'));
+        self::assertSame('25.000', $this->figure($position, 'incoming'));
+        self::assertSame('85.000', $this->figure($position, 'position'));
+    }
+
+    // ── Fixture ────────────────────────────────────────────────────────────────────────
+
+    private function read(): InventoryPosition
+    {
+        $positions = $this->reader->read([$this->productId], MetricContext::from(
+            app(CompanyContext::class)->resolve(
+                $this->userWithEverything([$this->companyId]),
+                [$this->companyId],
+            ),
+            DateRange::of('2026-01-01', '2026-12-31'),
+            'KWD',
+        ));
+
+        self::assertArrayHasKey($this->productId, $positions);
+
+        return $positions[$this->productId];
+    }
+
+    private function figure(InventoryPosition $position, string $key): string
+    {
+        return (string) $position->jsonSerialize()[$key];
+    }
+
+    private function balance(
+        string $quantity,
+        string $reserved,
+        int $odooId = 3001,
+        ?int $companyId = null,
+        string $usage = 'internal',
+    ): void {
+        DB::table('inventory_balances')->insert([
+            'odoo_connection_id' => $this->connectionId, 'odoo_id' => $odooId,
+            'company_id' => $companyId ?? $this->companyId, 'product_id' => $this->productId,
+            'product_odoo_id' => 601, 'location_odoo_id' => 8, 'location_usage' => $usage,
+            'quantity' => $quantity, 'reserved_quantity' => $reserved,
+            'available_quantity' => (string) ((float) $quantity - (float) $reserved),
+            'synced_at' => now(), 'created_at' => now(), 'updated_at' => now(),
+        ]);
+    }
+
+    private function salesOrder(
+        string $ordered,
+        string $delivered,
+        int $odooId = 2001,
+        ?int $companyId = null,
+    ): void {
+        $companyId ??= $this->companyId;
+
+        $orderId = DB::table('sales_orders')->insertGetId([
+            'odoo_connection_id' => $this->connectionId, 'odoo_id' => $odooId,
+            'company_id' => $companyId, 'name' => 'SO/'.$odooId,
+            'partner_odoo_id' => 500, 'commercial_partner_odoo_id' => 500, 'partner_name' => 'Clinic',
+            'date_order' => '2026-06-01 10:00:00', 'state' => 'sale',
+            'invoice_status' => 'to invoice', 'delivery_status' => 'pending',
+            'currency_code' => 'KWD', 'company_currency_code' => 'KWD',
+            'amount_untaxed' => '0', 'amount_tax' => '0', 'amount_total' => '0',
+            'synced_at' => now(), 'created_at' => now(), 'updated_at' => now(),
+        ]);
+
+        DB::table('sales_order_items')->insert([
+            'odoo_connection_id' => $this->connectionId, 'odoo_id' => $odooId * 10,
+            'sales_order_id' => $orderId, 'order_odoo_id' => $odooId, 'company_id' => $companyId,
+            'product_id' => $this->productId, 'product_odoo_id' => 601, 'name' => 'Amoxicillin',
+            'product_uom_qty' => $ordered, 'qty_delivered' => $delivered, 'qty_invoiced' => '0',
+            'price_unit' => '3.000', 'discount' => '0', 'price_subtotal' => '0',
+            'price_total' => '0', 'price_tax' => '0', 'currency_code' => 'KWD',
+            'sequence' => 10, 'order_date' => '2026-06-01 10:00:00',
+            'synced_at' => now(), 'created_at' => now(), 'updated_at' => now(),
+        ]);
+    }
+
+    private function purchaseOrder(
+        string $ordered,
+        string $received,
+        string $planned,
+        int $odooId = 4001,
+        ?int $companyId = null,
+    ): void {
+        $companyId ??= $this->companyId;
+
+        $orderId = DB::table('purchase_orders')->insertGetId([
+            'odoo_connection_id' => $this->connectionId, 'odoo_id' => $odooId,
+            'company_id' => $companyId, 'name' => 'PO/'.$odooId,
+            'partner_odoo_id' => 700, 'partner_name' => 'Wholesaler',
+            'date_order' => '2026-06-10 10:00:00', 'date_planned' => $planned,
+            'state' => 'purchase', 'currency_code' => 'KWD', 'company_currency_code' => 'KWD',
+            'amount_untaxed' => '0', 'amount_tax' => '0', 'amount_total' => '0',
+            'synced_at' => now(), 'created_at' => now(), 'updated_at' => now(),
+        ]);
+
+        DB::table('purchase_order_items')->insert([
+            'odoo_connection_id' => $this->connectionId, 'odoo_id' => $odooId * 10,
+            'purchase_order_id' => $orderId, 'order_odoo_id' => $odooId, 'company_id' => $companyId,
+            'product_id' => $this->productId, 'product_odoo_id' => 601, 'name' => 'Amoxicillin',
+            'product_qty' => $ordered, 'qty_received' => $received, 'qty_invoiced' => '0',
+            'price_unit' => '1.500', 'discount' => '0', 'price_subtotal' => '0',
+            'price_total' => '0', 'price_tax' => '0', 'currency_code' => 'KWD',
+            'date_planned' => $planned, 'order_date' => '2026-06-10 10:00:00',
+            'synced_at' => now(), 'created_at' => now(), 'updated_at' => now(),
+        ]);
+    }
+}
