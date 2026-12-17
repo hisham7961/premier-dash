@@ -339,6 +339,44 @@ the other side.
 better consolidation or simply more spending, and the flag has no third value for "it depends". That
 is a question for the owner, not a default to pick quietly.
 
+## 3d. Quiet, by whose standard
+
+`customer_inactivity` is the detector that exists because the obvious rule is wrong. "Nothing for
+ninety days" is what every dashboard ships, and on the same six customers it gets three of them
+wrong in one direction and one in the other:
+
+| | orders | last order | silent | own gap | gaps missed | 90-day rule |
+|---|---|---|---|---|---|---|
+| Weekly Hospital | 13 | 2026-03-29 | 93 d | 7 d | 13.3 | reported ✓ |
+| Fortnightly Lab | 8 | 2026-04-10 | 81 d | 14 d | 5.8 | **not** ✗ |
+| Yearly Clinic | 3 | 2026-02-01 | 149 d | 365 d | 0.4 | **reported** ✗ |
+| Daily Pharmacy | 14 | 2026-06-27 | 3 d | 1 d | 3.0 | not ✓ |
+| Twice-ordering Shop | 2 | 2026-01-05 | 176 d | — | — | **reported** ✗ |
+| One-day Bulk | 3 | 2026-01-10 | 171 d | 0 d | — | **reported** ✗ |
+
+The measure is `CustomerDirectory::gaps()`: the span from a customer's first order to their last,
+over the gaps it contains, against the days since. A customer is reported at three of their own
+gaps and at least a fortnight, so the daily pharmacy's three days never qualifies however many of
+its gaps that is.
+
+Two of the rows are not quiet customers but uncomputable ones. Two orders are one interval, and
+one interval is not a rhythm; three orders on a single day are no interval at all. A dashboard that
+reports those has turned "I cannot tell" into "they have left", and the method says so instead.
+
+**Measured to the end of the period being read, not to today.** An owner reading last quarter is
+asking who was quiet then, and `now()` would answer about a period they are not looking at — and
+answer differently every morning. There is a test for it: a customer who came back in July is still
+silent through a June the owner is reading.
+
+**Nothing from this detector is urgent.** A quiet customer is a telephone call. The severity band is
+a claim on attention, and a page where five of these sit above a forecast cash shortage has
+mis-sorted the morning.
+
+**And it says they stopped ordering, not that they left.** An order in draft, a branch buying
+through a company this reader cannot see, a contract renegotiated into one annual delivery: the
+mirror tells none of those apart from a lost account. The card reports the silence, names what the
+silence cannot distinguish, and sends the reader to the customer's own documents.
+
 ## 4. The endpoints
 
 | Method | Path | What it does |
@@ -371,6 +409,7 @@ would otherwise surface in a follow-up list the reader just said they were done 
 | `tests/Feature/Intelligence/InsightEngineTest.php` | Permission-first, one failure is not all failures, deterministic order |
 | `tests/Feature/Intelligence/BudgetVarianceInsightTest.php` | §37's own fixture: what is reported and what is left to the screen, the budget's period as the identity, the five-finding cap, and a budget on an unreadable figure being absent rather than withheld |
 | `tests/Feature/Intelligence/UnusualExpenseInsightTest.php` | The cost spike and the trough, the part-covered month in both directions, depreciation not being what makes a period unusual, the floor counted on months with costs posted, and another company's spending staying out |
+| `tests/Feature/Intelligence/CustomerInactivityInsightTest.php` | The six customers above, the floor, the two uncomputable rhythms, ranking by missed gaps rather than by days, and a return in July not undoing a quiet June |
 | `tests/Feature/Intelligence/SupplierPriceInsightTest.php` | The mix that is not a price change, the units that do not convert and its control, ranking by money rather than by percentage, a fall and a small rise staying off the screen, a free-text line having no price, and a first purchase having no baseline |
 | `tests/Feature/Intelligence/CashShortageInsightTest.php` | §35's own fixture: credit raises nothing, a bill larger than the cash is dated, the window looks forward, the assumptions chain is its own finding, and a balance that cannot be read is not reported as solvency |
 
@@ -384,12 +423,11 @@ does not exist — and failed with the file and the id named.
 
 ## 6. What §39 asks for that is not here yet
 
-Ten detectors exist. §39 names fourteen kinds of observation, and these are the ones with no
+Eleven detectors exist. §39 names fourteen kinds of observation, and these are the ones with no
 detector behind them today:
 
 | §39 names | What it needs |
 |---|---|
-| Customer inactivity | A last-order date per customer against that customer's own buying rhythm |
 | Inventory shortages | Cover against demand — the §33 forecast and §34's reorder arithmetic are built |
 | Excess inventory | The same arithmetic read the other way, plus the §32 ABC class |
 | Upcoming subscription renewals | A subscription source; `docs/v3/SUBSCRIPTION_SOURCE.md` records what the mirror does and does not hold |

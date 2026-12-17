@@ -489,6 +489,94 @@ class CustomerDirectory
      *
      * @return array<string, mixed>|null
      */
+    /**
+     * Customers that have gone quiet by their own standard, not by a calendar rule.
+     *
+     * "Nothing for ninety days" is the rule every dashboard ships and it is wrong twice over: a
+     * hospital that orders every Sunday has been missing for twelve weeks before it trips, and a
+     * clinic that restocks twice a year trips every single time between orders. What makes silence
+     * informative is the customer's own rhythm - the average gap between the orders they have
+     * actually placed - and how many of those gaps have passed since the last one.
+     *
+     * Three decisions are in the SQL rather than above it, because they decide what the figure
+     * means:
+     *
+     * - **At least three orders.** Two orders are one interval, and one interval is not a rhythm;
+     *   it is a coincidence with a denominator. A customer with two orders can be read from the
+     *   list, and this method says nothing about them.
+     * - **Measured to the end of the period on screen, not to today.** An owner reading last
+     *   quarter is asking who was quiet then. `now()` would answer a question about a period they
+     *   are not looking at, and would make a finding about a closed quarter change every morning.
+     * - **A zero span is excluded.** Three orders on one day have an average gap of nothing, and
+     *   every day after would be infinitely overdue.
+     *
+     * Ranked by how many of the customer's own gaps have passed, which is the only ranking that
+     * puts the weekly buyer's silence above the yearly buyer's.
+     *
+     * @param  float  $multiple  how many of the customer's own average gaps must have passed
+     * @param  int  $minimumDays  a floor in days, so a daily buyer missing a long weekend is not a finding
+     * @return list<array{identity: int, name: string, orders: int, first_order: string, last_order: string, days_since: int, average_gap: float, gaps_missed: float}>
+     */
+    public function gaps(
+        MetricContext $context,
+        float $multiple = 3.0,
+        int $minimumDays = 14,
+        int $limit = 50,
+    ): array {
+        if (! $context->hasCompanies() || ! $context->can(Permissions::SALES_VIEW_CUSTOMERS)) {
+            return [];
+        }
+
+        $identity = PartnerIdentity::onDocument('sales_orders');
+        $day = BusinessTime::localDate('date_order');
+        $asOf = $context->range->end->toDateString();
+
+        // The span in days over the gaps it contains: `count - 1` is safe under the HAVING below,
+        // and `numeric` rather than integer division so a customer ordering every ten days does
+        // not come back with an average gap of 3 and a half.
+        $gap = "((MAX({$day}) - MIN({$day}))::numeric / (COUNT(*) - 1))";
+        $since = "(?::date - MAX({$day}))::numeric";
+
+        $rows = $this->orderQuery($context->companyIds)
+            // Everything up to the end of the period on screen, and nothing after it: an order
+            // placed since is not evidence about the period being read.
+            ->where('date_order', '<', $context->range->utcEndExclusive())
+            ->joinSub($this->partners->heads($context->companyIds), 'customer', fn ($join) => $join->on(
+                'customer.identity',
+                '=',
+                DB::raw($identity),
+            ))
+            ->toBase()
+            ->selectRaw(
+                $identity.' as identity, customer.display_name as display_name, COUNT(*) as orders, '
+                .'MIN('.$day.') as first_order, MAX('.$day.') as last_order, '
+                .'(?::date - MAX('.$day.')) as days_since, '.$gap.' as average_gap, '
+                .$since.' / '.$gap.' as gaps_missed',
+                [$asOf, $asOf],
+            )
+            ->groupByRaw($identity.', customer.display_name')
+            ->havingRaw('COUNT(*) >= 3')
+            // A non-zero span. Three orders on one day have no gap to average.
+            ->havingRaw('MAX('.$day.') > MIN('.$day.')')
+            ->havingRaw($since.' >= ?', [$asOf, $minimumDays])
+            ->havingRaw($since.' >= ? * '.$gap, [$asOf, $multiple])
+            ->orderByRaw($since.' / '.$gap.' desc', [$asOf])
+            ->orderByRaw($identity.' asc')
+            ->limit($limit)
+            ->get();
+
+        return array_map(static fn (object $row): array => [
+            'identity' => (int) $row->identity,
+            'name' => (string) $row->display_name,
+            'orders' => (int) $row->orders,
+            'first_order' => (string) $row->first_order,
+            'last_order' => (string) $row->last_order,
+            'days_since' => (int) $row->days_since,
+            'average_gap' => (float) $row->average_gap,
+            'gaps_missed' => (float) $row->gaps_missed,
+        ], $rows->all());
+    }
+
     public function profile(MetricContext $context, int $identity): ?array
     {
         if (! $context->hasCompanies() || ! $context->can(Permissions::SALES_VIEW_CUSTOMERS)) {

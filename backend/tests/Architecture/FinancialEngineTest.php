@@ -166,6 +166,11 @@ final class FinancialEngineTest extends TestCase
         'Domain/Intelligence/Insights/Detectors/RevenueShift.php' => 'a ranking weight',
         'Domain/Intelligence/Insights/Detectors/StaleData.php' => 'a ranking weight, and hours',
 
+        // A customer's average gap between orders, in days, and how many of those gaps have
+        // passed since the last one. Both are durations and a ratio of durations; every money
+        // figure this class returns goes through `MoneyAggregator` and stays a decimal string.
+        'Domain/Analytics/Kpi/CustomerDirectory.php' => 'a gap in days, and a count of gaps',
+
         // Days between invoice and payment, sorted on and printed to one decimal. A day is
         // not divisible into fils and nobody reconciles against it.
         'Domain/Intelligence/Receivables/PaymentBehaviour.php' => 'days to pay',
