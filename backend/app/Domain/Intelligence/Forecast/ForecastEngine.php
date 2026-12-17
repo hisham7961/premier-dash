@@ -145,7 +145,7 @@ final class ForecastEngine
             $reachable = function (Series $series) use ($season, $force, $horizon): array {
                 return array_values(array_filter(
                     $this->candidates($series, $season, $force),
-                    fn (string $method): bool => $series->count() >= $this->scoreableFrom($method, $season, $horizon),
+                    fn (string $method): bool => $series->count() >= $this->scoreableFrom($method, $season, $horizon, $series),
                 ));
             };
 
@@ -168,7 +168,7 @@ final class ForecastEngine
 
             if ($lost !== []) {
                 $shortfall = min(array_map(
-                    fn (string $method): int => $this->scoreableFrom($method, $season, $horizon),
+                    fn (string $method): int => $this->scoreableFrom($method, $season, $horizon, $usable),
                     $lost,
                 ));
                 $lostEn = implode(', ', array_map(
@@ -224,15 +224,64 @@ final class ForecastEngine
             $count = $usable->count();
         }
 
+        /*
+         * One demand in the whole history is a size with no interval, and a rate is a size over
+         * an interval.
+         *
+         * This is the refusal §33 asks for where the evidence is not weak but absent. Measured on
+         * eight monthly buckets recording a single order of 40: the continuous methods are all
+         * still candidates, the mean of the last three buckets is 13.333, and that is what the
+         * engine published — a monthly rate two and a half times the 5 a month the series records,
+         * built from one order whose spacing nothing in the history measures. The order may be
+         * annual, may be the first of many, may never repeat; the series does not say, and an
+         * average over buckets chosen by the window answers a question the data cannot.
+         *
+         * Nought demands is a different case and is answered rather than refused: a line that
+         * recorded nothing in every measured bucket has a measured rate, and it is nought. The
+         * mirror does not fill a bucket with a zero outside imported history, so these are
+         * measured zeros and not silence.
+         */
+        if ($history->isIntermittent() && $history->demandEvents() === 1) {
+            return Projection::insufficient(
+                'This history records demand once, in '.$count.' measured '
+                    .($count === 1 ? 'bucket' : 'buckets').'. One demand gives a size and no '
+                    .'interval, and how much arrives per bucket is a size divided by an interval, '
+                    .'so there is no rate here to project — an average over the buckets would be '
+                    .'an artefact of where the window was cut. A second demand, or a coarser grain '
+                    .'that puts two inside one bucket, would give the spacing this needs.',
+                'يسجّل هذا التاريخ طلباً واحداً في '.$count.' فترة مقاسة. والطلب الواحد يعطي حجماً '
+                    .'بلا فاصل، وكمية ما يصل في الفترة هي حجم مقسوم على فاصل، فلا معدّل هنا '
+                    .'لإسقاطه — وأي متوسط على الفترات سيكون أثراً لموضع قطع النافذة لا أكثر. '
+                    .'طلبٌ ثانٍ، أو تفصيلٌ أخشن يضع طلبين في فترة واحدة، يعطي التباعد المطلوب.',
+                needs: 2,
+                has: 1,
+            );
+        }
+
         $candidates = $this->candidates($history, $season, $force);
 
         if ($candidates === []) {
-            $reason = $force !== null
-                ? 'That method needs more history than this question has.'
-                : 'No projection method fits this history.';
-            $reasonAr = $force !== null
-                ? 'تحتاج هذه الطريقة إلى تاريخ أطول مما لدى هذا السؤال.'
-                : 'لا توجد طريقة إسقاط تناسب هذا التاريخ.';
+            $sparse = $force !== null
+                && ForecastMethod::needsIntermittence($force)
+                && ! $history->isIntermittent();
+
+            $reason = match (true) {
+                // Said as what it is rather than as a length. Forcing an intermittent method onto
+                // a series that sells in most buckets is not a short history, and telling the
+                // caller to fetch more of it would send them after something that would not help.
+                $sparse => 'That method reads a series that is mostly nothing — it divides a demand size by the number of buckets between demands. This series records demand in more than three buckets in four'
+                    .($history->hasNegative() ? ', and it has buckets below nought, which is neither a demand nor an interval' : '')
+                    .', so there is nothing for it to decompose.',
+                $force !== null => 'That method needs more history than this question has.',
+                default => 'No projection method fits this history.',
+            };
+            $reasonAr = match (true) {
+                $sparse => 'تقرأ هذه الطريقة سلسلة معظمها لا شيء — إذ تقسم حجم الطلب على عدد الفترات بين طلب وآخر. وهذه السلسلة تسجّل طلباً في أكثر من ثلاث فترات من أربع'
+                    .($history->hasNegative() ? '، وفيها فترات دون الصفر، وهي ليست حجماً ولا فاصلاً' : '')
+                    .'، فلا شيء لديها لتفكّكه.',
+                $force !== null => 'تحتاج هذه الطريقة إلى تاريخ أطول مما لدى هذا السؤال.',
+                default => 'لا توجد طريقة إسقاط تناسب هذا التاريخ.',
+            };
 
             // The hole is the reason `has` is what it is, and this branch used to drop it. A
             // forced method on a history of twenty-nine measured monthly buckets with one hole
@@ -319,7 +368,37 @@ final class ForecastEngine
             array_filter($bestSpread, static fn (BigDecimal $rmse): bool => ! $rmse->isZero()) !== [],
             $excluded,
             $excludedBecause,
+            $this->decomposition($best, $history),
         );
+    }
+
+    /**
+     * The two numbers behind an intermittent projection, or null for every other method.
+     *
+     * Read off the whole history and not off the last backtest fold: the projection returned is
+     * the one fitted on everything measured, so the figures beside it have to be that fit's own
+     * or they describe a different answer.
+     *
+     * @return array{size: string, interval: string, events: int, buckets: int}|null
+     */
+    private function decomposition(string $method, Series $history): ?array
+    {
+        if (! ForecastMethod::needsIntermittence($method)) {
+            return null;
+        }
+
+        [$size, $interval] = ForecastMethod::decompose($history);
+
+        if ($size === null || $interval === null) {
+            return null;
+        }
+
+        return [
+            'size' => (string) $size->toScale(3, RoundingMode::HalfUp),
+            'interval' => (string) $interval->toScale(3, RoundingMode::HalfUp),
+            'events' => $history->demandEvents(),
+            'buckets' => $history->count(),
+        ];
     }
 
     /**
@@ -356,10 +435,47 @@ final class ForecastEngine
      * was tested once, and `project()`'s gap guard reads it to see whether moving the fit onto
      * a shorter run would take a method's evidence away.
      */
-    private function scoreableFrom(string $method, ?int $season, int $horizon): int
+    private function scoreableFrom(string $method, ?int $season, int $horizon, Series $history): int
     {
         return max(ForecastMethod::minimumObservations($method, $season), self::FLOOR)
-            + max(1, min($horizon, 6));
+            + $this->window($history, $horizon);
+    }
+
+    /**
+     * How many buckets one held-out window covers.
+     *
+     * Normally the horizon, capped at six: a method is judged over the distance it will actually
+     * be used across, so one that is excellent a bucket ahead and useless six ahead cannot win a
+     * six-bucket question.
+     *
+     * **On a sparse series it is widened to the average spacing between demands**, and that is
+     * the one place this engine lets the window part company with the horizon. The reason is
+     * what a narrow window can measure on such a series: asked whether a product sold in a given
+     * month, a method that has the rate exactly right and one that predicts nothing at all score
+     * the same two times in three, and the one predicting nothing scores better. That is not a
+     * flaw in the error measure — mean absolute error is minimised by the median, and the median
+     * of a series that is mostly nothing is nothing. It is a question none of these methods
+     * claims to answer: Croston's own description says it tells you the rate and says nothing
+     * about *when* the next demand lands.
+     *
+     * Over a window wide enough to contain one, the quantity being scored becomes the total,
+     * which is a question the data does answer and the one a reorder is built on. Measured on a
+     * series of 40 to 50 units every third month for eighteen months: scored bucket by bucket,
+     * the error is strictly increasing in the forecast rate, so the comparison prefers the
+     * lowest rate offered and would prefer nought if nought were on the table. Scored over the
+     * spacing, it is minimised at about fifteen a month, which is what the series records.
+     */
+    private function window(Series $history, int $horizon): int
+    {
+        $window = max(1, min($horizon, 6));
+
+        if (! $history->isIntermittent()) {
+            return $window;
+        }
+
+        // Capped at six as well: beyond that a window costs folds faster than it buys evidence,
+        // and a method scored over one window is a method that publishes nothing.
+        return max(1, min(max($window, $history->averageDemandInterval()), 6));
     }
 
     /**
@@ -378,6 +494,45 @@ final class ForecastEngine
             }
 
             if (ForecastMethod::needsSeason($method) && $season === null) {
+                continue;
+            }
+
+            /*
+             * The intermittent methods are gated here and not left to fail in the backtest.
+             *
+             * A null projection is already skipped fold by fold, so letting Croston through on a
+             * dense series would be safe and would read wrong: the method would be listed among
+             * the candidates carrying "could not be backtested on this history", which says the
+             * history was too short when what happened is that the series was never the shape
+             * this method reads. A candidate that was never applicable is worse than an absent
+             * one, because a reader checking why it lost is given a reason that is not the
+             * reason.
+             */
+            if (ForecastMethod::needsIntermittence($method)
+                && (! $history->isIntermittent() || $history->demandEvents() < ForecastMethod::MINIMUM_DEMAND_EVENTS)) {
+                continue;
+            }
+
+            /*
+             * And the mirror of it: a repeated-bucket method is withdrawn from a sparse series.
+             *
+             * This is the one place where the intermittent work changed an answer the engine
+             * already gave, and it had to. A series recording 40 to 50 units every third month
+             * for eighteen months, asked three months ahead, chose `naive` and projected
+             * **0.000** — the series ends on a quiet bucket, so the last value repeated is
+             * nought, and nought scored the lowest mean absolute error of any candidate because
+             * two buckets in three really are nought. The error measure was not wrong. The answer
+             * was: a reorder built on it would have ordered nothing for a line that has sold
+             * reliably for a year and a half.
+             *
+             * Dropping it is not special pleading for Croston, which did not win here either —
+             * the straight-line trend did, at a rate of about fourteen a month, which is the
+             * right shape of answer. What makes `naive` inadmissible on this series is that its
+             * answer is a property of the window: the same six orders read over sixteen months
+             * project 46 instead. On a dense history none of that applies and it stays the
+             * baseline every other method must beat.
+             */
+            if (ForecastMethod::repeatsOneBucket($method) && $history->isIntermittent()) {
                 continue;
             }
 
@@ -410,7 +565,13 @@ final class ForecastEngine
     {
         $count = $history->count();
         $minimum = max(ForecastMethod::minimumObservations($method, $season), self::FLOOR);
-        $window = max(1, min($horizon, 6));
+        $window = $this->window($history, $horizon);
+        $total = $history->isIntermittent();
+
+        $basis = $total ? [
+            'en' => 'Each figure is the error in the TOTAL over a held-out window of '.$window.' buckets, not in a single bucket. This series records demand in fewer than three buckets in four, and over one bucket a method with the rate exactly right and one predicting nothing score alike — so the methods were compared on the quantity the series supports, which is how much arrives over a stretch rather than which bucket it arrives in.',
+            'ar' => 'كل رقم هو الخطأ في الإجمالي على نافذة محجوزة من '.$window.' فترة، لا في فترة واحدة. فهذه السلسلة تسجّل طلباً في أقل من ثلاث فترات من أربع، وعلى فترة واحدة تتساوى طريقةٌ معدّلها صحيح تماماً وأخرى لا تتوقّع شيئاً — لذا قُورنت الطرق على الكمية التي تدعمها السلسلة، وهي كم يصل خلال مدة لا في أي فترة يصل.',
+        ] : null;
 
         $pairs = [];
         $byStep = [];
@@ -433,9 +594,21 @@ final class ForecastEngine
             $actuals = array_slice($history->values(), $cut, $window);
             $folds++;
 
+            $actualTotal = BigDecimal::zero();
+            $predictedTotal = BigDecimal::zero();
+
             foreach ($actuals as $step => $actual) {
-                $pairs[] = ['actual' => $actual, 'predicted' => $predicted[$step]];
+                if (! $total) {
+                    $pairs[] = ['actual' => $actual, 'predicted' => $predicted[$step]];
+                }
+
+                $actualTotal = $actualTotal->plus($actual);
+                $predictedTotal = $predictedTotal->plus($predicted[$step]);
                 $byStep[$step + 1][] = $predicted[$step]->minus($actual);
+            }
+
+            if ($total) {
+                $pairs[] = ['actual' => $actualTotal, 'predicted' => $predictedTotal];
             }
         }
 
@@ -477,6 +650,7 @@ final class ForecastEngine
                         .$count.'. الأصل الواحد يقول كم أخطأت الطريقة في مناسبة واحدة، ولا يترك عند أي '
                         .'خطوة تشتّتاً يُرسم منه نطاق.',
                     $needs,
+                    $basis,
                 ),
                 [],
             ];
@@ -496,7 +670,7 @@ final class ForecastEngine
                 ->sqrt(4, RoundingMode::HalfUp);
         }
 
-        return [Accuracy::of($pairs, $folds), $spread];
+        return [Accuracy::of($pairs, $folds, $basis), $spread];
     }
 
     /**

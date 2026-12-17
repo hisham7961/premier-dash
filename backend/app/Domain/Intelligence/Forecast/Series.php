@@ -196,6 +196,72 @@ final class Series
         };
     }
 
+    /** How many buckets recorded any demand at all. */
+    public function demandEvents(): int
+    {
+        return count(array_filter($this->values(), static fn (BigDecimal $value): bool => ! $value->isZero()));
+    }
+
+    /** True when any bucket is below nought, which the intermittent methods cannot read. */
+    public function hasNegative(): bool
+    {
+        foreach ($this->values() as $value) {
+            if ($value->isNegative()) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Whether this series is sparse enough for the intermittent methods to be worth offering.
+     *
+     * A long tail is the normal state of a medical or wholesale catalogue: a product sold eight
+     * times in sixty days is not a noisy continuous series, it is a different shape, and the
+     * continuous methods read it badly — a last value repeated projects nought whenever the
+     * series happens to end on a quiet bucket, and a least-squares line through mostly-zeros
+     * fits the quiet rather than the demand.
+     *
+     * The gate is **at least one bucket in four recording nothing**. Below that the series is
+     * dense enough that the continuous methods read it correctly, and Croston degenerates: with
+     * every interval equal to one it is exponential smoothing of the sizes under another name,
+     * so offering it adds a candidate that cannot be better and can win the comparison on noise.
+     *
+     * A series with a negative bucket is refused outright rather than gated. Croston decomposes
+     * a series into demand sizes and the intervals between them, and a negative is neither — a
+     * month whose returns outran its sales is not a smaller order, and dividing a smoothed
+     * mixture of the two by an interval produces a rate of nothing in particular.
+     */
+    public function isIntermittent(): bool
+    {
+        $count = $this->count();
+
+        if ($count === 0 || $this->hasNegative()) {
+            return false;
+        }
+
+        return $this->demandEvents() * 4 <= $count * 3;
+    }
+
+    /**
+     * How many buckets pass, on average, between one demand and the next.
+     *
+     * Counted rather than smoothed: it is the length of the series divided by the number of
+     * buckets that recorded anything, rounded up. The smoothed interval Croston carries is a
+     * better estimate of the *next* interval and a worse description of the series as a whole,
+     * and what this number is used for is deciding how wide a window has to be before it can be
+     * expected to contain a demand at all.
+     *
+     * One on a dense series, which is the answer that makes the backtest leave it alone.
+     */
+    public function averageDemandInterval(): int
+    {
+        $events = $this->demandEvents();
+
+        return $events === 0 ? 0 : (int) ceil($this->count() / $events);
+    }
+
     /** True when every value is the same, which several methods cannot be scored on. */
     public function isFlat(): bool
     {

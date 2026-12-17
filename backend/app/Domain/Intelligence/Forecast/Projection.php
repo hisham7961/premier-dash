@@ -37,6 +37,16 @@ final class Projection implements JsonSerializable
         public readonly array $excluded = [],
         public readonly ?string $excludedReason = null,
         public readonly ?string $excludedReasonAr = null,
+        /**
+         * For an intermittent projection: the two numbers it was built from.
+         *
+         * A flat rate of 13.5 a month is the answer and not the useful part of it. "About 45
+         * units, roughly every three buckets" is the same projection said in the terms somebody
+         * ordering stock actually works in, and no other method here has two numbers to give.
+         *
+         * @var array{size: string, interval: string, events: int, buckets: int}|null
+         */
+        public readonly ?array $decomposition = null,
     ) {}
 
     /**
@@ -44,6 +54,7 @@ final class Projection implements JsonSerializable
      * @param  list<array{method: string, accuracy: Accuracy}>  $considered
      * @param  list<string>  $excluded  Measured buckets left out of the fit, earliest first.
      * @param  array{en: string, ar: string}|null  $excludedBecause  Why they were left out.
+     * @param  array{size: string, interval: string, events: int, buckets: int}|null  $decomposition
      */
     public static function made(
         string $method,
@@ -54,6 +65,7 @@ final class Projection implements JsonSerializable
         bool $intervalShown,
         array $excluded = [],
         ?array $excludedBecause = null,
+        ?array $decomposition = null,
     ): self {
         return new self(
             true,
@@ -66,6 +78,7 @@ final class Projection implements JsonSerializable
             excluded: $excluded,
             excludedReason: $excludedBecause['en'] ?? null,
             excludedReasonAr: $excludedBecause['ar'] ?? null,
+            decomposition: $decomposition,
         );
     }
 
@@ -98,6 +111,14 @@ final class Projection implements JsonSerializable
             'methodology' => $methodology['en'],
             'methodology_ar' => $methodology['ar'],
             'season' => $this->season,
+            // Null on every continuous method, and not an empty object: there is no demand size
+            // to report for a series that sells in every bucket, and a nought there would read
+            // as one.
+            'demand' => $this->decomposition === null ? null : [
+                ...$this->decomposition,
+                'basis' => 'The smoothed size of a demand and the smoothed number of buckets between one demand and the next. The projection is the first divided by the second, so these are the figures it was built from rather than a description of it.',
+                'basis_ar' => 'الحجم المنعَّم للطلب الواحد والعدد المنعَّم للفترات بين طلب وآخر. والإسقاط هو الأول مقسوماً على الثاني، فهذان الرقمان هما ما بُني منه لا وصفاً له.',
+            ],
             'accuracy' => $this->accuracy,
             // Said in both languages on every projection, because the brief's prohibition —
             // *"Do not present forecasts as guaranteed future outcomes"* — is not met by a

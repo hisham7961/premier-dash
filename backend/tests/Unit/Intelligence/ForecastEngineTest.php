@@ -203,9 +203,16 @@ final class ForecastEngineTest extends TestCase
         $methods = array_map(static fn (array $entry): string => $entry['method'], $result->considered);
 
         // Eighteen monthly buckets is not two years, so the seasonal methods are not offered
-        // at all — they are absent rather than scored badly.
+        // at all — they are absent rather than scored badly. Nor are the intermittent ones: this
+        // series sells in every bucket, and Croston divides a demand size by the number of
+        // buckets between demands, of which there are none.
         self::assertSame(
-            [ForecastMethod::NAIVE, ForecastMethod::MOVING_AVERAGE, ForecastMethod::LINEAR_TREND],
+            [
+                ForecastMethod::NAIVE,
+                ForecastMethod::MOVING_AVERAGE,
+                ForecastMethod::EXPONENTIAL_SMOOTHING,
+                ForecastMethod::LINEAR_TREND,
+            ],
             $methods,
         );
 

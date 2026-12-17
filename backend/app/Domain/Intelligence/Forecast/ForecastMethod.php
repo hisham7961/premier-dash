@@ -38,16 +38,56 @@ final class ForecastMethod
     /** A trend fitted to deseasonalised values, then the season put back. */
     public const SEASONAL_TREND = 'seasonal_trend';
 
+    /** The same idea as a moving average, with the older buckets fading instead of dropping. */
+    public const EXPONENTIAL_SMOOTHING = 'exponential_smoothing';
+
+    /** For a sparse series: a demand size and an interval between demands, smoothed separately. */
+    public const CROSTON = 'croston';
+
+    /** Croston with Syntetos and Boylan's correction for its known upward bias. */
+    public const CROSTON_SBA = 'croston_sba';
+
     public const ALL = [
         self::NAIVE,
         self::SEASONAL_NAIVE,
         self::MOVING_AVERAGE,
+        self::EXPONENTIAL_SMOOTHING,
         self::LINEAR_TREND,
         self::SEASONAL_TREND,
+        self::CROSTON,
+        self::CROSTON_SBA,
     ];
+
+    /** The intermittent-demand methods, which are offered only on a sparse series. */
+    public const INTERMITTENT = [self::CROSTON, self::CROSTON_SBA];
 
     /** The window a moving average averages over. */
     public const WINDOW = 3;
+
+    /**
+     * The weight exponential smoothing puts on the newest bucket.
+     *
+     * 0.3 puts the effective length of the average at roughly 2/α − 1, a little under six
+     * buckets, which sits deliberately beside the three-bucket moving average already here: the
+     * pair then says one thing each. A moving average drops the fourth-oldest bucket off a cliff
+     * and weights the other three alike; this one lets them fade. A reader comparing the two
+     * errors is comparing those two readings of the same history, not two arbitrary constants.
+     */
+    public const ALPHA = '0.3';
+
+    /**
+     * The weight Croston puts on each new demand event.
+     *
+     * Lower than {@see self::ALPHA}, and not as a matter of taste. A Croston update happens only
+     * on a bucket that recorded demand, so on a product sold eight times in sixty days the
+     * constant is applied eight times rather than sixty — one unusual order at 0.3 would move
+     * the rate most of the way towards itself and stay there for the rest of the series. 0.2 is
+     * also inside the 0.1 to 0.3 band Croston's own method is normally used in, for this reason.
+     */
+    public const CROSTON_ALPHA = '0.2';
+
+    /** Demand events a Croston variant needs: two measured intervals, so one real update. */
+    public const MINIMUM_DEMAND_EVENTS = 3;
 
     /** Working precision for the intermediate arithmetic, well past any currency's scale. */
     public const SCALE = 12;
@@ -64,7 +104,14 @@ final class ForecastMethod
         return match ($method) {
             self::NAIVE => 2,
             self::MOVING_AVERAGE => self::WINDOW + 1,
+            self::EXPONENTIAL_SMOOTHING => 3,
             self::LINEAR_TREND => 4,
+            // A bucket count is the wrong measure for these two and is deliberately permissive
+            // here: what they actually need is demand *events*, which a count of buckets cannot
+            // see. Sixty buckets holding one order is sixty observations and one event.
+            // {@see self::MINIMUM_DEMAND_EVENTS}, checked by `project()` and by the engine's own
+            // candidate gate, is the real floor; this one only keeps a two-bucket series out.
+            self::CROSTON, self::CROSTON_SBA => self::MINIMUM_DEMAND_EVENTS,
             self::SEASONAL_NAIVE => 2 * ($season ?? PHP_INT_MAX),
             self::SEASONAL_TREND => 2 * ($season ?? PHP_INT_MAX) + 2,
             default => PHP_INT_MAX,
@@ -74,6 +121,31 @@ final class ForecastMethod
     public static function needsSeason(string $method): bool
     {
         return in_array($method, [self::SEASONAL_NAIVE, self::SEASONAL_TREND], true);
+    }
+
+    /** Whether this method may only be offered on a sparse series. */
+    public static function needsIntermittence(string $method): bool
+    {
+        return in_array($method, self::INTERMITTENT, true);
+    }
+
+    /**
+     * Whether this method's answer is one measured bucket, repeated.
+     *
+     * The distinction exists because of what that does to a sparse series. On a dense history a
+     * repeated last value is the honest baseline every other method has to beat — it assumes
+     * nothing changes, which is often nearly right. On a series that is mostly nothing it is a
+     * coin toss decided by where the window happened to close: the same six orders, read over
+     * eighteen months, project nought, and read over sixteen project 46. Nothing about the
+     * demand differs between those two questions.
+     *
+     * That is the same window-dependence {@see self::decompose()} refuses for Croston's opening
+     * interval, and it is refused here for the same reason: a projection whose answer moves
+     * forty-sixfold with the choice of window is a projection of the window.
+     */
+    public static function repeatsOneBucket(string $method): bool
+    {
+        return in_array($method, [self::NAIVE, self::SEASONAL_NAIVE], true);
     }
 
     /**
@@ -104,6 +176,9 @@ final class ForecastMethod
             self::MOVING_AVERAGE => ['en' => 'Moving average', 'ar' => 'المتوسط المتحرك'],
             self::LINEAR_TREND => ['en' => 'Straight-line trend', 'ar' => 'الاتجاه الخطي'],
             self::SEASONAL_TREND => ['en' => 'Trend with season', 'ar' => 'الاتجاه مع الموسمية'],
+            self::EXPONENTIAL_SMOOTHING => ['en' => 'Exponential smoothing', 'ar' => 'التنعيم الأسّي'],
+            self::CROSTON => ['en' => 'Intermittent demand (Croston)', 'ar' => 'الطلب المتقطّع (كروستون)'],
+            self::CROSTON_SBA => ['en' => 'Intermittent demand (bias-corrected)', 'ar' => 'الطلب المتقطّع (مصحَّح الانحياز)'],
             default => ['en' => $method, 'ar' => $method],
         };
     }
@@ -129,6 +204,18 @@ final class ForecastMethod
             self::LINEAR_TREND => [
                 'en' => 'A least-squares straight line through every measured bucket, extended forward. It assumes the rate of change holds, which it does not do indefinitely: the further out a bucket is, the less the line is worth.',
                 'ar' => 'خط مستقيم بطريقة المربعات الصغرى عبر كل الفترات المقاسة، ممتداً إلى الأمام. يفترض ثبات معدّل التغيّر، وهو ما لا يدوم: كلما بعُدت الفترة قلّت قيمة الخط.',
+            ],
+            self::EXPONENTIAL_SMOOTHING => [
+                'en' => 'A weighted average of every measured bucket, with each older one counting '.self::ALPHA.' times less than the one after it, repeated forward. It is the moving average with the oldest buckets fading rather than dropping out, and it carries no trend either, so a growing business is under-forecast by it.',
+                'ar' => 'متوسط مرجَّح لكل الفترات المقاسة، تحمل كل فترة أقدم وزناً أقل من تاليتها بمقدار '.self::ALPHA.'، مكرَّراً إلى الأمام. وهو المتوسط المتحرك مع تلاشي أقدم الفترات بدل خروجها دفعة واحدة، ولا يحمل اتجاهاً هو أيضاً، فيقلّل من تقدير نشاط متنامٍ.',
+            ],
+            self::CROSTON => [
+                'en' => 'For a series that is mostly nothing. The buckets that recorded demand are read as two separate series — how much was demanded, and how many buckets passed between one demand and the next — each smoothed with a weight of '.self::CROSTON_ALPHA.' applied once per demand rather than once per bucket. The projection is the smoothed size divided by the smoothed interval: a rate per bucket, flat going forward. It assumes demand keeps arriving at the same size and the same spacing, and it says nothing about *when* the next one lands.',
+                'ar' => 'لسلسلة معظمها لا شيء. تُقرأ الفترات التي سجّلت طلباً كسلسلتين منفصلتين — كم كان الطلب، وكم فترة مرّت بين طلب وآخر — تُنعَّم كل منهما بوزن '.self::CROSTON_ALPHA.' يُطبَّق مرة لكل طلب لا مرة لكل فترة. والإسقاط هو الحجم المنعَّم مقسوماً على الفاصل المنعَّم: معدّل لكل فترة، ثابت إلى الأمام. يفترض أن الطلب يصل بالحجم نفسه والتباعد نفسه، ولا يقول شيئاً عن *موعد* وصول الطلب التالي.',
+            ],
+            self::CROSTON_SBA => [
+                'en' => 'Croston\'s decomposition with Syntetos and Boylan\'s correction: the rate is multiplied by 1 − '.self::CROSTON_ALPHA.' ÷ 2. Croston\'s estimator is biased upwards because the average of a size divided by an interval is not the average size divided by the average interval, and the gap grows with the smoothing weight. The correction removes that much of it exactly, which on a slow-moving line is the difference between a reorder suggestion and an overstock.',
+                'ar' => 'تفكيك كروستون مع تصحيح سينتيتوس وبويلان: يُضرَب المعدّل في 1 − '.self::CROSTON_ALPHA.' ÷ 2. ذلك أن مقدِّر كروستون منحاز إلى الأعلى، لأن متوسط حاصل قسمة حجم على فاصل ليس متوسط الحجم مقسوماً على متوسط الفاصل، ويتّسع الفرق كلما زاد وزن التنعيم. والتصحيح يزيل ذلك القدر بالضبط، وهو على صنف بطيء الحركة الفرق بين اقتراح شراء وتكديس.',
             ],
             self::SEASONAL_TREND => [
                 'en' => "The season is measured first — each position in the {$cycle}-bucket cycle against the overall average — then removed, a straight line is fitted to what is left, and the season is put back on the projection.",
@@ -156,8 +243,11 @@ final class ForecastMethod
             self::NAIVE => array_fill(0, $horizon, $values[$count - 1]),
             self::MOVING_AVERAGE => self::flat(self::mean(array_slice($values, -self::WINDOW)), $horizon),
             self::SEASONAL_NAIVE => self::seasonalNaive($values, $horizon, (int) $season),
+            self::EXPONENTIAL_SMOOTHING => self::flat(self::smoothed($values), $horizon),
             self::LINEAR_TREND => self::line($values, $horizon),
             self::SEASONAL_TREND => self::seasonalTrend($values, $horizon, (int) $season),
+            self::CROSTON => self::croston($history, $horizon, corrected: false),
+            self::CROSTON_SBA => self::croston($history, $horizon, corrected: true),
             default => null,
         };
     }
@@ -166,6 +256,116 @@ final class ForecastMethod
     private static function flat(BigDecimal $value, int $horizon): array
     {
         return array_fill(0, $horizon, $value);
+    }
+
+    /**
+     * A weighted average of every bucket, the newest counting most.
+     *
+     * Written forwards from the oldest bucket rather than as a sum of powers, which is the same
+     * arithmetic and the form a reader can follow: each step moves the level a fixed fraction of
+     * the way towards the bucket just read. The level starts at the first measured bucket, so
+     * the first step has something to move from.
+     *
+     * @param  list<BigDecimal>  $values
+     */
+    private static function smoothed(array $values): BigDecimal
+    {
+        $alpha = BigDecimal::of(self::ALPHA);
+        $level = $values[0];
+
+        foreach (array_slice($values, 1) as $value) {
+            $level = $level->plus(
+                $value->minus($level)->multipliedBy($alpha)->toScale(self::SCALE, RoundingMode::HalfUp),
+            );
+        }
+
+        return $level->toScale(self::SCALE, RoundingMode::HalfUp);
+    }
+
+    /**
+     * Croston's decomposition: a demand size and an interval, smoothed apart and then divided.
+     *
+     * The point of reading a sparse series this way is that the two questions have different
+     * answers. "How much, when it sells" and "how often it sells" both move, and a method that
+     * averages over the quiet buckets conflates them — fewer, larger orders and more, smaller
+     * ones look identical to a moving average and are not the same thing to anyone ordering
+     * stock.
+     *
+     * The estimates start from the first two demand events rather than from the series boundary:
+     * the size from the first one, the interval from the gap between the first and the second.
+     * Initialising the interval from the start of the window instead would make the answer depend
+     * on where the window happened to open — the same product asked about over ninety days and
+     * over sixty would report different rates with the same orders in them — and that is a
+     * property of the question, not of the demand. Updating then runs from the third event, which
+     * is why {@see self::MINIMUM_DEMAND_EVENTS} is three: at two there is nothing to smooth, only
+     * one observation divided by one interval.
+     *
+     * @return list<BigDecimal>|null
+     */
+    private static function croston(Series $history, int $horizon, bool $corrected): ?array
+    {
+        if (! $history->isIntermittent() || $history->demandEvents() < self::MINIMUM_DEMAND_EVENTS) {
+            return null;
+        }
+
+        [$size, $interval] = self::decompose($history);
+
+        if ($size === null || $interval === null || $interval->isZero()) {
+            return null;
+        }
+
+        $rate = $size->dividedBy($interval, self::SCALE, RoundingMode::HalfUp);
+
+        if ($corrected) {
+            // 1 − α/2 exactly, not an approximation of it: the bias Croston's ratio carries is a
+            // known function of the smoothing weight, and this is that function.
+            $factor = BigDecimal::one()->minus(
+                BigDecimal::of(self::CROSTON_ALPHA)->dividedBy(2, self::SCALE, RoundingMode::HalfUp),
+            );
+            $rate = $rate->multipliedBy($factor)->toScale(self::SCALE, RoundingMode::HalfUp);
+        }
+
+        return self::flat($rate, $horizon);
+    }
+
+    /**
+     * The smoothed demand size and the smoothed interval between demands.
+     *
+     * Public because it is the part of an intermittent projection a reader can act on: a flat
+     * rate of 13.5 a month says far less than "about 45 units, roughly every three months", and
+     * no other method here has two numbers to give.
+     *
+     * @return array{BigDecimal|null, BigDecimal|null} Size and interval, null where there are too few events.
+     */
+    public static function decompose(Series $history): array
+    {
+        $values = $history->values();
+        $events = [];
+
+        foreach ($values as $index => $value) {
+            if (! $value->isZero()) {
+                $events[] = ['index' => $index, 'value' => $value];
+            }
+        }
+
+        if (count($events) < 2) {
+            return [null, null];
+        }
+
+        $alpha = BigDecimal::of(self::CROSTON_ALPHA);
+        $size = $events[0]['value'];
+        $interval = BigDecimal::of($events[1]['index'] - $events[0]['index']);
+
+        foreach (array_slice($events, 2) as $position => $event) {
+            $gap = BigDecimal::of($event['index'] - $events[$position + 1]['index']);
+
+            $size = $size->plus($event['value']->minus($size)->multipliedBy($alpha))
+                ->toScale(self::SCALE, RoundingMode::HalfUp);
+            $interval = $interval->plus($gap->minus($interval)->multipliedBy($alpha))
+                ->toScale(self::SCALE, RoundingMode::HalfUp);
+        }
+
+        return [$size, $interval];
     }
 
     /**

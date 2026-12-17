@@ -131,19 +131,27 @@ already there.
 
 ---
 
-## 3. The five methods
+## 3. The eight methods
 
 Each is a few lines of arithmetic, named in both languages, and each carries a methodology
 sentence the screen prints verbatim. `ForecastMethod::ALL` is the whole list; there is no
-sixth hiding behind a flag.
+ninth hiding behind a flag.
 
 | Method | What it does | Minimum measured buckets |
 |---|---|---|
 | `naive` | Every future bucket equals the last measured one. | 2 |
 | `seasonal_naive` | Every future bucket equals the same position in the previous cycle. | 2 × season |
 | `moving_average` | The mean of the last three buckets, repeated. | 4 |
+| `exponential_smoothing` | A level that moves 30% of the way towards each bucket in turn, repeated. | 3 |
 | `linear_trend` | A least-squares straight line through every bucket, extended. | 4 |
 | `seasonal_trend` | A line fitted to deseasonalised values, with the season added back. | 2 × season + 2 |
+| `croston` | A demand size and a gap between demands, smoothed separately; the rate is one over the other. | 3 demands |
+| `croston_sba` | The same, multiplied by 1 − α/2 to remove the bias in that ratio. | 3 demands |
+
+The last three arrived with V3 §33 and the two Croston variants are offered only on a series
+that is mostly nothing, which is a different gate from a length —
+[`docs/v3/DEMAND_FORECASTING.md`](../v3/DEMAND_FORECASTING.md) is where that story is told,
+including the one case where this work changed an answer the engine already gave.
 
 The season comes from the bucket size — 24 hourly, 7 daily, 52 weekly, 12 monthly, 4
 quarterly — and a yearly series has none, so the two seasonal methods are not offered on one.
@@ -164,7 +172,10 @@ rather than with an empty error column (§4).
 
 `naive` is kept deliberately as the baseline any other method has to beat on this history
 before it is used. A forecasting screen whose cleverest method cannot beat "same as last
-month" should say so, and this one does: on the demo dataset's monthly revenue, `naive` wins.
+month" should say so, and this one does: on the demo dataset's monthly revenue, `naive` wins. On
+a series that is mostly nothing it is withdrawn instead, because there its answer is a property
+of where the window was cut rather than of the business; that is the one exception and
+`DEMAND_FORECASTING.md` §3 measures it.
 
 ---
 

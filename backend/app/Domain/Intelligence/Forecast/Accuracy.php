@@ -66,6 +66,19 @@ final class Accuracy implements JsonSerializable
          * evidence of how wrong a method is.
          */
         public readonly ?BigDecimal $selectionMae = null,
+        /**
+         * What these three figures are errors *in*, where that is not a bucket.
+         *
+         * Null on an ordinary series, where each pair is one predicted bucket against the figure
+         * it turned out to be and the unit needs no explaining. Set on a sparse one, where the
+         * pairs are totals over a window of several buckets — and set because without it the
+         * numbers are not comparable with anything. A mean absolute error of 3.69 against a
+         * bucket is a different claim from 3.69 against a three-month total, and the two look
+         * identical in a column.
+         *
+         * @var array{en: string, ar: string}|null
+         */
+        public readonly ?array $basis = null,
     ) {}
 
     public static function none(): self
@@ -101,7 +114,7 @@ final class Accuracy implements JsonSerializable
      * @param  int  $folds  How many held-out windows there were — at least one, and too few.
      * @param  int  $needs  How many observations publishing would have taken.
      */
-    public static function provisional(array $pairs, int $folds, string $reason, string $reasonAr, int $needs): self
+    public static function provisional(array $pairs, int $folds, string $reason, string $reasonAr, int $needs, ?array $basis = null): self
     {
         return new self(
             mae: null,
@@ -113,13 +126,16 @@ final class Accuracy implements JsonSerializable
             reason: ['en' => $reason, 'ar' => $reasonAr],
             needs: $needs,
             selectionMae: self::of($pairs, $folds)->mae,
+            basis: $basis,
         );
     }
 
     /**
      * @param  list<array{actual: BigDecimal, predicted: BigDecimal}>  $pairs
+     * @param  array{en: string, ar: string}|null  $basis  What the errors are errors in, where
+     *                                                     each pair is not one bucket.
      */
-    public static function of(array $pairs, int $folds): self
+    public static function of(array $pairs, int $folds, ?array $basis = null): self
     {
         if ($pairs === []) {
             return self::none();
@@ -161,6 +177,7 @@ final class Accuracy implements JsonSerializable
             scored: $count,
             skipped: $count - $scored,
             selectionMae: $mae,
+            basis: $basis,
         );
     }
 
@@ -207,6 +224,9 @@ final class Accuracy implements JsonSerializable
             'reason' => $this->reason['en'] ?? null,
             'reason_ar' => $this->reason['ar'] ?? null,
             'observations_needed' => $this->needs,
+            // What the three figures above are errors in, when that is not one bucket.
+            'basis' => $this->basis['en'] ?? null,
+            'basis_ar' => $this->basis['ar'] ?? null,
         ];
     }
 }

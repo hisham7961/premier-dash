@@ -70,8 +70,14 @@ final class ForecastApiTest extends TestCase
         }
     }
 
-    private function order(int $companyId, int $odooId, string $amount, string $date): void
-    {
+    private function order(
+        int $companyId,
+        int $odooId,
+        string $amount,
+        string $date,
+        ?int $productId = null,
+        ?int $productOdooId = null,
+    ): void {
         $order = SalesOrder::query()->create([
             'odoo_connection_id' => $this->connectionId, 'odoo_id' => $odooId, 'company_id' => $companyId,
             'name' => 'SO/'.$odooId, 'partner_odoo_id' => 900 + $companyId,
@@ -84,12 +90,48 @@ final class ForecastApiTest extends TestCase
         SalesOrderItem::query()->create([
             'odoo_connection_id' => $this->connectionId, 'odoo_id' => $odooId * 10,
             'sales_order_id' => $order->id, 'order_odoo_id' => $order->odoo_id, 'company_id' => $companyId,
-            'product_id' => $this->productId, 'product_odoo_id' => 901, 'name' => 'Dates 1kg',
+            'product_id' => $productId ?? $this->productId,
+            'product_odoo_id' => $productOdooId ?? 901, 'name' => 'Dates 1kg',
             'product_uom_qty' => '1', 'qty_delivered' => '1', 'qty_invoiced' => '0',
             'price_unit' => $amount, 'discount' => '0', 'price_subtotal' => $amount,
             'price_total' => $amount, 'price_tax' => '0', 'purchase_price' => '6.000',
             'currency_code' => 'KWD', 'sequence' => 10, 'order_date' => $date, 'synced_at' => now(),
         ]);
+    }
+
+    /**
+     * A second product selling a flat 200 a month over the same fourteen months, on orders of
+     * its own so that every order total still equals the lines under it.
+     */
+    private function secondProductSellingAFlatAmount(?int $companyId = null): int
+    {
+        $companyId ??= $this->companyId;
+
+        $product = Product::query()->create([
+            'odoo_connection_id' => $this->connectionId, 'odoo_id' => 902 + $companyId, 'company_id' => null,
+            'name' => 'Cardamom 100g', 'default_code' => 'CAR-100', 'product_type' => 'consu',
+            'is_storable' => true, 'uom_name' => 'Units', 'list_price' => '4.000',
+            'standard_price' => '2.000', 'currency_code' => 'KWD', 'active' => true, 'synced_at' => now(),
+        ]);
+
+        for ($month = 0; $month < 14; $month++) {
+            $date = sprintf('%04d-%02d-15 11:00:00', 2025 + intdiv($month, 12), ($month % 12) + 1);
+            $this->order($companyId, 8000 + $companyId * 100 + $month, '200.000', $date, $product->id, $product->odoo_id);
+        }
+
+        return $product->id;
+    }
+
+    /**
+     * @param  list<array{value: string}>  $points
+     * @return list<string>
+     */
+    private function values(array $points): array
+    {
+        return array_map(
+            static fn (array $point): string => (string) BigDecimal::of($point['value'])->toScale(3, RoundingMode::HalfUp),
+            $points,
+        );
     }
 
     private function ask(array $extra = []): TestResponse
@@ -230,6 +272,91 @@ final class ForecastApiTest extends TestCase
         );
         self::assertSame(14, $response->json('meta.observations'));
         self::assertSame(0, $response->json('meta.buckets_not_measured'));
+    }
+
+    #[Test]
+    public function a_forecast_can_be_asked_of_one_product_rather_than_the_whole_company(): void
+    {
+        /*
+         * §33 asks for forecasting "at product level", and nothing in this engine is product
+         * specific: `ForecastRequest::historyQuery()` passes `filters` straight into the same
+         * query the dashboard asks, and a filter keys on the dimension's own expression, so a
+         * product forecast is the company forecast with one clause added. This holds that it
+         * really is — that the projection moves with the filter instead of quietly answering the
+         * company question each time, which is the failure a passthrough makes invisible.
+         *
+         * A second line is added selling a flat 200 a month beside the first's 1,000 rising by
+         * 100. Three questions, three different right answers.
+         */
+        $flat = $this->secondProductSellingAFlatAmount();
+
+        Sanctum::actingAs($this->userWithEverything([$this->companyId]));
+
+        $rising = $this->ask(['filters' => ['product' => [$this->productId]]])->assertOk();
+        $steady = $this->ask(['filters' => ['product' => [$flat]]])->assertOk();
+        $both = $this->ask()->assertOk();
+
+        self::assertSame(ForecastMethod::LINEAR_TREND, $rising->json('data.projection.method'));
+        self::assertSame(
+            ['2400.000', '2500.000', '2600.000'],
+            $this->values($rising->json('data.projection.points')),
+            'The filtered projection is the first product line and not the company total.',
+        );
+
+        // Flat is flat: every method that can fit a constant projects the constant, and the one
+        // chosen here is whichever scored best on a series with no error to tell them apart.
+        self::assertSame(
+            ['200.000', '200.000', '200.000'],
+            $this->values($steady->json('data.projection.points')),
+        );
+
+        // And unfiltered is the two added together, which is the arithmetic that proves the
+        // filter was doing something rather than being ignored in both directions.
+        self::assertSame(
+            ['2600.000', '2700.000', '2800.000'],
+            $this->values($both->json('data.projection.points')),
+        );
+
+        self::assertSame(14, $rising->json('meta.observations'));
+        self::assertSame(14, $steady->json('meta.observations'));
+    }
+
+    #[Test]
+    public function a_product_outside_the_readers_companies_cannot_be_forecast_through_a_filter(): void
+    {
+        /*
+         * The filter is a clause in a query that is already scoped, not a second way in. A reader
+         * holding only the first company asks for a product whose every line belongs to the
+         * second: the scope removes the lines before the filter is reached, so the answer is a
+         * flat nought and not the other company's 200 a month.
+         *
+         * It answers rather than refusing, and that is right: fourteen of those buckets are
+         * inside imported history, where a bucket with no line is a measured nought rather than
+         * silence. What the reader is told is that this product sold nothing in the companies
+         * they hold, which is true of the companies they hold.
+         */
+        $hidden = $this->secondProductSellingAFlatAmount($this->otherCompanyId);
+
+        Sanctum::actingAs($this->userWithEverything([$this->companyId]));
+
+        $response = $this->ask(['filters' => ['product' => [$hidden]]])->assertOk();
+
+        self::assertSame(
+            ['0.000', '0.000', '0.000'],
+            $this->values($response->json('data.projection.points')),
+            'A filter named a product outside the reader\'s companies and its figures came back.',
+        );
+        self::assertSame(14, $response->json('meta.observations'));
+
+        // And the proof that the 200s exist to be leaked: the same product, asked by a reader who
+        // holds the company it sells in, projects them.
+        Sanctum::actingAs($this->userWithEverything([$this->otherCompanyId]));
+
+        self::assertSame(
+            ['200.000', '200.000', '200.000'],
+            $this->values($this->ask(['filters' => ['product' => [$hidden]]])->assertOk()
+                ->json('data.projection.points')),
+        );
     }
 
     #[Test]
@@ -398,7 +525,11 @@ final class ForecastApiTest extends TestCase
         // A monthly season is twelve, so the seasonal methods want two full years — which
         // this question does not have, and the interface can say so before asking.
         self::assertSame(24, $methods[1]['minimum_observations']);
-        self::assertSame('الاتجاه الخطي', $methods[3]['ar']);
+        // Keyed on the method rather than on its position in the list, which moves whenever a
+        // method is added: what this asserts is that the Arabic label travels, not where it sits.
+        $arabic = array_column($methods, 'ar', 'id');
+        self::assertSame('الاتجاه الخطي', $arabic[ForecastMethod::LINEAR_TREND]);
+        self::assertSame('الطلب المتقطّع (كروستون)', $arabic[ForecastMethod::CROSTON]);
     }
 
     #[Test]
