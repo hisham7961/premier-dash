@@ -12,15 +12,12 @@ use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Intelligence\WhatIf\Lever;
 use App\Domain\Intelligence\WhatIf\SimulationEngine;
 use App\Models\AccountingAccount;
-use App\Models\AccountingEntry;
-use App\Models\AccountingEntryLine;
 use App\Models\Company;
-use App\Models\User;
-use Brick\Math\BigDecimal;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Support\BuildsAProfitAndLoss;
 use Tests\TestCase;
 
 /**
@@ -47,6 +44,7 @@ use Tests\TestCase;
  */
 final class WhatIfSimulationTest extends TestCase
 {
+    use BuildsAProfitAndLoss;
     use RefreshDatabase;
 
     private const REVENUE = '100000.000';
@@ -57,47 +55,12 @@ final class WhatIfSimulationTest extends TestCase
 
     private const URL = '/api/v1/analytics/what-if?range=custom&start=2026-05-01&end=2026-05-31';
 
-    private int $connectionId;
-
-    private Company $company;
-
-    private User $user;
-
     protected function setUp(): void
     {
         parent::setUp();
-        $this->seedPermissions();
+        $this->seedProfitAndLoss();
 
-        [$connection, $first] = $this->seedCompanies();
-        $this->connectionId = $connection->id;
-        $this->company = $first;
-
-        foreach ([
-            [5001, '4000', 'Sales of goods', 'income'],
-            [5002, '5000', 'Cost of goods sold', 'expense_direct_cost'],
-            [5003, '6000', 'Administrative expenses', 'expense'],
-        ] as [$odooId, $code, $name, $type]) {
-            AccountingAccount::query()->create([
-                'odoo_connection_id' => $this->connectionId,
-                'odoo_id' => $odooId,
-                'company_id' => $this->company->id,
-                'code' => $code,
-                'name' => $name,
-                'account_type' => $type,
-                'synced_at' => now(),
-            ]);
-        }
-
-        $this->journal(8001, '2026-05-10', [
-            ['Sales of goods', 'income', '0', self::REVENUE],
-            ['Cost of goods sold', 'expense_direct_cost', self::COST, '0'],
-        ]);
-
-        $this->journal(8002, '2026-05-11', [
-            ['Administrative expenses', 'expense', self::EXPENSES, '0'],
-        ]);
-
-        $this->user = $this->userWithEverything([$this->company->id]);
+        $this->user = $this->userWithEverything([$this->companyId]);
         $this->actingAs($this->user);
     }
 
@@ -111,7 +74,7 @@ final class WhatIfSimulationTest extends TestCase
         // trust neither again. So the baseline is read from FinanceMetrics and compared against
         // FinanceMetrics called directly, figure for figure.
         $context = MetricContext::from(
-            $this->contextFor($this->user, [$this->company->id]),
+            $this->contextFor($this->user, [$this->companyId]),
             DateRange::of('2026-05-01', '2026-05-31'),
         );
         $finance = app(FinanceMetrics::class);
@@ -634,7 +597,7 @@ final class WhatIfSimulationTest extends TestCase
             Permissions::DASHBOARD_VIEW,
             Permissions::FINANCE_VIEW,
             Permissions::FINANCE_VIEW_EXPENSES,
-        ], [$this->company->id]);
+        ], [$this->companyId]);
 
         $data = $this->actingAs($reader)
             ->postJson(self::URL, ['assumptions' => [['lever' => Lever::SALES_VOLUME, 'change_percent' => 10]]])
@@ -665,7 +628,7 @@ final class WhatIfSimulationTest extends TestCase
             Permissions::DASHBOARD_VIEW,
             Permissions::FINANCE_VIEW,
             Permissions::FINANCE_VIEW_PROFIT,
-        ], [$this->company->id]);
+        ], [$this->companyId]);
 
         $data = $this->actingAs($reader)
             ->postJson(self::URL, ['assumptions' => [['lever' => Lever::SALES_VOLUME, 'change_percent' => 10]]])
@@ -685,7 +648,7 @@ final class WhatIfSimulationTest extends TestCase
         $reader = $this->userWith([
             Permissions::DASHBOARD_VIEW,
             Permissions::FINANCE_VIEW,
-        ], [$this->company->id]);
+        ], [$this->companyId]);
 
         $warnings = $this->actingAs($reader)
             ->postJson(self::URL, ['assumptions' => [['lever' => Lever::SALES_VOLUME, 'change_percent' => 10]]])
@@ -735,7 +698,7 @@ final class WhatIfSimulationTest extends TestCase
     #[Test]
     public function the_route_is_closed_to_a_reader_without_the_finance_grant(): void
     {
-        $outsider = $this->userWith([Permissions::DASHBOARD_VIEW], [$this->company->id]);
+        $outsider = $this->userWith([Permissions::DASHBOARD_VIEW], [$this->companyId]);
 
         $this->actingAs($outsider)
             ->postJson(self::URL, ['assumptions' => [['lever' => Lever::SALES_VOLUME, 'change_percent' => 10]]])
@@ -749,7 +712,7 @@ final class WhatIfSimulationTest extends TestCase
     {
         // The isolation rule, tested where it is easiest to lose: a figure that is multiplied
         // before anybody looks at it.
-        $other = Company::query()->where('id', '!=', $this->company->id)->firstOrFail();
+        $other = Company::query()->where('id', '!=', $this->companyId)->firstOrFail();
 
         AccountingAccount::query()->create([
             'odoo_connection_id' => $this->connectionId,
@@ -768,7 +731,7 @@ final class WhatIfSimulationTest extends TestCase
             Permissions::FINANCE_VIEW,
             Permissions::FINANCE_VIEW_PROFIT,
             Permissions::FINANCE_VIEW_EXPENSES,
-        ], [$this->company->id]);
+        ], [$this->companyId]);
 
         $data = $this->actingAs($scoped)
             ->postJson(self::URL, ['assumptions' => [['lever' => Lever::SALES_VOLUME, 'change_percent' => 0]]])
@@ -794,7 +757,7 @@ final class WhatIfSimulationTest extends TestCase
     {
         $meta = $this->simulate([['lever' => Lever::SALES_VOLUME, 'change_percent' => 0]])->json('meta');
 
-        self::assertSame([$this->company->id], $meta['companies']);
+        self::assertSame([$this->companyId], $meta['companies']);
         self::assertSame('KWD', $meta['currency']);
         self::assertSame('2026-05-01', $meta['range']['start']);
         self::assertSame('2026-05-31', $meta['range']['end']);
@@ -816,50 +779,5 @@ final class WhatIfSimulationTest extends TestCase
     private function simulate(array $assumptions): TestResponse
     {
         return $this->postJson(self::URL, ['assumptions' => $assumptions]);
-    }
-
-    /** @param array<int, array{0: string, 1: string, 2: string, 3: string}> $lines */
-    private function journal(int $odooId, string $date, array $lines, ?int $companyId = null): void
-    {
-        $companyId ??= $this->company->id;
-
-        $entry = AccountingEntry::query()->create([
-            'odoo_connection_id' => $this->connectionId,
-            'odoo_id' => $odooId,
-            'company_id' => $companyId,
-            'name' => 'JE/'.$odooId,
-            'date' => $date,
-            'state' => 'posted',
-            'move_type' => 'entry',
-            'amount_total_signed' => '0',
-            'currency_code' => 'KWD',
-        ]);
-
-        foreach ($lines as $index => [$label, $accountType, $debit, $credit]) {
-            AccountingEntryLine::query()->create([
-                'odoo_connection_id' => $this->connectionId,
-                'odoo_id' => $odooId * 100 + $index,
-                'company_id' => $companyId,
-                'move_odoo_id' => $odooId,
-                'accounting_entry_id' => $entry->id,
-                'move_name' => $entry->name,
-                'move_type' => 'entry',
-                'move_state' => 'posted',
-                'account_code' => str_starts_with($accountType, 'income') ? '4000' : ($accountType === 'expense_direct_cost' ? '5000' : '6000'),
-                'account_type' => $accountType,
-                'internal_group' => str_starts_with($accountType, 'income') ? 'income' : 'expense',
-                'journal_type' => 'general',
-                'date' => $date,
-                'name' => $label,
-                'debit' => $debit,
-                'credit' => $credit,
-                'balance' => (string) BigDecimal::of($debit)->minus($credit)->toScale(3),
-                'currency_code' => 'KWD',
-                'company_currency_code' => 'KWD',
-                'amount_residual' => '0',
-                'reconciled' => false,
-                'synced_at' => now(),
-            ]);
-        }
     }
 }

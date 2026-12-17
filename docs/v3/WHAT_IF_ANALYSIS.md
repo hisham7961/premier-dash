@@ -28,7 +28,7 @@ provide. This is the whole list, with no entry left out of the table because it 
 | Subscription churn | **Declared, not modelled** — §5 |
 | Customer payment delays | **Declared, not modelled here** — §5, §8; §35 answers it from measurement |
 | Supplier payment changes | **Declared, not modelled** — §5, §8 |
-| Company-specific scenarios | **Done** — the context is the usual company scope; §10 |
+| Company-specific scenarios | **Done** — the context is the usual company scope; §11 |
 | Deterministic calculation services | **Done** — exact decimals throughout; §3 |
 | Baseline | **Done** — §2 |
 | User-defined assumptions | **Done** — §3, published back on every answer |
@@ -40,9 +40,9 @@ provide. This is the whole list, with no entry left out of the table because it 
 | Cash flow impact | **Done as an undated magnitude** — §8 |
 | Break-even estimates *where supported* | **Done** — §7 |
 | Clearly identify assumptions | **Done** — §2, §9; every simulated figure is `estimated` |
-| Saving, comparing, editing, exporting | **Not built** — §11 |
+| Saving, comparing, editing, exporting | **Done** — §10 |
 | Sensitivity ranges | **Done** — §6 |
-| Do not modify historical data | **Done** — there is no write path; §10 |
+| Do not modify historical data | **Done** — nothing writes a figure; §11 |
 | Do not modify Odoo | **Done** — the same |
 | No simulated number beside an actual one unlabelled | **Done** — §2 |
 
@@ -285,7 +285,106 @@ than a sophistication they cannot check.
 
 ---
 
-## 10. Permissions, isolation and writes
+## 10. Saving, comparing, editing and exporting
+
+`GET|POST|PATCH|DELETE /api/v1/analytics/what-if/scenarios` · `…/{id}/run` · `…/compare` · `…/export`
+
+### A saved scenario holds a question and never an answer
+
+The row holds the levers, the period it was saved about and the reporting currency. It holds **no
+figure, no company list and no permission**, and that is the whole of the isolation argument rather
+than a space saving. A row holding last month's simulated profit would be a financial amount sitting
+in a table with no permission attached to it, readable by whoever could read the row. Instead a
+replay resolves the companies and the guards against whoever is running it, so a shared scenario
+shares the supposition and never the money:
+
+```
+author, with every grant        net profit, simulated   25,000.000
+reader, with finance.view only  net profit, simulated   withheld — not_permitted
+```
+
+Both read the same saved row. `a_shared_scenario_shares_the_question_and_never_the_money` is the
+test, and `a_saved_scenario_holds_a_question_and_no_part_of_an_answer` reads the stored JSON and
+asserts there is no amount, no company and no permission anywhere in it.
+
+The pattern is `SavedAnalysis`'s, which solved the same problem for saved questions a milestone
+earlier. A name is a slot: saving again under a name you have used overwrites that scenario, because
+the alternative is a library of "margin test", "margin test 2" and "margin test final" that nobody
+can tell apart a month later. Visible is not owned: a reader may run their own scenarios and any
+somebody shared, and only the author may rename, redefine, share or delete one.
+
+### The period is stored as it was asked for
+
+A scenario saved about `last_month` stores the preset and follows the calendar; one saved about
+explicit dates stores the dates and does not. Both are legitimate and the difference is visible in
+what is stored rather than inferred. A replay always uses the scenario's own period, never the one
+in the query string, because replaying a supposition under whatever period somebody happens to be
+looking at now would answer a question nobody saved.
+
+### A scenario is validated again on the way out
+
+The vocabulary can move between a save and a replay. A lever can stop being modelled, the rule about
+volume can tighten, a currency can leave the platform. When any of that has happened the scenario is
+reported as **unrunnable with the reason named**, and its stored assumptions come back unchanged so
+it can be edited rather than guessed at. It is never run with the offending assumption quietly
+dropped: a figure returned under a scenario's name with one of its assumptions missing is the worst
+failure available in this module, because it looks exactly like an answer to the question that was
+asked.
+
+| Problem | Reported as |
+|---|---|
+| names a lever this platform no longer declares | `a_lever_is_no_longer_declared` |
+| names a lever this platform does not model | `a_lever_is_not_modelled`, with that lever's own reason |
+| the same lever twice | `a_lever_is_supposed_twice` |
+| a change that is not a number | `a_change_is_not_a_number` |
+| a change wider than 500 per cent | `a_change_is_wider_than_the_limit` |
+| supposes nothing at all | `there_are_no_assumptions` |
+| changes a price and says nothing about volume | `a_price_change_says_nothing_about_volume` |
+| reports in a currency the platform no longer holds | `the_reporting_currency_is_gone` |
+
+Saving is held to the same rules, so a library cannot fill with questions that refuse to answer —
+each of those would look exactly like a question somebody could ask again.
+
+### Comparing
+
+The hard part of a comparison is that two scenarios can look comparable and not be. One saved about
+May and one about July are each correct and their profits have nothing to say to one another; two in
+different reporting currencies are worse, because the figures line up to the same number of digits.
+So the comparison does three things rather than one:
+
+* **Each scenario runs against its own saved period and currency.**
+* **One measured baseline is published per distinct period and currency**, keyed, with every column
+  naming the baseline it was measured against. That makes "these two are about different months" a
+  fact in the shape of the answer rather than a sentence a client might not render — and it is also
+  why two scenarios about one month produce one baseline and not two, since the measured figures do
+  not depend on what anybody supposed about them.
+* **The answer says whether the set is comparable at all**, naming what the columns disagree about.
+  A reader told the columns are not like for like can still read each one; a reader not told will
+  subtract one from another.
+
+Nothing converts one column's currency into another's. A scenario that cannot be run is a column
+with its reason and no figures; one asked for that this reader cannot see is reported as not found
+rather than silently absent. At most five scenarios in one comparison — each runs the whole profit
+chain, and a dozen columns is a wall rather than a comparison.
+
+### Exporting
+
+Behind `finance.view` **and** `reports.export`, as every file this platform writes is: reading the
+figures and taking them out of the building are two decisions. The file is built from a fresh run
+rather than from anything the client sent, so it cannot disagree with the comparison it came from.
+
+Every figure appears twice, measured and simulated, with the change beside them. A file carrying
+only the supposition is a number with no argument behind it, and whoever opens the spreadsheet three
+weeks from now has no screen to go back to. A figure this reader was not permitted, or that the
+ledger could not produce, leaves its cells **empty** — never a nought — with its reason in the notes
+column, because dropping the refusals would turn "the profit could not be read" into a file that
+looks complete. The notes carry the comparison's warnings too, and where the columns are not like
+for like, the plain instruction not to subtract one from another: a file travels much further from
+its label than a screen ever does.
+
+---
+
+## 11. Permissions, isolation and writes
 
 Both routes sit behind `finance.view`, and that is the only grant on them. The profit chain guards
 itself figure by figure inside `FinanceMetrics`, so:
@@ -311,26 +410,28 @@ them and answers, and lives exactly as long as the request that asked for it.
 
 ---
 
-## 11. What is not built
+## 12. What is not built
 
-* **Saving, comparing, editing and exporting scenarios.** §36 asks for all four and none exists yet.
-  A simulation is currently a question and an answer, with nothing kept. The shape is settled —
-  a local table beside `cash_flow_assumptions` and `reorder_decisions`, and `ReportRunner` for the
-  export — and this is the next commit.
 * **The exchange-rate lever**, which needs the currency mix of a period's revenue published first.
+  This is the one declared lever that is a capability gap rather than a question answered elsewhere,
+  and it is the next thing worth building here.
 * **Expenses split into fixed and variable**, which would make both the volume lever and the
   break-even figure sharper. Odoo does not classify an expense account that way, so this needs a
   local classification an owner maintains — §37's budgets are the natural place for it.
 * **A demand response to a price change.** The volume rule in §4 makes the owner state one; it does
   not estimate one. Estimating elasticity from this ledger would need price history per product and
   a model nobody here could check.
-* **Any screen.** Both endpoints are API-only in this commit; the simulator screen is M8's work.
+* **A scenario that spans periods.** A saved scenario is about one period. Asking "what would a
+  tenth more volume have done over each of the last six months" is a different question, and the
+  honest place for it is a trend rather than a simulation.
+* **Any screen.** All nine endpoints are API-only; the simulator screen is M8's work, and the
+  comparison is the part of it that needs a designer rather than an engineer.
 
 ---
 
-## 12. Verification
+## 13. Verification
 
-`php artisan test --filter=WhatIfSimulationTest` → **41 passed, 265 assertions**.
+`php artisan test --filter=WhatIf` → **68 passed, 438 assertions**, in two files: `WhatIfSimulationTest` (41) for the arithmetic and `WhatIfScenarioTest` (27) for the library.
 
 | What is proved | Test |
 |---|---|
@@ -376,6 +477,38 @@ them and answers, and lives exactly as long as the request that asked for it.
 | At a margin of exactly nothing there is no break-even either | `at_a_margin_of_exactly_nothing_there_is_no_break_even_either` |
 | What is modelled is said in one place, not two | `a_lever_is_modelled_exactly_when_it_carries_no_reason_not_to_be` |
 
+### The library
+
+| What is proved | Test |
+|---|---|
+| A saved row holds no figure, no company and no permission | `a_saved_scenario_holds_a_question_and_no_part_of_an_answer` |
+| A name is a slot, not a log | `saving_again_under_a_name_already_used_overwrites_it` |
+| A scenario cannot be saved in a shape that will not run | `a_scenario_cannot_be_saved_in_a_shape_that_will_not_run` |
+| A preset is stored as a preset and resolved afresh | `a_preset_period_is_stored_as_the_preset_and_resolved_afresh` |
+| A saved run answers exactly as the same question asked directly | `running_a_saved_scenario_answers_exactly_as_the_same_question_asked_directly` |
+| The run uses the saved period, not the one in the query string | `the_run_uses_the_period_the_scenario_was_saved_about_and_not_the_one_asked_for` |
+| Running one is recorded | `running_one_records_that_it_was_run` |
+| A scenario saved in a shape no longer run is refused with its reason, assumptions intact | `a_scenario_saved_in_a_shape_this_platform_no_longer_runs_is_refused_with_the_reason` |
+| The volume rule is applied again on the way out | `the_rule_about_volume_is_applied_again_on_the_way_out` |
+| Every unreadable stored shape is reported, by code | `a_stored_definition_that_cannot_be_read_is_reported_rather_than_run` |
+| Another reader's scenario is invisible until shared | `another_readers_scenario_is_invisible_until_they_share_it` |
+| **A shared scenario shares the question and never the money** | `a_shared_scenario_shares_the_question_and_never_the_money` |
+| The library says it holds no figures | `the_library_says_it_holds_no_figures` |
+| Only the author may change or remove one | `only_the_author_may_change_or_remove_one` |
+| A rename does not blank what it did not mention | `a_rename_does_not_blank_what_it_did_not_mention` |
+| Editing is held to the rules saving is | `editing_the_assumptions_is_held_to_the_rules_that_saving_is` |
+| Removing one removes a question and nothing else | `removing_one_removes_a_question_and_nothing_else` |
+| Two scenarios about one period share one baseline | `two_scenarios_about_one_period_share_one_baseline_and_compare` |
+| Two about different periods are not a comparison and say so | `two_scenarios_about_different_periods_are_not_a_comparison_and_say_so` |
+| Two in different currencies are never lined up as one | `scenarios_in_different_currencies_are_never_lined_up_as_if_they_were_one` |
+| An unrunnable scenario is a column with its reason and no figures | `a_scenario_that_cannot_be_run_is_a_column_with_its_reason_and_no_figures` |
+| An id this reader cannot see is reported, not silently dropped | `a_scenario_asked_for_and_not_visible_is_reported_rather_than_silently_missing` |
+| At most five in a comparison | `a_comparison_holds_at_most_five_scenarios` |
+| The file carries both columns, the warnings and the instruction not to subtract | `the_comparison_leaves_the_building_with_both_columns_and_its_warnings` |
+| The export needs `reports.export` on top of `finance.view` | `the_export_needs_the_permission_to_take_a_file_out_of_the_building` |
+| A withheld figure is an empty cell and a reason, never a nought | `a_withheld_figure_leaves_its_cells_empty_and_its_reason_in_the_file` |
+| Every scenario route is closed without `finance.view` | `every_scenario_route_is_closed_without_the_finance_grant` |
+
 Architecture guards that cover this module: `money_never_passes_through_a_float` (the whole of
 `Domain/Intelligence`), `money_is_only_aggregated_inside_the_engine`, `LayeringTest`,
 `OpenApiDocumentTest` and `CurrencyMembershipTest`.
@@ -383,7 +516,8 @@ Architecture guards that cover this module: `money_never_passes_through_a_float`
 ### What the mutation run proved
 
 A test that passes against broken code proves nothing, so each claim above was checked by breaking
-the code it rests on: **36 mutations, 34 caught**.
+the code it rests on, in two runs: **36 mutations over the simulator, 34 caught**, and **37 over the
+saved scenarios, 37 caught**.
 
 The run found one defect the tests had missed and the reviewer had not: the lever catalogue
 published its own `modelled` flag as a literal beside `Lever::MODELLED`, so the two lists could
@@ -398,3 +532,15 @@ Two mutations survive, both equivalent by construction rather than untested:
 |---|---|
 | `W13` — drop the check that the measured gross profit is available before simulating one | `FinanceMetrics::costOfSales()` sits behind `finance.view_profit`, the same grant as `grossProfit()`. So whenever the measured gross profit is withheld, the cost it is built from is withheld too, and the subtraction already stops there with the same reason. The check is redundant under today's guards and kept as the statement of intent: if a future guard withholds a composite without withholding its parts, this module should still honour it. |
 | `W14` — the same check for net profit | The same, one step down: `netProfit()` is withheld only when `grossProfit()` or `operatingExpenses()` is, and both of those reach this chain as components. |
+
+The scenario run started at 31 of 37 and the six survivors were all gaps in the tests rather than
+equivalence, which is the outcome worth recording because four of them were in assertions that read
+as thorough:
+
+| Mutation | What the tests had not said |
+|---|---|
+| `S21` — run every scenario in the currency on screen rather than its own | The comparison asserted each column's currency *label*, which is published from the stored definition, so a column computed in the wrong currency still carried the right heading. It now asserts the figures: the dinar column reads 100,000 and the dirham column, with no rate recorded, is withheld by name. |
+| `S29` — write a nought where a figure was withheld | The export test asserted the reason appeared in the file, which it still did; the empty cells beside it were never checked. It now parses the row and asserts each withheld cell is empty rather than nought. |
+| `S33` — leave the measured column out of the file | The test asserted the *header* was present and that the simulated figure was somewhere in the file. It now reads the row and asserts measured, simulated and change. |
+| `S37` — answer "forbidden" where a scenario is not visible | Both ownership tests used a shared scenario, so nothing covered an unshared one on `PATCH` and `DELETE`, where confirming existence is itself a disclosure. Now covered on all three routes. |
+| `S1`, `S11` | Not findings: both mutations were no-ops as first written — `[] ?: X` evaluates to `X`, and a `created_at` added to an `updateOrCreate` match still matches within the same second. Rewritten and caught. |

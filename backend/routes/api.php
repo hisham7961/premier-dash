@@ -310,6 +310,51 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
             Route::match(['get', 'post'], 'what-if', [WhatIfController::class, 'simulate'])
                 ->middleware(['permission:finance.view', 'throttle:analytics'])
                 ->name('what-if');
+
+            /*
+            |------------------------------------------------------------------
+            | V3 §36's saved scenarios
+            |------------------------------------------------------------------
+            |
+            | Saving, comparing, editing and exporting, all behind `finance.view` — the same grant
+            | that reads a simulation, because a saved scenario holds a supposition and never an
+            | answer. Running one resolves every company and every guard against whoever runs it,
+            | so a shared scenario shares the question and not the money, and no narrower grant is
+            | needed to keep a figure where it belongs.
+            |
+            | The export needs `reports.export` on top, as every file this platform writes does.
+            | Registered before the `{scenario}` routes so neither can shadow the other.
+            */
+            Route::get('what-if/scenarios', [WhatIfController::class, 'scenarios'])
+                ->middleware(['permission:finance.view', 'throttle:analytics'])
+                ->name('what-if.scenarios');
+
+            Route::post('what-if/scenarios', [WhatIfController::class, 'store'])
+                ->middleware(['permission:finance.view', 'throttle:analytics'])
+                ->name('what-if.scenarios.store');
+
+            Route::match(['get', 'post'], 'what-if/scenarios/compare', [WhatIfController::class, 'compare'])
+                ->middleware(['permission:finance.view', 'throttle:analytics'])
+                ->name('what-if.scenarios.compare');
+
+            Route::post('what-if/scenarios/export', [WhatIfController::class, 'export'])
+                ->middleware(['permission:finance.view', 'permission:reports.export', 'throttle:exports'])
+                ->name('what-if.scenarios.export');
+
+            Route::match(['get', 'post'], 'what-if/scenarios/{scenario}/run', [WhatIfController::class, 'run'])
+                ->whereNumber('scenario')
+                ->middleware(['permission:finance.view', 'throttle:analytics'])
+                ->name('what-if.scenarios.run');
+
+            Route::patch('what-if/scenarios/{scenario}', [WhatIfController::class, 'update'])
+                ->whereNumber('scenario')
+                ->middleware(['permission:finance.view', 'throttle:analytics'])
+                ->name('what-if.scenarios.update');
+
+            Route::delete('what-if/scenarios/{scenario}', [WhatIfController::class, 'destroy'])
+                ->whereNumber('scenario')
+                ->middleware(['permission:finance.view', 'throttle:analytics'])
+                ->name('what-if.scenarios.destroy');
         });
 
         /*
