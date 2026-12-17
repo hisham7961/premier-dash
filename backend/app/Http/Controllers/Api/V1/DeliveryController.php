@@ -68,6 +68,7 @@ final class DeliveryController extends Controller
             'state.*' => [Rule::in(self::STATES)],
             'date_basis' => ['sometimes', Rule::in(['scheduled', 'completed'])],
             'late' => ['sometimes', 'boolean'],
+            'returns' => ['sometimes', 'boolean'],
             'partner_id' => ['sometimes', 'integer'],
             'commercial_partner_odoo_id' => ['sometimes', 'integer'],
             'sale_order_id' => ['sometimes', 'integer'],
@@ -82,6 +83,28 @@ final class DeliveryController extends Controller
                 'error' => 'not_permitted',
                 'message' => 'Viewing deliveries requires permission to view sales, purchases or inventory.',
             ], 403);
+        }
+
+        /*
+         * Returns are the one place where direction and counterparty disagree.
+         *
+         * `allowedKinds()` maps `outgoing` to sales, `incoming` to purchases and `internal` to
+         * inventory, which is right for every ordinary transfer: goods coming in come from a
+         * supplier. A customer return is incoming and is not a purchase — it is the tail of a sale,
+         * and a sales reader asking what came back from their own customers is asking a sales
+         * question. Without this they would be refused their own returns and granted them only by
+         * also holding the permission over the supplier list, which is not a trade anyone should
+         * have to make.
+         *
+         * The widening and the narrowing are written as one statement so neither can be applied
+         * without the other. `is_return` is set by `StockMoveMapper` only for the
+         * customer-to-internal direction, so what this opens is exactly customer returns and not
+         * incoming transfers at large.
+         */
+        $returnsOnly = $request->boolean('returns');
+
+        if ($returnsOnly && $request->user()->hasPermission(Permissions::SALES_VIEW)) {
+            $allowed = array_values(array_unique([...$allowed, 'incoming']));
         }
 
         $asked = $request->string('kind')->value();
@@ -111,6 +134,13 @@ final class DeliveryController extends Controller
             ->when($request->filled('commercial_partner_odoo_id'), fn ($q) => $q->whereIn(
                 'partner_odoo_id',
                 $this->partners->contactsUnder($request->integer('commercial_partner_odoo_id')),
+            ))
+            ->when($returnsOnly, fn ($q) => $q->whereExists(
+                fn ($sub) => $sub->selectRaw('1')
+                    ->from('inventory_movements as returned_line')
+                    ->whereColumn('returned_line.shipment_id', 'shipments.id')
+                    ->whereNull('returned_line.removed_at')
+                    ->where('returned_line.is_return', true),
             ))
             ->when($request->boolean('late'), function ($q): void {
                 // Late means it was due before today and has not happened. A picking already
@@ -159,13 +189,32 @@ final class DeliveryController extends Controller
     public function show(Request $request, Shipment $shipment): JsonResponse
     {
         abort_unless($this->companies->allows((int) $shipment->company_id), 404);
-        abort_unless(in_array($shipment->picking_type_code, $this->allowedKinds($request), true), 404);
+
+        // The same exception the list makes, for the same reason, and it has to be made in both
+        // places: a list that offers a reader their returns and a record route that 404s on every
+        // one of them is a working list of broken links.
+        $kinds = $this->allowedKinds($request);
+
+        if ($this->isCustomerReturn($shipment) && $request->user()->hasPermission(Permissions::SALES_VIEW)) {
+            $kinds[] = 'incoming';
+        }
+
+        abort_unless(in_array($shipment->picking_type_code, $kinds, true), 404);
 
         $detail = $this->present($shipment);
         $detail['lines'] = $this->lines($shipment);
         $detail['order'] = $this->order($request, $shipment);
 
         return response()->json(['data' => $detail]);
+    }
+
+    /** Whether Odoo marked any of this transfer's goods as coming back from a customer. */
+    private function isCustomerReturn(Shipment $shipment): bool
+    {
+        return InventoryMovement::query()
+            ->where('shipment_id', $shipment->id)
+            ->where('is_return', true)
+            ->exists();
     }
 
     /**

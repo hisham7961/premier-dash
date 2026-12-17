@@ -155,6 +155,7 @@ final class DimensionRegistry
                     FactSource::PURCHASE_ORDERS => ['key' => 'f.company_id', 'label' => 'dim_company.name', 'joins' => [['alias' => 'dim_company', 'sql' => 'left join companies as dim_company on dim_company.id = f.company_id']]],
                     FactSource::DELIVERIES => ['key' => 'f.company_id', 'label' => 'dim_company.name', 'joins' => [['alias' => 'dim_company', 'sql' => 'left join companies as dim_company on dim_company.id = f.company_id']]],
                     FactSource::RECEIPTS => ['key' => 'f.company_id', 'label' => 'dim_company.name', 'joins' => [['alias' => 'dim_company', 'sql' => 'left join companies as dim_company on dim_company.id = f.company_id']]],
+                    FactSource::RETURNED_GOODS => ['key' => 'f.company_id', 'label' => 'dim_company.name', 'joins' => [['alias' => 'dim_company', 'sql' => 'left join companies as dim_company on dim_company.id = f.company_id']]],
                     FactSource::OPERATING_EXPENSE_LINES => ['key' => 'f.company_id', 'label' => 'dim_company.name', 'joins' => [['alias' => 'dim_company', 'sql' => 'left join companies as dim_company on dim_company.id = f.company_id']]],
                 ],
             ),
@@ -165,6 +166,8 @@ final class DimensionRegistry
                     FactSource::INVOICE_LINES => ['key' => 'f.product_id', 'label' => 'coalesce(dim_product.name, f.name)', 'joins' => [['alias' => 'dim_product', 'sql' => 'left join products as dim_product on dim_product.id = f.product_id']]],
                     FactSource::INVENTORY => ['key' => 'f.product_id', 'label' => 'dim_product.name', 'joins' => [['alias' => 'dim_product', 'sql' => 'left join products as dim_product on dim_product.id = f.product_id']]],
                     FactSource::PURCHASE_LINES => ['key' => 'f.product_id', 'label' => 'coalesce(dim_product.name, f.name)', 'joins' => [['alias' => 'dim_product', 'sql' => 'left join products as dim_product on dim_product.id = f.product_id']]],
+                    // What came back. The question a returns figure is read in order to ask.
+                    FactSource::RETURNED_GOODS => ['key' => 'f.product_id', 'label' => 'dim_product.name', 'joins' => [['alias' => 'dim_product', 'sql' => 'left join products as dim_product on dim_product.id = f.product_id']]],
                 ],
             ),
             new DimensionDefinition(
@@ -174,6 +177,10 @@ final class DimensionRegistry
                     FactSource::INVOICE_LINES => ['key' => 'f.product_brand_id', 'label' => 'dim_brand.name', 'joins' => [['alias' => 'dim_brand', 'sql' => 'left join product_brands as dim_brand on dim_brand.id = f.product_brand_id']]],
                     FactSource::INVENTORY => ['key' => 'dim_product.product_brand_id', 'label' => 'dim_brand.name', 'joins' => [['alias' => 'dim_product', 'sql' => 'left join products as dim_product on dim_product.id = f.product_id'], ['alias' => 'dim_brand', 'sql' => 'left join product_brands as dim_brand on dim_brand.id = dim_product.product_brand_id']]],
                     FactSource::PURCHASE_LINES => ['key' => 'f.product_brand_id', 'label' => 'dim_brand.name', 'joins' => [['alias' => 'dim_brand', 'sql' => 'left join product_brands as dim_brand on dim_brand.id = f.product_brand_id']]],
+                    // Through the product row, as the stock arm does: a goods movement carries the
+                    // product and no denormalised brand, because `StockMoveMapper` reads
+                    // `stock.move`, which has no brand on it either.
+                    FactSource::RETURNED_GOODS => ['key' => 'dim_product.product_brand_id', 'label' => 'dim_brand.name', 'joins' => [['alias' => 'dim_product', 'sql' => 'left join products as dim_product on dim_product.id = f.product_id'], ['alias' => 'dim_brand', 'sql' => 'left join product_brands as dim_brand on dim_brand.id = dim_product.product_brand_id']]],
                 ],
             ),
             new DimensionDefinition(
@@ -196,6 +203,14 @@ final class DimensionRegistry
                         ],
                     ],
                     FactSource::PURCHASE_LINES => [
+                        'key' => 'dim_cat.odoo_id',
+                        'label' => 'coalesce(dim_cat.complete_name, dim_cat.name)',
+                        'joins' => [
+                            ['alias' => 'dim_product', 'sql' => 'left join products as dim_product on dim_product.id = f.product_id'],
+                            ['alias' => 'dim_cat', 'sql' => 'left join product_categories as dim_cat on dim_cat.odoo_id = dim_product.category_odoo_id'],
+                        ],
+                    ],
+                    FactSource::RETURNED_GOODS => [
                         'key' => 'dim_cat.odoo_id',
                         'label' => 'coalesce(dim_cat.complete_name, dim_cat.name)',
                         'joins' => [
@@ -275,6 +290,22 @@ final class DimensionRegistry
                     FactSource::DELIVERIES => [
                         'key' => 'coalesce(dim_partner.commercial_partner_odoo_id, f.partner_odoo_id)',
                         'label' => 'coalesce(dim_parent.display_name, dim_parent.name, dim_partner.display_name, dim_partner.name, f.partner_name)',
+                        'joins' => [$partnerJoin('f.partner_odoo_id'), $parentJoin('coalesce(dim_partner.commercial_partner_odoo_id, f.partner_odoo_id)')],
+                    ],
+                    /*
+                     * Who sent it back, keyed on the commercial partner like every other arm here.
+                     * `inventory_movements.partner_odoo_id` is nullable — `stock.move` carries a
+                     * partner only where the transfer had one, so a return recorded without the
+                     * customer groups under a null key rather than under someone else's name.
+                     *
+                     * Offered on this source and not on a wider movements source, which is the
+                     * whole reason returns are a source of their own: a sales reader grouping
+                     * returns by counterparty is reading their own customers. The same grouping
+                     * over every goods movement would have read the suppliers too.
+                     */
+                    FactSource::RETURNED_GOODS => [
+                        'key' => 'coalesce(dim_partner.commercial_partner_odoo_id, f.partner_odoo_id)',
+                        'label' => 'coalesce(dim_parent.display_name, dim_parent.name, dim_partner.display_name, dim_partner.name)',
                         'joins' => [$partnerJoin('f.partner_odoo_id'), $parentJoin('coalesce(dim_partner.commercial_partner_odoo_id, f.partner_odoo_id)')],
                     ],
                 ],

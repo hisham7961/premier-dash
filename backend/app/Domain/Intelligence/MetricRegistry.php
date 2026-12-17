@@ -776,10 +776,10 @@ final class MetricRegistry
             ),
             new MetricDefinition(
                 id: 'returned_qty',
-                label: 'Returned quantity',
-                labelAr: 'الكمية المرتجعة',
-                description: 'Quantity on posted credit notes alone.',
-                descriptionAr: 'الكمية على إشعارات الدائن المرحَّلة وحدها.',
+                label: 'Credit-noted quantity',
+                labelAr: 'الكمية على إشعارات الدائن',
+                description: 'Quantity on posted credit notes alone. The money side of a return — for the goods that physically came back, see returned goods quantity.',
+                descriptionAr: 'الكمية على إشعارات الدائن المرحَّلة وحدها. وهي الجانب المالي للارتجاع؛ أما البضاعة التي عادت فعلياً فانظر كمية البضاعة المرتجعة.',
                 source: FactSource::INVOICE_LINES,
                 valueType: ValueType::QUANTITY,
                 aggregation: Aggregation::ADDITIVE,
@@ -795,10 +795,10 @@ final class MetricRegistry
             ),
             new MetricDefinition(
                 id: 'returned_value',
-                label: 'Return value',
-                labelAr: 'قيمة المرتجعات',
-                description: 'Net value on posted credit notes alone.',
-                descriptionAr: 'صافي القيمة على إشعارات الدائن المرحَّلة وحدها.',
+                label: 'Credit-noted value',
+                labelAr: 'قيمة إشعارات الدائن',
+                description: 'Net value on posted credit notes alone — what was refunded, which is not always goods coming back and not always all of them.',
+                descriptionAr: 'صافي القيمة على إشعارات الدائن المرحَّلة وحدها، أي ما جرى ردّه؛ وليس كل ردّ بضاعةً عائدة ولا يشمل بالضرورة كل العائد.',
                 source: FactSource::INVOICE_LINES,
                 valueType: ValueType::MONEY,
                 aggregation: Aggregation::ADDITIVE,
@@ -825,10 +825,10 @@ final class MetricRegistry
             ),
             new MetricDefinition(
                 id: 'return_rate',
-                label: 'Return rate',
-                labelAr: 'نسبة الارتجاع',
-                description: 'Credit-note value as a percentage of invoiced value before returns.',
-                descriptionAr: 'قيمة إشعارات الدائن كنسبة من القيمة المفوترة قبل المرتجعات.',
+                label: 'Credit-note rate',
+                labelAr: 'نسبة إشعارات الدائن',
+                description: 'Credit-note value as a percentage of invoiced value before credit notes.',
+                descriptionAr: 'قيمة إشعارات الدائن كنسبة من القيمة المفوترة قبل خصمها.',
                 source: FactSource::INVOICE_LINES,
                 valueType: ValueType::PERCENT,
                 aggregation: Aggregation::RATIO,
@@ -1759,6 +1759,57 @@ final class MetricRegistry
                 ratio: ['numerator' => 'receipt_days_late', 'denominator' => 'receipts_completed'],
                 higherIsBetter: false,
                 drilldown: 'deliveries',
+            ),
+
+            /*
+             * The goods that came back, as goods.
+             *
+             * §19's returns have been answered since V2 by `returned_qty`, `returned_value` and
+             * `return_rate`, all three read off credit-note lines. Those answer the money question.
+             * These answer the one the warehouse asks, and the two are different numbers for the
+             * reason `StockMoveMapper` has carried in its docblock since V2: a credit note may be a
+             * price correction with nothing coming back, and goods may come back with no credit
+             * note raised yet. An owner comparing the two is seeing something real — a gap between
+             * them is unrefunded returns, or refunds without returns — which is only possible
+             * because each figure says which it is.
+             *
+             * No money metric here. The value of a return is on its credit note, and a second
+             * return figure in money, valued at cost or at list depending on who was asked, is how
+             * an owner comes to have two answers to one question.
+             */
+            new MetricDefinition(
+                id: 'returned_goods_qty',
+                label: 'Returned goods quantity',
+                labelAr: 'كمية البضاعة المرتجعة',
+                description: 'Quantity on completed goods movements Odoo marked as customer returns — what physically came back, measured on the day it moved.',
+                descriptionAr: 'الكمية على حركات البضائع المنجزة التي صنّفها أودو مرتجعات عملاء، أي ما عاد فعلياً، مقاساً على يوم الحركة.',
+                source: FactSource::RETURNED_GOODS,
+                valueType: ValueType::QUANTITY,
+                aggregation: Aggregation::ADDITIVE,
+                permission: Permissions::SALES_VIEW,
+                group: 'quantity',
+                expression: 'SUM(f.quantity)',
+                companions: self::unitCompanions('f.quantity'),
+                joins: self::unitJoins(),
+                stateResolver: self::unitState(),
+                higherIsBetter: false,
+                drilldown: 'returns',
+                unit: 'uom',
+            ),
+            new MetricDefinition(
+                id: 'returned_goods_movements',
+                label: 'Return movements',
+                labelAr: 'عدد حركات الارتجاع',
+                description: 'How many completed return movements there were. Counted beside the quantity because one customer sending back a pallet and twenty sending back one item each are the same quantity and not the same problem.',
+                descriptionAr: 'عدد حركات الارتجاع المنجزة. ويُحسب إلى جانب الكمية لأن عميلاً واحداً يُعيد منصّة كاملة وعشرين عميلاً يُعيد كلٌّ منهم قطعة واحدة كميةٌ واحدة ومشكلتان مختلفتان.',
+                source: FactSource::RETURNED_GOODS,
+                valueType: ValueType::COUNT,
+                aggregation: Aggregation::ADDITIVE,
+                permission: Permissions::SALES_VIEW,
+                group: 'logistics',
+                expression: 'COUNT(*)',
+                higherIsBetter: false,
+                drilldown: 'returns',
             ),
         ];
 

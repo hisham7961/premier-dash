@@ -992,10 +992,10 @@
         },
         {
             "id": "returned_qty",
-            "label": "Returned quantity",
-            "label_ar": "\u0627\u0644\u0643\u0645\u064a\u0629 \u0627\u0644\u0645\u0631\u062a\u062c\u0639\u0629",
-            "description": "Quantity on posted credit notes alone.",
-            "description_ar": "\u0627\u0644\u0643\u0645\u064a\u0629 \u0639\u0644\u0649 \u0625\u0634\u0639\u0627\u0631\u0627\u062a \u0627\u0644\u062f\u0627\u0626\u0646 \u0627\u0644\u0645\u0631\u062d\u064e\u0651\u0644\u0629 \u0648\u062d\u062f\u0647\u0627.",
+            "label": "Credit-noted quantity",
+            "label_ar": "\u0627\u0644\u0643\u0645\u064a\u0629 \u0639\u0644\u0649 \u0625\u0634\u0639\u0627\u0631\u0627\u062a \u0627\u0644\u062f\u0627\u0626\u0646",
+            "description": "Quantity on posted credit notes alone. The money side of a return \u2014 for the goods that physically came back, see returned goods quantity.",
+            "description_ar": "\u0627\u0644\u0643\u0645\u064a\u0629 \u0639\u0644\u0649 \u0625\u0634\u0639\u0627\u0631\u0627\u062a \u0627\u0644\u062f\u0627\u0626\u0646 \u0627\u0644\u0645\u0631\u062d\u064e\u0651\u0644\u0629 \u0648\u062d\u062f\u0647\u0627. \u0648\u0647\u064a \u0627\u0644\u062c\u0627\u0646\u0628 \u0627\u0644\u0645\u0627\u0644\u064a \u0644\u0644\u0627\u0631\u062a\u062c\u0627\u0639\u061b \u0623\u0645\u0627 \u0627\u0644\u0628\u0636\u0627\u0639\u0629 \u0627\u0644\u062a\u064a \u0639\u0627\u062f\u062a \u0641\u0639\u0644\u064a\u0627\u064b \u0641\u0627\u0646\u0638\u0631 \u0643\u0645\u064a\u0629 \u0627\u0644\u0628\u0636\u0627\u0639\u0629 \u0627\u0644\u0645\u0631\u062a\u062c\u0639\u0629.",
             "group": "quantity",
             "source": "invoice_lines",
             "source_description": "Lines of posted customer invoices and credit notes, measured on the invoice date.",
@@ -1027,10 +1027,10 @@
         },
         {
             "id": "returned_value",
-            "label": "Return value",
-            "label_ar": "\u0642\u064a\u0645\u0629 \u0627\u0644\u0645\u0631\u062a\u062c\u0639\u0627\u062a",
-            "description": "Net value on posted credit notes alone.",
-            "description_ar": "\u0635\u0627\u0641\u064a \u0627\u0644\u0642\u064a\u0645\u0629 \u0639\u0644\u0649 \u0625\u0634\u0639\u0627\u0631\u0627\u062a \u0627\u0644\u062f\u0627\u0626\u0646 \u0627\u0644\u0645\u0631\u062d\u064e\u0651\u0644\u0629 \u0648\u062d\u062f\u0647\u0627.",
+            "label": "Credit-noted value",
+            "label_ar": "\u0642\u064a\u0645\u0629 \u0625\u0634\u0639\u0627\u0631\u0627\u062a \u0627\u0644\u062f\u0627\u0626\u0646",
+            "description": "Net value on posted credit notes alone \u2014 what was refunded, which is not always goods coming back and not always all of them.",
+            "description_ar": "\u0635\u0627\u0641\u064a \u0627\u0644\u0642\u064a\u0645\u0629 \u0639\u0644\u0649 \u0625\u0634\u0639\u0627\u0631\u0627\u062a \u0627\u0644\u062f\u0627\u0626\u0646 \u0627\u0644\u0645\u0631\u062d\u064e\u0651\u0644\u0629 \u0648\u062d\u062f\u0647\u0627\u060c \u0623\u064a \u0645\u0627 \u062c\u0631\u0649 \u0631\u062f\u0651\u0647\u061b \u0648\u0644\u064a\u0633 \u0643\u0644 \u0631\u062f\u0651 \u0628\u0636\u0627\u0639\u0629\u064b \u0639\u0627\u0626\u062f\u0629 \u0648\u0644\u0627 \u064a\u0634\u0645\u0644 \u0628\u0627\u0644\u0636\u0631\u0648\u0631\u0629 \u0643\u0644 \u0627\u0644\u0639\u0627\u0626\u062f.",
             "group": "finance",
             "source": "invoice_lines",
             "source_description": "Lines of posted customer invoices and credit notes, measured on the invoice date.",
@@ -1097,10 +1097,10 @@
         },
         {
             "id": "return_rate",
-            "label": "Return rate",
-            "label_ar": "\u0646\u0633\u0628\u0629 \u0627\u0644\u0627\u0631\u062a\u062c\u0627\u0639",
-            "description": "Credit-note value as a percentage of invoiced value before returns.",
-            "description_ar": "\u0642\u064a\u0645\u0629 \u0625\u0634\u0639\u0627\u0631\u0627\u062a \u0627\u0644\u062f\u0627\u0626\u0646 \u0643\u0646\u0633\u0628\u0629 \u0645\u0646 \u0627\u0644\u0642\u064a\u0645\u0629 \u0627\u0644\u0645\u0641\u0648\u062a\u0631\u0629 \u0642\u0628\u0644 \u0627\u0644\u0645\u0631\u062a\u062c\u0639\u0627\u062a.",
+            "label": "Credit-note rate",
+            "label_ar": "\u0646\u0633\u0628\u0629 \u0625\u0634\u0639\u0627\u0631\u0627\u062a \u0627\u0644\u062f\u0627\u0626\u0646",
+            "description": "Credit-note value as a percentage of invoiced value before credit notes.",
+            "description_ar": "\u0642\u064a\u0645\u0629 \u0625\u0634\u0639\u0627\u0631\u0627\u062a \u0627\u0644\u062f\u0627\u0626\u0646 \u0643\u0646\u0633\u0628\u0629 \u0645\u0646 \u0627\u0644\u0642\u064a\u0645\u0629 \u0627\u0644\u0645\u0641\u0648\u062a\u0631\u0629 \u0642\u0628\u0644 \u062e\u0635\u0645\u0647\u0627.",
             "group": "finance",
             "source": "invoice_lines",
             "source_description": "Lines of posted customer invoices and credit notes, measured on the invoice date.",
@@ -2763,6 +2763,68 @@
             "higher_is_better": false,
             "drilldown": "deliveries",
             "totals_by_sum": false
+        },
+        {
+            "id": "returned_goods_qty",
+            "label": "Returned goods quantity",
+            "label_ar": "\u0643\u0645\u064a\u0629 \u0627\u0644\u0628\u0636\u0627\u0639\u0629 \u0627\u0644\u0645\u0631\u062a\u062c\u0639\u0629",
+            "description": "Quantity on completed goods movements Odoo marked as customer returns \u2014 what physically came back, measured on the day it moved.",
+            "description_ar": "\u0627\u0644\u0643\u0645\u064a\u0629 \u0639\u0644\u0649 \u062d\u0631\u0643\u0627\u062a \u0627\u0644\u0628\u0636\u0627\u0626\u0639 \u0627\u0644\u0645\u0646\u062c\u0632\u0629 \u0627\u0644\u062a\u064a \u0635\u0646\u0651\u0641\u0647\u0627 \u0623\u0648\u062f\u0648 \u0645\u0631\u062a\u062c\u0639\u0627\u062a \u0639\u0645\u0644\u0627\u0621\u060c \u0623\u064a \u0645\u0627 \u0639\u0627\u062f \u0641\u0639\u0644\u064a\u0627\u064b\u060c \u0645\u0642\u0627\u0633\u0627\u064b \u0639\u0644\u0649 \u064a\u0648\u0645 \u0627\u0644\u062d\u0631\u0643\u0629.",
+            "group": "quantity",
+            "source": "returned_goods",
+            "source_description": "Completed goods movements Odoo marked as customer returns, measured on the day the goods moved. Quantities only: what a return was worth is on its credit note.",
+            "source_description_ar": "\u062d\u0631\u0643\u0627\u062a \u0627\u0644\u0628\u0636\u0627\u0626\u0639 \u0627\u0644\u0645\u0646\u062c\u0632\u0629 \u0627\u0644\u062a\u064a \u0635\u0646\u0651\u0641\u0647\u0627 \u0623\u0648\u062f\u0648 \u0645\u0631\u062a\u062c\u0639\u0627\u062a \u0639\u0645\u0644\u0627\u0621\u060c \u0645\u0642\u0627\u0633\u0629 \u0639\u0644\u0649 \u064a\u0648\u0645 \u062d\u0631\u0643\u0629 \u0627\u0644\u0628\u0636\u0627\u0639\u0629. \u0643\u0645\u064a\u0627\u062a \u0641\u0642\u0637: \u0623\u0645\u0627 \u0642\u064a\u0645\u0629 \u0627\u0644\u0645\u0631\u062a\u062c\u0639 \u0641\u0639\u0644\u0649 \u0625\u0634\u0639\u0627\u0631 \u0627\u0644\u062f\u0627\u0626\u0646 \u0627\u0644\u062e\u0627\u0635 \u0628\u0647.",
+            "value_type": "quantity",
+            "aggregation": "additive",
+            "unit": "uom",
+            "currency_behaviour": "not_applicable",
+            "tax_basis": "none",
+            "responds_to_tax_switch": false,
+            "date_basis": "movement_date",
+            "permission": "sales.view",
+            "nullable_measure": false,
+            "dimensions": [
+                "company",
+                "product",
+                "brand",
+                "category",
+                "customer"
+            ],
+            "sortable": true,
+            "higher_is_better": false,
+            "drilldown": "returns",
+            "totals_by_sum": true
+        },
+        {
+            "id": "returned_goods_movements",
+            "label": "Return movements",
+            "label_ar": "\u0639\u062f\u062f \u062d\u0631\u0643\u0627\u062a \u0627\u0644\u0627\u0631\u062a\u062c\u0627\u0639",
+            "description": "How many completed return movements there were. Counted beside the quantity because one customer sending back a pallet and twenty sending back one item each are the same quantity and not the same problem.",
+            "description_ar": "\u0639\u062f\u062f \u062d\u0631\u0643\u0627\u062a \u0627\u0644\u0627\u0631\u062a\u062c\u0627\u0639 \u0627\u0644\u0645\u0646\u062c\u0632\u0629. \u0648\u064a\u064f\u062d\u0633\u0628 \u0625\u0644\u0649 \u062c\u0627\u0646\u0628 \u0627\u0644\u0643\u0645\u064a\u0629 \u0644\u0623\u0646 \u0639\u0645\u064a\u0644\u0627\u064b \u0648\u0627\u062d\u062f\u0627\u064b \u064a\u064f\u0639\u064a\u062f \u0645\u0646\u0635\u0651\u0629 \u0643\u0627\u0645\u0644\u0629 \u0648\u0639\u0634\u0631\u064a\u0646 \u0639\u0645\u064a\u0644\u0627\u064b \u064a\u064f\u0639\u064a\u062f \u0643\u0644\u064c\u0651 \u0645\u0646\u0647\u0645 \u0642\u0637\u0639\u0629 \u0648\u0627\u062d\u062f\u0629 \u0643\u0645\u064a\u0629\u064c \u0648\u0627\u062d\u062f\u0629 \u0648\u0645\u0634\u0643\u0644\u062a\u0627\u0646 \u0645\u062e\u062a\u0644\u0641\u062a\u0627\u0646.",
+            "group": "logistics",
+            "source": "returned_goods",
+            "source_description": "Completed goods movements Odoo marked as customer returns, measured on the day the goods moved. Quantities only: what a return was worth is on its credit note.",
+            "source_description_ar": "\u062d\u0631\u0643\u0627\u062a \u0627\u0644\u0628\u0636\u0627\u0626\u0639 \u0627\u0644\u0645\u0646\u062c\u0632\u0629 \u0627\u0644\u062a\u064a \u0635\u0646\u0651\u0641\u0647\u0627 \u0623\u0648\u062f\u0648 \u0645\u0631\u062a\u062c\u0639\u0627\u062a \u0639\u0645\u0644\u0627\u0621\u060c \u0645\u0642\u0627\u0633\u0629 \u0639\u0644\u0649 \u064a\u0648\u0645 \u062d\u0631\u0643\u0629 \u0627\u0644\u0628\u0636\u0627\u0639\u0629. \u0643\u0645\u064a\u0627\u062a \u0641\u0642\u0637: \u0623\u0645\u0627 \u0642\u064a\u0645\u0629 \u0627\u0644\u0645\u0631\u062a\u062c\u0639 \u0641\u0639\u0644\u0649 \u0625\u0634\u0639\u0627\u0631 \u0627\u0644\u062f\u0627\u0626\u0646 \u0627\u0644\u062e\u0627\u0635 \u0628\u0647.",
+            "value_type": "count",
+            "aggregation": "additive",
+            "unit": null,
+            "currency_behaviour": "not_applicable",
+            "tax_basis": "none",
+            "responds_to_tax_switch": false,
+            "date_basis": "movement_date",
+            "permission": "sales.view",
+            "nullable_measure": false,
+            "dimensions": [
+                "company",
+                "product",
+                "brand",
+                "category",
+                "customer"
+            ],
+            "sortable": true,
+            "higher_is_better": false,
+            "drilldown": "returns",
+            "totals_by_sum": true
         }
     ],
     "meta": {
@@ -2797,7 +2859,8 @@
                 "average_order_quantity",
                 "delivery_rate",
                 "invoiced_qty",
-                "returned_qty"
+                "returned_qty",
+                "returned_goods_qty"
             ],
             "customers": [
                 "customer_count",
@@ -2866,7 +2929,8 @@
                 "receipt_days_late",
                 "receipt_on_time_rate",
                 "receipt_completion_rate",
-                "average_receipt_delay"
+                "average_receipt_delay",
+                "returned_goods_movements"
             ]
         },
         "aggregations": [
@@ -2882,7 +2946,7 @@
             "percent",
             "decimal"
         ],
-        "total": 81,
-        "of": 81
+        "total": 83,
+        "of": 83
     }
 }

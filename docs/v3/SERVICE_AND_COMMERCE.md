@@ -12,8 +12,8 @@ way to waste this work is to build a figure that already exists under another na
 | Order value | `revenue`, `gross_sales`, `invoiced_total` |
 | Units | `qty_ordered`, `qty_delivered`, `invoiced_qty` |
 | Average order value | `average_order_value` |
-| Returns | `returned_qty`, `returned_value`, `return_rate` |
-| Refunds | `returned_value` — credit notes, read through Odoo's own sign |
+| Returns | `returned_goods_qty`, `returned_goods_movements` — the goods; see §8 |
+| Refunds | `returned_qty`, `returned_value`, `return_rate` — credit notes, read through Odoo's own sign |
 | Discounts | `discount_amount`, `discount_rate` |
 | Product rankings | the `product` dimension, and the `product_ranking` statistic |
 | Geographic sales | the `country` and `city` dimensions |
@@ -28,6 +28,10 @@ that exists and cannot be answered: no channel field is imported from Odoo, and 
 so with a sentence the interface shows, rather than offering a filter that silently returns
 nothing. Sales team is the nearest thing the mirror holds and the entry names it. That is the
 honest answer to §19's ask, and it stays that way until a commerce platform is connected.
+
+**Returns were answered and answered in the wrong currency**, which §8 below sets out: all three of
+those metrics read credit-note lines, and a credit note is a refund rather than a return. The goods
+side now has a source of its own.
 
 **Marketing costs, ROAS, CAC, abandoned carts and conversion rates** are not built and are not
 gaps. §19 permits them "only when corresponding reliable source data exists", and none of it does:
@@ -204,3 +208,68 @@ prevent, and renaming one of them would cause it rather than cure it.
 - **Project revenue and costs** — `project.project` and `project.task` are not in `ModelRegistry`
   and nothing is mirrored for them. §17's discovery pattern applies: ask the deployment whether it
   has the models before building figures that assume them.
+
+## 8. Returns: two questions, two answers
+
+§19 asks for returns, and the registry answered that from V2 with `returned_qty`, `returned_value`
+and `return_rate` — all three read off credit-note lines. That is the right answer to the money
+question and the wrong answer to the goods question, and `StockMoveMapper`'s own docblock has said
+so since V2: *"a credit note may be a price correction with no goods returned, and goods may come
+back without one."*
+
+So there were two gaps, one of them a mislabel of this repository's own making.
+
+**The mislabel.** A metric called "Returned quantity" that counts quantity on credit-note lines is
+answering about refunds in the vocabulary of goods. On a price-correction credit note that quantity
+is notional; on goods returned before anyone raised the paperwork it is absent. The three are now
+called **Credit-noted quantity**, **Credit-noted value** and **Credit-note rate**, which is what
+they measure. The ids are unchanged, so nothing that reads them breaks.
+
+**The gap.** `inventory_movements.is_return` has been mirrored since V2 and was read by exactly one
+line of one controller. `FactSource::RETURNED_GOODS` reads it: completed goods movements Odoo marked
+as customer returns, measured on the day the goods moved, with `returned_goods_qty` and
+`returned_goods_movements` over it. An owner comparing the two families is seeing something real —
+a gap between them is unrefunded returns, or refunds with nothing sent back — which only works
+because each figure says which it is.
+
+Three decisions worth naming.
+
+**A source of its own, not a filter on a wider one.** `inventory_movements` holds every goods
+movement there is: internal transfers between a company's own shelves, scrap, inventory
+adjustments, supplier receipts. A group's rows come from the source, so a movements source would
+have let a `sales.view` holder read the warehouse's internal structure and the supplier list out of
+a returns report by grouping it. The source offers five dimensions — company, product, brand,
+category and customer — and `ReturnedGoodsQueryTest` asserts that list exactly, because nothing else
+would notice a `location` arm being added to it.
+
+**Done returns only.** A return in any other state is an intention: a customer has said they will
+send something back. Counting it would put the figure in the period they changed their mind in and
+take it out again if they never did. The transfer sources include drafts for the opposite reason,
+and the reason is the same reason — there, a draft past its promised day is exactly the row the
+figure exists to surface; here, a draft is not a thing that happened.
+
+**No money metric.** The value of a return is on its credit note. A second return figure in money,
+valued at cost or at list depending on who was asked, is how an owner comes to have two answers to
+one question, so `FactSource::currencyColumn()` refuses this source with a message naming where the
+amount actually lives.
+
+### The transfer whose direction and counterparty disagree
+
+`DeliveryController::allowedKinds()` maps `outgoing` to sales, `incoming` to purchases and
+`internal` to inventory. That is right for every ordinary transfer: goods coming in come from a
+supplier. A customer return is incoming and is not a purchase — it is the tail of a sale, and
+without an exception a sales reader is refused their own returns and can only have them by also
+holding the permission over the supplier list, which is a strange way to acquire the supplier list.
+
+`GET /api/v1/deliveries?returns=1` is that exception, and it is written so the widening and the
+narrowing cannot be separated: asking for returns adds `incoming` to a `sales.view` holder's kinds
+**and** narrows the rows to transfers carrying a movement Odoo marked as a return. `is_return` is
+set only for the customer-to-internal direction, so what this opens is customer returns and not
+incoming transfers at large — `CustomerReturnsTest` pins the supplier receipt sitting in the same
+table, both in the list and on the record route. The same exception is made in `show()`, because a
+list that offers a reader their returns and a record route that 404s on every one of them is a
+working list of broken links.
+
+The drilldown target `returns` shares the transfers route and differs from `deliveries` only by
+sending `returns=1`, which is what `DrilldownTarget::$fixed` is for: a returns figure opening the
+whole transfers list would hand the reader a list its own total is a small part of.

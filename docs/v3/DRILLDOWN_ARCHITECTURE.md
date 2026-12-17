@@ -312,7 +312,12 @@ table to the 47 ms test.
   not hold — analytic distributions and `hr.expense` — each of which needs capability discovery
   first.
 - **The rest of the 360 views.** §7 above covers every link the mirror holds: the ids Odoo wrote,
-  both directions of the reconciliation walk, and the origin names. Still unbuilt: returns, which
-  Odoo records as reverse transfers and which need their own reading of `shipments`; and Product 360
-  and Supplier 360's related-record tabs, whose lists are now openable because §6's filters exist
-  but which have no tab to open them from. The tabs themselves are client work, M8's.
+  both directions of the reconciliation walk, and the origin names. Returns are now covered too, and
+  not where this list expected them: Odoo marks a return on the *movement* rather than on the
+  transfer, in `inventory_movements.is_return`, which `StockMoveMapper` has written since V2. The
+  target `returns` opens them, sharing the transfers route and differing only by the `returns=1` it
+  always sends — see `docs/v3/SERVICE_AND_COMMERCE.md` §8, which also covers the permission
+  exception a customer return needs, being the one transfer whose direction and counterparty
+  disagree. Still unbuilt: Product 360 and Supplier 360's related-record tabs, whose lists are now
+  openable because §6's filters exist but which have no tab to open them from. The tabs themselves
+  are client work, M8's.

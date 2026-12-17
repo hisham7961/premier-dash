@@ -176,6 +176,33 @@ final class DrilldownRegistry
                 ],
             ),
             /*
+             * The same endpoint as `deliveries`, asking it a narrower question.
+             *
+             * A returns figure opening the whole transfers list would hand a reader a list its own
+             * total is a small part of, and leave them to find the returns in it. `returns=1` is
+             * the parameter that narrows it, and it travels in `fixed` because it is not a
+             * grouping: whatever the figure was cut by, the destination is still returns.
+             *
+             * The permission is `inventory.view` because that is what the route's middleware
+             * enforces, and `DrilldownRegistryTest` holds this field to the router rather than to
+             * intent. What the endpoint then does with `returns=1` is let a `sales.view` holder
+             * reach the incoming transfers that are customer returns, which is the exception the
+             * controller explains at length — but the door is still the door.
+             */
+            new DrilldownTarget(
+                id: 'returns',
+                label: 'Returns',
+                labelAr: 'المرتجعات',
+                route: 'api.v1.deliveries.index',
+                detailRoute: 'api.v1.deliveries.show',
+                permission: Permissions::INVENTORY_VIEW,
+                filters: [
+                    'customer' => 'commercial_partner_odoo_id',
+                    'company' => 'company_id',
+                ],
+                fixed: ['returns' => '1'],
+            ),
+            /*
              * Stock is the one target with no detail page and no period. A quant is not a document
              * an owner opens — there is nothing in it that the row did not already show — and a
              * balance has no from and to, which is why `FactSource::INVENTORY` ignores the range

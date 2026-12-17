@@ -102,6 +102,39 @@ final class FactSource
     public const RECEIPTS = 'receipts';
 
     /**
+     * Goods that physically came back — customer returns, as stock moved, not as money refunded.
+     *
+     * §19 asks for returns, and the registry has answered that since V2 with `returned_qty`,
+     * `returned_value` and `return_rate`, all three read off credit-note lines. Those are the right
+     * answer to the money question and the wrong answer to the goods question, and
+     * `StockMoveMapper`'s own docblock has said so the whole time: "a credit note may be a price
+     * correction with no goods returned, and goods may come back without one." A retailer asking
+     * how much came back is asking about the second, and nothing analytical could answer it:
+     * `inventory_movements` has carried `is_return` since V2 and was read by exactly one line of
+     * one controller.
+     *
+     * Hence a source of its own rather than a filter on a wider one. `inventory_movements` holds
+     * every goods movement there is — internal transfers between a company's own shelves, scrap,
+     * inventory adjustments, receipts from suppliers — and a group's rows come from the source, so
+     * a source over all of them would let a sales reader read the warehouse's internal structure
+     * out of a returns report by grouping it. What the permission names is returns; what the source
+     * holds is returns.
+     *
+     * Three conditions. `is_return` is Odoo's own mark, set by `StockMoveMapper` from
+     * `origin_returned_move_id` where the field is exposed and from the customer-to-internal
+     * direction where it is not. `state = 'done'` is what separates goods that came back from goods
+     * someone intends to send back: a return in any other state is a plan, and counting a plan as a
+     * return would overstate the figure in the period a customer changed their mind in. And a
+     * removed row is excluded, as everywhere else.
+     *
+     * It records no money, deliberately. The value of a return is the credit note's, and publishing
+     * a second return figure in money — valued at what, cost or list? — beside the one the finance
+     * screens already carry is how an owner comes to have two answers to one question. The
+     * quantity is the goods; the money is `returned_value`; both say which they are.
+     */
+    public const RETURNED_GOODS = 'returned_goods';
+
+    /**
      * Posted journal lines on expense accounts — the cost side of the general ledger.
      *
      * §18 asks for operating expenses, and the figure itself was never missing: the dashboard has
@@ -133,7 +166,7 @@ final class FactSource
             self::SALES_LINES, self::SALES_ORDERS, self::INVOICE_LINES, self::INVOICES,
             self::PAYMENTS, self::TAX_LINES, self::INVENTORY,
             self::PURCHASE_LINES, self::PURCHASE_ORDERS,
-            self::DELIVERIES, self::RECEIPTS,
+            self::DELIVERIES, self::RECEIPTS, self::RETURNED_GOODS,
             self::OPERATING_EXPENSE_LINES,
         ];
     }
@@ -185,6 +218,17 @@ final class FactSource
             self::DELIVERIES, self::RECEIPTS => throw new \InvalidArgumentException(
                 "Fact source '{$source}' records no amounts, so it has no currency column."
             ),
+            /*
+             * A goods movement carries a quantity and no value. `inventory_movements` has no money
+             * column at all, and that is Odoo's shape rather than an omission of this mirror's:
+             * what a returned item was worth depends on whether you mean its cost or its selling
+             * price, and Odoo answers the second on the credit note and the first in valuation.
+             * Named here so that putting a money metric on this source fails saying where the
+             * amount actually lives instead of saying the source is unknown.
+             */
+            self::RETURNED_GOODS => throw new \InvalidArgumentException(
+                "Fact source '{$source}' records quantities and not amounts; the value of a return is on its credit note."
+            ),
             default => throw new \InvalidArgumentException("Unknown fact source '{$source}'."),
         };
     }
@@ -212,6 +256,10 @@ final class FactSource
             // promised in June and shipped in July belongs to June's promises, which is the
             // period whose performance it bears on.
             self::DELIVERIES, self::RECEIPTS => BusinessTime::localDate('f.scheduled_date'),
+            // The day the goods moved. Unlike a transfer, a return has no promised date to be
+            // measured against — it happened when it happened — so this is the movement's own
+            // timestamp, read through the business timezone like every other timestamp here.
+            self::RETURNED_GOODS => BusinessTime::localDate('f.date'),
             // A plain date, and the one the books are kept on. A journal line's accounting date is
             // chosen by the bookkeeper and is the date every ledger figure on the dashboard is
             // measured on; reading the expense breakdown on any other date would stop it adding
@@ -260,6 +308,7 @@ final class FactSource
             self::INVENTORY => 'as_of_last_sync',
             self::PURCHASE_LINES, self::PURCHASE_ORDERS => 'order_date',
             self::DELIVERIES, self::RECEIPTS => 'scheduled_date',
+            self::RETURNED_GOODS => 'movement_date',
             self::OPERATING_EXPENSE_LINES => 'accounting_date',
             default => throw new \InvalidArgumentException("Unknown fact source '{$source}'."),
         };
@@ -287,6 +336,7 @@ final class FactSource
             self::PURCHASE_LINES => 'purchase_order_items as f inner join purchase_orders as h on h.id = f.purchase_order_id',
             self::PURCHASE_ORDERS => 'purchase_orders as f',
             self::DELIVERIES, self::RECEIPTS => 'shipments as f',
+            self::RETURNED_GOODS => 'inventory_movements as f',
             self::OPERATING_EXPENSE_LINES => 'accounting_entry_lines as f',
             default => throw new \InvalidArgumentException("Unknown fact source '{$source}'."),
         };
@@ -442,6 +492,25 @@ final class FactSource
                 ->where('f.scheduled_date', '<', $range->utcEndExclusive()),
 
             /*
+             * Done returns only, and that is the one condition here worth arguing about.
+             *
+             * A return in any other state is an intention: a customer has said they will send
+             * something back, or a warehouse has raised the paperwork for goods still sitting in
+             * the customer's storeroom. Counting those as returns would put the figure in the
+             * period the customer changed their mind in rather than the period the goods arrived
+             * in, and would then take it out again if they never did. The transfer sources include
+             * drafts for the opposite reason, and the reason is the same reason: there, a draft
+             * past its promised day is exactly the row the figure exists to surface; here, a draft
+             * is not a thing that happened.
+             */
+            self::RETURNED_GOODS => $query
+                ->whereNull('f.removed_at')
+                ->where('f.is_return', true)
+                ->where('f.state', 'done')
+                ->where('f.date', '>=', $range->utcStart())
+                ->where('f.date', '<', $range->utcEndExclusive()),
+
+            /*
              * Clause for clause the query `FinanceMetrics::operatingExpenses()` runs: the same
              * company scope, the same `posted`, the same `expense()`, the same exclusion read from
              * the same `AccountingEntryLine::COGS_TYPES`, on the same date column. That is
@@ -535,6 +604,7 @@ final class FactSource
             self::PURCHASE_LINES => ['purchase_orders', 'purchase_order_lines'],
             self::PURCHASE_ORDERS => ['purchase_orders'],
             self::DELIVERIES, self::RECEIPTS => ['shipments'],
+            self::RETURNED_GOODS => ['stock_moves'],
             // The same step `FinanceMetrics::LEDGER_STEP` names.
             self::OPERATING_EXPENSE_LINES => ['ledger_lines'],
             default => throw new \InvalidArgumentException("Unknown fact source '{$source}'."),
@@ -593,6 +663,10 @@ final class FactSource
             self::RECEIPTS => [
                 'en' => 'Incoming transfers that carry a scheduled date and were not cancelled, measured on the day they were due. Drafts included.',
                 'ar' => 'التحويلات الواردة التي تحمل تاريخاً مجدولاً ولم تُلغَ، مقاسة على اليوم المستحق للاستلام فيه. وتشمل المسودات.',
+            ],
+            self::RETURNED_GOODS => [
+                'en' => 'Completed goods movements Odoo marked as customer returns, measured on the day the goods moved. Quantities only: what a return was worth is on its credit note.',
+                'ar' => 'حركات البضائع المنجزة التي صنّفها أودو مرتجعات عملاء، مقاسة على يوم حركة البضاعة. كميات فقط: أما قيمة المرتجع فعلى إشعار الدائن الخاص به.',
             ],
             self::OPERATING_EXPENSE_LINES => [
                 'en' => 'Lines of posted journal entries on expense accounts other than cost of revenue, in the company\'s own currency, measured on the accounting date.',

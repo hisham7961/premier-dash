@@ -26,6 +26,13 @@ final class DrilldownTarget
      *                                          single scalar are mapped; see the registry's note.
      * @param  bool  $ranged  Whether the list takes `from` and `to`, so a figure's period carries
      *                        over. A balance has no period and takes neither.
+     * @param  array<string, string>  $fixed  Query parameters this target always sends, whatever
+     *                                        the figure was grouped by. Two targets can share one
+     *                                        route and differ only in these: the transfers list
+     *                                        answers "every transfer" and "the ones that came
+     *                                        back" from the same endpoint, and a returns figure
+     *                                        that opened the first would hand the reader a list its
+     *                                        own total is a small part of.
      */
     public function __construct(
         public readonly string $id,
@@ -36,6 +43,7 @@ final class DrilldownTarget
         public readonly string $permission,
         public readonly array $filters = [],
         public readonly bool $ranged = true,
+        public readonly array $fixed = [],
     ) {}
 
     /** @return array<string, mixed> */
@@ -50,6 +58,7 @@ final class DrilldownTarget
             'permission' => $this->permission,
             'filters' => $this->filters,
             'ranged' => $this->ranged,
+            'fixed' => $this->fixed,
         ];
     }
 }
