@@ -7,7 +7,6 @@ namespace App\Domain\Business;
 use App\Domain\Access\Permissions;
 use App\Models\AccountingEntryLine;
 use App\Models\User;
-use Illuminate\Contracts\Database\Query\Builder as BuilderContract;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
@@ -29,16 +28,26 @@ use Illuminate\Database\Eloquent\Builder;
  *
  * | Segment | Account scope | Grant |
  * |---|---|---|
- * | `expenses` | `internal_group = 'expense'` | `finance.view_expenses` |
+ * | `expenses` | `internal_group = 'expense'`, excluding accounts classified as payroll | `finance.view_expenses` |
+ * | `payroll` | accounts classified as payroll | `finance.view_payroll_expenses` |
  * | `receivables` | `account_type = 'asset_receivable'` | `finance.view_receivables` |
  * | `payables` | `account_type = 'liability_payable'` | `finance.view_payables` |
  * | `bank` | `account_type in ('asset_cash')` | `finance.view_bank_balances` |
  * | `income` | `internal_group = 'income'` | `finance.view_profit` |
  *
- * Income sits behind the profit permission and not behind `finance.view`, which is the one
- * judgement call here. A reader holding expenses and income at journal-line level can subtract one
+ * Income sits behind the profit permission and not behind `finance.view`, which is one of the two
+ * judgement calls here. A reader holding expenses and income at journal-line level can subtract one
  * from the other, and that difference is what `finance.view_profit` exists to gate; granting it
  * implicitly through a ledger list would make the narrower permission decorative.
+ *
+ * Payroll is the other. §27 lists "View payroll-related expenses" as an independent permission and
+ * §26 qualifies payroll with "where authorized", so the expense segment no longer includes it: a
+ * reader holding `finance.view_expenses` alone now sees the rent and not the salaries. What counts
+ * as payroll comes from the company's own account classification, because Odoo has no account type
+ * for it — which means the protection is worth exactly as much as the mapping behind it. On an
+ * unmapped chart nothing is withheld, and that is a data-quality finding rather than a safeguard;
+ * it is recorded as a known limitation in `docs/v3/EXPENSE_CENTER.md` rather than implied away
+ * here.
  *
  * ## What no grant opens
  *
@@ -62,6 +71,11 @@ final class LedgerDisclosure
                 'permission' => Permissions::FINANCE_VIEW_EXPENSES,
                 'label' => 'Expenses and cost of sales',
                 'label_ar' => 'المصروفات وتكلفة المبيعات',
+            ],
+            'payroll' => [
+                'permission' => Permissions::FINANCE_VIEW_PAYROLL_EXPENSES,
+                'label' => 'Payroll',
+                'label_ar' => 'الرواتب والأجور',
             ],
             'income' => [
                 'permission' => Permissions::FINANCE_VIEW_PROFIT,
@@ -138,10 +152,24 @@ final class LedgerDisclosure
      * and a code means a different thing in every chart; these two columns mean the same thing in
      * every company and every Odoo version this adapter supports.
      */
-    private static function arm(Builder|BuilderContract $query, string $segment): Builder|BuilderContract
+    private static function arm(Builder $query, string $segment): Builder
     {
         return match ($segment) {
-            'expenses' => $query->where('internal_group', 'expense'),
+            // Everything in the expense group that the company has not classified as payroll.
+            // An unclassified account stays here: `constrain` negates an EXISTS, so a line with no
+            // account at all, or an account nobody has mapped, is visible to an expenses reader
+            // rather than withheld from one entitled to it.
+            'expenses' => ExpenseClassification::constrain(
+                $query->where('internal_group', 'expense'),
+                'accounting_entry_lines',
+                [ExpenseCategory::PAYROLL],
+                negate: true,
+            ),
+            'payroll' => ExpenseClassification::constrain(
+                $query->where('internal_group', 'expense'),
+                'accounting_entry_lines',
+                [ExpenseCategory::PAYROLL],
+            ),
             'income' => $query->where('internal_group', 'income'),
             'receivables' => $query->where('account_type', AccountingEntryLine::RECEIVABLE_TYPE),
             'payables' => $query->where('account_type', AccountingEntryLine::PAYABLE_TYPE),

@@ -44,6 +44,8 @@ final class StatusLabels
 
     public const TAX_CLASSIFICATION = 'tax_classification';
 
+    public const EXPENSE_CATEGORY = 'expense_category';
+
     /**
      * Why a tax line shows no rate. A rate it does have is the number itself, which passes
      * through this vocabulary untranslated because a percentage is already in both languages.
@@ -135,6 +137,24 @@ final class StatusLabels
                 'fixed' => ['en' => 'Fixed amount', 'ar' => 'مبلغ ثابت'],
                 'group' => ['en' => 'Group of taxes', 'ar' => 'مجموعة ضرائب'],
                 'unknown' => ['en' => 'Not described to this mirror', 'ar' => 'غير موصوفة لهذه النسخة'],
+            ],
+            self::EXPENSE_CATEGORY => [
+                // From `ExpenseCategory::catalogue()`, which is the single definition. Repeated
+                // here because an export has no app to translate a key, and a register that says
+                // `selling_and_marketing` where the screen says "مصروفات بيع وتسويق" is not the
+                // view it claims to be. `ExpenseCategoryLabelTest` holds the two in step.
+                'operating' => ['en' => 'Operating expenses', 'ar' => 'مصروفات تشغيلية'],
+                'administrative' => ['en' => 'Administrative expenses', 'ar' => 'مصروفات إدارية'],
+                'selling_and_marketing' => ['en' => 'Selling and marketing', 'ar' => 'مصروفات بيع وتسويق'],
+                'payroll' => ['en' => 'Payroll', 'ar' => 'الرواتب والأجور'],
+                'hosting_and_software' => ['en' => 'Hosting and software', 'ar' => 'الاستضافة والبرمجيات'],
+                'rent' => ['en' => 'Rent', 'ar' => 'الإيجارات'],
+                'logistics' => ['en' => 'Logistics', 'ar' => 'الشحن والنقل'],
+                'utilities' => ['en' => 'Utilities', 'ar' => 'المرافق'],
+                'financial' => ['en' => 'Financial expenses', 'ar' => 'مصروفات تمويلية'],
+                'direct_costs' => ['en' => 'Direct costs', 'ar' => 'التكاليف المباشرة'],
+                'depreciation' => ['en' => 'Depreciation', 'ar' => 'الإهلاك'],
+                'other' => ['en' => 'Other expenses', 'ar' => 'مصروفات أخرى'],
             ],
             self::TAX_RATE => [
                 'fixed' => ['en' => 'A fixed amount, not a rate', 'ar' => 'مبلغ ثابت لا نسبة'],

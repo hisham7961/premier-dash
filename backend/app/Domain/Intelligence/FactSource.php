@@ -6,6 +6,8 @@ namespace App\Domain\Intelligence;
 
 use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Analytics\Support\BusinessTime;
+use App\Domain\Business\ExpenseCategory;
+use App\Domain\Business\ExpenseClassification;
 use App\Models\AccountingEntryLine;
 use App\Models\Invoice;
 use App\Models\Payment;
@@ -458,16 +460,56 @@ final class FactSource
              * and a draft move has charged nobody anything. `internal_group` is Odoo's own
              * classification of the account, so the narrowing needs no list of types to maintain.
              */
-            self::OPERATING_EXPENSE_LINES => $query
-                ->whereNull('f.removed_at')
-                ->where('f.move_state', 'posted')
-                ->where('f.internal_group', 'expense')
-                ->whereNotIn('f.account_type', AccountingEntryLine::COGS_TYPES)
-                ->where('f.date', '>=', $range->startDate())
-                ->where('f.date', '<=', $range->endDate()),
+            self::OPERATING_EXPENSE_LINES => self::withoutWithheldExpenses(
+                $query
+                    ->whereNull('f.removed_at')
+                    ->where('f.move_state', 'posted')
+                    ->where('f.internal_group', 'expense')
+                    ->whereNotIn('f.account_type', AccountingEntryLine::COGS_TYPES)
+                    ->where('f.date', '>=', $range->startDate())
+                    ->where('f.date', '<=', $range->endDate()),
+                $context,
+            ),
 
             default => throw new \InvalidArgumentException("Unknown fact source '{$source}'."),
         };
+    }
+
+    /**
+     * Remove the expense categories this reader is not permitted to see.
+     *
+     * The expense source feeds grouped reports, and the rows a group is built from are the
+     * source's and not the metric's — the same reasoning that makes deliveries and receipts two
+     * sources rather than one with a direction column. Without this, a reader holding
+     * `finance.view_expenses` and not `finance.view_payroll_expenses` could group the expense
+     * figure by account and read every salary off the report, while the journal-line list withheld
+     * exactly those rows. Two answers to one question, and the looser one wins.
+     *
+     * Payroll is the only category with a permission of its own today, so in practice this removes
+     * payroll or nothing. It is written against the catalogue rather than against that one constant
+     * so that a category added later is withheld by declaring a permission, not by someone
+     * remembering this method exists.
+     *
+     * With no user — a scheduled job, a console command — nothing is withheld. Those paths carry no
+     * reader to protect a figure from, which is why `MetricContext` makes the user nullable at all;
+     * a job that silently dropped payroll from a company's expense total would be computing a wrong
+     * figure rather than a safe one.
+     */
+    private static function withoutWithheldExpenses(Builder $query, MetricContext $context): Builder
+    {
+        $user = $context->user;
+
+        if ($user === null) {
+            return $query;
+        }
+
+        $withheld = ExpenseCategory::withheldFrom($user);
+
+        if ($withheld === []) {
+            return $query;
+        }
+
+        return ExpenseClassification::constrain($query, 'f', $withheld, negate: true);
     }
 
     /**

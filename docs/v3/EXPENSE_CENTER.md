@@ -55,7 +55,8 @@ permission to the account segment it opens:
 
 | Segment | Account scope | Grant |
 |---|---|---|
-| `expenses` | `internal_group = 'expense'` | `finance.view_expenses` |
+| `expenses` | `internal_group = 'expense'`, excluding accounts classified as payroll | `finance.view_expenses` |
+| `payroll` | `internal_group = 'expense'`, accounts classified as payroll | `finance.view_payroll_expenses` |
 | `income` | `internal_group = 'income'` | `finance.view_profit` |
 | `receivables` | `account_type = 'asset_receivable'` | `finance.view_receivables` |
 | `payables` | `account_type = 'liability_payable'` | `finance.view_payables` |
@@ -91,13 +92,65 @@ classification — and never against account codes. §26 says not to hardcode ac
 companies, and a code means a different thing in every chart; these two columns mean the same thing
 in every company and every Odoo version this adapter supports.
 
-## 4. Classification — not built
+## 4. Classification — done
 
-§26's category list (administrative, selling and marketing, payroll, hosting and software, rent,
-logistics, utilities, financial, other) needs a configurable per-company mapping from the actual
-chart of accounts, because §26 forbids hardcoded account numbers and every chart differs. The
-account dimension groups by individual account today, which is the honest primitive underneath such
-a mapping but is not the mapping.
+§26's category list needs a configurable per-company mapping from the actual chart of accounts,
+because §26 forbids hardcoded account numbers and every chart differs. The account dimension, which
+groups by individual account, is the honest primitive underneath such a mapping but is not the
+mapping.
+
+**Why it has to be a mapping and cannot be derived.** Odoo gives an account type of its own to
+exactly two of §26's categories: `expense_direct_cost` and `expense_depreciation`. Everything else
+in the expense group — payroll, rent, marketing, utilities, hosting — is `expense`, with no further
+field to tell them apart. Name matching was considered and rejected: a chart that calls an account
+"Staff costs" and another that calls it "رواتب" are the same category, an account called "Salary
+advances" is a receivable, and a bilingual chart answering confidently from a keyword is worse than
+one that says it does not know. So:
+
+| Piece | What it is |
+|---|---|
+| `ExpenseCategory` | The twelve categories, bilingual label and description each, and which carries a permission |
+| `expense_account_categories` | One row per (company, account): the category, whether it was discovered or assigned, by whom, and an optional note |
+| `ExpenseClassification::discover()` | Classifies only what Odoo identifies for itself — cost of revenue and depreciation. Idempotent, and never overwrites a manual row |
+| `ExpenseClassification::assign()` | An administrator's own decision, against an account of their own company |
+| `ExpenseClassification::constrain()` | Narrows a journal-line query to, or away from, a set of categories — in either engine |
+| `GET/PATCH/POST /api/v1/admin/expense-categories` | The screen, behind `admin.manage_settings` |
+| `expense_category` dimension | Groups `OPERATING_EXPENSE_LINES` by the mapping, in the BI engine |
+
+**Payroll is a disclosure boundary, not just a label.** §27 asks for a permission over
+payroll-related expenses, and the catalogue had none, so `finance.view_payroll_expenses` was added
+and granted to Owner and Accountant. A reader without it is not shown journal lines on accounts
+classified as payroll — in the ledger list, under `segment=payroll`, through search, through a sort
+order that reaches towards them, **and** in a report grouped by category, including the total
+published beside the rows. The two engines enforce it with the same `constrain()` call for the
+reason `FactSource`'s own docblock gives: "the rows a group is built from are the source's, not the
+metric's". `PayrollDisclosureTest` asserts both paths describe the same postings for the same
+reader, because the difference between them would be the withheld figure.
+
+**An unclassified account stays visible.** This is deliberately the opposite of failing closed, and
+the one place in this layer where that is right. An account nobody has classified is not a payroll
+account; it is an account about which nobody has said anything. Withholding every unclassified
+expense would hide most of a new company's book behind a permission nobody granted, and would teach
+administrators that classifying things makes them visible — the wrong lesson for a boundary. It is
+also the opposite of the §18 figure decision, where `whereNotIn` deliberately matches the
+dashboard's three-valued behaviour: there it defines a number, here it decides what a reader may
+see.
+
+**The consequence, stated plainly: the protection is only as good as the mapping.** A company that
+has classified nothing withholds nothing, because there is nothing on file that says which of its
+accounts is payroll. That is a data-quality limitation, not a design one, and it is asserted as a
+test (`a_reader_of_a_company_that_classified_nothing_is_withheld_nothing`) rather than left as a
+caveat nobody reads. The admin screen reports an `unclassified` count for exactly this reason.
+
+**A chart Odoo shares between companies.** `AccountMapper` resolves Odoo 19's multi-company
+`company_ids` down to "the first entry we can resolve", so a shared chart is mirrored as one account
+row owned by whichever company the sync resolved first, with the siblings' journal lines pointing at
+that same row. The classification therefore matches on the account alone and not also on the
+company: a local account id already names one account on one connection, `assign()` allows at most
+one classification row per account, and matching the company as well would withhold the owner's
+salaries while disclosing the sibling's identical ones, by an accident of sync order. The limitation
+that remains is presentational — only the owning company's admin screen lists a shared account, so
+only the owner can classify it.
 
 Also not built, and each for a stated reason rather than for lack of time:
 
@@ -123,6 +176,7 @@ Also not built, and each for a stated reason rather than for lack of time:
 | `operating_expenses` (reports) | BI | `FactSource::OPERATING_EXPENSE_LINES` | The same, clause for clause |
 | `expense_entry_count` | BI | The same source | How many postings make up the figure |
 | Journal lines | — | `GET /api/v1/ledger/entry-lines` | Accounting date, company currency, posted unless asked |
+| Expenses by category | BI | The same source, joined to `expense_account_categories` | This company's own classification; `other` where nobody has classified |
 
 Both spellings of `operating_expenses` are deliberately one id and one label across the two engines.
 `MetricBasisLabelTest` normally forbids that, and its own docblock says why the exemption is the

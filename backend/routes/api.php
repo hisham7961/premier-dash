@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Http\Controllers\Api\V1\Admin\AuditLogController;
 use App\Http\Controllers\Api\V1\Admin\BrandController;
 use App\Http\Controllers\Api\V1\Admin\CompanyAdminController;
+use App\Http\Controllers\Api\V1\Admin\ExpenseCategoryController;
 use App\Http\Controllers\Api\V1\Admin\OdooConnectionController;
 use App\Http\Controllers\Api\V1\Admin\RoleAdminController;
 use App\Http\Controllers\Api\V1\Admin\SyncController;
@@ -659,6 +660,30 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                         Route::delete('{brand}/mappings/{mapping}', [BrandController::class, 'destroyMapping'])
                             ->whereNumber(['brand', 'mapping'])->name('mappings.destroy');
                         Route::post('{brand}/products', [BrandController::class, 'assignProducts'])->whereNumber('brand')->name('products.assign');
+                    });
+
+                /*
+                | V3 §26: "Allow customizable mappings based on actual chart of accounts ... Do
+                | not hardcode account numbers across companies." Odoo gives an account type of
+                | its own to cost of revenue and to depreciation, and calls everything else in
+                | the expense group `expense`. Payroll, rent, marketing and the rest are
+                | therefore not in the mirror to be read; each company says which of ITS accounts
+                | mean what, and that is what these three endpoints write.
+                |
+                | Two things make this more than a convenience table, and both argue for keeping
+                | it beside the other settings rather than inside the finance screens. A
+                | classification moves every expense figure, so each write bumps the KPI cache
+                | version. And one category — payroll — is a disclosure boundary: it decides
+                | which journal lines a reader without `finance.view_payroll_expenses` is shown
+                | at all, in the ledger list and in a grouped report alike. Changing the mapping
+                | moves that boundary, so every write is audited with whether it did.
+                */
+                Route::middleware('permission:admin.manage_settings')
+                    ->prefix('expense-categories')->name('expense-categories.')->group(function (): void {
+                        Route::get('/', [ExpenseCategoryController::class, 'index'])->name('index');
+                        Route::post('discover', [ExpenseCategoryController::class, 'discover'])->name('discover');
+                        Route::patch('{account}', [ExpenseCategoryController::class, 'update'])
+                            ->whereNumber('account')->name('update');
                     });
 
                 Route::middleware('permission:inventory.manage_thresholds')

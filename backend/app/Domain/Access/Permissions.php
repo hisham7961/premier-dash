@@ -33,6 +33,21 @@ final class Permissions
 
     public const FINANCE_VIEW_EXPENSES = 'finance.view_expenses';
 
+    /**
+     * Payroll-related expenses, separately from the rest of the expense group.
+     *
+     * V3 §27 lists "View payroll-related expenses" as an independent permission and §26 qualifies
+     * payroll with "where authorized". Salaries are the one expense a business routinely withholds
+     * from the people who may otherwise see its whole cost base, and until this grant existed
+     * `finance.view_expenses` opened them along with the rent.
+     *
+     * It narrows rather than widens: a reader holding `finance.view_expenses` and not this one now
+     * sees less than before. What counts as payroll comes from the local account mapping, because
+     * Odoo has no account type for it — so on an unmapped chart this withholds nothing, which is a
+     * data-quality finding rather than a protection.
+     */
+    public const FINANCE_VIEW_PAYROLL_EXPENSES = 'finance.view_payroll_expenses';
+
     public const FINANCE_VIEW_RECEIVABLES = 'finance.view_receivables';
 
     public const FINANCE_VIEW_PAYABLES = 'finance.view_payables';
@@ -119,6 +134,7 @@ final class Permissions
             self::FINANCE_VIEW => ['finance', 'View finance', 'عرض المالية', false, 'Invoiced sales, collections and financial summaries.'],
             self::FINANCE_VIEW_PROFIT => ['finance', 'View profit and margin', 'عرض الأرباح والهوامش', true, 'Gross profit, net profit and margin percentages.'],
             self::FINANCE_VIEW_EXPENSES => ['finance', 'View expenses', 'عرض المصروفات', true, 'Operating expense totals and breakdown.'],
+            self::FINANCE_VIEW_PAYROLL_EXPENSES => ['finance', 'View payroll expenses', 'عرض مصروفات الرواتب', true, 'Salaries and other employment costs, within the expense breakdown.'],
             self::FINANCE_VIEW_RECEIVABLES => ['finance', 'View receivables', 'عرض الذمم المدينة', false, 'Outstanding customer balances and ageing.'],
             self::FINANCE_VIEW_PAYABLES => ['finance', 'View payables', 'عرض الذمم الدائنة', true, 'Outstanding supplier balances and ageing.'],
             self::FINANCE_VIEW_BANK_BALANCES => ['finance', 'View bank and cash balances', 'عرض أرصدة البنوك والنقد', true, 'Balances recorded in Odoo for bank and cash accounts.'],

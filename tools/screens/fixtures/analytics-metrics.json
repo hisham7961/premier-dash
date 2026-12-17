@@ -1465,6 +1465,7 @@
             "nullable_measure": false,
             "dimensions": [
                 "company",
+                "expense_category",
                 "account"
             ],
             "sortable": true,
@@ -1493,6 +1494,7 @@
             "nullable_measure": false,
             "dimensions": [
                 "company",
+                "expense_category",
                 "account"
             ],
             "sortable": true,

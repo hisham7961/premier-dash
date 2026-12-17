@@ -78,6 +78,10 @@ final class Roles
                     Permissions::FINANCE_VIEW,
                     Permissions::FINANCE_VIEW_PROFIT,
                     Permissions::FINANCE_VIEW_EXPENSES,
+                    // Posting the payroll journal is an accountant's own work, so the role that
+                    // describes itself as "financial detail" would be strange without it. The
+                    // Manager role holds no expense grant at all and so needs no decision here.
+                    Permissions::FINANCE_VIEW_PAYROLL_EXPENSES,
                     Permissions::FINANCE_VIEW_RECEIVABLES,
                     Permissions::FINANCE_VIEW_PAYABLES,
                     Permissions::FINANCE_VIEW_BANK_BALANCES,

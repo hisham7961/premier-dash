@@ -306,8 +306,11 @@ table to the 47 ms test.
 - ~~An account filter on the ledger.~~ Built: `GET /api/v1/ledger/entry-lines`, registered as the
   target `ledger-lines`, which `operating_expenses` and `expense_entry_count` now declare. Its rows
   are narrowed by `LedgerDisclosure` to the account segments the reader's finance permissions open,
-  rather than merely gated — see `docs/v3/EXPENSE_CENTER.md` §3. What remains of §26 is the
-  classification layer, not the records.
+  rather than merely gated — see `docs/v3/EXPENSE_CENTER.md` §3. The classification layer is built
+  too, which added a sixth segment: `payroll`, behind `finance.view_payroll_expenses`, narrowed out
+  of `expenses` rather than sitting beside it. What remains of §26 is the sources the mirror does
+  not hold — analytic distributions and `hr.expense` — each of which needs capability discovery
+  first.
 - **The rest of the 360 views.** §7 above covers every link the mirror holds: the ids Odoo wrote,
   both directions of the reconciliation walk, and the origin names. Still unbuilt: returns, which
   Odoo records as reverse transfers and which need their own reading of `shipments`; and Product 360

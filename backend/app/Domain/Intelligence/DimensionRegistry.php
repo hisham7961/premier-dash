@@ -321,6 +321,41 @@ final class DimensionRegistry
                 ],
             ),
             new DimensionDefinition(
+                id: 'expense_category', label: 'Expense category', labelAr: 'تصنيف المصروف', group: 'finance',
+                expressions: [
+                    /*
+                     * What the money went on, as this company classified its own chart.
+                     *
+                     * Joined on the account alone, for the reason `ExpenseClassification::constrain`
+                     * sets out at length: a local account id already names one account on one
+                     * connection, there is at most one classification row per account, and a chart
+                     * Odoo shares between companies is mirrored as a single row whose `company_id`
+                     * is an artifact of sync order. Adding the company to this join would give the
+                     * same shared account two different categories depending on which company's
+                     * line was being grouped.
+                     *
+                     * `coalesce(..., 'other')` is what keeps a grouped report adding up. An
+                     * expense account nobody has classified yet is not absent from the report; it
+                     * is `other`, which the catalogue describes as "not a judgement about the
+                     * spending, a statement that nobody has said what it is". Leaving it out would
+                     * make the rows silently short of the total beside them.
+                     *
+                     * The key is emitted raw, as `invoice_status` and `delivery_status` are, and
+                     * translated by `StatusLabels::EXPENSE_CATEGORY` for an export and by the apps
+                     * for a screen.
+                     */
+                    FactSource::OPERATING_EXPENSE_LINES => [
+                        'key' => "coalesce(dim_expense_category.category, 'other')",
+                        'label' => "coalesce(dim_expense_category.category, 'other')",
+                        'joins' => [[
+                            'alias' => 'dim_expense_category',
+                            'sql' => 'left join expense_account_categories as dim_expense_category'
+                                .' on dim_expense_category.accounting_account_id = f.accounting_account_id',
+                        ]],
+                    ],
+                ],
+            ),
+            new DimensionDefinition(
                 id: 'invoice_status', label: 'Invoicing status', labelAr: 'حالة الفوترة', group: 'status',
                 expressions: [
                     FactSource::SALES_LINES => ['key' => 'h.invoice_status', 'label' => 'h.invoice_status'],
