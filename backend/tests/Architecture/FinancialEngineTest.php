@@ -42,6 +42,10 @@ final class FinancialEngineTest extends TestCase
         'Domain/Intelligence',
         'Domain/Reporting',
         'Domain/Tax',
+        // V3 §37's budgets. Variance, remaining, consumption and the year-end run rate are all
+        // money arithmetic, so the rule follows the work into the room it moved to — which is the
+        // reason `Domain/Intelligence` is on this list at all.
+        'Domain/Budgeting',
     ];
 
     /**

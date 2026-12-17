@@ -8,7 +8,9 @@ use App\Domain\Analytics\Kpi\FinanceMetrics;
 use App\Domain\Analytics\Kpi\InventoryMetrics;
 use App\Domain\Analytics\Kpi\SalesMetrics;
 use App\Domain\Analytics\Kpi\TargetMetrics;
+use App\Domain\Budgeting\BudgetProgress;
 use App\Domain\Money\CurrencyConverter;
+use App\Domain\Notifications\Detectors\BudgetDetector;
 use App\Domain\Notifications\Detectors\DailySummaryDetector;
 use App\Domain\Notifications\Detectors\ExpiringStockDetector;
 use App\Domain\Notifications\Detectors\LargeOrderDetector;
@@ -52,6 +54,7 @@ class NotificationServiceProvider extends ServiceProvider
             new LowStockDetector($app->make(InventoryMetrics::class)),
             new ExpiringStockDetector($app->make(InventoryMetrics::class)),
             new TargetDetector($app->make(TargetMetrics::class)),
+            new BudgetDetector($app->make(BudgetProgress::class)),
             new DailySummaryDetector(
                 $app->make(SalesMetrics::class),
                 $app->make(FinanceMetrics::class),

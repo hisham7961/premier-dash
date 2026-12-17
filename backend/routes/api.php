@@ -24,6 +24,7 @@ use App\Http\Controllers\Api\V1\Auth\ReauthenticationController;
 use App\Http\Controllers\Api\V1\Auth\SessionController;
 use App\Http\Controllers\Api\V1\Auth\TwoFactorChallengeController;
 use App\Http\Controllers\Api\V1\Auth\TwoFactorSetupController;
+use App\Http\Controllers\Api\V1\BudgetController;
 use App\Http\Controllers\Api\V1\CashFlowController;
 use App\Http\Controllers\Api\V1\CompanyController;
 use App\Http\Controllers\Api\V1\CustomerController;
@@ -705,6 +706,47 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                 Route::post('/', [TargetController::class, 'store'])->name('store');
                 Route::patch('{target}', [TargetController::class, 'update'])->whereNumber('target')->name('update');
                 Route::delete('{target}', [TargetController::class, 'destroy'])->whereNumber('target')->name('destroy');
+            });
+        });
+
+        /*
+        | Budgets — V3 §37, the extension of target management rather than a replacement for it.
+        | The same two permissions govern them, because a budget and a target are the same kind of
+        | local promise about the same business: `targets.view` to watch, `targets.manage` to set.
+        |
+        | A second gate sits inside every one of these: the measure's own metric permission. A
+        | budget on operating expenses needs `finance.view_expenses`, one on gross profit needs
+        | `finance.view_profit`, and a payroll-category budget needs `finance.view_payroll_expenses`
+        | besides. That is enforced by removing rows from the query rather than by hiding a column,
+        | so a reader without the grant does not learn the budget exists. It cannot be a route
+        | middleware, because which permission applies depends on which figure the budget is about.
+        |
+        | Company isolation is structural: `Budget` and `BudgetPlan` are `CompanyScoped`, so the
+        | id routes below cannot reach a company outside the caller's scope at all.
+        */
+        Route::prefix('budgets')->name('budgets.')->group(function (): void {
+            Route::middleware('permission:targets.view')->group(function (): void {
+                Route::get('/', [BudgetController::class, 'index'])->name('index');
+                Route::get('measures', [BudgetController::class, 'catalogue'])->name('measures');
+                Route::get('plans', [BudgetController::class, 'plans'])->name('plans.index');
+
+                // Two gates, as every export has: the figures' own permission to read them, and
+                // `reports.export` to take them out of the building.
+                Route::post('export', [BudgetController::class, 'export'])
+                    ->middleware(['permission:reports.export', 'throttle:exports'])->name('export');
+            });
+
+            Route::middleware('permission:targets.manage')->group(function (): void {
+                Route::post('/', [BudgetController::class, 'store'])->name('store');
+                Route::post('plans', [BudgetController::class, 'storePlan'])->name('plans.store');
+                Route::patch('plans/{plan}', [BudgetController::class, 'updatePlan'])
+                    ->whereNumber('plan')->name('plans.update');
+                Route::delete('plans/{plan}', [BudgetController::class, 'destroyPlan'])
+                    ->whereNumber('plan')->name('plans.destroy');
+                Route::patch('{budget}', [BudgetController::class, 'update'])
+                    ->whereNumber('budget')->name('update');
+                Route::delete('{budget}', [BudgetController::class, 'destroy'])
+                    ->whereNumber('budget')->name('destroy');
             });
         });
 

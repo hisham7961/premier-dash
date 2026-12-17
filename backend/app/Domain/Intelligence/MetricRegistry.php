@@ -1463,6 +1463,12 @@ final class MetricRegistry
                 expression: 'SUM(f.price_subtotal)',
                 taxBasis: 'net',
                 respondsToTaxSwitch: true,
+                // A rising purchasing cost is not good news on its own, and the default said it
+                // was. `cost_of_sales` and the expense figures have always been marked this way;
+                // these three were left at the default, which `Delta` then read as a deliberate
+                // statement and published as a green arrow on a 40% rise in what suppliers are
+                // owed. V3 §37 made the omission visible: a budget's direction is read from here.
+                higherIsBetter: false,
                 drilldown: 'purchase-orders',
             ),
             new MetricDefinition(
@@ -1478,6 +1484,7 @@ final class MetricRegistry
                 group: 'purchasing',
                 expression: 'SUM(f.price_total)',
                 taxBasis: 'gross',
+                higherIsBetter: false,
                 drilldown: 'purchase-orders',
             ),
             new MetricDefinition(
@@ -1610,6 +1617,7 @@ final class MetricRegistry
                 group: 'purchasing',
                 expression: 'SUM(f.amount_untaxed)',
                 taxBasis: 'net',
+                higherIsBetter: false,
                 drilldown: 'purchase-orders',
             ),
             new MetricDefinition(

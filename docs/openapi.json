@@ -37,6 +37,10 @@
             "description": "Sales targets. Stored here only; never written to Odoo."
         },
         {
+            "name": "Budgets",
+            "description": "Local budgets and the plans that generate them, measured against the records. Management planning, kept separate from the accounting records and never written to Odoo."
+        },
+        {
             "name": "Notifications",
             "description": "A person's own alerts and the rules behind them."
         },
@@ -6372,6 +6376,505 @@
                         }
                     }
                 }
+            }
+        },
+        "/api/v1/budgets": {
+            "get": {
+                "operationId": "budgetsIndex",
+                "summary": "Every budget covering the period asked for, each measured against what actually happened. Overlap and not containment: an owner looking at March expects the annual plan that covers March as well as March's own row. The actual beside each plan is read through the same engine, the same metric id and the same dimension the explorer screen uses, so a marketing budget's actual is the figure the expense breakdown publishes for marketing to the fils, and an owner moving between the two screens never finds two answers to one question. Budgets are grouped by subject and year because the year-end figure is a property of the group and not of any one month in it, and each group is answered with one grained query rather than one query per month. Every period carries the plan, the actual, the variance in money and in share of the plan, the remaining amount, what an even run-rate would have reached by today, and a one-word standing; the group carries the year's plan, the year to date and a straight-line run rate to the year end, marked estimated and labelled as a run rate in both languages rather than offered as a forecast. Section 37 asks for both percentage achievement and budget consumption, which are the same division read in opposite directions, so each budget publishes the one that means something for its figure — revenue is achieved, spending is consumed — and says which. Nothing missing is ever reported as nought: a month before the imported history carries before_coverage rather than a hundred per cent underspend, a figure the role does not open is withheld by name, and every figure derived from a withheld one carries that same reason rather than a softer one. A budget whose figure this role does not open is absent from the answer entirely rather than withheld, because a withheld row still says it exists. Needs targets.view, and each budget needs its own figure's permission on top.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "targets.view"
+                ],
+                "description": "Requires: targets.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            },
+            "post": {
+                "operationId": "budgetsStore",
+                "summary": "Set one budget for one period. The four fields that say what a budget is about are checked together rather than one at a time, because individually they are all valid and together they may be nonsense: operating expenses budgeted by brand, or a budget headed by a business activity on a company recorded as doing three kinds of business. An activity budget is a whole-company budget whose heading names the activity, which is exact for a company that does one thing and meaningless for one that does several — no imported record says which activity a sale or a journal line belongs to — so the second case is refused by name rather than answered with the company's whole figure. The period snaps to real month, quarter or year bounds, so a budget entered on the fourteenth still covers the month and two budgets for the same March collide instead of both being stored. The figure's own permission is enforced here as well as on read, and a payroll-category budget needs the payroll permission besides: a plan to pay salaries discloses as much as the record of having paid them. Nothing is written to Odoo and no accounting entry is created. Needs targets.manage.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [],
+                "responses": {
+                    "201": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "targets.manage"
+                ],
+                "description": "Requires: targets.manage. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/budgets/export": {
+            "post": {
+                "operationId": "budgetsExport",
+                "summary": "Budget against actual as a file: one row per budgeted period, which is the form an accountant asks for. Plan and actual sit in separate columns and both are always there — a variance alone is a number with no argument behind it, and whoever reads the spreadsheet three weeks from now has no screen to go back to. A figure withheld for permission, or one the ledger could not produce, leaves its cells empty with the reason in the notes column; an empty cell is not a nought, and writing one would read as a month in which nothing was spent and the whole budget was saved. The year's figures repeat on every row of a group rather than appearing as a row of a different shape, so the sheet can be filtered and pivoted. The notes say in both languages that the budget columns are this platform's own management plan, never posted to any ledger and never written to Odoo, that the year-end columns are straight-line run-rate estimates and not a forecast of future trading, and that an empty cell means a figure that could not be read — a file travels much further from its label than a screen does. Built from a fresh measurement rather than from anything the client sent. Two permissions, as with every file this platform writes: the figures' own to read them and reports.export to take them out of the building.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [],
+                "responses": {
+                    "201": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "targets.view",
+                    "reports.export"
+                ],
+                "description": "Requires: targets.view, reports.export. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api, exports",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/budgets/measures": {
+            "get": {
+                "operationId": "budgetsMeasures",
+                "summary": "What can be budgeted, on what, and with which members — enough to build a budget form that cannot offer something the save would then refuse. The figures are every metric in the registry that is money and adds up over a period, derived rather than listed, because those two properties are exactly what a budget needs and both are already declared on every metric: a balance such as stock value cannot be budgeted monthly, since the same stock would be counted again every month, and a percentage is not an amount of money. Each figure says whether exceeding it is good news, read from the registry rather than restated, and which of section 37's scopes its own records carry — journal lines carry no brand, so an expense budget by brand is not offered. Six scopes are declared, which is section 37's list: company, expense category, revenue category, brand, product category and business activity. Five can be measured. Revenue category is declared, marked unsupported and carries the reason in both languages — income accounts are not classified yet, so there is nothing for such a budget to be compared against — rather than being dropped from the list, because an owner who looks for it deserves to be told why. Members come from the owner's own records: the brands that exist, the categories of their own chart, the activities their companies are recorded as doing. The figures are filtered to what this reader may see. Needs targets.view.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "targets.view"
+                ],
+                "description": "Requires: targets.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
+        "/api/v1/budgets/plans": {
+            "get": {
+                "operationId": "budgetsPlansIndex",
+                "summary": "The recurring budgets, with the months each of them has written. A plan is the recurrence rule; the months it covers are the rows that get compared against actuals. Each plan reports the twelve amounts it implies, so an annual total and a monthly figure can be told apart at a glance. Filtered to the figures this reader may see. Needs targets.view.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "targets.view"
+                ],
+                "description": "Requires: targets.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            },
+            "post": {
+                "operationId": "budgetsPlansStore",
+                "summary": "A recurring budget for a fiscal year, and the twelve months it writes. Section 37 asks for recurring monthly budgets and annual plans, and these are both: a monthly plan repeats its amount every month, an annual plan divides its total by twelve and puts the remainder on December so the twelve months add back to the year exactly rather than to a rounded approximation of it. The months are written out rather than computed on demand, because a January campaign worth three times the usual is a real plan and a rule with no rows has nowhere to record it. Held to exactly the rules a single budget is held to, so a plan cannot fill a year with months that could never be measured. Needs targets.manage.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [],
+                "responses": {
+                    "201": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "targets.manage"
+                ],
+                "description": "Requires: targets.manage. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/budgets/plans/{plan}": {
+            "patch": {
+                "operationId": "budgetsPlansUpdate",
+                "summary": "Change a plan's name, amount, cadence, warning share or note, and rewrite the months it wrote. A month the plan itself wrote is rewritten; a month an owner has since changed by hand is left exactly as it is and reported back, because editing an annual figure must not silently discard twelve deliberate decisions — the sort of loss that is noticed a quarter later. Which is which is read from what the plan recorded writing there rather than inferred from what it says now. The subject and the year cannot change, for the reason a single budget's cannot. Needs targets.manage, and the figure's own permission.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "plan",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "targets.manage"
+                ],
+                "description": "Requires: targets.manage. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "budgetsPlansDestroy",
+                "summary": "Delete a recurring budget and the months it wrote. The months cascade with it deliberately: a month left behind with a dangling plan is a budget no screen can reach and no owner can delete. Needs targets.manage, and the figure's own permission.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "plan",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "targets.manage"
+                ],
+                "description": "Requires: targets.manage. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
+        "/api/v1/budgets/{budget}": {
+            "patch": {
+                "operationId": "budgetsUpdate",
+                "summary": "Change a budget's amount, currency, warning share or note. The figure, the scope, the member and the period are what a budget is: changing any of them would rewrite the heading on a comparison somebody has been reading all quarter and silently move a number they have already explained to their accountant, so those need a new budget. A month changed by hand here is recorded as the owner's, and a later regeneration of its plan leaves it alone and says so. Needs targets.manage, and the figure's own permission.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "budget",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "targets.manage"
+                ],
+                "description": "Requires: targets.manage. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "budgetsDestroy",
+                "summary": "Delete one budget. A budget belonging to a company outside this caller's scope is reported as not found rather than as forbidden, because confirming that it exists is itself a disclosure. Needs targets.manage, and the figure's own permission.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "budget",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "targets.manage"
+                ],
+                "description": "Requires: targets.manage. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
             }
         },
         "/api/v1/companies": {

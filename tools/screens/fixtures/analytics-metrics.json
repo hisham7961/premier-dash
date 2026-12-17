@@ -2210,7 +2210,7 @@
                 "supplier"
             ],
             "sortable": true,
-            "higher_is_better": true,
+            "higher_is_better": false,
             "drilldown": "purchase-orders",
             "derivation": null,
             "derivation_ar": null,
@@ -2245,7 +2245,7 @@
                 "supplier"
             ],
             "sortable": true,
-            "higher_is_better": true,
+            "higher_is_better": false,
             "drilldown": "purchase-orders",
             "derivation": null,
             "derivation_ar": null,
@@ -2517,7 +2517,7 @@
                 "supplier"
             ],
             "sortable": true,
-            "higher_is_better": true,
+            "higher_is_better": false,
             "drilldown": "purchase-orders",
             "derivation": null,
             "derivation_ar": null,

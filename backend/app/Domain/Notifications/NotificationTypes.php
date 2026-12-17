@@ -32,6 +32,9 @@ final class NotificationTypes
 
     public const TARGET_AT_RISK = 'target_at_risk';
 
+    /** V3 §37's "overspending alerts". */
+    public const BUDGET_OVERSPENT = 'budget_overspent';
+
     public const SYNC_FAILING = 'sync_failing';
 
     public const ODOO_KEY_EXPIRING = 'odoo_key_expiring';
@@ -129,6 +132,16 @@ final class NotificationTypes
                 'description' => 'A target is behind where an even run-rate would put it, with the period more than half gone.',
                 'push_body' => 'A sales target is behind pace.',
                 'push_body_ar' => 'أحد أهداف المبيعات متأخر عن المسار.',
+            ],
+            self::BUDGET_OVERSPENT => [
+                'name' => 'Budget spent',
+                'name_ar' => 'استُنفدت الميزانية',
+                'permission' => Permissions::TARGETS_VIEW,
+                'configurable' => true,
+                'thresholds' => [],
+                'description' => 'A spending budget has reached the share of itself its owner asked to be warned at. The warning share is set on the budget, so it is not configured here.',
+                'push_body' => 'A spending budget has reached its warning share.',
+                'push_body_ar' => 'بلغت إحدى ميزانيات الإنفاق حدّ التنبيه الخاص بها.',
             ],
             self::SYNC_FAILING => [
                 'name' => 'Synchronisation failing',
