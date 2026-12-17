@@ -246,6 +246,51 @@ The fix is one expression in one place: `Grain::truncSql()` now holds the week s
 `QueryEngine` had always applied correctly, and both callers use it. `CashFlowStatementTest` carries
 a regression test that checks each document lands in its own week, against the fixture's own figures.
 
+## 3b. One statistic, two figures
+
+§39 asks for unusual revenue and unusual expenses, and they are the same statistical question asked
+of two different numbers. Writing the second one by copying the first would have produced two sets
+of judgements about what counts as a measurement, what counts as a baseline and which bucket is
+worst — and they would have drifted, because each is subtle enough to be re-decided by whoever next
+reads one of them.
+
+So the judgements live in one place, `Insights/SeriesScan.php`, and each detector keeps only its own
+figure and its own prose. The scan knows arithmetic and nothing about the business; the detector
+knows what the figure is, what it cannot tell you, and what to do about it.
+
+### `unusual_expense`
+
+Reads `cash_operating_expenses` — operating expenses with the depreciation charge taken out — from
+the same registry entry the finance screen reads, so a cost flagged here and a cost shown there are
+one measurement. Depreciation is excluded deliberately: it is a periodic charge against assets
+bought in an earlier period, and leaving it in makes a detector that mostly reports the month the
+accountant posted the annual schedule. True, dull, and nothing an owner can act on.
+
+**A high period and a low period are not the same finding, and the low one is the careful sentence.**
+A cost spike is read straight — something was bought, and the ledger lines say what — and marked
+urgent. A trough is marked notable, because it is as likely to be a period whose bills are not all
+entered as a period that was cheap. Saying which of those it is would be inventing a cause, which
+§39 forbids. Naming both and sending the reader to the books is not, and that is what the card does.
+
+### A second defect this work found
+
+Extracting the scan exposed something both detectors had been doing: **a bucket the range cuts short
+was in the series as though it were a whole one.** Seventeen days of a June, sitting among whole
+months, is seventeen days — not a cheap June. Left in, it did two things at once: it dragged the
+median down and widened the spread for every other bucket, and then it reported *itself* as the
+finding. Every scan of a to-date range at month or week grain therefore ended in "unusually low",
+about the one period the owner already knows is incomplete.
+
+Both edges can be short, not only the trailing one, and §33 already trims the same bucket out of a
+demand rate for the same reason — so the rule was not new, only missing here. `SeriesScan` now drops
+any bucket the range does not cover in full, and both detectors say so in their method sentence.
+
+The regression test is a pair: the same ledger read over two ranges thirteen days apart. With June
+half-covered the answer is nothing; with June whole the answer is a finding, at the figures the
+fixture posted. Verified against the code with the trim removed, where exactly the first of the pair
+fails. Day-grain ranges are unaffected — a day bucket is never short — which is why
+`AnomalousPeriodInsightTest` passes either way, and why this was a quiet bug rather than a loud one.
+
 ## 4. The endpoints
 
 | Method | Path | What it does |
@@ -277,6 +322,7 @@ would otherwise surface in a follow-up list the reader just said they were done 
 | `tests/Feature/Intelligence/InsightApiTest.php` | The three-part response, and the difference between an empty screen and a quiet one |
 | `tests/Feature/Intelligence/InsightEngineTest.php` | Permission-first, one failure is not all failures, deterministic order |
 | `tests/Feature/Intelligence/BudgetVarianceInsightTest.php` | §37's own fixture: what is reported and what is left to the screen, the budget's period as the identity, the five-finding cap, and a budget on an unreadable figure being absent rather than withheld |
+| `tests/Feature/Intelligence/UnusualExpenseInsightTest.php` | The cost spike and the trough, the part-covered month in both directions, depreciation not being what makes a period unusual, the floor counted on months with costs posted, and another company's spending staying out |
 | `tests/Feature/Intelligence/CashShortageInsightTest.php` | §35's own fixture: credit raises nothing, a bill larger than the cash is dated, the window looks forward, the assumptions chain is its own finding, and a balance that cannot be read is not reported as solvency |
 
 The contract test reads source rather than responses on purpose. A behavioural test can only assert
@@ -289,7 +335,7 @@ does not exist — and failed with the file and the id named.
 
 ## 6. What §39 asks for that is not here yet
 
-Eight detectors exist. §39 names fourteen kinds of observation, and these are the ones with no
+Nine detectors exist. §39 names fourteen kinds of observation, and these are the ones with no
 detector behind them today:
 
 | §39 names | What it needs |
@@ -301,7 +347,6 @@ detector behind them today:
 | Upcoming subscription renewals | A subscription source; `docs/v3/SUBSCRIPTION_SOURCE.md` records what the mirror does and does not hold |
 | Increasing churn | The same source, plus a definition of churn the owner agrees with |
 | Declining recurring revenue | The same source |
-| Unusual expenses | Partly covered — `anomalous_period` scans revenue only; the same statistic over §26's expense categories is the gap |
 
 Two further pieces of §39 are not built: the **daily executive brief** inside the application, and
 the **scheduled generation** that respects permissions and scope. The scope half is already true of

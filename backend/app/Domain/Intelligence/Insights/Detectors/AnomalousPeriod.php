@@ -6,54 +6,37 @@ namespace App\Domain\Intelligence\Insights\Detectors;
 
 use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Kpi\MetricContext;
-use App\Domain\Analytics\Support\Metric;
-use App\Domain\Intelligence\AnalyticsQuery;
 use App\Domain\Intelligence\Forecast\Anomaly;
 use App\Domain\Intelligence\Forecast\AnomalyDetector;
-use App\Domain\Intelligence\Forecast\Series;
 use App\Domain\Intelligence\Grain;
 use App\Domain\Intelligence\Insights\Detector;
 use App\Domain\Intelligence\Insights\Insight;
-use App\Domain\Intelligence\Insights\Reading;
+use App\Domain\Intelligence\Insights\SeriesScan;
 use App\Domain\Intelligence\Insights\Unavailable;
-use App\Domain\Intelligence\QueryEngine;
-use App\Domain\Intelligence\ResultRow;
 use App\Domain\Support\Figures;
 use App\Models\User;
-use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
 
 /**
- * A day that does not look like the other days.
+ * A day whose revenue does not look like the other days'.
  *
- * This is the one detector that is statistics rather than a comparison, and it reuses the
- * detector built in the Statistics Centre rather than growing a second one: a modified Z-score
- * on the median absolute deviation, which is what you use when a single enormous day would
- * drag a mean-and-standard-deviation test into saying nothing is unusual.
+ * Statistics rather than a comparison, and it reuses the detector built in the Statistics Centre
+ * rather than growing a second one: a modified Z-score on the median absolute deviation, which is
+ * what you use when a single enormous day would drag a mean-and-standard-deviation test into saying
+ * nothing is unusual. {@see SeriesScan} runs it, and holds the rules about what counts as a
+ * measurement, what counts as a baseline and which anomaly is the worst - all of them shared with
+ * {@see UnusualExpense}, which asks the same question of a different figure.
  *
- * It needs eight buckets *with sales in them* before it will say anything —
- * `AnomalyDetector::FLOOR` — and when it has fewer it returns an `Unavailable` naming how many
- * it has. An anomaly scan that quietly returns nothing on a week of data is worse than no scan,
- * because the screen then reads as "nothing unusual happened".
- *
- * Buckets with no sales are left out of that count, because ten empty days and one with an
- * order are eleven measurements and one piece of information. They are not left out of the
- * scan. A zero arrives from the query engine as a measurement — the time axis is filled so a
- * chart has no holes in it — and the mirror cannot tell a day the business was closed from a
- * day it opened and sold nothing, but dropping both is the more expensive of the two mistakes:
- * a day the tills did not ring at all is the finding the owner most needs, on a period this
- * detector still reports on, so dropping it leaves the screen reading "nothing unusual
- * happened". Which of the two a zero is gets decided in `AnomalyDetector` and gets decided by
- * the rest of the cycle, not by the value: a zero that repeats at the same position is the
- * shape of the week, and one that does not is a day worth opening.
+ * What is this detector's own is the figure and the sentences: confirmed sales orders, what the
+ * comparison cannot tell a reader, and where to look. One decision belongs here rather than in the
+ * scan, because it is about sales and not about arithmetic: a day with no orders at all is reported
+ * rather than dropped. The mirror cannot tell a closed day from an idle one, and the rest of the
+ * cycle is the only thing in the series that can - so the scan decides from the cycle, and a day
+ * the tills did not ring is the finding an owner most needs.
  */
 final class AnomalousPeriod implements Detector
 {
-    public function __construct(
-        private readonly QueryEngine $engine,
-        private readonly AnomalyDetector $detector,
-        private readonly Reading $reading,
-    ) {}
+    public function __construct(private readonly SeriesScan $scan) {}
 
     public function key(): string
     {
@@ -69,96 +52,19 @@ final class AnomalousPeriod implements Detector
     {
         $grain = $context->range->granularity();
 
-        $result = $this->engine->run(
-            AnalyticsQuery::fromArray([
-                'metrics' => ['revenue'],
-                'grain' => $grain,
-                'limit' => AnalyticsQuery::MAX_LIMIT,
-                // The buckets are the whole point here; the period's total is not read. Saying
-                // so matters because the flag defaults to true, and the totals row costs a
-                // second aggregation of the same period without the grain.
-                'totals' => false,
-            ], $user, $context->range),
-            $context,
-        );
+        $scanned = $this->scan->worst('revenue', $grain, $context, $user, 'sales', 'مبيعات');
 
-        $byBucket = [];
-
-        foreach ($result->rows as $row) {
-            /** @var ResultRow $row */
-            $value = $row->metrics['revenue'] ?? null;
-
-            if ($row->bucket === null || ! $value instanceof Metric) {
-                continue;
-            }
-
-            $amount = $this->reading->amount($value);
-
-            // A bucket with no measurement is left out rather than entered as zero: a day the
-            // sync never covered is not a day with no sales, and feeding it in as zero invents
-            // an anomaly on the following day as well.
-            if ($amount !== null) {
-                $byBucket[$row->bucket] = $amount;
-            }
+        if ($scanned instanceof Unavailable) {
+            return $scanned;
         }
 
-        // How much there is to go on, which is not the same as how many buckets there are.
-        // Ten empty days and one with an order is eleven measurements and one piece of
-        // information: the median absolute deviation of mostly-zero data is zero, and a
-        // deviation of zero makes every non-zero value look like an anomaly. So the floor is
-        // counted on the buckets that have sales in them.
-        //
-        // Counted, and not removed. This filter used to shorten the scanned series as well,
-        // which fixed one failure by creating its mirror image: the scan could no longer
-        // report a day the business took nothing. A zero is a measurement here — the query
-        // engine fills the time axis so a chart has no holes in it — and the detector decides
-        // what to make of it from the rest of the cycle rather than from the value, which is
-        // the only place the difference between a closed day and an idle one is written down.
-        $withSales = array_filter(
-            $byBucket,
-            static fn (BigDecimal $value): bool => ! $value->isZero(),
-        );
-
-        if (count($withSales) < AnomalyDetector::FLOOR) {
-            return Unavailable::tooLittleHistory(
-                AnomalyDetector::FLOOR,
-                count($withSales),
-                $grain.' buckets with sales',
-                Grain::noun($grain, 'ar').' فيه مبيعات',
-            );
-        }
-
-        $series = Series::of($byBucket);
-        $seasonRemoved = $this->detector->removesSeason($series, $grain);
-
-        // Enough buckets with sales, and still nothing to compare them against: where most of
-        // the period records no trade the median is nothing, and a finding measured against it
-        // would read "against a typical 0.000" — the absence of a baseline wearing the shape of
-        // one (FOR-01). Said rather than returned empty, because a screen that renders only
-        // findings reads an empty answer as "nothing unusual happened".
-        if (! $this->detector->hasBaseline($series, $grain)) {
-            return Unavailable::noBaseline(Grain::noun($grain), Grain::noun($grain, 'ar'));
-        }
-
-        $anomalies = $this->detector->scan($series, $grain);
-
-        if ($anomalies === []) {
+        if ($scanned === null) {
             return [];
         }
 
-        // The most extreme one, by magnitude. A list of eleven unusual days is a chart, not an
-        // insight — but "most extreme" has to mean furthest from normal in either direction.
-        // Sorted by the signed score, every rise outranked every fall, so a day on which
-        // revenue collapsed to a fifth was replaced on screen by a day that was merely busy,
-        // and the drilldown under it pointed at the milder bucket. The fall is the one this
-        // detector marks urgent, so the sort was discarding exactly the finding worth showing.
-        // compareTo rather than `<=>`, which on BigDecimal compares only by luck when every
-        // score happens to carry the same scale.
-        usort(
-            $anomalies,
-            static fn (Anomaly $a, Anomaly $b): int => $b->score->abs()->compareTo($a->score->abs()),
-        );
-        $worst = $anomalies[0];
+        $worst = $scanned['worst'];
+        $found = $scanned['found'];
+        $seasonRemoved = $scanned['season_removed'];
 
         $high = $worst->direction === Anomaly::HIGH;
         $currency = $context->reportingCurrency;
@@ -167,9 +73,8 @@ final class AnomalousPeriod implements Detector
         $observedInline = Figures::inline($observed);
         $expectedInline = Figures::inline($expected);
 
-        $found = count($anomalies);
-        $when = $this->label($worst->bucket, $grain, false);
-        $whenAr = $this->label($worst->bucket, $grain, true);
+        $when = $this->scan->label($worst->bucket, $grain, false);
+        $whenAr = $this->scan->label($worst->bucket, $grain, true);
 
         return [new Insight(
             kind: $this->key(),
@@ -184,7 +89,7 @@ final class AnomalousPeriod implements Detector
             ],
             body: [
                 'en' => $observedInline.' against a typical '.$expectedInline.' for this period. '
-                    .$found.' such '.$this->noun($grain, $found).' '
+                    .$found.' such '.$this->scan->noun($grain, $found).' '
                     .($found === 1 ? 'was' : 'were').' found.',
                 'ar' => $observedInline.' مقابل المعتاد '.$expectedInline.' لهذه الفترة. عُثر على '
                     .$found.' حالة.',
@@ -217,8 +122,9 @@ final class AnomalousPeriod implements Detector
                     .$grain.' from one with no trade, and the rest of the cycle is the only thing '
                     .'in the series that can. No finding is reported against a typical figure of '
                     .'nothing: a period in which most '.Grain::noun($grain).'s record no trade has '
-                    .'no typical one to compare an unusual one with. '
-                    .$this->seasonSentence($seasonRemoved, $grain, false),
+                    .'no typical one to compare an unusual one with. A '.$grain.' the range '
+                    .'covers only in part is left out rather than read as a quiet one. '
+                    .$this->scan->seasonSentence($seasonRemoved, $grain, false),
                 // The Arabic takes the grain from the dictionary, not the key: the English
                 // sentence reads "per day" and this one would otherwise read "per day" too,
                 // in the middle of an Arabic clause, on the screen whose default is Arabic.
@@ -230,7 +136,9 @@ final class AnomalousPeriod implements Detector
                     .'والمرآة لا تميّز الفترة المغلقة من الفترة بلا تجارة، وبقية الدورة وحدها ما '
                     .'يميّزها في السلسلة. ولا يُعلَّم شيء مقابل معتادٍ قدرُه لا شيء: المدة التي '
                     .'لا تجارة في أغلب '.Grain::noun($grain, 'ar').'ها لا معتاد فيها يُقاس عليه. '
-                    .$this->seasonSentence($seasonRemoved, $grain, true),
+                    .'والـ'.Grain::noun($grain, 'ar').' الذي تغطّيه المدة جزئياً يُستبعد بدل أن '
+                    .'يُقرأ فترةً هادئة. '
+                    .$this->scan->seasonSentence($seasonRemoved, $grain, true),
             ],
             direction: $high ? Insight::UP : Insight::DOWN,
             companyIds: $context->companyIds,
@@ -268,58 +176,5 @@ final class AnomalousPeriod implements Detector
                 ],
             ],
         )];
-    }
-
-    /**
-     * The bucket as a person reads it.
-     *
-     * The engine keys buckets by timestamp whatever the grain, which is right for arithmetic
-     * and wrong on a card: a day is a date, a week is the week it starts, a month is a month.
-     */
-    private function label(string $bucket, string $grain, bool $arabic): string
-    {
-        $date = substr($bucket, 0, 10);
-
-        return match ($grain) {
-            'month' => substr($bucket, 0, 7),
-            'week' => $arabic ? 'الأسبوع المبتدئ '.$date : 'the week of '.$date,
-            'hour' => substr($bucket, 0, 16),
-            default => $date,
-        };
-    }
-
-    /** "4 such days", not "4 such day". */
-    private function noun(string $grain, int $count): string
-    {
-        return $count === 1 ? $grain : $grain.'s';
-    }
-
-    /**
-     * Which baseline this finding was measured against.
-     *
-     * Said on the card because the two are different claims. "Unusually low for a Saturday" and
-     * "unusually low for a day this fortnight" can disagree completely about the same bucket,
-     * and a reader deciding whether to act on it needs to know which one was computed. The
-     * minimum comes from the detector rather than being written out here, so the sentence
-     * cannot drift away from the arithmetic it describes.
-     */
-    private function seasonSentence(bool $removed, string $grain, bool $arabic): string
-    {
-        $minimum = AnomalyDetector::SEASON_OBSERVATIONS;
-
-        if ($removed) {
-            return $arabic
-                ? 'وقد أُزيلت الموسمية أولاً: كل '.Grain::noun($grain, 'ar').' يُقارَن بالموضع نفسه '
-                    .'من الدورة، بعد توفّر '.$minimum.' قياسات على الأقل لكل موضع.'
-                : 'Seasonality was removed first: each '.$grain.' is compared with the same position '
-                    .'in the cycle, which needs at least '.$minimum.' observations per position.';
-        }
-
-        return $arabic
-            ? 'ولم تُزَل الموسمية: لا يتوفّر '.$minimum.' قياسات لكل موضع في الدورة، فالمقارنة هي '
-                .'مع وسيط الفترة كلها لا مع الموضع نفسه من الدورة.'
-            : 'Seasonality was not removed: there are fewer than '.$minimum.' observations at each '
-                .'position in the cycle, so the comparison is with the median of the whole period '
-                .'rather than with the same position in the cycle.';
     }
 }
