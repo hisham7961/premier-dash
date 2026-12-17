@@ -70,6 +70,12 @@ than a scalar, and mapping a dimension onto them would hand a client a parameter
 registry has not stated and no test has exercised. The counterparty, the company and the product are
 what a drilldown needs to preserve its context, and those are all scalars.
 
+`product` is declared on orders, invoices and purchase orders, and deliberately not on payments or
+transfers, because neither records one. A payment settles a document rather than a line, and a
+transfer's lines live in `stock.move.line`, which this mirror does not read. Declaring the filter
+there and having it ignored would be worse than leaving it out: a product page would show every
+payment the customer ever made under a heading saying they were for that product.
+
 Stock is the one target with no record page and no period. A quant is not a document an owner opens,
 and a balance has no from and to — `FactSource::INVENTORY` ignores the reporting range for the same
 reason. Declaring a period for it would return a list answering a different question from the figure
@@ -120,21 +126,54 @@ because the client sends it, the request is rejected, and the figure that offere
 broken. Nothing static can check that, since the parameter lives in a validation array, so it is
 checked by asking.
 
-## 5. What is not built
+## 5. How a client reads it
 
-- **The client does not navigate by this yet.** The registry is served to nothing; the web and
-  handset navigation that reads it is M8's. What exists today is the declaration, validated, and the
-  filters that make it true — in that order deliberately, because a registry published before its
+`GET /api/v1/analytics/metrics` serves the map under `meta.drilldowns`, beside the metric
+definitions whose `drilldown` ids it resolves. Each entry carries the route, the record route, the
+permission, the filters and whether it takes a period.
+
+It is **filtered by the target's own permission** — which, because `DrilldownRegistryTest` holds the
+registry to the router, is the permission the route enforces. A reader who may see revenue but not
+invoices gets the figure, and the target it names is simply absent from the map, so an interface
+renders the figure without a link.
+
+That is the deliberate shape, and the alternative is worse in two ways. A link that 403s on click
+makes the figure look broken rather than the permission look intentional, and it tells the reader
+there is something behind it that they are not allowed — which is a disclosure in itself. The metric
+definition keeps naming its target either way: nothing is hidden from the reader, and nothing is
+promised to them.
+
+## 6. Opening a product's own documents
+
+§25 asks a product profile to show its orders, invoices and supplier purchases. None of the three
+lists could be narrowed to a product, so each now takes `product_id`, as an `EXISTS` over its line
+table rather than a join.
+
+The join is the obvious way and it is wrong twice over. A document carrying four lines of one
+product is one document, and a join lists it four times — a page of twenty results that is mostly
+one order, with a total to match. And a join changes the shape of the query the paginator counts,
+which is how a list quietly starts reporting a different number of pages than it has.
+
+Removed lines are excluded, so a product taken off a document stops putting that document in the
+product's list. The subquery adds no company scope of its own: it matches on the parent document's
+id, and the parent has already been narrowed by the model's global scope, so the subquery cannot
+reach a document the caller may not see and cannot widen the set.
+
+## 7. What is not built
+
+- **The client does not navigate by this yet.** The map is served and nothing reads it: the web and
+  handset navigation is M8's. What exists today is the declaration, validated, the filters that make
+  it true, and the payload — in that order deliberately, because a registry published before its
   filters worked would have been the same broken promise in a tidier shape.
 - **Figures that cannot be traced to records.** §20 asks that a metric with no record list explain
   its derivation instead. Ratios and cross-source figures — `inventory_turnover`, `stock_cover_days`,
   every on-time rate — declare no drilldown at all today, which is honest but silent: the reader is
   told nothing rather than told why. The explanation belongs beside the figure and wants the
   client-side work to show it.
-- **Product and account filters on the document lists.** A product page cannot yet open "the orders
-  containing this product", and the expense breakdown of §18 cannot open the journal lines behind one
-  account. Both are `whereExists` filters over the line tables rather than new architecture, and both
-  want the detail pages of §22–§26 to land in.
+- **An account filter on the ledger.** §18's expense breakdown cannot open the journal lines behind
+  one account, because there is no journal-line list endpoint to open — the ledger is served as
+  figures and not as records. That is a new endpoint with its own permission rather than a filter,
+  and it belongs with the Expense Center of §26.
 - **Order 360, Invoice 360, Payment 360, Product 360, Supplier 360** as §22–§25 describe them. The
   endpoints exist and return a record with its lines; what §21–§25 ask for on top is the related
   records beside it — an order's invoices and shipments, an invoice's reconciliations and payments —

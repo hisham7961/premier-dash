@@ -7,10 +7,14 @@ namespace Tests\Feature\Navigation;
 use App\Domain\Navigation\DrilldownRegistry;
 use App\Models\Company;
 use App\Models\Invoice;
+use App\Models\InvoiceItem;
 use App\Models\Partner;
 use App\Models\Payment;
+use App\Models\Product;
 use App\Models\PurchaseOrder;
+use App\Models\PurchaseOrderItem;
 use App\Models\SalesOrder;
+use App\Models\SalesOrderItem;
 use App\Models\Shipment;
 use App\Models\User;
 use Carbon\CarbonImmutable;
@@ -71,6 +75,10 @@ final class DrilldownFilterTest extends TestCase
 
     private User $user;
 
+    private Product $syringe;
+
+    private Product $glove;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -107,7 +115,69 @@ final class DrilldownFilterTest extends TestCase
         $this->shipment('WH/OUT/BRANCH', self::BRANCH);
         $this->shipment('WH/OUT/RIVAL', self::RIVAL);
 
+        $this->syringe = $this->product(901, 'Syringe 5ml');
+        $this->glove = $this->product(902, 'Examination gloves');
+
+        // SO-HEAD carries the syringe twice, deliberately: a document with two lines of one
+        // product is still one document, and an EXISTS says so where a join would not.
+        $this->orderLine('SO-HEAD', $this->syringe);
+        $this->orderLine('SO-HEAD', $this->syringe);
+        $this->orderLine('SO-BRANCH', $this->glove);
+        $this->orderLine('SO-RIVAL', $this->syringe);
+
+        $this->invoiceLine('INV-HEAD', $this->syringe);
+        $this->invoiceLine('INV-BRANCH', $this->glove);
+
+        $this->purchaseLine('PO-HEAD', $this->syringe);
+        $this->purchaseLine('PO-BRANCH', $this->glove);
+
         $this->user = $this->userWithEverything([$this->companyId]);
+    }
+
+    // ── Opening a product's own documents ───────────────────────────────────────────────
+
+    #[Test]
+    public function a_products_orders_are_the_documents_that_contain_it(): void
+    {
+        $names = $this->names('/api/v1/orders?product_id='.$this->syringe->id, 'number');
+
+        sort($names);
+        self::assertSame(['SO-HEAD', 'SO-RIVAL'], $names, 'the glove order is not a syringe order');
+    }
+
+    /** Two lines of one product is one document, not two rows. */
+    #[Test]
+    public function a_document_carrying_a_product_twice_is_listed_once(): void
+    {
+        $names = $this->names('/api/v1/orders?product_id='.$this->syringe->id.'&commercial_partner_odoo_id='.self::GROUP, 'number');
+
+        self::assertSame(['SO-HEAD'], $names);
+    }
+
+    #[Test]
+    public function a_products_invoices_and_purchases_are_the_documents_that_contain_it(): void
+    {
+        self::assertSame(['INV-HEAD'], $this->names('/api/v1/invoices?product_id='.$this->syringe->id, 'number'));
+        self::assertSame(['PO-HEAD'], $this->names('/api/v1/purchase-orders?product_id='.$this->syringe->id, 'number'));
+    }
+
+    /** A line taken off a document stops putting that document in the product's list. */
+    #[Test]
+    public function a_removed_line_no_longer_names_its_document(): void
+    {
+        SalesOrderItem::query()->withoutGlobalScopes()
+            ->where('product_id', $this->syringe->id)
+            ->update(['removed_at' => now()]);
+
+        self::assertSame([], $this->names('/api/v1/orders?product_id='.$this->syringe->id, 'number'));
+    }
+
+    #[Test]
+    public function a_product_nobody_sold_returns_an_empty_list_and_not_everything(): void
+    {
+        $dressing = $this->product(903, 'Dressing pack');
+
+        self::assertSame([], $this->names('/api/v1/orders?product_id='.$dressing->id, 'number'));
     }
 
     // ── The tables that carry their own commercial column ───────────────────────────────
@@ -215,7 +285,7 @@ final class DrilldownFilterTest extends TestCase
             'commercial_partner_odoo_id' => (string) self::GROUP,
             'salesperson_odoo_id' => '1',
             'brand_id' => '1',
-            'product_id' => '1',
+            'product_id' => (string) $this->syringe->id,
             'warehouse_id' => '1',
         ];
 
@@ -383,6 +453,110 @@ final class DrilldownFilterTest extends TestCase
             'amount_untaxed_company' => '2000',
             'amount_total_company' => '2000',
             'rate_to_company' => '1.000000000000',
+            'synced_at' => now(),
+        ]);
+    }
+
+    private function product(int $odooId, string $name): Product
+    {
+        return Product::query()->create([
+            'odoo_connection_id' => $this->connectionId,
+            'odoo_id' => $odooId,
+            'company_id' => $this->companyId,
+            'name' => $name,
+            'list_price' => '20.000',
+            'standard_price' => '10.000',
+            'currency_code' => 'KWD',
+            'active' => true,
+            'synced_at' => now(),
+        ]);
+    }
+
+    private function orderLine(string $orderName, Product $product): void
+    {
+        static $odooId = 70000;
+
+        // Without a request there is no authenticated user, and the company scope fails closed.
+        $order = SalesOrder::query()->withoutGlobalScopes()->where('name', $orderName)->firstOrFail();
+
+        SalesOrderItem::query()->create([
+            'odoo_connection_id' => $this->connectionId,
+            'odoo_id' => ++$odooId,
+            'sales_order_id' => $order->id,
+            'order_odoo_id' => $order->odoo_id,
+            'company_id' => $this->companyId,
+            'product_id' => $product->id,
+            'product_odoo_id' => $product->odoo_id,
+            'name' => $product->name,
+            'product_uom_qty' => '1',
+            'qty_delivered' => '0',
+            'qty_invoiced' => '0',
+            'price_unit' => '20.000',
+            'discount' => '0',
+            'price_subtotal' => '20.000',
+            'price_total' => '20.000',
+            'price_tax' => '0',
+            'currency_code' => 'KWD',
+            'sequence' => 10,
+            'order_date' => $order->date_order,
+            'synced_at' => now(),
+        ]);
+    }
+
+    private function invoiceLine(string $invoiceName, Product $product): void
+    {
+        static $odooId = 71000;
+
+        $invoice = Invoice::query()->withoutGlobalScopes()->where('name', $invoiceName)->firstOrFail();
+
+        InvoiceItem::query()->create([
+            'odoo_connection_id' => $this->connectionId,
+            'odoo_id' => ++$odooId,
+            'invoice_id' => $invoice->id,
+            'move_odoo_id' => $invoice->odoo_id,
+            'company_id' => $this->companyId,
+            'product_id' => $product->id,
+            'product_odoo_id' => $product->odoo_id,
+            'name' => $product->name,
+            'move_type' => 'out_invoice',
+            'move_state' => 'posted',
+            'sign' => 1,
+            'quantity' => '1',
+            'price_unit' => '20.000',
+            'discount' => '0',
+            'price_subtotal' => '20.000',
+            'price_total' => '20.000',
+            'currency_code' => 'KWD',
+            'invoice_date' => $invoice->invoice_date,
+            'synced_at' => now(),
+        ]);
+    }
+
+    private function purchaseLine(string $orderName, Product $product): void
+    {
+        static $odooId = 72000;
+
+        $order = PurchaseOrder::query()->withoutGlobalScopes()->where('name', $orderName)->firstOrFail();
+
+        PurchaseOrderItem::query()->create([
+            'odoo_connection_id' => $this->connectionId,
+            'odoo_id' => ++$odooId,
+            'purchase_order_id' => $order->id,
+            'order_odoo_id' => $order->odoo_id,
+            'company_id' => $this->companyId,
+            'product_id' => $product->id,
+            'product_odoo_id' => $product->odoo_id,
+            'name' => $product->name,
+            'product_qty' => '1',
+            'qty_received' => '0',
+            'qty_invoiced' => '0',
+            'price_unit' => '10.000',
+            'discount' => '0',
+            'price_subtotal' => '10.000',
+            'price_total' => '10.000',
+            'price_tax' => '0',
+            'currency_code' => 'KWD',
+            'order_date' => $order->date_order,
             'synced_at' => now(),
         ]);
     }

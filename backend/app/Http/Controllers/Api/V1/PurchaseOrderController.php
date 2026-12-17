@@ -70,6 +70,7 @@ final class PurchaseOrderController extends Controller
             'company_id' => ['sometimes', 'integer'],
             'partner_odoo_id' => ['sometimes', 'integer'],
             'commercial_partner_odoo_id' => ['sometimes', 'integer'],
+            'product_id' => ['sometimes', 'integer'],
         ]);
 
         $query = PurchaseOrder::query()
@@ -102,6 +103,24 @@ final class PurchaseOrderController extends Controller
             ->when($request->filled('commercial_partner_odoo_id'), fn ($q) => $q->whereIn(
                 'partner_odoo_id',
                 $this->partners->contactsUnder($request->integer('commercial_partner_odoo_id')),
+            ))
+            /*
+             * Documents containing a product, which is how a product page opens its own
+             * purchase orders. An EXISTS over the lines rather than a join: a purchase order with four lines
+             * of the same product is one document, and a join would list it four times and
+             * report a page of results that is mostly one record.
+             *
+             * Removed lines are excluded, so a product taken off a document stops putting it
+             * in that product's list. The line table is company-scoped by its own rows'
+             * `purchase_order_id`, which only ever points at a document this query has already
+             * narrowed, so the subquery adds no scope of its own and cannot widen one.
+             */
+            ->when($request->filled('product_id'), fn ($q) => $q->whereExists(
+                fn ($sub) => $sub->selectRaw('1')
+                    ->from('purchase_order_items as line')
+                    ->whereColumn('line.purchase_order_id', 'purchase_orders.id')
+                    ->whereNull('line.removed_at')
+                    ->where('line.product_id', $request->integer('product_id')),
             ))
             ->when($request->filled('search'), function ($q) use ($request): void {
                 $term = '%'.$request->string('search')->trim()->value().'%';

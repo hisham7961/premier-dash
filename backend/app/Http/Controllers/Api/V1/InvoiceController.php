@@ -68,6 +68,7 @@ final class InvoiceController extends Controller
             ...RequestedRange::rules(),
             'company_id' => ['sometimes', 'integer'],
             'commercial_partner_odoo_id' => ['sometimes', 'integer'],
+            'product_id' => ['sometimes', 'integer'],
         ]);
 
         $wantsVendor = $request->string('direction_type')->value() === 'vendor'
@@ -103,6 +104,24 @@ final class InvoiceController extends Controller
             ->when($request->filled('commercial_partner_odoo_id'), fn ($q) => $q->whereRaw(
                 PartnerIdentity::onDocument('invoices').' = ?',
                 [$request->integer('commercial_partner_odoo_id')],
+            ))
+            /*
+             * Documents containing a product, which is how a product page opens its own
+             * invoices. An EXISTS over the lines rather than a join: a invoice with four lines
+             * of the same product is one document, and a join would list it four times and
+             * report a page of results that is mostly one record.
+             *
+             * Removed lines are excluded, so a product taken off a document stops putting it
+             * in that product's list. The line table is company-scoped by its own rows'
+             * `invoice_id`, which only ever points at a document this query has already
+             * narrowed, so the subquery adds no scope of its own and cannot widen one.
+             */
+            ->when($request->filled('product_id'), fn ($q) => $q->whereExists(
+                fn ($sub) => $sub->selectRaw('1')
+                    ->from('invoice_items as line')
+                    ->whereColumn('line.invoice_id', 'invoices.id')
+                    ->whereNull('line.removed_at')
+                    ->where('line.product_id', $request->integer('product_id')),
             ))
             ->when($request->filled('payment_state'), fn ($q) => $q->whereIn('payment_state', $request->array('payment_state')))
             ->when($request->boolean('overdue'), function ($q): void {

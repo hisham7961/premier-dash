@@ -23,6 +23,7 @@ use App\Domain\Intelligence\MetricRegistry;
 use App\Domain\Intelligence\QueryEngine;
 use App\Domain\Intelligence\TaxPresentation;
 use App\Domain\Intelligence\ValueType;
+use App\Domain\Navigation\DrilldownRegistry;
 use App\Domain\Reporting\AdHocView;
 use App\Domain\Reporting\MissingPdfBrowser;
 use App\Domain\Reporting\ReportRunner;
@@ -94,6 +95,22 @@ class AnalyticsController extends Controller
                 // "everything else" instead of pretending they do not exist.
                 'off_profile' => $offProfile,
                 'profile' => $profile->describe(),
+                /*
+                 * Where each figure's `drilldown` can be opened, for the reader asking.
+                 *
+                 * Filtered by the target's own permission, which is the permission its route
+                 * enforces — `DrilldownRegistryTest` is what makes those the same sentence. A
+                 * reader who may see revenue but not invoices still gets the figure, and the
+                 * target it names is simply not in this map, so the interface renders the figure
+                 * without a link rather than offering one that 403s on click. Offering a dead
+                 * link is worse than offering none: the reader learns there is something there
+                 * and that they are not allowed it, which is a disclosure in itself.
+                 *
+                 * The `drilldown` on each definition stays as it is, a bare id. A client reads
+                 * this map to resolve it, and a figure whose id is absent here is one this reader
+                 * cannot follow.
+                 */
+                'drilldowns' => $this->drilldowns($request),
                 // Whether recurring revenue is even possible here. Published for the profiles
                 // that would otherwise show a subscription module: §17 forbids inferring
                 // subscriptions from repeated invoices, so a SaaS company whose Odoo records
@@ -101,6 +118,25 @@ class AnalyticsController extends Controller
                 'subscriptions' => $this->subscriptionSource($profile),
             ],
         ]);
+    }
+
+    /**
+     * The drilldown targets this reader may actually open.
+     *
+     * @return array<string, array<string, mixed>>
+     */
+    private function drilldowns(AnalyticsRequest $request): array
+    {
+        $user = $request->user();
+        $open = [];
+
+        foreach (DrilldownRegistry::all() as $id => $target) {
+            if ($user->hasPermission($target->permission)) {
+                $open[$id] = $target->toArray();
+            }
+        }
+
+        return $open;
     }
 
     /**

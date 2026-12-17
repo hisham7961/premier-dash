@@ -70,6 +70,12 @@ final class DrilldownRegistry
          * onto them would hand a client a parameter name whose encoding this registry has not
          * stated and no test has exercised. The counterparty, the company and the product are the
          * filters a drilldown actually needs to preserve its context, and those are all scalars.
+         *
+         * `product` is absent from payments and transfers because neither record one. A payment
+         * settles a document and not a line; a transfer carries lines this mirror does not read
+         * into `stock.move.line`. Declaring the filter and having it ignored would be worse than
+         * not declaring it: a product page would show every payment the customer ever made under
+         * a heading saying they were for that product.
          */
         $targets = [
             new DrilldownTarget(
@@ -83,6 +89,7 @@ final class DrilldownRegistry
                     'customer' => 'commercial_partner_odoo_id',
                     'company' => 'company_id',
                     'salesperson' => 'salesperson_odoo_id',
+                    'product' => 'product_id',
                 ],
             ),
             new DrilldownTarget(
@@ -96,6 +103,7 @@ final class DrilldownRegistry
                     'customer' => 'commercial_partner_odoo_id',
                     'supplier' => 'commercial_partner_odoo_id',
                     'company' => 'company_id',
+                    'product' => 'product_id',
                 ],
             ),
             new DrilldownTarget(
@@ -151,6 +159,7 @@ final class DrilldownRegistry
                 filters: [
                     'supplier' => 'commercial_partner_odoo_id',
                     'company' => 'company_id',
+                    'product' => 'product_id',
                 ],
             ),
             new DrilldownTarget(

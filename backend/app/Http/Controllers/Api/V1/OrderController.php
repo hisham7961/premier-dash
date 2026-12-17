@@ -60,6 +60,7 @@ final class OrderController extends Controller
             'company_id' => ['sometimes', 'integer'],
             'salesperson_odoo_id' => ['sometimes', 'integer'],
             'commercial_partner_odoo_id' => ['sometimes', 'integer'],
+            'product_id' => ['sometimes', 'integer'],
         ]);
 
         $query = SalesOrder::query()
@@ -94,6 +95,24 @@ final class OrderController extends Controller
             ->when($request->filled('commercial_partner_odoo_id'), fn ($q) => $q->whereRaw(
                 PartnerIdentity::onDocument('sales_orders').' = ?',
                 [$request->integer('commercial_partner_odoo_id')],
+            ))
+            /*
+             * Documents containing a product, which is how a product page opens its own
+             * orders. An EXISTS over the lines rather than a join: a order with four lines
+             * of the same product is one document, and a join would list it four times and
+             * report a page of results that is mostly one record.
+             *
+             * Removed lines are excluded, so a product taken off a document stops putting it
+             * in that product's list. The line table is company-scoped by its own rows'
+             * `sales_order_id`, which only ever points at a document this query has already
+             * narrowed, so the subquery adds no scope of its own and cannot widen one.
+             */
+            ->when($request->filled('product_id'), fn ($q) => $q->whereExists(
+                fn ($sub) => $sub->selectRaw('1')
+                    ->from('sales_order_items as line')
+                    ->whereColumn('line.sales_order_id', 'sales_orders.id')
+                    ->whereNull('line.removed_at')
+                    ->where('line.product_id', $request->integer('product_id')),
             ))
             ->when($request->filled('search'), function ($q) use ($request): void {
                 $term = '%'.$request->string('search')->trim()->value().'%';
