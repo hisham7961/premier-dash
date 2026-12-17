@@ -6,8 +6,10 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\BusinessTime;
+use App\Domain\Intelligence\CashFlow\Cadence;
 use App\Domain\Intelligence\CashFlow\CashFlowEngine;
 use App\Domain\Intelligence\CashFlow\Horizon;
+use App\Domain\Intelligence\CashFlow\RecurringCostReader;
 use App\Domain\Intelligence\CashFlow\Scenario;
 use App\Domain\Intelligence\CashFlow\Stratum;
 use App\Domain\Intelligence\Receivables\PaymentBehaviour;
@@ -87,12 +89,17 @@ class CashFlowController extends Controller
                 'scenario_label' => Scenario::labels()[$scenario] ?? null,
                 'strata' => Stratum::definitions(),
                 'minimum_invoices_for_a_delay' => PaymentBehaviour::MIN_INVOICES,
+                'recurring_cost_lookback_months' => RecurringCostReader::LOOKBACK_MONTHS,
+                'recurring_cost_minimum_occurrences' => RecurringCostReader::MIN_OCCURRENCES,
+                'cadences' => Cadence::labels(),
                 'has_shortfall' => $statement->hasShortfall(),
+                'has_shortfall_only_with_assumptions' => $statement->shortfallOnlyWithAssumptions(),
                 'permissions' => [
                     Permissions::FINANCE_VIEW_BANK_BALANCES => $context->can(Permissions::FINANCE_VIEW_BANK_BALANCES),
                     Permissions::FINANCE_VIEW_RECEIVABLES => $context->can(Permissions::FINANCE_VIEW_RECEIVABLES),
                     Permissions::FINANCE_VIEW_PAYABLES => $context->can(Permissions::FINANCE_VIEW_PAYABLES),
                     Permissions::PURCHASES_VIEW => $context->can(Permissions::PURCHASES_VIEW),
+                    Permissions::FINANCE_VIEW_EXPENSES => $context->can(Permissions::FINANCE_VIEW_EXPENSES),
                 ],
                 /*
                  * Said on the payload and not only in the documentation. §35's demand is that
@@ -105,18 +112,25 @@ class CashFlowController extends Controller
                 'not_actual_cash_ar' => 'كل رصيد بعد الرصيد الافتتاحي إسقاط من مستندات قائمة '
                     .'اليوم. وهو ليس رصيداً بنكياً ولا توقّعاً للنشاط: فما لم يُفوتر من مبيعات '
                     .'ليس فيه.',
+                /*
+                 * Recurring costs are the one part of this statement that is on no document, so
+                 * they are in a balance chain of their own rather than in the closing figure.
+                 * §35 asks for assumed cash flow to be distinguished from the confirmed and
+                 * expected kind, and a second column distinguishes it in a way a label cannot.
+                 */
+                'assumptions_are_a_separate_chain' => 'Closing cash counts only what is on a '
+                    .'document. Recurring costs inferred from the ledger are added in '
+                    .'closing_cash_with_assumptions, beside it, never into it.',
+                'assumptions_are_a_separate_chain_ar' => 'يحتسب النقد الختامي ما على المستندات '
+                    .'فقط. أما التكاليف المتكرّرة المستنتَجة من القيود فتُضاف في '
+                    .'closing_cash_with_assumptions بجانبه لا فيه.',
                 'not_built' => [
-                    'recurring_expenses' => 'A recurring cost is not identified anywhere in this '
-                        .'platform yet, so a rent or a salary that falls due inside the horizon is '
-                        .'in the statement only if a bill for it has already been recorded.',
-                    'recurring_expenses_ar' => 'لا تُحدَّد التكاليف المتكرّرة في هذه المنصّة بعد، '
-                        .'فالإيجار أو الراتب المستحق داخل الأفق لا يظهر في البيان إلا إذا سُجِّلت '
-                        .'له مطالبة فعلاً.',
                     'planning_assumptions' => 'There is nowhere to enter a planned receipt or '
-                        .'payment of your own, so nothing in this statement is an assumption '
-                        .'anybody here typed.',
+                        .'payment of your own, so the only assumption in this statement is the '
+                        .'recurring cost inferred from your own ledger.',
                     'planning_assumptions_ar' => 'لا مكان لإدخال مقبوض أو مدفوع مخطَّط من عندك، '
-                        .'فلا شيء في هذا البيان افتراض أدخله أحد.',
+                        .'فالافتراض الوحيد في هذا البيان هو التكلفة المتكرّرة المستنتَجة من '
+                        .'قيودك.',
                 ],
             ],
         ]);

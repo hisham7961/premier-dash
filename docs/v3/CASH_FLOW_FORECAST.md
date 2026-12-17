@@ -9,7 +9,7 @@
 
 | §35 asks for | Where it is | State |
 |---|---|---|
-| Company-specific forecasting | `CashFlowEngine`, over `MetricContext::$companyIds` | Done — §7 |
+| Company-specific forecasting | `CashFlowEngine`, over `MetricContext::$companyIds` | Done — §8 |
 | Start from verified available cash and bank balances where authorized | `FinanceMetrics::cashPosition()`, behind `finance.view_bank_balances` | Done — §2 |
 | Open customer receivables | `OpenItemSchedule::receivables()` | Done — §3 |
 | Expected customer payment dates | The `expected` basis — due dates shifted by the measured delay | Done — §4 |
@@ -17,18 +17,18 @@
 | Supplier payables, due dates | `OpenItemSchedule::payables()` | Done — §3 |
 | Confirmed commitments | `CommitmentSchedule::outflows()`, unbilled part of confirmed purchase orders | Done — §5 |
 | Expected purchasing obligations where available | The same, which is as far as the records reach | Done — §5 |
-| Recurring expenses | Nothing identifies a recurring cost anywhere in this platform | **Not built — §8** |
-| Local approved planning assumptions | There is nowhere to enter one | **Not built — §8** |
-| Subscription collections | `SubscriptionReader` where Odoo exposes a source; its invoices are already on the receivables schedule | Counted as invoices — §8 |
-| Distinguish actual, confirmed, expected and assumed | `Stratum`, carried on every bucket and on the statement | Done — §2 |
-| Prevent double counting invoices, payments and commitments | Residual as at the as-of date; unbilled fraction of a purchase order | Done — §3, §5 |
+| Recurring expenses | `RecurringCostReader`, `Cadence` — inferred from the ledger, in a chain of its own | Done — §6 |
+| Local approved planning assumptions | There is nowhere to enter one | **Not built — §9** |
+| Subscription collections | `SubscriptionReader` where Odoo exposes a source; its invoices are already on the receivables schedule | Counted as invoices — §9 |
+| Distinguish actual, confirmed, expected and assumed | `Stratum` on every bucket, and two balance chains rather than one | Done — §2, §6 |
+| Prevent double counting invoices, payments and commitments | Residual as at the as-of date; unbilled fraction of a purchase order; a projection that begins where the records end | Done — §3, §5, §6 |
 | Daily, weekly and monthly forecasts | `Horizon::grains()` | Done — §2 |
 | 30-, 60- and 90-day horizons, longer where data quality permits | `Horizon::PRESETS`, `Horizon::MAX_DAYS` of 365 | Done — §2 |
-| Opening cash, expected inflows, expected outflows, closing cash | `CashFlowStatement::walk()` | Done — §6 |
-| Minimum expected cash, shortfall dates, liquidity warnings | `minimum_cash`, `minimum_on`, `shortfalls`, `warnings` | Done — §6 |
+| Opening cash, expected inflows, expected outflows, closing cash | `CashFlowStatement::walk()`, over two `BalanceChain`s | Done — §7 |
+| Minimum expected cash, shortfall dates, liquidity warnings | `minimum_cash`, `minimum_on`, `shortfalls`, `warnings` | Done — §7 |
 | Scenario ranges; optimistic, base and conservative | `Scenario`, the measured quartiles of the delay distribution | Done — §4 |
-| Expose assumptions and underlying records | `inputs` on every statement, and seven warning codes | Done — §6 |
-| Never present projected cash as actual cash | `stratum` on every bucket; `not_actual_cash` on every payload | Holds — §2 |
+| Expose assumptions and underlying records | `inputs` on every statement, and twelve warning codes | Done — §7 |
+| Never present projected cash as actual cash | `stratum` on every bucket; `not_actual_cash` on every payload; assumptions in a chain of their own | Holds — §2, §6 |
 | Do not use current exchange rates for historical accounting values | Every amount converted at the date its own debt was raised | Holds — §3 |
 
 One route, `GET|POST /api/v1/analytics/cash-flow`, behind `finance.view` and `throttle:analytics`.
@@ -50,9 +50,9 @@ named.
 | `expected` | A confirmed amount on a date moved by something measured | A forecast of the amount, which is never projected |
 | `assumed` | A figure resting on an assumption nobody measured | Anything currently in this module — see §8 |
 
-Nothing published today is `assumed`. The stratum exists because the two §35 inputs that would
-produce one — recurring expenses and local planning assumptions — are named in §8 as not built, and
-the word has to be in the vocabulary before the figure arrives rather than after.
+One thing published is `assumed`: the recurring costs of §6, which exist on no document at all and
+are therefore kept in a balance chain of their own rather than added to the rest. The other §35 input
+that would produce an assumed figure — local planning assumptions — is named in §9 as not built.
 
 The weakest stratum travels **on each bucket and on the statement**, not in a legend beside them. A
 closing balance is opening cash (`actual`) plus flows that may be `expected`, and the whole point of
@@ -242,7 +242,95 @@ beside the statement as `no_planned_date`, with a warning, and is in no bucket.
 
 ---
 
-## 6. The statement
+## 6. Recurring costs, and the second balance chain
+
+§35 asks for recurring expenses and this platform has no record of one. Nothing in Odoo's accounting
+models says "this is the rent", and §26's expense classification maps accounts to categories without
+saying anything about cadence. So a recurring cost here is **inferred from the ledger's own history**
+and labelled `assumed` for exactly that reason. It is the only figure in the module that is not on a
+document.
+
+### What a series is
+
+One company, one expense account, one partner. The amounts on each date are summed first, so a rent
+split across two lines is one occurrence rather than two, and a series is then the sequence of those
+dates. A null partner is its own series rather than being folded in with the named ones: a utility
+bill posted without a partner is a real recurring cost, and merging it with the rent on the same
+account would produce a sequence that is regular in neither. A date whose lines net to nought or less
+is not an occurrence at all — a reversal is not a cost — and the series is then judged on the
+intervals that remain, gap included.
+
+Cost of sales is excluded, as it is from `operatingExpenses`. It moves with what was sold rather than
+on a cadence, and a pharmacy buying stock every month would otherwise have its whole cost of goods
+projected forward as though it were rent.
+
+### Four conditions, all of them required
+
+| Condition | Why |
+|---|---|
+| At least `MIN_OCCURRENCES`, which is four | Four dates are three intervals. Two intervals is a coincidence and one is a pair of dates |
+| **Every** interval inside one of `Cadence`'s bands | Not the average of them. An average hides the series that arrived monthly for a year and then twice in a week, and "most of them" has no honest threshold |
+| The last occurrence no more than `Cadence::staleAfterDays()` ago — half a period of grace | A monthly cost last seen 40 days ago has a bill that is late or not yet mirrored; one last seen 70 days ago has stopped, and projecting it would put money in the statement for a contract that may well have ended |
+| A successful conversion into the reporting currency, dated at the last occurrence | No rate, no figure, and never a fallback of 1.0. One series nobody can value makes the whole assumed layer unavailable rather than smaller |
+
+The bands do not touch: nine days apart is not weekly and it is not fortnightly, and a cost arriving
+at nine-day intervals is not recurring in any sense a cash statement can use. A series that repeats
+but not steadily is counted as `irregular_series` and projected nowhere — it is a cost somebody
+should look at, not one a date can be put on.
+
+### The amount
+
+The median of what was actually charged, in the company's own currency, converted once at the rate
+that governed the most recent occurrence. The median rather than the latest because one unusual month
+would otherwise propagate across the whole horizon; the latest is published beside it as
+`last_amount` so a reader can see a rent that has gone up. Where the two differ by more than
+`VARIES_BY_PERCENT` the series is flagged as `varies`, with a warning, because a "monthly cost" whose
+amount moves by half is a cadence somebody can rely on and a figure nobody can.
+
+### The double count, solved by where the projection starts
+
+A projection steps forward from the **most recent record**, so its first date is always after the
+last recorded occurrence. No projected date can coincide with a bill already on the payables
+schedule. That is the whole of this part's defence against counting a recurring cost twice, and it is
+structural rather than a tolerance window to tune: there is nothing to reconcile, because the
+projection begins where the records end.
+
+### What is deliberately not projected
+
+A series whose next expected date has already passed without a record is **not** put in the first
+bucket, which is where this module puts an overdue receivable. The two look alike and are not. An
+overdue receivable is a recorded debt whose residual proves it unpaid; a missing occurrence is not
+recorded at all, and whether it was paid in cash, recorded differently or simply not synced yet is
+something the mirror cannot say. Putting money in a bucket on that guess would stack a second
+assumption on top of the first. The date and the amount are reported instead, as
+`expected_before_the_as_of_date` with a warning, so a reader who believes the bill is coming can add
+it themselves.
+
+### Why there are two chains and not a switch
+
+§35 asks for assumed cash flow to be **distinguished** from the confirmed and expected kind, not
+merely labelled. A request parameter that folded the assumptions into the outflows would satisfy the
+letter of that and not the point: a reader comparing two statements would see different outflow
+figures with only a stratum word to explain the difference.
+
+So `CashFlowStatement` keeps two `BalanceChain`s over the same buckets. `closing` counts only what is
+on a document. `closing_with_assumptions` adds the recurring costs. Both appear in every bucket and
+in the statement's summary, and `has_assumptions` says outright whether they can differ, so a client
+never has to infer it from two figures happening to match.
+
+The one comparison worth making between them has a field of its own:
+`shortfall_only_with_assumptions`. *"You are fine unless the rent keeps coming"* is a different
+answer from either chain alone, and it is the answer an owner most needs.
+
+The assumed chain inherits every hole the recorded chain has, plus its own. A balance that could not
+be computed without an assumption cannot be computed with it either. As both chains are handed the
+same inflows and outflows today, that inheritance is also implied — the assumed chain would fall into
+the same hole unaided — and §10 says so rather than claiming a test proves it. It is written down
+anyway, because the day the two chains are fed different figures is the day it stops being implied.
+
+---
+
+## 7. The statement
 
 Each bucket's closing balance is the next bucket's opening balance. Two things about that walk are
 not obvious.
@@ -280,7 +368,7 @@ figure that matters.
 stratum, the delay applied per company, the delay measured per company, and the minimum invoice count
 behind it.
 
-### The seven warnings
+### The twelve warnings
 
 | Code | Why it is always or sometimes there |
 |---|---|
@@ -292,12 +380,25 @@ behind it.
 | `scenarios_coincide` | When the measured spread is under a day |
 | `overdue_receivables_in_first_bucket` | When part of bucket one was already due, with the figure |
 | `commitments_with_no_planned_date` | When a confirmed order has no planned date, with the figure |
+| `recurring_costs_are_inferred` | When any cost was found to recur: it is inferred, and it is in no figure headed closing cash |
+| `no_recurring_cost_was_found` | When none was, so a rent inside the window is here only if a bill for it exists |
+| `irregular_costs_not_projected` | When a cost repeats but not steadily, with how many |
+| `recurring_cost_due_before_the_statement_begins` | When an expected occurrence has passed with no record, with the figure |
+| `recurring_cost_amount_varies` | When the latest charge is more than `VARIES_BY_PERCENT` from the typical one |
 
 Each carries `en` and `ar`, and a test holds that it does.
 
+### Two balance figures per bucket
+
+Every bucket publishes `opening`, `inflow`, `outflow`, `closing` — the records — and beside them
+`assumed_outflow`, `opening_with_assumptions` and `closing_with_assumptions`. The statement publishes
+`closing_cash`, `minimum_cash`, `minimum_on`, `shortfalls` and `first_shortfall` for the first chain
+and the `_with_assumptions` equivalents for the second, plus `has_assumptions` and
+`shortfall_only_with_assumptions`. See §6 for why.
+
 ---
 
-## 7. Permissions
+## 8. Permissions
 
 `finance.view` on the route, and nothing narrower. Four separate grants reach into one statement:
 
@@ -325,20 +426,18 @@ the difference.
 
 ---
 
-## 8. What is not built
+## 9. What is not built
 
-**Recurring expenses.** §35 lists them and nothing in this platform identifies a recurring cost. The
-mirror has expense journal lines, classified and grouped by
-[`EXPENSE_CENTER.md`](EXPENSE_CENTER.md), and a cadence could be detected over them by account and
-partner — that is where such a detector would belong — but none exists yet. Consequence, said on every payload: a rent or a salary that falls
-due inside the horizon is in the statement **only if a bill for it has already been recorded**. For a
-business that records rent monthly in advance this is close to complete; for one that records it on
-payment it is a real gap in the outflows.
+**Local approved planning assumptions.** §35 lists them and there is nowhere to enter one. The only
+assumption in a statement is the recurring cost §6 infers from the ledger; nothing in it was typed by
+anybody here. The table for them would follow `reorder_decisions`: append-only, local, never written
+to Odoo, and landing in the same `assumed` chain the recurring costs already use.
 
-**Local approved planning assumptions.** §35 lists them and there is nowhere to enter one. Nothing in
-a statement today is an assumption anybody here typed, which is why nothing is in the `assumed`
-stratum. The table for them would follow `reorder_decisions`: append-only, local, and never written
-to Odoo.
+**A cost that has never been billed is not recurring.** §6 works from history, so a contract signed
+last week with its first payment due next month is in no statement until that payment has happened
+four times. That is the deliberate direction of the trade: the alternative is a detector that calls
+three charges a pattern, and a confident wrong outflow is worse than a named absent one. A reader who
+knows about a new cost has nowhere to enter it, which is the gap above.
 
 **No as-of parameter.** A statement starts from the money that is there now. A back-dated one would
 be only half back-dated: a residual can be computed as at any date, but how much of a purchase order
@@ -362,7 +461,7 @@ for a scope of companies.
 
 ---
 
-## 9. Verification
+## 10. Verification
 
 `tests/Feature/Intelligence/CashFlowStatementTest.php` builds a ledger small enough to add up by
 hand — the one in that file's docblock — and checks the statement against it.
@@ -416,19 +515,62 @@ rests on: `the_whole_companys_collection_delay_is_the_quartiles_of_its_settled_i
 `a_part_of_a_day_is_always_a_whole_day_of_waiting`, and
 `a_company_with_too_few_settled_invoices_carries_no_day_figures`.
 
+`tests/Feature/Intelligence/CashFlowRecurringCostTest.php` adds a monthly cost to that same ledger
+and checks the inference and the second chain. Both files share the fixture through
+`tests/Support/BuildsACashLedger.php`, so a change to the ledger changes both at once.
+
+| What is checked | Test |
+|---|---|
+| A cost repeated monthly is expected to repeat again | `a_cost_that_has_repeated_monthly_is_expected_to_repeat_again` |
+| The assumed cost is in a chain of its own and in no recorded closing | `the_assumed_cost_is_in_a_chain_of_its_own_and_in_no_closing_balance` |
+| With nothing recurring the two chains are the same, and say so | `with_nothing_recurring_the_two_chains_are_the_same_and_say_so` |
+| A series is never projected onto a date a bill already covers | `a_series_is_never_projected_onto_a_date_a_bill_already_covers` |
+| Three occurrences are not yet a habit | `three_occurrences_are_not_yet_a_habit` |
+| A skipped month is irregular, and is projected nowhere | `a_cost_that_skipped_a_month_is_reported_as_irregular_and_projected_nowhere` |
+| A cost that has stopped is not expected again | `a_cost_that_has_stopped_is_not_expected_again` |
+| A cost still inside its grace period is expected again | `a_cost_still_inside_its_grace_period_is_expected_again` |
+| The figure is the typical charge, with the latest published beside it | `the_figure_used_is_the_typical_charge_and_the_latest_is_published_beside_it` |
+| A cost that has gone up is flagged as varying | `a_cost_that_has_gone_up_is_flagged_as_varying` |
+| A date that nets to nothing is not an occurrence | `a_date_that_nets_to_nothing_is_not_an_occurrence` |
+| A draft entry is not part of the history | `a_draft_entry_is_not_part_of_the_history` |
+| Money outside the expense group is not a recurring cost | `money_outside_the_expense_group_is_not_a_recurring_cost` |
+| Two partners on one account are two series | `two_partners_on_one_account_are_two_series` |
+| A cost with no partner is its own series | `a_cost_with_no_partner_is_its_own_series` |
+| Cost of sales is not a recurring cost | `cost_of_sales_is_not_a_recurring_cost` |
+| Another company's recurring costs are not here | `another_companys_recurring_costs_are_not_in_this_statement` |
+| No expenses grant: the assumed chain is refused, the recorded one is not | `without_the_expenses_permission_the_assumed_chain_is_refused_and_the_other_is_not` |
+| A hole in the recorded chain is a hole in the assumed one too | `a_hole_in_the_recorded_chain_is_a_hole_in_the_assumed_one_too` |
+| The payload says whether the reader holds the expenses grant | `the_payload_says_whether_the_reader_holds_the_expenses_grant` |
+| A statement that holds on records but not on assumptions says so | `a_statement_that_holds_up_on_records_and_not_on_assumptions_says_so` |
+| Every recurring warning is bilingual | `every_recurring_warning_is_written_in_both_languages` |
+
 ### Mutation testing
 
-Forty-two deliberate defects were introduced into `Horizon`, `OpenItemSchedule`,
-`CommitmentSchedule`, `CashFlowStatement`, `CashFlowEngine`, `Scenario` and the part of
-`PaymentBehaviour` this module depends on, one at a time, and the suite was run against each.
-**Thirty-nine were caught.** The first pass caught twenty-five of thirty-nine; the fourteen
-survivors were each examined, and eleven of them were real gaps in the fixture rather than
-equivalent code — a boundary the ledger never reached, a case the ledger never contained. Those
-eleven produced eleven further tests: a part-paid invoice, money due on the window's last day, money
-due on the as-of date, a line with no maturity, an unposted entry, a document dated after the as-of
-date, an order agreed after it, another company's purchase commitments, a bucket closing on exactly
-nought, a measured company beside an unmeasured one, and the three direct tests of
-`delayByCompany()`.
+Sixty-four deliberate defects were introduced into `Horizon`, `OpenItemSchedule`,
+`CommitmentSchedule`, `CashFlowStatement`, `BalanceChain`, `CashFlowEngine`, `Scenario`,
+`RecurringCostReader` and the part of `PaymentBehaviour` this module depends on, one at a time, and
+the suite was run against each. **Fifty-nine were caught, and the five that survive are equivalent
+by construction.**
+
+The first pass over the schedule and the statement caught twenty-five of thirty-nine; eleven of the
+fourteen survivors were real gaps in the fixture rather than equivalent code — a boundary the ledger
+never reached, a case the ledger never contained. Those eleven produced eleven further tests: a
+part-paid invoice, money due on the window's last day, money due on the as-of date, a line with no
+maturity, an unposted entry, a document dated after the as-of date, an order agreed after it,
+another company's purchase commitments, a bucket closing on exactly nought, a measured company
+beside an unmeasured one, and the three direct tests of `delayByCompany()`.
+
+The pass over the recurring costs found three more of the same kind, and all three were the fixture
+agreeing with the code by accident. Removing the cost-of-sales exclusion changed nothing, because
+the test ledger filed every expense line under one internal group and `scopeExpense()` was throwing
+the line out anyway. Removing the expense filter altogether changed nothing either, because every
+balanced entry in that ledger put both of its legs on the same empty account, so each date summed to
+nought and the `> 0` clause removed it before the filter mattered. Dropping `posted()` changed
+nothing because no draft expense existed anywhere in the fixture. The ledger now carries real
+account codes and partners on its receivable and payable legs and a pair of draft costs on
+irregular days, which is what `money_outside_the_expense_group_is_not_a_recurring_cost`,
+`cost_of_sales_is_not_a_recurring_cost` and `a_draft_entry_is_not_part_of_the_history` exist to
+prove. A fixture that cannot tell a right filter from a missing one is not a test of the filter.
 
 The most useful of them was **O1**, which replaced the as-at-date residual with the raw ledger
 balance — the exact double count §3 exists to prevent — and survived the first pass. It survived
@@ -437,10 +579,12 @@ removed it before the amount expression mattered. Filter and figure are two inde
 protections and the tests could not tell which was doing the work. A part-paid invoice distinguishes
 them, and that is now in the fixture.
 
-Three survive by design, and each is noted here rather than patched:
+Five survive by design, and each is noted here rather than patched:
 
 | Mutation | Why it changes nothing |
 |---|---|
 | `Horizon::buckets()` loops `while ($cursor < $end)` | `$cursor` is always a bucket start at midnight and `$end` is an end-of-day, so the two can never be equal |
 | `CommitmentSchedule` keeps fully invoiced lines (`<=` for `<`) | A fully invoiced line contributes `subtotal × 0 / qty`, which is nought; the comparison is a pre-filter, not a guard |
 | `CashFlowEngine::shiftFor()` ignores `sufficient` | `delayByCompany()` has already withheld the day figures below the minimum, so there is no figure to shift by. The real guard is one layer down and is tested there |
+| `RecurringCostReader` keys a series on `partner_odoo_id` rather than `COALESCE(partner_odoo_id, 0)` | Postgres groups nulls together, and neither a null nor a nought matches a partner row in the left join. The coalesce makes the intent legible; it changes no result |
+| `BalanceChain` does not inherit the other chain's hole | Both chains are handed the same inflows and outflows, and the assumed chain is handed one figure more, so it already breaks wherever the recorded chain breaks. `a_hole_in_the_recorded_chain_is_a_hole_in_the_assumed_one_too` pins the published behaviour; no test can pin which line produces it until the two chains are fed different figures |

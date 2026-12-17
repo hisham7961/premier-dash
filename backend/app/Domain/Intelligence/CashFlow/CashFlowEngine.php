@@ -18,15 +18,22 @@ use App\Domain\Money\Money;
  * ## What this is not
  *
  * It is not a forecast of the business. No revenue is projected, no sale is predicted, and
- * `ForecastEngine` is not called. §35's input list is deliberately a list of **records** — open
- * receivables, payables, due dates, confirmed commitments, measured collection delays — and that is
- * the whole of it. A cash forecast built on projected revenue would double count the moment a
- * forecast month overlapped an invoice already raised, and the duplicate would be invisible: the
- * invoice sits on the receivables schedule and the same sale sits in the revenue projection, on
- * different dates, each looking perfectly reasonable.
+ * `ForecastEngine` is not called. §35's input list is almost entirely a list of **records** — open
+ * receivables, payables, due dates, confirmed commitments, measured collection delays. A cash
+ * forecast built on projected revenue would double count the moment a forecast month overlapped an
+ * invoice already raised, and the duplicate would be invisible: the invoice sits on the receivables
+ * schedule and the same sale sits in the revenue projection, on different dates, each looking
+ * perfectly reasonable.
  *
  * So the statement is schedule arithmetic over documents that exist. What it cannot see is money
  * from sales not yet made, and it says so rather than letting a flat tail read as a quiet quarter.
+ *
+ * The one exception is §35's recurring expenses, which exist on no document at all: nothing in Odoo
+ * says "this is the rent". `RecurringCostReader` infers them from how often a cost has actually
+ * repeated, and because that is an inference rather than a record it is published in a **balance
+ * chain of its own** beside the recorded one, never added into it. §35 asks for assumed cash flow to
+ * be distinguished from the confirmed and expected kind, and two columns distinguish it in a way a
+ * label cannot.
  *
  * ## The two bases
  *
@@ -54,6 +61,7 @@ final class CashFlowEngine
         private readonly OpenItemSchedule $openItems,
         private readonly CommitmentSchedule $commitments,
         private readonly PaymentBehaviour $behaviour,
+        private readonly RecurringCostReader $recurring,
     ) {}
 
     /** Both bases, named so a request can be validated against them. */
@@ -92,6 +100,10 @@ final class CashFlowEngine
 
         $outflows = $this->add($payables['buckets'], $commitments['buckets'], $horizon, $currency);
 
+        // §35's recurring expenses, which exist on no document and are therefore kept out of the
+        // figures above and published as a second chain beside them.
+        $recurring = $this->recurring->schedule($context, $horizon);
+
         return CashFlowStatement::walk(
             horizon: $horizon,
             basis: $basis,
@@ -99,8 +111,10 @@ final class CashFlowEngine
             opening: $opening,
             inflows: $receivables['buckets'],
             outflows: $outflows,
+            assumed: $recurring['buckets'],
+            hasAssumptions: $recurring['series'] !== [] || ! $recurring['total']->isAvailable(),
             strata: $this->strata($basis, $shift),
-            warnings: $this->warnings($context, $basis, $delays, $shift, $receivables, $commitments),
+            warnings: $this->warnings($context, $basis, $delays, $shift, $receivables, $commitments, $recurring),
             inputs: [
                 'opening_cash' => [
                     'figure' => $opening,
@@ -130,6 +144,15 @@ final class CashFlowEngine
                     'applied' => $shift,
                     'measured' => $delays,
                     'minimum_invoices' => PaymentBehaviour::MIN_INVOICES,
+                ],
+                'recurring_costs' => [
+                    'in_window' => $recurring['total'],
+                    'expected_before_the_as_of_date' => $recurring['expected_before_the_as_of_date'],
+                    'irregular_series' => $recurring['irregular'],
+                    'series' => $recurring['series'],
+                    'lookback_months' => RecurringCostReader::LOOKBACK_MONTHS,
+                    'minimum_occurrences' => RecurringCostReader::MIN_OCCURRENCES,
+                    'stratum' => Stratum::ASSUMED,
                 ],
             ],
             currency: $currency,
@@ -247,6 +270,7 @@ final class CashFlowEngine
      * @param  array<int, int>  $shift
      * @param  array<string, mixed>  $receivables
      * @param  array<string, mixed>  $commitments
+     * @param  array<string, mixed>  $recurring
      * @return list<array<string, mixed>>
      */
     private function warnings(
@@ -256,6 +280,7 @@ final class CashFlowEngine
         array $shift,
         array $receivables,
         array $commitments,
+        array $recurring,
     ): array {
         $warnings = [];
 
@@ -348,6 +373,86 @@ final class CashFlowEngine
                     .'rather than dropped into a bucket nobody chose.',
                 'ar' => 'بعض طلبات الشراء المؤكَّدة بلا تاريخ مخطَّط، فليست في أي فترة. وهي '
                     .'التزامات حقيقية تُعرض بجانب البيان بدل إدراجها في فترة لم يخترها أحد.',
+            ];
+        }
+
+        if (($recurring['series'] ?? []) !== []) {
+            $warnings[] = [
+                'code' => 'recurring_costs_are_inferred',
+                'series' => count($recurring['series']),
+                'en' => 'Recurring costs in this statement are inferred from how often each one has '
+                    .'repeated in the ledger over the last '.RecurringCostReader::LOOKBACK_MONTHS
+                    .' months. Nothing in Odoo records that a cost recurs, so these sit in a second '
+                    .'balance chain of their own and are in no figure headed closing cash.',
+                'ar' => 'التكاليف المتكرّرة في هذا البيان مستنتَجة من عدد مرات تكرار كلٍّ منها في '
+                    .'القيود خلال آخر '.RecurringCostReader::LOOKBACK_MONTHS.' شهراً. ولا يسجّل '
+                    .'أودو أن تكلفةً ما متكرّرة، فتُدرَج هذه في سلسلة أرصدة ثانية خاصة بها وليست في '
+                    .'أي رقم عنوانه النقد الختامي.',
+            ];
+        } else {
+            $warnings[] = [
+                'code' => 'no_recurring_cost_was_found',
+                'en' => 'No cost in the ledger has repeated regularly enough to be expected again, '
+                    .'so a rent or a salary falling due inside this window is in the statement only '
+                    .'if a bill for it has already been recorded. At least '
+                    .RecurringCostReader::MIN_OCCURRENCES.' occurrences at a steady interval are '
+                    .'needed before anything is called recurring.',
+                'ar' => 'لم تتكرّر أي تكلفة في القيود بانتظام يكفي لتوقّعها مجدداً، فالإيجار أو '
+                    .'الراتب المستحق داخل هذه المدة لا يظهر في البيان إلا إذا سُجِّلت له مطالبة '
+                    .'فعلاً. ويلزم على الأقل '.RecurringCostReader::MIN_OCCURRENCES.' تكرارات '
+                    .'بفاصل ثابت قبل وصف شيء بأنه متكرّر.',
+            ];
+        }
+
+        if (($recurring['irregular'] ?? 0) > 0) {
+            $warnings[] = [
+                'code' => 'irregular_costs_not_projected',
+                'series' => $recurring['irregular'],
+                'en' => 'Some costs repeat but not at a steady interval, and none of them is in this '
+                    .'statement. A cost that arrived monthly for a year and then twice in a week is '
+                    .'a cost somebody should look at, not one a date can be put on.',
+                'ar' => 'بعض التكاليف تتكرّر لكن بفواصل غير ثابتة، ولا شيء منها في هذا البيان. '
+                    .'فالتكلفة التي وردت شهرياً لعام ثم مرتين في أسبوع تكلفة تستحق النظر لا تكلفة '
+                    .'يمكن تحديد تاريخ لها.',
+            ];
+        }
+
+        if (($recurring['expected_before_the_as_of_date'] ?? null) instanceof Metric
+            && $recurring['expected_before_the_as_of_date']->isAvailable()
+            && $recurring['expected_before_the_as_of_date']->money()?->isZero() === false) {
+            $warnings[] = [
+                'code' => 'recurring_cost_due_before_the_statement_begins',
+                'figure' => $recurring['expected_before_the_as_of_date'],
+                'en' => 'A recurring cost was expected before this statement begins and no bill for '
+                    .'it has been recorded. It is reported here and put in no bucket: an overdue '
+                    .'invoice is a recorded debt whose residual proves it unpaid, while a missing '
+                    .'occurrence is not recorded at all, and whether it was paid in cash, recorded '
+                    .'differently or simply not synced yet is not something this platform can say.',
+                'ar' => 'كانت تكلفة متكرّرة متوقَّعة قبل بداية هذا البيان ولم تُسجَّل لها مطالبة. '
+                    .'تُعرض هنا ولا تُدرج في أي فترة: فالفاتورة المتأخّرة دَين مسجَّل يثبت رصيدُه '
+                    .'أنه لم يُسدَّد، أما التكرار المفقود فغير مسجَّل أصلاً، وما إذا كان قد سُدِّد '
+                    .'نقداً أو سُجِّل بطريقة أخرى أو لم يُزامَن بعد ليس مما تستطيع هذه المنصّة قوله.',
+            ];
+        }
+
+        $varying = array_values(array_filter(
+            $recurring['series'] ?? [],
+            static fn (array $series): bool => ($series['varies'] ?? false) === true,
+        ));
+
+        if ($varying !== []) {
+            $warnings[] = [
+                'code' => 'recurring_cost_amount_varies',
+                'series' => count($varying),
+                'en' => 'Some recurring costs are steady in their timing and not in their amount: '
+                    .'the most recent charge differs from the typical one by more than '
+                    .RecurringCostReader::VARIES_BY_PERCENT.' per cent. The figure used is the '
+                    .'typical charge, so a cost that has gone up is understated and one that was '
+                    .'unusually high last time is not projected forward.',
+                'ar' => 'بعض التكاليف المتكرّرة ثابتة في توقيتها لا في مقدارها: إذ يختلف آخر مبلغ '
+                    .'عن المعتاد بأكثر من '.RecurringCostReader::VARIES_BY_PERCENT.' في المئة. '
+                    .'والرقم المستخدَم هو المبلغ المعتاد، فالتكلفة التي ارتفعت مُقدَّرة بأقل مما '
+                    .'هي، والتي كانت مرتفعة استثنائياً آخر مرة لا تُسقَط إلى الأمام.',
             ];
         }
 

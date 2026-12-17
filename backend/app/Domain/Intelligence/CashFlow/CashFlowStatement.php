@@ -14,7 +14,7 @@ use JsonSerializable;
  *
  * V3 §35 asks for *"opening cash; expected inflows; expected outflows; closing cash; minimum
  * expected cash; shortfall dates; liquidity warnings"*. All seven are here, and the arithmetic is
- * the obvious one — each bucket's closing balance is the next bucket's opening balance — with two
+ * the obvious one — each bucket's closing balance is the next bucket's opening balance — with three
  * things that are not obvious at all.
  *
  * **A hole stops the chain.** If one bucket's inflow cannot be converted, that bucket's closing
@@ -28,11 +28,21 @@ use JsonSerializable;
  * one number, and §35's whole demand is that nobody reads that number as a bank balance. Every
  * bucket therefore carries the weakest stratum that went into it, and the statement carries the
  * weakest of all of them.
+ *
+ * **An assumption is never folded into the records.** §35 asks for assumed cash flow to be
+ * *distinguished* from the confirmed and expected kind, not merely labelled, so there are two
+ * balance chains rather than one with a switch. `closing` counts only what is on a document.
+ * `closing_with_assumptions` adds the recurring costs inferred from the ledger's own history. They
+ * are published side by side, in every bucket, so the difference between them is visible as a figure
+ * instead of being a word in a legend — and a reader who disagrees with the assumption reads the
+ * first chain and loses nothing.
  */
 final class CashFlowStatement implements JsonSerializable
 {
     /**
      * @param  list<array<string, mixed>>  $buckets
+     * @param  list<array<string, mixed>>  $shortfalls
+     * @param  list<array<string, mixed>>  $shortfallsWithAssumptions
      * @param  list<array<string, mixed>>  $warnings
      * @param  array<string, mixed>  $inputs
      */
@@ -46,6 +56,11 @@ final class CashFlowStatement implements JsonSerializable
         public readonly Metric $minimum,
         public readonly ?string $minimumOn,
         public readonly array $shortfalls,
+        public readonly Metric $closingWithAssumptions,
+        public readonly Metric $minimumWithAssumptions,
+        public readonly ?string $minimumWithAssumptionsOn,
+        public readonly array $shortfallsWithAssumptions,
+        public readonly bool $hasAssumptions,
         public readonly array $warnings,
         public readonly string $stratum,
         public readonly array $inputs,
@@ -55,7 +70,8 @@ final class CashFlowStatement implements JsonSerializable
      * Build the statement by walking the buckets forward from the opening balance.
      *
      * @param  array<string, Metric>  $inflows  bucket key → money in
-     * @param  array<string, Metric>  $outflows  bucket key → money out
+     * @param  array<string, Metric>  $outflows  bucket key → money out, on a document
+     * @param  array<string, Metric>  $assumed  bucket key → money out, inferred rather than recorded
      * @param  list<string>  $strata  which strata the flows were drawn from
      * @param  list<array<string, mixed>>  $warnings
      * @param  array<string, mixed>  $inputs  what each component contributed, for the payload
@@ -67,64 +83,37 @@ final class CashFlowStatement implements JsonSerializable
         Metric $opening,
         array $inflows,
         array $outflows,
+        array $assumed,
         array $strata,
         array $warnings,
         array $inputs,
         string $currency,
+        bool $hasAssumptions,
     ): self {
         $buckets = [];
-        $shortfalls = [];
-        $running = $opening->money();
-        $broken = $opening->isAvailable() ? null : ($opening->reason ?? Unavailable::DATA_NOT_AVAILABLE);
-        $minimum = null;
-        $minimumOn = null;
+        $record = new BalanceChain($opening, $currency);
+        $withAssumptions = new BalanceChain($opening, $currency);
         $stratum = Stratum::weakest([Stratum::ACTUAL, ...$strata]);
 
         foreach ($horizon->buckets() as $key) {
             $in = $inflows[$key] ?? Metric::ok(Money::zero($currency));
             $out = $outflows[$key] ?? Metric::ok(Money::zero($currency));
+            $assume = $assumed[$key] ?? Metric::ok(Money::zero($currency));
 
-            // The opening balance is read before this bucket's flows are judged, because it is the
-            // previous bucket's closing and that one was sound. Only what comes after the hole is
-            // unknown, and reporting a known opening as unavailable would understate the statement
-            // by one bucket at exactly the moment a reader is looking hardest.
-            $openedAt = $broken === null ? $running : null;
-
-            // Once the chain is broken every balance after it is unknown, but the flows themselves
-            // are still worth showing: "we could not value this week's inflow" and "nothing is due
-            // this week" are different statements and a reader needs to tell them apart.
-            if ($broken === null && (! $in->isAvailable() || ! $out->isAvailable())) {
-                $broken = ($in->isAvailable() ? $out->reason : $in->reason) ?? Unavailable::MISSING_EXCHANGE_RATE;
-            }
-
-            $closing = null;
-
-            if ($openedAt !== null && $broken === null) {
-                $closing = $openedAt
-                    ->plus($in->money() ?? Money::zero($currency))
-                    ->minus($out->money() ?? Money::zero($currency));
-                $running = $closing;
-
-                if ($minimum === null || $closing->compareTo($minimum) < 0) {
-                    $minimum = $closing;
-                    $minimumOn = $key;
-                }
-
-                if ($closing->isNegative()) {
-                    $shortfalls[] = [
-                        'bucket' => $key,
-                        'closing' => $closing->rounded()->toDecimalString(),
-                        'currency' => $currency,
-                    ];
-                }
-            }
+            $recorded = $record->step($key, $in, $out);
+            // The assumed chain carries every hole the record chain has, plus its own: a balance
+            // that could not be computed without the assumption cannot be computed with it either.
+            $assuming = $withAssumptions->step($key, $in, $out, $assume, $recorded['broken']);
 
             $buckets[] = [
                 'bucket' => $key,
-                'opening' => self::figure($openedAt, $broken),
+                'opening' => $recorded['opening'],
                 'inflow' => $in,
                 'outflow' => $out,
-                'closing' => self::figure($closing, $broken),
+                'closing' => $recorded['closing'],
+                'assumed_outflow' => $assume,
+                'opening_with_assumptions' => $assuming['opening'],
+                'closing_with_assumptions' => $assuming['closing'],
                 'stratum' => $stratum,
             ];
         }
@@ -135,12 +124,17 @@ final class CashFlowStatement implements JsonSerializable
             scenario: $scenario,
             opening: $opening,
             buckets: $buckets,
-            closing: self::figure($broken === null ? $running : null, $broken),
-            minimum: self::figure($broken === null ? $minimum : null, $broken),
-            minimumOn: $broken === null ? $minimumOn : null,
-            shortfalls: $shortfalls,
+            closing: $record->closing(),
+            minimum: $record->minimum(),
+            minimumOn: $record->minimumOn(),
+            shortfalls: $record->shortfalls(),
+            closingWithAssumptions: $withAssumptions->closing(),
+            minimumWithAssumptions: $withAssumptions->minimum(),
+            minimumWithAssumptionsOn: $withAssumptions->minimumOn(),
+            shortfallsWithAssumptions: $withAssumptions->shortfalls(),
+            hasAssumptions: $hasAssumptions,
             warnings: $warnings,
-            stratum: $stratum,
+            stratum: $hasAssumptions ? Stratum::weakest([$stratum, Stratum::ASSUMED]) : $stratum,
             inputs: $inputs,
         );
     }
@@ -166,19 +160,27 @@ final class CashFlowStatement implements JsonSerializable
                 'inflow' => $withheld,
                 'outflow' => $withheld,
                 'closing' => $withheld,
+                'assumed_outflow' => $withheld,
+                'opening_with_assumptions' => $withheld,
+                'closing_with_assumptions' => $withheld,
                 'stratum' => Stratum::ACTUAL,
             ], $horizon->buckets()),
             closing: $withheld,
             minimum: $withheld,
             minimumOn: null,
             shortfalls: [],
+            closingWithAssumptions: $withheld,
+            minimumWithAssumptions: $withheld,
+            minimumWithAssumptionsOn: null,
+            shortfallsWithAssumptions: [],
+            hasAssumptions: false,
             warnings: [],
             stratum: Stratum::ACTUAL,
             inputs: [],
         );
     }
 
-    /** Whether the statement ever goes below nothing. §35's liquidity warning, as a fact. */
+    /** Whether the statement ever goes below nothing on the records alone. §35's liquidity warning. */
     public function hasShortfall(): bool
     {
         return $this->shortfalls !== [];
@@ -188,6 +190,17 @@ final class CashFlowStatement implements JsonSerializable
     public function firstShortfall(): ?string
     {
         return $this->shortfalls[0]['bucket'] ?? null;
+    }
+
+    /**
+     * Whether the assumed costs turn a statement that holds up into one that does not.
+     *
+     * The one comparison worth making between the two chains, and the reason both are published:
+     * "you are fine unless the rent keeps coming" is a different answer from either chain alone.
+     */
+    public function shortfallOnlyWithAssumptions(): bool
+    {
+        return $this->shortfalls === [] && $this->shortfallsWithAssumptions !== [];
     }
 
     /**
@@ -205,6 +218,15 @@ final class CashFlowStatement implements JsonSerializable
             'minimum_on' => $this->minimumOn,
             'shortfalls' => $this->shortfalls,
             'first_shortfall' => $this->firstShortfall(),
+            // The second chain. Equal to the first when nothing is assumed, which `has_assumptions`
+            // says outright so that a client never has to infer it from two figures matching.
+            'has_assumptions' => $this->hasAssumptions,
+            'closing_cash_with_assumptions' => $this->closingWithAssumptions,
+            'minimum_cash_with_assumptions' => $this->minimumWithAssumptions,
+            'minimum_with_assumptions_on' => $this->minimumWithAssumptionsOn,
+            'shortfalls_with_assumptions' => $this->shortfallsWithAssumptions,
+            'first_shortfall_with_assumptions' => $this->shortfallsWithAssumptions[0]['bucket'] ?? null,
+            'shortfall_only_with_assumptions' => $this->shortfallOnlyWithAssumptions(),
             'buckets' => $this->buckets,
             'warnings' => $this->warnings,
             // The weakest claim anything in this statement rests on. §35: never present projected
@@ -214,20 +236,5 @@ final class CashFlowStatement implements JsonSerializable
             'stratum_definition' => Stratum::definitions()[$this->stratum] ?? null,
             'inputs' => $this->inputs,
         ];
-    }
-
-    /** A balance, or the reason the chain could not reach it. */
-    private static function figure(?Money $money, ?string $broken): Metric
-    {
-        if ($money === null) {
-            return Metric::unavailable(
-                $broken ?? Unavailable::DATA_NOT_AVAILABLE,
-                'A figure earlier in this statement could not be valued, so every balance after it '
-                    .'is unknown. A balance carried past a hole would be wrong by exactly the '
-                    .'amount that could not be read.',
-            );
-        }
-
-        return Metric::ok($money);
     }
 }
