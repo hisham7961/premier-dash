@@ -28,6 +28,14 @@ class AccountingEntryLine extends Model
     /** Odoo account_type values that make up liquidity (bank + cash). */
     public const LIQUIDITY_TYPES = ['asset_cash'];
 
+    /**
+     * The join alias the pre-aggregated reconciliation total is given.
+     *
+     * Named once so a query cannot join it under one name and read it under another, and
+     * distinctive enough that it cannot collide with a mirror table.
+     */
+    public const RECONCILED_ALIAS = 'line_reconciliation';
+
     public const RECEIVABLE_TYPE = 'asset_receivable';
 
     public const PAYABLE_TYPE = 'liability_payable';
@@ -172,8 +180,14 @@ class AccountingEntryLine extends Model
      *
      * Returns a raw SQL expression usable in a select or a having clause.
      */
-    public static function reconciledAmountAsOfSql(string $asOfParam = '?'): string
+    public static function reconciledAmountAsOfSql(string $asOfParam = '?', ?string $alias = null): string
     {
+        // The joined form. One pre-aggregated pass over the reconciliations instead of one
+        // correlated pass per ledger line — see reconciledUpToSql() for why that matters.
+        if ($alias !== null) {
+            return 'COALESCE('.$alias.'.reconciled, 0)';
+        }
+
         return <<<SQL
             COALESCE((
                 SELECT SUM(
@@ -196,6 +210,128 @@ class AccountingEntryLine extends Model
     }
 
     /**
+     * The same figure, for every line at once: one row per reconciled ledger line.
+     *
+     * WHY THIS EXISTS
+     * ---------------
+     * `reconciledAmountAsOfSql()` is correlated — it runs once per row of the outer query. On a
+     * development database that is free. On a production-sized ledger it is not: measured on the
+     * §48 benchmark (790,848 ledger lines, 58,036 reconciliations, four companies across two Odoo
+     * connections), a single `/analytics/cash-flow` request spent **14 seconds** in four
+     * executions of it, and the §39 cash-shortage detector made the insights panel take eleven.
+     * Both indexes it needs exist; the cost is not a missing index but 790,848 index lookups.
+     *
+     * Pre-aggregating turns that into one scan of the smaller table. The `OR` over the two sides
+     * becomes a `UNION ALL`, which is also what lets each half use its own index.
+     *
+     * SIGNS
+     * -----
+     * A receivable line is REDUCED by reconciliations in which it is the debit side — the invoice
+     * being settled — and increased by those in which it is the credit side. That is the sign the
+     * correlated form gives, and the union keeps it: `+amount` on the debit side, `-amount` on the
+     * credit side.
+     *
+     * The one case where the two forms could disagree is a reconciliation naming the SAME line on
+     * both sides, where the correlated `CASE` stops at the debit branch and returns `+amount`
+     * while a naive union would return zero. Odoo does not produce such a row, but the guard is
+     * cheap and its absence would be a silent difference rather than an error.
+     *
+     * Three predicates narrow the match, and two of them are easy to leave out — the removal
+     * marker and the connection. The long note on `reconciledAmountAsOfSql()` says why; this
+     * carries the same three.
+     *
+     * @param  string  $asOfLiteral  A SQL date literal, e.g. `'2026-01-31'::date`. NOT a bound
+     *                               parameter: the aggregator interpolates this expression into
+     *                               a GROUP BY of its own, where bindings cannot travel. Callers
+     *                               pass a parsed date, never request text.
+     * @param  list<int>  $companyIds  Optional scope narrowing; see the note in the body.
+     */
+    public static function reconciledUpToSql(string $asOfLiteral, array $companyIds = []): string
+    {
+        // The join below already requires company equality, so narrowing the aggregate to the same
+        // companies cannot change a single figure — it only stops the database folding every other
+        // company's reconciliations first and discarding them afterwards. On the §48 benchmark the
+        // unfiltered aggregate builds 232,144 groups and spills to disk; with one company in scope
+        // it builds a quarter of that and stays in memory. The ids come from the resolved scope,
+        // never from request text, and are cast before they reach the string.
+        $scope = $companyIds === []
+            ? ''
+            : ' AND company_id IN ('.implode(', ', array_map(static fn (int $id): int => $id, $companyIds)).')';
+
+        return <<<SQL
+            (
+                SELECT
+                    sides.odoo_connection_id AS reconciled_connection_id,
+                    sides.company_id AS reconciled_company_id,
+                    sides.move_line_odoo_id AS reconciled_line_odoo_id,
+                    SUM(sides.signed_amount) AS reconciled
+                FROM (
+                    SELECT
+                        odoo_connection_id,
+                        company_id,
+                        debit_move_line_odoo_id AS move_line_odoo_id,
+                        amount AS signed_amount
+                    FROM accounting_reconciliations
+                    WHERE removed_at IS NULL
+                      AND max_date <= {$asOfLiteral}
+                      AND debit_move_line_odoo_id IS NOT NULL{$scope}
+
+                    UNION ALL
+
+                    SELECT
+                        odoo_connection_id,
+                        company_id,
+                        credit_move_line_odoo_id AS move_line_odoo_id,
+                        -amount AS signed_amount
+                    FROM accounting_reconciliations
+                    WHERE removed_at IS NULL
+                      AND max_date <= {$asOfLiteral}
+                      AND credit_move_line_odoo_id IS NOT NULL
+                      AND (
+                            debit_move_line_odoo_id IS NULL
+                         OR credit_move_line_odoo_id <> debit_move_line_odoo_id
+                      ){$scope}
+                ) AS sides
+                GROUP BY sides.odoo_connection_id, sides.company_id, sides.move_line_odoo_id
+            )
+            SQL;
+    }
+
+    /**
+     * Attach that aggregate to a ledger query, so `residualAsOfSql($asOf, $alias)` can read it.
+     *
+     * A LEFT join: a line with nothing reconciled against it has no row here, and its residual is
+     * its whole balance. All three key columns, because `odoo_id` is unique within one Odoo
+     * account and not across them — two connections can each hold a move line 41.
+     *
+     * The joined columns are prefixed `reconciled_` rather than named after the ledger's own
+     * columns. The aggregator interpolates expressions that reference `company_id`, `date` and
+     * `odoo_connection_id` UNQUALIFIED, so a subquery exposing `company_id` makes every one of
+     * them ambiguous and the query fails to parse. Prefixing is what keeps this join invisible
+     * to the callers that only want the residual.
+     *
+     * @param  \Illuminate\Database\Eloquent\Builder<covariant \Illuminate\Database\Eloquent\Model>|\Illuminate\Database\Query\Builder  $query
+     * @param  list<int>  $companyIds  The scope's companies, to narrow the aggregate. Optional:
+     *                                 leaving it out is correct, only slower.
+     */
+    public static function joinReconciledUpTo(
+        Builder|\Illuminate\Database\Query\Builder $query,
+        string $asOfLiteral,
+        string $alias = self::RECONCILED_ALIAS,
+        array $companyIds = [],
+    ): Builder|\Illuminate\Database\Query\Builder {
+        return $query->leftJoinSub(
+            self::reconciledUpToSql($asOfLiteral, $companyIds),
+            $alias,
+            static function ($join) use ($alias): void {
+                $join->on($alias.'.reconciled_connection_id', '=', 'accounting_entry_lines.odoo_connection_id')
+                    ->on($alias.'.reconciled_company_id', '=', 'accounting_entry_lines.company_id')
+                    ->on($alias.'.reconciled_line_odoo_id', '=', 'accounting_entry_lines.odoo_id');
+            },
+        );
+    }
+
+    /**
      * The residual of a line as of a date: its original balance less whatever had been
      * reconciled against it by then.
      *
@@ -205,8 +341,8 @@ class AccountingEntryLine extends Model
      * account. This expression exists for AGEING, where we need to know how much of each
      * individual invoice was still open.
      */
-    public static function residualAsOfSql(string $asOfParam = '?'): string
+    public static function residualAsOfSql(string $asOfParam = '?', ?string $alias = null): string
     {
-        return '(accounting_entry_lines.balance - '.self::reconciledAmountAsOfSql($asOfParam).')';
+        return '(accounting_entry_lines.balance - '.self::reconciledAmountAsOfSql($asOfParam, $alias).')';
     }
 }

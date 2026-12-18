@@ -32,17 +32,31 @@ declare(strict_types=1);
  *
  * WHAT IT DELIBERATELY LEAVES OUT
  * -------------------------------
- * There are no purchase orders, no supplier invoices, no payable ledger lines, no stock moves,
- * no shipments and no sales targets. Those surfaces are therefore *not measured* by
- * `tools/bench/api.php`, and `docs/v2/PERFORMANCE.md` says so rather than quoting a fast number
- * for a query that read an empty table.
+ * V2 left out purchase orders, stock moves, shipments, subscriptions and saved dashboards, and
+ * `docs/v2/PERFORMANCE.md` said so rather than quoting a fast number for a query that read an
+ * empty table. V3 §48 names Smart Reorder, subscription analytics and the Dashboard Builder
+ * among the surfaces to benchmark, so the "V3 surfaces" section below fills those five, with
+ * the same caveat: plausible in shape, wrong in substance, asserted against by nothing.
+ *
+ * Still absent, and still unmeasured: supplier invoices, payable ledger lines, sales targets,
+ * budgets, and the AI benchmark corpus. `docs/v3/PERFORMANCE_RESULTS.md` says which surfaces
+ * those leave unmeasured.
+ *
+ * The subscription observations it writes are a *synthetic* history. The product's own history
+ * only grows forward from the day a connection is added — see `docs/v3/SUBSCRIPTION_INTELLIGENCE.md`
+ * — and nothing here should ever be read as evidence that history can be backfilled from Odoo.
  *
  * USAGE
  * -----
  *   php tools/bench/dataset.php --database=premier_bench --fresh
  *   php tools/bench/dataset.php --database=premier_bench --orders=5000 --invoices=6000
  *
- * The defaults are the volumes `docs/v2/PERFORMANCE.md` reports against.
+ * Then, for §48's second requirement — two Odoo accounts whose ids collide:
+ *
+ *   php tools/bench/second-connection.php --database=premier_bench --fresh
+ *
+ * The defaults are the volumes `docs/v2/PERFORMANCE.md` and `docs/v3/PERFORMANCE_RESULTS.md`
+ * report against.
  */
 
 $backend = dirname(__DIR__, 2).'/backend';
@@ -64,8 +78,16 @@ $options = [
     'partners' => 6000,     // total, split between the companies
     'products' => 8000,     // total, split between the companies
     'balances' => 20000,    // per company
+    'purchases' => 20000,   // purchase orders per company
+    'subscriptions' => 8,   // percent of the order book promoted to a subscription
+    'months' => 17,         // month-ends of synthetic subscription observations (plus this one)
     'from' => '2021-01-01',
-    'to' => '2025-12-30',
+    // Yesterday, not a fixed date. Three V3 surfaces — cash flow, upcoming renewals and the
+    // stockout scan — look FORWARD from today, so a dataset that stops a year in the past makes
+    // all three measure how fast the product reports an empty future. The volumes do not depend
+    // on this, only the spread of dates, so the figures stay comparable with V2's; two runs on
+    // different days differ in dates alone. Pass --to to pin it.
+    'to' => null,
     'fresh' => false,
     'force' => false,
 ];
@@ -97,6 +119,8 @@ foreach (array_slice($argv, 1) as $argument) {
 
     $options[$name] = is_int($options[$name]) ? (int) $value : $value;
 }
+
+$options['to'] ??= (new DateTimeImmutable('yesterday'))->format('Y-m-d');
 
 // ── Safety ───────────────────────────────────────────────────────────────────────────────────
 //
@@ -213,8 +237,11 @@ printf(
 $tables = [
     'accounting_reconciliations', 'accounting_entry_lines', 'accounting_entries',
     'invoice_taxes', 'invoice_items', 'invoices', 'payments',
+    'subscription_observations', 'subscription_observation_runs', 'subscription_plans',
+    'purchase_order_items', 'purchase_orders', 'shipments',
+    'inventory_movements', 'dashboards',
     'sales_order_items', 'sales_orders',
-    'inventory_balances', 'inventory_locations',
+    'inventory_balances', 'inventory_locations', 'warehouses', 'inventory_thresholds',
     'products', 'product_brands', 'product_categories', 'units_of_measure', 'partners',
     'accounting_accounts', 'journals',
     'currency_rates', 'currencies', 'sync_checkpoints',
@@ -955,6 +982,479 @@ $connection->table('user_company_access')->insertOrIgnore([
 ]);
 
 printf("  %-28s %10s\n", 'users', 'owner id 1 (bench@example.invalid)');
+
+// ── V3 surfaces ──────────────────────────────────────────────────────────────────────────────
+//
+// Everything above is the V2 dataset, and the comment at the top of this file used to say that
+// purchase orders, stock moves and shipments were deliberately left out. V3 §48 names the
+// surfaces it wants benchmarked, and five of them read tables that section does not fill:
+//
+//   Smart Reorder          purchase_orders, purchase_order_items, shipments
+//                          (`LeadTimeReader` measures a supplier's wait as the gap from
+//                           `date_order` to the LAST incoming receipt, so an order with no
+//                           completed shipment contributes nothing and the whole lead-time
+//                           path reads as "no observations" against an empty table)
+//   Stockout scanning      inventory_movements
+//   Subscription analytics sales_orders' subscription columns, subscription_plans,
+//                          subscription_observations, subscription_observation_runs
+//   Dashboard Builder      dashboards
+//   Supplier analytics     purchase_orders
+//
+// Measuring those against empty tables would produce fast numbers that mean nothing, which is
+// the one thing `docs/v3/PERFORMANCE_RESULTS.md` must not contain.
+//
+// The same caveat as the rest of the file applies with full force: these rows are plausible in
+// shape and wrong in substance. A subscription here did not churn for a reason, and the monthly
+// observations below are a synthetic history written in one pass — NOT the product's own
+// collected history, which by design only grows a day at a time from the moment a connection is
+// added. Nothing asserts against any of it.
+
+echo "\nV3 surfaces\n";
+
+$purchases = (int) $options['purchases'];
+$subscriptionShare = (int) $options['subscriptions'];   // percent of orders promoted
+$observationMonths = (int) $options['months'];
+
+// Warehouses — two per company. Small, but `inventory_balances.warehouse_id` has been null up to
+// now, so every warehouse filter in the product and stock screens has had nothing to filter on.
+
+$load('warehouses', <<<SQL
+    insert into warehouses (
+        odoo_connection_id, odoo_id, company_id, name, code,
+        view_location_odoo_id, lot_stock_odoo_id, active, created_at, updated_at
+    )
+    select
+        1, 700000000 + (c.id - 1) * 10 + k, c.id,
+        case when k = 1 then 'Main store' else 'Cold store' end,
+        case when k = 1 then 'WH'||c.id else 'CS'||c.id end,
+        700000000 + (c.id - 1) * 100 + k * 2,
+        700000000 + (c.id - 1) * 100 + k * 2 + 1,
+        true, now(), now()
+    from companies c
+    cross join generate_series(1, 2) as k
+    SQL);
+
+// Spread the existing balances over them, so a warehouse-scoped query has work to do.
+$connection->statement(<<<SQL
+    update inventory_balances b
+    set warehouse_id = w.id
+    from warehouses w
+    where w.company_id = b.company_id
+      and w.odoo_connection_id = b.odoo_connection_id
+      and w.odoo_id = 700000000 + (b.company_id - 1) * 10 + 1 + (b.product_id % 2)
+    SQL);
+
+printf("  %-28s %10s\n", 'inventory_balances', 'warehouse_id filled');
+
+// Purchase orders. Lead time is the point: `date_order` to the last incoming receipt, which is
+// why each of these gets a shipment below and why the wait varies by supplier rather than by
+// order — a reorder recommendation that cannot tell suppliers apart is not worth measuring.
+
+$supplierOf = <<<SQL
+    (case when c.id = 1 then 0 else ? end) + 1 + {$spread('n', (string) max(1, min(400, $partnersPer)), 53)}
+    SQL;
+
+$load('purchase_orders', <<<SQL
+    insert into purchase_orders (
+        id, odoo_connection_id, odoo_id, company_id, name,
+        partner_id, partner_odoo_id, partner_name,
+        date_order, date_approve, date_planned, state, invoice_status, receipt_status,
+        currency_code, amount_untaxed, amount_tax, amount_total,
+        company_currency_code, rate_to_company, amount_untaxed_company, amount_total_company,
+        odoo_create_date, created_at, updated_at
+    )
+    select
+        (c.id - 1) * ? + n, 1, 800000000 + (c.id - 1) * ? + n, c.id,
+        'PO/'||c.id||'/'||lpad(n::text, 7, '0'),
+        pt.id, pt.odoo_id, pt.name,
+        d.ordered,
+        case when s.state in ('purchase', 'done') then d.ordered + interval '1 day' end,
+        d.ordered + make_interval(days => 3 + w.wait),
+        s.state,
+        case when s.state = 'done' then 'invoiced' else 'to invoice' end,
+        case when s.state = 'done' then 'full' when s.state = 'purchase' then 'partial' else 'pending' end,
+        doc.code, m.untaxed, m.tax, m.untaxed + m.tax,
+        case when c.id = 1 then 'KWD' else 'AED' end,
+        {$rate},
+        round(m.untaxed * ({$rate})::numeric, 6),
+        round((m.untaxed + m.tax) * ({$rate})::numeric, 6),
+        now(), now(), now()
+    from companies c
+    cross join generate_series(1, ?) as n
+    cross join lateral (select ((?::date + {$spread('n', $span, 59)})::timestamp
+        + make_interval(hours => 9 + (n % 6))) as ordered) as d
+    cross join lateral (select {$docCurrency} as code) as doc
+    cross join lateral (select case
+        when {$spread('n', '100', 61)} < 6 then 'cancel'
+        when {$spread('n', '100', 61)} < 14 then 'draft'
+        when {$spread('n', '100', 61)} < 70 then 'done'
+        else 'purchase' end as state) as s
+    join partners pt on pt.id = {$supplierOf}
+    -- The wait is a property of the supplier, not of the order: a reorder calculator that cannot
+    -- separate a two-day supplier from a thirty-day one has nothing to recommend.
+    cross join lateral (select (2 + (pt.id % 29))::int as wait) as w
+    cross join lateral (select
+        u.untaxed, round(u.untaxed * 0.05, 3) as tax
+      from (select round((120 + {$spread('n', '600000', 67)} / 100.0)::numeric, 3) as untaxed) as u
+    ) as m
+    SQL, [$purchases, $purchases, $purchases, $from, $partnersPer]);
+
+$connection->statement('select setval(pg_get_serial_sequence(?, ?), ?)', ['purchase_orders', 'id', max(1, $purchases * 2)]);
+
+$load('purchase_order_items', <<<SQL
+    insert into purchase_order_items (
+        odoo_connection_id, odoo_id, purchase_order_id, order_odoo_id, company_id,
+        product_id, product_odoo_id, product_brand_id, name,
+        uom_id, uom_odoo_id,
+        product_qty, qty_received, qty_invoiced, price_unit, discount,
+        price_subtotal, price_total, price_tax,
+        currency_code, date_planned, order_date, created_at, updated_at
+    )
+    select
+        1, 810000000 + o.id * 4 + k, o.id, o.odoo_id, o.company_id,
+        pr.id, pr.odoo_id, pr.product_brand_id, pr.name,
+        u.uom, u.uom,
+        v.qty,
+        case when o.state = 'done' then v.qty
+             when o.state = 'purchase' then round(v.qty / 2, 3)
+             else 0 end,
+        case when o.state = 'done' then v.qty else 0 end,
+        v.price, 0,
+        v.subtotal, round(v.subtotal * 1.05, 6), round(v.subtotal * 0.05, 6),
+        o.currency_code, o.date_planned, o.date_order, now(), now()
+    from purchase_orders o
+    cross join generate_series(1, 3) as k
+    join products pr on pr.id = (case when o.company_id = 1 then 0 else ? end)
+        + 1 + {$spread('o.id * 4 + k', (string) max(1, $productsPer), 71)}
+    cross join lateral (select coalesce(pr.uom_odoo_id, 1) as uom) as u
+    cross join lateral (select
+        q.qty, q.price, round(q.qty * q.price, 6) as subtotal
+      from (select
+          (10 + {$spread('o.id * 4 + k', '200', 73)})::numeric as qty,
+          round((2 + {$spread('o.id * 4 + k', '40000', 79)} / 100.0)::numeric, 3) as price
+      ) as q
+    ) as v
+    SQL, [$productsPer]);
+
+// One incoming receipt per eligible order, so the wait can actually be measured. A `purchase`
+// order's receipt is still open — `date_done` null — which is what makes the "no completed
+// receipt contributes nothing" branch of `LeadTimeReader` run against real rows rather than
+// against an empty table.
+
+$load('shipments', <<<SQL
+    insert into shipments (
+        odoo_connection_id, odoo_id, company_id, name,
+        partner_id, partner_odoo_id, partner_name,
+        picking_type_code, state, scheduled_date, date_done,
+        origin, purchase_order_odoo_id, created_at, updated_at
+    )
+    select
+        1, 820000000 + o.id, o.company_id,
+        'WH/IN/'||lpad(o.id::text, 7, '0'),
+        o.partner_id, o.partner_odoo_id, o.partner_name,
+        'incoming',
+        case when o.state = 'done' then 'done' else 'assigned' end,
+        o.date_planned,
+        case when o.state = 'done' then o.date_planned + make_interval(days => ((o.id % 5) - 1)::int) end,
+        o.name, o.odoo_id, now(), now()
+    from purchase_orders o
+    where o.state in ('purchase', 'done')
+    SQL);
+
+// Stock moves, one per sold line. Derived from the order book rather than generated afresh so
+// that what left the shelf matches what was sold — a stockout scan reading a demand history that
+// disagrees with the sales figures would be measuring an inconsistency, not a query.
+
+$load('inventory_movements', <<<SQL
+    insert into inventory_movements (
+        odoo_connection_id, odoo_id, company_id, reference,
+        product_id, product_odoo_id, date, state,
+        quantity, product_uom_qty,
+        location_odoo_id, location_usage, location_dest_odoo_id, location_dest_usage,
+        is_return, partner_odoo_id, uom_id, uom_odoo_id, created_at, updated_at
+    )
+    select
+        1, 900000000 + i.id, i.company_id, o.name,
+        i.product_id, i.product_odoo_id, o.date_order,
+        case when o.state = 'done' then 'done'
+             when {$spread('i.id', '100', 83)} < 80 then 'done'
+             else 'assigned' end,
+        i.product_uom_qty, i.product_uom_qty,
+        700000000 + (i.company_id - 1) * 100 + 2, 'internal',
+        5, 'customer',
+        r.returned, o.partner_odoo_id, i.uom_id, i.uom_odoo_id, now(), now()
+    from sales_order_items i
+    join sales_orders o on o.id = i.sales_order_id
+    cross join lateral (select ({$spread('i.id', '100', 89)} < 2) as returned) as r
+    where o.state <> 'cancel'
+      and i.odoo_connection_id = 1
+    SQL);
+
+// ── Subscriptions ────────────────────────────────────────────────────────────────────────────
+//
+// Odoo 19 keeps a subscription ON the sale order: `is_subscription`, `subscription_state`,
+// `plan_id`, `recurring_monthly`, `next_invoice_date`. The mirror follows that shape, so a
+// subscription here is a promoted order rather than a row of its own.
+
+$load('subscription_plans', <<<SQL
+    insert into subscription_plans (
+        odoo_connection_id, odoo_id, name,
+        billing_period_value, billing_period_unit, billing_cycle_key,
+        auto_close_limit, user_closable, active, created_at, updated_at
+    )
+    values
+        (1, 950000001, 'Monthly',   1, 'month', 'month:1',  3, true,  true, now(), now()),
+        (1, 950000002, 'Quarterly', 3, 'month', 'month:3',  2, false, true, now(), now()),
+        (1, 950000003, 'Yearly',    1, 'year',  'year:1',   1, false, true, now(), now()),
+        (1, 950000004, 'Weekly',    1, 'week',  'week:1',   6, true,  true, now(), now())
+    SQL);
+
+// Promote a deterministic slice of the order book. `6_churn` and `4_paused` have to exist for
+// the movement bridge to have anything to put in its churn and contraction columns.
+//
+// The split keys off `row_number()` rather than off a hash of `id`, which is not a nicety: the
+// rows were SELECTED by a hash of `id` modulo 100, so every selected id sits in one of a handful
+// of residue classes, and any second linear hash modulo 100 of the same id can only return that
+// same handful of values. The first attempt at this did exactly that and produced four states in
+// the wrong proportions and no churn at all. A contiguous rank has no such correlation.
+$connection->statement(<<<SQL
+    update sales_orders o
+    set is_subscription = true,
+        subscription_state = s.state,
+        subscription_plan_odoo_id = s.plan,
+        subscription_plan_name = s.plan_name,
+        recurring_monthly = round(o.amount_untaxed_company / 12, 3),
+        subscription_start_date = o.date_order::date,
+        first_contract_date = o.date_order::date,
+        next_invoice_date = case
+            when s.state in ('3_progress', '5_renewed')
+                then greatest(current_date, o.date_order::date) + (1 + (s.r % 60))::int
+        end,
+        -- A churn that happened in 2021 is invisible to an 18-month observation window, so the
+        -- endings are spread across the window instead of across the order book's whole span.
+        subscription_end_date = case when s.state = '6_churn'
+            then greatest(
+                o.date_order::date + 90,
+                current_date - (1 + (s.r % 520))::int
+            ) end
+    from (
+        select
+            id,
+            r,
+            case
+                when r % 100 < 62 then '3_progress'
+                when r % 100 < 78 then '5_renewed'
+                when r % 100 < 92 then '6_churn'
+                else '4_paused'
+            end as state,
+            950000001 + (r % 4)::int as plan,
+            (array['Monthly', 'Quarterly', 'Yearly', 'Weekly'])[1 + (r % 4)::int] as plan_name
+        from (
+            select id, (row_number() over (order by id) - 1) as r
+            from sales_orders
+            where odoo_connection_id = 1
+              and state <> 'cancel'
+              and ((id::bigint * 2654435761 + 103) % 100)::int < ?
+        ) as ranked
+    ) as s
+    where o.id = s.id
+    SQL, [$subscriptionShare]);
+
+$subscriptions = (int) $connection->table('sales_orders')
+    ->where('odoo_connection_id', 1)->where('is_subscription', true)->count();
+
+printf("  %-28s %10s rows  (promoted orders)\n", 'subscriptions', number_format($subscriptions));
+
+// The observation history. One row per live subscription per month-end, which is what the
+// movement bridge folds into opening/new/expansion/contraction/churn/closing. The value drifts
+// with the month so expansion and contraction both appear; a churned subscription stops being
+// observed after its end date, which is how churn is detected rather than asserted.
+
+$load('subscription_observation_runs', <<<SQL
+    insert into subscription_observation_runs (
+        odoo_connection_id, observed_on, subscriptions_seen, observations_written, ran_at
+    )
+    select 1, d.observed_on, 0, 0, d.observed_on + time '02:00'
+    from (
+        select (date_trunc('month', current_date) - make_interval(months => m))::date - 1 as observed_on
+        from generate_series(0, ?) as m
+    ) as d
+    SQL, [$observationMonths]);
+
+$load('subscription_observations', <<<SQL
+    insert into subscription_observations (
+        odoo_connection_id, company_id, sales_order_id, order_odoo_id, observed_on,
+        subscription_state, recurring_monthly, currency_code,
+        subscription_plan_odoo_id, billing_cycle_key, commercial_partner_odoo_id,
+        first_sighting, created_at
+    )
+    select
+        1, o.company_id, o.id, o.odoo_id, d.observed_on,
+        case
+            when o.subscription_end_date is not null and o.subscription_end_date <= d.observed_on
+                then '6_churn'
+            -- A subscription that ends next March was running last June. Carrying today's state
+            -- backwards would make churn DECREASE towards the present, which is the shape the
+            -- first run of this produced and the opposite of what the bridge should measure.
+            when o.subscription_state = '6_churn' then '3_progress'
+            else o.subscription_state
+        end,
+        -- Drift, so the bridge has expansion and contraction to find rather than a flat book.
+        round(o.recurring_monthly * (1 + (((o.id + extract(month from d.observed_on)::int) % 7) - 3) / 100.0), 3),
+        o.company_currency_code,
+        o.subscription_plan_odoo_id,
+        (array['month:1', 'month:3', 'year:1', 'week:1'])[1 + ((o.subscription_plan_odoo_id - 950000000)::int - 1) % 4],
+        o.commercial_partner_odoo_id,
+        -- First sighting is per subscription, not per window: one that started last March was
+        -- first seen last March, and marking the window's opening date instead would make the
+        -- bridge read fifteen months of arrivals as a single opening balance.
+        (d.observed_on = min(d.observed_on) over (partition by o.id)),
+        now()
+    from sales_orders o
+    cross join (
+        select (date_trunc('month', current_date) - make_interval(months => m))::date - 1 as observed_on
+        from generate_series(0, ?) as m
+    ) as d
+    where o.odoo_connection_id = 1
+      and o.is_subscription = true
+      and o.subscription_start_date <= d.observed_on
+      -- A churned subscription is observed through the month it ended and then not again: the
+      -- absence IS the churn signal, so writing it forever would hide what is being measured.
+      and (o.subscription_end_date is null
+           or o.subscription_end_date >= d.observed_on - interval '31 days')
+    SQL, [$observationMonths]);
+
+$connection->statement(<<<SQL
+    update subscription_observation_runs r
+    set subscriptions_seen = c.n, observations_written = c.n
+    from (
+        select observed_on, count(*) as n
+        from subscription_observations
+        where odoo_connection_id = 1
+        group by observed_on
+    ) as c
+    where c.observed_on = r.observed_on and r.odoo_connection_id = 1
+    SQL);
+
+// ── Reorder settings ─────────────────────────────────────────────────────────────────────────
+//
+// `inventory_thresholds` is a LOCAL settings table, not a mirror of anything, so it carries no
+// `odoo_connection_id` and `second-connection.php` copies it as a special case.
+//
+// Smart Reorder starts from the low-stock list when a request names no products, and that list
+// is `on hand <= threshold`. With no thresholds the list is empty, the engine is handed nothing,
+// and `/analytics/reorder` returns in 20 ms having done no work — which is how the first run of
+// this benchmark reported it. The company-level figure is read from the data as the fifth
+// percentile of per-product stock, so roughly one product in twenty is low however the balances
+// come out, rather than from a constant that would catch all of them or none.
+
+$load('inventory_thresholds', <<<SQL
+    insert into inventory_thresholds (
+        company_id, low_stock_qty, expiry_warning_days, priority, is_active,
+        service_level, safety_stock_method, safety_stock_days,
+        min_coverage_days, max_coverage_days, review_days, created_at, updated_at
+    )
+    select
+        p.company_id,
+        greatest(1, round(p.cut)),
+        60, 0, true,
+        0.95, 'days_of_cover', 7,
+        14, 60, 7, now(), now()
+    from (
+        select company_id, percentile_cont(0.05) within group (order by qty) as cut
+        from (
+            select company_id, product_id, sum(quantity) as qty
+            from inventory_balances
+            where odoo_connection_id = 1
+            group by company_id, product_id
+        ) as per_product
+        group by company_id
+    ) as p
+    SQL);
+
+// A slice of product-level overrides, so the COALESCE chain in the low-stock query and in
+// `PolicyReader` resolves against three levels and not one.
+$load('inventory_thresholds', <<<SQL
+    insert into inventory_thresholds (
+        company_id, product_id, low_stock_qty, expiry_warning_days, priority, is_active,
+        service_level, safety_stock_method, safety_stock_days,
+        min_coverage_days, max_coverage_days, review_days,
+        lead_time_days, minimum_order_qty, order_multiple, created_at, updated_at
+    )
+    select
+        b.company_id, b.product_id,
+        greatest(1, round(b.qty * 1.2)),
+        90, 10, true,
+        0.98, 'days_of_cover', 14,
+        21, 90, 7,
+        -- An owner-entered wait on a minority of products, so the §33 rule that a MEASURED
+        -- supplier wait outranks an entered one is exercised rather than assumed.
+        14, 24, 12, now(), now()
+    from (
+        select company_id, product_id, sum(quantity) as qty
+        from inventory_balances
+        where odoo_connection_id = 1
+        group by company_id, product_id
+    ) as b
+    where ((b.product_id::bigint * 2654435761 + 109) % 100)::int < 3
+    SQL);
+
+// A saved dashboard, built through the real template so the stored widgets are exactly what the
+// validator accepts — V3 §38. Hand-written widget JSON here would drift from the catalogue the
+// first time a widget kind is added.
+
+$connection->table('dashboards')->insert([
+    'user_id' => 1,
+    'name' => 'Benchmark',
+    'name_ar' => 'قياس الأداء',
+    'company_id' => null,
+    'odoo_connection_id' => null,
+    'widgets' => json_encode(
+        App\Domain\Dashboards\DashboardTemplates::widgets(App\Domain\Dashboards\DashboardTemplates::EXECUTIVE),
+        JSON_UNESCAPED_UNICODE,
+    ),
+    'layout_version' => 1,
+    'is_default' => true,
+    'shared' => false,
+    'template' => App\Domain\Dashboards\DashboardTemplates::EXECUTIVE,
+    'created_at' => now(),
+    'updated_at' => now(),
+]);
+
+$totals['dashboards'] = (int) $connection->table('dashboards')->count();
+printf("  %-28s %10s rows  (executive template)\n", 'dashboards', number_format($totals['dashboards']));
+
+// ── The rate calendar ────────────────────────────────────────────────────────────────────────
+//
+// Without this the benchmark measures the wrong code path, and measures it as the product's.
+//
+// Every money figure can be folded in one of two ways. `SqlMoneyFold` converts in the database,
+// one row per answer group. The PHP fold is what runs when it cannot: the database returns one
+// row per group PER DAY PER CURRENCY — because a conversion needs the rate on the document's own
+// date — and PHP adds them up in exact decimal. `SqlMoneyFold::available()` is false whenever the
+// rate calendar has not been built, so an unbuilt calendar silently moves every money query onto
+// the second path.
+//
+// Measured here, on `sales_by_product` over a year: 95,570 rows folded in PHP, 4.2 seconds, of
+// which only 1.4 was SQL. With the calendar built the same answer is one grouped query.
+//
+// Production always has it: `PostSyncPasses::rebuildRateCalendar()` rebuilds it at the end of
+// every sync, and `routes/console.php` schedules a rebuild for a database that has not synced
+// recently. A fixture that skips it is not reproducing production, it is reproducing a database
+// between its first rate and its first sync.
+
+echo "\nRate calendar\n";
+
+$t0 = hrtime(true);
+$calendar = App\Domain\Money\RateCalendar::make()->rebuild();
+printf(
+    "  %-28s %10s rows  %6.2fs  (%s … %s)\n",
+    'rate_calendar',
+    number_format((int) ($calendar['rows'] ?? 0)),
+    (hrtime(true) - $t0) / 1e9,
+    (string) ($calendar['from'] ?? '?'),
+    (string) ($calendar['to'] ?? '?'),
+);
 
 // ── Statistics ───────────────────────────────────────────────────────────────────────────────
 //

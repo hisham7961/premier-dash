@@ -45,6 +45,7 @@ use App\Domain\Intelligence\Insights\Detectors\StaleData;
 use App\Domain\Intelligence\Insights\Detectors\SupplierPriceIncrease;
 use App\Domain\Intelligence\Insights\Detectors\UnusualExpense;
 use App\Domain\Intelligence\Insights\Detectors\UpcomingRenewals;
+use App\Domain\Intelligence\Insights\InsightCache;
 use App\Domain\Intelligence\Insights\InsightEngine;
 use App\Domain\Intelligence\Insights\Reading;
 use App\Domain\Support\DataVersion;
@@ -104,7 +105,7 @@ class AppServiceProvider extends ServiceProvider
             // §30's own requirement that the AI consume data quality warnings, met where §39 asks
             // for them: in the Insights Center, beside the figures they spoil.
             $app->make(DataQualityIssues::class),
-        ]));
+        ], $app->make(InsightCache::class)));
 
         // One implementation, named by its interface so the conversation store can be exercised
         // without a gateway behind it.

@@ -83,7 +83,9 @@ final class OpenItemSchedule
         // A payable's residual is a credit balance and comes out negative. Negating it here keeps
         // every figure in this module a positive magnitude with its direction named, so no reader
         // has to remember whether an outflow of 500 is 500 or −500.
-        $residual = ($negate ? '-' : '').'('.AccountingEntryLine::residualAsOfSql($asOf).')';
+        $residual = ($negate ? '-' : '').'('
+            .AccountingEntryLine::residualAsOfSql($asOf, AccountingEntryLine::RECONCILED_ALIAS)
+            .')';
 
         $due = $this->dueDateSql($shiftDays);
         $bucket = $horizon->bucketSql($due);
@@ -145,13 +147,31 @@ final class OpenItemSchedule
      */
     private function open(MetricContext $context, Horizon $horizon, string $accountType): Builder
     {
-        return AccountingEntryLine::query()
+        $query = AccountingEntryLine::query()
             ->withoutGlobalScope(CompanyScope::class)
             ->whereIn('company_id', $context->companyIds)
             ->posted()
             ->where('account_type', $accountType)
-            ->where('date', '<=', $horizon->from->toDateString())
-            ->whereRaw('('.AccountingEntryLine::residualAsOfSql($horizon->asOfLiteral()).') <> 0');
+            ->where('date', '<=', $horizon->from->toDateString());
+
+        // Joined once here, then read by the filter below AND by every amount expression this
+        // builder is handed to. The filter and the figure must use the same residual — they are
+        // the same question asked as at the same date — and sharing one join is also what keeps
+        // a statement off the per-row correlated form: this query runs four times per account
+        // type, and each run used to re-evaluate the subquery once per ledger line.
+        AccountingEntryLine::joinReconciledUpTo(
+            $query,
+            $horizon->asOfLiteral(),
+            AccountingEntryLine::RECONCILED_ALIAS,
+            $context->companyIds,
+        );
+
+        return $query->whereRaw(
+            '('.AccountingEntryLine::residualAsOfSql(
+                $horizon->asOfLiteral(),
+                AccountingEntryLine::RECONCILED_ALIAS,
+            ).') <> 0',
+        );
     }
 
     /**

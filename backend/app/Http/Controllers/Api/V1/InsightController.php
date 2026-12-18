@@ -111,31 +111,56 @@ class InsightController extends Controller
             false,
         );
 
+        /*
+         * The sweep. Seventeen detectors over a business's whole history is sixteen seconds of
+         * work cold, and nothing about it changes between two requests a second apart — so the
+         * engine remembers it. `InsightCache` holds the key and why; this controller does not
+         * manage it, because the assistant reads the same engine and a cache only the screen
+         * benefited from was the wrong shape of help.
+         *
+         * Presented here, outside the cache, so one sweep serves Arabic and English alike. The
+         * decisions below are read live for the same reason they always were: an owner who
+         * dismisses a card expects it gone on the next refresh.
+         */
+        $presenter = InsightPresenter::for($companies);
         $found = $this->engine->detect($context, $user);
 
-        $insights = $found['insights'];
+        $rows = array_map(
+            fn (Insight $insight): array => $presenter->present($insight, $range, $arabic),
+            $found['insights'],
+        );
+
+        $unavailable = array_map(
+            static fn (Unavailable $why): array => [
+                'reason' => $why->reason,
+                'said' => $why->said,
+                'needs' => $why->needs,
+                'has' => $why->has,
+            ],
+            $found['unavailable'],
+        );
+
+        $all = $rows;
 
         if (isset($validated['severity'])) {
-            $insights = array_values(array_filter(
-                $insights,
-                static fn (Insight $insight): bool => $insight->severity === $validated['severity'],
+            $rows = array_values(array_filter(
+                $rows,
+                static fn (array $row): bool => $row['severity'] === $validated['severity'],
             ));
         }
-
-        $presenter = InsightPresenter::for($companies);
 
         // One query for the whole list. A decision lookup per card is how a screen acquires a dozen
         // queries nobody notices until there are a hundred cards.
         $filed = $this->decisions->forFindings($user, array_map(
-            fn (Insight $insight): string => $insight->fingerprint($presenter->periodFor($insight, $range)),
-            $insights,
+            static fn (array $row): string => (string) $row['fingerprint'],
+            $rows,
         ));
 
         $dismissed = 0;
         $shown = [];
 
-        foreach ($insights as $insight) {
-            $decision = $filed[$insight->fingerprint($presenter->periodFor($insight, $range))] ?? null;
+        foreach ($rows as $row) {
+            $decision = $filed[(string) $row['fingerprint']] ?? null;
 
             if ($decision !== null && $decision->state === InsightDecision::DISMISSED) {
                 $dismissed++;
@@ -145,7 +170,14 @@ class InsightController extends Controller
                 }
             }
 
-            $shown[] = $presenter->present($insight, $range, $arabic, $decision);
+            $row['decision'] = $decision === null ? null : [
+                'state' => $decision->state,
+                'note' => $decision->note,
+                'follow_up_on' => $decision->follow_up_on?->toDateString(),
+                'decided_at' => $decision->updated_at?->toIso8601String(),
+            ];
+
+            $shown[] = $row;
         }
 
         return response()->json([
@@ -157,15 +189,7 @@ class InsightController extends Controller
                 // Named so a screen can say "six checks ran, two could not".
                 'ran' => $found['ran'],
                 'withheld' => $found['withheld'],
-                'unavailable' => (object) array_map(
-                    static fn (Unavailable $why): array => [
-                        'reason' => $why->reason,
-                        'said' => $why->said,
-                        'needs' => $why->needs,
-                        'has' => $why->has,
-                    ],
-                    $found['unavailable'],
-                ),
+                'unavailable' => (object) $unavailable,
                 // Counted over what was returned. The unfiltered totals used to live here,
                 // which put "2 urgent" in the ledger above a screen saying nothing needed
                 // the reader — a contradiction, and the sort that makes a person stop
@@ -183,23 +207,17 @@ class InsightController extends Controller
                 // can say "showing one of two urgent". Identical to `counts` when nothing was
                 // filtered, which is every request the dashboard makes.
                 'found' => [
-                    'urgent' => $this->countBy($found['insights'], Insight::URGENT),
-                    'notable' => $this->countBy($found['insights'], Insight::NOTABLE),
-                    'informational' => $this->countBy($found['insights'], Insight::INFORMATIONAL),
+                    'urgent' => $this->countShown($all, Insight::URGENT),
+                    'notable' => $this->countShown($all, Insight::NOTABLE),
+                    'informational' => $this->countShown($all, Insight::INFORMATIONAL),
                 ],
                 // A statement about the period, not about the filter: a severity that matched
                 // nothing is still a period in which something was found.
-                'state' => $found['insights'] === [] && $found['unavailable'] === []
+                'state' => $all === [] && $unavailable === []
                     ? 'nothing_found'
                     : 'ok',
             ],
         ]);
-    }
-
-    /** @param list<Insight> $insights */
-    private function countBy(array $insights, string $severity): int
-    {
-        return count(array_filter($insights, static fn (Insight $i): bool => $i->severity === $severity));
     }
 
     /**

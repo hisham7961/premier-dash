@@ -139,6 +139,67 @@ final class Insight implements JsonSerializable
     }
 
     /** @return array<string, mixed> */
+    /**
+     * The whole finding as plain data, for the cache.
+     *
+     * Not `jsonSerialize()`, which is the API's shape: it drops `weight` — a sort key, of no
+     * interest to a client and essential to a cached sweep — and renames `companyIds`. A cache
+     * needs every constructor argument back, so this is every constructor argument.
+     *
+     * Plain arrays rather than the object, because `config('cache.serializable_classes')` is
+     * `false`: the framework will not unserialize a class from the cache, deliberately, so that a
+     * leaked `APP_KEY` cannot be turned into a gadget chain. That is a control worth keeping, so
+     * the findings travel as data and are rebuilt here.
+     *
+     * `Tests\Feature\Intelligence\InsightCacheTest::every_field_of_a_finding_survives_the_cache()`
+     * reflects over this constructor and fails if a parameter is missing from either direction,
+     * so a field added above cannot be silently dropped on the way through Redis.
+     *
+     * @return array<string, mixed>
+     */
+    public function toCacheArray(): array
+    {
+        return [
+            'kind' => $this->kind,
+            'severity' => $this->severity,
+            'title' => $this->title,
+            'body' => $this->body,
+            'figures' => $this->figures,
+            'where' => $this->where,
+            'method' => $this->method,
+            'direction' => $this->direction,
+            'companyIds' => $this->companyIds,
+            'weight' => $this->weight,
+            'subject' => $this->subject,
+            'period' => $this->period,
+            'action' => $this->action,
+            'report' => $this->report,
+            'limitations' => $this->limitations,
+        ];
+    }
+
+    /** @param array<string, mixed> $row */
+    public static function fromCacheArray(array $row): self
+    {
+        return new self(
+            kind: (string) $row['kind'],
+            severity: (string) $row['severity'],
+            title: (array) $row['title'],
+            body: (array) $row['body'],
+            figures: (array) ($row['figures'] ?? []),
+            where: $row['where'] ?? null,
+            method: $row['method'] ?? null,
+            direction: (string) ($row['direction'] ?? self::FLAT),
+            companyIds: array_map('intval', (array) ($row['companyIds'] ?? [])),
+            weight: (float) ($row['weight'] ?? 0.0),
+            subject: $row['subject'] ?? null,
+            period: $row['period'] ?? null,
+            action: $row['action'] ?? null,
+            report: $row['report'] ?? null,
+            limitations: (array) ($row['limitations'] ?? []),
+        );
+    }
+
     public function jsonSerialize(): array
     {
         return [

@@ -361,8 +361,11 @@ class FinanceMetrics
         $asOf ??= $context->range->end;
 
         return $this->aggregator->sum(
-            $this->ledgerAsOfQuery($context, $asOf)->receivable(),
-            AccountingEntryLine::residualAsOfSql($this->quoteDate($asOf).'::date'),
+            $this->ledgerWithResidualAsOfQuery($context, $asOf)->receivable(),
+            AccountingEntryLine::residualAsOfSql(
+                $this->quoteDate($asOf).'::date',
+                AccountingEntryLine::RECONCILED_ALIAS,
+            ),
             'company_currency_code',
             'date',
             $context->reportingCurrency,
@@ -386,8 +389,11 @@ class FinanceMetrics
         // is positive: the account is credited when the bill arrives. Same reasoning as
         // receivablesAsOf() for why this is residual rather than `credit - debit`.
         return $this->aggregator->sum(
-            $this->ledgerAsOfQuery($context, $asOf)->payable(),
-            '-('.AccountingEntryLine::residualAsOfSql($this->quoteDate($asOf).'::date').')',
+            $this->ledgerWithResidualAsOfQuery($context, $asOf)->payable(),
+            '-('.AccountingEntryLine::residualAsOfSql(
+                $this->quoteDate($asOf).'::date',
+                AccountingEntryLine::RECONCILED_ALIAS,
+            ).')',
             'company_currency_code',
             'date',
             $context->reportingCurrency,
@@ -490,10 +496,10 @@ class FinanceMetrics
         // inside the expression — and it has to be inline rather than bound, because the
         // aggregator interpolates the amount expression into a GROUP BY query of its own.
         $asOfLiteral = $this->quoteDate($asOf).'::date';
-        $residual = AccountingEntryLine::residualAsOfSql($asOfLiteral);
+        $residual = AccountingEntryLine::residualAsOfSql($asOfLiteral, AccountingEntryLine::RECONCILED_ALIAS);
 
         foreach ($buckets as $key => [$from, $to]) {
-            $query = $this->ledgerAsOfQuery($context, $asOf)->receivable();
+            $query = $this->ledgerWithResidualAsOfQuery($context, $asOf)->receivable();
 
             // Days overdue as at the as-of date, from the due date where there is one.
             $ageExpression = "({$asOfLiteral} - COALESCE(date_maturity, date))";
@@ -582,6 +588,28 @@ class FinanceMetrics
             ->whereIn('company_id', $context->companyIds)
             ->posted()
             ->where('date', '<=', $asOf->toDateString());
+    }
+
+    /**
+     * The same query, with each line's reconciled-to-date total joined on.
+     *
+     * Only for the figures that need a per-line residual: receivables, payables and the ageing.
+     * The liquidity balance does not — a bank account's balance is its balance — and joining it
+     * there would be a scan of the reconciliations for nothing. The alias is read back through
+     * `AccountingEntryLine::residualAsOfSql($literal, AccountingEntryLine::RECONCILED_ALIAS)`.
+     */
+    private function ledgerWithResidualAsOfQuery(MetricContext $context, CarbonImmutable $asOf): Builder
+    {
+        $query = $this->ledgerAsOfQuery($context, $asOf);
+
+        AccountingEntryLine::joinReconciledUpTo(
+            $query,
+            $this->quoteDate($asOf).'::date',
+            AccountingEntryLine::RECONCILED_ALIAS,
+            $context->companyIds,
+        );
+
+        return $query;
     }
 
     /** A date literal for use inside a raw expression. Never from user input. */

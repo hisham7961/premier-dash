@@ -66,6 +66,22 @@ final class SubscriptionCohorts
             ->orderBy('cohort')
             ->get();
 
+        /*
+         * Every cell of the grid, then one query, then the rows.
+         *
+         * This used to ask the database once per cohort per month end. Thirteen cohorts followed
+         * for thirteen months is up to 169 round trips for one screen, each repeating the same
+         * `distinct on` over the same observations: measured on the §48 benchmark it was 92
+         * queries and 3.1 seconds for a twelve-month table. The work was never the problem —
+         * each query took 29 ms — the count of them was.
+         */
+        $plan = [];
+
+        foreach ($cohortRows as $row) {
+            $plan[(string) $row->cohort] = self::periodsOf((string) $row->cohort, $today, $coverage);
+        }
+
+        $billing = self::billingGrid($companies, $plan);
         $cohorts = [];
 
         foreach ($cohortRows as $row) {
@@ -76,7 +92,7 @@ final class SubscriptionCohorts
                 'cohort' => $cohortMonth,
                 'subscriptions' => $size,
                 'customers' => (int) $row->customers,
-                'periods' => self::followCohort($companies, $cohortMonth, $size, $today, $coverage),
+                'periods' => self::followCohort($cohortMonth, $size, $plan[$cohortMonth], $billing),
             ];
         }
 
@@ -90,13 +106,17 @@ final class SubscriptionCohorts
     }
 
     /**
-     * How many of one cohort were still billing at each month end this platform observed.
+     * Which month ends a cohort is followed across, and which of them this platform observed.
      *
-     * @param  list<int>  $companies
+     * No query: the walk is calendar arithmetic, and separating it from the counting is what lets
+     * every cohort's cells be asked for at once. A month end after today is not a period at all —
+     * the cohort has not reached it — and a month end before observation began is a period that
+     * is reported as unobserved.
+     *
      * @param  array<string, mixed>  $coverage
-     * @return list<array{month: string, offset: int, observed: bool, still_billing: ?int, retention_percent: ?string}>
+     * @return list<array{month: string, offset: int, observed: bool, as_of: string}>
      */
-    private static function followCohort(array $companies, string $cohortMonth, int $size, CarbonImmutable $today, array $coverage): array
+    private static function periodsOf(string $cohortMonth, CarbonImmutable $today, array $coverage): array
     {
         $start = CarbonImmutable::parse($cohortMonth.'-01');
         $observedFrom = $coverage['from'] === null ? null : CarbonImmutable::parse((string) $coverage['from']);
@@ -109,19 +129,11 @@ final class SubscriptionCohorts
                 break;
             }
 
-            $observed = $observedFrom !== null && ! $monthEnd->lessThan($observedFrom);
-            $billing = $observed ? self::billingAt($companies, $cohortMonth, $monthEnd->toDateString()) : null;
-
             $periods[] = [
                 'month' => $start->addMonths($offset)->format('Y-m'),
                 'offset' => $offset,
-                'observed' => $observed,
-                'still_billing' => $billing,
-                'retention_percent' => $billing === null || $size === 0
-                    ? null
-                    : (string) BigDecimal::of($billing)
-                        ->multipliedBy(100)
-                        ->dividedBy(BigDecimal::of($size), 1, RoundingMode::HalfUp),
+                'observed' => $observedFrom !== null && ! $monthEnd->lessThan($observedFrom),
+                'as_of' => $monthEnd->toDateString(),
             ];
         }
 
@@ -129,40 +141,142 @@ final class SubscriptionCohorts
     }
 
     /**
-     * How many of a cohort's subscriptions were billing as at one day, from the observations.
+     * How many of one cohort were still billing at each month end this platform observed.
      *
-     * The latest observation on or before the day, per subscription, filtered to the cohort and to
-     * a billing stage with a recorded amount. Written as one statement because `distinct on` is
-     * what makes it one: a correlated subquery per subscription would be a query per contract per
-     * month end.
+     * @param  list<array{month: string, offset: int, observed: bool, as_of: string}>  $periods
+     * @param  array<string, int>  $billing  keyed `cohort|as_of`
+     * @return list<array{month: string, offset: int, observed: bool, still_billing: ?int, retention_percent: ?string}>
+     */
+    private static function followCohort(string $cohortMonth, int $size, array $periods, array $billing): array
+    {
+        $rows = [];
+
+        foreach ($periods as $period) {
+            // Absent from the grid means nobody in this cohort was billing at that month end,
+            // which is nought and not null. Null is reserved for a month nobody observed.
+            $count = $period['observed']
+                ? ($billing[$cohortMonth.'|'.$period['as_of']] ?? 0)
+                : null;
+
+            $rows[] = [
+                'month' => $period['month'],
+                'offset' => $period['offset'],
+                'observed' => $period['observed'],
+                'still_billing' => $count,
+                'retention_percent' => $count === null || $size === 0
+                    ? null
+                    : (string) BigDecimal::of($count)
+                        ->multipliedBy(100)
+                        ->dividedBy(BigDecimal::of($size), 1, RoundingMode::HalfUp),
+            ];
+        }
+
+        return $rows;
+    }
+
+    /**
+     * How many of each cohort's subscriptions were billing at each month end — the whole grid.
+     *
+     * ## What it answers
+     *
+     * For one cell: the latest observation on or before that month end, per subscription,
+     * restricted to that cohort and counted only where the stage is a billing one and an amount
+     * was recorded. The same question the per-cell query asked, for every cell at once.
+     *
+     * ## How, and why not a lateral
+     *
+     * A subscription's "latest observation on or before D" changes only when a new observation
+     * arrives, so each observation IS the answer for every D from its own date until the day
+     * before the next one. `lead()` gives that interval in one pass, and the cells then join
+     * against it: one scan of the observations and a hash join, instead of one `distinct on` per
+     * cell. A `join lateral` over the cells would have been a smaller diff and would have run the
+     * inner query once per cell all the same — the round trips would have gone and the work
+     * would not.
+     *
+     * The tie-break matches the per-cell query it replaces. That query took the latest
+     * `(observed_on, id)` descending; here two observations on the same day give the earlier one
+     * `next_on` equal to that same day, so `next_on > as_of` fails for it and the later id is the
+     * one that counts. Same row, both ways — and in fact neither can happen, because
+     * `subscription_observations` carries a unique index on `(sales_order_id, observed_on)`. The
+     * ordering is kept because the agreement with the query it replaces should not depend on a
+     * constraint in another file.
+     *
+     * ## Unobserved months
+     *
+     * Not this method's business. A month before observation began has no row here and no row is
+     * asked for: `periodsOf()` marks it unobserved and `followCohort()` reports it as null rather
+     * than as nought. A cohort that really did go to nought in an observed month is absent from
+     * the grid too — and absent means nought there, which is why the two cases are separated
+     * before they reach this query rather than after.
      *
      * @param  list<int>  $companies
+     * @param  array<string, list<array{month: string, offset: int, observed: bool, as_of: string}>>  $plan
+     * @return array<string, int>  keyed `cohort|as_of`
      */
-    private static function billingAt(array $companies, string $cohortMonth, string $asOf): int
+    private static function billingGrid(array $companies, array $plan): array
     {
-        $billing = implode(', ', array_fill(0, count(SubscriptionState::BILLING), '?'));
-        $companyPlaceholders = implode(', ', array_fill(0, count($companies), '?'));
+        /** @var array<string, array{0: string, 1: string}> $cells */
+        $cells = [];
 
-        $row = DB::selectOne(
+        foreach ($plan as $cohortMonth => $periods) {
+            foreach ($periods as $period) {
+                if ($period['observed']) {
+                    $cells[$cohortMonth.'|'.$period['as_of']] = [(string) $cohortMonth, $period['as_of']];
+                }
+            }
+        }
+
+        if ($cells === [] || $companies === []) {
+            return [];
+        }
+
+        $values = implode(', ', array_fill(0, count($cells), '(?, ?::date)'));
+        $companyPlaceholders = implode(', ', array_fill(0, count($companies), '?'));
+        $billing = implode(', ', array_fill(0, count(SubscriptionState::BILLING), '?'));
+
+        $bindings = [...array_map('intval', $companies)];
+
+        foreach ($cells as [$cohortMonth, $asOf]) {
+            $bindings[] = $cohortMonth;
+            $bindings[] = $asOf;
+        }
+
+        $bindings = [...$bindings, ...SubscriptionState::BILLING];
+
+        $rows = DB::select(
             <<<SQL
-            select count(*) as billing
-              from (
-                select distinct on (o.sales_order_id)
-                       o.sales_order_id, o.subscription_state, o.recurring_monthly
+            with scoped as (
+                select
+                    o.sales_order_id,
+                    o.observed_on,
+                    o.subscription_state,
+                    o.recurring_monthly,
+                    to_char(date_trunc('month', coalesce(so.first_contract_date, so.subscription_start_date)), 'YYYY-MM') as cohort,
+                    lead(o.observed_on) over (partition by o.sales_order_id order by o.observed_on, o.id) as next_on
                   from subscription_observations o
                   join sales_orders so on so.id = o.sales_order_id
                  where o.company_id in ({$companyPlaceholders})
-                   and o.observed_on <= ?
-                   and to_char(date_trunc('month', coalesce(so.first_contract_date, so.subscription_start_date)), 'YYYY-MM') = ?
-                 order by o.sales_order_id, o.observed_on desc, o.id desc
-              ) as latest
-             where latest.subscription_state in ({$billing})
-               and latest.recurring_monthly is not null
+            )
+            select g.cohort, g.as_of, count(*) as billing
+              from (values {$values}) as g(cohort, as_of)
+              join scoped s
+                on s.cohort = g.cohort
+               and s.observed_on <= g.as_of
+               and (s.next_on is null or s.next_on > g.as_of)
+             where s.subscription_state in ({$billing})
+               and s.recurring_monthly is not null
+             group by g.cohort, g.as_of
             SQL,
-            [...array_map('intval', $companies), $asOf, $cohortMonth, ...SubscriptionState::BILLING],
+            $bindings,
         );
 
-        return (int) ($row->billing ?? 0);
+        $grid = [];
+
+        foreach ($rows as $row) {
+            $grid[$row->cohort.'|'.substr((string) $row->as_of, 0, 10)] = (int) $row->billing;
+        }
+
+        return $grid;
     }
 
     /**

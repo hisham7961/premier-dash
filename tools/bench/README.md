@@ -1,22 +1,30 @@
 # Performance checks
 
 How the API's response times were measured, and how to measure them again. The numbers these
-scripts produced are in [`docs/v2/PERFORMANCE.md`](../../docs/v2/PERFORMANCE.md); this file is
+scripts produced are in [`docs/v2/PERFORMANCE.md`](../../docs/v2/PERFORMANCE.md) for V2 and
+[`docs/v3/PERFORMANCE_RESULTS.md`](../../docs/v3/PERFORMANCE_RESULTS.md) for V3; this file is
 only about the method.
 
-Two scripts, and they are separate on purpose. One builds a dataset big enough for the question
-to mean anything. The other measures. Pointing the second at a database the first did not build
-— a real mirror, a staging copy — is a supported and better measurement, because the shape of
-real trading is not something a generator knows.
+The scripts are separate on purpose. One builds a dataset big enough for the question to mean
+anything, one copies it into a second Odoo connection, and one measures. Pointing the last at a
+database the others did not build — a real mirror, a staging copy — is a supported and better
+measurement, because the shape of real trading is not something a generator knows.
 
 ```bash
 createdb premier_bench
 cd backend && DB_DATABASE=premier_bench php artisan migrate --force && cd ..
 
 php tools/bench/dataset.php --database=premier_bench --fresh
-php tools/bench/api.php --database=premier_bench
-php tools/bench/api.php --database=premier_bench --cold
+php tools/bench/second-connection.php --database=premier_bench --fresh
+php tools/bench/api.php --database=premier_bench --runs=15 --json=warm.json
+php tools/bench/api.php --database=premier_bench --runs=5 --cold --json=cold.json
 ```
+
+V3 §48 asks for the benchmark to be run "with multiple Odoo connections and companies" against
+"synthetic datasets containing overlapping Odoo IDs between connections". That is what
+`second-connection.php` is for, and why it is a separate step: the first script builds one
+account's worth of trading, the second makes a second account that happens to use the same Odoo
+IDs for different records.
 
 ## `dataset.php` — the fixture
 
@@ -50,10 +58,22 @@ chasing application bugs that are not there:
   is an as-at-now question and a rate table that stops at the last invoice makes it withhold
   itself.
 
-What it deliberately leaves out: purchase orders, supplier invoices, payable ledger lines, stock
-moves, shipments, sales targets, notifications and saved analyses. Those surfaces are therefore
-not measured, and `docs/v2/PERFORMANCE.md` says so rather than quoting a fast number for a query
-that read an empty table.
+V2 left out purchase orders, stock moves, shipments, subscriptions and dashboards. §48 names
+most of those as surfaces to test, so the V3 pass fills them: purchase orders and their lines,
+inbound receipts whose lead time is a property of the supplier, a stock move per order line,
+subscription plans and a promoted share of the order book, reorder thresholds, and a dashboard
+built from the executive template.
+
+What it still leaves out: supplier invoices, payable ledger lines, sales targets, budgets and the
+AI corpus. Those surfaces are therefore not measured, and the result documents say so rather than
+quoting a fast number for a query that read an empty table.
+
+One caution, stated here because it is the easiest thing in this directory to misread. The
+subscription observations the fixture writes are **synthetic history** — month-end snapshots
+invented so the cohort and churn queries have something to group. Odoo keeps no such history and
+it cannot be backfilled; see
+[`docs/v3/SUBSCRIPTION_INTELLIGENCE.md`](../../docs/v3/SUBSCRIPTION_INTELLIGENCE.md). They exist
+to measure the shape of a query, never to demonstrate that history is obtainable.
 
 ### Options
 
@@ -67,7 +87,15 @@ that read an empty table.
 | `--partners` | 6000 | Split between the companies |
 | `--products` | 8000 | Split between the companies |
 | `--balances` | 20000 | Per company |
-| `--from` `--to` | 2021-01-01, 2025-12-30 | The trading span |
+| `--purchases` | 20000 | Purchase orders per company |
+| `--subscriptions` | 8 | Percent of the order book promoted to a subscription |
+| `--months` | 17 | Month-ends of synthetic subscription observations, plus the current one |
+| `--from` `--to` | 2021-01-01, yesterday | The trading span |
+
+`--to` defaults to yesterday rather than to a fixed date because three V3 surfaces — cash flow,
+upcoming renewals and the stockout scan — look **forward** from today. A dataset that stops a
+year in the past makes all three measure how fast the product reports an empty future. Volumes do
+not depend on it, only the spread of dates, so two runs on different days stay comparable.
 
 It truncates tables, so the database name has to say what it is. That check is the only thing
 standing between the script and someone's real mirror.
@@ -111,11 +139,23 @@ claims cannot be read as a clean pass.
 | `--runs` | 25 | Timed runs per case, minimum 3 |
 | `--cold` | off | Flush the whole cache before **every** run |
 | `--user` | 1 | Whose permissions the requests carry |
-| `--filter` | — | Substring of the case name |
+| `--filter` | — | Substrings of case names, comma-separated; a case matching any is kept |
 | `--json` | — | Write the results as JSON as well |
 
 The period under test is read from the data rather than assumed, so a dataset whose trading
-stopped last year is still measured over months that have something in them.
+stopped last year is still measured over months that have something in them. The all-history case
+is clamped to five years, because `AnalyticsRequest` refuses a longer range with a 422 and a
+benchmark case that measures a validation failure measures nothing.
+
+### Reading `p50` and `p95`
+
+`p95` is the nearest-rank 95th percentile, which at any `--runs` below 20 is simply the slowest
+run observed. Read it as the worst case seen, not as a tail estimate: at 15 runs it is one sample,
+and a run that collides with other work on the machine lands in it. **Compare `p50` between two
+passes** — it is the figure that moves when the code moves. **Compare `p95` against a target** —
+a target the slowest run clears is a target the endpoint clears. A pass with more `--runs` has
+more chances to catch an outlier, so two passes with different run counts are comparable on `p50`
+and not on `p95`.
 
 ---
 
@@ -125,6 +165,9 @@ stopped last year is still measured over months that have something in them.
 
 | Script | What it does |
 |---|---|
+| `second-connection.php` | Copies the whole mirror into a second Odoo connection, keeping every `odoo_id` exactly as it was, so the two accounts collide on source identity throughout — §48's "overlapping Odoo IDs between connections", and the only fixture in which a record merged on `odoo_id` alone would produce a visibly wrong figure. Local keys are offset; foreign keys inside the copy set move with them; the rate calendar is rebuilt at the end. |
+| `residual-forms.php` | Times the correlated and pre-aggregated forms of the receivables-residual query against each other, checks they return the same number to the last decimal, and prints both plans. |
+| `currency-months.php` | Counts the currency-months `MissingCurrencyRates` has to cover — which is what the per-month `exists()` loop it replaced cost in queries — and reports what the current form costs. |
 | `before-after.sh` | The three passes published in `docs/v2.1/PERFORMANCE_BEFORE_AFTER.md`: the PHP conversion fold with the ceiling lifted, the PHP fold as shipped, and the SQL fold — run back to back on one machine state, because figures taken on different machines are not comparable. Writes three JSON files. |
 | `before-after-table.py` | Turns those three files into the markdown tables in that document. |
 | `statements.php` | One case, with every statement it runs timed; `EXPLAIN ANALYZE` on a chosen statement; which statements repeat; and a statement run with and without PostgreSQL JIT. This is where a published root cause comes from. |

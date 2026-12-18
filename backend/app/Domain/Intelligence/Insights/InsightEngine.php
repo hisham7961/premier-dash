@@ -39,8 +39,15 @@ final class InsightEngine
     /** @var list<Detector> */
     private array $detectors;
 
-    /** @param iterable<Detector> $detectors */
-    public function __construct(iterable $detectors = [])
+    /**
+     * @param  iterable<Detector>  $detectors
+     * @param  InsightCache|null  $cache  Omit it and the engine does not cache: every `detect()`
+     *                                    runs the whole sweep. The container always passes one,
+     *                                    so every engine the application resolves is cached; an
+     *                                    engine built by hand in a test is not, which is what a
+     *                                    test asserting on changed data wants.
+     */
+    public function __construct(iterable $detectors = [], private readonly ?InsightCache $cache = null)
     {
         $this->detectors = [];
 
@@ -56,7 +63,13 @@ final class InsightEngine
     }
 
     /**
-     * Run everything this reader may run.
+     * Run everything this reader may run, or read the last run.
+     *
+     * The cache sits here rather than at a caller because there is more than one caller: the
+     * Insights screen, and `business_insights`, the AI tool over this same engine. See
+     * `InsightCache` for what is stored and what moves the key. Nothing a detector does is
+     * cached individually — a sweep is cached whole, so the findings in one answer are all from
+     * one moment and cannot disagree with each other.
      *
      * @return array{
      *     insights: list<Insight>,
@@ -66,6 +79,28 @@ final class InsightEngine
      * }
      */
     public function detect(MetricContext $context, User $user): array
+    {
+        if ($this->cache === null) {
+            return $this->sweep($context, $user);
+        }
+
+        return $this->cache->remember($context, $user, fn (): array => $this->sweep($context, $user));
+    }
+
+    /**
+     * The sweep itself, with nothing remembered.
+     *
+     * Separate from `detect()` so a test, a profiler or a benchmark can measure what a cold
+     * answer costs without emptying a cache that other readers are using.
+     *
+     * @return array{
+     *     insights: list<Insight>,
+     *     unavailable: array<string, Unavailable>,
+     *     withheld: list<string>,
+     *     ran: list<string>
+     * }
+     */
+    public function sweep(MetricContext $context, User $user): array
     {
         $insights = [];
         $unavailable = [];

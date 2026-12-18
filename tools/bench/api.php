@@ -35,10 +35,21 @@ declare(strict_types=1);
  *   php tools/bench/api.php --database=premier_bench
  *   php tools/bench/api.php --database=premier_bench --cold
  *   php tools/bench/api.php --database=premier_bench --runs=50 --filter=report
+ *   php tools/bench/api.php --database=premier_bench --filter='cash flow,report: sales by product'
  *   php tools/bench/api.php --database=premier_bench --json=/tmp/warm.json
  *
  * `--cold` flushes the whole cache before every single run, so each cold figure is a complete
  * rebuild rather than a first request that happened to find a partly warm cache.
+ *
+ * `--filter` takes a comma-separated list of substrings; a case matching any of them is kept.
+ *
+ * A NOTE ON `p95`
+ * --------------
+ * The column headed p95 is the nearest-rank 95th percentile, which for any `--runs` below 20 is
+ * the slowest run observed. Read it as the worst case seen, not as a tail estimate: at 15 runs it
+ * is one sample, and a run that collides with other work on the machine lands in it. p50 is the
+ * figure to compare between two passes; p95 is the figure to compare against a target, because a
+ * target the slowest run clears is a target the endpoint clears.
  */
 
 $backend = dirname(__DIR__, 2).'/backend';
@@ -126,14 +137,117 @@ if ($span === null || $span->last === null) {
 $last = new DateTimeImmutable((string) $span->last);
 $first = new DateTimeImmutable((string) $span->first);
 
+// `AnalyticsRequest` refuses a range longer than five years, so "all" is the whole dataset or
+// five years of it, whichever is shorter. Clamping here rather than widening the product's limit:
+// the limit is deliberate, and a benchmark that needed it raised would be measuring a case no
+// client can ask for.
+$earliest = $last->modify('-5 years')->modify('+1 day');
+$opening = $first < $earliest ? $earliest : $first;
+
 $period = [
     'month' => [$last->modify('first day of this month')->format('Y-m-d'), $last->format('Y-m-d')],
     'quarter' => [$last->modify('-2 months')->modify('first day of this month')->format('Y-m-d'), $last->format('Y-m-d')],
     'year' => [$last->modify('-1 year')->modify('+1 day')->format('Y-m-d'), $last->format('Y-m-d')],
-    'all' => [$first->format('Y-m-d'), $last->format('Y-m-d')],
+    'all' => [$opening->format('Y-m-d'), $last->format('Y-m-d')],
 ];
 
 $range = static fn (string $key): string => 'range=custom&start='.$period[$key][0].'&end='.$period[$key][1];
+
+// ── The records under test ───────────────────────────────────────────────────────────────────
+//
+// A drilldown case needs a record to drill into, and hard-coding `1` measures whichever row the
+// generator happened to write first — usually the cheapest one, with no items and no payments.
+// These pick a record with work behind it: a customer with many invoices, an invoice with many
+// lines, a product with many movements.
+//
+// `companies` is the §4 scope parameter: `?companies=1,3` names companies, `?companies=all`
+// asks for every authorised one. The ids differ between a fresh dataset and a copied second
+// connection, so they are read too — a benchmark that hard-codes company 3 silently stops
+// measuring the cross-connection case the day the offset changes.
+
+/** The id of the row with the most of something, or null when the table is empty. */
+$busiest = static function (string $sql): ?int {
+    $row = DB::selectOne($sql);
+
+    return $row === null ? null : (int) ((array) $row)['id'];
+};
+
+$customerId = $busiest(<<<'SQL'
+    select partner_id as id
+    from invoices
+    where partner_id is not null and removed_at is null
+    group by partner_id
+    order by count(*) desc, partner_id
+    limit 1
+    SQL);
+
+$invoiceId = $busiest(<<<'SQL'
+    select i.invoice_id as id
+    from invoice_items i
+    group by i.invoice_id
+    order by count(*) desc, i.invoice_id
+    limit 1
+    SQL);
+
+$orderId = $busiest(<<<'SQL'
+    select sales_order_id as id
+    from sales_order_items
+    group by sales_order_id
+    order by count(*) desc, sales_order_id
+    limit 1
+    SQL);
+
+$productId = $busiest(<<<'SQL'
+    select product_id as id
+    from invoice_items
+    where product_id is not null
+    group by product_id
+    order by count(*) desc, product_id
+    limit 1
+    SQL);
+
+$supplierId = $busiest(<<<'SQL'
+    select p.partner_id as id
+    from purchase_orders p
+    where p.partner_id is not null and p.removed_at is null
+    group by p.partner_id
+    order by count(*) desc, p.partner_id
+    limit 1
+    SQL);
+
+$purchaseId = $busiest(<<<'SQL'
+    select purchase_order_id as id
+    from purchase_order_items
+    group by purchase_order_id
+    order by count(*) desc, purchase_order_id
+    limit 1
+    SQL);
+
+$dashboardId = $busiest('select id from dashboards order by id limit 1');
+
+/** @var list<int> $companyIds  Every company in the database, in id order. */
+$companyIds = array_map(
+    static fn (object $row): int => (int) $row->id,
+    DB::select('select id from companies where is_active order by id'),
+);
+
+/** @var list<int> $connectionIds */
+$connectionIds = array_map(
+    static fn (object $row): int => (int) $row->id,
+    DB::select('select id from odoo_connections order by id'),
+);
+
+// The first company of the first connection, and the first of the second. §48's cross-connection
+// cases ask for both at once, which is the combined scope V3 §7 requires to be explicit.
+$firstCompany = $companyIds[0] ?? 1;
+$otherConnection = null;
+
+foreach (DB::select('select id, odoo_connection_id from companies where is_active order by id') as $row) {
+    if ((int) $row->odoo_connection_id !== $connectionIds[0]) {
+        $otherConnection = (int) $row->id;
+        break;
+    }
+}
 
 // ── The cases ────────────────────────────────────────────────────────────────────────────────
 //
@@ -200,12 +314,169 @@ $cases = [
     'panel: collection trend' => ['GET', '/api/v1/statistics/panels/collection_trend?'.$range('year'), 1000, ['rows' => 12]],
     'insights' => ['GET', '/api/v1/insights?'.$range('year'), 1000, ['rows' => 0]],
     'forecast (revenue)' => ['GET', '/api/v1/analytics/forecast?'.$range('all').'&metric=revenue&horizon=3', 1000, ['rows' => 3]],
+
+    /*
+     * ── V3 §48 ──────────────────────────────────────────────────────────────────────────────
+     *
+     * Everything above measures surfaces that existed in V2. §48 names thirteen more, and these
+     * are the twelve of them that a development container can reach:
+     *
+     *   company switching                    scope: … cases below
+     *   concurrent connection synchronisation  NOT MEASURABLE — needs two live Odoo accounts,
+     *                                          and §53 forbids connecting to the owner's from
+     *                                          here. `docs/v3/PERFORMANCE_RESULTS.md` says so.
+     *   large historical queries              query: all history by month (above)
+     *   customer profiles                     customer profile
+     *   invoice drilldowns                    invoice drilldown
+     *   product analytics                     product profile, abc: …
+     *   expense analytics                     ledger: entry lines
+     *   subscription analytics                subscriptions: …
+     *   forecasting                           forecast (revenue) (above), stockout scan
+     *   Smart Reorder                         reorder …
+     *   cash flow forecasting                 cash flow …
+     *   Dashboard Builder                     dashboard builder (render)
+     *   AI tool queries                       ai: … — the GROUNDING path only. A real model call
+     *                                          costs money, and V2.1 §29 forbids paid AI calls
+     *                                          without authorisation, so what is measured is the
+     *                                          work the tools do before a provider is reached.
+     */
+
+    // §29's ABC classification. The limit is deliberately high: classifying is a cumulative pass
+    // over the whole ranking, so a limit of 20 would measure the page and not the classification.
+    'abc: revenue by product' => ['GET', '/api/v1/analytics/abc?'.$range('year').'&metric=revenue&dimension=product&limit=500', 1000, ['rows' => 3]],
+    'abc: revenue by customer' => ['GET', '/api/v1/analytics/abc?'.$range('year').'&metric=revenue&dimension=customer&limit=500', 1000, ['rows' => 3]],
+    'abc: margin by product' => ['GET', '/api/v1/analytics/abc?'.$range('year').'&metric=gross_profit&dimension=product&limit=500', 1000, ['rows' => 3]],
+
+    // §33's Smart Reorder. Three shapes, because they read different amounts: the ungrouped list
+    // is one pass, the supplier grouping folds lead times in, and `actionable_only` filters after
+    // the whole calculation rather than before it.
+    'reorder' => ['GET', '/api/v1/analytics/reorder', 1500, ['rows' => 1]],
+    'reorder (by supplier)' => ['GET', '/api/v1/analytics/reorder?group_by=supplier', 1500, ['rows' => 1]],
+    'reorder (actionable only)' => ['GET', '/api/v1/analytics/reorder?actionable_only=1', 1500, ['rows' => 0]],
+    'reorder decisions' => ['GET', '/api/v1/analytics/reorder/decisions?per_page=25', 700, ['rows' => 0]],
+
+    // §35's cash flow. Each horizon is a separate case because the grain changes with it, and the
+    // 180-day statement buckets by week where the 30-day one buckets by day.
+    'cash flow (30 days)' => ['GET', '/api/v1/analytics/cash-flow?horizon=30', 1500, ['rows' => 1]],
+    'cash flow (90 days)' => ['GET', '/api/v1/analytics/cash-flow?horizon=90', 1500, ['rows' => 1]],
+    'cash flow (180 days)' => ['GET', '/api/v1/analytics/cash-flow?horizon=180', 1500, ['rows' => 1]],
+    'cash flow assumptions' => ['GET', '/api/v1/analytics/cash-flow/assumptions', 700, ['rows' => 0]],
+
+    // §36's what-if. One lever and three, because the engine re-derives the whole chain per lever.
+    // §36 refuses a price change with no volume assumption beside it, rather than supposing that
+    // customers buy the same amount at a different price. The pairing is the product's rule, so
+    // the case follows it: one lever here means one lever that moves.
+    'what-if (one lever)' => ['GET', '/api/v1/analytics/what-if?'.$range('year')
+        .'&assumptions[0][lever]=selling_price&assumptions[0][change_percent]=5'
+        .'&assumptions[1][lever]=sales_volume&assumptions[1][change_percent]=0', 1500, ['rows' => 1]],
+    'what-if (three levers)' => ['GET', '/api/v1/analytics/what-if?'.$range('year')
+        .'&assumptions[0][lever]=selling_price&assumptions[0][change_percent]=5'
+        .'&assumptions[1][lever]=purchase_cost&assumptions[1][change_percent]=-3'
+        .'&assumptions[2][lever]=sales_volume&assumptions[2][change_percent]=10', 1500, ['rows' => 1]],
+    'what-if levers' => ['GET', '/api/v1/analytics/what-if/levers', 500, ['rows' => 1]],
+
+    // §17's subscription intelligence, over the observation history the generator writes.
+    'subscriptions: movement' => ['GET', '/api/v1/analytics/subscriptions/movement?months=12', 1500, ['rows' => 1]],
+    'subscriptions: series' => ['GET', '/api/v1/analytics/subscriptions/series?grain=month&months=24', 1500, ['rows' => 1]],
+    'subscriptions: cohorts' => ['GET', '/api/v1/analytics/subscriptions/cohorts?months=12', 1500, ['rows' => 1]],
+    'subscriptions: renewals' => ['GET', '/api/v1/analytics/subscriptions/renewals?days=90', 1000, ['rows' => 1]],
+    'subscriptions: coverage' => ['GET', '/api/v1/analytics/subscriptions/coverage', 500, ['rows' => 1]],
+
+    // §21's expense side. The ledger is the widest table in the database and the only screen that
+    // pages through it row by row.
+    'ledger: entry lines' => ['GET', '/api/v1/ledger/entry-lines?'.$range('year').'&per_page=50', 1500, ['rows' => 50]],
+    'ledger: entry lines p40' => ['GET', '/api/v1/ledger/entry-lines?'.$range('year').'&per_page=50&page=40', 1500, ['rows' => 50]],
+
+    // §30's Data Quality Centre, which sweeps every mirror table for incomplete records.
+    'data quality' => ['GET', '/api/v1/admin/data-quality', 2000, ['rows' => 1]],
+
+    // §38's Dashboard Builder. The render is the case that matters: one request fans out into
+    // every widget's own query, which is exactly the shape that goes wrong at volume.
+    'dashboard builder (catalogue)' => ['GET', '/api/v1/dashboards/catalogue', 500, ['rows' => 1]],
+    'dashboard builder (list)' => ['GET', '/api/v1/dashboards', 500, ['rows' => 1]],
+
+    // §41's AI, up to but not including a provider call. `capabilities` is what the client asks
+    // before offering the Ask panel at all, and `status` is polled while a run is in flight.
+    'ai: capabilities' => ['GET', '/api/v1/ai/capabilities', 500, ['rows' => 1]],
+    'ai: status' => ['GET', '/api/v1/ai/status', 500, ['rows' => 1]],
+
+    // §20 and §51's drilldowns, and the purchase side that V2 never measured.
+    'purchase orders' => ['GET', '/api/v1/purchase-orders?per_page=25', 700, ['rows' => 25]],
+    'purchase orders (p40)' => ['GET', '/api/v1/purchase-orders?per_page=25&page=40', 700, ['rows' => 25]],
+    'suppliers' => ['GET', '/api/v1/suppliers?'.$range('year').'&per_page=25', 700, ['rows' => 25]],
+    'customer segments' => ['GET', '/api/v1/customers/segments?'.$range('year'), 1000, ['rows' => 1]],
+    'customer payment behaviour' => ['GET', '/api/v1/customers/payment-behaviour?'.$range('year').'&per_page=25', 1000, ['rows' => 20]],
 ];
 
+// The drilldowns and the scope cases, added only when there is something to drill into. A case
+// against a missing record would report a 404 in 4 ms as a pass.
+
+if ($customerId !== null) {
+    $cases['customer profile'] = ['GET', '/api/v1/customers/'.$customerId.'?'.$range('year'), 1000, ['ok' => 1]];
+}
+
+if ($invoiceId !== null) {
+    $cases['invoice drilldown'] = ['GET', '/api/v1/invoices/'.$invoiceId, 700, ['rows' => 1]];
+}
+
+if ($orderId !== null) {
+    $cases['order drilldown'] = ['GET', '/api/v1/orders/'.$orderId, 700, ['rows' => 1]];
+}
+
+if ($productId !== null) {
+    $cases['product profile'] = ['GET', '/api/v1/products/'.$productId.'?'.$range('year'), 1000, ['ok' => 1]];
+}
+
+if ($supplierId !== null) {
+    $cases['supplier profile'] = ['GET', '/api/v1/suppliers/'.$supplierId.'?'.$range('year'), 1000, ['ok' => 1]];
+}
+
+if ($purchaseId !== null) {
+    $cases['purchase order drilldown'] = ['GET', '/api/v1/purchase-orders/'.$purchaseId, 700, ['rows' => 1]];
+}
+
+if ($dashboardId !== null) {
+    $cases['dashboard builder (render)'] = ['GET', '/api/v1/dashboards/'.$dashboardId.'/render?'.$range('year'), 1500, ['rows' => 1]];
+}
+
+/*
+ * §48: "Benchmark V3 with multiple Odoo connections and companies."
+ *
+ * Four cases, in widening scope: one company, every company of the first connection, one company
+ * of the SECOND connection — whose Odoo ids are the first's, so a predicate that keys on
+ * `odoo_id` without its connection returns the wrong rows here and nowhere else — and all four at
+ * once, which is the combined scope §7 requires a caller to ask for explicitly.
+ *
+ * The isolation itself is asserted by `tests/Feature/Access`, not here. What this measures is
+ * what the isolation COSTS: the difference between these four is the price of carrying
+ * `odoo_connection_id` and `company_id` through every join.
+ */
+$cases['scope: one company'] = ['GET', '/api/v1/dashboard?'.$range('year').'&companies='.$firstCompany, 500, ['ok' => 6]];
+
+if ($otherConnection !== null) {
+    $cases['scope: other connection'] = ['GET', '/api/v1/dashboard?'.$range('year').'&companies='.$otherConnection, 500, ['ok' => 6]];
+    $cases['scope: both connections'] = ['GET', '/api/v1/dashboard?'.$range('year').'&companies='.$firstCompany.','.$otherConnection, 500, ['ok' => 6]];
+}
+
+$cases['scope: every company'] = ['GET', '/api/v1/dashboard?'.$range('year').'&companies=all', 500, ['ok' => 6]];
+$cases['scope: every company (query)'] = ['GET', '/api/v1/analytics/query?'.$range('year').'&companies=all&metrics[]=revenue&dimensions[]=customer&sort=revenue&direction=desc&limit=50&totals=1', 1000, ['rows' => 50]];
+$cases['scope: every company (ledger)'] = ['GET', '/api/v1/ledger/entry-lines?'.$range('year').'&companies=all&per_page=50', 1500, ['rows' => 50]];
+
 if ($options['filter'] !== '') {
+    // Comma-separated, so one pass can measure a named handful of cases rather than a prefix.
+    $wanted = array_filter(array_map('trim', explode(',', (string) $options['filter'])), 'strlen');
+
     $cases = array_filter(
         $cases,
-        static fn (string $label): bool => stripos($label, (string) $options['filter']) !== false,
+        static function (string $label) use ($wanted): bool {
+            foreach ($wanted as $needle) {
+                if (stripos($label, $needle) !== false) {
+                    return true;
+                }
+            }
+
+            return false;
+        },
         ARRAY_FILTER_USE_KEY,
     );
 

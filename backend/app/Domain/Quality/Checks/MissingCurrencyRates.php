@@ -125,22 +125,64 @@ final class MissingCurrencyRates extends MirrorCheck
             )];
         }
 
+        /*
+         * Coverage for every month at once.
+         *
+         * This loop used to ask the database once per row — one `exists()` per company, currency
+         * pair and month. On the §48 benchmark that was 288 round trips for a single reading of
+         * this check, and it grows with the history: a company billing in two currencies for five
+         * years asks 120 times before it can say whether anything is missing. Each query was fast
+         * and there were simply too many of them.
+         *
+         * One query now reads the rate dates that could cover any of these months, and the
+         * covering is worked out here. A rate dated `d` covers month `M` when
+         * `monthStart(M) - tolerance <= d <= monthEnd(M)` — the same test as before, read from the
+         * other end: starting at `d`'s own month and walking forward while a month's start is
+         * still within the tolerance of `d`.
+         */
+        $monthKeys = array_keys(array_flip(array_map(
+            static fn (object $row): string => (string) $row->month,
+            $used->all(),
+        )));
+        sort($monthKeys);
+
+        $windowStart = date('Y-m-d', strtotime($monthKeys[0].'-01 -'.$tolerance.' days'));
+        $windowEnd = date('Y-m-t', strtotime(end($monthKeys).'-01'));
+
+        $rates = DB::table('currency_rates')
+            ->whereIn('currency_code', array_values(array_unique(array_map(
+                static fn (object $row): string => (string) $row->code,
+                $used->all(),
+            ))))
+            ->whereIn('base_currency_code', array_values(array_unique(array_map(
+                static fn (object $row): string => (string) $row->base,
+                $used->all(),
+            ))))
+            ->whereBetween('rate_date', [$windowStart, $windowEnd])
+            ->distinct()
+            ->get(['currency_code', 'base_currency_code', 'rate_date']);
+
+        // The two `whereIn`s above are a cross product of the codes and the bases, which is a
+        // superset of the pairs actually used. Harmless: the key below is the pair itself, so a
+        // rate for a combination nobody billed in covers nothing.
+        /** @var array<string, true> $covers */
+        $covers = [];
+
+        foreach ($rates as $rate) {
+            $date = substr((string) $rate->rate_date, 0, 10);
+            $reach = strtotime($date.' +'.$tolerance.' days');
+            $cursor = strtotime(substr($date, 0, 7).'-01');
+
+            while ($cursor !== false && $cursor <= $reach) {
+                $covers[$rate->currency_code.'|'.$rate->base_currency_code.'|'.date('Y-m', $cursor)] = true;
+                $cursor = strtotime(date('Y-m-01', $cursor).' +1 month');
+            }
+        }
+
         $uncovered = [];
 
         foreach ($used as $row) {
-            $monthStart = $row->month.'-01';
-            $monthEnd = date('Y-m-t', strtotime($monthStart));
-
-            $covered = DB::table('currency_rates')
-                ->where('currency_code', $row->code)
-                ->where('base_currency_code', $row->base)
-                ->whereBetween('rate_date', [
-                    date('Y-m-d', strtotime($monthStart.' -'.$tolerance.' days')),
-                    $monthEnd,
-                ])
-                ->exists();
-
-            if (! $covered) {
+            if (! isset($covers[$row->code.'|'.$row->base.'|'.$row->month])) {
                 $uncovered[] = $row;
             }
         }

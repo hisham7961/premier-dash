@@ -611,12 +611,21 @@ final class RecordSource
     private function receivablesAgeing(array $filters): array
     {
         $asOf = CarbonImmutable::parse($filters['to'] ?? CarbonImmutable::now()->toDateString())->startOfDay();
-        $residual = AccountingEntryLine::residualAsOfSql("'".$asOf->toDateString()."'::date");
+        $asOfLiteral = "'".$asOf->toDateString()."'::date";
+        $residual = AccountingEntryLine::residualAsOfSql($asOfLiteral, AccountingEntryLine::RECONCILED_ALIAS);
 
         $query = AccountingEntryLine::query()
             ->posted()
             ->receivable()
-            ->where('accounting_entry_lines.date', '<=', $asOf->toDateString())
+            ->where('accounting_entry_lines.date', '<=', $asOf->toDateString());
+
+        // The reconciled-to-date total, pre-aggregated and joined once, rather than recomputed per
+        // row by the filter and again by the select. A paginated ageing report reads the ledger
+        // twice — once to count and once for the page — so the correlated form cost two passes
+        // over every posted receivable line in the database.
+        AccountingEntryLine::joinReconciledUpTo($query, $asOfLiteral);
+
+        $query
             ->whereRaw("{$residual} <> 0")
             ->leftJoin('partners', 'partners.id', '=', 'accounting_entry_lines.partner_id')
             ->select([

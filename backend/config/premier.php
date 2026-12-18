@@ -94,6 +94,27 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Expensive sweeps
+    |--------------------------------------------------------------------------
+    | Two answers in this platform are whole-history sweeps rather than queries:
+    | the seventeen insight detectors and the twenty-four mirror checks. Each is
+    | cached by the class every caller goes through, and each takes a lock before
+    | rebuilding so that an expiry met by a dozen readers at once produces one
+    | sweep rather than a dozen. Measured cold on the V3 §48 benchmark at about
+    | sixteen and four seconds; see docs/v3/PERFORMANCE_RESULTS.md.
+    |
+    | `lock_seconds` must outlast the slowest sweep, so a holder still working is
+    | not overtaken; it is also how long a holder that died blocks others.
+    | `wait_seconds` is how long a reader waits for that holder before giving up
+    | and doing the work itself — a request never fails because of the lock.
+    */
+    'insight_build_lock_seconds' => 60,
+    'insight_build_wait_seconds' => 8,
+    'quality_build_lock_seconds' => 60,
+    'quality_build_wait_seconds' => 8,
+
+    /*
+    |--------------------------------------------------------------------------
     | Security
     |--------------------------------------------------------------------------
     */

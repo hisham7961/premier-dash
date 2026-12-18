@@ -415,6 +415,44 @@ final class SubscriptionHistoryTest extends TestCase
     }
 
     #[Test]
+    public function an_observed_month_in_which_nobody_is_billing_is_nought_and_not_unobserved(): void
+    {
+        // The two readings a cohort table must not confuse. The test above holds the first — a
+        // month nobody watched. This holds the second: a month that WAS watched, in which the
+        // whole cohort had stopped billing. One is "we do not know" and the other is "none", and
+        // the grid query behind this reports an absent cell as the second, so the difference has
+        // to be decided before the query rather than inferred from its silence.
+        $order = $this->subscription(
+            '100.000',
+            start: CarbonImmutable::parse($this->today)->subMonths(3)->toDateString(),
+            firstContract: CarbonImmutable::parse($this->today)->subMonths(3)->toDateString(),
+        );
+
+        $this->observe();
+
+        // Back-date the observation so a month end sits between it and today. Without this the
+        // only month ends the cohort has are all before observation began or still in the future,
+        // and the test would pass vacuously on an empty list.
+        $this->ageObservations(45);
+
+        // Observed, and churned at the moment of observation: in scope, counted, not billing.
+        DB::table('subscription_observations')
+            ->where('sales_order_id', $order->id)
+            ->update(['subscription_state' => SubscriptionState::CHURNED, 'recurring_monthly' => null]);
+
+        $cohorts = SubscriptionCohorts::retention([$this->kuwait, $this->emirates], 6);
+        $periods = $cohorts['cohorts'][0]['periods'];
+        $observed = array_values(array_filter($periods, static fn (array $p): bool => $p['observed']));
+
+        self::assertNotEmpty($observed);
+
+        foreach ($observed as $period) {
+            self::assertSame(0, $period['still_billing'], 'An observed month with nobody billing is nought.');
+            self::assertSame('0.0', $period['retention_percent']);
+        }
+    }
+
+    #[Test]
     public function a_cohorts_membership_comes_from_odoos_own_first_contract_date(): void
     {
         $month = CarbonImmutable::parse($this->today)->subMonths(2)->format('Y-m');

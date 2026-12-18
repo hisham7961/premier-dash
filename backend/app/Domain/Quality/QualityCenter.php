@@ -45,15 +45,25 @@ final class QualityCenter
     /** @var list<QualityCheck>|null */
     private ?array $checks;
 
-    /** @param  list<QualityCheck>|null  $checks  null = the registry's own */
-    public function __construct(?array $checks = null)
+    private ?QualityCache $cache;
+
+    /**
+     * @param  list<QualityCheck>|null  $checks  null = the registry's own
+     * @param  QualityCache|null  $cache  Omit it and nothing is remembered: every `report()` runs
+     *                                    every check. `make()` passes one, so both callers in the
+     *                                    application are cached; a centre built by hand in a test
+     *                                    is not, which is what a test that changes rows between
+     *                                    two reports wants.
+     */
+    public function __construct(?array $checks = null, ?QualityCache $cache = null)
     {
         $this->checks = $checks;
+        $this->cache = $cache;
     }
 
     public static function make(): self
     {
-        return new self;
+        return new self(null, app(QualityCache::class));
     }
 
     /**
@@ -69,6 +79,33 @@ final class QualityCenter
      * }
      */
     public function report(QualityScope $scope, ?array $only = null): array
+    {
+        if ($this->cache === null) {
+            return $this->sweep($scope, $only);
+        }
+
+        return $this->cache->remember($scope, $only, fn (): array => $this->sweep($scope, $only));
+    }
+
+    /**
+     * The checks themselves, with nothing remembered.
+     *
+     * Separate from `report()` so a test or a benchmark can measure what a cold report costs
+     * without emptying a cache other readers are using.
+     *
+     * @param  list<string>|null  $only
+     * @return array{
+     *     scope: array<string, mixed>,
+     *     counts: array<string, int>,
+     *     severities: array<string, int>,
+     *     confirmed: list<Finding>,
+     *     warnings: list<Finding>,
+     *     unknowns: list<Finding>,
+     *     healthy: list<Finding>,
+     *     methodology: array<string, mixed>,
+     * }
+     */
+    public function sweep(QualityScope $scope, ?array $only = null): array
     {
         $grouped = [
             Finding::CONFIRMED => [],

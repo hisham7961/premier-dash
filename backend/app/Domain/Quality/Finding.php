@@ -98,6 +98,65 @@ final class Finding implements JsonSerializable
     ) {}
 
     /**
+     * The whole finding as plain data, for the cache.
+     *
+     * Every constructor argument, because a cache has to give every one of them back. Plain
+     * arrays rather than the object: `config('cache.serializable_classes')` is `false`, so the
+     * framework will not unserialize a class out of the cache — deliberately, so that a leaked
+     * `APP_KEY` cannot be turned into a gadget chain. See `Insight::toCacheArray()`, which exists
+     * for the same reason.
+     *
+     * `Tests\Feature\Quality\QualityCacheTest::every_field_of_a_finding_survives_the_cache()`
+     * reflects over this constructor and fails if a parameter is missing from either direction.
+     *
+     * @return array<string, mixed>
+     */
+    public function toCacheArray(): array
+    {
+        return [
+            'check' => $this->check,
+            'state' => $this->state,
+            'severity' => $this->severity,
+            'title' => $this->title,
+            'detail' => $this->detail,
+            'dataset' => $this->dataset,
+            'evidence' => $this->evidence,
+            'affectedMetrics' => $this->affectedMetrics,
+            'remediation' => $this->remediation,
+            'retryAvailable' => $this->retryAvailable,
+            'retryAction' => $this->retryAction,
+            'connectionId' => $this->connectionId,
+            'connection' => $this->connection,
+            'companyId' => $this->companyId,
+            'company' => $this->company,
+            'lastVerifiedAt' => $this->lastVerifiedAt,
+        ];
+    }
+
+    /** @param array<string, mixed> $row */
+    public static function fromCacheArray(array $row): self
+    {
+        return new self(
+            check: (string) $row['check'],
+            state: (string) $row['state'],
+            severity: (string) $row['severity'],
+            title: (array) $row['title'],
+            detail: (array) $row['detail'],
+            dataset: (string) $row['dataset'],
+            evidence: (array) ($row['evidence'] ?? []),
+            affectedMetrics: (array) ($row['affectedMetrics'] ?? []),
+            remediation: (array) ($row['remediation'] ?? ['en' => '', 'ar' => '']),
+            retryAvailable: (bool) ($row['retryAvailable'] ?? false),
+            retryAction: $row['retryAction'] ?? null,
+            connectionId: isset($row['connectionId']) ? (int) $row['connectionId'] : null,
+            connection: $row['connection'] ?? null,
+            companyId: isset($row['companyId']) ? (int) $row['companyId'] : null,
+            company: $row['company'] ?? null,
+            lastVerifiedAt: $row['lastVerifiedAt'] ?? null,
+        );
+    }
+
+    /**
      * The same finding with a different list of affected metrics.
      *
      * For the checks whose cost depends on *which* record tripped them: a missing model takes

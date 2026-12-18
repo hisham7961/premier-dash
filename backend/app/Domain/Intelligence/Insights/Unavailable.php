@@ -149,6 +149,31 @@ final class Unavailable implements JsonSerializable
     }
 
     /** @return array<string, mixed> */
+    /**
+     * Plain data for the cache — see `Insight::toCacheArray()` for why findings travel as data.
+     *
+     * Here the API's shape and the cache's shape coincide, because all four fields go out to a
+     * client as they are. `jsonSerialize()` is reused rather than copied so they cannot drift,
+     * and the round-trip test holds every constructor argument.
+     *
+     * @return array<string, mixed>
+     */
+    public function toCacheArray(): array
+    {
+        return $this->jsonSerialize();
+    }
+
+    /** @param array<string, mixed> $row */
+    public static function fromCacheArray(array $row): self
+    {
+        return new self(
+            reason: (string) $row['reason'],
+            said: (array) $row['said'],
+            needs: isset($row['needs']) ? (int) $row['needs'] : null,
+            has: isset($row['has']) ? (int) $row['has'] : null,
+        );
+    }
+
     public function jsonSerialize(): array
     {
         return [
