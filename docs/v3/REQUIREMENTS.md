@@ -120,9 +120,9 @@ Test counts quoted here were taken on 2026-12-18: 3,259 backend tests (39,842 as
 | § | Requirement | Where | State |
 |---|---|---|---|
 | 54 | Final quality gates | gate evidence is the rows above, collected in `docs/v3/FINAL_OWNER_REPORT_AR.md` | In progress — every gate but CI has evidence above; CI must be observed green at the exact final remote SHA, and §56 forbids reporting a result that was not observed |
-| 55 | Documentation | `docs/v3/` | In progress — 21 of the 22 named documents exist; `FINAL_OWNER_REPORT_AR.md` is written last, when §54's gates have their evidence |
+| 55 | Documentation | `docs/v3/` | Met — all 22 named documents exist, checked by name against the specification's own list |
 | 56 | GitHub delivery | branch `claude/affectionate-cray-1vk336`, draft PR #1 | Met — repository public, nothing merged to main, no CI result claimed that was not observed |
-| 57 | Final Arabic owner report | `docs/v3/FINAL_OWNER_REPORT_AR.md` | In progress — written once CI has been observed, so the report can state the result rather than predict it |
+| 57 | Final Arabic owner report | `docs/v3/FINAL_OWNER_REPORT_AR.md` | Met — every item §57 lists has a section, each marked implemented, tested, verified, partial, externally blocked or not built, with before-and-after figures measured at both ends |
 | 58 | Non-negotiable rules | — | Met — Odoo access is read-only (`tests/Feature/Odoo/ReadOnlyGuaranteeTest.php`, 58 tests); no paid AI call is made; no live data deleted; missing data is never rendered as zero (`Unavailable` carries the reason instead) |
 
 ---
