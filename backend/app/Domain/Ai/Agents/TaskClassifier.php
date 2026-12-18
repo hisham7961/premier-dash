@@ -143,6 +143,50 @@ final class TaskClassifier
     ];
 
     /**
+     * Vocabulary entries whose length misrepresents how specific they are.
+     *
+     * Weight is otherwise the phrase's length, which is a good proxy — an entry is longer
+     * precisely when another word has narrowed it. It fails for the handful of words that name
+     * a whole domain in three or four characters. "What tax do we owe on last month's sales?"
+     * scored `tax` at three against `sales` at five and went to the Sales specialist, though
+     * `tax` is by far the more particular of the two and the question has a specialist of its
+     * own. The same held for `vat`, `sku` and `opex`.
+     *
+     * Only entries that name a domain outright are listed. A generic noun is never given a
+     * weight here to make it win an argument; if one needs that, the vocabulary is wrong.
+     *
+     * @var array<string, int>
+     */
+    private const WEIGHTS = [
+        'tax' => 8,
+        'vat' => 8,
+        'zakat' => 8,
+        'sku' => 8,
+        'opex' => 8,
+    ];
+
+    /**
+     * Phrases that mention a domain without asking about it.
+     *
+     * "What did we invoice last month, before tax?" is an invoicing question. So is "and what
+     * did we invoice including tax?". In both, the tax words qualify how the figure is to be
+     * stated — before it, including it — rather than naming what is being asked. Giving `tax`
+     * a weight that beat a generic noun also made it beat `invoice`, which is the wrong reading
+     * of both, and tuning the weight down until those two cases passed would have been fitting a
+     * constant to a test rather than naming the difference.
+     *
+     * A phrase listed here is removed from the question before any vocabulary is scored, so the
+     * words inside it count for nothing. `taxable` and `tax return` are untouched, because they
+     * do name the subject.
+     *
+     * @var list<string>
+     */
+    private const QUALIFIERS = [
+        'before tax', 'including tax', 'excluding tax', 'net of tax', 'after tax',
+        'قبل الضريبة', 'شامل الضريبة', 'شاملة الضريبة', 'بدون ضريبة', 'بعد الضريبة',
+    ];
+
+    /**
      * Words that name a task outright and beat any topic.
      *
      * @var array<string, list<string>>
@@ -375,24 +419,65 @@ final class TaskClassifier
     }
 
     /**
-     * The group the question uses most words of, or null on a tie or a blank.
+     * Whether the text lying between two equally-weighted topics joins them rather than
+     * subordinating one to the other.
      *
-     * A tie is deliberately *not* broken by declaration order. "What margin did this customer
-     * buy at" is honestly both profitability and customer, and picking the earlier one would
-     * make the answer depend on the order of a constant. Unresolved falls to the subject, then
-     * to the generalist — which is the one specialist allowed to answer anything.
+     * English joiners are words with spaces around them and can sit anywhere in the segment.
+     * Arabic writes its conjunction attached to the word that follows, so there is nothing to
+     * find by searching for a word: `و` is also the first letter of ordinary words — `وحدة`
+     * (unit), `وقت` (time) — and treating any waw as a conjunction reads those as one. Telling
+     * them apart in general needs a lexicon. It is not needed in general: the conjunction that
+     * matters is the one immediately before the second topic, so the waw is required at the end
+     * of the segment, optionally carrying the definite article it attaches to. "النقد والربح"
+     * leaves "نقد وال" and conjoins; a waw-initial word earlier in the segment does not.
+     */
+    private static function conjoins(string $between): bool
+    {
+        foreach ([' and ', ' plus ', ' alongside ', ' together with '] as $joiner) {
+            if (mb_strpos($between, $joiner) !== false) {
+                return true;
+            }
+        }
+
+        return (bool) preg_match('/(^|\s)و(ال)?$/u', $between);
+    }
+
+    /**
+     * The group the question uses most words of, or null when nothing matches.
+     *
+     * A tie is broken by where the words sit in the question, not by declaration order. The
+     * original rule refused a tie outright, on the ground that preferring the earlier *constant*
+     * would make the answer depend on the order of an array — which was right about constants
+     * and wrong about questions. Both languages name the thing being asked about before the
+     * dimension it is broken down by: "Rank the products by revenue", "كم عدد العملاء لكل علامة
+     * تجارية". A person reads the first as a product question and the second as a customer one,
+     * and `unclassified` is the one reading of either that nobody would defend. So a tie now goes
+     * to whichever vocabulary the question reaches first, which is a fact about the sentence
+     * rather than about this file.
+     *
+     * Two phrases can still tie at the same position, when one contains the other
+     * (`cost of sales` and `sales` both begin at the same character). Weight settles those, as
+     * it did before.
      *
      * @param  array<string, list<string>>  $groups
      */
     private static function bestScored(string $text, array $groups): ?string
     {
         $scores = [];
+        $earliest = [];
+
+        foreach (self::QUALIFIERS as $qualifier) {
+            $text = str_replace(self::fold($qualifier), ' ', $text);
+        }
 
         foreach ($groups as $key => $words) {
             $score = 0;
 
             foreach ($words as $word) {
-                if (mb_strpos($text, self::fold($word)) !== false) {
+                $at = mb_strpos($text, self::fold($word));
+
+                if ($at !== false) {
+                    $earliest[$key] = min($earliest[$key] ?? $at, $at);
                     /*
                      * Weighted by how specific the phrase is, which is approximated by how long
                      * it is.
@@ -410,7 +495,7 @@ final class TaskClassifier
                      * precise phrase, and that is intended — a sentence carrying `sales`,
                      * `revenue` and `orders` really is a sales question.
                      */
-                    $score += mb_strlen($word);
+                    $score += self::WEIGHTS[$word] ?? mb_strlen($word);
                 }
             }
 
@@ -426,7 +511,38 @@ final class TaskClassifier
         $best = max($scores);
         $winners = array_keys($scores, $best, true);
 
-        return count($winners) === 1 ? $winners[0] : null;
+        if (count($winners) === 1) {
+            return $winners[0];
+        }
+
+        // Tied on weight. Two readings are possible and the sentence says which.
+        //
+        // "Rank the products by revenue" subordinates one topic to the other: the products are
+        // the subject and the revenue is the dimension they are ranked by. "Show me stock and
+        // last month's sales side by side" conjoins them: it is honestly two questions, and the
+        // generalist — which can call both sets of tools — is the right reader. The difference
+        // is the word between them, `by` against `and`, so that is what is tested. Without this
+        // the positional rule would hand a genuine two-topic question to whichever topic
+        // happened to be named first, which is the artefact the rule exists to remove.
+        $positions = array_map(static fn (string $k): int => $earliest[$k], $winners);
+        sort($positions);
+
+        // Each consecutive pair, not the whole span: with three tied topics an `and` between the
+        // second and third would otherwise be read as joining the first to the third.
+        for ($i = 1; $i < count($positions); $i++) {
+            $between = mb_substr($text, $positions[$i - 1], $positions[$i] - $positions[$i - 1]);
+
+            if (self::conjoins($between)) {
+                return null;
+            }
+        }
+
+        // `usort` is not used here because it is not stable across equal keys in every PHP
+        // build, and two vocabularies can legitimately begin at the same character.
+        $first = min($positions);
+        $atFirst = array_values(array_filter($winners, static fn (string $k): bool => $earliest[$k] === $first));
+
+        return count($atFirst) === 1 ? $atFirst[0] : null;
     }
 
     /**

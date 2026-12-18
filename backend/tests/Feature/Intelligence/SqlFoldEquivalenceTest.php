@@ -163,6 +163,33 @@ final class SqlFoldEquivalenceTest extends TestCase
     }
 
     /**
+     * And when the deferral then runs into the PHP fold's ceiling, the reader is told about the
+     * rate, not about the size.
+     */
+    #[Test]
+    public function a_missing_rate_is_still_the_reason_when_the_fold_is_also_too_large(): void
+    {
+        CurrencyRate::query()->where('currency_code', 'SAR')->delete();
+
+        // One row of fold is all that is allowed, so the deferral lands past the ceiling.
+        config(['premier.analytics.max_fold_rows' => 1]);
+
+        $result = $this->askWithCalendar(['metrics' => ['revenue'], 'dimensions' => ['product']], 'KWD');
+
+        self::assertFalse($result->totals['revenue']->isAvailable());
+
+        // `result_too_large` was what this said before, and it sent the reader to narrow a period
+        // or drop a dimension — neither of which brings a missing rate back. The size is real,
+        // but it is a consequence: the database would have folded this in one pass had it been
+        // able to price every cell, and it will again as soon as the rate is there.
+        self::assertSame(
+            'missing_exchange_rate',
+            $result->totals['revenue']->reason,
+            'the question reached the bounded fold only because the database could not price a cell',
+        );
+    }
+
+    /**
      * A stale calendar must send the question back to PHP rather than answer it from a rate table
      * that has moved on.
      */

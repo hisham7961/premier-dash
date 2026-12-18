@@ -21,10 +21,11 @@ Last updated: 2026-12-18. Branch `claude/affectionate-cray-1vk336`.
 | Flutter | **installed this session** at `/opt/flutter` — Flutter 3.50.3 stable, Dart 3.14.3. `dart analyze` and `flutter test` run here; no device, emulator or store build does, so every claim about how a screen looks or feels on a handset is still code-only (V3 §58) |
 | Backend suite at session start | `php artisan test` → 1702 passed, 12 failed, 1 skipped (344.76 s) |
 | Cause of those 12 | `bcmath` absent from the container. CI installs it; `php-bcmath` was installed and all 12 pass. Effective baseline **1714 passed, 1 skipped, 0 failed** |
-| Backend suite now | `php artisan test` → **3251 passed, 1 skipped, 0 failed**, 39,818 assertions (676.80 s) |
+| Backend suite now | `php artisan test` → **3259 passed, 1 skipped, 0 failed**, 39,842 assertions |
 | Web suite now | `npm test` → **218 passed, 0 failed** |
 | Handset suite now | `flutter test` → **806 passed, 1 skipped, 0 failed**; `dart analyze lib/ test/` clean |
 | Screens | `node tools/screens/shoot.mjs --all` → 57 screens, no console error |
+| CI | Green at `c9c2bad2cd50feac8bda5335a9b7dadbcdb8eb55`, all seven jobs — Backend PHP 8.3, Dashboard Vue 3, Mobile Flutter, Mobile Android release bundle, Deployment image and compose, Dependencies published advisories, Secrets gitleaks ([run 50304590863](https://github.com/hisham7961/premier-dash/actions/runs/50304590863)). To be re-confirmed at the final SHA, which is later than this one. |
 
 ## 2. Milestones
 

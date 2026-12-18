@@ -17,7 +17,7 @@ was run, or a test that was executed; where a verifier could not establish somet
 marked `UNVERIFIED` rather than assumed either way. Sixteen agents, 929 tool calls.
 
 **Re-checked 2026-12-18**, against the current tree rather than against the claim. Of the
-seventy-five, **fifty-one are closed and five are withdrawn**; nineteen stand. The
+seventy-five, **fifty-six are closed and five are withdrawn**; fourteen stand. The
 twenty-six that moved in this re-check are evidence of how stale a register goes if nobody
 re-runs its own checks: both criticals had been closed by the 302-case evaluation corpus and the
 register still called them open. Each closure below carries the command or the file that settles
@@ -77,7 +77,7 @@ credential, a device, a paid provider) or infrastructure that does not exist in 
 | `ai-withheld-states-never-rendered` | high | CONFIRMED | MISMARKED | yes | closed |
 | `eval-arabic-questions-near-zero` | high | CONFIRMED | PARTIAL | yes | closed |
 | `eval-zero-forecast` | high | CONFIRMED | MISSING | yes | closed |
-| `classifier-ties-unplaced` | low | CONFIRMED | PARTIAL | yes | open |
+| `classifier-ties-unplaced` | low | CONFIRMED | PARTIAL | yes | closed |
 | `prompt-names-not-minimised` | medium | CONFIRMED | PARTIAL | partly | open |
 | `grain-two-ladders` | medium | CONFIRMED | PARTIAL | yes | closed |
 | `trend-chart-not-told-its-grain` | medium | CONFIRMED | PARTIAL | yes | closed |
@@ -85,7 +85,7 @@ credential, a device, a paid provider) or infrastructure that does not exist in 
 | `eval-zero-rankings-quantity-company` | high | CONFIRMED | MISSING | yes | closed |
 | `eval-zero-reports-exports` | high | CONFIRMED | MISSING | yes | closed |
 | `exports-synchronous-no-queue` | high | CONFIRMED | MISSING | yes | closed |
-| `insights-residual-correlated-subquery` | high | CONFIRMED | PARTIAL | yes | open |
+| `insights-residual-correlated-subquery` | high | CONFIRMED | PARTIAL | yes | closed |
 | `no-ai-financial-audit` | high | CONFIRMED | MISSING | yes | closed |
 | `no-ai-report-generation` | high | CONFIRMED | MISSING | yes | closed |
 | `no-runtime-agents` | high | CONFIRMED | MISSING | yes | closed |
@@ -94,7 +94,7 @@ credential, a device, a paid provider) or infrastructure that does not exist in 
 | `parity-auth-lock-setup-not-photographed` | high | CONFIRMED | MISMARKED | yes | closed |
 | `parity-panelscreen-zero-coverage` | high | CONFIRMED | MISMARKED | yes | closed |
 | `parity-supplier-profile-not-photographed` | high | CONFIRMED | MISMARKED | yes | closed |
-| `performance-doc-mismarks-the-sql-fix-as-not-attempted` | high | UNDERSTATED | MISMARKED | yes | open |
+| `performance-doc-mismarks-the-sql-fix-as-not-attempted` | high | UNDERSTATED | MISMARKED | yes | closed |
 | `reconciliations-no-composite-index` | high | **REFUTED on measurement** | MISSING | yes | closed |
 | `refused-functions-one-cell-from-re-refusal` | high | CONFIRMED | UNVERIFIED | yes | open |
 | `refused-functions-unverified-at-head` | high | CONFIRMED | UNVERIFIED | yes | closed |
@@ -102,7 +102,7 @@ credential, a device, a paid provider) or infrastructure that does not exist in 
 | `uom-line-unit-not-mirrored` | high | CONFIRMED | MISMARKED | yes | closed |
 | `ai-generated-reports-absent` | medium | OVERSTATED | MISSING | yes | closed |
 | `askedabout-templates-asserted-only-by-length` | medium | CONFIRMED | UNVERIFIED | yes | open |
-| `ceiling-test-only-exercises-the-slow-path` | medium | CONFIRMED | UNVERIFIED | yes | open |
+| `ceiling-test-only-exercises-the-slow-path` | medium | CONFIRMED | UNVERIFIED | yes | closed |
 | `collections-permission-gate-ineffective` | medium | CONFIRMED | PARTIAL | yes | closed |
 | `customer-analysis-not-specialised` | medium | CONFIRMED | PARTIAL | yes | open |
 | `customer-document-history-capped` | medium | CONFIRMED | PARTIAL | yes | open |
@@ -134,7 +134,7 @@ credential, a device, a paid provider) or infrastructure that does not exist in 
 | `locale-ref-guard-reach` | low | CONFIRMED | PARTIAL | yes | closed |
 | `model-errors-not-minimised` | low | OVERSTATED | PARTIAL | yes | closed |
 | `moneysum-null-amount-throws` | low | CONFIRMED | PARTIAL | yes | closed |
-| `parity-saved-and-standing-sheets-not-photographed` | low | OVERSTATED | MISMARKED | yes | open |
+| `parity-saved-and-standing-sheets-not-photographed` | low | OVERSTATED | MISMARKED | yes | closed |
 | `physical-returns-unmetered` | low | OVERSTATED | MISSING | yes | open |
 | `provider-log-suppression-unasserted` | low | CONFIRMED | UNVERIFIED | owner/infra | closed |
 | `qty-returned-absent` | low | CONFIRMED | MISSING | owner/infra | withdrawn |
@@ -337,6 +337,29 @@ high · CONFIRMED · PARTIAL · fixable here: yes
 *Evidence.* backend/app/Domain/Intelligence/Insights/Detectors/Receivables.php:70 `$now = $this->finance->receivablesAsOf($context, $asAt);` and :76 `$before = $this->finance->receivablesAsOf($context, $previouslyAsAt);` — two different as-of dates, so two different compiled statements and no hit in MoneyAggregator's statement memo (backend/app/Domain/Analytics/Kpi/MoneyAggregator.php:99-105). Each resolves to backend/app/Domain/Analytics/Kpi/FinanceMetrics.php:351-366, which sums `AccountingEntryLine::residualAsOfSql(...)` over `ledgerAsOfQuery()` (FinanceMetrics.php:578-585: `where('date','<=',$asOf)` over all posted receivable lines, no upper-bounded range). backend/app/Models/AccountingEntryLine.php…
 
 *Remaining action.* Replace the per-row correlated subquery with a single pre-aggregated join over accounting_reconciliations (group the applied amount by move line once, then join), and consider memoising the pair of as-of readings the detector takes.
+
+*Resolution.* The pre-aggregated join this asked for was built after the finding was filed and is
+what every caller now uses. `AccountingEntryLine::joinReconciledUpTo()` groups the applied amount
+by move line once and LEFT-joins it; `residualAsOfSql($literal, RECONCILED_ALIAS)` then reads a
+column instead of interpolating a correlated subquery. All six call sites in `app/` pass the
+alias — `FinanceMetrics` at :365, :393 and :499, `RecordSource` at :615, `OpenItemSchedule` at
+:87 and :170 — so the correlated branch is unreachable from application code and from the tests.
+Measured, not argued: `business_insights` went from **15,577 ms to 1.3 ms**
+(`docs/v3/PERFORMANCE_RESULTS.md` §9), on 790,848 ledger lines and 58,036 reconciliations across
+four companies and two Odoo connections.
+
+The second half — memoising the detector's pair of as-of readings — was considered and not done.
+`Receivables::detect()` reads the balance at two different dates on purpose, and the two figures
+genuinely differ; there is nothing to memoise that would not be a wrong answer. `MoneyAggregator`
+keys its memo by compiled statement, so the two miss each other correctly rather than by
+oversight.
+
+What was added is a guard, because the correlated form still exists and returns the *same figure*
+— a caller that forgets the alias is not wrong, only slow, in a way no test of the answer can see
+and which does not show on a development database at all.
+`tests/Architecture/ResidualJoinTest.php` fails if any file in `app/` reads the residual without
+the alias, or reads the aliased column without attaching the join. Proved non-vacuous by dropping
+the alias at `OpenItemSchedule.php:87`, which the first test reports by file and line.
 
 ### `no-ai-financial-audit`
 
@@ -596,6 +619,23 @@ high · UNDERSTATED · MISMARKED · fixable here: yes
 
 *Remaining action.* Re-measure the 43 cases at HEAD (task #69) and rewrite §4, §5, §6 and §12; until then the document overstates the misses for the eight engine-served cases and understates nothing.
 
+*Resolution.* Already closed when this re-check reached it, by work done after the finding was
+filed; the register had not been re-run and still called it open. All three places the finding
+names now say so. `docs/v2/PERFORMANCE.md` opens, before any figure, with a block-quoted
+**"Superseded in part"** note: everything measured there predates the V2.1 conversion work, the
+three unanswerable cases now answer, eleven of the over-target cases are 2% to 42% faster and two
+are slower, the root cause §4 names is no longer the dominant one, and the current figures are in
+`docs/v2.1/PERFORMANCE_BEFORE_AFTER.md`. It also explains why the count of misses is thirteen
+there and twelve here — the container was replaced mid-cycle onto a slower host — rather than
+leaving a reader to find two numbers that disagree. §4's remedy paragraph now reads
+**"The remedy, and what became of it. Superseded — this was done."** and names
+`SqlMoneyFold`, `RateCalendar`, `premier_convert_money` and the two equivalence tests. §12 item 1
+is struck through in words rather than deleted, with a sentence saying why a finished list should
+not quietly lose its entries. Checked against the later document: its §4 header states thirteen
+over target, eleven faster by 2% to 42%, none crossing its target and two slower, which is what
+the banner claims. Nothing was re-measured for this closure, and nothing needed to be — the
+finding was that the document contradicted the code, and it no longer does.
+
 ### `reconciliations-no-composite-index`
 
 **accounting_reconciliations has no index that supports the residual-as-of predicate**
@@ -640,6 +680,25 @@ high · CONFIRMED · UNVERIFIED · fixable here: yes
 *Evidence.* backend/app/Domain/Intelligence/QueryEngine.php:400-406: `foreach ($records as $record) { if (SqlMoneyFold::mustDefer($record, $money)) { return false; } }` — `false` means 'not this way', and runSource then falls through to the PHP fold at :244-271, which refuses at :269 (`if (count($moneyRecords) > self::foldCeiling()) { return null; }`) and becomes RESULT_TOO_LARGE at :90-94. `mustDefer` (backend/app/Domain/Intelligence/SqlMoneyFold.php:236-245) returns true if ANY group has `dirty_` or `norate_` above zero, and the deferral is whole-query, not per-group. backend/tests/Feature/Intelligence/SqlFoldEquivalenceTest.php:143-162 confirms the deferral happens when riyal rates are deleted, but o…
 
 *Remaining action.* Could not verify at volume (the 1.2 GB mirror is off limits for this run). Either defer per group rather than per query, or let the SQL path report the unavailable reason itself for the affected groups, so a single rateless day does not re-refuse a 113,440-cell product ranking.
+
+*Resolution.* Partly fixed, and the part not fixed is named rather than left to be inferred.
+
+**Fixed: the reason.** A query that the database declined to convert — because one cell anywhere
+in scope has no rate — fell through to the PHP fold and, past the ceiling, came back
+`result_too_large`. That is the wrong thing to tell a reader: it sends them to narrow the period
+or drop a dimension, neither of which makes a missing rate appear, and the same question answers
+in full the moment the rate is there. `QueryEngine` now carries the reason for the deferral out
+through `runSource`, and a refusal that began as a missing rate is reported as
+`missing_exchange_rate`. `SqlFoldEquivalenceTest::a_missing_rate_is_still_the_reason_when_the_fold_is_also_too_large`
+pins it, and fails with `result_too_large` when the branch is reverted.
+
+**Not fixed: the capability.** Deferring per group rather than per query was considered and not
+done. A single answer folded partly by the database and partly by PHP is the duplicate financial
+path §59 forbids, and a total summed across groups priced by two engines is worse than a refusal.
+Letting the SQL path report the unavailable groups itself is the better shape, but it is a
+decision about what a ranking should show when one day of one currency cannot be priced — the
+groups it can price with the rest marked, or nothing — and that is a semantics question, not a
+performance one. Recorded here rather than guessed at. The finding stays **open** for that half.
 
 ### `refused-functions-unverified-at-head`
 
@@ -730,6 +789,21 @@ medium · CONFIRMED · UNVERIFIED · fixable here: yes
 *Evidence.* `grep -rn 'RateCalendar|rate-calendar|currency_rate_days' tests/Feature/Intelligence/ConvertedBreakdownSizeTest.php` returns nothing, so `SqlMoneyFold::available()` (backend/app/Domain/Intelligence/SqlMoneyFold.php:70-73 -> RateCalendar::isFresh, backend/app/Domain/Money/RateCalendar.php:135-173) is false throughout. Ran `DB_DATABASE=premier_v2 php artisan test --filter='ConvertedBreakdownSizeTest'` — 3 passed, 68 assertions, including `a_fold_past_what_the_engine_will_do_in_one_request_is_refused` (tests/Feature/Intelligence/ConvertedBreakdownSizeTest.php:235-253), which asserts a refusal that the fast path is designed not to produce.
 
 *Remaining action.* Add a calendar-fresh variant of the ceiling cases so the contract is pinned on the path production will actually run, and state in the test which path each case exercises.
+
+*Resolution.* Two cases added to `ConvertedBreakdownSizeTest`, both calling
+`RateCalendar::make()->rebuild()` first and asserting `SqlMoneyFold::available()` is true before
+asserting anything else — a calendar-fresh test that silently ran on the PHP path would prove
+exactly what this finding was about.
+
+`the_ceiling_does_not_apply_where_the_database_does_the_converting` takes the same 4,200-piece
+fold and the same ceiling of 100 that the existing case refuses, and requires it to **answer**,
+at the figure the PHP path gives for those three days (22,714.286 KWD). The fold ceiling bounds
+work done in PHP; the database has no fold for it to bound, and if that case ever starts refusing
+then the ceiling has been applied to a path that does not need it.
+`the_answer_ceiling_still_applies_on_both_paths` keeps the other half honest: 21,000 result rows
+are too many to return whichever path computed them.
+
+The file's docblock and each case now say which path they exercise, as the remaining action asked.
 
 ### `collections-permission-gate-ineffective`
 
@@ -830,6 +904,29 @@ preposition. A positional tie-break (prefer the topic whose matched phrase appea
 would resolve both, and would need that existing test re-examined rather than deleted. Both
 corpus cases are pinned to today's behaviour with a note naming this entry, so a fix will surface
 as a corpus failure and not as silence.
+
+*Resolution.* Fixed in this cycle, in four parts, each of which fails a test of its own when
+removed. (1) A tie now goes to whichever vocabulary the question reaches **first**, because both
+languages name the subject before the dimension it is broken down by: `rank-07` reads as
+`product` and `brand-10` as `customer`, which is what a person reads them as. The original
+objection — that preferring the earlier entry would make the answer depend on the order of a
+constant — was right about constants and is not what this does; the test that pinned the old
+behaviour was rewritten to assert the same two words in opposite orders coming back as different
+topics, which only a rule that reads the sentence can do. (2) An explicit weight for the five
+words that name a whole domain in three or four letters (`tax`, `vat`, `zakat`, `sku`, `opex`),
+so `tax` outranks `sales`; `tax-06` now reaches the Tax specialist. (3) `before tax`,
+`including tax` and their Arabic forms are struck from the question before scoring, because they
+say how a figure is to be stated rather than what is being asked — without this, giving `tax` a
+weight turned `tax-01` and `tax-02` from invoicing questions into tax ones, and tuning the
+weight down until they passed would have been fitting a constant to a test instead of naming the
+difference. (4) A tie whose two topics the question **joins** rather than subordinates stays
+unplaced: `stock-12` ("stock and last month's sales side by side") is honestly two questions and
+the corpus already said so. In Arabic the conjunction is written attached to the following word
+and `و` also begins ordinary words, so it is required immediately before the second topic rather
+than anywhere between the two — `أرني النقد والربح` is unplaced in both orders while
+`أرني النقد مع الربح` resolves by position. `tax-03` moved from `invoicing` to `tax` as well: it
+asks for the tax and names the invoices as where to read it from, and nothing in its note
+defended the old reading.
 
 ### `customer-document-history-capped`
 
@@ -1315,6 +1412,27 @@ low · OVERSTATED · MISMARKED · fixable here: yes
 *Challenge.* The premise 'all three live in sheets the shot harness never opens' is wrong for row 32: screen_shots.dart:626-650 shoots 'explorer-answer' with ExplorerScreen(opening: SavedAnalysis.from({...'Revenue by brand'...})) plus an after: tap, i.e. an opened saved analysis is photographed. Row 36 also has widget coverage the gap missed — reports_test.dart:353 testWidgets('the sheet that keeps a setup opens and can be used')…
 
 *Remaining action.* Use the harness's existing `after:` hook (as the 'ask-sheet' shot at mobile/test/screen_shots.dart:945-960 already does) to open each sheet and photograph it, or restate the three Mobile verified cells.
+
+*Resolution.* Two shots added to `mobile/test/screen_shots.dart`, using the `after:` hook the
+remaining action named: `reports-saved-setups-*` taps the bookmark in the Reports Centre toolbar,
+`reports-schedules-*` taps the schedule-send icon. Four pictures each, both languages and both
+themes, and both were **looked at** rather than merely made to pass — a golden that writes itself
+proves only that something rendered. The saved-setups sheet shows two setups with Arabic names
+over the English report kind each is built on. The standing-deliveries sheet shows one delivery
+sent, carrying the time it last ran, and one that has not run yet reading `لم يُشغَّل بعد`, each
+row with its own pause and delete; in Arabic the row actions mirror to the leading edge, the
+`أرسل` chip leads at the right, and `PDF · كل يوم الساعة 00:00` keeps its Latin format name in a
+right-to-left line without the digits jumping.
+
+Row 32 was **not** changed, because the refutation pass was right about it: `explorer-answer`
+already opens a saved analysis. `docs/v2/PARITY_MATRIX.md` rows 36 and 37 now name their shots and
+say why they were added, so the next reader can tell a photographed row from a claimed one.
+
+The pictures themselves are not committed: `mobile/test/.gitignore` holds `shots/`, and they are
+generated on demand with `flutter test test/screen_shots.dart --update-goldens`. That file is not
+collected by a plain `flutter test`, which only takes `*_test.dart`, so the harness is a tool for
+looking at screens rather than a golden suite that gates CI — which is why CI reports the same
+806 tests before and after this change.
 
 ### `physical-returns-unmetered`
 

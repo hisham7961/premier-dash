@@ -239,6 +239,28 @@ so an order's customer gets the same token that customer has everywhere else in 
 conversation. `HistoryMinimisationTest` now drives a first turn with no history at all and
 requires the name to be absent from the bytes sent.
 
+**What is still not covered, and why it is not a bug to be closed quietly.** A name the reader
+*types themselves*, in a free-text question, on the opening turn of a conversation, reaches a
+hosted provider as typed. "How much does Gulf Trading Co owe us?" asked cold is the whole of the
+case: no tool has returned that customer yet, so the minimiser has not been taught it, and it is
+not the screen's subject either, so the fix above does not reach it. Evaluation case `priv-04`
+asserts this, which is to say the corpus records the gap rather than papering over it.
+
+The obvious fix is the wrong one. Pre-loading the reader's authorised partner list into the
+minimiser before every turn would close the hole by sending a dump of exactly the data being
+protected to no one, and building it on every question regardless of whether a name was typed.
+What is covered already: every figure, every breakdown, every name the *application* produces,
+and any name the reader types on turn two onward, because by then the turn-one tool results have
+taught the minimiser. What is not: the first mention, typed by the reader, before anything has
+been looked up.
+
+So protected mode means **the application never originates an identifier to a hosted provider**.
+It does not mean the reader cannot send one. That is a narrower promise than "no customer name
+leaves the building", and it is the one the code actually keeps — see
+`prompt-names-not-minimised` in `docs/v2.1/VERIFICATION_GAP_REGISTER.md` for the measurement
+behind it. A deployment that cannot accept the narrower promise should run a local provider,
+where nothing leaves at all.
+
 Three smaller channels were closed with it: the subject manifest and the attachment manifest
 both go out through `outbound()` rather than bare `apply()`, so they are contact-scrubbed as
 well as tokenised — a file named *Al-Noor statement.pdf* carries a customer's name as surely as

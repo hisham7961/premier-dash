@@ -65,6 +65,7 @@ final class QueryEngine
         /** @var array<string, ResultRow> $identity */
         $identity = [];
         $truncated = false;
+        $refusedBecause = null;
 
         foreach ($query->sources() as $source) {
             $metricIds = array_values(array_filter(
@@ -76,10 +77,16 @@ final class QueryEngine
                 continue;
             }
 
-            $rows = $this->runSource($source, $metricIds, $query, $context, $query->dimensions, $query->grain);
+            $refusal = null;
+            $rows = $this->runSource(
+                $source, $metricIds, $query, $context, $query->dimensions, $query->grain, $refusal,
+            );
 
             if ($rows === null) {
                 $truncated = true;
+                // The first source to refuse names the reason. A later one refusing for size does
+                // not overwrite a missing rate, because the rate is the thing to go and fix.
+                $refusedBecause ??= $refusal ?? Unavailable::RESULT_TOO_LARGE;
 
                 continue;
             }
@@ -92,7 +99,7 @@ final class QueryEngine
         }
 
         if ($truncated) {
-            return $this->allUnavailable($query, $display, Unavailable::RESULT_TOO_LARGE);
+            return $this->allUnavailable($query, $display, $refusedBecause ?? Unavailable::RESULT_TOO_LARGE);
         }
 
         $rows = [];
@@ -147,6 +154,7 @@ final class QueryEngine
         MetricContext $context,
         array $dimensions,
         ?string $grain,
+        ?string &$refusal = null,
     ): ?array {
         $definitions = array_map(static fn (string $id): MetricDefinition => MetricRegistry::get($id), $metricIds);
         $definitions = array_combine($metricIds, $definitions);
@@ -232,9 +240,11 @@ final class QueryEngine
         // The database converts when it can, which is whenever the rate calendar still describes
         // the rate table. The fold below is what runs otherwise, and what runs for any group the
         // fast path hands back — see SqlMoneyFold for which groups those are and why.
+        $deferredForRates = false;
+
         $folded = $this->foldInDatabase(
             $base, $source, $selects, $dimensions, $grain, $groupExpressions,
-            $money, $scalar, $definitions, $context,
+            $money, $scalar, $definitions, $context, $deferredForRates,
         );
 
         if ($folded !== false) {
@@ -268,6 +278,19 @@ final class QueryEngine
         );
 
         if (count($moneyRecords) > self::foldCeiling()) {
+            // Why this request cannot be answered, rather than merely that it cannot.
+            //
+            // The PHP fold is bounded, and a request past the bound is refused as
+            // `result_too_large`. But a request only reaches the PHP fold at this size because
+            // the database declined to convert it, and when the database declined because a rate
+            // is missing, size is not what went wrong — the same question answers in full the
+            // moment the rate is there, and no amount of narrowing the period or the dimensions
+            // will make a missing rate appear. Telling the reader to ask for less would send
+            // them to fix the one thing that is not broken.
+            $refusal = $deferredForRates
+                ? Unavailable::MISSING_EXCHANGE_RATE
+                : Unavailable::RESULT_TOO_LARGE;
+
             return null;
         }
 
@@ -379,6 +402,7 @@ final class QueryEngine
         array $scalar,
         array $definitions,
         MetricContext $context,
+        bool &$deferredForRates = false,
     ): array|null|false {
         if (! $this->sqlFold->available()) {
             return false;
@@ -402,6 +426,11 @@ final class QueryEngine
 
         foreach ($records as $record) {
             if (SqlMoneyFold::mustDefer($record, $money)) {
+                // A cell whose rate the calendar cannot price, anywhere in scope. The whole
+                // query goes to PHP rather than this group alone, because one answer folded by
+                // two engines is the duplicate financial path §59 forbids.
+                $deferredForRates = true;
+
                 return false;
             }
         }

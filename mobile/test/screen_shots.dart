@@ -677,6 +677,40 @@ void main() {
       );
     });
 
+    testWidgets('reports saved setups ($suffix)', (tester) async {
+      await shoot(
+        tester,
+        'reports-saved-setups',
+        ReportsScreen(auth: auth, filters: filters),
+        locale: theme.locale,
+        brightness: theme.brightness,
+        // The sheet, not the screen behind it. PARITY_MATRIX row 36 claimed this was
+        // photographed while nothing opened it: the widget test proved it works, and a picture
+        // is what proves it is legible in both languages and both themes.
+        after: (tester) async {
+          await tester.tap(find.byIcon(Icons.bookmark_border_rounded));
+          await tester.pumpAndSettle();
+        },
+      );
+    });
+
+    testWidgets('reports standing deliveries ($suffix)', (tester) async {
+      await shoot(
+        tester,
+        'reports-schedules',
+        ReportsScreen(auth: auth, filters: filters),
+        locale: theme.locale,
+        brightness: theme.brightness,
+        // PARITY_MATRIX row 37, the same way. The pause and resume controls each row carries
+        // are the part worth seeing: an icon that changes meaning with state is where a
+        // mirrored layout or a long Arabic label goes wrong without anyone noticing.
+        after: (tester) async {
+          await tester.tap(find.byIcon(Icons.schedule_send_outlined));
+          await tester.pumpAndSettle();
+        },
+      );
+    });
+
     testWidgets('reports records ($suffix)', (tester) async {
       await shoot(
         tester,

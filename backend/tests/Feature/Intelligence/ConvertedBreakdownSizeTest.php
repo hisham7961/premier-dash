@@ -11,6 +11,8 @@ use App\Domain\Intelligence\AnalyticsQuery;
 use App\Domain\Intelligence\Grain;
 use App\Domain\Intelligence\QueryEngine;
 use App\Domain\Intelligence\QueryResult;
+use App\Domain\Intelligence\SqlMoneyFold;
+use App\Domain\Money\RateCalendar;
 use App\Models\Product;
 use App\Models\User;
 use Brick\Math\BigDecimal;
@@ -263,6 +265,50 @@ final class ConvertedBreakdownSizeTest extends TestCase
             $oneCompany->totals['revenue']->money()->toResponseString(),
             '700 customers x 3 days x 10.000 KWD.',
         );
+    }
+
+    #[Test]
+    public function the_ceiling_does_not_apply_where_the_database_does_the_converting(): void
+    {
+        // Every other case in this file runs the PHP path, because nothing builds the rate
+        // calendar and `SqlMoneyFold::available()` reads `RateCalendar::isFresh()`. That made the
+        // refusal above a statement about the slower of the two paths only — and the refusal
+        // exists precisely because folding in PHP is bounded work, which folding in SQL is not.
+        //
+        // With the calendar built, the same question at the same ceiling must answer. If this
+        // ever starts refusing, the ceiling has been applied to a path that has no fold to bound.
+        RateCalendar::make()->rebuild();
+        self::assertTrue(SqlMoneyFold::make()->available(), 'the calendar must be fresh, or this proves nothing');
+
+        config(['premier.analytics.max_fold_rows' => 100]);
+
+        $threeDays = DateRange::of('2026-06-01', '2026-06-03');
+        $result = $this->over($threeDays, [$this->kuwait, $this->emirates]);
+
+        self::assertTrue(
+            $result->totals['revenue']->isAvailable(),
+            '4,200 pieces against a ceiling of 100, but the database folds them, so there is nothing to bound.',
+        );
+
+        // And the figure is the one the PHP path gives for the same three days: 700 customers
+        // buying 10.000 KWD and 10.00 AED a day, the dirhams at 12.25 to the dinar, so
+        // 3 x (7,000.000000 + 571.428571) = 22,714.285713, shown as 22,714.286.
+        self::assertSame('22714.286', $result->totals['revenue']->money()->toResponseString());
+        self::assertSame(self::CUSTOMERS, $result->totalGroups);
+    }
+
+    #[Test]
+    public function the_answer_ceiling_still_applies_on_both_paths(): void
+    {
+        // The fold ceiling and the row ceiling are different numbers, and only the first of them
+        // is about how the conversion happens. A result of 21,000 rows is too large to return
+        // whichever path computed it, so this one refuses on both.
+        RateCalendar::make()->rebuild();
+
+        $result = $this->ask(['customer', 'company'], grain: Grain::DAY, limit: 50);
+
+        self::assertFalse($result->totals['revenue']->isAvailable());
+        self::assertSame('result_too_large', $result->totals['revenue']->reason);
     }
 
     /**

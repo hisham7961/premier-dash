@@ -12,7 +12,7 @@ is implemented, what proves it, and whether anything about it is still open.
 | Met, limited | Implemented; a named limitation is recorded in the last column and in the linked document. |
 | Owner | The software is in place but the remaining step needs the owner — a credential, a paid service, or a decision only they can make. Never used to disguise a software defect (§54). |
 
-Test counts quoted here were taken on 2026-12-18: 3,251 backend tests (39,818 assertions),
+Test counts quoted here were taken on 2026-12-18: 3,259 backend tests (39,842 assertions),
 218 web tests, 806 handset tests. `php artisan test`, `npm test`, `flutter test`.
 
 ---
@@ -23,7 +23,7 @@ Test counts quoted here were taken on 2026-12-18: 3,251 backend tests (39,818 as
 |---|---|---|---|---|
 | 1 | Adaptive enterprise intelligence platform | whole repository | — | Met |
 | 2 | Build on existing work; never publish credentials or business records | `.gitignore`, `DemoDatasetGenerator` | repository holds demo data only; `sync_runs` empty; `.env` untracked | Met |
-| 3 | Finish V2.1 before V3 | `docs/v2.1/VERIFICATION_GAP_REGISTER.md` | 75 findings: 51 closed, 5 withdrawn, 19 open | Met, limited — 19 findings remain open and are listed in the register with the reason each is still open |
+| 3 | Finish V2.1 before V3 | `docs/v2.1/VERIFICATION_GAP_REGISTER.md` | 75 findings: 56 closed, 5 withdrawn, 14 open | Met, limited — 14 findings remain open and are listed in the register with the reason each is still open |
 | 4 | Absolute data isolation as the first architectural priority | `app/Domain/Access/CompanyContext.php`, `ScopeSelection.php` | `tests/Feature/Access/IsolationGateTest.php` | Met |
 | 5 | Database-level isolation | every analytics query takes `company_ids`; `connection_id` on every mirrored table | `tests/Feature/Access/CompanyIsolationTest.php`, `ConnectionIsolationTest.php` | Met |
 | 6 | Universal business context engine | `app/Domain/Access/CompanyContext.php` | `tests/Architecture/LayeringTest.php` forbids a query that bypasses it | Met |
@@ -91,7 +91,7 @@ Test counts quoted here were taken on 2026-12-18: 3,251 backend tests (39,818 as
 | § | Requirement | Where | Proved by | State |
 |---|---|---|---|---|
 | 40 | AI Model Benchmark Center | `AiBenchmarkController`, `docs/v3/AI_MODEL_BENCHMARK.md` | `tests/Architecture/AiBenchmarkCoverageTest.php` | Owner — the harness, the 302-case corpus and the scoring are implemented and run against the mock provider; comparing real models needs paid API keys, which §58 forbids activating without authorisation |
-| 41 | AI Core V3 integration | `app/Domain/Ai/`, `docs/v2/AI_CORE.md` | 514 tests, 5,237 assertions in `tests/Feature/Ai/` | Met, limited — multi-step reasoning is a bounded tool loop, not a planner; there is no answer export and no document comparison |
+| 41 | AI Core V3 integration | `app/Domain/Ai/`, `docs/v2/AI_CORE.md` | 595 tests, 5,344 assertions in `tests/Feature/Ai/` | Met, limited — multi-step reasoning is a bounded tool loop, not a planner; there is no answer export and no document comparison |
 | 42 | AI isolation and memory security | `app/Domain/Ai/Privacy/`, `docs/v3/AI_ISOLATION.md` | `tests/Feature/Ai/ToolRegistryTest.php`, `AiMemoryIsolationTest.php` | Met — scope cannot be widened through AI, and gateway message logging is held off by `tests/Architecture/GatewayPrivacyConfigTest.php` |
 
 ## §43–§48 Experience and performance
@@ -110,7 +110,7 @@ Test counts quoted here were taken on 2026-12-18: 3,251 backend tests (39,818 as
 | § | Requirement | Where | Proved by | State |
 |---|---|---|---|---|
 | 49 | Mandatory isolation regression suite | `tests/Feature/Access/` | 18 files; `docs/v3/ISOLATION_TEST_MATRIX.md` maps each required case to its test | Met |
-| 50 | Specialized verification | `tests/Architecture/` | 91 tests | Met, limited — verification is by tests this session wrote, so it is not independent of the implementation |
+| 50 | Specialized verification | `tests/Architecture/` | 97 tests | Met, limited — verification is by tests this session wrote, so it is not independent of the implementation |
 | 51 | Implementation roadmap | `docs/IMPLEMENTATION_TRACKER.md` | — | Met |
 | 52 | Migration and live data protection | `docs/v3/MIGRATION_AND_ROLLBACK.md` | no destructive migration; demo generation refuses to run over a mirror holding synced rows | Met |
 | 53 | Version compatibility test matrix | `docs/v3/ODOO_COMPATIBILITY_MATRIX.md` | `tests/Feature/Odoo/Odoo19SyncCompatibilityTest.php` | Owner — the matrix covers the editions reachable from this environment; §53 forbids connecting to the owner's other installations from here without authorisation |
@@ -129,27 +129,22 @@ Test counts quoted here were taken on 2026-12-18: 3,251 backend tests (39,818 as
 
 ## What is still open
 
-All nineteen are recorded in full, with evidence, in `docs/v2.1/VERIFICATION_GAP_REGISTER.md`.
+All fourteen are recorded in full, with evidence, in `docs/v2.1/VERIFICATION_GAP_REGISTER.md`.
 Seven of them are the limitations already named in the table above — the capped customer
 document history (§21), the four AI shortfalls (§41), the two caching gaps (§48) and
-verification not being independent (§50). The other twelve are:
+verification not being independent (§50). The other seven are:
 
 | Finding | What it is |
 |---|---|
-| `classifier-ties-unplaced` | When two task classes score equally the winner depends on array order, not a stated rule. |
 | `prompt-names-not-minimised` | Some prompt scaffolding reaches the provider without passing through the minimiser. |
-| `insights-residual-correlated-subquery` | The residual is computed with a correlated subquery that re-runs per row. |
-| `performance-doc-mismarks-the-sql-fix-as-not-attempted` | A performance document says a SQL fix was not attempted; it was. |
 | `askedabout-templates-asserted-only-by-length` | A test checks the template count, not the template contents. |
-| `ceiling-test-only-exercises-the-slow-path` | A ceiling test proves the fallback but never the fast path beneath it. |
-| `refused-functions-one-cell-from-re-refusal` | A refused function is one spreadsheet cell away from being refused again on retry. |
+| `refused-functions-one-cell-from-re-refusal` | One unpriceable cell sends a whole product ranking to the bounded PHP fold. The refusal now gives the true reason; deferring per group rather than per query is left open as a semantics decision. |
 | `customer-analysis-not-specialised` | The AI answers customer questions from the general analysis path, not a customer specialist. |
 | `product-analysis-not-specialised` | The same, for products. |
 | `gross-profit-unit-consistency` | Gross profit mixes quantities whose units are not reconciled. |
-| `parity-saved-and-standing-sheets-not-photographed` | Two Flutter sheets are not in the screen set, so parity for them is asserted from source, not from a render. |
 | `physical-returns-unmetered` | Returns are measured from credit notes only; a delivery-level return is not counted. |
 
-None of the twelve is load-bearing for isolation, read-only access or financial correctness.
+None of the seven is load-bearing for isolation, read-only access or financial correctness.
 Each is a defect or a shortfall, recorded as one, and none is presented as an owner prerequisite.
 
 ## Decisions only the owner can make

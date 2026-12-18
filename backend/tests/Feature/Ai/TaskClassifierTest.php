@@ -199,20 +199,69 @@ final class TaskClassifierTest extends TestCase
     }
 
     #[Test]
-    public function a_question_that_is_honestly_two_topics_is_left_unplaced(): void
+    public function a_tie_is_broken_by_the_question_and_not_by_the_order_of_a_constant(): void
     {
         // Profitability and customer, one word each, and the two words are the same length —
         // which matters, because a hit is scored by how specific the matched phrase is and
         // length is the measure of that. `margin customer` is no longer a tie: `customer` is
         // the longer and more particular word of the two, and the Customer specialist is the
-        // better answer for it. What this test is for is the honest tie, where neither word
-        // narrows the question more than the other; breaking that by declaration order would
-        // make the answer depend on the order of a constant.
-        $class = $this->classify('profit client');
+        // better answer for it. What is left is the honest tie, where neither word narrows the
+        // question more than the other.
+        //
+        // That used to be refused outright, to avoid letting the order of a constant decide.
+        // The objection was right about constants and wrong about questions: both languages
+        // name the subject before the dimension it is broken down by, so the tie now goes to
+        // whichever vocabulary the question reaches first. The two assertions below are the
+        // same two words in opposite orders, and they come back as different topics — which is
+        // only possible if the sentence decided it. Were TOPICS consulted in declaration order
+        // instead, both would be `profitability`, because that is the earlier constant.
+        self::assertSame('profitability', $this->classify('profit client')->task);
+        self::assertSame('customer', $this->classify('client profit')->task);
+        self::assertSame("the question's vocabulary", $this->classify('profit client')->why);
+    }
 
-        self::assertSame('unclassified', $class->task);
-        self::assertSame(AgentRegistry::EXECUTIVE, $class->agent->key);
-        self::assertSame('nothing in the question placed it', $class->why);
+    #[Test]
+    public function two_topics_the_question_joins_rather_than_subordinates_stay_unplaced(): void
+    {
+        // The positional tie-break reads "A by B" as a subject and its dimension. "A and B" is
+        // not that: it is two questions, and the generalist is the one reader that can answer
+        // both. Without the conjunction check the earlier topic would simply win, which is the
+        // artefact the tie-break was meant to remove rather than relocate.
+        self::assertSame(
+            'unclassified',
+            $this->classify("Show me stock and last month's sales side by side.")->task,
+        );
+
+        // The same in Arabic, where the conjunction is attached to the word it joins. `نقد` and
+        // `ربح` are both three letters, so they genuinely tie; `المخزون` and `المبيعات` do not,
+        // and a test built on those would have passed without the conjunction check ever running.
+        self::assertSame('unclassified', $this->classify('أرني النقد والربح')->task);
+        self::assertSame('unclassified', $this->classify('أرني الربح والنقد')->task);
+
+        // The control, and the reason the waw is required at the end of the segment rather than
+        // anywhere in it: with an ordinary preposition in its place the tie resolves by position.
+        self::assertSame('cash', $this->classify('أرني النقد مع الربح')->task);
+    }
+
+    #[Test]
+    public function a_short_word_that_names_a_domain_outranks_a_longer_generic_one(): void
+    {
+        // Weight is a phrase's length everywhere except for the five words that name a whole
+        // domain in three or four letters. `tax` at three used to lose to `sales` at five.
+        self::assertSame('tax', $this->classify("What tax do we owe on last month's sales?")->task);
+    }
+
+    #[Test]
+    public function a_tax_qualifier_does_not_make_an_invoicing_question_a_tax_one(): void
+    {
+        // "before tax" and "including tax" say how a figure is to be stated, not what is being
+        // asked about. Both are struck from the question before any vocabulary is scored, which
+        // is why giving `tax` a weight did not turn these into tax questions.
+        self::assertSame('invoicing', $this->classify('What did we invoice last month, before tax?')->task);
+        self::assertSame('invoicing', $this->classify('And what did we invoice including tax?')->task);
+
+        // The same words with no qualifier around them are a tax question.
+        self::assertSame('tax', $this->classify("Show me only the tax on last month's invoices.")->task);
     }
 
     #[Test]
