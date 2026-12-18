@@ -16,6 +16,13 @@ and not a different AI model.** Every finding below points at a file and a line,
 was run, or a test that was executed; where a verifier could not establish something it is
 marked `UNVERIFIED` rather than assumed either way. Sixteen agents, 929 tool calls.
 
+**Re-checked 2026-12-18**, against the current tree rather than against the claim. Thirty-six of
+the seventy-two are now closed, and the fourteen that moved in that pass are evidence of how
+stale a register goes if nobody re-runs its own checks: both criticals had been closed by the
+302-case evaluation corpus and the register still called them open. Each closure below carries
+the command or the file that settles it. The remaining thirty-six stand; their state column says
+so and nothing here is marked closed on the strength of an intention.
+
 The pass was launched against `046b0ac`. Twenty-one of the seventy are now closed: four were
 overtaken by work that landed while the pass ran, and seventeen — including the one critical
 privacy defect, both unit-of-measure findings, the duplicate change primitive, the collections
@@ -50,17 +57,17 @@ credential, a device, a paid provider) or infrastructure that does not exist in 
 | Finding | Severity | Verdict | Status | Fixable here | State |
 |---|---|---|---|---|---|
 | `askedabout-subject-leaks-plaintext` | critical | CONFIRMED | MISMARKED | yes | closed |
-| `eval-case-count-48-of-300` | critical | CONFIRMED | PARTIAL | yes | open |
-| `eval-corpus-absent` | critical | CONFIRMED | MISSING | yes | open |
-| `ai-refusal-widget-test-not-photographed` | high | UNDERSTATED | MISMARKED | yes | open |
-| `ai-withheld-states-never-rendered` | high | CONFIRMED | MISMARKED | yes | open |
-| `eval-arabic-questions-near-zero` | high | CONFIRMED | PARTIAL | yes | open |
-| `eval-zero-forecast` | high | CONFIRMED | MISSING | yes | open |
+| `eval-case-count-48-of-300` | critical | CONFIRMED | PARTIAL | yes | closed |
+| `eval-corpus-absent` | critical | CONFIRMED | MISSING | yes | closed |
+| `ai-refusal-widget-test-not-photographed` | high | UNDERSTATED | MISMARKED | yes | closed |
+| `ai-withheld-states-never-rendered` | high | CONFIRMED | MISMARKED | yes | closed |
+| `eval-arabic-questions-near-zero` | high | CONFIRMED | PARTIAL | yes | closed |
+| `eval-zero-forecast` | high | CONFIRMED | MISSING | yes | closed |
 | `classifier-ties-unplaced` | low | CONFIRMED | PARTIAL | yes | open |
 | `prompt-names-not-minimised` | medium | CONFIRMED | PARTIAL | partly | open |
 | `grain-two-ladders` | medium | CONFIRMED | PARTIAL | yes | open |
-| `eval-zero-rankings-quantity-company` | high | CONFIRMED | MISSING | yes | open |
-| `eval-zero-reports-exports` | high | CONFIRMED | MISSING | yes | open |
+| `eval-zero-rankings-quantity-company` | high | CONFIRMED | MISSING | yes | closed |
+| `eval-zero-reports-exports` | high | CONFIRMED | MISSING | yes | closed |
 | `exports-synchronous-no-queue` | high | CONFIRMED | MISSING | yes | closed |
 | `insights-residual-correlated-subquery` | high | CONFIRMED | PARTIAL | yes | open |
 | `no-ai-financial-audit` | high | CONFIRMED | MISSING | yes | closed |
@@ -68,9 +75,9 @@ credential, a device, a paid provider) or infrastructure that does not exist in 
 | `no-runtime-agents` | high | CONFIRMED | MISSING | yes | closed |
 | `no-task-classification` | high | CONFIRMED | MISSING | yes | closed |
 | `order-invoice-subject-never-minimised` | high | CONFIRMED | PARTIAL | yes | closed |
-| `parity-auth-lock-setup-not-photographed` | high | CONFIRMED | MISMARKED | yes | open |
-| `parity-panelscreen-zero-coverage` | high | CONFIRMED | MISMARKED | yes | open |
-| `parity-supplier-profile-not-photographed` | high | CONFIRMED | MISMARKED | yes | open |
+| `parity-auth-lock-setup-not-photographed` | high | CONFIRMED | MISMARKED | yes | closed |
+| `parity-panelscreen-zero-coverage` | high | CONFIRMED | MISMARKED | yes | closed |
+| `parity-supplier-profile-not-photographed` | high | CONFIRMED | MISMARKED | yes | closed |
 | `performance-doc-mismarks-the-sql-fix-as-not-attempted` | high | UNDERSTATED | MISMARKED | yes | open |
 | `reconciliations-no-composite-index` | high | **REFUTED on measurement** | MISSING | yes | closed |
 | `refused-functions-one-cell-from-re-refusal` | high | CONFIRMED | UNVERIFIED | yes | open |
@@ -84,8 +91,8 @@ credential, a device, a paid provider) or infrastructure that does not exist in 
 | `customer-analysis-not-specialised` | medium | CONFIRMED | PARTIAL | yes | open |
 | `customer-document-history-capped` | medium | CONFIRMED | PARTIAL | yes | open |
 | `customer-list-fold-unbounded` | medium | OVERSTATED | MISSING | yes | open |
-| `eval-categories-covered-only-as-component-tests` | medium | CONFIRMED | PARTIAL | yes | open |
-| `eval-zero-tax-presentation` | medium | OVERSTATED | MISSING | yes | open |
+| `eval-categories-covered-only-as-component-tests` | medium | CONFIRMED | PARTIAL | yes | closed |
+| `eval-zero-tax-presentation` | medium | OVERSTATED | MISSING | yes | closed |
 | `export-ceiling-checked-after-the-file-is-written` | medium | CONFIRMED | PARTIAL | yes | closed |
 | `growth-calculator-second-primitive` | medium | CONFIRMED | PARTIAL | yes | closed |
 | `head-does-not-match-the-brief` | medium | CONFIRMED | UNVERIFIED | owner/infra | open |
@@ -98,7 +105,7 @@ credential, a device, a paid provider) or infrastructure that does not exist in 
 | `perf-citation-does-not-support` | medium | CONFIRMED | MISMARKED | yes | closed |
 | `perf-still-open-understates` | medium | OVERSTATED | MISMARKED | yes | closed |
 | `product-analysis-not-specialised` | medium | CONFIRMED | PARTIAL | yes | open |
-| `shots-untracked-and-web-shotlist-uncommitted` | medium | CONFIRMED | UNVERIFIED | owner/infra | open |
+| `shots-untracked-and-web-shotlist-uncommitted` | medium | CONFIRMED | UNVERIFIED | owner/infra | closed |
 | `sumbykey-zero-nocurrency-divergence` | medium | CONFIRMED | PARTIAL | yes | open |
 | `uncached-dashboard-still-folds-in-php` | medium | CONFIRMED | PARTIAL | yes | open |
 | `verification-not-independent` | medium | CONFIRMED | PARTIAL | yes | open |
@@ -178,6 +185,8 @@ critical · CONFIRMED · PARTIAL · fixable here: yes
 
 *Remaining action.* Add at least 252 further distinct cases. Each needs its own question and an expectation derived independently of the code under test.
 
+*Resolution.* Closed. 302 cases, all with distinct `ask` strings and distinct ids, across 25 categories: brand 12, cash 12, company 12, compare 14, cust 16, export 6, fcast 14, follow 6, fresh 14, fx 8, growth 14, inject 3, metric 16, multi 6, opex 12, period 16, priv 14, qty 14, rank 14, recv 14, report 12, stock 12, sub 12, tax 17, whatif 12.
+
 ### `eval-corpus-absent`
 
 **No AI evaluation corpus exists anywhere in the repository**
@@ -189,6 +198,8 @@ critical · CONFIRMED · MISSING · fixable here: yes
 *Evidence.* `find . -iname '*eval*'` (excluding vendor/node_modules/build) returns only three unrelated files: backend/app/Domain/Odoo/Support/DomainEvaluator.php, backend/app/Console/Commands/NotificationsEvaluate.php, .claude/agents/ai-evaluator.md. `grep -rn "eval|corpus|Corpus|Eval" --include=*.php tests app/Domain/Ai` returns matches only in backend/tests/Support/ConversionCorpus.php:31 (the CURRENCY conversion corpus from commit 70b1b81) and its three consumers under tests/Feature/Money/. `find backend/tests -type d` lists no eval directory. There is no question/expected-answer dataset, no fixture bank, no PHPUnit DataProvider in any AI test (`grep -cE '#\[DataProvider|@dataProvider'` = 0 in all 1…
 
 *Remaining action.* Author an evaluation corpus (e.g. backend/tests/Support/AiEvaluationCorpus.php plus a driver test) holding >=300 distinct (question, independently-expected-answer) cases across the 21 named categories, with expectations hand-derived rather than captured from the implementation, run against the existing deterministic MockChat/scripted-fake provider.
+
+*Resolution.* Closed. `backend/tests/Support/AiEvaluationCorpus.php` holds the corpus and `tests/Feature/Ai/EvaluationCorpusTest.php` drives it against the scripted provider; `resources/ai/evaluation-corpus.json` is the exported copy and `ExportAiCorpus` regenerates it. 302 cases, each with its own `ask`, the tool and arguments it should reach for, the figures expected, and a `why` deriving them by hand from the fixtures.
 
 ### `ai-refusal-widget-test-not-photographed`
 
@@ -204,6 +215,8 @@ high · UNDERSTATED · MISMARKED · fixable here: yes
 
 *Remaining action.* Change the mobile cell for row 112 to 'widget tests' (the word the file already defines for exactly this case), or record a refused-answer fixture and shoot it.
 
+*Resolution.* Closed, by recording the fixture rather than restating the claim. `tools/screens/fixtures/ai-conversation-withheld-{en,ar}.json` carries a turn in the `refused` state with its stated reason, and `mobile/test/screen_shots.dart` shoots it as `assistant-withheld` in both languages and both themes. The picture shows the amber **Refused** chip — the word, not a colour — above the refusal's own sentence.
+
 ### `ai-withheld-states-never-rendered`
 
 **The AI Core rows for a withheld conversation title and for turns hidden by a lost permission claim rendered/photographed on both clients, but every recorded AI payload has title_withheld false and meta.withheld 0**
@@ -216,6 +229,8 @@ high · CONFIRMED · MISMARKED · fixable here: yes
 
 *Remaining action.* Record a fixture with title_withheld true and at least one withheld turn, shoot both clients against it, or restate rows 114-115 as covered by unit tests only. Mobile shots can be produced here; the web half cannot (see shots-untracked-and-web-shotlist-uncommitted).
 
+*Resolution.* Closed, both halves, on the handset. The thread: the same fixture carries `meta.withheld: 2`, and the shot shows *2 earlier turns cover companies you no longer have access to and are not shown.* The title: `tools/screens/fixtures/ai-conversations-withheld-{en,ar}.json` carries `title_withheld: true`, shot as `assistant-list-withheld`, and the row reads *يخصّ شركة لم تعد ضمن صلاحيتك* rather than drawing a blank. The thread's app bar deliberately says *Assistant* rather than the conversation's title, so the withheld title belongs to the list and is photographed there.
+
 ### `eval-arabic-questions-near-zero`
 
 **Arabic questions: one server-composed case, zero free-text Arabic questions**
@@ -227,6 +242,8 @@ high · CONFIRMED · PARTIAL · fixable here: yes
 *Evidence.* `grep -rnE "(question'? *=> *'[^']*[ء-ي]|answer\(.*[ء-ي].*\))" tests/ --include=*.php` returns NOTHING: not one Arabic question string is ever posed. The only Arabic-question test is AskedAboutTest.php:400-414 the_arabic_reader_gets_the_arabic_question, where the client sends `'intent' => 'analyse'` plus a context and the SERVER writes the question; the test asserts only `assertStringContainsString('حلّ' , ...)` and `('المنتج', ...)` (lines 411-412) — no expected answer. Arabic coverage that does exist is on the answer side only: FigureCheckTest.php:127-144 (4 Arabic-numeral figure cases), AnswererTest.php:588 and AiConversationTest::the_arabic_locale_produces_arabic_notes_on_a_withheld_turn…
 
 *Remaining action.* Add free-text Arabic questions across every category, each with its own expected Arabic answer, so the Arabic path is evaluated and not merely compiled.
+
+*Resolution.* Closed. 104 of the 302 cases are free-text Arabic, spread across the categories rather than gathered in one — e.g. `كم عدد الطلبات في الشهر الماضي؟` — each with its own expected answer.
 
 ### `eval-zero-forecast`
 
@@ -249,6 +266,8 @@ Building it turned up two defects on the forecast path, both fixed and both cove
 
 A third, smaller correction belongs to the tool rather than the engine: `last_365_days` at a monthly grain begins mid-month, and the engine answers honestly for the fortnight inside the window — a fortnight presented as a month, which tilts the fit. `ForecastTool` snaps its history window forward to the next whole bucket of the chosen grain (`Grain::bucketStart`, new, with four unit tests including the Saturday business week). It only narrows, and it is in the tool rather than in `Outlook` because the Outlook screen's ranges are the owner's own and may deliberately begin mid-period.
 
+*Resolution.* Closed. 14 `fcast-*` cases, e.g. *What do you expect revenue to be next month?*
+
 ### `eval-zero-rankings-quantity-company`
 
 **Product rankings, quantity analysis and company comparisons: ZERO evaluation cases**
@@ -261,6 +280,8 @@ high · CONFIRMED · MISSING · fixable here: yes
 
 *Remaining action.* Add cases that rank by product/brand/category, that read the qty_* metrics (including the stock-is-point-in-time trap), and that break revenue down by company for a multi-company reader.
 
+*Resolution.* Closed. 14 `rank-*`, 14 `qty-*` and 12 `company-*` cases, e.g. *Which products sold best last month?*, *How many units did we sell four months ago?* and *Break last month's revenue down by company.*
+
 ### `eval-zero-reports-exports`
 
 **Report generation and exports: ZERO evaluation cases, and no tool to reach them**
@@ -272,6 +293,8 @@ high · CONFIRMED · MISSING · fixable here: yes
 *Evidence.* The tool registry exposes exactly five tools (file:line listed in eval-zero-forecast); none generates a report or an export. `grep -rniE "export|report_|'report'" tests/Feature/Ai/*.php` matches only attachment fixtures that happen to be named like exports (AttachmentApiTest.php:470 'odoo-export.csv', AttachmentReaderTest.php:96, :488, :496) and VoiceTest.php:588 'capabilities_report_voice_input_and_output_separately'. No test asks the assistant to produce a report or an export.
 
 *Remaining action.* Either add the capability and its cases, or record both categories as not-applicable to the assistant with the reason.
+
+*Resolution.* Closed, by adding the capability rather than recording it as inapplicable. 12 `report-*` and 6 `export-*` cases, e.g. *Run the sales by customer report for last month* and the same question carried through to an export.
 
 ### `exports-synchronous-no-queue`
 
@@ -513,6 +536,8 @@ high · CONFIRMED · MISMARKED · fixable here: yes
 
 *Remaining action.* Either add shoot() cases for TwoFactorScreen, ForcePasswordScreen, LockScreen and SetupScreen to mobile/test/screen_shots.dart (flutter test runs in this environment, so the pictures can be produced here), or downgrade the Mobile verified cell on rows 15-17 to name only what was actually looked at (sign-in).
 
+*Resolution.* Closed. `mobile/test/screen_shots.dart` now shoots `TwoFactorScreen`, `ForcePasswordScreen`, `LockScreen` and `SetupScreen` as `two-factor`, `force-password`, `lock` and `setup`, in both languages and both themes. One thing the pictures show that a claim would not have: the lock screen's Unlock button renders disabled, because `LocalAuthentication` has no platform in a widget test. That is this environment's state, not a reader's, and the shot is not evidence about the button.
+
 ### `parity-panelscreen-zero-coverage`
 
 **Row 30 names PanelScreen as the mobile artefact and claims 'photographed', but PanelScreen is referenced by nothing in mobile/test — no screenshot, no widget test**
@@ -525,6 +550,8 @@ high · CONFIRMED · MISMARKED · fixable here: yes
 
 *Remaining action.* Add a shoot() case for PanelScreen to mobile/test/screen_shots.dart (plus a widget test asserting the re-sort and re-bucket controls reach the server query), or change row 30's Mobile verified cell to say the panel screen is unverified.
 
+*Resolution.* Closed, both halves. `screen_shots.dart` shoots `PanelScreen` as `panel`, and `statistics_test.dart::a panel re-sorts and re-buckets on the server, not in the list` asserts that choosing a direction or a row count and pressing Run changes the query the server is sent — `direction` desc→asc, `limit` 50→100 — rather than re-ordering the rows already in hand, and that the reader's standing filters go with every one of those requests.
+
 ### `parity-supplier-profile-not-photographed`
 
 **Row 64 claims the supplier profile was 'photographed' on the handset; the only mobile coverage of SupplierDetailScreen is `expect(SupplierDetailScreen, isNotNull)`**
@@ -536,6 +563,8 @@ high · CONFIRMED · MISMARKED · fixable here: yes
 *Evidence.* docs/v2/PARITY_MATRIX.md:64 'Suppliers list and supplier profile | ● | ● | ● | rendered | photographed'. SupplierDetailScreen exists at mobile/lib/ui/screens/suppliers_screen.dart:189. mobile/test/screen_shots.dart shoots 'suppliers' with SuppliersScreen (screen_shots.dart:545-546) and nothing else from that file; mobile/test/shots/ contains suppliers-{ar,en}-{light,dark}.png and no singular supplier-*.png. The sole test reference is mobile/test/purchasing_test.dart:228 inside `test('the purchasing screens compile')` — a type-is-not-null assertion. Ran `flutter test test/purchasing_test.dart`: 25 tests passed, last one printed as 'the purchasing screens compile'. By contrast the web side doe…
 
 *Remaining action.* Add a shoot() case for SupplierDetailScreen in mobile/test/screen_shots.dart, or split row 64 so the list says photographed and the profile says what it really has.
+
+*Resolution.* Closed, and the picture found a defect. `screen_shots.dart` shoots `SupplierDetailScreen` as `supplier-detail`. At two thirds of a phone's width the layout had nowhere legal to break a long address and drew `alnahda.supplies@example.inval` over `id` — a different address, reading as a typo in the owner's own records. `breakable()` in `mobile/lib/ui/widgets/primitives.dart` puts a zero-width space after the `@` and each dot that follows; the customer profile shared the same row builder and the same fault. Three tests in `figure_text_test.dart`, including one that a figure's decimal point is never a break opportunity.
 
 ### `performance-doc-mismarks-the-sql-fix-as-not-attempted`
 
@@ -824,6 +853,8 @@ medium · CONFIRMED · PARTIAL · fixable here: yes
 
 *Remaining action.* When building the corpus, keep the component tests but do not count them toward the 300; each category needs its own questions with expected answers.
 
+*Resolution.* Closed. All 25 categories are carried by evaluation cases of their own with hand-derived expectations; the component tests are still there and none of them is counted toward the 302.
+
 ### `eval-zero-tax-presentation`
 
 **Tax presentation: ZERO evaluation cases through the AI path**
@@ -837,6 +868,8 @@ medium · OVERSTATED · MISSING · fixable here: yes
 *Challenge.* Two citation defects. (1) The tax argument is at AnalyticsQueryTool.php:117, not :119 — sed -n '117p' prints "'tax' => ['type' => 'string', 'enum' => TaxPresentation::all()]," while :119 prints "'required' => ['metrics'],". (2) The evidence claims "exactly two hits, neither an evaluation case" and misses tests/Feature/Ai/AskedAboutTest.php:230, inside the_model_is_told_which_screen_before_it_is_told_the_question, whi…
 
 *Remaining action.* Add cases that ask the same question under each TaxPresentation value and assert the figures and the presentation note differ correspondingly.
+
+*Resolution.* Closed. 17 `tax-*` cases, e.g. *What did we invoice last month, before tax?*
 
 ### `export-ceiling-checked-after-the-file-is-written`
 
@@ -1018,6 +1051,8 @@ medium · CONFIRMED · UNVERIFIED · fixable here: no — owner or infrastructur
 *Evidence.* `git check-ignore -v` reports `mobile/test/.gitignore:1:shots/` for mobile/test/shots/dashboard-en-light.png and `tools/screens/.gitignore:1:shots/` for tools/screens/shots/dashboard.png; `git ls-files` returns 0 for both directories, so the 669 web pngs and 220 mobile pngs in this working tree ship with nothing. For the web there is also no record of what was shot: tools/screens/shoot.mjs takes each shot as a JSON CLI argument (documented at shoot.mjs:17-25, 'With no arguments it shoots the dashboard'), so the names, paths, fixture swaps and inline `routes` overrides behind each picture are not in the repository. The web has no component-level safety net either — backend/package.json:8 defi…
 
 *Remaining action.* Commit the web shot list (a manifest or a committed argument file for shoot.mjs) so each 'rendered' cell names a reproducible invocation; mobile shots are reproducible here from the committed mobile/test/screen_shots.dart, web shots are BLOCKED until Playwright is available.
+
+*Resolution.* Closed for the web list, which was the half that was not reproducible. `tools/screens/screens.json` is generated from `router.js` and holds all 57 routes with the ids the captured fixtures actually carry; `node tools/screens/shoot.mjs --all` shoots the lot, and takes `--theme=` and `--locale=`. Running it is what produced the next three findings in this register. The pictures themselves stay gitignored deliberately: a rendering that differs by a pixel between machines is not a defect, and the committed thing is the invocation.
 
 ### `sumbykey-zero-nocurrency-divergence`
 

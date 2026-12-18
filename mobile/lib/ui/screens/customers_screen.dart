@@ -592,7 +592,7 @@ class _Facts extends StatelessWidget {
                   Expanded(
                     flex: 2,
                     child: Text(
-                      value!,
+                      breakable(value!),
                       textAlign: TextAlign.end,
                       textDirection: directionOf(value),
                       style: Theme.of(context).textTheme.bodySmall,

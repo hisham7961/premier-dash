@@ -419,6 +419,55 @@ void main() {
       }
     });
 
+    /// A panel opened on its own. The parity matrix claimed this screen was photographed and
+    /// it had no coverage of any kind, which is how a control that silently sorts the rows
+    /// already on the screen — rather than asking the server to sort everything the filters
+    /// cover — would have gone unnoticed.
+    testWidgets('a panel re-sorts and re-buckets on the server, not in the list', (tester) async {
+      const panel = StatisticsPanelInfo(
+        id: 'product_ranking',
+        section: 'product',
+        label: 'Best-selling products',
+        labelAr: 'أكثر المنتجات مبيعاً',
+        description: 'Net revenue by product over the period.',
+        descriptionAr: 'صافي الإيراد لكل منتج خلال الفترة.',
+        metrics: ['revenue'],
+        dimensions: ['product'],
+        visualisation: 'ranking',
+        autoGrain: false,
+        limit: 50,
+      );
+
+      await open(tester, PanelScreen(auth: auth, filters: filters, panel: panel));
+
+      Uri lastPanelCall() =>
+          client.asked.lastWhere((u) => u.path.contains('/statistics/panels/product_ranking'));
+
+      // It arrives on the panel's own defaults.
+      expect(lastPanelCall().queryParameters['direction'], 'desc');
+      expect(lastPanelCall().queryParameters['limit'], '50');
+
+      // Choosing a direction and pressing Run asks again, with the new direction. The point
+      // is that the request changed: re-ordering the fifty rows in hand would answer a
+      // different question from "the fifty lowest in everything the filters cover".
+      await tester.tap(find.text('Lowest first'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Run'));
+      await tester.pumpAndSettle();
+
+      expect(lastPanelCall().queryParameters['direction'], 'asc');
+
+      await tester.tap(find.text('100 rows'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Run'));
+      await tester.pumpAndSettle();
+
+      expect(lastPanelCall().queryParameters['limit'], '100');
+      // And the reader's standing filters went with every one of them.
+      expect(lastPanelCall().queryParameters['tax'], 'excluding');
+      expect(lastPanelCall().queryParameters['range'], 'last_30_days');
+    });
+
     testWidgets('a company name is drawn as it was typed', (tester) async {
       await open(tester, StatisticsScreen(auth: auth, filters: filters));
 

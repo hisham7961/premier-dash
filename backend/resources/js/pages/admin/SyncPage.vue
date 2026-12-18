@@ -314,7 +314,20 @@ onMounted(() => {
                         </span>
                     </template>
                     <template #cell-coverage="{ row }">
-                        <StatusChip :tone="COVERAGE_TONES[row.coverage] ?? 'neutral'" :label="t(`admin.sync.coverage.${row.coverage}`, {}, row.coverage)" />
+                        <!--
+                            A dash when the server sent no coverage, never a translation key.
+                            `t(key, {}, fallback)` falls back to the third argument, and the
+                            fallback here was `row.coverage` itself — which, when the field is
+                            the one that is missing, is `undefined`, so the reader was shown
+                            `admin.sync.coverage.undefined` on every row. A missing field reads
+                            as the same em-dash every other column uses for one.
+                        -->
+                        <StatusChip
+                            v-if="row.coverage"
+                            :tone="COVERAGE_TONES[row.coverage] ?? 'neutral'"
+                            :label="t(`admin.sync.coverage.${row.coverage}`, {}, row.coverage)"
+                        />
+                        <span v-else class="muted">—</span>
                     </template>
                     <template #cell-unique_records="{ row }">
                         <span :title="t('admin.sync.mirroredHint')">{{ row.unique_records === null ? '—' : formatNumber(row.unique_records, { locale }) }}</span>

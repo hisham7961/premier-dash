@@ -11,6 +11,7 @@ library;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:premier_dashboard/l10n/strings.dart';
+import 'package:premier_dashboard/ui/widgets/primitives.dart' show breakable, isolated;
 import 'package:premier_dashboard/models/metric.dart';
 import 'package:premier_dashboard/theme/app_theme.dart';
 import 'package:premier_dashboard/ui/widgets/analysis.dart';
@@ -101,6 +102,38 @@ void main() {
     test('a sentence with no figure in it is handed back unchanged', () {
       expect(isolateFiguresInProse('لا توجد بيانات لهذه الفترة.'), 'لا توجد بيانات لهذه الفترة.');
       expect(isolateFiguresInProse(''), '');
+    });
+  });
+
+  group('breakable', () {
+    test('lets a long address break where a reader expects', () {
+      // Found by photographing the supplier profile: at two thirds of a phone's width the
+      // layout had nowhere legal to break and drew `alnahda.supplies@example.inval` over
+      // `id`, which is a different address and reads as a typo in the owner's own records.
+      const zwsp = '\u200b';
+
+      expect(
+        breakable('alnahda.supplies@example.invalid'),
+        'alnahda.supplies@${zwsp}example.${zwsp}invalid',
+      );
+      // Before the `@` is left alone: `alnahda.supplies` is the part a reader scans as one
+      // word, and breaking inside it buys nothing the domain break has not already bought.
+      expect(breakable('a@b.c'), 'a@${zwsp}b.${zwsp}c');
+    });
+
+    test('leaves everything that is not an address exactly as it arrived', () {
+      // A tax number, a phone number, a name — and above all a figure, whose decimal point
+      // must never become a break opportunity.
+      for (final value in ['SA-903490', '+966 9867 6542', 'AlNahda Logistics', '576,986.383']) {
+        expect(breakable(value), value, reason: '$value was altered');
+      }
+    });
+
+    test('is invisible: the breaks add no width and no glyph', () {
+      final broken = breakable('owner@example.com');
+
+      expect(broken.replaceAll('\u200b', ''), 'owner@example.com');
+      expect(isolated(broken).contains('\u2068'), isTrue);
     });
   });
 

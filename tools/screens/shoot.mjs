@@ -172,6 +172,7 @@ const routes = {
   '**/api/v1/admin/odoo/*': () => fixture('admin-odoo.json'),
   '**/api/v1/admin/sync/status': () => fixture('admin-sync-status.json'),
   '**/api/v1/admin/sync/errors*': () => fixture('admin-sync-errors.json'),
+  '**/api/v1/admin/sync/completeness': () => fixture('admin-sync-completeness.json'),
   '**/api/v1/admin/brands': () => fixture('admin-brands.json'),
   '**/api/v1/admin/thresholds*': () => fixture('admin-thresholds.json'),
   /*
@@ -302,7 +303,33 @@ const routes = {
   '**/api/v1/budgets?*': () => fixture('budgets.json'),
 };
 
-const targets = process.argv.slice(2).map((a) => JSON.parse(a));
+/*
+ * `--all` shoots the committed list in `screens.json`, which is generated from the router and
+ * holds every route the product serves. It exists so that a claim of "rendered" names an
+ * invocation someone else can repeat: before it, every such claim rested on a command line
+ * nobody had written down.
+ *
+ *   node tools/screens/shoot.mjs --all
+ *   node tools/screens/shoot.mjs --all --theme=dark --locale=en
+ */
+const argv = process.argv.slice(2);
+const flags = Object.fromEntries(
+  argv.filter((a) => a.startsWith('--')).map((a) => a.replace(/^--/, '').split('=')),
+);
+const explicit = argv.filter((a) => !a.startsWith('--')).map((a) => JSON.parse(a));
+
+const targets = 'all' in flags
+  ? JSON.parse(readFileSync(join(here, 'screens.json'), 'utf8')).map(([name, path, opts = {}]) => [
+      name,
+      path,
+      {
+        ...opts,
+        ...(flags.theme ? { theme: flags.theme } : {}),
+        ...(flags.locale ? { locale: flags.locale } : {}),
+      },
+    ])
+  : explicit;
+
 if (targets.length === 0) targets.push(['dashboard', '/']);
 
 /*

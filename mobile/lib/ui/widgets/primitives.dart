@@ -31,6 +31,24 @@ TextDirection directionOf(String text) =>
 /// out, and aligned, by the direction of the screen.
 String isolated(String text) => '\u2068$text\u2069';
 
+/// Break opportunities inside a long unbroken value, so it wraps where a reader expects.
+///
+/// An email is one token, and a column two thirds of a phone wide cannot hold
+/// `alnahda.supplies@example.invalid`. With nowhere legal to break, the layout breaks between
+/// two arbitrary letters and draws `alnahda.supplies@example.inval` over `id` — which is not
+/// that address, and reads as a typo in the business's own records. A zero-width space after
+/// the `@` and after each dot in what follows gives the line breaker somewhere sensible to go;
+/// it is invisible, it occupies no width when the value does fit, and the glyphs either side
+/// stay joined.
+///
+/// Deliberately not applied before a dot in a number: `576,986.383` is one token on purpose.
+String breakable(String value) {
+  final at = value.indexOf('@');
+  if (at < 0) return value;
+
+  return '${value.substring(0, at + 1)}\u200b${value.substring(at + 1).replaceAll('.', '.\u200b')}';
+}
+
 /// An icon whose shape carries its meaning, drawn the same way in both languages.
 ///
 /// Flutter marks a few icons `matchTextDirection: true`, so they are mirrored in an Arabic

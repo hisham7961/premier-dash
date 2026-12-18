@@ -44,7 +44,10 @@ import 'package:premier_dashboard/ui/screens/exports_screen.dart';
 import 'package:premier_dashboard/ui/screens/list_screens.dart';
 import 'package:premier_dashboard/ui/screens/logistics_screens.dart';
 import 'package:premier_dashboard/ui/screens/login_screen.dart';
+import 'package:premier_dashboard/ui/screens/lock_screen.dart';
 import 'package:premier_dashboard/ui/screens/notifications_screen.dart';
+import 'package:premier_dashboard/ui/screens/password_screen.dart';
+import 'package:premier_dashboard/ui/screens/setup_screen.dart';
 import 'package:premier_dashboard/ui/screens/targets_screen.dart';
 import 'package:premier_dashboard/ui/screens/purchase_orders_screen.dart';
 import 'package:premier_dashboard/ui/screens/record_detail_screens.dart';
@@ -398,6 +401,91 @@ void main() {
       );
     });
 
+    // The four screens that stand between the reader and the app. The parity matrix claimed
+    // all four were photographed and none of them was; they are the screens most likely to be
+    // met in a hurry, in the dark, in Arabic, so they are the last place to take that on
+    // trust.
+    testWidgets('two-factor ($suffix)', (tester) async {
+      await shoot(
+        tester,
+        'two-factor',
+        TwoFactorScreen(auth: auth),
+        locale: theme.locale,
+        brightness: theme.brightness,
+      );
+    });
+
+    testWidgets('forced password change ($suffix)', (tester) async {
+      await shoot(
+        tester,
+        'force-password',
+        ForcePasswordScreen(auth: auth),
+        locale: theme.locale,
+        brightness: theme.brightness,
+      );
+    });
+
+    testWidgets('biometric lock ($suffix)', (tester) async {
+      await shoot(
+        tester,
+        'lock',
+        LockScreen(auth: auth),
+        locale: theme.locale,
+        brightness: theme.brightness,
+      );
+    });
+
+    testWidgets('first run ($suffix)', (tester) async {
+      await shoot(
+        tester,
+        'setup',
+        SetupScreen(auth: auth),
+        locale: theme.locale,
+        brightness: theme.brightness,
+      );
+    });
+
+    // A statistics panel opened on its own, which is where the re-sort and re-bucket controls
+    // live. The ranking panel rather than the trend: it is the one with a table under it.
+    testWidgets('statistics panel ($suffix)', (tester) async {
+      await shoot(
+        tester,
+        'panel',
+        PanelScreen(
+          auth: auth,
+          filters: filters,
+          panel: const StatisticsPanelInfo(
+            id: 'product_ranking',
+            section: 'product',
+            label: 'Best-selling products',
+            labelAr: 'أكثر المنتجات مبيعاً',
+            description: 'Net revenue by product over the period.',
+            descriptionAr: 'صافي الإيراد لكل منتج خلال الفترة.',
+            metrics: ['revenue'],
+            dimensions: ['product'],
+            visualisation: 'ranking',
+            autoGrain: false,
+            limit: 50,
+          ),
+        ),
+        locale: theme.locale,
+        brightness: theme.brightness,
+        size: const Size(390, 1500),
+      );
+    });
+
+    // The supplier profile, which the parity matrix also claimed and which only the list had.
+    testWidgets('supplier profile ($suffix)', (tester) async {
+      await shoot(
+        tester,
+        'supplier-detail',
+        SupplierDetailScreen(auth: auth, filters: filters, id: 1123, title: 'AlNahda Logistics'),
+        locale: theme.locale,
+        brightness: theme.brightness,
+        size: const Size(390, 1800),
+      );
+    });
+
     testWidgets('search ($suffix)', (tester) async {
       await shoot(
         tester,
@@ -713,6 +801,38 @@ void main() {
         locale: theme.locale,
         brightness: theme.brightness,
         answers: {'/ai/status': theme.locale == 'ar' ? 'ai-status-fresh-ar' : 'ai-status-fresh'},
+      );
+    });
+
+    // The other half of the same state, on the list: a conversation whose title came from a
+    // question about a company this reader no longer has. A withheld title is not a blank
+    // one, and the list says which it is rather than drawing an empty row.
+    testWidgets('assistant list, a withheld title ($suffix)', (tester) async {
+      await shoot(
+        tester,
+        'assistant-list-withheld',
+        AssistantScreen(auth: auth, filters: filters),
+        locale: theme.locale,
+        brightness: theme.brightness,
+        answers: {'/ai/conversations': 'ai-conversations-withheld-${theme.locale}'},
+      );
+    });
+
+    // The thread as a reader sees it after losing a permission, which the parity matrix
+    // claimed was photographed and never was. Three states at once, and they are three
+    // different sentences: the title was withheld rather than never written, two turns are
+    // hidden rather than deleted, and the last answer was REFUSED rather than failed. A
+    // refusal is a decision the assistant made and says out loud; a failure is something
+    // that went wrong.
+    testWidgets('assistant thread, withheld and refused ($suffix)', (tester) async {
+      await shoot(
+        tester,
+        'assistant-withheld',
+        ConversationScreen(auth: auth, filters: filters, conversation: 5),
+        locale: theme.locale,
+        brightness: theme.brightness,
+        size: const Size(390, 1600),
+        answers: {'/ai/conversations/5': 'ai-conversation-withheld-${theme.locale}'},
       );
     });
 
