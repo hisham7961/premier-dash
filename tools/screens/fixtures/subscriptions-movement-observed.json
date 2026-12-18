@@ -1,0 +1,64 @@
+{
+    "data": {
+        "available": true,
+        "reason": null,
+        "coverage": {
+            "state": "covered",
+            "from": "2026-09-20",
+            "to": "2026-12-18",
+            "observed_from": null,
+            "days_observed": 0,
+            "gap_days": 0,
+            "reason": null,
+            "detail": "This platform has not yet recorded what the subscriptions are worth, so nothing can be compared over time. Observation begins at the next synchronisation.",
+            "detail_ar": "لم تسجّل هذه المنصة بعد قيمة الاشتراكات، لذلك لا يمكن مقارنة أي شيء عبر الزمن. تبدأ الملاحظة عند المزامنة التالية."
+        },
+        "currency": "KWD",
+        "measured_from": "2026-11-01",
+        "measured_to": "2026-11-30",
+        "opening": "48250.000",
+        "closing": "51575.000",
+        "new": "6400.000",
+        "expansion": "2150.000",
+        "contraction": "1325.000",
+        "churned": "3900.000",
+        "reconciles": true,
+        "counts": {
+            "opening": 184,
+            "new": 21,
+            "expansion": 9,
+            "contraction": 6,
+            "churned": 14,
+            "closing": 191
+        },
+        "rates": {
+            "gross_revenue_retention": "89.17",
+            "net_revenue_retention": "93.63",
+            "revenue_churn": "10.83",
+            "customer_churn": "7.61"
+        },
+        "unconvertible": [],
+        "basis": "This platform has not yet recorded what the subscriptions are worth, so nothing can be compared over time. Observation begins at the next synchronisation.",
+        "basis_ar": "لم تسجّل هذه المنصة بعد قيمة الاشتراكات، لذلك لا يمكن مقارنة أي شيء عبر الزمن. تبدأ الملاحظة عند المزامنة التالية."
+    },
+    "meta": {
+        "company_scope": [
+            1
+        ],
+        "range": {
+            "from": "2026-09-20",
+            "to": "2026-12-18",
+            "preset": "last_90_days"
+        },
+        "states": {
+            "billing": [
+                "3_progress"
+            ],
+            "live": [
+                "3_progress",
+                "4_paused"
+            ]
+        },
+        "identity": "closing = opening + new + expansion − contraction − churned"
+    }
+}

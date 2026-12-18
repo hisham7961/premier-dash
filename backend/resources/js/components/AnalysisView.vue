@@ -121,6 +121,15 @@ const totalsRow = computed(() => {
     return { id: '__totals', __label: t('explorer.total'), ...totals };
 });
 
+/*
+ * The grouping a chart splits into series, when the answer is bucketed by time as well.
+ *
+ * The engine lists its groupings outermost first, and that outermost one is the split the
+ * reader asked for; any inner grouping stays in the table, because a chart that nested two
+ * of them would need a legend nobody could read.
+ */
+const splitDimension = computed(() => props.meta?.dimensions?.[0] ?? null);
+
 /** The metric a chart plots: the sort column when it is one, else the first figure. */
 const plotted = computed(() => {
     const metrics = props.result?.metrics ?? [];
@@ -198,6 +207,7 @@ function onSort(event) {
                 :currency="currency"
                 :currency-decimals="currencyDecimals"
                 :grain="grain"
+                :dimension="splitDimension"
                 :meta="meta"
                 :label="plottedDefinition ? (locale === 'ar' ? plottedDefinition.label_ar : plottedDefinition.label) : ''"
                 :height="chartHeight"

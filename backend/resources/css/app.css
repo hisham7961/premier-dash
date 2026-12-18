@@ -103,7 +103,12 @@
     --brand-300: #4f46e5;
     --brand-500: #818cf8;
     --brand-600: #6366f1;
-    --brand-800: #312e81;
+    /*
+     * Text on a brand-tinted surface, so it inverts with the rest of this ramp. Left at the
+     * light theme's #312e81 it was indigo ink on indigo tint — 1.23:1, which is to say the
+     * selected report in the Reports Centre rail could not be read at all.
+     */
+    --brand-800: #c7d2fe;
     --brand-900: #17153b;
 
     /* Ascending in this theme's own terms: darkest indigo to the brightest. */

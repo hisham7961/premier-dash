@@ -481,6 +481,10 @@ export default {
         generated: 'Run {at}',
         showingOf: 'Showing {shown} of {total}.',
     },
+    chart: {
+        remainder: 'Other',
+        omittedSeries: '{n} smaller groups are left out of the chart: this figure cannot be added up, so they could not be combined into one. The table has all of them.',
+    },
     explorer: {
         title: 'Data Explorer',
         subtitle: 'Build a question from the figures and groupings the data actually supports.',

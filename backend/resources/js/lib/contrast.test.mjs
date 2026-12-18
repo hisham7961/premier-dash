@@ -89,3 +89,23 @@ test('ordinary and muted text are readable on every surface, in both themes', ()
         }
     }
 });
+
+/*
+ * The brand ramp inverts in the dark theme — `--brand-50` is its darkest indigo there and
+ * `--brand-500` its brightest — and `--brand-800` is the ink printed on the two tints. It
+ * was left at the light theme's value once, which made a selected item indigo on indigo at
+ * 1.23:1: present in the DOM, invisible on the screen.
+ */
+test('brand ink is readable on the brand tints, in both themes', () => {
+    const light = block(':root {');
+    const dark = block(":root[data-theme='dark'] {");
+    for (const [name, tokens] of [['light', light], ['dark', dark]]) {
+        for (const tint of ['--brand-50', '--brand-100']) {
+            const measured = ratio(tokens['--brand-800'], tokens[tint]);
+            assert.ok(
+                measured >= 4.5,
+                `${name} --brand-800 on ${tint} is ${measured.toFixed(2)}:1, below 4.5:1`,
+            );
+        }
+    }
+});

@@ -17,7 +17,7 @@
  * route, not from here, which is why they are not on this screen: asking for them "last month"
  * is the trap §17 is full of, and the dashboard tiles that carry them already say so.
  */
-import { computed, onMounted, ref, watch } from 'vue';
+import { computed, defineAsyncComponent, onMounted, ref, watch } from 'vue';
 import PageBody from '../components/PageBody.vue';
 import PageHeader from '../components/PageHeader.vue';
 import DateFilterSheet from '../components/DateFilterSheet.vue';
@@ -29,6 +29,8 @@ import DataTable from '../components/DataTable.vue';
 import UiCard from '../components/UiCard.vue';
 import { subscriptions as api } from '../api/endpoints.js';
 import { useResource } from '../composables/useResource.js';
+
+const WaterfallChart = defineAsyncComponent(() => import('../components/WaterfallChart.vue'));
 import { useFilterStore } from '../stores/filters.js';
 import { useI18n } from '../i18n/index.js';
 
@@ -117,6 +119,16 @@ const bridgeRows = computed(() => {
     })).filter((row) => row.value !== null && row.value !== undefined);
 });
 
+/*
+ * How many decimals the bridge's amounts carry, read off the figures themselves rather than
+ * assumed: KWD is three and AED is two, and the chart's tooltip must agree with the table
+ * beside it to the last fils.
+ */
+const bridgeDecimals = computed(() => {
+    const first = bridgeRows.value.find((row) => typeof row.value === 'string' && row.value.includes('.'));
+    return first ? first.value.split('.')[1].length : 2;
+});
+
 const RATES = ['gross_revenue_retention', 'net_revenue_retention', 'revenue_churn', 'customer_churn'];
 
 const rates = computed(() => {
@@ -198,6 +210,20 @@ watch(() => filters.analyticsQuery, reload, { deep: true });
             </template>
             <template v-else>
                 <UiCard :title="t('subscriptions.bridgeTitle')" :subtitle="t('subscriptions.bridgeSubtitle')" padded>
+                    <!--
+                      The shape of the month before its figures: whether it was carried by new
+                      business or lost to churn is the part a reader takes in at a glance, and
+                      the table under it holds the exact amounts.
+                    -->
+                    <WaterfallChart
+                        v-if="bridgeRows.length"
+                        :steps="bridgeRows"
+                        :currency="bridge.currency"
+                        :decimals="bridgeDecimals"
+                        :label="t('subscriptions.bridgeTitle')"
+                        class="bridge__chart"
+                    />
+
                     <table class="bridge">
                         <caption class="sr-only">{{ t('subscriptions.bridgeTitle') }}</caption>
                         <tbody>
@@ -210,7 +236,18 @@ watch(() => filters.analyticsQuery, reload, { deep: true });
                                     <span v-if="row.sign" class="bridge__sign" aria-hidden="true">{{ row.sign > 0 ? '+' : '−' }}</span>
                                     {{ row.label }}
                                 </th>
-                                <td class="bridge__value"><MoneyText :metric="row.value" /></td>
+                                <td class="bridge__value">
+                                    <!--
+                                      The parts, not a metric. The movement endpoint sends each
+                                      amount as a plain decimal string — `Money::toResponseString()`
+                                      — and `MoneyText`'s `metric` prop wants `{state, value}`, so
+                                      a string there is read as unavailable and the whole bridge
+                                      printed "not available" on every row the day it was answered.
+                                      No test caught it and no screenshot showed it, because the
+                                      demo database has no subscriptions to make the bridge answer.
+                                    -->
+                                    <MoneyText :value="row.value" :currency="bridge.currency" :decimals="bridgeDecimals" />
+                                </td>
                                 <td class="bridge__count">
                                     <span v-if="row.count !== null">{{ row.count }}</span>
                                 </td>
@@ -262,7 +299,7 @@ watch(() => filters.analyticsQuery, reload, { deep: true });
                     <dl class="rates">
                         <div class="rates__pair">
                             <dt>{{ t('subscriptions.renewalsDue') }}</dt>
-                            <dd dir="ltr">{{ renewalTotals.total }} {{ renewalTotals.currency }}</dd>
+                            <dd><MoneyText :value="renewalTotals.total" :currency="renewalTotals.currency" /></dd>
                         </div>
                         <div class="rates__pair">
                             <dt>{{ t('subscriptions.renewalsCount') }}</dt>
@@ -428,6 +465,9 @@ watch(() => filters.analyticsQuery, reload, { deep: true });
     color: var(--text-muted);
 }
 
+.bridge__chart {
+    margin-block-end: 18px;
+}
 .bridge {
     width: 100%;
     border-collapse: collapse;
