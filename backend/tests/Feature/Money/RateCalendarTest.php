@@ -226,4 +226,57 @@ final class RateCalendarTest extends TestCase
 
         self::assertFalse(RateCalendar::make()->isFresh());
     }
+
+    /**
+     * The freshness check is the price of the fast path, and it must stay a fixed price.
+     *
+     * Deciding whether the calendar still describes the rate table costs two statements: one
+     * read of the state row, and one `count(*) / max(id) / max(updated_at)` over
+     * `currency_rates`. The second is linear in the size of that table — measured on this
+     * machine at 0.05 ms over 160 rows and 11.7 ms over 200,000 — so how many times it runs per
+     * request is the whole question.
+     *
+     * Two things keep it at one: `RateCalendar` is bound with `$this->app->scoped()`, so a
+     * request or a queue job resolves one instance, and `state()` memoises on that instance.
+     * Either one quietly becoming `bind()` or being dropped would turn a fixed cost into a cost
+     * per converting query, and nothing would fail — the figures would be identical and the
+     * dashboard merely slower, which is the kind of regression that survives for months.
+     */
+    #[Test]
+    public function the_freshness_check_costs_two_statements_however_often_it_is_asked(): void
+    {
+        RateCalendar::make()->rebuild();
+
+        // Resolve through the container, as every caller in the application does.
+        $calendar = app(RateCalendar::class);
+
+        DB::enableQueryLog();
+        DB::flushQueryLog();
+
+        $calendar->isFresh();
+        $calendar->isFresh();
+        app(RateCalendar::class)->isFresh();
+        app(RateCalendar::class)->state();
+
+        $asked = array_map(
+            static fn (array $query): string => $query['query'],
+            DB::getQueryLog(),
+        );
+
+        DB::disableQueryLog();
+
+        $probes = array_filter($asked, static fn (string $q): bool => str_contains($q, 'currency_rates'));
+        $stateReads = array_filter($asked, static fn (string $q): bool => str_contains($q, 'currency_rate_calendar_state'));
+
+        self::assertCount(1, $probes, 'the rate-table fingerprint was computed more than once in one request');
+        self::assertCount(1, $stateReads, 'the calendar state row was read more than once in one request');
+        self::assertCount(2, $asked, "four questions asked more than two statements:\n".implode("\n", $asked));
+    }
+
+    /** Four resolutions, one instance: the binding is `scoped`, not `bind`. */
+    #[Test]
+    public function the_container_hands_out_one_calendar_for_the_life_of_a_request(): void
+    {
+        self::assertSame(app(RateCalendar::class), app(RateCalendar::class));
+    }
 }

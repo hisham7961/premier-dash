@@ -17,8 +17,8 @@ was run, or a test that was executed; where a verifier could not establish somet
 marked `UNVERIFIED` rather than assumed either way. Sixteen agents, 929 tool calls.
 
 **Re-checked 2026-12-18**, against the current tree rather than against the claim. Of the
-seventy-five, **forty-nine are closed and five are withdrawn**; twenty-one stand. The
-twenty-four that moved in this re-check are evidence of how stale a register goes if nobody
+seventy-five, **fifty-one are closed and five are withdrawn**; nineteen stand. The
+twenty-six that moved in this re-check are evidence of how stale a register goes if nobody
 re-runs its own checks: both criticals had been closed by the 302-case evaluation corpus and the
 register still called them open. Each closure below carries the command or the file that settles
 it, and nothing is marked closed on the strength of an intention.
@@ -106,7 +106,7 @@ credential, a device, a paid provider) or infrastructure that does not exist in 
 | `collections-permission-gate-ineffective` | medium | CONFIRMED | PARTIAL | yes | closed |
 | `customer-analysis-not-specialised` | medium | CONFIRMED | PARTIAL | yes | open |
 | `customer-document-history-capped` | medium | CONFIRMED | PARTIAL | yes | open |
-| `customer-list-fold-unbounded` | medium | OVERSTATED | MISSING | yes | open |
+| `customer-list-fold-unbounded` | medium | OVERSTATED | MISSING | yes | closed |
 | `eval-categories-covered-only-as-component-tests` | medium | CONFIRMED | PARTIAL | yes | closed |
 | `eval-zero-tax-presentation` | medium | OVERSTATED | MISSING | yes | closed |
 | `export-ceiling-checked-after-the-file-is-written` | medium | CONFIRMED | PARTIAL | yes | closed |
@@ -138,7 +138,7 @@ credential, a device, a paid provider) or infrastructure that does not exist in 
 | `physical-returns-unmetered` | low | OVERSTATED | MISSING | yes | open |
 | `provider-log-suppression-unasserted` | low | CONFIRMED | UNVERIFIED | owner/infra | closed |
 | `qty-returned-absent` | low | CONFIRMED | MISSING | owner/infra | withdrawn |
-| `rate-calendar-not-scheduled-and-adds-per-request-probes` | low | OVERSTATED | PARTIAL | yes | open |
+| `rate-calendar-not-scheduled-and-adds-per-request-probes` | low | OVERSTATED | PARTIAL | yes | closed |
 | `reports-test-money-column` | low | CONFIRMED | PARTIAL | yes | closed |
 | `stale-test-counts` | low | CONFIRMED | MISMARKED | yes | closed |
 | `tool-arguments-echoed-unminimised` | low | CONFIRMED | PARTIAL | yes | closed |
@@ -857,6 +857,29 @@ medium · OVERSTATED · MISSING · fixable here: yes
 
 *Remaining action.* Either move this fold to SQL (see customer-list-php-fold-not-on-sql-path) or apply the same MAX_FOLD_ROWS comparison and honest refusal the engine uses.
 
+*Resolution.* Fixed in this cycle, and rendering it found a second defect.
+
+Sorting the customer list by revenue or balance cannot be paged in SQL, because the value the
+page is cut on does not exist until every candidate's money has been converted. `QueryEngine`
+declines that fold past `max_fold_rows` and answers `RESULT_TOO_LARGE`; `CustomerDirectory` had
+no ceiling at all, so a window holding every customer of a large installation folded without
+limit. It now reads the same setting through `foldCeiling()` — one number, not two to keep in
+step.
+
+Refusing outright would leave the owner with no list, so the page is still served, ordered by
+last order, which the database sorts and pages itself; `decorate()` then folds money for those
+twenty-five rows alone, so the figures on screen are real. `meta.ranking` reports what was
+asked for, what was applied, the reason and both numbers, and the customers page says it in a
+sentence naming the columns the reader actually clicked.
+
+Two things came out of looking at it rather than reading it. The first was mine: I reached for
+`StateBlock state="partial"`, which is not one of its states, and the screen printed
+`states.partialTitle` as a raw key — a note is a note, so it is now a paragraph. The second was
+real: the table's sort arrow still pointed at **Ordered value** while the rows were in last-order
+sequence, directly contradicting the note beneath it. The arrow now follows the order the rows
+are actually in. Photographed in both languages, with the ceiling lowered to one in the test
+rather than seeding a hundred thousand customers.
+
 ### `eval-categories-covered-only-as-component-tests`
 
 **Eight of the 21 categories are covered by component tests rather than by evaluation cases**
@@ -1367,6 +1390,28 @@ low · OVERSTATED · PARTIAL · fixable here: yes
 *Challenge.* The two substantive claims hold but the headline evidence is refuted. Holds: `grep -c 'Schedule::command|Schedule::call' routes/console.php` = 12 (:31, :44, :58, :65, :79, :88, :101, :109, :116, :123, :124, :125) and premier:rate-calendar is not among them; PostSyncPasses.php:30 `'rate_calendar' => $this->rebuildRateCalendar(),` (method at :45) is the only automatic rebuild; RateCalendar.php:161 `DB::table(self::STAT…
 
 *Remaining action.* Add a scheduled `premier:rate-calendar` entry (or a post-migrate hook) so the fast path is available without waiting for a sync, and confirm the two freshness statements are cheap at volume.
+
+*Resolution.* Closed on both halves, one of which had already been fixed and one of which was
+measured rather than argued about.
+
+The schedule half is done and was done before this re-check: `routes/console.php:67` runs
+`premier:rate-calendar` hourly, `onOneServer`, `withoutOverlapping(30)`, with a comment
+explaining that a migrated-but-never-synced database would otherwise sit on the slow path with
+nothing on screen to say so. The finding predates that commit.
+
+The probe half asked whether the two freshness statements are cheap at volume. Measured on this
+machine: over the 160 rows `currency_rates` currently holds, the fingerprint aggregate plans at
+0.049 ms and the state read at 0.205 ms. Over a synthetic 200,000 rows the aggregate is **11.7
+ms**, and neither an index on `updated_at` nor splitting it into three subqueries helps, because
+`count(*)` is the linear term and nothing makes it sub-linear. So the honest answer is: cheap
+now, linear later, and what matters is how many times it runs.
+
+It runs once. `RateCalendar` is bound with `$this->app->scoped()`, so a request or a queue job
+resolves one instance, and `state()` memoises on it — four questions across two resolutions cost
+exactly two statements, which is what `the_freshness_check_costs_two_statements_however_often_it_is_asked`
+now asserts. That test exists because the regression it guards is invisible: turning `scoped()`
+into `bind()` changes no figure and breaks no test, it only makes every converting query
+re-probe. Making exactly that change fails it by name.
 
 ### `reports-test-money-column`
 

@@ -890,6 +890,7 @@ export default {
         },
     },
     customers: {
+        rankingRefused: 'Too many customers to sort by {requested}: {candidates} traded in this period and the limit is {ceiling}. The list is ordered by {applied} instead. The figures shown are correct.',
         title: 'Customers',
         name: 'Customer',
         city: 'Location',

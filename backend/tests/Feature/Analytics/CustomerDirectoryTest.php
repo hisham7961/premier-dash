@@ -489,4 +489,47 @@ final class CustomerDirectoryTest extends TestCase
             'is_internal_transfer' => false,
         ]);
     }
+
+    /**
+     * Ranking by a converted figure has the engine's own ceiling, and had none at all before.
+     *
+     * Sorting by revenue or balance cannot be paged in SQL: the value the page is cut on does
+     * not exist until every candidate's money has been converted. `QueryEngine` declines that
+     * fold past `max_fold_rows` and answers `RESULT_TOO_LARGE`; this list folded whatever the
+     * window held. The window is every customer who traded in it.
+     *
+     * The ceiling is lowered to one here rather than seeding a hundred thousand customers,
+     * which is the same technique the engine's own ceiling tests use.
+     */
+    #[Test]
+    public function a_ranking_too_large_to_fold_is_refused_rather_than_attempted(): void
+    {
+        config(['premier.analytics.max_fold_rows' => 1]);
+
+        $response = $this->actingAs($this->owner())->getJson($this->url().'&sort=revenue&view=with_orders');
+
+        $response->assertOk();
+
+        $ranking = $response->json('meta.ranking');
+
+        self::assertIsArray($ranking, 'the refusal was not reported to the reader');
+        self::assertSame('revenue', $ranking['requested']);
+        self::assertSame('last_order', $ranking['applied']);
+        self::assertSame('result_too_large', $ranking['reason']);
+        self::assertSame(1, $ranking['ceiling']);
+        self::assertGreaterThan(1, $ranking['candidates']);
+
+        // The page is still served, and the money on it is still real: `decorate` folds the
+        // page, and a page is bounded.
+        self::assertNotSame([], $response->json('data'));
+    }
+
+    #[Test]
+    public function an_ordinary_ranking_says_nothing_about_a_ceiling(): void
+    {
+        $response = $this->actingAs($this->owner())->getJson($this->url().'&sort=revenue&view=with_orders');
+
+        $response->assertOk();
+        self::assertNull($response->json('meta.ranking'));
+    }
 }

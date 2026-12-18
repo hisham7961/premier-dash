@@ -67,6 +67,12 @@ final class CustomerController extends Controller
                 'last_page' => max(1, (int) ceil($result['total'] / $perPage)),
                 'sort' => (string) $request->string('sort', 'revenue'),
                 'direction' => (string) $request->string('direction', 'desc'),
+                // Present only when the ranking asked for was refused: sorting by a converted
+                // figure means converting one for every customer in the window, and past the
+                // engine's own fold ceiling that is declined rather than attempted. The page is
+                // still served, ordered by last order, and this says so rather than leaving the
+                // owner to wonder why the list is not in the order they clicked for.
+                'ranking' => $result['ranking'] ?? null,
                 'currency' => $context->reportingCurrency,
                 'range' => $context->range,
                 'company_scope' => $context->companyIds,

@@ -8,6 +8,7 @@ use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
+use App\Domain\Intelligence\AnalyticsQuery;
 use App\Domain\Money\Money;
 use App\Models\Invoice;
 use App\Models\Payment;
@@ -114,18 +115,42 @@ class CustomerDirectory
         // Name, order count and last order are properties of rows the database already holds,
         // so the page is cut in SQL. Revenue and balance are not: see the note on this class.
         if (in_array($sort, ['name', 'orders', 'last_order'], true)) {
-            $candidates = $this->candidates($context, $companyIds, $matching, $sort, $descending, $perPage, $offset);
-            $total = $this->candidateCount($context, $companyIds, $matching);
-            $identities = array_keys($candidates);
-
-            return [
-                'rows' => $this->decorate($context, $companyIds, $identities, $candidates),
-                'total' => $total,
-            ];
+            return $this->rankingPage($context, $companyIds, $matching, $sort, $descending, $page, $perPage);
         }
 
         $candidates = $this->candidates($context, $companyIds, $matching, $sort, $descending);
         $identities = array_keys($candidates);
+
+        /*
+         * The same ceiling the query engine keeps, for the same reason.
+         *
+         * Sorting by revenue or by balance means converting a figure for every customer who
+         * traded in the window, not just the twenty-five on the page — the page cannot be cut in
+         * SQL because the value it is cut on does not exist until the conversion is done.
+         * `QueryEngine` refuses that fold past `max_fold_rows` and says `RESULT_TOO_LARGE`; this
+         * one had no ceiling at all, so a window holding every customer of a large installation
+         * would fold without limit and take the request down with it.
+         *
+         * Refusing outright would leave the owner with no list. So the page is still served,
+         * ordered by last order — which the database can sort and page by itself — and the
+         * response says which ranking was asked for, which was applied and why. The money on
+         * those twenty-five rows is still real: `decorate` folds the page, and a page is
+         * bounded.
+         */
+        if (count($identities) > self::foldCeiling()) {
+            $fallback = $this->rankingPage($context, $companyIds, $matching, 'last_order', $descending, $page, $perPage);
+
+            return [
+                ...$fallback,
+                'ranking' => [
+                    'requested' => $sort,
+                    'applied' => 'last_order',
+                    'reason' => Unavailable::RESULT_TOO_LARGE,
+                    'candidates' => count($identities),
+                    'ceiling' => self::foldCeiling(),
+                ],
+            ];
+        }
 
         // Only the metric being ranked on has to be built for every customer in the window;
         // the other one is a column on twenty-five rows, and `decorate` builds it for exactly
@@ -338,6 +363,47 @@ class CustomerDirectory
      * @param  array<int, Metric>  $balances
      * @return list<array<string, mixed>>
      */
+    /**
+     * A page ordered by something the database can sort on, cut in SQL.
+     *
+     * Name, order count and last order are columns of rows the mirror already holds, so the
+     * page is twenty-five rows from the start and the money is folded for those alone.
+     *
+     * @param  list<int>  $companyIds
+     * @param  list<int>|null  $matching
+     * @return array{rows: list<array<string, mixed>>, total: int}
+     */
+    private function rankingPage(
+        MetricContext $context,
+        array $companyIds,
+        ?array $matching,
+        string $sort,
+        bool $descending,
+        int $page,
+        int $perPage,
+    ): array {
+        $offset = max(0, ($page - 1) * $perPage);
+        $candidates = $this->candidates($context, $companyIds, $matching, $sort, $descending, $perPage, $offset);
+
+        return [
+            'rows' => $this->decorate($context, $companyIds, array_keys($candidates), $candidates),
+            'total' => $this->candidateCount($context, $companyIds, $matching),
+        ];
+    }
+
+    /**
+     * How many customers may be folded before the ranking is refused.
+     *
+     * Deliberately the engine's own number, read from the same setting, because two ceilings
+     * for one decision is two numbers to keep in step.
+     */
+    private static function foldCeiling(): int
+    {
+        $configured = config('premier.analytics.max_fold_rows');
+
+        return is_int($configured) && $configured > 0 ? $configured : AnalyticsQuery::MAX_FOLD_ROWS;
+    }
+
     private function decorate(
         MetricContext $context,
         array $companyIds,

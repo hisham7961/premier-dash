@@ -937,6 +937,7 @@ export default {
         },
     },
     customers: {
+        rankingRefused: 'عدد العملاء أكبر من أن يُرتَّب حسب {requested}: تعامل {candidates} عميلاً في هذه الفترة والحد هو {ceiling}. القائمة مرتَّبة حسب {applied} بدلاً من ذلك. والأرقام المعروضة صحيحة.',
         title: 'العملاء',
         name: 'العميل',
         city: 'الموقع',

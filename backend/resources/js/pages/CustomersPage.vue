@@ -83,6 +83,27 @@ watch(view, (next) => {
  * named once in the heading rather than repeated on each row — without it the column is a
  * number with no unit, which is the one thing a finance screen may never be.
  */
+/*
+ * The sentence shown when the engine declined to rank the whole window.
+ *
+ * Column labels, not a new `sort.*` namespace: these are the same words the reader sees at the
+ * top of the columns they clicked, so the sentence names the thing they actually pressed.
+ */
+const SORT_LABELS = { revenue: 'customers.revenue', balance: 'customers.openBalance', last_order: 'customers.lastOrder' };
+
+const rankingRefused = computed(() => {
+    const refusal = meta.value?.ranking;
+
+    if (!refusal) return '';
+
+    return t('customers.rankingRefused', {
+        requested: t(SORT_LABELS[refusal.requested] ?? 'customers.revenue'),
+        applied: t(SORT_LABELS[refusal.applied] ?? 'customers.lastOrder'),
+        candidates: formatNumber(refusal.candidates, { locale, decimals: 0 }),
+        ceiling: formatNumber(refusal.ceiling, { locale, decimals: 0 }),
+    });
+});
+
 const inCurrency = (label) => (meta.value?.currency
     ? t('app.inCurrency', { label, currency: meta.value.currency })
     : label);
@@ -153,13 +174,24 @@ watch(() => filters.query, () => load(), { deep: true });
                 @update:model-value="setFilter('view', $event === 'all' ? null : $event)"
             />
             <p class="note">{{ t(`customers.viewNotes.${currentView}`) }}</p>
+            <!--
+                A ranking the engine declined to fold. The list is still here, ordered by last
+                order, and saying so is the whole point: a list quietly in a different order
+                from the one the reader clicked for reads as a bug in the sort.
+            -->
+            <p v-if="rankingRefused" class="note note--caution">{{ rankingRefused }}</p>
         </UiCard>
 
         <UiCard padded="false">
+            <!--
+                The sort arrow follows the order the rows are actually in, not the one asked
+                for: a refused ranking that still points at the column it could not sort tells
+                the reader the opposite of the note above the table.
+            -->
             <DataTable
                 :columns="columns"
                 :rows="rows"
-                :sort="meta?.sort"
+                :sort="meta?.ranking?.applied ?? meta?.sort"
                 :direction="meta?.direction"
                 :loading="state === 'loading' && !rows.length"
                 :error="blocked"
@@ -216,6 +248,13 @@ watch(() => filters.query, () => load(), { deep: true });
     font-size: 12.5px;
     color: var(--text-muted);
 }
+/*
+ * The same note, in the tone that says something did not go as asked. The sentence carries the
+ * whole meaning on its own — it names the sort requested, the sort applied and why — so the
+ * colour only confirms what the words already say, which is the only way a reader who cannot
+ * see it loses nothing.
+ */
+.note--caution { color: var(--warning-text); }
 .name { font-weight: 600; }
 .name__kind {
     margin-inline-start: 8px;
