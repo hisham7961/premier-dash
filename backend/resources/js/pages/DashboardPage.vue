@@ -21,6 +21,7 @@ import MoneyText from '../components/MoneyText.vue';
 import AskButton from '../components/AskButton.vue';
 import ChangeBadge from '../components/ChangeBadge.vue';
 import TargetCard from '../components/TargetCard.vue';
+import MetricNotes from '../components/MetricNotes.vue';
 import UiCard from '../components/UiCard.vue';
 import StateBlock from '../components/StateBlock.vue';
 import StatusChip from '../components/StatusChip.vue';
@@ -69,10 +70,16 @@ const headlineTiles = computed(() => [
     { key: 'active_customers', kind: 'count', icon: 'customers', accent: 'warning' },
 ]);
 
+/*
+ * `metric` names the dictionary entry where it is spelled differently from the payload key. The
+ * payload is this screen's own shape and the dictionary is the product's; mapping one to the
+ * other here is presentation, and no explanation is restated — §29's rule is that a formula
+ * shown must be the formula computed, and every word of both still comes from the server.
+ */
 const positionTiles = computed(() => [
     { key: 'receivables', icon: 'receivables', accent: 'warning' },
     { key: 'payables', icon: 'payables', accent: 'danger' },
-    { key: 'cash', icon: 'cash', accent: 'positive' },
+    { key: 'cash', metric: 'cash_position', icon: 'cash', accent: 'positive' },
     { key: 'stock_value', icon: 'inventory', accent: 'brand' },
 ]);
 
@@ -164,6 +171,8 @@ watch(() => filters.query, () => load(), { deep: true });
                             accent="positive"
                         />
                     </MetricGrid>
+
+                    <MetricNotes source="kpis" :metrics="[...headlineTiles.map((tile) => tile.metric ?? tile.key), 'gross_margin_percent']" />
                 </section>
 
                 <div class="page__split">
@@ -176,6 +185,8 @@ watch(() => filters.query, () => load(), { deep: true });
                             :label="t('dashboard.trend')"
                         />
                         <StateBlock v-else state="empty" :retryable="false" :body="t('table.noResults')" />
+
+                        <MetricNotes source="kpis" :metrics="['net_invoiced_sales']" />
                     </UiCard>
 
                     <TargetCard
@@ -198,6 +209,8 @@ watch(() => filters.query, () => load(), { deep: true });
                             compact
                         />
                     </MetricGrid>
+
+                    <MetricNotes source="kpis" :metrics="positionTiles.map((tile) => tile.metric ?? tile.key)" />
                 </section>
 
                 <UiCard v-if="payload?.customers" :title="t('dashboard.customers')">
@@ -211,6 +224,8 @@ watch(() => filters.query, () => load(), { deep: true });
                             </p>
                         </div>
                     </div>
+
+                    <MetricNotes source="kpis" class="customers__notes" :metrics="['new_vs_returning']" />
                 </UiCard>
 
                 <p v-if="meta" class="t-body-sm page__footnote">
@@ -313,6 +328,11 @@ watch(() => filters.query, () => load(), { deep: true });
 .customers__label {
     margin: 2px 0 0;
     color: var(--text-muted);
+}
+/* The card is unpadded, so the disclosure brings its own inset. */
+.customers__notes {
+    padding-inline: 16px;
+    padding-block-end: 12px;
 }
 .page__footnote {
     display: flex;

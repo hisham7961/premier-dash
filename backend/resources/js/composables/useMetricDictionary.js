@@ -10,15 +10,62 @@
  * computes from. A metric whose derivation changes changes its explanation in the same commit,
  * because there is only one copy and it is not this one.
  *
- * Loaded once per page load and shared between every component that asks — the catalogue is the
- * same 92 entries for the whole session, and a hint under a table cell must not be a request.
- * The promise is cached rather than the result, so ten components mounting together make one
- * call and all wait on it.
+ * ## Two sources, one dictionary
+ *
+ * The analytics vocabulary lives in `GET /analytics/metrics` and the dashboard's own headline
+ * figures in `GET /kpis/definitions`. They are kept apart on the server for a reason: the registry
+ * is what the query engine computes from, while the dashboard's definitions describe figures that
+ * engine does not publish, such as net profit and the cash position. §29 asks the reader for one
+ * dictionary, not two, so both are loaded here into one shape.
+ *
+ * They overlap, and where they do they are not synonyms. `cost_of_sales` in the registry is the
+ * cost carried on sales **order** lines; `cost_of_sales` in the dashboard's definitions is the
+ * figure the ledger holds. A screen showing one and explaining the other would be showing a
+ * formula that differs from the implementation, which is the one thing §29 forbids by name. So a
+ * caller says which source its figures came from, and `entry` is told rather than guessing. The
+ * default, for a caller that does not say, is the registry — the vocabulary most screens draw on.
+ *
+ * Loaded once per page load and shared between every component that asks, and a hint under a
+ * table cell must not be a request. The promise is cached rather than the result, so ten
+ * components mounting together make one call each and all wait on them.
  */
 import { computed, ref } from 'vue';
-import { intelligence } from '../api/endpoints.js';
+import { analytics, intelligence } from '../api/endpoints.js';
+
+/**
+ * A dashboard definition in the registry's shape.
+ *
+ * The two sources answer §29's questions under different names — `formula` against `derivation`,
+ * `source` against `source_description` — and one shape is what lets one hint component explain
+ * any figure on any screen. Nothing is invented in the translation: a field the definition does
+ * not carry stays absent, and `date_basis`, `currency_behaviour`, `tax_basis` and `aggregation`
+ * are deliberately left out, because the dashboard's definitions state those as prose rather
+ * than as the registry's enumerations and printing prose through an enumeration's dictionary
+ * would mistranslate it.
+ */
+function fromDefinition(id, row) {
+    return {
+        id,
+        label: row.name ?? id,
+        label_ar: row.name_ar ?? row.name ?? id,
+        description: row.formula ?? null,
+        description_ar: row.formula_ar ?? row.formula ?? null,
+        source_description: row.source ?? null,
+        source_description_ar: row.source_ar ?? row.source ?? null,
+        derivation: row.date_basis ?? null,
+        derivation_ar: row.date_basis_ar ?? row.date_basis ?? null,
+        permission: row.permission ?? null,
+        // What the figure says when it cannot be measured, which §29 lists as an availability
+        // limitation and the registry has no column for.
+        unavailable_when: row.unavailable_when ?? null,
+        unavailable_when_ar: row.unavailable_when_ar ?? row.unavailable_when ?? null,
+        caution: row.caution ?? null,
+        caution_ar: row.caution_ar ?? row.caution ?? null,
+    };
+}
 
 const entries = ref(new Map());
+const kpis = ref(new Map());
 const groups = ref({});
 const state = ref('idle'); // idle | loading | ready | error
 let inFlight = null;
@@ -28,13 +75,32 @@ export function loadMetricDictionary() {
     if (inFlight) return inFlight;
 
     state.value = 'loading';
-    inFlight = intelligence
-        .metrics()
-        .then((response) => {
+    // Both are permission-filtered on the server, so a reader who may not see a figure gets no
+    // explanation of it either — which is the right failure: §27 counts an explanation as a
+    // disclosure, and a definition naming the records behind a metric is one.
+    inFlight = Promise.all([
+        intelligence.metrics().catch(() => null),
+        analytics.definitions().catch(() => null),
+    ])
+        .then(([registry, definitions]) => {
+            if (registry === null && definitions === null) {
+                state.value = 'error';
+
+                return;
+            }
+
             const map = new Map();
-            for (const row of response?.data ?? []) map.set(row.id, row);
+            const theirs = new Map();
+
+            for (const [id, row] of Object.entries(definitions?.data ?? {})) {
+                theirs.set(id, fromDefinition(id, row));
+            }
+
+            for (const row of registry?.data ?? []) map.set(row.id, row);
+
             entries.value = map;
-            groups.value = response?.meta?.groups ?? {};
+            kpis.value = theirs;
+            groups.value = registry?.meta?.groups ?? {};
             state.value = 'ready';
         })
         .catch(() => {
@@ -54,23 +120,34 @@ export function useMetricDictionary(locale) {
 
     const arabic = computed(() => (locale ? locale.value === 'ar' : false));
 
-    /** The registry's own entry, or null for a key it does not carry. */
-    const entry = (key) => entries.value.get(key) ?? null;
+    /**
+     * One figure's entry, from the source the caller names.
+     *
+     * `kpis` is the dashboard's own definitions, `registry` the analytics vocabulary. Either way
+     * the other is the fallback, because a key that only one source carries should still be
+     * explained — the preference decides which wins where both do, not which is allowed.
+     */
+    const entry = (key, source = 'registry') => {
+        const first = source === 'kpis' ? kpis.value : entries.value;
+        const second = source === 'kpis' ? entries.value : kpis.value;
+
+        return first.get(key) ?? second.get(key) ?? null;
+    };
 
     /*
      * A label for a key. The fallback is the key with its underscores opened out rather than
      * the key itself: `gross_margin` reads as "gross margin" and not as a column name, and a
      * reader can still tell it was not translated.
      */
-    const label = (key) => {
-        const row = entry(key);
+    const label = (key, source = 'registry') => {
+        const row = entry(key, source);
         if (!row) return String(key ?? '').replace(/_/g, ' ');
 
         return (arabic.value ? row.label_ar : row.label) || row.label || key;
     };
 
-    const describe = (key) => {
-        const row = entry(key);
+    const describe = (key, source = 'registry') => {
+        const row = entry(key, source);
         if (!row) return null;
 
         return (arabic.value ? row.description_ar : row.description) || row.description || null;
@@ -83,7 +160,7 @@ export function useMetricDictionary(locale) {
         entry,
         label,
         describe,
-        /** Every key the catalogue holds, for a screen that offers a choice of metric. */
+        /** Every key the analytics catalogue holds, for a screen that offers a choice of metric. */
         keys: computed(() => [...entries.value.keys()]),
     };
 }

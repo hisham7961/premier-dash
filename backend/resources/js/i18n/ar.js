@@ -784,6 +784,7 @@ export default {
         lowStock: 'عند الحد أو دونه',
         expiringLots: 'تشغيلات قاربت الانتهاء',
         thresholdsNotSet: 'بلا حد أدنى',
+        showAllUnmonitored: { one: 'أظهر المنتج الآخر', other: 'أظهر المنتجات الـ{count} الأخرى' },
         thresholdsNotSetBody: {
             one: 'منتج واحد متوفر بلا حد أدنى للمخزون، أي أنه غير مراقَب.',
             two: 'منتجان متوفران بلا حد أدنى للمخزون، أي أنهما غير مراقَبين.',
@@ -2468,6 +2469,8 @@ export default {
     },
     hint: {
         more: 'كيف يُقاس هذا؟',
+        cardMore: 'ماذا تعني هذه الأرقام',
+        methodology: 'المنهجية الكاملة: {file}',
         taxSwitch: 'يتبع هذا الرقم أساس الضريبة المختار في عوامل التصفية.',
         row: {
             source: 'يُقرأ من',
@@ -2477,6 +2480,8 @@ export default {
             tax: 'الضريبة',
             aggregation: 'يُجمع',
             permission: 'الصلاحية',
+            unavailable: 'غير متاح حين',
+            caution: 'مما يجدر الانتباه له',
         },
         dateBasis: {
             accounting_date: 'التاريخ المحاسبي للقيد',

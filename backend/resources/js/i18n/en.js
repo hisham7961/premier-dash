@@ -741,6 +741,7 @@ export default {
         lowStock: 'At or below threshold',
         expiringLots: 'Expiring batches',
         thresholdsNotSet: 'No threshold set',
+        showAllUnmonitored: { one: 'Show the other product', other: 'Show the other {count} products' },
         thresholdsNotSetBody: {
             one: 'One product in stock has no low-stock threshold, so it is not being monitored.',
             other: '{n} products in stock have no low-stock threshold, so they are not being monitored.',
@@ -2348,6 +2349,8 @@ export default {
     },
     hint: {
         more: 'How is this measured?',
+        cardMore: 'What these figures mean',
+        methodology: 'Full methodology: {file}',
         taxSwitch: 'This figure follows the tax basis chosen in the filters.',
         row: {
             source: 'Read from',
@@ -2357,6 +2360,8 @@ export default {
             tax: 'Tax',
             aggregation: 'Adds up',
             permission: 'Permission',
+            unavailable: 'Not available when',
+            caution: 'Worth knowing',
         },
         dateBasis: {
             accounting_date: 'the accounting date on the journal entry',

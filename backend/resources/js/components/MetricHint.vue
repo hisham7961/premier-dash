@@ -22,12 +22,38 @@ const props = defineProps({
     metric: { type: String, required: true },
     /** `line` prints the sentence and the disclosure; `inline` prints the disclosure alone. */
     variant: { type: String, default: 'line' },
+    /**
+     * Which dictionary the figure above came from: `registry` for the analytics vocabulary,
+     * `kpis` for the dashboard's own definitions. The two overlap and are not synonyms, so a
+     * screen that shows one and explains the other shows a formula it did not compute.
+     */
+    source: { type: String, default: 'registry' },
 });
 
 const { t, locale } = useI18n();
 const dictionary = useMetricDictionary(locale);
 
-const entry = computed(() => dictionary.entry(props.metric));
+const entry = computed(() => dictionary.entry(props.metric, props.source));
+
+/*
+ * The dictionary is written for every reader of it at once — the API, the assistant and this
+ * screen — so its prose carries a developer's marks: `**ordered**` for emphasis, backticks
+ * around a field name, and a closing sentence pointing at a file in the repository. An owner
+ * reading a card sees asterisks, and a path they cannot open.
+ *
+ * So the marks are rendered as what they mean and the repository reference is lifted out into
+ * its own muted line. Not one word of the explanation is changed: §29's rule is that the
+ * formula shown must be the formula computed, and this is the same sentence, legible.
+ */
+const METHODOLOGY = /\s*(?:See|انظر)\s+(docs\/[\w./-]+)\.?\s*$/;
+
+const plain = (text) => (text ?? '')
+    .replace(METHODOLOGY, '')
+    .replace(/\*\*(.+?)\*\*/g, '$1')
+    .replace(/`(.+?)`/g, '$1')
+    .trim();
+
+const methodology = (text) => text?.match(METHODOLOGY)?.[1] ?? null;
 const arabic = computed(() => locale.value === 'ar');
 
 const pick = (key) => {
@@ -37,7 +63,10 @@ const pick = (key) => {
     return (arabic.value ? row[`${key}_ar`] : row[key]) || row[key] || null;
 };
 
-const description = computed(() => pick('description'));
+const description = computed(() => plain(pick('description')));
+
+/** The methodology reference §29 asks for, taken from whichever field carries one. */
+const reference = computed(() => methodology(pick('description')) ?? methodology(pick('derivation')));
 
 /*
  * The detail rows, in the order §29 lists them. A row with nothing behind it is dropped rather
@@ -48,8 +77,8 @@ const rows = computed(() => {
     if (!row) return [];
 
     const out = [
-        ['source', pick('source_description')],
-        ['derivation', pick('derivation')],
+        ['source', plain(pick('source_description'))],
+        ['derivation', plain(pick('derivation'))],
         ['dateBasis', row.date_basis ? t(`hint.dateBasis.${row.date_basis}`, {}, row.date_basis.replace(/_/g, ' ')) : null],
         ['currency', row.currency_behaviour
             ? t(`hint.currency.${row.currency_behaviour}`, {}, row.currency_behaviour.replace(/_/g, ' '))
@@ -59,6 +88,11 @@ const rows = computed(() => {
             ? t(`hint.aggregation.${row.aggregation}`, {}, row.aggregation.replace(/_/g, ' '))
             : null],
         ['permission', row.permission],
+        // Only the dashboard's own definitions carry these two; §29 asks for availability
+        // limitations, and a caution is the sentence that stops a figure being read as more
+        // than it is. Absent from a registry metric, so absent from its rows.
+        ['unavailable', plain(pick('unavailable_when'))],
+        ['caution', plain(pick('caution'))],
     ];
 
     return out.filter(([, value]) => value !== null && value !== '');
@@ -78,6 +112,7 @@ const rows = computed(() => {
                 </template>
             </dl>
             <p v-if="entry.responds_to_tax_switch" class="hint__note">{{ t('hint.taxSwitch') }}</p>
+            <p v-if="reference" class="hint__note">{{ t('hint.methodology', { file: reference }) }}</p>
         </details>
     </div>
 </template>

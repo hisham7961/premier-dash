@@ -15,6 +15,7 @@ import FreshnessBanners from '../components/FreshnessBanners.vue';
 import FreshnessLine from '../components/FreshnessLine.vue';
 import MetricGrid from '../components/MetricGrid.vue';
 import MetricTile from '../components/MetricTile.vue';
+import MetricNotes from '../components/MetricNotes.vue';
 import UiCard from '../components/UiCard.vue';
 import MoneyText from '../components/MoneyText.vue';
 import ProgressBar from '../components/ProgressBar.vue';
@@ -130,6 +131,8 @@ watch(() => filters.query, () => load(), { deep: true });
                     <MetricTile :label="t('finance.credit_notes')" :metric="payload?.revenue?.credit_notes" icon="↩" accent="warning" compact />
                     <MetricTile :label="t('finance.ledger_revenue')" :metric="payload?.revenue?.ledger_revenue" icon="☷" accent="info" compact />
                 </MetricGrid>
+
+                <MetricNotes source="kpis" :metrics="['net_invoiced_sales', 'ledger_revenue']" />
             </section>
 
             <section>
@@ -150,6 +153,8 @@ watch(() => filters.query, () => load(), { deep: true });
                         compact
                     />
                 </MetricGrid>
+
+                <MetricNotes source="kpis" :metrics="['cost_of_sales', 'gross_profit', 'gross_margin_percent', 'operating_expenses', 'net_profit']" />
             </section>
 
             <section>
@@ -160,6 +165,8 @@ watch(() => filters.query, () => load(), { deep: true });
                     <MetricTile :label="t('finance.collections')" :metric="payload?.cash?.collections" icon="⤓" accent="info" compact />
                     <MetricTile :label="t('finance.cash_position')" :metric="payload?.cash?.cash_position" icon="■" accent="positive" compact />
                 </MetricGrid>
+
+                <MetricNotes source="kpis" :metrics="['receivables', 'payables', 'collections', 'cash_position']" />
             </section>
 
             <UiCard v-if="ageing" :title="t('finance.ageing')">
@@ -181,6 +188,8 @@ watch(() => filters.query, () => load(), { deep: true });
                         </tr>
                     </tfoot>
                 </table>
+
+                <MetricNotes source="kpis" :metrics="['receivables_ageing']" />
             </UiCard>
 
             <UiCard v-if="auth.can('finance.view_receivables')" :title="t('payment.slowest')" padded="false">

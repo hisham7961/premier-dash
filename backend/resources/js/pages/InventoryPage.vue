@@ -14,6 +14,7 @@ import FreshnessBanners from '../components/FreshnessBanners.vue';
 import FreshnessLine from '../components/FreshnessLine.vue';
 import MetricGrid from '../components/MetricGrid.vue';
 import MetricTile from '../components/MetricTile.vue';
+import MetricNotes from '../components/MetricNotes.vue';
 import UiCard from '../components/UiCard.vue';
 import StatusChip from '../components/StatusChip.vue';
 import AlertBanner from '../components/AlertBanner.vue';
@@ -37,6 +38,28 @@ const payload = computed(() => data.value?.data ?? null);
 const meta = computed(() => payload.value?.meta ?? null);
 const attention = computed(() => payload.value?.attention ?? {});
 const unconfigured = computed(() => attention.value.thresholds_not_set ?? null);
+
+/*
+ * The unmonitored products, shortened.
+ *
+ * The server sends every one of them, and on this dataset that is sixty-four rows of a product
+ * nobody has set a threshold for — a list that ran past the fold three times and pushed the two
+ * cards this screen is actually about off the top of the page. The count is the figure that
+ * matters and the banner above already states it; the list is the evidence, and ten rows of
+ * evidence is as convincing as sixty. The rest open on request.
+ */
+const UNMONITORED_SHOWN = 10;
+
+const showAllUnmonitored = ref(false);
+
+const unmonitored = computed(() => {
+    const rows = unconfigured.value?.products ?? [];
+
+    return showAllUnmonitored.value ? rows : rows.slice(0, UNMONITORED_SHOWN);
+});
+
+const unmonitoredHidden = computed(() =>
+    Math.max(0, (unconfigured.value?.products ?? []).length - UNMONITORED_SHOWN));
 
 /*
  * Stock whose cost Odoo never recorded is left out of the estimate rather than valued at
@@ -85,6 +108,8 @@ watch(() => filters.query, () => load(), { deep: true });
                 <MetricTile :label="t('inventory.estimated_stock_value')" :metric="payload?.position?.estimated_stock_value" icon="□" accent="info" compact :note="withoutCostNote" />
                 <MetricTile :label="t('inventory.products_in_stock')" :metric="payload?.position?.products_in_stock" kind="count" icon="❖" accent="brand" />
             </MetricGrid>
+
+            <MetricNotes source="kpis" :metrics="['stock_value', 'estimated_stock_value', 'stock_quantity', 'product_count']" />
 
             <AlertBanner
                 v-if="unconfigured && unconfigured.count > 0"
@@ -143,7 +168,7 @@ watch(() => filters.query, () => load(), { deep: true });
 
             <UiCard v-if="unconfigured && (unconfigured.products ?? []).length" :title="t('inventory.thresholdsNotSet')">
                 <ul class="rows">
-                    <li v-for="row in unconfigured.products" :key="`${row.product_id}-${row.company_id}`" class="row">
+                    <li v-for="row in unmonitored" :key="`${row.product_id}-${row.company_id}`" class="row">
                         <span class="row__main">
                             <span class="row__name" dir="auto">{{ row.name }}</span>
                             <span class="row__meta mono">{{ row.sku }}</span>
@@ -151,6 +176,16 @@ watch(() => filters.query, () => load(), { deep: true });
                         <span class="num row__qty">{{ formatNumber(row.quantity, { locale }) }}</span>
                     </li>
                 </ul>
+
+                <UiButton
+                    v-if="unmonitoredHidden && !showAllUnmonitored"
+                    variant="ghost"
+                    size="sm"
+                    class="rows__more"
+                    @click="showAllUnmonitored = true"
+                >
+                    {{ tn('inventory.showAllUnmonitored', unmonitoredHidden, { count: unmonitoredHidden }) }}
+                </UiButton>
             </UiCard>
         </template>
 
@@ -167,6 +202,7 @@ watch(() => filters.query, () => load(), { deep: true });
 @media (min-width: 1000px) {
     .split { grid-template-columns: 1fr 1fr; }
 }
+.rows__more { margin-block-start: 8px; }
 .rows {
     list-style: none;
     margin: 0;

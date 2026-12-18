@@ -20,6 +20,7 @@ import PageHeader from '../components/PageHeader.vue';
 import DateFilterSheet from '../components/DateFilterSheet.vue';
 import FreshnessBanners from '../components/FreshnessBanners.vue';
 import FreshnessLine from '../components/FreshnessLine.vue';
+import MetricNotes from '../components/MetricNotes.vue';
 import UiCard from '../components/UiCard.vue';
 import MoneyText from '../components/MoneyText.vue';
 import ChangeBadge from '../components/ChangeBadge.vue';
@@ -143,6 +144,8 @@ watch(() => filters.query, () => load(), { deep: true });
                         </dd>
                     </div>
                 </dl>
+
+                <MetricNotes source="kpis" :metrics="['confirmed_orders', 'order_count', 'average_order_value', 'sales_tax']" />
             </section>
 
             <UiCard :title="t('dashboard.trend')">
@@ -155,6 +158,8 @@ watch(() => filters.query, () => load(), { deep: true });
                 />
                 <StateBlock v-else state="empty" :retryable="false" :body="t('table.noResults')" />
                 <p v-if="trendNote" class="t-body-sm lede__note">{{ trendNote }}</p>
+
+                <MetricNotes :metrics="['revenue']" />
             </UiCard>
 
             <RankingPanel
@@ -164,6 +169,8 @@ watch(() => filters.query, () => load(), { deep: true });
             />
 
             <CalendarHeatmap metric="revenue" />
+
+            <MetricNotes class="page__notes" :metrics="RANKABLE" />
         </template>
 
         <DateFilterSheet :open="filterOpen" @close="filterOpen = false" />
@@ -171,6 +178,11 @@ watch(() => filters.query, () => load(), { deep: true });
 </template>
 
 <style scoped>
+/* The ranking panel below sets its own card; this disclosure explains the metrics it offers. */
+.page__notes {
+    padding-inline: 16px;
+    border-block-start: 0;
+}
 .lede {
     background: var(--surface);
     border: 1px solid var(--border);
