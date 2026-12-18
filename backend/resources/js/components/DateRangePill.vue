@@ -43,16 +43,16 @@ const label = computed(() => {
     min-height: 36px;
 }
 .pill--dark {
-    background: rgba(255, 255, 255, 0.12);
-    border-color: rgba(255, 255, 255, 0.22);
-    color: #fff;
+    background: var(--surface-on-brand);
+    border-color: var(--border-on-brand);
+    color: var(--text-on-brand);
 }
 .pill:hover {
     border-color: var(--brand-500);
 }
 .pill--dark:hover {
-    background: rgba(255, 255, 255, 0.18);
-    border-color: rgba(255, 255, 255, 0.4);
+    background: var(--surface-on-brand-hover);
+    border-color: var(--border-on-brand-hover);
 }
 .pill__glyph { font-size: 14px; }
 .pill__caret { font-size: 10px; opacity: 0.8; }

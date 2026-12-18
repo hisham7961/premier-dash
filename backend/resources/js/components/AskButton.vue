@@ -80,14 +80,14 @@ function open() {
  * second colour, so it sits in the hero instead of on it.
  */
 .ask-btn--dark {
-    border-color: rgba(255, 255, 255, 0.28);
-    background: rgba(255, 255, 255, 0.1);
-    color: #fff;
+    border-color: var(--border-on-brand);
+    background: var(--surface-on-brand);
+    color: var(--text-on-brand);
 }
 
 .ask-btn--dark:hover,
 .ask-btn--dark:focus-visible {
-    border-color: rgba(255, 255, 255, 0.5);
-    background: rgba(255, 255, 255, 0.18);
+    border-color: var(--border-on-brand-hover);
+    background: var(--surface-on-brand-hover);
 }
 </style>

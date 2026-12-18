@@ -25,7 +25,7 @@ import { formatDecimal, formatPercent } from '../lib/money.js';
 import { formatBucket, formatDate } from '../lib/format.js';
 import { decimalsFor, metricKind, rowLabel } from '../lib/analysis.js';
 import { OTHER, isAdditive, shapeSeries } from '../lib/series.js';
-import { seriesColour, seriesDash, seriesMarker } from '../lib/chartPalette.js';
+import { chrome, seriesArea, seriesColour, seriesDash, seriesMarker } from '../lib/chartPalette.js';
 import Sparkline from './Sparkline.vue';
 import { figure, isolate } from './figureText.js';
 import { useI18n } from '../i18n/index.js';
@@ -222,17 +222,16 @@ const latestBucket = computed(() => {
 
 function buildOption() {
     const dark = ui.resolvedTheme === 'dark';
-    const axis = dark ? '#334155' : '#e2e8f0';
-    const text = dark ? '#94a3b8' : '#64748b';
+    const { axis, label: text, tooltipBg, tooltipText, markerRing } = chrome(dark);
     const accent = seriesColour(0, dark);
     const { categories, series, mode } = shaped.value;
 
     const tooltip = {
-        backgroundColor: dark ? '#16203a' : '#ffffff',
+        backgroundColor: tooltipBg,
         borderColor: axis,
         borderWidth: 1,
         padding: [8, 12],
-        textStyle: { color: dark ? '#f1f5f9' : '#111827', fontSize: 13 },
+        textStyle: { color: tooltipText, fontSize: 13 },
     };
 
     const colourOf = (position, id) => seriesColour(position, dark, id === OTHER);
@@ -254,7 +253,7 @@ function buildOption() {
                 {
                     type: 'pie',
                     radius: ['58%', '82%'],
-                    itemStyle: { borderColor: dark ? '#0b1120' : '#ffffff', borderWidth: 2 },
+                    itemStyle: { borderColor: markerRing, borderWidth: 2 },
                     label: { color: text, fontSize: 12 },
                     data: categories.map((category, index) => ({
                         name: category.label,
@@ -388,12 +387,7 @@ function buildOption() {
                 lineStyle: { width: 2, color: colour, type: multi.value ? seriesDash(position) : 'solid' },
                 areaStyle:
                     props.kind === 'area' && !multi.value
-                        ? {
-                              color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-                                  { offset: 0, color: 'rgba(99,102,241,0.24)' },
-                                  { offset: 1, color: 'rgba(99,102,241,0.02)' },
-                              ]),
-                          }
+                        ? { color: seriesArea(position, dark, 0.24, 0.02) }
                         : undefined,
                 data: one.data.map((value, index) =>
                     // A short bucket is drawn weaker and outlined, so it is visibly not

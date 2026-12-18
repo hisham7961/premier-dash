@@ -38,7 +38,7 @@ defineEmits(['update:modelValue']);
 }
 .seg::-webkit-scrollbar { display: none; }
 .seg--dark {
-    background: rgba(255, 255, 255, 0.12);
+    background: var(--surface-on-brand);
 }
 .seg__item {
     border: 0;
@@ -55,15 +55,25 @@ defineEmits(['update:modelValue']);
     transition: background-color var(--motion-base) var(--enter), color var(--motion-base) var(--enter);
 }
 .seg--dark .seg__item {
-    color: rgba(255, 255, 255, 0.72);
+    color: var(--text-on-brand-muted);
 }
+/*
+ * The raised surface, not the plain one: the track is `--surface-sunken`, and in the dark
+ * theme `--surface` (#111a2e) against that (#0e1627) is a two-step difference nobody can
+ * see. `--surface-raised` lifts in both themes, which is what "selected" has to look like.
+ */
 .seg__item--active {
-    background: var(--surface);
+    background: var(--surface-raised);
     color: var(--text);
     box-shadow: var(--e1);
 }
+/*
+ * On the hero the pill keeps the light pair in both themes. The hero is a dark indigo
+ * gradient whichever theme is on, so a pill that followed the theme would be a dark pill on
+ * a dark panel the moment the reader chose the dark one.
+ */
 .seg--dark .seg__item--active {
-    background: #fff;
-    color: #111827;
+    background: var(--surface-on-brand-active);
+    color: var(--text-on-brand-active);
 }
 </style>

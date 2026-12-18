@@ -564,7 +564,7 @@ watch(viewOptions, (options) => {
 .chip--on {
     background: var(--brand-600);
     border-color: var(--brand-600);
-    color: #fff;
+    color: var(--text-on-brand);
 }
 .chip--off,
 .chip:disabled {

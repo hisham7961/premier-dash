@@ -30,6 +30,7 @@ import { reconciles, walk } from '../lib/waterfall.js';
 import { figure, isolate } from './figureText.js';
 import { useI18n } from '../i18n/index.js';
 import { useUiStore } from '../stores/ui.js';
+import { chrome, seriesColour } from '../lib/chartPalette.js';
 
 echarts.use([BarChart, GridComponent, MarkLineComponent, TooltipComponent, CanvasRenderer]);
 
@@ -74,10 +75,16 @@ const walked = computed(() => walk(props.steps));
  */
 const drift = computed(() => reconciles(walked.value));
 
-const TONES = {
-    total: { light: '#4f46e5', dark: '#818cf8' },
-    up: { light: '#059669', dark: '#34d399' },
-    down: { light: '#dc2626', dark: '#f87171' },
+/*
+ * A step's fill. The subtotal takes the product's first series colour; a rise and a fall take
+ * `--chart-gain` and `--chart-loss`, which are the same green and red every tile and badge in
+ * the product uses. They were a brighter pair chosen for this chart alone, which read as a
+ * different green from the one two inches above it on the same screen.
+ */
+const toneColour = (tone, dark) => {
+    const { gain, loss } = chrome(dark);
+
+    return tone === 'total' ? seriesColour(0, dark) : tone === 'up' ? gain : loss;
 };
 
 const toneOf = (step) => (!step.sign ? 'total' : step.sign > 0 ? 'up' : 'down');
@@ -90,8 +97,7 @@ const amountOf = (step) =>
 
 function buildOption() {
     const dark = ui.resolvedTheme === 'dark';
-    const axis = dark ? '#334155' : '#e2e8f0';
-    const text = dark ? '#94a3b8' : '#64748b';
+    const { axis, label: text, tooltipBg, tooltipText, marker, markerText } = chrome(dark);
     const rows = walked.value;
 
     return {
@@ -100,11 +106,11 @@ function buildOption() {
         grid: { top: 16, right: 12, bottom: 24, left: 8, containLabel: true },
         tooltip: {
             trigger: 'axis',
-            backgroundColor: dark ? '#16203a' : '#ffffff',
+            backgroundColor: tooltipBg,
             borderColor: axis,
             borderWidth: 1,
             padding: [8, 12],
-            textStyle: { color: dark ? '#f1f5f9' : '#111827', fontSize: 13 },
+            textStyle: { color: tooltipText, fontSize: 13 },
             axisPointer: { type: 'shadow' },
             formatter: (params) => {
                 const step = rows[params[0]?.dataIndex ?? 0];
@@ -158,7 +164,7 @@ function buildOption() {
                 barMaxWidth: 48,
                 itemStyle: {
                     borderRadius: [3, 3, 0, 0],
-                    color: (params) => TONES[toneOf(rows[params.dataIndex])][dark ? 'dark' : 'light'],
+                    color: (params) => toneColour(toneOf(rows[params.dataIndex]), dark),
                 },
                 data: rows.map((step) => step.span),
                 /*
@@ -172,9 +178,9 @@ function buildOption() {
                     : {
                           silent: true,
                           symbol: 'none',
-                          lineStyle: { color: dark ? '#f59e0b' : '#b45309', type: 'dashed', width: 1 },
+                          lineStyle: { color: marker, type: 'dashed', width: 1 },
                           label: {
-                              color: dark ? '#fbbf24' : '#92400e',
+                              color: markerText,
                               fontSize: 11,
                               position: 'insideEndTop',
                               formatter: () =>

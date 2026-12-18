@@ -55,7 +55,7 @@ defineEmits(['update:modelValue']);
     width: 16px;
     height: 16px;
     border-radius: 999px;
-    background: #fff;
+    background: var(--text-on-brand);
     transition: transform var(--motion-base) var(--enter);
 }
 .switch__input:checked + .switch__track {

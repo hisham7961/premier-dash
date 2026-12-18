@@ -34,6 +34,6 @@ const cadence = computed(() => {
     color: var(--text-muted);
 }
 .fresh--dark {
-    color: rgba(255, 255, 255, 0.66);
+    color: var(--text-on-brand-muted);
 }
 </style>

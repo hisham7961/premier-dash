@@ -159,7 +159,7 @@ const visibleGroups = computed(() =>
     height: 30px;
     border-radius: 9px;
     background: var(--hero);
-    color: #fff;
+    color: var(--text-on-brand);
     display: grid;
     place-items: center;
     font-weight: 700;

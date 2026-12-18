@@ -48,6 +48,24 @@
     --heat-3: #6366f1;
     --heat-4: #4338ca;
 
+    /*
+     * Chart chrome: the axis, the labels, the tooltip, the ring round a marker, and the pair
+     * a waterfall reads gain and loss with. A canvas cannot read a custom property, so these
+     * are also written in `resources/js/lib/chartPalette.js`; `chartPalette.test.mjs` fails if
+     * the two copies drift. Gain and loss are `--positive-text` and `--danger-text` on purpose:
+     * one green means "up" everywhere in the product or none does.
+     */
+    --chart-axis: #e2e8f0;
+    --chart-label: #64748b;
+    --chart-tooltip-bg: #ffffff;
+    --chart-tooltip-text: #111827;
+    --chart-marker-ring: #ffffff;
+    --chart-gain: #047857;
+    --chart-loss: #b91c1c;
+    --chart-ahead: #818cf8;
+    --chart-marker: #b45309;
+    --chart-marker-text: #92400e;
+
     --bg: #f8fafc;
     --surface: #ffffff;
     --surface-raised: #ffffff;
@@ -59,6 +77,28 @@
     --text-muted: #5c6a7e;
     --text-subtle: #94a3b8;
     --text-on-brand: #ffffff;
+    /*
+     * Everything else that sits on the hero. `--hero` is a dark indigo gradient in both
+     * themes, so these do not flip with the theme and are declared once: a `--text` here
+     * would turn white-on-indigo into near-black-on-indigo the moment the reader picked the
+     * light theme. `--positive-text` and `--danger-text` are also wrong on it — #b91c1c on
+     * indigo measures 2.2:1 — so the pair below is the lightened one that clears 4.5:1.
+     */
+    --text-on-brand-muted: rgba(255, 255, 255, 0.7);
+    --text-on-brand-subtle: rgba(255, 255, 255, 0.55);
+    --surface-on-brand: rgba(255, 255, 255, 0.12);
+    --surface-on-brand-hover: rgba(255, 255, 255, 0.18);
+    --border-on-brand: rgba(255, 255, 255, 0.25);
+    --border-on-brand-hover: rgba(255, 255, 255, 0.45);
+    --positive-on-brand: #34d399;
+    /*
+     * A control that sits on the hero and has to read as lifted off it — the selected pill of
+     * a segmented control. It is the page's light surface whichever theme is on, for the same
+     * reason as the rest of this block: the hero behind it does not flip, so neither may this.
+     */
+    --surface-on-brand-active: #ffffff;
+    --text-on-brand-active: #111827;
+    --danger-on-brand: #fca5a5;
 
     /*
      * Each state has two values: the hue, for a fill, a dot, a bar or a chart series, and
@@ -91,6 +131,16 @@
     /* The shade at the clipped edge of a table that scrolls sideways. */
     --edge-shade: rgba(16, 24, 40, 0.16);
 
+    /*
+     * The wash behind a sheet, a modal or an open drawer. `--scrim` is for a dialog that takes
+     * the whole screen's attention; `--scrim-soft` for a drawer the page is still visible
+     * beside. Both are darker in the dark theme: a half-opaque slate over #f8fafc separates a
+     * sheet from the page, and the same wash over #0b1120 is very nearly invisible.
+     */
+    --scrim: rgba(15, 23, 42, 0.5);
+    --scrim-soft: rgba(15, 23, 42, 0.4);
+    --panel-shade: rgba(15, 23, 42, 0.5);
+
     --enter: cubic-bezier(0.2, 0, 0, 1);
     --exit: cubic-bezier(0.4, 0, 1, 1);
 }
@@ -116,6 +166,18 @@
     --heat-2: #4f46e5;
     --heat-3: #6366f1;
     --heat-4: #a5b4fc;
+
+    /* The same chart chrome, read against #0B1120. */
+    --chart-axis: #334155;
+    --chart-label: #94a3b8;
+    --chart-tooltip-bg: #16203a;
+    --chart-tooltip-text: #f1f5f9;
+    --chart-marker-ring: #0b1120;
+    --chart-gain: #34d399;
+    --chart-loss: #f87171;
+    --chart-ahead: #a5b4fc;
+    --chart-marker: #f59e0b;
+    --chart-marker-text: #fbbf24;
 
     --bg: #0b1120;
     --surface: #111a2e;
@@ -144,6 +206,10 @@
     --e3: 0 12px 28px -6px rgba(0, 0, 0, 0.6);
     /* Light, not dark: a black shadow is invisible against a dark card. */
     --edge-shade: rgba(148, 163, 184, 0.3);
+
+    --scrim: rgba(2, 6, 23, 0.66);
+    --scrim-soft: rgba(2, 6, 23, 0.56);
+    --panel-shade: rgba(0, 0, 0, 0.66);
 }
 
 *,

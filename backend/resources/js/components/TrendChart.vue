@@ -23,6 +23,7 @@ import { figure, isolate } from './figureText.js';
 import { useI18n } from '../i18n/index.js';
 import { useUiStore } from '../stores/ui.js';
 import { chartMotion } from '../lib/motion.js';
+import { chrome, seriesArea, seriesColour } from '../lib/chartPalette.js';
 
 echarts.use([LineChart, GridComponent, TooltipComponent, CanvasRenderer]);
 
@@ -75,7 +76,7 @@ const labels = computed(() => props.points.map((p) => formatDate(p.bucket, local
  * incomplete tail can be told apart at a glance. The dashed series starts one point early
  * so the two meet rather than leaving a gap.
  */
-function series() {
+function series(dark) {
     /*
      * A point with no figure is a GAP, never a nought. A bucket the server could not value —
      * an observation holding a contract in a currency with no rate, a period nobody measured
@@ -102,35 +103,25 @@ function series() {
         showSymbol: false,
         // A gap stays a gap: joining across it would redraw the missing figure as a straight line.
         connectNulls: false,
-        itemStyle: { color: '#6366f1' },
-        areaStyle: {
-            color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-                { offset: 0, color: 'rgba(99,102,241,0.28)' },
-                { offset: 1, color: 'rgba(99,102,241,0.02)' },
-            ]),
-        },
+        itemStyle: { color: seriesColour(0, dark) },
+        areaStyle: { color: seriesArea(0, dark, 0.28, 0.02) },
     };
 
     if (cut === null) {
-        return [{ ...base, lineStyle: { width: 2.5, color: '#6366f1' }, data: values }];
+        return [{ ...base, lineStyle: { width: 2.5, color: seriesColour(0, dark) }, data: values }];
     }
 
     return [
         {
             ...base,
-            lineStyle: { width: 2.5, color: '#6366f1' },
+            lineStyle: { width: 2.5, color: seriesColour(0, dark) },
             data: values.map((v, i) => (i < cut ? v : null)),
         },
         {
             ...base,
             name: `${props.label} (${cut})`,
-            lineStyle: { width: 2.5, color: '#6366f1', type: 'dashed' },
-            areaStyle: {
-                color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-                    { offset: 0, color: 'rgba(99,102,241,0.12)' },
-                    { offset: 1, color: 'rgba(99,102,241,0.01)' },
-                ]),
-            },
+            lineStyle: { width: 2.5, color: seriesColour(0, dark), type: 'dashed' },
+            areaStyle: { color: seriesArea(0, dark, 0.12, 0.01) },
             data: values.map((v, i) => (i >= cut - 1 ? v : null)),
         },
     ];
@@ -138,20 +129,19 @@ function series() {
 
 function buildOption() {
     const dark = ui.resolvedTheme === 'dark';
-    const axis = dark ? '#334155' : '#e2e8f0';
-    const text = dark ? '#94a3b8' : '#64748b';
+    const { axis, label: text, tooltipBg, tooltipText } = chrome(dark);
 
     return {
         ...chartMotion(!painted),
         grid: { top: 16, right: 12, bottom: 24, left: 8, containLabel: true },
         tooltip: {
             trigger: 'axis',
-            backgroundColor: dark ? '#16203a' : '#ffffff',
+            backgroundColor: tooltipBg,
             borderColor: axis,
             borderWidth: 1,
             padding: [8, 12],
-            textStyle: { color: dark ? '#f1f5f9' : '#111827', fontSize: 13 },
-            axisPointer: { type: 'line', lineStyle: { type: 'dashed', color: '#6366f1' } },
+            textStyle: { color: tooltipText, fontSize: 13 },
+            axisPointer: { type: 'line', lineStyle: { type: 'dashed', color: seriesColour(0, dark) } },
             formatter: (params) => {
                 const index = (params.find((p) => p.value !== null && p.value !== undefined) ?? params[0])?.dataIndex ?? 0;
                 const point = props.points[index];
@@ -181,7 +171,7 @@ function buildOption() {
                     isolate(formatDecimal(String(value), { decimals: 0, locale: locale.value, compact: true })),
             },
         },
-        series: series(),
+        series: series(dark),
     };
 }
 

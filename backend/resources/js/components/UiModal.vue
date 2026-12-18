@@ -62,7 +62,7 @@ onBeforeUnmount(() => {
 .overlay {
     position: fixed;
     inset: 0;
-    background: rgba(15, 23, 42, 0.5);
+    background: var(--scrim);
     display: flex;
     align-items: flex-end;
     justify-content: center;

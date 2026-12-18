@@ -197,7 +197,7 @@ async function submitTwoFactor() {
 }
 .login__panel {
     background: var(--hero);
-    color: #fff;
+    color: var(--text-on-brand);
     padding: 28px;
     display: flex;
     flex-direction: column;
@@ -212,7 +212,7 @@ async function submitTwoFactor() {
 }
 .login__panelNote {
     margin: 0;
-    color: rgba(255, 255, 255, 0.72);
+    color: var(--text-on-brand-muted);
     max-width: 34ch;
 }
 .login__pane {
@@ -231,9 +231,9 @@ async function submitTwoFactor() {
     width: 36px;
     height: 36px;
     border-radius: 11px;
-    background: rgba(255, 255, 255, 0.14);
-    border: 1px solid rgba(255, 255, 255, 0.25);
-    color: #fff;
+    background: var(--surface-on-brand);
+    border: 1px solid var(--border-on-brand);
+    color: var(--text-on-brand);
     display: grid;
     place-items: center;
     font-weight: 700;

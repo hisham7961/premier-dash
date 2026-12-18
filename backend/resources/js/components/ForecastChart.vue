@@ -27,6 +27,7 @@ import { figure, isolate } from './figureText.js';
 import { useI18n } from '../i18n/index.js';
 import { useUiStore } from '../stores/ui.js';
 import { chartMotion } from '../lib/motion.js';
+import { chrome, seriesColour, seriesWash } from '../lib/chartPalette.js';
 
 echarts.use([LineChart, GridComponent, TooltipComponent, MarkLineComponent, CanvasRenderer]);
 
@@ -108,10 +109,9 @@ function printed(value) {
 
 function buildOption() {
     const dark = ui.resolvedTheme === 'dark';
-    const line = dark ? '#334155' : '#e2e8f0';
-    const text = dark ? '#94a3b8' : '#64748b';
-    const solid = '#6366f1';
-    const ahead = dark ? '#a5b4fc' : '#818cf8';
+    // `axis` is taken by the bucket labels, so the axis *colour* is `line` here.
+    const { axis: line, label: text, tooltipBg, tooltipText, markerRing, ahead } = chrome(dark);
+    const solid = seriesColour(0, dark);
     const cut = props.history.length - 1;
 
     return {
@@ -119,11 +119,11 @@ function buildOption() {
         grid: { top: 16, right: 16, bottom: 20, left: 8, containLabel: true },
         tooltip: {
             trigger: 'axis',
-            backgroundColor: dark ? '#16203a' : '#ffffff',
+            backgroundColor: tooltipBg,
             borderColor: line,
             borderWidth: 1,
             padding: [8, 12],
-            textStyle: { color: dark ? '#f1f5f9' : '#111827', fontSize: 13 },
+            textStyle: { color: tooltipText, fontSize: 13 },
             formatter: (params) => {
                 const index = params[0]?.dataIndex ?? 0;
                 const bucket = axis.value[index];
@@ -178,7 +178,7 @@ function buildOption() {
                           stack: 'band',
                           symbol: 'none',
                           lineStyle: { opacity: 0 },
-                          areaStyle: { color: dark ? 'rgba(129,140,248,0.18)' : 'rgba(99,102,241,0.14)' },
+                          areaStyle: { color: seriesWash(0, dark, 0.16) },
                           silent: true,
                           data: bandHeight.value,
                       },
@@ -190,7 +190,7 @@ function buildOption() {
                 smooth: false,
                 symbol: (value, params) => (flagged.value.has(axis.value[params.dataIndex]) ? 'circle' : 'none'),
                 symbolSize: 9,
-                itemStyle: { color: solid, borderColor: dark ? '#0b1120' : '#ffffff', borderWidth: 2 },
+                itemStyle: { color: solid, borderColor: markerRing, borderWidth: 2 },
                 lineStyle: { width: 2, color: solid },
                 connectNulls: false,
                 data: measured.value,

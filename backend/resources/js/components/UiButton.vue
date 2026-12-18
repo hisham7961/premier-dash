@@ -78,7 +78,7 @@ defineProps({
 }
 .btn--danger {
     background: var(--danger);
-    color: #fff;
+    color: var(--text-on-brand);
 }
 .btn--danger:hover:not(:disabled) {
     filter: brightness(1.08);

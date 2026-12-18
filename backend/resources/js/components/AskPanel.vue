@@ -324,7 +324,7 @@ onBeforeUnmount(() => stopSpeaking());
     background: var(--surface);
     border-inline-start: 1px solid var(--border);
     /* The one shadow on this screen: the panel really is above the page. */
-    box-shadow: -8px 0 24px -16px rgba(15, 23, 42, 0.5);
+    box-shadow: -8px 0 24px -16px var(--panel-shade);
     overflow: hidden;
 }
 
@@ -463,7 +463,7 @@ onBeforeUnmount(() => stopSpeaking());
         border-top: 1px solid var(--border);
         border-start-start-radius: 0.75rem;
         border-start-end-radius: 0.75rem;
-        box-shadow: 0 -8px 24px -16px rgba(15, 23, 42, 0.5);
+        box-shadow: 0 -8px 24px -16px var(--panel-shade);
     }
 }
 </style>

@@ -265,15 +265,15 @@ watch(() => filters.query, () => load(), { deep: true });
 
 .hero__scope {
     margin: 0 0 4px;
-    color: rgba(255, 255, 255, 0.55);
+    color: var(--text-on-brand-subtle);
 }
 .hero__label {
     margin: 0;
-    color: rgba(255, 255, 255, 0.78);
+    color: var(--text-on-brand-muted);
 }
 .hero__value {
     margin: 0 0 8px;
-    color: #fff;
+    color: var(--text-on-brand);
 }
 /*
  * The currency code may drop below the digits when there is no room for both. The digits
@@ -292,7 +292,7 @@ watch(() => filters.query, () => load(), { deep: true });
 }
 .hero__previous {
     font-size: 13px;
-    color: rgba(255, 255, 255, 0.66);
+    color: var(--text-on-brand-muted);
     display: inline-flex;
     gap: 5px;
     align-items: baseline;

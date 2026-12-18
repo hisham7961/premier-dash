@@ -16,7 +16,7 @@
 <style scoped>
 .hero {
     background: var(--hero);
-    color: #fff;
+    color: var(--text-on-brand);
     padding: 20px 20px 48px;
 }
 .hero__inner {

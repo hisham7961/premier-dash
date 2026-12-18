@@ -107,8 +107,8 @@ const text = computed(() => {
  * #b91c1c on indigo measures 2.2:1. The hero is dark whichever theme is on, so it takes
  * the light-on-dark pair outright.
  */
-.change--dark.change--positive { color: #34d399; }
-.change--dark.change--danger { color: #fca5a5; }
-.change--dark.change--neutral { color: rgba(255, 255, 255, 0.7); }
-.change--dark .change__label { color: rgba(255, 255, 255, 0.7); }
+.change--dark.change--positive { color: var(--positive-on-brand); }
+.change--dark.change--danger { color: var(--danger-on-brand); }
+.change--dark.change--neutral { color: var(--text-on-brand-muted); }
+.change--dark .change__label { color: var(--text-on-brand-muted); }
 </style>

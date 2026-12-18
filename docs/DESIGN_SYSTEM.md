@@ -43,8 +43,12 @@ Brand ramp (indigo):
 | `--brand-300` | `#A5B4FC` | `#4F46E5` |
 | `--brand-500` | `#6366F1` | `#818CF8` |
 | `--brand-600` | `#4F46E5` | `#6366F1` |
-| `--brand-800` | `#312E81` | `#312E81` |
+| `--brand-800` | `#312E81` | `#C7D2FE` |
 | `--brand-900` | `#1E1B4B` | `#17153B` |
+
+`--brand-800` is text on a brand-tinted surface, so it inverts with the rest of the ramp rather
+than holding its light-theme value: left at `#312E81` it was indigo ink on indigo tint, 1.23:1,
+and the selected report in the Reports Centre rail could not be read at all.
 
 Core surfaces:
 
@@ -57,27 +61,117 @@ Core surfaces:
 | `--border` | `#E2E8F0` | `#1E293B` |
 | `--border-strong` | `#CBD5E1` | `#334155` |
 | `--text` | `#111827` | `#F1F5F9` |
-| `--text-muted` | `#64748B` | `#94A3B8` |
+| `--text-muted` | `#5C6A7E` | `#94A3B8` |
 | `--text-subtle` | `#94A3B8` | `#64748B` |
 | `--text-on-brand` | `#FFFFFF` | `#FFFFFF` |
 
 Hero gradient (the dark panel): `linear-gradient(135deg, #111827 0%, #1E1B4B 45%, #312E81 100%)`.
 Dark mode uses the same ramp — the hero is dark in both themes, by design.
 
+**On the hero.** Because that panel does not flip, nothing drawn on it may flip either. These
+are declared once and inherited by the dark theme; a `--text` or a `--positive-text` here would
+turn white-on-indigo into near-black-on-indigo the moment the reader chose the light theme, and
+`--danger-text` (`#B91C1C`) on indigo measures 2.2:1.
+
+| Token | Both themes | For |
+|---|---|---|
+| `--text-on-brand` | `#FFFFFF` | the figure, the heading |
+| `--text-on-brand-muted` | `rgba(255,255,255,.70)` | the label under it |
+| `--text-on-brand-subtle` | `rgba(255,255,255,.55)` | the caption under that |
+| `--surface-on-brand` | `rgba(255,255,255,.12)` | a chip or button sitting *in* the hero |
+| `--surface-on-brand-hover` | `rgba(255,255,255,.18)` | the same, hovered or focused |
+| `--border-on-brand` | `rgba(255,255,255,.25)` | its edge |
+| `--border-on-brand-hover` | `rgba(255,255,255,.45)` | its edge, hovered |
+| `--surface-on-brand-active` | `#FFFFFF` | a selected pill, which must read as lifted *off* the hero |
+| `--text-on-brand-active` | `#111827` | that pill's label |
+| `--positive-on-brand` | `#34D399` | a rise, in a badge on the hero |
+| `--danger-on-brand` | `#FCA5A5` | a fall, in the same place |
+
+**Scrims.** Darker in the dark theme on purpose: a half-opaque slate over `#F8FAFC` separates a
+sheet from the page, and the same wash over `#0B1120` is very nearly invisible.
+
+| Token | Light | Dark | For |
+|---|---|---|---|
+| `--scrim` | `rgba(15,23,42,.50)` | `rgba(2,6,23,.66)` | behind a modal |
+| `--scrim-soft` | `rgba(15,23,42,.40)` | `rgba(2,6,23,.56)` | behind a drawer the page shows beside |
+| `--panel-shade` | `rgba(15,23,42,.50)` | `rgba(0,0,0,.66)` | the directional shadow of a side panel |
+
 Semantic:
 
-| Token | Base | Tint (chip bg, light) | Tint (chip bg, dark) |
-|---|---|---|---|
-| `--positive` | `#10B981` | `#ECFDF5` | `rgba(16,185,129,.14)` |
-| `--warning` | `#F59E0B` | `#FFFBEB` | `rgba(245,158,11,.14)` |
-| `--danger` | `#EF4444` | `#FEF2F2` | `rgba(239,68,68,.14)` |
-| `--info` | `#0EA5E9` | `#F0F9FF` | `rgba(14,165,233,.14)` |
-| `--neutral` | `#64748B` | `#F1F5F9` | `rgba(100,116,139,.18)` |
+Each tone is three tokens, and they are not interchangeable. The **base** is a fill or a rule —
+a progress bar, a border, a dot — and is bright enough to see but not always dark enough to read.
+The **text** value is the one a word or a figure takes, and it is the only one that clears 4.5:1
+on the surface behind it. The **tint** is a chip background. Using the base where the text value
+belongs is how `#F59E0B` ended up as a warning sentence on white at 2.1:1.
 
-Chart series (ordinal, colour-blind-checked, used in this order):
-`#6366F1` `#14B8A6` `#F59E0B` `#8B5CF6` `#EF4444` `#0EA5E9` `#10B981` `#EC4899`.
-Series are **also** distinguished by dash pattern / marker in line charts so colour is never
-the only channel.
+| Token | Light | Dark |
+|---|---|---|
+| `--positive` | `#10B981` | `#10B981` |
+| `--positive-text` | `#047857` | `#34D399` |
+| `--positive-tint` | `#ECFDF5` | `rgba(16,185,129,.14)` |
+| `--warning` | `#F59E0B` | `#F59E0B` |
+| `--warning-text` | `#B45309` | `#FBBF24` |
+| `--warning-tint` | `#FFFBEB` | `rgba(245,158,11,.14)` |
+| `--danger` | `#EF4444` | `#EF4444` |
+| `--danger-text` | `#B91C1C` | `#F87171` |
+| `--danger-tint` | `#FEF2F2` | `rgba(239,68,68,.14)` |
+| `--info` | `#0EA5E9` | `#0EA5E9` |
+| `--info-text` | `#0369A1` | `#38BDF8` |
+| `--info-tint` | `#F0F9FF` | `rgba(14,165,233,.14)` |
+| `--neutral` | `#64748B` | `#64748B` |
+| `--neutral-tint` | `#F1F5F9` | `rgba(100,116,139,.18)` |
+
+### Charts
+
+Two layers, and they are not the same thing.
+
+**The series ramp** — ordinal, used in this order, checked against the common forms of colour
+blindness. It lives in `backend/resources/js/lib/chartPalette.js` (`SERIES`) rather than in CSS,
+because a canvas cannot read a custom property. Red and green sit late in the ramp deliberately:
+early in a financial chart they read as loss and gain rather than as "the second category".
+
+| # | Light | Dark | |
+|---|---|---|---|
+| 1 | `#4F46E5` | `#818CF8` | indigo |
+| 2 | `#0891B2` | `#22D3EE` | cyan |
+| 3 | `#B45309` | `#FBBF24` | amber |
+| 4 | `#7C3AED` | `#C4B5FD` | violet |
+| 5 | `#047857` | `#34D399` | emerald |
+| 6 | `#BE185D` | `#F472B6` | pink |
+| 7 | `#1D4ED8` | `#93C5FD` | blue |
+| 8 | `#65A30D` | `#BEF264` | lime |
+
+The summed tail of a long ranking is `--` grey (`#94A3B8` light, `#64748B` dark): it is a
+residue, not a ninth category. Series are **also** distinguished by dash pattern and marker, so
+a printed export stays readable; an area fill is derived from the series' own colour at alpha
+(`seriesArea`), never written out, which is how two charts once drew a light-theme wash under a
+dark-theme line.
+
+**The chart chrome** — the furniture a chart is drawn on. Declared as `--chart-*` in `app.css`
+for the parts drawn in the DOM, and mirrored in `chartPalette.js` (`CHROME`) for the parts drawn
+on canvas. `chartPalette.test.mjs` parses the stylesheet and fails if the two copies drift, so a
+value changed in one place and not the other cannot ship.
+
+| Token | Light | Dark | For |
+|---|---|---|---|
+| `--chart-axis` | `#E2E8F0` | `#334155` | the grid and axis lines |
+| `--chart-label` | `#64748B` | `#94A3B8` | tick and series labels |
+| `--chart-tooltip-bg` | `#FFFFFF` | `#16203A` | the floating tooltip |
+| `--chart-tooltip-text` | `#111827` | `#F1F5F9` | its text |
+| `--chart-marker-ring` | `#FFFFFF` | `#0B1120` | the ring punched out of a data point |
+| `--chart-gain` | `#047857` | `#34D399` | a rise on a waterfall |
+| `--chart-loss` | `#B91C1C` | `#F87171` | a fall |
+| `--chart-ahead` | `#818CF8` | `#A5B4FC` | a projection, paler than the fact it continues |
+| `--chart-marker` | `#B45309` | `#F59E0B` | a reference rule |
+| `--chart-marker-text` | `#92400E` | `#FBBF24` | its label |
+
+`--chart-gain` and `--chart-loss` are `--positive-text` and `--danger-text`, not a brighter pair
+chosen for charts alone: one green means "up" everywhere in the product or none does. A test
+asserts that equality.
+
+The heat ramp (`--heat-1` … `--heat-4`) is **not** taken off the brand ramp, because the brand
+ramp is not monotonic in lightness in the dark theme — 500 is brighter there than 600 — and a
+scale whose top step is dimmer than the one below it reads the busiest day as a quiet one.
 
 **Financial semantics are never colour-only**: gains carry `▲`, losses `▼`, plus a sign on
 the number. Chip text restates the status word.

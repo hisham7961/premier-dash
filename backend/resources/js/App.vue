@@ -126,7 +126,7 @@ onBeforeUnmount(() => stopSessionWatch?.());
 .scrim {
     position: fixed;
     inset: 0;
-    background: rgba(15, 23, 42, 0.4);
+    background: var(--scrim-soft);
     z-index: 45;
 }
 @media (min-width: 900px) {
