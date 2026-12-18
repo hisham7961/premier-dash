@@ -14,6 +14,7 @@ import 'analytics_screens.dart';
 import 'assistant_screen.dart';
 import 'customers_screen.dart';
 import 'dashboard_screen.dart';
+import 'dashboards_screen.dart';
 import 'definitions_screen.dart';
 import 'explorer_screen.dart';
 import 'insights_screen.dart';
@@ -75,6 +76,12 @@ class _ShellScreenState extends State<ShellScreen> {
       (
         'nav.groupAnalytics',
         [
+          (
+            Icons.space_dashboard_outlined,
+            'nav.dashboards',
+            'dashboard.view',
+            () => DashboardsScreen(auth: widget.auth, filters: widget.filters),
+          ),
           (
             Icons.query_stats_rounded,
             'nav.statistics',

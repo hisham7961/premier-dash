@@ -10,6 +10,7 @@ import '../core/api_client.dart';
 import '../models/analysis.dart';
 import '../models/ask_about.dart';
 import '../models/assistant.dart';
+import '../models/dashboards.dart';
 import '../models/definitions.dart';
 import '../models/exports.dart';
 import '../models/forecast.dart';
@@ -18,6 +19,7 @@ import '../models/segmentation.dart';
 import '../models/targets.dart';
 import '../models/reports.dart';
 import '../models/records.dart';
+import '../models/json.dart';
 
 class AuthRepository {
   AuthRepository(this._api);
@@ -177,7 +179,7 @@ class IntelligenceRepository {
       body: {...body, 'format': format, 'scope': scope},
     );
 
-    final data = (answer['data'] as Map?)?.cast<String, dynamic>() ?? const {};
+    final data = mapOf(answer['data']);
     final url = '${data['download_url'] ?? ''}';
     final token = url.isEmpty ? '' : url.split('/').last;
 
@@ -250,7 +252,7 @@ class IntelligenceRepository {
       },
     );
 
-    return SavedAnalysis.from((body['data'] as Map).cast<String, dynamic>());
+    return SavedAnalysis.from(mapOf(body['data']));
   }
 
   /// Runs a saved question. The server resolves its definition against this reader's own
@@ -293,10 +295,10 @@ class AssistantRepository {
 
   Future<Conversation> conversation(int id) async {
     final body = await _api.get('/ai/conversations/$id');
-    final meta = (body['meta'] as Map?)?.cast<String, dynamic>() ?? const {};
+    final meta = mapOf(body['meta']);
 
     return Conversation.from(
-      ((body['data'] as Map?) ?? const {}).cast<String, dynamic>(),
+      mapOf(body['data']).cast<String, dynamic>(),
       withheld: meta['withheld'] is int ? meta['withheld'] as int : 0,
     );
   }
@@ -350,7 +352,7 @@ class AssistantRepository {
   Future<Map<String, dynamic>> _capabilities() async {
     final body = await _api.get('/ai/capabilities');
 
-    return ((body['data'] as Map?) ?? const {}).cast<String, dynamic>();
+    return mapOf(body['data']).cast<String, dynamic>();
   }
 
   /// Sends a recording to Premier's own gateway and returns the words it heard.
@@ -377,7 +379,7 @@ class AssistantRepository {
       fields: {'language': language, if (seconds != null) 'seconds': '$seconds'},
     );
 
-    return Transcript.from(((body['data'] as Map?) ?? const {}).cast<String, dynamic>());
+    return Transcript.from(mapOf(body['data']).cast<String, dynamic>());
   }
 
   /// Sends a file to a conversation, starting one if there is none yet. The file is read
@@ -398,14 +400,12 @@ class AssistantRepository {
       fields: {if (conversation != null) 'conversation_id': '$conversation'},
     );
 
-    final data = ((body['data'] as Map?) ?? const {}).cast<String, dynamic>();
-    final owner = ((data['conversation'] as Map?) ?? const {}).cast<String, dynamic>();
+    final data = mapOf(body['data']).cast<String, dynamic>();
+    final owner = mapOf(data['conversation']).cast<String, dynamic>();
 
     return (
       conversation: owner['id'] is int ? owner['id'] as int : (conversation ?? 0),
-      attachment: Attachment.from(
-        ((data['attachment'] as Map?) ?? const {}).cast<String, dynamic>(),
-      ),
+      attachment: Attachment.from(mapOf(data['attachment']).cast<String, dynamic>()),
     );
   }
 
@@ -444,17 +444,15 @@ class AssistantRepository {
       },
     );
 
-    final data = ((body['data'] as Map?) ?? const {}).cast<String, dynamic>();
+    final data = mapOf(body['data']).cast<String, dynamic>();
 
     return (
-      conversation: Conversation.from(
-        ((data['conversation'] as Map?) ?? const {}).cast<String, dynamic>(),
-      ),
+      conversation: Conversation.from(mapOf(data['conversation']).cast<String, dynamic>()),
       // The server's own record of the question, which carries the subject it resolved and
       // the wording it composed. Not rebuilt from the text in the composer: a question asked
       // by pressing a button has no text in the composer to rebuild it from.
-      question: ChatMessage.from(((data['question'] as Map?) ?? const {}).cast<String, dynamic>()),
-      message: ChatMessage.from(((data['message'] as Map?) ?? const {}).cast<String, dynamic>()),
+      question: ChatMessage.from(mapOf(data['question']).cast<String, dynamic>()),
+      message: ChatMessage.from(mapOf(data['message']).cast<String, dynamic>()),
     );
   }
 
@@ -585,6 +583,86 @@ typedef ExportCatalogue = ({
 /// `targets.manage` — so a manager can watch progress without being able to move the
 /// goalposts, and this repository does not pretend otherwise: the write calls will be
 /// refused for a reader who only has the first.
+/// Dashboards somebody built for themselves — V3 §38.
+///
+/// Every call here sends identifiers and reads an answer. The layout this client PATCHes is
+/// validated by the server against its own registries, and the answers it reads are resolved
+/// against this reader's own companies and permissions on every render — so a dashboard a
+/// colleague shared shows this reader their own figures, and refuses the rest in place.
+class DashboardsRepository {
+  DashboardsRepository(this._api);
+
+  final ApiClient _api;
+
+  Future<List<DashboardSummary>> list() async {
+    final body = await _api.get('/dashboards');
+    return ((body['data'] as List?) ?? const [])
+        .whereType<Map>()
+        .map((d) => DashboardSummary.from(d.cast<String, dynamic>()))
+        .toList();
+  }
+
+  /// What a dashboard can be built out of, with `permitted` already decided per reader.
+  Future<DashboardCatalogue> catalogue() async =>
+      DashboardCatalogue.from(await _api.get('/dashboards/catalogue'));
+
+  /// The stored layout — the question, never an answer.
+  Future<List<Map<String, dynamic>>> layout(int id) async {
+    final body = await _api.get('/dashboards/$id');
+    return ((mapOf(body['data'])['widgets'] as List?) ?? const [])
+        .whereType<Map>()
+        .map((w) => w.cast<String, dynamic>())
+        .toList();
+  }
+
+  /// The answers, one per widget, for the period and companies in [query].
+  Future<RenderedDashboard> render(int id, Map<String, dynamic> query) async =>
+      RenderedDashboard.from(await _api.get('/dashboards/$id/render', query: query));
+
+  Future<DashboardSummary> create({
+    required String name,
+    String? nameAr,
+    String? template,
+    int? companyId,
+  }) async {
+    final body = await _api.post(
+      '/dashboards',
+      body: {
+        'name': name,
+        if (nameAr != null && nameAr.isNotEmpty) 'name_ar': nameAr,
+        'template': ?template,
+        'company_id': ?companyId,
+      },
+    );
+
+    return DashboardSummary.from(mapOf(body['data']).cast<String, dynamic>());
+  }
+
+  /// Replaces the arrangement. The server re-validates every widget and drops anything it
+  /// was not asked for, so this client never has to be the thing that keeps a layout safe.
+  Future<void> rearrange(int id, List<Map<String, dynamic>> widgets) =>
+      _api.patch('/dashboards/$id', body: {'widgets': widgets});
+
+  Future<void> rename(int id, {required String name, String? nameAr}) => _api.patch(
+    '/dashboards/$id',
+    body: {'name': name, 'name_ar': (nameAr ?? '').isEmpty ? null : nameAr},
+  );
+
+  Future<void> share(int id, bool shared) =>
+      _api.patch('/dashboards/$id', body: {'shared': shared});
+
+  Future<DashboardSummary> duplicate(int id) async {
+    final body = await _api.post('/dashboards/$id/duplicate');
+    return DashboardSummary.from(mapOf(body['data']).cast<String, dynamic>());
+  }
+
+  Future<void> reset(int id) => _api.post('/dashboards/$id/reset');
+
+  Future<void> makeDefault(int id) => _api.post('/dashboards/$id/default');
+
+  Future<void> remove(int id) => _api.delete('/dashboards/$id');
+}
+
 class TargetsRepository {
   TargetsRepository(this._api);
 
@@ -616,7 +694,7 @@ class TargetsRepository {
       },
     );
 
-    return ((body['data'] as Map?)?['id'] as int?) ?? 0;
+    return (mapOf(body['data'])['id'] as int?) ?? 0;
   }
 
   /// The amount, the currency and the note. Not the metric and not the period: those two are
@@ -647,8 +725,8 @@ class ExportsRepository {
   /// The catalogue this role may export, plus that person's recent runs.
   Future<ExportCatalogue> catalogue() async {
     final body = await _api.get('/exports');
-    final data = (body['data'] as Map?)?.cast<String, dynamic>() ?? const {};
-    final meta = (body['meta'] as Map?)?.cast<String, dynamic>() ?? const {};
+    final data = mapOf(body['data']);
+    final meta = mapOf(body['meta']);
 
     return (
       reports: ((data['reports'] as List?) ?? const [])
@@ -685,7 +763,7 @@ class ExportsRepository {
       },
     );
 
-    return ExportRecord.from((body['data'] as Map).cast<String, dynamic>());
+    return ExportRecord.from(mapOf(body['data']));
   }
 
   /// Asks a report that is still being built to stop.
@@ -697,14 +775,14 @@ class ExportsRepository {
   Future<ExportRecord> cancel(int id) async {
     final body = await _api.post('/exports/$id/cancel');
 
-    return ExportRecord.from((body['data'] as Map).cast<String, dynamic>());
+    return ExportRecord.from(mapOf(body['data']));
   }
 
   /// One run of this reader's own, for watching a queued report.
   Future<ExportRecord> show(int id) async {
     final body = await _api.get('/exports/$id');
 
-    return ExportRecord.from((body['data'] as Map).cast<String, dynamic>());
+    return ExportRecord.from(mapOf(body['data']));
   }
 
   /// Where a finished export's bytes are, as a path for [Downloads].
@@ -730,7 +808,7 @@ class ReportsRepository {
   /// imported. A report the reader has no permission for is not in the answer at all.
   Future<ReportsCatalogue> catalogue(Map<String, dynamic> query) async {
     final body = await _api.get('/reports', query: query);
-    final meta = (body['meta'] as Map?)?.cast<String, dynamic>() ?? const {};
+    final meta = mapOf(body['meta']);
 
     return (
       categories: ((body['data'] as List?) ?? const [])
@@ -765,7 +843,7 @@ class ReportsRepository {
       body: {'name': name, 'description': ?description, 'shared': shared, ...definition},
     );
 
-    return SavedReportSetup.from((body['data'] as Map).cast<String, dynamic>());
+    return SavedReportSetup.from(mapOf(body['data']));
   }
 
   /// Runs a saved setup. The report's permission and each of its figures are resolved again
@@ -809,7 +887,7 @@ class ReportsRepository {
         ? await _api.post('/reports/schedules', body: payload)
         : await _api.put('/reports/schedules/$id', body: payload);
 
-    return ReportScheduleRow.from((body['data'] as Map).cast<String, dynamic>());
+    return ReportScheduleRow.from(mapOf(body['data']));
   }
 
   Future<void> removeSchedule(int id) => _api.delete('/reports/schedules/$id');

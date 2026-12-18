@@ -10,6 +10,7 @@
 library;
 
 import 'analysis.dart';
+import 'json.dart';
 
 /// One report in the catalogue.
 class ReportInfo {
@@ -303,8 +304,8 @@ class ReportAnswer {
       [for (final column in columns) column.caveat(arabic)].whereType<String>().toList();
 
   factory ReportAnswer.from(Map<String, dynamic> body) {
-    final data = (body['data'] as Map?)?.cast<String, dynamic>() ?? const {};
-    final meta = (body['meta'] as Map?)?.cast<String, dynamic>() ?? const {};
+    final data = mapOf(body['data']);
+    final meta = mapOf(body['meta']);
     final records = '${meta['kind']}' == 'records';
 
     return ReportAnswer(
@@ -342,9 +343,7 @@ class ReportAnswer {
       // An empty totals object arrives as `[]`, because that is what PHP encodes an empty
       // associative array as. Reading it as a map without checking threw on every record
       // report that has no totals row.
-      totals: records && data['totals'] is Map
-          ? (data['totals'] as Map).cast<String, dynamic>()
-          : const {},
+      totals: records && data['totals'] is Map ? mapOf(data['totals']) : const {},
       // An analytical answer is handed to the same renderer the Statistics Centre and the
       // Data Explorer use, so one figure is drawn by one piece of code wherever it appears.
       analysis: records || data.isEmpty ? null : AnalysisResult.from(body),
@@ -383,7 +382,7 @@ class SavedReportSetup {
     id: row['id'] as int,
     name: '${row['name']}',
     description: row['description'] as String?,
-    definition: ((row['definition'] as Map?) ?? const {}).cast<String, dynamic>(),
+    definition: mapOf(row['definition']).cast<String, dynamic>(),
     shared: row['shared'] == true,
     mine: row['mine'] != false,
     author: row['author'] as String?,
@@ -437,7 +436,7 @@ class ReportScheduleRow {
   factory ReportScheduleRow.from(Map<String, dynamic> row) => ReportScheduleRow(
     id: row['id'] as int,
     name: '${row['name']}',
-    definition: ((row['definition'] as Map?) ?? const {}).cast<String, dynamic>(),
+    definition: mapOf(row['definition']).cast<String, dynamic>(),
     format: '${row['format']}',
     cadence: '${row['cadence']}',
     hour: row['hour'] as int? ?? 7,

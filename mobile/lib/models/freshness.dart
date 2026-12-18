@@ -11,6 +11,8 @@
 /// `never_synced` is how the server says it never measured, and it is not a kind of "stale".
 library;
 
+import 'json.dart';
+
 class Freshness {
   const Freshness({
     required this.state,
@@ -94,7 +96,7 @@ class AnalyticsMeta {
   factory AnalyticsMeta.from(Object? node) {
     if (node is! Map) return AnalyticsMeta.empty;
     final map = node.cast<String, dynamic>();
-    final range = (map['range'] as Map?)?.cast<String, dynamic>() ?? const {};
+    final range = mapOf(map['range']);
     return AnalyticsMeta(
       freshness: Freshness.from(map['freshness']),
       preset: range['preset'] as String?,

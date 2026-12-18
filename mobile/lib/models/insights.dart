@@ -12,6 +12,8 @@
 /// the same way.
 library;
 
+import 'json.dart';
+
 class Insight {
   const Insight({
     required this.kind,
@@ -71,9 +73,7 @@ class Insight {
             ]
           : const [],
       route: where is Map && where['route'] != null ? '${where['route']}' : null,
-      query: where is Map && where['query'] is Map
-          ? (where['query'] as Map).cast<String, dynamic>()
-          : const {},
+      query: where is Map && where['query'] is Map ? mapOf(where['query']) : const {},
     );
   }
 }
@@ -134,9 +134,9 @@ class InsightsAnswer {
   bool get noCompanies => state == 'no_companies';
 
   factory InsightsAnswer.from(Map<String, dynamic> body) {
-    final meta = (body['meta'] as Map?)?.cast<String, dynamic>() ?? const {};
-    final counts = (meta['counts'] as Map?)?.cast<String, dynamic>() ?? const {};
-    final gaps = (meta['unavailable'] as Map?)?.cast<String, dynamic>() ?? const {};
+    final meta = mapOf(body['meta']);
+    final counts = mapOf(meta['counts']);
+    final gaps = mapOf(meta['unavailable']);
 
     return InsightsAnswer(
       insights: ((body['data'] as List?) ?? const [])
@@ -148,10 +148,10 @@ class InsightsAnswer {
           if (entry.value is Map)
             InsightGap(
               kind: entry.key,
-              reason: '${(entry.value as Map)['reason'] ?? 'unavailable'}',
+              reason: '${mapOf(entry.value)['reason'] ?? 'unavailable'}',
               said: {
-                for (final said in (((entry.value as Map)['said'] as Map?) ?? const {}).entries)
-                  '${said.key}': '${said.value}',
+                for (final said in mapOf(mapOf(entry.value)['said']).entries)
+                  said.key: '${said.value}',
               },
             ),
       ],

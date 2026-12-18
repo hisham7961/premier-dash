@@ -32,6 +32,7 @@ use App\Http\Controllers\Api\V1\BudgetController;
 use App\Http\Controllers\Api\V1\CashFlowController;
 use App\Http\Controllers\Api\V1\CompanyController;
 use App\Http\Controllers\Api\V1\CustomerController;
+use App\Http\Controllers\Api\V1\DashboardBuilderController;
 use App\Http\Controllers\Api\V1\DashboardController;
 use App\Http\Controllers\Api\V1\DeliveryController;
 use App\Http\Controllers\Api\V1\ExportController;
@@ -155,6 +156,45 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
         Route::get('inventory', [DashboardController::class, 'inventory'])
             ->middleware('permission:inventory.view')
             ->name('inventory');
+
+        /*
+        | V3 §38's Dashboard Builder. A dashboard is a LAYOUT — widget kinds and registry
+        | identifiers — and never an answer, so these routes store and return a question. The
+        | one that produces figures is `render`, and it re-authorises every widget against the
+        | reader who asked, which is why a shared dashboard can be shared at all.
+        |
+        | `dashboard.view` opens the module. There is no separate permission for arranging
+        | tiles: every widget is gated by the figures it draws, so rearranging a screen cannot
+        | reach a figure the reader was not already allowed.
+        */
+        Route::prefix('dashboards')->name('dashboards.')
+            ->middleware('permission:dashboard.view')
+            ->group(function (): void {
+                Route::get('catalogue', [DashboardBuilderController::class, 'catalogue'])->name('catalogue');
+                Route::get('/', [DashboardBuilderController::class, 'index'])->name('index');
+                Route::post('/', [DashboardBuilderController::class, 'store'])->name('store');
+
+                Route::get('{dashboard}', [DashboardBuilderController::class, 'show'])
+                    ->whereNumber('dashboard')->name('show');
+                Route::patch('{dashboard}', [DashboardBuilderController::class, 'update'])
+                    ->whereNumber('dashboard')->name('update');
+                Route::delete('{dashboard}', [DashboardBuilderController::class, 'destroy'])
+                    ->whereNumber('dashboard')->name('destroy');
+
+                Route::post('{dashboard}/duplicate', [DashboardBuilderController::class, 'duplicate'])
+                    ->whereNumber('dashboard')->name('duplicate');
+                Route::post('{dashboard}/reset', [DashboardBuilderController::class, 'reset'])
+                    ->whereNumber('dashboard')->name('reset');
+                Route::post('{dashboard}/default', [DashboardBuilderController::class, 'makeDefault'])
+                    ->whereNumber('dashboard')->name('default');
+
+                // GET and POST, like the rest of analytics: a company list long enough to
+                // matter does not fit comfortably in a query string.
+                Route::match(['get', 'post'], '{dashboard}/render', [DashboardBuilderController::class, 'render'])
+                    ->whereNumber('dashboard')
+                    ->middleware('throttle:analytics')
+                    ->name('render');
+            });
 
         /*
         | The Business Intelligence engine. `query` is the one door through which the Statistics

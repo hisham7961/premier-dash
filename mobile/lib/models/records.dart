@@ -5,6 +5,7 @@
 library;
 
 import 'metric.dart';
+import 'json.dart';
 
 class Company {
   const Company({
@@ -61,7 +62,7 @@ class OrderRow {
     id: map['id'] as int,
     name: '${map['number'] ?? map['id']}',
     state: '${map['state'] ?? 'unknown'}',
-    partner: (map['customer'] as Map?)?['name'] as String?,
+    partner: mapOf(map['customer'])['name'] as String?,
     dateOrder: map['date_order'] as String?,
     amountTotal: map['amount_total']?.toString(),
     amountUntaxed: map['amount_untaxed']?.toString(),
@@ -106,7 +107,7 @@ class InvoiceRow {
     name: '${map['number'] ?? map['id']}',
     state: '${map['state'] ?? 'unknown'}',
     paymentState: map['payment_state'] as String?,
-    partner: (map['customer'] as Map?)?['name'] as String?,
+    partner: mapOf(map['customer'])['name'] as String?,
     invoiceDate: map['invoice_date'] as String?,
     dueDate: map['due_date'] as String?,
     // The document's own currency and its own total; the company-currency figures sit
@@ -154,7 +155,7 @@ class ProductRow {
     name: '${map['name'] ?? map['id']}',
     sku: map['sku'] as String?,
     category: map['type'] as String?,
-    brand: (map['brand'] as Map?)?['name'] as String?,
+    brand: mapOf(map['brand'])['name'] as String?,
     quantityOnHand: map['quantity_on_hand']?.toString(),
     uom: map['unit'] as String?,
     listPrice: map['list_price']?.toString(),
@@ -216,7 +217,7 @@ class PaymentRow {
     isInternalTransfer: map['is_internal_transfer'] is bool
         ? map['is_internal_transfer'] as bool
         : null,
-    partner: (map['partner'] as Map?)?['name'] as String?,
+    partner: mapOf(map['partner'])['name'] as String?,
     date: map['date'] as String?,
     amount: map['amount']?.toString(),
     currency: map['currency'] as String?,
@@ -263,7 +264,7 @@ class DeliveryRow {
     kind: '${map['kind'] ?? 'outgoing'}',
     state: '${map['state'] ?? 'unknown'}',
     isLate: map['is_late'] == true,
-    partner: (map['partner'] as Map?)?['name'] as String?,
+    partner: mapOf(map['partner'])['name'] as String?,
     scheduledAt: map['scheduled_at'] as String?,
     completedAt: map['completed_at'] as String?,
     daysLate: map['days_late'] as int?,
@@ -303,7 +304,7 @@ class StockRow {
   final int? companyId;
 
   factory StockRow.from(Map<String, dynamic> map) {
-    final product = (map['product'] as Map?)?.cast<String, dynamic>() ?? const {};
+    final product = mapOf(map['product']);
 
     return StockRow(
       id: map['id'] as int,
@@ -493,7 +494,7 @@ class PurchaseOrderRow {
     id: map['id'] as int,
     name: '${map['number'] ?? map['id']}',
     state: '${map['state'] ?? 'unknown'}',
-    supplier: (map['supplier'] as Map?)?['name'] as String?,
+    supplier: mapOf(map['supplier'])['name'] as String?,
     dateOrder: map['date_order'] as String?,
     expectedDate: map['expected_date'] as String?,
     amountTotal: map['amount_total']?.toString(),
@@ -524,7 +525,7 @@ class Page<T> {
   bool get hasMore => page < lastPage;
 
   static Page<T> from<T>(Map<String, dynamic> body, T Function(Map<String, dynamic>) item) {
-    final meta = (body['meta'] as Map?)?.cast<String, dynamic>() ?? const <String, dynamic>{};
+    final meta = mapOrNull(body['meta']) ?? const <String, dynamic>{};
     return Page<T>(
       rows: ((body['data'] as List?) ?? const [])
           .whereType<Map>()
@@ -573,11 +574,8 @@ class SessionUser {
   /// body root found no `id` at all and threw before the first screen could draw, so the
   /// app could not get past sign-in against a real server.
   factory SessionUser.from(Map<String, dynamic> body) {
-    final user =
-        (body['user'] as Map?)?.cast<String, dynamic>() ??
-        (body['data'] as Map?)?.cast<String, dynamic>() ??
-        body;
-    final security = (user['security'] as Map?)?.cast<String, dynamic>() ?? const {};
+    final user = mapOrNull(body['user']) ?? mapOrNull(body['data']) ?? body;
+    final security = mapOf(user['security']);
     return SessionUser(
       id: user['id'] as int,
       name: '${user['name']}',
@@ -590,9 +588,9 @@ class SessionUser {
       mustChangePassword: security['must_change_password'] == true,
       twoFactorEnabled: security['two_factor_enabled'] == true,
       // The account's language lives under `preferences`, which is where the server puts it.
-      locale: ((user['preferences'] as Map?)?['locale'] ?? user['locale']) as String?,
-      roleName: (user['role'] as Map?)?['name'] as String?,
-      roleNameAr: (user['role'] as Map?)?['name_ar'] as String?,
+      locale: (mapOf(user['preferences'])['locale'] ?? user['locale']) as String?,
+      roleName: mapOf(user['role'])['name'] as String?,
+      roleNameAr: mapOf(user['role'])['name_ar'] as String?,
     );
   }
 }
@@ -689,8 +687,8 @@ class SearchAnswer {
   bool get isEmpty => groups.isEmpty;
 
   static SearchAnswer from(Map<String, dynamic> body) {
-    final data = (body['data'] as Map?)?.cast<String, dynamic>() ?? const {};
-    final meta = (body['meta'] as Map?)?.cast<String, dynamic>() ?? const {};
+    final data = mapOf(body['data']);
+    final meta = mapOf(body['meta']);
 
     return SearchAnswer(
       groups: ((data['groups'] as List?) ?? const [])
@@ -738,7 +736,7 @@ class LotRow {
   bool get expired => daysRemaining != null && daysRemaining! < 0;
 
   factory LotRow.from(Map<String, dynamic> map) {
-    final product = (map['product'] as Map?)?.cast<String, dynamic>();
+    final product = mapOrNull(map['product']);
 
     return LotRow(
       id: map['id'] as int,

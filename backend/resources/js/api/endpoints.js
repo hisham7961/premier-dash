@@ -246,6 +246,24 @@ export const ai = {
     saveBudget: (payload) => api.put('/ai/budgets', payload),
 };
 
+/*
+ * V3 §38's Dashboard Builder. What is stored and fetched here is a LAYOUT — widget kinds and
+ * registry identifiers — and the only call that returns figures is `render`, which authorises
+ * every widget again against whoever asked.
+ */
+export const dashboards = {
+    list: (signal) => api.get('/dashboards', { signal }),
+    catalogue: (signal) => api.get('/dashboards/catalogue', { signal }),
+    create: (payload) => api.post('/dashboards', payload),
+    show: (id, signal) => api.get(`/dashboards/${id}`, { signal }),
+    update: (id, payload) => api.patch(`/dashboards/${id}`, payload),
+    remove: (id) => api.delete(`/dashboards/${id}`),
+    duplicate: (id) => api.post(`/dashboards/${id}/duplicate`, {}),
+    reset: (id) => api.post(`/dashboards/${id}/reset`, {}),
+    makeDefault: (id) => api.post(`/dashboards/${id}/default`, {}),
+    render: (id, params, signal) => api.get(`/dashboards/${id}/render`, { params, signal }),
+};
+
 export const admin = {
     users: (params) => api.get('/admin/users', { params }),
     createUser: (payload) => api.post('/admin/users', payload),

@@ -138,6 +138,10 @@ function buildOption() {
         axisLabel: {
             color: text,
             fontSize: 11,
+            // On a narrow chart — a ranking inside a dashboard widget on a phone — the value
+            // ticks run into each other and paint "50.0K100.0K150.0K". Dropping the ones that
+            // collide is what the category axis already does.
+            hideOverlap: true,
             // Canvas text: CSS cannot reach a tick, so the isolate characters go in the
             // string. Without them "−40%" is painted "40%−" in an Arabic layout.
             formatter: (value) =>

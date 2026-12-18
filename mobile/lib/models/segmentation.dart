@@ -9,6 +9,8 @@
 /// decided, so the phone and the browser cannot drift apart over a boundary.
 library;
 
+import 'json.dart';
+
 /// One band of a five-point scale, with the boundaries that define it.
 class ScoreBand {
   const ScoreBand({
@@ -66,9 +68,9 @@ class SegmentEvidence {
     orders: (body['orders'] as num?)?.toInt() ?? 0,
     revenue: '${body['revenue'] ?? '0'}',
     currency: body['currency'] as String? ?? '',
-    recencyBand: ScoreBand.parse((body['recency_band'] as Map?)?.cast<String, dynamic>()),
-    frequencyBand: ScoreBand.parse((body['frequency_band'] as Map?)?.cast<String, dynamic>()),
-    monetaryBand: ScoreBand.parse((body['monetary_band'] as Map?)?.cast<String, dynamic>()),
+    recencyBand: ScoreBand.parse(mapOrNull(body['recency_band'])),
+    frequencyBand: ScoreBand.parse(mapOrNull(body['frequency_band'])),
+    monetaryBand: ScoreBand.parse(mapOrNull(body['monetary_band'])),
   );
 }
 
@@ -113,7 +115,7 @@ class ScoredCustomer {
   String ruleText(bool arabic) => arabic ? ruleAr : rule;
 
   static ScoredCustomer from(Map<String, dynamic> body) {
-    final scores = (body['scores'] as Map?)?.cast<String, dynamic>() ?? const {};
+    final scores = mapOf(body['scores']);
 
     return ScoredCustomer(
       id: (body['id'] as num?)?.toInt() ?? 0,
@@ -126,9 +128,7 @@ class ScoredCustomer {
       recency: (scores['recency'] as num?)?.toInt() ?? 0,
       frequency: (scores['frequency'] as num?)?.toInt() ?? 0,
       monetary: (scores['monetary'] as num?)?.toInt() ?? 0,
-      evidence: SegmentEvidence.from(
-        (body['evidence'] as Map?)?.cast<String, dynamic>() ?? const {},
-      ),
+      evidence: SegmentEvidence.from(mapOf(body['evidence'])),
       revenue: '${body['revenue'] ?? '0'}',
       currency: body['currency'] as String? ?? '',
       orders: (body['orders'] as num?)?.toInt() ?? 0,
@@ -339,9 +339,9 @@ class Segmentation {
       customers.where((customer) => customer.segment == id).toList(growable: false);
 
   static Segmentation from(Map<String, dynamic> body) {
-    final data = (body['data'] as Map?)?.cast<String, dynamic>() ?? const {};
-    final meta = (body['meta'] as Map?)?.cast<String, dynamic>() ?? const {};
-    final window = (data['window'] as Map?)?.cast<String, dynamic>() ?? const {};
+    final data = mapOf(body['data']);
+    final meta = mapOf(body['meta']);
+    final window = mapOf(data['window']);
 
     return Segmentation(
       state: data['state'] as String? ?? 'unavailable',
@@ -350,16 +350,16 @@ class Segmentation {
       windowEnd: window['end'] as String? ?? '',
       windowDays: (window['days'] as num?)?.toInt() ?? 0,
       segments: ((data['segments'] as List?) ?? const [])
-          .map((row) => SegmentTotal.from((row as Map).cast<String, dynamic>()))
+          .map((row) => SegmentTotal.from(mapOf(row)))
           .toList(growable: false),
       rules: ((data['rules'] as List?) ?? const [])
-          .map((row) => SegmentRule.from((row as Map).cast<String, dynamic>()))
+          .map((row) => SegmentRule.from(mapOf(row)))
           .toList(growable: false),
       customers: ((data['customers'] as List?) ?? const [])
-          .map((row) => ScoredCustomer.from((row as Map).cast<String, dynamic>()))
+          .map((row) => ScoredCustomer.from(mapOf(row)))
           .toList(growable: false),
-      coverage: SegmentCoverage.from((data['coverage'] as Map?)?.cast<String, dynamic>()),
-      thresholds: RfmThresholds.from((meta['thresholds'] as Map?)?.cast<String, dynamic>()),
+      coverage: SegmentCoverage.from(mapOrNull(data['coverage'])),
+      thresholds: RfmThresholds.from(mapOrNull(meta['thresholds'])),
       thresholdsAreDefault: meta['thresholds_are_default'] as bool? ?? true,
     );
   }
@@ -414,7 +414,7 @@ class PaymentBehaviour {
   String caveatText(bool arabic) => arabic ? caveatAr : caveat;
 
   static PaymentBehaviour from(Map<String, dynamic> body) {
-    final gaps = (body['unmeasured'] as Map?)?.cast<String, dynamic>() ?? const {};
+    final gaps = mapOf(body['unmeasured']);
 
     return PaymentBehaviour(
       state: body['state'] as String? ?? 'unavailable',
@@ -495,12 +495,12 @@ class SlowPayers {
   String caveatText(bool arabic) => arabic ? caveatAr : caveat;
 
   static SlowPayers from(Map<String, dynamic> body) {
-    final data = (body['data'] as Map?)?.cast<String, dynamic>() ?? const {};
+    final data = mapOf(body['data']);
 
     return SlowPayers(
       state: data['state'] as String? ?? 'unavailable',
       rows: ((data['rows'] as List?) ?? const [])
-          .map((row) => SlowPayer.from((row as Map).cast<String, dynamic>()))
+          .map((row) => SlowPayer.from(mapOf(row)))
           .toList(growable: false),
       minimumInvoices: (data['minimum_invoices'] as num?)?.toInt() ?? 0,
       excludedTooFew: (data['excluded_too_few'] as num?)?.toInt() ?? 0,

@@ -131,6 +131,12 @@ const routes = [
     { path: '/definitions', name: 'definitions', component: () => import('./pages/DefinitionsPage.vue') },
     { path: '/settings', name: 'settings', component: () => import('./pages/SettingsPage.vue') },
 
+    {
+        path: '/dashboards',
+        name: 'dashboards',
+        component: () => import('./pages/DashboardBuilderPage.vue'),
+        meta: { permission: 'dashboard.view' },
+    },
     { path: '/admin/users', name: 'admin.users', component: () => import('./pages/admin/UsersPage.vue'), meta: { permission: 'admin.manage_users' } },
     {
         path: '/admin/permissions',

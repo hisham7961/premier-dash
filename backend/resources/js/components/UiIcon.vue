@@ -101,6 +101,15 @@ const PATHS = {
     decisions: ['M6.4 3.6h11.2v16.8L12 16.4l-5.6 4z', 'M9.4 9.2l1.9 1.9 3.4-3.5'],
     // A shield with a tick: what one person is actually permitted to do.
     permissions: ['M12 3.2l7 2.6v5.4c0 4-2.8 7.4-7 9.6-4.2-2.2-7-5.6-7-9.6V5.8z', 'M8.9 11.9l2.2 2.2 4-4.3'],
+    // A screen on a stand: a dashboard somebody arranged for themselves. Deliberately not the
+    // four-cell grid that marks the main Dashboard — one is the product's screen, this is yours.
+    display: ['M3.2 5h17.6v10.4H3.2z', 'M9 19.4h6', 'M12 15.4v4'],
+    // Three sliders: the settings of one thing, not of the application.
+    sliders: ['M4 7.6h8.4', 'M16.4 7.6H20', 'M14.4 5.4v4.4', 'M4 16.4h4.4', 'M12.4 16.4H20', 'M10.4 14.2v4.4'],
+    plus: ['M12 5.2v13.6', 'M5.2 12h13.6'],
+    // One chevron, pointing the way the page reads. Rotated for the other direction and
+    // mirrored in Arabic by whatever draws it — see `DashboardWidget.vue`.
+    chevron: ['M9.6 5.2 16.4 12l-6.8 6.8'],
 };
 
 const paths = PATHS[props.name] ?? [];

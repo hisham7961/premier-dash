@@ -794,6 +794,20 @@ final class GenerateOpenApi extends Command
         'api.v1.exports.show' => 'One export of your own, for watching a queued report: its status, how many rows have been written so far, whether a stop has been asked for, and when it was queued, started and finished. Another reader\'s export is 404, not 403 — the existence of a file is itself theirs.',
         'api.v1.exports.cancel' => 'Ask a report that is still queued or running to stop. Recorded rather than performed: the worker reads the request between two chunks of rows, which is the only place a streaming aggregate can be interrupted without leaving a partial file behind, so the answer is 202 and the row says cancel_requested until the work actually ends. A report that has already finished answers 409 with its status; a cancelled report keeps its history row and has no file.',
         'api.v1.exports.download' => 'Download by token. Expires after the retention period; the audit record does not. Re-authorised on every fetch, not only when the file was written: the row records the companies the export covered and the figures it was made of — the report it came from, or, for a view the reader assembled themselves, the metrics they asked for — and both are checked against the access held now. A file covering a company the reader has since lost, or drawn from a report their role no longer includes, is refused with 403 and an error of company_revoked or not_permitted. A retention window is not a window in which revoked access still pays out.',
+        'api.v1.dashboards.index' => 'Dashboards this reader built, and any somebody shared.',
+        'api.v1.dashboards.catalogue' => 'What a dashboard can be built out of: the widget kinds, the starter '
+            .'templates, the groupings, the periods and the comparisons. Read from the registries, so the '
+            .'builder cannot offer something the renderer would refuse.',
+        'api.v1.dashboards.store' => 'Create a dashboard, empty or from a starter template.',
+        'api.v1.dashboards.show' => 'One dashboard\'s layout. A question, never an answer.',
+        'api.v1.dashboards.update' => 'Rename, re-scope, share or rearrange a dashboard you own.',
+        'api.v1.dashboards.destroy' => 'Delete a dashboard you own.',
+        'api.v1.dashboards.duplicate' => 'Copy a dashboard you can open into one of your own.',
+        'api.v1.dashboards.reset' => 'Put a dashboard back to the template it started from.',
+        'api.v1.dashboards.default' => 'Choose which of your dashboards opens first.',
+        'api.v1.dashboards.render' => 'Answer every widget, for the reader asking. Each is authorised again '
+            .'here and within this request\'s company scope; one that refuses says so in place rather than '
+            .'disappearing, and one that fails does not take the others with it.',
         'api.v1.admin.users.index' => 'Accounts, with their roles and companies.',
         'api.v1.admin.users.store' => 'Create an account. Returns a one-time password that must be changed at first sign-in.',
         'api.v1.admin.users.update' => 'Change an account. Narrowing access revokes that person\'s sessions.',

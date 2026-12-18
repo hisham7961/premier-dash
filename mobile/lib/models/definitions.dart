@@ -9,6 +9,8 @@
 /// describe a figure the reader's role hides.
 library;
 
+import 'json.dart';
+
 /// One figure's explanation, in both languages.
 ///
 /// Every field is carried twice. Where a translation is missing the English is shown rather
@@ -127,7 +129,7 @@ class DefinitionsAnswer {
   String? noteIn(String locale) => locale == 'ar' ? (noteAr ?? note) : note;
 
   static DefinitionsAnswer from(Map<String, dynamic> body) {
-    final meta = (body['meta'] as Map?)?.cast<String, dynamic>() ?? const {};
+    final meta = mapOf(body['meta']);
     final data = body['data'];
 
     // The server keys the catalogue by identifier, which JSON gives back as an object. An

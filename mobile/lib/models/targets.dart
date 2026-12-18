@@ -6,6 +6,8 @@
 /// inferred from whichever number happens to be nearest on the screen.
 library;
 
+import 'json.dart';
+
 /// One target.
 ///
 /// The metric and the period are what a target *is*: the API refuses to change either,
@@ -100,7 +102,7 @@ class TargetsAnswer {
   String? noteIn(String locale) => locale == 'ar' ? (noteAr ?? note) : note;
 
   static TargetsAnswer from(Map<String, dynamic> body) {
-    final meta = (body['meta'] as Map?)?.cast<String, dynamic>() ?? const {};
+    final meta = mapOf(body['meta']);
 
     return TargetsAnswer(
       targets: ((body['data'] as List?) ?? const [])

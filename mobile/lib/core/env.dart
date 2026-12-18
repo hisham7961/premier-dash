@@ -23,7 +23,6 @@ class Env {
 
   static const String apiBaseUrl = 'https://premiercare.work';
 
-
   /// Shown in Settings so a tester can say which build they are holding.
   static const String buildFlavour = String.fromEnvironment(
     'PREMIER_FLAVOUR',

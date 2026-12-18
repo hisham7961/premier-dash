@@ -150,6 +150,15 @@ const routes = {
   '**/api/v1/exports?*': () => fixture('exports.json'),
   '**/api/v1/kpis/definitions': () => fixture('definitions.json'),
   '**/api/v1/companies': () => fixture('companies.json'),
+  /*
+   * The dashboard builder. Four routes, in this order on purpose: `dashboards/*` matches
+   * `dashboards/catalogue` too, and Playwright hands a request to the LAST pattern that
+   * matches, so the catalogue has to be registered after the one that would otherwise eat it.
+   */
+  '**/api/v1/dashboards': () => fixture('dashboards.json'),
+  '**/api/v1/dashboards/*': () => fixture('dashboard-show.json'),
+  '**/api/v1/dashboards/catalogue*': () => fixture('dashboard-catalogue.json'),
+  '**/api/v1/dashboards/*/render*': () => fixture('dashboard-render.json'),
   '**/api/v1/search*': () => fixture('search.json'),
   '**/api/v1/auth/sessions': () => fixture('sessions.json'),
   '**/api/v1/auth/devices': () => fixture('devices.json'),

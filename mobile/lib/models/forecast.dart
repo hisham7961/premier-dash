@@ -12,6 +12,8 @@
 /// converts, and it converts for drawing alone.
 library;
 
+import 'json.dart';
+
 class ForecastHistoryPoint {
   const ForecastHistoryPoint({required this.bucket, required this.value});
 
@@ -351,8 +353,8 @@ class Forecast {
   Set<String> get flagged => {for (final anomaly in anomalies) anomaly.bucket};
 
   factory Forecast.from(Map<String, dynamic> body) {
-    final data = (body['data'] as Map?)?.cast<String, dynamic>() ?? const {};
-    final meta = (body['meta'] as Map?)?.cast<String, dynamic>() ?? const {};
+    final data = mapOf(body['data']);
+    final meta = mapOf(body['meta']);
 
     return Forecast(
       history: ((data['history'] as List?) ?? const [])
@@ -372,7 +374,7 @@ class Forecast {
       bucketsIncomplete: (meta['buckets_incomplete'] as num?)?.toInt() ?? 0,
       bucketsDropped: (meta['buckets_dropped'] as num?)?.toInt() ?? 0,
       noBaseline:
-          ((meta['anomalies_unavailable'] as Map?)?['said'] as Map?)?.map(
+          (mapOf(meta['anomalies_unavailable'])['said'] as Map?)?.map(
             (key, value) => MapEntry('$key', '$value'),
           ) ??
           const {},

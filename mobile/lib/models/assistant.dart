@@ -11,6 +11,7 @@
 library;
 
 import 'ask_about.dart';
+import 'json.dart';
 
 class AnswerBlock {
   const AnswerBlock({
@@ -146,8 +147,8 @@ class ReportOffer {
     final key = '${map['key'] ?? ''}';
     if (key.isEmpty) return null;
 
-    final parameters = (map['parameters'] as Map?)?.cast<String, dynamic>() ?? const {};
-    final range = (parameters['range'] as Map?)?.cast<String, dynamic>();
+    final parameters = mapOf(map['parameters']);
+    final range = mapOrNull(parameters['range']);
 
     return ReportOffer(
       key: key,
@@ -518,8 +519,8 @@ class AssistantStatus {
   static const AssistantStatus unknown = AssistantStatus(ready: false, blockers: []);
 
   factory AssistantStatus.from(Map<String, dynamic> body) {
-    final data = (body['data'] as Map?)?.cast<String, dynamic>() ?? body;
-    final privacy = (data['privacy'] as Map?)?.cast<String, dynamic>();
+    final data = mapOrNull(body['data']) ?? body;
+    final privacy = mapOrNull(data['privacy']);
 
     return AssistantStatus(
       ready: data['ready'] == true,

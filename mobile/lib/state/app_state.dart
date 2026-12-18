@@ -80,12 +80,12 @@ class AuthController extends ChangeNotifier {
   ExportsRepository get exports => ExportsRepository(api);
   ReportsRepository get reports => ReportsRepository(api);
   TargetsRepository get targets => TargetsRepository(api);
+  DashboardsRepository get dashboards => DashboardsRepository(api);
   Downloads get downloads => Downloads(api);
 
   String? get twoFactorChallenge => _twoFactorChallenge;
 
   /// Decides the first screen: server, sign-in, biometric lock or the dashboard.
-
 
   Future<void> bootstrap({required bool biometricRequired}) async {
     // Use the fixed server URL configured in env.dart.
@@ -96,9 +96,7 @@ class AuthController extends ChangeNotifier {
     }
 
     // Add the API prefix only when it is not already present.
-    final withPath = base.endsWith('/api/v1')
-        ? base
-        : '$base/api/v1';
+    final withPath = base.endsWith('/api/v1') ? base : '$base/api/v1';
 
     // Initialize the API client before displaying the login screen.
     _attach(withPath);
@@ -122,7 +120,6 @@ class AuthController extends ChangeNotifier {
     // Restore the existing session.
     await refreshSession();
   }
-
 
   /// Confirms the stored token still works and loads the person behind it.
   Future<void> refreshSession() async {

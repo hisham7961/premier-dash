@@ -1,0 +1,131 @@
+{
+    "data": [
+        {
+            "id": 1,
+            "name": "The whole business",
+            "name_ar": "العمل كلّه",
+            "owner": "Demo Owner",
+            "mine": true,
+            "shared": false,
+            "is_default": true,
+            "template": "executive",
+            "company": null,
+            "connection": null,
+            "widget_count": 7,
+            "layout_version": 1,
+            "updated_at": "2026-12-18T02:25:28+00:00"
+        },
+        {
+            "id": 2,
+            "name": "sales view",
+            "name_ar": null,
+            "owner": "Demo Owner",
+            "mine": true,
+            "shared": false,
+            "is_default": false,
+            "template": "sales",
+            "company": null,
+            "connection": null,
+            "widget_count": 6,
+            "layout_version": 1,
+            "updated_at": "2026-12-18T02:25:28+00:00"
+        },
+        {
+            "id": 3,
+            "name": "finance view",
+            "name_ar": null,
+            "owner": "Demo Owner",
+            "mine": true,
+            "shared": false,
+            "is_default": false,
+            "template": "finance",
+            "company": null,
+            "connection": null,
+            "widget_count": 5,
+            "layout_version": 1,
+            "updated_at": "2026-12-18T02:25:28+00:00"
+        },
+        {
+            "id": 4,
+            "name": "subscriptions view",
+            "name_ar": null,
+            "owner": "Demo Owner",
+            "mine": true,
+            "shared": false,
+            "is_default": false,
+            "template": "subscriptions",
+            "company": null,
+            "connection": null,
+            "widget_count": 5,
+            "layout_version": 1,
+            "updated_at": "2026-12-18T02:25:28+00:00"
+        }
+    ],
+    "meta": {
+        "total": 4,
+        "default": 1,
+        "templates": [
+            {
+                "key": "executive",
+                "label": "The whole business",
+                "label_ar": "العمل كلّه",
+                "description": "Revenue, profit and cash, the findings that need you, and where it came from.",
+                "description_ar": "الإيراد والربح والنقد، والملاحظات التي تستحق انتباهك، ومن أين جاء.",
+                "activities": [],
+                "widget_count": 7
+            },
+            {
+                "key": "sales",
+                "label": "Sales",
+                "label_ar": "المبيعات",
+                "description": "What sold, to whom, and how the period compares.",
+                "description_ar": "ما بيع، ولمن، وكيف تقارن الفترة.",
+                "activities": [],
+                "widget_count": 6
+            },
+            {
+                "key": "finance",
+                "label": "Finance",
+                "label_ar": "المالية",
+                "description": "Invoiced sales, what is owed in each direction, and the cash it leaves.",
+                "description_ar": "المبيعات المفوترة، وما هو مستحق في الاتجاهين، والنقد المتبقي.",
+                "activities": [],
+                "widget_count": 5
+            },
+            {
+                "key": "inventory",
+                "label": "Inventory",
+                "label_ar": "المخزون",
+                "description": "What is on hand, what is running out, and what is sitting still.",
+                "description_ar": "ما هو متوفر، وما يقترب من النفاد، وما هو راكد.",
+                "activities": [
+                    "trading",
+                    "retail",
+                    "wholesale",
+                    "ecommerce"
+                ],
+                "widget_count": 5
+            },
+            {
+                "key": "subscriptions",
+                "label": "Subscriptions",
+                "label_ar": "الاشتراكات",
+                "description": "Recurring revenue, what moved it, and what renews next.",
+                "description_ar": "الإيراد المتكرر، وما حرّكه، وما يُجدَّد تالياً.",
+                "activities": [
+                    "saas"
+                ],
+                "widget_count": 5
+            },
+            {
+                "key": "blank",
+                "label": "Empty",
+                "label_ar": "فارغة",
+                "description": "Start with nothing and add what you want.",
+                "description_ar": "ابدأ من لا شيء وأضف ما تريد.",
+                "activities": [],
+                "widget_count": 0
+            }
+        ]
+    }
+}

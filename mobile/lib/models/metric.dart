@@ -8,6 +8,7 @@
 library;
 
 import '../core/money.dart';
+import 'json.dart';
 
 enum MetricState {
   ok,
@@ -80,8 +81,8 @@ class Metric {
       raw: map['value'],
       currency: map['currency'] as String?,
       decimals: map['decimals'] is int ? map['decimals'] as int : null,
-      meta: (map['meta'] as Map?)?.cast<String, dynamic>() ?? const {},
-      reason: map['reason'] as String? ?? (map['meta'] as Map?)?['reason'] as String?,
+      meta: mapOf(map['meta']),
+      reason: map['reason'] as String? ?? mapOf(map['meta'])['reason'] as String?,
       detail: map['detail'] as String?,
       detailAr: map['detail_ar'] as String?,
       basis: map['basis'] as String?,

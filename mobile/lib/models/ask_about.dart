@@ -23,6 +23,7 @@
 library;
 
 import '../state/app_state.dart';
+import 'json.dart';
 
 /// What the reader is looking at. The kinds are the server's; see `AskedAbout::kinds()`.
 class AskSubject {
@@ -113,17 +114,11 @@ class AskCapability {
   factory AskCapability.from(Map<String, dynamic> map) => AskCapability(
     kinds: [for (final kind in (map['kinds'] as List?) ?? const []) '$kind'],
     intents: {
-      for (final entry in ((map['intents'] as Map?) ?? const {}).entries)
-        '${entry.key}': [for (final intent in (entry.value as List?) ?? const []) '$intent'],
+      for (final entry in mapOf(map['intents']).entries)
+        entry.key: [for (final intent in (entry.value as List?) ?? const []) '$intent'],
     },
-    labels: {
-      for (final entry in ((map['labels'] as Map?) ?? const {}).entries)
-        '${entry.key}': '${entry.value}',
-    },
-    nouns: {
-      for (final entry in ((map['nouns'] as Map?) ?? const {}).entries)
-        '${entry.key}': '${entry.value}',
-    },
+    labels: {for (final entry in mapOf(map['labels']).entries) entry.key: '${entry.value}'},
+    nouns: {for (final entry in mapOf(map['nouns']).entries) entry.key: '${entry.value}'},
   );
 }
 
@@ -155,7 +150,7 @@ class AskedAboutChip {
     if (node is! Map) return null;
 
     final map = node.cast<String, dynamic>();
-    final range = ((map['range'] as Map?) ?? const {}).cast<String, dynamic>();
+    final range = mapOf(map['range']).cast<String, dynamic>();
 
     return AskedAboutChip(
       kind: '${map['kind'] ?? ''}',

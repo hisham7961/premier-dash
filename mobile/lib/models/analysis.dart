@@ -8,6 +8,7 @@
 library;
 
 import 'metric.dart';
+import 'json.dart';
 
 /// One figure's declaration: what it is, how it behaves, what it may be broken down by.
 class MetricInfo {
@@ -186,8 +187,8 @@ class AnalysisRow {
     final figures = <String, Metric>{};
     final paired = <String, MetricSeries>{};
 
-    for (final entry in ((node['metrics'] as Map?) ?? const {}).entries) {
-      final id = '${entry.key}';
+    for (final entry in mapOf(node['metrics']).entries) {
+      final id = entry.key;
       final value = entry.value;
       if (value is Map && value.containsKey('current')) {
         paired[id] = MetricSeries.from(value);
@@ -198,8 +199,8 @@ class AnalysisRow {
     }
 
     return AnalysisRow(
-      keys: (node['keys'] as Map?)?.cast<String, dynamic>() ?? const {},
-      labels: (node['labels'] as Map?)?.cast<String, dynamic>() ?? const {},
+      keys: mapOf(node['keys']),
+      labels: mapOf(node['labels']),
       bucket: node['bucket'] as String?,
       words: words,
       metrics: figures,
@@ -266,10 +267,10 @@ class AnalysisConditions {
   factory AnalysisConditions.from(Object? node) {
     if (node is! Map) return AnalysisConditions.none;
     final map = node.cast<String, dynamic>();
-    final range = (map['range'] as Map?)?.cast<String, dynamic>() ?? const {};
+    final range = mapOf(map['range']);
     // A report answer wraps the engine's own meta under `engine`, so the words for a coded
     // grouping arrive one level down there and at the top level everywhere else.
-    final engine = (map['engine'] as Map?)?.cast<String, dynamic>() ?? const {};
+    final engine = mapOf(map['engine']);
     final offered = map['dimension_values'] ?? engine['dimension_values'];
     final said = offered is Map ? offered : const {};
 
@@ -282,10 +283,10 @@ class AnalysisConditions {
       grain: map['grain'] as String?,
       dimensions: ((map['dimensions'] as List?) ?? const []).map((d) => '$d').toList(),
       sources: {
-        for (final entry in ((map['sources'] as Map?) ?? const {}).entries)
-          '${entry.key}': {
-            'en': '${(entry.value as Map?)?['en'] ?? ''}',
-            'ar': '${(entry.value as Map?)?['ar'] ?? ''}',
+        for (final entry in mapOf(map['sources']).entries)
+          entry.key: {
+            'en': '${mapOf(entry.value)['en'] ?? ''}',
+            'ar': '${mapOf(entry.value)['ar'] ?? ''}',
           },
       },
       definitions: {
@@ -295,10 +296,10 @@ class AnalysisConditions {
       dimensionValues: {
         for (final entry in said.entries)
           '${entry.key}': {
-            for (final code in ((entry.value as Map?) ?? const {}).entries)
-              '${code.key}': {
-                'en': '${(code.value as Map?)?['en'] ?? ''}',
-                'ar': '${(code.value as Map?)?['ar'] ?? ''}',
+            for (final code in mapOf(entry.value).entries)
+              code.key: {
+                'en': '${mapOf(code.value)['en'] ?? ''}',
+                'ar': '${mapOf(code.value)['ar'] ?? ''}',
               },
           },
       },
@@ -346,7 +347,7 @@ class AnalysisResult {
   MetricInfo? definition(String id) => conditions.definitions[id];
 
   factory AnalysisResult.from(Map<String, dynamic> body) {
-    final data = (body['data'] as Map?)?.cast<String, dynamic>() ?? body;
+    final data = mapOrNull(body['data']) ?? body;
     final metrics = ((data['metrics'] as List?) ?? const []).map((m) => '$m').toList();
 
     final conditions = AnalysisConditions.from(data['meta'] ?? body['meta']);
@@ -359,8 +360,7 @@ class AnalysisResult {
           )
           .toList(),
       totals: {
-        for (final entry in ((data['totals'] as Map?) ?? const {}).entries)
-          '${entry.key}': Metric.from(entry.value),
+        for (final entry in mapOf(data['totals']).entries) entry.key: Metric.from(entry.value),
       },
       metrics: metrics,
       totalGroups: data['total_groups'] as int? ?? (data['rows'] as List?)?.length ?? 0,
@@ -502,8 +502,8 @@ class StatisticsCentre {
   bool get hasCoverage => coverageEarliest != null && coverageLatest != null;
 
   factory StatisticsCentre.from(Map<String, dynamic> body) {
-    final meta = (body['meta'] as Map?)?.cast<String, dynamic>() ?? const {};
-    final coverage = (meta['coverage'] as Map?)?.cast<String, dynamic>() ?? const {};
+    final meta = mapOf(body['meta']);
+    final coverage = mapOf(meta['coverage']);
 
     return StatisticsCentre(
       sections: ((body['data'] as List?) ?? const [])
@@ -558,7 +558,7 @@ class SavedAnalysis {
     name: '${node['name'] ?? ''}',
     description: '${node['description'] ?? ''}',
     kind: '${node['kind'] ?? 'analysis'}',
-    definition: (node['definition'] as Map?)?.cast<String, dynamic>() ?? const {},
+    definition: mapOf(node['definition']),
     shared: node['shared'] == true,
     mine: node['mine'] != false,
     author: node['author'] as String?,

@@ -58,6 +58,7 @@ const groups = computed(() => [
     {
         key: 'groupTools',
         items: [
+            { to: '/dashboards', label: t('nav.dashboards'), icon: 'display', permission: 'dashboard.view' },
             { to: '/assistant', label: t('nav.assistant'), icon: 'assistant', permission: 'ai.use' },
             { to: '/reports', label: t('nav.reports'), icon: 'reports', permission: 'reports.view' },
             { to: '/targets', label: t('nav.targets'), icon: 'targets', permission: 'targets.view' },
