@@ -197,13 +197,14 @@ final class RoleAdminController extends Controller
     {
         $groups = [];
 
-        // Permissions::catalogue() yields [group, name, name_ar, sensitive, description].
-        foreach (Permissions::catalogue() as $key => [$group, $name, $nameAr, $sensitive, $description]) {
+        // Permissions::catalogue() yields [group, name, name_ar, sensitive, description, description_ar].
+        foreach (Permissions::catalogue() as $key => [$group, $name, $nameAr, $sensitive, $description, $descriptionAr]) {
             $groups[$group][] = [
                 'key' => $key,
                 'name' => $name,
                 'name_ar' => $nameAr,
                 'description' => $description,
+                'description_ar' => $descriptionAr,
                 'sensitive' => $sensitive,
             ];
         }

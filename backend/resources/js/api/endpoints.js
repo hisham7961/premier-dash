@@ -252,6 +252,9 @@ export const admin = {
     updateUser: (id, payload) => api.patch(`/admin/users/${id}`, payload),
     removeUser: (id) => api.delete(`/admin/users/${id}`),
     restoreUser: (id) => api.post(`/admin/users/${id}/restore`),
+    // §28's effective-permission preview: what the application will actually answer for this
+    // person, key by key, with where each answer comes from. Read-only, and outside `reauth`.
+    userPermissions: (id, signal) => api.get(`/admin/users/${id}/permissions`, { signal }),
 
     roles: () => api.get('/admin/roles'),
     createRole: (payload) => api.post('/admin/roles', payload),

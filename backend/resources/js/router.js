@@ -132,6 +132,12 @@ const routes = [
     { path: '/settings', name: 'settings', component: () => import('./pages/SettingsPage.vue') },
 
     { path: '/admin/users', name: 'admin.users', component: () => import('./pages/admin/UsersPage.vue'), meta: { permission: 'admin.manage_users' } },
+    {
+        path: '/admin/permissions',
+        name: 'admin.permissions',
+        component: () => import('./pages/admin/PermissionCenterPage.vue'),
+        meta: { permission: 'admin.manage_users' },
+    },
     { path: '/admin/roles', name: 'admin.roles', component: () => import('./pages/admin/RolesPage.vue'), meta: { permission: 'admin.manage_roles' } },
     { path: '/admin/companies', name: 'admin.companies', component: () => import('./pages/admin/CompaniesPage.vue'), meta: { permission: 'admin.manage_companies' } },
     { path: '/admin/odoo', name: 'admin.odoo', component: () => import('./pages/admin/OdooPage.vue'), meta: { permission: 'admin.manage_odoo' } },

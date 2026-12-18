@@ -154,6 +154,9 @@ const routes = {
   '**/api/v1/auth/sessions': () => fixture('sessions.json'),
   '**/api/v1/auth/devices': () => fixture('devices.json'),
   '**/api/v1/admin/users*': () => fixture('admin-users.json'),
+  // After the line above, not before it: Playwright gives a request to the LAST pattern that
+  // matches, so the narrower route has to be registered second or it never sees anything.
+  '**/api/v1/admin/users/*/permissions*': () => fixture('user-permissions.json'),
   '**/api/v1/admin/roles': () => fixture('admin-roles.json'),
   '**/api/v1/admin/companies': () => fixture('admin-companies.json'),
   '**/api/v1/admin/odoo/*/capabilities': () => fixture('admin-odoo-capabilities.json'),

@@ -851,6 +851,12 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                     ->prefix('users')->name('users.')->group(function (): void {
                         Route::get('/', [UserAdminController::class, 'index'])->name('index');
 
+                        // §28's effective-permission preview. A read, so no `reauth`: an
+                        // administrator checking what somebody can see should not pay a password
+                        // for the answer, and the acts that change it already do.
+                        Route::get('{user}/permissions', [UserAdminController::class, 'permissions'])
+                            ->whereNumber('user')->name('permissions');
+
                         Route::middleware('reauth')->group(function (): void {
                             Route::post('/', [UserAdminController::class, 'store'])->name('store');
                             Route::patch('{user}', [UserAdminController::class, 'update'])->whereNumber('user')->name('update');

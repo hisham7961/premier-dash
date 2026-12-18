@@ -99,6 +99,8 @@ const PATHS = {
     classify: ['M4 5.4h7.2l1.8 2.4H20v10.8H4z', 'M9.4 12.6h7', 'M9.4 15.4h4.4'],
     // A bookmark with a tick: a finding the owner has decided about and kept.
     decisions: ['M6.4 3.6h11.2v16.8L12 16.4l-5.6 4z', 'M9.4 9.2l1.9 1.9 3.4-3.5'],
+    // A shield with a tick: what one person is actually permitted to do.
+    permissions: ['M12 3.2l7 2.6v5.4c0 4-2.8 7.4-7 9.6-4.2-2.2-7-5.6-7-9.6V5.8z', 'M8.9 11.9l2.2 2.2 4-4.3'],
 };
 
 const paths = PATHS[props.name] ?? [];

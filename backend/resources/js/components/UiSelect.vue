@@ -18,7 +18,12 @@ defineEmits(['update:modelValue']);
         @change="$emit('update:modelValue', $event.target.value)"
     >
         <option v-if="placeholder" value="">{{ placeholder }}</option>
-        <option v-for="option in options" :key="option.value" :value="option.value">{{ option.label }}</option>
+        <option
+            v-for="option in options"
+            :key="option.value"
+            :value="option.value"
+            :disabled="option.disabled === true"
+        >{{ option.label }}</option>
     </select>
 </template>
 

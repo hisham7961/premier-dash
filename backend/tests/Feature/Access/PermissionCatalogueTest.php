@@ -56,6 +56,40 @@ final class PermissionCatalogueTest extends TestCase
         );
     }
 
+    /**
+     * V3 §28: *"Provide understandable permission descriptions."* On a screen whose default
+     * language is Arabic, a description written only in English is not one — and the permission
+     * centre renders exactly what the catalogue holds, so a permission added with the Arabic
+     * side left blank would show the reader an English sentence in an Arabic page.
+     */
+    #[Test]
+    public function every_permission_is_declared_in_both_languages(): void
+    {
+        foreach (Permissions::catalogue() as $key => $entry) {
+            self::assertCount(6, $entry, $key.' does not have the six parts a catalogue entry has');
+
+            [$group, $label, $labelAr, $sensitive, $description, $descriptionAr] = $entry;
+
+            self::assertNotSame('', trim($group), $key.' has no group');
+            self::assertNotSame('', trim($label), $key.' has no English label');
+            self::assertNotSame('', trim($labelAr), $key.' has no Arabic label');
+            self::assertIsBool($sensitive, $key.' does not say whether it is sensitive');
+            self::assertNotSame('', trim($description), $key.' has no English description');
+            self::assertNotSame('', trim($descriptionAr), $key.' has no Arabic description');
+
+            self::assertMatchesRegularExpression(
+                '/\p{Arabic}/u',
+                $labelAr,
+                $key.'\'s Arabic label is not written in Arabic',
+            );
+            self::assertMatchesRegularExpression(
+                '/\p{Arabic}/u',
+                $descriptionAr,
+                $key.'\'s Arabic description is not written in Arabic',
+            );
+        }
+    }
+
     #[Test]
     public function the_sync_does_not_overwrite_what_is_already_there(): void
     {

@@ -181,7 +181,7 @@ onMounted(load);
                 />
 
                 <div v-for="group in groups" :key="group.group" class="group">
-                    <p class="t-overline group__title">{{ group.group }}</p>
+                    <p class="group__title">{{ t(`permissions.group.${group.group}`, {}, group.group) }}</p>
                     <div class="group__items">
                         <label v-for="item in group.permissions" :key="item.key" class="perm">
                             <UiSwitch
@@ -213,7 +213,12 @@ onMounted(load);
 @media (min-width: 640px) {
     .form__row { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
 }
-.group__title { margin: 0 0 6px; color: var(--text-subtle); }
+.group__title {
+    margin: 0 0 6px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-muted);
+}
 .group__items { display: grid; gap: 4px; grid-template-columns: 1fr; }
 @media (min-width: 640px) {
     .group__items { grid-template-columns: 1fr 1fr; }

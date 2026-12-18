@@ -797,6 +797,9 @@ final class GenerateOpenApi extends Command
         'api.v1.admin.users.index' => 'Accounts, with their roles and companies.',
         'api.v1.admin.users.store' => 'Create an account. Returns a one-time password that must be changed at first sign-in.',
         'api.v1.admin.users.update' => 'Change an account. Narrowing access revokes that person\'s sessions.',
+        'api.v1.admin.users.permissions' => 'What one person may actually do, key by key: the role\'s grant, any '
+            .'per-user decision, the effective answer and where it comes from, with the companies and '
+            .'connections that bound it. A read: it changes nothing and needs no re-authentication.',
         'api.v1.admin.users.destroy' => 'Deactivate an account. The record is kept so the audit trail still names who did what.',
         'api.v1.admin.users.restore' => 'Restore a deactivated account. It must set a new password.',
         'api.v1.admin.roles.index' => 'Roles and the permission catalogue they are built from.',

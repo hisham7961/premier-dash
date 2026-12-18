@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Api\V1\Admin;
 
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\Escalation;
+use App\Domain\Access\EffectivePermissions;
 use App\Domain\Access\Permissions;
 use App\Http\Controllers\Controller;
 use App\Models\Company;
@@ -34,7 +35,7 @@ final class UserAdminController extends Controller
     public function index(Request $request): JsonResponse
     {
         $users = User::query()
-            ->with(['role:id,key,name,name_ar', 'companies:id,name,display_name_override'])
+            ->with(['role:id,key,name,name_ar', 'companies:id,name,display_name_override', 'permissionOverrides'])
             ->when($request->boolean('with_deleted'), fn ($q) => $q->withTrashed())
             ->when($request->string('search')->trim()->isNotEmpty(), function ($q) use ($request): void {
                 $term = '%'.$request->string('search')->trim()->value().'%';
@@ -49,6 +50,43 @@ final class UserAdminController extends Controller
             'meta' => [
                 'roles' => Role::query()->orderBy('sort_order')->get(['id', 'key', 'name', 'name_ar', 'is_system']),
                 'companies' => Company::query()->orderBy('sequence')->get(['id', 'name', 'display_name_override']),
+            ],
+        ]);
+    }
+
+    /**
+     * What one person may actually do — §28's "preview effective permissions".
+     *
+     * Read-only, and deliberately so: this is the screen an administrator opens to answer "can
+     * they see the margin?", which should not cost a password or leave an audit entry. The acts
+     * that change the answer are behind `reauth` and are audited; reading it is not.
+     */
+    public function permissions(Request $request, User $user): JsonResponse
+    {
+        $user->loadMissing(['role.permissions', 'companies.connection', 'permissionOverrides']);
+
+        $rows = EffectivePermissions::for($user);
+
+        return response()->json([
+            'data' => [
+                'user' => $this->present($user),
+                'permissions' => $rows,
+                'reach' => EffectivePermissions::reach($user),
+            ],
+            'meta' => [
+                'counts' => EffectivePermissions::summarise($rows),
+                'groups' => Permissions::groups(),
+                // What the reader is allowed to hand out. An administrator cannot grant a
+                // permission they do not hold themselves, so the screen greys those rather than
+                // offering a control that will be refused on save.
+                'grantable' => $request->user()?->is_owner
+                    ? array_keys(Permissions::catalogue())
+                    : ($request->user()?->permissionKeys() ?? []),
+                'note' => 'A permission is only half of what somebody can reach. The companies '
+                    .'below bound every figure they are allowed to read, and a permission over a '
+                    .'company they do not hold shows them nothing.',
+                'note_ar' => 'الصلاحية نصف ما يستطيع الشخص الوصول إليه. فالشركات أدناه تحدّ كل '
+                    .'رقم يُسمح له بقراءته، والصلاحية على شركة لا يملكها لا تُظهر له شيئاً.',
             ],
         ]);
     }
@@ -69,7 +107,9 @@ final class UserAdminController extends Controller
             'timezone' => ['sometimes', 'timezone'],
             'reporting_currency' => ['sometimes', 'nullable', ...Currency::codeRules()],
             'permission_overrides' => ['sometimes', 'array'],
-            'permission_overrides.*' => [Rule::in(array_keys(Permissions::catalogue()))],
+            'permission_overrides.*' => ['required'],
+            'permission_overrides.*.key' => ['sometimes', Rule::in(array_keys(Permissions::catalogue()))],
+            'permission_overrides.*.granted' => ['sometimes', 'boolean'],
         ]);
 
         if ($refused = $this->wouldEscalate($request->user(), $data, null)) {
@@ -107,7 +147,7 @@ final class UserAdminController extends Controller
         ]);
 
         return response()->json([
-            'data' => $this->present($user->fresh(['role', 'companies'])),
+            'data' => $this->present($user->fresh(['role', 'companies', 'permissionOverrides'])),
             'meta' => [
                 'temporary_password' => $temporaryPassword,
                 'note' => 'Shown once. The account must change it at first sign-in and cannot reach anything else until it does.',
@@ -127,8 +167,12 @@ final class UserAdminController extends Controller
             'locale' => ['sometimes', Rule::in(config('premier.supported_locales', ['ar', 'en']))],
             'timezone' => ['sometimes', 'timezone'],
             'reporting_currency' => ['sometimes', 'nullable', ...Currency::codeRules()],
+            // Two shapes: a plain key, which grants, or {key, granted}, which can also revoke.
+            // §28 asks for "enable or disable" and the second half had no spelling until now.
             'permission_overrides' => ['sometimes', 'array'],
-            'permission_overrides.*' => [Rule::in(array_keys(Permissions::catalogue()))],
+            'permission_overrides.*' => ['required'],
+            'permission_overrides.*.key' => ['sometimes', Rule::in(array_keys(Permissions::catalogue()))],
+            'permission_overrides.*.granted' => ['sometimes', 'boolean'],
             'force_password_change' => ['sometimes', 'boolean'],
         ]);
 
@@ -184,7 +228,7 @@ final class UserAdminController extends Controller
             $this->audit->log('admin.user_tokens_revoked', $user, context: ['reason' => 'access_changed']);
         }
 
-        return response()->json(['data' => $this->present($user->fresh(['role', 'companies']))]);
+        return response()->json(['data' => $this->present($user->fresh(['role', 'companies', 'permissionOverrides']))]);
     }
 
     public function destroy(Request $request, User $user): JsonResponse
@@ -226,7 +270,7 @@ final class UserAdminController extends Controller
 
         $this->audit->log('admin.user_restored', $user);
 
-        return response()->json(['data' => $this->present($user->fresh(['role', 'companies']))]);
+        return response()->json(['data' => $this->present($user->fresh(['role', 'companies', 'permissionOverrides']))]);
     }
 
     /**
@@ -265,8 +309,12 @@ final class UserAdminController extends Controller
             }
         }
 
+        // Only the grants. Taking a permission away needs no authority over it, and refusing a
+        // revoke would stop an administrator from narrowing access they can already see.
         if (array_key_exists('permission_overrides', $data)
-            && ($refused = Escalation::beyond($actor, $data['permission_overrides'])) !== null) {
+            && ($refused = Escalation::beyond($actor, EffectivePermissions::granted(
+                EffectivePermissions::overridesFrom($data['permission_overrides'])
+            ))) !== null) {
             return response()->json([
                 'error' => 'permission_not_held',
                 'message' => 'You can only grant permissions you hold yourself.',
@@ -277,11 +325,10 @@ final class UserAdminController extends Controller
         return null;
     }
 
-    private function syncOverrides(User $user, array $keys): void
+    /** @param  array<int, mixed>  $input */
+    private function syncOverrides(User $user, array $input): void
     {
-        $ids = Permission::query()->whereIn('key', $keys)->pluck('id')->all();
-
-        $user->permissionOverrides()->sync($ids);
+        EffectivePermissions::write($user, EffectivePermissions::overridesFrom($input));
     }
 
     /**
@@ -322,9 +369,12 @@ final class UserAdminController extends Controller
                 'id' => $c->id,
                 'name' => $c->displayName(),
             ])->all(),
-            'permission_overrides' => $user->relationLoaded('permissionOverrides')
-                ? $user->permissionOverrides->pluck('key')->all()
-                : $user->permissionOverrides()->pluck('key')->all(),
+            // Each with its direction, because a revoke and a grant look nothing alike to an
+            // administrator and the flat list of keys could not tell them apart.
+            'permission_overrides' => $user->permissionOverrides->map(fn (Permission $p): array => [
+                'key' => $p->key,
+                'granted' => (bool) $p->pivot->granted,
+            ])->values()->all(),
             'last_login_at' => $user->last_login_at?->toIso8601String(),
             'locked_until' => $user->locked_until?->toIso8601String(),
             'created_at' => $user->created_at?->toIso8601String(),

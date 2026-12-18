@@ -70,6 +70,7 @@ const groups = computed(() => [
         key: 'admin',
         items: [
             { to: '/admin/users', label: t('nav.adminUsers'), icon: 'users', permission: 'admin.manage_users' },
+            { to: '/admin/permissions', label: t('nav.adminPermissions'), icon: 'permissions', permission: 'admin.manage_users' },
             { to: '/admin/roles', label: t('nav.adminRoles'), icon: 'roles', permission: 'admin.manage_roles' },
             { to: '/admin/companies', label: t('nav.adminCompanies'), icon: 'companies', permission: 'admin.manage_companies' },
             { to: '/admin/odoo', label: t('nav.adminOdoo'), icon: 'odoo', permission: 'admin.manage_odoo' },
