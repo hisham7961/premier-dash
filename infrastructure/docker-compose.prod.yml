@@ -69,6 +69,10 @@ x-app-env: &app-env
   LOG_LEVEL: ${LOG_LEVEL}
   ODOO_BASE_URL: ${ODOO_BASE_URL}
   ODOO_DATABASE: ${ODOO_DATABASE}
+  # The SSRF allowlist. There is no default any more — `config/odoo.php` reads this and nothing
+  # else — so a deployment that leaves it empty refuses every Odoo host, including its own, which
+  # is the safe direction to fail in but only if the variable actually reaches the application.
+  ODOO_ALLOWED_HOSTS: ${ODOO_ALLOWED_HOSTS}
   # The Odoo API key is deliberately absent: it is installed through the admin panel and kept
   # encrypted in the database. See SECURITY.md §4.
 

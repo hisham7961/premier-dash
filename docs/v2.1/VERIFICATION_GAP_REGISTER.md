@@ -17,7 +17,7 @@ was run, or a test that was executed; where a verifier could not establish somet
 marked `UNVERIFIED` rather than assumed either way. Sixteen agents, 929 tool calls.
 
 **Re-checked 2026-12-18**, against the current tree rather than against the claim, and then
-extended the same day by this branch's pre-review audit. Of the ninety-eight, **seventy-one are
+extended the same day by this branch's pre-review audit. Of the ninety-nine, **seventy-two are
 closed and five are withdrawn**; twenty-two stand. The
 twenty-six that moved in this re-check are evidence of how stale a register goes if nobody
 re-runs its own checks: both criticals had been closed by the 302-case evaluation corpus and the
@@ -30,7 +30,7 @@ positive result of its own sweep — and for two whose stated remaining action w
 required". Each carries its reason, because a finding that is withdrawn quietly is a finding that
 comes back.
 
-Seventy of the ninety-eight came from the refutation pass. Three were filed later by V2.1 §24 as
+Seventy of the ninety-nine came from the refutation pass. Three were filed later by V2.1 §24 as
 the evaluation corpus was built — `grain-two-ladders`, `classifier-ties-unplaced` and
 `prompt-names-not-minimised` — and two during the re-check, by carrying out a remaining action
 rather than by reading code: `trend-chart-not-told-its-grain` and `bucket-read-as-an-instant`
@@ -43,7 +43,8 @@ offered for review rather than after: six read-only investigators over private d
 claims, dead code paths, Odoo read-only enforcement, scope isolation and silent omissions, each
 piped to an adversarial refuter whose only instruction was to overturn the finding against the
 code. Forty-six findings came back and **not one was refuted**; twenty-three were already
-registered rows and twenty-three are new. The isolation batch is why the branch was not offered
+registered rows and twenty-three are new. A twenty-fourth row was filed by CI, against this
+branch's own change: see `allowed-hosts-declared-but-not-passed-to-the-containers`. The isolation batch is why the branch was not offered
 for review on the day its suites first went green: it found a cross-connection leak in a financial
 figure (`payment-behaviour-joins-unscoped-by-connection`) and eight more scope defects beside it,
 every one of them fixed and held by a regression test that fails when the fix is reverted.
@@ -179,6 +180,7 @@ credential, a device, a paid provider) or infrastructure that does not exist in 
 | `data-quality-web-only-is-justified-against-a-rule-46-does-not-contain` | medium | CONFIRMED | MISMARKED | yes | open |
 | `metric-unavailable-details-are-english-only` | low | CONFIRMED | PARTIAL | yes | open |
 | `dashboard-store-silently-ignores-shared` | low | CONFIRMED | MISMARKED | yes | open |
+| `allowed-hosts-declared-but-not-passed-to-the-containers` | high | CONFIRMED | MISSING | yes | closed |
 
 ## The three critical findings, in one sentence each
 
@@ -2390,3 +2392,26 @@ shared before proceeding.
 
 *Remaining action.* Either accept `shared` in `store()` or reject it in validation. Silently
 dropping a field a client sent is the failure mode the test tripped over.
+
+### `allowed-hosts-declared-but-not-passed-to-the-containers`
+
+**`ODOO_ALLOWED_HOSTS` was added to the production environment example and to no container**
+
+high · CONFIRMED · MISSING · fixable here: yes
+
+*Requirement.* V3 §12 — do not remove the SSRF defences. §56 — never fabricate a green CI result.
+
+*Evidence.* Closing `live-odoo-host-in-runtime-defaults` removed the hard-coded host from
+`backend/config/odoo.php`, so `ODOO_ALLOWED_HOSTS` became the only source of the SSRF allowlist
+and was added to `infrastructure/.env.prod.example:58`. It was not added to
+`infrastructure/docker-compose.prod.yml`'s shared environment block, so the three application
+services — `php`, `worker`, `scheduler` — would have started with an empty allowlist and refused
+every Odoo host, including their own. **CI caught this**, at `a692e24`: the deployment job checks
+that every variable the example declares reaches all three services, and failed with three
+errors. It is recorded here rather than quietly amended because the branch's own claim at the
+time was that the host removal was complete, and it was not.
+
+*Resolution.* `ODOO_ALLOWED_HOSTS: ${ODOO_ALLOWED_HOSTS}` in the shared `x-env` block, with a
+comment saying why there is no longer a default to fall back on. Verified by running the CI
+step's own commands locally — `docker compose … --profile ai config --format json` and the same
+`jq` loop over all 27 non-gateway variables — which now reports nothing missing.
