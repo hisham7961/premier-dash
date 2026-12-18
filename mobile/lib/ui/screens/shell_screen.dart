@@ -252,7 +252,9 @@ class _ShellScreenState extends State<ShellScreen> {
           (
             Icons.summarize_outlined,
             'nav.reports',
-            'dashboard.view',
+            // What the server gates the reports catalogue on. Offered on `dashboard.view`
+            // the entry appeared for readers who met a 403 the moment they opened it.
+            'reports.view',
             () => ReportsScreen(auth: widget.auth, filters: widget.filters),
           ),
           (

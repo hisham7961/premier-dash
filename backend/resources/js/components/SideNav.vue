@@ -35,7 +35,7 @@ const groups = computed(() => [
         key: 'groupPlanning',
         items: [
             { to: '/cash-flow', label: t('nav.cashFlow'), icon: 'cash', permission: 'finance.view' },
-            { to: '/budgets', label: t('nav.budgets'), icon: 'budget', permission: 'finance.view' },
+            { to: '/budgets', label: t('nav.budgets'), icon: 'budget', permission: 'targets.view' },
             { to: '/what-if', label: t('nav.whatIf'), icon: 'scenario', permission: 'finance.view' },
             { to: '/reorder', label: t('nav.reorder'), icon: 'reorder', permission: 'inventory.view' },
             { to: '/abc', label: t('nav.abc'), icon: 'abc', permission: 'dashboard.view' },

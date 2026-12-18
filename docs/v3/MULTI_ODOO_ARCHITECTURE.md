@@ -1,4 +1,9 @@
-# Several Odoo accounts, read independently
+# Multi-Odoo architecture — several Odoo accounts, read independently
+
+*(V3 §55 names this file `MULTI_ODOO_ARCHITECTURE.md`. It was written as
+`MULTI_CONNECTION.md` and renamed rather than duplicated: two documents on one subject is the
+conflicting specification §55 forbids.)*
+
 
 V3 §9–§14. Written while doing the work, measured against this repository.
 

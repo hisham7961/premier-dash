@@ -77,8 +77,14 @@ const routes = [
     {
         path: '/budgets',
         name: 'budgets',
+        /*
+         * `targets.view`, which is what the server gates `GET /budgets` on — a budget is a
+         * target with a period, and it is read by whoever may read targets. Gated on
+         * `finance.view` this hid the screen from a reader who could open it and offered it
+         * to one who could not, who then met a 403 on arrival.
+         */
         component: () => import('./pages/BudgetsPage.vue'),
-        meta: { permission: 'finance.view' },
+        meta: { permission: 'targets.view' },
     },
     {
         path: '/what-if',
