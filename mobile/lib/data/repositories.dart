@@ -21,6 +21,7 @@ import '../models/subscriptions.dart';
 import '../models/targets.dart';
 import '../models/what_if.dart';
 import '../models/reports.dart';
+import '../models/brands.dart';
 import '../models/budgets.dart';
 import '../models/concentration.dart';
 import '../models/planning.dart';
@@ -1122,4 +1123,87 @@ class NotificationsRepository {
 
   Future<void> markRead({List<int>? ids}) =>
       _api.post('/notifications/read', body: {if (ids != null) 'ids': ids else 'all': true});
+}
+
+/// Product brands: Premier's own grouping over the mirror.
+///
+/// Admin-prefixed on the server and gated by `products.manage_brands`, but it is not
+/// administration in §46's sense — a brand is a fact about the business, which is why it is
+/// on the handset at all.
+class BrandsRepository {
+  BrandsRepository(this._api);
+
+  final ApiClient _api;
+
+  Future<BrandBook> list() async => BrandBook.from(await _api.get('/admin/brands'));
+
+  Future<int> create({required String name, String? nameAr, String? colour, int? sortOrder}) async {
+    final body = await _api.post(
+      '/admin/brands',
+      body: {
+        'name': name,
+        if (nameAr != null && nameAr.isNotEmpty) 'name_ar': nameAr,
+        if (colour != null && colour.isNotEmpty) 'color': colour,
+        'sort_order': ?sortOrder,
+      },
+    );
+
+    return (mapOf(body['data'])['id'] as num?)?.toInt() ?? 0;
+  }
+
+  /// Only the fields named are sent, because the server treats a missing key as "leave it".
+  /// `nameAr` and `colour` are nullable *values* rather than absent ones — clearing a brand's
+  /// Arabic name has to be expressible, and `null` is how the API spells it.
+  Future<void> update(
+    int id, {
+    String? name,
+    bool clearNameAr = false,
+    String? nameAr,
+    bool clearColour = false,
+    String? colour,
+    bool? isActive,
+    int? sortOrder,
+  }) async {
+    final body = <String, dynamic>{'name': ?name, 'is_active': ?isActive, 'sort_order': ?sortOrder};
+    // Written out rather than folded into the literal: `null` is a value the server acts on
+    // here, so "clear the Arabic name" and "leave the Arabic name alone" cannot both be the
+    // absence of a key.
+    if (clearNameAr) {
+      body['name_ar'] = null;
+    } else if (nameAr != null) {
+      body['name_ar'] = nameAr;
+    }
+    if (clearColour) {
+      body['color'] = null;
+    } else if (colour != null) {
+      body['color'] = colour;
+    }
+
+    await _api.patch('/admin/brands/$id', body: body);
+  }
+
+  /// Refused with 422 `brand_in_use` when products carry it; the screen offers deactivation
+  /// instead rather than reporting a failure, because that is the action the owner wanted.
+  Future<void> remove(int id) async => _api.delete('/admin/brands/$id');
+
+  Future<void> addRule(
+    int brandId, {
+    required String matchType,
+    required String matchValue,
+    String? matchField,
+    int? priority,
+  }) async {
+    await _api.post(
+      '/admin/brands/$brandId/mappings',
+      body: {
+        'match_type': matchType,
+        'match_value': matchValue,
+        if (matchField != null && matchField.isNotEmpty) 'match_field': matchField,
+        'priority': ?priority,
+      },
+    );
+  }
+
+  Future<void> removeRule(int brandId, int ruleId) async =>
+      _api.delete('/admin/brands/$brandId/mappings/$ruleId');
 }

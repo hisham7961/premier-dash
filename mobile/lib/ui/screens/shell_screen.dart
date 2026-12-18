@@ -24,6 +24,7 @@ import 'exports_screen.dart';
 import 'list_screens.dart';
 import 'logistics_screens.dart';
 import 'notifications_screen.dart';
+import 'brands_screen.dart';
 import 'budgets_screen.dart';
 import 'decisions_screen.dart';
 import 'what_if_screen.dart';
@@ -217,6 +218,15 @@ class _ShellScreenState extends State<ShellScreen> {
             'nav.products',
             'products.view',
             () => ProductsScreen(auth: widget.auth, filters: widget.filters),
+          ),
+          // Beside products, because that is what a brand is a grouping of. The web keeps it
+          // under administration for permission reasons; §46's exception is for sensitive
+          // administration, and a brand is a fact about what the owner sells.
+          (
+            Icons.label_outline_rounded,
+            'nav.brands',
+            'products.manage_brands',
+            () => BrandsScreen(auth: widget.auth),
           ),
           (
             Icons.warehouse_outlined,

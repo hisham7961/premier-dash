@@ -35,6 +35,7 @@ import 'package:premier_dashboard/state/app_state.dart';
 import 'package:premier_dashboard/theme/app_theme.dart';
 import 'package:premier_dashboard/ui/screens/assistant_screen.dart';
 import 'package:premier_dashboard/ui/screens/assistant_voice.dart';
+import 'package:premier_dashboard/ui/screens/brands_screen.dart';
 import 'package:premier_dashboard/ui/screens/customers_screen.dart';
 import 'package:premier_dashboard/ui/screens/dashboard_screen.dart';
 import 'package:premier_dashboard/ui/screens/definitions_screen.dart';
@@ -123,6 +124,7 @@ String? _fixtureFor(String path, [String locale = 'en']) {
     '/notifications/rules': 'notification-rules',
     '/exports': 'exports',
     '/targets': 'targets',
+    '/admin/brands': 'admin-brands',
     '/auth/sessions': 'sessions',
     '/auth/devices': 'devices',
     '/kpis/definitions': 'definitions',
@@ -1116,6 +1118,19 @@ void main() {
         brightness: theme.brightness,
         // The whole profile, down past the settlement card and the documents.
         size: const Size(390, 3000),
+      );
+    });
+
+    testWidgets('brands ($suffix)', (tester) async {
+      await shoot(
+        tester,
+        'brands',
+        BrandsScreen(auth: auth),
+        locale: theme.locale,
+        brightness: theme.brightness,
+        // Three brands, their rules, the inactive one and the unclaimed count: a long Arabic
+        // name beside a Latin SKU prefix is the thing worth looking at here.
+        size: const Size(390, 1180),
       );
     });
 

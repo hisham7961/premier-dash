@@ -30,6 +30,7 @@ import 'package:premier_dashboard/core/secure_store.dart';
 import 'package:premier_dashboard/l10n/strings.dart';
 import 'package:premier_dashboard/state/app_state.dart';
 import 'package:premier_dashboard/theme/app_theme.dart';
+import 'package:premier_dashboard/ui/screens/brands_screen.dart';
 import 'package:premier_dashboard/ui/screens/analytics_screens.dart';
 import 'package:premier_dashboard/ui/screens/assistant_screen.dart';
 import 'package:premier_dashboard/ui/screens/budgets_screen.dart';
@@ -130,6 +131,7 @@ class _FixtureClient extends http.BaseClient {
     '/invoices': 'invoices',
     '/payments': 'payments',
     '/products': 'products',
+    '/admin/brands': 'admin-brands',
     '/deliveries': 'deliveries',
     '/dashboards': 'dashboards',
     '/dashboards/catalogue': 'dashboard-catalogue',
@@ -224,6 +226,7 @@ void main() {
     'Invoices': () => InvoicesScreen(auth: auth, filters: filters),
     'Payments': () => PaymentsScreen(auth: auth),
     'Products': () => ProductsScreen(auth: auth, filters: filters),
+    'Brands': () => BrandsScreen(auth: auth),
     'Stock': () => StockScreen(auth: auth),
     'Deliveries': () => DeliveriesScreen(auth: auth),
     'Assistant': () => AssistantScreen(auth: auth, filters: filters),

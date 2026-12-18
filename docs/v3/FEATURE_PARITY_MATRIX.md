@@ -24,13 +24,14 @@ learned the other.
 | | Web | Handset |
 |---|---|---|
 | Primary navigation | Side rail, five groups | Four bottom tabs + a "More" sheet |
-| Content destinations | 31 | 33 |
+| Content destinations | 31 | 34 |
 | Administration destinations | 15 | 0 — see §4 |
 | Search | A box in the top bar | A destination of its own |
 | Settings | `/settings` | A destination of its own |
 
-The handset's two extra content destinations are **Search** and **Settings**, which the web
-carries in its chrome rather than as pages in the rail.
+The handset's three extra content destinations are **Search** and **Settings**, which the web
+carries in its chrome rather than as pages in the rail, and **Brands**, which the web files
+under administration and the handset does not — see §4.
 
 ---
 
@@ -117,7 +118,7 @@ worse than none.
 
 ## 4. Web-only, and why
 
-§46 permits sensitive administration to stay on the web. These fifteen screens are web-only:
+§46 permits sensitive administration to stay on the web. These fourteen screens are web-only:
 
 | Screen | Permission | Why web-only |
 |---|---|---|
@@ -134,27 +135,43 @@ worse than none.
 | Account classification | `admin.manage_settings` | Mapping a chart of accounts. |
 | Tax rules | `admin.manage_settings` | Tax treatment per company. |
 | Audit log | `admin.view_audit_log` | Sensitive by its own permission's definition. |
-| Brands | `products.manage_brands` | **Operational, not administrative** — see below. |
 | Thresholds | `inventory.manage_thresholds` | **Operational, not administrative** — see below. |
 
-Thirteen of the fifteen are administration in the sense §46 means, and are intentionally
+Thirteen of the fourteen are administration in the sense §46 means, and are intentionally
 web-only: each is a sit-down task on a wide screen, several are destructive, and one of them
 holds a live ERP's credentials.
 
-**Two are not.** Managing brands and setting stock thresholds are things an owner does about
-the business rather than about the software, and §46's exception does not really cover them.
-They are **not built on the handset**, which is a gap rather than a decision. The handset reads
-both — a product's brand appears on the product, and the reorder screen prints the thresholds
-and the policy behind every recommendation — but it cannot change either. Recorded here rather
-than left for someone to discover.
+**One is not.** Setting stock thresholds is something an owner does about the business rather
+than about the software, and §46's exception does not really cover it. It is **not built on the
+handset**, which is a gap rather than a decision. The handset reads them — the reorder screen
+prints the thresholds and the policy behind every recommendation — but it cannot change them.
+Recorded here rather than left for someone to discover.
+
+The threshold builder is four levels deep (global, company, category, product) across seventeen
+fields, and each level states which of the ones above it is overriding. That is a form to work
+through at a desk, not one to thumb through between meetings; building it on a phone would mean
+either a worse version of the same form or a simplified one that silently sets fewer fields than
+the owner thinks. Until there is a reason to do otherwise, it stays on the web and this entry
+stays here.
+
+**Brands used to be the second.** It is now built on the handset — `BrandsScreen`, reached from
+Records — because a brand is a fact about what the owner sells rather than about who may log in,
+and the rules that claim products (`sku_prefix`, `category`, `name_contains`) are each one line.
+The screen creates, edits, activates, deactivates and deletes a brand, and adds and removes its
+rules. Two things it deliberately does not do: assigning individual products by hand, which is a
+two-pane search that belongs on the web, and deleting a brand products already carry — the
+server refuses that with `brand_in_use`, and the screen says so *before* asking and offers the
+deactivation the owner wanted, rather than sending a request it knows will fail. The behaviour is
+pinned by `mobile/test/brands_test.dart`, which asserts among other things that the delete never
+reaches the server for a brand with products on it.
 
 ---
 
 ## 5. What the handset proves about itself
 
-`mobile/test/handset_layout_test.dart` lays all 33 destinations out at 390×844 with real
+`mobile/test/handset_layout_test.dart` lays all 34 destinations out at 390×844 with real
 fonts — Arabic and English, light and dark, at the default text size and at 1.5× — and asserts
-that nothing was thrown. 165 cases. A Flutter overflow is an exception rather than a quietly
+that nothing was thrown. 170 cases. A Flutter overflow is an exception rather than a quietly
 clipped pixel, which makes that the cheapest honest answer to "has this been looked at": a card
 that cannot hold a Kuwaiti dinar at 1.5× in Arabic fails there, loudly, rather than on
 somebody's phone.
