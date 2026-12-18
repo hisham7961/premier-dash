@@ -289,6 +289,7 @@ const routes = {
   '**/api/v1/analytics/subscriptions/renewals*': () => fixture('subscriptions-renewals.json'),
   '**/api/v1/analytics/subscriptions/cohorts*': () => fixture('subscriptions-cohorts.json'),
   '**/api/v1/analytics/subscriptions/coverage*': () => fixture('subscriptions-coverage.json'),
+  '**/api/v1/analytics/subscriptions/series*': () => fixture('subscriptions-series.json'),
   '**/api/v1/analytics/cash-flow/assumptions*': () => fixture('cash-flow-assumptions.json'),
   '**/api/v1/analytics/cash-flow*': () => fixture('cash-flow.json'),
   '**/api/v1/analytics/abc/options*': () => fixture('abc-options.json'),

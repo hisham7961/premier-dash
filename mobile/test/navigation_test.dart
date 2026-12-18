@@ -272,7 +272,8 @@ void main() {
     testWidgets('a group with nothing left in it takes its heading away', (tester) async {
       // Everything under Overview at once. An empty "Overview" standing over nothing reads
       // as a section that failed to load rather than as one this reader has no business in.
-      await open(tester, without: ['dashboard.view', 'targets.view']);
+      // `sales.view` is in the list because Subscriptions sits under Overview too.
+      await open(tester, without: ['dashboard.view', 'targets.view', 'sales.view']);
       await openMore(tester);
 
       expect(inSheet('Overview'), findsNothing);

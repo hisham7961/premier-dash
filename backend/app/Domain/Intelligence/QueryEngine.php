@@ -7,6 +7,7 @@ namespace App\Domain\Intelligence;
 use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Analytics\Kpi\MoneyAggregator;
 use App\Domain\Analytics\Support\BusinessTime;
+use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Money\CurrencyPrecision;
@@ -1386,6 +1387,12 @@ final class QueryEngine
             'currency_decimals' => CurrencyPrecision::for($context->reportingCurrency),
             'tax' => $query->taxPresentation,
             'grain' => $query->grain,
+            // Which buckets the period only partly covers. A month-grained answer asked for up
+            // to the eighteenth has a December worth eighteen days, and a chart that draws it
+            // beside eleven whole months shows a collapse in trade that did not happen. The
+            // engine knows the range and the grain, so it says which buckets are short rather
+            // than leaving every client to work it out from two dates and a timezone.
+            'partial_buckets' => self::partialBuckets($query->grain, $context->range),
             'dimensions' => $query->dimensions,
             // The words for any grouping whose values are codes rather than names, so a row
             // headed `zero_or_exempt` can be read by a person in either language. Left out
@@ -1399,6 +1406,39 @@ final class QueryEngine
                 array_values(array_filter($display, static fn (string $id): bool => MetricRegistry::has($id))),
             ),
         ];
+    }
+
+    /**
+     * The bucket keys at either end that the period does not cover in full.
+     *
+     * Keys rather than positions: a client sorts its own rows, and a position computed here
+     * would point at a different bucket there. At most two — only the ends of a range can be
+     * clipped — and an empty list where every bucket is whole.
+     *
+     * @return list<string>
+     */
+    private static function partialBuckets(?string $grain, DateRange $range): array
+    {
+        if ($grain === null || ! Grain::valid($grain)) {
+            return [];
+        }
+
+        $zone = BusinessTime::zone();
+        $from = CarbonImmutable::parse($range->startDate(), $zone)->startOfDay();
+        $to = CarbonImmutable::parse($range->endDate(), $zone)->endOfDay();
+
+        $partial = [];
+
+        foreach ([$from, $to] as $edge) {
+            $start = Grain::bucketStart($grain, $edge);
+            $key = $start->toDateTimeString();
+
+            if ($start->lt($from) || Grain::bucketEnd($grain, $key)->gt($to)) {
+                $partial[$key] = true;
+            }
+        }
+
+        return array_keys($partial);
     }
 
     /**

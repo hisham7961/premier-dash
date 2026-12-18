@@ -29,6 +29,7 @@ import 'search_screen.dart';
 import 'settings_screen.dart';
 import 'statistics_screen.dart';
 import 'targets_screen.dart';
+import 'subscriptions_screen.dart';
 import 'suppliers_screen.dart';
 
 class ShellScreen extends StatefulWidget {
@@ -99,6 +100,14 @@ class _ShellScreenState extends State<ShellScreen> {
             'nav.outlook',
             'dashboard.view',
             () => OutlookScreen(auth: widget.auth, filters: widget.filters),
+          ),
+          // Recurring revenue sits with the overview screens, as it does on the web, and
+          // directly after sales: it answers the same question about a different book.
+          (
+            Icons.autorenew_rounded,
+            'nav.subscriptions',
+            'sales.view',
+            () => SubscriptionsScreen(auth: widget.auth, filters: widget.filters),
           ),
           (
             Icons.flag_outlined,

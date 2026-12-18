@@ -69,6 +69,7 @@ export function shapeSeries(rows, options) {
             mode: 'single',
             categories: list.map((row, index) => ({
                 key: index,
+                key_raw: row?.bucket ?? null,
                 label: row?.bucket ? bucketLabel(row.bucket) : labelOf(row),
                 full: row?.bucket ? bucketFull(row.bucket) : labelOf(row),
             })),
@@ -141,6 +142,10 @@ export function shapeSeries(rows, options) {
         mode: additive ? 'stacked' : 'grouped',
         categories: buckets.map((bucket, position) => ({
             key: position,
+            // The bucket as the server spelled it, so a caller can match it against anything
+            // else the server said about that bucket — which of them are only part covered,
+            // for one. The label is for reading and cannot be matched against.
+            key_raw: bucket,
             label: bucketLabel(bucket),
             full: bucketFull(bucket),
         })),

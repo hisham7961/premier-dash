@@ -109,6 +109,20 @@ class Decimal {
   }
 }
 
+/// How many decimals a set of API amounts carries, read off the figures rather than assumed.
+///
+/// KWD is three and AED is two, and a screen showing both a chart and the table beside it
+/// must agree with itself to the last fils. The server already wrote each amount at its own
+/// currency's precision, so the figures are the authority: a constant two here would print
+/// 665,756.00 where the books say 665,756.004.
+int decimalsOf(Iterable<Object?> amounts, {int fallback = 2}) {
+  for (final raw in amounts) {
+    final value = Decimal.tryParse(raw);
+    if (value != null && value.scale > 0) return value.scale;
+  }
+  return fallback;
+}
+
 /// How a figure is written for a reader.
 class MoneyFormat {
   const MoneyFormat({this.group = ',', this.point = '.', this.minus = '−'});

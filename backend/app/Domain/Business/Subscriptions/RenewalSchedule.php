@@ -208,15 +208,21 @@ final class RenewalSchedule
     }
 
     /**
+     * Currencies no rate could convert, and how many contracts sit in each.
+     *
+     * `subscriptions`, not `count`: the movement and series answers already spell it that way,
+     * and a client reading all three should not have to know which endpoint it is holding to
+     * read the same fact out of it.
+     *
      * @param  array<string, int>  $counts
-     * @return list<array{currency: string, count: int}>
+     * @return list<array{currency: string, subscriptions: int}>
      */
     private static function listUnconvertible(array $counts): array
     {
         $listed = [];
 
         foreach ($counts as $code => $count) {
-            $listed[] = ['currency' => $code, 'count' => $count];
+            $listed[] = ['currency' => $code, 'subscriptions' => $count];
         }
 
         return $listed;

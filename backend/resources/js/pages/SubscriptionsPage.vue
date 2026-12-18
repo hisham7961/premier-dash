@@ -31,6 +31,7 @@ import { subscriptions as api } from '../api/endpoints.js';
 import { useResource } from '../composables/useResource.js';
 
 const WaterfallChart = defineAsyncComponent(() => import('../components/WaterfallChart.vue'));
+const TrendChart = defineAsyncComponent(() => import('../components/TrendChart.vue'));
 import { useFilterStore } from '../stores/filters.js';
 import { useI18n } from '../i18n/index.js';
 
@@ -52,6 +53,7 @@ const movement = useResource((signal) => api.movement({ ...filters.query, curren
 const renewals = useResource((signal) => api.renewals({ days: renewalDays.value, currency: filters.currency ?? undefined }, signal));
 const cohorts = useResource((signal) => api.cohorts({ currency: filters.currency ?? undefined }, signal));
 const coverage = useResource((signal) => api.coverage({ ...filters.query }, signal));
+const growth = useResource((signal) => api.series({ ...filters.query, currency: filters.currency ?? undefined }, signal));
 
 /*
  * The reason movement could not be measured — unless the banner above has just said it.
@@ -89,6 +91,31 @@ function basis(block) {
 
 const bridge = computed(() => movement.data.value?.data ?? null);
 
+const observed = computed(() => growth.data.value?.data ?? null);
+
+/*
+ * The growth line: what the book has been worth, at the dates this platform looked.
+ *
+ * Deliberately a list of OBSERVATIONS rather than a continuous month-by-month line. Odoo
+ * keeps no history of what a subscription was worth, so the gap between two observations
+ * holds no measurement, and the x axis is therefore the dates themselves rather than an even
+ * run of months. A point the server could not value — a contract in a currency with no rate
+ * that day — carries a null, which the chart leaves as a break rather than drawing at nought.
+ */
+const growthPoints = computed(() =>
+    (observed.value?.points ?? []).map((point) => ({
+        bucket: point.on,
+        value: point.amount,
+        count: point.subscriptions,
+    })),
+);
+
+/** The decimals the observed amounts carry, read off the figures rather than assumed. */
+const growthDecimals = computed(() => {
+    const first = growthPoints.value.find((point) => typeof point.value === 'string' && point.value.includes('.'));
+    return first ? first.value.split('.')[1].length : 2;
+});
+
 /*
  * The movement bridge, as rows rather than tiles.
  *
@@ -105,6 +132,9 @@ const BRIDGE_ROWS = [
     { key: 'closing', sign: 0 },
 ];
 
+/** Bridge row key to the key the engine counts that movement's contracts under. */
+const COUNT_KEYS = { expansion: 'expanded', contraction: 'contracted' };
+
 const bridgeRows = computed(() => {
     const data = bridge.value;
     if (!data?.available) return [];
@@ -115,7 +145,10 @@ const bridgeRows = computed(() => {
         sign: row.sign,
         emphasis: row.key === 'opening' || row.key === 'closing',
         value: data[row.key],
-        count: data.counts?.[row.key] ?? null,
+        // The engine counts contracts in the past tense — `expanded`, `contracted` — while a
+        // bridge row is named for the movement. They agreed for four of the six rows, so the
+        // two that disagreed simply showed no count against the live API and nobody noticed.
+        count: data.counts?.[COUNT_KEYS[row.key] ?? row.key] ?? null,
     })).filter((row) => row.value !== null && row.value !== undefined);
 });
 
@@ -151,14 +184,44 @@ const retention = computed(() => cohorts.data.value?.data?.retention ?? null);
 const lifetime = computed(() => cohorts.data.value?.data?.lifetime ?? null);
 
 /** One column per month of the horizon, so a cohort reads along a row. */
+/*
+ * The month columns the table needs: as far as the longest cohort has actually been followed,
+ * never further. The engine stops a cohort's row at today rather than padding it, so taking
+ * the horizon alone printed twelve columns of dashes against a mirror three months old.
+ */
 const cohortMonths = computed(() => {
     const horizon = retention.value?.horizon ?? 0;
-    return Array.from({ length: horizon + 1 }, (unused, index) => index);
+    const followed = (retention.value?.cohorts ?? []).reduce(
+        (furthest, cohort) => (cohort.periods ?? []).reduce((high, period) => Math.max(high, period.offset ?? 0), furthest),
+        0,
+    );
+
+    return Array.from({ length: Math.min(followed, horizon) + 1 }, (unused, index) => index);
 });
+
+/** Whether any lifetime figure was measurable at all. */
+const hasLifetime = computed(() => {
+    const measured = lifetime.value;
+    if (!measured || measured.reason) return false;
+
+    return measured.completed?.mean_days != null
+        || measured.completed?.median_days != null
+        || measured.running?.mean_days_so_far != null;
+});
+
+/** What a cohort was at the month `offset` months after it began, or undefined. */
+function cohortAt(cohort, offset) {
+    return (cohort.periods ?? []).find((period) => period.offset === offset);
+}
 
 function reload() {
     coverage.load();
-    if (view.value === 'movement') movement.load();
+    if (view.value === 'movement') {
+        movement.load();
+        // The line and the bridge are the same observations asked two different questions, so
+        // they are fetched together and the tab shows whichever of them can be answered.
+        growth.load();
+    }
     if (view.value === 'renewals') renewals.load();
     if (view.value === 'cohorts') cohorts.load();
 }
@@ -209,6 +272,32 @@ watch(() => filters.analyticsQuery, reload, { deep: true });
                 />
             </template>
             <template v-else>
+                <!--
+                  What the book has BEEN, before how it changed. Only the dates this platform
+                  observed appear: Odoo keeps no history of a subscription's worth, so a smooth
+                  line through an unobserved month would draw data that does not exist.
+                -->
+                <UiCard
+                    v-if="growthPoints.length > 1"
+                    :title="t('subscriptions.growthTitle')"
+                    :subtitle="t('subscriptions.growthSubtitle')"
+                    padded
+                >
+                    <TrendChart
+                        :points="growthPoints"
+                        :currency="observed.currency"
+                        :decimals="growthDecimals"
+                        :label="t('subscriptions.growthTitle')"
+                        :height="220"
+                    />
+                    <p class="note">{{ basis(observed) }}</p>
+                    <ul v-if="observed.unconvertible?.length" class="plain note">
+                        <li v-for="(row, index) in observed.unconvertible" :key="index">
+                            {{ t('subscriptions.growthUnconvertible', { currency: row.currency, n: row.subscriptions }) }}
+                        </li>
+                    </ul>
+                </UiCard>
+
                 <UiCard :title="t('subscriptions.bridgeTitle')" :subtitle="t('subscriptions.bridgeSubtitle')" padded>
                     <!--
                       The shape of the month before its figures: whether it was carried by new
@@ -278,7 +367,9 @@ watch(() => filters.analyticsQuery, reload, { deep: true });
 
                 <UiCard v-if="bridge.unconvertible?.length" :title="t('subscriptions.unconvertibleTitle')" padded>
                     <ul class="plain">
-                        <li v-for="(row, index) in bridge.unconvertible" :key="index">{{ row.currency ?? row }}</li>
+                        <li v-for="(row, index) in bridge.unconvertible" :key="index">
+                            {{ tn('subscriptions.unconvertibleLine', row.subscriptions ?? 0, { currency: row.currency ?? row }) }}
+                        </li>
                     </ul>
                 </UiCard>
             </template>
@@ -323,12 +414,25 @@ watch(() => filters.analyticsQuery, reload, { deep: true });
                     :empty-text="t('subscriptions.noRenewals')"
                 >
                     <template #cell-recurring_monthly="{ row }">
-                        <span dir="ltr">{{ row.recurring_monthly }} {{ row.currency }}</span>
+                        <!-- The contract's own currency, which is the one this figure is in: the
+                             window's `currency` is the reporting one and belongs to the total. A
+                             row key of `currency` does not exist, so this printed a bare number. -->
+                        <MoneyText :value="row.recurring_monthly" :currency="row.recurring_currency" />
                     </template>
                     <template #cell-days_until="{ row }">
                         <span :class="{ 'overdue': row.days_until < 0 }" dir="ltr">{{ row.days_until }}</span>
                     </template>
                 </DataTable>
+
+                <!-- A window total that quietly left out four contracts in dirhams is a total an
+                     owner would act on. The endpoint lists them; this says so. -->
+                <UiCard v-if="renewalTotals?.unconvertible?.length" :title="t('subscriptions.unconvertibleTitle')" padded>
+                    <ul class="plain note">
+                        <li v-for="(row, index) in renewalTotals.unconvertible" :key="index">
+                            {{ tn('subscriptions.unconvertibleLine', row.subscriptions ?? 0, { currency: row.currency }) }}
+                        </li>
+                    </ul>
+                </UiCard>
             </template>
         </template>
 
@@ -349,11 +453,22 @@ watch(() => filters.analyticsQuery, reload, { deep: true });
                                 </tr>
                             </thead>
                             <tbody>
+                                <!-- A cohort row carries `periods`, one entry per month end that has
+                                     already passed, each saying whether anybody was observing then.
+                                     This read `cohort.retained[month]` and `cohort.started`, neither
+                                     of which the engine sends, so every cell was a dash and the size
+                                     column was blank. -->
                                 <tr v-for="cohort in retention.cohorts" :key="cohort.cohort">
                                     <th scope="row" dir="ltr">{{ cohort.cohort }}</th>
-                                    <td dir="ltr">{{ cohort.started }}</td>
+                                    <td dir="ltr">{{ cohort.subscriptions }}</td>
                                     <td v-for="month in cohortMonths" :key="month" dir="ltr">
-                                        <span v-if="cohort.retained?.[month] !== undefined">{{ cohort.retained[month] }}%</span>
+                                        <!-- A month nobody observed prints a dash, not a nought: a
+                                             retention of nought would say the cohort left in a month
+                                             when nothing was being measured. -->
+                                        <span
+                                            v-if="cohortAt(cohort, month)?.retention_percent != null"
+                                            :title="tn('subscriptions.stillBilling', cohortAt(cohort, month).still_billing ?? 0)"
+                                        >{{ cohortAt(cohort, month).retention_percent }}%</span>
                                         <span v-else class="muted">—</span>
                                     </td>
                                 </tr>
@@ -365,18 +480,32 @@ watch(() => filters.analyticsQuery, reload, { deep: true });
                 </UiCard>
 
                 <UiCard :title="t('subscriptions.lifetimeTitle')" padded>
-                    <dl v-if="lifetime && !lifetime.reason" class="rates">
-                        <div class="rates__pair">
-                            <dt>{{ t('subscriptions.lifetimeCompleted') }}</dt>
-                            <dd dir="ltr">{{ lifetime.completed?.months ?? '—' }}</dd>
+                    <!-- Days, which is what Odoo's own start and end dates measure, and each
+                         figure beside the number of contracts it rests on: an average of three
+                         finished contracts is an average of three finished contracts. This read
+                         `completed.months` and `running.months`, which the engine does not send. -->
+                    <dl v-if="hasLifetime" class="rates">
+                        <div v-if="lifetime.completed?.mean_days != null" class="rates__pair">
+                            <dt>
+                                {{ t('subscriptions.lifetimeCompleted') }}
+                                <span class="rates__rests">{{ tn('subscriptions.lifetimeRests', lifetime.completed.subscriptions ?? 0) }}</span>
+                            </dt>
+                            <dd dir="ltr">{{ tn('subscriptions.lifetimeDays', Math.round(Number(lifetime.completed.mean_days)), { n: lifetime.completed.mean_days }) }}</dd>
                         </div>
-                        <div class="rates__pair">
-                            <dt>{{ t('subscriptions.lifetimeRunning') }}</dt>
-                            <dd dir="ltr">{{ lifetime.running?.months ?? '—' }}</dd>
+                        <div v-if="lifetime.completed?.median_days != null" class="rates__pair">
+                            <dt>{{ t('subscriptions.lifetimeMedian') }}</dt>
+                            <dd dir="ltr">{{ tn('subscriptions.lifetimeDays', Math.round(Number(lifetime.completed.median_days)), { n: lifetime.completed.median_days }) }}</dd>
+                        </div>
+                        <div v-if="lifetime.running?.mean_days_so_far != null" class="rates__pair">
+                            <dt>
+                                {{ t('subscriptions.lifetimeRunning') }}
+                                <span class="rates__rests">{{ tn('subscriptions.lifetimeRests', lifetime.running.subscriptions ?? 0) }}</span>
+                            </dt>
+                            <dd dir="ltr">{{ tn('subscriptions.lifetimeDays', Math.round(Number(lifetime.running.mean_days_so_far)), { n: lifetime.running.mean_days_so_far }) }}</dd>
                         </div>
                     </dl>
                     <StateBlock v-else state="empty" :title="t('subscriptions.noLifetime')" :body="basis(lifetime)" />
-                    <p v-if="lifetime && !lifetime.reason" class="note">{{ basis(lifetime) }}</p>
+                    <p v-if="hasLifetime" class="note">{{ basis(lifetime) }}</p>
                 </UiCard>
             </template>
         </template>

@@ -57,6 +57,32 @@ final class SubscriptionIntelligenceController extends Controller
     }
 
     /**
+     * What the book of recurring revenue has been worth, at every date this platform looked.
+     *
+     * The bridge above answers "how did it change between these two dates"; this answers "what has
+     * it been", which is the question a growth chart is for. The two deliberately disagree about
+     * exchange rates — a bridge holds one rate so currency movement is not read as expansion, a
+     * growth line uses each date's own rate because that is what the book was worth then — and
+     * each states its own basis rather than leaving a reader to find out.
+     */
+    public function series(SubscriptionIntelligenceRequest $request): JsonResponse
+    {
+        $context = $request->metricContext();
+        $range = $request->dateRange();
+
+        $series = SubscriptionMovement::make()->series($context, $range, $request->seriesGrain());
+
+        return response()->json([
+            'data' => $series,
+            'meta' => [
+                'company_scope' => $context->companyIds,
+                'range' => ['from' => $range->startDate(), 'to' => $range->endDate(), 'preset' => $range->preset],
+                'states' => ['billing' => SubscriptionState::BILLING],
+            ],
+        ]);
+    }
+
+    /**
      * Cohort retention and subscription lifetime.
      */
     public function cohorts(SubscriptionIntelligenceRequest $request): JsonResponse

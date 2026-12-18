@@ -130,6 +130,18 @@ const totalsRow = computed(() => {
  */
 const splitDimension = computed(() => props.meta?.dimensions?.[0] ?? null);
 
+/*
+ * Whether this page holds every group the answer has.
+ *
+ * `total_groups` counts the groups the engine found; `rows` is the page it returned. The
+ * chart needs to know, because a stacked bar on page one of two shows a month short by
+ * whatever is on page two.
+ */
+const wholeAnswer = computed(() => {
+    const groups = props.result?.total_groups;
+    return typeof groups !== 'number' || rows.value.length >= groups;
+});
+
 /** The metric a chart plots: the sort column when it is one, else the first figure. */
 const plotted = computed(() => {
     const metrics = props.result?.metrics ?? [];
@@ -208,6 +220,7 @@ function onSort(event) {
                 :currency-decimals="currencyDecimals"
                 :grain="grain"
                 :dimension="splitDimension"
+                :complete="wholeAnswer"
                 :meta="meta"
                 :label="plottedDefinition ? (locale === 'ar' ? plottedDefinition.label_ar : plottedDefinition.label) : ''"
                 :height="chartHeight"

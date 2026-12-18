@@ -264,6 +264,13 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                     ->middleware(['permission:sales.view', 'throttle:analytics'])
                     ->name('movement');
 
+                // The same observations as a line rather than a bridge: what the book has been
+                // worth at every date this platform looked. Throttled with the rest of analytics
+                // because a point costs a snapshot query apiece.
+                Route::get('series', [SubscriptionIntelligenceController::class, 'series'])
+                    ->middleware(['permission:sales.view', 'throttle:analytics'])
+                    ->name('series');
+
                 Route::get('cohorts', [SubscriptionIntelligenceController::class, 'cohorts'])
                     ->middleware(['permission:sales.view_customers', 'throttle:analytics'])
                     ->name('cohorts');

@@ -151,6 +151,9 @@ const viewOptions = computed(() => {
     if (question.grain) {
         options.push({ value: 'line', label: t('explorer.view.line') });
         options.push({ value: 'area', label: t('explorer.view.area') });
+        // Bars belong on a time axis too: a column per period is how a split answer is read,
+        // because one stack per period shows a mix that a run of lines cannot.
+        options.push({ value: 'bar', label: t('explorer.view.bar') });
     } else if (question.dimensions.length) {
         options.push({ value: 'bar', label: t('explorer.view.bar') });
         options.push({ value: 'donut', label: t('explorer.view.donut') });

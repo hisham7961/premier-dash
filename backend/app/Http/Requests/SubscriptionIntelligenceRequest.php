@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Requests;
 
 use App\Domain\Business\Subscriptions\RenewalSchedule;
+use Illuminate\Validation\Rule;
 
 /**
  * The period a recurring-revenue bridge is drawn over, and how many cohorts to follow.
@@ -31,7 +32,21 @@ final class SubscriptionIntelligenceRequest extends AnalyticsRequest
             // How far ahead the renewal window reaches. A year is the cap: beyond that a list of
             // renewals is a report of the contract book rather than something to prepare for.
             'days' => ['sometimes', 'integer', 'min:1', 'max:'.RenewalSchedule::MAX_DAYS],
+            // How the growth series is bucketed. Validated here against the same grains the
+            // analytics engine knows, so a reader cannot ask for a bucket nothing can produce.
+            'grain' => ['sometimes', 'string', Rule::in(['day', 'week', 'month', 'quarter', 'year'])],
         ];
+    }
+
+    /**
+     * How the observed growth series is bucketed.
+     *
+     * Monthly by default: a book of recurring revenue is read month by month, and a daily series
+     * over a long period is a texture rather than a set of figures anyone reads.
+     */
+    public function seriesGrain(): string
+    {
+        return (string) $this->string('grain', 'month');
     }
 
     /** How far ahead the renewal window reaches, in days. */

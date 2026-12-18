@@ -58,6 +58,9 @@ use Illuminate\Support\Facades\DB;
  */
 final class SubscriptionMovement
 {
+    /** Beyond this a growth line is a texture rather than a series of measurements. */
+    private const MAX_POINTS = 60;
+
     public function __construct(
         private readonly CurrencyConverter $converter,
     ) {}
@@ -216,6 +219,160 @@ final class SubscriptionMovement
             'basis_ar' => 'مقيس مما لاحظته هذه المنصة في '.$from.' وفي '.$to
                 .'، وكلاهما محوَّل بسعر الصرف في تاريخ الإقفال حتى لا يُعرض تحرّك العملة على أنه توسّع.',
         ];
+    }
+
+    /**
+     * The book of recurring revenue as it was observed, point by point — V3 §45's growth chart.
+     *
+     * Every point is a date this platform actually looked, never a date interpolated between two
+     * that it did. Odoo keeps no history of what a subscription was worth, so a smooth line
+     * through a month nobody observed would be a drawing of data that does not exist; the series
+     * therefore carries only observed dates, and the chart leaves the space between them empty.
+     *
+     * One point per bucket of the grain, taken at the LAST observation inside it, because a book
+     * of subscriptions is a balance and the figure for a month is what it stood at when the month
+     * ended, not an average of the days in it.
+     *
+     * Converted at each point's own rate, unlike the bridge. A bridge measures contractual change
+     * and so holds the rate still; a growth line measures what the book was worth at the time, and
+     * what it was worth in March is March's rate. The two answer different questions and the basis
+     * of each says which.
+     *
+     * @return array{
+     *     available: bool,
+     *     reason: ?string,
+     *     coverage: array<string, mixed>,
+     *     currency: string,
+     *     grain: string,
+     *     points: list<array{on: string, amount: ?string, subscriptions: int, customers: int}>,
+     *     unconvertible: list<array{currency: string, subscriptions: int}>,
+     *     basis: string,
+     *     basis_ar: string,
+     * }
+     */
+    public function series(MetricContext $context, DateRange $range, string $grain = 'month'): array
+    {
+        $companies = $context->companyIds;
+        $connections = self::connectionsOf($companies);
+        $coverage = SubscriptionCoverage::forRange($range, $connections);
+        $currency = $context->reportingCurrency;
+
+        if ($coverage['state'] === 'not_covered') {
+            return [
+                'available' => false,
+                'reason' => $coverage['reason'],
+                'coverage' => $coverage,
+                'currency' => $currency,
+                'grain' => $grain,
+                'points' => [],
+                'unconvertible' => [],
+                'basis' => (string) $coverage['detail'],
+                'basis_ar' => (string) $coverage['detail_ar'],
+            ];
+        }
+
+        $from = max($range->startDate(), (string) $coverage['observed_from']);
+        $dates = self::observedDates($companies, $from, $range->endDate(), $grain);
+
+        $points = [];
+        $unconvertible = [];
+
+        foreach ($dates as $onDate) {
+            $book = Money::zero($currency);
+            $subscriptions = 0;
+            $customers = [];
+            $readable = true;
+
+            foreach ($this->snapshot($companies, $onDate) as $observation) {
+                if (! $observation['billing']) {
+                    continue;
+                }
+
+                $subscriptions++;
+
+                if ($observation['customer'] !== null) {
+                    $customers[$observation['customer']] = true;
+                }
+
+                try {
+                    $book = $book->plus($this->inReporting($observation, $currency, $onDate));
+                } catch (MissingExchangeRateException) {
+                    // One unconvertible contract makes the point's total wrong by that contract's
+                    // whole amount, so the point reports no figure rather than a short one.
+                    $readable = false;
+                    $code = $observation['currency'] === '' ? 'unknown' : $observation['currency'];
+                    $unconvertible[$code] = ($unconvertible[$code] ?? 0) + 1;
+                }
+            }
+
+            $points[] = [
+                'on' => $onDate,
+                'amount' => $readable ? $book->toResponseString() : null,
+                'subscriptions' => $subscriptions,
+                'customers' => count($customers),
+            ];
+        }
+
+        return [
+            'available' => $points !== [],
+            'reason' => $points === [] ? 'no_observation_in_range' : null,
+            'coverage' => $coverage,
+            'currency' => $currency,
+            'grain' => $grain,
+            'points' => $points,
+            'unconvertible' => self::listUnconvertible($unconvertible),
+            'basis' => 'Each point is the book of billing subscriptions as this platform observed it on that date, '
+                .'converted at that date\'s exchange rate. Dates nobody observed are absent rather than drawn.',
+            'basis_ar' => 'كل نقطة هي دفتر الاشتراكات المُفوترة كما لاحظته هذه المنصة في ذلك التاريخ، '
+                .'محوَّلًا بسعر الصرف في التاريخ نفسه. والتواريخ التي لم يلاحظها أحد غائبة لا مرسومة.',
+        ];
+    }
+
+    /**
+     * The dates to sample: the last observation inside each bucket of the grain.
+     *
+     * @param  list<int>  $companies
+     * @return list<string>
+     */
+    private static function observedDates(array $companies, string $from, string $to, string $grain): array
+    {
+        if ($companies === []) {
+            return [];
+        }
+
+        $observed = DB::table('subscription_observations')
+            ->whereIn('company_id', $companies)
+            ->whereBetween('observed_on', [$from, $to])
+            ->distinct()
+            ->orderBy('observed_on')
+            ->pluck('observed_on')
+            ->map(static fn ($date): string => CarbonImmutable::parse((string) $date)->toDateString())
+            ->all();
+
+        $buckets = [];
+
+        foreach ($observed as $date) {
+            $buckets[self::bucketOf($date, $grain)] = $date;
+        }
+
+        $dates = array_values($buckets);
+
+        // A chart that cannot be read is not a more honest chart. Where a grain produces more
+        // points than one, the most recent are kept: the near past is what a reader is asking about.
+        return count($dates) > self::MAX_POINTS ? array_slice($dates, -self::MAX_POINTS) : $dates;
+    }
+
+    private static function bucketOf(string $date, string $grain): string
+    {
+        $moment = CarbonImmutable::parse($date);
+
+        return match ($grain) {
+            'day' => $moment->toDateString(),
+            'week' => $moment->startOfWeek()->toDateString(),
+            'quarter' => $moment->year.'-Q'.$moment->quarter,
+            'year' => (string) $moment->year,
+            default => $moment->format('Y-m'),
+        };
     }
 
     /**

@@ -68,7 +68,19 @@ const labels = computed(() => props.points.map((p) => formatDate(p.bucket, local
  * so the two meet rather than leaving a gap.
  */
 function series() {
-    const values = props.points.map((p) => Number(p.value ?? 0));
+    /*
+     * A point with no figure is a GAP, never a nought. A bucket the server could not value —
+     * an observation holding a contract in a currency with no rate, a period nobody measured
+     * — plotted at zero draws a collapse to nothing that did not happen, which is the one
+     * reading of a line chart that cannot be argued with. ECharts leaves a break instead,
+     * because `connectNulls` stays off below.
+     */
+    const values = props.points.map((p) => {
+        const amount = Number(p.value);
+        return p.value === null || p.value === undefined || p.value === '' || Number.isNaN(amount)
+            ? null
+            : amount;
+    });
     const cut = Number.isInteger(props.partialFrom) && props.partialFrom > 0 && props.partialFrom < values.length
         ? props.partialFrom
         : null;
@@ -80,6 +92,8 @@ function series() {
         symbol: 'circle',
         symbolSize: 6,
         showSymbol: false,
+        // A gap stays a gap: joining across it would redraw the missing figure as a straight line.
+        connectNulls: false,
         itemStyle: { color: '#6366f1' },
         areaStyle: {
             color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [

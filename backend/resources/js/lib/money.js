@@ -94,6 +94,24 @@ function decimalSeparator(locale) {
  * @param {boolean} options.compact      shorten large figures (1.2M) — never in tables
  * @param {boolean} options.signed       always show + or −
  */
+/**
+ * How many decimals an API amount carries, read off the figure rather than assumed.
+ *
+ * KWD, BHD and OMR take three decimals and JPY takes none, so a constant two prints
+ * 665,756.00 where the books say 665,756.004 - a figure the owner would read aloud wrongly.
+ * The server already wrote each amount at its own currency's precision, which makes the
+ * figure itself the authority. A whole number carries no opinion, so it falls back.
+ */
+export function decimalsOf(amount, fallback = 2) {
+    const text = String(amount ?? '').trim();
+    const point = text.indexOf('.');
+
+    if (point < 0) return fallback;
+
+    const places = text.length - point - 1;
+    return places > 0 ? places : fallback;
+}
+
 export function formatDecimal(decimal, { decimals = 2, locale = 'en', compact = false, signed = false } = {}) {
     if (decimal === null || decimal === undefined || decimal === '') return '—';
 

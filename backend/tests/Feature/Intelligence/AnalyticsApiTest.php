@@ -260,4 +260,89 @@ final class AnalyticsApiTest extends TestCase
             'range' => 'custom', 'start' => '2024-01-01', 'end' => '2026-06-30',
         ])->assertStatus(422)->assertJsonPath('error', 'invalid_query');
     }
+
+    /*
+     * A bucket the period cuts short is named, because a chart that draws eighteen days of
+     * December beside eleven whole months shows a collapse in trade that did not happen. The
+     * engine knows both the range and the grain; every client otherwise has to rebuild the
+     * answer from two dates and a timezone, and one of them will get it wrong.
+     */
+
+    #[Test]
+    public function a_period_ending_inside_a_bucket_names_that_bucket_as_part_covered(): void
+    {
+        Sanctum::actingAs($this->user);
+
+        $response = $this->postJson('/api/v1/analytics/query', [
+            'metrics' => ['revenue'],
+            'grain' => 'month',
+            'range' => 'custom', 'start' => '2026-06-01', 'end' => '2026-08-12',
+        ])->assertOk();
+
+        self::assertSame(
+            ['2026-08-01 00:00:00'],
+            $response->json('meta.partial_buckets'),
+            'August is twelve days here; June and July are whole',
+        );
+    }
+
+    #[Test]
+    public function a_period_starting_inside_a_bucket_names_that_one_too(): void
+    {
+        Sanctum::actingAs($this->user);
+
+        $response = $this->postJson('/api/v1/analytics/query', [
+            'metrics' => ['revenue'],
+            'grain' => 'month',
+            'range' => 'custom', 'start' => '2026-06-15', 'end' => '2026-08-12',
+        ])->assertOk();
+
+        self::assertSame(
+            ['2026-06-01 00:00:00', '2026-08-01 00:00:00'],
+            $response->json('meta.partial_buckets'),
+            'both ends can be clipped, and never anything between them',
+        );
+    }
+
+    #[Test]
+    public function a_period_covering_whole_buckets_names_none(): void
+    {
+        Sanctum::actingAs($this->user);
+
+        $response = $this->postJson('/api/v1/analytics/query', [
+            'metrics' => ['revenue'],
+            'grain' => 'month',
+            'range' => 'custom', 'start' => '2026-06-01', 'end' => '2026-08-31',
+        ])->assertOk();
+
+        self::assertSame([], $response->json('meta.partial_buckets'));
+    }
+
+    #[Test]
+    public function an_answer_with_no_time_grain_has_no_part_covered_buckets(): void
+    {
+        Sanctum::actingAs($this->user);
+
+        $response = $this->postJson('/api/v1/analytics/query', [
+            'metrics' => ['revenue'],
+            'dimensions' => ['company'],
+            'range' => 'custom', 'start' => '2026-06-15', 'end' => '2026-08-12',
+        ])->assertOk();
+
+        self::assertSame([], $response->json('meta.partial_buckets'), 'there is no bucket to cut short');
+    }
+
+    #[Test]
+    public function one_day_at_a_daily_grain_is_a_whole_bucket(): void
+    {
+        Sanctum::actingAs($this->user);
+
+        $response = $this->postJson('/api/v1/analytics/query', [
+            'metrics' => ['revenue'],
+            'grain' => 'day',
+            'range' => 'custom', 'start' => '2026-06-05', 'end' => '2026-06-05',
+        ])->assertOk();
+
+        self::assertSame([], $response->json('meta.partial_buckets'), 'a day asked for in full is covered in full');
+    }
 }

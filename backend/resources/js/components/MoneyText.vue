@@ -7,7 +7,7 @@
  * An unavailable metric prints its reason, not a zero.
  */
 import { computed } from 'vue';
-import { formatDecimal } from '../lib/money.js';
+import { decimalsOf, formatDecimal } from '../lib/money.js';
 import { isAvailable, isEstimate, unavailableText } from '../lib/metric.js';
 import { useI18n } from '../i18n/index.js';
 
@@ -27,7 +27,12 @@ const { t, locale } = useI18n();
 const available = computed(() => (props.metric ? isAvailable(props.metric) : props.value !== null && props.value !== ''));
 const amount = computed(() => props.metric?.value ?? props.value);
 const code = computed(() => props.currency ?? props.metric?.currency ?? null);
-const places = computed(() => props.decimals ?? props.metric?.decimals ?? 2);
+/*
+ * What the caller said, then what the metric said, then the figure's own scale. The last
+ * step is what keeps a plain `value` honest: without it every amount passed outside a Metric
+ * printed two decimals, so a KWD total lost its fils and read as a different figure.
+ */
+const places = computed(() => props.decimals ?? props.metric?.decimals ?? decimalsOf(amount.value));
 
 const text = computed(() =>
     formatDecimal(amount.value, {

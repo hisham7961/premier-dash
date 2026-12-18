@@ -1,0 +1,80 @@
+{
+  "data": {
+    "connections": [
+      {
+        "connection_id": 1,
+        "connection": "Primary",
+        "discovery_state": "ready",
+        "shape": "sale_subscription",
+        "observing": true,
+        "history_from": "2026-10-01",
+        "observation": {
+          "from": "2026-10-01",
+          "to": "2026-12-18",
+          "days_observed": 79,
+          "span_days": 79,
+          "gap_days": 0,
+          "subscriptions_last_seen": 191
+        }
+      }
+    ],
+    "for_range": {
+      "state": "partial",
+      "from": "2026-09-20",
+      "to": "2026-12-18",
+      "observed_from": "2026-10-01",
+      "days_observed": 79,
+      "gap_days": 0,
+      "reason": "observation_began_inside_range",
+      "detail": "Observation began on 1 October 2026, after this period opened, so the part before that date holds no measurement and is reported as unobserved rather than as no change.",
+      "detail_ar": "بدأت الملاحظة في 1 أكتوبر 2026، بعد بداية هذه الفترة، لذلك لا يحتوي ما قبل ذلك التاريخ على أي قياس ويُعرض على أنه غير ملاحَظ لا على أنه بلا تغيّر."
+    },
+    "today": "2026-12-18"
+  },
+  "meta": {
+    "company_scope": [
+      1
+    ],
+    "gap_tolerance": 0.1,
+    "periods": [
+      {
+        "unit": "day",
+        "interval": 1,
+        "key": "day",
+        "label": "Daily",
+        "label_ar": "يومي",
+        "months_per_cycle": "0.032855",
+        "exact": false
+      },
+      {
+        "unit": "week",
+        "interval": 1,
+        "key": "week",
+        "label": "Weekly",
+        "label_ar": "أسبوعي",
+        "months_per_cycle": "0.229984",
+        "exact": false
+      },
+      {
+        "unit": "month",
+        "interval": 1,
+        "key": "month",
+        "label": "Monthly",
+        "label_ar": "شهري",
+        "months_per_cycle": "1",
+        "exact": true
+      },
+      {
+        "unit": "year",
+        "interval": 1,
+        "key": "year",
+        "label": "Yearly",
+        "label_ar": "سنوي",
+        "months_per_cycle": "12",
+        "exact": true
+      }
+    ],
+    "note": "This history is observed by Premier, not supplied by Odoo. A period before the first observation has no measurement in it and is reported as such rather than as no change.",
+    "note_ar": "هذا التاريخ تلاحظه بريمير ولا يزوّده أودو. والفترة السابقة لأول ملاحظة لا تحتوي على أي قياس، وتُعرض على هذا الأساس لا على أنها بلا تغيّر."
+  }
+}

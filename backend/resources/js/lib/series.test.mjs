@@ -163,3 +163,32 @@ test('an empty answer shapes to nothing without throwing', () => {
     assert.deepEqual(shaped.series[0].data, []);
     assert.deepEqual(shapeSeries(undefined, options()).categories, []);
 });
+
+test('a bucket carries the key the server spelled, so partial buckets can be matched', () => {
+    const rows = [
+        row('2026-11-01 00:00:00', 13, 'Devices', ok(20)),
+        row('2026-12-01 00:00:00', 13, 'Devices', ok(30)),
+    ];
+
+    const shaped = shapeSeries(rows, options());
+
+    assert.deepEqual(
+        shaped.categories.map((c) => c.key_raw),
+        ['2026-11-01 00:00:00', '2026-12-01 00:00:00'],
+        'the label is for reading and cannot be matched against',
+    );
+});
+
+test('a flat run of points carries its own bucket key, or null where there is none', () => {
+    const bucketed = shapeSeries(
+        [{ bucket: '2026-12-01', metrics: { revenue: ok(1) } }],
+        options({ dimension: null }),
+    );
+    assert.equal(bucketed.categories[0].key_raw, '2026-12-01');
+
+    const ranked = shapeSeries(
+        [{ keys: { category: 1 }, labels: { category: 'Devices' }, metrics: { revenue: ok(1) } }],
+        options(),
+    );
+    assert.equal(ranked.categories[0].key_raw, null, 'a ranking has no bucket to name');
+});

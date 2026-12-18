@@ -6110,6 +6110,54 @@
                 "x-rate-limit": "api"
             }
         },
+        "/api/v1/analytics/subscriptions/series": {
+            "get": {
+                "operationId": "analyticsSubscriptionsSeries",
+                "summary": "What the book of recurring revenue has been worth at every date this platform looked, as a series rather than as a bridge. One point per bucket of the grain asked for, taken at the LAST observation inside that bucket, because a book of subscriptions is a balance and a month's figure is what it stood at when the month ended rather than an average of its days. Only dates actually observed produce a point: Odoo keeps no history of what a subscription was worth, so a line drawn smoothly through a month nobody looked at would be a picture of data that does not exist, and the space between two observations is therefore left empty. Each point counts the subscriptions in a billing stage with an amount recorded, and the distinct customers behind them, so a book that grew because contracts grew can be told from one that grew because customers were added. Each point is converted at its OWN date's exchange rate, which is where this route deliberately disagrees with the bridge: a bridge holds one rate so that a currency moving is not reported as expansion, while a growth line is asking what the book was worth at the time, and what it was worth in March is March's rate. A point holding a subscription in a currency with no rate for that date reports no figure at all rather than a total short by that contract, and the currencies that could not be converted are listed beside the series with their counts. A period beginning before observation did is narrowed to the first observation rather than answered from nothing, and a period with no observation in it at all is refused by name. Needs sales.view with dashboard.view.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "dashboard.view",
+                    "sales.view"
+                ],
+                "description": "Requires: dashboard.view, sales.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api, analytics"
+            }
+        },
         "/api/v1/analytics/what-if": {
             "get": {
                 "operationId": "analyticsWhatIf",

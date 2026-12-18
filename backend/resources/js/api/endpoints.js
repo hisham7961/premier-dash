@@ -342,6 +342,7 @@ export const tax = {
  */
 export const subscriptions = {
     movement: (params, signal) => api.get('/analytics/subscriptions/movement', { params, signal }),
+    series: (params, signal) => api.get('/analytics/subscriptions/series', { params, signal }),
     renewals: (params, signal) => api.get('/analytics/subscriptions/renewals', { params, signal }),
     cohorts: (params, signal) => api.get('/analytics/subscriptions/cohorts', { params, signal }),
     coverage: (params, signal) => api.get('/analytics/subscriptions/coverage', { params, signal }),

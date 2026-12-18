@@ -1,0 +1,37 @@
+{
+    "data": {
+        "available": true,
+        "reason": null,
+        "coverage": {
+            "state": "covered",
+            "from": "2026-07-01",
+            "to": "2026-12-18",
+            "observed_from": "2026-07-31",
+            "days_observed": 171,
+            "gap_days": 0,
+            "reason": null,
+            "detail": "Observed without a gap across this period.",
+            "detail_ar": "ملاحَظ دون انقطاع خلال هذه الفترة."
+        },
+        "currency": "KWD",
+        "grain": "month",
+        "points": [
+            { "on": "2026-07-31", "amount": "43100.000", "subscriptions": 166, "customers": 118 },
+            { "on": "2026-08-31", "amount": "45320.000", "subscriptions": 172, "customers": 123 },
+            { "on": "2026-09-30", "amount": null, "subscriptions": 176, "customers": 126 },
+            { "on": "2026-10-31", "amount": "47980.000", "subscriptions": 181, "customers": 129 },
+            { "on": "2026-11-30", "amount": "48250.000", "subscriptions": 184, "customers": 131 },
+            { "on": "2026-12-18", "amount": "51575.000", "subscriptions": 191, "customers": 136 }
+        ],
+        "unconvertible": [
+            { "currency": "AED", "subscriptions": 4 }
+        ],
+        "basis": "Each point is the book of billing subscriptions as this platform observed it on that date, converted at that date's exchange rate. Dates nobody observed are absent rather than drawn.",
+        "basis_ar": "كل نقطة هي دفتر الاشتراكات المُفوترة كما لاحظته هذه المنصة في ذلك التاريخ، محوَّلًا بسعر الصرف في التاريخ نفسه. والتواريخ التي لم يلاحظها أحد غائبة لا مرسومة."
+    },
+    "meta": {
+        "company_scope": [1],
+        "range": { "from": "2026-07-01", "to": "2026-12-18", "preset": "custom" },
+        "states": { "billing": ["3_progress", "4_paused"] }
+    }
+}

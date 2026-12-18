@@ -26,6 +26,7 @@ import { formatBucket, formatDate } from '../lib/format.js';
 import { decimalsFor, metricKind, rowLabel } from '../lib/analysis.js';
 import { OTHER, isAdditive, shapeSeries } from '../lib/series.js';
 import { seriesColour, seriesDash, seriesMarker } from '../lib/chartPalette.js';
+import Sparkline from './Sparkline.vue';
 import { figure, isolate } from './figureText.js';
 import { useI18n } from '../i18n/index.js';
 import { useUiStore } from '../stores/ui.js';
@@ -52,6 +53,15 @@ const props = defineProps({
      * split a reader asked for; the rest stay in the table.
      */
     dimension: { type: String, default: null },
+    /**
+     * Whether these rows are ALL the rows, or one page of them.
+     *
+     * It decides whether the parts may be stacked. A stack's height reads as the period's
+     * total, and on page one of two that figure is short by whatever is on page two — a bar
+     * silently understating a month's revenue. Where the answer is paged the series are drawn
+     * side by side instead, which claims no total at all.
+     */
+    complete: { type: Boolean, default: true },
 });
 
 const { locale, t } = useI18n();
@@ -76,7 +86,7 @@ const ordered = computed(() => {
     return rows;
 });
 
-const additive = computed(() => isAdditive(props.definition));
+const additive = computed(() => isAdditive(props.definition) && props.complete);
 
 /** Which grouping, if any, splits this answer into series. */
 const splitBy = computed(() => {
@@ -100,6 +110,30 @@ const shaped = computed(() =>
 /** True where the answer is split into named series rather than one run of figures. */
 const multi = computed(() => shaped.value.series.length > 1);
 
+/*
+ * The buckets the period covers only in part, as positions in the drawn categories.
+ *
+ * The engine names them by key because a client sorts its own rows. A month-grained answer
+ * asked for up to the eighteenth has a December worth eighteen days, and drawn at full
+ * strength beside whole months it reads as a collapse in trade that did not happen.
+ */
+const partial = computed(() => {
+    const keys = props.meta?.partial_buckets ?? [];
+
+    if (!keys.length) return new Set();
+
+    const wanted = new Set(keys.map((key) => String(key).slice(0, 10)));
+    const positions = new Set();
+
+    shaped.value.categories.forEach((category, index) => {
+        if (wanted.has(String(category.key_raw ?? '').slice(0, 10))) positions.add(index);
+    });
+
+    return positions;
+});
+
+const hasPartial = computed(() => partial.value.size > 0);
+
 /** Whether the category axis is time, which decides the chart's orientation. */
 const onTime = computed(() => ordered.value.some((row) => row?.bucket));
 
@@ -116,6 +150,19 @@ const decimals = computed(() =>
  * One figure for the tooltip and for the table below it, isolated so neither the per-cent
  * sign nor the currency code can cross to the other side of the digits in Arabic.
  */
+/** The same figure, abbreviated, for the small multiples strip. */
+function compacted(amount) {
+    if (amount === null || amount === undefined) return '—';
+    if (kindOfMetric.value === 'percent') {
+        return isolate(formatPercent(String(amount), { locale: locale.value }));
+    }
+
+    return figure(
+        formatDecimal(String(amount), { decimals: 1, locale: locale.value, compact: true }),
+        kindOfMetric.value === 'money' ? props.currency : null,
+    );
+}
+
 function printed(amount) {
     if (amount === null || amount === undefined) return '—';
     if (kindOfMetric.value === 'percent') {
@@ -124,6 +171,46 @@ function printed(amount) {
     const decimal = formatDecimal(String(amount), { decimals: decimals.value, locale: locale.value });
     return figure(decimal, kindOfMetric.value === 'money' ? props.currency : null);
 }
+
+/*
+ * Each series on its own, beside the stack — the pairing a mix chart needs.
+ *
+ * A stack answers "what is the mix"; it cannot answer "what is each one doing", because a
+ * segment floating on a changing pedestal is nearly impossible to compare across bars. The
+ * small multiples answer that, from the same rows, at no further cost. Below three series
+ * there is nothing a strip adds that the chart has not already said.
+ */
+const multiples = computed(() => {
+    const { series, categories } = shaped.value;
+
+    // Three buckets at least. A sparkline is normalised to its own series, so across two
+    // points every line runs corner to corner whether the figure moved one per cent or three
+    // hundred — a shape needs a third point before it is a shape rather than a slope.
+    if (!multi.value || series.length < 3 || categories.length < 3) return [];
+
+    return series.map((one, position) => {
+        const measured = one.data.filter((value) => value !== null);
+
+        return {
+            id: one.id,
+            label: one.label,
+            colour: seriesColour(position, ui.resolvedTheme === 'dark', one.id === OTHER),
+            values: one.data,
+            latest: measured.length ? measured[measured.length - 1] : null,
+            // Abbreviated on purpose: the strip is constrained space and the exact figure is
+            // in the table under it. A full "290,623.839 KWD" here squeezes the name to
+            // "Cons…", which is the one part of the row a reader cannot do without.
+            compact: measured.length ? compacted(measured[measured.length - 1]) : '—',
+        };
+    });
+});
+
+/** The bucket the figure beside each sparkline belongs to. */
+const latestBucket = computed(() => {
+    const { categories } = shaped.value;
+
+    return categories.length ? categories[categories.length - 1].full : '';
+});
 
 function buildOption() {
     const dark = ui.resolvedTheme === 'dark';
@@ -303,7 +390,23 @@ function buildOption() {
                               ]),
                           }
                         : undefined,
-                data: one.data,
+                data: one.data.map((value, index) =>
+                    // A short bucket is drawn weaker and outlined, so it is visibly not
+                    // comparable with the whole ones beside it. The note under the chart says
+                    // which, because opacity alone is not a statement.
+                    partial.value.has(index)
+                        ? {
+                              value,
+                              itemStyle: {
+                                  color: colour,
+                                  opacity: 0.5,
+                                  borderColor: colour,
+                                  borderWidth: 1,
+                                  borderType: 'dashed',
+                              },
+                          }
+                        : value,
+                ),
             };
         }),
     };
@@ -356,6 +459,32 @@ watch(
             {{ t('chart.omittedSeries', { n: shaped.omitted }) }}
         </p>
 
+        <!-- A page of groups is not the whole answer, and a reader must not add these bars up
+             to a period total that the page cannot produce. -->
+        <p v-if="!complete && multi" class="chart__note">{{ t('chart.pagedGroups') }}</p>
+
+        <!-- A bucket the period only partly covers is not comparable with the whole ones
+             beside it, and a reader must be told so in words rather than by a shade. -->
+        <p v-if="hasPartial && hasAnyValue" class="chart__note">{{ t('chart.partialBucket') }}</p>
+
+        <!-- One line each, from the same rows: a stack shows the mix, these show the paths. -->
+        <ul v-if="multiples.length" class="multiples" :aria-label="t('chart.eachSeries', { bucket: latestBucket })">
+            <li v-for="one in multiples" :key="one.id" class="multiples__item">
+                <span class="multiples__name">
+                    <span class="multiples__swatch" :style="{ background: one.colour }" aria-hidden="true" />
+                    <bdi>{{ one.label }}</bdi>
+                </span>
+                <Sparkline
+                    :values="one.values"
+                    :colour="one.colour"
+                    :width="96"
+                    :height="22"
+                    :label="t('chart.eachSeries', { bucket: latestBucket })"
+                />
+                <span class="multiples__figure">{{ one.compact }}</span>
+            </li>
+        </ul>
+
         <!-- The same figures as a table, so a screen reader and a printed export both get
              the values rather than a picture of them. -->
         <table v-if="hasAnyValue" class="sr-only">
@@ -396,5 +525,47 @@ watch(
     margin: 6px 0 0;
     color: var(--text-muted);
     font-size: 12px;
+}
+.multiples {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 2px 18px;
+    margin: 10px 0 0;
+    padding: 10px 0 0;
+    border-block-start: 1px solid var(--border);
+    list-style: none;
+}
+.multiples__item {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 96px auto;
+    align-items: center;
+    gap: 10px;
+    padding-block: 3px;
+}
+.multiples__name {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    color: var(--text-muted);
+    font-size: 12px;
+}
+.multiples__name bdi {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.multiples__swatch {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+}
+.multiples__figure {
+    color: var(--text);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+    white-space: nowrap;
 }
 </style>

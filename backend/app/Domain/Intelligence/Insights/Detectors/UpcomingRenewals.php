@@ -324,12 +324,12 @@ final class UpcomingRenewals implements Detector
             ],
         ];
 
-        /** @var list<array{currency: string, count: int}> $unconvertible */
+        /** @var list<array{currency: string, subscriptions: int}> $unconvertible */
         $unconvertible = $window['unconvertible'];
 
         if ($unconvertible !== []) {
             $named = implode(', ', array_map(
-                static fn (array $row): string => $row['count'].' in '.$row['currency'],
+                static fn (array $row): string => $row['subscriptions'].' in '.$row['currency'],
                 $unconvertible,
             ));
 

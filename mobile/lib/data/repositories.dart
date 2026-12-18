@@ -16,6 +16,7 @@ import '../models/exports.dart';
 import '../models/forecast.dart';
 import '../models/insights.dart';
 import '../models/segmentation.dart';
+import '../models/subscriptions.dart';
 import '../models/targets.dart';
 import '../models/reports.dart';
 import '../models/records.dart';
@@ -891,6 +892,68 @@ class ReportsRepository {
   }
 
   Future<void> removeSchedule(int id) => _api.delete('/reports/schedules/$id');
+}
+
+/// Recurring revenue — V3 §17.
+///
+/// Five questions about one book of contracts: what it is worth now and how it got there
+/// (movement), what it has been worth at every date somebody looked (series), what falls due
+/// next (renewals), how long customers stay (cohorts), and whether any of it was observed at
+/// all (history).
+///
+/// The last one is not a footnote. Odoo supplies the contracts; it does not supply their past.
+/// Every other answer here therefore carries its own coverage, and a screen that printed a
+/// figure without reading it would be publishing an assumption as a measurement.
+class SubscriptionsRepository {
+  SubscriptionsRepository(this._api);
+
+  final ApiClient _api;
+
+  /// The recurring-revenue bridge over the period: opening, new, expansion, contraction,
+  /// churn, closing.
+  Future<SubscriptionMovement> movement(Map<String, dynamic> query) async {
+    final body = await _api.get('/analytics/subscriptions/movement', query: query);
+    return SubscriptionMovement.from(mapOf(body['data']));
+  }
+
+  /// The same observations as a line. `grain` buckets them; the server takes the last
+  /// observation inside each bucket, because a bucket's figure is what the book was worth at
+  /// the end of it.
+  Future<SubscriptionSeries> series(Map<String, dynamic> query, {String grain = 'month'}) async {
+    final body = await _api.get(
+      '/analytics/subscriptions/series',
+      query: {...query, 'grain': grain},
+    );
+
+    return SubscriptionSeries.from(mapOf(body['data']));
+  }
+
+  /// Contracts billing inside the forward window. This one needs no observed history: it
+  /// reads the contract book Odoo supplies, so it answers on the first day of a mirror.
+  Future<RenewalWindow> renewals(Map<String, dynamic> query, {int days = 30}) async {
+    final body = await _api.get(
+      '/analytics/subscriptions/renewals',
+      query: {...query, 'days': days},
+    );
+
+    return RenewalWindow.from(mapOf(body['data']), meta: mapOrNull(body['meta']));
+  }
+
+  /// Cohort retention and subscription lifetime.
+  Future<SubscriptionCohorts> cohorts(Map<String, dynamic> query, {int months = 6}) async {
+    final body = await _api.get(
+      '/analytics/subscriptions/cohorts',
+      query: {...query, 'months': months},
+    );
+
+    return SubscriptionCohorts.from(mapOf(body['data']));
+  }
+
+  /// What each connection has observed, and whether it covers the period on screen.
+  Future<SubscriptionHistory> history(Map<String, dynamic> query) async {
+    final body = await _api.get('/analytics/subscriptions/coverage', query: query);
+    return SubscriptionHistory.from(mapOf(body['data']), meta: mapOrNull(body['meta']));
+  }
 }
 
 class NotificationsRepository {
