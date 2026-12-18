@@ -263,7 +263,7 @@ watch(() => route.params.id, () => load());
     justify-content: space-between;
     gap: 16px;
     padding-bottom: 8px;
-    border-bottom: 1px solid var(--border-subtle, rgba(0, 0, 0, 0.06));
+    border-bottom: 1px solid var(--border);
 }
 .aging li:last-child { border-bottom: 0; padding-bottom: 0; }
 .aging__label { font-size: 13.5px; color: var(--text-muted); }

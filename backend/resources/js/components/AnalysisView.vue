@@ -318,7 +318,7 @@ function onSort(event) {
     line-height: 1.7;
 }
 .analysis__note--estimate {
-    color: var(--warning-700, var(--text-muted));
+    color: var(--warning-text);
 }
 /*
  * The conditions a figure was computed under. Set small and quiet, but never hidden behind

@@ -127,8 +127,8 @@ class OdooSync extends Command
             $passes = new PostSyncPasses($connection);
             $result = $passes->runAll();
 
-            foreach ($result as $name => $count) {
-                $this->line("  {$name}: {$count} row(s) updated");
+            foreach ($result as $name => $outcome) {
+                $this->line('  '.$name.': '.$this->describePass($outcome));
             }
         }
 
@@ -223,5 +223,44 @@ class OdooSync extends Command
         $this->info("Mirror cleared ({$total} row(s)).");
 
         return true;
+    }
+
+    /**
+     * One post-sync pass's outcome, as a line.
+     *
+     * Most passes count rows and return an integer. `subscription_observations` returns a
+     * small record instead — whether it observed at all, on which date, how many
+     * subscriptions it saw and why it declined — because "0 rows updated" is the same number
+     * for *there were no subscriptions today* and *this Odoo exposes no subscription source*,
+     * and those need different answers from a reader.
+     *
+     * Interpolating it into a sentence raised "Array to string conversion" and aborted the
+     * command **after** the passes had already run, so a full sync did its work, skipped the
+     * cache bump below, and exited non-zero: a sync that had succeeded reported as failed.
+     */
+    private function describePass(mixed $outcome): string
+    {
+        if (is_int($outcome)) {
+            return $outcome.' row(s) updated';
+        }
+
+        if (! is_array($outcome)) {
+            return (string) json_encode($outcome);
+        }
+
+        if (array_key_exists('observed', $outcome)) {
+            if ($outcome['observed'] !== true) {
+                return 'not observed'.(isset($outcome['reason']) ? ' ('.$outcome['reason'].')' : '');
+            }
+
+            return sprintf(
+                '%d subscription(s) seen on %s, %d observation(s) written',
+                (int) ($outcome['subscriptions'] ?? 0),
+                (string) ($outcome['observed_on'] ?? '?'),
+                (int) ($outcome['written'] ?? 0),
+            );
+        }
+
+        return (string) json_encode($outcome);
     }
 }

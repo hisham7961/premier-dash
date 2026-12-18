@@ -355,7 +355,7 @@ function internal(href) {
     margin: 0;
     padding: 0.5rem 0.75rem;
     border-radius: 0.5rem;
-    background: var(--surface-2, rgba(127, 127, 127, 0.1));
+    background: var(--surface-sunken);
     max-width: 85%;
     line-height: 1.55;
 }

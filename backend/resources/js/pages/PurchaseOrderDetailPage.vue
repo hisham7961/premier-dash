@@ -169,6 +169,6 @@ onMounted(load);
     padding: 14px 16px;
     font-size: 12.5px;
     color: var(--text-muted);
-    border-top: 1px solid var(--border-subtle, rgba(0, 0, 0, 0.06));
+    border-top: 1px solid var(--border);
 }
 </style>

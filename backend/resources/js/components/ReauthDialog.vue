@@ -188,7 +188,7 @@ const minutesNote = computed(() =>
     border: 0;
     background: transparent;
     padding: 0;
-    color: var(--accent);
+    color: var(--brand-600);
     font: inherit;
     cursor: pointer;
     text-decoration: underline;

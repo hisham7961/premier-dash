@@ -84,6 +84,19 @@ const PATHS = {
     cash: ['M2.5 6.8h19v10.4h-19z', 'M12 14.4a2.4 2.4 0 1 0 0-4.8 2.4 2.4 0 0 0 0 4.8z', 'M6 9.8h.01', 'M18 14.2h.01'],
     pending: ['M7 3.5h10', 'M7 20.5h10', 'M7.8 3.5c0 4 4.2 5 4.2 8.5s-4.2 4.5-4.2 8.5', 'M16.2 3.5c0 4-4.2 5-4.2 8.5s4.2 4.5 4.2 8.5'],
     average: ['M6.5 3h11v18l-2.2-1.6L13 21l-2.2-1.6L8.6 21 6.5 19.4z', 'M9.5 8.5h5', 'M9.5 12.5h5'],
+
+    // V3's surfaces. Each one depicts the thing itself rather than a generic glyph: a cycle
+    // for a subscription that renews, ranked bars with a cumulative line for an ABC curve, a
+    // branching path for a scenario. An icon that could belong to any screen is decoration.
+    subscriptions: ['M4.2 12a7.8 7.8 0 0 1 13.3-5.5l2.3 2.2', 'M19.8 12a7.8 7.8 0 0 1-13.3 5.5l-2.3-2.2', 'M19.8 4.4v4.3h-4.3', 'M4.2 19.6v-4.3h4.3'],
+    scenario: ['M5 20V9.5a2 2 0 0 1 2-2h4', 'M19 20V4.4', 'M11 4.4h8', 'M11 10.6h8', 'M3 20h18'],
+    abc: ['M3 21h18', 'M5.5 21V9.5h3.4V21z', 'M11.3 21v-7h3.4v7z', 'M17.1 21v-3.6h3.4V21z', 'M4 6.2l6.5 3.2 6.5-3.6L21 8.4'],
+    reorder: ['M3.2 7.3 12 3l8.8 4.3v9.4L12 21l-8.8-4.3z', 'M12 12.1 20.8 7.8', 'M12 12.1 3.2 7.8', 'M12 12.1V21'],
+    budget: ['M3.5 5.5h17v13h-17z', 'M3.5 10.2h17', 'M8.8 10.2V18.5', 'M12 14h5.2'],
+    quality: ['M12 3.2 20 6v5.6c0 4.4-3.2 7.6-8 9.2-4.8-1.6-8-4.8-8-9.2V6z', 'M8.6 12.2l2.4 2.4 4.4-4.6'],
+    reconcile: ['M4 8.4h12.6', 'M13.4 5.2 16.6 8.4 13.4 11.6', 'M20 15.6H7.4', 'M10.6 12.4 7.4 15.6l3.2 3.2'],
+    benchmark: ['M3 21h18', 'M6.4 21V13', 'M12 21V6.6', 'M17.6 21v-5.4', 'M4.6 9.4 12 3.4l7.4 6'],
+    classify: ['M4 5.4h7.2l1.8 2.4H20v10.8H4z', 'M9.4 12.6h7', 'M9.4 15.4h4.4'],
 };
 
 const paths = PATHS[props.name] ?? [];

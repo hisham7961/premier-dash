@@ -1,0 +1,689 @@
+{
+    "data": [
+        {
+            "subject": {
+                "company_id": 1,
+                "company": "Premier Care Medical Supplies",
+                "measure": "gross_profit",
+                "scope": "company",
+                "member_key": "1",
+                "member_label": "Premier Care Medical Supplies",
+                "period_type": "month",
+                "fiscal_year": 2026,
+                "direction": "earn",
+                "measure_label": "Gross profit (orders)",
+                "measure_label_ar": "\u0625\u062c\u0645\u0627\u0644\u064a \u0627\u0644\u0631\u0628\u062d (\u062d\u0633\u0628 \u0623\u0648\u0627\u0645\u0631 \u0627\u0644\u0628\u064a\u0639)",
+                "currency": "KWD"
+            },
+            "periods": [
+                {
+                    "id": 2,
+                    "budget_plan_id": null,
+                    "period": {
+                        "type": "month",
+                        "start": "2026-12-01",
+                        "end": "2026-12-31",
+                        "days_total": 31,
+                        "days_elapsed": 18,
+                        "is_complete": false,
+                        "is_future": false
+                    },
+                    "note": null,
+                    "alert_at_percent": 100,
+                    "set_in": {
+                        "amount": "980000.000000",
+                        "currency": "KWD"
+                    },
+                    "budget": {
+                        "state": "ok",
+                        "value": "980000.000",
+                        "currency": "KWD",
+                        "decimals": 3
+                    },
+                    "actual": {
+                        "state": "estimated",
+                        "value": "212449.360",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "basis": "Computed over the 83 of 92 lines (90%) that carry a cost recorded at the time of sale. The remaining 9 are excluded rather than treated as costless.",
+                        "basis_ar": "\u0645\u062d\u0633\u0648\u0628 \u0639\u0644\u0649 83 \u0645\u0646 92 \u0628\u0646\u062f\u0627\u064b (90%) \u062a\u062d\u0645\u0644 \u062a\u0643\u0644\u0641\u0629 \u0645\u0633\u062c\u0651\u0644\u0629 \u0648\u0642\u062a \u0627\u0644\u0628\u064a\u0639. \u0627\u0644\u0628\u0646\u0648\u062f \u0627\u0644\u06409 \u0627\u0644\u0628\u0627\u0642\u064a\u0629 \u0645\u0633\u062a\u0628\u0639\u064e\u062f\u0629 \u0648\u0644\u0645 \u062a\u064f\u0639\u0627\u0645\u0644 \u0639\u0644\u0649 \u0623\u0646\u0647\u0627 \u0628\u0644\u0627 \u062a\u0643\u0644\u0641\u0629.",
+                        "meta": {
+                            "records": 92,
+                            "currencies": [
+                                "AED",
+                                "KWD",
+                                "SAR"
+                            ],
+                            "lines_with_cost": 83,
+                            "lines_without_cost": 9,
+                            "cost_coverage_percent": 90
+                        }
+                    },
+                    "variance": {
+                        "state": "ok",
+                        "value": "-767550.640",
+                        "currency": "KWD",
+                        "decimals": 3
+                    },
+                    "variance_percent": {
+                        "state": "ok",
+                        "value": "-78.32",
+                        "meta": {
+                            "unit": "percent"
+                        }
+                    },
+                    "achievement_percent": {
+                        "state": "ok",
+                        "value": "21.68",
+                        "meta": {
+                            "unit": "percent"
+                        }
+                    },
+                    "remaining": {
+                        "state": "ok",
+                        "value": "767550.640",
+                        "currency": "KWD",
+                        "decimals": 3
+                    },
+                    "expected_to_date": {
+                        "state": "estimated",
+                        "value": "569032.258",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "basis": "Straight-line: 18 of 31 days of this period have passed.",
+                        "basis_ar": "\u062e\u0637\u0651\u064a: \u0645\u0636\u0649 18 \u0645\u0646 31 \u064a\u0648\u0645\u0627\u064b \u0645\u0646 \u0647\u0630\u0647 \u0627\u0644\u0641\u062a\u0631\u0629.",
+                        "meta": {
+                            "basis": "straight_line",
+                            "days_elapsed": 18,
+                            "days_total": 31
+                        }
+                    },
+                    "favourable": false,
+                    "status": "at_risk"
+                }
+            ],
+            "year": {
+                "fiscal_year": 2026,
+                "start": "2026-01-01",
+                "end": "2026-12-31",
+                "days_total": 365,
+                "days_elapsed": 352,
+                "periods_budgeted": 1,
+                "budget": {
+                    "state": "ok",
+                    "value": "980000.000",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "meta": {
+                        "periods": 1
+                    }
+                },
+                "actual_to_date": {
+                    "state": "estimated",
+                    "value": "6313506.593",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "basis": "Computed over the 1695 of 1857 lines (91%) that carry a cost recorded at the time of sale. The remaining 162 are excluded rather than treated as costless.",
+                    "basis_ar": "\u0645\u062d\u0633\u0648\u0628 \u0639\u0644\u0649 1695 \u0645\u0646 1857 \u0628\u0646\u062f\u0627\u064b (91%) \u062a\u062d\u0645\u0644 \u062a\u0643\u0644\u0641\u0629 \u0645\u0633\u062c\u0651\u0644\u0629 \u0648\u0642\u062a \u0627\u0644\u0628\u064a\u0639. \u0627\u0644\u0628\u0646\u0648\u062f \u0627\u0644\u0640162 \u0627\u0644\u0628\u0627\u0642\u064a\u0629 \u0645\u0633\u062a\u0628\u0639\u064e\u062f\u0629 \u0648\u0644\u0645 \u062a\u064f\u0639\u0627\u0645\u0644 \u0639\u0644\u0649 \u0623\u0646\u0647\u0627 \u0628\u0644\u0627 \u062a\u0643\u0644\u0641\u0629.",
+                    "meta": {
+                        "records": 1854,
+                        "currencies": [
+                            "AED",
+                            "KWD",
+                            "SAR",
+                            "USD"
+                        ],
+                        "lines_with_cost": 1695,
+                        "lines_without_cost": 162,
+                        "cost_coverage_percent": 91
+                    }
+                },
+                "achievement_percent": {
+                    "state": "ok",
+                    "value": "644.24",
+                    "meta": {
+                        "unit": "percent"
+                    }
+                },
+                "remaining": {
+                    "state": "ok",
+                    "value": "-5333506.593",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "forecast": {
+                    "state": "estimated",
+                    "value": "6546675.871",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "basis": "Straight-line run rate: the year to date, scaled to the whole year. Not a forecast of future trading, and not an accounting figure.",
+                    "basis_ar": "\u0648\u062a\u064a\u0631\u0629 \u062e\u0637\u064a\u0629: \u0645\u0627 \u062a\u062d\u0642\u0642 \u0645\u0646 \u0627\u0644\u0639\u0627\u0645 \u062d\u062a\u0649 \u062a\u0627\u0631\u064a\u062e\u0647\u060c \u0645\u0648\u0633\u064e\u0651\u0639\u0627\u064b \u0639\u0644\u0649 \u0627\u0644\u0639\u0627\u0645 \u0643\u0644\u0647. \u0648\u0644\u064a\u0633 \u062a\u0646\u0628\u0624\u0627\u064b \u0628\u0627\u0644\u0646\u0634\u0627\u0637 \u0627\u0644\u0642\u0627\u062f\u0645 \u0648\u0644\u0627 \u0631\u0642\u0645\u0627\u064b \u0645\u062d\u0627\u0633\u0628\u064a\u0627\u064b.",
+                    "meta": {
+                        "basis": "straight_line",
+                        "days_elapsed": 352,
+                        "days_total": 365
+                    }
+                },
+                "forecast_variance": {
+                    "state": "estimated",
+                    "value": "5566675.871",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "basis": "Straight-line run rate: the year to date, scaled to the whole year. Not a forecast of future trading, and not an accounting figure.",
+                    "basis_ar": "\u0648\u062a\u064a\u0631\u0629 \u062e\u0637\u064a\u0629: \u0645\u0627 \u062a\u062d\u0642\u0642 \u0645\u0646 \u0627\u0644\u0639\u0627\u0645 \u062d\u062a\u0649 \u062a\u0627\u0631\u064a\u062e\u0647\u060c \u0645\u0648\u0633\u064e\u0651\u0639\u0627\u064b \u0639\u0644\u0649 \u0627\u0644\u0639\u0627\u0645 \u0643\u0644\u0647. \u0648\u0644\u064a\u0633 \u062a\u0646\u0628\u0624\u0627\u064b \u0628\u0627\u0644\u0646\u0634\u0627\u0637 \u0627\u0644\u0642\u0627\u062f\u0645 \u0648\u0644\u0627 \u0631\u0642\u0645\u0627\u064b \u0645\u062d\u0627\u0633\u0628\u064a\u0627\u064b.",
+                    "meta": {
+                        "basis": "straight_line"
+                    }
+                }
+            }
+        },
+        {
+            "subject": {
+                "company_id": 1,
+                "company": "Premier Care Medical Supplies",
+                "measure": "operating_expenses",
+                "scope": "company",
+                "member_key": "1",
+                "member_label": "Premier Care Medical Supplies",
+                "period_type": "month",
+                "fiscal_year": 2026,
+                "direction": "spend",
+                "measure_label": "Operating expenses",
+                "measure_label_ar": "\u0627\u0644\u0645\u0635\u0631\u0648\u0641\u0627\u062a \u0627\u0644\u062a\u0634\u063a\u064a\u0644\u064a\u0629",
+                "currency": "KWD"
+            },
+            "periods": [
+                {
+                    "id": 3,
+                    "budget_plan_id": null,
+                    "period": {
+                        "type": "month",
+                        "start": "2026-12-01",
+                        "end": "2026-12-31",
+                        "days_total": 31,
+                        "days_elapsed": 18,
+                        "is_complete": false,
+                        "is_future": false
+                    },
+                    "note": null,
+                    "alert_at_percent": 100,
+                    "set_in": {
+                        "amount": "42000.000000",
+                        "currency": "KWD"
+                    },
+                    "budget": {
+                        "state": "ok",
+                        "value": "42000.000",
+                        "currency": "KWD",
+                        "decimals": 3
+                    },
+                    "actual": {
+                        "state": "ok",
+                        "value": "0.000",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "meta": {
+                            "records": 0
+                        }
+                    },
+                    "variance": {
+                        "state": "ok",
+                        "value": "-42000.000",
+                        "currency": "KWD",
+                        "decimals": 3
+                    },
+                    "variance_percent": {
+                        "state": "ok",
+                        "value": "-100.00",
+                        "meta": {
+                            "unit": "percent"
+                        }
+                    },
+                    "consumption_percent": {
+                        "state": "ok",
+                        "value": "0.00",
+                        "meta": {
+                            "unit": "percent"
+                        }
+                    },
+                    "remaining": {
+                        "state": "ok",
+                        "value": "42000.000",
+                        "currency": "KWD",
+                        "decimals": 3
+                    },
+                    "expected_to_date": {
+                        "state": "estimated",
+                        "value": "24387.097",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "basis": "Straight-line: 18 of 31 days of this period have passed.",
+                        "basis_ar": "\u062e\u0637\u0651\u064a: \u0645\u0636\u0649 18 \u0645\u0646 31 \u064a\u0648\u0645\u0627\u064b \u0645\u0646 \u0647\u0630\u0647 \u0627\u0644\u0641\u062a\u0631\u0629.",
+                        "meta": {
+                            "basis": "straight_line",
+                            "days_elapsed": 18,
+                            "days_total": 31
+                        }
+                    },
+                    "favourable": true,
+                    "status": "on_track"
+                }
+            ],
+            "year": {
+                "fiscal_year": 2026,
+                "start": "2026-01-01",
+                "end": "2026-12-31",
+                "days_total": 365,
+                "days_elapsed": 352,
+                "periods_budgeted": 1,
+                "budget": {
+                    "state": "ok",
+                    "value": "42000.000",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "meta": {
+                        "periods": 1
+                    }
+                },
+                "actual_to_date": {
+                    "state": "ok",
+                    "value": "485787.000",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "consumption_percent": {
+                    "state": "ok",
+                    "value": "1156.64",
+                    "meta": {
+                        "unit": "percent"
+                    }
+                },
+                "remaining": {
+                    "state": "ok",
+                    "value": "-443787.000",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "forecast": {
+                    "state": "estimated",
+                    "value": "503727.997",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "basis": "Straight-line run rate: the year to date, scaled to the whole year. Not a forecast of future trading, and not an accounting figure.",
+                    "basis_ar": "\u0648\u062a\u064a\u0631\u0629 \u062e\u0637\u064a\u0629: \u0645\u0627 \u062a\u062d\u0642\u0642 \u0645\u0646 \u0627\u0644\u0639\u0627\u0645 \u062d\u062a\u0649 \u062a\u0627\u0631\u064a\u062e\u0647\u060c \u0645\u0648\u0633\u064e\u0651\u0639\u0627\u064b \u0639\u0644\u0649 \u0627\u0644\u0639\u0627\u0645 \u0643\u0644\u0647. \u0648\u0644\u064a\u0633 \u062a\u0646\u0628\u0624\u0627\u064b \u0628\u0627\u0644\u0646\u0634\u0627\u0637 \u0627\u0644\u0642\u0627\u062f\u0645 \u0648\u0644\u0627 \u0631\u0642\u0645\u0627\u064b \u0645\u062d\u0627\u0633\u0628\u064a\u0627\u064b.",
+                    "meta": {
+                        "basis": "straight_line",
+                        "days_elapsed": 352,
+                        "days_total": 365
+                    }
+                },
+                "forecast_variance": {
+                    "state": "estimated",
+                    "value": "461727.997",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "basis": "Straight-line run rate: the year to date, scaled to the whole year. Not a forecast of future trading, and not an accounting figure.",
+                    "basis_ar": "\u0648\u062a\u064a\u0631\u0629 \u062e\u0637\u064a\u0629: \u0645\u0627 \u062a\u062d\u0642\u0642 \u0645\u0646 \u0627\u0644\u0639\u0627\u0645 \u062d\u062a\u0649 \u062a\u0627\u0631\u064a\u062e\u0647\u060c \u0645\u0648\u0633\u064e\u0651\u0639\u0627\u064b \u0639\u0644\u0649 \u0627\u0644\u0639\u0627\u0645 \u0643\u0644\u0647. \u0648\u0644\u064a\u0633 \u062a\u0646\u0628\u0624\u0627\u064b \u0628\u0627\u0644\u0646\u0634\u0627\u0637 \u0627\u0644\u0642\u0627\u062f\u0645 \u0648\u0644\u0627 \u0631\u0642\u0645\u0627\u064b \u0645\u062d\u0627\u0633\u0628\u064a\u0627\u064b.",
+                    "meta": {
+                        "basis": "straight_line"
+                    }
+                }
+            }
+        },
+        {
+            "subject": {
+                "company_id": 1,
+                "company": "Premier Care Medical Supplies",
+                "measure": "revenue",
+                "scope": "company",
+                "member_key": "1",
+                "member_label": "Premier Care Medical Supplies",
+                "period_type": "quarter",
+                "fiscal_year": 2026,
+                "direction": "earn",
+                "measure_label": "Revenue (orders)",
+                "measure_label_ar": "\u0627\u0644\u0625\u064a\u0631\u0627\u062f (\u062d\u0633\u0628 \u0623\u0648\u0627\u0645\u0631 \u0627\u0644\u0628\u064a\u0639)",
+                "currency": "KWD"
+            },
+            "periods": [
+                {
+                    "id": 4,
+                    "budget_plan_id": null,
+                    "period": {
+                        "type": "quarter",
+                        "start": "2026-10-01",
+                        "end": "2026-12-31",
+                        "days_total": 92,
+                        "days_elapsed": 79,
+                        "is_complete": false,
+                        "is_future": false
+                    },
+                    "note": null,
+                    "alert_at_percent": 100,
+                    "set_in": {
+                        "amount": "3600000.000000",
+                        "currency": "KWD"
+                    },
+                    "budget": {
+                        "state": "ok",
+                        "value": "3600000.000",
+                        "currency": "KWD",
+                        "decimals": 3
+                    },
+                    "actual": {
+                        "state": "ok",
+                        "value": "3902129.638",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "meta": {
+                            "records": 452,
+                            "currencies": [
+                                "AED",
+                                "KWD",
+                                "SAR",
+                                "USD"
+                            ]
+                        }
+                    },
+                    "variance": {
+                        "state": "ok",
+                        "value": "302129.638",
+                        "currency": "KWD",
+                        "decimals": 3
+                    },
+                    "variance_percent": {
+                        "state": "ok",
+                        "value": "8.39",
+                        "meta": {
+                            "unit": "percent"
+                        }
+                    },
+                    "achievement_percent": {
+                        "state": "ok",
+                        "value": "108.39",
+                        "meta": {
+                            "unit": "percent"
+                        }
+                    },
+                    "remaining": {
+                        "state": "ok",
+                        "value": "-302129.638",
+                        "currency": "KWD",
+                        "decimals": 3
+                    },
+                    "expected_to_date": {
+                        "state": "estimated",
+                        "value": "3091304.348",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "basis": "Straight-line: 79 of 92 days of this period have passed.",
+                        "basis_ar": "\u062e\u0637\u0651\u064a: \u0645\u0636\u0649 79 \u0645\u0646 92 \u064a\u0648\u0645\u0627\u064b \u0645\u0646 \u0647\u0630\u0647 \u0627\u0644\u0641\u062a\u0631\u0629.",
+                        "meta": {
+                            "basis": "straight_line",
+                            "days_elapsed": 79,
+                            "days_total": 92
+                        }
+                    },
+                    "favourable": true,
+                    "status": "met"
+                }
+            ],
+            "year": {
+                "fiscal_year": 2026,
+                "start": "2026-01-01",
+                "end": "2026-12-31",
+                "days_total": 365,
+                "days_elapsed": 352,
+                "periods_budgeted": 1,
+                "budget": {
+                    "state": "ok",
+                    "value": "3600000.000",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "meta": {
+                        "periods": 1
+                    }
+                },
+                "actual_to_date": {
+                    "state": "ok",
+                    "value": "17206653.006",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "meta": {
+                        "records": 1857,
+                        "currencies": [
+                            "AED",
+                            "KWD",
+                            "SAR",
+                            "USD"
+                        ]
+                    }
+                },
+                "achievement_percent": {
+                    "state": "ok",
+                    "value": "477.96",
+                    "meta": {
+                        "unit": "percent"
+                    }
+                },
+                "remaining": {
+                    "state": "ok",
+                    "value": "-13606653.006",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "forecast": {
+                    "state": "estimated",
+                    "value": "17842125.987",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "basis": "Straight-line run rate: the year to date, scaled to the whole year. Not a forecast of future trading, and not an accounting figure.",
+                    "basis_ar": "\u0648\u062a\u064a\u0631\u0629 \u062e\u0637\u064a\u0629: \u0645\u0627 \u062a\u062d\u0642\u0642 \u0645\u0646 \u0627\u0644\u0639\u0627\u0645 \u062d\u062a\u0649 \u062a\u0627\u0631\u064a\u062e\u0647\u060c \u0645\u0648\u0633\u064e\u0651\u0639\u0627\u064b \u0639\u0644\u0649 \u0627\u0644\u0639\u0627\u0645 \u0643\u0644\u0647. \u0648\u0644\u064a\u0633 \u062a\u0646\u0628\u0624\u0627\u064b \u0628\u0627\u0644\u0646\u0634\u0627\u0637 \u0627\u0644\u0642\u0627\u062f\u0645 \u0648\u0644\u0627 \u0631\u0642\u0645\u0627\u064b \u0645\u062d\u0627\u0633\u0628\u064a\u0627\u064b.",
+                    "meta": {
+                        "basis": "straight_line",
+                        "days_elapsed": 352,
+                        "days_total": 365
+                    }
+                },
+                "forecast_variance": {
+                    "state": "estimated",
+                    "value": "14242125.987",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "basis": "Straight-line run rate: the year to date, scaled to the whole year. Not a forecast of future trading, and not an accounting figure.",
+                    "basis_ar": "\u0648\u062a\u064a\u0631\u0629 \u062e\u0637\u064a\u0629: \u0645\u0627 \u062a\u062d\u0642\u0642 \u0645\u0646 \u0627\u0644\u0639\u0627\u0645 \u062d\u062a\u0649 \u062a\u0627\u0631\u064a\u062e\u0647\u060c \u0645\u0648\u0633\u064e\u0651\u0639\u0627\u064b \u0639\u0644\u0649 \u0627\u0644\u0639\u0627\u0645 \u0643\u0644\u0647. \u0648\u0644\u064a\u0633 \u062a\u0646\u0628\u0624\u0627\u064b \u0628\u0627\u0644\u0646\u0634\u0627\u0637 \u0627\u0644\u0642\u0627\u062f\u0645 \u0648\u0644\u0627 \u0631\u0642\u0645\u0627\u064b \u0645\u062d\u0627\u0633\u0628\u064a\u0627\u064b.",
+                    "meta": {
+                        "basis": "straight_line"
+                    }
+                }
+            }
+        },
+        {
+            "subject": {
+                "company_id": 1,
+                "company": "Premier Care Medical Supplies",
+                "measure": "revenue",
+                "scope": "company",
+                "member_key": "1",
+                "member_label": "Premier Care Medical Supplies",
+                "period_type": "month",
+                "fiscal_year": 2026,
+                "direction": "earn",
+                "measure_label": "Revenue (orders)",
+                "measure_label_ar": "\u0627\u0644\u0625\u064a\u0631\u0627\u062f (\u062d\u0633\u0628 \u0623\u0648\u0627\u0645\u0631 \u0627\u0644\u0628\u064a\u0639)",
+                "currency": "KWD"
+            },
+            "periods": [
+                {
+                    "id": 1,
+                    "budget_plan_id": null,
+                    "period": {
+                        "type": "month",
+                        "start": "2026-12-01",
+                        "end": "2026-12-31",
+                        "days_total": 31,
+                        "days_elapsed": 18,
+                        "is_complete": false,
+                        "is_future": false
+                    },
+                    "note": "Set from the sales plan.",
+                    "alert_at_percent": 100,
+                    "set_in": {
+                        "amount": "1250000.000000",
+                        "currency": "KWD"
+                    },
+                    "budget": {
+                        "state": "ok",
+                        "value": "1250000.000",
+                        "currency": "KWD",
+                        "decimals": 3
+                    },
+                    "actual": {
+                        "state": "ok",
+                        "value": "572027.291",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "meta": {
+                            "records": 92,
+                            "currencies": [
+                                "AED",
+                                "KWD",
+                                "SAR"
+                            ]
+                        }
+                    },
+                    "variance": {
+                        "state": "ok",
+                        "value": "-677972.709",
+                        "currency": "KWD",
+                        "decimals": 3
+                    },
+                    "variance_percent": {
+                        "state": "ok",
+                        "value": "-54.24",
+                        "meta": {
+                            "unit": "percent"
+                        }
+                    },
+                    "achievement_percent": {
+                        "state": "ok",
+                        "value": "45.76",
+                        "meta": {
+                            "unit": "percent"
+                        }
+                    },
+                    "remaining": {
+                        "state": "ok",
+                        "value": "677972.709",
+                        "currency": "KWD",
+                        "decimals": 3
+                    },
+                    "expected_to_date": {
+                        "state": "estimated",
+                        "value": "725806.452",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "basis": "Straight-line: 18 of 31 days of this period have passed.",
+                        "basis_ar": "\u062e\u0637\u0651\u064a: \u0645\u0636\u0649 18 \u0645\u0646 31 \u064a\u0648\u0645\u0627\u064b \u0645\u0646 \u0647\u0630\u0647 \u0627\u0644\u0641\u062a\u0631\u0629.",
+                        "meta": {
+                            "basis": "straight_line",
+                            "days_elapsed": 18,
+                            "days_total": 31
+                        }
+                    },
+                    "favourable": false,
+                    "status": "at_risk"
+                }
+            ],
+            "year": {
+                "fiscal_year": 2026,
+                "start": "2026-01-01",
+                "end": "2026-12-31",
+                "days_total": 365,
+                "days_elapsed": 352,
+                "periods_budgeted": 1,
+                "budget": {
+                    "state": "ok",
+                    "value": "1250000.000",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "meta": {
+                        "periods": 1
+                    }
+                },
+                "actual_to_date": {
+                    "state": "ok",
+                    "value": "17206653.006",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "meta": {
+                        "records": 1857,
+                        "currencies": [
+                            "AED",
+                            "KWD",
+                            "SAR",
+                            "USD"
+                        ]
+                    }
+                },
+                "achievement_percent": {
+                    "state": "ok",
+                    "value": "1376.53",
+                    "meta": {
+                        "unit": "percent"
+                    }
+                },
+                "remaining": {
+                    "state": "ok",
+                    "value": "-15956653.006",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "forecast": {
+                    "state": "estimated",
+                    "value": "17842125.987",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "basis": "Straight-line run rate: the year to date, scaled to the whole year. Not a forecast of future trading, and not an accounting figure.",
+                    "basis_ar": "\u0648\u062a\u064a\u0631\u0629 \u062e\u0637\u064a\u0629: \u0645\u0627 \u062a\u062d\u0642\u0642 \u0645\u0646 \u0627\u0644\u0639\u0627\u0645 \u062d\u062a\u0649 \u062a\u0627\u0631\u064a\u062e\u0647\u060c \u0645\u0648\u0633\u064e\u0651\u0639\u0627\u064b \u0639\u0644\u0649 \u0627\u0644\u0639\u0627\u0645 \u0643\u0644\u0647. \u0648\u0644\u064a\u0633 \u062a\u0646\u0628\u0624\u0627\u064b \u0628\u0627\u0644\u0646\u0634\u0627\u0637 \u0627\u0644\u0642\u0627\u062f\u0645 \u0648\u0644\u0627 \u0631\u0642\u0645\u0627\u064b \u0645\u062d\u0627\u0633\u0628\u064a\u0627\u064b.",
+                    "meta": {
+                        "basis": "straight_line",
+                        "days_elapsed": 352,
+                        "days_total": 365
+                    }
+                },
+                "forecast_variance": {
+                    "state": "estimated",
+                    "value": "16592125.987",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "basis": "Straight-line run rate: the year to date, scaled to the whole year. Not a forecast of future trading, and not an accounting figure.",
+                    "basis_ar": "\u0648\u062a\u064a\u0631\u0629 \u062e\u0637\u064a\u0629: \u0645\u0627 \u062a\u062d\u0642\u0642 \u0645\u0646 \u0627\u0644\u0639\u0627\u0645 \u062d\u062a\u0649 \u062a\u0627\u0631\u064a\u062e\u0647\u060c \u0645\u0648\u0633\u064e\u0651\u0639\u0627\u064b \u0639\u0644\u0649 \u0627\u0644\u0639\u0627\u0645 \u0643\u0644\u0647. \u0648\u0644\u064a\u0633 \u062a\u0646\u0628\u0624\u0627\u064b \u0628\u0627\u0644\u0646\u0634\u0627\u0637 \u0627\u0644\u0642\u0627\u062f\u0645 \u0648\u0644\u0627 \u0631\u0642\u0645\u0627\u064b \u0645\u062d\u0627\u0633\u0628\u064a\u0627\u064b.",
+                    "meta": {
+                        "basis": "straight_line"
+                    }
+                }
+            }
+        }
+    ],
+    "meta": {
+        "range": {
+            "start": "2026-12-01",
+            "end": "2026-12-18",
+            "preset": "this_month"
+        },
+        "currency": "KWD",
+        "companies": [
+            1
+        ],
+        "budgets": 4,
+        "warnings": [
+            {
+                "code": "a_budget_is_a_plan_and_not_a_record",
+                "message": "Budget figures are this platform's own management plan. They are never written to Odoo and are never added to an accounting figure.",
+                "message_ar": "\u0623\u0631\u0642\u0627\u0645 \u0627\u0644\u0645\u064a\u0632\u0627\u0646\u064a\u0629 \u062e\u0637\u0629 \u0625\u062f\u0627\u0631\u064a\u0629 \u062e\u0627\u0635\u0629 \u0628\u0647\u0630\u0647 \u0627\u0644\u0645\u0646\u0635\u0629. \u0644\u0627 \u062a\u064f\u0643\u062a\u0628 \u0625\u0644\u0649 \u0623\u0648\u062f\u0648 \u0623\u0628\u062f\u0627\u064b \u0648\u0644\u0627 \u062a\u064f\u0636\u0627\u0641 \u0625\u0644\u0649 \u0623\u064a \u0631\u0642\u0645 \u0645\u062d\u0627\u0633\u0628\u064a."
+            }
+        ],
+        "synced_at": "2026-12-18T02:51:29+03:00"
+    }
+}

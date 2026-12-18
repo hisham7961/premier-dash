@@ -309,3 +309,110 @@ export const tax = {
     updateSettings: (company, payload) => api.put(`/tax/settings/${company}`, payload),
     assignCategory: (taxId, payload) => api.put(`/tax/taxes/${taxId}/category`, payload),
 };
+
+/*
+ * V3's predictive and decision surfaces, and the two centres that watch the mirror itself.
+ *
+ * Grouped by the question each answers rather than by the controller behind it, because that is
+ * how the navigation is grouped and how a reader thinks about them. Every one of these is a
+ * read of figures the server computed under the request's own company scope — none of them
+ * accepts a figure from the browser, and none of them is a place where a client could widen
+ * what it is allowed to see.
+ */
+export const subscriptions = {
+    movement: (params, signal) => api.get('/analytics/subscriptions/movement', { params, signal }),
+    renewals: (params, signal) => api.get('/analytics/subscriptions/renewals', { params, signal }),
+    cohorts: (params, signal) => api.get('/analytics/subscriptions/cohorts', { params, signal }),
+    coverage: (params, signal) => api.get('/analytics/subscriptions/coverage', { params, signal }),
+};
+
+export const abc = {
+    options: (signal) => api.get('/analytics/abc/options', { signal }),
+    run: (params, signal) => api.get('/analytics/abc', { params, signal }),
+};
+
+export const cashFlow = {
+    statement: (params, signal) => api.get('/analytics/cash-flow', { params, signal }),
+    assumptions: (params, signal) => api.get('/analytics/cash-flow/assumptions', { params, signal }),
+    createAssumption: (payload) => api.post('/analytics/cash-flow/assumptions', payload),
+    updateAssumption: (id, payload) => api.patch(`/analytics/cash-flow/assumptions/${id}`, payload),
+    removeAssumption: (id) => api.delete(`/analytics/cash-flow/assumptions/${id}`),
+};
+
+export const reorder = {
+    list: (params, signal) => api.get('/analytics/reorder', { params, signal }),
+    decisions: (params, signal) => api.get('/analytics/reorder/decisions', { params, signal }),
+    history: (params, signal) => api.get('/analytics/reorder/decisions/history', { params, signal }),
+    decide: (payload) => api.post('/analytics/reorder/decisions', payload),
+    exportCsv: (payload) => api.post('/analytics/reorder/export', payload),
+};
+
+export const whatIf = {
+    levers: (signal) => api.get('/analytics/what-if/levers', { signal }),
+    run: (payload) => api.post('/analytics/what-if', payload),
+    scenarios: (params, signal) => api.get('/analytics/what-if/scenarios', { params, signal }),
+    saveScenario: (payload) => api.post('/analytics/what-if/scenarios', payload),
+    updateScenario: (id, payload) => api.patch(`/analytics/what-if/scenarios/${id}`, payload),
+    removeScenario: (id) => api.delete(`/analytics/what-if/scenarios/${id}`),
+    runScenario: (id, payload) => api.post(`/analytics/what-if/scenarios/${id}/run`, payload),
+    compare: (payload) => api.post('/analytics/what-if/scenarios/compare', payload),
+    exportScenario: (payload) => api.post('/analytics/what-if/scenarios/export', payload),
+};
+
+export const budgets = {
+    list: (params, signal) => api.get('/budgets', { params, signal }),
+    measures: (signal) => api.get('/budgets/measures', { signal }),
+    create: (payload) => api.post('/budgets', payload),
+    update: (id, payload) => api.patch(`/budgets/${id}`, payload),
+    remove: (id) => api.delete(`/budgets/${id}`),
+    plans: (signal) => api.get('/budgets/plans', { signal }),
+    createPlan: (payload) => api.post('/budgets/plans', payload),
+    updatePlan: (id, payload) => api.patch(`/budgets/plans/${id}`, payload),
+    removePlan: (id) => api.delete(`/budgets/plans/${id}`),
+    exportCsv: (payload) => api.post('/budgets/export', payload),
+};
+
+export const decisions = {
+    list: (params, signal) => api.get('/insights/decisions', { params, signal }),
+    record: (payload) => api.post('/insights/decisions', payload),
+    update: (id, payload) => api.patch(`/insights/decisions/${id}`, payload),
+};
+
+/*
+ * The two centres that look at the mirror rather than through it.
+ *
+ * `dataQuality` contacts nothing: every check reads rows already here, which is why the page
+ * costs nothing to open and can be refreshed whenever a figure looks wrong. `reconciliation`
+ * does contact Odoo, read-only, which is why running one is a POST with an explicit
+ * confirmation rather than something a page load does on its own.
+ */
+export const quality = {
+    report: (params, signal) => api.get('/admin/data-quality', { params, signal }),
+};
+
+export const reconciliation = {
+    latest: (params, signal) => api.get('/admin/reconciliation', { params, signal }),
+    run: (payload) => api.post('/admin/reconciliation/run', { ...payload, confirm: true }),
+    exportCsv: (payload) => api.post('/admin/reconciliation/export', payload),
+};
+
+/* What the owner has said about which account is which kind of expense or revenue. */
+export const classification = {
+    expenses: (params, signal) => api.get('/admin/expense-categories', { params, signal }),
+    classifyExpense: (accountId, payload) => api.put(`/admin/expense-categories/${accountId}`, payload),
+    discoverExpenses: (payload) => api.post('/admin/expense-categories/discover', payload),
+    revenues: (params, signal) => api.get('/admin/revenue-categories', { params, signal }),
+    classifyRevenue: (accountId, payload) => api.put(`/admin/revenue-categories/${accountId}`, payload),
+    discoverRevenues: (payload) => api.post('/admin/revenue-categories/discover', payload),
+};
+
+/* §40's benchmark centre. Planning a run is the only call here that can cost money. */
+export const benchmarks = {
+    overview: (signal) => api.get('/ai/benchmarks', { signal }),
+    history: (params, signal) => api.get('/ai/benchmarks/history', { params, signal }),
+    show: (id, signal) => api.get(`/ai/benchmarks/${id}`, { signal }),
+    compare: (batch, signal) => api.get(`/ai/benchmarks/compare/${batch}`, { signal }),
+    plan: (payload) => api.post('/ai/benchmarks', payload),
+    stop: (id) => api.post(`/ai/benchmarks/${id}/stop`, {}),
+    promote: (id, payload) => api.post(`/ai/benchmarks/${id}/promote`, payload),
+};

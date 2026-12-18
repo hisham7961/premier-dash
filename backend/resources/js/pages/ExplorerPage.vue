@@ -627,7 +627,7 @@ watch(viewOptions, (options) => {
     font: inherit;
     font-size: 12.5px;
     font-weight: 600;
-    color: var(--danger-600, #dc2626);
+    color: var(--danger-text);
     cursor: pointer;
 }
 .share {

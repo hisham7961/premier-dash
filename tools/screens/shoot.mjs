@@ -239,6 +239,26 @@ const routes = {
   '**/api/v1/analytics/forecast*': () => fixture('analytics-forecast.json'),
   '**/api/v1/saved-analyses': () => fixture('saved-analyses.json'),
   '**/api/v1/saved-analyses?*': () => fixture('saved-analyses.json'),
+
+  /*
+   * The V3 decision engines. Order matters here as it does above: `cash-flow/assumptions` is
+   * registered before `cash-flow*`, and `subscriptions/*` before nothing, because the first
+   * pattern that matches a URL is the one that answers it.
+   */
+  '**/api/v1/analytics/subscriptions/movement*': () => fixture('subscriptions-movement.json'),
+  '**/api/v1/analytics/subscriptions/renewals*': () => fixture('subscriptions-renewals.json'),
+  '**/api/v1/analytics/subscriptions/cohorts*': () => fixture('subscriptions-cohorts.json'),
+  '**/api/v1/analytics/subscriptions/coverage*': () => fixture('subscriptions-coverage.json'),
+  '**/api/v1/analytics/cash-flow/assumptions*': () => fixture('cash-flow-assumptions.json'),
+  '**/api/v1/analytics/cash-flow*': () => fixture('cash-flow.json'),
+  '**/api/v1/analytics/abc/options*': () => fixture('abc-options.json'),
+  '**/api/v1/analytics/abc*': () => fixture('abc.json'),
+  '**/api/v1/analytics/what-if/levers*': () => fixture('what-if-levers.json'),
+  '**/api/v1/analytics/what-if': () => fixture('what-if.json'),
+  '**/api/v1/analytics/reorder*': () => fixture('reorder.json'),
+  '**/api/v1/budgets/measures*': () => fixture('budgets-measures.json'),
+  '**/api/v1/budgets': () => fixture('budgets.json'),
+  '**/api/v1/budgets?*': () => fixture('budgets.json'),
 };
 
 const targets = process.argv.slice(2).map((a) => JSON.parse(a));

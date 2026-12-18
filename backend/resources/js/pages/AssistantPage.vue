@@ -967,11 +967,11 @@ watch(locale, loadStatus);
 
 .rail__item:hover,
 .rail__item:focus-visible {
-    background: var(--surface-2, rgba(127, 127, 127, 0.08));
+    background: var(--surface-sunken);
 }
 
 .rail__item--on {
-    background: var(--surface-2, rgba(127, 127, 127, 0.12));
+    background: var(--surface-raised);
     font-weight: 600;
 }
 

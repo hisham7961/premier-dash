@@ -339,12 +339,21 @@ class WhatIfController extends Controller
             'declared' => Lever::ALL,
             'limit_percent' => Lever::LIMIT,
             'requires_volume' => SimulationEngine::REQUIRES_VOLUME,
-            'requires_volume_because' => 'Section 36 forbids supposing that sales volume holds '
-                .'unless that is explicitly selected, so an assumption about what a customer pays '
-                .'must arrive with one about how much they buy. Nought is a valid answer.',
-            'requires_volume_because_ar' => 'يمنع البند ٣٦ افتراض ثبات حجم المبيعات ما لم يُختر '
-                .'ذلك صراحةً، فلا يصل افتراض عمّا يدفعه العميل إلا ومعه افتراض عن مقدار شرائه. '
-                .'والصفر جواب صحيح.',
+            /*
+             * §36's rule, in the owner's words rather than the brief's.
+             *
+             * A sentence that opens "Section 36 forbids" tells a reader this platform has rules
+             * and not why the answer would be wrong without one. The rule is that a price change
+             * nobody reacts to is an assumption of its own, and an unstated assumption is the
+             * kind a scenario quietly gets its confidence from.
+             */
+            'requires_volume_because' => 'A price change that nobody reacts to is itself an '
+                .'assumption, so an assumption about what a customer pays arrives with one about '
+                .'how much they buy. Nought — they buy exactly as much — is a valid answer, and '
+                .'saying it is different from not being asked.',
+            'requires_volume_because_ar' => 'تغيّر السعر الذي لا يتفاعل معه أحد هو افتراض بذاته، '
+                .'لذا يصل الافتراض عمّا يدفعه العميل ومعه افتراض عن مقدار شرائه. والصفر — أي أن '
+                .'يشتري القدر نفسه — جواب صحيح، وقوله يختلف عن ألا يُسأل عنه.',
             'permissions' => [
                 Permissions::FINANCE_VIEW_PROFIT => $user?->hasPermission(Permissions::FINANCE_VIEW_PROFIT) ?? false,
                 Permissions::FINANCE_VIEW_EXPENSES => $user?->hasPermission(Permissions::FINANCE_VIEW_EXPENSES) ?? false,

@@ -23,8 +23,21 @@ const groups = computed(() => [
             { to: '/outlook', label: t('nav.outlook'), icon: 'outlook', permission: 'dashboard.view' },
             { to: '/insights', label: t('nav.insights'), icon: 'insights', permission: 'dashboard.view' },
             { to: '/sales', label: t('nav.sales'), icon: 'sales', permission: 'sales.view' },
+            { to: '/subscriptions', label: t('nav.subscriptions'), icon: 'subscriptions', permission: 'sales.view' },
             { to: '/finance', label: t('nav.finance'), icon: 'finance', permission: 'finance.view' },
             { to: '/inventory', label: t('nav.inventory'), icon: 'inventory', permission: 'inventory.view' },
+        ],
+    },
+    {
+        // The screens that answer "what should I do", rather than "what happened". They are kept
+        // apart from the overview because an owner reaches for them at a different moment.
+        key: 'groupPlanning',
+        items: [
+            { to: '/cash-flow', label: t('nav.cashFlow'), icon: 'cash', permission: 'finance.view' },
+            { to: '/budgets', label: t('nav.budgets'), icon: 'budget', permission: 'finance.view' },
+            { to: '/what-if', label: t('nav.whatIf'), icon: 'scenario', permission: 'finance.view' },
+            { to: '/reorder', label: t('nav.reorder'), icon: 'reorder', permission: 'inventory.view' },
+            { to: '/abc', label: t('nav.abc'), icon: 'abc', permission: 'dashboard.view' },
         ],
     },
     {
