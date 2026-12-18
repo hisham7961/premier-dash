@@ -134,7 +134,7 @@ abstract class TestCase extends BaseTestCase
 
         $connection = OdooConnection::query()->create([
             'name' => 'Test',
-            'base_url' => 'https://premier-care.odoo.com',
+            'base_url' => 'https://tenant.odoo.example',
             'provider' => 'mock',
             'is_active' => true,
             'timeout_seconds' => 30,

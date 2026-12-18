@@ -560,7 +560,7 @@ class SupplierDirectory
             ->whereIn('company_id', $companyIds)
             ->eligible()
             ->when($identity !== null, fn (Builder $q) => $q
-                ->whereIn('partner_odoo_id', $this->partners->contactsUnder($identity)));
+                ->whereIn('partner_odoo_id', $this->partners->contactsUnder($identity, $companyIds)));
     }
 
     /** @return Builder<Invoice> */
@@ -600,6 +600,6 @@ class SupplierDirectory
             ->whereIn('company_id', $companyIds)
             ->supplierPayments()
             ->when($identity !== null, fn (Builder $q) => $q
-                ->whereIn('partner_odoo_id', $this->partners->contactsUnder($identity)));
+                ->whereIn('partner_odoo_id', $this->partners->contactsUnder($identity, $companyIds)));
     }
 }

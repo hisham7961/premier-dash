@@ -1,6 +1,6 @@
 # Reports Centre
 
-> V3 §47. Fifty-three reports in nine sections, the nineteen V3 added among them, and the three
+> V3 §47. Fifty-four reports in nine sections, the nineteen V3 added among them, and the three
 > rules none of them is allowed to break: a report is not a way around the company boundary, a
 > figure in a report is the engine's figure, and a report an Arabic reader opens is in Arabic to
 > the last cell.
@@ -155,7 +155,7 @@ fails now rather than the next reader noticing.
 
 ## 7. Formats
 
-`ExportTest::every_report_can_be_produced_in_every_format` runs all 53 reports in CSV, XLSX and
+`ExportTest::every_report_can_be_produced_in_every_format` runs all 54 reports in CSV, XLSX and
 PDF — 159 documents, 796 assertions. The PDF path needs a browser; where none is installed the
 endpoint answers `pdf_unavailable` rather than a broken file.
 

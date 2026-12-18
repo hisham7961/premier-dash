@@ -2,10 +2,22 @@
 #
 #   gitleaks git --redact -v .
 #
-# The rules are gitleaks' own defaults; what this file adds is the short list of strings
-# that are deliberately fake. A scanner that reports the same harmless line on every run
+# The rules are gitleaks' own defaults; what this file adds is a list of deliberately fake
+# strings and a list of paths. A scanner that reports the same harmless line on every run
 # teaches people to skip the output, which is the only way a real secret gets through — so
-# each exception here names the file and says why, and nothing is excluded by pattern alone.
+# each exception says why it is here.
+#
+# Two of those exceptions are directory patterns, not named files, and an earlier version of
+# this comment claimed otherwise. `backend/tests/`, `backend/database/factories/` and
+# `tools/screens/fixtures/` are excluded wholesale from the generic-key rule, because a test
+# whose job is to prove a credential never escapes has to contain something credential-shaped.
+# The cost is real: a genuine key committed under those paths would not be reported, and the
+# four named strings below are the only ones there that this file has actually looked at.
+#
+# One thing these rules do not do, and were never going to: they look for high-entropy
+# credential-shaped strings, so a hostname or a database name is invisible to them whether the
+# file is read or skipped. A green run here says no key leaked. It says nothing about whose
+# server is named in the tree — `NoLiveOdooHostTest` is what checks that.
 
 [extend]
 useDefault = true

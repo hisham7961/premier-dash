@@ -99,17 +99,17 @@ Test counts quoted here were taken on 2026-12-18: 3,259 backend tests (39,842 as
 | § | Requirement | Where | Proved by | State |
 |---|---|---|---|---|
 | 43 | Professional web and mobile design system | `docs/DESIGN_SYSTEM.md`, `resources/css/app.css`, `mobile/lib/theme/app_theme.dart` | `tools/screens/` renders 57 screens with no console error | Met |
-| 44 | Light, dark and system themes | as above | every screen photographed in both themes, both languages | Met |
-| 45 | Graphics, charts and motion | `resources/js/components/TrendChart.vue`, `mobile/lib/ui/widgets/metrics.dart` | `mobile/test/trend_grain_test.dart`, `resources/js/lib/format.test.mjs` | Met — one scale on both surfaces; charts animate once on mount and not on a filter change; `prefers-reduced-motion` honoured |
+| 44 | Light, dark and system themes | as above | `ThemeTest` (three themes resolve and persist per reader); 57 screens rendered with no console error | Met, limited — the three themes are built and tested, but the committed shot list (`tools/screens/screens.json`) carries no theme or locale variant: `shoot.mjs` defaults to light and Arabic, so the 57 shots are one theme and one language. Dark and English were looked at during development; they are not photographed in the repository |
+| 45 | Graphics, charts and motion | `resources/js/components/TrendChart.vue`, `resources/js/lib/motion.js`, `mobile/lib/ui/widgets/metrics.dart` | `resources/js/lib/motion.test.mjs` — the scale matches the design system, the stylesheet and the canvas agree on every duration, a chart animates on arrival and not on a filter change, and `prefers-reduced-motion` is honoured; `mobile/test/trend_grain_test.dart` for the chart's buckets | Met — one scale on both surfaces; charts animate once on mount and not on a filter change; `prefers-reduced-motion` honoured |
 | 46 | Mobile experience V3 | `mobile/lib/` | 806 handset tests; `dart analyze` clean | Met, limited — credential and connection management is deliberately web-only, as §46 permits. Inventory threshold editing is also web-only, which §46 does not exempt: recorded as a gap, not a design choice |
 | 47 | Reports Center V3 | `app/Domain/Reporting/`, `docs/v3/REPORTS_CENTRE.md` | `tests/Feature/Reporting/` | Met |
-| 48 | Performance and reliability | `docs/v3/PERFORMANCE_RESULTS.md` | measured across two Odoo connections | Met, limited — results are from this container, not production hardware. Caching covers the four KPI views; other read paths still fold in PHP on each request |
+| 48 | Performance and reliability | `docs/v3/PERFORMANCE_RESULTS.md` | 90 cases, 25 runs each, across two Odoo connections and four companies | Met, limited — results are from this container, not production hardware, and **29 of the 90 cases are over target warm**, each named in §7 of that document with what is slow in it. Caching covers the four KPI views, the detector sweep and the mirror-quality report — three caches, each keyed by the permissions and scope that decide who may see what. Panels, analytics queries and reports still fold in PHP on each request |
 
 ## §49–§53 Verification
 
 | § | Requirement | Where | Proved by | State |
 |---|---|---|---|---|
-| 49 | Mandatory isolation regression suite | `tests/Feature/Access/` | 18 files; `docs/v3/ISOLATION_TEST_MATRIX.md` maps each required case to its test | Met |
+| 49 | Mandatory isolation regression suite | `tests/Feature/Access/` (18 files), plus the proofs the matrix names in `tests/Feature/Reporting/`, `tests/Feature/Search/`, `tests/Feature/Ai/`, `tests/Feature/Notifications/`, `tests/Feature/Intelligence/`, `tests/Feature/Business/` and `resources/js/composables/` | `docs/v3/ISOLATION_TEST_MATRIX.md` — twenty of twenty properties proven, each row naming the test | Met — the last two rows closed in this branch's pre-review audit, which found them deferred to M8 and M3 after both milestones had shipped. One caveat is kept: on row 13 a browser can repaint between a scope switch and the abort that follows it, which no test on either side of the wire can reach |
 | 50 | Specialized verification | `tests/Architecture/` | 97 tests | Met, limited — verification is by tests this session wrote, so it is not independent of the implementation |
 | 51 | Implementation roadmap | `docs/IMPLEMENTATION_TRACKER.md` | — | Met |
 | 52 | Migration and live data protection | `docs/v3/MIGRATION_AND_ROLLBACK.md` | no destructive migration; demo generation refuses to run over a mirror holding synced rows | Met |
@@ -119,20 +119,28 @@ Test counts quoted here were taken on 2026-12-18: 3,259 backend tests (39,842 as
 
 | § | Requirement | Where | State |
 |---|---|---|---|
-| 54 | Final quality gates | gate evidence is the rows above, collected in `docs/v3/FINAL_OWNER_REPORT_AR.md` | In progress — every gate but CI has evidence above; CI must be observed green at the exact final remote SHA, and §56 forbids reporting a result that was not observed |
+| 54 | Final quality gates | gate evidence is the rows above, collected in `docs/v3/FINAL_OWNER_REPORT_AR.md` | Met — every gate has evidence above, and CI was observed green on all seven jobs at `b3e7be22`, the last SHA carrying code, and again at `4db750e7`. §56 forbids reporting a result that was not observed, so each run is named with its id in the report's §18 and in the tracker. A commit that carries only documentation still triggers the same suite on the same code |
 | 55 | Documentation | `docs/v3/` | Met — all 22 named documents exist, checked by name against the specification's own list |
 | 56 | GitHub delivery | branch `claude/affectionate-cray-1vk336`, draft PR #1 | Met — repository public, nothing merged to main, no CI result claimed that was not observed |
 | 57 | Final Arabic owner report | `docs/v3/FINAL_OWNER_REPORT_AR.md` | Met — every item §57 lists has a section, each marked implemented, tested, verified, partial, externally blocked or not built, with before-and-after figures measured at both ends |
-| 58 | Non-negotiable rules | — | Met — Odoo access is read-only (`tests/Feature/Odoo/ReadOnlyGuaranteeTest.php`, 58 tests); no paid AI call is made; no live data deleted; missing data is never rendered as zero (`Unavailable` carries the reason instead) |
+| 58 | Non-negotiable rules | — | Met — Odoo access is read-only (`tests/Feature/Odoo/ReadOnlyGuaranteeTest.php`: 19 test methods, one of them data-provided over `MethodAllowlist::KNOWN_MUTATING`, so 58 cases execute); no paid AI call is made; no live data deleted; missing data is never rendered as zero (`Unavailable` carries the reason instead); and no runtime file names a real Odoo tenant (`tests/Architecture/NoLiveOdooHostTest.php`) |
 
 ---
 
 ## What is still open
 
-All fourteen are recorded in full, with evidence, in `docs/v2.1/VERIFICATION_GAP_REGISTER.md`.
-Seven of them are the limitations already named in the table above — the capped customer
-document history (§21), the four AI shortfalls (§41), the two caching gaps (§48) and
-verification not being independent (§50). The other seven are:
+All fourteen are recorded in full, with evidence, in `docs/v2.1/VERIFICATION_GAP_REGISTER.md`,
+which now holds 81 findings: **62 closed, 5 withdrawn, 14 open.** Six of the 81 were filed by
+this branch's pre-review audit and five of those closed in the same pass; the sixth is the
+owner's to decide.
+
+Eight of the fourteen are limitations named elsewhere in this document or in the report: the
+capped customer document history (§21); three AI shortfalls (§41 — multi-step reasoning is a
+tool loop, no answer export, no document comparison); two caching gaps (§48 — panels and reports
+still fold in PHP, and an uncached dashboard folds on each request); verification not being
+independent of implementation (§50); and the live Odoo host remaining in this repository's git
+history (§2 — the runtime half is fixed and tested, the disclosure half is the owner's call,
+below). The other six are:
 
 | Finding | What it is |
 |---|---|
@@ -142,18 +150,28 @@ verification not being independent (§50). The other seven are:
 | `customer-analysis-not-specialised` | The AI answers customer questions from the general analysis path, not a customer specialist. |
 | `product-analysis-not-specialised` | The same, for products. |
 | `gross-profit-unit-consistency` | Gross profit mixes quantities whose units are not reconciled. |
-| `physical-returns-unmetered` | Returns are measured from credit notes only; a delivery-level return is not counted. |
 
-None of the seven is load-bearing for isolation, read-only access or financial correctness.
-Each is a defect or a shortfall, recorded as one, and none is presented as an owner prerequisite.
+None of the six touches company isolation, connection isolation or the read-only Odoo
+guarantee. One of them, `gross-profit-unit-consistency`, **does** bear on the correctness of a
+financial figure: if `purchase_price` is denominated in the product's stock unit rather than the
+line's, gross profit and cost of sales are wrong on any line sold in a non-default unit. That is
+stated here rather than smoothed over, because an earlier draft of this document and of the
+Arabic report both claimed no open item touched financial correctness while naming this one four
+lines later. Each of the six is a defect or a shortfall, recorded as one, and none is presented
+as an owner prerequisite — but this one needs an answer from Odoo's documentation or from the
+owner before it can be fixed rather than merely described.
 
 ## Decisions only the owner can make
 
 1. Does a higher `average_purchase_order_value` read as better or worse? Until answered, the
    metric is shown without a direction.
 2. Should supplier lead time be the entered figure or the measured one (`SMART_REORDER.md` §3)?
-3. Does "returned" mean the credit-note measure or a delivery-level one? The delivery-level
-   measure is not currently computed.
+3. Which of the two returns measures should a screen headed simply "returns" show? **Both are
+   built and both are tested** — `returned_qty` and `returned_value` read posted credit notes,
+   `returned_goods_qty` and `returned_goods_movements` read completed goods movements Odoo marked
+   as customer returns, and `ReturnedGoodsQueryTest::the_two_returns_figures_do_not_claim_to_be_the_same_thing`
+   holds them apart. This is a labelling preference, not a missing feature; an earlier draft of
+   this document called it the latter.
 4. Authorisation to spend on real AI providers, which §40's cross-model comparison needs.
 5. Authorisation to reach the owner's own Odoo installations, which §53's remaining matrix
    rows need.

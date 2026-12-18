@@ -19,7 +19,10 @@ return [
     */
     'provider' => env('ODOO_PROVIDER', 'mock'),
 
-    'base_url' => env('ODOO_BASE_URL', 'https://premier-care.odoo.com'),
+    // No default. An unset ODOO_BASE_URL must fail loudly rather than resolve to somebody's
+    // live Odoo: a default here is a production endpoint one missing variable away from being
+    // the one a development deployment talks to, which §53 of the specification forbids.
+    'base_url' => env('ODOO_BASE_URL'),
     'database' => env('ODOO_DATABASE'),
 
     // Bootstrap key for scripted local setup only. In production the key lives
@@ -34,9 +37,12 @@ return [
     | calls are refused unless the host matches this allowlist AND resolves to a
     | public address. Supports exact hosts and '*.suffix' patterns.
     */
+    // Defaults closed, and deliberately: an empty allowlist makes HostGuard refuse every host
+    // with a message naming the variable to set. The alternative — a default host — means the
+    // guard silently permits exactly one target that nobody in a new deployment chose.
     'allowed_hosts' => array_values(array_filter(array_map(
         'trim',
-        explode(',', (string) env('ODOO_ALLOWED_HOSTS', 'premier-care.odoo.com'))
+        explode(',', (string) env('ODOO_ALLOWED_HOSTS', ''))
     ))),
 
     'allowed_ports' => array_values(array_filter(array_map(

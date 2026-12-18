@@ -103,7 +103,10 @@ final class PurchaseOrderController extends Controller
              */
             ->when($request->filled('commercial_partner_odoo_id'), fn ($q) => $q->whereIn(
                 'partner_odoo_id',
-                $this->partners->contactsUnder($request->integer('commercial_partner_odoo_id')),
+                $this->partners->contactsUnder(
+                    $request->integer('commercial_partner_odoo_id'),
+                    $this->companies->ids(),
+                ),
             ))
             /*
              * Documents containing a product, which is how a product page opens its own

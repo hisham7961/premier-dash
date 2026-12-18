@@ -356,7 +356,7 @@ final class QueryEngine
                     : $this->scalarMetric($definition, $companionRecord);
             }
 
-            $metrics = $this->applyStates($metrics, $definitions, $companionRecord ?? $record);
+            $metrics = $this->applyStates($metrics, $definitions, $companionRecord ?? $record, $context);
 
             $rows[] = new ResultRow(
                 keys: $this->keysOf($record, $dimensions),
@@ -477,7 +477,7 @@ final class QueryEngine
                     : $this->scalarMetric($definition, $companionRecord);
             }
 
-            $metrics = $this->applyStates($metrics, $definitions, $companionRecord ?? $record);
+            $metrics = $this->applyStates($metrics, $definitions, $companionRecord ?? $record, $context);
 
             $rows[] = new ResultRow(
                 keys: $this->keysOf($record, $dimensions),
@@ -819,7 +819,7 @@ final class QueryEngine
             keys: $this->keysOf($record, $dimensions),
             labels: $this->labelsOf($record, $dimensions),
             bucket: $grain !== null ? $this->bucketOf($record) : null,
-            metrics: $this->applyStates($metrics, $definitions, $record),
+            metrics: $this->applyStates($metrics, $definitions, $record, $context),
         );
     }
 
@@ -910,11 +910,18 @@ final class QueryEngine
      * part of the period carries no recorded cost, a quantity to estimated when it has added more
      * than one unit of measure together.
      *
+     * The context goes in as well, because one of these questions cannot be answered from the
+     * fact rows at all. An empty count of subscriptions means either "this Odoo records
+     * subscriptions and none is running" or "this Odoo has no subscription model", and the fact
+     * table looks identical in both: no rows either way. The difference is recorded on the Odoo
+     * connection, so the resolver needs to know whose connections these are. A resolver that
+     * does not care declares two parameters and never sees the third.
+     *
      * @param  array<string, Metric>  $metrics
      * @param  array<string, MetricDefinition>  $definitions
      * @return array<string, Metric>
      */
-    private function applyStates(array $metrics, array $definitions, object $record): array
+    private function applyStates(array $metrics, array $definitions, object $record, MetricContext $context): array
     {
         foreach ($metrics as $id => $metric) {
             $definition = $definitions[$id] ?? null;
@@ -929,7 +936,7 @@ final class QueryEngine
                 $companions[$name] = $record->{'c_'.$id.'_'.$name} ?? null;
             }
 
-            $metrics[$id] = ($definition->stateResolver)($metric, $companions);
+            $metrics[$id] = ($definition->stateResolver)($metric, $companions, $context);
         }
 
         return $metrics;

@@ -123,7 +123,7 @@ final class ServerIdentityTest extends TestCase
     #[Test]
     public function the_hosting_suggestion_is_a_suggestion(): void
     {
-        self::assertSame('odoo_online', ServerIdentity::suggestHosting('https://premier-care.odoo.com'));
+        self::assertSame('odoo_online', ServerIdentity::suggestHosting('https://example-tenant.odoo.com'));
         self::assertSame('odoo_sh', ServerIdentity::suggestHosting('https://premier-staging.odoo.sh'));
         self::assertNull(
             ServerIdentity::suggestHosting('https://erp.premiercare.example'),

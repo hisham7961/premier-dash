@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace App\Domain\Intelligence;
 
 use App\Domain\Access\Permissions;
+use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Analytics\Support\UnitBasis;
+use App\Domain\Business\Subscriptions\SubscriptionSources;
 use App\Domain\Business\Subscriptions\SubscriptionState;
 use App\Models\User;
 
@@ -382,13 +384,42 @@ final class MetricRegistry
             'unmeasured_subscriptions' => "COUNT(*) FILTER (WHERE {$billing} AND f.recurring_monthly IS NULL)",
         ];
 
-        $recurringState = static function (Metric $metric, array $companions): Metric {
+        $recurringState = static function (Metric $metric, array $companions, ?MetricContext $context = null): Metric {
             $measured = (int) ($companions['measured_subscriptions'] ?? 0);
             $unmeasured = (int) ($companions['unmeasured_subscriptions'] ?? 0);
 
             if ($measured === 0) {
-                // No running subscriptions at all is a genuine nought, already reported as one.
                 if ($unmeasured === 0) {
+                    /*
+                     * Nothing counted, and two quite different reasons for it.
+                     *
+                     * An Odoo that records subscriptions and has none running right now is a
+                     * genuine nought: the owner's book is empty and the figure says so. An Odoo
+                     * with no subscription model at all — a trading company, which is most of
+                     * them — has nothing to count, and a nought there is a fabrication of exactly
+                     * the kind §58 forbids. The fact rows are identical in both cases, because
+                     * there are none, so the question can only be settled from the connection.
+                     *
+                     * `SubscriptionAvailability` already holds the answer, recorded on the
+                     * connection by the probe, and `Unavailable::NO_SUBSCRIPTION_SOURCE` is
+                     * already the reason code with both sentences written for it. What was
+                     * missing was anybody asking. Until now the metric engine never did, so this
+                     * file published an available 0.00 while `Unavailable.php` promised in prose
+                     * that it would not.
+                     *
+                     * With no context — a caller that predates the third parameter — the old
+                     * behaviour stands, because a nought is the better guess when the scope is
+                     * unknown and a figure withheld without cause helps nobody.
+                     */
+                    if ($context !== null && ! SubscriptionSources::anyDiscovered($context->companyIds)) {
+                        return Metric::unavailable(
+                            Unavailable::NO_SUBSCRIPTION_SOURCE,
+                            SubscriptionSources::absenceDetail($context->companyIds),
+                            ['measured_subscriptions' => 0, 'unmeasured_subscriptions' => 0],
+                            SubscriptionSources::absenceDetailAr($context->companyIds),
+                        );
+                    }
+
                     return $metric;
                 }
 

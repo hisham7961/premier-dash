@@ -117,7 +117,7 @@ the *requirement*.
 | # | Requirement | Status | Evidence |
 |---|---|---|---|
 | 5.1 | Official Odoo 19 JSON-2 API, not XML-RPC or legacy JSON-RPC | **Implemented** | `Domain/Odoo/` builds `POST /json/2/{model}/{method}` with bearer auth — verified by the Odoo specialist, see that audit |
-| 5.2 | Do not attempt live authentication until authorised | **Verified** | No live call has been made; the active provider is the mock. `premier-care.odoo.com` appears only in documentation and a test fixture URL |
+| 5.2 | Do not attempt live authentication until authorised | **Verified** | No live call has been made; the active provider is the mock and `sync_runs` is empty. The host claim in an earlier draft of this row was wrong: it was also the default `base_url` and the default SSRF allowlist in `config/odoo.php`, and a value in `infrastructure/.env.prod.example`. Both defaults were removed and `NoLiveOdooHostTest` now fails if either returns; it remains in git history and in documents written before that change |
 | 5.3 | Company ids discovered, never hardcoded | **Verified** | `CompanyMapper` reads `res.company`; `grep -rn "company_id.*=> *[12]\b" backend/app` finds no literal |
 | 5.4 | Build fully against fixtures while credentials are absent | **Verified** | Mock provider + 25 fixture sets; the entire suite runs without network |
 

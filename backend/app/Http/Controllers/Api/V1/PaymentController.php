@@ -112,7 +112,10 @@ final class PaymentController extends Controller
              */
             ->when($request->filled('commercial_partner_odoo_id'), fn ($q) => $q->whereIn(
                 'partner_odoo_id',
-                $this->partners->contactsUnder($request->integer('commercial_partner_odoo_id')),
+                $this->partners->contactsUnder(
+                    $request->integer('commercial_partner_odoo_id'),
+                    $this->companies->ids(),
+                ),
             ))
             ->when($request->filled('company_id'), fn ($q) => $q->where('company_id', $request->integer('company_id')))
             ->when($request->has('reconciled'), fn ($q) => $q->where('is_reconciled', $request->boolean('reconciled')))

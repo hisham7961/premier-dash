@@ -184,7 +184,7 @@ final class ReadOnlyGuaranteeTest extends TestCase
     {
         $this->expectException(UnsafeOdooHostException::class);
 
-        HostGuard::fromConfig()->assertSafe('http://premier-care.odoo.com');
+        HostGuard::fromConfig()->assertSafe('http://tenant.odoo.example');
     }
 
     #[Test]
@@ -192,7 +192,7 @@ final class ReadOnlyGuaranteeTest extends TestCase
     {
         $this->expectException(UnsafeOdooHostException::class);
 
-        HostGuard::fromConfig()->assertSafe('https://user:secret@premier-care.odoo.com');
+        HostGuard::fromConfig()->assertSafe('https://user:secret@tenant.odoo.example');
     }
 
     #[Test]
@@ -209,9 +209,13 @@ final class ReadOnlyGuaranteeTest extends TestCase
         // DNS resolution is part of the guard in production — it is what stops an allowed
         // hostname that resolves to a private address. It is off in the test environment
         // because the suite must not depend on outbound DNS to pass.
+        //
+        // The allowlist is set here rather than inherited from config/odoo.php, which defaults
+        // to empty. A test that read a default would be asserting the default, not the rule.
+        config()->set('odoo.allowed_hosts', ['tenant.odoo.example']);
         config()->set('odoo.resolve_dns', false);
 
-        HostGuard::fromConfig()->assertSafe('https://premier-care.odoo.com/json/2/sale.order/search_read');
+        HostGuard::fromConfig()->assertSafe('https://tenant.odoo.example/json/2/sale.order/search_read');
 
         $this->expectNotToPerformAssertions();
     }
@@ -337,7 +341,7 @@ final class ReadOnlyGuaranteeTest extends TestCase
     {
         $connection = OdooConnection::query()->create([
             'name' => 'Test',
-            'base_url' => 'https://premier-care.odoo.com',
+            'base_url' => 'https://tenant.odoo.example',
             'provider' => 'json2',
             'is_active' => true,
             'timeout_seconds' => 5,

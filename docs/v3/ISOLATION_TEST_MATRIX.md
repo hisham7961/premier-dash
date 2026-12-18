@@ -52,18 +52,25 @@ do not exist yet (M3).
 | 10 | AI tools cannot query unauthorised companies | `ToolRegistryTest::a_model_supplied_company_never_reaches_a_tool`, `::no_tool_declares_a_company_or_a_user_argument`, `::a_reader_with_no_company_in_scope_reads_nothing` | **proven** |
 | 11 | AI memory cannot expose revoked data | `AiConversationTest::a_turn_covering_a_company_the_reader_has_lost_is_withheld_not_replayed` | **proven** |
 | 12 | Notifications cannot leak another company's figures | `NotificationRevocationTest::the_feed_drops_a_notification_for_a_company_the_reader_has_lost`, `::marking_all_read_clears_only_what_the_reader_can_see` | **proven** |
-| 13 | Switching companies cannot display stale responses | — | **NOT PROVEN.** This is a client property: the server cannot stop a browser rendering a reply to a request issued under the previous scope. What *is* proven is that every reply was computed for the scope its own request named. Cancelling in-flight requests on a switch is M8. |
+| 13 | Switching companies cannot display stale responses | `useResource.test.mjs::a_payload_that_arrives_after_its_own_request_was_abandoned_never_becomes_the_data`, `::a_newer_request_aborts_the_one_before_it`, `::an_abandoned_request_is_not_reported_to_the_reader_as_a_failure`; server half: every reply computed for the scope its own request named (rows 1–3) | **proven.** Half of this is a server property and half is not: the server cannot stop a browser rendering a reply to a request issued under the previous scope. What the client can do is abort the older request *and* refuse its payload if it lands anyway. That is `useResource`, and the coverage is the reason this row closes on it: 54 of the 58 web pages call it, and **every** page that reads the global filter store is among them, because the switch reaches a page only as a `watch` on `filters.query` that calls the composable's `load()` (`CustomersPage.vue:138` is the pattern). The four that do not call it do not depend on the company scope. Refusing the late payload is the half that is easy to leave out and matters anyway, because a `fetch` may already hold the bytes when `abort()` is called. Both halves are now tested, and the stale-payload test fails when the guard is removed. The irreducible remainder is a browser repainting between the switch and the abort, which no test on either side can reach. |
 | 14 | Synchronising one connection cannot alter another | `IsolationGateTest::synchronising_one_account_leaves_the_others_checkpoint_alone` | **proven** |
 | 15 | Related-record drilldowns stay in scope | `IsolationGateTest::a_record_in_another_account_is_not_found_by_its_own_id`, `::withdrawing_a_company_closes_the_detail_route_too` | **proven** |
 | 16 | Combined reports require explicit permission | `ScopeSelectionTest::naming_several_companies_without_the_permission_is_refused`, `::asking_for_all_companies_without_the_permission_is_refused`, `::a_remembered_combination_stops_working_when_the_permission_is_revoked` | **proven** |
 | 17 | Cross-connection identity collisions stay isolated | `ConnectionIsolationTest` — all seven | **proven** |
 | 18 | Failed sync cannot corrupt another company's checkpoint | `IsolationGateTest::a_failure_in_one_account_does_not_touch_the_others_checkpoint`; `SyncEngineTest::a_permission_failure_leaves_the_checkpoint_where_it_was` | **proven** |
 | 19 | Permission changes affect all access paths | `IsolationGateTest::withdrawing_a_company_closes_the_detail_route_too`; `ExportRevocationTest`; `NotificationRevocationTest`; `AiConversationTest` | **proven** |
-| 20 | Business profiles cannot expose unrelated company metrics | — | **NOT PROVEN — nothing to prove yet.** Business profiles are M3. The property is recorded so the milestone cannot close without it. |
+| 20 | Business profiles cannot expose unrelated company metrics | `BusinessProfileTest::one_companys_profile_is_not_anothers` (and a scope over both resolves to the union, not to either one's view of the other), `::a_profile_cannot_offer_a_figure_the_reader_may_not_see`, `::narrowing_can_only_ever_return_a_subset`, `::the_catalogue_endpoint_narrows_and_says_what_it_set_aside` | **proven.** M3 built the feature the row was waiting for, and the property it names turns on two things: a profile is read per company rather than per session, and narrowing is a filter over what the reader could already see rather than a selector that could widen it. |
 
-Eighteen of twenty proven. The two that are not are honest gaps rather than
-failures: #13 is a client-side property whose server half is proven, and #20 concerns a feature
-that does not exist.
+**Twenty of twenty proven.** The last two closed late, in the pre-review audit of this branch,
+and both had gone stale for the same reason: each deferred to a milestone that has since
+shipped. #13 waited on M8, which built request cancellation in `useResource`; #20 waited on M3,
+which built business profiles. Neither deferral was re-read when its milestone closed, and an
+audit of what the delivery documents claim is what found them — the §49 row in
+`docs/v3/REQUIREMENTS.md` had been marked **Met** over this table's own two NOT PROVEN rows.
+
+One caveat is kept rather than closed, because it is true: on #13 a browser can repaint between
+a scope switch and the abort that follows it. That window is not reachable by a test on either
+side of the wire, and it is the reason the row's note is longer than its proof.
 
 ## Running the gate
 

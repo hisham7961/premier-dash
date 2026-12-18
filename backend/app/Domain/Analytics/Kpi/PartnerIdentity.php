@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Domain\Analytics\Kpi;
 
+use App\Domain\Access\CompanyContext;
 use App\Domain\Analytics\Support\Metric;
+use App\Models\Company;
 use App\Models\Partner;
 use App\Models\Scopes\CompanyScope;
 use Brick\Math\BigDecimal;
@@ -36,8 +38,51 @@ final class PartnerIdentity
     /** How many contact rows one search term may match before it stops being a search. */
     private const SEARCH_LIMIT = 5000;
 
-    /** @var array<int, list<int>> contacts under one identity, memoised per request */
+    /** @var array<string, list<int>> contacts under one identity, memoised per request */
     private array $contacts = [];
+
+    /** @var array<string, list<int>> the connections a company set belongs to, memoised per request */
+    private array $connections = [];
+
+    /**
+     * The Odoo accounts the given companies belong to.
+     *
+     * Every query in this class has to carry this as well as the company list, and the reason is
+     * the shared contact. `partners.company_id` is NULL for a `res.partner` Odoo shares across
+     * the companies of one database, which is why each predicate below reads
+     * `company_id IN (…) OR company_id IS NULL`. That `OR` is correct within one account and
+     * wrong across two: without a connection predicate it matches every shared contact in the
+     * installation, so a document in one Odoo account could resolve its counterparty's name from
+     * a partner in another — and a reader with no company in scope at all matched *only* the
+     * `IS NULL` branch, which is to say every shared contact of every account.
+     *
+     * The set is derived from the companies rather than passed in, so no caller can widen it:
+     * {@see CompanyContext::connectionIds()} derives it the same way and for
+     * the same reason. An empty company list yields an empty connection list, and
+     * `whereIn('odoo_connection_id', [])` matches nothing — which is the direction this should
+     * fail in.
+     *
+     * @param  list<int>  $companyIds
+     * @return list<int>
+     */
+    private function connectionsOf(array $companyIds): array
+    {
+        if ($companyIds === []) {
+            return [];
+        }
+
+        sort($companyIds);
+        $key = implode(',', $companyIds);
+
+        return $this->connections[$key] ??= Company::query()
+            ->whereIn('id', $companyIds)
+            ->distinct()
+            ->pluck('odoo_connection_id')
+            ->map(intval(...))
+            ->sort()
+            ->values()
+            ->all();
+    }
 
     /**
      * The identity expression on a document table that carries its own commercial column.
@@ -66,10 +111,12 @@ final class PartnerIdentity
             ->selectRaw(
                 'DISTINCT ON ('.self::PARTNER.') '.self::PARTNER." as identity, COALESCE(NULLIF(display_name, ''), name) as display_name, odoo_id"
             )
-            // A shared contact carries company_id NULL and belongs to every company.
+            // A shared contact carries company_id NULL and belongs to every company — of its own
+            // Odoo account. See connectionsOf() for why the second predicate is not optional.
             ->where(function ($q) use ($companyIds): void {
                 $q->whereIn('company_id', $companyIds)->orWhereNull('company_id');
             })
+            ->whereIn('odoo_connection_id', $this->connectionsOf($companyIds))
             ->orderByRaw(self::PARTNER)
             ->orderByRaw('is_company desc')
             ->orderBy('id');
@@ -103,6 +150,7 @@ final class PartnerIdentity
             ->where(function ($q) use ($companyIds): void {
                 $q->whereIn('contact.company_id', $companyIds)->orWhereNull('contact.company_id');
             })
+            ->whereIn('contact.odoo_connection_id', $this->connectionsOf($companyIds))
             ->selectRaw('DISTINCT ON (contact.odoo_id) contact.odoo_id as odoo_id, head.identity as identity, head.display_name as display_name')
             ->orderBy('contact.odoo_id')
             ->orderBy('contact.id');
@@ -123,6 +171,7 @@ final class PartnerIdentity
             ->where(function (Builder $q) use ($companyIds): void {
                 $q->whereIn('company_id', $companyIds)->orWhereNull('company_id');
             })
+            ->whereIn('odoo_connection_id', $this->connectionsOf($companyIds))
             ->search($search)
             ->distinct()
             ->limit(self::SEARCH_LIMIT)
@@ -149,6 +198,7 @@ final class PartnerIdentity
         $rows = Partner::query()
             ->withoutGlobalScope(CompanyScope::class)
             ->where(fn (Builder $q) => $q->whereIn('company_id', $companyIds)->orWhereNull('company_id'))
+            ->whereIn('odoo_connection_id', $this->connectionsOf($companyIds))
             ->whereRaw(self::PARTNER.' IN ('.implode(',', array_fill(0, count($identities), '?')).')', $identities)
             ->search($search)
             ->selectRaw(self::PARTNER.' as identity, partners.*')
@@ -191,22 +241,32 @@ final class PartnerIdentity
      * partner whose row has not been mirrored yet, and leaving it out would silently
      * understate the total.
      *
+     * The company list is here for the connection it implies, not to filter contacts by company:
+     * a document placed with one company's branch of a counterparty still belongs to the
+     * identity, and narrowing by company would drop it. What it must not do is reach into
+     * another Odoo account, where the same `odoo_id` means a different counterparty.
+     *
+     * @param  list<int>  $companyIds
      * @return list<int>
      */
-    public function contactsUnder(int $identity): array
+    public function contactsUnder(int $identity, array $companyIds): array
     {
-        if (array_key_exists($identity, $this->contacts)) {
-            return $this->contacts[$identity];
+        $connections = $this->connectionsOf($companyIds);
+        $key = $identity.'@'.implode(',', $connections);
+
+        if (array_key_exists($key, $this->contacts)) {
+            return $this->contacts[$key];
         }
 
         $ids = Partner::query()
             ->withoutGlobalScope(CompanyScope::class)
+            ->whereIn('odoo_connection_id', $connections)
             ->whereRaw(self::PARTNER.' = ?', [$identity])
             ->pluck('odoo_id')
             ->map(static fn ($value): int => (int) $value)
             ->all();
 
-        return $this->contacts[$identity] = array_values(array_unique([$identity, ...$ids]));
+        return $this->contacts[$key] = array_values(array_unique([$identity, ...$ids]));
     }
 
     /**

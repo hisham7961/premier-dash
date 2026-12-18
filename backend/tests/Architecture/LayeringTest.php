@@ -74,6 +74,13 @@ final class LayeringTest extends TestCase
      * circuit breaker, the host guard and the credential. A request made anywhere else has
      * none of them. The push transports also reach the network — to Google and Apple, with
      * their own credentials — so the rule is about the destination, not about HTTP.
+     *
+     * Two idioms open a request and the detector has to know both. `Http::post(...)` is the
+     * facade, and an injected `Illuminate\Http\Client\Factory` is the other — which is the one
+     * `OdooClient` itself uses, so a rule that knew only the facade would have skipped the very
+     * class it is written about, had the `Domain/Odoo/` exemption not got there first. A new
+     * client built anywhere else with the injected factory would have been invisible to this
+     * test while its docblock claimed otherwise, which is the gap this closes.
      */
     #[Test]
     public function only_the_odoo_layer_makes_an_outbound_odoo_request(): void
@@ -87,7 +94,17 @@ final class LayeringTest extends TestCase
                 continue;
             }
 
-            $makesRequest = preg_match('/Http::(withHeaders|withToken|withOptions|post|get|send|acceptJson|baseUrl|timeout)\b/', $source) === 1;
+            // Naming the factory is not using it: the service provider resolves one to hand to
+            // `ProviderFactory` and sends nothing itself, which is what a composition root is for.
+            // So the second idiom needs both halves — the type in the file and a send verb called
+            // on something in it.
+            $code = self::withoutComments($source);
+
+            $injectedFactory = preg_match('/Http\\\\Client\\\\(Factory|PendingRequest)\b/', $code) === 1
+                && preg_match('/->(post|get|patch|put|delete|send)\(/', $code) === 1;
+
+            $makesRequest = preg_match('/Http::(withHeaders|withToken|withOptions|post|get|send|acceptJson|baseUrl|timeout)\b/', $code) === 1
+                || $injectedFactory;
 
             if (! $makesRequest) {
                 continue;
@@ -157,6 +174,32 @@ final class LayeringTest extends TestCase
                 yield $file->getPathname() => (string) file_get_contents($file->getPathname());
             }
         }
+    }
+
+    /**
+     * The file with its comments taken out.
+     *
+     * A rule that greps source greps the prose as well, and this project's prose is long and
+     * quotes code constantly — `OdooServiceProvider`'s docblock explains why it does *not* call
+     * `$connection->delete()`, which a naive search for a send verb reads as a call. Stripping
+     * comments with the tokeniser rather than a regex is the only way to be exact about it, and
+     * it costs one pass over a few hundred small files.
+     */
+    private static function withoutComments(string $source): string
+    {
+        $out = '';
+
+        foreach (token_get_all($source) as $token) {
+            if (is_array($token)) {
+                $out .= in_array($token[0], [T_COMMENT, T_DOC_COMMENT], true) ? ' ' : $token[1];
+
+                continue;
+            }
+
+            $out .= $token;
+        }
+
+        return $out;
     }
 
     /**

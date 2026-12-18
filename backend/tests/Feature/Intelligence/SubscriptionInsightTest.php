@@ -491,6 +491,55 @@ final class SubscriptionInsightTest extends TestCase
             ->assertForbidden();
     }
 
+    // ── The limitation a fall carries with it ───────────────────────────────────────
+
+    /**
+     * A fall reported alongside a contract no rate could convert.
+     *
+     * Both halves of this are ordinary. A business keeps a contract in a currency the mirror has
+     * no rate for, and the recurring book falls: the card has to appear, and it has to say that
+     * some contracts were left out of the arithmetic. That second part is the detector's
+     * `limitations()`, and nothing exercised it over a bridge that actually carried an
+     * unconvertible currency — `available` and `unconvertible` are not alternatives, which is
+     * what makes the combination easy to miss.
+     *
+     * The failure mode this guards is not a wrong figure. An undefined array key is a warning,
+     * Laravel's handler raises it as an `ErrorException`, and `InsightEngine` catches any
+     * `Throwable` and substitutes "This check failed to run" — so the whole card disappears and
+     * the owner is told nothing fell, on exactly the accounts where a currency is missing a rate.
+     */
+    #[Test]
+    public function a_fall_names_the_contracts_no_rate_could_convert(): void
+    {
+        $orders = $this->openingBook(4, '100');
+        // Deliberately absent from the seeded rates, so the bridge cannot value it.
+        $this->subscription('1000.000', currency: 'JPY');
+        $this->observe();
+        $this->ageObservations(60);
+
+        // One contract halves: a fall of 50 out of 400, past the materiality floor.
+        DB::table('sales_orders')->where('id', $orders[0]->id)->update(['recurring_monthly' => '50']);
+        $this->observe();
+
+        /** @var list<Insight> $found */
+        $found = app(RecurringRevenueShift::class)->detect(
+            $this->contextOver($this->range(-29, 0)),
+            $this->user,
+        );
+
+        self::assertCount(1, $found, 'the card did not survive an unconvertible contract');
+
+        $limitations = array_map(
+            static fn (array $row): string => $row['en'],
+            $found[0]->limitations,
+        );
+
+        self::assertNotEmpty($limitations, 'the card said nothing about the contract it could not value');
+        $named = implode(' | ', $limitations);
+        self::assertStringContainsString('exchange rate', $named);
+        self::assertStringContainsString('1 in JPY', $named, 'the limitation did not name the currency and its count');
+    }
+
     // ── Permission ──────────────────────────────────────────────────────────────────
 
     #[Test]

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Intelligence;
 
+use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Analytics\Support\Metric;
 use Closure;
 use JsonSerializable;
@@ -38,8 +39,13 @@ final class MetricDefinition implements JsonSerializable
      *                                                                       so the three always reconcile. Computed in SQL it would round its own conversion
      *                                                                       once while its components round theirs twice, and a reader subtracting the two
      *                                                                       columns shown beside it would land a thousandth away from the answer printed.
-     * @param  Closure(Metric, array<string, mixed>): Metric|null  $stateResolver  Downgrades a figure to
-     *                                                                             estimated or unavailable based on its companions.
+     * @param  Closure(Metric, array<string, mixed>, MetricContext): Metric|null  $stateResolver  Downgrades a
+     *                                                                                            figure to estimated or unavailable based on its companions, and on the
+     *                                                                                            request's own scope where the fact rows cannot settle the question —
+     *                                                                                            an empty subscription count looks the same whether this Odoo records
+     *                                                                                            subscriptions or has no subscription model at all, and only the
+     *                                                                                            connection knows which. A resolver with no use for the scope declares
+     *                                                                                            two parameters and never sees the third.
      * @param  bool  $nullableMeasure  This metric's availability requirement: whether the column it
      *                                 measures is nullable in the mirror. `SUM` answers null both when nothing matched and
      *                                 when everything that matched was itself null, and only the metric knows which of the

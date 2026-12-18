@@ -135,7 +135,7 @@ credential, a device, a paid provider) or infrastructure that does not exist in 
 | `model-errors-not-minimised` | low | OVERSTATED | PARTIAL | yes | closed |
 | `moneysum-null-amount-throws` | low | CONFIRMED | PARTIAL | yes | closed |
 | `parity-saved-and-standing-sheets-not-photographed` | low | OVERSTATED | MISMARKED | yes | closed |
-| `physical-returns-unmetered` | low | OVERSTATED | MISSING | yes | open |
+| `physical-returns-unmetered` | low | OVERSTATED | MISSING | yes | closed |
 | `provider-log-suppression-unasserted` | low | CONFIRMED | UNVERIFIED | owner/infra | closed |
 | `qty-returned-absent` | low | CONFIRMED | MISSING | owner/infra | withdrawn |
 | `rate-calendar-not-scheduled-and-adds-per-request-probes` | low | OVERSTATED | PARTIAL | yes | closed |
@@ -145,6 +145,12 @@ credential, a device, a paid provider) or infrastructure that does not exist in 
 | `tree-not-clean` | low | CONFIRMED | UNVERIFIED | owner/infra | withdrawn |
 | `uom-description-overclaims` | low | OVERSTATED | MISMARKED | yes | closed |
 | `uom-records-not-mirrored` | low | CONFIRMED | PARTIAL | owner/infra | withdrawn |
+| `live-odoo-host-in-runtime-defaults` | high | CONFIRMED | MISSING | yes | closed |
+| `live-odoo-host-remains-in-history-and-prose` | medium | CONFIRMED | PARTIAL | owner/infra | open |
+| `gitleaks-config-misdescribes-its-own-exclusions` | low | CONFIRMED | MISMARKED | yes | closed |
+| `contact-fixture-at-a-registrable-domain` | low | CONFIRMED | MISSING | yes | closed |
+| `partner-identity-unscoped-by-connection` | high | CONFIRMED | MISSING | yes | closed |
+| `handset-layout-five-of-eight-combinations` | low | CONFIRMED | PARTIAL | yes | closed |
 
 ## The three critical findings, in one sentence each
 
@@ -1117,7 +1123,7 @@ medium · CONFIRMED · MISSING · fixable here: yes
 
 ### `no-result-cache-outside-the-four-kpi-views`
 
-**Only the four KPI dashboard views have an analytical result cache; panels, analytics queries, reports and insights have none**
+**Only the four KPI dashboard views have an analytical result cache; panels, analytics queries, reports and insights have none** — *partly addressed; the title is kept as filed and the two caches since added are recorded below*
 
 medium · CONFIRMED · MISSING · fixable here: yes
 
@@ -1126,6 +1132,22 @@ medium · CONFIRMED · MISSING · fixable here: yes
 *Evidence.* `grep -rn 'Cache::remember|Cache::put|->remember(' app/` finds result caching only in backend/app/Domain/Analytics/KpiService.php:58 (dashboard), :122 (sales), :160 (finance), :207 (inventory), all through `remember()` at :262-282 and `build()` at :299-342. The key is `'kpi:v'.KpiCacheVersion::current().':'.$view.':'.$context->fingerprint(<permission hash>)` (KpiService.php:272-273), where the fingerprint is sha256 of sorted company ids + range key + reporting currency + the tax-inclusive flag (backend/app/Domain/Analytics/Kpi/MetricContext.php:98-110). `grep -n 'Cache|remember'` over StatisticsController.php, AnalyticsController.php, ReportController.php and InsightsController.php returns n…
 
 *Remaining action.* Decide the §12 item-4 question explicitly: either extend KpiService's keyed, permission-scoped, version-bumped cache to the Statistics Centre panels, or record in the architecture notes that the panels are deliberately uncached.
+
+*Partly addressed, and the delivery documents had not noticed.* Two of the four paths this
+finding names now have caches, both added in the V3 cycle and both at the class every caller goes
+through rather than in a controller: `InsightEngine::detect()` (`InsightCache`) and
+`QualityCenter::report()` (`QualityCache`). They were the expensive two — `business_insights`
+went from 15,577 ms to 1.3 ms and the HTTP quality report from 3,620 ms to 10.7 ms
+(`docs/v3/PERFORMANCE_RESULTS.md` §4.4) — and both keys carry the permissions and scope that
+decide who may see what, proved by `InsightCacheTest` and `QualityCacheTest`, which also walk the
+stored payload and fail on any object in it, since `cache.serializable_classes` is `false`.
+
+The finding **stays open** because the half it is named for is still true: panels, analytics
+queries and reports have no result cache and fold in PHP on each request. What was wrong was not
+the finding but three delivery documents, which went on saying caching "does not extend beyond
+the four KPI views" after this cycle had extended it. Corrected in `docs/v3/REQUIREMENTS.md`
+§48, `docs/v3/FINAL_OWNER_REPORT_AR.md` §14 and this entry. Found by the pre-review audit, not by
+re-reading the register.
 
 ### `no-trigram-index-for-global-search`
 
@@ -1351,7 +1373,7 @@ low · CONFIRMED · PARTIAL · fixable here: yes
 
 *Remaining action.* Broaden the regex to any comparison operator and either side, scan all of resources/js (App.vue and the lib/*.js callers included), or assert at the call sites that `locale.value` is what is passed.
 
-*Resolution.* Fixed in this cycle, and the fix is narrower in one dimension than the finding asked for, deliberately. The *what* was broadened exactly as filed: any comparison operator, either side, any spacing, so `locale !== 'ar'`, `'ar' === locale` and `locale  ===  'ar'` are now caught where before only `locale === '` was. The *where* was not simply widened to all of `resources/js`, because doing that produced eight false positives and no true ones: `lib/analysis.js`, `lib/metric.js` and `core/voice.js` take `locale` as a plain string parameter (`export function metricLabel(definition, locale)`), and `i18n/index.js` reads it off a reactive object and off `window.__PREMIER__`. All four compare correctly, and a guard that flagged them would have been switched off inside a week. The scan now reads a file only where the file makes `locale` a ref — a `<script setup>` destructuring it from `useI18n()`, or a module importing it from the i18n entry — and walks all of `resources/js` on that basis, which is how `App.vue` comes into scope. Proved non-vacuous by planting all four spellings in `MetricTile.vue`, whose `<script setup>` does hold the ref: the guard reported all four with their line numbers.
+*Resolution.* Fixed in this cycle, and the fix is narrower in one dimension than the finding asked for, deliberately. The *what* was broadened exactly as filed: any comparison operator, either side, any spacing, so `locale !== 'ar'`, `'ar' === locale` and `locale  ===  'ar'` are now caught where before only `locale === '` was. The *where* was not simply widened to all of `resources/js`, because doing that produced eight false positives and no true ones: `lib/analysis.js`, `lib/metric.js` and `lib/voice.js` take `locale` as a plain string parameter (`export function metricLabel(definition, locale)`), and `i18n/index.js` reads it off a reactive object and off `window.__PREMIER__`. All four compare correctly, and a guard that flagged them would have been switched off inside a week. The scan now reads a file only where the file makes `locale` a ref — a `<script setup>` destructuring it from `useI18n()`, or a module importing it from the i18n entry — and walks all of `resources/js` on that basis, which is how `App.vue` comes into scope. Proved non-vacuous by planting all four spellings in `MetricTile.vue`, whose `<script setup>` does hold the ref: the guard reported all four with their line numbers.
 
 ### `model-errors-not-minimised`
 
@@ -1447,6 +1469,24 @@ low · OVERSTATED · MISSING · fixable here: yes
 *Challenge.* The mechanical facts hold but the gap's own remediation is already half done, and no figure is wrong. Verified: StockMoveMapper.php:69-71 derives `$isReturn` from `origin_returned_move_id`, writes it at :96; migration 000700:151 declares `is_return`, :159 the composite index ['company_id','is_return','date']; FactSource.php:31-62 declares seven sources with no movements source and FactSource.php:183 maps INVENTORY to…
 
 *Remaining action.* Declare an `inventory_movements` fact source in FactSource.php and a `returned_qty_physical` metric filtered on `f.is_return`, with the same `unitState()` companions, plus a fixture-backed test that a credit note with no goods movement and a goods return with no credit note are counted on different metrics. Until then, state plainly in docs/v2/METRIC_REGISTRY.md that "returns" in this platform means credit notes, not…
+
+*Resolution.* Done — and done some sixty commits before this re-check noticed, which is the point
+worth recording. `FactSource::RETURNED_GOODS` declares `inventory_movements as f` filtered on
+`f.is_return`, and `MetricRegistry` carries `returned_goods_qty` ("quantity on completed goods
+movements Odoo marked as customer returns — what physically came back, measured on the day it
+moved") and `returned_goods_movements`, counted beside the quantity because one customer sending
+back a pallet and twenty sending back one item each are the same quantity and not the same
+problem. `returned_qty`'s own description now points at it. `ReturnedGoodsQueryTest` is the
+fixture-backed test this action asked for, including
+`the_two_returns_figures_do_not_claim_to_be_the_same_thing`, and it also proves another company's
+returns are not counted and that a return which has not arrived is not a return yet.
+
+What stayed wrong was the paperwork. This row read `open`, and `docs/v3/REQUIREMENTS.md` and
+`docs/v3/FINAL_OWNER_REPORT_AR.md` both told the owner that a delivery-level return "is not
+counted" and asked them to choose between the two measures — presenting finished, tested work as
+something waiting on them. §54 forbids dressing a defect as an owner prerequisite; this was the
+mirror image of that, and no less misleading. All three are corrected, and what remains for the
+owner is only which of the two a screen headed "returns" should show.
 
 ### `provider-log-suppression-unasserted`
 
@@ -1756,3 +1796,215 @@ reported for completeness because the job asked. The absence is documented and d
 the per-line unit, which lives in `uom-line-unit-not-mirrored` and `uom-description-overclaims`
 and is handled there.
 
+### `live-odoo-host-in-runtime-defaults`
+
+**`config/odoo.php` defaulted both the Odoo endpoint and the SSRF allowlist to the owner's live production tenant, so one unset variable pointed a deployment at the live books**
+
+high · CONFIRMED · MISSING · fixable here: yes
+
+*Requirement.* V3 §53 — do not connect to the owner's actual Odoo installations from the
+development environment without authorisation. V3 §2 and §58 — never publish sensitive
+configuration.
+
+*Evidence.* `backend/config/odoo.php:22` read `'base_url' => env('ODOO_BASE_URL',
+'https://premier-care.odoo.com')` and `:39` read `explode(',', (string) env('ODOO_ALLOWED_HOSTS',
+'premier-care.odoo.com'))` — the owner's production endpoint as the fallback for the endpoint
+itself and for the guard that is supposed to decide whether an endpoint may be reached. The host
+is the owner's own, as this repository records at `docs/audit/ODOO_INTEGRATION_AUDIT.md:6`
+("Target environment, as the owner stated it"). `infrastructure/.env.prod.example:55-56`
+published the same host plus `ODOO_DATABASE=premier-care`, and
+`tools/screens/fixtures/admin-odoo.json` put it on a screenshot.
+
+`ODOO_PROVIDER` defaults to `mock`, so nothing called out by default and §53 was never actually
+breached. That is what made it a latent defect rather than an incident: an operator who set
+`ODOO_PROVIDER=json2` and forgot `ODOO_BASE_URL` would have been aimed at the live installation
+with the SSRF allowlist already agreeing, and no step in between would have objected. A guard
+whose default is to permit exactly one host permits the one host nobody in a new deployment chose.
+
+Found by the pre-review audit of this branch, before draft pull request #1 was opened for review;
+CI's gitleaks job is green and says nothing about this, because a hostname is not a secret under
+any entropy rule.
+
+*Resolution.* Both defaults removed. `base_url` is now `env('ODOO_BASE_URL')` with no second
+argument, and the allowlist defaults to empty, which makes `HostGuard` refuse every host with a
+message naming the variable to set — fail-closed, which is the only safe direction for an SSRF
+guard. `OdooConnectionSeeder` now stops and names the missing variable instead of writing an
+empty string into a non-nullable column, because a connection row that looks configured and is
+not is worse than no row. Both `.env` examples carry a reserved placeholder
+(`your-company.odoo.example`), the production template shows the shape rather than a tenant and
+now also names `ODOO_ALLOWED_HOSTS`, the migration comment is generic, and the screen fixture no
+longer puts a real host in a screenshot.
+
+`backend/tests/Architecture/NoLiveOdooHostTest.php` holds it: four tests, two of which scan the
+files that run for any `*.odoo.com` or `*.odoo.sh` literal and assert `base_url` has no second
+argument. Proved non-vacuous by restoring both defaults — two of the four fail and name the file
+and line. The other two check the behaviour the fix relies on: an empty allowlist refuses a
+plausible host with `ODOO_ALLOWED_HOSTS` in the message, and the seeder leaves no row behind.
+`php artisan test --filter='Odoo'` — 287 passed, 13,085 assertions.
+
+`docs/audit/MASTER_PROMPT_COMPLIANCE.md` row 5.2 said the host "appears only in documentation and
+a test fixture URL" under a **Verified** status. That was false when written and is corrected in
+place rather than deleted, because a compliance table that quietly loses a wrong row teaches the
+reader nothing.
+
+### `live-odoo-host-remains-in-history-and-prose`
+
+**Removing the host from the files that run does not unpublish it: it stays in this repository's git history and in thirty-six documents, and only the owner can decide what to do about that**
+
+medium · CONFIRMED · PARTIAL · fixable here: owner/infra
+
+*Requirement.* V3 §2 and §58 — never publish sensitive configuration in a public repository.
+
+*Evidence.* After `live-odoo-host-in-runtime-defaults` was closed, `git grep -lI
+'premier-care.odoo.com'` returns 36 files: 31 under `.claude/agents/`, which name the host **in
+order to forbid connecting to it**; `ARCHITECTURE.md:14`, which labels it in the system diagram;
+`PROJECT_STATUS.md:95`, which states that no call has ever been made to it; and three audit
+documents that describe the environment they audited. None of them runs. Every occurrence that
+functioned — two config defaults, two `.env` examples, a migration comment and a screen
+fixture — is gone, and a test now fails if one returns.
+
+The part that cannot be closed from inside this session is the part that matters most: the
+hostname is in the git history of a repository that has been public throughout, together with the
+database name, the Odoo version, the hosting mode and the company count. No edit to the tip
+removes that. Scrubbing the 36 documents would leave the history untouched while creating the
+impression the exposure was handled, which is why it has not been done.
+
+*Remaining action.* **The owner's decision, and it is a disclosure decision rather than a
+technical one.** Three options, in increasing cost: accept it, on the view that an Odoo Online
+subdomain is guessable from a company name that is itself public and is not a credential; scrub
+the 36 documents so nothing is re-published going forward, accepting that history still carries
+it; or rewrite history and force-push, or make the repository private — neither of which this
+session may do (§58 keeps the repository public, and rewriting history on a branch is forbidden).
+Whichever is chosen, rotating the Odoo API key costs nothing and is worth doing on principle,
+since the key itself has never been in the repository but the endpoint it authenticates to has.
+
+### `gitleaks-config-misdescribes-its-own-exclusions`
+
+**`.gitleaks.toml` claimed "nothing is excluded by pattern alone" while excluding three directory trees and both `.env.example` files by pattern**
+
+low · CONFIRMED · MISMARKED · fixable here: yes
+
+*Requirement.* V3 §56 — never weaken security tests to make CI pass; V2.1 §29 — do not claim
+completion without implementation evidence.
+
+*Evidence.* The file's opening comment read "each exception here names the file and says why, and
+nothing is excluded by pattern alone". Its `[rules.allowlist].paths` excludes
+`backend/tests/.*\.php$`, `backend/database/factories/.*\.php$` and
+`tools/screens/fixtures/.*\.json$` from the generic-key rule, and its global `[allowlist].paths`
+exempts `\.env\.example$` and `\.env\.prod\.example$`. Three directory trees and two file
+patterns, in a file whose comment says there are none.
+
+*Resolution.* The comment now describes what the file does: it names the three directory
+exclusions, says why they exist (a test that proves a credential never escapes has to contain
+something credential-shaped), and states the cost plainly — a genuine key committed under those
+paths would not be reported. The exclusions themselves are kept, because they are a reasonable
+engineering choice that was merely described wrongly; narrowing them would make the scanner noisy
+on every run, which is the failure mode the comment's first paragraph is about.
+
+It also now says the thing the audit most needed said: these rules look for high-entropy
+credential-shaped strings, so a hostname or a database name is invisible to them whether the file
+is read or skipped. A green gitleaks run says no key leaked. It never said whose server is named
+in the tree.
+
+### `contact-fixture-at-a-registrable-domain`
+
+**The one contact address in the tree that does not use a reserved domain was `nawaf@al-noor-trading.com.kw` — a given name at a live Kuwaiti commercial domain — committed to prove the contact scrubber removes it**
+
+low · CONFIRMED · MISSING · fixable here: yes
+
+*Requirement.* V3 §2 — never publish customer information.
+
+*Evidence.* `backend/tests/Feature/Ai/AiChatTest.php:540` and the telephone-number test beside it
+used `nawaf@al-noor-trading.com.kw` as the address a provider quotes back in an error. Extracting
+every email-shaped string from all 1,759 tracked files and setting aside
+`backend/composer.lock`'s upstream package-author metadata leaves exactly three: this one,
+`no-reply@premier-dashboard.local`, and a URL's `user:secret@` component. It was the only one at
+a domain anybody can register, and `DemoDatasetGenerator.php:84,97` shows the project already
+knew the convention, using `ops@premier-care.invalid` for the same purpose.
+
+*Resolution.* Changed to `nawaf@al-noor-trading.invalid` in both tests. The literal value was
+never load-bearing: the assertion is that the address does **not** reach the reader and that
+`[contact removed]` does, so any address proves the same thing and a reserved one names nobody.
+
+
+### `partner-identity-unscoped-by-connection`
+
+**All five counterparty queries matched `company_id IS NULL` with no connection predicate, so a shared contact in one Odoo account could name, profile or widen a counterparty in another — and an empty company scope matched only that branch**
+
+high · CONFIRMED · MISSING · fixable here: yes
+
+*Requirement.* V3 §4 — never merge records based solely on overlapping Odoo IDs. V3 §5 and §58 —
+enforce structural company and connection isolation, and never rely on a frontend filter as the
+boundary. V3 §9 — support multiple independent Odoo connections.
+
+*Evidence.* `partners.company_id` is nullable by design: the migration at
+`backend/database/migrations/2026_01_01_000400_create_partner_product_tables.php:18` declares it
+`->nullable()` and Odoo shares a `res.partner` across the companies of one database, so a shared
+contact mirrors with no company at all. The live mirror holds 124 partners, 8 of them with a null
+`company_id`. Every counterparty query therefore has to read `company_id IN (…) OR company_id IS
+NULL`, and all five in `app/Domain/Analytics/Kpi/PartnerIdentity.php` did — `heads()`,
+`contacts()`, `matching()`, `profilesFor()` and `contactsUnder()` — while none carried a predicate
+on `odoo_connection_id`.
+
+That `OR` is right inside one account and wrong across two. The table's unique key is composite,
+`unique(['odoo_connection_id', 'odoo_id'])`, precisely because two connected accounts hold
+colliding Odoo ids as a matter of course; without the connection half of that key in the
+predicate, the `IS NULL` branch reached every shared contact in the installation. `contactsUnder()`
+was the worst of the five, because it has no company filter at all by design — its own docblock
+explains that narrowing by company would drop a document placed with a branch — so the connection
+predicate was the only boundary it could ever have had, and it had none. Its per-request memo was
+keyed on the identity alone, so the first caller's answer was served to the next whatever scope
+they asked under.
+
+With an empty company scope the failure inverted: `whereIn('company_id', [])` matches nothing, so
+the `IS NULL` branch was the only one left standing and a reader with no company in scope — a
+revoked account, a queued job that lost its context, a connection with no company selected — read
+the shared contacts of every account at once.
+
+`CustomerDirectory.php:340` already pairs `p.odoo_connection_id = purchase_orders.odoo_connection_id`
+on its own joins and `CompanyContext::connectionIds()` exists for exactly this derivation, so the
+pattern was established in the codebase and `PartnerIdentity` was the one place that had not
+adopted it. Found by the pre-review audit of this branch, and verified against the schema, the
+live mirror and the call graph before it was treated as real.
+
+*Resolution.* A private `connectionsOf(array $companyIds)` derives the Odoo accounts from the
+companies — derived rather than passed in, so no caller can widen it — and returns `[]` for an
+empty company list, which makes `whereIn('odoo_connection_id', [])` match nothing. All five
+queries now carry it; `contactsUnder()` takes the company scope as a second argument and keys its
+memo on the connection set as well as the identity. Six call sites were updated:
+`CustomerDirectory.php:987`, `SupplierDirectory.php:563` and `:603` already had `$companyIds` in
+hand, and `DeliveryController.php:136`, `PaymentController.php:115` and
+`PurchaseOrderController.php:106` now pass `$this->companies->ids()`.
+
+`backend/tests/Feature/Access/PartnerIdentityIsolationTest.php` holds it — eight tests over a
+fixture where both accounts hold a shared contact at the same `odoo_id` with a different business
+behind it. All eight fail when the connection predicates are removed. The fixture seeds the other
+account's row **first** on purpose: `heads()` resolves one display row per identity with `DISTINCT
+ON (…) ORDER BY is_company DESC, id`, so seeding this account's row first lets an unscoped query
+still answer correctly and the test passes over the bug. Written that way round, two of the eight
+did pass against the reverted fix; written the other way round, none do. A fixture that hides the
+defect it was built for is worse than no fixture, so the ordering is commented in the test.
+
+### `handset-layout-five-of-eight-combinations`
+
+**The handset layout suite named both languages, both themes and both text sizes and ran five of the eight combinations — never English dark**
+
+low · CONFIRMED · PARTIAL · fixable here: yes
+
+*Requirement.* V3 §44 — themes on every screen. V3 §46 — the handset is the full business
+experience. V3 §54 — evidence, not assertion.
+
+*Evidence.* `mobile/test/handset_layout_test.dart` iterated five tuples: English light at 1.0,
+Arabic light at 1.0, Arabic dark at 1.0, English light at 1.5 and Arabic dark at 1.5. Missing:
+English dark at either size, and Arabic light at 1.5. `docs/v3/FEATURE_PARITY_MATRIX.md:172`
+described it as "Arabic and English, light and dark, at the default text size and at 1.5×", which
+reads as the cross product, and the case count it quoted — 170 — was arithmetically consistent
+with the five (34 × 5) and so gave the gap away to nobody. This is the shape a coverage gap
+always takes: every case that runs passes, so nothing is ever red.
+
+*Resolution.* The cross product is written out in full, 34 × 8 = 272 cases, with a comment naming
+the three that had been missing and why a partial list is invisible. All 272 pass; the three new
+combinations found no defect, which is the ordinary outcome of closing a coverage gap and does not
+make it unnecessary — an English dark regression would now be caught rather than shipped. The
+parity matrix and `docs/IMPLEMENTATION_TRACKER.md` were corrected to 34 destinations and 272
+cases; both had also carried a stale 33 and 165.

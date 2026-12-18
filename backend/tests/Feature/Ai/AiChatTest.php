@@ -537,13 +537,13 @@ final class AiChatTest extends TestCase
     #[Test]
     public function an_address_the_gateway_quotes_back_does_not_reach_the_reader(): void
     {
-        $this->failed('Invalid content in messages[2]: contact nawaf@al-noor-trading.com.kw for approval', 400);
+        $this->failed('Invalid content in messages[2]: contact nawaf@al-noor-trading.invalid for approval', 400);
 
         try {
             $this->chat()->complete('premier-balanced', [['role' => 'user', 'content' => 'hi']]);
             $this->fail('expected a failure');
         } catch (AiGatewayException $e) {
-            $this->assertStringNotContainsString('nawaf@al-noor-trading.com.kw', $e->getMessage());
+            $this->assertStringNotContainsString('nawaf@al-noor-trading.invalid', $e->getMessage());
             $this->assertStringContainsString('[contact removed]', $e->getMessage());
         }
     }

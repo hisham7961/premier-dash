@@ -67,7 +67,7 @@ final class RenewalSchedule
      *     count: int,
      *     customers: int,
      *     renewals: list<array<string, mixed>>,
-     *     unconvertible: list<array{currency: string, count: int}>,
+     *     unconvertible: list<array{currency: string, subscriptions: int}>,
      *     overdue: int,
      * }
      */

@@ -443,7 +443,7 @@ right fix and it is not in this pass.
 
 ## 8. Exports
 
-Measured at full volume with `audit2/bench-export.php`, six reports over two spans:
+Measured at full volume with `audit2/bench-export.php`, six reports over two spans. **That harness was never committed**, so these figures cannot be reproduced from this repository as it stands — they are reported as measured, and the §10 verdict they feed is stated on that basis:
 
 | Export | Format | Span | ms | Rows |
 |---|---|---|---|---|

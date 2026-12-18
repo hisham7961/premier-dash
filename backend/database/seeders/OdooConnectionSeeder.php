@@ -17,10 +17,24 @@ class OdooConnectionSeeder extends Seeder
 {
     public function run(): void
     {
+        $baseUrl = rtrim((string) config('odoo.base_url'), '/');
+
+        // There is no default endpoint, so there is nothing to fall back to. Writing an empty
+        // string into a non-nullable column would leave a connection row that looks configured
+        // and is not; refusing says which variable is missing, which is the actionable failure.
+        if ($baseUrl === '') {
+            $this->command?->warn(
+                'Skipped the Odoo connection: ODOO_BASE_URL is not set. '
+                .'Set it in .env, or add the connection from the admin panel, which validates the host.'
+            );
+
+            return;
+        }
+
         $connection = OdooConnection::query()->firstOrNew(['name' => 'Primary']);
 
         $connection->fill([
-            'base_url' => rtrim((string) config('odoo.base_url'), '/'),
+            'base_url' => $baseUrl,
             'database_name' => config('odoo.database') ?: null,
             'provider' => config('odoo.provider', 'mock'),
             'is_active' => true,

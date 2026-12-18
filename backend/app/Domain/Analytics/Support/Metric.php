@@ -32,6 +32,13 @@ final class Metric implements JsonSerializable
         public readonly ?string $detail = null,
         /** @var array<string, mixed> */
         public readonly array $meta = [],
+        /**
+         * The detail in Arabic. Same reason as `basisAr` below: Arabic is the product's default
+         * language, so a reason that exists only in English is a reason an Arabic reader does
+         * not get. Null falls back to the English sentence rather than to silence — see
+         * {@see Unavailable::describe()} for why that is the lesser of the two.
+         */
+        public readonly ?string $detailAr = null,
         /** How the value was arrived at, shown on estimated figures. */
         public readonly ?string $basis = null,
         /** The same sentence in Arabic. Arabic is the product's default language, not a translation layer. */
@@ -57,9 +64,9 @@ final class Metric implements JsonSerializable
     }
 
     /** @param array<string, mixed> $meta */
-    public static function unavailable(string $reason, ?string $detail = null, array $meta = []): self
+    public static function unavailable(string $reason, ?string $detail = null, array $meta = [], ?string $detailAr = null): self
     {
-        return new self(self::UNAVAILABLE, null, $reason, $detail, $meta);
+        return new self(self::UNAVAILABLE, null, $reason, $detail, $meta, detailAr: $detailAr);
     }
 
     public function isAvailable(): bool
@@ -113,7 +120,7 @@ final class Metric implements JsonSerializable
 
         if ($this->state === self::UNAVAILABLE) {
             $payload['reason'] = $this->reason;
-            $described = Unavailable::describe((string) $this->reason, $this->detail);
+            $described = Unavailable::describe((string) $this->reason, $this->detail, $this->detailAr);
             $payload['detail'] = $described['en'];
             $payload['detail_ar'] = $described['ar'];
         }

@@ -984,7 +984,7 @@ class CustomerDirectory
     private function paymentsFor(array $companyIds, int $identity): Builder
     {
         return $this->paymentQuery($companyIds)
-            ->whereIn('partner_odoo_id', $this->partners->contactsUnder($identity));
+            ->whereIn('partner_odoo_id', $this->partners->contactsUnder($identity, $companyIds));
     }
 
     /** @return Builder<Payment> */

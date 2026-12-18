@@ -133,7 +133,10 @@ final class DeliveryController extends Controller
              */
             ->when($request->filled('commercial_partner_odoo_id'), fn ($q) => $q->whereIn(
                 'partner_odoo_id',
-                $this->partners->contactsUnder($request->integer('commercial_partner_odoo_id')),
+                $this->partners->contactsUnder(
+                    $request->integer('commercial_partner_odoo_id'),
+                    $this->companies->ids(),
+                ),
             ))
             ->when($returnsOnly, fn ($q) => $q->whereExists(
                 fn ($sub) => $sub->selectRaw('1')

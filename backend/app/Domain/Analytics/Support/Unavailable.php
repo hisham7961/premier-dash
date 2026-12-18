@@ -115,9 +115,19 @@ final class Unavailable
      * Wording shown to the owner. Deliberately plain: it says what is missing and, where
      * there is one, what would fix it.
      *
+     * A detail is appended to both sentences, and when no Arabic detail is given the English one
+     * is appended to the Arabic sentence as well. That is deliberate and it is not the end state.
+     * Until this took the second argument, `$base['en']` got the detail and `$base['ar']` did not,
+     * so an Arabic reader — the product's default reader — was told "this figure is not available"
+     * with the specific cause stripped out, on the very figures where the cause is the actionable
+     * part: which currency has no rate, how many subscriptions carry no amount, what would fix it
+     * in Odoo. Losing the cause is worse than reading one clause in the wrong language, and a
+     * mixed sentence is visible to whoever next reads the screen, where silence was not. Call
+     * sites that have an Arabic sentence to give should give it.
+     *
      * @return array{en: string, ar: string}
      */
-    public static function describe(string $reason, ?string $detail = null): array
+    public static function describe(string $reason, ?string $detail = null, ?string $detailAr = null): array
     {
         $base = match ($reason) {
             self::MISSING_EXCHANGE_RATE => [
@@ -208,6 +218,12 @@ final class Unavailable
 
         if ($detail !== null && $detail !== '') {
             $base['en'] .= ' '.$detail;
+        }
+
+        $arabic = $detailAr !== null && $detailAr !== '' ? $detailAr : $detail;
+
+        if ($arabic !== null && $arabic !== '') {
+            $base['ar'] .= ' '.$arabic;
         }
 
         return $base;

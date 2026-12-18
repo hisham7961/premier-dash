@@ -299,12 +299,23 @@ final class RecurringRevenueShift implements Detector
             ];
         }
 
-        /** @var list<array{currency: string, count: int}> $unconvertible */
+        /*
+         * `subscriptions`, not `count`. Both subscription engines spell it that way — see
+         * `SubscriptionMovement::listUnconvertible()` and the docblock on `RenewalSchedule`'s —
+         * and reading the wrong key here did not misreport anything, it threw: PHP raises a
+         * warning for an undefined array key, Laravel's handler turns a reported warning into an
+         * `ErrorException`, and `InsightEngine` catches every `Throwable` and substitutes "this
+         * check failed to run". The card vanished, on exactly the accounts holding a currency
+         * with no rate. The annotation below used to say `count`, which is how the mistake
+         * survived static analysis.
+         *
+         * @var list<array{currency: string, subscriptions: int}> $unconvertible
+         */
         $unconvertible = $bridge['unconvertible'];
 
         if ($unconvertible !== []) {
             $named = implode(', ', array_map(
-                static fn (array $row): string => $row['count'].' in '.$row['currency'],
+                static fn (array $row): string => $row['subscriptions'].' in '.$row['currency'],
                 $unconvertible,
             ));
 

@@ -274,11 +274,18 @@ void main() {
     }
   }
 
+  // Every combination of the two languages, the two themes and the two text sizes. The list was
+  // five of the eight for a while, and the three it left out were the three that read as covered:
+  // English dark at either size, and Arabic light at 1.5x. A gap in a layout check is invisible
+  // precisely because the cases that do run all pass, so the cross product is written out in full.
   for (final (locale, dark, textScale) in const [
     ('en', false, 1.0),
+    ('en', true, 1.0),
     ('ar', false, 1.0),
     ('ar', true, 1.0),
     ('en', false, 1.5),
+    ('en', true, 1.5),
+    ('ar', false, 1.5),
     ('ar', true, 1.5),
   ]) {
     final where = '$locale, ${dark ? 'dark' : 'light'}, ${textScale}x';

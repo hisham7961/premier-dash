@@ -170,13 +170,21 @@ reaches the server for a brand with products on it.
 ## 5. What the handset proves about itself
 
 `mobile/test/handset_layout_test.dart` lays all 34 destinations out at 390×844 with real
-fonts — Arabic and English, light and dark, at the default text size and at 1.5× — and asserts
-that nothing was thrown. 170 cases. A Flutter overflow is an exception rather than a quietly
+fonts — Arabic and English, light and dark, at the default text size and at 1.5×, every one of
+the eight combinations — and asserts that nothing was thrown. 272 cases. A Flutter overflow is an exception rather than a quietly
 clipped pixel, which makes that the cheapest honest answer to "has this been looked at": a card
 that cannot hold a Kuwaiti dinar at 1.5× in Arabic fails there, loudly, rather than on
 somebody's phone.
 
 It found 52 failures across twelve screens the first time it was run, all of them fixed.
+
+The combination list was five of the eight until the pre-review audit of this branch, and the
+three it omitted — English dark at either size, and Arabic light at 1.5× — were the three a
+reader of this page would have assumed were covered, because the sentence above named both
+languages, both themes and both sizes. Filling the cross product took the suite from 170 cases
+to 272 and found nothing: those layouts were already sound, merely unmeasured. That is the
+ordinary outcome of closing a coverage gap, and it is still worth the 102 cases — the claim now
+means what it says, and an English dark regression would be caught rather than shipped.
 
 `mobile/test/navigation_test.dart` proves the four groups appear in the web's order and that a
 destination the reader's permissions do not cover is absent rather than present and refused.

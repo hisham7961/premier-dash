@@ -225,7 +225,7 @@ subtracting reconciled amounts whose own date is on or before that date. The age
 then the distance from the due date to the report date.
 
 **Files.** `app/Domain/Analytics/Kpi/FinanceMetrics.php`,
-`app/Domain/Reporting/ReportData.php`, `docs/KPI_DEFINITIONS.md`.
+`app/Domain/Reporting/ReportData.php (since deleted; see `ReportExecutor.php`)`, `docs/KPI_DEFINITIONS.md`.
 
 **Regression test.** `tests/Feature/Analytics/ReceivablesAgeingTest.php` — five
 hand-calculated scenarios, including
@@ -946,7 +946,7 @@ Arabic and English.
 
 | | |
 |---|---|
-| **Agent** | qa-engineer |
+| **Agent** | qa |
 | **Severity** | P2 |
 | **Status** | Fixed · `78992d6`+ |
 
@@ -3617,7 +3617,7 @@ remain.
 ### R3 — the handset: what it shows, and what it says when it cannot
 
 Eight findings, all eight re-verified before a line was changed (ten agents: eight verifiers and
-two adversarial challengers; verdicts in full at `scratchpad/verify/R3-VERDICTS.md`). All eight
+two adversarial challengers; the verdicts were written to `scratchpad/verify/R3-VERDICTS.md`, a working file that was never committed and so **cannot be read by anyone reviewing this** — what survives of it is the per-finding corrections recorded below). All eight
 came back **still true**, and the verifiers corrected six of the eight filings — three of them
 *upward*. Those corrections are recorded against each finding below, because a filing that
 overstates is as much a defect in the audit as one that misses.
@@ -3717,7 +3717,7 @@ reason` to `state, value, reason`, the double-printed currency gone with it.
 
 Each one puts the old behaviour back, byte for byte, in one file, runs the new tests, and restores.
 Every patch asserts its target text occurs exactly once before writing, so a silent no-op cannot be
-mistaken for a passing counterfactual. The patcher is `scratchpad/verify/cf-r3-flu.py`.
+mistaken for a passing counterfactual. The patcher is `scratchpad/verify/cf-r3-flu.py` (a working file, never committed).
 
 | Counterfactual | Tests that go red |
 |---|---|

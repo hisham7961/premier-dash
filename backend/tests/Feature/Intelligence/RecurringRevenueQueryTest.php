@@ -8,7 +8,10 @@ use App\Domain\Access\CompanyContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Analytics\Support\DateRange;
+use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Business\Subscriptions\BillingPeriod;
+use App\Domain\Business\Subscriptions\SubscriptionAvailability;
+use App\Domain\Business\Subscriptions\SubscriptionSources;
 use App\Domain\Business\Subscriptions\SubscriptionState;
 use App\Domain\Intelligence\AnalyticsQuery;
 use App\Domain\Intelligence\ComparisonEngine;
@@ -18,6 +21,7 @@ use App\Domain\Intelligence\InvalidAnalyticsQuery;
 use App\Domain\Intelligence\QueryEngine;
 use App\Domain\Intelligence\QueryResult;
 use App\Models\CurrencyRate;
+use App\Models\OdooConnection;
 use App\Models\SalesOrder;
 use App\Models\SubscriptionPlan;
 use App\Models\User;
@@ -198,15 +202,85 @@ final class RecurringRevenueQueryTest extends TestCase
         self::assertStringContainsString('مستبعَدة ولم تُحتسب صفراً', (string) $figure->basisAr);
     }
 
+    /**
+     * An Odoo that records subscriptions, with none running: a measured nought.
+     *
+     * The probe's answer is what makes this a nought rather than a refusal, so the test states
+     * it. Without `discovered` on the connection the figure is withheld instead — see the test
+     * below, which is the same fixture with the one difference.
+     */
     #[Test]
     public function a_scope_with_no_subscriptions_at_all_is_a_genuine_nought(): void
     {
+        $this->subscriptionsAreRecorded();
         $this->order(isSubscription: false, monthly: null);
 
         $figure = $this->ask(['recurring_revenue'])->totals['recurring_revenue'];
 
         self::assertTrue($figure->isAvailable(), 'No subscriptions is nothing recurring, which is a measured zero.');
         self::assertSame('0.000', $figure->money()->toResponseString());
+    }
+
+    /**
+     * An Odoo with no subscription model at all: withheld, not nought.
+     *
+     * These two tests differ in one row of one column, and that is the whole point. The fact
+     * table is empty in both cases, because a trading company has no subscriptions to mirror and
+     * neither has a subscription company between contracts — so no amount of looking at the
+     * subscription rows can tell them apart, and the engine used to publish `0.000` for both.
+     *
+     * A nought here is the kind V3 §58 forbids: it is not a measurement, it is the absence of a
+     * measurement wearing one, and it would tell a pharmacy that its recurring revenue is zero as
+     * though somebody had counted. `Unavailable.php` has promised in prose since M6 that the
+     * recurring figures would say so rather than read zero; this is the test that makes the
+     * promise true.
+     */
+    #[Test]
+    public function an_odoo_with_no_subscription_model_withholds_the_figure_rather_than_reading_nought(): void
+    {
+        // Connection left as the probe found it: no subscription source. No call to
+        // subscriptionsAreRecorded(), which is the only difference from the test above.
+        $this->order(isSubscription: false, monthly: null);
+
+        $figure = $this->ask(['recurring_revenue'])->totals['recurring_revenue'];
+
+        self::assertFalse($figure->isAvailable(), 'A nought was published for an Odoo with nothing to count.');
+        self::assertSame(Unavailable::NO_SUBSCRIPTION_SOURCE, $figure->reason);
+    }
+
+    /** The same refusal reaches an Arabic reader with its reason, not stripped to the bare sentence. */
+    #[Test]
+    public function the_refusal_carries_its_reason_in_both_languages(): void
+    {
+        $this->order(isSubscription: false, monthly: null);
+
+        $payload = $this->ask(['recurring_revenue'])->totals['recurring_revenue']->jsonSerialize();
+
+        self::assertArrayHasKey('detail_ar', $payload);
+        self::assertNotSame('', (string) $payload['detail_ar']);
+        self::assertStringContainsString('أودو', (string) $payload['detail_ar']);
+        self::assertStringContainsString(
+            'اشتراكات',
+            (string) $payload['detail_ar'],
+            'the Arabic reader was told the figure is unavailable and not why',
+        );
+        self::assertNotSame(
+            $payload['detail'],
+            $payload['detail_ar'],
+            'the Arabic detail is the English one, so no Arabic sentence was written for this reason',
+        );
+    }
+
+    /** Record that this account's Odoo does keep subscriptions, as the probe would. */
+    private function subscriptionsAreRecorded(): void
+    {
+        OdooConnection::query()->whereKey($this->connectionId)->update([
+            'subscription_state' => SubscriptionAvailability::DISCOVERED,
+            'subscription_shape' => SubscriptionAvailability::ORDER_FLAG,
+            'subscription_probed_at' => now(),
+        ]);
+
+        SubscriptionSources::forget();
     }
 
     // ── Only a running subscription bills ───────────────────────────────────────────

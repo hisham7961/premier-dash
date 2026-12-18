@@ -11,7 +11,7 @@ return new class extends Migration
         Schema::create('odoo_connections', function (Blueprint $table) {
             $table->id();
             $table->string('name')->default('Primary');
-            $table->string('base_url');                       // https://premier-care.odoo.com
+            $table->string('base_url');                       // e.g. https://your-company.odoo.com
             $table->string('database_name')->nullable();      // X-Odoo-Database when required
             $table->string('provider', 16)->default('mock');  // mock | json2
 
