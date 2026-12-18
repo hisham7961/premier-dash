@@ -348,6 +348,7 @@ watch(() => route.params.id, () => load());
                     :currency="currency"
                     :decimals="3"
                     :partial-from="partialFrom"
+                    :grain="performance?.trend?.grain"
                     :label="label('revenue')"
                 />
                 <template v-if="shortBucketNote" #footer>

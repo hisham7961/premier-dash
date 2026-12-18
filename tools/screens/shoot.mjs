@@ -94,7 +94,14 @@ const routes = {
    */
   '**/api/v1/ai/status*': (url, request) =>
     fixture(request?.headers()['x-locale'] === 'ar' ? 'ai-status-ar.json' : 'ai-status-en.json'),
-  '**/api/v1/dashboard*': () => fixture('dashboard.json'),
+  /*
+   * The dashboard answers by range, because the bucket changes with it: a month of days, a
+   * year of months. Two ladders used to disagree here — `last_365_days` was fifty-two weekly
+   * points to this payload and twelve monthly ones to the Statistics Centre — so the year
+   * capture is kept to photograph the rung that was wrong.
+   */
+  '**/api/v1/dashboard*': (url) =>
+    fixture(url.includes('range=last_365_days') ? 'dashboard-year.json' : 'dashboard.json'),
   '**/api/v1/sales*': () => fixture('sales.json'),
   '**/api/v1/finance*': () => fixture('finance.json'),
   '**/api/v1/inventory*': () => fixture('inventory.json'),

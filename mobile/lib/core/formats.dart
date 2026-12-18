@@ -124,8 +124,23 @@ class Formats {
     if (iso == null || iso.isEmpty) return null;
     final parsed = DateTime.tryParse(iso);
     if (parsed == null) return null;
-    // A bare date ("2026-12-13") is a business date already; only an instant needs shifting.
-    return parsed.isUtc || iso.contains('T') ? toBusiness(parsed) : parsed;
+    /*
+     * Shift only what named a zone.
+     *
+     * `DateTime.tryParse` sets `isUtc` exactly when the string carried one — a trailing Z or an
+     * offset — so that flag is the question "is this an instant?" already answered. The old
+     * test also shifted anything containing a 'T', which caught the wrong thing twice over.
+     *
+     * An analytics bucket is business-local wall clock, not an instant: the engine writes
+     * `date_trunc(..., date_order AT TIME ZONE 'UTC' AT TIME ZONE 'Asia/Kuwait')`, so
+     * "2026-12-18 14:00:00" means two in the afternoon in Kuwait. The chart turns the space
+     * into a 'T' so this parser will take it, which used to tip it into the instant branch and
+     * add the offset a second time. At day grain or coarser that was invisible — midnight plus
+     * three hours is still the same date — but an hourly axis, which "today" and "yesterday"
+     * both produce, was drawn three hours late. `toBusiness` calls `toUtc()` first, so it also
+     * made the label depend on the handset's own timezone.
+     */
+    return parsed.isUtc ? toBusiness(parsed) : parsed;
   }
 
   /// "50 minutes ago" from a number of seconds, for the freshness line.

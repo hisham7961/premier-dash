@@ -8,8 +8,30 @@
 
 const TZ = window.__PREMIER__?.timezone ?? 'Asia/Kuwait';
 
-function dtf(locale, options) {
-    return new Intl.DateTimeFormat(locale, { timeZone: TZ, ...options });
+function dtf(locale, options, zone = TZ) {
+    return new Intl.DateTimeFormat(locale, { timeZone: zone, ...options });
+}
+
+/**
+ * A bucket is business-local wall clock, not an instant.
+ *
+ * The engine writes `date_trunc(..., date_order AT TIME ZONE 'UTC' AT TIME ZONE 'Asia/Kuwait')`
+ * and serialises it with no zone at all, so "2026-12-18 14:00:00" means two in the afternoon in
+ * Kuwait and nowhere else. `new Date()` on that form reads it in the *browser's* zone, and
+ * converting the result into Asia/Kuwait then adds the offset a second time: a reader in London
+ * saw an hourly axis drawn three hours late, which is the one thing naming the timezone
+ * explicitly was supposed to prevent.
+ *
+ * So: a string that named a zone is an instant and is shown in the business zone. A string that
+ * did not is read as UTC and shown as UTC, which makes the fields displayed the fields written,
+ * whatever the reader's machine is set to.
+ */
+function wallClock(value) {
+    const text = String(value).trim();
+
+    if (/([Zz]|[+-]\d{2}:?\d{2})$/.test(text)) return { at: new Date(text), zone: TZ };
+
+    return { at: new Date(`${text.replace(' ', 'T')}Z`), zone: 'UTC' };
 }
 
 /** 13 Dec 2026 */
@@ -32,14 +54,14 @@ export function formatDate(value, locale = 'en') {
  */
 export function formatBucket(value, grain, locale = 'en', { long = false } = {}) {
     if (!value) return '';
-    const at = new Date(value);
+    const { at, zone } = wallClock(value);
 
-    if (grain === 'hour') return dtf(locale, { hour: 'numeric' }).format(at);
+    if (grain === 'hour') return dtf(locale, { hour: 'numeric' }, zone).format(at);
     if (grain === 'year') return String(value).slice(0, 4);
     if (grain === 'month' || grain === 'quarter') {
-        return dtf(locale, { month: long ? 'long' : 'short', year: long ? 'numeric' : '2-digit' }).format(at);
+        return dtf(locale, { month: long ? 'long' : 'short', year: long ? 'numeric' : '2-digit' }, zone).format(at);
     }
-    return dtf(locale, { day: 'numeric', month: long ? 'long' : 'short' }).format(at);
+    return dtf(locale, { day: 'numeric', month: long ? 'long' : 'short' }, zone).format(at);
 }
 
 /** 13 Dec 2026, 15:04 */

@@ -48,8 +48,21 @@ final class Grain
      */
     public static function suggest(DateRange $range): string
     {
-        $days = $range->days();
+        return self::forDays($range->days());
+    }
 
+    /**
+     * The same ladder, keyed on a day count.
+     *
+     * `DateRange::granularity()` calls this rather than carrying a second copy. There used to be
+     * two: this one, and a four-rung version in `DateRange` whose week rung ran to 370 days. For
+     * every range between 181 and 370 days they disagreed, so `last_365_days` was fifty-two
+     * weekly points to the dashboard trend and the assistant's stated granularity, and twelve
+     * monthly ones to the Statistics Centre, the report definitions and the forecast — over the
+     * same days, from the same engine. Evaluation case `period-12` is what caught it.
+     */
+    public static function forDays(int $days): string
+    {
         return match (true) {
             $days <= 2 => self::HOUR,
             $days <= 62 => self::DAY,

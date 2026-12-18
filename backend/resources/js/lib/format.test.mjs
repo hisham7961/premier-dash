@@ -76,3 +76,39 @@ test('a time bucket is named at the grain it was aggregated to', () => {
     // Arabic names the same month in its own script, not transliterated Latin.
     assert.match(formatBucket('2026-12-01 00:00:00', 'month', 'ar', { long: true }), /[؀-ۿ]/);
 });
+
+/*
+ * These strings are the analytics engine's own buckets, and they carry no timezone: the engine
+ * writes `date_trunc(..., date_order AT TIME ZONE 'UTC' AT TIME ZONE 'Asia/Kuwait')`, so
+ * "14:00:00" means two in the afternoon in Kuwait. `new Date()` reads that form in the
+ * *browser's* zone, and converting the result into Asia/Kuwait then added the offset twice.
+ * The tests below run in whatever zone the machine is set to, which is the point: a reader in
+ * London and a reader in Kuwait must be shown the hour the engine actually bucketed.
+ */
+test('a bucket with no zone is read as the business wall clock it is', () => {
+    assert.equal(formatBucket('2026-12-18 14:00:00', 'hour', 'en'), '2 PM');
+    assert.equal(formatBucket('2026-12-18 00:00:00', 'hour', 'en'), '12 AM');
+    assert.equal(formatBucket('2026-12-18 23:00:00', 'hour', 'en'), '11 PM');
+});
+
+test('a bucket that did name a zone is still an instant, shown in the business zone', () => {
+    // 11:00 UTC is 14:00 in Kuwait. A real timestamp from the API looks like this.
+    assert.equal(formatBucket('2026-12-18T11:00:00Z', 'hour', 'en'), '2 PM');
+    assert.equal(formatBucket('2026-12-18T11:00:00.000000Z', 'hour', 'en'), '2 PM');
+    assert.equal(formatBucket('2026-12-18T14:00:00+03:00', 'hour', 'en'), '2 PM');
+});
+
+test('a day never slips across midnight on the way to the axis', () => {
+    // The old parse turned a midnight bucket into 03:00 of the same day, which was harmless,
+    // and a 23:00 bucket into 02:00 of the NEXT one, which was not.
+    assert.equal(formatBucket('2026-12-31 23:00:00', 'day', 'en'), 'Dec 31');
+    assert.equal(formatBucket('2026-12-31 00:00:00', 'day', 'en'), 'Dec 31');
+});
+
+test('two Decembers a year apart are told apart', () => {
+    assert.notEqual(
+        formatBucket('2025-12-01 00:00:00', 'month', 'en'),
+        formatBucket('2026-12-01 00:00:00', 'month', 'en'),
+    );
+    assert.equal(formatBucket('2025-12-01 00:00:00', 'month', 'en'), 'Dec 25');
+});

@@ -166,11 +166,15 @@ class SalesMetrics
             ];
         }
 
+        // Every rung the ladder can return, named. Letting quarter and year fall to `default`
+        // bucketed a three-year range into a thousand daily points.
         $granularity = $context->range->granularity();
         $truncation = match ($granularity) {
             'hour' => 'hour',
             'week' => 'week',
             'month' => 'month',
+            'quarter' => 'quarter',
+            'year' => 'year',
             default => 'day',
         };
 
@@ -223,6 +227,8 @@ class SalesMetrics
             'hour' => $context->range->start,
             'week' => $context->range->start->startOfWeek(),
             'month' => $context->range->start->startOfMonth(),
+            'quarter' => $context->range->start->startOfQuarter(),
+            'year' => $context->range->start->startOfYear(),
             default => $context->range->start,
         };
 
@@ -236,6 +242,8 @@ class SalesMetrics
                 'hour' => $cursor->addHour(),
                 'week' => $cursor->addWeek(),
                 'month' => $cursor->addMonthNoOverflow(),
+                'quarter' => $cursor->addQuarterNoOverflow(),
+                'year' => $cursor->addYearNoOverflow(),
                 default => $cursor->addDay(),
             };
 

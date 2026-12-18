@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Analytics\Support;
 
+use App\Domain\Intelligence\Grain;
 use Carbon\CarbonImmutable;
 use JsonSerializable;
 
@@ -158,15 +159,16 @@ final class DateRange implements JsonSerializable
         return new self($start, $end->greaterThan($last) ? $last : $end, 'previous');
     }
 
-    /** The granularity a chart over this range should use. */
+    /**
+     * The granularity a chart over this range should use.
+     *
+     * One ladder, held by `Grain`, which is where the vocabulary's constants live. This method
+     * used to carry its own four-rung copy that disagreed with `Grain::suggest()` for every
+     * range between 181 and 370 days.
+     */
     public function granularity(): string
     {
-        return match (true) {
-            $this->days() <= 2 => 'hour',
-            $this->days() <= 62 => 'day',
-            $this->days() <= 370 => 'week',
-            default => 'month',
-        };
+        return Grain::forDays($this->days());
     }
 
     public function startDate(): string

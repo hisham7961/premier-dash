@@ -16,18 +16,20 @@ and not a different AI model.** Every finding below points at a file and a line,
 was run, or a test that was executed; where a verifier could not establish something it is
 marked `UNVERIFIED` rather than assumed either way. Sixteen agents, 929 tool calls.
 
-**Re-checked 2026-12-18**, against the current tree rather than against the claim. Forty-one of
-the seventy-three are now closed, and the eighteen that moved in that re-check are evidence of
-how stale a register goes if nobody re-runs its own checks: both criticals had been closed by
-the 302-case evaluation corpus and the register still called them open. Each closure below
-carries the command or the file that settles it. The remaining thirty-two stand; their state
-column says so and nothing here is marked closed on the strength of an intention.
+**Re-checked 2026-12-18**, against the current tree rather than against the claim. Forty-four of
+the seventy-five are now closed, and the nineteen that moved in that re-check are evidence of how
+stale a register goes if nobody re-runs its own checks: both criticals had been closed by the
+302-case evaluation corpus and the register still called them open. Each closure below carries
+the command or the file that settles it. The remaining thirty-one stand; their state column says
+so and nothing here is marked closed on the strength of an intention.
 
-The seventy-three are the seventy the refutation pass produced plus three filed later, all three
-by V2.1 §24 as the evaluation corpus was being built: `grain-two-ladders`,
-`classifier-ties-unplaced` and `prompt-names-not-minimised`. The verdict and severity tables
-below count the pass's seventy and are left as the pass left them, so they do not add to
-seventy-three by design.
+Seventy of the seventy-five came from the refutation pass. Three were filed later by V2.1 §24 as
+the evaluation corpus was built — `grain-two-ladders`, `classifier-ties-unplaced` and
+`prompt-names-not-minimised` — and two during this re-check, by carrying out a remaining action
+rather than by reading code: `trend-chart-not-told-its-grain` and `bucket-read-as-an-instant`
+both fell out of re-rendering the dashboard trend at a year, which `grain-two-ladders` asked for
+in a single closing sentence. The verdict and severity tables below count the pass's seventy and
+are left as the pass left them, so they do not add to seventy-five by design.
 
 The pass was launched against `046b0ac`. Twenty-one of the seventy are now closed: four were
 overtaken by work that landed while the pass ran, and seventeen — including the one critical
@@ -71,7 +73,9 @@ credential, a device, a paid provider) or infrastructure that does not exist in 
 | `eval-zero-forecast` | high | CONFIRMED | MISSING | yes | closed |
 | `classifier-ties-unplaced` | low | CONFIRMED | PARTIAL | yes | open |
 | `prompt-names-not-minimised` | medium | CONFIRMED | PARTIAL | partly | open |
-| `grain-two-ladders` | medium | CONFIRMED | PARTIAL | yes | open |
+| `grain-two-ladders` | medium | CONFIRMED | PARTIAL | yes | closed |
+| `trend-chart-not-told-its-grain` | medium | CONFIRMED | PARTIAL | yes | closed |
+| `bucket-read-as-an-instant` | medium | CONFIRMED | PARTIAL | yes | closed |
 | `eval-zero-rankings-quantity-company` | high | CONFIRMED | MISSING | yes | closed |
 | `eval-zero-reports-exports` | high | CONFIRMED | MISSING | yes | closed |
 | `exports-synchronous-no-queue` | high | CONFIRMED | MISSING | yes | closed |
@@ -1311,6 +1315,106 @@ medium · CONFIRMED · PARTIAL · fixable here: yes
 *Evidence.* `backend/app/Domain/Analytics/Support/DateRange.php:162-170` returns hour at two days or fewer, day to 62, **week to 370**, month beyond. `backend/app/Domain/Intelligence/Grain.php` `suggest()` returns hour to 2, day to 62, **week to 180**, month to 800, quarter to 2,400, year beyond. For every range between 181 and 370 days the two disagree. `DateRange::granularity()` feeds `DateRange::toArray()` (line 211), so it is the `period.granularity` every API and AI payload carries, and it also picks the trend bucket in `backend/app/Domain/Analytics/Kpi/SalesMetrics.php:169` and the grain in `backend/app/Domain/Intelligence/Insights/Detectors/AnomalousPeriod.php:70`. `Grain::suggest()` is what `ReportDefinition.php:192`, `StatisticsPanel.php:111`, `ProductStanding.php:144`, `AnalyticsController.php:268` and `ForecastTool.php:123` use. So `last_365_days` is fifty-two weekly points to the dashboard KPI trend and the assistant's stated granularity, and twelve monthly ones to the Statistics Centre, the report definitions and the forecast — over the same days, from the same engine. Found by evaluation case `period-12`, which expected month from the documented `Grain` ladder and measured week.
 
 *Remaining action.* Make `DateRange::granularity()` delegate to `Grain::suggest()` so there is one ladder, and widen `SalesMetrics`' `$truncation` match to name quarter and year instead of letting them fall to `default => 'day'` — a three-year range would otherwise bucket into a thousand daily points. Re-render the dashboard trend at a year range on web and handset afterwards, because the chart changes from weekly to monthly for ranges of 181 to 370 days, and update `period-12`'s expectation to month.
+
+*Resolution.* Fixed in this cycle, both halves, and carrying out the re-render it asked for
+found two more defects that nothing else had.
+
+The ladder is now single: `Grain::forDays(int)` holds it, `Grain::suggest(DateRange)` delegates
+to it and `DateRange::granularity()` calls it, so the four-rung copy is gone. `SalesMetrics`
+names quarter and year in both its `date_trunc` match and its bucket walker, so the rungs the
+ladder gained do not fall to `default => 'day'` and bucket three years into a thousand daily
+points. `DateRangeTest` pins all three: the two ladders agree at nineteen lengths from 1 to
+4,000 days, a year reads as month, and every rung `Grain::all()` can return is a bucket the
+trend query names — the last fails if a rung is dropped, which was checked by dropping one.
+`period-12`'s expectation moved from week to month and the corpus is green at 302 cases;
+`period-13`, at four months, still asserts week, which was the rung below and never in dispute.
+
+Then the re-render. At `last_365_days` the dashboard trend now draws thirteen monthly points,
+and the axis read **"Dec 1, Jan 1, Feb 1 … Dec 1"** — two different Decembers labelled
+identically, and every bucket named as the first day of a month it actually summarises.
+`formatBucket` had known all six grains all along and says so in its own comment ("a monthly
+bucket is a month, not the first day of one"); `TrendChart` simply never asked it, taking a
+fixed `{ day: 'numeric', month: 'short' }` written when a trend was only ever daily or weekly
+inside a short window. The chart now takes a `grain` and the five call sites pass it. The
+handset had the same shape of omission: its `TrendChart` already took a grain and already used
+`Formats.bucketShort`, but the dashboard and analytics screens never passed one. Note that the
+product detail trend was *already* monthly, so it had been mislabelling its axis this way the
+whole time, independent of the ladder — its own caption said "does not cover December 2025,
+December 2026 in full" directly beneath an axis reading "Dec 1".
+
+And underneath that, a timezone defect on both clients. An analytics bucket is business-local
+wall clock — the engine writes `date_trunc(..., date_order AT TIME ZONE 'UTC' AT TIME ZONE
+'Asia/Kuwait')` and serialises it with no zone — but both clients treated it as an instant and
+converted it into the business zone a second time. On the handset `Formats._parse` shifted
+anything containing a `T`, and the chart converts the space to a `T` so the parser will take
+it; on the web `new Date("2026-12-18 14:00:00")` reads the form in the *browser's* zone before
+`Intl` converts it again. At day grain or coarser the error was invisible — midnight plus three
+hours is the same date — but `today` and `yesterday` both produce hour grain, so an hourly axis
+was drawn three hours late for any reader outside Kuwait, which is the one thing naming the
+timezone explicitly was meant to prevent. Both now shift only what named a zone. Four JS tests
+and a Dart suite pin it, including that a 23:00 bucket does not slip into the next day;
+reverting the web guard fails two of them.
+
+Evidence: `php artisan test` 3,165 passed / 1 skipped, `npm test` 218 passed, `flutter test`
+806 passed / 1 skipped, `dart analyze` clean, `node tools/screens/shoot.mjs --all` 57 screens
+with no console errors, and the year-range dashboard photographed and read at `Dec 25 … Dec 26`.
+
+### `trend-chart-not-told-its-grain`
+
+**The trend chart labels every bucket as a date, however coarse the bucket is**
+
+medium · CONFIRMED · PARTIAL · fixable here: yes
+
+*Requirement.* Found while fixing `grain-two-ladders`, by doing the re-render it asked for
+
+*Evidence.* `TrendChart.vue` took `points`, `currency`, `decimals` and `label` and no grain, and
+its axis labels were a fixed `new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short' })`.
+Rendered at `last_365_days` the dashboard axis read "Dec 1, Jan 1, Feb 1 … Dec 1": two different
+Decembers spelled identically, and every point named as the first day of a month it summarises.
+`formatBucket` in `resources/js/lib/format.js` already handled all six grains and its own comment
+already argued the case — "a monthly bucket is a month, not the first day of one: '01 Dec 2026'
+invites a reader to think the whole month's revenue landed on the first" — so the helper was
+right and the chart never called it. The product detail trend is `grain: 'month'` in its own
+captured payload, so it had been drawing a misleading axis the whole time, with its own caption
+("does not cover December 2025, December 2026 in full") contradicting the axis beneath it. On the
+handset the same omission: `TrendChart` there did take a `grain` and did use `Formats.bucketShort`,
+but `dashboard_screen.dart` and `analytics_screens.dart` passed none.
+
+*Resolution.* Fixed in this cycle. The web chart takes a `grain`, routes both the axis and the
+tooltip through `formatBucket`, and all five call sites pass one; the two silent handset call
+sites now pass `trend['granularity']`. `mobile/test/trend_grain_test.dart` reads every
+`TrendChart(` call site in `lib/` and fails if one omits the grain, with a second case asserting
+the scan found at least five so a rename cannot make it vacuous.
+
+### `bucket-read-as-an-instant`
+
+**An analytics bucket is business-local wall clock, and both clients converted it into the business zone a second time**
+
+medium · CONFIRMED · PARTIAL · fixable here: yes
+
+*Requirement.* Found while fixing `trend-chart-not-told-its-grain`
+
+*Evidence.* `BusinessTime::local()` emits `(date_order AT TIME ZONE 'UTC' AT TIME ZONE
+'Asia/Kuwait')` and `SalesMetrics` wraps that in `date_trunc`, so a bucket is serialised as a
+zoneless local wall clock: "2026-12-18 14:00:00" means two in the afternoon in Kuwait. Both
+clients then treated it as an instant. `mobile/lib/core/formats.dart:128` read
+`parsed.isUtc || iso.contains('T')`, and `metrics.dart:465` converts the space to a `T` so
+`DateTime.tryParse` will accept it — so every bucket took the instant branch and `toBusiness()`
+added the offset again; because `toBusiness` calls `toUtc()` first, the label also depended on
+the handset's own timezone. On the web, `new Date('2026-12-18 14:00:00')` reads the form in the
+browser's zone and `Intl.DateTimeFormat({ timeZone: 'Asia/Kuwait' })` converts it once more:
+verified in node, that bucket printed "5 PM". At day grain or coarser the error is invisible,
+which is why it survived — but `today` and `yesterday` are real presets and both return hour
+grain, so an hourly axis was three hours late for every reader whose machine is not in Kuwait,
+which is precisely what naming the timezone explicitly was added to prevent.
+
+*Resolution.* Fixed in this cycle, on both clients, by the same rule: shift only what named a
+zone. Dart now tests `parsed.isUtc` alone, which `DateTime.tryParse` sets exactly when the string
+carried a `Z` or an offset. `format.js` gained `wallClock()`, which reads a zoneless string as UTC
+and formats it as UTC so the fields shown are the fields written, and keeps the business-zone
+conversion for a string that did name a zone. Four cases in `format.test.mjs` pin it — including
+that a genuine `…T11:00:00Z` still reads as 2 PM in Kuwait, and that a 23:00 bucket does not slip
+into the next day — and reverting the guard fails two of them.
 
 ### `stale-test-counts`
 

@@ -216,6 +216,7 @@ watch(() => filters.currency, reload);
                     :points="series"
                     :currency="meta?.currency"
                     :decimals="plan.minimum_cash?.decimals ?? 3"
+                    :grain="plan.horizon?.grain"
                     :label="t('cashFlow.closing')"
                 />
                 <DataTable :columns="bucketColumns" :rows="plan.buckets" row-key="bucket">

@@ -154,6 +154,7 @@ watch(() => filters.query, () => load(), { deep: true });
                     :points="payload.trend.points"
                     :currency="payload.trend.total?.currency"
                     :decimals="payload.trend.total?.decimals ?? 2"
+                    :grain="payload.trend.granularity"
                     :label="t('dashboard.trend')"
                 />
                 <StateBlock v-else state="empty" :retryable="false" :body="t('table.noResults')" />

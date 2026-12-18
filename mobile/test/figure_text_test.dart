@@ -11,7 +11,6 @@ library;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:premier_dashboard/l10n/strings.dart';
-import 'package:premier_dashboard/ui/widgets/primitives.dart' show breakable, isolated;
 import 'package:premier_dashboard/models/metric.dart';
 import 'package:premier_dashboard/theme/app_theme.dart';
 import 'package:premier_dashboard/ui/widgets/analysis.dart';

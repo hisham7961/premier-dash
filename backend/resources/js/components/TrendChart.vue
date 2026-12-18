@@ -18,7 +18,7 @@ import { LineChart } from 'echarts/charts';
 import { GridComponent, TooltipComponent } from 'echarts/components';
 import { CanvasRenderer } from 'echarts/renderers';
 import { formatDecimal } from '../lib/money.js';
-import { formatDate } from '../lib/format.js';
+import { formatBucket, formatDate } from '../lib/format.js';
 import { figure, isolate } from './figureText.js';
 import { useI18n } from '../i18n/index.js';
 import { useUiStore } from '../stores/ui.js';
@@ -33,6 +33,8 @@ const props = defineProps({
     decimals: { type: Number, default: 2 },
     height: { type: Number, default: 240 },
     label: { type: String, default: '' },
+    /** The bucket the points were aggregated to: hour | day | week | month | quarter | year. */
+    grain: { type: String, default: null },
     /*
      * Index of the first bucket the period does not cover in full — today's month, this
      * week. Its segment is drawn dashed and hollow so a half-month is not read as a
@@ -56,20 +58,35 @@ const chart = shallowRef(null);
 let resizeObserver = null;
 
 /*
- * Axis labels drop the year: a 30-day range is all one year and the full date pushes the
- * labels into each other. The tooltip still shows the full date.
+ * A bucket coarser than a week is not a date, and labelling it with one misleads.
+ *
+ * These labels used to be a fixed `{ day: 'numeric', month: 'short' }`, written when a trend
+ * was only ever daily or weekly inside a short window. Once a year-long range started
+ * bucketing by month, the axis read "Dec 1, Jan 1, Feb 1" — which invites the reader to think
+ * a whole month's revenue landed on the first — and a multi-year range at quarter or year
+ * grain would have printed "1 Jan" for every single year with nothing to tell them apart.
+ * `formatBucket` already knew all six grains and says so in its own comment; this chart simply
+ * never asked it.
+ *
+ * With no grain given the day-and-month form is kept, which is what every short-range caller
+ * was already getting. `formatBucket` is also where a bucket stops being mistaken for an
+ * instant: these strings are business-local wall clock and converting them into the business
+ * zone a second time drew an hourly axis three hours late for any reader outside Kuwait.
  */
+const COARSE = new Set(['month', 'quarter', 'year']);
+
 const axisLabels = computed(() =>
-    props.points.map((p) =>
-        new Intl.DateTimeFormat(locale.value, {
-            timeZone: window.__PREMIER__?.timezone ?? 'Asia/Kuwait',
-            day: 'numeric',
-            month: 'short',
-        }).format(new Date(p.bucket)),
-    ),
+    props.points.map((p) => formatBucket(p.bucket, props.grain ?? 'day', locale.value)),
 );
 
-const labels = computed(() => props.points.map((p) => formatDate(p.bucket, locale.value)));
+/* The tooltip and the accessible table carry the year; at a coarse grain they carry the month. */
+const labels = computed(() =>
+    props.points.map((p) =>
+        COARSE.has(props.grain)
+            ? formatBucket(p.bucket, props.grain, locale.value, { long: true })
+            : formatDate(p.bucket, locale.value),
+    ),
+);
 
 /*
  * One series when the whole period is settled; two when its last bucket is not, so the
