@@ -17,6 +17,7 @@ ReportColumn _column(String id, String type, {String? currencyFrom}) => ReportCo
   note: null,
   noteAr: null,
   statusSet: null,
+  localised: false,
 );
 
 /// `receivables_ageing` exactly as `ReportCatalogue` declares it.

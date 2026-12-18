@@ -151,6 +151,10 @@ final class DashboardRenderer
             return $this->refuse(
                 $widget,
                 $cause->status === 403 ? self::NOT_PERMITTED : self::FAILED,
+                // The analytics engine's own refusal, composed from the owner's own widget
+                // settings against the registries. Nothing of Odoo's reaches it: a fault from
+                // the connection is the `Throwable` arm below, which deliberately says nothing.
+                // @redaction-exempt — this application's own sentence, as described above.
                 $cause->getMessage(),
             );
         } catch (Throwable) {

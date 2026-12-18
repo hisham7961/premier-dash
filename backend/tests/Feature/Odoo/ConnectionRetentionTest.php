@@ -7,6 +7,7 @@ namespace Tests\Feature\Odoo;
 use App\Domain\Access\Permissions;
 use App\Domain\Odoo\ConnectionRetention;
 use App\Models\Company;
+use App\Models\Dashboard;
 use App\Models\OdooConnection;
 use App\Models\Partner;
 use App\Models\SalesTarget;
@@ -47,15 +48,20 @@ final class ConnectionRetentionTest extends TestCase
             where tc.constraint_type = 'FOREIGN KEY' and kcu.column_name = 'odoo_connection_id'
         SQL))->pluck('table_name')->sort()->values()->all();
 
-        $listed = collect([...ConnectionRetention::SCOPED_TABLES, ...ConnectionRetention::CONNECTION_RECORD_TABLES])
-            ->sort()->values()->all();
+        $listed = collect([
+            ...ConnectionRetention::SCOPED_TABLES,
+            ...ConnectionRetention::CONNECTION_RECORD_TABLES,
+            ...ConnectionRetention::CONNECTION_FILTER_TABLES,
+        ])->sort()->values()->all();
 
         // A table added later must not escape the inventory: it would be counted as nothing
         // and then deleted by the cascade anyway, which is the silent deletion §9 forbids.
         self::assertSame(
             $inSchema,
             $listed,
-            'ConnectionRetention::SCOPED_TABLES must name every table keyed by odoo_connection_id',
+            'Every table keyed by odoo_connection_id must be named in one of ConnectionRetention\'s '
+                .'three lists: the mirror, the connection\'s own records, or the tables that name '
+                .'a connection as a filter and survive its removal.',
         );
     }
 
@@ -154,6 +160,43 @@ final class ConnectionRetentionTest extends TestCase
 
         $connection->fresh()->delete();
         self::assertDatabaseMissing('odoo_connections', ['id' => $connection->id]);
+    }
+
+    #[Test]
+    public function a_dashboard_pointed_at_a_connection_outlives_it_with_the_filter_cleared(): void
+    {
+        [$connection, $first] = $this->seedCompanies();
+        $this->seedPartner($connection);
+
+        $owner = $this->userWith([Permissions::DASHBOARD_VIEW], [$first->id], isOwner: true);
+
+        $dashboard = Dashboard::query()->create([
+            'user_id' => $owner->id,
+            'name' => 'Morning read',
+            'name_ar' => 'قراءة الصباح',
+            'company_id' => $first->id,
+            'odoo_connection_id' => $connection->id,
+            'widgets' => [],
+            'layout_version' => 1,
+            'is_default' => false,
+            'shared' => false,
+        ]);
+
+        ConnectionRetention::purge($connection);
+        $connection->fresh()->delete();
+
+        /*
+         * A dashboard is the owner's own work, so §9's purge does not count it as mirrored data
+         * and its key is `nullOnDelete` rather than a cascade: removing the account widens the
+         * dashboard back to everything its reader may see and keeps the layout they built. The
+         * company filter goes the same way, because the companies went with the account.
+         */
+        $survivor = $dashboard->fresh();
+
+        self::assertNotNull($survivor, 'the owner\'s dashboard was deleted with the account');
+        self::assertNull($survivor->odoo_connection_id);
+        self::assertNull($survivor->company_id);
+        self::assertSame('Morning read', $survivor->name);
     }
 
     #[Test]

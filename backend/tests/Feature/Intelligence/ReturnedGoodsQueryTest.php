@@ -185,7 +185,13 @@ final class ReturnedGoodsQueryTest extends TestCase
 
         sort($offered);
 
-        self::assertSame(['brand', 'category', 'company', 'customer', 'product'], $offered);
+        /*
+         * `connection` joins `company` here: both name the account a row already belongs to,
+         * and neither can widen what the reader may see, because the company filter runs before
+         * the grouping does. `location` and `supplier` are the two this list exists to keep out,
+         * and adding either would fail this assertion rather than pass unnoticed.
+         */
+        self::assertSame(['brand', 'category', 'company', 'connection', 'customer', 'product'], $offered);
     }
 
     // ── What it refuses ─────────────────────────────────────────────────────────────────

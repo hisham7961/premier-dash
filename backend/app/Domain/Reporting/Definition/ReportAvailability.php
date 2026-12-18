@@ -7,6 +7,8 @@ namespace App\Domain\Reporting\Definition;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Analytics\KpiCacheVersion;
 use App\Models\AccountingEntryLine;
+use App\Models\AiBenchmarkCase;
+use App\Models\Budget;
 use App\Models\InventoryBalance;
 use App\Models\InventoryLot;
 use App\Models\Invoice;
@@ -14,8 +16,10 @@ use App\Models\InvoiceTax;
 use App\Models\Payment;
 use App\Models\Product;
 use App\Models\PurchaseOrder;
+use App\Models\ReconciliationCheck;
 use App\Models\SalesOrder;
 use App\Models\Shipment;
+use App\Models\SyncCompletenessCheck;
 use Illuminate\Support\Facades\Cache;
 
 /**
@@ -132,6 +136,37 @@ final class ReportAvailability
                 ->whereNotNull('salesperson_name')
                 ->exists(),
 
+            /*
+             * Posted expense lines, narrowed exactly as the expense fact source narrows them —
+             * `internal_group = expense` and not a cost-of-sales account. A business whose
+             * accountant posts only sales has nothing for an expense report to show, and an
+             * empty expense table reads as a company that spent nothing last quarter.
+             */
+            'expenses' => AccountingEntryLine::query()
+                ->where('move_state', 'posted')
+                ->where('internal_group', 'expense')
+                ->whereNotIn('account_type', AccountingEntryLine::COGS_TYPES)
+                ->exists(),
+
+            // Not "does Odoo support subscriptions", which is a question about the installation
+            // and is answered on the connection, but "has a subscription been mirrored here".
+            'subscriptions' => SalesOrder::query()->where('is_subscription', true)->exists(),
+
+            // The owner's own goals, held only here. No budget, no variance to report.
+            'budgets' => Budget::query()->exists(),
+
+            'reconciliation' => ReconciliationCheck::query()
+                ->whereIn('company_id', $this->companies->ids())
+                ->exists(),
+
+            'completeness' => SyncCompletenessCheck::query()
+                ->whereIn('company_id', $this->companies->ids())
+                ->exists(),
+
+            // A benchmark is only ever run on the owner's authorisation (§40), so "none yet" is
+            // the normal state of a fresh installation rather than a fault.
+            'benchmarks' => AiBenchmarkCase::query()->exists(),
+
             default => throw new \InvalidArgumentException("Unknown availability requirement '{$requirement}'."),
         };
     }
@@ -195,6 +230,31 @@ final class ReportAvailability
             'salespeople' => [
                 'en' => 'No order records a salesperson, so there is nobody to rank.',
                 'ar' => 'لا يوجد طلب يسجّل مندوب مبيعات، فلا يوجد من يمكن ترتيبه.',
+            ],
+
+            'expenses' => [
+                'en' => 'No posted expense entries have been synchronised yet.',
+                'ar' => 'لم تتم مزامنة أي قيود مصروفات مرحَّلة بعد.',
+            ],
+            'subscriptions' => [
+                'en' => 'No subscriptions have been mirrored from Odoo yet. Check the connection page for whether this database records them at all.',
+                'ar' => 'لم تُنسخ أي اشتراكات من أودو بعد. راجع صفحة الاتصال لمعرفة ما إذا كانت قاعدة البيانات تسجّلها أصلاً.',
+            ],
+            'budgets' => [
+                'en' => 'No budget has been set, so there is nothing to compare actuals against.',
+                'ar' => 'لم تُحدَّد أي ميزانية، فلا يوجد ما تُقارَن به الأرقام الفعلية.',
+            ],
+            'reconciliation' => [
+                'en' => 'No reconciliation has been run against Odoo for these companies yet.',
+                'ar' => 'لم تُجرَ أي مطابقة مع أودو لهذه الشركات بعد.',
+            ],
+            'completeness' => [
+                'en' => 'No completeness check has been run for these companies yet.',
+                'ar' => 'لم يُجرَ أي فحص اكتمال لهذه الشركات بعد.',
+            ],
+            'benchmarks' => [
+                'en' => 'No model evaluation has been run yet. One is only ever started on your own authorisation.',
+                'ar' => 'لم يُجرَ أي تقييم للنماذج بعد. ولا يبدأ أي تقييم إلا بتفويض منك.',
             ],
         ];
     }

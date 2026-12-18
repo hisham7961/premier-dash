@@ -334,9 +334,15 @@ final class ExportTest extends TestCase
                 Permissions::SALES_VIEW,
                 Permissions::FINANCE_VIEW,
                 Permissions::FINANCE_VIEW_RECEIVABLES,
+                Permissions::FINANCE_VIEW_EXPENSES,
                 Permissions::INVENTORY_VIEW,
                 Permissions::PRODUCTS_VIEW,
                 Permissions::PURCHASES_VIEW,
+                // §47's quality families read what this platform recorded about its own passes,
+                // which is the sync health page's grant, and the evaluation results, which is
+                // the AI administrator's.
+                Permissions::ADMIN_VIEW_SYNC_HEALTH,
+                Permissions::AI_MANAGE,
             ],
             [$this->companyId],
         );

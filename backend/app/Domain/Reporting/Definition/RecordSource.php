@@ -12,6 +12,7 @@ use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Tax\TaxConsistency;
 use App\Domain\Tax\TaxRate;
 use App\Models\AccountingEntryLine;
+use App\Models\AiBenchmarkCase;
 use App\Models\InventoryBalance;
 use App\Models\InventoryLot;
 use App\Models\Invoice;
@@ -20,8 +21,10 @@ use App\Models\InvoiceTax;
 use App\Models\Payment;
 use App\Models\Product;
 use App\Models\PurchaseOrder;
+use App\Models\ReconciliationCheck;
 use App\Models\SalesOrder;
 use App\Models\Shipment;
+use App\Models\SyncCompletenessCheck;
 use App\Models\User;
 use Brick\Math\BigDecimal;
 use Carbon\CarbonImmutable;
@@ -49,6 +52,7 @@ final class RecordSource
     public function __construct(
         private readonly CompanyContext $companies,
         private readonly KpiService $kpis,
+        private readonly EngineRows $engines,
     ) {}
 
     /**
@@ -80,6 +84,187 @@ final class RecordSource
             'tax_documents' => $this->taxDocuments($filters),
             'tax_reconciliation' => $this->taxReconciliation($filters),
             'tax_settings_review' => $this->taxSettingsReview($filters),
+
+            /*
+             * §47's families whose figures are not rows of the mirror: an engine's answer, or
+             * this platform's own record of a pass it ran. `EngineRows` holds them, so that the
+             * mirror queries above stay queries and nothing here grows a second way to compute
+             * a figure.
+             */
+            'subscription_renewals' => $this->shape(
+                null,
+                static fn (array $row): array => $row,
+                [],
+                null,
+                'asc',
+                'id',
+                fn (): array => $this->engines->subscriptionRenewals($filters),
+            ),
+            'subscription_movement' => $this->shape(
+                null,
+                static fn (array $row): array => $row,
+                [],
+                null,
+                'asc',
+                'id',
+                fn (): array => $this->engines->subscriptionMovement($filters),
+            ),
+            'subscription_retention' => $this->shape(
+                null,
+                static fn (array $row): array => $row,
+                [],
+                null,
+                'asc',
+                'id',
+                fn (): array => $this->engines->subscriptionRetention(),
+            ),
+            'budget_variance' => $this->shape(
+                null,
+                static fn (array $row): array => $row,
+                [],
+                null,
+                'asc',
+                'id',
+                fn (): array => $this->engines->budgetVariance($filters, $user),
+            ),
+            'data_quality' => $this->shape(
+                null,
+                static fn (array $row): array => $row,
+                [],
+                null,
+                'asc',
+                'id',
+                fn (): array => $this->engines->dataQuality($user),
+            ),
+            'abc_analysis' => $this->shape(
+                null,
+                static fn (array $row): array => $row,
+                [],
+                null,
+                'asc',
+                'id',
+                fn (): array => $this->engines->abcAnalysis($filters, $user),
+            ),
+            'smart_reorder' => $this->shape(
+                null,
+                static fn (array $row): array => $row,
+                [],
+                null,
+                'asc',
+                'id',
+                fn (): array => $this->engines->smartReorder($filters),
+            ),
+            'demand_forecast' => $this->shape(
+                null,
+                static fn (array $row): array => $row,
+                [],
+                null,
+                'asc',
+                'id',
+                fn (): array => $this->engines->demandForecast($filters, $user),
+            ),
+            'cash_flow_forecast' => $this->shape(
+                null,
+                static fn (array $row): array => $row,
+                [],
+                null,
+                'asc',
+                'id',
+                fn (): array => $this->engines->cashFlowForecast($filters),
+            ),
+            'scenario_comparison' => $this->shape(
+                null,
+                static fn (array $row): array => $row,
+                [],
+                null,
+                'asc',
+                'id',
+                fn (): array => $this->engines->scenarioComparison($filters, $user),
+            ),
+
+            'sync_completeness' => $this->shape(
+                $this->engines->syncCompleteness(),
+                static fn (SyncCompletenessCheck $c): array => [
+                    'id' => $c->id,
+                    'checked_at' => $c->checked_at?->toDateString(),
+                    'company' => $c->company_name,
+                    'model' => $c->model,
+                    'status' => $c->status,
+                    'source_count' => $c->source_count,
+                    'local_count' => $c->local_count,
+                    'missing_count' => $c->missing_count,
+                    'unexpected_count' => $c->unexpected_count,
+                    'note' => $c->note,
+                ],
+                [
+                    'checked_at' => 'sync_completeness_checks.checked_at',
+                    'model' => 'sync_completeness_checks.model',
+                    'source_count' => 'sync_completeness_checks.source_count',
+                    'local_count' => 'sync_completeness_checks.local_count',
+                    'missing_count' => 'sync_completeness_checks.missing_count',
+                    'unexpected_count' => 'sync_completeness_checks.unexpected_count',
+                ],
+                'checked_at',
+                'desc',
+                'sync_completeness_checks.id',
+            ),
+            'odoo_reconciliation' => $this->shape(
+                $this->engines->reconciliation(),
+                static fn (ReconciliationCheck $c): array => [
+                    'id' => $c->id,
+                    'checked_at' => $c->checked_at?->toDateString(),
+                    'company' => $c->company_name,
+                    'measure' => $c->measure,
+                    'period' => trim(((string) $c->period_start).' – '.((string) $c->period_end), ' –'),
+                    'status' => $c->status,
+                    'source_value' => $c->source_value === null ? null : (string) $c->source_value,
+                    'local_value' => $c->local_value === null ? null : (string) $c->local_value,
+                    'difference' => $c->difference === null ? null : (string) $c->difference,
+                    'currency' => $c->currency_code,
+                    'source_records' => $c->source_records,
+                    'local_records' => $c->local_records,
+                    'note' => $c->note,
+                ],
+                [
+                    'checked_at' => 'reconciliation_checks.checked_at',
+                    'measure' => 'reconciliation_checks.measure',
+                    'difference' => 'reconciliation_checks.difference',
+                ],
+                'checked_at',
+                'desc',
+                'reconciliation_checks.id',
+            ),
+            'ai_benchmark' => $this->shape(
+                $this->engines->benchmarkCases(),
+                static fn (AiBenchmarkCase $case): array => [
+                    'id' => $case->id,
+                    'ran_at' => $case->ran_at?->toDateString(),
+                    'model' => $case->run?->model_identifier,
+                    'category' => $case->category,
+                    'case_id' => $case->case_id,
+                    'state' => $case->state,
+                    'expected_tool' => $case->expected_tool,
+                    'chosen_tool' => $case->chosen_tool,
+                    'figures_stated' => $case->figures_stated,
+                    'figures_grounded' => $case->figures_grounded,
+                    'latency_ms' => $case->latency_ms,
+                    // Stored in millionths so a fraction of a fils is not rounded away on the
+                    // way in; printed as the amount it is.
+                    'cost' => $case->cost_micros === null
+                        ? null
+                        : (string) BigDecimal::of((string) $case->cost_micros)->dividedBy('1000000', 6),
+                    'cost_currency' => $case->run?->currency,
+                ],
+                [
+                    'ran_at' => 'ai_benchmark_cases.ran_at',
+                    'category' => 'ai_benchmark_cases.category',
+                    'latency_ms' => 'ai_benchmark_cases.latency_ms',
+                ],
+                'ran_at',
+                'desc',
+                'ai_benchmark_cases.id',
+            ),
+
             default => throw new \InvalidArgumentException("Report '{$report->id}' is not a record report."),
         };
     }

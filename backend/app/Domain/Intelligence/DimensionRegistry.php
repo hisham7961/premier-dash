@@ -189,6 +189,34 @@ final class DimensionRegistry
                     FactSource::INCOME_LINES => ['key' => 'f.company_id', 'label' => 'dim_company.name', 'joins' => [['alias' => 'dim_company', 'sql' => 'left join companies as dim_company on dim_company.id = f.company_id']]],
                 ],
             ),
+            /*
+             * Which installation a figure was read from — §47's multi-connection overview.
+             *
+             * Every mirrored fact carries `odoo_connection_id`, so this is a label on rows the
+             * scope has already narrowed, never a way to reach another installation's data: a
+             * reader sees the connections their companies belong to and no others, because the
+             * `company_id IN (...)` filter runs first and this only groups what survives it.
+             */
+            new DimensionDefinition(
+                id: 'connection', label: 'Odoo connection', labelAr: 'اتصال أودو', group: 'business',
+                expressions: [
+                    FactSource::SALES_LINES => ['key' => 'f.odoo_connection_id', 'label' => 'dim_connection.name', 'joins' => [['alias' => 'dim_connection', 'sql' => 'left join odoo_connections as dim_connection on dim_connection.id = f.odoo_connection_id']]],
+                    FactSource::SALES_ORDERS => ['key' => 'f.odoo_connection_id', 'label' => 'dim_connection.name', 'joins' => [['alias' => 'dim_connection', 'sql' => 'left join odoo_connections as dim_connection on dim_connection.id = f.odoo_connection_id']]],
+                    FactSource::SUBSCRIPTIONS => ['key' => 'f.odoo_connection_id', 'label' => 'dim_connection.name', 'joins' => [['alias' => 'dim_connection', 'sql' => 'left join odoo_connections as dim_connection on dim_connection.id = f.odoo_connection_id']]],
+                    FactSource::INVOICE_LINES => ['key' => 'f.odoo_connection_id', 'label' => 'dim_connection.name', 'joins' => [['alias' => 'dim_connection', 'sql' => 'left join odoo_connections as dim_connection on dim_connection.id = f.odoo_connection_id']]],
+                    FactSource::INVOICES => ['key' => 'f.odoo_connection_id', 'label' => 'dim_connection.name', 'joins' => [['alias' => 'dim_connection', 'sql' => 'left join odoo_connections as dim_connection on dim_connection.id = f.odoo_connection_id']]],
+                    FactSource::PAYMENTS => ['key' => 'f.odoo_connection_id', 'label' => 'dim_connection.name', 'joins' => [['alias' => 'dim_connection', 'sql' => 'left join odoo_connections as dim_connection on dim_connection.id = f.odoo_connection_id']]],
+                    FactSource::TAX_LINES => ['key' => 'f.odoo_connection_id', 'label' => 'dim_connection.name', 'joins' => [['alias' => 'dim_connection', 'sql' => 'left join odoo_connections as dim_connection on dim_connection.id = f.odoo_connection_id']]],
+                    FactSource::INVENTORY => ['key' => 'f.odoo_connection_id', 'label' => 'dim_connection.name', 'joins' => [['alias' => 'dim_connection', 'sql' => 'left join odoo_connections as dim_connection on dim_connection.id = f.odoo_connection_id']]],
+                    FactSource::PURCHASE_LINES => ['key' => 'f.odoo_connection_id', 'label' => 'dim_connection.name', 'joins' => [['alias' => 'dim_connection', 'sql' => 'left join odoo_connections as dim_connection on dim_connection.id = f.odoo_connection_id']]],
+                    FactSource::PURCHASE_ORDERS => ['key' => 'f.odoo_connection_id', 'label' => 'dim_connection.name', 'joins' => [['alias' => 'dim_connection', 'sql' => 'left join odoo_connections as dim_connection on dim_connection.id = f.odoo_connection_id']]],
+                    FactSource::DELIVERIES => ['key' => 'f.odoo_connection_id', 'label' => 'dim_connection.name', 'joins' => [['alias' => 'dim_connection', 'sql' => 'left join odoo_connections as dim_connection on dim_connection.id = f.odoo_connection_id']]],
+                    FactSource::RECEIPTS => ['key' => 'f.odoo_connection_id', 'label' => 'dim_connection.name', 'joins' => [['alias' => 'dim_connection', 'sql' => 'left join odoo_connections as dim_connection on dim_connection.id = f.odoo_connection_id']]],
+                    FactSource::RETURNED_GOODS => ['key' => 'f.odoo_connection_id', 'label' => 'dim_connection.name', 'joins' => [['alias' => 'dim_connection', 'sql' => 'left join odoo_connections as dim_connection on dim_connection.id = f.odoo_connection_id']]],
+                    FactSource::OPERATING_EXPENSE_LINES => ['key' => 'f.odoo_connection_id', 'label' => 'dim_connection.name', 'joins' => [['alias' => 'dim_connection', 'sql' => 'left join odoo_connections as dim_connection on dim_connection.id = f.odoo_connection_id']]],
+                    FactSource::INCOME_LINES => ['key' => 'f.odoo_connection_id', 'label' => 'dim_connection.name', 'joins' => [['alias' => 'dim_connection', 'sql' => 'left join odoo_connections as dim_connection on dim_connection.id = f.odoo_connection_id']]],
+                ],
+            ),
             new DimensionDefinition(
                 id: 'product', label: 'Product', labelAr: 'المنتج', group: 'catalogue',
                 expressions: [

@@ -130,6 +130,9 @@ const tableColumns = computed(() =>
         // A date is one value. Broken over two lines it doubles the row height and reads as
         // two values, which on a phone is most of what a reader can see.
         nowrap: column.type === 'date' || column.type === 'status',
+        // A sentence this platform wrote — a quality finding, a remediation — needs a reading
+        // measure, not an equal share of a nine-column table.
+        prose: Boolean(column.localised),
         mono: column.type === 'text' && /number|sku|document|reference/.test(column.id),
     })),
 );
@@ -768,6 +771,7 @@ watch(() => filters.analyticsQuery, () => {
                                     :label="t(`status.${column.status_set}.${row[column.id]}`, {}, row[column.id])"
                                 />
                                 <span v-else-if="column.type === 'date'">{{ formatDate(row[column.id], locale) }}</span>
+                                <bdi v-else-if="column.localised">{{ inLocale(row, column.id) ?? row[column.id] ?? '—' }}</bdi>
                                 <bdi v-else>{{ row[column.id] ?? '—' }}</bdi>
                             </template>
                         </DataTable>

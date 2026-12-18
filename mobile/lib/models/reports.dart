@@ -131,6 +131,7 @@ class ReportColumn {
     required this.note,
     required this.noteAr,
     required this.statusSet,
+    required this.localised,
   });
 
   final String id;
@@ -147,6 +148,10 @@ class ReportColumn {
   final String? noteAr;
   final String? statusSet;
 
+  /// Whether the cell is prose this platform wrote, with `<id>_ar` beside `<id>` in the row.
+  /// A coded value is a `status` column with a named vocabulary instead; this is for sentences.
+  final bool localised;
+
   bool get isNumeric => const {'money', 'quantity', 'count', 'percent', 'decimal'}.contains(type);
 
   String name(bool arabic) => arabic ? labelAr : label;
@@ -162,6 +167,7 @@ class ReportColumn {
     note: row['note'] as String?,
     noteAr: row['note_ar'] as String?,
     statusSet: row['status_set'] as String?,
+    localised: row['localised'] == true,
   );
 }
 

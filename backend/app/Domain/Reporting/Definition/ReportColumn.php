@@ -26,6 +26,10 @@ final class ReportColumn implements JsonSerializable
      * @param  string  $currencyFrom  For a money column: the row key holding that row's currency
      *                                code. A file with two currencies in one column and no way to tell which is which is
      *                                how a total gets added across them.
+     * @param  bool  $localised  The cell is prose this platform wrote, not a value out of the
+     *                            mirror, so the row carries `<id>_ar` beside `<id>` and every
+     *                            surface picks by the reader's language. A coded value uses
+     *                            `status` and a named set instead; this is for sentences.
      * @param  string  $note  A caveat about this figure, stated wherever the column appears and
      *                        nowhere else. It belongs on the column rather than on the report
      *                        because a reader who may not see the column must not be told what
@@ -45,11 +49,30 @@ final class ReportColumn implements JsonSerializable
         public readonly ?string $note = null,
         public readonly ?string $noteAr = null,
         public readonly ?string $statusSet = null,
+        public readonly bool $localised = false,
     ) {}
 
-    public static function text(string $id, string $label, string $labelAr, bool $sortable = false, ?string $sortKey = null): self
+    public static function text(
+        string $id,
+        string $label,
+        string $labelAr,
+        bool $sortable = false,
+        ?string $sortKey = null,
+        bool $localised = false,
+    ): self {
+        return new self($id, $label, $labelAr, 'text', sortable: $sortable, sortKey: $sortKey, localised: $localised);
+    }
+
+    /**
+     * A cell of prose this platform wrote, in both languages.
+     *
+     * The row carries `<id>` and `<id>_ar`; the screen and the file each take the one their
+     * reader asked for. Sorting is left off by design — ordering rows by a sentence in one
+     * language would reorder them in the other.
+     */
+    public static function localisedText(string $id, string $label, string $labelAr): self
     {
-        return new self($id, $label, $labelAr, 'text', sortable: $sortable, sortKey: $sortKey);
+        return self::text($id, $label, $labelAr, localised: true);
     }
 
     public static function date(string $id, string $label, string $labelAr, bool $sortable = true, ?string $sortKey = null): self
@@ -123,6 +146,7 @@ final class ReportColumn implements JsonSerializable
             'note' => $this->note,
             'note_ar' => $this->noteAr,
             'status_set' => $this->statusSet,
+            'localised' => $this->localised,
         ];
     }
 }

@@ -89,6 +89,25 @@ final class ConnectionRetention
     ];
 
     /**
+     * Tables that name a connection as a FILTER and survive its removal.
+     *
+     * A dashboard the owner arranged is their own work, and §38 lets them point one at a single
+     * connection the way it can be pointed at a single company. That key is `nullOnDelete`, not
+     * `cascadeOnDelete`: removing the connection widens the dashboard back to everything the
+     * reader may see, and keeps the layout they built.
+     *
+     * Listed so the schema check still accounts for every `odoo_connection_id` in the database,
+     * and listed apart so the purge never touches it: counting a dashboard as mirrored data
+     * would have the owner "purge" their own screens to remove an account, and cascading it
+     * would delete work Odoo never held.
+     *
+     * @var list<string>
+     */
+    public const CONNECTION_FILTER_TABLES = [
+        'dashboards',
+    ];
+
+    /**
      * Local configuration that is NOT Odoo's and would go with the companies: the owner's own
      * work, reported separately because losing it is the part nobody expects.
      *

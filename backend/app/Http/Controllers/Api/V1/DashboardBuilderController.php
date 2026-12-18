@@ -466,7 +466,12 @@ class DashboardBuilderController extends Controller
     {
         return response()->json([
             'error' => 'invalid_widget',
+            // Written by `DashboardLayout` about the widget this reader just submitted, the
+            // way CustomerController returns its own. Shaped as a Laravel validation error so
+            // the builder can mark the control they got wrong.
+            // @redaction-exempt — this application's own validation sentence, as above.
             'message' => $cause->getMessage(),
+            // @redaction-exempt — the same sentence, under the field it is about.
             'errors' => [$cause->field => [$cause->getMessage()]],
         ], 422);
     }

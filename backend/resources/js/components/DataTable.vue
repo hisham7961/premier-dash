@@ -7,7 +7,7 @@
  * emits the field and lets the page re-query.
  *
  * Columns are declared by the page as
- *   { key, label, sortable, align, width, mono, numeric }
+ *   { key, label, sortable, align, width, mono, numeric, prose }
  * and the row cell is rendered by a named slot `cell-<key>` when the page needs more than
  * plain text.
  */
@@ -79,7 +79,11 @@ function ariaSort(column) {
                         :style="column.width ? { width: column.width } : undefined"
                         :class="[
                             `align-${column.align ?? 'start'}`,
-                            { 'th--sortable': column.sortable, 'th--num': column.numeric },
+                            {
+                                'th--sortable': column.sortable,
+                                'th--num': column.numeric,
+                                'td--prose': column.prose,
+                            },
                         ]"
                         :aria-sort="ariaSort(column)"
                     >
@@ -110,6 +114,7 @@ function ariaSort(column) {
                                 mono: column.mono,
                                 num: column.numeric,
                                 'td--nowrap': column.nowrap || column.numeric,
+                                'td--prose': column.prose,
                                 'td--primary': column.key === primaryKey,
                             },
                         ]"
@@ -167,6 +172,21 @@ function ariaSort(column) {
 /* A date is a unit; breaking "Dec 13, 2026" over three lines doubles the row height. */
 .table td.td--nowrap {
     white-space: nowrap;
+}
+/*
+ * A column holding a sentence rather than a value.
+ *
+ * Auto table layout divides the width by content, so a report with nine columns and two of
+ * prose gave each sentence about 90px and wrapped it one word to a line: five findings filled
+ * four screens, and the severity beside them was off the top by the time the sentence ended.
+ * A floor and a ceiling in `ch` — the reading measure, not a pixel count — turn that back into
+ * three or four lines, and the table scrolls sideways in the wrapper that already allows it.
+ */
+.table .td--prose {
+    min-width: 24ch;
+    max-width: 46ch;
+    white-space: normal;
+    text-wrap: pretty;
 }
 .table {
     width: 100%;

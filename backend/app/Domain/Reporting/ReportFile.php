@@ -268,6 +268,13 @@ final class ReportFile
                     return StatusLabels::label($column->statusSet, $value, $arabic);
                 }
 
+                if ($column->localised && $arabic) {
+                    // A sentence this platform wrote, in the language the file was asked for.
+                    // Falling back to the English is deliberate: a finding printed in the wrong
+                    // language is a reading problem, and a blank cell is a missing finding.
+                    $value = $cells[$column->id.'_ar'] ?? $value;
+                }
+
                 return $value === null ? '' : (string) $value;
             },
             $columns,

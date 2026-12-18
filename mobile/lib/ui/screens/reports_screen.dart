@@ -1096,7 +1096,12 @@ class _Cell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final value = row[column.id];
+    // A localised cell carries its Arabic beside its English. Falling back to the English is
+    // deliberate: a sentence in the wrong language can still be read, and a blank cell reads
+    // as a finding that was never made.
+    final value = column.localised && arabic
+        ? (row['${column.id}_ar'] ?? row[column.id])
+        : row[column.id];
 
     if (column.type == 'money') {
       // Where the report declares a currency column of its own and it is on screen, the

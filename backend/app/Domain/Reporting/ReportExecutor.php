@@ -348,6 +348,17 @@ final class ReportExecutor
                 $column->type === ValueType::QUANTITY => $this->withoutTrailingZeros((string) $value),
                 default => $value,
             };
+
+            /*
+             * A localised cell travels with its Arabic beside it. The row is otherwise cut down
+             * to the declared columns, which is right — a record report must not ship a column a
+             * reader may not see — but it had been cutting the Arabic away too, so every client
+             * fell back to the English and an Arabic reader read a quality finding in English
+             * under an Arabic heading.
+             */
+            if ($column->localised && array_key_exists($column->id.'_ar', $row)) {
+                $cells[$column->id.'_ar'] = $row[$column->id.'_ar'];
+            }
         }
 
         return $cells;
