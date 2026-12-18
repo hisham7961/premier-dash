@@ -6,6 +6,7 @@ namespace App\Console\Commands;
 
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\Permissions;
+use App\Domain\Access\ScopeSelection;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Reporting\Definition\ReportCatalogue;
@@ -49,7 +50,7 @@ class DeliverScheduledReports extends Command
 
     protected $description = 'Produce the reports people have scheduled, once each per slot';
 
-    public function handle(ReportRunner $runner, CompanyContext $companies): int
+    public function handle(ReportRunner $runner, CompanyContext $companies, ScopeSelection $selection): int
     {
         $now = CarbonImmutable::now()->timezone(BusinessTime::zone());
 
@@ -83,7 +84,7 @@ class DeliverScheduledReports extends Command
             }
 
             try {
-                $this->deliver($schedule, $runner, $companies, $now);
+                $this->deliver($schedule, $runner, $companies, $selection, $now);
                 $delivered++;
             } catch (Throwable $e) {
                 // The slot stays claimed. A report that failed because its data is wrong
@@ -127,7 +128,7 @@ class DeliverScheduledReports extends Command
     /**
      * Produce one schedule's file as its owner, or record why not.
      */
-    private function deliver(ReportSchedule $schedule, ReportRunner $runner, CompanyContext $companies, CarbonImmutable $now): void
+    private function deliver(ReportSchedule $schedule, ReportRunner $runner, CompanyContext $companies, ScopeSelection $selection, CarbonImmutable $now): void
     {
         $user = $schedule->user;
 
@@ -158,10 +159,21 @@ class DeliverScheduledReports extends Command
             return;
         }
 
-        // The company scope is resolved for the owner on each delivery, exactly as the
-        // middleware resolves it for a request of theirs. A company revoked since the
-        // schedule was made is therefore absent from the file rather than still in it.
-        $companies->resolve($user);
+        /*
+         * The company scope is resolved for the owner on each delivery, exactly as the
+         * middleware resolves it for a request of theirs. A company revoked since the schedule
+         * was made is therefore absent from the file rather than still in it.
+         *
+         * Both steps, because the second one alone is not the same thing. `resolve($user)` with
+         * no ids returns every company the owner may see and never asks `mayCombine()` — so a
+         * reader holding three companies and not `reports.view_combined` received a scheduled
+         * file spanning all three, which is a combined report they cannot ask for interactively
+         * and §58's "never combine companies by default" in one line. `ScopeSelection::resolve()`
+         * is where §7 lives: the remembered choice if it is still authorised, and one company
+         * otherwise. A schedule stores no company list of its own — see `definitionInput()` —
+         * so this is the only thing that decides what the file covers.
+         */
+        $companies->resolve($user, $selection->resolve($user, null));
 
         if ($companies->isEmpty()) {
             $this->record($schedule, 'skipped', 'This account has no company access.');

@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace Tests\Feature\Access;
 
 use App\Domain\Access\Permissions;
+use App\Domain\Analytics\Kpi\MetricContext;
+use App\Domain\Analytics\Support\DateRange;
+use App\Domain\Intelligence\Receivables\PaymentBehaviour;
 use App\Models\AccountingEntryLine;
 use App\Models\AccountingReconciliation;
 use App\Models\Company;
@@ -215,6 +218,100 @@ final class CrossConnectionLinkTest extends TestCase
         self::assertStringNotContainsString('INV/ALPHA/0003', $encoded);
         self::assertStringNotContainsString('INV/BETA/0003', $encoded);
         self::assertStringNotContainsString('42.000', $encoded, "Beta's amount reached Alpha's payment");
+    }
+
+    // ── Days to pay ────────────────────────────────────────────────────────────────────
+
+    /**
+     * How long a customer took to pay, measured against this account's own settlement.
+     *
+     * `PaymentBehaviour` walks from the invoice to its receivable journal item, from that item to
+     * the reconciliations touching it, and from each reconciliation to the item on the other side.
+     * The invoices were scoped by company; the two hops past them were scoped by nothing. Since
+     * `accounting_reconciliations` and `accounting_entry_lines` are each unique on
+     * `(odoo_connection_id, odoo_id)`, two connected accounts number their journal items from one
+     * and collide by construction — so another account's reconciliation settled this account's
+     * invoice, and `MAX(r.max_date)` took the foreign date.
+     *
+     * The foreign settlement is the *later* of the two on purpose. `MAX` is what reads it, so a
+     * foreign date earlier than the real one would be discarded by the aggregate and the fixture
+     * would pass over the bug it was built for.
+     *
+     * Three invoices, because `MIN_INVOICES` is three and the measure withholds `average_days`
+     * below it — a fixture of one would assert against null whichever way the join ran. All three
+     * fall due on the 10th and were really settled on the 12th: two days. Beta settles an item it
+     * numbered 500 on the 30th, which is the number Alpha gave its first receivable. Reading
+     * Beta's reconciliation turns two days into eight.
+     */
+    #[Test]
+    public function days_to_pay_is_not_measured_from_the_other_accounts_settlement(): void
+    {
+        $lines = [['INV/ALPHA/0010', 500, 501], ['INV/ALPHA/0011', 510, 511], ['INV/ALPHA/0012', 520, 521]];
+
+        foreach ($lines as $i => [$name, $receivableId, $paymentId]) {
+            $invoice = $this->invoice($this->alpha, $this->alphaCompany, $name);
+            $invoice->forceFill(['invoice_date_due' => '2026-06-10', 'amount_residual' => '0'])->save();
+
+            $this->entryLine(
+                $this->alpha, $this->alphaCompany,
+                moveOdooId: (int) $invoice->odoo_id, odooId: $receivableId, invoice: $invoice, debit: '0', credit: '100',
+            );
+            $this->entryLine(
+                $this->alpha, $this->alphaCompany,
+                moveOdooId: 4400 + $i, odooId: $paymentId, invoice: null, debit: '100', credit: '0',
+            );
+
+            AccountingReconciliation::query()->create([
+                'odoo_connection_id' => $this->alpha->id,
+                'odoo_id' => 9100 + $i,
+                'company_id' => $this->alphaCompany->id,
+                'debit_move_line_odoo_id' => $paymentId,
+                'credit_move_line_odoo_id' => $receivableId,
+                'amount' => '100',
+                'currency_code' => 'KWD',
+                'max_date' => '2026-06-12',
+                'synced_at' => now(),
+            ]);
+        }
+
+        // Beta's own reconciliation, against the item it numbered 500 — the number Alpha gave the
+        // receivable of INV/ALPHA/0010. Eighteen days later, so an unscoped MAX() prefers it.
+        AccountingReconciliation::query()->create([
+            'odoo_connection_id' => $this->beta->id,
+            'odoo_id' => 9200,
+            'company_id' => $this->betaCompany->id,
+            'debit_move_line_odoo_id' => 500,
+            'credit_move_line_odoo_id' => 501,
+            'amount' => '100',
+            'currency_code' => 'KWD',
+            'max_date' => '2026-06-30',
+            'synced_at' => now(),
+        ]);
+
+        $user = $this->userWith(
+            [Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_RECEIVABLES],
+            [$this->alphaCompany->id],
+        );
+
+        $behaviour = app(PaymentBehaviour::class)->delayByCompany(MetricContext::from(
+            $this->contextFor($user),
+            DateRange::of('2026-06-01', '2026-06-30', 'custom'),
+            'KWD',
+        ));
+
+        self::assertArrayHasKey($this->alphaCompany->id, $behaviour);
+
+        $alpha = $behaviour[$this->alphaCompany->id];
+
+        self::assertSame(3, $alpha['invoices'], 'the connection predicate dropped a settlement of this account');
+        self::assertTrue($alpha['sufficient']);
+        self::assertEqualsWithDelta(
+            2.0,
+            (float) $alpha['average_days'],
+            0.05,
+            "days to pay was measured from the other account's settlement date",
+        );
+        self::assertSame(2, $alpha['median_days']);
     }
 
     // ── Helpers ────────────────────────────────────────────────────────────────────────

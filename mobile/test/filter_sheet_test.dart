@@ -58,6 +58,8 @@ Future<void> _openSheet(WidgetTester tester, FiltersController filters, {Locale?
 }
 
 void main() {
+  _parsingTests();
+
   setUpAll(loadTestFonts);
 
   testWidgets('no override is a chip, and it is the one that is lit', (tester) async {
@@ -105,5 +107,42 @@ void main() {
   testWidgets('the default chip is written in Arabic too', (tester) async {
     await _openSheet(tester, _controller(), locale: const Locale('ar'));
     expect(find.widgetWithText(ChoiceChip, 'الافتراضية'), findsOneWidget);
+  });
+}
+
+/// The payload the control actually receives.
+///
+/// Every test above builds `Company` through its constructor, so the parse that stands between
+/// the API and the control was exercised by nothing — and it read three keys the API has never
+/// sent. A currency row that can only appear when `currency` is non-null, fed by a parse that
+/// always returned null, is a control that cannot be reached: it passed every test it had.
+///
+/// The map here is `CompanySummaryResource::toArray()` verbatim.
+void _parsingTests() {
+  group('Company.from', () {
+    test('reads the keys CompanySummaryResource actually sends', () {
+      final company = Company.from(const {
+        'id': 4,
+        'name': 'Premier Care',
+        'odoo_name': 'Premier Care Co. W.L.L.',
+        'currency_code': 'KWD',
+        'accent_color': '#1D4ED8',
+        'is_active': true,
+      });
+
+      expect(company.id, 4);
+      expect(company.displayName, 'Premier Care', reason: 'the owner display override');
+      expect(company.name, 'Premier Care Co. W.L.L.', reason: "Odoo's own name");
+      expect(company.currency, 'KWD', reason: 'the reporting-currency control reads this');
+      expect(company.color, '#1D4ED8');
+    });
+
+    test('falls back when the override is absent', () {
+      final company = Company.from(const {'id': 5, 'odoo_name': 'Second Co.'});
+
+      expect(company.displayName, 'Second Co.');
+      expect(company.name, 'Second Co.');
+      expect(company.currency, isNull);
+    });
   });
 }

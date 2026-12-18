@@ -10,6 +10,7 @@ use App\Domain\Ai\Tools\AiTool;
 use App\Domain\Ai\Tools\ToolContext;
 use App\Domain\Ai\Tools\ToolResult;
 use App\Domain\Analytics\Support\BusinessTime;
+use App\Models\Company;
 use App\Models\SyncCheckpoint;
 use Carbon\CarbonImmutable;
 
@@ -64,6 +65,19 @@ final class SyncStatusTool implements AiTool
     public function run(array $arguments, ToolContext $context): ToolResult
     {
         $checkpoints = SyncCheckpoint::query()
+            /*
+             * The connection half of the same rule.
+             *
+             * `Freshness::hasEverSynced()` puts this predicate immediately before the identical
+             * null-company branch, and for the identical reason: a checkpoint with no company
+             * belongs to a connection, not to the installation, so without it a second Odoo
+             * account's sync decides how fresh this account's figures are. One account syncing
+             * on the hour would report the other's stalled mirror as current, or the reverse.
+             * The company half was copied here and the connection half was not.
+             */
+            ->whereIn('odoo_connection_id', Company::query()
+                ->whereIn('id', $context->companyIds())
+                ->select('odoo_connection_id'))
             ->where(function ($query) use ($context): void {
                 $query->whereIn('company_id', $context->companyIds())
                     // Streams that belong to no single company — exchange rates among them —

@@ -40,6 +40,14 @@ final class LargeOrderDetector implements Detector, ReportsTruncation
         $orders = $this->atMost(
             SalesOrder::query()
                 ->withoutGlobalScope(CompanyScope::class)
+                // A company the owner has taken out of Premier raises no alerts about itself:
+                // V3 §9, the same rule `activeCompanyIds()` exists for and that the stock
+                // detectors already follow. Dropping the global scope is right here — a
+                // detector runs for no reader and has no request scope to read — but dropping
+                // it left nothing at all, and `canAccessCompany()` downstream checks the grant
+                // and `is_active`, never `is_selected`, so a deselected company's orders still
+                // reached a phone.
+                ->whereIn('company_id', $this->activeCompanyIds())
                 ->whereIn('state', ['sale', 'done'])
                 ->where('synced_at', '>=', $window->appearedSince())
                 ->orderByDesc('amount_total'),

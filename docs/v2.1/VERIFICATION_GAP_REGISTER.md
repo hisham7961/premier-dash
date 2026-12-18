@@ -16,8 +16,9 @@ and not a different AI model.** Every finding below points at a file and a line,
 was run, or a test that was executed; where a verifier could not establish something it is
 marked `UNVERIFIED` rather than assumed either way. Sixteen agents, 929 tool calls.
 
-**Re-checked 2026-12-18**, against the current tree rather than against the claim. Of the
-seventy-five, **fifty-six are closed and five are withdrawn**; fourteen stand. The
+**Re-checked 2026-12-18**, against the current tree rather than against the claim, and then
+extended the same day by this branch's pre-review audit. Of the ninety-eight, **seventy-one are
+closed and five are withdrawn**; twenty-two stand. The
 twenty-six that moved in this re-check are evidence of how stale a register goes if nobody
 re-runs its own checks: both criticals had been closed by the 302-case evaluation corpus and the
 register still called them open. Each closure below carries the command or the file that settles
@@ -29,13 +30,23 @@ positive result of its own sweep — and for two whose stated remaining action w
 required". Each carries its reason, because a finding that is withdrawn quietly is a finding that
 comes back.
 
-Seventy of the seventy-five came from the refutation pass. Three were filed later by V2.1 §24 as
+Seventy of the ninety-eight came from the refutation pass. Three were filed later by V2.1 §24 as
 the evaluation corpus was built — `grain-two-ladders`, `classifier-ties-unplaced` and
-`prompt-names-not-minimised` — and two during this re-check, by carrying out a remaining action
+`prompt-names-not-minimised` — and two during the re-check, by carrying out a remaining action
 rather than by reading code: `trend-chart-not-told-its-grain` and `bucket-read-as-an-instant`
 both fell out of re-rendering the dashboard trend at a year, which `grain-two-ladders` asked for
 in a single closing sentence. The verdict and severity tables below count the pass's seventy and
-are left as the pass left them, so they do not add to seventy-five by design.
+are left as the pass left them, so they do not add to the total by design.
+
+**Twenty-three were filed by this branch's own pre-review audit**, run before the pull request was
+offered for review rather than after: six read-only investigators over private data, documentary
+claims, dead code paths, Odoo read-only enforcement, scope isolation and silent omissions, each
+piped to an adversarial refuter whose only instruction was to overturn the finding against the
+code. Forty-six findings came back and **not one was refuted**; twenty-three were already
+registered rows and twenty-three are new. The isolation batch is why the branch was not offered
+for review on the day its suites first went green: it found a cross-connection leak in a financial
+figure (`payment-behaviour-joins-unscoped-by-connection`) and eight more scope defects beside it,
+every one of them fixed and held by a regression test that fails when the fix is reverted.
 
 The pass was launched against `046b0ac`. Twenty-one of the seventy are now closed: four were
 overtaken by work that landed while the pass ran, and seventeen — including the one critical
@@ -151,6 +162,23 @@ credential, a device, a paid provider) or infrastructure that does not exist in 
 | `contact-fixture-at-a-registrable-domain` | low | CONFIRMED | MISSING | yes | closed |
 | `partner-identity-unscoped-by-connection` | high | CONFIRMED | MISSING | yes | closed |
 | `handset-layout-five-of-eight-combinations` | low | CONFIRMED | PARTIAL | yes | closed |
+| `renewal-partner-join-unscoped-by-connection` | high | CONFIRMED | MISSING | yes | closed |
+| `payment-behaviour-joins-unscoped-by-connection` | high | CONFIRMED | MISSING | yes | closed |
+| `audit-tool-rewidens-the-request-scope` | high | CONFIRMED | MISSING | yes | closed |
+| `scheduled-report-combines-without-permission` | high | CONFIRMED | MISSING | yes | closed |
+| `queued-export-runs-with-an-empty-company-scope` | medium | CONFIRMED | MISSING | yes | closed |
+| `deselected-company-still-pushes-alerts` | high | CONFIRMED | MISSING | yes | closed |
+| `dashboard-builder-accepts-any-connection-id` | high | CONFIRMED | MISSING | yes | closed |
+| `sync-checkpoint-null-company-ignores-connection` | medium | CONFIRMED | MISSING | yes | closed |
+| `handset-company-payload-keys-never-matched-the-api` | medium | CONFIRMED | MISSING | yes | closed |
+| `record-views-name-neither-company-nor-connection` | medium | CONFIRMED | MISSING | yes | open |
+| `no-connection-selection-in-the-global-switcher` | medium | CONFIRMED | MISSING | yes | open |
+| `handset-panel-widgets-claim-web-only-for-screens-that-exist` | low | CONFIRMED | MISMARKED | yes | open |
+| `section-27-named-permissions-with-no-counterpart` | medium | CONFIRMED | PARTIAL | yes | open |
+| `business-profile-terminology-is-served-and-read-by-nobody` | medium | CONFIRMED | MISSING | yes | open |
+| `data-quality-web-only-is-justified-against-a-rule-46-does-not-contain` | medium | CONFIRMED | MISMARKED | yes | open |
+| `metric-unavailable-details-are-english-only` | low | CONFIRMED | PARTIAL | yes | open |
+| `dashboard-store-silently-ignores-shared` | low | CONFIRMED | MISMARKED | yes | open |
 
 ## The three critical findings, in one sentence each
 
@@ -2008,3 +2036,357 @@ combinations found no defect, which is the ordinary outcome of closing a coverag
 make it unnecessary — an English dark regression would now be caught rather than shipped. The
 parity matrix and `docs/IMPLEMENTATION_TRACKER.md` were corrected to 34 destinations and 272
 cases; both had also carried a stale 33 and 165.
+
+### `renewal-partner-join-unscoped-by-connection`
+
+**A renewal named the customer whose Odoo id matched, from whichever connected account held it**
+
+high · CONFIRMED · MISSING · fixable here: yes
+
+*Requirement.* V3 §4 and §58 — never merge records on overlapping Odoo ids. V3 §17 — the
+renewal schedule.
+
+*Evidence.* `RenewalSchedule` left-joined `partners as c` on
+`c.odoo_id = coalesce(o.commercial_partner_odoo_id, o.partner_odoo_id)` and nothing else. Every
+mirrored table is unique on `(odoo_connection_id, odoo_id)` precisely because two connected
+accounts number from one and collide, so the join reached whichever account's partner row the
+planner found first. The company filter does not help: it is on the subscription, not on the
+partner the join lands on.
+
+*Resolution.* The join carries `c.odoo_connection_id = o.odoo_connection_id` and keeps
+`whereNull('c.removed_at')` inside the same closure.
+`backend/tests/Feature/Access/ScopeBoundaryTest.php` holds three tests over a fixture where both
+accounts hold a partner at `odoo_id` 6100 with a different business behind it, including a
+control that the customer is still named when only one account holds the id, and one that a
+removed partner row names nothing.
+
+### `payment-behaviour-joins-unscoped-by-connection`
+
+**Days-to-pay could be measured from another Odoo account's settlement date**
+
+high · CONFIRMED · MISSING · fixable here: yes
+
+*Requirement.* V3 §4, §58 — never merge on Odoo ids, never fabricate financial results.
+
+*Evidence.* `PaymentBehaviour::settlements()` walks invoice → receivable journal item →
+reconciliations touching that item → the item on the other side. The invoices were scoped by
+company; the two hops past them were scoped by nothing. `accounting_reconciliations` and
+`accounting_entry_lines` are each unique on `(odoo_connection_id, odoo_id)`, so another account's
+reconciliation settled this account's invoice, `MAX(r.max_date)` took the foreign date and
+`COUNT(*) FILTER (WHERE cp.journal_type IN ('bank','cash'))` counted the foreign bank line. The
+output is days to pay — a financial figure on the receivables screen and an input to the cash
+forecast.
+
+*Resolution.* Both joins carry `odoo_connection_id = l.odoo_connection_id`. The reconciliation
+join's direction pair is nested in its own closure first:
+`on(...)->orOn(...)` beside a third `on` reads as `a OR (b AND c)` under SQL precedence, which
+scopes one direction and leaves the other open. The generated SQL was read back to confirm
+`on ("r"."debit…" = "l"."odoo_id" or "r"."credit…" = "l"."odoo_id") and "r"."odoo_connection_id" = "l"."odoo_connection_id"`.
+`CrossConnectionLinkTest::days_to_pay_is_not_measured_from_the_other_accounts_settlement` holds
+it: three invoices settled two days late in this account, one foreign reconciliation eighteen
+days later against a colliding item id. Two days with the predicate, eight without.
+
+### `audit-tool-rewidens-the-request-scope`
+
+**One of the ten AI tools re-resolved the company scope and widened it past the reader's selection**
+
+high · CONFIRMED · MISSING · fixable here: yes
+
+*Requirement.* V3 §7, §8, §42, §58 — never bypass scope through AI.
+
+*Evidence.* `AuditTool::run()` called `app(CompanyContext::class)->resolve($context->user)`.
+`CompanyContext` is bound `scoped`, so that is not a local computation: it overwrites the shared
+instance with **every** company the reader may see, for the rest of the request, past §7's
+one-company default and past §8's combined check — and the widened instance is then read by
+everything that runs after the tool. `AiChatController::scope()` carries a docblock describing
+this exact defect as fixed on the controller; `AuditTool` was the one tool of ten still doing it.
+
+*Resolution.* `app(CompanyContext::class)` alone — the resolved instance, read rather than
+re-resolved. `ScopeBoundaryTest::an_ai_tool_does_not_widen_the_requests_company_scope` calls the
+tool directly with a `ToolContext` built over one company of two and asserts the context is
+unchanged afterwards.
+
+### `scheduled-report-combines-without-permission`
+
+**Every scheduled delivery covered every company the owner could see, whatever §7 and §8 say**
+
+high · CONFIRMED · MISSING · fixable here: yes
+
+*Requirement.* V3 §7 — one company unless asked otherwise. §8 — combining needs
+`reports.view_combined`. §58 — "never combine companies by default".
+
+*Evidence.* `DeliverScheduledReports::deliver()` called `$companies->resolve($user)` with no ids,
+which returns the whole grant and never consults `mayCombine()`. A schedule stores no company
+list of its own, so that call decided the whole contents of the file. A reader holding two
+companies without `reports.view_combined` therefore received, every morning, a combined report
+they cannot ask for interactively.
+
+*Resolution.* `$companies->resolve($user, $selection->resolve($user, null))` — both steps, since
+the second alone is where §7 lives: the remembered choice if it is still authorised, one company
+otherwise. `ScopeSelection` is injected into `handle()` and passed through to `deliver()`.
+`backend/tests/Feature/Access/QueuedScopeTest.php` holds it, with a control proving a combination
+the owner chose and may hold is still delivered in full.
+
+### `queued-export-runs-with-an-empty-company-scope`
+
+**The export worker had no scope at all, and a revoked combination was replayed from the row**
+
+medium · CONFIRMED · MISSING · fixable here: yes
+
+*Requirement.* V3 §7, §8, §31 — a withdrawn grant must not be recoverable through reports.
+
+*Evidence.* The queue worker calls `forgetScopedInstances()` before reserving each job
+(`Worker.php:270-271`), so `CompanyContext` inside `RunReportExport` is a fresh, empty instance.
+`handle()` never resolved it. That direction is at least safe — `ids()` is `[]`, `CompanyScope`
+applies `1 = 0` — but the file the owner waited for then comes out with every figure withheld and
+nothing saying why. `BoundedExportTest` ran the job in-process, where it inherited the scope of
+the request before it, which is exactly why no test saw this.
+
+*Resolution.* `handle()` takes `CompanyContext` and `ScopeSelection`, reads the scope the request
+recorded in `filters['companies']`, and resolves it through both steps rather than assigning it —
+so a company revoked between queueing and running drops out, and a combination whose permission
+was revoked fails the export with a named reason instead of delivering it. `QueuedScopeTest`
+covers the refusal, the all-withdrawn case and the unchanged case; under the reverted fix the
+first two fail and the third passes.
+
+### `deselected-company-still-pushes-alerts`
+
+**Three of five alert detectors dropped the company scope and never put a scope back**
+
+high · CONFIRMED · MISSING · fixable here: yes
+
+*Requirement.* V3 §9, §11 — a deselected company is out of Premier. §38 — alerts.
+
+*Evidence.* `LargeOrderDetector`, `LargePaymentDetector` and `OverdueInvoiceDetector` each call
+`withoutGlobalScope(CompanyScope::class)` — correct, since a detector runs outside a request and
+the global scope would resolve to nothing — and then added no company predicate of their own.
+`LowStockDetector` and `ExpiringStockDetector` in the same directory do add one, which is what
+made the omission visible.
+
+*Resolution.* Each now carries `->whereIn('company_id', $this->activeCompanyIds())`, the same
+helper its two neighbours use. `ScopeBoundaryTest` holds two tests: a deselected company raises
+no alert about its own orders, and both companies raise alerts while both are selected.
+
+### `dashboard-builder-accepts-any-connection-id`
+
+**A dashboard could be filed under, and moved to, an Odoo account the reader holds nothing in**
+
+high · CONFIRMED · MISSING · fixable here: yes
+
+*Requirement.* V3 §10, §35 — dashboards belong to a connection. §58 — structural isolation.
+
+*Evidence.* `DashboardBuilderController::store()` passed `odoo_connection_id` through unchecked
+while `company_id` went through a `company()` guard; `update()` looped over the validated input
+and assigned whatever it found, so a `PATCH` could move a board to another account; and
+`index()` listed any shared board whose company was null, whatever connection it named.
+
+*Resolution.* A `connection(mixed $given)` guard mirroring `company()`, derived from
+`grantedConnectionIds()`; `update()`'s loop narrowed to `['name', 'name_ar', 'shared']` with an
+explicit guarded assignment for the connection; `index()` narrowed so a shared board is listed
+only when its company and connection are null or inside the reader's grant. Five tests in
+`ScopeBoundaryTest`; three fail when the guards are reverted and the other two are controls that
+the guards do not over-narrow.
+
+### `sync-checkpoint-null-company-ignores-connection`
+
+**How fresh this account's figures are was answered by another account's sync**
+
+medium · CONFIRMED · MISSING · fixable here: yes
+
+*Requirement.* V3 §4, §13 — connection isolation. §41 — grounding.
+
+*Evidence.* A checkpoint records one step of one connection's read, and most steps carry no
+company, so both readers of `sync_checkpoints` allow `company_id IS NULL` beside the company
+filter. That branch is correct and it is also the hole: a null company matched every connection's
+checkpoints. `StaleData` and `SyncStatusTool` both had the company half and not the connection
+half; `Freshness::hasEverSynced()` has both, which is where the predicate was copied from.
+
+*Resolution.* Both carry
+`whereIn('odoo_connection_id', Company::query()->whereIn('id', …)->select('odoo_connection_id'))`
+immediately before the null-company branch. Three tests in `ScopeBoundaryTest`: the detector
+reports "No data has been synchronised yet" for an account that has never synced even while the
+other account syncs on the hour, the tool answers `never_synced` in the same state, and a control
+proves this account's own sync still answers. Two fail when the predicates are removed.
+
+### `handset-company-payload-keys-never-matched-the-api`
+
+**The handset read three company fields under names the API has never sent, which left the reporting-currency control unreachable**
+
+medium · CONFIRMED · MISSING · fixable here: yes
+
+*Requirement.* V3 §46 — the handset is the full business experience. §19 — reporting currency.
+
+*Evidence.* `mobile/lib/models/records.dart` read `display_name`, `currency` and `color`;
+`CompanySummaryResource` sends `name`, `odoo_name`, `currency_code`, `accent_color` and
+`is_active`. Both payload paths — `/api/v1/companies` and `/api/v1/me` — go through
+`Company.from`, so `currency` was null for every company, `filter_sheet.dart:92-95` built an
+empty currency set and the `if (currencies.length > 1)` guard at :182 could never be true: the
+whole currency row was dead code. Nothing looked broken, because `displayName` fell back to
+`name` and the accent colour is decorative. Every test in `filter_sheet_test.dart` built
+`Company` through its constructor, so the parse between the API and the control was exercised by
+nothing — the control passed every test it had.
+
+*Resolution.* The factory reads the keys the resource sends, with the display override as
+`displayName` and Odoo's own name as `name`. Two tests in `mobile/test/filter_sheet_test.dart`
+parse `CompanySummaryResource::toArray()` verbatim; both fail against the old key names.
+
+### `record-views-name-neither-company-nor-connection`
+
+**The 360° record views name neither the company nor the Odoo account a record came from**
+
+medium · CONFIRMED · MISSING · fixable here: yes
+
+*Requirement.* V3 §21–§24 name "source company" and "source connection" in words
+(`MASTER_V3.md:407-408, 420-422, 431-432, 445-446`); §25 asks a product for its "selling
+companies" (:458-459).
+
+*Evidence.* `OrderController::present()` emits a bare `company_id` and no connection field
+anywhere; the same shape at `InvoiceController.php:212`, `PaymentController.php:214`,
+`ProductController.php:140`, `CustomerController.php:115/125/138` and
+`SupplierController.php:88/101/115`. Neither client renders either: `OrderDetailPage.vue:56-63`
+shows date, delivery, salesperson and the money columns, and a grep for company or connection
+over the six Vue detail pages returns only `company_currency` money columns on two of them;
+`mobile/lib/ui/screens/record_detail_screens.dart` the same. The data is there —
+`Company::connection()` and `odoo_connection_id` on 28 tables — and
+`logistics_screens.dart:466-477` is the one screen that disambiguates by company. The audit's
+refuter corrected one part of the filing: `manage dashboards` and §25's wording are narrower than
+first claimed, and the handset has one `RecordDetailScreen` serving every kind rather than six.
+
+*Remaining action.* Add the source company and the source connection to the six detail payloads,
+scoped so a connection the reader holds nothing in is never named, and render them on both
+clients in both languages. `REQUIREMENTS.md:59-62` marks §21–§24 met and must say what is served.
+
+### `no-connection-selection-in-the-global-switcher`
+
+**The scope switcher chooses companies and never an Odoo connection**
+
+medium · CONFIRMED · MISSING · fixable here: yes
+
+*Requirement.* V3 §7 (`MASTER_V3.md:153-171`) asks the active scope to name "one Odoo
+connection", then an authorised company or an explicitly combined set.
+
+*Evidence.* `ScopeSelection` stores and resolves company ids only; the web switcher and the
+handset filter sheet offer companies and no connection. In practice a company determines its
+connection, so no figure is wrong — which is why this is not filed as an isolation defect — but
+a reader with companies in two accounts cannot say "this account" and has to pick its companies
+one by one, and nothing on either surface says which account a selection belongs to.
+
+*Remaining action.* Either offer the connection as a first-class step in both switchers, or
+record the company-implies-connection reading as a deliberate interpretation of §7 in
+`REQUIREMENTS.md` and `docs/v3/SCOPE_RESOLUTION.md`. Not disclosed anywhere today.
+
+### `handset-panel-widgets-claim-web-only-for-screens-that-exist`
+
+**The parity matrix calls handset panels unmapped for destinations the handset now has**
+
+low · CONFIRMED · MISMARKED · fixable here: yes
+
+*Requirement.* V3 §54 — evidence, not assertion. §55 — no conflicting documents.
+
+*Evidence.* `dashboards_screen.dart:702-708` lists panel sources with no handset destination,
+and the parity matrix repeats that list, but several of those destinations were built later in
+this branch and the list was not re-read.
+
+*Remaining action.* Re-derive the unmapped list from `shell_screen.dart`'s destinations and
+correct both the Dart fallback and `docs/v3/FEATURE_PARITY_MATRIX.md`.
+
+### `section-27-named-permissions-with-no-counterpart`
+
+**Six of §27's named example permissions have no key in the catalogue, and gross and net profit share one**
+
+medium · CONFIRMED · PARTIAL · fixable here: yes
+
+*Requirement.* V3 §27 (`MASTER_V3.md:506-512`) lists thirty-one example independent permissions,
+among them "view tax reports", "view subscriptions", "use AI attachments", "use AI voice", "view
+forecasts", "view simulations", and "view gross profit" and "view net profit" separately.
+
+*Evidence.* `Permissions.php` holds 38 keys with two AI keys (`ai.use`, `ai.manage`) and no
+`subscriptions.*`, `forecasts.*`, `simulations.*` or tax key; gross and net profit share
+`finance.view_profit`. `routes/api.php:475-479` (attachments) and `:489-491` (voice) sit inside
+the `permission:ai.use` group with no further gate. `docs/v3/PERMISSION_MATRIX.md` opens "every
+permission the platform has" and names no §27 example that has no counterpart.
+`REQUIREMENTS.md:70` marks §27 met. The refuter corrected one sub-claim: "manage dashboards" *is*
+reasoned about, at `routes/api.php:165-169`, though only in a route comment.
+
+*Remaining action.* Add the keys §27 names, gate the routes that correspond to them, and state in
+`PERMISSION_MATRIX.md` which §27 examples are deliberately merged and why. §27 says "example", so
+not every one needs a key — but a requirement marked met over a catalogue that silently omits six
+of its examples is the thing §54 forbids.
+
+### `business-profile-terminology-is-served-and-read-by-nobody`
+
+**Each business profile defines its own terminology, the API sends it, and no client reads it**
+
+medium · CONFIRMED · MISSING · fixable here: yes
+
+*Requirement.* V3 §15 (`MASTER_V3.md:321-325`) lists "applicable business terminology" among what
+a profile defines, and says "The profile changes presentation and feature availability."
+
+*Evidence.* `BusinessProfile::describe()` emits `terminology` and `terminology_ar`, which
+`AnalyticsController.php:97` attaches to every metrics response, and the per-activity tables are
+real (`ActivityRegistry.php:202-203` retail Sale/Shopper, :234-235 SaaS Subscription/Subscriber,
+and three more). A repo-wide grep for `terminology` outside `vendor` returns seven files, none of
+them under `backend/resources/js` or `mobile/lib`, and none under `backend/app/Domain/Ai` — so it
+does not reach the model either. `docs/v3/BUSINESS_PROFILES.md:146-157` lists what is not built
+and does not list this. `REQUIREMENTS.md:48` marks §15 met.
+
+*Remaining action.* Read the terminology on both clients for the labels it names, or move it to
+the "what is not built" list and correct §15's status. A served field that nothing reads is the
+cheapest kind of overclaim to make and the easiest to miss.
+
+### `data-quality-web-only-is-justified-against-a-rule-46-does-not-contain`
+
+**Data Quality is counted among the web-only screens §46 permits, and §46 names it explicitly as one to improve**
+
+medium · CONFIRMED · MISMARKED · fixable here: yes
+
+*Requirement.* V3 §46 (`MASTER_V3.md:897-900`) names Data Quality in its improve list, and
+:907-908 limits the exception to "Sensitive administration such as credential management may
+remain web-only."
+
+*Evidence.* `FEATURE_PARITY_MATRIX.md:133` lists Data quality among fourteen web-only screens and
+:140-142 asserts "Thirteen of the fourteen are administration in the sense §46 means", naming
+Thresholds as the single exception — so the one web-only screen §46 names by name is counted
+inside the permitted thirteen. `REQUIREMENTS.md:104` therefore lists one §46 gap where there are
+two, and `FINAL_OWNER_REPORT_AR.md:99` records the Data Quality Centre as implemented and tested
+with no handset caveat. The refuter narrowed the filing: the web-only status itself is stated at
+:133 with a reason; what is wrong is the classification sentence at :140 and the gap count.
+
+*Remaining action.* Give the handset a Data Quality destination, or correct the three documents
+to count it as a §46 gap. Reconciliation, by contrast, is genuinely absent from §46's list and
+needs no change.
+
+### `metric-unavailable-details-are-english-only`
+
+**An unavailable metric's Arabic sentence ends in an English clause at about seventy-nine call sites**
+
+low · CONFIRMED · PARTIAL · fixable here: yes
+
+*Requirement.* V3 §43, §44 — Arabic is the default locale, not a translation layer.
+
+*Evidence.* `Unavailable::describe()` appended the English `detail` to both the English and the
+Arabic sentence, so an Arabic reader saw a correct Arabic reason followed by an English clause.
+`Metric::unavailable()` now takes `detailAr` and `describe()` prefers it, which fixes the
+sentence wherever a caller supplies one — and the subscription-source reasons do. About
+seventy-nine other call sites still pass an English detail only.
+
+*Remaining action.* Supply `detailAr` at the remaining call sites. The fallback is deliberate and
+visible: losing the cause entirely is worse than one clause in the wrong language, and the
+docblock says so.
+
+### `dashboard-store-silently-ignores-shared`
+
+**Creating a dashboard with `shared: true` creates a private one and says nothing**
+
+low · CONFIRMED · MISMARKED · fixable here: yes
+
+*Requirement.* V3 §35 — the dashboard builder. §54 — report real limitations.
+
+*Evidence.* `DashboardBuilderController::store()` does not read `shared`; only `update()` does.
+Found while writing the sharing tests in `ScopeBoundaryTest`: two tests posted a board with
+`shared: true`, and one of them passed for the wrong reason because the board it was asserting
+about had been created private. Both now create and then `PATCH`, and assert the board really is
+shared before proceeding.
+
+*Remaining action.* Either accept `shared` in `store()` or reject it in validation. Silently
+dropping a field a client sent is the failure mode the test tripped over.

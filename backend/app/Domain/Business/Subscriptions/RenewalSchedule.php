@@ -96,7 +96,22 @@ final class RenewalSchedule
 
         $rows = DB::table('sales_orders as o')
             ->leftJoin('subscription_plans as p', 'p.id', '=', 'o.subscription_plan_id')
-            ->leftJoin('partners as c', 'c.odoo_id', '=', DB::raw('coalesce(o.commercial_partner_odoo_id, o.partner_odoo_id)'))
+            /*
+             * The counterparty's name, from its own account only.
+             *
+             * `partners` is unique on `(odoo_connection_id, odoo_id)`, so two connected Odoo
+             * accounts hold the same partner id as a matter of course. Joining on the id alone
+             * matches both, and `coalesce(max(c.name), …)` below then takes whichever name sorts
+             * highest — so a renewal in one account could be shown under a customer from
+             * another. The predicate is the same one `DimensionRegistry::$partnerJoin` carries
+             * for the same reason, down to the `removed_at` filter: a contact the mirror has
+             * since dropped should not name a live contract.
+             */
+            ->leftJoin('partners as c', function ($join): void {
+                $join->on('c.odoo_id', '=', DB::raw('coalesce(o.commercial_partner_odoo_id, o.partner_odoo_id)'))
+                    ->on('c.odoo_connection_id', '=', 'o.odoo_connection_id')
+                    ->whereNull('c.removed_at');
+            })
             ->whereIn('o.company_id', $companies)
             ->whereNull('o.removed_at')
             ->where('o.is_subscription', true)

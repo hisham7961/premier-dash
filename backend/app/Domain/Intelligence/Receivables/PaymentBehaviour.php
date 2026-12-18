@@ -227,11 +227,31 @@ final class PaymentBehaviour
                 $join->on('l.invoice_id', '=', 'i.id')
                     ->where('l.account_type', '=', 'asset_receivable');
             })
+            /*
+             * Both of these walk Odoo ids, and an Odoo id is only unique within its own account.
+             *
+             * `accounting_reconciliations` and `accounting_entry_lines` are each unique on
+             * `(odoo_connection_id, odoo_id)`, so two connected accounts number their journal
+             * items from one and collide by construction. Matching on the id alone let a
+             * reconciliation in one account settle an invoice in another: `MAX(r.max_date)`
+             * would take the foreign settlement date and `payment_links` would count the foreign
+             * bank line, which is days-to-pay — a financial figure, and §58 forbids fabricating
+             * one. Scoping the invoices alone does not help, because the join reaches past them.
+             *
+             * The direction pair stays grouped. `on(...)->orOn(...)` beside a third `on` would
+             * read as `a OR (b AND c)` under SQL precedence, which scopes one direction and
+             * leaves the other open — the nested closure keeps it `(a OR b) AND c`.
+             */
             ->join('accounting_reconciliations as r', function ($join): void {
-                $join->on('r.debit_move_line_odoo_id', '=', 'l.odoo_id')
-                    ->orOn('r.credit_move_line_odoo_id', '=', 'l.odoo_id');
+                $join->on(function ($either): void {
+                    $either->on('r.debit_move_line_odoo_id', '=', 'l.odoo_id')
+                        ->orOn('r.credit_move_line_odoo_id', '=', 'l.odoo_id');
+                })->on('r.odoo_connection_id', '=', 'l.odoo_connection_id');
             })
-            ->leftJoin('accounting_entry_lines as cp', fn ($join) => $join->whereRaw("cp.odoo_id = {$counterpart}"))
+            ->leftJoin('accounting_entry_lines as cp', function ($join) use ($counterpart): void {
+                $join->whereRaw("cp.odoo_id = {$counterpart}")
+                    ->on('cp.odoo_connection_id', '=', 'l.odoo_connection_id');
+            })
             ->whereIn('i.company_id', $companyIds)
             ->where('i.move_type', 'out_invoice')
             ->where('i.state', 'posted')

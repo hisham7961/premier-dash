@@ -8,6 +8,7 @@ use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Intelligence\Insights\Detector;
 use App\Domain\Intelligence\Insights\Insight;
 use App\Domain\Intelligence\Insights\Unavailable;
+use App\Models\Company;
 use App\Models\SyncCheckpoint;
 use App\Models\User;
 use DateTimeInterface;
@@ -45,6 +46,19 @@ final class StaleData implements Detector
         }
 
         $checkpoints = SyncCheckpoint::query()
+            /*
+             * The connection half of the same rule.
+             *
+             * `Freshness::hasEverSynced()` puts this predicate immediately before the identical
+             * null-company branch, and for the identical reason: a checkpoint with no company
+             * belongs to a connection, not to the installation, so without it a second Odoo
+             * account's sync decides how fresh this account's figures are. One account syncing
+             * on the hour would report the other's stalled mirror as current, or the reverse.
+             * The company half was copied here and the connection half was not.
+             */
+            ->whereIn('odoo_connection_id', Company::query()
+                ->whereIn('id', $context->companyIds)
+                ->select('odoo_connection_id'))
             ->where(function ($query) use ($context): void {
                 $query->whereIn('company_id', $context->companyIds)
                     /*

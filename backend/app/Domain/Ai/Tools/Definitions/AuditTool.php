@@ -97,7 +97,18 @@ final class AuditTool implements AiTool
             throw ToolRefused::badArguments('Unknown period: '.$preset.'.');
         }
 
-        $companies = app(CompanyContext::class)->resolve($context->user);
+        /*
+         * The request's own scope, not a fresh resolution.
+         *
+         * `resolve($user)` with no ids sets the scope to every company the reader may see, and
+         * because the binding is `scoped`, it does that to the shared instance — so the widening
+         * outlives this tool call and the rest of the request runs against it. §41 says every
+         * answer must use the selected authorised scope and §58 forbids bypassing scope through
+         * AI; `AiChatController::scope()` carries the whole argument in its docblock, where it
+         * records this defect as fixed on the controller. It was fixed there and in the other
+         * nine tools, which all read the context as it stands. This one was the exception.
+         */
+        $companies = app(CompanyContext::class);
 
         $report = $this->audit->run(
             new AuditScope($companies->ids(), DateRange::preset($preset)),

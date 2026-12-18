@@ -16,6 +16,7 @@ use App\Domain\Intelligence\DimensionRegistry;
 use App\Domain\Intelligence\Grain;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\AnalyticsRequest;
+use App\Models\Company;
 use App\Models\Dashboard;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
@@ -51,8 +52,30 @@ class DashboardBuilderController extends Controller
     {
         $user = $request->user();
 
+        /*
+         * Your own dashboards, and the shared ones you could actually open.
+         *
+         * `shared` is the author's decision to let colleagues use the arrangement; it is not a
+         * grant, and the renderer re-asks the authorisation question for every widget on every
+         * open, so the figures were never at risk. The row itself was: each one is returned with
+         * `company.name` and `connection.name`, so a dashboard shared by somebody in another part
+         * of the business listed the owner-given name of a company and an Odoo account this
+         * reader holds nothing in. Names of companies and accounts are business information in
+         * their own right, which is the whole of §5.
+         *
+         * A null company or connection means "whatever the reader is looking at" and is listed
+         * for everyone, which is what makes a shared dashboard shareable at all.
+         */
+        $companies = $this->companies->grantedIds();
+        $connections = $this->grantedConnectionIds();
+
         $rows = Dashboard::query()
-            ->where(fn ($q) => $q->where('user_id', $user->id)->orWhere('shared', true))
+            ->where(fn ($q) => $q
+                ->where('user_id', $user->id)
+                ->orWhere(fn ($shared) => $shared
+                    ->where('shared', true)
+                    ->where(fn ($scope) => $scope->whereNull('company_id')->orWhereIn('company_id', $companies))
+                    ->where(fn ($scope) => $scope->whereNull('odoo_connection_id')->orWhereIn('odoo_connection_id', $connections))))
             ->with(['user:id,name', 'company:id,name,display_name', 'connection:id,name'])
             ->orderByDesc('is_default')
             ->orderByDesc('updated_at')
@@ -201,7 +224,7 @@ class DashboardBuilderController extends Controller
             'name' => $data['name'],
             'name_ar' => $data['name_ar'] ?? null,
             'company_id' => $this->company($data['company_id'] ?? null),
-            'odoo_connection_id' => $data['odoo_connection_id'] ?? null,
+            'odoo_connection_id' => $this->connection($data['odoo_connection_id'] ?? null),
             'widgets' => $widgets,
             'layout_version' => DashboardLayout::VERSION,
             'template' => $template,
@@ -249,7 +272,7 @@ class DashboardBuilderController extends Controller
             return $this->refuse($cause);
         }
 
-        foreach (['name', 'name_ar', 'shared', 'odoo_connection_id'] as $field) {
+        foreach (['name', 'name_ar', 'shared'] as $field) {
             if (array_key_exists($field, $data)) {
                 $dashboard->{$field} = $data[$field];
             }
@@ -257,6 +280,12 @@ class DashboardBuilderController extends Controller
 
         if (array_key_exists('company_id', $data)) {
             $dashboard->company_id = $this->company($data['company_id']);
+        }
+
+        // Through the guard, like the company beside it. It used to go through the blind loop
+        // above with `name` and `shared`, which is how an unheld connection id was stored.
+        if (array_key_exists('odoo_connection_id', $data)) {
+            $dashboard->odoo_connection_id = $this->connection($data['odoo_connection_id']);
         }
 
         $dashboard->save();
@@ -394,6 +423,54 @@ class DashboardBuilderController extends Controller
         $id = (int) $given;
 
         return in_array($id, $this->companies->grantedIds(), true) ? $id : null;
+    }
+
+    /**
+     * An Odoo connection id, kept only if this reader holds a company in it.
+     *
+     * The same rule as `company()` above, and it was missing on the field next to it. A
+     * connection id arrived validated as an integer and was stored verbatim, then echoed back
+     * with `connection.name` — the owner-given name of an Odoo account the reader has nothing
+     * in. `docs/v3/DASHBOARD_BUILDER.md` answers that a dashboard's connection is a label and
+     * isolation is enforced by company, which is true of the figures and says nothing about the
+     * label, and a label is what leaks here.
+     */
+    private function connection(mixed $given): ?int
+    {
+        if ($given === null) {
+            return null;
+        }
+
+        $id = (int) $given;
+
+        return in_array($id, $this->grantedConnectionIds(), true) ? $id : null;
+    }
+
+    /**
+     * The Odoo accounts this reader holds a company in.
+     *
+     * Derived from the grant rather than the request's selection, so a dashboard keeps working
+     * when the reader switches company — the same choice `company()` makes by reading
+     * `grantedIds()`.
+     *
+     * @return list<int>
+     */
+    private function grantedConnectionIds(): array
+    {
+        $granted = $this->companies->grantedIds();
+
+        if ($granted === []) {
+            return [];
+        }
+
+        return Company::query()
+            ->whereIn('id', $granted)
+            ->distinct()
+            ->pluck('odoo_connection_id')
+            ->map(intval(...))
+            ->sort()
+            ->values()
+            ->all();
     }
 
     private function named(User $user, string $name): ?Dashboard

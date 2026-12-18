@@ -22,12 +22,20 @@ class Company {
   final String? currency;
   final String? color;
 
+  /// Parses `CompanySummaryResource`, which is what both `/api/v1/me` and `/api/v1/companies`
+  /// send. Three of the five keys were read under names the API has never used — `display_name`,
+  /// `currency` and `color` against `name`, `currency_code` and `accent_color` — so `currency`
+  /// and `color` were null for every company on every path. Nothing looked broken, because
+  /// `displayName` fell back to `name` and the accent colour is decorative, but the handset's
+  /// reporting-currency control reads `currency` to decide whether more than one currency is in
+  /// play, so it could never appear. The resource sends the owner's display override as `name`
+  /// and Odoo's own as `odoo_name`.
   factory Company.from(Map<String, dynamic> map) => Company(
     id: map['id'] as int,
-    name: '${map['name']}',
-    displayName: '${map['display_name'] ?? map['name']}',
-    currency: map['currency'] as String?,
-    color: map['color'] as String?,
+    name: '${map['odoo_name'] ?? map['name']}',
+    displayName: '${map['name'] ?? map['odoo_name']}',
+    currency: map['currency_code'] as String?,
+    color: map['accent_color'] as String?,
   );
 }
 

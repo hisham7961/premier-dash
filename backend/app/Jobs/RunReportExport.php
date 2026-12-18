@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Jobs;
 
+use App\Domain\Access\CombinedScopeNotPermitted;
+use App\Domain\Access\CompanyContext;
+use App\Domain\Access\ScopeSelection;
 use App\Domain\Reporting\ReportMeta;
 use App\Domain\Reporting\ReportRunner;
 use App\Domain\Support\Redactor;
@@ -55,7 +58,7 @@ class RunReportExport implements ShouldQueue
         );
     }
 
-    public function handle(ReportRunner $runner): void
+    public function handle(ReportRunner $runner, CompanyContext $companies, ScopeSelection $selection): void
     {
         $export = ReportExport::query()->with('user')->find($this->exportId);
 
@@ -79,6 +82,51 @@ class RunReportExport implements ShouldQueue
         }
 
         $filters = is_array($export->filters) ? $export->filters : [];
+
+        /*
+         * Put the company scope back. A worker has none.
+         *
+         * `CompanyContext` is bound `scoped`, and the queue worker calls
+         * `forgetScopedInstances()` before reserving each job, so the instance this job resolves
+         * is a fresh one with no companies in it. That direction is at least safe — `ids()`
+         * returns `[]`, `CompanyScope` applies `1 = 0` and the engine answers
+         * `NO_COMPANY_IN_SCOPE` — but it is not right: the file the owner waited for comes out
+         * with every figure withheld, and nothing says why. The request that queued this export
+         * recorded its resolved scope in `filters['companies']`, which is what `ReportFile`
+         * reads the context for.
+         *
+         * Resolved through both steps rather than assigned, so the stored list is re-checked
+         * against the grant as it stands now: a company revoked between queueing and running
+         * drops out, and a combination whose permission was revoked is refused outright rather
+         * than delivered. `BoundedExportTest` ran this job in-process, where it inherited the
+         * scope of the request before it, which is exactly why no test saw this.
+         */
+        $stored = array_values(array_filter(
+            array_map('intval', is_array($filters['companies'] ?? null) ? $filters['companies'] : []),
+            static fn (int $id): bool => $id > 0,
+        ));
+
+        try {
+            $companies->resolve($export->user, $selection->resolve($export->user, $stored));
+        } catch (CombinedScopeNotPermitted) {
+            $export->forceFill([
+                'status' => ReportExport::FAILED,
+                'error' => 'This report covers several companies and that permission has since been withdrawn.',
+                'completed_at' => CarbonImmutable::now(),
+            ])->save();
+
+            return;
+        }
+
+        if ($companies->isEmpty()) {
+            $export->forceFill([
+                'status' => ReportExport::FAILED,
+                'error' => 'The companies this report covers are no longer available to this account.',
+                'completed_at' => CarbonImmutable::now(),
+            ])->save();
+
+            return;
+        }
 
         try {
             $runner->run(
