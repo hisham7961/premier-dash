@@ -103,6 +103,55 @@ final class KeyedFoldEquivalenceTest extends TestCase
     }
 
     #[Test]
+    public function a_nought_carrying_no_currency_code_costs_neither_fold_its_figure(): void
+    {
+        // Nought is nought in every currency and needs no rate. All three folds in this codebase
+        // are supposed to know that — the SQL counts such a cell as `zeroes_` rather than
+        // `dirty_` and lets the group through, and `QueryEngine::foldMoney` exempts it — but
+        // `MoneySum::add` tested the currency code before it tested the amount, so one zero
+        // subtotal with a blank code reported the whole metric unavailable on the PHP path and
+        // priced normally on the database path. The two answers differed, and the difference was
+        // "we cannot tell you your revenue".
+        $this->rate('12.25');
+        $this->order('SO-D', 4000, $this->kuwait, '0.000', '');
+
+        $inPhp = $this->list('', calendar: false);
+        $inDatabase = $this->list('', calendar: true);
+
+        self::assertSame(
+            json_encode($inPhp, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE),
+            json_encode($inDatabase, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE),
+        );
+
+        // And the figure is still a figure, not an apology: Marina Clinic's 500 dinars stand.
+        $rows = array_column($inPhp, null, 'id');
+        self::assertSame('ok', $rows[4000]['revenue']['state']);
+        self::assertSame('500.000', $rows[4000]['revenue']['value']);
+    }
+
+    #[Test]
+    public function a_real_amount_carrying_no_currency_code_still_stops_both_folds(): void
+    {
+        // The other half of the same rule, so the exemption above cannot be read as "a blank
+        // currency code is fine". It is fine for nought and for nothing else: an amount nobody
+        // can price makes the figure short, and short is the one thing this platform will not
+        // quietly report.
+        $this->rate('12.25');
+        $this->order('SO-E', 4000, $this->kuwait, '75.000', '');
+
+        $inPhp = $this->list('', calendar: false);
+        $inDatabase = $this->list('', calendar: true);
+
+        self::assertSame(
+            json_encode($inPhp, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE),
+            json_encode($inDatabase, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE),
+        );
+
+        $rows = array_column($inPhp, null, 'id');
+        self::assertNotSame('ok', $rows[4000]['revenue']['state']);
+    }
+
+    #[Test]
     public function the_two_currency_customer_is_the_one_being_compared(): void
     {
         // A fixture in one currency would never reach either fold, and the suite would be

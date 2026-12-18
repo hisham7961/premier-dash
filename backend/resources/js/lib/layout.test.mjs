@@ -102,24 +102,56 @@ test('no script compares the locale ref to a string, which is always false', () 
      */
     const offenders = [];
 
+    /*
+     * Two halves, and the first one matters more than it looks.
+     *
+     * WHERE: a bare `locale` is only wrong where `locale` is a ref. In a template Vue unwraps
+     * it; in `lib/analysis.js`, `lib/metric.js` and `core/voice.js` it is a function parameter
+     * holding a plain string; in `i18n/index.js` it is a property of a reactive object. All of
+     * those compare correctly, and a guard that flagged them would be turned off within a week.
+     * So a file is read only where it makes `locale` a ref: a `<script setup>` that destructures
+     * it from `useI18n()`, or a module that imports it from the i18n entry.
+     *
+     * WHAT: any comparison operator, either side, any spacing. The first version of this guard
+     * matched `locale === '` and nothing else, so `locale !== 'ar'`, `'ar' === locale` and
+     * `locale  ===  'ar'` walked past it. A guard that catches one spelling of a mistake teaches
+     * people the other spellings.
+     */
+    const COMPARISON = new RegExp(
+        String.raw`(?<!\.value\s{0,4})\blocale\s*[=!]==?\s*['"\`]`
+        + String.raw`|['"\`][a-zA-Z-]{2,5}['"\`]\s*[=!]==?\s*\blocale\b(?!\.value)`,
+    );
+    const MAKES_A_REF = [
+        /\{[^}]*\blocale\b[^}]*\}\s*=\s*useI18n\(\)/,
+        /import\s*\{[^}]*\blocale\b[^}]*\}\s*from\s*['"][^'"]*i18n/,
+    ];
+
     const walk = (dir) => {
         for (const entry of readdirSync(dir, { withFileTypes: true })) {
             const at = new URL(`${entry.name}${entry.isDirectory() ? '/' : ''}`, dir);
-            if (entry.isDirectory()) walk(at);
-            else if (entry.name.endsWith('.vue')) {
-                const source = readFileSync(at, 'utf8');
-                const script = /<script setup>([\s\S]*?)<\/script>/.exec(source);
-                if (!script) continue;
-                script[1].split('\n').forEach((line, i) => {
-                    if (/(?<!\.value )\blocale === '/.test(line)) {
-                        offenders.push(`${entry.name}:${i + 1} ${line.trim()}`);
-                    }
-                });
+            if (entry.isDirectory()) {
+                walk(at);
+                continue;
             }
+
+            const vue = entry.name.endsWith('.vue');
+            if (!vue && !entry.name.endsWith('.js')) continue;
+
+            const source = readFileSync(at, 'utf8');
+            // In a `.vue` file only the script block: a template is Vue's own scope.
+            const script = vue ? /<script setup>([\s\S]*?)<\/script>/.exec(source)?.[1] : source;
+            if (!script || !MAKES_A_REF.some((p) => p.test(script))) continue;
+
+            script.split('\n').forEach((line, i) => {
+                const trimmed = line.trimStart();
+                if (trimmed.startsWith('//') || trimmed.startsWith('*')) return;
+                if (COMPARISON.test(line)) offenders.push(`${entry.name}:${i + 1} ${trimmed}`);
+            });
         }
     };
 
-    for (const dir of ['../components/', '../pages/']) walk(new URL(dir, import.meta.url));
+    // All of resources/js, App.vue and the lib callers included — not two directories of it.
+    walk(new URL('../', import.meta.url));
 
     assert.deepEqual(offenders, [], 'Compare locale.value in a script, not locale.');
 });

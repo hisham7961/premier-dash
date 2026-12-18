@@ -27,22 +27,45 @@ use Tests\TestCase;
 final class ConfigKeyExistsTest extends TestCase
 {
     /**
-     * Every `config('premier.…')` reference in app/, as key => the files that ask for it.
+     * The trees this guard reads.
+     *
+     * `app/` alone was not enough: twelve `config('premier.…')` calls live in `routes/` and
+     * `resources/views/`, and an undefined key there fails exactly as silently — `config()`
+     * answers null and the caller carries on with a default nobody chose. A route file is
+     * application code that happens not to be under `app/`.
+     */
+    private const TREES = ['app', 'routes', 'resources/views', 'config', 'database'];
+
+    /**
+     * Every `config('premier.…')` reference the application makes, as key => the files asking.
      *
      * @return array<string, list<string>>
      */
     private function referencedKeys(): array
     {
-        $root = dirname(__DIR__, 2).'/app';
+        $base = dirname(__DIR__, 2);
 
-        $files = new \RecursiveIteratorIterator(
-            new \RecursiveDirectoryIterator($root, \FilesystemIterator::SKIP_DOTS)
-        );
+        $files = new \AppendIterator;
+        foreach (self::TREES as $tree) {
+            if (! is_dir($base.'/'.$tree)) {
+                continue;
+            }
+
+            $files->append(new \RecursiveIteratorIterator(
+                new \RecursiveDirectoryIterator($base.'/'.$tree, \FilesystemIterator::SKIP_DOTS)
+            ));
+        }
 
         $keys = [];
 
         foreach ($files as $file) {
             if (! $file instanceof \SplFileInfo || $file->getExtension() !== 'php') {
+                continue;
+            }
+
+            // `config/premier.php` declares the keys; it does not ask for them. Reading it
+            // would turn every default into a reference to itself.
+            if (str_starts_with(str_replace($base.'/', '', $file->getPathname()), 'config/')) {
                 continue;
             }
 
@@ -52,7 +75,7 @@ final class ConfigKeyExistsTest extends TestCase
                 continue;
             }
 
-            $relative = str_replace(dirname(__DIR__, 2).'/', '', $file->getPathname());
+            $relative = str_replace($base.'/', '', $file->getPathname());
 
             foreach ($matches[1] as $key) {
                 $keys[$key][] = $relative;
@@ -75,7 +98,8 @@ final class ConfigKeyExistsTest extends TestCase
 
         $this->assertNotEmpty(
             $referenced,
-            'No `config(\'premier.…\')` call was found in app/, which means this guard is reading the wrong tree.'
+            'No `config(\'premier.…\')` call was found in '.implode(', ', self::TREES)
+                .', which means this guard is reading the wrong tree.'
         );
 
         $missing = [];

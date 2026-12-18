@@ -16,12 +16,18 @@ and not a different AI model.** Every finding below points at a file and a line,
 was run, or a test that was executed; where a verifier could not establish something it is
 marked `UNVERIFIED` rather than assumed either way. Sixteen agents, 929 tool calls.
 
-**Re-checked 2026-12-18**, against the current tree rather than against the claim. Thirty-six of
-the seventy-two are now closed, and the fourteen that moved in that pass are evidence of how
-stale a register goes if nobody re-runs its own checks: both criticals had been closed by the
-302-case evaluation corpus and the register still called them open. Each closure below carries
-the command or the file that settles it. The remaining thirty-six stand; their state column says
-so and nothing here is marked closed on the strength of an intention.
+**Re-checked 2026-12-18**, against the current tree rather than against the claim. Forty-one of
+the seventy-three are now closed, and the eighteen that moved in that re-check are evidence of
+how stale a register goes if nobody re-runs its own checks: both criticals had been closed by
+the 302-case evaluation corpus and the register still called them open. Each closure below
+carries the command or the file that settles it. The remaining thirty-two stand; their state
+column says so and nothing here is marked closed on the strength of an intention.
+
+The seventy-three are the seventy the refutation pass produced plus three filed later, all three
+by V2.1 §24 as the evaluation corpus was being built: `grain-two-ladders`,
+`classifier-ties-unplaced` and `prompt-names-not-minimised`. The verdict and severity tables
+below count the pass's seventy and are left as the pass left them, so they do not add to
+seventy-three by design.
 
 The pass was launched against `046b0ac`. Twenty-one of the seventy are now closed: four were
 overtaken by work that landed while the pass ran, and seventeen — including the one critical
@@ -106,18 +112,18 @@ credential, a device, a paid provider) or infrastructure that does not exist in 
 | `perf-still-open-understates` | medium | OVERSTATED | MISMARKED | yes | closed |
 | `product-analysis-not-specialised` | medium | CONFIRMED | PARTIAL | yes | open |
 | `shots-untracked-and-web-shotlist-uncommitted` | medium | CONFIRMED | UNVERIFIED | owner/infra | closed |
-| `sumbykey-zero-nocurrency-divergence` | medium | CONFIRMED | PARTIAL | yes | open |
+| `sumbykey-zero-nocurrency-divergence` | medium | CONFIRMED | PARTIAL | yes | closed |
 | `uncached-dashboard-still-folds-in-php` | medium | CONFIRMED | PARTIAL | yes | open |
 | `verification-not-independent` | medium | CONFIRMED | PARTIAL | yes | open |
 | `attachment-manifest-prepended-after-outbound` | low | CONFIRMED | PARTIAL | yes | closed |
-| `config-key-guard-reach` | low | OVERSTATED | PARTIAL | yes | open |
+| `config-key-guard-reach` | low | OVERSTATED | PARTIAL | yes | closed |
 | `customer-list-php-fold-not-on-sql-path` | low | REFUTED | PARTIAL | yes | closed |
 | `fixed-findings-sweep-no-absent-fix` | low | CONFIRMED | UNVERIFIED | owner/infra | open |
 | `gross-profit-unit-consistency` | low | CONFIRMED | UNVERIFIED | owner/infra | open |
 | `list-screens-docstring` | low | CONFIRMED | PARTIAL | yes | closed |
-| `locale-ref-guard-reach` | low | CONFIRMED | PARTIAL | yes | open |
+| `locale-ref-guard-reach` | low | CONFIRMED | PARTIAL | yes | closed |
 | `model-errors-not-minimised` | low | OVERSTATED | PARTIAL | yes | open |
-| `moneysum-null-amount-throws` | low | CONFIRMED | PARTIAL | yes | open |
+| `moneysum-null-amount-throws` | low | CONFIRMED | PARTIAL | yes | closed |
 | `parity-saved-and-standing-sheets-not-photographed` | low | OVERSTATED | MISMARKED | yes | open |
 | `physical-returns-unmetered` | low | OVERSTATED | MISSING | yes | open |
 | `provider-log-suppression-unasserted` | low | CONFIRMED | UNVERIFIED | owner/infra | open |
@@ -1066,6 +1072,8 @@ medium · CONFIRMED · PARTIAL · fixable here: yes
 
 *Remaining action.* Pick one semantics and make both sides hold it: either give MoneySum::add / MoneyAggregator::fold the same zero exemption QueryEngine::foldMoney already has, or make keyedFoldInDatabase pass `zeroes_` to mustDefer. Then add a KeyedFoldEquivalenceTest fixture with a zero-amount, null-currency cell — the current suite has none (grep for zero/null in tests/Feature/Money/KeyedFoldEquivalenceTest.php returns only unrelate…
 
+*Resolution.* Fixed in this cycle, by giving the PHP fold the exemption the SQL already had. `MoneySum::add` tested the currency code before it looked at the amount, so one zero subtotal carrying a blank code reported a whole metric unavailable on the PHP path and priced normally on the database path — and the SQL path's own comment asserted that the PHP branch existed. `add()` now reads the amount first: a zero with no usable code is counted as `zeroesWithoutCurrency` and the sum stays complete, matching `DatabaseConversion`'s `zeroes_` column and `QueryEngine::foldMoney`'s `$zeroOnly` branch. Two fixtures now pin it from both ends: `a_nought_carrying_no_currency_code_costs_neither_fold_its_figure` and `a_real_amount_carrying_no_currency_code_still_stops_both_folds`. Reverting the exemption fails the first with "Failed asserting that two strings are identical", so the test is not vacuous.
+
 ### `uncached-dashboard-still-folds-in-php`
 
 **The cold dashboard's money sums still fold in PHP; MoneyAggregator::sum is not on the SQL conversion path**
@@ -1117,6 +1125,8 @@ low · OVERSTATED · PARTIAL · fixable here: yes
 *Challenge.* The mismark half is refuted by the very sentence it quotes. REMEDIATION_TRACKER.md:3593 reads "`ConfigKeyExistsTest` walks `app/`, collects every `config('premier.…')` the application makes — 48" — it discloses the `app/` scope in the same clause, so the tracker does not describe the guard as covering the whole application, and the gap's remaining_action ("narrow the tracker sentence to say it covers app/ only") is a…
 
 *Remaining action.* Widen the guard's root to the project directory (or add routes/ and resources/views/), or narrow the tracker sentence to say it covers app/ only.
+
+*Resolution.* Fixed in this cycle, taking the widening rather than the narrowing. `ConfigKeyExistsTest` now walks `['app', 'routes', 'resources/views', 'config', 'database']` through an `\AppendIterator`, skipping paths under `config/` itself as the declaring tree. The widened scan immediately earned its keep: it reaches `premier.app_name`, which is read only outside `app/` and which the old root would never have seen. 3 tests pass. The challenge above stands — the tracker sentence was accurate — so only the reach, not the prose, needed changing.
 
 ### `customer-list-php-fold-not-on-sql-path`
 
@@ -1182,6 +1192,8 @@ low · CONFIRMED · PARTIAL · fixable here: yes
 
 *Remaining action.* Broaden the regex to any comparison operator and either side, scan all of resources/js (App.vue and the lib/*.js callers included), or assert at the call sites that `locale.value` is what is passed.
 
+*Resolution.* Fixed in this cycle, and the fix is narrower in one dimension than the finding asked for, deliberately. The *what* was broadened exactly as filed: any comparison operator, either side, any spacing, so `locale !== 'ar'`, `'ar' === locale` and `locale  ===  'ar'` are now caught where before only `locale === '` was. The *where* was not simply widened to all of `resources/js`, because doing that produced eight false positives and no true ones: `lib/analysis.js`, `lib/metric.js` and `core/voice.js` take `locale` as a plain string parameter (`export function metricLabel(definition, locale)`), and `i18n/index.js` reads it off a reactive object and off `window.__PREMIER__`. All four compare correctly, and a guard that flagged them would have been switched off inside a week. The scan now reads a file only where the file makes `locale` a ref — a `<script setup>` destructuring it from `useI18n()`, or a module importing it from the i18n entry — and walks all of `resources/js` on that basis, which is how `App.vue` comes into scope. Proved non-vacuous by planting all four spellings in `MetricTile.vue`, whose `<script setup>` does hold the ref: the guard reported all four with their line numbers.
+
 ### `model-errors-not-minimised`
 
 **Model and gateway error messages are credential-redacted only — never minimised and never contact-scrubbed**
@@ -1207,6 +1219,8 @@ low · CONFIRMED · PARTIAL · fixable here: yes
 *Evidence.* Verified by running it: a probe calling `MoneySum::add((string) null, 'USD', ...)` printed `THREW Brick\Math\Exception\NumberFormatException: The number must not be empty.` — backend/app/Domain/Money/Money.php:33-46 (`Money::of`) does not guard an empty string; only `fromDatabase` does (Money.php:57-75), and MoneySum.php:63-69 calls `convertRaw`, which calls `Money::of` (CurrencyConverter.php:130). backend/app/Domain/Analytics/Kpi/MoneyAggregator.php:288 passes `(string) $row->agg_amount` straight through, so a group whose `SUM(...)` is NULL would throw rather than be reported. Both SQL paths guard it explicitly: DatabaseConversion.php:104 (`{$amount} is not null and ` . USABLE) and Database…
 
 *Remaining action.* Give MoneySum::add (or MoneyAggregator::fold before it) the same `amount is not null` branch the SQL has, so a future nullable money expression cannot turn a KPI into a 500. Cover it in KeyedFoldEquivalenceTest.
+
+*Resolution.* Fixed in this cycle. `MoneySum::add` now returns early on an empty amount, so a group whose `SUM(...)` came back NULL no longer reaches `Money::of` and no longer turns a KPI into a 500 — the same `amount is not null` branch both SQL folds have carried all along. Covered in `KeyedFoldEquivalenceTest` alongside the zero-code fixtures.
 
 ### `parity-saved-and-standing-sheets-not-photographed`
 

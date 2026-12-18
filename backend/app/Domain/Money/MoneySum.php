@@ -25,6 +25,15 @@ final class MoneySum
     /** Amounts whose own record did not say what currency they are in. */
     private int $withoutCurrency = 0;
 
+    /**
+     * Nought amounts whose record carried no currency code.
+     *
+     * Kept apart from {@see $withoutCurrency} because they are not a reason to doubt the
+     * figure: nought converts to nought at any rate. Counted rather than ignored so a caller
+     * that wants to know the shape of its data can ask.
+     */
+    private int $zeroesWithoutCurrency = 0;
+
     private int $contributions = 0;
 
     public function __construct(
@@ -40,6 +49,16 @@ final class MoneySum
         DateTimeInterface $onDate,
         ?int $companyId = null,
     ): self {
+        // No amount at all. `SUM()` over nothing is NULL, and `(string) null` arrives here as
+        // an empty string, which `Money::of()` answers with "The number must not be empty" —
+        // a NumberFormatException that is not a MissingExchangeRateException, so it escaped
+        // this class and turned a KPI into a 500. The SQL fold's every diagnostic is filtered
+        // on `{$amount} is not null`, so over there such a cell contributes zero and is
+        // counted nowhere. This is that, in PHP: nothing to add and nothing to report.
+        if (trim($amount) === '') {
+            return $this;
+        }
+
         // A currency this row does not carry. `Money::of()` answers an unreadable code with an
         // InvalidArgumentException, which is not a MissingExchangeRateException and so escaped
         // this class entirely: one stocked product whose `currency_code` was null — a nullable
@@ -47,7 +66,21 @@ final class MoneySum
         // the low-stock figures down with the valuation. It is the same kind of ignorance as a
         // missing rate and belongs in the same place: counted, named, and the figure reported
         // unavailable rather than quietly short.
+        //
+        // Unless it is nought. Nought is nought in every currency and needs no rate, so a
+        // zero-amount row with no code is not ignorance about a figure — there is no figure to
+        // be ignorant about. Both other folds already knew this: the SQL counts it as
+        // `zeroes_` rather than `dirty_` and lets the group through, and
+        // `QueryEngine::foldMoney` has the same exemption. This class did not, so one zero
+        // subtotal carrying no code reported a whole metric unavailable on the one path that
+        // reached it — and the SQL path's own comment asserted this branch existed here.
         if (preg_match('/^[A-Z]{3}$/', strtoupper(trim($currency))) !== 1) {
+            if (BigDecimal::of($amount)->isZero()) {
+                $this->zeroesWithoutCurrency++;
+
+                return $this;
+            }
+
             $this->withoutCurrency++;
             $this->failures[] = [
                 'amount' => $amount,
@@ -157,6 +190,16 @@ final class MoneySum
     public function withoutCurrency(): int
     {
         return $this->withoutCurrency;
+    }
+
+    /**
+     * Nought amounts whose record named no currency, which did not count against the figure.
+     *
+     * The SQL fold reports the same thing as `zeroes_{$suffix}`.
+     */
+    public function zeroesWithoutCurrency(): int
+    {
+        return $this->zeroesWithoutCurrency;
     }
 
     public function rawTotal(): BigDecimal
