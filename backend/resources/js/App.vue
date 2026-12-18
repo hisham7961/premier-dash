@@ -76,8 +76,16 @@ onBeforeUnmount(() => stopSessionWatch?.());
             />
 
             <main class="shell__content">
-                <router-view v-slot="{ Component }">
-                    <component :is="Component" />
+                <!--
+                    One page giving way to the next: the outgoing page fades out, the incoming
+                    one fades and lifts in. Keyed on the PATH rather than the full route, so
+                    moving the date range or switching company — which only changes the query —
+                    refreshes the figures in place instead of replaying the whole page.
+                -->
+                <router-view v-slot="{ Component, route: current }">
+                    <Transition name="fade" mode="out-in">
+                        <component :is="Component" :key="current.path" />
+                    </Transition>
                 </router-view>
             </main>
         </div>

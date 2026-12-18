@@ -1860,7 +1860,7 @@ export default {
         asked: 'المنتجات المفحوصة: {n}',
         found: 'الاقتراحات: {n}',
         actionable: 'القابل للتنفيذ: {n}',
-        horizon: 'مدى التغطية: {n} يوماً',
+        horizon: 'الطلب متوقَّع لـ {n} أشهر مقبلة',
         emptyTitle: 'لا شيء يحتاج إعادة طلب',
         emptyBody: 'لا يوجد منتج ضمن النطاق تحت نقطة إعادة الطلب بحسب الأرقام المنسوخة حتى الآن.',
         onHand: 'المتوفر',
@@ -2129,6 +2129,7 @@ export default {
     },
     assistant: {
         conversations: 'السابقة',
+        thinking: 'نقرأ الأرقام…',
         new: 'جديدة',
         untitled: 'بلا عنوان',
         titleWithheld: 'يخصّ شركة لم تعد ضمن صلاحيتك',

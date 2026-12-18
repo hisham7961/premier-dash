@@ -23,6 +23,7 @@ import '../../core/formats.dart';
 import '../../l10n/strings.dart';
 import '../../models/forecast.dart';
 import '../../theme/app_theme.dart';
+import 'motion.dart';
 
 class ForecastChart extends StatelessWidget {
   const ForecastChart({super.key, required this.forecast, this.height = 190});
@@ -101,116 +102,122 @@ class ForecastChart extends StatelessWidget {
       label:
           '${strings.plural('outlook.nMeasured', history.length)} · '
           '${strings.plural('outlook.nProjected', points.length)}',
-      child: SizedBox(
-        height: height,
-        child: LineChart(
-          LineChartData(
-            minX: -0.5,
-            maxX: (buckets.length - 1) + 0.5,
-            minY: lowest < 0 ? lowest * 1.1 : 0,
-            maxY: highest <= 0 ? 1 : highest * 1.12,
-            gridData: FlGridData(
-              show: true,
-              drawVerticalLine: false,
-              horizontalInterval: highest <= 0 ? 1 : highest / 3,
-              getDrawingHorizontalLine: (_) =>
-                  FlLine(color: colors.subtle.withValues(alpha: 0.18), strokeWidth: 1),
-            ),
-            borderData: FlBorderData(show: false),
-            titlesData: FlTitlesData(
-              topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-              rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-              leftTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-              bottomTitles: AxisTitles(
-                sideTitles: SideTitles(
-                  showTitles: true,
-                  reservedSize: 26,
-                  interval: (buckets.length / 4).ceilToDouble(),
-                  getTitlesWidget: (value, meta) {
-                    final index = value.round();
-                    if (index < 0 || index >= buckets.length) return const SizedBox.shrink();
-                    if ((value - index).abs() > 0.01) return const SizedBox.shrink();
-                    return Padding(
-                      padding: const EdgeInsets.only(top: 6),
-                      child: Text(
-                        formats.dateShort(buckets[index].replaceAll(' ', 'T')),
-                        style: TextStyle(fontSize: 10, color: colors.subtle),
-                      ),
-                    );
-                  },
-                ),
+      child: ChartSweep(
+        child: SizedBox(
+          height: height,
+          child: LineChart(
+            // Zero, deliberately: fl_chart would otherwise tween one dataset into
+            // the next over 150ms, drawing a run of amounts nobody measured. The
+            // arrival is revealed by the sweep around this chart instead.
+            duration: Duration.zero,
+            LineChartData(
+              minX: -0.5,
+              maxX: (buckets.length - 1) + 0.5,
+              minY: lowest < 0 ? lowest * 1.1 : 0,
+              maxY: highest <= 0 ? 1 : highest * 1.12,
+              gridData: FlGridData(
+                show: true,
+                drawVerticalLine: false,
+                horizontalInterval: highest <= 0 ? 1 : highest / 3,
+                getDrawingHorizontalLine: (_) =>
+                    FlLine(color: colors.subtle.withValues(alpha: 0.18), strokeWidth: 1),
               ),
-            ),
-            // Where the record stops.
-            extraLinesData: points.isEmpty
-                ? const ExtraLinesData()
-                : ExtraLinesData(
-                    verticalLines: [
-                      VerticalLine(
-                        x: cut.toDouble(),
-                        color: colors.subtle.withValues(alpha: 0.6),
-                        strokeWidth: 1,
-                        dashArray: const [3, 3],
-                      ),
-                    ],
-                  ),
-            lineTouchData: const LineTouchData(enabled: false),
-            betweenBarsData: [
-              if (banded)
-                BetweenBarsData(
-                  fromIndex: 2,
-                  toIndex: 3,
-                  color: Tone.brand.withValues(alpha: 0.14),
-                ),
-            ],
-            lineBarsData: [
-              LineChartBarData(
-                spots: measuredSpots,
-                isCurved: false,
-                barWidth: 2.2,
-                color: Tone.brand,
-                dotData: FlDotData(
-                  // Only the buckets the detector marked, so a ring means something.
-                  show: flagged.isNotEmpty,
-                  checkToShowDot: (spot, _) {
-                    final index = spot.x.round();
-                    return index >= 0 &&
-                        index < history.length &&
-                        flagged.contains(history[index].bucket);
-                  },
-                  getDotPainter: (spot, percent, bar, index) => FlDotCirclePainter(
-                    radius: 4,
-                    color: Theme.of(context).colorScheme.surface,
-                    strokeWidth: 2,
-                    strokeColor: Tone.warning,
+              borderData: FlBorderData(show: false),
+              titlesData: FlTitlesData(
+                topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                leftTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                bottomTitles: AxisTitles(
+                  sideTitles: SideTitles(
+                    showTitles: true,
+                    reservedSize: 26,
+                    interval: (buckets.length / 4).ceilToDouble(),
+                    getTitlesWidget: (value, meta) {
+                      final index = value.round();
+                      if (index < 0 || index >= buckets.length) return const SizedBox.shrink();
+                      if ((value - index).abs() > 0.01) return const SizedBox.shrink();
+                      return Padding(
+                        padding: const EdgeInsets.only(top: 6),
+                        child: Text(
+                          formats.dateShort(buckets[index].replaceAll(' ', 'T')),
+                          style: TextStyle(fontSize: 10, color: colors.subtle),
+                        ),
+                      );
+                    },
                   ),
                 ),
               ),
-              LineChartBarData(
-                spots: projectedSpots,
-                isCurved: false,
-                barWidth: 2.2,
-                color: ahead,
-                dashArray: const [6, 4],
-                dotData: const FlDotData(show: false),
-              ),
-              if (banded) ...[
-                LineChartBarData(
-                  spots: lowerSpots,
-                  isCurved: false,
-                  barWidth: 0,
-                  color: Colors.transparent,
-                  dotData: const FlDotData(show: false),
-                ),
-                LineChartBarData(
-                  spots: upperSpots,
-                  isCurved: false,
-                  barWidth: 0,
-                  color: Colors.transparent,
-                  dotData: const FlDotData(show: false),
-                ),
+              // Where the record stops.
+              extraLinesData: points.isEmpty
+                  ? const ExtraLinesData()
+                  : ExtraLinesData(
+                      verticalLines: [
+                        VerticalLine(
+                          x: cut.toDouble(),
+                          color: colors.subtle.withValues(alpha: 0.6),
+                          strokeWidth: 1,
+                          dashArray: const [3, 3],
+                        ),
+                      ],
+                    ),
+              lineTouchData: const LineTouchData(enabled: false),
+              betweenBarsData: [
+                if (banded)
+                  BetweenBarsData(
+                    fromIndex: 2,
+                    toIndex: 3,
+                    color: Tone.brand.withValues(alpha: 0.14),
+                  ),
               ],
-            ],
+              lineBarsData: [
+                LineChartBarData(
+                  spots: measuredSpots,
+                  isCurved: false,
+                  barWidth: 2.2,
+                  color: Tone.brand,
+                  dotData: FlDotData(
+                    // Only the buckets the detector marked, so a ring means something.
+                    show: flagged.isNotEmpty,
+                    checkToShowDot: (spot, _) {
+                      final index = spot.x.round();
+                      return index >= 0 &&
+                          index < history.length &&
+                          flagged.contains(history[index].bucket);
+                    },
+                    getDotPainter: (spot, percent, bar, index) => FlDotCirclePainter(
+                      radius: 4,
+                      color: Theme.of(context).colorScheme.surface,
+                      strokeWidth: 2,
+                      strokeColor: Tone.warning,
+                    ),
+                  ),
+                ),
+                LineChartBarData(
+                  spots: projectedSpots,
+                  isCurved: false,
+                  barWidth: 2.2,
+                  color: ahead,
+                  dashArray: const [6, 4],
+                  dotData: const FlDotData(show: false),
+                ),
+                if (banded) ...[
+                  LineChartBarData(
+                    spots: lowerSpots,
+                    isCurved: false,
+                    barWidth: 0,
+                    color: Colors.transparent,
+                    dotData: const FlDotData(show: false),
+                  ),
+                  LineChartBarData(
+                    spots: upperSpots,
+                    isCurved: false,
+                    barWidth: 0,
+                    color: Colors.transparent,
+                    dotData: const FlDotData(show: false),
+                  ),
+                ],
+              ],
+            ),
           ),
         ),
       ),

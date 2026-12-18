@@ -267,7 +267,13 @@ class _Hero extends StatelessWidget {
                     ?.copyWith(color: PremierColors.of(context).subtle),
               ),
             const SizedBox(height: 8),
-            Row(
+            // Badge, label and figure in one run, each free to drop to the next.
+            // Held in a row, the previous period's amount ran off the card at the
+            // larger text sizes a good many readers use.
+            Wrap(
+              spacing: 10,
+              runSpacing: 4,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 ChangeBadge(
                   series.percent,
@@ -275,24 +281,14 @@ class _Hero extends StatelessWidget {
                   direction: series.direction,
                   favourable: series.favourable,
                 ),
-                const SizedBox(width: 10),
-                if (series.previous.isAvailable)
-                  Flexible(
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          '${strings('metric.previous')} ',
-                          style: Theme.of(context).textTheme.bodySmall,
-                        ),
-                        MoneyText(
-                          series.previous.decimal,
-                          decimals: series.previous.decimals,
-                          style: Theme.of(context).textTheme.bodySmall,
-                        ),
-                      ],
-                    ),
+                if (series.previous.isAvailable) ...[
+                  Text(strings('metric.previous'), style: Theme.of(context).textTheme.bodySmall),
+                  MoneyText(
+                    series.previous.decimal,
+                    decimals: series.previous.decimals,
+                    style: Theme.of(context).textTheme.bodySmall,
                   ),
+                ],
               ],
             ),
             const SizedBox(height: 10),

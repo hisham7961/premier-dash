@@ -98,7 +98,7 @@ function count(row) {
     inset-inline-start: 0;
     background: var(--brand-50);
     border-radius: var(--radius-sm);
-    transition: width 320ms var(--enter);
+    transition: width var(--motion-reveal) var(--enter);
 }
 .bars__rank {
     position: relative;

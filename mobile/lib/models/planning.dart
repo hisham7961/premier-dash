@@ -198,7 +198,8 @@ class CashStatement {
 
   bool get hasShortfall => shortfalls.isNotEmpty;
 
-  String? notActualCashText(bool arabic) => arabic ? (notActualCashAr ?? notActualCash) : notActualCash;
+  String? notActualCashText(bool arabic) =>
+      arabic ? (notActualCashAr ?? notActualCash) : notActualCash;
 
   String? assumptionsApartText(bool arabic) =>
       arabic ? (assumptionsApartAr ?? assumptionsApart) : assumptionsApart;
@@ -251,9 +252,10 @@ class CashStatement {
       warnings: listOf(data['warnings']).map((raw) => PlanWarning.from(mapOf(raw))).toList(),
       currency: meta['currency']?.toString(),
       synced: meta['synced']?.toString(),
-      horizonPresets: listOf(
-        meta['horizon_presets'],
-      ).map((raw) => (raw as num?)?.toInt() ?? 0).where((days) => days > 0).toList(),
+      horizonPresets: listOf(meta['horizon_presets'])
+          .map((raw) => (raw as num?)?.toInt() ?? 0)
+          .where((days) => days > 0)
+          .toList(),
       grains: listOf(meta['grains']).map((raw) => '$raw').toList(),
       bases: listOf(meta['bases']).map((raw) => '$raw').toList(),
       scenarios: listOf(meta['scenarios']).map((raw) => '$raw').toList(),
@@ -261,6 +263,203 @@ class CashStatement {
       notActualCashAr: meta['not_actual_cash_ar']?.toString(),
       assumptionsApart: meta['assumptions_are_a_separate_chain']?.toString(),
       assumptionsApartAr: meta['assumptions_are_a_separate_chain_ar']?.toString(),
+    );
+  }
+}
+
+/// How long a supplier actually takes, and whether anybody measured it.
+///
+/// `measured` is the field that matters. A lead time somebody typed into Odoo is a plan; one
+/// read from the purchase history is a fact. The engine says which, in both languages, and
+/// the screen prints it rather than presenting the two alike.
+class LeadTime {
+  const LeadTime({
+    this.measured = false,
+    this.days,
+    this.observations = 0,
+    this.source,
+    this.supplier,
+    this.basis,
+    this.basisAr,
+  });
+
+  final bool measured;
+  final String? days;
+  final int observations;
+
+  /// `measured`, `configured`, or whatever else the engine names it.
+  final String? source;
+  final String? supplier;
+  final String? basis;
+  final String? basisAr;
+
+  String? basisText(bool arabic) => arabic ? (basisAr ?? basis) : basis;
+
+  factory LeadTime.from(Map<String, dynamic> map) => LeadTime(
+    measured: map['measured'] == true,
+    days: map['days']?.toString(),
+    observations: (map['observations'] as num?)?.toInt() ?? 0,
+    source: map['source']?.toString(),
+    supplier: map['supplier']?.toString(),
+    basis: map['basis']?.toString(),
+    basisAr: map['basis_ar']?.toString(),
+  );
+}
+
+/// One product's reorder reading: what is left, how fast it goes, and what would cover it.
+///
+/// A recommendation, never an order. Nothing on this screen writes to Odoo and nothing
+/// creates a purchase order — §36 is explicit about it, and so is the screen.
+class ReorderRow {
+  const ReorderRow({
+    required this.productId,
+    required this.companyId,
+    required this.product,
+    required this.risk,
+    this.actionable = false,
+    this.unit,
+    this.onHand,
+    this.free,
+    this.incoming,
+    this.inventoryPosition,
+    this.demandPerDay,
+    this.coverDays = 0,
+    this.targetDays = 0,
+    this.reorderPoint,
+    this.suggestedQuantity,
+    this.depletionDate,
+    this.recommendedOrderDate,
+    this.estimatedCost,
+    this.costCurrency,
+    this.leadTime,
+    this.decision,
+  });
+
+  final int productId;
+  final int companyId;
+  final String product;
+
+  /// `out_of_stock`, `critical`, `at_risk`, `adequate` or `not_assessable`. The last is not a
+  /// reassurance: it means the demand could not be read, so no judgement was made at all.
+  final String risk;
+  final bool actionable;
+  final String? unit;
+
+  final String? onHand;
+  final String? free;
+  final String? incoming;
+
+  /// What is really available to sell: on hand, less what is committed, plus what is coming.
+  final String? inventoryPosition;
+  final String? demandPerDay;
+  final int coverDays;
+  final int targetDays;
+  final String? reorderPoint;
+  final String? suggestedQuantity;
+
+  /// The date the position reaches nought at the measured rate. Null where demand could not
+  /// be measured — not a date far away, which would read as safety.
+  final String? depletionDate;
+  final String? recommendedOrderDate;
+  final String? estimatedCost;
+  final String? costCurrency;
+  final LeadTime? leadTime;
+
+  /// What the owner has already decided about this product, where they have.
+  final String? decision;
+
+  bool get assessable => risk != 'not_assessable';
+
+  factory ReorderRow.from(Map<String, dynamic> map) => ReorderRow(
+    productId: (map['product_id'] as num?)?.toInt() ?? 0,
+    companyId: (map['company_id'] as num?)?.toInt() ?? 0,
+    product: '${map['product'] ?? ''}',
+    risk: '${map['risk'] ?? 'not_assessable'}',
+    actionable: map['actionable'] == true,
+    unit: map['unit']?.toString(),
+    onHand: map['on_hand']?.toString(),
+    free: map['free']?.toString(),
+    incoming: map['incoming']?.toString(),
+    inventoryPosition: map['inventory_position']?.toString(),
+    demandPerDay: map['demand_per_day']?.toString(),
+    coverDays: (map['cover_days'] as num?)?.toInt() ?? 0,
+    targetDays: (map['target_days'] as num?)?.toInt() ?? 0,
+    reorderPoint: map['reorder_point']?.toString(),
+    suggestedQuantity: map['suggested_quantity']?.toString(),
+    depletionDate: map['depletion_date']?.toString(),
+    recommendedOrderDate: map['recommended_order_date']?.toString(),
+    estimatedCost:
+        mapOrNull(map['estimated_cost'])?['value']?.toString() ?? map['estimated_cost']?.toString(),
+    costCurrency: map['cost_currency']?.toString(),
+    leadTime: map['lead_time'] == null ? null : LeadTime.from(mapOf(map['lead_time'])),
+    decision: mapOrNull(map['decision'])?['status']?.toString(),
+  );
+}
+
+/// The reorder list, with what it examined and what it could not judge.
+class ReorderList {
+  const ReorderList({
+    this.rows = const [],
+    this.productsAsked = 0,
+    this.recommendations = 0,
+    this.actionable = 0,
+    this.horizon = 0,
+    this.canDecide = false,
+    this.byRisk = const {},
+    this.positionDefinition,
+    this.positionDefinitionAr,
+    this.budgetsNotEnforced,
+    this.budgetsNotEnforcedAr,
+  });
+
+  final List<ReorderRow> rows;
+  final int productsAsked;
+  final int recommendations;
+  final int actionable;
+  final int horizon;
+
+  /// Whether this reader may record a decision. The server decides it from the permission,
+  /// not the screen: the buttons are hidden when it is false so nobody presses a 403.
+  final bool canDecide;
+
+  /// How many products fell into each risk band, including the ones nothing could be said
+  /// about. A list that silently drops the unmeasurable reads as a clean bill of health.
+  final Map<String, int> byRisk;
+
+  final String? positionDefinition;
+  final String? positionDefinitionAr;
+
+  /// That a budget here is a note, not a limit the platform enforces.
+  final String? budgetsNotEnforced;
+  final String? budgetsNotEnforcedAr;
+
+  int get notAssessable => byRisk['not_assessable'] ?? 0;
+
+  String? positionText(bool arabic) =>
+      arabic ? (positionDefinitionAr ?? positionDefinition) : positionDefinition;
+
+  String? budgetsText(bool arabic) =>
+      arabic ? (budgetsNotEnforcedAr ?? budgetsNotEnforced) : budgetsNotEnforced;
+
+  factory ReorderList.from(Map<String, dynamic> body) {
+    final meta = mapOf(body['meta']);
+    final position = mapOf(meta['position']);
+
+    return ReorderList(
+      rows: listOf(body['data']).map((raw) => ReorderRow.from(mapOf(raw))).toList(),
+      productsAsked: (meta['products_asked'] as num?)?.toInt() ?? 0,
+      recommendations: (meta['recommendations'] as num?)?.toInt() ?? 0,
+      actionable: (meta['actionable'] as num?)?.toInt() ?? 0,
+      horizon: (meta['horizon'] as num?)?.toInt() ?? 0,
+      canDecide: meta['can_decide'] == true,
+      byRisk: {
+        for (final entry in mapOf(meta['by_risk']).entries)
+          entry.key: (entry.value as num?)?.toInt() ?? 0,
+      },
+      positionDefinition: position['definition']?.toString(),
+      positionDefinitionAr: position['definition_ar']?.toString(),
+      budgetsNotEnforced: meta['budgets_are_not_enforced']?.toString(),
+      budgetsNotEnforcedAr: meta['budgets_are_not_enforced_ar']?.toString(),
     );
   }
 }

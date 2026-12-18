@@ -11,6 +11,7 @@ import '../../models/freshness.dart';
 import '../../models/metric.dart';
 import '../../theme/app_theme.dart';
 import 'figure_text.dart';
+import 'motion.dart';
 import 'primitives.dart';
 
 /// A metric printed inline as money, or as the reason there is no money to print.
@@ -37,11 +38,17 @@ class MetricText extends StatelessWidget {
       );
     }
 
-    return MoneyText(
-      metric.raw,
-      currency: metric.currency,
-      decimals: metric.displayDecimals ?? 3,
-      style: style,
+    // Keyed on the figure itself: switching company or moving the period is exactly when a
+    // number has to be SEEN to change, and a cross-fade shows that without ever drawing an
+    // amount between the old one and the new one.
+    return FigureFade(
+      value: '${metric.raw}',
+      child: MoneyText(
+        metric.raw,
+        currency: metric.currency,
+        decimals: metric.displayDecimals ?? 3,
+        style: style,
+      ),
     );
   }
 }
@@ -101,10 +108,13 @@ class MetricTile extends StatelessWidget {
             ],
             if (previous != null && previous!.isAvailable) ...[
               const SizedBox(height: 2),
-              Row(
+              // Wrapped, not a Row: a tile is a third of a phone wide and the previous
+              // period's amount does not share that line with its own label.
+              Wrap(
+                spacing: 4,
                 children: [
                   Text(
-                    '${strings('metric.previous')} ',
+                    strings('metric.previous'),
                     style: theme.textTheme.bodySmall?.copyWith(color: colors.subtle, fontSize: 11),
                   ),
                   MoneyText(
@@ -146,24 +156,30 @@ class MetricTile extends StatelessWidget {
 
     // A count is a count; only an amount carries a currency and decimals.
     if (metric.currency == null && metric.raw is int) {
-      return Text(
-        Formats(Localizations.localeOf(context).languageCode).count(metric.count),
-        style: style,
+      return FigureFade(
+        value: metric.raw,
+        child: Text(
+          Formats(Localizations.localeOf(context).languageCode).count(metric.count),
+          style: style,
+        ),
       );
     }
 
     // One run, not three children. As a row the code, the digits and the per-cent sign are
     // laid out in the direction of the screen, so a tile reading "KWD 158,014.090" in
     // English read "158,014.090 KWD" in Arabic and a percentage read "%29.23".
-    return FittedBox(
-      fit: BoxFit.scaleDown,
-      alignment: AlignmentDirectional.centerStart,
-      child: MoneyText(
-        metric.decimal,
-        currency: metric.currency,
-        decimals: metric.displayDecimals,
-        percent: metric.isPercent,
-        style: style,
+    return FigureFade(
+      value: '${metric.raw}',
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: AlignmentDirectional.centerStart,
+        child: MoneyText(
+          metric.decimal,
+          currency: metric.currency,
+          decimals: metric.displayDecimals,
+          percent: metric.isPercent,
+          style: style,
+        ),
       ),
     );
   }
@@ -412,61 +428,67 @@ class TrendChart extends StatelessWidget {
     final maxY = spots.map((s) => s.y).reduce((a, b) => a > b ? a : b);
     final formats = Formats(Localizations.localeOf(context).languageCode);
 
-    return SizedBox(
-      height: 190,
-      child: LineChart(
-        LineChartData(
-          minY: 0,
-          maxY: maxY <= 0 ? 1 : maxY * 1.15,
-          gridData: FlGridData(
-            show: true,
-            drawVerticalLine: false,
-            horizontalInterval: maxY <= 0 ? 1 : maxY / 3,
-            getDrawingHorizontalLine: (_) =>
-                FlLine(color: colors.subtle.withValues(alpha: 0.18), strokeWidth: 1),
-          ),
-          borderData: FlBorderData(show: false),
-          titlesData: FlTitlesData(
-            topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-            rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-            leftTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-            bottomTitles: AxisTitles(
-              sideTitles: SideTitles(
-                showTitles: true,
-                reservedSize: 26,
-                interval: (usable.length / 4).ceilToDouble(),
-                getTitlesWidget: (value, meta) {
-                  final index = value.round();
-                  if (index < 0 || index >= usable.length) return const SizedBox.shrink();
-                  return Padding(
-                    padding: const EdgeInsets.only(top: 6),
-                    child: Text(
-                      grain == null
-                          ? formats.dateShort('${usable[index]['bucket']}'.replaceAll(' ', 'T'))
-                          : formats.bucketShort(
-                              '${usable[index]['bucket']}'.replaceAll(' ', 'T'),
-                              grain,
-                            ),
-                      style: TextStyle(fontSize: 10, color: colors.subtle),
-                    ),
-                  );
-                },
+    return ChartSweep(
+      child: SizedBox(
+        height: 190,
+        child: LineChart(
+          // Zero, deliberately: fl_chart would otherwise tween one dataset into
+          // the next over 150ms, drawing a run of amounts nobody measured. The
+          // arrival is revealed by the sweep around this chart instead.
+          duration: Duration.zero,
+          LineChartData(
+            minY: 0,
+            maxY: maxY <= 0 ? 1 : maxY * 1.15,
+            gridData: FlGridData(
+              show: true,
+              drawVerticalLine: false,
+              horizontalInterval: maxY <= 0 ? 1 : maxY / 3,
+              getDrawingHorizontalLine: (_) =>
+                  FlLine(color: colors.subtle.withValues(alpha: 0.18), strokeWidth: 1),
+            ),
+            borderData: FlBorderData(show: false),
+            titlesData: FlTitlesData(
+              topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+              rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+              leftTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+              bottomTitles: AxisTitles(
+                sideTitles: SideTitles(
+                  showTitles: true,
+                  reservedSize: 26,
+                  interval: (usable.length / 4).ceilToDouble(),
+                  getTitlesWidget: (value, meta) {
+                    final index = value.round();
+                    if (index < 0 || index >= usable.length) return const SizedBox.shrink();
+                    return Padding(
+                      padding: const EdgeInsets.only(top: 6),
+                      child: Text(
+                        grain == null
+                            ? formats.dateShort('${usable[index]['bucket']}'.replaceAll(' ', 'T'))
+                            : formats.bucketShort(
+                                '${usable[index]['bucket']}'.replaceAll(' ', 'T'),
+                                grain,
+                              ),
+                        style: TextStyle(fontSize: 10, color: colors.subtle),
+                      ),
+                    );
+                  },
+                ),
               ),
             ),
-          ),
-          lineTouchData: LineTouchData(
-            touchTooltipData: LineTouchTooltipData(
-              getTooltipItems: (touched) => [
-                for (final spot in touched)
-                  LineTooltipItem(
-                    '${figureRun(const MoneyFormat().format(Decimal.tryParse(usable[spot.spotIndex]['value']) ?? Decimal.zero, decimals: 3), currency: currency)}'
-                    '\n${formats.date('${usable[spot.spotIndex]['bucket']}'.replaceAll(' ', 'T'))}',
-                    TextStyle(color: colors.text, fontSize: 12, fontWeight: FontWeight.w600),
-                  ),
-              ],
+            lineTouchData: LineTouchData(
+              touchTooltipData: LineTouchTooltipData(
+                getTooltipItems: (touched) => [
+                  for (final spot in touched)
+                    LineTooltipItem(
+                      '${figureRun(const MoneyFormat().format(Decimal.tryParse(usable[spot.spotIndex]['value']) ?? Decimal.zero, decimals: 3), currency: currency)}'
+                      '\n${formats.date('${usable[spot.spotIndex]['bucket']}'.replaceAll(' ', 'T'))}',
+                      TextStyle(color: colors.text, fontSize: 12, fontWeight: FontWeight.w600),
+                    ),
+                ],
+              ),
             ),
+            lineBarsData: _bars(spots),
           ),
-          lineBarsData: _bars(spots),
         ),
       ),
     );

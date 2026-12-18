@@ -263,6 +263,125 @@ html[dir='rtl'] .mirror {
     transform: scaleX(-1);
 }
 
+/*
+ * Motion tokens — the durations and easings of docs/DESIGN_SYSTEM.md §5, which are also the
+ * numbers `resources/js/lib/motion.js` hands to ECharts (a canvas no custom property reaches).
+ * They sit in their own block because motion does not change between themes.
+ */
+:root {
+    --motion-quick: 120ms;
+    --motion-base: 180ms;
+    --motion-settle: 240ms;
+    --motion-reveal: 320ms;
+}
+
+/*
+ * A panel arriving. Once, on mount — a refresh of the same panel does not replay it, because
+ * a screen that re-animates every time a filter moves teaches the reader to wait instead of
+ * to read. `.reveal--n` staggers a row of panels; past the sixth the delay stops growing, so
+ * a long list cannot push its tail a second behind the rest.
+ */
+.reveal {
+    animation: reveal-in var(--motion-reveal) var(--enter) both;
+}
+.reveal--1 { animation-delay: 40ms; }
+.reveal--2 { animation-delay: 80ms; }
+.reveal--3 { animation-delay: 120ms; }
+.reveal--4 { animation-delay: 160ms; }
+.reveal--5 { animation-delay: 200ms; }
+
+@keyframes reveal-in {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: none; }
+}
+
+/*
+ * A figure that changed: the new value fades in over the old one's place.
+ *
+ * Never a count-up. A number mid-count is a different number — legible, wrong, and
+ * indistinguishable from a settled one to anyone reading it aloud.
+ */
+.figure-swap {
+    animation: figure-in var(--motion-base) var(--enter) both;
+}
+
+@keyframes figure-in {
+    from { opacity: 0.15; }
+    to { opacity: 1; }
+}
+
+/* A page replacing another, and a panel replacing itself: `<Transition name="fade">`. */
+.fade-enter-active {
+    transition:
+        opacity var(--motion-base) var(--enter),
+        transform var(--motion-base) var(--enter);
+}
+.fade-leave-active {
+    transition: opacity var(--motion-quick) var(--exit);
+}
+.fade-enter-from {
+    opacity: 0;
+    transform: translateY(4px);
+}
+.fade-leave-to {
+    opacity: 0;
+}
+
+/*
+ * A grid whose cells the reader adds, removes and reorders — the dashboard builder.
+ * `.cells-move` is what makes a widget TRAVEL to its new place instead of jumping there, which
+ * is the one case in this product where the movement itself is the information: it is how the
+ * reader sees that the thing they just moved is the thing that moved.
+ */
+.cells-enter-active,
+.cells-leave-active {
+    transition:
+        opacity var(--motion-base) var(--enter),
+        transform var(--motion-base) var(--enter);
+}
+.cells-enter-from,
+.cells-leave-to {
+    opacity: 0;
+    transform: scale(0.98);
+}
+.cells-move {
+    transition: transform var(--motion-settle) var(--enter);
+}
+
+/*
+ * Work in progress with no known end — the assistant composing an answer, an export being
+ * built. An indeterminate sweep rather than a percentage: a bar claiming 40% of an answer is
+ * a figure nobody measured, and this product does not draw those. Under reduced motion the
+ * sweep stops and the banner's own words carry the state instead.
+ */
+.busy-bar {
+    block-size: 3px;
+    border-radius: 999px;
+    background: var(--surface-sunken);
+    overflow: hidden;
+    direction: ltr;
+}
+.busy-bar::after {
+    content: '';
+    display: block;
+    block-size: 100%;
+    inline-size: 38%;
+    border-radius: 999px;
+    background: var(--brand-600);
+    animation: busy-sweep 1.1s var(--enter) infinite;
+}
+
+@keyframes busy-sweep {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(360%); }
+}
+
+/* A panel that is refetching while its previous figures are still on screen. */
+[aria-busy='true'] {
+    transition: opacity var(--motion-base) var(--exit);
+    opacity: 0.62;
+}
+
 @media (prefers-reduced-motion: reduce) {
     *,
     *::before,

@@ -656,7 +656,13 @@ watch(() => filters.analyticsQuery, () => {
                     :retryable="false"
                 />
 
-                <template v-else>
+                <!--
+                  Switching report rebuilds everything under the rail — different filters,
+                  different columns, a different chart — so the new one is revealed rather
+                  than simply appearing in the old one's place. Keyed on the report, so
+                  re-running the same report refreshes its figures without replaying this.
+                -->
+                <div v-else :key="chosen" class="report reveal">
                     <UiCard :title="label(report)" :subtitle="inLocale(report, 'description')">
                         <template #actions>
                             <!--
@@ -807,7 +813,7 @@ watch(() => filters.analyticsQuery, () => {
                     <p v-if="meta?.generated_at" class="t-body-sm stamp">
                         {{ t('reports.generated', { at: formatDate(meta.generated_at, locale) }) }}
                     </p>
-                </template>
+                </div>
 
                 <!--
                   Standing deliveries. A list rather than a card each: four schedules as four
@@ -989,6 +995,8 @@ watch(() => filters.analyticsQuery, () => {
 }
 
 .main { display: grid; gap: 16px; }
+/* The chosen report's own stack, so wrapping it for the reveal changes no geometry. */
+.report { display: grid; gap: 16px; }
 
 .controls {
     display: grid;

@@ -258,7 +258,15 @@ onBeforeUnmount(() => stopSpeaking());
                 @speak="readAloud"
             />
 
-            <AlertBanner v-if="sending" tone="info" :body="t('ask.thinking')" />
+            <!--
+                The assistant is working. The sweep says so without claiming a share of an
+                answer that nobody has measured; the banner says it in words, which is what
+                carries under reduced motion.
+            -->
+            <template v-if="sending">
+                <AlertBanner tone="info" :body="t('ask.thinking')" />
+                <div class="busy-bar" role="progressbar" :aria-label="t('ask.thinking')" />
+            </template>
         </div>
 
         <form class="ask__composer" @submit.prevent="ask()">

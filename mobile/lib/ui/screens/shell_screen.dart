@@ -12,6 +12,7 @@ import '../../state/app_state.dart';
 import '../widgets/primitives.dart';
 import 'analytics_screens.dart';
 import 'assistant_screen.dart';
+import 'cash_flow_screen.dart';
 import 'customers_screen.dart';
 import 'dashboard_screen.dart';
 import 'dashboards_screen.dart';
@@ -23,6 +24,11 @@ import 'exports_screen.dart';
 import 'list_screens.dart';
 import 'logistics_screens.dart';
 import 'notifications_screen.dart';
+import 'budgets_screen.dart';
+import 'decisions_screen.dart';
+import 'what_if_screen.dart';
+import 'concentration_screen.dart';
+import 'reorder_screen.dart';
 import 'reports_screen.dart';
 import 'purchase_orders_screen.dart';
 import 'search_screen.dart';
@@ -116,10 +122,54 @@ class _ShellScreenState extends State<ShellScreen> {
             () => InsightsScreen(auth: widget.auth, filters: widget.filters),
           ),
           (
+            Icons.bookmark_border_rounded,
+            'nav.decisions',
+            'dashboard.view',
+            () => DecisionsScreen(auth: widget.auth),
+          ),
+          (
             Icons.adjust_rounded,
             'nav.targets',
             'targets.view',
             () => TargetsScreen(auth: widget.auth, filters: widget.filters),
+          ),
+        ],
+      ),
+      (
+        // The screens that answer "what should I do" rather than "what happened". Kept apart
+        // from the overview, as the web keeps them, because an owner reaches for them at a
+        // different moment.
+        'nav.groupPlanning',
+        [
+          (
+            Icons.account_balance_wallet_rounded,
+            'nav.cashFlow',
+            'finance.view',
+            () => CashFlowScreen(auth: widget.auth, filters: widget.filters),
+          ),
+          (
+            Icons.account_balance_wallet_rounded,
+            'nav.budgets',
+            'targets.view',
+            () => BudgetsScreen(auth: widget.auth, filters: widget.filters),
+          ),
+          (
+            Icons.alt_route_rounded,
+            'nav.whatIf',
+            'finance.view',
+            () => WhatIfScreen(auth: widget.auth, filters: widget.filters),
+          ),
+          (
+            Icons.inventory_rounded,
+            'nav.reorder',
+            'inventory.view',
+            () => ReorderScreen(auth: widget.auth, filters: widget.filters),
+          ),
+          (
+            Icons.donut_large_rounded,
+            'nav.abc',
+            'dashboard.view',
+            () => ConcentrationScreen(auth: widget.auth, filters: widget.filters),
           ),
         ],
       ),

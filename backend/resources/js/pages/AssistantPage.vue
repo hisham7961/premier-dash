@@ -677,6 +677,18 @@ watch(locale, loadStatus);
                             :can-read-aloud="canReadAloud"
                             @speak="readAloud"
                         />
+
+                        <!--
+                            The assistant is working: a sweep that claims no share of an answer
+                            nobody has measured. Announced to a screen reader as an
+                            indeterminate progress bar, and still under reduced motion.
+                        -->
+                        <div
+                            v-if="sending"
+                            class="busy-bar"
+                            role="progressbar"
+                            :aria-label="t('assistant.thinking')"
+                        />
                     </template>
                 </div>
 

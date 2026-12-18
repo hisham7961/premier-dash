@@ -22,6 +22,7 @@ import { formatDate } from '../lib/format.js';
 import { figure, isolate } from './figureText.js';
 import { useI18n } from '../i18n/index.js';
 import { useUiStore } from '../stores/ui.js';
+import { chartMotion } from '../lib/motion.js';
 
 echarts.use([LineChart, GridComponent, TooltipComponent, CanvasRenderer]);
 
@@ -41,6 +42,13 @@ const props = defineProps({
 
 const { locale } = useI18n();
 const ui = useUiStore();
+
+/*
+ * The first paint reveals; every later one lands at once. A chart that re-animates whenever a
+ * filter moves draws a run of intermediate figures the business never had, and teaches the
+ * reader to wait for the picture to stop rather than to read it. See `lib/motion.js`.
+ */
+let painted = false;
 
 const host = ref(null);
 const chart = shallowRef(null);
@@ -134,8 +142,7 @@ function buildOption() {
     const text = dark ? '#94a3b8' : '#64748b';
 
     return {
-        animation: !window.matchMedia('(prefers-reduced-motion: reduce)').matches,
-        animationDuration: 320,
+        ...chartMotion(!painted),
         grid: { top: 16, right: 12, bottom: 24, left: 8, containLabel: true },
         tooltip: {
             trigger: 'axis',
@@ -182,6 +189,7 @@ function render() {
     if (!host.value) return;
     if (!chart.value) chart.value = echarts.init(host.value, null, { renderer: 'canvas' });
     chart.value.setOption(buildOption(), true);
+    painted = true;
 }
 
 onMounted(() => {

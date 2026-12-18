@@ -1767,7 +1767,7 @@ export default {
         asked: 'Products examined: {n}',
         found: 'Suggestions: {n}',
         actionable: 'Actionable: {n}',
-        horizon: 'Cover horizon: {n} days',
+        horizon: 'Demand projected {n} months ahead',
         emptyTitle: 'Nothing to reorder',
         emptyBody: 'No product in scope falls below its reorder point on the figures mirrored so far.',
         onHand: 'On hand',
@@ -2019,6 +2019,8 @@ export default {
     },
     assistant: {
         conversations: 'Earlier',
+        // Said while an answer is being assembled, beside the indeterminate sweep.
+        thinking: 'Reading the figures…',
         new: 'New',
         untitled: 'Untitled',
         titleWithheld: 'Covers a company you no longer have access to',

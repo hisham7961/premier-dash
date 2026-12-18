@@ -219,7 +219,7 @@ const visibleGroups = computed(() =>
         inset-inline-start: 0;
         z-index: 50;
         transform: translateX(-100%);
-        transition: transform 240ms var(--enter);
+        transition: transform var(--motion-settle) var(--enter);
         box-shadow: var(--e3);
     }
     html[dir='rtl'] .nav {

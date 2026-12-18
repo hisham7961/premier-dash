@@ -6,7 +6,7 @@
 ///
 ///  - **The four tabs are four.** A bottom bar with six destinations is a bar nobody can
 ///    hit, so everything else lives behind More — grouped the way the web groups it, under
-///    the same three headings in the same order, so learning one client teaches the other.
+///    the same four headings in the same order, so learning one client teaches the other.
 ///  - **A destination the role cannot open is absent, not refused.** And a group left with
 ///    nothing in it takes its heading away with it, rather than standing as an empty label.
 ///  - **The assistant follows the reader.** It is in the app bar of every main tab, and it
@@ -202,18 +202,27 @@ void main() {
   });
 
   group('More', () {
-    testWidgets('is grouped under the same three headings the web uses, in order', (tester) async {
+    testWidgets('is grouped under the same four headings the web uses, in order', (tester) async {
       await open(tester);
       await openMore(tester);
 
-      final headings = ['Overview', 'Records', 'Tools'];
-      for (final heading in headings) {
-        expect(inSheet(heading), findsOneWidget, reason: '$heading is not a group');
+      // The sheet is taller than the phone and two headings are rarely on screen together,
+      // so the order is read off the order they first come into view as it is scrolled from
+      // the top — which is the order a reader meets them in.
+      const headings = ['Overview', 'Planning', 'Records', 'Tools'];
+      final seen = <String>[];
+
+      for (var step = 0; step < 60 && seen.length < headings.length; step++) {
+        for (final heading in headings) {
+          if (!seen.contains(heading) && inSheet(heading).evaluate().isNotEmpty) {
+            seen.add(heading);
+          }
+        }
+        await tester.drag(sheetList, const Offset(0, -160));
+        await tester.pump(const Duration(milliseconds: 60));
       }
 
-      double topOf(String text) => tester.getTopLeft(inSheet(text)).dy;
-      expect(topOf('Overview'), lessThan(topOf('Records')));
-      expect(topOf('Records'), lessThan(topOf('Tools')));
+      expect(seen, headings);
     });
 
     testWidgets('holds every destination that is not a tab', (tester) async {

@@ -266,10 +266,14 @@ class _TargetCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
+            // The scope, then the amount beneath it. Beside a long company name a
+            // three-decimal figure had no room left at larger text sizes, and the
+            // figure is the thing the reader came for: it gets its own line.
+            Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Expanded(
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -296,7 +300,7 @@ class _TargetCard extends StatelessWidget {
                     ],
                   ),
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(height: 4),
                 MoneyText(
                   target.amount,
                   currency: target.currency,

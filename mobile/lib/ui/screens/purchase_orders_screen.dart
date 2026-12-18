@@ -184,21 +184,25 @@ class _PurchaseOrdersScreenState extends State<PurchaseOrdersScreen> {
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
                   const SizedBox(height: 4),
-                  Row(
-                    children: [
-                      MoneyText(
-                        order.amountTotal,
-                        currency: order.currency,
-                        decimals: 3,
-                        style: Theme.of(context).textTheme.bodyLarge
-                            ?.copyWith(fontSize: 14, fontWeight: FontWeight.w700),
-                      ),
-                      const Spacer(),
-                      Text(
-                        formats.date(order.dateOrder),
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 11.5),
-                      ),
-                    ],
+                  // The figure first, then the rest of the line; the rest drops below it
+                  // rather than being cut off when a long amount leaves it no room.
+                  FigureRow(
+                    start: MoneyText(
+                      order.amountTotal,
+                      currency: order.currency,
+                      decimals: 3,
+                      style: Theme.of(context).textTheme.bodyLarge
+                          ?.copyWith(fontSize: 14, fontWeight: FontWeight.w700),
+                    ),
+                    end: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          formats.date(order.dateOrder),
+                          style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 11.5),
+                        ),
+                      ],
+                    ),
                   ),
                   const SizedBox(height: 6),
                   Wrap(

@@ -327,29 +327,24 @@ class _CustomersScreenState extends State<CustomersScreen> {
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
                 const SizedBox(height: 4),
-                Row(
-                  children: [
-                    MetricText(customer.revenue, strong: true),
-                    const Spacer(),
-                    Text(
-                      // "1 orders" is not English and "1 طلب" is not Arabic.
-                      strings.plural('customers.ordersCount', customer.orders, {
-                        'count': formats.count(customer.orders),
-                      }),
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 11.5),
-                    ),
-                  ],
+                FigureRow(
+                  start: MetricText(customer.revenue, strong: true),
+                  end: Text(
+                    // "1 orders" is not English and "1 طلب" is not Arabic.
+                    strings.plural('customers.ordersCount', customer.orders, {
+                      'count': formats.count(customer.orders),
+                    }),
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 11.5),
+                  ),
                 ),
                 if (canSeeBalances && customer.openBalance.isAvailable) ...[
                   const SizedBox(height: 2),
-                  Row(
-                    children: [
-                      Text(
-                        '${strings('customers.openBalance')} ',
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 11.5),
-                      ),
-                      MetricText(customer.openBalance),
-                    ],
+                  FigureRow(
+                    start: Text(
+                      strings('customers.openBalance'),
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 11.5),
+                    ),
+                    end: MetricText(customer.openBalance),
                   ),
                 ],
               ],
@@ -380,17 +375,15 @@ class _Toggle extends StatelessWidget {
   final void Function(String) onSelect;
 
   @override
-  Widget build(BuildContext context) => Row(
-    mainAxisSize: MainAxisSize.min,
+  Widget build(BuildContext context) => Wrap(
+    spacing: 8,
+    runSpacing: 6,
     children: [
       for (final option in options)
-        Padding(
-          padding: const EdgeInsetsDirectional.only(end: 8),
-          child: ChoiceChip(
-            label: Text(option.label),
-            selected: option.id == selected,
-            onSelected: (_) => onSelect(option.id),
-          ),
+        ChoiceChip(
+          label: Text(option.label),
+          selected: option.id == selected,
+          onSelected: (_) => onSelect(option.id),
         ),
     ],
   );

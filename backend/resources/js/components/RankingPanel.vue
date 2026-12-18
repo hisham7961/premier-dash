@@ -447,7 +447,13 @@ onMounted(() => {
         />
 
         <template v-else>
-            <ol class="rank">
+            <!--
+                Keyed on the drill level: narrowing the question answers a DIFFERENT question,
+                so the new ranking is revealed rather than swapped silently under the trail.
+                Re-running the same level — a moved date range — leaves the key alone and the
+                figures change in place.
+            -->
+            <ol :key="`${dimension}:${trail.length}`" class="rank reveal">
                 <li v-for="(row, index) in rows" :key="row.keys?.[dimension] ?? index" class="rank__row">
                     <span class="rank__index num" aria-hidden="true">{{ index + 1 }}</span>
 
@@ -602,7 +608,7 @@ onMounted(() => {
     margin-inline: -10px -5px;
     background: var(--brand-50);
     border-radius: var(--radius-sm);
-    transition: width 320ms var(--enter);
+    transition: width var(--motion-reveal) var(--enter);
 }
 .rank__index {
     position: relative;

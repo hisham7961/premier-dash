@@ -52,7 +52,7 @@ defineEmits(['update:modelValue']);
     cursor: pointer;
     white-space: nowrap;
     min-height: 32px;
-    transition: background-color 180ms var(--enter), color 180ms var(--enter);
+    transition: background-color var(--motion-base) var(--enter), color var(--motion-base) var(--enter);
 }
 .seg--dark .seg__item {
     color: rgba(255, 255, 255, 0.72);

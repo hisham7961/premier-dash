@@ -194,28 +194,32 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
                   const SizedBox(height: 4),
-                  Row(
-                    children: [
-                      MoneyText(
-                        payment.amount,
-                        currency: payment.currency,
-                        decimals: 3,
-                        style: Theme.of(context).textTheme.bodyLarge
-                            ?.copyWith(fontSize: 14, fontWeight: FontWeight.w700),
-                      ),
-                      const Spacer(),
-                      // Three states. A payment Odoo never classified is not a payment that
-                      // is not a transfer, and the chip says which of the two it is.
-                      if (payment.isInternalTransfer == true)
-                        StatusChip(strings('payments.transfer'), tone: Tone.warning)
-                      else if (payment.isInternalTransfer == null)
-                        StatusChip(strings('payments.transferUnknown'))
-                      else
-                        Text(
-                          formats.date(payment.date),
-                          style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 11.5),
-                        ),
-                    ],
+                  // The figure first, then the rest of the line; the rest drops below it
+                  // rather than being cut off when a long amount leaves it no room.
+                  FigureRow(
+                    start: MoneyText(
+                      payment.amount,
+                      currency: payment.currency,
+                      decimals: 3,
+                      style: Theme.of(context).textTheme.bodyLarge
+                          ?.copyWith(fontSize: 14, fontWeight: FontWeight.w700),
+                    ),
+                    end: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        // Three states. A payment Odoo never classified is not a payment that
+                        // is not a transfer, and the chip says which of the two it is.
+                        if (payment.isInternalTransfer == true)
+                          StatusChip(strings('payments.transfer'), tone: Tone.warning)
+                        else if (payment.isInternalTransfer == null)
+                          StatusChip(strings('payments.transferUnknown'))
+                        else
+                          Text(
+                            formats.date(payment.date),
+                            style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 11.5),
+                          ),
+                      ],
+                    ),
                   ),
                 ],
               ),
@@ -353,36 +357,32 @@ class _DeliveriesScreenState extends State<DeliveriesScreen> {
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
                   const SizedBox(height: 4),
-                  Row(
-                    children: [
-                      Text(
-                        strings.or('deliveries.kinds.${delivery.kind}', delivery.kind),
-                        style: Theme.of(context).textTheme.bodySmall
-                            ?.copyWith(fontSize: 11.5, fontWeight: FontWeight.w600),
-                      ),
-                      const Spacer(),
-                      if (delivery.isLate)
-                        StatusChip(
-                          strings.plural('deliveries.daysLate', delivery.daysLate ?? 0),
-                          tone: Tone.negative,
-                        )
-                      else
-                        Text(
-                          delivery.completedAt != null
-                              ? strings('deliveries.completedOn', {
-                                  'date': formats.date(delivery.completedAt),
-                                })
-                              // A cancelled movement is not due on any date. Saying it is
-                              // promises the reader something that is not going to happen.
-                              : strings(
-                                  delivery.state == 'cancel'
-                                      ? 'deliveries.wasScheduledFor'
-                                      : 'deliveries.scheduledFor',
-                                  {'date': formats.date(delivery.scheduledAt)},
-                                ),
-                          style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 11.5),
-                        ),
-                    ],
+                  FigureRow(
+                    start: Text(
+                      strings.or('deliveries.kinds.${delivery.kind}', delivery.kind),
+                      style: Theme.of(context).textTheme.bodySmall
+                          ?.copyWith(fontSize: 11.5, fontWeight: FontWeight.w600),
+                    ),
+                    end: delivery.isLate
+                        ? StatusChip(
+                            strings.plural('deliveries.daysLate', delivery.daysLate ?? 0),
+                            tone: Tone.negative,
+                          )
+                        : Text(
+                            delivery.completedAt != null
+                                ? strings('deliveries.completedOn', {
+                                    'date': formats.date(delivery.completedAt),
+                                  })
+                                // A cancelled movement is not due on any date. Saying it is
+                                // promises the reader something that is not going to happen.
+                                : strings(
+                                    delivery.state == 'cancel'
+                                        ? 'deliveries.wasScheduledFor'
+                                        : 'deliveries.scheduledFor',
+                                    {'date': formats.date(delivery.scheduledAt)},
+                                  ),
+                            style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 11.5),
+                          ),
                   ),
                 ],
               ),

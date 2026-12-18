@@ -13,6 +13,8 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/api_client.dart';
+
 import '../../l10n/strings.dart';
 import '../../models/insights.dart';
 import '../../state/app_state.dart';
@@ -49,6 +51,77 @@ class _InsightsScreenState extends State<InsightsScreen> {
 
   void _reload() => _view.currentState?.refresh();
 
+  /// Files what the owner decided about a finding, or withdraws it when the same choice is
+  /// pressed again.
+  ///
+  /// What is stored is the finding's identity, never its figures — opening it next week
+  /// measures the period afresh. A follow-up may carry a date or not, and declining the date
+  /// files a follow-up without one rather than cancelling the decision.
+  Future<void> _decide(Insight insight, String state) async {
+    final strings = Strings.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final already = insight.decision?.state == state;
+
+    if (insight.periodStart == null || insight.periodEnd == null) return;
+
+    String? followUp;
+    if (!already && state == 'follow_up') {
+      followUp = await _askForDate();
+      if (!mounted) return;
+    }
+
+    try {
+      if (already) {
+        // Withdrawing needs the stored row's id, which a finding does not carry: the book is
+        // asked for the row with this finding's own fingerprint.
+        final book = await widget.auth.intelligence.decisions();
+        final row = book.decisions
+            .where((candidate) => candidate.fingerprint == insight.fingerprint)
+            .firstOrNull;
+        if (row != null) await widget.auth.intelligence.forget(row.id);
+        if (!mounted) return;
+        messenger.showSnackBar(SnackBar(content: Text(strings('insights.decision.withdrawn'))));
+      } else {
+        await widget.auth.intelligence.decide(
+          kind: insight.kind,
+          subject: insight.subject,
+          state: state,
+          periodStart: insight.periodStart!,
+          periodEnd: insight.periodEnd!,
+          companies: insight.companyIds,
+          followUpOn: followUp,
+        );
+        if (!mounted) return;
+        messenger.showSnackBar(SnackBar(content: Text(strings('insights.decision.filed.$state'))));
+      }
+
+      await _view.currentState?.refresh();
+    } on ApiException catch (cause) {
+      if (!mounted) return;
+      messenger.showSnackBar(SnackBar(content: Text(cause.message)));
+    }
+  }
+
+  /// Asks for a date to come back on. An empty answer is a follow-up without one, which the
+  /// book sorts after the dated rows rather than treating as overdue.
+  Future<String?> _askForDate() async {
+    final strings = Strings.of(context);
+    final today = DateTime.now();
+
+    final chosen = await showDatePicker(
+      context: context,
+      initialDate: today.add(const Duration(days: 7)),
+      firstDate: today,
+      lastDate: DateTime(today.year + 2, today.month, today.day),
+      helpText: strings('insights.decision.whenPrompt'),
+    );
+
+    if (chosen == null) return null;
+    final month = '${chosen.month}'.padLeft(2, '0');
+    final day = '${chosen.day}'.padLeft(2, '0');
+    return '${chosen.year}-$month-$day';
+  }
+
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
@@ -61,16 +134,17 @@ class _InsightsScreenState extends State<InsightsScreen> {
       body: AsyncView<InsightsAnswer>(
         key: _view,
         load: () => widget.auth.intelligence.insights(widget.filters.analyticsQuery),
-        builder: (context, answer, state) => _Body(answer: answer),
+        builder: (context, answer, state) => _Body(answer: answer, onDecide: _decide),
       ),
     );
   }
 }
 
 class _Body extends StatelessWidget {
-  const _Body({required this.answer});
+  const _Body({required this.answer, required this.onDecide});
 
   final InsightsAnswer answer;
+  final Future<void> Function(Insight, String) onDecide;
 
   @override
   Widget build(BuildContext context) {
@@ -136,7 +210,7 @@ class _Body extends StatelessWidget {
         ],
 
         for (final insight in answer.insights) ...[
-          _Finding(insight: insight),
+          _Finding(insight: insight, onDecide: onDecide),
           const SizedBox(height: 10),
         ],
 
@@ -191,9 +265,10 @@ class _Gap extends StatelessWidget {
 }
 
 class _Finding extends StatefulWidget {
-  const _Finding({required this.insight});
+  const _Finding({required this.insight, required this.onDecide});
 
   final Insight insight;
+  final Future<void> Function(Insight, String) onDecide;
 
   @override
   State<_Finding> createState() => _FindingState();
@@ -329,6 +404,31 @@ class _FindingState extends State<_Finding> {
               prose(insight.method),
               style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted),
             ),
+
+          // What the owner decided. A finding is a computation; a decision is theirs, and the
+          // same choice pressed again withdraws it. Only offered where the finding carries
+          // the period and scope the server files a decision against.
+          if (insight.periodStart != null && insight.periodEnd != null) ...[
+            const SizedBox(height: 6),
+            Wrap(
+              spacing: 8,
+              children: [
+                for (final choice in ['saved', 'follow_up', 'dismissed'])
+                  ChoiceChip(
+                    label: Text(strings('insights.decision.$choice')),
+                    selected: insight.decision?.state == choice,
+                    onSelected: (_) => widget.onDecide(insight, choice),
+                  ),
+              ],
+            ),
+            if (insight.decision case final InsightDecision decided) ...[
+              const SizedBox(height: 6),
+              Text(
+                strings.or('insights.decision.is.${decided.state}', decided.state),
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.subtle),
+              ),
+            ],
+          ],
         ],
       ),
     );

@@ -80,6 +80,7 @@ class AuthController extends ChangeNotifier {
   ExportsRepository get exports => ExportsRepository(api);
   ReportsRepository get reports => ReportsRepository(api);
   SubscriptionsRepository get subscriptions => SubscriptionsRepository(api);
+  PlanningRepository get planning => PlanningRepository(api);
   TargetsRepository get targets => TargetsRepository(api);
   DashboardsRepository get dashboards => DashboardsRepository(api);
   Downloads get downloads => Downloads(api);

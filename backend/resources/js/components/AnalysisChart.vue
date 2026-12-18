@@ -30,6 +30,7 @@ import Sparkline from './Sparkline.vue';
 import { figure, isolate } from './figureText.js';
 import { useI18n } from '../i18n/index.js';
 import { useUiStore } from '../stores/ui.js';
+import { chartMotion } from '../lib/motion.js';
 
 echarts.use([BarChart, LineChart, PieChart, GridComponent, LegendComponent, TooltipComponent, CanvasRenderer]);
 
@@ -66,6 +67,13 @@ const props = defineProps({
 
 const { locale, t } = useI18n();
 const ui = useUiStore();
+
+/*
+ * The first paint reveals; every later one lands at once. A chart that re-animates whenever a
+ * filter moves draws a run of intermediate figures the business never had, and teaches the
+ * reader to wait for the picture to stop rather than to read it. See `lib/motion.js`.
+ */
+let painted = false;
 
 const host = ref(null);
 const chart = shallowRef(null);
@@ -217,7 +225,6 @@ function buildOption() {
     const axis = dark ? '#334155' : '#e2e8f0';
     const text = dark ? '#94a3b8' : '#64748b';
     const accent = seriesColour(0, dark);
-    const animate = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const { categories, series, mode } = shaped.value;
 
     const tooltip = {
@@ -236,8 +243,7 @@ function buildOption() {
         const only = series[0];
 
         return {
-            animation: animate,
-            animationDuration: 320,
+            ...chartMotion(!painted),
             tooltip: {
                 ...tooltip,
                 trigger: 'item',
@@ -295,8 +301,7 @@ function buildOption() {
     };
 
     return {
-        animation: animate,
-        animationDuration: 320,
+        ...chartMotion(!painted),
         grid: {
             top: multi.value ? 42 : 16,
             right: 16,
@@ -416,6 +421,7 @@ function render() {
     if (!host.value || !hasAnyValue.value) return;
     if (!chart.value) chart.value = echarts.init(host.value, null, { renderer: 'canvas' });
     chart.value.setOption(buildOption(), true);
+    painted = true;
 }
 
 onMounted(() => {

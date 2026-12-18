@@ -45,7 +45,7 @@ defineEmits(['update:modelValue']);
     border-radius: 999px;
     background: var(--border-strong);
     position: relative;
-    transition: background-color 180ms var(--enter);
+    transition: background-color var(--motion-base) var(--enter);
     flex-shrink: 0;
 }
 .switch__thumb {
@@ -56,7 +56,7 @@ defineEmits(['update:modelValue']);
     height: 16px;
     border-radius: 999px;
     background: #fff;
-    transition: transform 180ms var(--enter);
+    transition: transform var(--motion-base) var(--enter);
 }
 .switch__input:checked + .switch__track {
     background: var(--brand-600);

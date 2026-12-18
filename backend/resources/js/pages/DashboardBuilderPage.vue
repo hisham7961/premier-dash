@@ -703,7 +703,12 @@ async function destroy() {
             <StateBlock v-if="rendered.blocked.value" :state="rendered.state.value" @retry="rendered.load(selectedId)" />
             <StateBlock v-else-if="rendered.isLoading.value && !answer" state="loading" :rows="6" />
 
-            <div v-else-if="tiles.length" class="grid">
+            <!--
+                While the dashboard is being edited, a widget that is moved travels to its new
+                cell rather than appearing there: the reader has to be able to see that the
+                thing that moved is the thing they moved.
+            -->
+            <TransitionGroup v-else-if="tiles.length" name="cells" tag="div" class="grid">
                 <div
                     v-for="tile in tiles"
                     :key="tile.key"
@@ -724,7 +729,7 @@ async function destroy() {
                         @move="move(tile.index, $event)"
                     />
                 </div>
-            </div>
+            </TransitionGroup>
 
             <StateBlock
                 v-else

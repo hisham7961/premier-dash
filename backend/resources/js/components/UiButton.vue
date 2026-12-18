@@ -33,7 +33,10 @@ defineProps({
     font: inherit;
     font-weight: 600;
     cursor: pointer;
-    transition: background-color 120ms var(--enter), border-color 120ms var(--enter), opacity 120ms var(--enter);
+    transition:
+        background-color var(--motion-quick) var(--enter),
+        border-color var(--motion-quick) var(--enter),
+        opacity var(--motion-quick) var(--enter);
     min-height: 36px;
     padding: 0 14px;
     font-size: 14px;

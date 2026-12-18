@@ -142,26 +142,21 @@ class _SuppliersScreenState extends State<SuppliersScreen> {
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
                   const SizedBox(height: 4),
-                  Row(
-                    children: [
-                      MetricText(supplier.committed, strong: true),
-                      const Spacer(),
-                      Text(
-                        strings('suppliers.ordersCount', {'count': formats.count(supplier.orders)}),
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 11.5),
-                      ),
-                    ],
+                  FigureRow(
+                    start: MetricText(supplier.committed, strong: true),
+                    end: Text(
+                      strings('suppliers.ordersCount', {'count': formats.count(supplier.orders)}),
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 11.5),
+                    ),
                   ),
                   if (canSeePayables && supplier.openPayable.isAvailable) ...[
                     const SizedBox(height: 2),
-                    Row(
-                      children: [
-                        Text(
-                          '${strings('suppliers.openPayable')} ',
-                          style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 11.5),
-                        ),
-                        MetricText(supplier.openPayable),
-                      ],
+                    FigureRow(
+                      start: Text(
+                        strings('suppliers.openPayable'),
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 11.5),
+                      ),
+                      end: MetricText(supplier.openPayable),
                     ),
                   ],
                 ],

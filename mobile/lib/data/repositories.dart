@@ -11,6 +11,7 @@ import '../models/analysis.dart';
 import '../models/ask_about.dart';
 import '../models/assistant.dart';
 import '../models/dashboards.dart';
+import '../models/decisions.dart';
 import '../models/definitions.dart';
 import '../models/exports.dart';
 import '../models/forecast.dart';
@@ -18,7 +19,11 @@ import '../models/insights.dart';
 import '../models/segmentation.dart';
 import '../models/subscriptions.dart';
 import '../models/targets.dart';
+import '../models/what_if.dart';
 import '../models/reports.dart';
+import '../models/budgets.dart';
+import '../models/concentration.dart';
+import '../models/planning.dart';
 import '../models/records.dart';
 import '../models/json.dart';
 
@@ -269,6 +274,64 @@ class IntelligenceRepository {
   /// same registry, so a finding read on the phone is the finding read at the desk.
   Future<InsightsAnswer> insights(Map<String, dynamic> query) async =>
       InsightsAnswer.from(await _api.get('/insights', query: query));
+
+  /// The findings this reader saved or gave themselves a date for.
+  Future<DecisionBook> decisions() async =>
+      DecisionBook.from(await _api.get('/insights/decisions'));
+
+  /// Files a decision about a finding.
+  ///
+  /// What is stored is the finding's identity — detector, subject, period and scope — not its
+  /// figures: opening it later measures the period again. [followUpOn] may be left out for a
+  /// follow-up without a date, which is not the same as an overdue one.
+  Future<void> decide({
+    required String kind,
+    required String state,
+    required String periodStart,
+    required String periodEnd,
+    required List<int> companies,
+    String? subject,
+    String? note,
+    String? followUpOn,
+  }) => _api.post(
+    '/insights/decisions',
+    body: {
+      'kind': kind,
+      'state': state,
+      'period_start': periodStart,
+      'period_end': periodEnd,
+      'companies': companies,
+      'subject': ?subject,
+      'note': ?note,
+      'follow_up_on': ?followUpOn,
+    },
+  );
+
+  /// Withdraws one. The finding itself is untouched: it will be found again next time the
+  /// checks run, which is the point — a decision is about the owner, not about the figures.
+  Future<void> forget(int id) => _api.delete('/insights/decisions/$id');
+
+  /// Which figures can be classified at all, and which breakdowns are worth ranking.
+  ///
+  /// Asked of the server rather than guessed: a figure whose parts do not add to its whole —
+  /// a distinct count, a ratio — has no share to apportion, and the server is the only thing
+  /// that knows which of the ninety-two those are.
+  Future<AbcOptions> concentrationOptions(Map<String, dynamic> query) async =>
+      AbcOptions.from(await _api.get('/analytics/abc/options', query: query));
+
+  /// One run of the concentration analysis: the ranking, the classes, and the sentence that
+  /// says what the shares are shares OF.
+  Future<Concentration> concentration(
+    Map<String, dynamic> query, {
+    required String metric,
+    required String dimension,
+    int? limit,
+  }) async => Concentration.from(
+    await _api.get(
+      '/analytics/abc',
+      query: {...query, 'metric': metric, 'dimension': dimension, 'limit': ?limit},
+    ),
+  );
 }
 
 /// The assistant: conversations, and whether there is one to have.
@@ -671,6 +734,13 @@ class TargetsRepository {
 
   Future<TargetsAnswer> list() async => TargetsAnswer.from(await _api.get('/targets'));
 
+  /// The budgets this reader may see, with their periods and the years behind them.
+  ///
+  /// Read-only on the handset, as it is on the web: a budget is typed once, deliberately, and
+  /// nothing about reading one against the ledger needs a form.
+  Future<BudgetBook> budgets(Map<String, dynamic> query) async =>
+      BudgetBook.from(await _api.get('/budgets', query: query));
+
   /// A new target. The server snaps the start date to the real boundary of its period, so a
   /// target entered on the 14th still covers the whole month.
   Future<int> create({
@@ -904,6 +974,92 @@ class ReportsRepository {
 /// The last one is not a footnote. Odoo supplies the contracts; it does not supply their past.
 /// Every other answer here therefore carries its own coverage, and a screen that printed a
 /// figure without reading it would be publishing an assumption as a measurement.
+/// The screens that answer "what should I do" rather than "what happened" — V3 §32–§36.
+///
+/// What they share: every figure is on a document that already exists, and anything that is
+/// not says so. Cash flow keeps the owner's own assumptions on a chain of their own rather
+/// than folding them into the ledger's answer, and a reorder recommendation travels with the
+/// cover and the demand it was read from.
+class PlanningRepository {
+  PlanningRepository(this._api);
+
+  final ApiClient _api;
+
+  /// The cash timeline: what the books already commit to, period by period.
+  ///
+  /// `basis` is `confirmed` (an amount on a document, on the date the document says) or
+  /// `expected` (the same amount on a date moved by how late this company's customers have
+  /// actually paid). The amount is real either way; only the timing changes, and the
+  /// statement says so in its own words.
+  Future<CashStatement> cashFlow(
+    Map<String, dynamic> query, {
+    int horizon = 90,
+    String? basis,
+    String? scenario,
+    String? grain,
+  }) async => CashStatement.from(
+    await _api.get(
+      '/analytics/cash-flow',
+      query: {
+        ...query,
+        'horizon': horizon,
+        'basis': ?basis,
+        'scenario': ?scenario,
+        'grain': ?grain,
+      },
+    ),
+  );
+
+  /// What is running down, how fast, and what would cover it.
+  ///
+  /// A watch list, not an order. Nothing in this repository writes to Odoo and nothing here
+  /// creates a purchase order — V3 §36 forbids both, and the server enforces it.
+  /// What may be supposed, how far, and which levers this engine does not model at all.
+  Future<LeverCatalogue> levers(Map<String, dynamic> query) async =>
+      LeverCatalogue.from(await _api.get('/analytics/what-if/levers', query: query));
+
+  /// Runs one simulation.
+  ///
+  /// [assumptions] is a list of `{lever, change_percent}`. The server refuses a price or
+  /// discount assumption that arrives without a sales-volume one beside it — §36 will not
+  /// suppose that customers buy the same amount at a different price unless somebody says so,
+  /// and nought is a valid thing to say.
+  Future<WhatIfResult> simulate(
+    Map<String, dynamic> query,
+    List<Map<String, String>> assumptions,
+  ) async => WhatIfResult.from(
+    await _api.post('/analytics/what-if', body: {...query, 'assumptions': assumptions}),
+  );
+
+  Future<ReorderList> reorder(Map<String, dynamic> query, {String? risk}) async =>
+      ReorderList.from(await _api.get('/analytics/reorder', query: {...query, 'risk': ?risk}));
+
+  /// Files the owner's own decision about one product against the quantity they saw.
+  ///
+  /// `against_quantity` is the figure that was on screen when they decided, sent as the
+  /// decimal string it was printed from: the server compares it exactly, so a reader can be
+  /// told later that the position moved since they decided rather than silently acting on a
+  /// stale number. Nothing is ordered — this records what the owner chose, in Premier.
+  Future<void> decideReorder({
+    required int company,
+    required int product,
+    required String status,
+    String? note,
+    String? reference,
+    String? againstQuantity,
+  }) => _api.post(
+    '/analytics/reorder/decisions',
+    body: {
+      'company': company,
+      'product': product,
+      'status': status,
+      'note': ?note,
+      'reference': ?reference,
+      'against_quantity': ?againstQuantity,
+    },
+  );
+}
+
 class SubscriptionsRepository {
   SubscriptionsRepository(this._api);
 

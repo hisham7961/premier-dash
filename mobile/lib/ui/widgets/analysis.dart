@@ -21,6 +21,7 @@ import '../../models/analysis.dart';
 import '../../models/metric.dart';
 import '../../theme/app_theme.dart';
 import 'figure_text.dart';
+import 'motion.dart';
 import 'primitives.dart';
 
 /// One figure, written the way its own declaration says it should be.
@@ -337,77 +338,86 @@ class AnalysisSeries extends StatelessWidget {
       label:
           '${info?.name(strings.isArabic) ?? id} — '
           '${strings.plural('statistics.nPoints', drawable.length)}',
-      child: SizedBox(
-        height: 180,
-        child: LineChart(
-          LineChartData(
-            // Half a bucket of air at each end, so the first and last date labels have
-            // somewhere to sit instead of being clipped by the card.
-            minX: -0.5,
-            maxX: (ordered.length - 1) + 0.5,
-            minY: floor,
-            maxY: highest <= 0 ? 1 : highest * 1.15,
-            gridData: FlGridData(
-              show: true,
-              drawVerticalLine: false,
-              horizontalInterval: highest <= 0 ? 1 : highest / 3,
-              getDrawingHorizontalLine: (_) =>
-                  FlLine(color: colors.subtle.withValues(alpha: 0.18), strokeWidth: 1),
-            ),
-            borderData: FlBorderData(show: false),
-            titlesData: FlTitlesData(
-              topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-              rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-              leftTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-              bottomTitles: AxisTitles(
-                sideTitles: SideTitles(
-                  showTitles: true,
-                  reservedSize: 26,
-                  interval: (ordered.length / 4).ceilToDouble(),
-                  getTitlesWidget: (value, meta) {
-                    final index = value.round();
-                    if (index < 0 || index >= ordered.length) return const SizedBox.shrink();
-                    if ((value - index).abs() > 0.01) return const SizedBox.shrink();
-                    return Padding(
-                      padding: const EdgeInsets.only(top: 6),
-                      child: Text(
-                        _axisLabel(formats, ordered[index]),
-                        style: TextStyle(fontSize: 10, color: colors.subtle),
-                      ),
-                    );
-                  },
-                ),
+      child: ChartSweep(
+        child: SizedBox(
+          height: 180,
+          child: LineChart(
+            // Zero, deliberately: fl_chart would otherwise tween one dataset into
+            // the next over 150ms, drawing a run of amounts nobody measured. The
+            // arrival is revealed by the sweep around this chart instead.
+            duration: Duration.zero,
+            LineChartData(
+              // Half a bucket of air at each end, so the first and last date labels have
+              // somewhere to sit instead of being clipped by the card.
+              minX: -0.5,
+              maxX: (ordered.length - 1) + 0.5,
+              minY: floor,
+              maxY: highest <= 0 ? 1 : highest * 1.15,
+              gridData: FlGridData(
+                show: true,
+                drawVerticalLine: false,
+                horizontalInterval: highest <= 0 ? 1 : highest / 3,
+                getDrawingHorizontalLine: (_) =>
+                    FlLine(color: colors.subtle.withValues(alpha: 0.18), strokeWidth: 1),
               ),
-            ),
-            lineTouchData: LineTouchData(
-              touchTooltipData: LineTouchTooltipData(
-                getTooltipItems: (touched) => [
-                  for (final spot in touched)
-                    LineTooltipItem(
-                      '${figureRun(const MoneyFormat().format(Decimal.tryParse('${spot.y}') ?? Decimal.zero, decimals: info?.isMoney ?? false ? (result.conditions.currency == null ? 2 : 3) : 2), currency: (info?.isMoney ?? false) ? currency : null)}'
-                      '\n${_tooltipLabel(formats, ordered[spot.spotIndex])}',
-                      TextStyle(color: colors.text, fontSize: 12, fontWeight: FontWeight.w600),
-                    ),
-                ],
-              ),
-            ),
-            lineBarsData: [
-              LineChartBarData(
-                spots: spots,
-                isCurved: false,
-                barWidth: 2.4,
-                color: Tone.brand,
-                dotData: FlDotData(show: ordered.length <= 14),
-                belowBarData: BarAreaData(
-                  show: filled,
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [Tone.brand.withValues(alpha: 0.26), Tone.brand.withValues(alpha: 0.0)],
+              borderData: FlBorderData(show: false),
+              titlesData: FlTitlesData(
+                topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                leftTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                bottomTitles: AxisTitles(
+                  sideTitles: SideTitles(
+                    showTitles: true,
+                    reservedSize: 26,
+                    interval: (ordered.length / 4).ceilToDouble(),
+                    getTitlesWidget: (value, meta) {
+                      final index = value.round();
+                      if (index < 0 || index >= ordered.length) return const SizedBox.shrink();
+                      if ((value - index).abs() > 0.01) return const SizedBox.shrink();
+                      return Padding(
+                        padding: const EdgeInsets.only(top: 6),
+                        child: Text(
+                          _axisLabel(formats, ordered[index]),
+                          style: TextStyle(fontSize: 10, color: colors.subtle),
+                        ),
+                      );
+                    },
                   ),
                 ),
               ),
-            ],
+              lineTouchData: LineTouchData(
+                touchTooltipData: LineTouchTooltipData(
+                  getTooltipItems: (touched) => [
+                    for (final spot in touched)
+                      LineTooltipItem(
+                        '${figureRun(const MoneyFormat().format(Decimal.tryParse('${spot.y}') ?? Decimal.zero, decimals: info?.isMoney ?? false ? (result.conditions.currency == null ? 2 : 3) : 2), currency: (info?.isMoney ?? false) ? currency : null)}'
+                        '\n${_tooltipLabel(formats, ordered[spot.spotIndex])}',
+                        TextStyle(color: colors.text, fontSize: 12, fontWeight: FontWeight.w600),
+                      ),
+                  ],
+                ),
+              ),
+              lineBarsData: [
+                LineChartBarData(
+                  spots: spots,
+                  isCurved: false,
+                  barWidth: 2.4,
+                  color: Tone.brand,
+                  dotData: FlDotData(show: ordered.length <= 14),
+                  belowBarData: BarAreaData(
+                    show: filled,
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        Tone.brand.withValues(alpha: 0.26),
+                        Tone.brand.withValues(alpha: 0.0),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

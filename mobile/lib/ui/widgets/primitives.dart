@@ -270,6 +270,39 @@ class StatusChip extends StatelessWidget {
 
 /// A titled block. Every section of every screen is one of these, so the rhythm of the page
 /// is the same everywhere.
+/// Two things at opposite ends of a line — a figure and its label, a figure and a date, a
+/// heading and a chip — which become two lines as soon as they stop fitting on one.
+///
+/// This exists because the obvious shape is wrong. `Row(children: [money, Spacer(), date])`
+/// and `Row(children: [Expanded(label), money])` both clip the moment a Kuwaiti dinar meets a
+/// turned-up text size, and a clipped figure is not a smaller figure: it is a different one.
+/// A `Wrap` gives the second thing its own line instead, which costs a few pixels of height
+/// and never costs a digit.
+///
+/// `test/handset_layout_test.dart` is what keeps this honest: it lays every screen out at
+/// 390×844 in both languages, both themes and at 1.5× text, where an overflow is a thrown
+/// exception rather than a quietly cut-off number.
+class FigureRow extends StatelessWidget {
+  const FigureRow({super.key, required this.start, required this.end, this.spacing = 12});
+
+  /// The thing at the start of the line — usually the figure, since that is what is read.
+  final Widget start;
+
+  /// The thing at the end: a date, a chip, a second figure.
+  final Widget end;
+
+  final double spacing;
+
+  @override
+  Widget build(BuildContext context) => Wrap(
+    alignment: WrapAlignment.spaceBetween,
+    crossAxisAlignment: WrapCrossAlignment.center,
+    spacing: spacing,
+    runSpacing: 2,
+    children: [start, end],
+  );
+}
+
 class SectionCard extends StatelessWidget {
   const SectionCard({
     super.key,

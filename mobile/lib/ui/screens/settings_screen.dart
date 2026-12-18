@@ -101,19 +101,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       ),
                     ],
                     const SizedBox(height: 10),
-                    Row(
-                      children: [
-                        StatusChip(
-                          // Said in words. "2FA: نعم" put an English acronym and a bare
-                          // "yes" in the middle of an Arabic card, and read backwards.
-                          strings(
-                            user.twoFactorEnabled
-                                ? 'settings.twoFactorOn'
-                                : 'settings.twoFactorOff',
-                          ),
-                          tone: user.twoFactorEnabled ? Tone.positive : Tone.warning,
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: StatusChip(
+                        // Said in words. "2FA: نعم" put an English acronym and a bare
+                        // "yes" in the middle of an Arabic card, and read backwards.
+                        strings(
+                          user.twoFactorEnabled ? 'settings.twoFactorOn' : 'settings.twoFactorOff',
                         ),
-                      ],
+                        tone: user.twoFactorEnabled ? Tone.positive : Tone.warning,
+                      ),
                     ),
                   ],
                 ),
@@ -122,13 +119,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
             SectionCard(
               title: strings('settings.appearance'),
+              // The label sits above its control rather than beside it. A three-way
+              // theme choice, and two language names, need the width of the card:
+              // in the trailing slot of a row they were cut off at larger text sizes.
               child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: Text(strings('settings.theme')),
-                    trailing: DropdownButton<ThemeMode>(
+                  _Choice(
+                    label: strings('settings.theme'),
+                    child: DropdownButton<ThemeMode>(
                       value: settings.themeMode,
+                      isExpanded: true,
                       underline: const SizedBox.shrink(),
                       items: [
                         DropdownMenuItem(
@@ -147,22 +148,25 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       onChanged: (mode) => mode == null ? null : settings.setThemeMode(mode),
                     ),
                   ),
-                  ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: Text(strings('settings.language')),
-                    trailing: SegmentedButton<String>(
-                      segments: const [
-                        ButtonSegment(value: 'ar', label: Text('العربية')),
-                        ButtonSegment(value: 'en', label: Text('English')),
-                      ],
-                      selected: {settings.locale.languageCode},
-                      onSelectionChanged: (value) {
-                        // The server writes alerts in both languages and answers in the
-                        // one the request asks for, so the choice has to reach the client
-                        // as well as the widget tree.
-                        widget.auth.setApiLocale(value.first);
-                        settings.setLocale(Locale(value.first));
-                      },
+                  const SizedBox(height: 14),
+                  _Choice(
+                    label: strings('settings.language'),
+                    child: SizedBox(
+                      width: double.infinity,
+                      child: SegmentedButton<String>(
+                        segments: const [
+                          ButtonSegment(value: 'ar', label: Text('العربية')),
+                          ButtonSegment(value: 'en', label: Text('English')),
+                        ],
+                        selected: {settings.locale.languageCode},
+                        onSelectionChanged: (value) {
+                          // The server writes alerts in both languages and answers in the
+                          // one the request asks for, so the choice has to reach the client
+                          // as well as the widget tree.
+                          widget.auth.setApiLocale(value.first);
+                          settings.setLocale(Locale(value.first));
+                        },
+                      ),
                     ),
                   ),
                 ],
@@ -345,5 +349,26 @@ class _Line extends StatelessWidget {
         ),
       ],
     ),
+  );
+}
+
+/// A setting whose control is wider than a trailing slot: the label on one line,
+/// the control on the next, both reading from the start edge in either language.
+class _Choice extends StatelessWidget {
+  const _Choice({required this.label, required this.child});
+
+  final String label;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Padding(
+        padding: const EdgeInsets.only(bottom: 6),
+        child: Text(label, style: Theme.of(context).textTheme.bodyMedium),
+      ),
+      child,
+    ],
   );
 }

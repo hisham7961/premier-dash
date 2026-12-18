@@ -25,6 +25,12 @@ class Insight {
     required this.figures,
     this.route,
     this.query = const {},
+    this.subject,
+    this.fingerprint,
+    this.periodStart,
+    this.periodEnd,
+    this.companyIds = const [],
+    this.decision,
   });
 
   /// The detector that produced it: `revenue_shift`, `receivables_growth`, and so on.
@@ -50,6 +56,25 @@ class Insight {
   final String? route;
   final Map<String, dynamic> query;
 
+  /// Which product, customer or supplier the finding is about, where it is about one. Part of
+  /// the finding's identity, so a decision about one product is not a decision about another.
+  final String? subject;
+
+  /// The server's own identity for this finding — detector, subject, period and scope, hashed.
+  /// A decision is filed against it, which is how the same finding is recognised next week
+  /// when its figures have moved.
+  final String? fingerprint;
+
+  final String? periodStart;
+  final String? periodEnd;
+
+  /// The companies the finding was computed over. Sent back with a decision so the server can
+  /// check the scope is still one this reader may decide about.
+  final List<int> companyIds;
+
+  /// What the owner has already decided about this finding, where they have.
+  final InsightDecision? decision;
+
   bool get isUrgent => severity == 'urgent';
 
   factory Insight.from(Map<String, dynamic> map) {
@@ -74,8 +99,38 @@ class Insight {
           : const [],
       route: where is Map && where['route'] != null ? '${where['route']}' : null,
       query: where is Map && where['query'] is Map ? mapOf(where['query']) : const {},
+      subject: map['subject']?.toString(),
+      fingerprint: map['fingerprint']?.toString(),
+      periodStart: mapOf(map['period'])['start']?.toString(),
+      periodEnd: mapOf(map['period'])['end']?.toString(),
+      companyIds: [
+        for (final raw in listOf(map['companies']))
+          if ((raw is Map ? raw['id'] : raw) case final num id) id.toInt(),
+      ],
+      decision: map['decision'] == null ? null : InsightDecision.from(mapOf(map['decision'])),
     );
   }
+}
+
+/// What the owner decided about a finding, as the finding itself reports it.
+class InsightDecision {
+  const InsightDecision({required this.state, this.note, this.followUpOn, this.decidedAt});
+
+  /// `saved`, `follow_up` or `dismissed`.
+  final String state;
+  final String? note;
+
+  /// The date the owner gave themselves. Null is a follow-up without one, which is a
+  /// different thing from an overdue one.
+  final String? followUpOn;
+  final String? decidedAt;
+
+  factory InsightDecision.from(Map<String, dynamic> map) => InsightDecision(
+    state: '${map['state'] ?? ''}',
+    note: map['note']?.toString(),
+    followUpOn: map['follow_up_on']?.toString(),
+    decidedAt: map['decided_at']?.toString(),
+  );
 }
 
 /// A check that started and could not finish, with the reason in both languages.

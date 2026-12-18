@@ -43,6 +43,14 @@ const { t, locale } = useI18n();
 const available = computed(() => isAvailable(props.metric));
 const reason = computed(() => unavailableText(props.metric, t, locale.value));
 
+/*
+ * The figure as the reader sees it, used as the span's key so the cross-fade replays when —
+ * and only when — the number itself has changed. Switching company or moving the date range
+ * is exactly when a figure has to be seen to change; a re-render that lands on the same
+ * amount is not a change and does not blink.
+ */
+const figureKey = computed(() => `${props.metric?.value ?? ''}`);
+
 const plainValue = computed(() => {
     if (props.kind === 'percent') {
         return formatPercent(props.metric?.value, { locale: locale.value });
@@ -71,15 +79,20 @@ const plainValue = computed(() => {
         </div>
 
         <p v-if="available" class="t-metric tile__value">
-            <MoneyText v-if="kind === 'money'" :metric="metric" :compact="compact" />
-            <span v-else class="num">{{ plainValue }}</span>
+            <!-- Keyed on the figure: a changed amount fades in, and is never counted up to. -->
+            <span :key="figureKey" class="figure-swap">
+                <MoneyText v-if="kind === 'money'" :metric="metric" :compact="compact" />
+                <span v-else class="num">{{ plainValue }}</span>
+            </span>
         </p>
         <p v-else class="tile__unavailable t-body-sm">{{ reason }}</p>
 
-        <p class="t-body-sm tile__label">
-            <span class="tile__dot" :class="`tile__dot--${accent}`" aria-hidden="true" />
-            {{ label }}
-        </p>
+        <!--
+            The label, and nothing beside it. A coloured dot here repeated the accent the icon
+            already carries and stood for no state of its own, which is the mark of a generated
+            dashboard rather than a read one (premier-ui-excellence §2).
+        -->
+        <p class="t-body-sm tile__label">{{ label }}</p>
 
         <p v-if="note" class="tile__note">{{ note }}</p>
     </component>
@@ -143,19 +156,5 @@ const plainValue = computed(() => {
 .tile__label {
     margin: 0;
     color: var(--text-muted);
-    display: flex;
-    align-items: center;
-    gap: 7px;
 }
-.tile__dot {
-    width: 7px;
-    height: 7px;
-    border-radius: 999px;
-    flex-shrink: 0;
-}
-.tile__dot--brand { background: var(--brand-500); }
-.tile__dot--positive { background: var(--positive); }
-.tile__dot--warning { background: var(--warning); }
-.tile__dot--danger { background: var(--danger); }
-.tile__dot--info { background: var(--info); }
 </style>

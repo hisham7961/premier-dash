@@ -82,7 +82,7 @@ onBeforeUnmount(() => {
     overflow-y: auto;
     border-radius: var(--radius-2xl) var(--radius-2xl) 0 0;
     box-shadow: var(--e3);
-    animation: rise 240ms var(--enter);
+    animation: rise var(--motion-settle) var(--enter);
 }
 @media (min-width: 640px) {
     .panel {

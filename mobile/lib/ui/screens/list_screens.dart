@@ -346,21 +346,25 @@ class _OrdersScreenState extends State<OrdersScreen> {
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
                   const SizedBox(height: 4),
-                  Row(
-                    children: [
-                      MoneyText(
-                        order.amountTotal,
-                        currency: order.currency,
-                        decimals: 3,
-                        style: Theme.of(context).textTheme.bodyLarge
-                            ?.copyWith(fontSize: 14, fontWeight: FontWeight.w700),
-                      ),
-                      const Spacer(),
-                      Text(
-                        formats.date(order.dateOrder),
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 11.5),
-                      ),
-                    ],
+                  // The figure first, then the rest of the line; the rest drops below it
+                  // rather than being cut off when a long amount leaves it no room.
+                  FigureRow(
+                    start: MoneyText(
+                      order.amountTotal,
+                      currency: order.currency,
+                      decimals: 3,
+                      style: Theme.of(context).textTheme.bodyLarge
+                          ?.copyWith(fontSize: 14, fontWeight: FontWeight.w700),
+                    ),
+                    end: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          formats.date(order.dateOrder),
+                          style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 11.5),
+                        ),
+                      ],
+                    ),
                   ),
                 ],
               ),
@@ -468,35 +472,34 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
                   const SizedBox(height: 4),
-                  Row(
-                    children: [
-                      MoneyText(
-                        invoice.amountTotal,
-                        currency: invoice.currency,
-                        decimals: 3,
-                        style: Theme.of(context).textTheme.bodyLarge
-                            ?.copyWith(fontSize: 14, fontWeight: FontWeight.w700),
-                      ),
-                      const Spacer(),
-                      if ((invoice.daysOverdue ?? 0) > 0)
-                        StatusChip(
-                          strings.plural('invoices.overdueBy', invoice.daysOverdue!),
-                          tone: Tone.negative,
-                        )
-                      else
-                        Text(
-                          strings('invoices.due', {'date': formats.date(invoice.dueDate)}),
-                          style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 11.5),
-                        ),
-                    ],
+                  // The figure first, then the rest of the line; the rest drops below it
+                  // rather than being cut off when a long amount leaves it no room.
+                  FigureRow(
+                    start: MoneyText(
+                      invoice.amountTotal,
+                      currency: invoice.currency,
+                      decimals: 3,
+                      style: Theme.of(context).textTheme.bodyLarge
+                          ?.copyWith(fontSize: 14, fontWeight: FontWeight.w700),
+                    ),
+                    end: (invoice.daysOverdue ?? 0) > 0
+                        ? StatusChip(
+                            strings.plural('invoices.overdueBy', invoice.daysOverdue!),
+                            tone: Tone.negative,
+                          )
+                        : Text(
+                            strings('invoices.due', {'date': formats.date(invoice.dueDate)}),
+                            style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 11.5),
+                          ),
                   ),
                   if (invoice.amountResidual != null)
                     Padding(
                       padding: const EdgeInsets.only(top: 4),
-                      child: Row(
+                      child: Wrap(
+                        spacing: 4,
                         children: [
                           Text(
-                            '${strings('invoices.residual')} ',
+                            strings('invoices.residual'),
                             style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 11.5),
                           ),
                           MoneyText(
@@ -589,9 +592,15 @@ class _ProductsScreenState extends State<ProductsScreen> {
                   ),
                   subtitle: Padding(
                     padding: const EdgeInsets.only(top: 4),
-                    child: Row(
+                    // Code, brand and price on one line where they fit, and on a
+                    // second where they do not: pushed apart by a spacer, a long
+                    // brand left the price nowhere to go.
+                    child: Wrap(
+                      spacing: 8,
+                      runSpacing: 4,
+                      crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
-                        if (product.sku != null) ...[
+                        if (product.sku != null)
                           Directionality(
                             textDirection: TextDirection.ltr,
                             child: Text(
@@ -600,10 +609,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
                                   ?.copyWith(fontSize: 11.5),
                             ),
                           ),
-                          const SizedBox(width: 8),
-                        ],
                         if (product.brand != null) StatusChip(product.brand!, tone: Tone.brand),
-                        const Spacer(),
                         MoneyText(
                           product.listPrice,
                           currency: product.currency,

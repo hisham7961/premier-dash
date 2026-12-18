@@ -37,7 +37,7 @@ const { t } = useI18n();
     box-shadow: var(--e3);
     background: var(--surface-raised);
     border: 1px solid var(--border);
-    animation: toast-in 180ms var(--enter);
+    animation: toast-in var(--motion-base) var(--enter);
 }
 @keyframes toast-in {
     from { transform: translateY(8px); opacity: 0; }

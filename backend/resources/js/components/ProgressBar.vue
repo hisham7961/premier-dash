@@ -41,7 +41,7 @@ const width = computed(() => progressWidth(props.percent));
 .bar__fill {
     height: 100%;
     border-radius: 999px;
-    transition: width 320ms var(--enter);
+    transition: width var(--motion-reveal) var(--enter);
 }
 .bar__fill--brand { background: var(--brand-600); }
 .bar__fill--positive { background: var(--positive); }
