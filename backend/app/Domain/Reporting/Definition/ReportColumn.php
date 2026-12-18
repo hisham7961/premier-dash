@@ -27,9 +27,9 @@ final class ReportColumn implements JsonSerializable
      *                                code. A file with two currencies in one column and no way to tell which is which is
      *                                how a total gets added across them.
      * @param  bool  $localised  The cell is prose this platform wrote, not a value out of the
-     *                            mirror, so the row carries `<id>_ar` beside `<id>` and every
-     *                            surface picks by the reader's language. A coded value uses
-     *                            `status` and a named set instead; this is for sentences.
+     *                           mirror, so the row carries `<id>_ar` beside `<id>` and every
+     *                           surface picks by the reader's language. A coded value uses
+     *                           `status` and a named set instead; this is for sentences.
      * @param  string  $note  A caveat about this figure, stated wherever the column appears and
      *                        nowhere else. It belongs on the column rather than on the report
      *                        because a reader who may not see the column must not be told what

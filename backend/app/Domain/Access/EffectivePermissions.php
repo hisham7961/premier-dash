@@ -183,7 +183,7 @@ final class EffectivePermissions
      *     [['key' => 'finance.view_profit', 'granted' => false]] — revoke
      *
      * @param  array<int, mixed>  $input
-     * @return array<string, bool>  key => granted
+     * @return array<string, bool> key => granted
      */
     public static function overridesFrom(array $input): array
     {

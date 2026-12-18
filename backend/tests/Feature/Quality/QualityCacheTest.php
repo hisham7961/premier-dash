@@ -10,7 +10,6 @@ use App\Domain\Quality\Finding;
 use App\Domain\Quality\QualityCache;
 use App\Domain\Quality\QualityCenter;
 use App\Domain\Quality\QualityScope;
-use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use PHPUnit\Framework\Attributes\Test;

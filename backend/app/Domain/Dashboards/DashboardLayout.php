@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Domain\Dashboards;
 
+use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Intelligence\ComparisonMode;
 use App\Domain\Intelligence\DimensionRegistry;
 use App\Domain\Intelligence\Grain;
 use App\Domain\Intelligence\MetricRegistry;
 use App\Domain\Intelligence\TaxPresentation;
-use App\Domain\Analytics\Support\DateRange;
 use App\Models\Currency;
 use Illuminate\Support\Facades\Validator;
 

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1;
 
 use App\Domain\Access\CompanyContext;
+use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Dashboards\DashboardLayout;
 use App\Domain\Dashboards\DashboardRenderer;
 use App\Domain\Dashboards\DashboardTemplates;
@@ -13,7 +14,6 @@ use App\Domain\Dashboards\WidgetKind;
 use App\Domain\Intelligence\ComparisonMode;
 use App\Domain\Intelligence\DimensionRegistry;
 use App\Domain\Intelligence\Grain;
-use App\Domain\Analytics\Support\DateRange;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\AnalyticsRequest;
 use App\Models\Dashboard;

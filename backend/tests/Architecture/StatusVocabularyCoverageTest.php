@@ -68,7 +68,7 @@ final class StatusVocabularyCoverageTest extends TestCase
 
             foreach ($this->usedSets() as $set => $codes) {
                 self::assertStringContainsString(
-                    sprintf("        %s: {", $set),
+                    sprintf('        %s: {', $set),
                     $section,
                     $relative.' has no '.$set.' vocabulary, so those cells print their codes.',
                 );

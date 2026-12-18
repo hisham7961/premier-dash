@@ -211,7 +211,7 @@ final class SubscriptionCohorts
      *
      * @param  list<int>  $companies
      * @param  array<string, list<array{month: string, offset: int, observed: bool, as_of: string}>>  $plan
-     * @return array<string, int>  keyed `cohort|as_of`
+     * @return array<string, int> keyed `cohort|as_of`
      */
     private static function billingGrid(array $companies, array $plan): array
     {

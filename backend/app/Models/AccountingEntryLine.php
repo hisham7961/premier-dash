@@ -310,7 +310,7 @@ class AccountingEntryLine extends Model
      * them ambiguous and the query fails to parse. Prefixing is what keeps this join invisible
      * to the callers that only want the residual.
      *
-     * @param  \Illuminate\Database\Eloquent\Builder<covariant \Illuminate\Database\Eloquent\Model>|\Illuminate\Database\Query\Builder  $query
+     * @param  Builder<covariant \Illuminate\Database\Eloquent\Model>|\Illuminate\Database\Query\Builder  $query
      * @param  list<int>  $companyIds  The scope's companies, to narrow the aggregate. Optional:
      *                                 leaving it out is correct, only slower.
      */

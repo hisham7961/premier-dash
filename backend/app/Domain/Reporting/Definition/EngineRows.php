@@ -347,7 +347,6 @@ final class EngineRows
             ->with('run');
     }
 
-
     /**
      * Products ranked by contribution, with the class each falls in.
      *

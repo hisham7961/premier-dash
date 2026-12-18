@@ -282,21 +282,11 @@ void main() {
 
     for (final entry in screens().entries) {
       testWidgets('${entry.key} fits a phone ($where)', (tester) async {
-        await show(
-          tester,
-          entry.value(),
-          locale: locale,
-          dark: dark,
-          textScale: textScale,
-        );
+        await show(tester, entry.value(), locale: locale, dark: dark, textScale: textScale);
 
         // An overflow throws rather than clips, so this is the assertion that the card, the
         // chip row and the figure all fit at this size in this language.
-        expect(
-          tester.takeException(),
-          isNull,
-          reason: '${entry.key} does not fit at $where',
-        );
+        expect(tester.takeException(), isNull, reason: '${entry.key} does not fit at $where');
       });
     }
   }

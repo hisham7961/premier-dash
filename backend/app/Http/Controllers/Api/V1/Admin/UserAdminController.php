@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1\Admin;
 
 use App\Domain\Access\AuditLogger;
-use App\Domain\Access\Escalation;
 use App\Domain\Access\EffectivePermissions;
+use App\Domain\Access\Escalation;
 use App\Domain\Access\Permissions;
 use App\Http\Controllers\Controller;
 use App\Models\Company;
