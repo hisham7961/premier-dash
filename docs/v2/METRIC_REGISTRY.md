@@ -23,91 +23,91 @@ asked.
 
 > بنود طلبات البيع المؤكدة (حالة «مؤكد» أو «منتهٍ»)، باستثناء صفوف الأقسام والملاحظات، ومقاسة على تاريخ الطلب.
 
-Can be cut by: `company`, `product`, `brand`, `category`, `product_type`, `customer`, `salesperson`, `sales_team`, `country`, `city`, `currency`, `invoice_status`, `delivery_status`, `order_status`
+Can be cut by: `company`, `connection`, `product`, `brand`, `category`, `product_type`, `customer`, `salesperson`, `sales_team`, `country`, `city`, `currency`, `invoice_status`, `delivery_status`, `order_status`
 
 **`sales_orders`** — Confirmed sales orders (state Sale or Done), measured on the order date.
 
 > طلبات البيع المؤكدة (حالة «مؤكد» أو «منتهٍ»)، مقاسة على تاريخ الطلب.
 
-Can be cut by: `company`, `customer`, `salesperson`, `sales_team`, `country`, `city`, `currency`, `invoice_status`, `delivery_status`, `order_status`
+Can be cut by: `company`, `connection`, `customer`, `salesperson`, `sales_team`, `country`, `city`, `currency`, `invoice_status`, `delivery_status`, `order_status`
 
 **`invoice_lines`** — Lines of posted customer invoices and credit notes, measured on the invoice date.
 
 > بنود فواتير العملاء وإشعارات الدائن المرحَّلة، مقاسة على تاريخ الفاتورة.
 
-Can be cut by: `company`, `product`, `brand`, `product_type`, `customer`, `currency`, `payment_status`, `document_type`, `fiscal_position`
+Can be cut by: `company`, `connection`, `product`, `brand`, `product_type`, `customer`, `currency`, `payment_status`, `document_type`, `fiscal_position`
 
 **`invoices`** — Posted customer invoices and credit notes, measured on the invoice date.
 
 > فواتير العملاء وإشعارات الدائن المرحَّلة، مقاسة على تاريخ الفاتورة.
 
-Can be cut by: `company`, `customer`, `country`, `currency`, `payment_status`, `document_type`
+Can be cut by: `company`, `connection`, `customer`, `country`, `currency`, `payment_status`, `document_type`
 
 **`payments`** — Settled inbound customer payments, excluding internal transfers, measured on the payment date.
 
 > مدفوعات العملاء الواردة المسوّاة، باستثناء التحويلات الداخلية، مقاسة على تاريخ الدفع.
 
-Can be cut by: `company`, `customer`, `currency`, `payment_journal`
+Can be cut by: `company`, `connection`, `customer`, `currency`, `payment_journal`
 
 **`tax_lines`** — The tax lines Odoo posted on posted customer and supplier documents — one per tax per document, carrying the tax's own base and amount in the company's currency — measured on the document date.
 
 > السطور الضريبية التي رحَّلها أودو على مستندات العملاء والموردين المرحَّلة — سطر لكل ضريبة في كل مستند، يحمل وعاء الضريبة ومبلغها بعملة الشركة — ومقاسة على تاريخ المستند.
 
-Can be cut by: `company`, `tax`, `tax_group`, `tax_category`, `tax_classification`, `tax_direction`, `counterparty`, `fiscal_position`
+Can be cut by: `company`, `connection`, `tax`, `tax_group`, `tax_category`, `tax_classification`, `tax_direction`, `counterparty`, `fiscal_position`
 
 **`inventory`** — Stock held in internal locations, as the last synchronisation recorded it. Not filtered by the reporting period, because a balance has no period.
 
 > المخزون الموجود في المواقع الداخلية كما سجَّلته آخر مزامنة. لا يُرشَّح بفترة التقرير، لأن الرصيد لا فترة له.
 
-Can be cut by: `company`, `product`, `brand`, `category`, `product_type`, `warehouse`, `stock_location`, `expiry_window`
+Can be cut by: `company`, `connection`, `product`, `brand`, `category`, `product_type`, `warehouse`, `stock_location`, `expiry_window`
 
 **`subscriptions`** — Confirmed sales orders Odoo marks as subscriptions, as the last synchronisation recorded them. Not filtered by the reporting period: the mirror holds each subscription's current state and no history of it, so these figures describe how things stand and cannot be asked about a past period.
 
 > طلبات البيع المؤكدة التي يصنّفها أودو اشتراكات، كما سجَّلتها آخر مزامنة. لا تُرشَّح بفترة التقرير: تحتفظ النسخة المحلية بالحالة الحالية لكل اشتراك دون تاريخها، لذلك تصف هذه الأرقام الوضع القائم ولا يمكن سؤالها عن فترة ماضية.
 
-Can be cut by: `company`, `customer`, `salesperson`, `sales_team`, `country`, `city`, `currency`, `subscription_plan`, `billing_cycle`, `subscription_state`
+Can be cut by: `company`, `connection`, `customer`, `salesperson`, `sales_team`, `country`, `city`, `currency`, `subscription_plan`, `billing_cycle`, `subscription_state`
 
 **`purchase_lines`** — Lines of confirmed purchase orders (state Purchase or Done), measured on the order date.
 
 > بنود أوامر الشراء المؤكدة (حالة «شراء» أو «منتهٍ»)، مقاسة على تاريخ الأمر.
 
-Can be cut by: `company`, `product`, `brand`, `category`, `product_type`, `currency`, `supplier`
+Can be cut by: `company`, `connection`, `product`, `brand`, `category`, `product_type`, `currency`, `supplier`
 
 **`purchase_orders`** — Confirmed purchase orders (state Purchase or Done), measured on the order date.
 
 > أوامر الشراء المؤكدة (حالة «شراء» أو «منتهٍ»)، مقاسة على تاريخ الأمر.
 
-Can be cut by: `company`, `currency`, `supplier`
+Can be cut by: `company`, `connection`, `currency`, `supplier`
 
 **`deliveries`** — Outgoing transfers that carry a scheduled date and were not cancelled, measured on the day they were promised for. Drafts included.
 
 > التحويلات الصادرة التي تحمل تاريخاً مجدولاً ولم تُلغَ، مقاسة على اليوم الذي وُعد بالتسليم فيه. وتشمل المسودات.
 
-Can be cut by: `company`, `customer`, `transfer_status`
+Can be cut by: `company`, `connection`, `customer`, `transfer_status`
 
 **`receipts`** — Incoming transfers that carry a scheduled date and were not cancelled, measured on the day they were due. Drafts included.
 
 > التحويلات الواردة التي تحمل تاريخاً مجدولاً ولم تُلغَ، مقاسة على اليوم المستحق للاستلام فيه. وتشمل المسودات.
 
-Can be cut by: `company`, `transfer_status`, `supplier`
+Can be cut by: `company`, `connection`, `transfer_status`, `supplier`
 
 **`returned_goods`** — Completed goods movements Odoo marked as customer returns, measured on the day the goods moved. Quantities only: what a return was worth is on its credit note.
 
 > حركات البضائع المنجزة التي صنّفها أودو مرتجعات عملاء، مقاسة على يوم حركة البضاعة. كميات فقط: أما قيمة المرتجع فعلى إشعار الدائن الخاص به.
 
-Can be cut by: `company`, `product`, `brand`, `category`, `customer`
+Can be cut by: `company`, `connection`, `product`, `brand`, `category`, `customer`
 
 **`operating_expense_lines`** — Lines of posted journal entries on expense accounts other than cost of revenue, in the company's own currency, measured on the accounting date.
 
 > بنود القيود المحاسبية المرحَّلة على حسابات المصروفات، باستثناء تكلفة الإيراد، بعملة الشركة نفسها، مقاسة على التاريخ المحاسبي.
 
-Can be cut by: `company`, `expense_category`, `account`
+Can be cut by: `company`, `connection`, `expense_category`, `account`
 
 **`income_lines`** — Lines of posted journal entries on income accounts, in the company's own currency, measured on the accounting date. The figure that ties to the trial balance, which this can group by account and by revenue category.
 
 > بنود القيود المحاسبية المرحَّلة على حسابات الإيراد، بعملة الشركة نفسها، مقاسة على التاريخ المحاسبي. وهو الرقم المطابق لميزان المراجعة، ويمكن تقسيمه هنا حسب الحساب وحسب تصنيف الإيراد.
 
-Can be cut by: `company`, `revenue_category`, `account`
+Can be cut by: `company`, `connection`, `revenue_category`, `account`
 
 ## Metrics
 
@@ -499,6 +499,7 @@ Recomputed as `recurring_revenue` ÷ `subscribed_customers`.
 | Dimension | Arabic | Group | Available | Record sets |
 | --- | --- | --- | --- | --- |
 | `company` — Company | الشركة | business | yes | `sales_lines`, `sales_orders`, `subscriptions`, `invoice_lines`, `invoices`, `payments`, `tax_lines`, `inventory`, `purchase_lines`, `purchase_orders`, `deliveries`, `receipts`, `returned_goods`, `operating_expense_lines`, `income_lines` |
+| `connection` — Odoo connection | اتصال أودو | business | yes | `sales_lines`, `sales_orders`, `subscriptions`, `invoice_lines`, `invoices`, `payments`, `tax_lines`, `inventory`, `purchase_lines`, `purchase_orders`, `deliveries`, `receipts`, `returned_goods`, `operating_expense_lines`, `income_lines` |
 | `product` — Product | المنتج | catalogue | yes | `sales_lines`, `invoice_lines`, `inventory`, `purchase_lines`, `returned_goods` |
 | `brand` — Brand | العلامة التجارية | catalogue | yes | `sales_lines`, `invoice_lines`, `inventory`, `purchase_lines`, `returned_goods` |
 | `category` — Product category | فئة المنتج | catalogue | yes | `sales_lines`, `inventory`, `purchase_lines`, `returned_goods` |
@@ -545,4 +546,4 @@ filter that silently returns nothing.
 
 ---
 
-92 metrics across 11 groups, 36 dimensions, 15 record sets, 4 aggregation classes.
+92 metrics across 11 groups, 37 dimensions, 15 record sets, 4 aggregation classes.
