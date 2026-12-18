@@ -96,7 +96,7 @@ class ForecastChart extends StatelessWidget {
     final lowest = everything.reduce((a, b) => a < b ? a : b);
 
     // The projection reads as the same figure seen less certainly: the measured hue, lighter.
-    final ahead = Tone.brand.withValues(alpha: 0.7);
+    final ahead = PremierColors.of(context).brand.withValues(alpha: 0.7);
 
     return Semantics(
       label:
@@ -166,7 +166,7 @@ class ForecastChart extends StatelessWidget {
                   BetweenBarsData(
                     fromIndex: 2,
                     toIndex: 3,
-                    color: Tone.brand.withValues(alpha: 0.14),
+                    color: PremierColors.of(context).brand.withValues(alpha: 0.14),
                   ),
               ],
               lineBarsData: [
@@ -174,7 +174,7 @@ class ForecastChart extends StatelessWidget {
                   spots: measuredSpots,
                   isCurved: false,
                   barWidth: 2.2,
-                  color: Tone.brand,
+                  color: PremierColors.of(context).brand,
                   dotData: FlDotData(
                     // Only the buckets the detector marked, so a ring means something.
                     show: flagged.isNotEmpty,
@@ -188,7 +188,7 @@ class ForecastChart extends StatelessWidget {
                       radius: 4,
                       color: Theme.of(context).colorScheme.surface,
                       strokeWidth: 2,
-                      strokeColor: Tone.warning,
+                      strokeColor: PremierColors.of(context).warning,
                     ),
                   ),
                 ),

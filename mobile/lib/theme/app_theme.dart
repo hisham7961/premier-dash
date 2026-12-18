@@ -8,15 +8,22 @@ library;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
+/// The two colours that do not belong to a theme.
+///
+/// The hero gradient is a dark indigo in the light theme and in the dark one, exactly as on
+/// the web, so the pair it is built from is fixed. `brand` is also the seed `ColorScheme`
+/// is grown from, which happens once per theme rather than per widget.
+///
+/// Everything that used to live here — positive, negative, warning, info — moved to
+/// [PremierColors], because a semantic colour has to answer to the theme. Held as constants
+/// they were a single value asked to be readable on #FFFFFF and on #0B1220 at once, and five
+/// of those ten combinations measured below 4.5:1: a loss in the dark theme came out at
+/// 3.60:1 and a brand-coloured label at 2.77:1.
 class Tone {
   const Tone._();
 
   static const brand = Color(0xFF4F46E5);
   static const brandDeep = Color(0xFF3730A3);
-  static const positive = Color(0xFF059669);
-  static const negative = Color(0xFFDC2626);
-  static const warning = Color(0xFFD97706);
-  static const info = Color(0xFF0284C7);
 }
 
 class AppTheme {
@@ -33,7 +40,7 @@ class AppTheme {
       surface: isDark ? const Color(0xFF0B1220) : const Color(0xFFF8FAFC),
       surfaceContainer: isDark ? const Color(0xFF111A2B) : Colors.white,
       surfaceContainerHigh: isDark ? const Color(0xFF16213A) : Colors.white,
-      error: Tone.negative,
+      error: isDark ? const Color(0xFFF87171) : const Color(0xFFB91C1C),
     );
 
     final text = isDark ? const Color(0xFFE8EDF7) : const Color(0xFF0F172A);
@@ -111,7 +118,22 @@ class AppTheme {
           TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: muted),
         ),
       ),
-      extensions: [PremierColors(text: text, muted: muted, subtle: muted.withValues(alpha: 0.75))],
+      extensions: [
+        PremierColors(
+          text: text,
+          muted: muted,
+          subtle: muted.withValues(alpha: 0.75),
+          // The web's `--positive-text`, `--danger-text`, `--warning-text`, `--info-text`
+          // and `--brand-500`, value for value. They are the readable member of each tone
+          // rather than the vivid one, and they invert with the theme: #047857 on white is
+          // 5.4:1 and on #111A2B is 2.1:1, so one constant cannot serve both.
+          positive: isDark ? const Color(0xFF34D399) : const Color(0xFF047857),
+          negative: isDark ? const Color(0xFFF87171) : const Color(0xFFB91C1C),
+          warning: isDark ? const Color(0xFFFBBF24) : const Color(0xFFB45309),
+          info: isDark ? const Color(0xFF38BDF8) : const Color(0xFF0369A1),
+          brand: isDark ? const Color(0xFF818CF8) : const Color(0xFF4F46E5),
+        ),
+      ],
     );
   }
 
@@ -145,21 +167,71 @@ class AppTheme {
 
 /// The few colours that are about meaning rather than about Material's roles.
 class PremierColors extends ThemeExtension<PremierColors> {
-  const PremierColors({required this.text, required this.muted, required this.subtle});
+  const PremierColors({
+    required this.text,
+    required this.muted,
+    required this.subtle,
+    required this.positive,
+    required this.negative,
+    required this.warning,
+    required this.info,
+    required this.brand,
+  });
 
   final Color text;
   final Color muted;
   final Color subtle;
 
+  /// A rise, a surplus, a target met.
+  final Color positive;
+
+  /// A fall, a shortfall, an overdue amount.
+  final Color negative;
+
+  /// Something that needs attention but is not yet wrong.
+  final Color warning;
+
+  /// A note about how a figure was arrived at.
+  final Color info;
+
+  /// The product's own indigo, at the step that stays readable on this theme's surface.
+  final Color brand;
+
   static PremierColors of(BuildContext context) =>
-      Theme.of(context).extension<PremierColors>() ??
-      const PremierColors(text: Colors.black, muted: Colors.black54, subtle: Colors.black38);
+      Theme.of(context).extension<PremierColors>() ?? _fallback;
+
+  /// Used only where a widget is built outside a [Theme], which in practice means a test
+  /// that pumps a bare widget. Light-theme values, so such a test sees what a reader would.
+  static const _fallback = PremierColors(
+    text: Color(0xFF0F172A),
+    muted: Color(0xFF475569),
+    subtle: Color(0xFF94A3B8),
+    positive: Color(0xFF047857),
+    negative: Color(0xFFB91C1C),
+    warning: Color(0xFFB45309),
+    info: Color(0xFF0369A1),
+    brand: Color(0xFF4F46E5),
+  );
 
   @override
-  PremierColors copyWith({Color? text, Color? muted, Color? subtle}) => PremierColors(
+  PremierColors copyWith({
+    Color? text,
+    Color? muted,
+    Color? subtle,
+    Color? positive,
+    Color? negative,
+    Color? warning,
+    Color? info,
+    Color? brand,
+  }) => PremierColors(
     text: text ?? this.text,
     muted: muted ?? this.muted,
     subtle: subtle ?? this.subtle,
+    positive: positive ?? this.positive,
+    negative: negative ?? this.negative,
+    warning: warning ?? this.warning,
+    info: info ?? this.info,
+    brand: brand ?? this.brand,
   );
 
   @override
@@ -169,5 +241,10 @@ class PremierColors extends ThemeExtension<PremierColors> {
           text: Color.lerp(text, other.text, t)!,
           muted: Color.lerp(muted, other.muted, t)!,
           subtle: Color.lerp(subtle, other.subtle, t)!,
+          positive: Color.lerp(positive, other.positive, t)!,
+          negative: Color.lerp(negative, other.negative, t)!,
+          warning: Color.lerp(warning, other.warning, t)!,
+          info: Color.lerp(info, other.info, t)!,
+          brand: Color.lerp(brand, other.brand, t)!,
         );
 }

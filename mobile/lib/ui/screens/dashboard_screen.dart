@@ -232,7 +232,10 @@ class _Hero extends StatelessWidget {
                     style: Theme.of(context).textTheme.labelSmall,
                   ),
                 ),
-                StatusChip(strings('range.${meta.preset ?? 'last_30_days'}'), tone: Tone.brand),
+                StatusChip(
+                  strings('range.${meta.preset ?? 'last_30_days'}'),
+                  tone: PremierColors.of(context).brand,
+                ),
               ],
             ),
             const SizedBox(height: 10),
@@ -354,7 +357,9 @@ class _TargetCard extends StatelessWidget {
       trailing: hasProgress
           ? StatusChip(
               '${reached.toStringAsFixed(2)}%',
-              tone: reached >= 100 ? Tone.positive : Tone.brand,
+              tone: reached >= 100
+                  ? PremierColors.of(context).positive
+                  : PremierColors.of(context).brand,
             )
           : null,
       child: Column(
@@ -363,7 +368,9 @@ class _TargetCard extends StatelessWidget {
           if (hasProgress)
             ProgressBar(
               percent: reached,
-              tone: reached >= 100 ? Tone.positive : Tone.brand,
+              tone: reached >= 100
+                  ? PremierColors.of(context).positive
+                  : PremierColors.of(context).brand,
               height: 10,
             )
           else
@@ -393,7 +400,9 @@ class _TargetCard extends StatelessWidget {
                   ? strings('target.aheadOfPace', {'n': (paceValue - 100).toStringAsFixed(1)})
                   : strings('target.behindPace', {'n': (100 - paceValue).toStringAsFixed(1)}),
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: paceValue >= 100 ? Tone.positive : Tone.warning,
+                color: paceValue >= 100
+                    ? PremierColors.of(context).positive
+                    : PremierColors.of(context).warning,
                 fontWeight: FontWeight.w600,
               ),
             ),

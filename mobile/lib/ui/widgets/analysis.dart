@@ -94,7 +94,7 @@ class MetricFigure extends StatelessWidget {
             const SizedBox(width: 5),
             Text(
               '≈',
-              style: TextStyle(fontSize: fontSize - 2, color: Tone.warning),
+              style: TextStyle(fontSize: fontSize - 2, color: PremierColors.of(context).warning),
             ),
           ],
         ],
@@ -402,7 +402,7 @@ class AnalysisSeries extends StatelessWidget {
                   spots: spots,
                   isCurved: false,
                   barWidth: 2.4,
-                  color: Tone.brand,
+                  color: PremierColors.of(context).brand,
                   dotData: FlDotData(show: ordered.length <= 14),
                   belowBarData: BarAreaData(
                     show: filled,
@@ -410,8 +410,8 @@ class AnalysisSeries extends StatelessWidget {
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
                       colors: [
-                        Tone.brand.withValues(alpha: 0.26),
-                        Tone.brand.withValues(alpha: 0.0),
+                        PremierColors.of(context).brand.withValues(alpha: 0.26),
+                        PremierColors.of(context).brand.withValues(alpha: 0.0),
                       ],
                     ),
                   ),
@@ -594,7 +594,7 @@ class AnalysisConditionsNote extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('≈ ', style: TextStyle(fontSize: 11, color: Tone.warning)),
+              Text('≈ ', style: TextStyle(fontSize: 11, color: PremierColors.of(context).warning)),
               Expanded(
                 child: Text(estimate, style: style?.copyWith(color: colors.muted)),
               ),

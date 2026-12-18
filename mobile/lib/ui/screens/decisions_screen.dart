@@ -196,11 +196,11 @@ class _Decision extends StatelessWidget {
                     },
                     tone: switch ((decision.hasDate, overdue)) {
                       (false, _) => colors.muted,
-                      (true, true) => Tone.negative,
-                      (true, false) => Tone.info,
+                      (true, true) => PremierColors.of(context).negative,
+                      (true, false) => PremierColors.of(context).info,
                     },
                   )
-                : StatusChip(strings('decisions.saved'), tone: Tone.brand),
+                : StatusChip(strings('decisions.saved'), tone: PremierColors.of(context).brand),
           ),
 
           if (decision.note case final String note) ...[

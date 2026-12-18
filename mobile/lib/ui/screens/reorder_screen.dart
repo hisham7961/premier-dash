@@ -185,7 +185,7 @@ class _Body extends StatelessWidget {
           const SizedBox(height: 10),
           Text(
             strings.plural('reorder.unassessed', list.notAssessable),
-            style: small?.copyWith(color: Tone.warning),
+            style: small?.copyWith(color: PremierColors.of(context).warning),
           ),
         ],
 
@@ -234,12 +234,17 @@ class _Row extends StatelessWidget {
   final bool canDecide;
   final Future<void> Function(ReorderRow, String) onDecide;
 
-  static const _tones = {
-    'out_of_stock': Tone.negative,
-    'critical': Tone.negative,
-    'at_risk': Tone.warning,
-    'adequate': Tone.positive,
-  };
+  /// Not a `const` map: a risk tone answers to the theme, so it is read per build.
+  static Map<String, Color> _tonesOf(BuildContext context) {
+    final colors = PremierColors.of(context);
+
+    return {
+      'out_of_stock': colors.negative,
+      'critical': colors.negative,
+      'at_risk': colors.warning,
+      'adequate': colors.positive,
+    };
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -263,7 +268,7 @@ class _Row extends StatelessWidget {
               // cannot see colour get the same information.
               StatusChip(
                 strings('reorder.risk.${row.risk}'),
-                tone: _tones[row.risk] ?? colors.muted,
+                tone: _tonesOf(context)[row.risk] ?? colors.muted,
               ),
             ],
           ),
@@ -323,7 +328,10 @@ class _Row extends StatelessWidget {
 
           if (row.decision != null) ...[
             const SizedBox(height: 10),
-            StatusChip(strings('reorder.decision.${row.decision}'), tone: Tone.brand),
+            StatusChip(
+              strings('reorder.decision.${row.decision}'),
+              tone: PremierColors.of(context).brand,
+            ),
           ],
 
           // The one action, and it orders nothing: it records what the owner chose, against

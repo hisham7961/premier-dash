@@ -76,18 +76,18 @@ class _MetaNote extends StatelessWidget {
   );
 }
 
-Color paymentStateTone(String state) => switch (state) {
-  'paid' || 'posted' || 'reconciled' => Tone.positive,
-  'in_process' => Tone.warning,
-  'cancel' => Tone.negative,
-  _ => Tone.info,
+Color paymentStateTone(BuildContext context, String state) => switch (state) {
+  'paid' || 'posted' || 'reconciled' => PremierColors.of(context).positive,
+  'in_process' => PremierColors.of(context).warning,
+  'cancel' => PremierColors.of(context).negative,
+  _ => PremierColors.of(context).info,
 };
 
-Color deliveryStateTone(String state) => switch (state) {
-  'done' => Tone.positive,
-  'cancel' => Tone.negative,
-  'waiting' => Tone.warning,
-  _ => Tone.info,
+Color deliveryStateTone(BuildContext context, String state) => switch (state) {
+  'done' => PremierColors.of(context).positive,
+  'cancel' => PremierColors.of(context).negative,
+  'waiting' => PremierColors.of(context).warning,
+  _ => PremierColors.of(context).info,
 };
 
 // ------------------------------------------------------------------ payments
@@ -118,7 +118,7 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
             isSelected: _withTransfers,
             onPressed: () => setState(() => _withTransfers = !_withTransfers),
             icon: const Icon(Icons.swap_horiz_outlined),
-            selectedIcon: const Icon(Icons.swap_horiz_rounded, color: Tone.warning),
+            selectedIcon: Icon(Icons.swap_horiz_rounded, color: PremierColors.of(context).warning),
           ),
         ],
       ),
@@ -177,7 +177,7 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
                 const SizedBox(width: 10),
                 StatusChip(
                   strings(payment.isInbound ? 'payments.inbound' : 'payments.outbound'),
-                  tone: payment.isInbound ? Tone.positive : null,
+                  tone: payment.isInbound ? PremierColors.of(context).positive : null,
                 ),
               ],
             ),
@@ -210,7 +210,10 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
                         // Three states. A payment Odoo never classified is not a payment that
                         // is not a transfer, and the chip says which of the two it is.
                         if (payment.isInternalTransfer == true)
-                          StatusChip(strings('payments.transfer'), tone: Tone.warning)
+                          StatusChip(
+                            strings('payments.transfer'),
+                            tone: PremierColors.of(context).warning,
+                          )
                         else if (payment.isInternalTransfer == null)
                           StatusChip(strings('payments.transferUnknown'))
                         else
@@ -281,7 +284,7 @@ class _DeliveriesScreenState extends State<DeliveriesScreen> {
             isSelected: _lateOnly,
             onPressed: () => setState(() => _lateOnly = !_lateOnly),
             icon: const Icon(Icons.schedule_outlined),
-            selectedIcon: const Icon(Icons.schedule_rounded, color: Tone.negative),
+            selectedIcon: Icon(Icons.schedule_rounded, color: PremierColors.of(context).negative),
           ),
         ],
       ),
@@ -340,7 +343,7 @@ class _DeliveriesScreenState extends State<DeliveriesScreen> {
                 const SizedBox(width: 10),
                 StatusChip(
                   strings.or('deliveries.states.${delivery.state}', delivery.state),
-                  tone: deliveryStateTone(delivery.state),
+                  tone: deliveryStateTone(context, delivery.state),
                 ),
               ],
             ),
@@ -366,7 +369,7 @@ class _DeliveriesScreenState extends State<DeliveriesScreen> {
                     end: delivery.isLate
                         ? StatusChip(
                             strings.plural('deliveries.daysLate', delivery.daysLate ?? 0),
-                            tone: Tone.negative,
+                            tone: PremierColors.of(context).negative,
                           )
                         : Text(
                             delivery.completedAt != null
@@ -757,9 +760,9 @@ class _StockScreenState extends State<StockScreen> {
                         // A batch with weeks left is not news, so it gets the quiet
                         // default rather than a third colour competing for attention.
                         tone: days < 0
-                            ? Tone.negative
+                            ? PremierColors.of(context).negative
                             : days <= 14
-                            ? Tone.warning
+                            ? PremierColors.of(context).warning
                             : null,
                       ),
                     ),

@@ -6,7 +6,7 @@
 /// listened to. So this carries a pulsing dot, a clock, and a meter driven by the microphone's
 /// own amplitude.
 ///
-/// It is tinted with [Tone.negative] rather than the brand colour, because every recorder the
+/// It is tinted with [PremierColors.of(context).negative] rather than the brand colour, because every recorder the
 /// reader has ever used is red while it listens. This is the one place in the interface where
 /// borrowing a convention beats being consistent with the rest of it.
 library;
@@ -43,8 +43,8 @@ class RecordingBar extends StatelessWidget {
       margin: const EdgeInsets.fromLTRB(12, 0, 12, 8),
       padding: const EdgeInsetsDirectional.fromSTEB(12, 8, 6, 8),
       decoration: BoxDecoration(
-        color: Tone.negative.withValues(alpha: 0.12),
-        border: Border.all(color: Tone.negative),
+        color: PremierColors.of(context).negative.withValues(alpha: 0.12),
+        border: Border.all(color: PremierColors.of(context).negative),
         borderRadius: BorderRadius.circular(10),
       ),
       child: Semantics(
@@ -57,7 +57,7 @@ class RecordingBar extends StatelessWidget {
             Text(
               strings('assistant.recording'),
               style: theme.textTheme.bodyMedium?.copyWith(
-                color: Tone.negative,
+                color: PremierColors.of(context).negative,
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -68,7 +68,7 @@ class RecordingBar extends StatelessWidget {
               // must not be flipped by an Arabic page.
               textDirection: TextDirection.ltr,
               style: theme.textTheme.bodyMedium?.copyWith(
-                color: Tone.negative,
+                color: PremierColors.of(context).negative,
                 fontFeatures: const [FontFeature.tabularFigures()],
               ),
             ),
@@ -77,7 +77,11 @@ class RecordingBar extends StatelessWidget {
             IconButton(
               tooltip: strings('assistant.recordingStop'),
               onPressed: onStop,
-              icon: const Icon(Icons.stop_circle_rounded, size: 26, color: Tone.negative),
+              icon: Icon(
+                Icons.stop_circle_rounded,
+                size: 26,
+                color: PremierColors.of(context).negative,
+              ),
             ),
           ],
         ),
@@ -108,7 +112,10 @@ class _Pulse extends StatelessWidget {
           child: Container(
             width: 11,
             height: 11,
-            decoration: const BoxDecoration(color: Tone.negative, shape: BoxShape.circle),
+            decoration: BoxDecoration(
+              color: PremierColors.of(context).negative,
+              shape: BoxShape.circle,
+            ),
           ),
         ),
       ),
@@ -152,8 +159,11 @@ class TranscriptNote extends StatelessWidget {
       margin: const EdgeInsets.fromLTRB(12, 0, 12, 8),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
-        color: (odd ? Tone.warning : Tone.info).withValues(alpha: 0.12),
-        border: Border.all(color: odd ? Tone.warning : Tone.info),
+        color: (odd ? PremierColors.of(context).warning : PremierColors.of(context).info)
+            .withValues(alpha: 0.12),
+        border: Border.all(
+          color: odd ? PremierColors.of(context).warning : PremierColors.of(context).info,
+        ),
         borderRadius: BorderRadius.circular(10),
       ),
       child: Text(
@@ -161,7 +171,9 @@ class TranscriptNote extends StatelessWidget {
           if (odd) strings('assistant.transcribedOther', {'language': _named(heardAs!)}),
           strings('assistant.transcribed'),
         ].join(' '),
-        style: theme.textTheme.bodySmall?.copyWith(color: odd ? Tone.warning : Tone.info),
+        style: theme.textTheme.bodySmall?.copyWith(
+          color: odd ? PremierColors.of(context).warning : PremierColors.of(context).info,
+        ),
       ),
     );
   }

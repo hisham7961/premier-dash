@@ -570,14 +570,17 @@ class _ConversationScreenState extends State<ConversationScreen> {
       messenger.showSnackBar(
         SnackBar(
           content: Text(said ?? strings('assistant.attachFailed')),
-          backgroundColor: Tone.negative,
+          backgroundColor: PremierColors.of(context).negative,
         ),
       );
     } catch (_) {
       if (!mounted) return;
       setState(() => _uploading = false);
       messenger.showSnackBar(
-        SnackBar(content: Text(strings('assistant.attachFailed')), backgroundColor: Tone.negative),
+        SnackBar(
+          content: Text(strings('assistant.attachFailed')),
+          backgroundColor: PremierColors.of(context).negative,
+        ),
       );
     }
   }
@@ -617,7 +620,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
           ),
           TextButton(
             onPressed: () => Navigator.of(dialog).pop(true),
-            style: TextButton.styleFrom(foregroundColor: Tone.negative),
+            style: TextButton.styleFrom(foregroundColor: PremierColors.of(context).negative),
             child: Text(strings('app.delete')),
           ),
         ],
@@ -637,7 +640,10 @@ class _ConversationScreenState extends State<ConversationScreen> {
     } catch (_) {
       if (!mounted) return;
       messenger.showSnackBar(
-        SnackBar(content: Text(strings('assistant.failed')), backgroundColor: Tone.negative),
+        SnackBar(
+          content: Text(strings('assistant.failed')),
+          backgroundColor: PremierColors.of(context).negative,
+        ),
       );
     }
   }
@@ -647,6 +653,9 @@ class _ConversationScreenState extends State<ConversationScreen> {
   Future<void> _share(Attachment file) async {
     final strings = Strings.of(context);
     final messenger = ScaffoldMessenger.of(context);
+    // Read before the first await, for the same reason as the messenger: the failure
+    // branches run after it, and by then this context may be gone.
+    final failed = PremierColors.of(context).negative;
 
     try {
       final saved = await widget.auth.downloads.fetch(
@@ -666,12 +675,10 @@ class _ConversationScreenState extends State<ConversationScreen> {
         ),
       );
     } on ApiException catch (error) {
-      messenger.showSnackBar(
-        SnackBar(content: Text(error.message), backgroundColor: Tone.negative),
-      );
+      messenger.showSnackBar(SnackBar(content: Text(error.message), backgroundColor: failed));
     } catch (_) {
       messenger.showSnackBar(
-        SnackBar(content: Text(strings('assistant.failed')), backgroundColor: Tone.negative),
+        SnackBar(content: Text(strings('assistant.failed')), backgroundColor: failed),
       );
     }
   }
@@ -716,7 +723,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
           ),
           TextButton(
             onPressed: () => Navigator.of(dialog).pop(true),
-            style: TextButton.styleFrom(foregroundColor: Tone.negative),
+            style: TextButton.styleFrom(foregroundColor: PremierColors.of(context).negative),
             child: Text(strings('app.delete')),
           ),
         ],
@@ -734,7 +741,10 @@ class _ConversationScreenState extends State<ConversationScreen> {
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(strings('assistant.failed')), backgroundColor: Tone.negative),
+        SnackBar(
+          content: Text(strings('assistant.failed')),
+          backgroundColor: PremierColors.of(context).negative,
+        ),
       );
     }
   }
@@ -786,7 +796,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
                             child: Text(
                               strings.plural('assistant.withheld', _withheld, {'n': '$_withheld'}),
                               style: Theme.of(context).textTheme.bodySmall
-                                  ?.copyWith(color: Tone.warning),
+                                  ?.copyWith(color: PremierColors.of(context).warning),
                             ),
                           ),
                         if (_messages.isEmpty)
@@ -823,7 +833,8 @@ class _ConversationScreenState extends State<ConversationScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: Text(
                   strings('assistant.failed'),
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Tone.negative),
+                  style: Theme.of(context).textTheme.bodySmall
+                      ?.copyWith(color: PremierColors.of(context).negative),
                 ),
               ),
 
@@ -1113,7 +1124,9 @@ class AnswerTurn extends StatelessWidget {
                               textDirection: TextDirection.ltr,
                               overflow: TextOverflow.ellipsis,
                               style: theme.textTheme.bodySmall?.copyWith(
-                                color: file.readable ? colors.muted : Tone.warning,
+                                color: file.readable
+                                    ? colors.muted
+                                    : PremierColors.of(context).warning,
                               ),
                             ),
                           ),
@@ -1135,7 +1148,10 @@ class AnswerTurn extends StatelessWidget {
           if (message.refused)
             Padding(
               padding: const EdgeInsets.only(bottom: 6),
-              child: StatusChip(strings('assistant.refused'), tone: Tone.warning),
+              child: StatusChip(
+                strings('assistant.refused'),
+                tone: PremierColors.of(context).warning,
+              ),
             ),
 
           for (final block in message.blocks)
@@ -1186,7 +1202,7 @@ class AnswerTurn extends StatelessWidget {
                     icon: Icon(
                       reading ? Icons.stop_circle_outlined : Icons.volume_up_rounded,
                       size: 18,
-                      color: reading ? Tone.brand : colors.subtle,
+                      color: reading ? PremierColors.of(context).brand : colors.subtle,
                     ),
                   ),
               ],
@@ -1359,8 +1375,8 @@ class AnswerBlockView extends StatelessWidget {
 
       case 'note':
         final tone = switch (block.tone) {
-          'danger' => Tone.negative,
-          'warning' => Tone.warning,
+          'danger' => PremierColors.of(context).negative,
+          'warning' => PremierColors.of(context).warning,
           _ => colors.muted,
         };
 
@@ -1528,9 +1544,12 @@ class _ReportCardState extends State<_ReportCard> {
   }
 
   void _say(String message, {bool bad = false}) {
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(message), backgroundColor: bad ? Tone.negative : null));
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        backgroundColor: bad ? PremierColors.of(context).negative : null,
+      ),
+    );
   }
 }
 

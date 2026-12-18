@@ -250,7 +250,7 @@ class _ExportsScreenState extends State<ExportsScreen> {
                             padding: const EdgeInsets.only(bottom: 8),
                             child: StatusChip(
                               strings('exports.sensitiveWithheld'),
-                              tone: Tone.warning,
+                              tone: PremierColors.of(context).warning,
                             ),
                           ),
                         Wrap(
@@ -332,10 +332,11 @@ class _HistoryRow extends StatelessWidget {
     final colors = PremierColors.of(context);
 
     final tone = switch (export.status) {
-      'completed' => export.hasExpired ? Tone.info : Tone.positive,
-      'failed' => Tone.negative,
-      'cancelled' || 'expired' => Tone.info,
-      _ => Tone.warning,
+      'completed' =>
+        export.hasExpired ? PremierColors.of(context).info : PremierColors.of(context).positive,
+      'failed' => PremierColors.of(context).negative,
+      'cancelled' || 'expired' => PremierColors.of(context).info,
+      _ => PremierColors.of(context).warning,
     };
     final label = export.hasExpired && export.status == 'completed'
         ? strings('exports.expired')
@@ -432,7 +433,8 @@ class _HistoryRow extends StatelessWidget {
               padding: const EdgeInsets.only(top: 4),
               child: Text(
                 export.error!,
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Tone.negative),
+                style: Theme.of(context).textTheme.bodySmall
+                    ?.copyWith(color: PremierColors.of(context).negative),
               ),
             ),
         ],

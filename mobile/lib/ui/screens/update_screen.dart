@@ -37,7 +37,7 @@ class UpdateScreen extends StatelessWidget {
                 Icon(
                   appIsTooOld ? Icons.system_update_rounded : Icons.cloud_off_rounded,
                   size: 52,
-                  color: Tone.warning,
+                  color: PremierColors.of(context).warning,
                 ),
                 const SizedBox(height: 18),
                 Text(

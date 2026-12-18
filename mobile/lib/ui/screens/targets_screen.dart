@@ -209,7 +209,7 @@ class _TargetsScreenState extends State<TargetsScreen> {
           ),
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            style: TextButton.styleFrom(foregroundColor: Tone.negative),
+            style: TextButton.styleFrom(foregroundColor: PremierColors.of(context).negative),
             child: Text(strings('app.delete')),
           ),
         ],
@@ -227,7 +227,10 @@ class _TargetsScreenState extends State<TargetsScreen> {
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(strings('targets.failed')), backgroundColor: Tone.negative),
+        SnackBar(
+          content: Text(strings('targets.failed')),
+          backgroundColor: PremierColors.of(context).negative,
+        ),
       );
     }
   }
@@ -317,7 +320,7 @@ class _TargetCard extends StatelessWidget {
               children: [
                 StatusChip(
                   strings.or('targets.metric.${target.metric}', target.metric),
-                  tone: Tone.brand,
+                  tone: PremierColors.of(context).brand,
                 ),
                 StatusChip(strings.or('targets.${target.periodType}', target.periodType)),
                 Text(
@@ -349,7 +352,9 @@ class _TargetCard extends StatelessWidget {
                     TextButton(onPressed: onEdit, child: Text(strings('app.edit'))),
                     TextButton(
                       onPressed: onDelete,
-                      style: TextButton.styleFrom(foregroundColor: Tone.negative),
+                      style: TextButton.styleFrom(
+                        foregroundColor: PremierColors.of(context).negative,
+                      ),
                       child: Text(strings('app.delete')),
                     ),
                   ],
@@ -645,7 +650,8 @@ class _TargetSheetState extends State<_TargetSheet> {
                 child: Text(
                   failure,
                   textDirection: directionOf(failure),
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Tone.negative),
+                  style: Theme.of(context).textTheme.bodySmall
+                      ?.copyWith(color: PremierColors.of(context).negative),
                 ),
               ),
 

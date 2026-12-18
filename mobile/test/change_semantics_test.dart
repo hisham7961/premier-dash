@@ -34,6 +34,14 @@ Future<void> pump(WidgetTester tester, Widget child, {String locale = 'ar'}) asy
   await tester.pump();
 }
 
+/// The theme's "a fall" colour, read from the tree the test actually pumped.
+///
+/// Read rather than written down: the semantic tones invert with the theme — a loss is
+/// #B91C1C on white and #F87171 on #111A2B, because one constant cannot clear 4.5:1 on both
+/// — so a test that pinned a hex would assert the light theme and call it the rule.
+Color negativeOf(WidgetTester tester) =>
+    PremierColors.of(tester.element(find.byType(ChangeBadge).first)).negative;
+
 /// Whatever the badge ended up painting, as one plain string.
 String painted(WidgetTester tester) {
   final rich = find.descendant(of: find.byType(ChangeBadge), matching: find.byType(RichText));
@@ -157,14 +165,14 @@ void main() {
       await pump(tester, const ChangeBadge(relative, direction: 'up', favourable: false));
 
       final style = tester.widget<Text>(find.byType(Text).first).style;
-      expect(style?.color, Tone.negative);
+      expect(style?.color, negativeOf(tester));
     });
 
     testWidgets('a fall the server calls welcome is drawn as a gain', (tester) async {
       await pump(tester, const ChangeBadge(relative, direction: 'down', favourable: true));
 
       final style = tester.widget<Text>(find.byType(Text).first).style;
-      expect(style?.color, isNot(Tone.negative));
+      expect(style?.color, isNot(negativeOf(tester)));
     });
 
     testWidgets('a verdict of false is not confused with no verdict', (tester) async {
@@ -182,7 +190,7 @@ void main() {
       await pump(tester, const ChangeBadge(flat, direction: 'flat', favourable: false));
 
       final style = tester.widget<Text>(find.byType(Text).first).style;
-      expect(style?.color, isNot(Tone.negative));
+      expect(style?.color, isNot(negativeOf(tester)));
     });
   });
 }

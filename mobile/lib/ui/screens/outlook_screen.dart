@@ -562,7 +562,7 @@ class _Anomaly extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     final colors = PremierColors.of(context);
-    final tone = low ? Tone.negative : Tone.warning;
+    final tone = low ? PremierColors.of(context).negative : PremierColors.of(context).warning;
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),

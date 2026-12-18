@@ -197,7 +197,10 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
         title: strings('details.title'),
         trailing: state.isEmpty
             ? null
-            : StatusChip(strings.or('orders.states.$state', state), tone: _orderTone(state)),
+            : StatusChip(
+                strings.or('orders.states.$state', state),
+                tone: _orderTone(context, state),
+              ),
         child: _Fields([
           (strings('orders.customer'), _text(customer['name'])),
           (strings('orders.date'), _text(formats.dateTime(data['date_order'] as String?))),
@@ -251,7 +254,7 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
             ? (state.isEmpty ? null : StatusChip(strings.or('invoices.states.$state', state)))
             : StatusChip(
                 strings.or('invoices.paymentStates.$payment', payment),
-                tone: _paymentTone(payment),
+                tone: _paymentTone(context, payment),
               ),
         child: _Fields([
           (strings('invoices.customer'), _text(customer['name'])),
@@ -264,7 +267,7 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
                 ? _StatusValue(
                     text: formats.date(data['due_date'] as String?),
                     chip: strings.plural('invoices.overdueBy', overdue),
-                    tone: Tone.negative,
+                    tone: PremierColors.of(context).negative,
                   )
                 : _text(formats.date(data['due_date'] as String?)),
           ),
@@ -333,7 +336,7 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
         title: strings('products.catalogue'),
         trailing: StatusChip(
           strings(active ? 'products.active' : 'products.inactive'),
-          tone: active ? Tone.positive : null,
+          tone: active ? PremierColors.of(context).positive : null,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -407,7 +410,7 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
         title: strings('details.title'),
         trailing: StatusChip(
           strings(data['payment_type'] == 'inbound' ? 'payments.inbound' : 'payments.outbound'),
-          tone: data['payment_type'] == 'inbound' ? Tone.positive : null,
+          tone: data['payment_type'] == 'inbound' ? PremierColors.of(context).positive : null,
         ),
         child: _Fields([
           (strings('payments.partner'), _text(partner['name'])),
@@ -493,7 +496,7 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
         title: strings('details.title'),
         trailing: StatusChip(
           strings.or('deliveries.states.$state', state),
-          tone: _deliveryTone(state),
+          tone: _deliveryTone(context, state),
         ),
         child: _Fields([
           (strings('deliveries.partner'), _text(partner['name'])),
@@ -504,7 +507,7 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
                 ? _StatusValue(
                     text: formats.dateTime(data['scheduled_at'] as String?),
                     chip: strings.plural('deliveries.daysLate', data['days_late'] as int? ?? 0),
-                    tone: Tone.negative,
+                    tone: PremierColors.of(context).negative,
                   )
                 : _text(formats.dateTime(data['scheduled_at'] as String?)),
           ),
@@ -558,23 +561,23 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
     return key.isEmpty ? null : StatusChip(strings.or('$prefix$key', key));
   }
 
-  static Color? _orderTone(String state) => switch (state) {
-    'sale' || 'done' => Tone.positive,
-    'cancel' => Tone.negative,
+  static Color? _orderTone(BuildContext context, String state) => switch (state) {
+    'sale' || 'done' => PremierColors.of(context).positive,
+    'cancel' => PremierColors.of(context).negative,
     _ => null,
   };
 
-  static Color? _deliveryTone(String state) => switch (state) {
-    'done' => Tone.positive,
-    'cancel' => Tone.negative,
-    'waiting' => Tone.warning,
+  static Color? _deliveryTone(BuildContext context, String state) => switch (state) {
+    'done' => PremierColors.of(context).positive,
+    'cancel' => PremierColors.of(context).negative,
+    'waiting' => PremierColors.of(context).warning,
     _ => null,
   };
 
-  static Color? _paymentTone(String? state) => switch (state) {
-    'paid' => Tone.positive,
-    'partial' || 'in_payment' => Tone.warning,
-    'not_paid' => Tone.negative,
+  static Color? _paymentTone(BuildContext context, String? state) => switch (state) {
+    'paid' => PremierColors.of(context).positive,
+    'partial' || 'in_payment' => PremierColors.of(context).warning,
+    'not_paid' => PremierColors.of(context).negative,
     _ => null,
   };
 }
@@ -852,7 +855,10 @@ class _Movement extends StatelessWidget {
               if (line['is_return'] == true)
                 Padding(
                   padding: const EdgeInsetsDirectional.only(start: 6),
-                  child: StatusChip(strings('deliveries.return'), tone: Tone.warning),
+                  child: StatusChip(
+                    strings('deliveries.return'),
+                    tone: PremierColors.of(context).warning,
+                  ),
                 ),
             ],
           ),
@@ -882,9 +888,9 @@ class _Movement extends StatelessWidget {
               // customer short, the other sends out goods nobody was billed for. The word
               // tells them apart; the colour only says "look at this".
               if (done < demanded)
-                StatusChip(strings('deliveries.short'), tone: Tone.warning)
+                StatusChip(strings('deliveries.short'), tone: PremierColors.of(context).warning)
               else if (done > demanded)
-                StatusChip(strings('deliveries.over'), tone: Tone.warning),
+                StatusChip(strings('deliveries.over'), tone: PremierColors.of(context).warning),
             ],
           ),
         ],

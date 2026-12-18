@@ -27,24 +27,24 @@ import 'filter_sheet.dart';
 import 'list_screens.dart';
 
 /// Odoo's own order states, coloured the way the sales list colours its own.
-Color purchaseStateTone(String state) => switch (state) {
-  'purchase' || 'done' => Tone.positive,
-  'cancel' => Tone.negative,
-  'draft' || 'sent' => Tone.warning,
-  _ => Tone.info,
+Color purchaseStateTone(BuildContext context, String state) => switch (state) {
+  'purchase' || 'done' => PremierColors.of(context).positive,
+  'cancel' => PremierColors.of(context).negative,
+  'draft' || 'sent' => PremierColors.of(context).warning,
+  _ => PremierColors.of(context).info,
 };
 
-Color receiptTone(String? status) => switch (status) {
-  'full' => Tone.positive,
-  'partial' => Tone.warning,
-  'pending' => Tone.info,
-  _ => Tone.info,
+Color receiptTone(BuildContext context, String? status) => switch (status) {
+  'full' => PremierColors.of(context).positive,
+  'partial' => PremierColors.of(context).warning,
+  'pending' => PremierColors.of(context).info,
+  _ => PremierColors.of(context).info,
 };
 
-Color billingTone(String? status) => switch (status) {
-  'invoiced' => Tone.positive,
-  'to invoice' => Tone.warning,
-  _ => Tone.info,
+Color billingTone(BuildContext context, String? status) => switch (status) {
+  'invoiced' => PremierColors.of(context).positive,
+  'to invoice' => PremierColors.of(context).warning,
+  _ => PremierColors.of(context).info,
 };
 
 class PurchaseOrdersScreen extends StatefulWidget {
@@ -104,7 +104,10 @@ class _PurchaseOrdersScreenState extends State<PurchaseOrdersScreen> {
             isSelected: _awaitingReceipt,
             onPressed: () => setState(() => _awaitingReceipt = !_awaitingReceipt),
             icon: const Icon(Icons.local_shipping_outlined),
-            selectedIcon: const Icon(Icons.local_shipping_rounded, color: Tone.warning),
+            selectedIcon: Icon(
+              Icons.local_shipping_rounded,
+              color: PremierColors.of(context).warning,
+            ),
           ),
           FilterButton(filters: widget.filters),
         ],
@@ -167,7 +170,7 @@ class _PurchaseOrdersScreenState extends State<PurchaseOrdersScreen> {
                 const SizedBox(width: 10),
                 StatusChip(
                   strings.or('purchases.state.${order.state}', order.state),
-                  tone: purchaseStateTone(order.state),
+                  tone: purchaseStateTone(context, order.state),
                 ),
               ],
             ),
@@ -215,7 +218,7 @@ class _PurchaseOrdersScreenState extends State<PurchaseOrdersScreen> {
                             'purchases.receipt.${order.receiptStatus}',
                             '${order.receiptStatus}',
                           ),
-                          tone: receiptTone(order.receiptStatus),
+                          tone: receiptTone(context, order.receiptStatus),
                         ),
                       if (order.invoiceStatus != null)
                         StatusChip(
@@ -223,7 +226,7 @@ class _PurchaseOrdersScreenState extends State<PurchaseOrdersScreen> {
                             'purchases.billing.${order.invoiceStatus}',
                             '${order.invoiceStatus}',
                           ),
-                          tone: billingTone(order.invoiceStatus),
+                          tone: billingTone(context, order.invoiceStatus),
                         ),
                     ],
                   ),
@@ -292,7 +295,7 @@ class PurchaseOrderDetailScreen extends StatelessWidget {
                 title: strings('details.title'),
                 trailing: StatusChip(
                   strings.or('purchases.state.$orderState', orderState),
-                  tone: purchaseStateTone(orderState),
+                  tone: purchaseStateTone(context, orderState),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -305,13 +308,13 @@ class PurchaseOrderDetailScreen extends StatelessWidget {
                           StatusChip(
                             '${strings('purchases.receiptStatus')}: '
                             '${strings.or('purchases.receipt.${data['receipt_status']}', '${data['receipt_status']}')}',
-                            tone: receiptTone(data['receipt_status'] as String?),
+                            tone: receiptTone(context, data['receipt_status'] as String?),
                           ),
                         if (data['invoice_status'] != null)
                           StatusChip(
                             '${strings('purchases.invoiceStatus')}: '
                             '${strings.or('purchases.billing.${data['invoice_status']}', '${data['invoice_status']}')}',
-                            tone: billingTone(data['invoice_status'] as String?),
+                            tone: billingTone(context, data['invoice_status'] as String?),
                           ),
                       ],
                     ),

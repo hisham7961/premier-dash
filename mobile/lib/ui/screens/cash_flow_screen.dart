@@ -190,10 +190,15 @@ class _Body extends StatelessWidget {
                       'date': '\u2066${formats.date(plan.firstShortfall!)}\u2069',
                     })
                   : strings('cashFlow.noShortfall'),
-              tone: plan.hasShortfall ? Tone.negative : Tone.positive,
+              tone: plan.hasShortfall
+                  ? PremierColors.of(context).negative
+                  : PremierColors.of(context).positive,
             ),
             if (plan.shortfallOnlyWithAssumptions)
-              StatusChip(strings('cashFlow.onlyWithAssumptions'), tone: Tone.warning),
+              StatusChip(
+                strings('cashFlow.onlyWithAssumptions'),
+                tone: PremierColors.of(context).warning,
+              ),
           ],
         ),
 
@@ -334,7 +339,8 @@ class _BucketRow extends StatelessWidget {
                     textDirection: TextDirection.ltr,
                   ),
                   // A period that closes under nothing is named as well as coloured.
-                  if (short) StatusChip(strings('cashFlow.short'), tone: Tone.negative),
+                  if (short)
+                    StatusChip(strings('cashFlow.short'), tone: PremierColors.of(context).negative),
                 ],
               ),
             ),
@@ -349,14 +355,14 @@ class _BucketRow extends StatelessWidget {
               child: _Flow(
                 label: strings('cashFlow.direction.inflow'),
                 metric: bucket.inflow,
-                tone: Tone.positive,
+                tone: PremierColors.of(context).positive,
               ),
             ),
             Expanded(
               child: _Flow(
                 label: strings('cashFlow.direction.outflow'),
                 metric: bucket.outflow,
-                tone: Tone.negative,
+                tone: PremierColors.of(context).negative,
               ),
             ),
           ],
@@ -441,14 +447,14 @@ class _Caution extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.all(12),
     decoration: BoxDecoration(
-      color: Tone.warning.withValues(alpha: 0.10),
+      color: PremierColors.of(context).warning.withValues(alpha: 0.10),
       borderRadius: BorderRadius.circular(12),
-      border: Border.all(color: Tone.warning.withValues(alpha: 0.32)),
+      border: Border.all(color: PremierColors.of(context).warning.withValues(alpha: 0.32)),
     ),
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const UprightIcon(Icons.info_outline_rounded, size: 18, color: Tone.warning),
+        UprightIcon(Icons.info_outline_rounded, size: 18, color: PremierColors.of(context).warning),
         const SizedBox(width: 10),
         Expanded(child: Text(text, style: Theme.of(context).textTheme.bodySmall)),
       ],

@@ -348,24 +348,27 @@ void main() {
       expect(band('4', '8', true), 'over 4, up to 8');
     });
 
-    test('a delay is a direction, a word and a figure — never a colour alone', () {
-      final early = delayText(strings, formats, -5);
+    testWidgets('a delay is a direction, a word and a figure — never a colour alone', (
+      tester,
+    ) async {
+      final context = await themedContext(tester);
+      final early = delayText(context, strings, formats, -5);
       expect(early.arrow, '▲');
       expect(early.text, '5 days early');
       expect(early.tone, isNotNull);
 
-      final late = delayText(strings, formats, 6.7);
+      final late = delayText(context, strings, formats, 6.7);
       expect(late.arrow, '▼');
       expect(late.text, '6.7 days late');
       expect(late.tone, isNot(early.tone));
 
       // On the day is neither, and says so in words rather than printing a nought.
-      final onTime = delayText(strings, formats, 0);
+      final onTime = delayText(context, strings, formats, 0);
       expect(onTime.text, 'On the due date');
       expect(onTime.tone, isNull);
 
-      expect(delayText(strings, formats, null).text, '—');
-      expect(delayText(arabic, Formats('ar'), -5).text, isNot('5 days early'));
+      expect(delayText(context, strings, formats, null).text, '—');
+      expect(delayText(context, arabic, Formats('ar'), -5).text, isNot('5 days early'));
     });
   });
 
@@ -510,4 +513,27 @@ void main() {
       expect(asked.queryParameters.containsKey('range'), isFalse);
     });
   });
+}
+
+/// A [BuildContext] under the light theme.
+///
+/// The state-to-tone helpers read their colour from the theme now rather than from a
+/// constant, because a semantic tone has to invert: a loss is #B91C1C on white and #F87171
+/// on #111A2B, and one value cannot clear 4.5:1 on both. So they need a context, and a plain
+/// `test` has none.
+Future<BuildContext> themedContext(WidgetTester tester) async {
+  late BuildContext captured;
+  await tester.pumpWidget(
+    MaterialApp(
+      theme: AppTheme.light(),
+      home: Builder(
+        builder: (context) {
+          captured = context;
+          return const SizedBox.shrink();
+        },
+      ),
+    ),
+  );
+
+  return captured;
 }

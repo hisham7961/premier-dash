@@ -89,7 +89,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       const SizedBox(height: 8),
                       StatusChip(
                         (strings.isArabic ? user.roleNameAr : null) ?? user.roleName!,
-                        tone: Tone.brand,
+                        tone: PremierColors.of(context).brand,
                       ),
                     ],
                     if (user.companies.isNotEmpty) ...[
@@ -109,7 +109,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         strings(
                           user.twoFactorEnabled ? 'settings.twoFactorOn' : 'settings.twoFactorOff',
                         ),
-                        tone: user.twoFactorEnabled ? Tone.positive : Tone.warning,
+                        tone: user.twoFactorEnabled
+                            ? PremierColors.of(context).positive
+                            : PremierColors.of(context).warning,
                       ),
                     ),
                   ],
@@ -202,12 +204,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     contentPadding: EdgeInsets.zero,
                     title: Text(
                       strings('settings.signOutAll'),
-                      style: const TextStyle(color: Tone.negative, fontWeight: FontWeight.w600),
+                      style: TextStyle(
+                        color: PremierColors.of(context).negative,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
-                    trailing: const Icon(
+                    trailing: Icon(
                       Icons.phonelink_erase_rounded,
                       size: 18,
-                      color: Tone.negative,
+                      color: PremierColors.of(context).negative,
                     ),
                     onTap: () => _confirmSignOut(everywhere: true),
                   ),

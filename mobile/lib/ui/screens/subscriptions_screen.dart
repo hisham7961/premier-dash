@@ -246,7 +246,9 @@ class _CoverageBanner extends StatelessWidget {
 
     // Not observing at all is a different fact from having observed too little, and it reads
     // amber rather than red: nothing is wrong, the history has simply not started.
-    final ink = coverage.state == 'partial' ? Tone.warning : Tone.info;
+    final ink = coverage.state == 'partial'
+        ? PremierColors.of(context).warning
+        : PremierColors.of(context).info;
 
     return Container(
       padding: const EdgeInsets.all(14),
@@ -466,7 +468,9 @@ class _MovementView extends StatelessWidget {
                         ? Icons.check_circle_outline_rounded
                         : Icons.error_outline_rounded,
                     size: 16,
-                    color: movement.reconciles ? Tone.positive : Tone.warning,
+                    color: movement.reconciles
+                        ? PremierColors.of(context).positive
+                        : PremierColors.of(context).warning,
                   ),
                   const SizedBox(width: 6),
                   Expanded(
@@ -477,7 +481,9 @@ class _MovementView extends StatelessWidget {
                             : 'subscriptions.doesNotReconcile',
                       ),
                       style: theme.textTheme.bodySmall?.copyWith(
-                        color: movement.reconciles ? colors.muted : Tone.warning,
+                        color: movement.reconciles
+                            ? colors.muted
+                            : PremierColors.of(context).warning,
                       ),
                     ),
                   ),
@@ -630,9 +636,9 @@ class _BridgeBar extends StatelessWidget {
     final colors = PremierColors.of(context);
 
     final tone = switch (step.sign) {
-      0 => Tone.brand,
-      > 0 => Tone.positive,
-      _ => Tone.negative,
+      0 => PremierColors.of(context).brand,
+      > 0 => PremierColors.of(context).positive,
+      _ => PremierColors.of(context).negative,
     };
 
     return LayoutBuilder(
@@ -803,7 +809,9 @@ class _GrowthView extends StatelessWidget {
                   'n': currency.subscriptions,
                   'currency': currency.currency,
                 }),
-                style: theme.textTheme.bodySmall?.copyWith(color: Tone.warning),
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: PremierColors.of(context).warning,
+                ),
               ),
             ),
         ],
@@ -935,7 +943,7 @@ class _RenewalsView extends StatelessWidget {
                     _Fact(
                       label: strings('subscriptions.renewalsOverdue'),
                       value: '${answer.overdue}',
-                      tone: Tone.warning,
+                      tone: PremierColors.of(context).warning,
                     ),
                 ],
               ),
@@ -1035,7 +1043,7 @@ class _RenewalRow extends StatelessWidget {
                     ? strings('subscriptions.renewalsOverdue')
                     : strings.plural('subscriptions.days', renewal.daysUntil!),
                 style: theme.textTheme.bodySmall?.copyWith(
-                  color: renewal.overdue ? Tone.warning : colors.subtle,
+                  color: renewal.overdue ? PremierColors.of(context).warning : colors.subtle,
                 ),
               ),
           ],
@@ -1237,16 +1245,16 @@ class _Unconvertible extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: Tone.warning.withValues(alpha: 0.10),
+        color: PremierColors.of(context).warning.withValues(alpha: 0.10),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Tone.warning.withValues(alpha: 0.32)),
+        border: Border.all(color: PremierColors.of(context).warning.withValues(alpha: 0.32)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             strings('subscriptions.unconvertibleTitle'),
-            style: theme.textTheme.titleSmall?.copyWith(color: Tone.warning),
+            style: theme.textTheme.titleSmall?.copyWith(color: PremierColors.of(context).warning),
           ),
           const SizedBox(height: 6),
           for (final currency in currencies)

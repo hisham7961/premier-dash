@@ -593,7 +593,9 @@ class _ExplorerScreenState extends State<ExplorerScreen> {
                   Expanded(
                     child: FilledButton(
                       onPressed: _metrics.isEmpty || _running ? null : _run,
-                      style: FilledButton.styleFrom(backgroundColor: Tone.brand),
+                      style: FilledButton.styleFrom(
+                        backgroundColor: PremierColors.of(context).brand,
+                      ),
                       child: _running
                           ? const SizedBox(
                               height: 16,
@@ -619,7 +621,8 @@ class _ExplorerScreenState extends State<ExplorerScreen> {
                 SectionCard(
                   child: Text(
                     _error!.message,
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Tone.negative),
+                    style: Theme.of(context).textTheme.bodySmall
+                        ?.copyWith(color: PremierColors.of(context).negative),
                   ),
                 ),
               ],

@@ -1,7 +1,9 @@
 /// The purchasing surface, as the app reads it: suppliers and purchase orders.
 library;
 
-import 'package:flutter/widgets.dart' show Locale;
+import 'package:flutter/widgets.dart' show BuildContext, Builder, Locale, SizedBox;
+import 'package:material_ui/material_ui.dart' show MaterialApp;
+import 'package:premier_dashboard/theme/app_theme.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:premier_dashboard/l10n/strings.dart';
 import 'package:premier_dashboard/models/metric.dart';
@@ -152,11 +154,13 @@ void main() {
       });
     }
 
-    test('each order state is given a tone', () {
+    testWidgets('each order state is given a tone', (tester) async {
+      final context = await themedContext(tester);
+
       for (final state in states) {
-        expect(purchaseStateTone(state), isNotNull);
+        expect(purchaseStateTone(context, state), isNotNull);
       }
-      expect(purchaseStateTone('purchase'), isNot(purchaseStateTone('cancel')));
+      expect(purchaseStateTone(context, 'purchase'), isNot(purchaseStateTone(context, 'cancel')));
     });
   });
 
@@ -229,4 +233,27 @@ void main() {
     expect(PurchaseOrdersScreen, isNotNull);
     expect(PurchaseOrderDetailScreen, isNotNull);
   });
+}
+
+/// A [BuildContext] under the light theme.
+///
+/// The state-to-tone helpers read their colour from the theme now rather than from a
+/// constant, because a semantic tone has to invert: a loss is #B91C1C on white and #F87171
+/// on #111A2B, and one value cannot clear 4.5:1 on both. So they need a context, and a plain
+/// `test` has none.
+Future<BuildContext> themedContext(WidgetTester tester) async {
+  late BuildContext captured;
+  await tester.pumpWidget(
+    MaterialApp(
+      theme: AppTheme.light(),
+      home: Builder(
+        builder: (context) {
+          captured = context;
+          return const SizedBox.shrink();
+        },
+      ),
+    ),
+  );
+
+  return captured;
 }

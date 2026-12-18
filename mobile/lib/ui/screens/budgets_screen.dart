@@ -188,12 +188,17 @@ class _Period extends StatelessWidget {
 
   final BudgetPeriod period;
 
-  static const _tones = {
-    'met': Tone.positive,
-    'on_track': Tone.positive,
-    'at_risk': Tone.warning,
-    'over': Tone.negative,
-  };
+  /// Not a `const` map: a budget status tone answers to the theme.
+  static Map<String, Color> _tonesOf(BuildContext context) {
+    final colors = PremierColors.of(context);
+
+    return {
+      'met': colors.positive,
+      'on_track': colors.positive,
+      'at_risk': colors.warning,
+      'over': colors.negative,
+    };
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -220,7 +225,7 @@ class _Period extends StatelessWidget {
             ),
             StatusChip(
               strings.or('budgets.status.${period.status}', period.status),
-              tone: _tones[period.status] ?? colors.muted,
+              tone: _tonesOf(context)[period.status] ?? colors.muted,
             ),
           ],
         ),
@@ -241,7 +246,10 @@ class _Period extends StatelessWidget {
         ),
 
         const SizedBox(height: 10),
-        ProgressBar(percent: achievement, tone: _tones[period.status] ?? Tone.brand),
+        ProgressBar(
+          percent: achievement,
+          tone: _tonesOf(context)[period.status] ?? PremierColors.of(context).brand,
+        ),
         const SizedBox(height: 6),
         Row(
           children: [
@@ -262,7 +270,9 @@ class _Period extends StatelessWidget {
             Text(
               strings(period.favourable ? 'budgets.favourable' : 'budgets.unfavourable'),
               style: theme.textTheme.bodySmall?.copyWith(
-                color: period.favourable ? Tone.positive : Tone.negative,
+                color: period.favourable
+                    ? PremierColors.of(context).positive
+                    : PremierColors.of(context).negative,
               ),
             ),
           ],

@@ -208,7 +208,7 @@ class _FilterSheetState extends State<_FilterSheet> {
               const SizedBox(height: 22),
               FilledButton(
                 onPressed: _apply,
-                style: FilledButton.styleFrom(backgroundColor: Tone.brand),
+                style: FilledButton.styleFrom(backgroundColor: PremierColors.of(context).brand),
                 child: Text(strings('filters.apply')),
               ),
             ],

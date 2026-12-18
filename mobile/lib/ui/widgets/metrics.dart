@@ -127,7 +127,7 @@ class MetricTile extends StatelessWidget {
             ],
             if (metric.isPartial) ...[
               const SizedBox(height: 6),
-              StatusChip(strings('metric.partial'), tone: Tone.warning),
+              StatusChip(strings('metric.partial'), tone: PremierColors.of(context).warning),
             ],
             // An estimate is shown like any other figure, and never without saying so.
             if (metric.isEstimate) ...[
@@ -271,7 +271,7 @@ class FreshnessBanners extends StatelessWidget {
     if (freshness.demo) {
       banners.add(
         _Banner(
-          tone: Tone.warning,
+          tone: PremierColors.of(context).warning,
           icon: Icons.science_outlined,
           title: strings('freshness.demoTitle'),
           body: strings('freshness.demoBody'),
@@ -285,7 +285,7 @@ class FreshnessBanners extends StatelessWidget {
       final count = freshness.neverSyncedCount;
       banners.add(
         _Banner(
-          tone: Tone.negative,
+          tone: PremierColors.of(context).negative,
           icon: Icons.visibility_off_outlined,
           title: strings('freshness.neverSyncedTitle'),
           body: count == null
@@ -297,7 +297,7 @@ class FreshnessBanners extends StatelessWidget {
     if (freshness.isFailing) {
       banners.add(
         _Banner(
-          tone: Tone.negative,
+          tone: PremierColors.of(context).negative,
           icon: Icons.sync_problem_rounded,
           title: strings('freshness.failingTitle'),
           body: strings('freshness.failingBody'),
@@ -315,7 +315,7 @@ class FreshnessBanners extends StatelessWidget {
         (freshness.state == 'stale' && !freshness.isFailing && !freshness.isNeverSynced)) {
       banners.add(
         _Banner(
-          tone: Tone.info,
+          tone: PremierColors.of(context).info,
           icon: Icons.schedule_rounded,
           title: strings('freshness.staleTitle'),
           body: strings('freshness.staleBody', {'age': ageLabel(strings, freshness.ageSeconds)}),
@@ -487,7 +487,7 @@ class TrendChart extends StatelessWidget {
                 ],
               ),
             ),
-            lineBarsData: _bars(spots),
+            lineBarsData: _bars(context, spots),
           ),
         ),
       ),
@@ -498,12 +498,12 @@ class TrendChart extends StatelessWidget {
   ///
   /// The dashed line starts one point early so the two meet rather than leaving a gap the
   /// eye reads as a month with no trade at all.
-  List<LineChartBarData> _bars(List<FlSpot> spots) {
+  List<LineChartBarData> _bars(BuildContext context, List<FlSpot> spots) {
     LineChartBarData bar(List<FlSpot> of, {bool dashed = false}) => LineChartBarData(
       spots: of,
       isCurved: false,
       barWidth: 2.4,
-      color: Tone.brand,
+      color: PremierColors.of(context).brand,
       dashArray: dashed ? const [6, 4] : null,
       dotData: const FlDotData(show: false),
       belowBarData: BarAreaData(
@@ -512,8 +512,8 @@ class TrendChart extends StatelessWidget {
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: [
-            Tone.brand.withValues(alpha: dashed ? 0.12 : 0.26),
-            Tone.brand.withValues(alpha: 0.0),
+            PremierColors.of(context).brand.withValues(alpha: dashed ? 0.12 : 0.26),
+            PremierColors.of(context).brand.withValues(alpha: 0.0),
           ],
         ),
       ),

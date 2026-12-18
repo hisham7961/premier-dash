@@ -199,8 +199,8 @@ class ChangeBadge extends StatelessWidget {
       _ => null,
     };
     final tone = switch (good) {
-      true => Tone.positive,
-      false => Tone.negative,
+      true => PremierColors.of(context).positive,
+      false => PremierColors.of(context).negative,
       null => colors.muted,
     };
     final glyph = switch (moved) {
@@ -371,7 +371,7 @@ class ProgressBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = tone ?? Tone.brand;
+    final color = tone ?? PremierColors.of(context).brand;
     return ClipRRect(
       borderRadius: BorderRadius.circular(999),
       child: Stack(

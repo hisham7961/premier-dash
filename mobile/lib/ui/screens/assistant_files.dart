@@ -97,7 +97,9 @@ class AttachmentBar extends StatelessWidget {
                     }),
                 ].join(' · '),
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: unread > 0 || flagged > 0 ? Tone.warning : colors.muted,
+                  color: unread > 0 || flagged > 0
+                      ? PremierColors.of(context).warning
+                      : colors.muted,
                   height: 1.4,
                 ),
               ),
@@ -127,7 +129,7 @@ class _FileChip extends StatelessWidget {
       onSelected: file.readable ? (_) => onToggle(file) : null,
       avatar: file.readable
           ? null
-          : const Icon(Icons.error_outline_rounded, size: 16, color: Tone.warning),
+          : Icon(Icons.error_outline_rounded, size: 16, color: PremierColors.of(context).warning),
       visualDensity: VisualDensity.compact,
       label: ConstrainedBox(
         // Narrow on purpose. A wider chip looks better with one file and hides the second
@@ -279,7 +281,10 @@ class _FileRow extends StatelessWidget {
               padding: const EdgeInsets.only(bottom: 4),
               child: Text(
                 warning,
-                style: theme.textTheme.bodySmall?.copyWith(color: Tone.warning, height: 1.5),
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: PremierColors.of(context).warning,
+                  height: 1.5,
+                ),
               ),
             ),
 
@@ -289,7 +294,7 @@ class _FileRow extends StatelessWidget {
                 TextButton(onPressed: onShare, child: Text(strings('assistant.fileShare'))),
               TextButton(
                 onPressed: onRemove,
-                style: TextButton.styleFrom(foregroundColor: Tone.negative),
+                style: TextButton.styleFrom(foregroundColor: PremierColors.of(context).negative),
                 child: Text(strings('app.delete')),
               ),
             ],

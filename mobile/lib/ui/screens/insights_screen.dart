@@ -182,8 +182,10 @@ class _Body extends StatelessWidget {
             if (answer.urgent > 0)
               Text(
                 strings.plural('insights.urgentCount', answer.urgent, {'n': '${answer.urgent}'}),
-                style: Theme.of(context).textTheme.bodySmall
-                    ?.copyWith(color: Tone.negative, fontWeight: FontWeight.w700),
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: PremierColors.of(context).negative,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             if (answer.notable > 0)
               Text(
@@ -288,8 +290,8 @@ class _FindingState extends State<_Finding> {
     final insight = widget.insight;
 
     final tone = switch (insight.severity) {
-      'urgent' => Tone.negative,
-      'notable' => Tone.warning,
+      'urgent' => PremierColors.of(context).negative,
+      'notable' => PremierColors.of(context).warning,
       _ => colors.muted,
     };
 
@@ -345,7 +347,9 @@ class _FindingState extends State<_Finding> {
               Icon(
                 arrow,
                 size: 22,
-                color: insight.direction == 'down' ? Tone.negative : Tone.positive,
+                color: insight.direction == 'down'
+                    ? PremierColors.of(context).negative
+                    : PremierColors.of(context).positive,
               ),
               Expanded(
                 child: Text(prose(insight.title), style: Theme.of(context).textTheme.titleMedium),

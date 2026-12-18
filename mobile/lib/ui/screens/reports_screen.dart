@@ -234,7 +234,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
                         : (entry.why(arabic) ?? strings('reports.unavailable')),
                     style: TextStyle(
                       fontSize: 11.5,
-                      color: entry.available ? colors.muted : Tone.warning,
+                      color: entry.available ? colors.muted : PremierColors.of(context).warning,
                     ),
                   ),
                   trailing: entry.id == _report?.id
@@ -410,7 +410,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
                     // button means infinite width and no layout at all. The label sizes
                     // this one; only the tap target keeps a floor.
                     style: FilledButton.styleFrom(
-                      backgroundColor: Tone.brand,
+                      backgroundColor: PremierColors.of(context).brand,
                       minimumSize: const Size(72, 50),
                     ),
                     onPressed: () => Navigator.of(context).pop(true),
@@ -627,7 +627,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
                     FilledButton(
                       // Bounded for the same reason as the sheet above.
                       style: FilledButton.styleFrom(
-                        backgroundColor: Tone.brand,
+                        backgroundColor: PremierColors.of(context).brand,
                         minimumSize: const Size(72, 50),
                       ),
                       onPressed: () => Navigator.of(context).pop(true),
@@ -689,9 +689,12 @@ class _ReportsScreenState extends State<ReportsScreen> {
   }
 
   void _say(String message, {bool bad = false}) {
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(message), backgroundColor: bad ? Tone.negative : null));
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        backgroundColor: bad ? PremierColors.of(context).negative : null,
+      ),
+    );
   }
 
   // ---------------------------------------------------------------- the screen
@@ -906,7 +909,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
                         Text(
                           strings('reports.unavailableHere'),
                           style: Theme.of(context).textTheme.titleSmall
-                              ?.copyWith(color: Tone.warning),
+                              ?.copyWith(color: PremierColors.of(context).warning),
                         ),
                         const SizedBox(height: 6),
                         Text(
@@ -927,7 +930,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
                       child: Text(
                         _error!.message,
                         style: Theme.of(context).textTheme.bodySmall
-                            ?.copyWith(color: Tone.negative),
+                            ?.copyWith(color: PremierColors.of(context).negative),
                       ),
                     ),
                   ],
@@ -1200,9 +1203,9 @@ class _DeliveryTile extends StatelessWidget {
                 StatusChip(
                   strings.or('reports.delivery.${row.lastStatus}', row.lastStatus!),
                   tone: switch (row.lastStatus) {
-                    'delivered' => Tone.positive,
-                    'skipped' => Tone.warning,
-                    _ => Tone.negative,
+                    'delivered' => PremierColors.of(context).positive,
+                    'skipped' => PremierColors.of(context).warning,
+                    _ => PremierColors.of(context).negative,
                   },
                 ),
                 if (row.lastRunAt != null)

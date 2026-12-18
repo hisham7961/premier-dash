@@ -141,7 +141,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           Text(
                             authErrorText(strings.call, auth.lastError),
                             style: TextStyle(
-                              color: Tone.negative,
+                              color: PremierColors.of(context).negative,
                               fontSize: 13,
                               fontWeight: FontWeight.w600,
                             ),
@@ -227,7 +227,7 @@ class _TwoFactorScreenState extends State<TwoFactorScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(Icons.shield_outlined, size: 34, color: Tone.brand),
+                  Icon(Icons.shield_outlined, size: 34, color: PremierColors.of(context).brand),
                   const SizedBox(height: 16),
                   Text(strings('auth.twoFactor'), style: Theme.of(context).textTheme.headlineSmall),
                   const SizedBox(height: 8),
@@ -253,7 +253,7 @@ class _TwoFactorScreenState extends State<TwoFactorScreen> {
                     Text(
                       authErrorText(strings.call, auth.lastError),
                       style: TextStyle(
-                        color: Tone.negative,
+                        color: PremierColors.of(context).negative,
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
                       ),

@@ -203,7 +203,7 @@ class _DefinitionCard extends StatelessWidget {
               width: double.infinity,
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: Tone.warning.withValues(alpha: 0.10),
+                color: PremierColors.of(context).warning.withValues(alpha: 0.10),
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Column(

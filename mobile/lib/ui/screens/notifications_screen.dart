@@ -83,8 +83,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                               width: 7,
                               height: 7,
                               margin: const EdgeInsetsDirectional.only(end: 8),
-                              decoration: const BoxDecoration(
-                                color: Tone.brand,
+                              decoration: BoxDecoration(
+                                color: PremierColors.of(context).brand,
                                 shape: BoxShape.circle,
                               ),
                             ),
@@ -100,10 +100,10 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                             // 'critical' was never one of them, so a danger alert used to
                             // arrive wearing the colour of a notice.
                             tone: switch (severity) {
-                              'danger' => Tone.negative,
-                              'warning' => Tone.warning,
-                              'success' => Tone.positive,
-                              _ => Tone.info,
+                              'danger' => PremierColors.of(context).negative,
+                              'warning' => PremierColors.of(context).warning,
+                              'success' => PremierColors.of(context).positive,
+                              _ => PremierColors.of(context).info,
                             },
                           ),
                         ],
@@ -121,10 +121,10 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
                           decoration: BoxDecoration(
-                            color: Tone.warning.withValues(alpha: 0.10),
+                            color: PremierColors.of(context).warning.withValues(alpha: 0.10),
                             borderRadius: BorderRadius.circular(6),
-                            border: const BorderDirectional(
-                              start: BorderSide(color: Tone.warning, width: 2),
+                            border: BorderDirectional(
+                              start: BorderSide(color: PremierColors.of(context).warning, width: 2),
                             ),
                           ),
                           child: Text(

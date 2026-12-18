@@ -670,7 +670,7 @@ class _ArrangingState extends State<_Arranging> {
                       setState(() => _order.removeAt(index));
                       widget.onSave([..._order]);
                     },
-              icon: const Icon(Icons.close_rounded, color: Tone.negative),
+              icon: Icon(Icons.close_rounded, color: PremierColors.of(context).negative),
             ),
           ),
         );
@@ -720,11 +720,16 @@ class WidgetCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            StatusChip(switch (built.state) {
-              BuiltWidgetState.notPermitted => strings('builder.closed'),
-              BuiltWidgetState.noCompany => strings('builder.outOfScope'),
-              _ => strings('builder.notAnswered'),
-            }, tone: built.state == BuiltWidgetState.failed ? Tone.warning : null),
+            StatusChip(
+              switch (built.state) {
+                BuiltWidgetState.notPermitted => strings('builder.closed'),
+                BuiltWidgetState.noCompany => strings('builder.outOfScope'),
+                _ => strings('builder.notAnswered'),
+              },
+              tone: built.state == BuiltWidgetState.failed
+                  ? PremierColors.of(context).warning
+                  : null,
+            ),
             if (built.reason != null) ...[
               const SizedBox(height: 6),
               Text(
@@ -818,9 +823,9 @@ class _Note extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: Tone.info.withValues(alpha: 0.08),
+        color: PremierColors.of(context).info.withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Tone.info.withValues(alpha: 0.25)),
+        border: Border.all(color: PremierColors.of(context).info.withValues(alpha: 0.25)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

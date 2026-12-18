@@ -589,7 +589,7 @@ class _WeekdayShares extends StatelessWidget {
                       Container(
                         height: (day.height * 54).clamp(2.0, 54.0),
                         decoration: BoxDecoration(
-                          color: Tone.brand,
+                          color: PremierColors.of(context).brand,
                           borderRadius: const BorderRadius.vertical(top: Radius.circular(3)),
                         ),
                       ),

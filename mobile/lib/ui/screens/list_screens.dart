@@ -115,8 +115,9 @@ class PagedListState<T> extends State<PagedList<T>> {
               child: Text(
                 strings(sentence),
                 textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.bodySmall
-                    ?.copyWith(color: failure.isForbidden ? colors.muted : Tone.negative),
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: failure.isForbidden ? colors.muted : PremierColors.of(context).negative,
+                ),
               ),
             ),
             // Nothing is gained by asking again for a page this account may not read.
@@ -228,7 +229,10 @@ class PagedListState<T> extends State<PagedList<T>> {
                   if (_error != null && _error!.isOffline)
                     Padding(
                       padding: const EdgeInsets.only(bottom: 8),
-                      child: StatusChip(strings('state.offline'), tone: Tone.warning),
+                      child: StatusChip(
+                        strings('state.offline'),
+                        tone: PremierColors.of(context).warning,
+                      ),
                     ),
                   Text(
                     // A bare "545" at the top of a list says nothing about what was
@@ -250,18 +254,18 @@ class PagedListState<T> extends State<PagedList<T>> {
   }
 }
 
-Color orderStateTone(String state) => switch (state) {
-  'sale' || 'done' => Tone.positive,
-  'cancel' => Tone.negative,
-  'draft' || 'sent' => Tone.warning,
-  _ => Tone.info,
+Color orderStateTone(BuildContext context, String state) => switch (state) {
+  'sale' || 'done' => PremierColors.of(context).positive,
+  'cancel' => PremierColors.of(context).negative,
+  'draft' || 'sent' => PremierColors.of(context).warning,
+  _ => PremierColors.of(context).info,
 };
 
-Color paymentStateTone(String? state) => switch (state) {
-  'paid' || 'in_payment' => Tone.positive,
-  'partial' => Tone.warning,
-  'reversed' || 'invoicing_legacy' => Tone.info,
-  _ => Tone.negative,
+Color paymentStateTone(BuildContext context, String? state) => switch (state) {
+  'paid' || 'in_payment' => PremierColors.of(context).positive,
+  'partial' => PremierColors.of(context).warning,
+  'reversed' || 'invoicing_legacy' => PremierColors.of(context).info,
+  _ => PremierColors.of(context).negative,
 };
 
 class OrdersScreen extends StatefulWidget {
@@ -329,7 +333,7 @@ class _OrdersScreenState extends State<OrdersScreen> {
                 const SizedBox(width: 10),
                 StatusChip(
                   strings.or('orders.states.${order.state}', order.state),
-                  tone: orderStateTone(order.state),
+                  tone: orderStateTone(context, order.state),
                 ),
               ],
             ),
@@ -416,7 +420,7 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
             isSelected: _overdueOnly,
             onPressed: () => setState(() => _overdueOnly = !_overdueOnly),
             icon: const Icon(Icons.schedule_outlined),
-            selectedIcon: const Icon(Icons.schedule_rounded, color: Tone.negative),
+            selectedIcon: Icon(Icons.schedule_rounded, color: PremierColors.of(context).negative),
           ),
         ],
       ),
@@ -455,7 +459,7 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
                           invoice.paymentState!,
                         )
                       : strings.or('invoices.states.${invoice.state}', invoice.state),
-                  tone: paymentStateTone(invoice.paymentState),
+                  tone: paymentStateTone(context, invoice.paymentState),
                 ),
               ],
             ),
@@ -485,7 +489,7 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
                     end: (invoice.daysOverdue ?? 0) > 0
                         ? StatusChip(
                             strings.plural('invoices.overdueBy', invoice.daysOverdue!),
-                            tone: Tone.negative,
+                            tone: PremierColors.of(context).negative,
                           )
                         : Text(
                             strings('invoices.due', {'date': formats.date(invoice.dueDate)}),
@@ -609,7 +613,8 @@ class _ProductsScreenState extends State<ProductsScreen> {
                                   ?.copyWith(fontSize: 11.5),
                             ),
                           ),
-                        if (product.brand != null) StatusChip(product.brand!, tone: Tone.brand),
+                        if (product.brand != null)
+                          StatusChip(product.brand!, tone: PremierColors.of(context).brand),
                         MoneyText(
                           product.listPrice,
                           currency: product.currency,

@@ -404,7 +404,7 @@ class _Curve extends StatelessWidget {
           painter: _CurvePainter(
             fractions: [for (final e in ranked) e.cumulativeFraction],
             progress: progress,
-            line: Tone.brand,
+            line: PremierColors.of(context).brand,
             guide: colors.subtle,
             // Drawn in reading order: in Arabic rank one is on the right.
             rightToLeft: Directionality.of(context) == TextDirection.rtl,
@@ -485,7 +485,12 @@ class _Band extends StatelessWidget {
   final AbcClass band;
   final int total;
 
-  static const _tones = {'a': Tone.brand, 'b': Tone.info, 'c': Tone.warning};
+  /// Not a `const` map: these three answer to the theme, so they are read per build.
+  static Map<String, Color> _tonesOf(BuildContext context) {
+    final colors = PremierColors.of(context);
+
+    return {'a': colors.brand, 'b': colors.info, 'c': colors.warning};
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -521,7 +526,7 @@ class _Band extends StatelessWidget {
                   ),
           ),
           const SizedBox(height: 8),
-          ProgressBar(percent: share, tone: _tones[band.id]),
+          ProgressBar(percent: share, tone: _tonesOf(context)[band.id]),
           if (band.descriptionText(arabic) != null) ...[
             const SizedBox(height: 8),
             Text(

@@ -81,7 +81,11 @@ class _ForcePasswordScreenState extends State<ForcePasswordScreen> {
                 const SizedBox(height: 12),
                 Text(
                   authErrorText(strings.call, auth.lastError),
-                  style: TextStyle(color: Tone.negative, fontSize: 13, fontWeight: FontWeight.w600),
+                  style: TextStyle(
+                    color: PremierColors.of(context).negative,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ],
               const SizedBox(height: 20),

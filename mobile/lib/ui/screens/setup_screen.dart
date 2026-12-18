@@ -68,7 +68,7 @@ class _SetupScreenState extends State<SetupScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(Icons.dns_outlined, size: 36, color: Tone.brand),
+                  Icon(Icons.dns_outlined, size: 36, color: PremierColors.of(context).brand),
                   const SizedBox(height: 18),
                   Text(strings('setup.title'), style: Theme.of(context).textTheme.headlineSmall),
                   const SizedBox(height: 8),

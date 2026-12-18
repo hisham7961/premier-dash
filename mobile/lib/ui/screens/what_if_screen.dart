@@ -282,7 +282,7 @@ class _Body extends StatelessWidget {
 
         if (failure case final String message) ...[
           const SizedBox(height: 10),
-          Text(message, style: small?.copyWith(color: Tone.negative)),
+          Text(message, style: small?.copyWith(color: PremierColors.of(context).negative)),
         ],
 
         if (result case final WhatIfResult answer) ...[
@@ -350,7 +350,8 @@ class _Assumption extends StatelessWidget {
           Row(
             children: [
               Expanded(child: Text(lever.labelText(arabic), style: theme.textTheme.titleSmall)),
-              if (addedForYou) StatusChip(strings('whatIf.addedForYou'), tone: Tone.info),
+              if (addedForYou)
+                StatusChip(strings('whatIf.addedForYou'), tone: PremierColors.of(context).info),
             ],
           ),
           if (lever.touches case final String touches) ...[
@@ -455,7 +456,7 @@ class _Result extends StatelessWidget {
                       const Spacer(),
                     StatusChip(
                       strings(cash.isDated ? 'whatIf.dated' : 'whatIf.undated'),
-                      tone: cash.isDated ? Tone.positive : colors.muted,
+                      tone: cash.isDated ? PremierColors.of(context).positive : colors.muted,
                     ),
                   ],
                 ),
@@ -649,8 +650,8 @@ class _SensitivityCard extends StatelessWidget {
                   ],
                   markAt: chosen == null ? null : points.indexOf(chosen),
                   progress: progress,
-                  line: Tone.brand,
-                  mark: Tone.warning,
+                  line: PremierColors.of(context).brand,
+                  mark: PremierColors.of(context).warning,
                   rightToLeft: Directionality.of(context) == TextDirection.rtl,
                 ),
                 size: Size.infinite,
@@ -708,7 +709,7 @@ class _Point extends StatelessWidget {
         Text(
           label,
           style: theme.textTheme.labelSmall?.copyWith(
-            color: emphasised ? Tone.warning : colors.muted,
+            color: emphasised ? PremierColors.of(context).warning : colors.muted,
             fontFeatures: const [FontFeature.tabularFigures()],
           ),
         ),

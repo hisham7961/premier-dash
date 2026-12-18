@@ -382,13 +382,13 @@ class _SlowPayerRow extends StatelessWidget {
     final theme = Theme.of(context);
     final name = payer.name ?? '—';
 
-    final average = delayText(strings, formats, num.tryParse(payer.averageDays));
+    final average = delayText(context, strings, formats, num.tryParse(payer.averageDays));
 
     // One line of meta rather than a second delay phrase per fact: the headline above
     // already says "late", so the worst case only needs its day count. A worst case that
     // is still early keeps the full wording, because there the direction is the news.
     final worst = payer.worstDays < 0
-        ? delayText(strings, formats, payer.worstDays).text
+        ? delayText(context, strings, formats, payer.worstDays).text
         : strings.plural('payment.days', payer.worstDays, {
             'count': formats.count(payer.worstDays),
           });
@@ -425,7 +425,7 @@ class _SlowPayerRow extends StatelessWidget {
                     // Every row in a list of the slowest payers is late, so colouring them
                     // all red says nothing and makes the card hard to read. The colour is
                     // kept for the row that is not late, which is the one worth noticing.
-                    color: average.tone == Tone.negative ? null : average.tone,
+                    color: average.tone == PremierColors.of(context).negative ? null : average.tone,
                     fontFeatures: const [FontFeature.tabularFigures()],
                   ),
                 ),
@@ -476,8 +476,10 @@ class _AgeingRow extends StatelessWidget {
             child: StatusChip(
               _labels[bucket] ?? bucket,
               tone: overdue
-                  ? (bucket == 'overdue_90_plus' ? Tone.negative : Tone.warning)
-                  : Tone.positive,
+                  ? (bucket == 'overdue_90_plus'
+                        ? PremierColors.of(context).negative
+                        : PremierColors.of(context).warning)
+                  : PremierColors.of(context).positive,
             ),
           ),
           const SizedBox(width: 10),
@@ -555,7 +557,7 @@ class _InventoryState extends _AnalyticsState<InventoryScreen> {
         const SizedBox(height: 14),
         SectionCard(
           title: strings('inventory.noThreshold'),
-          trailing: StatusChip('${unset['count']}', tone: Tone.warning),
+          trailing: StatusChip('${unset['count']}', tone: PremierColors.of(context).warning),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -583,7 +585,7 @@ class _InventoryState extends _AnalyticsState<InventoryScreen> {
         const SizedBox(height: 14),
         SectionCard(
           title: strings('inventory.lowStock'),
-          trailing: StatusChip('${lowStock.length}', tone: Tone.negative),
+          trailing: StatusChip('${lowStock.length}', tone: PremierColors.of(context).negative),
           child: Column(
             children: [
               for (final row in lowStock.whereType<Map>().take(12))
@@ -594,8 +596,8 @@ class _InventoryState extends _AnalyticsState<InventoryScreen> {
                       '${formats.count(double.tryParse('${row['quantity']}'))}'
                       ' / ${formats.count(double.tryParse('${row['threshold']}'))}',
                   tone: (double.tryParse('${row['quantity']}') ?? 0) <= 0
-                      ? Tone.negative
-                      : Tone.warning,
+                      ? PremierColors.of(context).negative
+                      : PremierColors.of(context).warning,
                 ),
             ],
           ),
@@ -606,7 +608,7 @@ class _InventoryState extends _AnalyticsState<InventoryScreen> {
         const SizedBox(height: 14),
         SectionCard(
           title: strings('inventory.expiring'),
-          trailing: StatusChip('${lots.length}', tone: Tone.warning),
+          trailing: StatusChip('${lots.length}', tone: PremierColors.of(context).warning),
           child: Column(
             children: [
               for (final row in lots.whereType<Map>().take(12))
@@ -614,7 +616,9 @@ class _InventoryState extends _AnalyticsState<InventoryScreen> {
                   title: '${row['product']}',
                   subtitle: '${row['lot']} · ${formats.date('${row['expiry_date']}')}',
                   value: '${row['days_remaining']}',
-                  tone: (row['days_remaining'] as int? ?? 0) < 0 ? Tone.negative : Tone.warning,
+                  tone: (row['days_remaining'] as int? ?? 0) < 0
+                      ? PremierColors.of(context).negative
+                      : PremierColors.of(context).warning,
                 ),
             ],
           ),

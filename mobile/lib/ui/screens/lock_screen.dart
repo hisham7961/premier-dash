@@ -65,7 +65,7 @@ class _LockScreenState extends State<LockScreen> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(Icons.fingerprint_rounded, size: 52, color: Tone.brand),
+                Icon(Icons.fingerprint_rounded, size: 52, color: PremierColors.of(context).brand),
                 const SizedBox(height: 18),
                 Text(
                   strings('auth.biometricPrompt'),

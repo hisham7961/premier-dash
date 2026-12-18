@@ -39,7 +39,12 @@ String bandText(Strings strings, Formats formats, ScoreBand band) {
 }
 
 /// A signed day count as a direction, a word and a figure.
-({String arrow, String text, Color? tone}) delayText(Strings strings, Formats formats, num? days) {
+({String arrow, String text, Color? tone}) delayText(
+  BuildContext context,
+  Strings strings,
+  Formats formats,
+  num? days,
+) {
   if (days == null) return (arrow: '', text: '—', tone: null);
 
   final whole = days == days.roundToDouble();
@@ -48,8 +53,16 @@ String bandText(Strings strings, Formats formats, ScoreBand band) {
   if (days == 0) return (arrow: '', text: strings('payment.sameDay'), tone: null);
 
   return days < 0
-      ? (arrow: '▲', text: strings('payment.daysEarly', {'count': size}), tone: Tone.positive)
-      : (arrow: '▼', text: strings('payment.daysLate', {'count': size}), tone: Tone.negative);
+      ? (
+          arrow: '▲',
+          text: strings('payment.daysEarly', {'count': size}),
+          tone: PremierColors.of(context).positive,
+        )
+      : (
+          arrow: '▼',
+          text: strings('payment.daysLate', {'count': size}),
+          tone: PremierColors.of(context).negative,
+        );
 }
 
 /// The segment, the rule, and the evidence behind each score.
@@ -165,10 +178,10 @@ class PaymentCard extends StatelessWidget {
       );
     }
 
-    final average = delayText(strings, formats, num.tryParse(behaviour.averageDays ?? ''));
-    final median = delayText(strings, formats, num.tryParse(behaviour.medianDays ?? ''));
-    final best = delayText(strings, formats, behaviour.bestDays);
-    final worst = delayText(strings, formats, behaviour.worstDays);
+    final average = delayText(context, strings, formats, num.tryParse(behaviour.averageDays ?? ''));
+    final median = delayText(context, strings, formats, num.tryParse(behaviour.medianDays ?? ''));
+    final best = delayText(context, strings, formats, behaviour.bestDays);
+    final worst = delayText(context, strings, formats, behaviour.worstDays);
 
     final gaps = <String>[
       if (behaviour.stillOpen > 0)
@@ -300,7 +313,9 @@ class SegmentBars extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
               decoration: BoxDecoration(
-                color: row.id == chosen ? Tone.brand.withValues(alpha: 0.08) : null,
+                color: row.id == chosen
+                    ? PremierColors.of(context).brand.withValues(alpha: 0.08)
+                    : null,
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Column(
