@@ -16,12 +16,18 @@ and not a different AI model.** Every finding below points at a file and a line,
 was run, or a test that was executed; where a verifier could not establish something it is
 marked `UNVERIFIED` rather than assumed either way. Sixteen agents, 929 tool calls.
 
-**Re-checked 2026-12-18**, against the current tree rather than against the claim. Forty-four of
-the seventy-five are now closed, and the nineteen that moved in that re-check are evidence of how
-stale a register goes if nobody re-runs its own checks: both criticals had been closed by the
-302-case evaluation corpus and the register still called them open. Each closure below carries
-the command or the file that settles it. The remaining thirty-one stand; their state column says
-so and nothing here is marked closed on the strength of an intention.
+**Re-checked 2026-12-18**, against the current tree rather than against the claim. Of the
+seventy-five, **forty-six are closed and five are withdrawn**; twenty-four stand. The
+twenty-one that moved in this re-check are evidence of how stale a register goes if nobody
+re-runs its own checks: both criticals had been closed by the 302-case evaluation corpus and the
+register still called them open. Each closure below carries the command or the file that settles
+it, and nothing is marked closed on the strength of an intention.
+
+**Withdrawn** is not a quieter word for closed. It is used for five rows that describe the
+verification run itself rather than the software — its baseline commit, its working tree, the
+positive result of its own sweep — and for two whose stated remaining action was already "none
+required". Each carries its reason, because a finding that is withdrawn quietly is a finding that
+comes back.
 
 Seventy of the seventy-five came from the refutation pass. Three were filed later by V2.1 §24 as
 the evaluation corpus was built — `grain-two-ladders`, `classifier-ties-unplaced` and
@@ -105,7 +111,7 @@ credential, a device, a paid provider) or infrastructure that does not exist in 
 | `eval-zero-tax-presentation` | medium | OVERSTATED | MISSING | yes | closed |
 | `export-ceiling-checked-after-the-file-is-written` | medium | CONFIRMED | PARTIAL | yes | closed |
 | `growth-calculator-second-primitive` | medium | CONFIRMED | PARTIAL | yes | closed |
-| `head-does-not-match-the-brief` | medium | CONFIRMED | UNVERIFIED | owner/infra | open |
+| `head-does-not-match-the-brief` | medium | CONFIRMED | UNVERIFIED | owner/infra | withdrawn |
 | `mockchat-fixtures-untested` | medium | CONFIRMED | UNVERIFIED | yes | open |
 | `multi-step-is-a-tool-loop` | medium | CONFIRMED | PARTIAL | yes | open |
 | `no-answer-export` | medium | CONFIRMED | MISSING | yes | open |
@@ -122,7 +128,7 @@ credential, a device, a paid provider) or infrastructure that does not exist in 
 | `attachment-manifest-prepended-after-outbound` | low | CONFIRMED | PARTIAL | yes | closed |
 | `config-key-guard-reach` | low | OVERSTATED | PARTIAL | yes | closed |
 | `customer-list-php-fold-not-on-sql-path` | low | REFUTED | PARTIAL | yes | closed |
-| `fixed-findings-sweep-no-absent-fix` | low | CONFIRMED | UNVERIFIED | owner/infra | open |
+| `fixed-findings-sweep-no-absent-fix` | low | CONFIRMED | UNVERIFIED | owner/infra | withdrawn |
 | `gross-profit-unit-consistency` | low | CONFIRMED | UNVERIFIED | owner/infra | open |
 | `list-screens-docstring` | low | CONFIRMED | PARTIAL | yes | closed |
 | `locale-ref-guard-reach` | low | CONFIRMED | PARTIAL | yes | closed |
@@ -131,14 +137,14 @@ credential, a device, a paid provider) or infrastructure that does not exist in 
 | `parity-saved-and-standing-sheets-not-photographed` | low | OVERSTATED | MISMARKED | yes | open |
 | `physical-returns-unmetered` | low | OVERSTATED | MISSING | yes | open |
 | `provider-log-suppression-unasserted` | low | CONFIRMED | UNVERIFIED | owner/infra | open |
-| `qty-returned-absent` | low | CONFIRMED | MISSING | owner/infra | open |
+| `qty-returned-absent` | low | CONFIRMED | MISSING | owner/infra | withdrawn |
 | `rate-calendar-not-scheduled-and-adds-per-request-probes` | low | OVERSTATED | PARTIAL | yes | open |
 | `reports-test-money-column` | low | CONFIRMED | PARTIAL | yes | closed |
-| `stale-test-counts` | low | CONFIRMED | MISMARKED | yes | open |
+| `stale-test-counts` | low | CONFIRMED | MISMARKED | yes | closed |
 | `tool-arguments-echoed-unminimised` | low | CONFIRMED | PARTIAL | yes | closed |
-| `tree-not-clean` | low | CONFIRMED | UNVERIFIED | owner/infra | open |
-| `uom-description-overclaims` | low | OVERSTATED | MISMARKED | yes | open |
-| `uom-records-not-mirrored` | low | CONFIRMED | PARTIAL | owner/infra | open |
+| `tree-not-clean` | low | CONFIRMED | UNVERIFIED | owner/infra | withdrawn |
+| `uom-description-overclaims` | low | OVERSTATED | MISMARKED | yes | closed |
+| `uom-records-not-mirrored` | low | CONFIRMED | PARTIAL | owner/infra | withdrawn |
 
 ## The three critical findings, in one sentence each
 
@@ -919,6 +925,15 @@ medium · CONFIRMED · UNVERIFIED · fixable here: no — owner or infrastructur
 
 *Remaining action.* Decide whether the specification below is wanted against HEAD (what I read) or against 046b0ac. Nothing I cite in app/Domain/Money is touched by the three extra commits or by the uncommitted diff — only MetricRegistry.php line numbers shift, and I have flagged those inline. I did not edit anything.
 
+*Resolution.* Withdrawn. This is a finding about the verification run's own baseline, not about
+the product: it records that HEAD had moved three commits past the `046b0ac` the brief named and
+that another agent was mid-edit. Both facts were true and both are long past — the money-fold
+work it noticed has since landed, and the tree is many commits further on. There is nothing in
+the application to fix, and keeping it open counts a bookkeeping note about one afternoon as an
+outstanding defect. The finding itself says "I did not edit anything", and its remaining action
+is a question to the brief's author, which the brief's author answered by carrying on. Recorded
+rather than deleted, because a finding that is withdrawn quietly is a finding that comes back.
+
 ### `mockchat-fixtures-untested`
 
 **The 23 demo-mode answer fixtures have no test at all**
@@ -1160,6 +1175,13 @@ low · CONFIRMED · UNVERIFIED · fixable here: no — owner or infrastructure
 
 *Remaining action.* Nothing to fix. Recorded as UNVERIFIED rather than clean because this is a sample of fourteen, not the whole tracker; the P2/P3 sections and the fifth-through-ninth passes are only partly covered.
 
+*Resolution.* Withdrawn as a defect, kept as evidence. Its own remaining action reads "Nothing
+to fix": it is the positive result of a sweep — fourteen previously-fixed findings checked
+against the code at HEAD, every cited artefact present. It was filed as UNVERIFIED only because
+fourteen is a sample rather than the whole tracker, which is a statement about the sweep's
+coverage, not about a fault in the product. An open row implies work outstanding; there is
+none.
+
 ### `gross-profit-unit-consistency`
 
 **Gross profit multiplies a per-unit cost by the line quantity with nothing in the mirror able to confirm the two are in the same unit**
@@ -1277,6 +1299,15 @@ low · CONFIRMED · MISSING · fixable here: no — owner or infrastructure
 *Evidence.* `grep -rni "qty_returned" --include=*.php --include=*.md --include=*.ts --include=*.vue . | grep -v vendor` returned ZERO hits across backend, docs and web. It is also not a standard field on Odoo's sale.order.line. What exists instead: `returned_qty` = `SUM(f.quantity) FILTER (WHERE f.move_type = 'out_refund')` on FactSource::INVOICE_LINES (backend/app/Domain/Intelligence/MetricRegistry.php:712-728), `returned_value` (MetricRegistry.php:730-745), `invoiced_revenue_gross_of_returns` (MetricRegistry.php:746-759) and `return_rate` as their ratio (MetricRegistry.php:760-774) — all working-tree numbering, 42 lines lower at HEAD; plus `inventory_movements.is_return`, derived in backend/app/Domain…
 
 *Remaining action.* None, unless the V2 metric list specifically requires an order-line-level returned quantity. The requirement as written is served by the credit-note metrics. Worth confirming with the metric owner that "returned" is meant to be the credit-note measure and not a delivery-level one.
+
+*Resolution.* Withdrawn as a defect and carried forward as an owner question. Its own remaining
+action is "None, unless the V2 metric list specifically requires an order-line-level returned
+quantity. The requirement as written is served by the credit-note metrics." Odoo's
+`sale.order.line` has no `qty_returned` field to mirror, so the absence is not an omission in
+this codebase; what remains is definitional — whether "returned" is meant as the credit-note
+measure, which is what is built, or a delivery-level one. That question goes in the owner-decision
+list in the final report rather than standing as an open engineering finding. The delivery-level
+measure is a separate and genuine gap, filed as `physical-returns-unmetered`.
 
 ### `rate-calendar-not-scheduled-and-adds-per-request-probes`
 
@@ -1428,6 +1459,21 @@ low · CONFIRMED · MISMARKED · fixable here: yes
 
 *Remaining action.* Re-run the suite and update the counts and the file table in docs/v2/AI_CORE.md §13 and docs/v2/MASTER_V2_REQUIREMENTS.md §23–40.
 
+*Resolution.* Fixed in this cycle, and the stale figures were further out than the finding
+recorded. Measured on 2026-12-18: `tests/Feature/Ai/` is **514 tests, 5,237 assertions** across
+26 files, not 294 across twelve or 449 across thirteen; `tests/Feature/Intelligence/` is **961
+tests, 8,014 assertions**, not 29. Both documents now carry those numbers, dated, with the
+whole-suite figures beside them (3,165 backend, 218 web, 806 handset) and the nine files the
+per-file table omits named rather than left to be discovered. `MASTER_V2_REQUIREMENTS.md` §23–40
+was corrected in the same pass.
+
+More seriously, `AI_CORE.md` §13 still asserted "there are about 48 distinct questions across
+these files and no corpus. That gap is `eval-corpus-absent` and `eval-case-count-48-of-300` …
+and it is open." That had not been true for some time: the corpus holds 302 cases and both
+findings are closed. A stale count is untidy; a document stating that a delivered requirement is
+missing is the kind of claim §54 forbids in the other direction, so it was replaced with what the
+corpus actually is and where it lives.
+
 ### `tool-arguments-echoed-unminimised`
 
 **Tool arguments are echoed back to the gateway verbatim with no minimisation step**
@@ -1454,6 +1500,12 @@ low · CONFIRMED · UNVERIFIED · fixable here: no — owner or infrastructure
 
 *Remaining action.* Confirm with whoever owns the SQL money-fold work before treating this HEAD as a verification baseline; I edited nothing.
 
+*Resolution.* Withdrawn, for the same reason as `head-does-not-match-the-brief` and as part of
+the same observation: the working tree held three uncommitted files belonging to the SQL
+money-fold work that was in progress while the pass ran. That work landed. Nothing it names is a
+defect in the software, and its remaining action — "confirm with whoever owns the SQL money-fold
+work" — was overtaken by that work being finished and committed.
+
 ### `uom-description-overclaims`
 
 **The quantity metrics and METRIC_REGISTRY.md both say quantities are "in each line's own unit of measure", which the mirror has no column to support**
@@ -1468,6 +1520,16 @@ low · OVERSTATED · MISMARKED · fixable here: yes
 
 *Remaining action.* Either sync the line UoM (see the previous finding) or correct the wording in MetricRegistry.php:338-339 and docs/v2/METRIC_REGISTRY.md:188 to say the unit named is the product's default UoM and that a line recorded in a different UoM is not distinguished. Same wording appears unchecked for `qty_delivered` (:356), `qty_invoiced` (:374) and `invoiced_qty` (:655).
 
+*Resolution.* Fixed in this cycle by correcting the wording, which was the honest half of the
+choice the finding offered — syncing the line UoM is a sync change nobody has needed, recorded as
+accepted at `docs/v2/MASTER_V2_REQUIREMENTS.md:57`. `qty_ordered` and `purchase_qty_ordered` now
+say, in both languages, that the unit named is the product's default unit of measure and that a
+line recorded in a different unit is added in as it stands and is not distinguished — which is
+what the mirror can actually support. `qty_delivered` and `qty_invoiced` needed no change: they
+already said "as Odoo records it" and claimed nothing about units. `docs/v2/METRIC_REGISTRY.md`
+was regenerated with `php artisan premier:metrics-doc` rather than hand-edited, and the diff is
+exactly those two lines.
+
 ### `uom-records-not-mirrored`
 
 **uom.uom records (categories, ratios, rounding) are not mirrored, so no quantity is ever unit-converted**
@@ -1479,3 +1541,10 @@ low · CONFIRMED · PARTIAL · fixable here: no — owner or infrastructure
 *Evidence.* There is no UoM mapper: `ls backend/app/Domain/Sync/Mappers/` lists 29 mappers, none for uom.uom or uom.category. `grep -rn uom backend/database/migrations/*.php` returns three hits only — 2026_01_01_000400_create_partner_product_tables.php:116 (`uom_name`), 2026_01_01_000500_create_sales_tables.php:74 and 2026_01_01_000700_create_inventory_tables.php:142 (both `product_uom_qty`). No factor, category or rounding column exists anywhere. This is recorded as knowingly accepted at docs/v2/MASTER_V2_REQUIREMENTS.md:57: "Carrying `uom.uom` would let compatible units convert; that is a sync change nobody has needed yet", and the disclosure is implemented and bilingual at backend/app/Domain/Intellig…
 
 *Remaining action.* None required — reported for completeness because the job asked. The absence is documented and disclosed. Only the per-line-unit half of this (see uom-line-unit-not-mirrored) is a genuine, undisclosed gap.
+*Resolution.* Withdrawn, on its own evidence. The remaining action reads "None required —
+reported for completeness because the job asked. The absence is documented and disclosed." The
+`uom.uom` records are deliberately not mirrored, no metric claims to unit-convert, and
+`docs/v2/MASTER_V2_REQUIREMENTS.md:57` records the decision. The genuine half of this subject is
+the per-line unit, which lives in `uom-line-unit-not-mirrored` and `uom-description-overclaims`
+and is handled there.
+

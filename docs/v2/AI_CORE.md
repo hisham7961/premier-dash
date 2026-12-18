@@ -922,17 +922,27 @@ model under a budget, but it cannot invent a budget nobody set.
 
 ## 13. The tests
 
-`backend/tests/Feature/Ai/` — **449 tests, 2,492 assertions** as of V2.1, all passing, all
-against `MockChat`, `MockTranscribe` or a faked HTTP client. The insight detectors and their
-endpoint add 29 more in `backend/tests/Feature/Intelligence/`, and the two clients carry their
-own: 139 on the web (`node:test`) and 503 on the handset (`flutter test`), of which 83 are the
-assistant, voice, files and the Insights Centre. The per-file counts below were written at V2
-and are a floor, not a census; the figure above is what the suite reports now.
+`backend/tests/Feature/Ai/` — **514 tests, 5,237 assertions** across 26 files, measured on
+2026-12-18, all passing, all against `MockChat`, `MockTranscribe` or a faked HTTP client.
+`backend/tests/Feature/Intelligence/` adds **961 tests, 8,014 assertions**. The whole backend
+suite is **3,165 passing and 1 skipped**. The two clients carry their own: **218** on the web
+(`node:test`) and **806 passing, 1 skipped** on the handset (`flutter test`).
 
-**These are component tests, not an evaluation suite.** §24 asks for at least 300 distinct
-evaluation cases with independently derived expected answers; there are about 48 distinct
-questions across these files and no corpus. That gap is `eval-corpus-absent` and
-`eval-case-count-48-of-300` in `docs/v2.1/VERIFICATION_GAP_REGISTER.md`, and it is open.
+These counts move with every commit, so they are dated rather than asserted as permanent. The
+per-file table below was written at V2 and is a floor, not a census: it omits `AskedAboutTest`,
+`AttachmentAnswerTest`, `AttachmentApiTest`, `AttachmentReaderTest`, `BreakerTest`,
+`EvaluationCorpusTest`, `HistoryMinimisationTest`, `SpecialistToolsTest` and
+`AiMemoryIsolationTest`. The figures above are what the suite reports.
+
+**Most of these are component tests, and the evaluation suite is now separate and real.** §24
+asks for at least 300 distinct evaluation cases with independently derived expected answers.
+`backend/tests/Support/AiEvaluationCorpus.php` holds **302**, each with its own question, the
+tool and arguments it should reach for, the figures expected and a `why` deriving them by hand
+from the fixtures: 302 distinct `ask` strings, 302 distinct ids, 25 categories, 198 English and
+104 Arabic. `tests/Feature/Ai/EvaluationCorpusTest.php` drives them against the scripted
+provider and `resources/ai/evaluation-corpus.json` is the exported copy. The findings that
+recorded the absence — `eval-corpus-absent` and `eval-case-count-48-of-300` — are closed in
+`docs/v2.1/VERIFICATION_GAP_REGISTER.md`.
 
 | File | Tests | Covers |
 |---|---|---|

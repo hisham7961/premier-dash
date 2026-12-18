@@ -340,7 +340,7 @@ Follows the tax switch: including tax becomes ``, tax alone becomes ``.
 
 **`purchase_line_count`** · How many purchase order lines were confirmed in this period.
 
-**`purchase_qty_ordered`** · Quantity on confirmed purchase order lines, in the unit each line was ordered in.
+**`purchase_qty_ordered`** · Quantity on confirmed purchase order lines. The unit named is the product's default unit of measure; a line ordered in a different unit is added in as it stands and is not distinguished.
 
 **`purchase_qty_received`** · Quantity actually received against confirmed purchase order lines, as Odoo records it.
 
@@ -378,7 +378,7 @@ Recomputed as `purchase_total` ÷ `purchase_order_count`.
 | `returned_qty` — Credit-noted quantity | الكمية على إشعارات الدائن | quantity | `additive` | invoice_date | `none` | `finance.view` |
 | `returned_goods_qty` — Returned goods quantity | كمية البضاعة المرتجعة | quantity | `additive` | movement_date | `none` | `sales.view` |
 
-**`qty_ordered`** · Quantity ordered on confirmed order lines, in each line's own unit of measure.
+**`qty_ordered`** · Quantity ordered on confirmed order lines. The unit named is the product's default unit of measure; a line recorded in a different unit is added in as it stands and is not distinguished.
 
 **`qty_delivered`** · Quantity actually delivered against confirmed order lines, as Odoo records it.
 
