@@ -123,7 +123,7 @@ final class FinancialMeasure
                 'local_table' => 'invoices',
                 'local_column' => 'amount_untaxed',
                 'local_date_column' => 'invoice_date',
-                'metrics' => ['invoiced_revenue', 'net_revenue'],
+                'metrics' => ['invoiced_revenue', 'invoiced_total'],
             ],
             self::PAYMENTS => [
                 'key' => self::PAYMENTS,
@@ -139,7 +139,7 @@ final class FinancialMeasure
                 'local_table' => 'payments',
                 'local_column' => 'amount',
                 'local_date_column' => 'date',
-                'metrics' => ['collections', 'cash_in', 'cash_out'],
+                'metrics' => ['collections', 'payment_count', 'average_payment'],
             ],
             self::RECEIVABLES => [
                 'key' => self::RECEIVABLES,
@@ -162,7 +162,7 @@ final class FinancialMeasure
                 'local_table' => 'accounting_entry_lines',
                 'local_column' => 'amount_residual',
                 'local_date_column' => 'date',
-                'metrics' => ['receivables_outstanding', 'overdue_receivables', 'days_sales_outstanding'],
+                'metrics' => ['outstanding_balance', 'collection_rate', 'settled_amount'],
             ],
             self::PAYABLES => [
                 'key' => self::PAYABLES,
@@ -185,7 +185,7 @@ final class FinancialMeasure
                 'local_table' => 'accounting_entry_lines',
                 'local_column' => 'amount_residual',
                 'local_date_column' => 'date',
-                'metrics' => ['payables_outstanding', 'overdue_payables'],
+                'metrics' => ['purchase_total', 'purchase_cost'],
             ],
             self::TAXES => [
                 'key' => self::TAXES,
@@ -204,7 +204,7 @@ final class FinancialMeasure
                 'local_table' => 'invoices',
                 'local_column' => 'amount_tax',
                 'local_date_column' => 'invoice_date',
-                'metrics' => ['tax_collected', 'tax_by_rate'],
+                'metrics' => ['tax_collected', 'invoice_tax', 'taxable_base_collected'],
             ],
             self::INVENTORY_QUANTITY => [
                 'key' => self::INVENTORY_QUANTITY,
@@ -220,7 +220,7 @@ final class FinancialMeasure
                 'local_table' => 'inventory_balances',
                 'local_column' => 'quantity',
                 'local_date_column' => null,
-                'metrics' => ['stock_quantity', 'stock_by_warehouse'],
+                'metrics' => ['stock_quantity', 'available_quantity', 'reserved_quantity'],
             ],
             self::INVENTORY_VALUE => [
                 'key' => self::INVENTORY_VALUE,

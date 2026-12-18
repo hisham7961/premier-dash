@@ -192,6 +192,42 @@ final class DataQualityCenterTest extends TestCase
         self::assertSame(1, $response->json('data.methodology.checks_run'));
     }
 
+    #[Test]
+    public function a_company_named_in_the_payload_cannot_widen_the_scope(): void
+    {
+        // A reader who may see both companies, but may not combine them. `?companies=` would be
+        // refused by the middleware with 403; the point here is that no other spelling of the
+        // scope gets a second answer. The endpoint reads the resolved scope and nothing else, so
+        // a payload naming both companies is answered for the one the middleware resolved.
+        $user = $this->userWith(
+            [Permissions::ADMIN_VIEW, Permissions::ADMIN_VIEW_SYNC_HEALTH],
+            [$this->first->id, $this->second->id],
+        );
+
+        $response = $this->actingAs($user)
+            ->getJson('/api/v1/admin/data-quality?company_ids[]='.$this->first->id
+                .'&company_ids[]='.$this->second->id)
+            ->assertOk();
+
+        self::assertSame(
+            [['id' => $this->first->id, 'name' => 'First Company']],
+            $response->json('data.scope.companies'),
+        );
+    }
+
+    #[Test]
+    public function combining_companies_still_needs_the_permission_for_it(): void
+    {
+        $user = $this->userWith(
+            [Permissions::ADMIN_VIEW, Permissions::ADMIN_VIEW_SYNC_HEALTH],
+            [$this->first->id, $this->second->id],
+        );
+
+        $this->actingAs($user)
+            ->getJson('/api/v1/admin/data-quality?companies='.$this->first->id.','.$this->second->id)
+            ->assertForbidden();
+    }
+
     // ---------------------------------------------------------------- each condition
 
     #[Test]
@@ -311,7 +347,7 @@ final class DataQualityCenterTest extends TestCase
         self::assertSame(Finding::CONFIRMED, $findings[0]->state);
         self::assertSame(1, $findings[0]->evidence['products']);
         self::assertSame('SOLD-1', $findings[0]->evidence['examples'][0]['part_number']);
-        self::assertContains('gross_margin', $findings[0]->affectedMetrics);
+        self::assertContains('gross_profit', $findings[0]->affectedMetrics);
     }
 
     #[Test]
@@ -502,7 +538,7 @@ final class DataQualityCenterTest extends TestCase
         self::assertSame(Finding::CONFIRMED, $orphans[0]->state);
         self::assertSame(1, $orphans[0]->evidence['locations']);
         self::assertSame(1, $orphans[0]->evidence['balances_at_unmirrored_locations']);
-        self::assertContains('stock_by_warehouse', $orphans[0]->affectedMetrics);
+        self::assertContains('available_quantity', $orphans[0]->affectedMetrics);
     }
 
     #[Test]

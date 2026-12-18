@@ -20,21 +20,39 @@ import StateBlock from '../components/StateBlock.vue';
 import StatusChip from '../components/StatusChip.vue';
 import UiButton from '../components/UiButton.vue';
 import UiCard from '../components/UiCard.vue';
-import { insights as insightsApi } from '../api/endpoints.js';
+import { decisions as decisionsApi, insights as insightsApi } from '../api/endpoints.js';
 import { useResource } from '../composables/useResource.js';
 import { useFilterStore } from '../stores/filters.js';
+import { useUiStore } from '../stores/ui.js';
 import { useI18n } from '../i18n/index.js';
 import { isolateFigures } from '../components/figureText.js';
+import { formatDate } from '../lib/format.js';
 
 const { t, tn, locale, direction } = useI18n();
 const filters = useFilterStore();
 const router = useRouter();
+const ui = useUiStore();
 
 const filterOpen = ref(false);
 const openMethod = ref(null);
 
+/*
+ * §39's three decisions. A dismissal hides the finding from the default list, so the list can
+ * be asked to show them again — otherwise an owner has no way back to what they have been
+ * hiding from themselves, and the server offers the parameter for exactly that reason.
+ */
+const includeDismissed = ref(false);
+const deciding = ref(null);
+
 const { data, state, load } = useResource((signal) =>
-    insightsApi.list({ ...filters.query, currency: filters.currency ?? undefined }, signal),
+    insightsApi.list(
+        {
+            ...filters.query,
+            currency: filters.currency ?? undefined,
+            include_dismissed: includeDismissed.value ? 1 : undefined,
+        },
+        signal,
+    ),
 );
 
 const items = computed(() => data.value?.data ?? []);
@@ -117,8 +135,70 @@ function look(where) {
     router.push({ path: where.route, query: { ...filters.query, ...(where.query ?? {}) } });
 }
 
+/** Open the report this finding came out of, with the query the detector used. */
+function openReport(report) {
+    if (!report?.id) return;
+    router.push({ path: '/reports', query: { report: report.id, ...(report.query ?? {}) } });
+}
+
+/*
+ * File a decision about one finding — §39.
+ *
+ * The identity goes to the server as its parts: kind, subject, period and companies. The
+ * server hashes them itself and refuses a kind no detector produces or a company outside the
+ * resolved scope, so the client cannot file a decision against something it was never shown.
+ *
+ * A follow-up asks for a date. Declining the prompt files it without one, which is a
+ * follow-up with no due date rather than a cancelled decision — `DecisionBook` sorts those
+ * after the dated ones rather than treating them as overdue.
+ */
+async function decide(item, nextState) {
+    const already = item.decision?.state === nextState;
+    deciding.value = `${item.kind}-${item.subject ?? ''}-${nextState}`;
+
+    try {
+        if (already) {
+            // The same button again withdraws the decision. `undo` needs the stored row's id,
+            // which the list does not carry, so the workspace is asked for it.
+            const workspace = await decisionsApi.list({});
+            const row = (workspace?.data ?? []).find(
+                (candidate) => candidate.fingerprint === item.fingerprint,
+            );
+
+            if (row) await decisionsApi.undo(row.id);
+            ui.toast(t('insights.decision.withdrawn'), 'info');
+        } else {
+            let followUp;
+            if (nextState === 'follow_up') {
+                const answer = window.prompt(t('insights.decision.whenPrompt'), '');
+                followUp = /^\d{4}-\d{2}-\d{2}$/.test((answer ?? '').trim()) ? answer.trim() : undefined;
+            }
+
+            await decisionsApi.record({
+                kind: item.kind,
+                subject: item.subject ?? undefined,
+                state: nextState,
+                period_start: item.period?.start,
+                period_end: item.period?.end,
+                companies: (item.companies ?? []).map((company) => company.id),
+                follow_up_on: followUp,
+            });
+            ui.toast(t(`insights.decision.filed.${nextState}`), 'success');
+        }
+
+        await load();
+    } catch (cause) {
+        ui.toast(cause.message, 'danger');
+    } finally {
+        deciding.value = null;
+    }
+}
+
+const dismissedCount = computed(() => Number(meta.value?.dismissed ?? 0));
+
 onMounted(load);
 watch(() => filters.analyticsQuery, load, { deep: true });
+watch(includeDismissed, load);
 </script>
 
 <template>
@@ -145,6 +225,16 @@ watch(() => filters.analyticsQuery, load, { deep: true });
                 <span v-if="counts.notable" class="ledger__part">
                     {{ tn('insights.notableCount', counts.notable, { n: counts.notable }) }}
                 </span>
+                <button
+                    v-if="dismissedCount || includeDismissed"
+                    type="button"
+                    class="ledger__toggle"
+                    @click="includeDismissed = !includeDismissed"
+                >
+                    {{ includeDismissed
+                        ? t('insights.hideDismissed')
+                        : tn('insights.showDismissed', dismissedCount, { n: dismissedCount }) }}
+                </button>
             </p>
 
             <StateBlock
@@ -178,9 +268,25 @@ watch(() => filters.analyticsQuery, load, { deep: true });
                             </div>
                         </dl>
 
+                        <!-- §39's "possible management action": a next step, never a cause.
+                             Written by the detector that measured the thing. -->
+                        <p v-if="item.action" class="finding__action">
+                            <span class="finding__action-label">{{ t('insights.action') }}</span>
+                            {{ prose(item.action) }}
+                        </p>
+
+                        <!-- §39's "data quality limitations", from the detector that knows
+                             them. An empty list means it claims none, so nothing prints. -->
+                        <ul v-if="item.limitations?.length" class="limits">
+                            <li v-for="(said, i) in item.limitations" :key="i">{{ prose(said) }}</li>
+                        </ul>
+
                         <div class="finding__actions">
                             <UiButton v-if="item.where" variant="ghost" size="sm" @click="look(item.where)">
                                 {{ t('insights.look') }}
+                            </UiButton>
+                            <UiButton v-if="item.report" variant="ghost" size="sm" @click="openReport(item.report)">
+                                {{ item.report.label }}
                             </UiButton>
                             <UiButton
                                 v-if="item.method"
@@ -193,6 +299,30 @@ watch(() => filters.analyticsQuery, load, { deep: true });
                         </div>
 
                         <p v-if="openMethod === item.kind" class="method">{{ prose(item.method) }}</p>
+
+                        <!-- §39's dismiss, save and follow-up. Separated from the reading
+                             actions above by a rule: those open something, these record what
+                             the owner decided. A pressed decision says so and pressing it
+                             again withdraws it. -->
+                        <div class="decide">
+                            <UiButton
+                                v-for="choice in ['saved', 'follow_up', 'dismissed']"
+                                :key="choice"
+                                size="sm"
+                                :variant="item.decision?.state === choice ? 'primary' : 'ghost'"
+                                :loading="deciding === `${item.kind}-${item.subject ?? ''}-${choice}`"
+                                @click="decide(item, choice)"
+                            >
+                                {{ t(`insights.decision.${choice}`) }}
+                            </UiButton>
+
+                            <span v-if="item.decision" class="decide__state">
+                                {{ t(`insights.decision.is.${item.decision.state}`) }}
+                                <template v-if="item.decision.follow_up_on">
+                                    · {{ formatDate(item.decision.follow_up_on, locale) }}
+                                </template>
+                            </span>
+                        </div>
                     </UiCard>
                 </li>
             </ol>
@@ -231,6 +361,50 @@ watch(() => filters.analyticsQuery, load, { deep: true });
 .ledger__part--urgent {
     color: var(--danger-text);
     font-weight: 600;
+}
+
+.ledger__toggle {
+    background: none;
+    border: 0;
+    padding: 0;
+    color: var(--brand-600);
+    font: inherit;
+    cursor: pointer;
+    text-decoration: underline;
+}
+
+.finding__action {
+    margin-block: 0.625rem 0;
+    padding-inline-start: 0.625rem;
+    border-inline-start: 2px solid var(--brand-300);
+    line-height: 1.7;
+}
+.finding__action-label {
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    display: block;
+}
+
+.limits {
+    margin-block: 0.625rem 0;
+    padding-inline-start: 1.125rem;
+    color: var(--text-subtle);
+    font-size: 0.8125rem;
+    line-height: 1.7;
+}
+
+.decide {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.375rem 0.5rem;
+    margin-block-start: 0.625rem;
+    padding-block-start: 0.625rem;
+    border-block-start: 1px solid var(--border);
+}
+.decide__state {
+    color: var(--text-muted);
+    font-size: 0.75rem;
 }
 
 .findings {

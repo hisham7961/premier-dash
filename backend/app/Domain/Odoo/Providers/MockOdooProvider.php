@@ -210,12 +210,82 @@ final class MockOdooProvider implements OdooProvider
     private function matching(string $model, array $domain, array $options): array
     {
         $domain = $this->applyCompanyDomain($model, $domain, $options);
+        $domain = $this->resolveRelations($domain);
         $records = $this->fixtures->records($model);
 
         return array_values(array_filter(
             $records,
             fn (array $record) => DomainEvaluator::matches($domain, $record),
         ));
+    }
+
+    /**
+     * The relations the application's own domains traverse, and the model each one points at.
+     *
+     * Odoo resolves `location_id.usage` on its own server; a fixture record holds `location_id`
+     * as `[id, label]` and nothing else, so the traversal found nothing and the term matched no
+     * record at all. Quiet, and wrong in the worst direction: `stock.quant` filtered by
+     * `location_id.usage = internal` came back empty, and the reconciliation duly reported that
+     * Odoo holds no stock while the mirror holds a hundred and twenty records — a discrepancy
+     * that exists nowhere but in demo mode.
+     *
+     * Three paths, which is every dotted field in the application's domains. `SyncDomainTest`
+     * fails if a fourth appears without an entry here, so the next one is caught at test time
+     * rather than as a phantom difference on somebody's screen.
+     */
+    public const RELATIONS = [
+        'location_id.usage' => 'stock.location',
+        'move_id.move_type' => 'account.move',
+        'account_id.account_type' => 'account.account',
+    ];
+
+    /**
+     * Rewrite each dotted term into a plain `in` against the related ids.
+     *
+     * Which is what Odoo does with it: a relation in a domain becomes a subquery over the
+     * related model. Doing it here rather than nesting the related record inside the field keeps
+     * `[id, label]` intact, so a plain `['location_id', 'in', [...]]` term in the same domain
+     * still reads as the many2one it is.
+     *
+     * @param  list<mixed>  $domain
+     * @return list<mixed>
+     */
+    private function resolveRelations(array $domain): array
+    {
+        $out = [];
+
+        foreach ($domain as $term) {
+            if (! is_array($term) || count($term) !== 3 || ! is_string($term[0]) || ! str_contains($term[0], '.')) {
+                $out[] = $term;
+
+                continue;
+            }
+
+            [$path, $operator, $expected] = $term;
+            $related = self::RELATIONS[$path] ?? null;
+
+            if ($related === null || ! $this->fixtures->has($related)) {
+                // Unmapped, so left exactly as it was rather than quietly widened: a term that
+                // matches nothing is wrong, and a term that matches everything is worse.
+                $out[] = $term;
+
+                continue;
+            }
+
+            [$field, $subField] = explode('.', $path, 2);
+
+            $ids = [];
+
+            foreach ($this->fixtures->records($related) as $candidate) {
+                if (DomainEvaluator::matches([[$subField, $operator, $expected]], $candidate)) {
+                    $ids[] = (int) ($candidate['id'] ?? 0);
+                }
+            }
+
+            $out[] = [$field, 'in', $ids];
+        }
+
+        return $out;
     }
 
     /**

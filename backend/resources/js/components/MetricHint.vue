@@ -1,0 +1,115 @@
+<script setup>
+/*
+ * One metric, explained where it is shown — V3 §29.
+ *
+ * §29 asks for a plain-language line beneath the relevant card, chart or table, and an
+ * expandable explanation for the rest: source, formula, date basis, currency basis, tax
+ * treatment, which record states are in and out, and the permission it sits behind. All of it
+ * comes from the registry the engine computes from, so a formula here cannot differ from the
+ * implementation — see `useMetricDictionary`.
+ *
+ * "Do not overload the interface": the line is small, muted and one sentence; everything else is
+ * behind a disclosure the reader opens. A metric the catalogue does not carry renders nothing at
+ * all rather than an empty box — a figure with no explanation is better than a box labelled "no
+ * explanation".
+ */
+import { computed } from 'vue';
+import { useMetricDictionary } from '../composables/useMetricDictionary.js';
+import { useI18n } from '../i18n/index.js';
+
+const props = defineProps({
+    /** The registry key, e.g. `gross_margin`. */
+    metric: { type: String, required: true },
+    /** `line` prints the sentence and the disclosure; `inline` prints the disclosure alone. */
+    variant: { type: String, default: 'line' },
+});
+
+const { t, locale } = useI18n();
+const dictionary = useMetricDictionary(locale);
+
+const entry = computed(() => dictionary.entry(props.metric));
+const arabic = computed(() => locale.value === 'ar');
+
+const pick = (key) => {
+    const row = entry.value;
+    if (!row) return null;
+
+    return (arabic.value ? row[`${key}_ar`] : row[key]) || row[key] || null;
+};
+
+const description = computed(() => pick('description'));
+
+/*
+ * The detail rows, in the order §29 lists them. A row with nothing behind it is dropped rather
+ * than printed empty: "Tax treatment: —" tells a reader less than its absence does.
+ */
+const rows = computed(() => {
+    const row = entry.value;
+    if (!row) return [];
+
+    const out = [
+        ['source', pick('source_description')],
+        ['derivation', pick('derivation')],
+        ['dateBasis', row.date_basis ? t(`hint.dateBasis.${row.date_basis}`, {}, row.date_basis.replace(/_/g, ' ')) : null],
+        ['currency', row.currency_behaviour
+            ? t(`hint.currency.${row.currency_behaviour}`, {}, row.currency_behaviour.replace(/_/g, ' '))
+            : null],
+        ['tax', row.tax_basis ? t(`hint.tax.${row.tax_basis}`, {}, row.tax_basis.replace(/_/g, ' ')) : null],
+        ['aggregation', row.aggregation
+            ? t(`hint.aggregation.${row.aggregation}`, {}, row.aggregation.replace(/_/g, ' '))
+            : null],
+        ['permission', row.permission],
+    ];
+
+    return out.filter(([, value]) => value !== null && value !== '');
+});
+</script>
+
+<template>
+    <div v-if="entry" class="hint">
+        <p v-if="variant === 'line' && description" class="hint__line" dir="auto">{{ description }}</p>
+
+        <details class="hint__more">
+            <summary>{{ t('hint.more') }}</summary>
+            <dl class="hint__rows">
+                <template v-for="[key, value] in rows" :key="key">
+                    <dt>{{ t(`hint.row.${key}`) }}</dt>
+                    <dd dir="auto">{{ value }}</dd>
+                </template>
+            </dl>
+            <p v-if="entry.responds_to_tax_switch" class="hint__note">{{ t('hint.taxSwitch') }}</p>
+        </details>
+    </div>
+</template>
+
+<style scoped>
+.hint { margin-block-start: 0.5rem; }
+.hint__line {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 0.8125rem;
+    line-height: 1.6;
+}
+.hint__more { margin-block-start: 0.25rem; }
+.hint__more summary {
+    cursor: pointer;
+    color: var(--text-subtle);
+    font-size: 0.75rem;
+}
+.hint__more summary:hover { color: var(--text-muted); }
+.hint__rows {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.25rem 0.75rem;
+    margin-block: 0.5rem 0;
+    font-size: 0.8125rem;
+    line-height: 1.6;
+}
+.hint__rows dt { color: var(--text-muted); white-space: nowrap; }
+.hint__rows dd { margin: 0; }
+.hint__note {
+    margin-block: 0.5rem 0;
+    color: var(--text-subtle);
+    font-size: 0.75rem;
+}
+</style>

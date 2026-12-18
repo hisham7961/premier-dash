@@ -51,7 +51,7 @@ final class DuplicateSourceIdentities extends MirrorCheck
 
     public function affectedMetrics(): array
     {
-        return ['revenue_by_product', 'active_customers', 'customer_retention_rate', 'stock_quantity'];
+        return ['revenue', 'customer_count', 'revenue_per_customer', 'stock_quantity'];
     }
 
     protected function label(): string

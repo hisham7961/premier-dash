@@ -46,7 +46,7 @@ final class UnresolvedDocumentRelationships extends MirrorCheck
 
     public function affectedMetrics(): array
     {
-        return ['invoiced_revenue', 'collections', 'trial_balance', 'order_to_invoice_rate'];
+        return ['invoiced_revenue', 'collections', 'ledger_revenue', 'qty_invoiced'];
     }
 
     protected function label(): string

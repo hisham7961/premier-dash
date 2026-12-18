@@ -16,6 +16,9 @@ use App\Models\Company;
 use App\Models\OdooConnection;
 use App\Models\ReconciliationCheck;
 use App\Models\ReconciliationRun;
+use Illuminate\Bus\UniqueLock;
+use Illuminate\Contracts\Cache\Repository as Cache;
+use Illuminate\Contracts\Queue\ShouldBeUniqueUntilProcessing;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
@@ -398,6 +401,36 @@ final class FinancialReconciliationTest extends TestCase
         self::assertStringContainsString('read-only', $response->json('meta.note'));
 
         Queue::assertPushed(ReconcileOdooFinancials::class);
+    }
+
+    #[Test]
+    public function a_pass_can_queue_the_next_one_despite_the_runs_own_lock(): void
+    {
+        /*
+         * The bug this pins, found by watching a real run stall at 20 of 52 units.
+         *
+         * Each pass dispatches the next from inside its own `handle()`. While the job was unique
+         * until *processed*, that dispatch met the lock the running pass was still holding and
+         * was discarded in silence — no exception, no log, nothing queued. The run then sat at
+         * its first cursor, state `running`, with no job in existence to move it, and the screen
+         * showed a comparison in progress that could never progress. Unique *until processing*
+         * releases the lock as the worker picks the job up, so a pass can queue its successor;
+         * a second run asked for from outside is still refused, by the 409 above.
+         */
+        $job = new ReconcileOdooFinancials($this->connection->id, 1);
+
+        self::assertInstanceOf(ShouldBeUniqueUntilProcessing::class, $job);
+
+        $lock = new UniqueLock(app(Cache::class));
+
+        // Dispatch takes the lock for either kind of uniqueness.
+        self::assertTrue($lock->acquire($job));
+
+        // And the worker gives it back before handling, for this kind only. Which is what makes
+        // the next line true rather than false.
+        $lock->release($job);
+
+        self::assertTrue($lock->acquire(new ReconcileOdooFinancials($this->connection->id, 1)));
     }
 
     #[Test]

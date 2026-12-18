@@ -52,8 +52,8 @@ final class UnsupportedSubscriptionData extends MirrorCheck
     public function affectedMetrics(): array
     {
         return [
-            'monthly_recurring_revenue', 'annual_recurring_revenue', 'active_subscriptions',
-            'net_revenue_retention', 'subscription_churn_rate',
+            'recurring_revenue', 'annual_recurring_revenue', 'active_subscriptions',
+            'subscribed_customers', 'revenue_per_subscribed_customer',
         ];
     }
 

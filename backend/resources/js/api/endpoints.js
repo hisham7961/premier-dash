@@ -375,7 +375,7 @@ export const budgets = {
 export const decisions = {
     list: (params, signal) => api.get('/insights/decisions', { params, signal }),
     record: (payload) => api.post('/insights/decisions', payload),
-    update: (id, payload) => api.patch(`/insights/decisions/${id}`, payload),
+    undo: (id) => api.delete(`/insights/decisions/${id}`),
 };
 
 /*
@@ -393,16 +393,16 @@ export const quality = {
 export const reconciliation = {
     latest: (params, signal) => api.get('/admin/reconciliation', { params, signal }),
     run: (payload) => api.post('/admin/reconciliation/run', { ...payload, confirm: true }),
-    exportCsv: (payload) => api.post('/admin/reconciliation/export', payload),
+    exportCsv: (params) => api.raw('/admin/reconciliation/export', { params }),
 };
 
 /* What the owner has said about which account is which kind of expense or revenue. */
 export const classification = {
     expenses: (params, signal) => api.get('/admin/expense-categories', { params, signal }),
-    classifyExpense: (accountId, payload) => api.put(`/admin/expense-categories/${accountId}`, payload),
+    classifyExpense: (accountId, payload) => api.patch(`/admin/expense-categories/${accountId}`, payload),
     discoverExpenses: (payload) => api.post('/admin/expense-categories/discover', payload),
     revenues: (params, signal) => api.get('/admin/revenue-categories', { params, signal }),
-    classifyRevenue: (accountId, payload) => api.put(`/admin/revenue-categories/${accountId}`, payload),
+    classifyRevenue: (accountId, payload) => api.patch(`/admin/revenue-categories/${accountId}`, payload),
     discoverRevenues: (payload) => api.post('/admin/revenue-categories/discover', payload),
 };
 

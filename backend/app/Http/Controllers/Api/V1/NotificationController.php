@@ -32,7 +32,12 @@ final class NotificationController extends Controller
             'per_page' => ['sometimes', 'integer', 'min:1', 'max:100'],
         ]);
 
-        $allowed = $this->companies->resolve($request->user())->ids();
+        // Every company this reader holds, not the one selected on screen: an inbox is the
+        // person's own and a notification about another company should not disappear because
+        // the dashboard is currently looking elsewhere. `grantedIds()` answers that question
+        // without re-resolving, which matters because resolve() would widen the request-scoped
+        // scope for everything that runs after this controller.
+        $allowed = $this->companies->grantedIds();
 
         $notifications = Notification::query()
             ->visibleTo($request->user(), $allowed)
@@ -85,7 +90,7 @@ final class NotificationController extends Controller
         // Scoped like the list, so "mark all read" clears what the reader can see and the
         // count it returns matches what disappeared.
         $query = Notification::query()
-            ->visibleTo($request->user(), $this->companies->resolve($request->user())->ids())
+            ->visibleTo($request->user(), $this->companies->grantedIds())
             ->whereNull('read_at');
 
         if (($data['all'] ?? false) !== true) {

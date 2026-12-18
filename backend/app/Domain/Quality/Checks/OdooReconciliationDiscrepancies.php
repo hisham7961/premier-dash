@@ -49,7 +49,7 @@ final class OdooReconciliationDiscrepancies extends MirrorCheck
 
     public function affectedMetrics(): array
     {
-        return ['revenue', 'invoiced_revenue', 'collections', 'receivables_outstanding', 'inventory_value'];
+        return ['revenue', 'invoiced_revenue', 'collections', 'outstanding_balance', 'inventory_value'];
     }
 
     protected function label(): string

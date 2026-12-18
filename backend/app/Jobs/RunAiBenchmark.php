@@ -6,7 +6,7 @@ namespace App\Jobs;
 
 use App\Domain\Ai\Benchmark\BenchmarkRunner;
 use App\Models\AiBenchmarkRun;
-use Illuminate\Contracts\Queue\ShouldBeUnique;
+use Illuminate\Contracts\Queue\ShouldBeUniqueUntilProcessing;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 
@@ -21,7 +21,7 @@ use Illuminate\Foundation\Queue\Queueable;
  * from there: the questions already answered are not asked again, and not paid for again. That is
  * the whole reason the work list is written before the work starts.
  */
-class RunAiBenchmark implements ShouldBeUnique, ShouldQueue
+class RunAiBenchmark implements ShouldBeUniqueUntilProcessing, ShouldQueue
 {
     use Queueable;
 
@@ -31,6 +31,12 @@ class RunAiBenchmark implements ShouldBeUnique, ShouldQueue
 
     public function __construct(public readonly int $runId) {}
 
+    /**
+     * Unique until processing, for the same reason as `ReconcileOdooFinancials`: this job
+     * dispatches the next batch of the same run from inside its own `handle()`, and a lock held
+     * until the job finished would swallow that dispatch and leave the run part-measured with
+     * nothing queued to finish it.
+     */
     public function uniqueId(): string
     {
         return "ai-benchmark:{$this->runId}";

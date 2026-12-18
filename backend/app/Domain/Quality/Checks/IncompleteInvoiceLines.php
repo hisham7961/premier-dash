@@ -25,7 +25,7 @@ final class IncompleteInvoiceLines extends IncompleteLines
 
     public function affectedMetrics(): array
     {
-        return ['invoiced_revenue_by_product', 'gross_margin', 'invoiced_quantity'];
+        return ['invoiced_revenue', 'gross_profit', 'invoiced_qty'];
     }
 
     protected function label(): string

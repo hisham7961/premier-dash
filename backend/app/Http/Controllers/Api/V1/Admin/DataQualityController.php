@@ -33,16 +33,18 @@ final class DataQualityController extends Controller
     {
         $data = $request->validate([
             'connection_id' => ['sometimes', 'integer', 'exists:odoo_connections,id'],
-            'company_ids' => ['sometimes', 'array'],
-            'company_ids.*' => ['integer'],
             'checks' => ['sometimes', 'array'],
             'checks.*' => [Rule::in(QualityRegistry::keys())],
         ]);
 
         $user = $request->user();
-        $resolved = $this->companies->resolve($user, $data['company_ids'] ?? []);
 
-        $scope = QualityScope::of($user, $resolved->ids(), $data['connection_id'] ?? null);
+        // The scope is the one the middleware already resolved from `?companies=`, read and not
+        // recomputed. Resolving it again here would be the same call with one check missing: a
+        // direct `resolve()` intersects with the user's grants but never asks ScopeSelection
+        // whether this reader may combine companies at all, so a second spelling of the scope
+        // would be a way around §8's permission for anyone holding `admin.view_sync_health`.
+        $scope = QualityScope::of($user, $this->companies->ids(), $data['connection_id'] ?? null);
         $report = QualityCenter::make()->report($scope, $data['checks'] ?? null);
 
         return response()->json([
@@ -52,6 +54,12 @@ final class DataQualityController extends Controller
                 'note' => 'Every condition V3 §30 names is evaluated here against the mirror and '
                     .'the records the synchronisation and the reconciliation wrote down. Odoo is '
                     .'not contacted, and no quality percentage is published — see methodology.',
+                // Both languages, like every other note this API returns. Without the Arabic the
+                // screen printed an English paragraph at the foot of an Arabic page, which is
+                // the one place on it a reader was told how the page works.
+                'note_ar' => 'تُقيَّم هنا كل حالة يسمّيها البند ٣٠ من الإصدار الثالث مقابل المرآة '
+                    .'والسجلات التي كتبتها المزامنة والمطابقة. ولا يُتصل بأودو، ولا تُنشر نسبة '
+                    .'جودة — انظر المنهجية.',
             ],
         ]);
     }

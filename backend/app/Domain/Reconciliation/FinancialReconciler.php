@@ -176,7 +176,8 @@ final class FinancialReconciler
 
         foreach ($units as $unit) {
             foreach ($companies as $company) {
-                $this->write($run, $unit, (int) $company->id, null, self::NOT_ATTEMPTED, null, null, $why);
+                $this->write($run, $unit, (int) $company->id, null, self::NOT_ATTEMPTED, null, null,
+                    [ComparisonNote::with(ComparisonNote::NOT_ATTEMPTED, $why)]);
             }
         }
 
@@ -205,20 +206,19 @@ final class FinancialReconciler
             $source = $this->fromOdoo($measure, $unit, $companies, $reads);
         } catch (OdooPermissionException $e) {
             $this->writeAll($run, $unit, $companies, self::ACCESS_RESTRICTED,
-                'Odoo refused the integration user this aggregate: '.Redactor::string($e->getMessage()));
+                [ComparisonNote::with(ComparisonNote::SOURCE_REFUSED, Redactor::string($e->getMessage()))]);
 
             return;
         } catch (OdooException $e) {
             $this->writeAll($run, $unit, $companies, self::UNVERIFIABLE,
-                'The aggregate could not be read from Odoo: '.Redactor::string($e->getMessage()));
+                [ComparisonNote::with(ComparisonNote::SOURCE_UNREADABLE, Redactor::string($e->getMessage()))]);
 
             return;
         }
 
         if ($source === null) {
             $this->writeAll($run, $unit, $companies, self::SOURCE_UNAVAILABLE,
-                'The model '.$measure['model'].' is not installed on this database, so there is '
-                .'nothing to compare the mirror against.');
+                [ComparisonNote::with(ComparisonNote::MODEL_ABSENT, $measure['model'])]);
 
             return;
         }
@@ -456,25 +456,22 @@ final class FinancialReconciler
         // More than one of these can be true at once, so they are collected rather than matched:
         // a stock comparison where the mirror holds nothing needs both sentences, and dropping
         // either would leave the reader with half the reason.
-        $notes = [];
+        $reasons = [];
 
         // Odoo keeps no history of stock on hand, so both sides are read as they stand now,
         // whatever date the run was asked about. Saying so is the difference between an honest
         // comparison and one that implies a past balance was verified.
         if ($measure['source_date_field'] === null) {
-            $notes[] = 'Stock on hand has no history in Odoo: both figures are as they stand now, '
-                .'not as at the date shown.';
+            $reasons[] = ComparisonNote::NO_STOCK_HISTORY;
         }
 
         if ($sourceValue === null) {
-            $notes[] = 'Odoo reported nothing for this company and currency; the mirror holds '
-                .'records for it.';
+            $reasons[] = ComparisonNote::SOURCE_SILENT;
         } elseif ($localValue === null) {
-            $notes[] = 'The mirror holds nothing for this company and currency; Odoo reported a '
-                .'figure for it.';
+            $reasons[] = ComparisonNote::MIRROR_SILENT;
         }
 
-        $note = $notes === [] ? null : implode(' ', $notes);
+        $said = ComparisonNote::said($reasons);
 
         ReconciliationCheck::updateOrCreate(
             [
@@ -494,7 +491,8 @@ final class FinancialReconciler
                 'tolerance' => $tolerance->toScale(6, RoundingMode::HalfUp)->__toString(),
                 'source_records' => $sourceRecords,
                 'local_records' => $localRecords,
-                'note' => $note,
+                'note' => $said['en'] ?? null,
+                'note_keys' => $reasons === [] ? null : $reasons,
                 'checked_at' => CarbonImmutable::now(),
             ],
         );
@@ -529,11 +527,11 @@ final class FinancialReconciler
      * @param  array{measure: string, from: string, to: string}  $unit
      * @param  Collection<int, object>  $companies
      */
-    private function writeAll(ReconciliationRun $run, array $unit, $companies, string $status, string $note): void
+    private function writeAll(ReconciliationRun $run, array $unit, $companies, string $status, array $reasons): void
     {
         foreach ($companies as $company) {
             $this->write($run, $unit, (int) $company->id, (string) ($company->currency_code ?? ''),
-                $status, null, null, $note);
+                $status, null, null, $reasons);
         }
     }
 
@@ -546,8 +544,12 @@ final class FinancialReconciler
         string $status,
         ?string $sourceValue,
         ?string $localValue,
-        ?string $note,
+        array $reasons,
     ): void {
+        // The English prose and the Arabic come out of the same templates, so the sentence in
+        // the export and the sentence on the screen cannot say different things.
+        $said = ComparisonNote::said($reasons);
+
         ReconciliationCheck::updateOrCreate(
             [
                 'batch_id' => $run->batch_id,
@@ -564,7 +566,8 @@ final class FinancialReconciler
                 'local_value' => $localValue,
                 'difference' => null,
                 'tolerance' => null,
-                'note' => $note,
+                'note' => $said['en'] ?? null,
+                'note_keys' => $reasons === [] ? null : $reasons,
                 'checked_at' => CarbonImmutable::now(),
             ],
         );

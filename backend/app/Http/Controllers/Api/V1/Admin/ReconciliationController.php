@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Api\V1\Admin;
 
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\CompanyContext;
+use App\Domain\Reconciliation\ComparisonNote;
 use App\Domain\Reconciliation\DiscrepancyReport;
 use App\Domain\Reconciliation\FinancialMeasure;
 use App\Domain\Reconciliation\FinancialReconciler;
@@ -122,7 +123,11 @@ final class ReconciliationController extends Controller
     public function show(Request $request): JsonResponse
     {
         $connection = $this->connection($request);
-        $companyIds = $this->companies->resolve($request->user(), $request->input('company_ids', []))->ids();
+        // The middleware's scope, read rather than resolved again. A second resolve() here would
+        // intersect with the reader's grants but skip ScopeSelection, and so skip §8's permission
+        // to combine companies — a reader holding `admin.view_sync_health` and nothing else could
+        // name two companies in the payload and be shown both. `?companies=` is the one spelling.
+        $companyIds = $this->companies->ids();
 
         $run = ReconciliationRun::query()
             ->where('odoo_connection_id', $connection->id)
@@ -188,7 +193,12 @@ final class ReconciliationController extends Controller
                     'tolerance' => $row->tolerance,
                     'odoo_records' => $row->source_records,
                     'mirror_records' => $row->local_records,
+                    // `note` is the English prose, which the CSV export carries unchanged for an
+                    // auditor reading it outside this application. `note_said` is the same reason
+                    // in both languages, so an Arabic screen does not print an English paragraph
+                    // on the one row a reader needed to understand.
                     'note' => $row->note,
+                    'note_said' => ComparisonNote::said((array) ($row->note_keys ?? [])),
                 ])->all(),
             ],
             'meta' => [
@@ -196,6 +206,10 @@ final class ReconciliationController extends Controller
                     .'adjusted to meet the other, and nothing in Odoo is changed to make a '
                     .'comparison pass. A status of "agrees" means the two aggregates matched to '
                     .'within the currency\'s smallest unit over the window asked, and no more.',
+                'note_ar' => 'الرقمان مسجّلان كما أبلغ بهما كل طرف. لا يُعدَّل أحدهما ليوافق '
+                    .'الآخر، ولا يُغيَّر شيء في أودو لتنجح مقارنة. وحالة «يتطابقان» تعني أن '
+                    .'المجموعَين تطابقا في حدود أصغر وحدة من وحدات العملة خلال المدة المطلوبة، '
+                    .'لا أكثر.',
             ],
         ]);
     }
@@ -206,7 +220,10 @@ final class ReconciliationController extends Controller
     public function export(Request $request): StreamedResponse|JsonResponse
     {
         $connection = $this->connection($request);
-        $companyIds = $this->companies->resolve($request->user(), $request->input('company_ids', []))->ids();
+        // Same scope as `show`, from the same place and for the same reason: an export is the
+        // surface §27 names first, so it reads the resolved scope and never a second spelling of
+        // it.
+        $companyIds = $this->companies->ids();
 
         $run = ReconciliationRun::query()
             ->where('odoo_connection_id', $connection->id)

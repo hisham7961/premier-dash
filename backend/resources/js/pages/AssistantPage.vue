@@ -526,7 +526,7 @@ async function remove(id) {
         await api.remove(id);
         if (current.value?.id === id) startNew();
         await loadList();
-        ui.toast(t('assistant.deleted'), 'positive');
+        ui.toast(t('assistant.deleted'), 'success');
     } catch {
         ui.toast(t('assistant.failed'), 'danger');
     }

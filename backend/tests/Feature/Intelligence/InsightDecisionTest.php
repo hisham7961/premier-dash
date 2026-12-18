@@ -540,6 +540,81 @@ final class InsightDecisionTest extends TestCase
         $this->assertDatabaseCount('insight_decisions', 0);
     }
 
+    /**
+     * §39's workspace holds the identity of a finding and measures its figures again on opening.
+     * The identity of several kinds is a record's id — a product for excess stock, a customer for
+     * inactivity — and an id names nothing a reader recognises. "Excess stock / 56" was what the
+     * workspace showed before the name came with it.
+     */
+    #[Test]
+    public function a_saved_finding_about_a_record_is_shown_by_that_records_name(): void
+    {
+        $user = $this->userWithEverything([$this->companyId]);
+
+        $product = Product::query()->create([
+            'odoo_connection_id' => $this->connectionId,
+            'odoo_id' => 912,
+            'company_id' => null,
+            'name' => 'Zenith Gauze Roll 60 Caps',
+            'default_code' => 'SKU-912',
+            'product_type' => 'consu',
+            'is_storable' => true,
+            'uom_name' => 'Units',
+        ]);
+
+        InsightDecision::query()->create([
+            'user_id' => $user->id,
+            'fingerprint' => str_repeat('a', 64),
+            'kind' => 'excess_inventory',
+            'subject' => (string) $product->id,
+            'period_start' => '2026-06-11',
+            'period_end' => '2026-06-20',
+            'company_ids' => [$this->companyId],
+            'state' => InsightDecision::SAVED,
+        ]);
+
+        $row = $this->actingAs($user)->getJson('/api/v1/insights/decisions')
+            ->assertOk()
+            ->json('data.0');
+
+        self::assertSame((string) $product->id, $row['subject']);
+        self::assertSame('Zenith Gauze Roll 60 Caps', $row['subject_name']);
+    }
+
+    /**
+     * A subject that is not a record, or a record the reader may no longer see, carries no name.
+     * The screen then shows nothing rather than a bare number, which is the honest answer: the
+     * decision is still the reader's, and its identity is still what it was.
+     */
+    #[Test]
+    public function a_subject_with_no_record_behind_it_is_left_without_a_name(): void
+    {
+        $user = $this->userWithEverything([$this->companyId]);
+
+        foreach ([['revenue_shift', null], ['excess_inventory', '999999']] as $i => [$kind, $subject]) {
+            InsightDecision::query()->create([
+                'user_id' => $user->id,
+                'fingerprint' => str_repeat((string) $i, 64),
+                'kind' => $kind,
+                'subject' => $subject,
+                'period_start' => '2026-06-11',
+                'period_end' => '2026-06-20',
+                'company_ids' => [$this->companyId],
+                'state' => InsightDecision::SAVED,
+            ]);
+        }
+
+        $rows = $this->actingAs($user)->getJson('/api/v1/insights/decisions')
+            ->assertOk()
+            ->json('data');
+
+        self::assertCount(2, $rows);
+
+        foreach ($rows as $row) {
+            self::assertNull($row['subject_name'], $row['kind'].' should carry no name');
+        }
+    }
+
     #[Test]
     public function a_state_the_workspace_does_not_know_is_refused(): void
     {

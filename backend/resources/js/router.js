@@ -43,6 +43,17 @@ const routes = [
         component: () => import('./pages/InsightsPage.vue'),
         meta: { permission: 'dashboard.view' },
     },
+    /*
+     * §39's decision workspace. Behind `dashboard.view` and nothing narrower, like the findings
+     * themselves: a decision stores a finding's identity and the reader's own note, never a
+     * figure, so whoever may read the findings may decide about them.
+     */
+    {
+        path: '/insights/decisions',
+        name: 'decisions',
+        component: () => import('./pages/DecisionsPage.vue'),
+        meta: { permission: 'dashboard.view' },
+    },
     {
         path: '/abc',
         name: 'abc',
@@ -129,6 +140,35 @@ const routes = [
     { path: '/admin/thresholds', name: 'admin.thresholds', component: () => import('./pages/admin/ThresholdsPage.vue'), meta: { permission: 'inventory.manage_thresholds' } },
     { path: '/admin/tax', name: 'admin.tax', component: () => import('./pages/admin/TaxPage.vue'), meta: { permission: 'admin.manage_settings' } },
     { path: '/admin/ai', name: 'admin.ai', component: () => import('./pages/admin/AiPage.vue'), meta: { permission: 'ai.manage' } },
+    {
+        path: '/admin/benchmarks',
+        name: 'admin.benchmarks',
+        component: () => import('./pages/admin/BenchmarksPage.vue'),
+        meta: { permission: 'ai.manage' },
+    },
+    /*
+     * §30 and §31, beside the sync health they read from. Reading each sits behind the sync
+     * health permission; starting a reconciliation needs the one for running a sync, which the
+     * page checks before offering the button and the server checks again.
+     */
+    {
+        path: '/admin/data-quality',
+        name: 'admin.dataQuality',
+        component: () => import('./pages/admin/DataQualityPage.vue'),
+        meta: { permission: 'admin.view_sync_health' },
+    },
+    {
+        path: '/admin/reconciliation',
+        name: 'admin.reconciliation',
+        component: () => import('./pages/admin/ReconciliationPage.vue'),
+        meta: { permission: 'admin.view_sync_health' },
+    },
+    {
+        path: '/admin/accounts',
+        name: 'admin.accounts',
+        component: () => import('./pages/admin/AccountCategoriesPage.vue'),
+        meta: { permission: 'admin.manage_settings' },
+    },
     { path: '/admin/audit', name: 'admin.audit', component: () => import('./pages/admin/AuditLogPage.vue'), meta: { permission: 'admin.view_audit_log' } },
 
     { path: '/:pathMatch(.*)*', name: 'not-found', component: () => import('./pages/NotFoundPage.vue') },

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
+use App\Domain\Odoo\Providers\MockOdooProvider;
 use App\Domain\Sync\MapperRegistry;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -28,6 +29,57 @@ use PHPUnit\Framework\TestCase;
  */
 final class SyncDomainTest extends TestCase
 {
+    #[Test]
+    public function every_dotted_domain_path_is_one_the_mock_can_resolve(): void
+    {
+        /*
+         * Odoo resolves `location_id.usage` against the related table on its own server. The mock
+         * holds a many2one as `[id, label]` and nothing more, so a dotted path it has no mapping
+         * for silently matches no record — and a filter that matches nothing is not a filter that
+         * returned nothing, it is a lie about the source. That is how demo mode came to report
+         * that Odoo holds no stock at all while the mirror held a hundred and twenty records.
+         *
+         * So every dotted path the application's own code puts in a domain must be in
+         * `MockOdooProvider::RELATIONS`, and a new one fails here rather than on a screen.
+         */
+        $paths = [];
+
+        // Only where domains are written. Elsewhere `'company_id.in'` is a validation message
+        // key, and scanning the whole tree turned those into phantom relations.
+        $roots = ['Domain/Odoo', 'Domain/Sync', 'Domain/Reconciliation', 'Domain/Quality'];
+
+        foreach ($roots as $root) {
+            foreach (self::filesUnder(dirname(__DIR__, 2).'/app/'.$root) as $file) {
+                $source = (string) file_get_contents($file);
+
+                preg_match_all("/'([a-z_]+_id\\.[a-z_]+)'/", $source, $found);
+
+                foreach ($found[1] ?? [] as $path) {
+                    $paths[$path] = true;
+                }
+            }
+        }
+
+        $missing = array_values(array_diff(array_keys($paths), array_keys(MockOdooProvider::RELATIONS)));
+
+        self::assertSame([], $missing);
+    }
+
+    /** @return list<string> */
+    private static function filesUnder(string $directory): array
+    {
+        $files = [];
+
+        /** @var \SplFileInfo $file */
+        foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($directory)) as $file) {
+            if ($file->isFile() && $file->getExtension() === 'php') {
+                $files[] = $file->getPathname();
+            }
+        }
+
+        return $files;
+    }
+
     #[Test]
     public function a_mapper_that_declares_a_domain_is_asked_with_it(): void
     {

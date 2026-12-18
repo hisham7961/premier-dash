@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
+use App\Domain\Intelligence\MetricRegistry;
 use App\Domain\Quality\Finding;
 use App\Domain\Quality\QualityCheck;
 use App\Domain\Quality\QualityRegistry;
@@ -184,6 +185,42 @@ final class DataQualityCoverageTest extends TestCase
             self::assertContains($measure['kind'], ['flow', 'balance'], "{$key} is neither a flow nor a balance");
             self::assertContains($measure['unit'], ['money', 'quantity'], "{$key} is measured in neither money nor a quantity");
             self::assertNotSame([], $measure['metrics'], "{$key} names no metric it affects");
+        }
+    }
+
+    /**
+     * A finding names the metrics it affects, and a name the reader cannot look up is not a name.
+     *
+     * §30 asks a finding to say which figures it puts in doubt, and §29 asks every figure to be
+     * explainable from one dictionary. Those two meet on the screen: each affected metric is
+     * drawn as a chip carrying its plain-language label. A check that names an id the registry
+     * does not hold leaves the reader a raw token — `gross_margin` where the metric is called
+     * `gross_profit` — which reads as a system leaking its own internals, and gives no way to
+     * reach the figure being warned about.
+     *
+     * Ten of the twenty-six checks did exactly that, which is why this test exists rather than a
+     * convention. The same applies to §31's measures, which name the metrics a disagreement
+     * would move.
+     */
+    #[Test]
+    public function every_metric_a_finding_or_a_measure_names_is_one_the_dictionary_holds(): void
+    {
+        $known = array_keys(MetricRegistry::all());
+        self::assertNotSame([], $known, 'the metric registry should not be empty');
+
+        foreach (QualityRegistry::checks() as $check) {
+            foreach ($check->affectedMetrics() as $metric) {
+                self::assertContains($metric, $known,
+                    $check::class.' says it affects "'.$metric.'", which is not a metric. A reader '
+                    .'is shown this as a chip and cannot look it up.');
+            }
+        }
+
+        foreach (FinancialMeasure::all() as $key => $measure) {
+            foreach ($measure['metrics'] as $metric) {
+                self::assertContains($metric, $known,
+                    'the '.$key.' measure says it affects "'.$metric.'", which is not a metric.');
+            }
         }
     }
 

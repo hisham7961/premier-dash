@@ -105,7 +105,7 @@ async function decide(row, decision) {
             decision,
             quantity: row.suggested_quantity?.value ?? row.suggested_quantity,
         });
-        ui.toast(t(`reorder.recorded.${decision}`), 'positive');
+        ui.toast(t(`reorder.recorded.${decision}`), 'success');
         await list.load();
     } catch (cause) {
         ui.toast(cause?.body?.message ?? t('reorder.decisionFailed'), 'danger');

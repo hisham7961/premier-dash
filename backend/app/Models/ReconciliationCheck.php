@@ -24,6 +24,7 @@ class ReconciliationCheck extends Model
         return [
             'source_records' => 'integer',
             'local_records' => 'integer',
+            'note_keys' => 'array',
             'checked_at' => 'datetime',
         ];
     }

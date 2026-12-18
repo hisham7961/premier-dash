@@ -46,7 +46,7 @@ final class MissingWarehouseMappings extends MirrorCheck
 
     public function affectedMetrics(): array
     {
-        return ['stock_quantity', 'inventory_value', 'stock_by_warehouse'];
+        return ['stock_quantity', 'inventory_value', 'available_quantity'];
     }
 
     protected function label(): string

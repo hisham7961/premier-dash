@@ -11,6 +11,7 @@ use App\Domain\Intelligence\Insights\DecisionBook;
 use App\Domain\Intelligence\Insights\Insight;
 use App\Domain\Intelligence\Insights\InsightEngine;
 use App\Domain\Intelligence\Insights\InsightPresenter;
+use App\Domain\Intelligence\Insights\SubjectNames;
 use App\Domain\Intelligence\Insights\Unavailable;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\InsightDecisionRequest;
@@ -272,8 +273,12 @@ class InsightController extends Controller
 
         $rows = $this->decisions->workspace($request->user(), $validated['state'] ?? null);
 
+        // One lookup for the whole workspace rather than one per card, bounded by the companies
+        // the reader holds now: a decision kept about a company since taken away shows its id.
+        $names = SubjectNames::for($rows, $this->companies->grantedIds());
+
         return response()->json([
-            'data' => $rows->map(fn (InsightDecision $row): array => $this->presentDecision($row))->all(),
+            'data' => $rows->map(fn (InsightDecision $row): array => $this->presentDecision($row, $names))->all(),
             'meta' => [
                 'counts' => [
                     'saved' => $rows->where('state', InsightDecision::SAVED)->count(),
@@ -285,13 +290,20 @@ class InsightController extends Controller
         ]);
     }
 
-    /** @return array<string, mixed> */
-    private function presentDecision(InsightDecision $decision): array
+    /**
+     * @param  array<string, string>  $names
+     * @return array<string, mixed>
+     */
+    private function presentDecision(InsightDecision $decision, array $names = []): array
     {
         return [
             'id' => (int) $decision->id,
             'kind' => $decision->kind,
             'subject' => $decision->subject,
+            // What the subject is, where it names a record the reader may still see. Null where
+            // the subject is already a word, where the record has gone, or where the reader no
+            // longer holds its company — the screen then shows nothing rather than a bare id.
+            'subject_name' => $names[$decision->kind.':'.$decision->subject] ?? null,
             'state' => $decision->state,
             'note' => $decision->note,
             'follow_up_on' => $decision->follow_up_on?->toDateString(),

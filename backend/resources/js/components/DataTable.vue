@@ -77,7 +77,10 @@ function ariaSort(column) {
                         :key="column.key"
                         scope="col"
                         :style="column.width ? { width: column.width } : undefined"
-                        :class="[`align-${column.align ?? 'start'}`, { 'th--sortable': column.sortable }]"
+                        :class="[
+                            `align-${column.align ?? 'start'}`,
+                            { 'th--sortable': column.sortable, 'th--num': column.numeric },
+                        ]"
                         :aria-sort="ariaSort(column)"
                     >
                         <button v-if="column.sortable" type="button" class="th__button" @click="onSort(column)">
@@ -213,6 +216,25 @@ function ariaSort(column) {
 .align-start { text-align: start; }
 .align-end { text-align: end; }
 .align-center { text-align: center; }
+
+/*
+ * A figure column, and its heading, align to the same edge of the column.
+ *
+ * `.num` forces the cell left-to-right, which a figure needs — without it "−4.55%" reads as a
+ * positive number followed by a dash. The cost is that `start` and `end` inside that cell answer
+ * to the figure's direction and not the table's, so an Arabic table put every heading against
+ * the right edge of its column and every figure against the left: a reader had to look at a
+ * different edge to find the name of the column they were reading.
+ *
+ * So figures are aligned physically, by the direction of the page, and the heading is given the
+ * same rule. Right in English, left in Arabic — which is to say, the end of the row in both, the
+ * edge a decimal point sits nearest.
+ */
+.table th.th--num,
+.table td.num { text-align: right; }
+
+html[dir='rtl'] .table th.th--num,
+html[dir='rtl'] .table td.num { text-align: left; }
 .th__button {
     border: 0;
     background: transparent;

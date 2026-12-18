@@ -50,7 +50,7 @@ final class UnavailableTaxData extends MirrorCheck
 
     public function affectedMetrics(): array
     {
-        return ['tax_collected', 'tax_by_rate', 'net_revenue', 'revenue_including_tax'];
+        return ['tax_collected', 'invoice_tax', 'tax_net', 'revenue_incl_tax'];
     }
 
     protected function label(): string

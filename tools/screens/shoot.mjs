@@ -173,12 +173,40 @@ const routes = {
   '**/api/v1/admin/audit-log*': () => fixture('admin-audit-log.json'),
 
   /*
+   * §30's quality conditions, §31's comparison and §26/§37's account classification. All three
+   * read the mirror and what earlier runs wrote down; only the reconciliation's own `run` call
+   * would touch Odoo, and no screenshot presses it.
+   */
+  '**/api/v1/admin/data-quality*': () => fixture('data-quality.json'),
+  '**/api/v1/admin/reconciliation': () => fixture('reconciliation.json'),
+  '**/api/v1/admin/reconciliation?*': () => fixture('reconciliation.json'),
+  '**/api/v1/admin/expense-categories*': () => fixture('expense-categories.json'),
+  '**/api/v1/admin/revenue-categories*': () => fixture('revenue-categories.json'),
+
+  /*
+   * §40's benchmark centre. `benchmarks.json` is the live overview of this installation, which
+   * has no AI provider configured and so lists no models; `benchmarks-models.json` and
+   * `benchmarks-history-sample.json` add the model list and a finished run, because the
+   * authorisation gate and the score table are the parts of this screen worth looking at and
+   * neither can be produced here without paying a hosted provider.
+   */
+  '**/api/v1/ai/benchmarks': () => fixture('benchmarks.json'),
+  '**/api/v1/ai/benchmarks?*': () => fixture('benchmarks.json'),
+  '**/api/v1/ai/benchmarks/history*': () => fixture('benchmarks-history.json'),
+
+  /*
    * The Insights Centre and the assistant. Both answer in the language the client asked for —
    * the detector sentences and the answer blocks are resolved server-side — so the fixture
    * follows `X-Locale` rather than a fixed file, the same way the Control Center's does.
    */
   '**/api/v1/insights*': (url, request) =>
     fixture(request?.headers()['x-locale'] === 'ar' ? 'insights-ar.json' : 'insights-en.json'),
+  /*
+   * §39's decision workspace. Registered AFTER the findings above, deliberately: Playwright
+   * hands a request to the last pattern that matches, and `/insights/decisions` matches both.
+   * Registered before it, the workspace would have been served a list of findings.
+   */
+  '**/api/v1/insights/decisions*': () => fixture('insight-decisions.json'),
   /*
    * What the server will accept, and what this reader may ask about.
    *

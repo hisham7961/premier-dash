@@ -44,7 +44,7 @@ final class MissingProductCosts extends MirrorCheck
 
     public function affectedMetrics(): array
     {
-        return ['gross_margin', 'gross_margin_percent', 'cost_of_goods_sold', 'inventory_value'];
+        return ['gross_profit', 'margin_percent', 'cost_of_sales', 'inventory_value'];
     }
 
     protected function label(): string

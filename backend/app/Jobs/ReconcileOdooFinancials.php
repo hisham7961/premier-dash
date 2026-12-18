@@ -9,7 +9,7 @@ use App\Domain\Reconciliation\FinancialReconciler;
 use App\Domain\Sync\SyncLane;
 use App\Models\OdooConnection;
 use App\Models\ReconciliationRun;
-use Illuminate\Contracts\Queue\ShouldBeUnique;
+use Illuminate\Contracts\Queue\ShouldBeUniqueUntilProcessing;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 
@@ -24,7 +24,7 @@ use Illuminate\Foundation\Queue\Queueable;
  * next. A pass that throws leaves the run `running` with its cursor where it was, and the retry
  * resumes from there rather than starting the comparison again.
  */
-class ReconcileOdooFinancials implements ShouldBeUnique, ShouldQueue
+class ReconcileOdooFinancials implements ShouldBeUniqueUntilProcessing, ShouldQueue
 {
     use Queueable;
 
@@ -39,6 +39,16 @@ class ReconcileOdooFinancials implements ShouldBeUnique, ShouldQueue
         $this->onQueue(SyncLane::forId($this->connectionId));
     }
 
+    /**
+     * Unique *until processing*, not until processed, and that distinction is the whole reason a
+     * multi-pass run finishes at all. `ShouldBeUnique` holds the lock until `handle()` returns, so
+     * the next pass this job dispatches from inside its own `handle()` matched the lock its own
+     * execution was still holding and was discarded without a word. The run then sat at the cursor
+     * its first pass left, `running` forever, with nothing queued to move it: the resume this class
+     * is built around never happened. Releasing the lock as processing begins lets a pass queue its
+     * successor; a second run requested from outside is still refused, by the 409 in
+     * `ReconciliationController::run` that looks for a run already in flight.
+     */
     public function uniqueId(): string
     {
         return "reconcile-financials:{$this->connectionId}";

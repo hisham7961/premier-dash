@@ -27,7 +27,7 @@ final class IncompleteOrderLines extends IncompleteLines
 
     public function affectedMetrics(): array
     {
-        return ['revenue_by_product', 'quantity_sold', 'gross_margin', 'average_selling_price'];
+        return ['revenue', 'qty_ordered', 'gross_profit', 'average_selling_price'];
     }
 
     protected function label(): string

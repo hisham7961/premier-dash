@@ -50,7 +50,7 @@ final class InvalidUnitConversions extends MirrorCheck
 
     public function affectedMetrics(): array
     {
-        return ['quantity_sold', 'stock_quantity', 'quantity_received', 'average_selling_price'];
+        return ['qty_delivered', 'stock_quantity', 'purchase_qty_received', 'average_selling_price'];
     }
 
     protected function label(): string

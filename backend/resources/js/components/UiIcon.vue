@@ -97,6 +97,8 @@ const PATHS = {
     reconcile: ['M4 8.4h12.6', 'M13.4 5.2 16.6 8.4 13.4 11.6', 'M20 15.6H7.4', 'M10.6 12.4 7.4 15.6l3.2 3.2'],
     benchmark: ['M3 21h18', 'M6.4 21V13', 'M12 21V6.6', 'M17.6 21v-5.4', 'M4.6 9.4 12 3.4l7.4 6'],
     classify: ['M4 5.4h7.2l1.8 2.4H20v10.8H4z', 'M9.4 12.6h7', 'M9.4 15.4h4.4'],
+    // A bookmark with a tick: a finding the owner has decided about and kept.
+    decisions: ['M6.4 3.6h11.2v16.8L12 16.4l-5.6 4z', 'M9.4 9.2l1.9 1.9 3.4-3.5'],
 };
 
 const paths = PATHS[props.name] ?? [];

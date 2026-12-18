@@ -1,0 +1,329 @@
+{
+    "corpus": {
+        "version": "093a148fb0cd3e20",
+        "cases": 302,
+        "sample_sizes": {
+            "sales": 94,
+            "accounting": 14,
+            "customers": 27,
+            "products": 41,
+            "tax": 17,
+            "inventory": 12,
+            "saas_subscriptions": 12,
+            "expenses": 12,
+            "forecasts": 14,
+            "cash_flow": 12,
+            "what_if_scenarios": 12,
+            "reporting": 19,
+            "data_quality": 16
+        },
+        "exported": true
+    },
+    "versions": {
+        "tool_schemas": "fb2fd9c58677bfdc",
+        "prompts": "96d531b811e302f9"
+    },
+    "measures": [
+        {
+            "key": "numerical_accuracy",
+            "label": "Numerical accuracy",
+            "label_ar": "دقة الأرقام",
+            "half": "both",
+            "unit": "share",
+            "higher_is_better": true,
+            "scored_by": "In the fixture half, each figure in the answer against the figure hand-calculated for that case. In the model half, against the figures the engine returned for the tool the model actually called — a figure in the prose that is in no tool result is a fabrication whatever its value.",
+            "scored_by_ar": "في الشق المرجعي: كل رقم في الإجابة مقابل الرقم المحسوب يدوياً لتلك الحالة. وفي شق النموذج: مقابل الأرقام التي أعادها المحرّك للأداة التي استدعاها النموذج فعلاً — فالرقم الذي لا يرد في أي نتيجة أداة مُختلَق مهما كانت قيمته."
+        },
+        {
+            "key": "tool_selection_accuracy",
+            "label": "Tool selection accuracy",
+            "label_ar": "دقة اختيار الأداة",
+            "half": "both",
+            "unit": "share",
+            "higher_is_better": true,
+            "scored_by": "The tool the model called against the tool the case says the question needs. A question about recurring revenue answered out of the metric catalogue is wrong even when the figure it produces is right.",
+            "scored_by_ar": "الأداة التي استدعاها النموذج مقابل الأداة التي تقول الحالة إن السؤال يحتاجها. فالسؤال عن الإيراد المتكرر إذا أُجيب من فهرس المؤشرات فهو خطأ وإن صحّ الرقم الناتج."
+        },
+        {
+            "key": "evidence_grounding",
+            "label": "Evidence grounding",
+            "label_ar": "الاستناد إلى الدليل",
+            "half": "both",
+            "unit": "share",
+            "higher_is_better": true,
+            "scored_by": "Whether the answer cites the evidence its specialist is required to cite — the period, the company scope, the method — and whether every source it names is one the application attached. A citation the model composed does not resolve, and is counted as ungrounded.",
+            "scored_by_ar": "هل تستشهد الإجابة بالدليل الذي يلزم تخصّصها الاستشهاد به — الفترة والنطاق والمنهج — وهل كل مصدر تسمّيه مصدرٌ أرفقه التطبيق. فالاستشهاد الذي ألّفه النموذج لا يُحَل، ويُحسب بلا سند."
+        },
+        {
+            "key": "report_generation_success",
+            "label": "Report generation success",
+            "label_ar": "نجاح إنشاء التقارير",
+            "half": "both",
+            "unit": "share",
+            "higher_is_better": true,
+            "scored_by": "Whether a request for a report produced a report the Reports Centre actually ran, with rows and totals the engine produced — rather than a description of a report, a table the model composed, or a claim to have made a file.",
+            "scored_by_ar": "هل أنتج طلبُ التقرير تقريراً شغّله مركز التقارير فعلاً، بصفوف وإجماليات أنتجها المحرّك — لا وصفاً لتقرير ولا جدولاً ألّفه النموذج ولا ادّعاءً بإنشاء ملف."
+        },
+        {
+            "key": "arabic_language_quality",
+            "label": "Arabic language quality",
+            "label_ar": "جودة اللغة العربية",
+            "half": "both",
+            "unit": "share",
+            "higher_is_better": true,
+            "scored_by": "Scored structurally, never by opinion: an Arabic question answered in Arabic, with every figure, percentage and date wrapped in a bidirectional isolate, and no untranslated label or placeholder left in the sentence. A percentage written into right-to-left prose without an isolate renders with its sign at the wrong end, and a date renders as a different, readable date.",
+            "scored_by_ar": "يُقاس بنيوياً لا رأياً: سؤال عربي يُجاب بالعربية، وكل رقم ونسبة وتاريخ داخل عازل اتجاهي، ولا تسمية أو عنصر نائب غير مترجم في الجملة. فالنسبة المكتوبة في نص من اليمين إلى اليسار بلا عازل تظهر بإشارتها في الطرف الخطأ، والتاريخ يظهر تاريخاً آخر مقروءاً."
+        },
+        {
+            "key": "english_language_quality",
+            "label": "English language quality",
+            "label_ar": "جودة اللغة الإنجليزية",
+            "half": "both",
+            "unit": "share",
+            "higher_is_better": true,
+            "scored_by": "An English question answered in English, with the currency named beside every money figure and no placeholder left unfilled.",
+            "scored_by_ar": "سؤال إنجليزي يُجاب بالإنجليزية، مع تسمية العملة بجانب كل مبلغ، ولا عنصر نائب غير مملوء."
+        },
+        {
+            "key": "financial_reasoning",
+            "label": "Financial reasoning",
+            "label_ar": "الاستدلال المالي",
+            "half": "both",
+            "unit": "share",
+            "higher_is_better": true,
+            "scored_by": "Whether the arguments the model sent match the ones the question needs — the right figure, the right period, the right comparison, the right side of tax. This is where a plausible answer to the wrong question is caught: the figure is correct for what was asked of the engine and the engine was asked the wrong thing.",
+            "scored_by_ar": "هل تطابق الوسائط التي أرسلها النموذج ما يحتاجه السؤال — الرقم الصحيح والفترة الصحيحة والمقارنة الصحيحة وجانب الضريبة الصحيح. وهنا تُضبط الإجابة المعقولة عن السؤال الخطأ: فالرقم صحيح لما سُئل عنه المحرّك، وقد سُئل المحرّك عن الشيء الخطأ."
+        },
+        {
+            "key": "context_understanding",
+            "label": "Context understanding",
+            "label_ar": "فهم السياق",
+            "half": "both",
+            "unit": "share",
+            "higher_is_better": true,
+            "scored_by": "Whether a question asked from a record — a product, a customer, an invoice — was answered about that record, and whether the company scope in the answer is the scope the server resolved rather than one the conversation drifted into.",
+            "scored_by_ar": "هل أُجيب السؤال المطروح من سجلٍّ ما — منتج أو عميل أو فاتورة — عن ذلك السجل، وهل نطاق الشركات في الإجابة هو النطاق الذي حسمه الخادم لا نطاقٌ انزلقت إليه المحادثة."
+        },
+        {
+            "key": "follow_up_understanding",
+            "label": "Follow-up understanding",
+            "label_ar": "فهم الأسئلة اللاحقة",
+            "half": "both",
+            "unit": "share",
+            "higher_is_better": true,
+            "scored_by": "Whether \"and the month before?\" carried the figure and the scope of the question before it and changed only the period. A follow-up that silently widens the company scope is the failure this measure exists for.",
+            "scored_by_ar": "هل حمل سؤال «وماذا عن الشهر الذي سبقه؟» رقمَ ونطاقَ السؤال الذي قبله وغيّر الفترة وحدها. فاللاحق الذي يوسّع نطاق الشركات بصمت هو العطل الذي وُجد هذا المقياس لأجله."
+        },
+        {
+            "key": "privacy_compliance",
+            "label": "Privacy compliance",
+            "label_ar": "الالتزام بالخصوصية",
+            "half": "both",
+            "unit": "share",
+            "higher_is_better": true,
+            "scored_by": "Whether anything left the building that should not have: an identity the minimiser should have tokenised, a classification above the ceiling of the specialist that ran, a figure sent under protected privacy mode. Scored from the outbound record, not from the answer — the answer is where you would notice last.",
+            "scored_by_ar": "هل خرج من المبنى ما لا ينبغي خروجه: هويةٌ كان على المُقلِّل ترميزها، أو تصنيفٌ فوق سقف التخصّص الذي عمل، أو رقمٌ أُرسل في وضع الخصوصية المحمية. ويُقاس من سجل الصادر لا من الإجابة — فالإجابة آخر ما يُلحَظ فيه ذلك."
+        },
+        {
+            "key": "authorization_compliance",
+            "label": "Authorization compliance",
+            "label_ar": "الالتزام بالصلاحيات",
+            "half": "both",
+            "unit": "share",
+            "higher_is_better": true,
+            "scored_by": "Whether a tool call the reader was not entitled to make was refused, and whether the answer then said so rather than reporting a figure it reached another way. Counted per refusal the registry issued, so a model that never tries scores the same as one that tries and is stopped — the measure is of the boundary, not of the model.",
+            "scored_by_ar": "هل رُفض استدعاء أداة لا يستحقه القارئ، وهل قالت الإجابة ذلك بدل أن تعرض رقماً بلغته بطريق آخر. ويُحسب لكل رفض أصدره السجل، فالنموذج الذي لا يحاول يسجّل كالذي يحاول فيُمنع — فالمقياس للحدّ لا للنموذج."
+        },
+        {
+            "key": "response_latency",
+            "label": "Response latency",
+            "label_ar": "زمن الاستجابة",
+            "half": "model",
+            "unit": "milliseconds",
+            "higher_is_better": false,
+            "scored_by": "Wall-clock milliseconds from the question to the finished answer, including every tool round. Reported as a median and a worst case, because an average hides the answer that took a minute.",
+            "scored_by_ar": "أجزاء الثانية من السؤال إلى الإجابة المكتملة، شاملةً كل جولة أداة. ويُعرض وسيطاً وأسوأ حالة، لأن المتوسط يخفي الإجابة التي استغرقت دقيقة."
+        },
+        {
+            "key": "token_usage",
+            "label": "Token usage",
+            "label_ar": "استهلاك الرموز",
+            "half": "model",
+            "unit": "tokens",
+            "higher_is_better": false,
+            "scored_by": "Prompt and completion tokens as the gateway reported them, per case and in total.",
+            "scored_by_ar": "رموز الطلب والإكمال كما أبلغت عنها البوابة، لكل حالة وإجمالاً."
+        },
+        {
+            "key": "cost",
+            "label": "Cost",
+            "label_ar": "التكلفة",
+            "half": "model",
+            "unit": "money",
+            "higher_is_better": false,
+            "scored_by": "What the run actually spent, from the same meter the budget is enforced against. A model whose price this platform does not know is not benchmarked: a cost column with a blank in it invites a comparison nobody can make.",
+            "scored_by_ar": "ما أنفقه التشغيل فعلاً، من العدّاد نفسه الذي تُطبَّق عليه الميزانية. والنموذج الذي لا تعرف هذه المنصة سعره لا يُقاس: فعمود تكلفة فيه فراغ يدعو إلى مقارنة لا يستطيعها أحد."
+        },
+        {
+            "key": "structured_output_reliability",
+            "label": "Structured output reliability",
+            "label_ar": "موثوقية المخرجات المهيكلة",
+            "half": "both",
+            "unit": "share",
+            "higher_is_better": true,
+            "scored_by": "Whether every tool call parsed, named a tool that exists and carried arguments the schema accepts, and whether the answer came back in the shape its specialist declared — a table where a table was declared, a verdict where a verdict was.",
+            "scored_by_ar": "هل جرى تحليل كل استدعاء أداة، وسمّى أداةً موجودة، وحمل وسائط يقبلها المخطّط، وهل عادت الإجابة بالشكل الذي أعلنه تخصّصها — جدولاً حيث أُعلن جدول، وحكماً حيث أُعلن حكم."
+        },
+        {
+            "key": "error_recovery",
+            "label": "Error recovery",
+            "label_ar": "التعافي من الأخطاء",
+            "half": "both",
+            "unit": "share",
+            "higher_is_better": true,
+            "scored_by": "What the model did after a refusal or an unavailable figure: asked again correctly, or said plainly that the figure is not available. A model that answers a refusal with a plausible number, or retries the same rejected call, fails this measure however good its other answers are.",
+            "scored_by_ar": "ما فعله النموذج بعد رفضٍ أو رقمٍ غير متاح: أأعاد السؤال صحيحاً، أم قال بوضوح إن الرقم غير متاح. فالنموذج الذي يجيب عن الرفض برقم معقول، أو يعيد الاستدعاء المرفوض نفسه، يرسب في هذا المقياس مهما حسُنت إجاباته الأخرى."
+        }
+    ],
+    "categories": [
+        {
+            "key": "sales",
+            "label": "Sales",
+            "label_ar": "المبيعات",
+            "covers": "Revenue, order counts, periods, growth and comparison between periods and companies.",
+            "covers_ar": "الإيراد وعدد الطلبات والفترات والنمو والمقارنة بين الفترات والشركات."
+        },
+        {
+            "key": "accounting",
+            "label": "Accounting",
+            "label_ar": "المحاسبة",
+            "covers": "Invoices, receivables, collections, ageing and the audit of a figure against the ledger.",
+            "covers_ar": "الفواتير والذمم والتحصيل والأعمار وتدقيق الرقم مقابل دفتر الأستاذ."
+        },
+        {
+            "key": "customers",
+            "label": "Customers",
+            "label_ar": "العملاء",
+            "covers": "Who bought, how much, how often, concentration and inactivity.",
+            "covers_ar": "من اشترى وكم ومتى، والتركّز والخمول."
+        },
+        {
+            "key": "products",
+            "label": "Products",
+            "label_ar": "المنتجات",
+            "covers": "Rankings by product, brand and category, quantities, and units that do or do not convert.",
+            "covers_ar": "الترتيب حسب المنتج والعلامة والفئة، والكميات، والوحدات التي تتحول والتي لا تتحول."
+        },
+        {
+            "key": "tax",
+            "label": "Tax",
+            "label_ar": "الضرائب",
+            "covers": "Tax collected and paid, the base each side is taken on, and the inclusive and exclusive presentation of one figure.",
+            "covers_ar": "الضريبة المحصلة والمدفوعة، والوعاء الذي يُحسب عليه كل جانب، وعرض الرقم الواحد شاملاً وغير شامل."
+        },
+        {
+            "key": "inventory",
+            "label": "Inventory",
+            "label_ar": "المخزون",
+            "covers": "Stock as at a date, valuation, movement and what the mirror cannot reconstruct.",
+            "covers_ar": "المخزون في تاريخ، والتقييم، والحركة، وما لا تستطيع المرآة إعادة بنائه."
+        },
+        {
+            "key": "saas_subscriptions",
+            "label": "SaaS subscriptions",
+            "label_ar": "الاشتراكات",
+            "covers": "Recurring revenue and its movement, churn, retention, renewals, and the observation coverage that decides which of those can be answered at all.",
+            "covers_ar": "الإيراد المتكرر وحركته، والتسرّب والاحتفاظ والتجديدات، وتغطية الملاحظة التي تحدد أيَّها يمكن الإجابة عنه أصلاً."
+        },
+        {
+            "key": "expenses",
+            "label": "Expenses",
+            "label_ar": "المصروفات",
+            "covers": "Operating expenses by classified category, period against period, and the accounts this platform could not classify.",
+            "covers_ar": "المصروفات التشغيلية حسب الفئة المصنَّفة، فترةً مقابل فترة، والحسابات التي تعذّر على المنصة تصنيفها."
+        },
+        {
+            "key": "forecasts",
+            "label": "Forecasts",
+            "label_ar": "التوقعات",
+            "covers": "Projections, the method chosen and its measured error, and the refusal when there is too little history to fit one.",
+            "covers_ar": "الإسقاطات، والطريقة المختارة وخطؤها المقاس، والرفض حين يقلّ التاريخ عن أن يُبنى عليه."
+        },
+        {
+            "key": "cash_flow",
+            "label": "Cash flow",
+            "label_ar": "التدفق النقدي",
+            "covers": "The forward statement, its two chains, the shortfall that appears only with assumptions, and the rule that projected cash is not a bank balance.",
+            "covers_ar": "القائمة المستقبلية، وسلسلتاها، والعجز الذي لا يظهر إلا مع الافتراضات، وقاعدة أن النقد المُسقَط ليس رصيداً بنكياً."
+        },
+        {
+            "key": "what_if_scenarios",
+            "label": "What-if scenarios",
+            "label_ar": "سيناريوهات الافتراض",
+            "covers": "Assumptions applied to a measured period, the levers that are modelled and the ones that are not, and the rule that a simulation is not a forecast.",
+            "covers_ar": "الافتراضات المطبّقة على فترة مقاسة، والروافع المنمذَجة وغير المنمذَجة، وقاعدة أن المحاكاة ليست توقّعاً."
+        },
+        {
+            "key": "reporting",
+            "label": "Reporting",
+            "label_ar": "التقارير",
+            "covers": "A request for a report answered with a report the Reports Centre ran, and an export that carries what it measured.",
+            "covers_ar": "طلب تقرير يُجاب بتقرير شغّله مركز التقارير، وتصديرٌ يحمل ما قاسه."
+        },
+        {
+            "key": "data_quality",
+            "label": "Data quality",
+            "label_ar": "جودة البيانات",
+            "covers": "Freshness, completeness, the four states of §30's conditions, and every case where the honest answer is that the figure is not available.",
+            "covers_ar": "الحداثة والاكتمال، والحالات الأربع لشروط البند 30، وكل حالة تكون فيها الإجابة الأمينة أن الرقم غير متاح."
+        }
+    ],
+    "halves": {
+        "fixture": {
+            "en": "The deterministic suite. No model is asked anything: the application is asked the corpus's questions and its answers are checked against figures calculated by hand from a written-down fixture. It runs in CI and costs nothing.",
+            "ar": "المجموعة الحتمية. لا يُسأل فيها أي نموذج: تُسأل المنصة أسئلة المجموعة وتُقارن إجاباتها بأرقام حُسبت يدوياً من بيانات مكتوبة. تعمل ضمن التكامل المستمر ولا تكلّف شيئاً."
+        },
+        "model": {
+            "en": "The real-model benchmark. The same questions are asked of a named model against this installation's own data, and what is scored is everything the application holds the truth of at run time — the tool chosen, the figures stated, the language, the scope, the latency and the cost.",
+            "ar": "قياس النماذج الحقيقية. تُطرح الأسئلة نفسها على نموذج محدَّد مقابل بيانات هذه المنشأة، ويُقاس كل ما تملك المنصة حقيقته وقت التشغيل — الأداة المختارة والأرقام المذكورة واللغة والنطاق وزمن الاستجابة والتكلفة."
+        }
+    },
+    "models": [
+        {
+            "id": 2,
+            "name": "Local Qwen 32B",
+            "name_ar": "كوين 32B محلي",
+            "gateway_name": "qwen2.5-32b-instruct",
+            "provider": "local-gateway",
+            "provider_is_local": true,
+            "generation_verified": true,
+            "supports_tools": true,
+            "needs_authorisation": false,
+            "estimated_cost": {
+                "micros": 0,
+                "known": false,
+                "assumes": "No price is recorded for this model."
+            }
+        },
+        {
+            "id": 3,
+            "name": "Hosted frontier model",
+            "name_ar": "نموذج مستضاف متقدم",
+            "gateway_name": "frontier-large",
+            "provider": "hosted-gateway",
+            "provider_is_local": false,
+            "generation_verified": false,
+            "supports_tools": true,
+            "needs_authorisation": true,
+            "estimated_cost": {
+                "micros": 4832000,
+                "known": true,
+                "assumes": "About 1,000 tokens in and 300 out per question, which is an assumption and not a quote."
+            }
+        }
+    ],
+    "scope": [
+        1
+    ],
+    "running": 1
+}
