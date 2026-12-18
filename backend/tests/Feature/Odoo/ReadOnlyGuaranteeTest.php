@@ -301,7 +301,16 @@ final class ReadOnlyGuaranteeTest extends TestCase
                     continue;
                 }
 
-                if (str_contains($line, 'Redactor::')) {
+                /*
+                 * The wrappers that count as having handled it. `Redactor::` is the baseline —
+                 * credential shapes struck out by pattern. `safeToShow()` is the gateway's own,
+                 * and is strictly stronger: it strikes Premier's key by value, then calls
+                 * `Redactor::string`, then `Minimiser::scrubContacts` for addresses and
+                 * telephone numbers. A name is listed here only when it does at least what
+                 * `Redactor` does; anything weaker belongs behind `@redaction-exempt` with a
+                 * reason, where a person has to decide to put it.
+                 */
+                if (str_contains($line, 'Redactor::') || str_contains($line, 'safeToShow(')) {
                     continue;
                 }
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Ai\Gateway;
 
+use App\Domain\Ai\Privacy\Minimiser;
 use App\Domain\Support\Redactor;
 use Illuminate\Http\Client\Response;
 
@@ -129,10 +130,34 @@ trait SpeaksToGateway
 
         return new AiGatewayException(
             $failure,
-            'The AI gateway returned '.$status.': '.Redactor::string($this->withoutKey($message !== '' ? $message : 'no message')),
+            'The AI gateway returned '.$status.': '.$this->safeToShow($message !== '' ? $message : 'no message'),
             $status,
             $retryAfter,
         );
+    }
+
+    /**
+     * A provider's own words, made safe to put in front of a reader.
+     *
+     * This text is not ours. It is whatever the gateway or the provider behind it chose to put
+     * in `error.message`, and it ends up on `Answer::detail` and in an exception a reader can
+     * see. Three things are taken out of it, in order: Premier's own gateway key by value
+     * (`withoutKey`), anything else shaped like a credential — bearer tokens, `sk-…`, long hex,
+     * key/password assignments, URL userinfo (`Redactor`) — and then e-mail addresses and
+     * telephone numbers (`Minimiser::scrubContacts`).
+     *
+     * The last of those is the one that was missing. Some providers echo part of the offending
+     * request back in the error, and under anything but protected mode that echo can carry a
+     * real address. `scrubContacts` is careful about what it takes: a date, a reference like
+     * `SO-00012345`, and any digit run attached to letters are all left alone, so a model id or
+     * a request id survives and the message stays diagnosable.
+     *
+     * It does not remove names, and is not claimed to. Nothing in a free-text error identifies
+     * a name as one.
+     */
+    private function safeToShow(string $message): string
+    {
+        return Minimiser::scrubContacts(Redactor::string($this->withoutKey($message)));
     }
 
     /**

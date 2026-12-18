@@ -526,6 +526,65 @@ final class AiChatTest extends TestCase
         }
     }
 
+    /**
+     * A provider's error is not Premier's text, and some providers echo the request back in it.
+     *
+     * The message was credential-redacted and nothing more, so an address or a telephone number
+     * the provider quoted back travelled straight on to `Answer::detail` and to the reader. Both
+     * were already handled everywhere else that model-facing text passes through
+     * `Minimiser::scrubContacts`; this one path was not on it.
+     */
+    #[Test]
+    public function an_address_the_gateway_quotes_back_does_not_reach_the_reader(): void
+    {
+        $this->failed('Invalid content in messages[2]: contact nawaf@al-noor-trading.com.kw for approval', 400);
+
+        try {
+            $this->chat()->complete('premier-balanced', [['role' => 'user', 'content' => 'hi']]);
+            $this->fail('expected a failure');
+        } catch (AiGatewayException $e) {
+            $this->assertStringNotContainsString('nawaf@al-noor-trading.com.kw', $e->getMessage());
+            $this->assertStringContainsString('[contact removed]', $e->getMessage());
+        }
+    }
+
+    #[Test]
+    public function a_telephone_number_the_gateway_quotes_back_does_not_reach_the_reader_either(): void
+    {
+        $this->failed('Rejected field customer_phone: +965 2222 3333', 400);
+
+        try {
+            $this->chat()->complete('premier-balanced', [['role' => 'user', 'content' => 'hi']]);
+            $this->fail('expected a failure');
+        } catch (AiGatewayException $e) {
+            $this->assertStringNotContainsString('2222 3333', $e->getMessage());
+            $this->assertStringContainsString('[contact removed]', $e->getMessage());
+        }
+    }
+
+    /**
+     * Scrubbing must not cost the owner the ability to diagnose the failure.
+     *
+     * A model identifier, a dated version and a request reference all look like long digit runs
+     * from a distance. `scrubContacts` leaves a run alone when it follows a letter, when it is a
+     * date, or when it is joined to a reference — so the sentence stays useful.
+     */
+    #[Test]
+    public function the_message_is_still_diagnosable_after_scrubbing(): void
+    {
+        $this->failed('model gpt-4o-2024-08-06 is not available; request_id req-01HQ8X2Z4T, retry after 2026-12-18', 404);
+
+        try {
+            $this->chat()->complete('premier-balanced', [['role' => 'user', 'content' => 'hi']]);
+            $this->fail('expected a failure');
+        } catch (AiGatewayException $e) {
+            $this->assertStringContainsString('gpt-4o-2024-08-06', $e->getMessage());
+            $this->assertStringContainsString('req-01HQ8X2Z4T', $e->getMessage());
+            $this->assertStringContainsString('2026-12-18', $e->getMessage());
+            $this->assertStringNotContainsString('[contact removed]', $e->getMessage());
+        }
+    }
+
     #[Test]
     public function every_failure_has_a_sentence_in_both_languages(): void
     {

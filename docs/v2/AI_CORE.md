@@ -251,6 +251,33 @@ question. Nothing in the request identifies it as a name, and matching free text
 customer the reader may see would mangle ordinary words. Protected mode is a rule about what
 the application discloses, not about what the owner chooses to write.
 
+### What the gateway is relied on for
+
+Minimisation decides what leaves Premier. Two settings decide whether what leaves is written
+down again a few milliseconds later, and they are not in this codebase at all — they are in
+`infrastructure/litellm/config.yaml`:
+
+| Setting | Value | Why |
+|---|---|---|
+| `turn_off_message_logging` | `true` | Prompts and completions stay out of the gateway's logs and spend records. It still records what a call cost and which model served it, because that is what the budget needs; the text belongs in Premier's own database under Premier's own permission rules, not in a second copy. |
+| `set_verbose` | `false` | Verbose output prints request bodies, which here means business figures and whatever the owner asked about. |
+
+Premier's own side needs no such setting: no `Log::` call exists anywhere in
+`app/Domain/Ai/Gateway/`, `AiChat` posts only options, model, messages and `stream`, and
+`SpeaksToGateway` sends no owner, company or address in a header.
+
+`Tests\Architecture\GatewayPrivacyConfigTest` holds the two settings to `true` and `false`, and
+also refuses either being deferred to an environment variable — `turn_off_message_logging:
+${SOMETHING}` would pass a grep and a careless reading while defaulting to logging everything on
+any deployment that forgot to set it. Before that test existed, `grep -rn
+turn_off_message_logging` over the repository returned one hit: the line itself.
+
+**What is not verified here.** That a *running* LiteLLM honours both settings needs a live
+gateway, which the development environment does not have; no test in this repository has ever
+called a real one. And retention on the provider's own side — OpenAI's or another's — is outside
+Premier entirely and is governed by the account's terms, not by anything here. Both are recorded
+as limitations rather than left to be assumed covered.
+
 ## 6. What a model may ask for
 
 `ToolRegistry` holds typed tools and nothing else. There is no SQL, no shell, no filesystem, no

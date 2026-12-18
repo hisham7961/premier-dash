@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Domain\Ai\Gateway;
 
-use App\Domain\Support\Redactor;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Factory;
 use Illuminate\Http\Client\Response;
@@ -71,7 +70,7 @@ final class AiChat implements ChatClient
                 // A connect timeout and a dead gateway are the same thing to a caller: there
                 // was no answer. Which of the two it was goes in the message, not the kind.
                 AiFailure::UNREACHABLE,
-                'Could not reach the AI gateway: '.Redactor::string($this->withoutKey($e->getMessage())),
+                'Could not reach the AI gateway: '.$this->safeToShow($e->getMessage()),
             ));
         }
 

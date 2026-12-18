@@ -17,8 +17,8 @@ was run, or a test that was executed; where a verifier could not establish somet
 marked `UNVERIFIED` rather than assumed either way. Sixteen agents, 929 tool calls.
 
 **Re-checked 2026-12-18**, against the current tree rather than against the claim. Of the
-seventy-five, **forty-six are closed and five are withdrawn**; twenty-four stand. The
-twenty-one that moved in this re-check are evidence of how stale a register goes if nobody
+seventy-five, **forty-nine are closed and five are withdrawn**; twenty-one stand. The
+twenty-four that moved in this re-check are evidence of how stale a register goes if nobody
 re-runs its own checks: both criticals had been closed by the 302-case evaluation corpus and the
 register still called them open. Each closure below carries the command or the file that settles
 it, and nothing is marked closed on the strength of an intention.
@@ -112,7 +112,7 @@ credential, a device, a paid provider) or infrastructure that does not exist in 
 | `export-ceiling-checked-after-the-file-is-written` | medium | CONFIRMED | PARTIAL | yes | closed |
 | `growth-calculator-second-primitive` | medium | CONFIRMED | PARTIAL | yes | closed |
 | `head-does-not-match-the-brief` | medium | CONFIRMED | UNVERIFIED | owner/infra | withdrawn |
-| `mockchat-fixtures-untested` | medium | CONFIRMED | UNVERIFIED | yes | open |
+| `mockchat-fixtures-untested` | medium | CONFIRMED | UNVERIFIED | yes | closed |
 | `multi-step-is-a-tool-loop` | medium | CONFIRMED | PARTIAL | yes | open |
 | `no-answer-export` | medium | CONFIRMED | MISSING | yes | open |
 | `no-document-comparison` | medium | CONFIRMED | MISSING | yes | open |
@@ -132,11 +132,11 @@ credential, a device, a paid provider) or infrastructure that does not exist in 
 | `gross-profit-unit-consistency` | low | CONFIRMED | UNVERIFIED | owner/infra | open |
 | `list-screens-docstring` | low | CONFIRMED | PARTIAL | yes | closed |
 | `locale-ref-guard-reach` | low | CONFIRMED | PARTIAL | yes | closed |
-| `model-errors-not-minimised` | low | OVERSTATED | PARTIAL | yes | open |
+| `model-errors-not-minimised` | low | OVERSTATED | PARTIAL | yes | closed |
 | `moneysum-null-amount-throws` | low | CONFIRMED | PARTIAL | yes | closed |
 | `parity-saved-and-standing-sheets-not-photographed` | low | OVERSTATED | MISMARKED | yes | open |
 | `physical-returns-unmetered` | low | OVERSTATED | MISSING | yes | open |
-| `provider-log-suppression-unasserted` | low | CONFIRMED | UNVERIFIED | owner/infra | open |
+| `provider-log-suppression-unasserted` | low | CONFIRMED | UNVERIFIED | owner/infra | closed |
 | `qty-returned-absent` | low | CONFIRMED | MISSING | owner/infra | withdrawn |
 | `rate-calendar-not-scheduled-and-adds-per-request-probes` | low | OVERSTATED | PARTIAL | yes | open |
 | `reports-test-money-column` | low | CONFIRMED | PARTIAL | yes | closed |
@@ -946,6 +946,19 @@ medium · CONFIRMED · UNVERIFIED · fixable here: yes
 
 *Remaining action.* Add tests that each of the 23 fixtures is selected by its phrase, is prefixed with LABEL_EN/LABEL_AR, and contains no digits; and that an unmatched question yields the 'no prepared answer' sentence.
 
+*Resolution.* Fixed in this cycle. `tests/Feature/Ai/MockChatTest.php` drives all twenty-three
+fixtures through `MockChat::complete()`: each is reached by its own phrase, each answer is
+prefixed with the label in the asker's language, and — the one worth guarding hardest — **no
+fixture contains a digit**, Latin or Arabic-Indic. That last rule is the content half of the
+brief's "never silently replace real data with demo data", which a label alone does not satisfy:
+a labelled sentence reading "revenue was 412,556.230 KWD" is indistinguishable from a real answer
+the moment it is copied off the screen it was labelled on. Planting a figure in one fixture fails
+that case by name, so the guard is not vacuous. Also covered: a question with no fixture says so
+in both languages rather than inventing one, phrases match anywhere in the question and ignore
+case, the ten English and thirteen Arabic keys are both present so an Arabic reader cannot fall
+through to an English answer, the label lives in the text rather than in a flag a screen can
+forget, and the zero cost is a measurement rather than a blank. 75 tests, 88 assertions.
+
 ### `multi-step-is-a-tool-loop`
 
 **Multi-step analysis is a bounded tool-calling loop, not planned decomposition**
@@ -1234,6 +1247,24 @@ low · OVERSTATED · PARTIAL · fixable here: yes
 
 *Remaining action.* Pass gateway/provider error text through `Minimiser::scrubContacts()` (and the live minimiser where one exists) in SpeaksToGateway::classify() before it is stored or returned, or state explicitly in docs/v2/AI_CORE.md that §21's "model errors" clause is met by the error text never being logged and only being shown to the reader who made the request. Either way, decide whether `Answer::detail` should be dropped, since…
 
+*Resolution.* Fixed in this cycle, taking the scrub rather than the disclaimer. The gateway's
+error text now passes through `SpeaksToGateway::safeToShow()`, which strikes Premier's own key
+by value, then credential shapes via `Redactor`, then e-mail addresses and telephone numbers via
+`Minimiser::scrubContacts`. `AiChat` shares the trait, so the connection-failure path is on it
+too. The exposure was narrow, as the challenge said — but some providers echo the offending
+request back in the error, and outside protected mode that echo can carry a real address, which
+every other model-facing path already scrubbed.
+
+Three tests pin it: an address and a telephone number quoted back by the gateway are both
+replaced with `[contact removed]`, and — the one that decides whether this was worth doing — a
+message naming `gpt-4o-2024-08-06`, `req-01HQ8X2Z4T` and a retry date survives intact, because
+`scrubContacts` leaves a digit run alone when it follows a letter, is a date, or is joined to a
+reference. Scrubbing that cost the owner the ability to read the failure would be a poor trade.
+Reverting `safeToShow` to the old redact-only call fails two of the three.
+
+It still does not remove names, and is not claimed to: nothing in a free-text error identifies a
+name as one.
+
 ### `moneysum-null-amount-throws`
 
 **MoneySum::add throws on a NULL group amount where both SQL folds have an explicit null branch**
@@ -1287,6 +1318,20 @@ low · CONFIRMED · UNVERIFIED · fixable here: no — owner or infrastructure
 *Evidence.* The application side is clean: SpeaksToGateway.php:172-179 sends no owner, company or e-mail in headers, AiChat.php:62-68 posts only options, model, messages and `stream`, and AiChat.php:28-30 states it logs no prompt and no answer (no Log:: call exists in app/Domain/Ai/Gateway/). Suppression at the proxy is configured in infrastructure/litellm/config.yaml:28 (`set_verbose: false`) and :34 (`turn_off_message_logging: true`). `grep -rn turn_off_message_logging` over the repo returns only that file — no test asserts it and no document records it, and with no live gateway in this environment I could not verify it is honoured at runtime. Upstream provider-side retention (OpenAI and similar) is o…
 
 *Remaining action.* Add a cheap assertion that the committed config still carries both keys, and record the dependency in docs/v2/AI_CORE.md §Minimisation. Confirming the running gateway honours it needs a live LiteLLM instance, which this environment does not have.
+
+*Resolution.* Fixed as far as this environment honestly can, and the remainder is recorded
+rather than implied. `tests/Architecture/GatewayPrivacyConfigTest.php` asserts that
+`infrastructure/litellm/config.yaml` still carries `turn_off_message_logging: true` and
+`set_verbose: false`, and refuses either being deferred to an environment variable —
+`turn_off_message_logging: ${SOMETHING}` would pass a grep and a careless reading while
+defaulting to logging everything on a deployment that forgot to set it. Substituting exactly
+that fails the test, which is how it was checked. `docs/v2/AI_CORE.md` §5 now carries a "What
+the gateway is relied on for" subsection naming both settings, what each prevents, and the test
+that holds them.
+
+What remains unverified is stated there in the same breath: that a *running* LiteLLM honours
+both needs a live gateway this environment does not have, and provider-side retention is
+governed by the account's terms and is outside Premier entirely. Neither is claimed as covered.
 
 ### `qty-returned-absent`
 
