@@ -54,9 +54,18 @@ class Product extends Model
         return $this->belongsTo(ProductBrand::class, 'product_brand_id');
     }
 
+    /**
+     * The category this product belongs to, within this product's own Odoo account.
+     *
+     * An Odoo id names a category only inside one database, so the connection is part of the
+     * relation and not a detail of the caller: without the second predicate this returns whichever
+     * account's category happened to carry the same number. It has no caller today, which is the
+     * only reason it never produced a wrong screen.
+     */
     public function category(): BelongsTo
     {
-        return $this->belongsTo(ProductCategory::class, 'category_odoo_id', 'odoo_id');
+        return $this->belongsTo(ProductCategory::class, 'category_odoo_id', 'odoo_id')
+            ->where('product_categories.odoo_connection_id', $this->odoo_connection_id);
     }
 
     public function salesOrderItems(): HasMany

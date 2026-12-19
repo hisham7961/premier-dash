@@ -242,38 +242,54 @@ final class DimensionRegistry
                 ],
             ),
             new DimensionDefinition(
+                /*
+                 * Two things here are load-bearing and both were once absent.
+                 *
+                 * The join carries `odoo_connection_id` as well as `odoo_id`. Without it the join
+                 * matched one category row per connection holding that id, which does not merge two
+                 * keys — it duplicates the fact row. One KWD 100 order line was reported as KWD 200
+                 * under the *other* account's category name, to a reader holding one company and no
+                 * combined permission, because Odoo numbers every database's categories from 1.
+                 *
+                 * The key is `dim_cat.id`, the Premier primary key, not `dim_cat.odoo_id`. An Odoo id
+                 * identifies a category only within one account, and a scope spanning two accounts
+                 * would otherwise group two unrelated categories together even with the join fixed.
+                 * It also makes this dimension's key agree with the one `BudgetScope::members()`
+                 * hands out, which is what a product-category budget is measured against — keyed on
+                 * the Odoo id, every such budget measured 0.000 against whatever was sold.
+                 */
                 id: 'category', label: 'Product category', labelAr: 'فئة المنتج', group: 'catalogue',
                 expressions: [
                     FactSource::SALES_LINES => [
-                        'key' => 'dim_cat.odoo_id',
+                        'key' => 'dim_cat.id',
                         'label' => 'coalesce(dim_cat.complete_name, dim_cat.name)',
                         'joins' => [
                             ['alias' => 'dim_product', 'sql' => 'left join products as dim_product on dim_product.id = f.product_id'],
-                            ['alias' => 'dim_cat', 'sql' => 'left join product_categories as dim_cat on dim_cat.odoo_id = dim_product.category_odoo_id'],
+                            ['alias' => 'dim_cat', 'sql' => 'left join product_categories as dim_cat on dim_cat.odoo_id = dim_product.category_odoo_id and dim_cat.odoo_connection_id = dim_product.odoo_connection_id'],
                         ],
                     ],
                     FactSource::INVENTORY => [
-                        'key' => 'dim_cat.odoo_id',
+                        'key' => 'dim_cat.id',
                         'label' => 'coalesce(dim_cat.complete_name, dim_cat.name)',
                         'joins' => [
                             ['alias' => 'dim_product', 'sql' => 'left join products as dim_product on dim_product.id = f.product_id'],
-                            ['alias' => 'dim_cat', 'sql' => 'left join product_categories as dim_cat on dim_cat.odoo_id = dim_product.category_odoo_id'],
+                            ['alias' => 'dim_cat', 'sql' => 'left join product_categories as dim_cat on dim_cat.odoo_id = dim_product.category_odoo_id and dim_cat.odoo_connection_id = dim_product.odoo_connection_id'],
                         ],
                     ],
                     FactSource::PURCHASE_LINES => [
-                        'key' => 'dim_cat.odoo_id',
+                        'key' => 'dim_cat.id',
                         'label' => 'coalesce(dim_cat.complete_name, dim_cat.name)',
                         'joins' => [
                             ['alias' => 'dim_product', 'sql' => 'left join products as dim_product on dim_product.id = f.product_id'],
-                            ['alias' => 'dim_cat', 'sql' => 'left join product_categories as dim_cat on dim_cat.odoo_id = dim_product.category_odoo_id'],
+                            ['alias' => 'dim_cat', 'sql' => 'left join product_categories as dim_cat on dim_cat.odoo_id = dim_product.category_odoo_id and dim_cat.odoo_connection_id = dim_product.odoo_connection_id'],
                         ],
                     ],
                     FactSource::RETURNED_GOODS => [
-                        'key' => 'dim_cat.odoo_id',
+                        'key' => 'dim_cat.id',
                         'label' => 'coalesce(dim_cat.complete_name, dim_cat.name)',
                         'joins' => [
                             ['alias' => 'dim_product', 'sql' => 'left join products as dim_product on dim_product.id = f.product_id'],
-                            ['alias' => 'dim_cat', 'sql' => 'left join product_categories as dim_cat on dim_cat.odoo_id = dim_product.category_odoo_id'],
+                            ['alias' => 'dim_cat', 'sql' => 'left join product_categories as dim_cat on dim_cat.odoo_id = dim_product.category_odoo_id and dim_cat.odoo_connection_id = dim_product.odoo_connection_id'],
                         ],
                     ],
                 ],

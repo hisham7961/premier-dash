@@ -56,23 +56,23 @@ again.
 
 ## Remediation status
 
-**1 of 257 actionable findings corrected.**
+**4 of 257 actionable findings corrected.**
 
 | Severity | Actionable | Corrected | Partly | Open | Blocked | Out of scope |
 |---|---:|---:|---:|---:|---:|---:|
-| P0 | 11 | 1 | 0 | 10 | 0 | 0 |
-| P1 | 52 | 0 | 0 | 52 | 0 | 0 |
+| P0 | 11 | 3 | 0 | 8 | 0 | 0 |
+| P1 | 52 | 1 | 0 | 51 | 0 | 0 |
 | P2 | 94 | 0 | 0 | 94 | 0 | 0 |
 | P3 | 100 | 0 | 0 | 100 | 0 | 0 |
-| **Total** | **257** | **1** | **0** | **256** | **0** | **0** |
+| **Total** | **257** | **4** | **0** | **253** | **0** | **0** |
 
 ### P0 — adjudicated actionable (11)
 
 | Finding | Verdict | Batch | State | Where it was corrected |
 |---|---|---|---|---|
+| `budget-subject-picker-names-and-stores-another-accounts-categories` | UNDERSTATED | `authz-gates` | corrected | Category dimension joins and keys corrected; `ProductCategory` gains `ConnectionScope`; `CrossConnectionGroupIdentityTest`, `CategoryCatalogueIsolationTest`, `BudgetProgressTest` |
+| `category-dimension-joins-product-categories-on-odoo-id-alone` | CONFIRMED | `ident` | corrected | Category dimension joins and keys corrected; `ProductCategory` gains `ConnectionScope`; `CrossConnectionGroupIdentityTest`, `CategoryCatalogueIsolationTest`, `BudgetProgressTest` |
 | `money-figures-count-rows-odoo-no-longer-has` | CONFIRMED | `money-agg` | corrected | `MoneyAggregator::sum()` and `sumByKey()` now unwrap with `toBase()`; `RemovedRowsInMoneyFiguresTest`, `EloquentScopeUnwrapTest` |
-| `budget-subject-picker-names-and-stores-another-accounts-categories` | UNDERSTATED | `authz-gates` | open |  |
-| `category-dimension-joins-product-categories-on-odoo-id-alone` | CONFIRMED | `ident` | open |  |
 | `counterparty-dimension-is-not-an-identity-so-partner-names-leave-unmasked` | CONFIRMED | `ident` | open |  |
 | `counterparty-identity-is-not-namespaced-by-odoo-connection` | CONFIRMED | `ident` | open |  |
 | `cross-connection-partner-identity-collapses-two-customers-into-one` | CONFIRMED | `ident` | open |  |
@@ -86,6 +86,7 @@ again.
 
 | Finding | Verdict | Batch | State | Where it was corrected |
 |---|---|---|---|---|
+| `product-category-budget-measures-nothing-because-the-key-is-the-local-id` | CONFIRMED | `ident` | corrected | Category dimension joins and keys corrected; `ProductCategory` gains `ConnectionScope`; `CrossConnectionGroupIdentityTest`, `CategoryCatalogueIsolationTest`, `BudgetProgressTest` |
 | `INV-expiring-lot-quantity-doubled-by-another-companys-rule` | CONFIRMED | `inventory` | open |  |
 | `INV-per-company-cost-priced-in-the-products-currency` | CONFIRMED | `money-rates` | open |  |
 | `INV-quantity-on-hand-adds-kilograms-to-bottles` | CONFIRMED | `inventory` | open |  |
@@ -117,7 +118,6 @@ again.
 | `notification-detectors-combine-companies-without-the-permission` | CONFIRMED | `authz-scope` | open |  |
 | `paid-turns-discarded-when-a-later-turn-fails` | CONFIRMED | `ai-architecture` | open |  |
 | `per-record-mapper-failure-is-never-written-to-sync-errors` | CONFIRMED | `sync-runner` | open |  |
-| `product-category-budget-measures-nothing-because-the-key-is-the-local-id` | CONFIRMED | `ident` | open |  |
 | `production-horizon-reverts-the-per-account-sync-lanes-and-its-guard-test-reads-the-wrong-key` | CONFIRMED | `sync-runner` | open |  |
 | `purchase-cost-claims-the-tax-switch-and-silently-stays-net` | CONFIRMED | `tax-reports` | open |  |
 | `queue-retry-after-is-shorter-than-every-job-timeout` | CONFIRMED | `sync-runner` | open |  |

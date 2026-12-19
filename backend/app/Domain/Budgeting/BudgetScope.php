@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Budgeting;
 
+use App\Domain\Access\CompanyContext;
 use App\Domain\Business\ExpenseCategory;
 use App\Domain\Business\Profiles\ActivityRegistry;
 use App\Domain\Business\RevenueCategory;
@@ -232,7 +233,15 @@ final class BudgetScope
             // `complete_name` is Odoo's full path ("All / Medicines / Antibiotics"), which is the
             // only form that tells two categories called "Other" apart. The short name is the
             // fallback for a mirror row that predates it.
+            //
+            // The connection predicate is derived from the companies this catalogue was asked
+            // for, rather than read from the ambient request scope, so the answer cannot depend on
+            // whether a caller happened to resolve one — the same reason
+            // `PartnerIdentity::connectionsOf()` derives its own. `product_categories` has no
+            // `company_id` to narrow by: the Odoo account is the whole of a category's scope.
             self::PRODUCT_CATEGORY => ProductCategory::query()
+                ->withoutConnectionScope()
+                ->whereIn('odoo_connection_id', self::connectionsOf($companyIds))
                 ->where('active', true)
                 ->orderBy('complete_name')
                 ->orderBy('name')
@@ -306,5 +315,33 @@ final class BudgetScope
                 'description_ar' => 'ميزانية على مستوى الشركة كلها بعنوان نوع النشاط الذي تمارسه. وتصلح فقط لشركة مسجَّل أنها تمارس نشاطاً واحداً.',
             ],
         ];
+    }
+
+    /**
+     * The Odoo accounts the given companies belong to.
+     *
+     * Derived from the companies rather than passed in, so no caller can widen it;
+     * {@see CompanyContext::connectionIds()} derives it the same way and for
+     * the same reason. An empty company list yields an empty connection list, and
+     * `whereIn('odoo_connection_id', [])` matches nothing — which is the direction this should
+     * fail in.
+     *
+     * @param  list<int>  $companyIds
+     * @return list<int>
+     */
+    private static function connectionsOf(array $companyIds): array
+    {
+        if ($companyIds === []) {
+            return [];
+        }
+
+        return Company::query()
+            ->whereIn('id', $companyIds)
+            ->distinct()
+            ->pluck('odoo_connection_id')
+            ->map(intval(...))
+            ->sort()
+            ->values()
+            ->all();
     }
 }

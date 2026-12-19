@@ -57,6 +57,13 @@ final class MetricRegistry
      * which side of tax it sits on, and who may read it. It deliberately leaves out the labels
      * and descriptions, which change what a figure is called and not what it is.
      *
+     * It covers the **dimension** expressions too, and that part is not decoration. A cached row
+     * is addressed by the group key the engine produced, so a change to what a dimension groups on
+     * changes what the cached rows mean. When the `category` dimension moved from `dim_cat.odoo_id`
+     * to the Premier primary key — because an Odoo id names a category only within one account —
+     * every cached category row became a row keyed on something else. Hashing the metric
+     * definitions alone would have gone on serving the old ones.
+     *
      * One limit, stated rather than hidden: a definition may carry a `stateResolver` closure,
      * and a closure's body cannot be hashed. A change to one of those does not move this
      * fingerprint, and its cached figures live out their TTL — at most the sync interval.
@@ -81,7 +88,15 @@ final class MetricRegistry
                 $m->stateResolver !== null,
             ],
             self::all(),
-        ), JSON_THROW_ON_ERROR)), 0, 12);
+        ) + ['dimensions' => array_map(
+            static fn (DimensionDefinition $d): array => [
+                $d->id,
+                $d->expressions,
+                $d->multiSelect,
+                $d->unavailable !== null,
+            ],
+            DimensionRegistry::all(),
+        )], JSON_THROW_ON_ERROR)), 0, 12);
     }
 
     public static function has(string $id): bool

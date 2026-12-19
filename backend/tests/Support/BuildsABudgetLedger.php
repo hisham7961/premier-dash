@@ -10,7 +10,10 @@ use App\Models\AccountingAccount;
 use App\Models\AccountingEntryLine;
 use App\Models\ExpenseAccountCategory;
 use App\Models\Invoice;
+use App\Models\Product;
 use App\Models\RevenueAccountCategory;
+use App\Models\SalesOrder;
+use App\Models\SalesOrderItem;
 use Brick\Math\BigDecimal;
 use Carbon\CarbonImmutable;
 
@@ -255,6 +258,68 @@ trait BuildsABudgetLedger
             'amount_total_signed' => $net,
             'amount_residual_signed' => $net,
             'synced_at' => now(),
+        ]);
+    }
+
+    /**
+     * One confirmed order line for a product in the given Odoo product category.
+     *
+     * For the budget scopes that are measured through the BI engine rather than the ledger: the
+     * engine reaches the category through `products.category_odoo_id`, so the line needs a real
+     * product row behind it.
+     */
+    protected function sellInCategory(int $categoryOdooId, string $net, string $date = '2026-09-15'): void
+    {
+        static $sequence = 7700;
+        $sequence++;
+
+        $product = Product::query()->create([
+            'odoo_connection_id' => $this->connectionId,
+            'odoo_id' => $sequence,
+            'name' => 'Product '.$sequence,
+            'default_code' => 'SKU-'.$sequence,
+            'category_odoo_id' => $categoryOdooId,
+            'product_type' => 'consu',
+            'active' => true,
+            'synced_at' => now(),
+        ]);
+
+        $order = SalesOrder::query()->create([
+            'odoo_connection_id' => $this->connectionId,
+            'odoo_id' => $sequence,
+            'company_id' => $this->companyId,
+            'name' => 'SO/'.$sequence,
+            'partner_odoo_id' => 500,
+            'commercial_partner_odoo_id' => 500,
+            'partner_name' => 'A Customer',
+            'date_order' => $date.' 09:00:00',
+            'state' => 'sale',
+            'currency_code' => 'KWD',
+            'amount_untaxed' => $net,
+            'amount_tax' => '0',
+            'amount_total' => $net,
+            'company_currency_code' => 'KWD',
+            'rate_to_company' => '1',
+            'amount_untaxed_company' => $net,
+            'amount_total_company' => $net,
+        ]);
+
+        SalesOrderItem::query()->create([
+            'odoo_connection_id' => $this->connectionId,
+            'odoo_id' => $sequence * 10,
+            'sales_order_id' => $order->id,
+            'order_odoo_id' => $sequence,
+            'company_id' => $this->companyId,
+            'product_id' => $product->id,
+            'product_odoo_id' => $sequence,
+            'name' => 'A line',
+            'product_uom_qty' => '1',
+            'price_unit' => $net,
+            'price_subtotal' => $net,
+            'price_total' => $net,
+            'price_tax' => '0',
+            'currency_code' => 'KWD',
+            'order_date' => $date.' 09:00:00',
         ]);
     }
 }

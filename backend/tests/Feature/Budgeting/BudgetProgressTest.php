@@ -13,6 +13,7 @@ use App\Domain\Budgeting\BudgetProgress;
 use App\Domain\Budgeting\BudgetScope;
 use App\Domain\Business\ExpenseCategory;
 use App\Models\Budget;
+use App\Models\ProductCategory;
 use App\Models\SyncCheckpoint;
 use App\Models\User;
 use Carbon\CarbonImmutable;
@@ -74,6 +75,52 @@ final class BudgetProgressTest extends TestCase
         self::assertSame('100.000000', $period['remaining']->money()?->toDecimalString());
         self::assertSame('90.00', $period['consumption_percent']->decimal());
         self::assertSame('-10.00', $period['variance_percent']->decimal());
+    }
+
+    #[Test]
+    public function a_product_category_budget_measures_the_money_in_that_category(): void
+    {
+        // A throwaway category first, so the Premier primary key and the Odoo id cannot coincide
+        // and a test that keys on the wrong one cannot pass by accident. This is the whole of the
+        // defect: `BudgetScope::members()` hands out `(string) $category->id` — the Premier key —
+        // while the `category` dimension grouped on `dim_cat.odoo_id`. Every product-category
+        // budget therefore measured 0.000 actual with `records: 0` and state `ok`, whatever was
+        // sold, and `alert_at_percent` fired on it. The other five budget scopes agree on both
+        // sides, which is why this one slipped: it is a mismatch, not a design.
+        ProductCategory::query()->withoutConnectionScope()->create([
+            'odoo_connection_id' => $this->connectionId, 'odoo_id' => 99,
+            'name' => 'Throwaway', 'complete_name' => 'All / Throwaway',
+            'active' => true, 'synced_at' => now(),
+        ]);
+
+        $category = ProductCategory::query()->withoutConnectionScope()->create([
+            'odoo_connection_id' => $this->connectionId, 'odoo_id' => 7,
+            'name' => 'Consumables', 'complete_name' => 'All / Consumables',
+            'active' => true, 'synced_at' => now(),
+        ]);
+
+        self::assertNotSame((int) $category->odoo_id, $category->id, 'the two keys must differ for this test to mean anything');
+
+        $this->sellInCategory($category->odoo_id, '100.000');
+
+        // The key the catalogue endpoint itself offers, not one this test chose.
+        $offered = collect(BudgetScope::members(BudgetScope::PRODUCT_CATEGORY, [$this->companyId]))
+            ->firstWhere('label', 'All / Consumables');
+
+        self::assertNotNull($offered, 'the catalogue did not offer the category at all');
+
+        $budget = $this->budget(
+            measure: 'revenue',
+            scope: BudgetScope::PRODUCT_CATEGORY,
+            member: (string) $offered['key'],
+            month: 9,
+            amount: '1000.000',
+        );
+
+        $period = $this->periodFor($budget);
+
+        self::assertSame('100.000000', $period['actual']->money()?->toDecimalString());
+        self::assertSame('10.00', $period['achievement_percent']->decimal());
     }
 
     #[Test]

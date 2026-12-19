@@ -1,6 +1,18 @@
 {
+ "budget-subject-picker-names-and-stores-another-accounts-categories": {
+  "note": "Category dimension joins and keys corrected; `ProductCategory` gains `ConnectionScope`; `CrossConnectionGroupIdentityTest`, `CategoryCatalogueIsolationTest`, `BudgetProgressTest`",
+  "state": "fixed"
+ },
+ "category-dimension-joins-product-categories-on-odoo-id-alone": {
+  "note": "Category dimension joins and keys corrected; `ProductCategory` gains `ConnectionScope`; `CrossConnectionGroupIdentityTest`, `CategoryCatalogueIsolationTest`, `BudgetProgressTest`",
+  "state": "fixed"
+ },
  "money-figures-count-rows-odoo-no-longer-has": {
   "note": "`MoneyAggregator::sum()` and `sumByKey()` now unwrap with `toBase()`; `RemovedRowsInMoneyFiguresTest`, `EloquentScopeUnwrapTest`",
+  "state": "fixed"
+ },
+ "product-category-budget-measures-nothing-because-the-key-is-the-local-id": {
+  "note": "Category dimension joins and keys corrected; `ProductCategory` gains `ConnectionScope`; `CrossConnectionGroupIdentityTest`, `CategoryCatalogueIsolationTest`, `BudgetProgressTest`",
   "state": "fixed"
  }
 }

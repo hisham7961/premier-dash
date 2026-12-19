@@ -110,7 +110,7 @@ final class BudgetSubject
             BudgetScope::REVENUE_CATEGORY => RevenueCategory::catalogue()[$this->memberKey]['label'] ?? null,
             BudgetScope::BRAND => ProductBrand::query()->find((int) $this->memberKey)?->name,
             BudgetScope::PRODUCT_CATEGORY => (function (): ?string {
-                $category = ProductCategory::query()->find((int) $this->memberKey);
+                $category = $this->ownCategory();
 
                 return $category === null ? null : (string) ($category->complete_name ?? $category->name);
             })(),
@@ -190,7 +190,7 @@ final class BudgetSubject
                 ? []
                 : ['That brand no longer exists.'],
 
-            BudgetScope::PRODUCT_CATEGORY => ProductCategory::query()->whereKey((int) $this->memberKey)->exists()
+            BudgetScope::PRODUCT_CATEGORY => $this->ownCategory() !== null
                 ? []
                 : ['That product category no longer exists.'],
 
@@ -243,5 +243,30 @@ final class BudgetSubject
         }
 
         return [];
+    }
+
+    /**
+     * The product category this subject names, if it belongs to this budget's own Odoo account.
+     *
+     * `product_categories` carries no `company_id` — Odoo keeps a category once per database — so
+     * the connection is the whole of its scope, and the budget's company is what says which
+     * connection that is. Derived here rather than left to the ambient request scope, so a stored
+     * row cannot resolve across the boundary in a queued job that resolved a wider one, and so
+     * neither a create nor a later render can name a category from an account this budget's
+     * company does not belong to.
+     */
+    private function ownCategory(): ?ProductCategory
+    {
+        $connectionId = Company::query()->whereKey($this->companyId)->value('odoo_connection_id');
+
+        if ($connectionId === null) {
+            return null;
+        }
+
+        return ProductCategory::query()
+            ->withoutConnectionScope()
+            ->where('odoo_connection_id', $connectionId)
+            ->whereKey((int) $this->memberKey)
+            ->first();
     }
 }
