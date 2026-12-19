@@ -12,9 +12,9 @@ nothing else from any lost context.
 | A — freeze the baseline | **done**, `REVIEW_SCOPE.md` |
 | B — one specialist discovery round | **done**, 23 reviewers, 270 findings, `FINDINGS_REGISTER.md` |
 | C — one consolidated refutation round | **done, 19 of 19 batches, 270 verdicts**, `REFUTATION_LOG.md` |
-| D — remediation | **every P0 and every P1 corrected and pushed; the P2/P3 sweep is in flight** |
-| E — verification | in progress — the full regression ran green at `5b28567`; it is re-running at the head |
-| F — readiness decision and the Arabic owner report | not started |
+| D — remediation | **done** — every actionable finding adjudicated and acted on; nothing left open |
+| E — verification | **done** at `d1e054e`: 4,144 backend tests green, CI 7 of 7 |
+| F — readiness decision and the Arabic owner report | **done** — `FINAL_REPORT_AR.md`, **CONDITIONALLY READY FOR V4** |
 
 Phase C closed with every finding adjudicated: 201 CONFIRMED, 12 UNDERSTATED, 44 OVERSTATED,
 13 DUPLICATE, none refuted and none left unverifiable. 231 of the 270 rest on a reproduction the
@@ -56,25 +56,22 @@ without it.
 
 ## Remediation — where it stands
 
-**Latest verified commit: `78e3b3e`** on `claude/affectionate-cray-1vk336`. CI was 7 of 7 green at
-`5b28567`; at `78e3b3e` the first five jobs reported success and the backend and Android jobs were
-still running when this was written — check them before trusting the head.
+**Final verified commit: `d1e054e6364ab8006b76459263d40c48da574794`** on
+`claude/affectionate-cray-1vk336`, with **GitHub CI 7 of 7 green** on it, the deployment job
+included — which is what answers for the image changes this container could not build.
 
 | Severity | Actionable | Corrected | Partly | Blocked | Not corrected | Open |
 |---|---|---|---|---|---|---|
 | P0 | 11 | 11 | — | — | — | **0** |
 | P1 | 52 | 48 | 4 | — | — | **0** |
-| P2 | 94 | 56 | 7 | 2 | 1 | 28 |
-| P3 | 100 | 55 | 10 | 1 | — | 34 |
+| P2 | 94 | 82 | 9 | 2 | 1 | **0** |
+| P3 | 100 | 84 | 15 | 1 | — | **0** |
 
-Every release blocker and every must-fix-before-V4 finding is closed. What remains is 62
-actionable P2 and P3 findings, listed by id in `FINDINGS_REGISTER.md` under the open state, and
-dealt out to six clusters whose worklists are in
-`/tmp/claude-0/s/351242639335/scratchpad/review/clusters/{tax,rates,stock,guards,deploy,flows}.json`
-with a protocol file beside each. **Those worklists are container-local**: if the session is
-interrupted before they land, regenerate them from `evidence/refutation-verdicts.json` and
-`evidence/remediation-status.json` — every finding still marked `open` and adjudicated
-CONFIRMED, UNDERSTATED or OVERSTATED is what remains, and nothing else needs to be re-derived.
+Nothing is open. Every actionable finding is corrected, partly corrected with the outstanding
+half named, blocked on a decision that is the owner's, or — in one case — refuted in Phase D
+against a confirmed verdict, with the re-derivation beside it. The six clusters that closed the
+P2 and P3 sweep reported into `evidence/reports/{tax,rates,stock,guards,deploy,flows}-done.json`,
+which are committed.
 
 Three clusters' own findings are recorded in `evidence/PHASE_D_FINDINGS.md` rather than in the
 register, because no reviewer named them: D3 (the PDF export returns 500 under concurrency) and
@@ -82,17 +79,22 @@ D6 (the Integration Centre company list) are open there by justification, and th
 
 ## The exact next execution step
 
-1. Collect the six P2/P3 clusters, apply their handoffs, verify, mark each finding in
-   `evidence/remediation-status.json` with `evidence/mark.py`, regenerate the register and the
-   log with `evidence/gen_register.py` and `evidence/gen_log.py`, and commit.
-2. Re-run the complete regression: backend suite, isolation, permission gates, AI privacy,
-   architecture, `npm test`, `npm run build`, `flutter test`, `flutter analyze`, `dart format`,
-   migrations on a fresh database, `composer audit`, `npm audit`, gitleaks on tree and history,
-   and the three generated-artefact checks.
-3. Confirm GitHub CI at the exact final SHA.
-4. Write the Arabic owner report and the readiness decision. With every P0 and P1 closed the
-   decision turns on what remains open among the P2s and P3s and on whether any of them touches
-   financial correctness or company isolation.
+**The review is finished.** `FINAL_REPORT_AR.md` carries the owner's report and the decision:
+**CONDITIONALLY READY FOR V4**, on four named conditions. Nothing in this review is waiting on
+another session.
+
+What a session picking this up should do, and in this order:
+
+1. Read `FINAL_REPORT_AR.md` §10 and §11. Everything outstanding is there, with its reason.
+2. If the owner has decided any of the five product questions, implement that decision — they
+   are listed in §3 and each has a test pinning the current behaviour so the decision shows up
+   as a diff.
+3. The one piece of ordinary engineering left is condition 1: the client half of
+   `record-rows-carry-no-currency-precision-so-both-clients-hard-code-three-decimals`. The
+   server publishes `currency_decimals` on every record row and
+   `tests/Architecture/RecordPrecisionTest` holds it there; 45 call sites in
+   `backend/resources/js` and 27 in `mobile/lib` still pass a hard-coded 3.
+4. Do not merge into `main`, do not deploy, do not begin V4.
 
 ## The standing constraints, unchanged
 

@@ -193,3 +193,7 @@ these are the ones left standing, so that they are on a list rather than in a ha
   does not agree at a count of one.
 - `Company::currency()` is a `belongsTo` on `currency_code → code`, now a non-unique column. It
   has no caller anywhere in `app/`, so nothing is wrong today.
+- `tools/bench/api.php` does not check that its own database is migrated. It reported two
+  endpoints as `FAILED HTTP 500` when the only fault was that `premier_bench` was a schema
+  behind; a harness that says "the endpoint is broken" will be believed. See
+  `PERFORMANCE_AFTER_PHASE_D.md`.

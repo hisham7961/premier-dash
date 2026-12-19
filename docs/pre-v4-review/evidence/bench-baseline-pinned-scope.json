@@ -1,0 +1,1208 @@
+{
+    "database": "premier_bench",
+    "runs": 5,
+    "cache": "warm",
+    "php": "8.3.6",
+    "bcmath": true,
+    "opcache": true,
+    "period": {
+        "month": [
+            "2026-12-01",
+            "2026-12-17"
+        ],
+        "quarter": [
+            "2026-10-01",
+            "2026-12-17"
+        ],
+        "year": [
+            "2025-12-18",
+            "2026-12-17"
+        ],
+        "all": [
+            "2021-12-18",
+            "2026-12-17"
+        ]
+    },
+    "results": {
+        "dashboard (month)": {
+            "p50": 4.6,
+            "p95": 7.3,
+            "max": 7.3,
+            "target": 500,
+            "queries": 4,
+            "rows": 7,
+            "figures": 57,
+            "met": true,
+            "scope_asked": "all",
+            "scope_resolved": null
+        },
+        "dashboard (year)": {
+            "p50": 5,
+            "p95": 7,
+            "max": 7,
+            "target": 500,
+            "queries": 4,
+            "rows": 7,
+            "figures": 54,
+            "met": true,
+            "scope_asked": "all",
+            "scope_resolved": null
+        },
+        "dashboard (all)": {
+            "p50": 5.1,
+            "p95": 7,
+            "max": 7,
+            "target": 500,
+            "queries": 4,
+            "rows": 7,
+            "figures": 62,
+            "met": true,
+            "scope_asked": "all",
+            "scope_resolved": null
+        },
+        "sales (year)": {
+            "p50": 4.8,
+            "p95": 7.5,
+            "max": 7.5,
+            "target": 500,
+            "queries": 4,
+            "rows": 9,
+            "figures": 59,
+            "met": true,
+            "scope_asked": "all",
+            "scope_resolved": null
+        },
+        "finance (year)": {
+            "p50": 4.5,
+            "p95": 7.2,
+            "max": 7.2,
+            "target": 500,
+            "queries": 4,
+            "rows": 6,
+            "figures": 26,
+            "met": true,
+            "scope_asked": "all",
+            "scope_resolved": null
+        },
+        "query: revenue by month": {
+            "p50": 1404.1,
+            "p95": 1415,
+            "max": 1415,
+            "target": 1000,
+            "queries": 11,
+            "rows": 13,
+            "figures": 28,
+            "met": false,
+            "scope_asked": "all",
+            "scope_resolved": null
+        },
+        "query: revenue by customer": {
+            "p50": 2244.9,
+            "p95": 2270.9,
+            "max": 2270.9,
+            "target": 1000,
+            "queries": 10,
+            "rows": 50,
+            "figures": 102,
+            "met": false,
+            "scope_asked": "all",
+            "scope_resolved": null
+        },
+        "query: revenue by product": {
+            "p50": 3620.6,
+            "p95": 3652.6,
+            "max": 3652.6,
+            "target": 1000,
+            "queries": 10,
+            "rows": 50,
+            "figures": 101,
+            "met": false,
+            "scope_asked": "all",
+            "scope_resolved": null
+        },
+        "query: margin by brand": {
+            "p50": 2377.3,
+            "p95": 2469.7,
+            "max": 2469.7,
+            "target": 1000,
+            "queries": 10,
+            "rows": 40,
+            "figures": 113,
+            "met": false,
+            "scope_asked": "all",
+            "scope_resolved": null
+        },
+        "query: YoY by month": {
+            "p50": 1619.2,
+            "p95": 1623.2,
+            "max": 1623.2,
+            "target": 1000,
+            "queries": 14,
+            "rows": 25,
+            "figures": 92,
+            "met": false,
+            "scope_asked": "all",
+            "scope_resolved": null
+        },
+        "query: all history by month": {
+            "p50": 3448.3,
+            "p95": 3465.8,
+            "max": 3465.8,
+            "target": 1000,
+            "queries": 11,
+            "rows": 61,
+            "figures": 124,
+            "met": false,
+            "scope_asked": "all",
+            "scope_resolved": null
+        },
+        "report: sales over time": {
+            "p50": 1684.7,
+            "p95": 1701.8,
+            "max": 1701.8,
+            "target": 1500,
+            "queries": 11,
+            "rows": 13,
+            "figures": 56,
+            "met": false,
+            "scope_asked": "all",
+            "scope_resolved": null
+        },
+        "report: sales by customer": {
+            "p50": 2884.1,
+            "p95": 2895.7,
+            "max": 2895.7,
+            "target": 1500,
+            "queries": 10,
+            "rows": 50,
+            "figures": 185,
+            "met": false,
+            "scope_asked": "all",
+            "scope_resolved": null
+        },
+        "report: sales by customer p20": {
+            "p50": 2860.1,
+            "p95": 2920.8,
+            "max": 2920.8,
+            "target": 1500,
+            "queries": 10,
+            "rows": 50,
+            "figures": 213,
+            "met": false,
+            "scope_asked": "all",
+            "scope_resolved": null
+        },
+        "report: sales by product": {
+            "p50": 5473.5,
+            "p95": 5577.5,
+            "max": 5577.5,
+            "target": 1500,
+            "queries": 10,
+            "rows": 50,
+            "figures": 294,
+            "met": false,
+            "scope_asked": "all",
+            "scope_resolved": null
+        },
+        "report: invoices": {
+            "p50": 69.7,
+            "p95": 71.3,
+            "max": 71.3,
+            "target": 1500,
+            "queries": 6,
+            "rows": 50,
+            "figures": 0,
+            "met": true,
+            "scope_asked": "all",
+            "scope_resolved": null
+        },
+        "report: receivables ageing": {
+            "p50": 1259.8,
+            "p95": 1274.5,
+            "max": 1274.5,
+            "target": 1500,
+            "queries": 7,
+            "rows": 50,
+            "figures": 0,
+            "met": true,
+            "scope_asked": "all",
+            "scope_resolved": null
+        },
+        "report: financial summary": {
+            "p50": 5.8,
+            "p95": 8.3,
+            "max": 8.3,
+            "target": 1500,
+            "queries": 4,
+            "rows": 25,
+            "figures": 24,
+            "met": true,
+            "scope_asked": "all",
+            "scope_resolved": null
+        },
+        "report: tax summary": {
+            "p50": 703.1,
+            "p95": 712.8,
+            "max": 712.8,
+            "target": 1500,
+            "queries": 10,
+            "rows": 1,
+            "figures": 12,
+            "met": true,
+            "scope_asked": "all",
+            "scope_resolved": null
+        },
+        "report: tax by rate": {
+            "p50": 732.2,
+            "p95": 764.4,
+            "max": 764.4,
+            "target": 1500,
+            "queries": 10,
+            "rows": 1,
+            "figures": 10,
+            "met": true,
+            "scope_asked": "all",
+            "scope_resolved": null
+        },
+        "report: inventory balances": {
+            "p50": 89.4,
+            "p95": 89.9,
+            "max": 89.9,
+            "target": 1500,
+            "queries": 7,
+            "rows": 50,
+            "figures": 0,
+            "met": true,
+            "scope_asked": "all",
+            "scope_resolved": null
+        },
+        "customers (page 1)": {
+            "p50": 2146.5,
+            "p95": 2176.7,
+            "max": 2176.7,
+            "target": 500,
+            "queries": 11,
+            "rows": 25,
+            "figures": 50,
+            "met": false,
+            "scope_asked": "all",
+            "scope_resolved": [
+                1,
+                2,
+                20000001,
+                20000002
+            ]
+        },
+        "customers (page 40)": {
+            "p50": 2173.9,
+            "p95": 2228.2,
+            "max": 2228.2,
+            "target": 500,
+            "queries": 11,
+            "rows": 25,
+            "figures": 50,
+            "met": false,
+            "scope_asked": "all",
+            "scope_resolved": [
+                1,
+                2,
+                20000001,
+                20000002
+            ]
+        },
+        "customers (by balance)": {
+            "p50": 3546.5,
+            "p95": 3593.6,
+            "max": 3593.6,
+            "target": 500,
+            "queries": 11,
+            "rows": 25,
+            "figures": 50,
+            "met": false,
+            "scope_asked": "all",
+            "scope_resolved": [
+                1,
+                2,
+                20000001,
+                20000002
+            ]
+        },
+        "customer search: \"marina\"": {
+            "p50": 1066.1,
+            "p95": 1073.5,
+            "max": 1073.5,
+            "target": 500,
+            "queries": 12,
+            "rows": 25,
+            "figures": 50,
+            "met": false,
+            "scope_asked": "all",
+            "scope_resolved": [
+                1,
+                2,
+                20000001,
+                20000002
+            ]
+        },
+        "customer search: \"crescent hosp\"": {
+            "p50": 1012.4,
+            "p95": 1028.6,
+            "max": 1028.6,
+            "target": 500,
+            "queries": 12,
+            "rows": 25,
+            "figures": 50,
+            "met": false,
+            "scope_asked": "all",
+            "scope_resolved": [
+                1,
+                2,
+                20000001,
+                20000002
+            ]
+        },
+        "customer search: no match": {
+            "p50": 6.2,
+            "p95": 6.4,
+            "max": 6.4,
+            "target": 500,
+            "queries": 4,
+            "rows": 0,
+            "figures": 0,
+            "met": true,
+            "scope_asked": "all",
+            "scope_resolved": [
+                1,
+                2,
+                20000001,
+                20000002
+            ]
+        },
+        "global search: \"marina\"": {
+            "p50": 230.3,
+            "p95": 238.8,
+            "max": 238.8,
+            "target": 500,
+            "queries": 16,
+            "rows": 1,
+            "figures": 0,
+            "met": true,
+            "scope_asked": "all",
+            "scope_resolved": [
+                1,
+                2,
+                20000001,
+                20000002
+            ]
+        },
+        "global search: \"SKU-000\"": {
+            "p50": 32.6,
+            "p95": 33,
+            "max": 33,
+            "target": 500,
+            "queries": 16,
+            "rows": 1,
+            "figures": 0,
+            "met": true,
+            "scope_asked": "all",
+            "scope_resolved": [
+                1,
+                2,
+                20000001,
+                20000002
+            ]
+        },
+        "orders": {
+            "p50": 77.2,
+            "p95": 77.9,
+            "max": 77.9,
+            "target": 700,
+            "queries": 5,
+            "rows": 25,
+            "figures": 0,
+            "met": true,
+            "scope_asked": "all",
+            "scope_resolved": [
+                1,
+                2,
+                20000001,
+                20000002
+            ]
+        },
+        "orders (page 100)": {
+            "p50": 93,
+            "p95": 103.1,
+            "max": 103.1,
+            "target": 700,
+            "queries": 5,
+            "rows": 25,
+            "figures": 0,
+            "met": true,
+            "scope_asked": "all",
+            "scope_resolved": [
+                1,
+                2,
+                20000001,
+                20000002
+            ]
+        },
+        "invoices": {
+            "p50": 99.5,
+            "p95": 101.3,
+            "max": 101.3,
+            "target": 700,
+            "queries": 5,
+            "rows": 25,
+            "figures": 0,
+            "met": true,
+            "scope_asked": "all",
+            "scope_resolved": [
+                1,
+                2,
+                20000001,
+                20000002
+            ]
+        },
+        "invoices (overdue)": {
+            "p50": 108.3,
+            "p95": 111.2,
+            "max": 111.2,
+            "target": 700,
+            "queries": 5,
+            "rows": 25,
+            "figures": 0,
+            "met": true,
+            "scope_asked": "all",
+            "scope_resolved": [
+                1,
+                2,
+                20000001,
+                20000002
+            ]
+        },
+        "payments": {
+            "p50": 139.5,
+            "p95": 141.4,
+            "max": 141.4,
+            "target": 700,
+            "queries": 6,
+            "rows": 25,
+            "figures": 0,
+            "met": true,
+            "scope_asked": "all",
+            "scope_resolved": [
+                1,
+                2,
+                20000001,
+                20000002
+            ]
+        },
+        "products": {
+            "p50": 12.3,
+            "p95": 12.6,
+            "max": 12.6,
+            "target": 700,
+            "queries": 10,
+            "rows": 25,
+            "figures": 0,
+            "met": true,
+            "scope_asked": "all",
+            "scope_resolved": [
+                1,
+                2,
+                20000001,
+                20000002
+            ]
+        },
+        "stock balances": {
+            "p50": 90.5,
+            "p95": 90.6,
+            "max": 90.6,
+            "target": 700,
+            "queries": 6,
+            "rows": 25,
+            "figures": 0,
+            "met": true,
+            "scope_asked": "all",
+            "scope_resolved": [
+                1,
+                2,
+                20000001,
+                20000002
+            ]
+        },
+        "statistics (catalogue)": {
+            "p50": 1468.1,
+            "p95": 1494.1,
+            "max": 1494.1,
+            "target": 1000,
+            "queries": 18,
+            "rows": 8,
+            "figures": 0,
+            "met": false,
+            "scope_asked": "all",
+            "scope_resolved": null
+        },
+        "panel: revenue over time": {
+            "p50": 1323.2,
+            "p95": 1335.1,
+            "max": 1335.1,
+            "target": 1000,
+            "queries": 11,
+            "rows": 13,
+            "figures": 28,
+            "met": false,
+            "scope_asked": "all",
+            "scope_resolved": null
+        },
+        "panel: customer ranking": {
+            "p50": 2438.3,
+            "p95": 2467.8,
+            "max": 2467.8,
+            "target": 1000,
+            "queries": 10,
+            "rows": 20,
+            "figures": 63,
+            "met": false,
+            "scope_asked": "all",
+            "scope_resolved": null
+        },
+        "panel: product ranking": {
+            "p50": 5149.4,
+            "p95": 5303.2,
+            "max": 5303.2,
+            "target": 1000,
+            "queries": 10,
+            "rows": 20,
+            "figures": 102,
+            "met": false,
+            "scope_asked": "all",
+            "scope_resolved": null
+        },
+        "panel: outstanding position": {
+            "p50": 157.3,
+            "p95": 158.9,
+            "max": 158.9,
+            "target": 1000,
+            "queries": 5,
+            "rows": 1,
+            "figures": 8,
+            "met": true,
+            "scope_asked": "all",
+            "scope_resolved": null
+        },
+        "panel: collection trend": {
+            "p50": 249.6,
+            "p95": 250.7,
+            "max": 250.7,
+            "target": 1000,
+            "queries": 10,
+            "rows": 13,
+            "figures": 42,
+            "met": true,
+            "scope_asked": "all",
+            "scope_resolved": null
+        },
+        "insights": {
+            "p50": 6.9,
+            "p95": 12.5,
+            "max": 12.5,
+            "target": 1000,
+            "queries": 8,
+            "rows": 10,
+            "figures": 1,
+            "met": true,
+            "scope_asked": "all",
+            "scope_resolved": null
+        },
+        "forecast (revenue)": {
+            "p50": 1002,
+            "p95": 1025.2,
+            "max": 1025.2,
+            "target": 1000,
+            "queries": 7,
+            "rows": 4,
+            "figures": 0,
+            "met": false,
+            "scope_asked": "all",
+            "scope_resolved": null
+        },
+        "abc: revenue by product": {
+            "p50": 3001,
+            "p95": 3020.3,
+            "max": 3020.3,
+            "target": 1000,
+            "queries": 8,
+            "rows": 7,
+            "figures": 506,
+            "met": false,
+            "scope_asked": "all",
+            "scope_resolved": null
+        },
+        "abc: revenue by customer": {
+            "p50": 1792.7,
+            "p95": 1828.1,
+            "max": 1828.1,
+            "target": 1000,
+            "queries": 8,
+            "rows": 7,
+            "figures": 506,
+            "met": false,
+            "scope_asked": "all",
+            "scope_resolved": null
+        },
+        "abc: margin by product": {
+            "p50": 2947.2,
+            "p95": 2978.4,
+            "max": 2978.4,
+            "target": 1000,
+            "queries": 10,
+            "rows": 7,
+            "figures": 504,
+            "met": false,
+            "scope_asked": "all",
+            "scope_resolved": null
+        },
+        "reorder": {
+            "p50": 743.9,
+            "p95": 763.1,
+            "max": 763.1,
+            "target": 1500,
+            "queries": 58,
+            "rows": 400,
+            "figures": 0,
+            "met": true,
+            "scope_asked": "all",
+            "scope_resolved": null
+        },
+        "reorder (by supplier)": {
+            "p50": 744.1,
+            "p95": 790.8,
+            "max": 790.8,
+            "target": 1500,
+            "queries": 58,
+            "rows": 53,
+            "figures": 0,
+            "met": true,
+            "scope_asked": "all",
+            "scope_resolved": null
+        },
+        "reorder (actionable only)": {
+            "p50": 710.5,
+            "p95": 730.5,
+            "max": 730.5,
+            "target": 1500,
+            "queries": 58,
+            "rows": 4,
+            "figures": 0,
+            "met": true,
+            "scope_asked": "all",
+            "scope_resolved": null
+        },
+        "reorder decisions": {
+            "p50": 4.1,
+            "p95": 4.3,
+            "max": 4.3,
+            "target": 700,
+            "queries": 4,
+            "rows": 0,
+            "figures": 0,
+            "met": true,
+            "scope_asked": "all",
+            "scope_resolved": null
+        },
+        "cash flow (30 days)": {
+            "p50": 4491.9,
+            "p95": 4568.5,
+            "max": 4568.5,
+            "target": 1500,
+            "queries": 27,
+            "rows": 13,
+            "figures": 196,
+            "met": false,
+            "scope_asked": "all",
+            "scope_resolved": null
+        },
+        "cash flow (90 days)": {
+            "p50": 4502,
+            "p95": 4520.2,
+            "max": 4520.2,
+            "target": 1500,
+            "queries": 27,
+            "rows": 13,
+            "figures": 94,
+            "met": false,
+            "scope_asked": "all",
+            "scope_resolved": null
+        },
+        "cash flow (180 days)": {
+            "p50": 4358.9,
+            "p95": 4378.6,
+            "max": 4378.6,
+            "target": 1500,
+            "queries": 27,
+            "rows": 13,
+            "figures": 58,
+            "met": false,
+            "scope_asked": "all",
+            "scope_resolved": null
+        },
+        "cash flow assumptions": {
+            "p50": 4.3,
+            "p95": 4.7,
+            "max": 4.7,
+            "target": 700,
+            "queries": 4,
+            "rows": 0,
+            "figures": 0,
+            "met": true,
+            "scope_asked": "all",
+            "scope_resolved": null
+        },
+        "what-if (one lever)": {
+            "p50": 18.7,
+            "p95": 19.4,
+            "max": 19.4,
+            "target": 1500,
+            "queries": 13,
+            "rows": 8,
+            "figures": 6,
+            "met": true,
+            "scope_asked": "all",
+            "scope_resolved": null
+        },
+        "what-if (three levers)": {
+            "p50": 19.5,
+            "p95": 238.3,
+            "max": 238.3,
+            "target": 1500,
+            "queries": 14,
+            "rows": 8,
+            "figures": 6,
+            "met": true,
+            "scope_asked": "all",
+            "scope_resolved": null
+        },
+        "what-if levers": {
+            "p50": 4.5,
+            "p95": 5,
+            "max": 5,
+            "target": 500,
+            "queries": 3,
+            "rows": 13,
+            "figures": 0,
+            "met": true,
+            "scope_asked": "all",
+            "scope_resolved": null
+        },
+        "subscriptions: movement": {
+            "p50": 1416.6,
+            "p95": 1435.7,
+            "max": 1435.7,
+            "target": 1500,
+            "queries": 14,
+            "rows": 4,
+            "figures": 0,
+            "met": true,
+            "scope_asked": "all",
+            "scope_resolved": [
+                1,
+                2,
+                20000001,
+                20000002
+            ]
+        },
+        "subscriptions: series": {
+            "p50": 795.9,
+            "p95": 825.5,
+            "max": 825.5,
+            "target": 1500,
+            "queries": 13,
+            "rows": 3,
+            "figures": 0,
+            "met": true,
+            "scope_asked": "all",
+            "scope_resolved": [
+                1,
+                2,
+                20000001,
+                20000002
+            ]
+        },
+        "subscriptions: cohorts": {
+            "p50": 424.8,
+            "p95": 431.9,
+            "max": 431.9,
+            "target": 1500,
+            "queries": 14,
+            "rows": 2,
+            "figures": 0,
+            "met": true,
+            "scope_asked": "all",
+            "scope_resolved": [
+                1,
+                2,
+                20000001,
+                20000002
+            ]
+        },
+        "subscriptions: renewals": {
+            "p50": 1551.2,
+            "p95": 1595,
+            "max": 1595,
+            "target": 1000,
+            "queries": 21,
+            "rows": 3,
+            "figures": 0,
+            "met": false,
+            "scope_asked": "all",
+            "scope_resolved": [
+                1,
+                2,
+                20000001,
+                20000002
+            ]
+        },
+        "subscriptions: coverage": {
+            "p50": 6.4,
+            "p95": 6.8,
+            "max": 6.8,
+            "target": 500,
+            "queries": 10,
+            "rows": 2,
+            "figures": 0,
+            "met": true,
+            "scope_asked": "all",
+            "scope_resolved": [
+                1,
+                2,
+                20000001,
+                20000002
+            ]
+        },
+        "ledger: entry lines": {
+            "p50": 1324.6,
+            "p95": 1365.2,
+            "max": 1365.2,
+            "target": 1500,
+            "queries": 8,
+            "rows": 50,
+            "figures": 0,
+            "met": true,
+            "scope_asked": "all",
+            "scope_resolved": [
+                1,
+                2,
+                20000001,
+                20000002
+            ]
+        },
+        "ledger: entry lines p40": {
+            "p50": 1348.9,
+            "p95": 1381.6,
+            "max": 1381.6,
+            "target": 1500,
+            "queries": 8,
+            "rows": 50,
+            "figures": 0,
+            "met": true,
+            "scope_asked": "all",
+            "scope_resolved": [
+                1,
+                2,
+                20000001,
+                20000002
+            ]
+        },
+        "data quality": {
+            "p50": 6.1,
+            "p95": 7.2,
+            "max": 7.2,
+            "target": 2000,
+            "queries": 6,
+            "rows": 8,
+            "figures": 0,
+            "met": true,
+            "scope_asked": "all",
+            "scope_resolved": null
+        },
+        "dashboard builder (catalogue)": {
+            "p50": 2.9,
+            "p95": 3.2,
+            "max": 3.2,
+            "target": 500,
+            "queries": 3,
+            "rows": 6,
+            "figures": 0,
+            "met": true,
+            "scope_asked": "all",
+            "scope_resolved": null
+        },
+        "dashboard builder (list)": {
+            "p50": 5.6,
+            "p95": 7,
+            "max": 7,
+            "target": 500,
+            "queries": 8,
+            "rows": 1,
+            "figures": 0,
+            "met": true,
+            "scope_asked": "all",
+            "scope_resolved": null
+        },
+        "ai: capabilities": {
+            "p50": 4.3,
+            "p95": 4.4,
+            "max": 4.4,
+            "target": 500,
+            "queries": 4,
+            "rows": 4,
+            "figures": 0,
+            "met": true,
+            "scope_asked": "all",
+            "scope_resolved": null
+        },
+        "ai: status": {
+            "p50": 6.3,
+            "p95": 6.9,
+            "max": 6.9,
+            "target": 500,
+            "queries": 8,
+            "rows": 7,
+            "figures": 0,
+            "met": true,
+            "scope_asked": "all",
+            "scope_resolved": null
+        },
+        "purchase orders": {
+            "p50": 40.8,
+            "p95": 42.3,
+            "max": 42.3,
+            "target": 700,
+            "queries": 5,
+            "rows": 25,
+            "figures": 0,
+            "met": true,
+            "scope_asked": "all",
+            "scope_resolved": [
+                1,
+                2,
+                20000001,
+                20000002
+            ]
+        },
+        "purchase orders (p40)": {
+            "p50": 41.4,
+            "p95": 42.2,
+            "max": 42.2,
+            "target": 700,
+            "queries": 5,
+            "rows": 25,
+            "figures": 0,
+            "met": true,
+            "scope_asked": "all",
+            "scope_resolved": [
+                1,
+                2,
+                20000001,
+                20000002
+            ]
+        },
+        "suppliers": {
+            "p50": 299,
+            "p95": 411,
+            "max": 411,
+            "target": 700,
+            "queries": 8,
+            "rows": 25,
+            "figures": 50,
+            "met": true,
+            "scope_asked": "all",
+            "scope_resolved": [
+                1,
+                2,
+                20000001,
+                20000002
+            ]
+        },
+        "customer segments": {
+            "p50": 2737.3,
+            "p95": 2751.9,
+            "max": 2751.9,
+            "target": 1000,
+            "queries": 7,
+            "rows": 5,
+            "figures": 1,
+            "met": false,
+            "scope_asked": "all",
+            "scope_resolved": [
+                1,
+                2,
+                20000001,
+                20000002
+            ]
+        },
+        "customer payment behaviour": {
+            "p50": 268.2,
+            "p95": 275.7,
+            "max": 275.7,
+            "target": 1000,
+            "queries": 5,
+            "rows": 20,
+            "figures": 1,
+            "met": true,
+            "scope_asked": "all",
+            "scope_resolved": [
+                1,
+                2,
+                20000001,
+                20000002
+            ]
+        },
+        "invoice drilldown": {
+            "p50": 39.2,
+            "p95": 42.1,
+            "max": 42.1,
+            "target": 700,
+            "queries": 17,
+            "rows": 6,
+            "figures": 0,
+            "met": true,
+            "scope_asked": "all",
+            "scope_resolved": null
+        },
+        "order drilldown": {
+            "p50": 9,
+            "p95": 10.4,
+            "max": 10.4,
+            "target": 700,
+            "queries": 13,
+            "rows": 5,
+            "figures": 0,
+            "met": true,
+            "scope_asked": "all",
+            "scope_resolved": null
+        },
+        "product profile": {
+            "p50": 57.6,
+            "p95": 58.1,
+            "max": 58.1,
+            "target": 1000,
+            "queries": 47,
+            "rows": 4,
+            "figures": 1,
+            "met": true,
+            "scope_asked": "all",
+            "scope_resolved": null
+        },
+        "purchase order drilldown": {
+            "p50": 9.4,
+            "p95": 10.2,
+            "max": 10.2,
+            "target": 700,
+            "queries": 13,
+            "rows": 5,
+            "figures": 0,
+            "met": true,
+            "scope_asked": "all",
+            "scope_resolved": null
+        },
+        "dashboard builder (render)": {
+            "p50": 4559.9,
+            "p95": 4594.8,
+            "max": 4594.8,
+            "target": 1500,
+            "queries": 35,
+            "rows": 1,
+            "figures": 6,
+            "met": false,
+            "scope_asked": "all",
+            "scope_resolved": null
+        },
+        "scope: one company": {
+            "p50": 5.3,
+            "p95": 7.9,
+            "max": 7.9,
+            "target": 500,
+            "queries": 5,
+            "rows": 7,
+            "figures": 54,
+            "met": true,
+            "scope_asked": "1",
+            "scope_resolved": null
+        },
+        "scope: other connection": {
+            "p50": 5.4,
+            "p95": 7.2,
+            "max": 7.2,
+            "target": 500,
+            "queries": 5,
+            "rows": 7,
+            "figures": 54,
+            "met": true,
+            "scope_asked": "20000001",
+            "scope_resolved": null
+        },
+        "scope: both connections": {
+            "p50": 6,
+            "p95": 8.2,
+            "max": 8.2,
+            "target": 500,
+            "queries": 5,
+            "rows": 7,
+            "figures": 54,
+            "met": true,
+            "scope_asked": "1,20000001",
+            "scope_resolved": null
+        },
+        "scope: every company": {
+            "p50": 5,
+            "p95": 7.9,
+            "max": 7.9,
+            "target": 500,
+            "queries": 4,
+            "rows": 7,
+            "figures": 54,
+            "met": true,
+            "scope_asked": "all",
+            "scope_resolved": null
+        },
+        "scope: every company (query)": {
+            "p50": 1352.6,
+            "p95": 1375.3,
+            "max": 1375.3,
+            "target": 1000,
+            "queries": 8,
+            "rows": 50,
+            "figures": 51,
+            "met": false,
+            "scope_asked": "all",
+            "scope_resolved": null
+        },
+        "scope: every company (ledger)": {
+            "p50": 1362.7,
+            "p95": 1372.2,
+            "max": 1372.2,
+            "target": 1500,
+            "queries": 8,
+            "rows": 50,
+            "figures": 0,
+            "met": true,
+            "scope_asked": "all",
+            "scope_resolved": [
+                1,
+                2,
+                20000001,
+                20000002
+            ]
+        }
+    },
+    "empty": {
+        "inventory": "2/3 figures",
+        "query: product \u00d7 month": "0/100 rows"
+    },
+    "failed": {
+        "customer profile": "HTTP 404",
+        "supplier profile": "HTTP 404"
+    }
+}
