@@ -37,7 +37,7 @@ for tool in psql pg_dump age age-keygen; do
     }
 done
 
-# shellcheck disable=SC2317  # reached through the EXIT trap, not from here.
+# shellcheck disable=SC2317,SC2329  # reached through the EXIT trap below, not from here.
 cleanup() {
     [[ -n "${work}" && -d "${work}" ]] && rm -rf "${work}"
     for db in "${scratch_db}" "${scratch_db}_restore_check"; do

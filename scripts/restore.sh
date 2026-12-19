@@ -42,6 +42,7 @@ identity="${BACKUP_IDENTITY:-premier-backup.key}"
 scratch=no
 [[ $# -lt 2 && "${PREMIER_KEEP_RESTORE_CHECK:-}" != "1" ]] && scratch=yes
 
+# shellcheck disable=SC2317,SC2329  # reached through the EXIT trap below, not from here.
 drop_scratch() {
     [[ "${scratch}" == yes ]] || return 0
     scratch=no    # once, whichever of the trap and the normal path gets here first
