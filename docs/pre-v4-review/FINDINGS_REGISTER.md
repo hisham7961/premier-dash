@@ -56,20 +56,21 @@ again.
 
 ## Remediation status
 
-**0 of 257 actionable findings corrected.**
+**1 of 257 actionable findings corrected.**
 
 | Severity | Actionable | Corrected | Partly | Open | Blocked | Out of scope |
 |---|---:|---:|---:|---:|---:|---:|
-| P0 | 11 | 0 | 0 | 11 | 0 | 0 |
+| P0 | 11 | 1 | 0 | 10 | 0 | 0 |
 | P1 | 52 | 0 | 0 | 52 | 0 | 0 |
 | P2 | 94 | 0 | 0 | 94 | 0 | 0 |
 | P3 | 100 | 0 | 0 | 100 | 0 | 0 |
-| **Total** | **257** | **0** | **0** | **257** | **0** | **0** |
+| **Total** | **257** | **1** | **0** | **256** | **0** | **0** |
 
 ### P0 — adjudicated actionable (11)
 
 | Finding | Verdict | Batch | State | Where it was corrected |
 |---|---|---|---|---|
+| `money-figures-count-rows-odoo-no-longer-has` | CONFIRMED | `money-agg` | corrected | `MoneyAggregator::sum()` and `sumByKey()` now unwrap with `toBase()`; `RemovedRowsInMoneyFiguresTest`, `EloquentScopeUnwrapTest` |
 | `budget-subject-picker-names-and-stores-another-accounts-categories` | UNDERSTATED | `authz-gates` | open |  |
 | `category-dimension-joins-product-categories-on-odoo-id-alone` | CONFIRMED | `ident` | open |  |
 | `counterparty-dimension-is-not-an-identity-so-partner-names-leave-unmasked` | CONFIRMED | `ident` | open |  |
@@ -77,7 +78,6 @@ again.
 | `cross-connection-partner-identity-collapses-two-customers-into-one` | CONFIRMED | `ident` | open |  |
 | `keyset-resume-cursor-truncated-to-the-second-loses-records-permanently` | CONFIRMED | `sync-runner` | open |  |
 | `mapper-preloads-key-the-mirror-by-odoo-id-alone-merging-two-installations` | CONFIRMED | `inventory` | open |  |
-| `money-figures-count-rows-odoo-no-longer-has` | CONFIRMED | `money-agg` | open |  |
 | `only-the-first-identifying-dimension-is-tokenised` | CONFIRMED | `ai-privacy` | open |  |
 | `sec-bi-dimension-parameter-bypasses-sales-view-customers` | UNDERSTATED | `inventory` | open |  |
 | `specialist-ceiling-lets-a-confidential-attachment-reach-an-internal-only-provider` | CONFIRMED | `ai-privacy` | open |  |

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Analytics;
 
+use App\Domain\Access\CompanyContext;
 use App\Domain\Analytics\Kpi\MoneyAggregator;
 use App\Domain\Analytics\Support\Metric;
 use App\Models\Company;
@@ -27,6 +28,15 @@ use Tests\TestCase;
  * repeat is served from the memo, and a different filter, a different grouping and a different
  * reporting currency are each a different question. The lifetime half — that a figure cannot
  * outlive the request it was computed for — is pinned by the scoped binding and asserted below.
+ *
+ * `setUp()` resolves a company scope, and that is load-bearing rather than ceremony. The
+ * aggregator compiles the model's global scopes into its SQL, so a reading taken with no resolved
+ * scope correctly returns nothing: `CompanyContext::ids()` is empty and `CompanyScope` fails
+ * closed on `1 = 0`. These tests are about memoisation, not about scoping, so they need the
+ * reader every real caller already has — a KPI class is only ever reached from a request or a job
+ * that resolved one. Before the aggregator was corrected it unwrapped the builder with
+ * `getQuery()` and dropped the security scope along with everything else, which is why these five
+ * once passed without a reader at all.
  */
 final class MoneyAggregatorMemoTest extends TestCase
 {
@@ -44,6 +54,10 @@ final class MoneyAggregatorMemoTest extends TestCase
         [$connection, $first] = $this->seedCompanies();
         $this->connectionId = $connection->id;
         $this->alpha = $first;
+
+        $reader = $this->userWithEverything([$first->id]);
+        $this->actingAs($reader);
+        app(CompanyContext::class)->resolve($reader, [$first->id]);
 
         $this->order('2026-03-04', '100.000');
         $this->order('2026-04-04', '40.000');

@@ -1,1 +1,6 @@
-{}
+{
+ "money-figures-count-rows-odoo-no-longer-has": {
+  "note": "`MoneyAggregator::sum()` and `sumByKey()` now unwrap with `toBase()`; `RemovedRowsInMoneyFiguresTest`, `EloquentScopeUnwrapTest`",
+  "state": "fixed"
+ }
+}

@@ -68,7 +68,13 @@ class MoneyAggregator
         string $reportingCurrency,
         ?string $companyColumn = 'company_id',
     ): Metric {
-        $base = $query instanceof EloquentBuilder ? $query->getQuery() : $query;
+        // toBase(), never getQuery(). getQuery() hands back the underlying query builder
+        // without running applyScopes(), so every global scope the model carries — above all
+        // PresentInOdooScope, which keeps a record Odoo no longer has out of every figure —
+        // was discarded on the way in, while the row filter the caller wrote by hand survived.
+        // A caller that genuinely wants removed rows says so with withRemoved() and arrives
+        // here with the scope already lifted.
+        $base = $query instanceof EloquentBuilder ? $query->toBase() : $query;
 
         $select = [
             DB::raw("{$currencyColumn} as agg_currency"),
@@ -192,7 +198,13 @@ class MoneyAggregator
         string $companyColumn = 'company_id',
         string $connectionColumn = 'odoo_connection_id',
     ): array {
-        $base = $query instanceof EloquentBuilder ? $query->getQuery() : $query;
+        // toBase(), never getQuery(). getQuery() hands back the underlying query builder
+        // without running applyScopes(), so every global scope the model carries — above all
+        // PresentInOdooScope, which keeps a record Odoo no longer has out of every figure —
+        // was discarded on the way in, while the row filter the caller wrote by hand survived.
+        // A caller that genuinely wants removed rows says so with withRemoved() and arrives
+        // here with the scope already lifted.
+        $base = $query instanceof EloquentBuilder ? $query->toBase() : $query;
 
         $cells = (clone $base)->selectRaw(implode(', ', [
             "{$keyExpression} as agg_key",
