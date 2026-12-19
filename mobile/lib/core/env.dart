@@ -1,9 +1,14 @@
 /// Where the app talks to, and how it was built.
 ///
-/// The base URL is not compiled in with a default that points at anything real. A private
-/// dashboard that silently talks to a guessed host is worse than one that asks: the owner
-/// enters the server once, it is stored on the device, and every later launch uses it.
-/// `--dart-define=PREMIER_API_BASE=https://…` pre-fills it for a build made for one person.
+/// The base URL **is** compiled in: [apiBaseUrl] below names one host and every build of this
+/// app talks to it. This file used to say the opposite — "not compiled in with a default that
+/// points at anything real", and that the owner enters the server once and it is stored on
+/// the device — which stopped being true when the host was fixed. The first-run picker
+/// (`ui/screens/setup_screen.dart`), `AuthController.setServer` and the
+/// `premier.server_base` preference all still exist and are all unreachable from the shipped
+/// app: `bootstrap()` attaches [apiBaseUrl] before anything can ask, so `AuthStage.needsServer`
+/// is never entered. Whether the dead path is removed or the host moves to a
+/// `--dart-define` is the owner's call; see FLT-006. Until then this says what the code does.
 library;
 
 class Env {

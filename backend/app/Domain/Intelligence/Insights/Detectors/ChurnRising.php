@@ -176,7 +176,14 @@ final class ChurnRising implements Detector
         string $leads,
     ): Insight {
         $currency = (string) $now['currency'];
-        /** @var array{churned:int, customers_churned:int, opening:int} $counts */
+        /*
+         * `customers_lost` and not `customers_with_a_churned_contract`. The sentence below says
+         * "N customers stopped billing", and that is the first of the two: customers billing at
+         * the opening and not at the close. The other counts customers holding at least one
+         * churned contract, which includes a customer who cancelled one of three and goes on
+         * paying for two — stating that number as "stopped billing" was wrong.
+         */
+        /** @var array{churned:int, customers_lost:int, opening:int} $counts */
         $counts = $now['counts'];
         $points = (string) Figures::percent((string) $rise, 1);
         $churned = (string) Figures::money((string) $now['churned'], $currency);
@@ -192,28 +199,28 @@ final class ChurnRising implements Detector
         $body = $leads === 'customers'
             ? 'Customer churn went from '.$pair($customerNow, $customerBefore).' between the two '
                 .'periods, and revenue churn from '.$pair($revenueNow, $revenueBefore).'. '
-                .$counts['customers_churned'].' customer'
-                .($counts['customers_churned'] === 1 ? '' : 's').' stopped billing, on '
+                .$counts['customers_lost'].' customer'
+                .($counts['customers_lost'] === 1 ? '' : 's').' stopped billing, on '
                 .$counts['churned'].' subscription'.($counts['churned'] === 1 ? '' : 's')
                 .' worth '.$churned.' a month.'
             : 'Revenue churn went from '.$pair($revenueNow, $revenueBefore).' between the two '
                 .'periods, and customer churn from '.$pair($customerNow, $customerBefore).'. '
                 .$counts['churned'].' subscription'.($counts['churned'] === 1 ? '' : 's')
                 .' worth '.$churned.' a month stopped billing, across '
-                .$counts['customers_churned'].' customer'
-                .($counts['customers_churned'] === 1 ? '' : 's').'.';
+                .$counts['customers_lost'].' customer'
+                .($counts['customers_lost'] === 1 ? '' : 's').'.';
 
         $bodyAr = $leads === 'customers'
             ? 'ارتفع انتهاء العملاء '.$pairAr($customerNow, $customerBefore).' بين المدتين، '
                 .'وانتهاء الإيراد '.$pairAr($revenueNow, $revenueBefore).'. وتوقّف '
-                .Figures::inline((string) $counts['customers_churned']).' عميلاً عن الفوترة، على '
+                .Figures::inline((string) $counts['customers_lost']).' عميلاً عن الفوترة، على '
                 .Figures::inline((string) $counts['churned']).' اشتراكاً قيمتها '
                 .Figures::inline($churned).' شهرياً.'
             : 'ارتفع انتهاء الإيراد '.$pairAr($revenueNow, $revenueBefore).' بين المدتين، '
                 .'وانتهاء العملاء '.$pairAr($customerNow, $customerBefore).'. وتوقّف '
                 .Figures::inline((string) $counts['churned']).' اشتراكاً قيمتها '
                 .Figures::inline($churned).' شهرياً عن الفوترة، لدى '
-                .Figures::inline((string) $counts['customers_churned']).' عميلاً.';
+                .Figures::inline((string) $counts['customers_lost']).' عميلاً.';
 
         return new Insight(
             kind: $this->key(),
@@ -238,7 +245,7 @@ final class ChurnRising implements Detector
                 'churned_recurring' => (string) $now['churned'],
                 'currency' => $currency,
                 'subscriptions_churned' => $counts['churned'],
-                'customers_churned' => $counts['customers_churned'],
+                'customers_lost' => $counts['customers_lost'],
                 'subscriptions_opening' => $counts['opening'],
                 'net_revenue_retention' => $now['rates']['net_revenue_retention'] ?? null,
                 // Which of the two rates rose more, so the card can be read without the prose.
@@ -302,6 +309,17 @@ final class ChurnRising implements Detector
                         .'as a departure and a return.',
                     'ar' => 'والعقد الذي أوقفه أودو يُحتسب انتهاءً، لأن العقد الموقوف لا يُفوتر '
                         .'شيئاً. ويعود جديداً إن استؤنف، فالإيقاف الموسمي يُقرأ مغادرةً ثم عودة.',
+                ],
+                [
+                    'en' => 'A contract Odoo has renewed into a successor counts as churn in full. '
+                        .'The mirror holds no link between a renewed order and the one that '
+                        .'replaced it, so revenue that MOVED cannot be told from revenue that '
+                        .'left, and only the difference between the two contracts is real change. '
+                        .'`counts.renewed` is how many in-scope contracts are in that state.',
+                    'ar' => 'والعقد الذي جدّده أودو إلى عقد لاحق يُحتسب انتهاءً بالكامل. فالمرآة '
+                        .'لا تحمل رابطاً بين الأمر المجدَّد وخلفه، فلا يُميَّز الإيراد المنتقل من '
+                        .'الإيراد المغادر، والتغيّر الحقيقي هو الفرق بينهما وحده. و'
+                        .'`counts.renewed` هو عدد العقود في هذه الحالة ضمن النطاق.',
                 ],
                 [
                     'en' => 'A rate measured over the comparison window alone. Two periods are a '

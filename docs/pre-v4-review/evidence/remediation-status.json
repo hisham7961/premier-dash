@@ -11,6 +11,10 @@
   "note": "Documentation, inventory and miscellaneous-security cluster. See `evidence/reports/docs-done.json` for the per-finding file and test.",
   "state": "fixed"
  },
+ "INV-turnover-mixes-two-valuation-bases": {
+  "note": "Cross-connection identity cluster. See `evidence/reports/identity-done.json`.",
+  "state": "fixed"
+ },
  "QA-ad-hoc-exports-are-refused-to-the-reader-who-made-them": {
   "note": "Authorization cluster. See `evidence/reports/authz-done.json` for the per-finding file and test.",
   "state": "fixed"
@@ -37,6 +41,10 @@
  },
  "a-cycle-in-which-no-step-ran-reports-succeeded": {
   "note": "Sync cluster. See `evidence/reports/sync-done.json` for the per-finding file and test.",
+  "state": "fixed"
+ },
+ "a-first-sighting-is-counted-as-new-recurring-revenue": {
+  "note": "Cross-connection identity cluster. See `evidence/reports/identity-done.json`.",
   "state": "fixed"
  },
  "a-gross-figure-beside-a-net-one-is-never-disclosed-on-the-net-reading": {
@@ -95,12 +103,24 @@
   "note": "AI cluster. See `evidence/reports/ai-done.json` for the per-finding file and test.",
   "state": "fixed"
  },
+ "both-chart-components-claim-the-band-widens-with-distance": {
+  "note": "Flutter cluster. See `evidence/reports/mobile-done.json`.",
+  "state": "fixed"
+ },
+ "bridge-converts-a-contract-at-another-odoo-accounts-exchange-rate": {
+  "note": "Cross-connection identity cluster. See `evidence/reports/identity-done.json`.",
+  "state": "fixed"
+ },
  "budget-subject-picker-names-and-stores-another-accounts-categories": {
   "note": "Category dimension joins and keys corrected; `ProductCategory` gains `ConnectionScope`; `CrossConnectionGroupIdentityTest`, `CategoryCatalogueIsolationTest`, `BudgetProgressTest`",
   "state": "fixed"
  },
  "cash-flow-chart-and-bucket-table-vanish-together-when-the-chain-breaks": {
   "note": "Web cluster. See `evidence/reports/web-done.json` for the per-finding file and test.",
+  "state": "fixed"
+ },
+ "cash-flow-scenario-does-nothing-on-the-confirmed-basis": {
+  "note": "Flutter cluster. See `evidence/reports/mobile-done.json`.",
   "state": "fixed"
  },
  "cash-position-converts-a-balance-movement-by-movement": {
@@ -119,6 +139,14 @@
   "note": "Web cluster. See `evidence/reports/web-done.json` for the per-finding file and test.",
   "state": "fixed"
  },
+ "cfo-handset-cash-flow-chart-cannot-draw-a-shortfall": {
+  "note": "Flutter cluster. See `evidence/reports/mobile-done.json`.",
+  "state": "fixed"
+ },
+ "cfo-handset-has-no-per-card-method-disclosure": {
+  "note": "Adjudicated an enhancement and a scope decision for the owner; no figure is wrong and each has a route to its derivation.",
+  "state": "blocked"
+ },
  "cfo-net-invoiced-sales-turns-tax-inclusive-under-a-formula-that-says-excluding-tax": {
   "note": "Client half done; the named server or documentation half is outstanding. See `evidence/reports/web-done.json`.",
   "state": "fixed-partial"
@@ -126,6 +154,10 @@
  "cfo-no-test-binds-a-card-to-its-method-sentence": {
   "note": "Client half done; the named server or documentation half is outstanding. See `evidence/reports/web-done.json`.",
   "state": "fixed-partial"
+ },
+ "cfo-position-grid-mixes-as-at-dates": {
+  "note": "Flutter cluster. See `evidence/reports/mobile-done.json`.",
+  "state": "fixed"
  },
  "cfo-receivables-payables-ageing-formulas-describe-the-rejected-implementation": {
   "note": "The three working-capital `formula` strings now name the residual in both languages; `KpiDefinitionTest` gains a wording test and a dictionary-against-specification drift guard",
@@ -147,6 +179,10 @@
   "note": "Documentation, inventory and miscellaneous-security cluster. See `evidence/reports/docs-done.json` for the per-finding file and test.",
   "state": "fixed"
  },
+ "cohort-coverage-merged-by-min-claims-observation-that-does-not-exist": {
+  "note": "Cross-connection identity cluster. See `evidence/reports/identity-done.json`.",
+  "state": "fixed"
+ },
  "company-scope-403-is-reported-as-a-model-permission-problem": {
   "note": "Sync cluster. See `evidence/reports/sync-done.json` for the per-finding file and test.",
   "state": "fixed"
@@ -165,6 +201,18 @@
  },
  "counterparty-dimension-is-not-an-identity-so-partner-names-leave-unmasked": {
   "note": "AI cluster. See `evidence/reports/ai-done.json` for the per-finding file and test.",
+  "state": "fixed"
+ },
+ "counterparty-identity-is-not-namespaced-by-odoo-connection": {
+  "note": "Cross-connection identity cluster. See `evidence/reports/identity-done.json`.",
+  "state": "fixed"
+ },
+ "cross-connection-partner-identity-collapses-two-customers-into-one": {
+  "note": "Cross-connection identity cluster. See `evidence/reports/identity-done.json`.",
+  "state": "fixed"
+ },
+ "customer-churn-counts-a-customer-who-is-still-paying": {
+  "note": "Cross-connection identity cluster. See `evidence/reports/identity-done.json`.",
   "state": "fixed"
  },
  "danger-button-label-3-76-to-1": {
@@ -231,12 +279,88 @@
   "note": "Web cluster. See `evidence/reports/web-done.json` for the per-finding file and test.",
   "state": "fixed"
  },
+ "filter-sheet-silently-resets-tax-presentation": {
+  "note": "Flutter cluster. See `evidence/reports/mobile-done.json`.",
+  "state": "fixed"
+ },
  "filter-store-survives-sign-out-and-is-never-validated": {
   "note": "Web cluster. See `evidence/reports/web-done.json` for the per-finding file and test.",
   "state": "fixed"
  },
  "financial-reasoning-measure-measures-nothing-of-its-own": {
   "note": "AI cluster. See `evidence/reports/ai-done.json` for the per-finding file and test.",
+  "state": "fixed"
+ },
+ "flt-001-non-json-payload-escapes-the-api-layer-and-strands-the-app-on-the-splash-screen": {
+  "note": "Flutter cluster. See `evidence/reports/mobile-done.json`.",
+  "state": "fixed"
+ },
+ "flt-002-async-view-refresh-has-no-generation-guard-so-a-superseded-answer-wins": {
+  "note": "Flutter cluster. See `evidence/reports/mobile-done.json`.",
+  "state": "fixed"
+ },
+ "flt-003-a-refused-or-failed-refresh-keeps-the-previous-scopes-figures-with-no-notice": {
+  "note": "Flutter cluster. See `evidence/reports/mobile-done.json`.",
+  "state": "fixed"
+ },
+ "flt-004-one-apply-tap-asks-twenty-four-questions-three-quarters-of-them-unchosen": {
+  "note": "Flutter cluster. See `evidence/reports/mobile-done.json`.",
+  "state": "fixed"
+ },
+ "flt-005-the-dashboard-target-chip-rounds-a-percentage-through-a-double": {
+  "note": "Flutter cluster. See `evidence/reports/mobile-done.json`.",
+  "state": "fixed"
+ },
+ "flt-006-the-first-run-server-picker-is-dead-code-and-a-production-host-is-compiled-in-under-a-comment-denying-it": {
+  "note": "Client half or the measurable half done; the remainder is named in `evidence/reports/mobile-done.json`.",
+  "state": "fixed-partial"
+ },
+ "flt-007-the-assistant-collapses-every-failure-into-one-generic-sentence": {
+  "note": "Flutter cluster. See `evidence/reports/mobile-done.json`.",
+  "state": "fixed"
+ },
+ "flt-008-the-company-scope-outlives-a-sign-out": {
+  "note": "Flutter cluster. See `evidence/reports/mobile-done.json`.",
+  "state": "fixed"
+ },
+ "flt-009-token-expiry-does-not-clear-downloaded-exports": {
+  "note": "Flutter cluster. See `evidence/reports/mobile-done.json`.",
+  "state": "fixed"
+ },
+ "flt-010-the-handset-compile-guard-test-cannot-fail": {
+  "note": "Flutter cluster. See `evidence/reports/mobile-done.json`.",
+  "state": "fixed"
+ },
+ "flt-011-compact-money-truncates-and-its-one-live-site-shows-no-exact-value": {
+  "note": "Client half or the measurable half done; the remainder is named in `evidence/reports/mobile-done.json`.",
+  "state": "fixed-partial"
+ },
+ "flt-012-notification-rows-are-not-tappable-and-only-page-one-is-fetched": {
+  "note": "Flutter cluster. See `evidence/reports/mobile-done.json`.",
+  "state": "fixed"
+ },
+ "flt-013-decisions-overdue-uses-the-handset-date-not-the-business-date": {
+  "note": "Flutter cluster. See `evidence/reports/mobile-done.json`.",
+  "state": "fixed"
+ },
+ "flt-014-the-request-timeout-covers-only-the-response-headers": {
+  "note": "Flutter cluster. See `evidence/reports/mobile-done.json`.",
+  "state": "fixed"
+ },
+ "flt-015-the-contract-check-precedes-the-401-check-so-one-401-never-clears-the-token": {
+  "note": "Flutter cluster. See `evidence/reports/mobile-done.json`.",
+  "state": "fixed"
+ },
+ "flt-016-three-load-bearing-comments-state-things-the-code-does-not-do": {
+  "note": "Flutter cluster. See `evidence/reports/mobile-done.json`.",
+  "state": "fixed"
+ },
+ "flt-017-counts-rendered-by-raw-interpolation-instead-of-the-shared-formatter": {
+  "note": "Flutter cluster. See `evidence/reports/mobile-done.json`.",
+  "state": "fixed"
+ },
+ "flt-018-a-ranking-panels-view-preference-persists-across-a-sign-out": {
+  "note": "Flutter cluster. See `evidence/reports/mobile-done.json`.",
   "state": "fixed"
  },
  "forecast-tool-tells-the-model-five-methods-when-there-are-eight": {
@@ -327,6 +451,54 @@
   "note": "Documentation, inventory and miscellaneous-security cluster. See `evidence/reports/docs-done.json` for the per-finding file and test.",
   "state": "fixed"
  },
+ "mob-budgets-of-plan-negative-percent-paints-backwards": {
+  "note": "Flutter cluster. See `evidence/reports/mobile-done.json`.",
+  "state": "fixed"
+ },
+ "mob-cash-flow-lri-breaks-arabic-date": {
+  "note": "Flutter cluster. See `evidence/reports/mobile-done.json`.",
+  "state": "fixed"
+ },
+ "mob-chart-tooltip-unreadable-in-the-light-theme": {
+  "note": "Flutter cluster. See `evidence/reports/mobile-done.json`.",
+  "state": "fixed"
+ },
+ "mob-dashboard-chart-period-is-a-raw-iso-range-that-reverses-in-arabic": {
+  "note": "Flutter cluster. See `evidence/reports/mobile-done.json`.",
+  "state": "fixed"
+ },
+ "mob-dashboard-footnote-reads-30-of-asia-kuwait": {
+  "note": "Flutter cluster. See `evidence/reports/mobile-done.json`.",
+  "state": "fixed"
+ },
+ "mob-hero-currency-code-is-a-row-sibling-before-the-amount": {
+  "note": "Flutter cluster. See `evidence/reports/mobile-done.json`.",
+  "state": "fixed"
+ },
+ "mob-hero-previous-figure-carries-no-currency-code": {
+  "note": "Flutter cluster. See `evidence/reports/mobile-done.json`.",
+  "state": "fixed"
+ },
+ "mob-more-sheet-rows-are-40pt-not-the-48pt-the-comment-claims": {
+  "note": "Flutter cluster. See `evidence/reports/mobile-done.json`.",
+  "state": "fixed"
+ },
+ "mob-nav-labels-clip-at-1-5x-and-the-test-that-claims-otherwise-is-vacuous": {
+  "note": "Flutter cluster. See `evidence/reports/mobile-done.json`.",
+  "state": "fixed"
+ },
+ "mob-plural-call-sites-override-the-grouped-isolated-count": {
+  "note": "Flutter cluster. See `evidence/reports/mobile-done.json`.",
+  "state": "fixed"
+ },
+ "mob-ranking-rows-truncate-every-name-at-1-5x-arabic": {
+  "note": "Client half or the measurable half done; the remainder is named in `evidence/reports/mobile-done.json`.",
+  "state": "fixed-partial"
+ },
+ "mob-server-arabic-prose-percentages-not-isolated-at-nine-sites": {
+  "note": "Client half or the measurable half done; the remainder is named in `evidence/reports/mobile-done.json`.",
+  "state": "fixed-partial"
+ },
  "mock-benchmark-run-is-presented-as-a-models-performance": {
   "note": "AI cluster. See `evidence/reports/ai-done.json` for the per-finding file and test.",
   "state": "fixed"
@@ -356,8 +528,8 @@
   "state": "fixed"
  },
  "notification-detectors-combine-companies-without-the-permission": {
-  "note": "The `CompanyContext::resolveDefaultFor()` half ships here; the four detectors that call it were corrected by the identity cluster and ship with it.",
-  "state": "fixed-partial"
+  "note": "Cross-connection identity cluster. See `evidence/reports/identity-done.json`.",
+  "state": "fixed"
  },
  "num-class-reverses-arabic-sentences": {
   "note": "Web cluster. See `evidence/reports/web-done.json` for the per-finding file and test.",
@@ -371,6 +543,10 @@
   "note": "AI cluster. See `evidence/reports/ai-done.json` for the per-finding file and test.",
   "state": "fixed"
  },
+ "parity-matrix-and-requirements-describe-gates-that-do-not-exist": {
+  "note": "The handset half is fixed under `sidenav-offers-admin-pages-that-always-403`; the document edits remain.",
+  "state": "fixed-partial"
+ },
  "per-record-mapper-failure-is-never-written-to-sync-errors": {
   "note": "Sync cluster. See `evidence/reports/sync-done.json` for the per-finding file and test.",
   "state": "fixed"
@@ -381,6 +557,10 @@
  },
  "production-horizon-reverts-the-per-account-sync-lanes-and-its-guard-test-reads-the-wrong-key": {
   "note": "Sync cluster. See `evidence/reports/sync-done.json` for the per-finding file and test.",
+  "state": "fixed"
+ },
+ "purchase-cost-claims-the-tax-switch-and-silently-stays-net": {
+  "note": "Cross-connection identity cluster. See `evidence/reports/identity-done.json`.",
   "state": "fixed"
  },
  "queue-retry-after-is-shorter-than-every-job-timeout": {
@@ -399,8 +579,20 @@
   "note": "The lost signal is restored: a mapper failure reaches `sync_errors`, makes the step partial and holds the checkpoint. Splitting the two public counters needs a migration and is outstanding.",
   "state": "fixed-partial"
  },
+ "renewal-into-a-successor-is-reported-as-total-churn": {
+  "note": "Limitations published and the renewal counted as a renewal as well as churn. Netting the revenue off needs the successor id mirrored, and suppressing the four rates is the owner s call.",
+  "state": "fixed-partial"
+ },
  "report-artefact-dropped-when-a-second-tool-is-called": {
   "note": "AI cluster. See `evidence/reports/ai-done.json` for the per-finding file and test.",
+  "state": "fixed"
+ },
+ "reports-centre-mixes-gross-revenue-with-net-margin-with-no-label": {
+  "note": "Flutter cluster. See `evidence/reports/mobile-done.json`.",
+  "state": "fixed"
+ },
+ "requirements-13-claims-identity-is-never-odoo-id-alone": {
+  "note": "Cross-connection identity cluster. See `evidence/reports/identity-done.json`.",
   "state": "fixed"
  },
  "restore-drill-leaves-a-permanent-unencrypted-copy-of-the-financial-database": {
@@ -463,6 +655,10 @@
   "note": "Authorization cluster. See `evidence/reports/authz-done.json` for the per-finding file and test.",
   "state": "fixed"
  },
+ "sidenav-offers-admin-pages-that-always-403": {
+  "note": "Flutter cluster. See `evidence/reports/mobile-done.json`.",
+  "state": "fixed"
+ },
  "six-company-tax-settings-are-write-only": {
   "note": "Every part is outside the Vue client and which tax fields survive to V4 is the owner decision; the form was deliberately not stripped while the server still accepts the fields.",
   "state": "blocked"
@@ -475,9 +671,17 @@
   "note": "AI cluster. See `evidence/reports/ai-done.json` for the per-finding file and test.",
   "state": "fixed"
  },
+ "stale-premise-that-no-second-connection-exists": {
+  "note": "Cross-connection identity cluster. See `evidence/reports/identity-done.json`.",
+  "state": "fixed"
+ },
  "standard-price-presented-as-the-cost-with-no-company-qualifier": {
   "note": "Client or one half done; the named remaining half is in `evidence/reports/docs-done.json` handoffs.",
   "state": "fixed-partial"
+ },
+ "subscribed-customers-collapses-two-odoo-accounts-partners": {
+  "note": "Cross-connection identity cluster. See `evidence/reports/identity-done.json`.",
+  "state": "fixed"
  },
  "tax-agent-must-cite-evidence-that-nothing-produces": {
   "note": "AI cluster. See `evidence/reports/ai-done.json` for the per-finding file and test.",
@@ -495,8 +699,16 @@
   "note": "Documentation, inventory and miscellaneous-security cluster. See `evidence/reports/docs-done.json` for the per-finding file and test.",
   "state": "fixed"
  },
+ "two-documentation-claims-about-the-tax-switch-are-false": {
+  "note": "Cross-connection identity cluster. See `evidence/reports/identity-done.json`.",
+  "state": "fixed"
+ },
  "uiicon-reports-declared-twice": {
   "note": "Web cluster. See `evidence/reports/web-done.json` for the per-finding file and test.",
+  "state": "fixed"
+ },
+ "unapplied-credit-notes-shown-as-overdue-receivables": {
+  "note": "Flutter cluster. See `evidence/reports/mobile-done.json`.",
   "state": "fixed"
  },
  "unknown-tool-calls-escape-the-per-answer-call-ceiling": {
@@ -513,6 +725,10 @@
  },
  "weekday-share-bars-clamp-above-62-percent": {
   "note": "Web cluster. See `evidence/reports/web-done.json` for the per-finding file and test.",
+  "state": "fixed"
+ },
+ "what-if-publishes-books-profit-under-the-bare-label-the-product-removed": {
+  "note": "Flutter cluster. See `evidence/reports/mobile-done.json`.",
   "state": "fixed"
  },
  "withheld-attachment-still-names-the-customer-it-belonged-to": {

@@ -10,6 +10,7 @@ library;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:premier_dashboard/core/money.dart';
 import 'package:premier_dashboard/l10n/strings.dart';
 import 'package:premier_dashboard/models/metric.dart';
 import 'package:premier_dashboard/theme/app_theme.dart';
@@ -225,5 +226,48 @@ void widgetFacts() {
     // The code was a separate child of a row, which an Arabic layout moved to the other
     // end of the figure; nothing is left holding it on its own.
     expect(find.text('KWD'), findsNothing);
+  });
+
+  group('the compact abbreviation', () {
+    // It truncated instead of rounding: it took the first digit past the unit and stopped, so
+    // 23,890,000 read "23.8M" — a figure that is not the one it abbreviates, low by nearly a
+    // hundred thousand — and 1,999,999 read "1.9M" where every other figure in this file
+    // would say 2.0M.
+    const money = MoneyFormat();
+
+    String compact(String raw) => money.compact(Decimal.tryParse(raw)!);
+
+    test('rounds at the cut rather than dropping what is past it', () {
+      expect(compact('23890000'), '23.9M');
+      expect(compact('23840000'), '23.8M');
+      expect(compact('23850000'), '23.9M', reason: 'half away from zero, as roundTo does');
+    });
+
+    test('carries into the head, and into the unit above it', () {
+      expect(compact('1999999'), '2.0M');
+      expect(compact('999999'), '1.0M');
+      expect(compact('999999999'), '1.0B');
+      expect(compact('999999999999'), '1.0T');
+    });
+
+    test('keeps the tenth when it had to round, and drops it when it did not', () {
+      // "2M" for 1,999,999 asserts an exactness the figure does not have; "1M" for exactly
+      // one million is simply true.
+      expect(compact('1000000'), '1M');
+      expect(compact('23000000'), '23M');
+      expect(compact('1999999'), '2.0M');
+    });
+
+    test('the sign survives the carry', () {
+      expect(compact('-23890000'), '\u221223.9M');
+      expect(compact('-1999999'), '\u22122.0M');
+      expect(compact('-999999'), '\u22121.0M');
+    });
+
+    test('a figure below a thousand is printed in full', () {
+      expect(compact('999'), '999');
+      expect(compact('0'), '0');
+      expect(compact('1500'), '1.5K');
+    });
   });
 }

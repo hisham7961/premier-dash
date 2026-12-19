@@ -753,10 +753,10 @@ class _StockScreenState extends State<StockScreen> {
                         // through to the base and said "0 days left" on the one row that
                         // needed acting on this morning.
                         days < 0
-                            ? strings.plural('stock.expiredDaysAgo', -days, {'n': '${-days}'})
+                            ? strings.plural('stock.expiredDaysAgo', -days)
                             : days == 0
                             ? strings('stock.expiresToday')
-                            : strings.plural('stock.daysLeft', days, {'n': '$days'}),
+                            : strings.plural('stock.daysLeft', days),
                         // A batch with weeks left is not news, so it gets the quiet
                         // default rather than a third colour competing for attention.
                         tone: days < 0

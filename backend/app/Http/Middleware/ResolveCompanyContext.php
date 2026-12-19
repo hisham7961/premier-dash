@@ -65,6 +65,28 @@ class ResolveCompanyContext
         // instead of resetting to the first one. Only an explicit, authorised, non-empty
         // choice: a refusal never becomes the stored default, and neither does `all`, which
         // is a report shape rather than a place to be.
+        //
+        /*
+         * NOTE, and deliberately not changed here: a read naming a company is treated as a
+         * choice, so a second tab, a deep link or a background poll naming a *different*
+         * company relocates the reader's other surfaces mid-session, and a record list they
+         * were reading becomes a 404 with no act of theirs. The clients make that reachable
+         * rather than theoretical — `resources/js/stores/filters.js` attaches `companies` to
+         * every scoped read once the reader has any selection.
+         *
+         * Whether a company selection should follow a reader across every surface, or be set
+         * only by the act of choosing one, is the owner's decision about the product; the
+         * pre-V4 review records it as awaiting that decision. The change, once it is made, is
+         * to narrow the condition below to the request that sets the scope.
+         *
+         * What was ALSO claimed and is not true, measured rather than assumed
+         * (`ScopeStickinessTest::re_asserting_the_same_choice_does_not_write_again`): that a
+         * read re-asserting the stored scope costs an upsert. `updateOrCreate` reads the row
+         * and then saves a model with no dirty attributes, which issues no UPDATE — five
+         * repeated reads produce five SELECTs and no writes. Guarding the call with a
+         * comparison would replace one SELECT with another and buy nothing, so it is not
+         * guarded.
+         */
         if ($user !== null && $requested !== null && $requested !== [] && ! $this->context->isEmpty()) {
             $this->selection->remember($user, $this->context->ids());
         }

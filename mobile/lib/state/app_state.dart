@@ -37,13 +37,46 @@ class AuthController extends ChangeNotifier {
   /// `httpClient` exists for the screenshot harness and for tests: it is handed to every
   /// [ApiClient] this controller builds, so a screen can be rendered against recorded
   /// answers instead of a server. Production passes nothing and gets a real client.
-  AuthController({SecureStore? store, http.Client? httpClient})
+  AuthController({SecureStore? store, http.Client? httpClient, DirectoryLookup? downloadDirectory})
     : _store = store ?? SecureStore(),
       // ignore: prefer_initializing_formals — kept named for symmetry with `store`.
-      _httpClient = httpClient;
+      _httpClient = httpClient,
+      // ignore: prefer_initializing_formals — and with it.
+      _downloadDirectory = downloadDirectory;
 
   final SecureStore _store;
   final http.Client? _httpClient;
+
+  /// Where downloaded exports live. Production passes nothing and gets the app's own cache
+  /// directory; a test passes a temporary one so that the teardown below can be observed
+  /// rather than taken on trust.
+  final DirectoryLookup? _downloadDirectory;
+
+  /// Called when a session ends, however it ends.
+  ///
+  /// The app wires this to `FiltersController.reset`. It is a callback rather than a
+  /// reference because the scope is not this controller's business: a company selection, a
+  /// reporting currency and a period are what the figures are read *under*, and the reader
+  /// they belonged to has gone. Without it the next reader on a shared handset opened the
+  /// app already narrowed to a company and a currency they never picked, and read their own
+  /// figures through somebody else's lens.
+  void Function()? onSessionEnded;
+
+  /// The preferences that belong to the handset and outlive every session: how it looks,
+  /// what language it is in, whether it asks for a fingerprint, and which server it talks
+  /// to. Everything else this app writes to SharedPreferences belongs to the reader who set
+  /// it and goes when their session does.
+  ///
+  /// An allow-list, not a deny-list, and that is the point: nothing in the code said which
+  /// set a key belonged to, so a ranking panel's saved question (`premier.sales.ranking`)
+  /// outlived a sign-out by omission rather than by decision. A new session-scoped key is
+  /// now cleared without anyone having to remember to add it here.
+  static const handsetPreferenceKeys = <String>{
+    'premier.theme',
+    'premier.locale',
+    'premier.biometric',
+    'premier.server_base',
+  };
 
   AuthStage stage = AuthStage.starting;
   SessionUser? user;
@@ -86,7 +119,7 @@ class AuthController extends ChangeNotifier {
 
   BrandsRepository get brands => BrandsRepository(api);
   DashboardsRepository get dashboards => DashboardsRepository(api);
-  Downloads get downloads => Downloads(api);
+  Downloads get downloads => Downloads(api, directory: _downloadDirectory);
 
   /// What this business calls an order, a customer and a product — V3 §15.
   ///
@@ -159,10 +192,10 @@ class AuthController extends ChangeNotifier {
         contractError = error;
         stage = AuthStage.contractMismatch;
       } else if (error.isUnauthenticated) {
-        await _store.clearToken();
-        // A session that ran out is a session that ended: the next person to sign in on this
-        // handset must not inherit the last one's business words. See `signOut`.
-        terminology.reset();
+        // A session that ran out is a session that ended, and ends the same way a deliberate
+        // sign-out does — the exports, the business words, the scope and the view
+        // preferences. This branch used to clear the token and the words and stop there.
+        await _endSession();
         stage = AuthStage.signedOut;
         // Without this the login screen shows nothing at all, and the owner is left to guess
         // why they are looking at it again.
@@ -172,6 +205,13 @@ class AuthController extends ChangeNotifier {
         // cached is right; pushing someone to a login screen they cannot complete is not.
         stage = user == null ? AuthStage.signedOut : AuthStage.ready;
         lastError = 'offline';
+      } else if (error.isUnreadable) {
+        // The server answered, and the answer was not one this build could read. Saying
+        // "could not answer just now" would send the owner to retry something that will
+        // fail identically; this is the one state where the honest sentence names the
+        // answer rather than the connection.
+        stage = AuthStage.signedOut;
+        lastError = 'malformed';
       } else {
         // A 500 or a 503 here used to put the server's own message into `lastError`, which
         // the login screen did not recognise and therefore rendered as "those details were
@@ -179,7 +219,27 @@ class AuthController extends ChangeNotifier {
         stage = AuthStage.signedOut;
         lastError = 'unavailable';
       }
+    } catch (cause) {
+      // The terminal catch, and the reason the splash can no longer be terminal. The API
+      // layer now enforces its own contract, but this method also runs model constructors,
+      // the secure store and the download directory, and none of those promises to fail as
+      // an `ApiException`. Whatever happens, this ends on a screen with a sentence on it.
+      debugPrint('refreshSession failed outside the API contract: $cause');
+      stage = AuthStage.signedOut;
+      lastError = 'malformed';
     }
+    notifyListeners();
+  }
+
+  /// Start-up did not finish, for a reason no screen below could name.
+  ///
+  /// Called by the root's own terminal catch. `AuthStage.starting` is the only stage with no
+  /// way out of itself, so something has to move it; signed-out with a sentence on it is the
+  /// honest end, because whatever failed, nothing has been confirmed about this session.
+  void failToStart() {
+    stage = AuthStage.signedOut;
+    lastError ??= 'malformed';
+    busy = false;
     notifyListeners();
   }
 
@@ -213,10 +273,10 @@ class AuthController extends ChangeNotifier {
       readToken: _store.readToken,
       inner: _httpClient,
       onUnauthenticated: () {
-        unawaited(_store.clearToken());
-        // The session this reader's words were fetched under is gone with the token.
-        terminology.reset();
-        user = null;
+        // The session this reader's words, exports, scope and saved views were made under is
+        // gone with the token. Same teardown as a deliberate sign-out, and this is the hook
+        // that fires most often: a token expiring mid-screen.
+        unawaited(_endSession());
         stage = AuthStage.signedOut;
         lastError = 'expired';
         notifyListeners();
@@ -298,6 +358,11 @@ class AuthController extends ChangeNotifier {
   String _signInErrorFor(ApiException error) {
     if (error.code == 'account_disabled') return 'disabled';
 
+    // An answer this build could not read is not a judgement on what was typed either. The
+    // button used to clear `busy` and notify without setting anything at all, so a tap did
+    // nothing visible whatsoever.
+    if (error.isUnreadable) return 'malformed';
+
     // Status 0 is this client's own code for "the request never reached the server" — a dead
     // connection or the 25-second timeout. Neither is a judgement on what was typed, and
     // telling someone their details were refused when nothing was sent sends them hunting
@@ -343,25 +408,68 @@ class AuthController extends ChangeNotifier {
     } on ApiException {
       // A token the server has already dropped still has to go from this device.
     }
+    await _endSession(forgetDevice: true);
+    stage = AuthStage.signedOut;
+    notifyListeners();
+  }
+
+  /// Everything that belonged to the session that has just ended.
+  ///
+  /// One method, because this was written out three times — here, in `refreshSession`'s 401
+  /// branch and in the client's `onUnauthenticated` hook — and the three had drifted apart.
+  /// Only this one cleared the downloaded exports, and the path that ends most sessions on a
+  /// phone is not this one: it is the token quietly expiring in the background, which was the
+  /// copy doing least. None of the three touched the filter scope or the view preferences at
+  /// all.
+  ///
+  /// [forgetDevice] distinguishes a deliberate sign-out, which also drops this handset's
+  /// device identity so the next sign-in registers afresh, from a session that simply ran
+  /// out, where the device is still the same device.
+  Future<void> _endSession({bool forgetDevice = false}) async {
+    // What this business calls things: the words are a fact about what kind of business the
+    // signed-out reader's company is, `load()` returns immediately while it reads `ready`,
+    // and the next person holding the phone would have been shown them and never re-fetched
+    // their own. Done first, and synchronously, so no frame is drawn with them still in
+    // place.
+    terminology.reset();
+    user = null;
+    onSessionEnded?.call();
+
     // Exports already on the handset go with the session. A downloaded file is a snapshot
     // of figures this person was entitled to at the time, and the next person holding the
     // phone may not be entitled to any of it.
-    try {
-      await downloads.clear();
-    } on Exception {
-      // Nothing was downloaded, or the directory is already gone.
-    } on StateError {
-      // No server configured: there is nothing to have downloaded.
+    if (_api != null) {
+      try {
+        await downloads.clear();
+      } on Exception {
+        // Nothing was downloaded, or the directory is already gone.
+      } on StateError {
+        // No server configured: there is nothing to have downloaded.
+      }
     }
-    // And what this business calls things, for the same reason as the downloads: the words are
-    // a fact about what kind of business the signed-out reader's company is, `load()` returns
-    // immediately while it reads `ready`, and the next person holding the phone would have
-    // been shown them and never re-fetched their own.
-    terminology.reset();
-    await _store.clearAll();
-    user = null;
-    stage = AuthStage.signedOut;
-    notifyListeners();
+
+    await _clearSessionPreferences();
+
+    // Last, and unconditionally: whatever any of the stores above did, the token goes.
+    forgetDevice ? await _store.clearAll() : await _store.clearToken();
+  }
+
+  /// Removes every preference that is not on [handsetPreferenceKeys].
+  ///
+  /// Guarded, like the exports above it. A teardown that throws part-way through is a
+  /// teardown that leaves the token on the device, and the token is the part that matters
+  /// most; a view preference that outlives one more session is untidy, not unsafe.
+  Future<void> _clearSessionPreferences() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      for (final key in prefs.getKeys().toList()) {
+        if (key.startsWith('premier.') && !handsetPreferenceKeys.contains(key)) {
+          await prefs.remove(key);
+        }
+      }
+    } on Exception catch (cause) {
+      debugPrint('Session preferences were not cleared: $cause');
+    }
   }
 
   Future<bool> changePassword({
@@ -411,6 +519,7 @@ String authErrorText(String Function(String) strings, String? lastError) {
     'offline': 'auth.offline',
     'expired': 'auth.expired',
     'unavailable': 'auth.unavailable',
+    'malformed': 'auth.malformed',
     'failed': 'auth.failed',
   };
 
@@ -604,6 +713,30 @@ class FiltersController extends ChangeNotifier {
     return name == null || name.isEmpty ? null : name;
   }
 
+  /// Back to the declared defaults, as if the app had just been installed.
+  ///
+  /// Called when a session ends. Nothing here was ever cleared: a handset handed from one
+  /// reader to the next opened already narrowed to a company and a reporting currency the
+  /// new reader never picked, and showed the previous reader's company and Odoo-account
+  /// names in the filter sheet until the new session's payload landed. Not a disclosure —
+  /// the server intersects the companies this sends with the new reader's own grant — but
+  /// the new reader's figures under somebody else's lens.
+  ///
+  /// [available] and [canCombine] go too: they are the previous reader's grant, and the
+  /// shell refills both from the next `/auth/me`.
+  void reset() {
+    preset = 'last_30_days';
+    customStart = null;
+    customEnd = null;
+    companyIds = {};
+    currency = null;
+    taxBasis = 'excluding_tax';
+    tax = 'excluding';
+    available = const [];
+    canCombine = false;
+    notifyListeners();
+  }
+
   void setPreset(String value) {
     preset = value;
     customStart = null;
@@ -636,6 +769,65 @@ class FiltersController extends ChangeNotifier {
   void setTaxBasis(String value) {
     taxBasis = value;
     tax = value == 'including_tax' ? 'including' : 'excluding';
+    notifyListeners();
+  }
+
+  /// Commits a whole filter choice as one question.
+  ///
+  /// The filter sheet collects five things and used to write them back through five
+  /// independent notifying setters. Twenty-four widgets listen here and four tabs stay
+  /// mounted inside the shell's IndexedStack, so one Apply became seventeen requests, and
+  /// three of the four waves named a period, company, tax presentation or currency the
+  /// reader had never selected — `range=this_month&tax_basis=excluding_tax` going out for a
+  /// reader who had chosen one company, including-tax and AED. With no generation guard
+  /// above it (FLT-002, now fixed in `AsyncViewState.refresh`) whichever of those waves
+  /// finished last painted its figures under the chosen scope's label.
+  ///
+  /// So the five fields move together and the listeners hear once — or, when the reader
+  /// closes the sheet on the filters it opened with, not at all. The signature is the
+  /// authority on "the same question", which is the comparison it was written for and was
+  /// never consulted by anything but a paged list's key.
+  ///
+  /// [tax] is the engine's four-valued presentation, not the two-valued basis. That is
+  /// deliberate: the sheet's control has two positions and the model has four, and writing
+  /// the control back unconditionally projected four onto two — a reader who had chosen a
+  /// VAT breakdown on the Reports Centre and then changed the date silently lost it. The
+  /// sheet passes the presentation it opened with unless its own control moved.
+  ///
+  /// The individual setters stay, for the screens that genuinely change one thing.
+  void apply({
+    required String preset,
+    DateTime? customStart,
+    DateTime? customEnd,
+    required Set<int> companies,
+    required String tax,
+    required String? currency,
+  }) {
+    final before = signature;
+
+    if (preset == 'custom' && customStart != null && customEnd != null) {
+      this.preset = 'custom';
+      this.customStart = customStart;
+      this.customEnd = customEnd;
+    } else {
+      this.preset = preset;
+      this.customStart = null;
+      this.customEnd = null;
+    }
+
+    // Copied, not aliased. `setCompanies` stored the caller's own set, so a sheet that went
+    // on editing it moved the scope with no notification and left the signature disagreeing
+    // with the listeners.
+    companyIds = {...companies};
+
+    if (taxPresentations.contains(tax)) {
+      this.tax = tax;
+      taxBasis = tax == 'including' ? 'including_tax' : 'excluding_tax';
+    }
+
+    this.currency = currency;
+
+    if (signature == before) return;
     notifyListeners();
   }
 

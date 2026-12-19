@@ -42,6 +42,13 @@ class ApiException implements Exception {
   /// matters on a phone: one is "you are in a lift", the other is "something is wrong".
   bool get isOffline => status == 0;
 
+  /// The server answered and the answer was not one this build could read, or this build
+  /// failed on its own account on the way. Neither is "offline" and neither is "your details
+  /// were refused", and a screen that says either of those sends the reader looking in the
+  /// wrong place. `malformed_response` is a body that is not JSON or not the shape promised;
+  /// `client` is anything else that escaped past this layer's own failures.
+  bool get isUnreadable => code == 'malformed_response' || code == 'client';
+
   String? fieldError(String field) => errors[field]?.first;
 
   @override
@@ -126,7 +133,9 @@ class ApiClient {
   ///
   /// The token goes in a header and never in the URL, so nothing that leaves the app through
   /// a share sheet can carry it.
-  Future<DownloadHandle> openDownload(String path) async {
+  Future<DownloadHandle> openDownload(String path) => _guarded(() => _openDownload(path));
+
+  Future<DownloadHandle> _openDownload(String path) async {
     final uri = Uri.parse('$baseUrl$path');
     final token = await readToken();
 
@@ -184,6 +193,16 @@ class ApiClient {
     required String filePath,
     required String filename,
     Map<String, String> fields = const {},
+  }) => _guarded(
+    () => _upload(path, field: field, filePath: filePath, filename: filename, fields: fields),
+  );
+
+  Future<Map<String, dynamic>> _upload(
+    String path, {
+    required String field,
+    required String filePath,
+    required String filename,
+    Map<String, String> fields = const {},
   }) async {
     final token = await readToken();
 
@@ -220,7 +239,29 @@ class ApiClient {
     Map<String, dynamic>? query,
     Map<String, dynamic>? body,
   }) async {
-    return _check(await _raw(method, path, query: query, body: body));
+    return _guarded(() async => _check(await _raw(method, path, query: query, body: body)));
+  }
+
+  /// Makes this layer's declared failure true.
+  ///
+  /// Every caller in this app catches `on ApiException`, because that is the only failure
+  /// this file documents. It was not the only one it threw: the success-path decode asserted
+  /// the body was JSON, `jsonEncode` asserts a request body is encodable, and either one
+  /// threw past every `on ApiException` in the app. `AuthController.refreshSession` has only
+  /// that catch, so one malformed 2xx escaped `bootstrap()` and left the splash screen's
+  /// spinner as the app's last state, with no error anywhere to read.
+  ///
+  /// A declared contract that holds on the happy path and not on the unhappy one is not a
+  /// contract, so this is the terminal wrap: an ApiException passes through as itself, and
+  /// anything else leaves as `client` — the shape `AsyncViewState.refresh` already uses.
+  Future<T> _guarded<T>(Future<T> Function() body) async {
+    try {
+      return await body();
+    } on ApiException {
+      rethrow;
+    } catch (cause) {
+      throw ApiException(status: 500, code: 'client', message: '$cause');
+    }
   }
 
   /// Everything an answer is put through before a caller sees it, whatever sent it: the
@@ -237,6 +278,20 @@ class ApiClient {
       throw failure;
     }
 
+    // The sign-out hook first, and before the contract comparison.
+    //
+    // `_contractMismatch` reads only the header and this build's own number — it never looks
+    // at the status — so a 401 that happened to carry a newer contract was turned into
+    // `client_outdated` and the 401 branch below was never reached: `onUnauthenticated` was
+    // called nought times and the dead token stayed on the device. Both facts are true of
+    // such a response, and the one that has to act is the session ending: the update screen
+    // is reached from either branch, and a token the server has stopped honouring must go
+    // from the handset whatever else the answer says.
+    if (response.statusCode == 401) {
+      onUnauthenticated?.call();
+      throw _failure(response);
+    }
+
     // The server checks the contract too, but it can only check a header it can read, and a
     // proxy on the way is free to fold, strip or mangle one. When that happens the server
     // treats the request as coming from something that sends no header at all and answers in
@@ -248,14 +303,24 @@ class ApiClient {
       onContractMismatch?.call(mismatch);
       throw mismatch;
     }
-    if (response.statusCode == 401) {
-      onUnauthenticated?.call();
-      throw _failure(response);
-    }
     if (response.statusCode >= 400) throw _failure(response);
     if (response.body.isEmpty) return const {};
 
-    final decoded = jsonDecode(response.body);
+    // Read the body rather than asserting it is JSON. A 2xx that is not JSON happens: a
+    // CDN or reverse proxy answering with its own page, an MDM-trusted proxy on iOS, a
+    // truncated response. `_failure` has always guarded its own parse for exactly this
+    // reason (:339 below); the success path did not, and a FormatException from here is not
+    // a failure any caller of this layer is looking for.
+    final Object? decoded;
+    try {
+      decoded = jsonDecode(response.body);
+    } on FormatException {
+      throw ApiException(
+        status: response.statusCode,
+        code: 'malformed_response',
+        message: 'The server answered with something this app could not read.',
+      );
+    }
     return decoded is Map<String, dynamic> ? decoded : {'data': decoded};
   }
 
@@ -280,8 +345,19 @@ class ApiClient {
     }
 
     try {
+      // A deadline on the body as well as on the headers. `.timeout()` on `send` alone
+      // covers only the response headers: a server that answered 200 and then stopped
+      // sending left `Response.fromStream` awaiting for ever, and the screen above it waited
+      // with it — the spinner never resolved and no error ever arrived.
+      //
+      // Two deadlines rather than one wrapped round both, deliberately: wrapping introduces
+      // another turn of the event loop before the request is even sent, which the widget
+      // tests' clock does not advance for. Each phase is bounded, which is what the caller
+      // was promised. `openDownload` keeps its header-only deadline: a workbook of a year of
+      // invoices is legitimately long, and that path says so in its own comment.
       final streamed = await _http.send(request).timeout(_timeout);
-      final response = await http.Response.fromStream(streamed);
+      final response = await http.Response.fromStream(streamed).timeout(_timeout);
+
       final reported = int.tryParse(response.headers[contractHeader.toLowerCase()] ?? '');
       if (reported != null) serverContract = reported;
       return response;

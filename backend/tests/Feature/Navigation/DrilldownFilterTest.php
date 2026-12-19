@@ -150,7 +150,7 @@ final class DrilldownFilterTest extends TestCase
     #[Test]
     public function a_document_carrying_a_product_twice_is_listed_once(): void
     {
-        $names = $this->names('/api/v1/orders?product_id='.$this->syringe->id.'&commercial_partner_odoo_id='.self::GROUP, 'number');
+        $names = $this->names('/api/v1/orders?product_id='.$this->syringe->id.'&commercial_partner_odoo_id='.$this->identity(self::GROUP), 'number');
 
         self::assertSame(['SO-HEAD'], $names);
     }
@@ -186,7 +186,7 @@ final class DrilldownFilterTest extends TestCase
     #[Test]
     public function a_customers_orders_include_the_ones_addressed_to_its_branch(): void
     {
-        $names = $this->names('/api/v1/orders?commercial_partner_odoo_id='.self::GROUP, 'number');
+        $names = $this->names('/api/v1/orders?commercial_partner_odoo_id='.$this->identity(self::GROUP), 'number');
 
         sort($names);
         self::assertSame(['SO-BRANCH', 'SO-HEAD'], $names);
@@ -195,7 +195,7 @@ final class DrilldownFilterTest extends TestCase
     #[Test]
     public function a_customers_invoices_include_the_ones_addressed_to_its_branch(): void
     {
-        $names = $this->names('/api/v1/invoices?commercial_partner_odoo_id='.self::GROUP, 'number');
+        $names = $this->names('/api/v1/invoices?commercial_partner_odoo_id='.$this->identity(self::GROUP), 'number');
 
         sort($names);
         self::assertSame(['INV-BRANCH', 'INV-HEAD'], $names);
@@ -206,7 +206,7 @@ final class DrilldownFilterTest extends TestCase
     #[Test]
     public function a_customers_payments_include_the_ones_recorded_against_its_branch(): void
     {
-        $names = $this->names('/api/v1/payments?commercial_partner_odoo_id='.self::GROUP, 'number');
+        $names = $this->names('/api/v1/payments?commercial_partner_odoo_id='.$this->identity(self::GROUP), 'number');
 
         sort($names);
         self::assertSame(['PAY-BRANCH', 'PAY-HEAD'], $names);
@@ -215,7 +215,7 @@ final class DrilldownFilterTest extends TestCase
     #[Test]
     public function a_suppliers_purchase_orders_include_the_ones_placed_with_its_depot(): void
     {
-        $names = $this->names('/api/v1/purchase-orders?commercial_partner_odoo_id='.self::SUPPLIER, 'number');
+        $names = $this->names('/api/v1/purchase-orders?commercial_partner_odoo_id='.$this->identity(self::SUPPLIER), 'number');
 
         sort($names);
         self::assertSame(['PO-BRANCH', 'PO-HEAD'], $names);
@@ -224,7 +224,7 @@ final class DrilldownFilterTest extends TestCase
     #[Test]
     public function a_customers_transfers_include_the_ones_addressed_to_its_branch(): void
     {
-        $names = $this->names('/api/v1/deliveries?commercial_partner_odoo_id='.self::GROUP.'&kind=outgoing', 'number');
+        $names = $this->names('/api/v1/deliveries?commercial_partner_odoo_id='.$this->identity(self::GROUP).'&kind=outgoing', 'number');
 
         sort($names);
         self::assertSame(['WH/OUT/BRANCH', 'WH/OUT/HEAD'], $names);
@@ -236,10 +236,10 @@ final class DrilldownFilterTest extends TestCase
     public function the_filter_never_reaches_another_counterparty(): void
     {
         foreach ([
-            '/api/v1/orders?commercial_partner_odoo_id='.self::GROUP => 'SO-RIVAL',
-            '/api/v1/invoices?commercial_partner_odoo_id='.self::GROUP => 'INV-RIVAL',
-            '/api/v1/payments?commercial_partner_odoo_id='.self::GROUP => 'PAY-RIVAL',
-            '/api/v1/purchase-orders?commercial_partner_odoo_id='.self::SUPPLIER => 'PO-OTHER',
+            '/api/v1/orders?commercial_partner_odoo_id='.$this->identity(self::GROUP) => 'SO-RIVAL',
+            '/api/v1/invoices?commercial_partner_odoo_id='.$this->identity(self::GROUP) => 'INV-RIVAL',
+            '/api/v1/payments?commercial_partner_odoo_id='.$this->identity(self::GROUP) => 'PAY-RIVAL',
+            '/api/v1/purchase-orders?commercial_partner_odoo_id='.$this->identity(self::SUPPLIER) => 'PO-OTHER',
         ] as $url => $absent) {
             $body = $this->actingAs($this->user)->getJson($url)->assertOk()->json();
 
@@ -265,7 +265,7 @@ final class DrilldownFilterTest extends TestCase
     #[Test]
     public function a_counterparty_with_nothing_of_its_own_returns_an_empty_list_and_not_everything(): void
     {
-        $response = $this->actingAs($this->user)->getJson('/api/v1/orders?commercial_partner_odoo_id=999999')->assertOk();
+        $response = $this->actingAs($this->user)->getJson('/api/v1/orders?commercial_partner_odoo_id='.$this->identity(999999))->assertOk();
 
         self::assertSame([], $response->json('data'));
     }
@@ -353,8 +353,12 @@ final class DrilldownFilterTest extends TestCase
     {
         $values = [
             'company_id' => (string) $this->companyId,
-            'commercial_partner_odoo_id' => (string) self::GROUP,
-            'salesperson_odoo_id' => '1',
+            // The two identity filters take the counterparty / salesperson PAIR — the account
+            // and the Odoo id — because an Odoo id names a record only inside one Odoo database
+            // and two connected accounts collide on every one of them. These are the values the
+            // by-customer and by-salesperson breakdowns actually emit as their group keys.
+            'commercial_partner_odoo_id' => $this->identity(self::GROUP),
+            'salesperson_odoo_id' => $this->identity(1),
             'brand_id' => '1',
             'product_id' => (string) $this->syringe->id,
             'warehouse_id' => '1',
@@ -430,6 +434,19 @@ final class DrilldownFilterTest extends TestCase
     // ── Helpers ────────────────────────────────────────────────────────────────────────
 
     /** @return list<string> */
+    /**
+     * A record identity as the breakdowns key it: `<connectionId>:<odooId>`.
+     *
+     * These assertions used to pass a bare Odoo id, which is what the filters took. A bare id is
+     * not an identity — two connected Odoo accounts hold the same partner and salesperson ids as
+     * a matter of course — so the filter matched both accounts' documents and the test could not
+     * have told that from the right answer.
+     */
+    private function identity(int $odooId): string
+    {
+        return $this->connectionId.':'.$odooId;
+    }
+
     private function names(string $url, string $field): array
     {
         $rows = $this->actingAs($this->user)->getJson($url)->assertOk()->json('data');

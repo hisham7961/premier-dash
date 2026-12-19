@@ -8,6 +8,7 @@ use App\Domain\Access\CompanyContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Analytics\Support\DateRange;
+use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Business\Subscriptions\BillingPeriod;
 use App\Domain\Business\Subscriptions\SubscriptionAvailability;
@@ -20,6 +21,7 @@ use App\Domain\Intelligence\DimensionRegistry;
 use App\Domain\Intelligence\InvalidAnalyticsQuery;
 use App\Domain\Intelligence\QueryEngine;
 use App\Domain\Intelligence\QueryResult;
+use App\Models\Company;
 use App\Models\CurrencyRate;
 use App\Models\OdooConnection;
 use App\Models\SalesOrder;
@@ -344,6 +346,83 @@ final class RecurringRevenueQueryTest extends TestCase
         self::assertSame('150.000', $totals['revenue_per_subscribed_customer']->money()->toResponseString());
     }
 
+    /**
+     * The same partner id in two Odoo accounts is two customers, and ARPA divides by two.
+     *
+     * Odoo numbers every database's partners from 1, so two connected accounts hold the same
+     * partner id as a matter of course — on the owner's own benchmark dataset every one of the
+     * 5,700 distinct partner identities collides. Keyed on the commercial Odoo id alone,
+     * `subscribed_customers` read 1 over two unrelated businesses and
+     * `revenue_per_subscribed_customer` came out at exactly twice the truth, published with
+     * state ok. ARPA is the figure a subscription business prices on.
+     *
+     * The case above this one is its pair: a shared commercial PARENT inside one account still
+     * counts once. Both have to hold, and they pull in opposite directions.
+     */
+    #[Test]
+    public function two_accounts_partners_with_the_same_id_are_two_subscribed_customers(): void
+    {
+        $beta = $this->secondAccount();
+
+        $this->subscription(monthly: '55.000', partnerOdooId: 4242);
+        $this->subscriptionIn($beta, monthly: '55.000', partnerOdooId: 4242);
+
+        $totals = $this->askAcross([
+            'recurring_revenue',
+            'active_subscriptions',
+            'subscribed_customers',
+            'revenue_per_subscribed_customer',
+        ], $beta);
+
+        self::assertSame(2, $totals['active_subscriptions']->value);
+        self::assertSame('110.000', $totals['recurring_revenue']->money()->toResponseString());
+        self::assertSame(
+            2,
+            $totals['subscribed_customers']->value,
+            'Two accounts\' partner 4242 are two businesses. One is the merge.',
+        );
+        self::assertSame(
+            '55.000',
+            $totals['revenue_per_subscribed_customer']->money()->toResponseString(),
+            'MRR over two customers is 55.000. 110.000 is MRR over one customer that does not exist.',
+        );
+    }
+
+    /**
+     * Two contracts with no partner at all are two subscriptions and not one customer.
+     *
+     * A defect in its own right, and one that survives on a single connection: the PHP paths keyed
+     * a customer with `(int) $partner`, and `(int) null === 0`, so every contract whose partner
+     * Odoo never wrote landed in bucket 0 and the whole set counted as one customer.
+     *
+     * The SQL has its own version of the same trap. `COUNT(DISTINCT coalesce(…))` dropped null
+     * partners, which was right; a row tuple `(connection, partner)` does not, because a tuple is
+     * non-null when any field is — so pairing the key without a filter would have reintroduced
+     * the bucket, one per account. `subscribed_customers` is 0 here while `active_subscriptions`
+     * is 2: nought customers IDENTIFIED, which is the honest answer, rather than one customer
+     * invented out of two unknowns.
+     */
+    #[Test]
+    public function two_contracts_with_no_partner_are_two_subscriptions_and_not_one_customer(): void
+    {
+        $this->subscriptionWithoutAPartner(monthly: '40.000');
+        $this->subscriptionWithoutAPartner(monthly: '60.000');
+
+        $totals = $this->ask([
+            'recurring_revenue',
+            'active_subscriptions',
+            'subscribed_customers',
+        ])->totals;
+
+        self::assertSame(2, $totals['active_subscriptions']->value);
+        self::assertSame('100.000', $totals['recurring_revenue']->money()->toResponseString());
+        self::assertSame(
+            0,
+            $totals['subscribed_customers']->value,
+            'Two unknown partners are not one customer. Nought identified is the honest answer.',
+        );
+    }
+
     // ── A snapshot has no earlier period ────────────────────────────────────────────
 
     #[Test]
@@ -489,6 +568,138 @@ final class RecurringRevenueQueryTest extends TestCase
             $this->user,
             $this->range(),
         );
+    }
+
+    /**
+     * A second Odoo account with one company in it, for the cross-account cases.
+     *
+     * `seedTwoConnections()` is not used here because this file's fixture is already built on
+     * `seedCompanies()` and its two companies, and replacing it would move every other case.
+     *
+     * @return array{0: OdooConnection, 1: int} the connection and its company's local id
+     */
+    private function secondAccount(): array
+    {
+        $beta = OdooConnection::query()->create([
+            'name' => 'Second account',
+            'base_url' => 'https://second-account.odoo.com',
+            'provider' => 'mock',
+            'is_active' => true,
+            'timeout_seconds' => 30,
+            'max_concurrency' => 2,
+            'max_retries' => 1,
+            'page_size' => 100,
+            'circuit_state' => 'closed',
+            'consecutive_failures' => 0,
+            'health_state' => 'unknown',
+        ]);
+
+        // KWD, so no rate is needed to add the two accounts' books together: a missing rate would
+        // make the figures unavailable rather than wrong, which would hide the defect.
+        $company = Company::query()->create([
+            'odoo_connection_id' => $beta->id,
+            'odoo_id' => 1,
+            'name' => 'Beta First Company',
+            'currency_code' => 'KWD',
+            'country_code' => 'KW',
+            'is_active' => true,
+            'sequence' => 3,
+        ]);
+
+        return [$beta, (int) $company->id];
+    }
+
+    /** A live subscription in the second account, against the partner id given. */
+    private function subscriptionIn(array $account, string $monthly, int $partnerOdooId): void
+    {
+        static $odooId = 81000;
+        $odooId++;
+
+        [$connection, $companyId] = $account;
+
+        SalesOrder::query()->create([
+            'odoo_connection_id' => $connection->id,
+            'odoo_id' => $odooId,
+            'company_id' => $companyId,
+            'name' => 'SO'.$odooId,
+            'partner_odoo_id' => $partnerOdooId,
+            'commercial_partner_odoo_id' => $partnerOdooId,
+            'partner_name' => 'Beta Stores',
+            'date_order' => '2026-06-02 09:00:00',
+            'state' => 'sale',
+            'currency_code' => 'KWD',
+            'company_currency_code' => 'KWD',
+            'amount_untaxed' => '0',
+            'amount_tax' => '0',
+            'amount_total' => '0',
+            'is_subscription' => true,
+            'subscription_state' => SubscriptionState::RUNNING,
+            'recurring_monthly' => $monthly,
+            'next_invoice_date' => '2026-06-15',
+            'synced_at' => now(),
+        ]);
+    }
+
+    /**
+     * A live subscription Odoo recorded no partner against.
+     *
+     * Written through the query builder: `partner_odoo_id` is nullable in the mirror because
+     * Odoo's own field can be empty, and the fixture has to be able to say so.
+     */
+    private function subscriptionWithoutAPartner(string $monthly): void
+    {
+        static $odooId = 91000;
+        $odooId++;
+
+        SalesOrder::query()->insert([
+            'odoo_connection_id' => $this->connectionId,
+            'odoo_id' => $odooId,
+            'company_id' => $this->kuwait,
+            'name' => 'SO'.$odooId,
+            'partner_odoo_id' => null,
+            'commercial_partner_odoo_id' => null,
+            'date_order' => '2026-06-02 09:00:00',
+            'state' => 'sale',
+            'currency_code' => 'KWD',
+            'company_currency_code' => 'KWD',
+            'amount_untaxed' => '0',
+            'amount_tax' => '0',
+            'amount_total' => '0',
+            'is_subscription' => true,
+            'subscription_state' => SubscriptionState::RUNNING,
+            'recurring_monthly' => $monthly,
+            'next_invoice_date' => '2026-06-15',
+            'synced_at' => now(),
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+    }
+
+    /**
+     * The same question over both accounts, which is the only scope the collision shows up in.
+     *
+     * @param  list<string>  $metrics
+     * @param  array{0: OdooConnection, 1: int}  $account
+     * @return array<string, Metric>
+     */
+    private function askAcross(array $metrics, array $account): array
+    {
+        $companies = [$this->kuwait, $this->emirates, $account[1]];
+        $user = $this->userWithEverything($companies);
+        $this->actingAs($user);
+
+        return $this->engine->run(
+            AnalyticsQuery::fromArray(
+                ['metrics' => $metrics, 'dimensions' => [], 'limit' => 50],
+                $user,
+                $this->range(),
+            ),
+            MetricContext::from(
+                app(CompanyContext::class)->resolve($user, $companies),
+                $this->range(),
+                'KWD',
+            ),
+        )->totals;
     }
 
     /** @param list<int>|null $companies */

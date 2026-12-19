@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\Permissions;
+use App\Domain\Analytics\Kpi\CounterpartyKey;
 use App\Domain\Analytics\Kpi\CustomerDirectory;
 use App\Domain\Intelligence\Receivables\PaymentBehaviour;
 use App\Domain\Intelligence\Segmentation\InvalidThresholds;
@@ -27,9 +28,16 @@ use Illuminate\Http\Request;
  *
  * A customer here is a commercial partner, not a contact row, so a hospital with three
  * delivery addresses is one customer and a contact that trades with both companies is one
- * customer with two companies behind it. The id in these URLs is therefore the Odoo
- * commercial partner id, not a local primary key — a local key would differ per company and
- * make the same customer two different URLs.
+ * customer with two companies behind it. The id in these URLs is therefore a commercial
+ * identity and not a local primary key — a local key would differ per company and make the
+ * same customer two different URLs.
+ *
+ * It is not the bare Odoo id either. Odoo numbers every database's partners from 1, so an Odoo
+ * id names a partner only inside one account and two connected accounts collide on every one of
+ * them. The id is the pair, as the token `<connectionId>:<odooId>` that {@see CounterpartyKey}
+ * parses — a string, which is why the route constrains the parameter rather than typing it as a
+ * number. A token that does not parse is a 404, never a fall back to the bare id: falling back
+ * is the merge the pair exists to prevent.
  *
  * Figures are converted to the caller's reporting currency through the same aggregator the
  * dashboard uses, so the revenue shown against a customer is the revenue the dashboard
@@ -97,17 +105,23 @@ final class CustomerController extends Controller
         ]);
     }
 
-    public function show(CustomerListRequest $request, int $customer): JsonResponse
+    public function show(CustomerListRequest $request, string $customer): JsonResponse
     {
         $context = $request->metricContext();
-        $profile = $this->directory->profile($context, $customer);
+        $identity = CounterpartyKey::tryParse($customer);
+
+        // A malformed token answers exactly as an unknown customer does, for the reason the
+        // 404 below gives: the shape of the id must not be a way to learn what exists.
+        abort_if($identity === null, 404);
+
+        $profile = $this->directory->profile($context, $identity);
 
         // Not found and not permitted are the same answer on purpose: an identity that exists
         // only in a company the caller cannot see must not be distinguishable from one that
         // does not exist, or the 404/403 difference becomes a directory of the other company.
         abort_if($profile === null, 404);
 
-        $documents = $this->directory->recentDocuments($context, $customer);
+        $documents = $this->directory->recentDocuments($context, $identity);
 
         return response()->json([
             'data' => [
@@ -120,7 +134,13 @@ final class CustomerController extends Controller
                  * it. The list is what the profile already resolved under this reader's scope,
                  * narrowed again to the grant inside the resource.
                  */
-                'source' => RecordSourceResource::forIdentity($this->companies, $profile['company_ids'] ?? []),
+                'source' => RecordSourceResource::forIdentity(
+                    $this->companies,
+                    $profile['company_ids'] ?? [],
+                    // The account the identity itself names, rather than a guess from how many
+                    // accounts the reader's scope spans. See `forIdentity()`.
+                    $identity->connectionId,
+                ),
                 'recent_orders' => $documents['orders']->map(fn (SalesOrder $order): array => [
                     'id' => $order->id,
                     'number' => $order->name,
@@ -172,8 +192,8 @@ final class CustomerController extends Controller
                     : 'not_permitted',
                 // Where this customer stands and how they settle, both carrying the rule or
                 // the caveat that produced them rather than a bare label.
-                'segment' => $this->segmentation->forCustomer($context, $customer),
-                'payment_behaviour' => $this->behaviour->forCustomer($context, $customer),
+                'segment' => $this->segmentation->forCustomer($context, $identity),
+                'payment_behaviour' => $this->behaviour->forCustomer($context, $identity),
             ],
             'meta' => [
                 'currency' => $context->reportingCurrency,

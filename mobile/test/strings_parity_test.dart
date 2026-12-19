@@ -14,7 +14,9 @@ library;
 
 import 'dart:io';
 
+import 'package:flutter/widgets.dart' show Locale;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:premier_dashboard/l10n/strings.dart';
 
 /// The keys of one `const Map<String, String> _name = { … };` in strings.dart.
 Set<String> keysOf(String map) {
@@ -127,5 +129,109 @@ void main() {
       ]..sort();
       expect(twice, isEmpty, reason: '$map declares these more than once: ${twice.join(', ')}');
     }
+  });
+
+  group('counts reach the reader through the formatter', () {
+    /// Every `.dart` file under `lib/`, with its path.
+    Map<String, String> sources() => {
+      for (final entity in Directory('lib').listSync(recursive: true))
+        if (entity is File && entity.path.endsWith('.dart')) entity.path: entity.readAsStringSync(),
+    };
+
+    test('no plural() call hands it a bare interpolation of its own count', () {
+      // `Strings.plural` already groups the count and, in Arabic, isolates it: see its own
+      // body, which builds `{'n': rendered}`. Thirteen call sites then passed
+      // `{'n': '$count'}` on top of that, which replaced the grouped, isolated value with the
+      // raw digits — so `1,441` printed as `1441` and an Arabic count lost the isolate that
+      // keeps a minus sign or a slash beside it from jumping to the wrong end of the line.
+      // The three sites that genuinely pre-format — a count already through `Formats.count`,
+      // or a value that is already a string — are the exception and are matched out.
+      final offenders = <String>[];
+      final call = RegExp(r"plural\(\s*'[^']+',\s*[^,)]+,\s*\{'n':\s*([^}]*)\}");
+
+      sources().forEach((path, source) {
+        for (final match in call.allMatches(source)) {
+          final argument = match.group(1)!.trim();
+          // A bare interpolation of a field or variable: '$x' or '${x.y}'. Anything that
+          // names a formatter is deliberate.
+          if (RegExp(r"^'\$\{?[A-Za-z_][A-Za-z0-9_.!]*\}?'$").hasMatch(argument)) {
+            offenders.add('$path: $argument');
+          }
+        }
+      });
+
+      expect(
+        offenders,
+        isEmpty,
+        reason:
+            'plural() groups and isolates the count itself; these override it with raw '
+            'digits:\n  ${offenders.join('\n  ')}',
+      );
+    });
+
+    test('no screen paints a bare count straight out of the payload', () {
+      // `Text('${row.count}')` prints `14732` where the figure beside it prints `14,732`,
+      // and in Arabic it carries no isolate. The shared formatter is one import away and is
+      // what every other count in the app goes through.
+      //
+      // Only the field names that are counts by construction, so a label or an id is not
+      // caught: the point is the grouping of a quantity, not a blanket ban on interpolation.
+      const counted = ['count', 'subscriptions', 'customers', 'rows', 'orders'];
+      final offenders = <String>[];
+
+      sources().forEach((path, source) {
+        final lines = source.split('\n');
+        for (final name in counted) {
+          // A string literal that is nothing but an interpolated count: `'\${x.count}'`. The
+          // quotes have to sit straight either side of it, so a count inside a sentence —
+          // which is `plural`'s business, not this one — is not caught here.
+          // ignore: prefer_interpolation_to_compose_strings — the pattern is a raw string
+          final bare = RegExp(r"'\$\{[A-Za-z_][A-Za-z0-9_.!]*[.]" + name + "}'");
+          for (var i = 0; i < lines.length; i++) {
+            if (bare.hasMatch(lines[i])) offenders.add('$path:${i + 1}: ${lines[i].trim()}');
+          }
+        }
+      });
+
+      expect(
+        offenders,
+        isEmpty,
+        reason:
+            'these counts are painted verbatim; route them through Formats.count:\n  '
+            '${offenders.join('\n  ')}',
+      );
+    });
+  });
+
+  group('one figure, one name', () {
+    test('the what-if table calls each line what the rest of the product calls it', () {
+      // A gross profit measured from the books is labelled "(books)" on the dashboard, in
+      // Finance and in the definitions index, because the product added that marker to say
+      // which basis the figure is on. Three of the what-if table's six lines published the
+      // same figures bare, so a simulated gross profit and a measured one appeared under two
+      // different names for the same thing — and on the one screen whose whole point is to
+      // compare them.
+      for (final locale in [const Locale('en'), const Locale('ar')]) {
+        final strings = Strings(locale);
+
+        for (final id in const [
+          'revenue',
+          'cost_of_sales',
+          'gross_profit',
+          'gross_margin_percent',
+          'operating_expenses',
+          'net_profit',
+        ]) {
+          final kpi = strings('kpi.$id');
+          if (kpi == 'kpi.$id') continue; // No registry label for this id.
+
+          expect(
+            strings('whatIf.line.$id'),
+            kpi,
+            reason: '${locale.languageCode}: the what-if table names $id differently',
+          );
+        }
+      }
+    });
   });
 }

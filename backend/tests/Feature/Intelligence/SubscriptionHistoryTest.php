@@ -281,6 +281,149 @@ final class SubscriptionHistoryTest extends TestCase
         self::assertSame('25.00', $bridge['rates']['customer_churn'], 'one of four customers left');
     }
 
+    /**
+     * Customer churn is the customers who left, not the customers who cancelled something.
+     *
+     * The numerator was `count($customers['churned'])` — customers holding at least one CHURNED
+     * CONTRACT — against a denominator of the customers BILLING at the opening. Two different
+     * populations, so a customer who cancelled one of three contracts and went on paying for the
+     * other two counted as churned and the rate overstated. The set that makes it right was
+     * already being computed and never read.
+     *
+     * One customer with three contracts, cancelling one, beside one customer who leaves outright.
+     * Customer churn is 50% — one of two customers gone — not 100%.
+     */
+    #[Test]
+    public function a_customer_still_paying_for_another_contract_has_not_churned(): void
+    {
+        $stays = $this->subscriptionFor(7001, '100.000');
+        $alsoStays = $this->subscriptionFor(7001, '200.000');
+        $cancelled = $this->subscriptionFor(7001, '300.000');
+        $leaves = $this->subscriptionFor(7002, '400.000');
+
+        $this->observe();
+        $this->ageObservations(30);
+        $opened = CarbonImmutable::parse($this->today)->subDays(30)->toDateString();
+
+        DB::table('sales_orders')->whereIn('id', [$cancelled->id, $leaves->id])
+            ->update(['subscription_state' => SubscriptionState::CHURNED]);
+
+        $this->observe();
+
+        $bridge = $this->bridge(DateRange::of($opened, $this->today));
+
+        self::assertSame('700.000', $bridge['churned'], '300 cancelled plus 400 departed');
+        self::assertSame(2, $bridge['counts']['churned'], 'two contracts stopped billing');
+
+        self::assertSame(
+            2,
+            $bridge['counts']['customers_with_a_churned_contract'],
+            'Both customers hold a contract that churned, which is what this figure counts and '
+            .'what it is now named after.',
+        );
+        self::assertSame(
+            1,
+            $bridge['counts']['customers_lost'],
+            'Only one of the two stopped billing altogether.',
+        );
+        self::assertSame(
+            '50.00',
+            $bridge['rates']['customer_churn'],
+            'One of two opening customers left. 100% is the figure the two-population numerator '
+            .'produced, and it is a customer the business is still being paid by.',
+        );
+
+        // Still billing, under the same customer: the premise of the case.
+        self::assertSame(2, $bridge['counts']['closing']);
+        self::assertSame('300.000', $bridge['closing'], (string) ($stays->id + $alsoStays->id));
+    }
+
+    /**
+     * First contact with a book that already existed is not growth.
+     *
+     * The observer has recorded `first_sighting` since V3 and the bridge never read it, so a
+     * scope opening on the first day of mirroring reported the whole existing book as new
+     * recurring revenue. `newly_observed` is published as a component OF `new`, so the
+     * reconciling identity is untouched.
+     *
+     * The discriminator is not `first_sighting` alone — which is what
+     * `docs/v3/SUBSCRIPTION_INTELLIGENCE.md` prescribed — because a contract genuinely signed
+     * inside the window is a first sighting too. It is a first sighting whose contract STARTED
+     * before the window, so the two below are told apart.
+     */
+    #[Test]
+    public function a_contract_met_for_the_first_time_is_reported_apart_from_one_that_began(): void
+    {
+        // An observation at the opening with nothing in it, so the window's first measured day is
+        // the opening and not the day the contracts appear. Without it the bridge clamps `from` to
+        // the only observation there is, opening and closing are the same snapshot, and nothing
+        // is new — which is a true answer to a different question.
+        $this->observe();
+        $this->ageObservations(30);
+        $opened = CarbonImmutable::parse($this->today)->subDays(30)->toDateString();
+
+        // Both of these are first sightings: the platform has not seen either before. One was
+        // signed two years ago and one inside the window, and that is the whole difference.
+        $existing = $this->subscription('100.000', firstContract: CarbonImmutable::parse($opened)->subYears(2)->toDateString());
+        $signed = $this->subscription('40.000', firstContract: CarbonImmutable::parse($opened)->addDays(5)->toDateString());
+
+        $this->observe();
+
+        $bridge = $this->bridge(DateRange::of($opened, $this->today));
+
+        self::assertSame('140.000', $bridge['new'], 'Both arrived in the book inside the window.');
+        self::assertSame(
+            '100.000',
+            $bridge['newly_observed'],
+            'The two-year-old contract is this platform meeting an existing book, not growth.',
+        );
+        self::assertSame(1, $bridge['counts']['newly_observed']);
+        self::assertSame(2, $bridge['counts']['new']);
+
+        // The identity still holds with the component published inside it.
+        self::assertTrue($bridge['reconciles']);
+        self::assertSame('0.000', $bridge['opening'], 'Nothing was in the book at the opening.');
+        self::assertSame('140.000', $bridge['closing'], 'Order '.$existing->id.' and order '.$signed->id);
+    }
+
+    /**
+     * A renewal is counted as total churn, and the payload says how much of the churn it is.
+     *
+     * Odoo moves a renewed order to `5_renewed` and writes the revenue onto a successor order;
+     * this mirror holds no link between the two, so revenue that MOVED cannot be told from
+     * revenue that LEFT. Netting it off needs the successor id mirrored first. What ships now is
+     * the count, so the reader can see the cause, and the limitation in words on both insight
+     * cards. The count is what this pins.
+     */
+    #[Test]
+    public function a_contract_renewed_into_a_successor_is_counted_as_a_renewal_as_well_as_churn(): void
+    {
+        $renewed = $this->subscription('500.000');
+        $departed = $this->subscription('200.000');
+
+        $this->observe();
+        $this->ageObservations(30);
+        $opened = CarbonImmutable::parse($this->today)->subDays(30)->toDateString();
+
+        DB::table('sales_orders')->where('id', $renewed->id)
+            ->update(['subscription_state' => SubscriptionState::RENEWED]);
+        DB::table('sales_orders')->where('id', $departed->id)
+            ->update(['subscription_state' => SubscriptionState::CHURNED]);
+
+        $this->observe();
+
+        $bridge = $this->bridge(DateRange::of($opened, $this->today));
+
+        self::assertSame('700.000', $bridge['churned'], 'Both left the billing book.');
+        self::assertSame(2, $bridge['counts']['churned']);
+        self::assertSame(
+            1,
+            $bridge['counts']['renewed'],
+            'One of the two is a renewal, whose revenue moved to a successor this mirror cannot '
+            .'see. Without the count nothing on the payload says so.',
+        );
+    }
+
     #[Test]
     public function a_paused_subscription_leaves_the_book_and_returning_rejoins_it(): void
     {
@@ -619,6 +762,40 @@ final class SubscriptionHistoryTest extends TestCase
             'subscription_start_date' => $start,
             'first_contract_date' => $firstContract,
             'subscription_end_date' => $end,
+            'synced_at' => now(),
+        ]);
+    }
+
+    /**
+     * A live subscription against a NAMED customer, so several contracts can share one.
+     *
+     * `subscription()` gives every contract its own partner id, which is right for the cases
+     * about contracts and useless for the cases about customers.
+     */
+    private function subscriptionFor(int $partnerOdooId, string $monthly): SalesOrder
+    {
+        static $odooId = 83000;
+        $odooId++;
+
+        return SalesOrder::query()->create([
+            'odoo_connection_id' => $this->connection->id,
+            'odoo_id' => $odooId,
+            'company_id' => $this->kuwait,
+            'name' => 'SUB'.$odooId,
+            'partner_odoo_id' => $partnerOdooId,
+            'commercial_partner_odoo_id' => $partnerOdooId,
+            'partner_name' => 'Customer '.$partnerOdooId,
+            'date_order' => $this->today.' 09:00:00',
+            'state' => 'sale',
+            'currency_code' => 'KWD',
+            'company_currency_code' => 'KWD',
+            'amount_untaxed' => '0',
+            'amount_tax' => '0',
+            'amount_total' => '0',
+            'is_subscription' => true,
+            'subscription_state' => SubscriptionState::RUNNING,
+            'recurring_monthly' => $monthly,
+            'next_invoice_date' => $this->today,
             'synced_at' => now(),
         ]);
     }

@@ -32,6 +32,7 @@ import 'package:premier_dashboard/ui/screens/shell_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fonts.dart';
+import 'layout_fit.dart';
 
 Map<String, dynamic> _fixture(String name) =>
     jsonDecode(File('../tools/screens/fixtures/$name.json').readAsStringSync())
@@ -188,20 +189,94 @@ void main() {
       }
     });
 
-    testWidgets('keeps all five labels at one and a half times the text size', (tester) async {
-      // A finance app is read by people who have turned the text up. A bar whose labels
-      // disappear at 1.5× is a bar that works only for the person who built it.
+    for (final locale in ['en', 'ar']) {
+      testWidgets('reads all five labels whole at one and a half times the text size ($locale)', (
+        tester,
+      ) async {
+        // A finance app is read by people who have turned the text up. This used to assert
+        // that five destinations exist and that each label's text is somewhere in the tree,
+        // and `takeException()` is null — all three of which hold while the label renders as
+        // "Financ…". `TextOverflow.ellipsis` is set on these labels, so the overflow is
+        // silent by construction and nothing throws. The question is whether the label FITS,
+        // and only the paragraph it was laid out into can answer that.
+        await open(tester, locale: locale, textScale: 1.5);
+
+        expect(find.byType(NavigationDestination), findsNWidgets(5));
+
+        final clipped = clippedIn(tester, find.byType(NavigationBar));
+        expect(
+          clipped,
+          isEmpty,
+          reason: 'these bottom-bar labels do not fit at 1.5×: ${clipped.join(', ')}',
+        );
+      });
+    }
+
+    testWidgets('and the app bar title is not cut off by the filter button at 1.5×', (
+      tester,
+    ) async {
       await open(tester, textScale: 1.5);
 
-      expect(find.byType(NavigationDestination), findsNWidgets(5));
-      for (final label in ['Home', 'Sales', 'Finance', 'Inventory', 'More']) {
-        expect(find.text(label), findsWidgets, reason: '$label vanished at 1.5×');
-      }
-      expect(tester.takeException(), isNull);
+      final clipped = clippedIn(tester, find.byType(AppBar));
+      expect(clipped, isEmpty, reason: 'cut off in the app bar at 1.5×: ${clipped.join(', ')}');
     });
   });
 
   group('More', () {
+    testWidgets('offers rows a finger can hit', (tester) async {
+      // The only route to most of this app's destinations, with no separator between the
+      // rows: a mistap lands on the neighbouring destination. `dense: true` gives 48 and
+      // `visualDensity: compact` took 8 off it, so every row measured 40.0 — tile and
+      // InkWell alike — against the 44x44 docs/DESIGN_SYSTEM.md §8 requires on mobile. The
+      // comment two lines above the pair said "Still a 48-point tap", and nothing in the
+      // suite was looking.
+      await open(tester);
+      await openMore(tester);
+
+      // The sheet's own subtree: the app bar behind it has its own controls, which this
+      // test is not about.
+      final sheet = find.byType(DraggableScrollableSheet);
+      expect(sheet, findsOneWidget);
+
+      final rows = find.descendant(of: sheet, matching: find.byType(ListTile));
+      expect(rows, findsWidgets, reason: 'the sheet lays out no rows to measure');
+
+      final short = <String>[];
+      for (final (name, kind) in [
+        ('ListTile', find.byType(ListTile)),
+        ('InkWell', find.byType(InkWell)),
+      ]) {
+        final finder = find.descendant(of: sheet, matching: kind);
+        for (var i = 0; i < finder.evaluate().length; i++) {
+          final size = tester.getSize(finder.at(i));
+          if (size.height > 0 && size.height < 44) {
+            short.add('$name #$i at ${size.height}');
+          }
+        }
+      }
+
+      expect(short, isEmpty, reason: 'rows a finger cannot hit: ${short.join(', ')}');
+    });
+
+    testWidgets('does not offer an administration page the section gate refuses', (tester) async {
+      // The server gates every /admin route twice: `admin.view` to reach the section, then
+      // the page's own key. The handset stated only the second, so a reader holding
+      // `admin.view_sync_health` without `admin.view` — a Manager, per the role catalogue —
+      // was offered Data Quality and met a bare 403 on opening it. A destination the role
+      // cannot open is absent, not present and refused.
+      await open(tester, without: ['admin.view']);
+      await openMore(tester);
+
+      expect(await _scrolledTo(tester, 'Data quality'), isFalse);
+    });
+
+    testWidgets('and does offer it to a reader who holds both keys', (tester) async {
+      await open(tester);
+      await openMore(tester);
+
+      expect(await _scrolledTo(tester, 'Data quality'), isTrue);
+    });
+
     testWidgets('is grouped under the same four headings the web uses, in order', (tester) async {
       await open(tester);
       await openMore(tester);
@@ -340,4 +415,18 @@ void main() {
       expect(find.widgetWithIcon(IconButton, Icons.search_rounded), findsOneWidget);
     });
   });
+}
+
+/// Scrolls the More sheet from the top and says whether [label] ever comes into view.
+///
+/// The sheet is taller than the phone, so "absent" and "below the fold" look the same at the
+/// top of it. This separates them.
+Future<bool> _scrolledTo(WidgetTester tester, String label) async {
+  for (var step = 0; step < 60; step++) {
+    if (inSheet(label).evaluate().isNotEmpty) return true;
+    await tester.drag(sheetList, const Offset(0, -160));
+    await tester.pump(const Duration(milliseconds: 60));
+  }
+
+  return inSheet(label).evaluate().isNotEmpty;
 }

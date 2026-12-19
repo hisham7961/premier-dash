@@ -125,8 +125,8 @@ final class KeyedFoldEquivalenceTest extends TestCase
 
         // And the figure is still a figure, not an apology: Marina Clinic's 500 dinars stand.
         $rows = array_column($inPhp, null, 'id');
-        self::assertSame('ok', $rows[4000]['revenue']['state']);
-        self::assertSame('500.000', $rows[4000]['revenue']['value']);
+        self::assertSame('ok', $rows[$this->identity(4000)]['revenue']['state']);
+        self::assertSame('500.000', $rows[$this->identity(4000)]['revenue']['value']);
     }
 
     #[Test]
@@ -148,7 +148,7 @@ final class KeyedFoldEquivalenceTest extends TestCase
         );
 
         $rows = array_column($inPhp, null, 'id');
-        self::assertNotSame('ok', $rows[4000]['revenue']['state']);
+        self::assertNotSame('ok', $rows[$this->identity(4000)]['revenue']['state']);
     }
 
     #[Test]
@@ -160,8 +160,8 @@ final class KeyedFoldEquivalenceTest extends TestCase
 
         $rows = array_column($this->list('', calendar: true), null, 'id');
 
-        self::assertSame('1100.000', $rows[3000]['revenue']['value']);
-        self::assertSame(['AED', 'KWD'], $this->sortedCurrencies($rows[3000]['revenue']));
+        self::assertSame('1100.000', $rows[$this->identity(3000)]['revenue']['value']);
+        self::assertSame(['AED', 'KWD'], $this->sortedCurrencies($rows[$this->identity(3000)]['revenue']));
     }
 
     #[Test]
@@ -194,9 +194,9 @@ final class KeyedFoldEquivalenceTest extends TestCase
 
         $rows = array_column($this->list('', calendar: null), null, 'id');
 
-        self::assertSame('unavailable', $rows[3000]['revenue']['state']);
-        self::assertSame('missing_exchange_rate', $rows[3000]['revenue']['reason']);
-        self::assertSame('500.000', $rows[4000]['revenue']['value']);
+        self::assertSame('unavailable', $rows[$this->identity(3000)]['revenue']['state']);
+        self::assertSame('missing_exchange_rate', $rows[$this->identity(3000)]['revenue']['reason']);
+        self::assertSame('500.000', $rows[$this->identity(4000)]['revenue']['value']);
     }
 
     // ------------------------------------------------------------------ helpers
@@ -205,6 +205,17 @@ final class KeyedFoldEquivalenceTest extends TestCase
      * @param  bool|null  $calendar  true to build it, false to remove it, null to leave it alone
      * @return list<array<string, mixed>>
      */
+    /**
+     * A counterparty identity as the customer list now keys it: `<connectionId>:<odooId>`.
+     *
+     * An Odoo id names a partner only inside one Odoo database, so the id these rows were keyed
+     * on could not tell two accounts' customers apart.
+     */
+    private function identity(int $odooId): string
+    {
+        return $this->connectionId.':'.$odooId;
+    }
+
     private function list(string $query, ?bool $calendar): array
     {
         if ($calendar === true) {

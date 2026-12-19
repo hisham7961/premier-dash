@@ -64,6 +64,18 @@ final class CustomerIntelligenceApiTest extends TestCase
         }
     }
 
+    /**
+     * A counterparty identity as the platform spells it: `<connectionId>:<odooId>`.
+     *
+     * The identity was the bare Odoo commercial-partner id until it became a pair. An assertion
+     * on that bare id could not fail on a cross-account merge, because the merged answer carried
+     * the same id as the correct one — naming the account is what makes it able to.
+     */
+    private function identity(int $odooId): string
+    {
+        return $this->connectionId.':'.$odooId;
+    }
+
     #[Test]
     public function the_segments_endpoint_answers_with_the_rules_and_the_thresholds_it_used(): void
     {
@@ -78,7 +90,7 @@ final class CustomerIntelligenceApiTest extends TestCase
         $response->assertJsonCount(10, 'data.segments');
         $response->assertJsonCount(10, 'data.rules');
 
-        $customer = collect($response->json('data.customers'))->firstWhere('id', 9001);
+        $customer = collect($response->json('data.customers'))->firstWhere('id', $this->identity(9001));
         self::assertSame('champions', $customer['segment']);
         self::assertSame('R 4–5 and F 4–5 and M 4–5', $customer['rule']);
         self::assertSame(5, $customer['evidence']['days_since_order']);
@@ -89,7 +101,7 @@ final class CustomerIntelligenceApiTest extends TestCase
     {
         $this->actingAs($this->userWithEverything([$this->companyId]));
 
-        $response = $this->getJson('/api/v1/customers/9001')->assertOk();
+        $response = $this->getJson('/api/v1/customers/'.$this->identity(9001))->assertOk();
 
         $response->assertJsonPath('data.segment.state', 'ok');
         $response->assertJsonPath('data.segment.segment', 'champions');
@@ -114,7 +126,7 @@ final class CustomerIntelligenceApiTest extends TestCase
         $response = $this->getJson('/api/v1/customers/segments')->assertOk();
 
         $response->assertJsonPath('meta.thresholds_are_default', false);
-        self::assertSame(1, collect($response->json('data.customers'))->firstWhere('id', 9001)['scores']['monetary']);
+        self::assertSame(1, collect($response->json('data.customers'))->firstWhere('id', $this->identity(9001))['scores']['monetary']);
     }
 
     #[Test]

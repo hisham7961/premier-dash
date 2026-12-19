@@ -190,7 +190,31 @@ Set<String> _engineEvidenceKeys() {
     keys.addAll(key.allMatches(evidence.group(1)!).map((m) => m.group(1)!));
   }
 
-  return keys..removeAll(const ['en', 'ar']);
+  // `en` and `ar` are the bilingual pair every sentence is written in, not evidence.
+  //
+  // And neither is a check's own plumbing. This scrape is deliberately broad — it takes every
+  // `'key' =>` in the file rather than trying to recognise an evidence array — which means it
+  // also catches the keys of arrays a check passes between its own methods. Those never reach
+  // a payload, so demanding a name for one would put a word in this dictionary for something
+  // no reader can ever see, which is its own small untruth. Each entry below was checked
+  // against the source: all seven occur only inside `MissingCurrencyRates`' internal
+  // `$refused` rows (`book`, `reporting`, `company_id`, `months`, `total_months`) or in the
+  // `['findings' => …, 'examined' => …]` each leg returns to the method that called it. The
+  // evidence those findings actually carry — `base_currency`, `reporting_currency`,
+  // `months_checked`, `months_without_a_rate`, `leg`, `first_month`, `last_month`,
+  // `further_pairs`, `document_months_checked`, `book_to_reporting_pairs_checked` — is named
+  // in both tables and is still required here.
+  return keys..removeAll(const [
+    'en',
+    'ar',
+    'book',
+    'reporting',
+    'company_id',
+    'months',
+    'total_months',
+    'findings',
+    'examined',
+  ]);
 }
 
 /// Answers `/auth/me` with the recorded owner, minus whichever permissions a test takes away.

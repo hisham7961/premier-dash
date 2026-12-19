@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\Permissions;
+use App\Domain\Analytics\Kpi\CounterpartyKey;
 use App\Domain\Analytics\Kpi\PartnerIdentity;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Business\RelatedDocuments;
@@ -71,7 +72,7 @@ final class PurchaseOrderController extends Controller
             'min_amount' => ['sometimes', 'numeric', 'min:0'],
             'company_id' => ['sometimes', 'integer'],
             'partner_odoo_id' => ['sometimes', 'integer'],
-            'commercial_partner_odoo_id' => ['sometimes', 'integer'],
+            'commercial_partner_odoo_id' => ['sometimes', 'string', 'regex:/^[0-9]+:[0-9]+$/'],
             'product_id' => ['sometimes', 'integer'],
         ]);
 
@@ -101,14 +102,19 @@ final class PurchaseOrderController extends Controller
              * takes for exactly this reason. Filtering on `partner_odoo_id` against a page's id
              * returns only the orders placed with the group's head record and drops every one
              * placed with a branch, which on this table is most of them.
+             *
+             * The value is the identity TOKEN, `<connectionId>:<odooId>`. Both halves go into the
+             * query: an Odoo id names a contact only inside one Odoo database, so the contact ids
+             * alone would have matched the other account's documents at the same ids.
              */
-            ->when($request->filled('commercial_partner_odoo_id'), fn ($q) => $q->whereIn(
-                'partner_odoo_id',
-                $this->partners->contactsUnder(
-                    $request->integer('commercial_partner_odoo_id'),
+            ->when(
+                $request->filled('commercial_partner_odoo_id'),
+                fn ($q) => $this->partners->narrowToIdentityByContacts(
+                    $q,
+                    CounterpartyKey::parse($request->string('commercial_partner_odoo_id')->value()),
                     $this->companies->ids(),
                 ),
-            ))
+            )
             /*
              * Documents containing a product, which is how a product page opens its own
              * purchase orders. An EXISTS over the lines rather than a join: a purchase order with four lines

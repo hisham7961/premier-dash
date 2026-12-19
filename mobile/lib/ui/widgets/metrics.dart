@@ -117,8 +117,11 @@ class MetricTile extends StatelessWidget {
                     strings('metric.previous'),
                     style: theme.textTheme.bodySmall?.copyWith(color: colors.subtle, fontSize: 11),
                   ),
+                  // With its code, like the current value above it. A bare comparison
+                  // figure under a figure that carries one does not say what it is in.
                   MoneyText(
                     previous!.decimal,
+                    currency: previous!.currency,
                     decimals: previous!.decimals,
                     style: theme.textTheme.bodySmall?.copyWith(color: colors.subtle, fontSize: 11),
                   ),
@@ -404,9 +407,21 @@ class TrendChart extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = PremierColors.of(context);
-    final usable = points.where((p) => p['value'] != null).toList();
 
-    if (usable.length < 2) {
+    // fl_chart needs doubles to draw a line. This is the one place a figure becomes a double
+    // — for the geometry of the plot only. Every label and every tooltip beside it is still
+    // rendered from the original decimal string.
+    //
+    // Indexed against the whole series, not against the points that have a figure. Dropping
+    // the absent ones used to re-index x as well, so the remaining buckets were redrawn
+    // closer together and the line across the hole had a slope the data does not have.
+    final spots = <FlSpot>[
+      for (var i = 0; i < points.length; i++)
+        if (points[i]['value'] != null)
+          FlSpot(i.toDouble(), double.tryParse('${points[i]['value']}') ?? 0),
+    ];
+
+    if (spots.length < 2) {
       return SizedBox(
         height: 120,
         child: Center(
@@ -418,14 +433,7 @@ class TrendChart extends StatelessWidget {
       );
     }
 
-    // fl_chart needs doubles to draw a line. This is the one place a figure becomes a double
-    // — for the geometry of the plot only. Every label and every tooltip beside it is still
-    // rendered from the original decimal string.
-    final spots = <FlSpot>[
-      for (var i = 0; i < usable.length; i++)
-        FlSpot(i.toDouble(), double.tryParse('${usable[i]['value']}') ?? 0),
-    ];
-    final maxY = spots.map((s) => s.y).reduce((a, b) => a > b ? a : b);
+    final (minY, maxY) = _extent(spots);
     final formats = Formats(Localizations.localeOf(context).languageCode);
 
     return ChartSweep(
@@ -437,12 +445,25 @@ class TrendChart extends StatelessWidget {
           // arrival is revealed by the sweep around this chart instead.
           duration: Duration.zero,
           LineChartData(
-            minY: 0,
-            maxY: maxY <= 0 ? 1 : maxY * 1.15,
+            minY: minY,
+            maxY: maxY,
+            // Zero is drawn on top of the grid whenever the axis reaches below it: a closing
+            // balance of −4,629,603 means nothing without the nothing it is under.
+            extraLinesData: ExtraLinesData(
+              horizontalLines: [
+                if (minY < 0)
+                  HorizontalLine(
+                    y: 0,
+                    color: colors.subtle.withValues(alpha: 0.55),
+                    strokeWidth: 1,
+                    dashArray: const [4, 3],
+                  ),
+              ],
+            ),
             gridData: FlGridData(
               show: true,
               drawVerticalLine: false,
-              horizontalInterval: maxY <= 0 ? 1 : maxY / 3,
+              horizontalInterval: (maxY - minY) / 3,
               getDrawingHorizontalLine: (_) =>
                   FlLine(color: colors.subtle.withValues(alpha: 0.18), strokeWidth: 1),
             ),
@@ -455,17 +476,17 @@ class TrendChart extends StatelessWidget {
                 sideTitles: SideTitles(
                   showTitles: true,
                   reservedSize: 26,
-                  interval: (usable.length / 4).ceilToDouble(),
+                  interval: (points.length / 4).ceilToDouble(),
                   getTitlesWidget: (value, meta) {
                     final index = value.round();
-                    if (index < 0 || index >= usable.length) return const SizedBox.shrink();
+                    if (index < 0 || index >= points.length) return const SizedBox.shrink();
                     return Padding(
                       padding: const EdgeInsets.only(top: 6),
                       child: Text(
                         grain == null
-                            ? formats.dateShort('${usable[index]['bucket']}'.replaceAll(' ', 'T'))
+                            ? formats.dateShort('${points[index]['bucket']}'.replaceAll(' ', 'T'))
                             : formats.bucketShort(
-                                '${usable[index]['bucket']}'.replaceAll(' ', 'T'),
+                                '${points[index]['bucket']}'.replaceAll(' ', 'T'),
                                 grain,
                               ),
                         style: TextStyle(fontSize: 10, color: colors.subtle),
@@ -477,12 +498,25 @@ class TrendChart extends StatelessWidget {
             ),
             lineTouchData: LineTouchData(
               touchTooltipData: LineTouchTooltipData(
+                // The tooltip is the only place this chart states an exact figure, so it is
+                // held to the design system's own `--chart-tooltip-*` pair rather than to
+                // fl_chart's default — a single slate in both themes, which the app's own
+                // text colour met at 3.13:1 in the light theme.
+                getTooltipColor: (_) => colors.chartTooltipBackground,
+                // A white tooltip over a white card needs an edge to be a tooltip at all.
+                tooltipBorder: BorderSide(color: colors.subtle.withValues(alpha: 0.45)),
+                // `spot.x`, not `spot.spotIndex`: a series with a gap in it is several bars,
+                // and `spotIndex` counts within one of them. The x value is the bucket.
                 getTooltipItems: (touched) => [
                   for (final spot in touched)
                     LineTooltipItem(
-                      '${figureRun(const MoneyFormat().format(Decimal.tryParse(usable[spot.spotIndex]['value']) ?? Decimal.zero, decimals: 3), currency: currency)}'
-                      '\n${formats.date('${usable[spot.spotIndex]['bucket']}'.replaceAll(' ', 'T'))}',
-                      TextStyle(color: colors.text, fontSize: 12, fontWeight: FontWeight.w600),
+                      '${figureRun(const MoneyFormat().format(Decimal.tryParse(points[spot.x.round()]['value']) ?? Decimal.zero, decimals: 3), currency: currency)}'
+                      '\n${formats.date('${points[spot.x.round()]['bucket']}'.replaceAll(' ', 'T'))}',
+                      TextStyle(
+                        color: colors.chartTooltipText,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                 ],
               ),
@@ -494,10 +528,39 @@ class TrendChart extends StatelessWidget {
     );
   }
 
-  /// One line when the whole period is settled; two when its last bucket is not.
+  /// The vertical extent of the plot, read off the data rather than assumed.
   ///
-  /// The dashed line starts one point early so the two meet rather than leaving a gap the
-  /// eye reads as a month with no trade at all.
+  /// `minY: 0` was hard-coded and `maxY` was `max * 1.15`, which is right for a magnitude —
+  /// revenue, quantity, a count — and wrong for anything signed. The cash-flow screen draws a
+  /// closing balance through this widget under a card titled "Closing balance by bucket", so
+  /// a month that runs out of money had its line pinned to the floor; and for a wholly
+  /// negative horizon, which the repository's own captured fixture is (all thirty closings
+  /// about −4.6M), `maxY` fell to the `<= 0 ? 1` branch and the axis was 0..1 with no part of
+  /// the line inside it.
+  ///
+  /// Zero stays on the axis in both directions. A series that never goes below zero still
+  /// starts there, so a 3% rise is not drawn as a doubling; a series that does goes as far
+  /// below as the data does, with the same padding at both ends.
+  (double, double) _extent(List<FlSpot> spots) {
+    var low = spots.map((s) => s.y).reduce((a, b) => a < b ? a : b);
+    var high = spots.map((s) => s.y).reduce((a, b) => a > b ? a : b);
+
+    if (low > 0) low = 0;
+    if (high < 0) high = 0;
+
+    final span = high - low;
+    final pad = span > 0 ? span * 0.15 : 1.0;
+
+    return (low < 0 ? low - pad : low, high + pad);
+  }
+
+  /// The line, in as many pieces as the data has runs.
+  ///
+  /// Two cuts, for two different reasons. A bucket with no figure at all breaks the series:
+  /// the call sites pass `isAvailable ? raw : null`, and joining across that would draw a
+  /// measurement nobody made. A bucket the period does not cover in full is drawn dashed from
+  /// one point early, so a fortnight of trade is not read as a collapse and the two still
+  /// meet.
   List<LineChartBarData> _bars(BuildContext context, List<FlSpot> spots) {
     LineChartBarData bar(List<FlSpot> of, {bool dashed = false}) => LineChartBarData(
       spots: of,
@@ -505,7 +568,9 @@ class TrendChart extends StatelessWidget {
       barWidth: 2.4,
       color: PremierColors.of(context).brand,
       dashArray: dashed ? const [6, 4] : null,
-      dotData: const FlDotData(show: false),
+      // A run of one has no line to show, so the point itself is what says the figure is
+      // there. Without this a bucket between two absent ones would simply be missing.
+      dotData: FlDotData(show: of.length == 1),
       belowBarData: BarAreaData(
         show: true,
         gradient: LinearGradient(
@@ -519,11 +584,37 @@ class TrendChart extends StatelessWidget {
       ),
     );
 
+    // Runs of buckets that are next to each other on the axis and all have a figure.
+    final runs = <List<FlSpot>>[];
+    for (final spot in spots) {
+      if (runs.isEmpty || spot.x != runs.last.last.x + 1) {
+        runs.add([spot]);
+      } else {
+        runs.last.add(spot);
+      }
+    }
+
     final cut = partialFrom;
+    final bars = <LineChartBarData>[];
 
-    if (cut == null || cut <= 0 || cut >= spots.length) return [bar(spots)];
+    for (final run in runs) {
+      if (cut == null || run.length < 2) {
+        bars.add(bar(run, dashed: cut != null && cut > 0 && run.first.x >= cut));
+        continue;
+      }
 
-    return [bar(spots.sublist(0, cut)), bar(spots.sublist(cut - 1), dashed: true)];
+      final at = run.indexWhere((spot) => spot.x >= cut);
+      if (at < 0 || cut <= 0) {
+        bars.add(bar(run));
+      } else if (at == 0) {
+        bars.add(bar(run, dashed: true));
+      } else {
+        bars.add(bar(run.sublist(0, at)));
+        bars.add(bar(run.sublist(at - 1), dashed: true));
+      }
+    }
+
+    return bars;
   }
 }
 
@@ -589,6 +680,9 @@ class BarList extends StatelessWidget {
                     const SizedBox(width: 10),
                     MoneyText(
                       row['value'],
+                      // The breakdown's own currency: a share of revenue is money, and this
+                      // list is read beside figures that carry their code.
+                      currency: currency,
                       decimals: decimals,
                       style: Theme.of(context).textTheme.bodyLarge
                           ?.copyWith(fontSize: 13.5, fontWeight: FontWeight.w700),

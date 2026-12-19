@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\Permissions;
+use App\Domain\Analytics\Kpi\CounterpartyKey;
 use App\Domain\Analytics\Kpi\SupplierDirectory;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\SupplierListRequest;
@@ -71,17 +72,24 @@ final class SupplierController extends Controller
         ]);
     }
 
-    public function show(SupplierListRequest $request, int $supplier): JsonResponse
+    public function show(SupplierListRequest $request, string $supplier): JsonResponse
     {
         $context = $request->metricContext();
-        $profile = $this->directory->profile($context, $supplier);
+        $identity = CounterpartyKey::tryParse($supplier);
+
+        // The id is the pair `(odoo_connection_id, commercial partner Odoo id)` as a token, for
+        // the reason {@see CounterpartyKey} gives. A malformed one answers as an unknown
+        // supplier does, so the shape of the id is not a way to learn what exists.
+        abort_if($identity === null, 404);
+
+        $profile = $this->directory->profile($context, $identity);
 
         // Not found and not permitted are the same answer on purpose: an identity that exists
         // only in a company the caller cannot see must not be distinguishable from one that
         // does not exist, or the 404/403 difference becomes a directory of the other company.
         abort_if($profile === null, 404);
 
-        $documents = $this->directory->recentDocuments($context, $supplier);
+        $documents = $this->directory->recentDocuments($context, $identity);
         $canSeePayables = $request->user()->hasPermission(Permissions::FINANCE_VIEW_PAYABLES);
 
         return response()->json([
@@ -93,7 +101,11 @@ final class SupplierController extends Controller
                  * identity was read out of. A list, because one supplier commonly supplies
                  * more than one of the companies.
                  */
-                'source' => RecordSourceResource::forIdentity($this->companies, $profile['company_ids'] ?? []),
+                'source' => RecordSourceResource::forIdentity(
+                    $this->companies,
+                    $profile['company_ids'] ?? [],
+                    $identity->connectionId,
+                ),
                 'recent_orders' => $documents['orders']->map(fn (PurchaseOrder $order): array => [
                     'id' => $order->id,
                     'number' => $order->name,

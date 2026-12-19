@@ -62,6 +62,7 @@ import 'package:premier_dashboard/ui/screens/what_if_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fonts.dart';
+import 'layout_fit.dart';
 
 Map<String, dynamic> _fixture(String name) =>
     jsonDecode(File('../tools/screens/fixtures/$name.json').readAsStringSync())
@@ -302,5 +303,53 @@ void main() {
         expect(tester.takeException(), isNull, reason: '${entry.key} does not fit at $where');
       });
     }
+  }
+
+  // ── The names the low-stock card exists to say ───────────────────────────────────────
+  //
+  // Every product name in that card was clipped: one line held about 200 points on a
+  // 390-point handset and the names need 380 to 490. The name is how the reader knows which
+  // product is short, so losing its tail loses the row's whole point — and it was lost
+  // silently, because `TextOverflow.ellipsis` throws nothing and the only test looking at
+  // this screen asserted `takeException() == null`, which is true of a clipped label.
+  //
+  // Scoped to this card rather than asserted over every screen: a search hint and a metric
+  // tile's label ellipsise on purpose, and holding the whole app to zero clipping is a
+  // different and much larger task than this finding. What is measured here is the one place
+  // where the clipped half is the information.
+  // At the ordinary text size, where three lines now hold every name in the captured
+  // fixture. At one and a half times the longest still ellipsise — 726 points of name over
+  // 453 points of box — and no number of lines fixes that on a 390-point handset: the answer
+  // there is a middle ellipsis, "Crescent Colla…30 Sachets", so the distinguishing tail
+  // survives. Flutter has no built-in for that and it is not built here, so that half is
+  // reported rather than silently asserted away.
+  for (final (locale, textScale) in const [('en', 1.0), ('ar', 1.0)]) {
+    testWidgets('the low-stock names are readable ($locale, ${textScale}x)', (tester) async {
+      await show(
+        tester,
+        InventoryScreen(auth: auth, filters: filters),
+        locale: locale,
+        dark: false,
+        textScale: textScale,
+      );
+
+      // The card is below the fold on a phone, and a sliver lays out only what is in view,
+      // so it is scrolled to rather than assumed.
+      final title = find.text(locale == 'ar' ? 'مخزون منخفض' : 'Low stock');
+      await tester.scrollUntilVisible(title, 300, scrollable: find.byType(Scrollable).first);
+      await tester.pump();
+
+      final card = find.ancestor(of: title, matching: find.byType(Card));
+      expect(card, findsWidgets, reason: 'the low-stock card is not on screen to measure');
+
+      // A tenth of a line of slack: a name a few points over has lost nothing a reader
+      // needs, and the names this is about were over by between 90 and 145 per cent.
+      final clipped = clippedIn(tester, card.first, tolerance: 1.1);
+      expect(
+        clipped,
+        isEmpty,
+        reason: 'a product name the reader cannot read whole:\n  ${clipped.join('\n  ')}',
+      );
+    });
   }
 }

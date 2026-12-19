@@ -217,9 +217,10 @@ class _Period extends StatelessWidget {
           children: [
             Expanded(
               child: Text(
-                '\u2066${formats.date(period.window.start ?? '')}\u2069'
+                // First-strong, not left-to-right: see targets_screen.dart.
+                '${isolated(formats.date(period.window.start ?? ''))}'
                 ' – '
-                '\u2066${formats.date(period.window.end ?? '')}\u2069',
+                '${isolated(formats.date(period.window.end ?? ''))}',
                 style: small,
               ),
             ),

@@ -304,7 +304,8 @@ class _Row extends StatelessWidget {
           if (row.depletionDate != null) ...[
             const SizedBox(height: 8),
             Text(
-              '${strings('reorder.depletes')}: \u2066${formats.date(row.depletionDate!)}\u2069',
+              '${strings('reorder.depletes')}: '
+              '${isolated(formats.date(row.depletionDate!))}',
               style: small,
             ),
           ],

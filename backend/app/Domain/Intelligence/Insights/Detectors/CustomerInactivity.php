@@ -82,7 +82,7 @@ final class CustomerInactivity implements Detector
     }
 
     /**
-     * @param  array{identity: int, name: string, orders: int, first_order: string, last_order: string, days_since: int, average_gap: float, gaps_missed: float}  $customer
+     * @param  array{identity: string, name: string, orders: int, first_order: string, last_order: string, days_since: int, average_gap: float, gaps_missed: float}  $customer
      */
     private function insight(array $customer, MetricContext $context): Insight
     {

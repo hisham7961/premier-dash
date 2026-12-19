@@ -132,6 +132,14 @@ class AppTheme {
           warning: isDark ? const Color(0xFFFBBF24) : const Color(0xFFB45309),
           info: isDark ? const Color(0xFF38BDF8) : const Color(0xFF0369A1),
           brand: isDark ? const Color(0xFF818CF8) : const Color(0xFF4F46E5),
+          // `--chart-tooltip-bg` and `--chart-tooltip-text`. Declared in the design system
+          // and drawn by the web since it shipped; the handset passed neither, so fl_chart's
+          // own theme-blind default — #526A76, the same slate in both themes — stood behind
+          // the app's own text colour. In the light theme that measures 3.13:1, under the
+          // 4.5:1 the design system requires in both themes, on the one surface that shows
+          // an exact figure. These two pairs measure 17.7:1 and 14.7:1.
+          chartTooltipBackground: isDark ? const Color(0xFF16203A) : const Color(0xFFFFFFFF),
+          chartTooltipText: isDark ? const Color(0xFFF1F5F9) : const Color(0xFF111827),
         ),
       ],
     );
@@ -176,6 +184,8 @@ class PremierColors extends ThemeExtension<PremierColors> {
     required this.warning,
     required this.info,
     required this.brand,
+    required this.chartTooltipBackground,
+    required this.chartTooltipText,
   });
 
   final Color text;
@@ -197,6 +207,13 @@ class PremierColors extends ThemeExtension<PremierColors> {
   /// The product's own indigo, at the step that stays readable on this theme's surface.
   final Color brand;
 
+  /// Behind a chart's floating tooltip, and the text on it — `--chart-tooltip-bg` and
+  /// `--chart-tooltip-text`. A tooltip is the only place a chart states an exact figure, so
+  /// it is held to the same contrast as body text and not to whatever the chart library
+  /// happens to default to.
+  final Color chartTooltipBackground;
+  final Color chartTooltipText;
+
   static PremierColors of(BuildContext context) =>
       Theme.of(context).extension<PremierColors>() ?? _fallback;
 
@@ -211,6 +228,8 @@ class PremierColors extends ThemeExtension<PremierColors> {
     warning: Color(0xFFB45309),
     info: Color(0xFF0369A1),
     brand: Color(0xFF4F46E5),
+    chartTooltipBackground: Color(0xFFFFFFFF),
+    chartTooltipText: Color(0xFF111827),
   );
 
   @override
@@ -223,6 +242,8 @@ class PremierColors extends ThemeExtension<PremierColors> {
     Color? warning,
     Color? info,
     Color? brand,
+    Color? chartTooltipBackground,
+    Color? chartTooltipText,
   }) => PremierColors(
     text: text ?? this.text,
     muted: muted ?? this.muted,
@@ -232,6 +253,8 @@ class PremierColors extends ThemeExtension<PremierColors> {
     warning: warning ?? this.warning,
     info: info ?? this.info,
     brand: brand ?? this.brand,
+    chartTooltipBackground: chartTooltipBackground ?? this.chartTooltipBackground,
+    chartTooltipText: chartTooltipText ?? this.chartTooltipText,
   );
 
   @override
@@ -246,5 +269,11 @@ class PremierColors extends ThemeExtension<PremierColors> {
           warning: Color.lerp(warning, other.warning, t)!,
           info: Color.lerp(info, other.info, t)!,
           brand: Color.lerp(brand, other.brand, t)!,
+          chartTooltipBackground: Color.lerp(
+            chartTooltipBackground,
+            other.chartTooltipBackground,
+            t,
+          )!,
+          chartTooltipText: Color.lerp(chartTooltipText, other.chartTooltipText, t)!,
         );
 }

@@ -1,6 +1,6 @@
 {
     "data": {
-        "id": 1071,
+        "id": "1:1071",
         "name": "يوسف الحربي",
         "is_company": false,
         "email": null,
@@ -410,7 +410,7 @@
         "payments_unavailable_reason": null,
         "segment": {
             "state": "ok",
-            "id": 1071,
+            "id": "1:1071",
             "name": "يوسف الحربي",
             "segment": "champions",
             "segment_label": "Champions",

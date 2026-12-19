@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\Permissions;
+use App\Domain\Analytics\Kpi\CounterpartyKey;
 use App\Domain\Analytics\Kpi\PartnerIdentity;
 use App\Domain\Business\PaymentAllocations;
 use App\Http\Controllers\Controller;
@@ -65,7 +66,7 @@ final class PaymentController extends Controller
             'payment_type' => ['sometimes', Rule::in(['inbound', 'outbound'])],
             'partner_type' => ['sometimes', Rule::in(['customer', 'supplier'])],
             'partner_id' => ['sometimes', 'integer'],
-            'commercial_partner_odoo_id' => ['sometimes', 'integer'],
+            'commercial_partner_odoo_id' => ['sometimes', 'string', 'regex:/^[0-9]+:[0-9]+$/'],
             'state' => ['sometimes', 'array'],
             'state.*' => ['string', 'max:40'],
             'reconciled' => ['sometimes', 'boolean'],
@@ -110,14 +111,19 @@ final class PaymentController extends Controller
              * is not: that one takes a local row id and names one contact. `account.payment`
              * carries no commercial partner column, so the identity goes in as its set of
              * contacts — the same route `PartnerIdentity` documents for this table.
+             *
+             * The value is the identity TOKEN, `<connectionId>:<odooId>`. Both halves go into the
+             * query: an Odoo id names a contact only inside one Odoo database, so the contact ids
+             * alone would have matched the other account's documents at the same ids.
              */
-            ->when($request->filled('commercial_partner_odoo_id'), fn ($q) => $q->whereIn(
-                'partner_odoo_id',
-                $this->partners->contactsUnder(
-                    $request->integer('commercial_partner_odoo_id'),
+            ->when(
+                $request->filled('commercial_partner_odoo_id'),
+                fn ($q) => $this->partners->narrowToIdentityByContacts(
+                    $q,
+                    CounterpartyKey::parse($request->string('commercial_partner_odoo_id')->value()),
                     $this->companies->ids(),
                 ),
-            ))
+            )
             ->when($request->filled('company_id'), fn ($q) => $q->where('company_id', $request->integer('company_id')))
             ->when($request->has('reconciled'), fn ($q) => $q->where('is_reconciled', $request->boolean('reconciled')))
             ->when($request->filled('from'), fn ($q) => $q->where('date', '>=', $request->date('from')->toDateString()))

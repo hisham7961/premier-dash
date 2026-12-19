@@ -49,7 +49,18 @@ class _FakeStore extends SecureStore {
 }
 
 class _AssistantClient extends http.BaseClient {
-  _AssistantClient({this.status = 'ai-status-en', this.locale = 'en'});
+  _AssistantClient({
+    this.status = 'ai-status-en',
+    this.locale = 'en',
+    this.conversationStatus = 200,
+    this.askStatus = 200,
+  });
+
+  /// What `/ai/conversations/5` and `/ai/conversations/ask` answer, so the screen can be
+  /// asked what it says to a reader whose conversation has been withheld, a reader with no
+  /// connection, and a reader who has asked too often.
+  int conversationStatus;
+  int askStatus;
 
   /// Which recorded answer `/ai/status` gives, so one screen can be asked both as an owner
   /// who has configured the assistant and as one who has not.
@@ -65,6 +76,13 @@ class _AssistantClient extends http.BaseClient {
     final path = request.url.path.replaceFirst('/api/v1', '');
     if (request is http.Request && request.method == 'POST') posted.add(request.body);
     if (request.method == 'DELETE') deleted.add(request.url);
+
+    if (path == '/ai/conversations/5' && conversationStatus != 200) {
+      return _refusal(request, conversationStatus);
+    }
+    if (path == '/ai/conversations/ask' && askStatus != 200) {
+      return _refusal(request, askStatus);
+    }
 
     final name = switch (path) {
       '/auth/me' => 'me',
@@ -82,6 +100,23 @@ class _AssistantClient extends http.BaseClient {
     return http.StreamedResponse(
       Stream.value(utf8.encode(jsonEncode(body))),
       200,
+      headers: {
+        'content-type': 'application/json',
+        contractHeader.toLowerCase(): '${Env.contract}',
+      },
+      request: request,
+    );
+  }
+
+  /// Status 0 is this client's own code for a request that never reached the server, so a
+  /// dead connection is a dropped socket rather than a status: `openDownload` and `_raw`
+  /// both turn a transport failure into ApiException(status: 0).
+  Future<http.StreamedResponse> _refusal(http.BaseRequest request, int status) async {
+    if (status == 0) throw const SocketException('no route to host');
+
+    return http.StreamedResponse(
+      Stream.value(utf8.encode(jsonEncode({'error': 'refused', 'message': 'Refused.'}))),
+      status,
       headers: {
         'content-type': 'application/json',
         contractHeader.toLowerCase(): '${Env.contract}',
@@ -534,6 +569,153 @@ void main() {
       expect(sent['question'], 'What were sales last week?');
       // A new thread sends no id at all rather than a null the server must interpret.
       expect(sent.containsKey('conversation_id'), isFalse);
+    });
+  });
+
+  group('a conversation that cannot be read, or a question that was not sent', () {
+    // FLT-007. Both catches stored `'$cause'` and the one consumer rendered the constant
+    // `assistant.failed`, so a refusal, a dead connection and a rate limit were the same red
+    // sentence — "The question could not be sent" — and a refusal was presented as a
+    // malfunction. The conversation list one level up has got this right for a withheld
+    // title since it shipped.
+    late AuthController auth;
+    late FiltersController filters;
+    late _AssistantClient client;
+
+    Future<void> start({int conversationStatus = 200, int askStatus = 200}) async {
+      SharedPreferences.setMockInitialValues({
+        'premier.server_base': 'https://fixtures.test/api/v1',
+        'premier.locale': 'en',
+      });
+
+      client = _AssistantClient(conversationStatus: conversationStatus, askStatus: askStatus);
+      auth = AuthController(store: _FakeStore(), httpClient: client);
+      filters = FiltersController();
+      await auth.bootstrap(biometricRequired: false);
+    }
+
+    Future<void> open(WidgetTester tester) async {
+      tester.view.physicalSize = const Size(900, 4200);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light(),
+          locale: const Locale('en'),
+          supportedLocales: const [Locale('ar'), Locale('en')],
+          localizationsDelegates: const [
+            Strings.delegate,
+            ...GlobalMaterialLocalizations.delegates,
+            GlobalWidgetsLocalizations.delegate,
+          ],
+          home: ConversationScreen(auth: auth, filters: filters, conversation: 5),
+        ),
+      );
+
+      for (var i = 0; i < 14; i++) {
+        await tester.pump(const Duration(milliseconds: 120));
+      }
+    }
+
+    testWidgets('a withheld conversation reads as withheld, with no retry', (tester) async {
+      await start(conversationStatus: 403);
+      await open(tester);
+
+      expect(find.text('Not permitted'), findsOneWidget);
+      expect(
+        find.text('This conversation covers a company your account no longer has access to.'),
+        findsOneWidget,
+      );
+      expect(find.byIcon(Icons.lock_outline_rounded), findsOneWidget);
+      expect(
+        find.text('Try again'),
+        findsNothing,
+        reason: 'asking again for a conversation this account may not read is refused again',
+      );
+      expect(
+        find.text('Ask about the figures in front of you'),
+        findsNothing,
+        reason: 'a refused conversation is not an empty one',
+      );
+    });
+
+    testWidgets('no connection reads as no connection, with a retry', (tester) async {
+      await start(conversationStatus: 0);
+      await open(tester);
+
+      expect(find.text('No connection'), findsOneWidget);
+      expect(find.text('Try again'), findsOneWidget);
+      expect(find.byIcon(Icons.wifi_off_rounded), findsOneWidget);
+    });
+
+    testWidgets('a server failure offers the retry and says nothing about permission', (
+      tester,
+    ) async {
+      await start(conversationStatus: 500);
+      await open(tester);
+
+      expect(find.text('Something went wrong'), findsOneWidget);
+      expect(find.text('Try again'), findsOneWidget);
+      expect(find.text('Not permitted'), findsNothing);
+    });
+
+    /// Type a question and send it.
+    Future<void> ask(WidgetTester tester) async {
+      await tester.enterText(find.byType(TextField).first, 'What did we sell last week?');
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, 'Ask'));
+      for (var i = 0; i < 14; i++) {
+        await tester.pump(const Duration(milliseconds: 120));
+      }
+    }
+
+    testWidgets('a rate-limited question says so, and not that it failed', (tester) async {
+      await start(askStatus: 429);
+      await open(tester);
+      await ask(tester);
+
+      expect(
+        find.text('Too many questions just now. Wait a moment and ask again.'),
+        findsOneWidget,
+      );
+      expect(find.text('The question could not be sent. Try again.'), findsNothing);
+    });
+
+    testWidgets('a question that never left the handset says the connection, not the server', (
+      tester,
+    ) async {
+      await start(askStatus: 0);
+      await open(tester);
+      await ask(tester);
+
+      expect(
+        find.text('There is no connection, so the question was not sent. It is still in the box.'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('a refused question is a refusal, not a malfunction', (tester) async {
+      await start(askStatus: 403);
+      await open(tester);
+      await ask(tester);
+
+      expect(
+        find.text('Your account may not ask this. The question is still in the box.'),
+        findsOneWidget,
+      );
+      expect(find.text('The question could not be sent. Try again.'), findsNothing);
+    });
+
+    testWidgets('and the words the reader typed are handed back whichever it was', (tester) async {
+      await start(askStatus: 429);
+      await open(tester);
+      await ask(tester);
+
+      expect(
+        tester.widget<TextField>(find.byType(TextField).first).controller?.text,
+        'What did we sell last week?',
+      );
     });
   });
 }

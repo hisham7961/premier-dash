@@ -307,6 +307,10 @@ final class Json2OdooProvider implements OdooProvider
             return true;
         }
 
+        // The message is classified and discarded — never stored, returned or logged. It is
+        // matched against the four phrases below to tell "this method does not exist remotely"
+        // from a real refusal, and the local goes out of scope two lines down.
+        // @redaction-exempt — classified and discarded, see above.
         $message = (string) ($e->context['odoo_message'] ?? $e->getMessage());
 
         return preg_match('/private method|cannot be called remotely|is not a valid|no attribute/i', $message) === 1;

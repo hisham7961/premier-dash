@@ -1,7 +1,15 @@
-/// First launch: which server.
+/// First launch: which server. **Unreachable in the shipped app.**
 ///
-/// The app ships with no address baked in. A private dashboard that assumes a hostname is
-/// either wrong or, worse, right about someone else's server.
+/// This screen is drawn for `AuthStage.needsServer`, and nothing enters that stage:
+/// `AuthController.bootstrap()` attaches `Env.apiBaseUrl` — a host compiled into the build —
+/// before the first frame, so the app goes to sign-in and never here. It used to say "the app
+/// ships with no address baked in", which was true when it was written and is not now.
+///
+/// Kept rather than deleted because which way to resolve it is a decision for the owner:
+/// remove this screen, `setServer`, the `premier.server_base` preference and the
+/// `needsServer` stage; or keep them and move the host to a `--dart-define` so a build can be
+/// made for one person again. See FLT-006. What is not kept is a comment that says the
+/// second while the code does the first.
 library;
 
 import 'package:material_ui/material_ui.dart';

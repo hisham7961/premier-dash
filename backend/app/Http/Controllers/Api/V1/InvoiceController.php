@@ -69,7 +69,7 @@ final class InvoiceController extends Controller
             'overdue' => ['sometimes', 'boolean'],
             ...RequestedRange::rules(),
             'company_id' => ['sometimes', 'integer'],
-            'commercial_partner_odoo_id' => ['sometimes', 'integer'],
+            'commercial_partner_odoo_id' => ['sometimes', 'string', 'regex:/^[0-9]+:[0-9]+$/'],
             'product_id' => ['sometimes', 'integer'],
         ]);
 
@@ -99,13 +99,20 @@ final class InvoiceController extends Controller
             ->whereIn('move_type', $types)
             ->where('state', $state)
             ->when($request->filled('company_id'), fn ($q) => $q->where('company_id', $request->integer('company_id')))
-            // The counterparty as the customer and supplier pages are keyed: the commercial
-            // partner, so a group's invoices raised against one of its branches are on the
-            // group's page rather than lost between them. Same identity the receivables and
-            // payables figures already group this table by.
+            /*
+             * The counterparty as the customer and supplier pages are keyed: the commercial
+             * partner, so a group's invoices raised against one of its branches are on the
+             * group's page rather than lost between them. Same identity the receivables and
+             * payables figures already group this table by.
+             *
+             * Which is the TOKEN `<connectionId>:<odooId>` and not the bare Odoo id. An Odoo id
+             * names a partner only inside one Odoo database and two connected accounts collide on
+             * every one of them, so a bare id listed two unrelated businesses' invoices under one
+             * counterparty. The rule refuses anything but the pair rather than falling back.
+             */
             ->when($request->filled('commercial_partner_odoo_id'), fn ($q) => $q->whereRaw(
-                PartnerIdentity::onDocument('invoices').' = ?',
-                [$request->integer('commercial_partner_odoo_id')],
+                PartnerIdentity::identityOnDocument('invoices').' = ?',
+                [$request->string('commercial_partner_odoo_id')->value()],
             ))
             /*
              * Documents containing a product, which is how a product page opens its own

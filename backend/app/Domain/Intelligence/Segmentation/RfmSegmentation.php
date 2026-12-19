@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Intelligence\Segmentation;
 
 use App\Domain\Access\Permissions;
+use App\Domain\Analytics\Kpi\CounterpartyKey;
 use App\Domain\Analytics\Kpi\CustomerDirectory;
 use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Analytics\Kpi\MoneyAggregator;
@@ -41,7 +42,15 @@ use Illuminate\Support\Facades\DB;
 final class RfmSegmentation
 {
     /** The expression that identifies one customer across contacts and companies. */
-    private const IDENTITY = 'COALESCE(commercial_partner_odoo_id, partner_odoo_id)';
+    /**
+     * One customer, across contacts and companies and inside exactly one Odoo account.
+     *
+     * The pair, as the token {@see CounterpartyKey} parses. Keyed on the commercial Odoo id
+     * alone, a scope spanning two accounts scored two unrelated businesses as one customer —
+     * their orders added into one frequency, their revenue into one monetary band — and put the
+     * result under whichever account's name the mirror happened to sort first.
+     */
+    private const IDENTITY = "odoo_connection_id || '".CounterpartyKey::SEPARATOR."' || COALESCE(commercial_partner_odoo_id, partner_odoo_id)";
 
     public function __construct(
         private readonly MoneyAggregator $aggregator,
@@ -150,7 +159,7 @@ final class RfmSegmentation
      *
      * @return array<string, mixed>|null
      */
-    public function forCustomer(MetricContext $context, int $identity, ?RfmSettings $settings = null): ?array
+    public function forCustomer(MetricContext $context, CounterpartyKey $identity, ?RfmSettings $settings = null): ?array
     {
         $settings ??= RfmSettings::current();
 
@@ -160,9 +169,10 @@ final class RfmSegmentation
 
         $today = CarbonImmutable::now(BusinessTime::zone())->startOfDay();
         $start = $today->subDays($settings->windowDays - 1);
+        $key = (string) $identity;
         $activity = $this->activity($context->companyIds, $start, $today, $identity);
 
-        if (! isset($activity[$identity])) {
+        if (! isset($activity[$key])) {
             return [
                 'state' => 'no_orders_in_window',
                 'settings' => $settings,
@@ -170,8 +180,8 @@ final class RfmSegmentation
             ];
         }
 
-        $revenue = $this->revenue($context, $start, $today, [$identity], $settings->currency);
-        $money = $revenue[$identity] ?? Metric::ok(BigDecimal::zero());
+        $revenue = $this->revenue($context, $start, $today, [$key], $settings->currency);
+        $money = $revenue[$key] ?? Metric::ok(BigDecimal::zero());
 
         if ($money->state !== Metric::OK) {
             return [
@@ -182,11 +192,11 @@ final class RfmSegmentation
             ];
         }
 
-        $profile = $this->partners->profilesFor([$identity], $context->companyIds)[$identity] ?? ['name' => null];
+        $profile = $this->partners->profilesFor([$key], $context->companyIds)[$key] ?? ['name' => null];
 
         return [
             'state' => 'ok',
-            ...$this->score($settings, $identity, $profile, $activity[$identity], (string) $money->decimal(), $today),
+            ...$this->score($settings, $key, $profile, $activity[$key], (string) $money->decimal(), $today),
             'settings' => $settings,
             'window' => ['start' => $start->toDateString(), 'end' => $today->toDateString(), 'days' => $settings->windowDays],
         ];
@@ -199,7 +209,7 @@ final class RfmSegmentation
      * @param  array<string, mixed>  $profile
      * @return array<string, mixed>
      */
-    private function score(RfmSettings $settings, int $identity, array $profile, array $row, string $revenue, CarbonImmutable $today): array
+    private function score(RfmSettings $settings, string $identity, array $profile, array $row, string $revenue, CarbonImmutable $today): array
     {
         $last = CarbonImmutable::parse($row['last_order'], BusinessTime::zone())->startOfDay();
         $daysSince = (int) $last->diffInDays($today);
@@ -296,16 +306,16 @@ final class RfmSegmentation
      * Order count and last order date per identity, over the segmentation window.
      *
      * @param  list<int>  $companyIds
-     * @return array<int, array{orders: int, last_order: string}>
+     * @return array<string, array{orders: int, last_order: string}>
      */
-    private function activity(array $companyIds, CarbonImmutable $start, CarbonImmutable $end, ?int $identity = null): array
+    private function activity(array $companyIds, CarbonImmutable $start, CarbonImmutable $end, ?CounterpartyKey $identity = null): array
     {
         return $this->orderQuery($companyIds, $start, $end)
-            ->when($identity !== null, fn (Builder $q) => $q->whereRaw(self::IDENTITY.' = ?', [$identity]))
+            ->when($identity !== null, fn (Builder $q) => $q->whereRaw(self::IDENTITY.' = ?', [(string) $identity]))
             ->selectRaw(self::IDENTITY.' as identity, COUNT(*) as orders, MAX('.BusinessTime::localDate('date_order').') as last_order')
             ->groupBy('identity')
             ->get()
-            ->mapWithKeys(fn ($row): array => [(int) $row->identity => [
+            ->mapWithKeys(fn ($row): array => [(string) $row->identity => [
                 'orders' => (int) $row->orders,
                 'last_order' => (string) $row->last_order,
             ]])
@@ -319,8 +329,8 @@ final class RfmSegmentation
      * day: this is the same path {@see CustomerDirectory} uses, with
      * the window and the target currency being the only difference.
      *
-     * @param  list<int>  $identities
-     * @return array<int, Metric>
+     * @param  list<string>  $identities
+     * @return array<string, Metric>
      */
     private function revenue(MetricContext $context, CarbonImmutable $start, CarbonImmutable $end, array $identities, string $currency): array
     {

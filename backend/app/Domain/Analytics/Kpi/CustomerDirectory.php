@@ -51,8 +51,23 @@ use Illuminate\Support\Facades\DB;
  */
 class CustomerDirectory
 {
-    /** The expression that identifies one customer across contacts and companies. */
-    private const IDENTITY = 'COALESCE(commercial_partner_odoo_id, partner_odoo_id)';
+    /**
+     * The expression that identifies one customer across contacts and companies — and across
+     * neither more nor fewer Odoo accounts than one.
+     *
+     * The pair `(odoo_connection_id, COALESCE(commercial_partner_odoo_id, partner_odoo_id))`,
+     * rendered as the token {@see CounterpartyKey} parses back out of `/customers/{customer}`.
+     * Keyed on the commercial id alone this list returned ONE row for two unrelated businesses
+     * that happened to share a partner id — which, Odoo numbering every database from 1, is every
+     * partner once a second account is connected. The row carried whichever account's name sorted
+     * first and both accounts' money behind it: KWD 1,350.000 of open balance that was one
+     * business's 900 and another's 450.
+     *
+     * Unqualified, because every query it is used in reads one document table with no join that
+     * also carries these columns. Where there is such a join — `candidateQuery` brings in
+     * `heads()` — the qualified {@see PartnerIdentity::identityOnDocument()} is used instead.
+     */
+    private const IDENTITY = "odoo_connection_id || '".CounterpartyKey::SEPARATOR."' || COALESCE(commercial_partner_odoo_id, partner_odoo_id)";
 
     /**
      * Which customers the list is about.
@@ -197,7 +212,7 @@ class CustomerDirectory
      * confirmed order for that customer in the period).
      *
      * @param  list<int>  $companyIds
-     * @param  list<int>|null  $matching
+     * @param  list<string>|null  $matching
      * @return array{rows: list<array<string, mixed>>, total: int}
      */
     private function listView(
@@ -247,7 +262,7 @@ class CustomerDirectory
         $candidates = [];
 
         foreach ($query->get() as $row) {
-            $candidates[(int) $row->identity] = [
+            $candidates[(string) $row->identity] = [
                 'name' => (string) $row->display_name,
                 'orders' => (int) $row->orders,
                 'first_order' => $row->first_order ? CarbonImmutable::parse($row->first_order)->toIso8601String() : null,
@@ -337,7 +352,21 @@ class CustomerDirectory
                     ->whereIn('company_id', $companyIds)
                     ->whereNull('removed_at')
                     ->whereNotNull('partner_odoo_id')
-                    ->selectRaw('COALESCE((SELECT '.PartnerIdentity::PARTNER.' FROM partners p WHERE p.odoo_id = purchase_orders.partner_odoo_id AND p.odoo_connection_id = purchase_orders.odoo_connection_id LIMIT 1), partner_odoo_id) as identity'))
+                    /*
+                     * `purchase.order` carries no commercial-partner column, so the identity is
+                     * resolved through the mirror and falls back to the order's own partner. Both
+                     * halves are the pair: `identityOnPartners('p')` qualifies the subquery's
+                     * expression so the inner `odoo_connection_id` cannot be read off the outer
+                     * `purchase_orders`, and the fallback carries the order's own account rather
+                     * than a bare id that would collide with the other account's.
+                     */
+                    ->selectRaw(
+                        'COALESCE((SELECT '.PartnerIdentity::identityOnPartners('p')
+                        .' FROM partners p WHERE p.odoo_id = purchase_orders.partner_odoo_id'
+                        .' AND p.odoo_connection_id = purchase_orders.odoo_connection_id LIMIT 1), '
+                        ."purchase_orders.odoo_connection_id || '".CounterpartyKey::SEPARATOR."' || purchase_orders.partner_odoo_id"
+                        .') as identity'
+                    ))
                 ->union(Invoice::query()
                     ->withoutGlobalScope(CompanyScope::class)
                     ->whereIn('company_id', $companyIds)
@@ -357,10 +386,10 @@ class CustomerDirectory
      * Only the identities on the page are passed here, so the profile and money queries are
      * bounded by the page size rather than by the customer base.
      *
-     * @param  list<int>  $identities
-     * @param  array<int, array{name: string, orders: int, first_order: ?string, last_order: ?string}>  $candidates
-     * @param  array<int, Metric>  $revenue
-     * @param  array<int, Metric>  $balances
+     * @param  list<string>  $identities
+     * @param  array<string, array{name: string, orders: int, first_order: ?string, last_order: ?string}>  $candidates
+     * @param  array<string, Metric>  $revenue
+     * @param  array<string, Metric>  $balances
      * @return list<array<string, mixed>>
      */
     /**
@@ -370,7 +399,7 @@ class CustomerDirectory
      * page is twenty-five rows from the start and the money is folded for those alone.
      *
      * @param  list<int>  $companyIds
-     * @param  list<int>|null  $matching
+     * @param  list<string>|null  $matching
      * @return array{rows: list<array<string, mixed>>, total: int}
      */
     private function rankingPage(
@@ -469,8 +498,8 @@ class CustomerDirectory
      * otherwise the earliest contact — so that a customer kept in Odoo as a purchasing
      * office plus three delivery addresses is one row here, named after the office.
      *
-     * @param  list<int>|null  $matching  identities a search term narrowed to, or null
-     * @return array<int, array{name: string, orders: int, first_order: ?string, last_order: ?string}>
+     * @param  list<string>|null  $matching  identities a search term narrowed to, or null
+     * @return array<string, array{name: string, orders: int, first_order: ?string, last_order: ?string}>
      */
     private function candidates(
         MetricContext $context,
@@ -485,22 +514,22 @@ class CustomerDirectory
 
         $query = $this->candidateQuery($context, $companyIds, $matching)
             ->selectRaw(
-                PartnerIdentity::onDocument('sales_orders').' as identity, customer.display_name as display_name, '
+                PartnerIdentity::identityOnDocument('sales_orders').' as identity, customer.display_name as display_name, '
                 .'COUNT(*) as orders, MIN('.BusinessTime::localDate('date_order').') as first_order, MAX('.BusinessTime::localDate('date_order').') as last_order'
             )
-            ->groupByRaw(PartnerIdentity::onDocument('sales_orders').', customer.display_name');
+            ->groupByRaw(PartnerIdentity::identityOnDocument('sales_orders').', customer.display_name');
 
         $query = match ($sort) {
             'name' => $query->orderByRaw('customer.display_name '.$direction),
             'orders' => $query->orderByRaw('COUNT(*) '.$direction),
             'last_order' => $query->orderByRaw('MAX('.BusinessTime::localDate('date_order').') '.$direction),
             // The money sorts are ranked in PHP; this ordering only makes paging stable.
-            default => $query->orderByRaw(PartnerIdentity::onDocument('sales_orders').' asc'),
+            default => $query->orderByRaw(PartnerIdentity::identityOnDocument('sales_orders').' asc'),
         };
 
         // A stable tie-break. Without it two customers with the same name or the same order
         // count can swap places between pages, so one is shown twice and another never.
-        $query->orderByRaw(PartnerIdentity::onDocument('sales_orders').' asc');
+        $query->orderByRaw(PartnerIdentity::identityOnDocument('sales_orders').' asc');
 
         if ($limit !== null) {
             $query->limit($limit)->offset($offset);
@@ -509,7 +538,7 @@ class CustomerDirectory
         $out = [];
 
         foreach ($query->get() as $row) {
-            $out[(int) $row->identity] = [
+            $out[(string) $row->identity] = [
                 'name' => (string) $row->display_name,
                 'orders' => (int) $row->orders,
                 'first_order' => $row->first_order ? CarbonImmutable::parse($row->first_order)->toIso8601String() : null,
@@ -520,16 +549,16 @@ class CustomerDirectory
         return $out;
     }
 
-    /** @param  list<int>|null  $matching */
+    /** @param  list<string>|null  $matching */
     private function candidateCount(MetricContext $context, array $companyIds, ?array $matching): int
     {
         return (int) $this->candidateQuery($context, $companyIds, $matching)
             ->distinct()
-            ->count(DB::raw(PartnerIdentity::onDocument('sales_orders')));
+            ->count(DB::raw(PartnerIdentity::identityOnDocument('sales_orders')));
     }
 
     /**
-     * @param  list<int>|null  $matching
+     * @param  list<string>|null  $matching
      * @return Builder<SalesOrder>
      */
     private function candidateQuery(MetricContext $context, array $companyIds, ?array $matching): Builder
@@ -540,11 +569,11 @@ class CustomerDirectory
             ->joinSub($this->partners->heads($companyIds), 'customer', fn ($join) => $join->on(
                 'customer.identity',
                 '=',
-                DB::raw(PartnerIdentity::onDocument('sales_orders')),
+                DB::raw(PartnerIdentity::identityOnDocument('sales_orders')),
             ))
             ->when(
                 $matching !== null,
-                fn (Builder $q) => $q->whereIn(DB::raw(PartnerIdentity::onDocument('sales_orders')), $matching ?? []),
+                fn (Builder $q) => $q->whereIn(DB::raw(PartnerIdentity::identityOnDocument('sales_orders')), $matching ?? []),
             );
     }
 
@@ -581,7 +610,7 @@ class CustomerDirectory
      *
      * @param  float  $multiple  how many of the customer's own average gaps must have passed
      * @param  int  $minimumDays  a floor in days, so a daily buyer missing a long weekend is not a finding
-     * @return list<array{identity: int, name: string, orders: int, first_order: string, last_order: string, days_since: int, average_gap: float, gaps_missed: float}>
+     * @return list<array{identity: string, name: string, orders: int, first_order: string, last_order: string, days_since: int, average_gap: float, gaps_missed: float}>
      */
     public function gaps(
         MetricContext $context,
@@ -593,7 +622,7 @@ class CustomerDirectory
             return [];
         }
 
-        $identity = PartnerIdentity::onDocument('sales_orders');
+        $identity = PartnerIdentity::identityOnDocument('sales_orders');
         $day = BusinessTime::localDate('date_order');
         $asOf = $context->range->end->toDateString();
 
@@ -632,7 +661,7 @@ class CustomerDirectory
             ->get();
 
         return array_map(static fn (object $row): array => [
-            'identity' => (int) $row->identity,
+            'identity' => (string) $row->identity,
             'name' => (string) $row->display_name,
             'orders' => (int) $row->orders,
             'first_order' => (string) $row->first_order,
@@ -643,22 +672,22 @@ class CustomerDirectory
         ], $rows->all());
     }
 
-    public function profile(MetricContext $context, int $identity): ?array
+    public function profile(MetricContext $context, CounterpartyKey $identity): ?array
     {
         if (! $context->hasCompanies() || ! $context->can(Permissions::SALES_VIEW_CUSTOMERS)) {
             return null;
         }
 
         $companyIds = $context->companyIds;
-        $profiles = $this->partners->profilesFor([$identity], $companyIds);
-        $profile = $profiles[$identity] ?? null;
+        $profiles = $this->partners->profilesFor([(string) $identity], $companyIds);
+        $profile = $profiles[(string) $identity] ?? null;
 
         if ($profile === null) {
             return null;
         }
 
         $lifetimeOrders = $this->orderQuery($companyIds)
-            ->whereRaw(self::IDENTITY.' = ?', [$identity]);
+            ->whereRaw(self::IDENTITY.' = ?', [(string) $identity]);
 
         $windowOrders = (clone $lifetimeOrders)
             ->where('date_order', '>=', $context->range->utcStart())
@@ -667,24 +696,25 @@ class CustomerDirectory
         $amount = $context->includeTax ? 'amount_total' : 'amount_untaxed';
 
         $activity = $this->activityByCustomer($context, $companyIds, $identity, allTime: true);
+        $key = (string) $identity;
         $canSeeReceivables = $context->can(Permissions::FINANCE_VIEW_RECEIVABLES);
         $canSeeCollections = $context->can(Permissions::FINANCE_VIEW);
 
         return [
-            'id' => $identity,
+            'id' => (string) $identity,
             ...$profile,
             'lifetime' => [
                 'revenue' => $this->aggregator->sum($lifetimeOrders, $amount, 'currency_code', BusinessTime::local('date_order'), $context->reportingCurrency),
-                'orders' => $activity[$identity]['orders'] ?? 0,
-                'first_order_at' => $activity[$identity]['first_order'] ?? null,
-                'last_order_at' => $activity[$identity]['last_order'] ?? null,
+                'orders' => $activity[$key]['orders'] ?? 0,
+                'first_order_at' => $activity[$key]['first_order'] ?? null,
+                'last_order_at' => $activity[$key]['last_order'] ?? null,
             ],
             'window' => [
                 'range' => $context->range,
                 'revenue' => $this->aggregator->sum($windowOrders, $amount, 'currency_code', BusinessTime::local('date_order'), $context->reportingCurrency),
                 'invoiced' => $this->aggregator->sum(
                     $this->invoiceQuery($companyIds)
-                        ->whereRaw(self::IDENTITY.' = ?', [$identity])
+                        ->whereRaw(self::IDENTITY.' = ?', [(string) $identity])
                         ->where('invoice_date', '>=', $context->range->startDate())
                         ->where('invoice_date', '<=', $context->range->endDate()),
                     // The same tax basis the ordered figure beside it is read on. Odoo signs
@@ -729,7 +759,7 @@ class CustomerDirectory
                     : Metric::unavailable(Unavailable::NOT_PERMITTED),
             ],
             'open_balance' => $canSeeReceivables
-                ? ($this->openReceivableByCustomer($context, $companyIds, $identity)[$identity] ?? Metric::ok(BigDecimal::zero()))
+                ? ($this->openReceivableByCustomer($context, $companyIds, $identity)[$key] ?? Metric::ok(BigDecimal::zero()))
                 : Metric::unavailable(Unavailable::NOT_PERMITTED),
             'aging' => $canSeeReceivables
                 ? $this->aging($context, $companyIds, $identity)
@@ -742,16 +772,16 @@ class CustomerDirectory
      *
      * @return array{orders: Collection<int, SalesOrder>, invoices: Collection<int, Invoice>, payments: Collection<int, Payment>}
      */
-    public function recentDocuments(MetricContext $context, int $identity, int $limit = 10): array
+    public function recentDocuments(MetricContext $context, CounterpartyKey $identity, int $limit = 10): array
     {
         $companyIds = $context->companyIds;
 
         return [
             'orders' => $this->orderQuery($companyIds)
-                ->whereRaw(self::IDENTITY.' = ?', [$identity])
+                ->whereRaw(self::IDENTITY.' = ?', [(string) $identity])
                 ->orderByDesc('date_order')->orderByDesc('id')->limit($limit)->get(),
             'invoices' => $this->invoiceQuery($companyIds)
-                ->whereRaw(self::IDENTITY.' = ?', [$identity])
+                ->whereRaw(self::IDENTITY.' = ?', [(string) $identity])
                 ->orderByDesc('invoice_date')->orderByDesc('id')->limit($limit)->get(),
             // `finance.view`, the gate the whole payment register sits behind. This asked for
             // `finance.view_receivables` until V2.1, while the `payments` report published every
@@ -771,7 +801,7 @@ class CustomerDirectory
      *
      * @return array<string, Metric>
      */
-    private function aging(MetricContext $context, array $companyIds, int $identity): array
+    private function aging(MetricContext $context, array $companyIds, CounterpartyKey $identity): array
     {
         $today = CarbonImmutable::now(config('premier.business_timezone', 'Asia/Kuwait'))->startOfDay();
 
@@ -786,7 +816,7 @@ class CustomerDirectory
         $out = [];
 
         foreach ($buckets as $key => [$from, $to]) {
-            $query = $this->openInvoiceQuery($companyIds)->whereRaw(self::IDENTITY.' = ?', [$identity]);
+            $query = $this->openInvoiceQuery($companyIds)->whereRaw(self::IDENTITY.' = ?', [(string) $identity]);
 
             if ($key === 'current') {
                 // No due date is treated as not yet due. Odoo leaves it empty on an invoice
@@ -822,7 +852,7 @@ class CustomerDirectory
 
     /**
      * @param  list<int>|null  $only  restrict to these identities, e.g. the ones on the page
-     * @return array<int, Metric>
+     * @return array<string, Metric>
      */
     private function revenueByCustomer(MetricContext $context, array $companyIds, ?array $only = null): array
     {
@@ -855,7 +885,7 @@ class CustomerDirectory
      * one for every day each customer traded on in every currency.
      *
      * @param  Builder<covariant \Illuminate\Database\Eloquent\Model>  $base
-     * @return array<int, Metric>
+     * @return array<string, Metric>
      */
     private function moneyByIdentity(
         Builder $base,
@@ -877,7 +907,7 @@ class CustomerDirectory
             $out = [];
 
             foreach ($rows as $row) {
-                $out[(int) $row->identity] = Metric::ok(
+                $out[(string) $row->identity] = Metric::ok(
                     // A decimal string from PostgreSQL's numeric type: never cast to float.
                     Money::of((string) $row->agg_amount, $context->reportingCurrency),
                     ['records' => (int) $row->agg_count, 'currencies' => [$context->reportingCurrency]],
@@ -897,15 +927,15 @@ class CustomerDirectory
         );
     }
 
-    /** @return array<int, Metric> */
-    private function openReceivableByCustomer(MetricContext $context, array $companyIds, ?int $identity = null, ?array $only = null): array
+    /** @return array<string, Metric> */
+    private function openReceivableByCustomer(MetricContext $context, array $companyIds, ?CounterpartyKey $identity = null, ?array $only = null): array
     {
         if ($only === []) {
             return [];
         }
 
         $base = $this->openInvoiceQuery($companyIds)
-            ->when($identity !== null, fn (Builder $q) => $q->whereRaw(self::IDENTITY.' = ?', [$identity]))
+            ->when($identity !== null, fn (Builder $q) => $q->whereRaw(self::IDENTITY.' = ?', [(string) $identity]))
             ->when($only !== null, fn (Builder $q) => $q->whereIn(DB::raw(self::IDENTITY), $only ?? []));
 
         // The residual signed into the company's books, so the fold has to be told that is
@@ -918,12 +948,12 @@ class CustomerDirectory
      * Order counts and first/last dates. Counts are over the window unless allTime is set,
      * because "orders" beside a date range means orders in that range.
      *
-     * @return array<int, array{orders: int, first_order: ?string, last_order: ?string}>
+     * @return array<string, array{orders: int, first_order: ?string, last_order: ?string}>
      */
-    private function activityByCustomer(MetricContext $context, array $companyIds, ?int $identity = null, bool $allTime = false): array
+    private function activityByCustomer(MetricContext $context, array $companyIds, ?CounterpartyKey $identity = null, bool $allTime = false): array
     {
         $query = $this->orderQuery($companyIds)
-            ->when($identity !== null, fn (Builder $q) => $q->whereRaw(self::IDENTITY.' = ?', [$identity]))
+            ->when($identity !== null, fn (Builder $q) => $q->whereRaw(self::IDENTITY.' = ?', [(string) $identity]))
             ->when(! $allTime, fn (Builder $q) => $q
                 ->where('date_order', '>=', $context->range->utcStart())
                 ->where('date_order', '<', $context->range->utcEndExclusive()));
@@ -932,7 +962,7 @@ class CustomerDirectory
             ->selectRaw(self::IDENTITY.' as identity, COUNT(*) as orders, MIN('.BusinessTime::localDate('date_order').') as first_order, MAX('.BusinessTime::localDate('date_order').') as last_order')
             ->groupBy('identity')
             ->get()
-            ->mapWithKeys(fn ($row): array => [(int) $row->identity => [
+            ->mapWithKeys(fn ($row): array => [(string) $row->identity => [
                 'orders' => (int) $row->orders,
                 'first_order' => $row->first_order ? CarbonImmutable::parse($row->first_order)->toIso8601String() : null,
                 'last_order' => $row->last_order ? CarbonImmutable::parse($row->last_order)->toIso8601String() : null,
@@ -981,9 +1011,13 @@ class CustomerDirectory
      *
      * @return Builder<Payment>
      */
-    private function paymentsFor(array $companyIds, int $identity): Builder
+    private function paymentsFor(array $companyIds, CounterpartyKey $identity): Builder
     {
         return $this->paymentQuery($companyIds)
+            // The account as well as the contact ids. `contactsUnder()` returns Odoo ids, and an
+            // Odoo id names a contact only inside one account — without this predicate a payment
+            // the other account received from its own partner 42 landed on this customer's page.
+            ->where('odoo_connection_id', $identity->connectionId)
             ->whereIn('partner_odoo_id', $this->partners->contactsUnder($identity, $companyIds));
     }
 

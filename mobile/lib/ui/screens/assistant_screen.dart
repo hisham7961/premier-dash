@@ -22,6 +22,7 @@ import 'package:share_plus/share_plus.dart';
 
 import '../../core/api_client.dart';
 import '../../core/voice.dart';
+import '../../core/formats.dart';
 import '../../l10n/strings.dart';
 import '../../models/assistant.dart';
 import '../../state/app_state.dart';
@@ -180,7 +181,19 @@ class _ConversationScreenState extends State<ConversationScreen> {
   int _withheld = 0;
   bool _loading = false;
   bool _sending = false;
-  String? _failed;
+
+  /// Why the conversation could not be opened, and why the last question was not sent.
+  ///
+  /// Two fields, and both of them the exception rather than its string. A conversation that
+  /// cannot be read replaces the thread; a question that was not sent sits beside the
+  /// composer, because the thread above it is perfectly readable. Both used to be
+  /// `_failed = '$cause'` and both were rendered as one constant sentence — "The question
+  /// could not be sent" — so a reader whose conversation had been withheld after a company
+  /// grant was withdrawn, and a reader in a lift, were told the same nothing, and a refusal
+  /// was presented as a malfunction. One level up, the conversation list already gets this
+  /// right for a withheld title; see the comment at the three-state title above.
+  ApiException? _loadFailure;
+  ApiException? _askFailure;
 
   /// The files on this conversation, and which of them the next question is about.
   List<Attachment> _files = const [];
@@ -448,15 +461,40 @@ class _ConversationScreenState extends State<ConversationScreen> {
         // not ask.
         _carried.removeWhere((id) => !_files.any((file) => file.id == id && file.readable));
         _loading = false;
-        _failed = null;
+        _loadFailure = null;
+      });
+    } on ApiException catch (failure) {
+      if (!mounted) return;
+      setState(() {
+        _loading = false;
+        _loadFailure = failure;
       });
     } catch (cause) {
       if (!mounted) return;
       setState(() {
         _loading = false;
-        _failed = '$cause';
+        _loadFailure = ApiException(status: 500, code: 'client', message: '$cause');
       });
     }
+  }
+
+  /// Which of the shared presentations a failure calls for — the same mapping
+  /// `Loadable.failed` makes, so the assistant says what every other screen says.
+  LoadState _stateFor(ApiException failure) => switch (failure) {
+    _ when failure.isForbidden => LoadState.forbidden,
+    _ when failure.isOffline => LoadState.offline,
+    _ => LoadState.error,
+  };
+
+  /// The sentence for a question that was not sent.
+  ///
+  /// A refusal, a dead connection and a rate limit send a reader to three different places,
+  /// and the words they were typing are still in the box in all three cases.
+  String _askSentence(Strings strings, ApiException failure) {
+    if (failure.isForbidden) return strings('assistant.askForbidden');
+    if (failure.isOffline) return strings('assistant.askOffline');
+    if (failure.status == 429) return strings('assistant.askRateLimited');
+    return strings('assistant.failed');
   }
 
   Future<void> _ask() async {
@@ -469,7 +507,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
     // sit in the thread looking as though it was.
     setState(() {
       _sending = true;
-      _failed = null;
+      _askFailure = null;
       // The transcript has been read and asked, so the caution has done its job.
       _transcribed = false;
       _heardAs = null;
@@ -507,13 +545,21 @@ class _ConversationScreenState extends State<ConversationScreen> {
         _sending = false;
       });
       _toBottom();
+    } on ApiException catch (failure) {
+      if (!mounted) return;
+      setState(() {
+        _messages = _messages.where((turn) => !turn.pending).toList();
+        _question.text = asked;
+        _sending = false;
+        _askFailure = failure;
+      });
     } catch (cause) {
       if (!mounted) return;
       setState(() {
         _messages = _messages.where((turn) => !turn.pending).toList();
         _question.text = asked;
         _sending = false;
-        _failed = '$cause';
+        _askFailure = ApiException(status: 500, code: 'client', message: '$cause');
       });
     }
   }
@@ -794,12 +840,28 @@ class _ConversationScreenState extends State<ConversationScreen> {
                           Padding(
                             padding: const EdgeInsets.only(bottom: 12),
                             child: Text(
-                              strings.plural('assistant.withheld', _withheld, {'n': '$_withheld'}),
+                              strings.plural('assistant.withheld', _withheld),
                               style: Theme.of(context).textTheme.bodySmall
                                   ?.copyWith(color: PremierColors.of(context).warning),
                             ),
                           ),
-                        if (_messages.isEmpty)
+                        // A conversation that could not be opened is not an empty one, and
+                        // "ask me anything" over a refusal is the application telling the
+                        // reader the wrong thing about why the thread is blank.
+                        if (_loadFailure != null && _messages.isEmpty)
+                          Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 36),
+                            child: StateBlock(
+                              state: _stateFor(_loadFailure!),
+                              body: _loadFailure!.isForbidden
+                                  ? strings('assistant.conversationWithheldBody')
+                                  : null,
+                              // Asking again for a conversation this account may not read
+                              // will be refused again.
+                              onRetry: _loadFailure!.isForbidden ? null : _load,
+                            ),
+                          )
+                        else if (_messages.isEmpty)
                           Padding(
                             padding: const EdgeInsets.symmetric(vertical: 36),
                             child: StateBlock(
@@ -828,13 +890,16 @@ class _ConversationScreenState extends State<ConversationScreen> {
                     ),
             ),
 
-            if (_failed != null)
+            if (_askFailure != null)
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: Text(
-                  strings('assistant.failed'),
-                  style: Theme.of(context).textTheme.bodySmall
-                      ?.copyWith(color: PremierColors.of(context).negative),
+                  _askSentence(strings, _askFailure!),
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: _askFailure!.isForbidden
+                        ? PremierColors.of(context).muted
+                        : PremierColors.of(context).negative,
+                  ),
                 ),
               ),
 
@@ -1053,10 +1118,12 @@ class AnswerTurn extends StatelessWidget {
                         style: theme.textTheme.bodySmall?.copyWith(color: colors.muted),
                       ),
                     ),
-                    if (about.period != null)
+                    if (about.periodText(Formats(strings.locale.languageCode)) case final period?)
                       Text(
-                        about.period!,
-                        textDirection: TextDirection.ltr,
+                        // No forced direction: the range is one isolated run and carries its
+                        // own order, and forcing a localised Arabic range left to right is
+                        // the defect this replaced.
+                        period,
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: colors.subtle,
                           fontSize: 11.5,
@@ -1657,20 +1724,25 @@ class _SourceChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final id = int.tryParse(source.recordId ?? '');
+    // Two readings of the same field, as everywhere else: a product is an Odoo id and is a
+    // number; a customer or a supplier is a counterparty identity,
+    // `"<connectionId>:<odooId>"`, because two connected Odoo accounts both number their
+    // partners from 1.
+    final identity = source.recordId ?? '';
+    final id = int.tryParse(identity);
 
     final open = switch (source.kind) {
-      'customer' when id != null => () => _push(
+      'customer' when identity.isNotEmpty => () => _push(
         context,
-        CustomerDetailScreen(auth: auth, filters: filters, id: id, title: source.label),
+        CustomerDetailScreen(auth: auth, filters: filters, id: identity, title: source.label),
       ),
       'product' when id != null => () => _push(
         context,
         RecordDetailScreen.product(auth: auth, id: id, title: source.label, filters: filters),
       ),
-      'supplier' when id != null => () => _push(
+      'supplier' when identity.isNotEmpty => () => _push(
         context,
-        SupplierDetailScreen(auth: auth, filters: filters, id: id, title: source.label),
+        SupplierDetailScreen(auth: auth, filters: filters, id: identity, title: source.label),
       ),
       _ => null,
     };

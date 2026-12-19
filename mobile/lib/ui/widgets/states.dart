@@ -27,6 +27,19 @@ class Loadable<T> {
   bool get isReady => state == LoadState.ready && value != null;
   bool get hasValue => value != null;
 
+  /// There is something on the screen and the last request to finish did not produce it.
+  ///
+  /// The half of [failed]'s contract that was never implemented. Keeping the figures is
+  /// right — a reader mid-sentence does not want the page emptied — but a figure from a
+  /// scope the reader has left, drawn under the scope's new label with nothing to say the
+  /// refresh never happened, is the dashboard asserting something untrue. Only four of the
+  /// twenty-eight AsyncView call sites read the state they are handed; the other
+  /// twenty-four drew the previous answer silently. This is what [AsyncView] now labels for
+  /// all of them.
+  bool get isStale =>
+      hasValue &&
+      (state == LoadState.error || state == LoadState.forbidden || state == LoadState.offline);
+
   Loadable<T> loading() => Loadable(state: LoadState.loading, value: value);
 
   Loadable<T> ready(T next) => Loadable(state: LoadState.ready, value: next);
@@ -71,6 +84,17 @@ class AsyncViewState<T> extends State<AsyncView<T>> {
   /// answer. The regression test is in test/async_view_test.dart.
   Loadable<T> _result = Loadable<T>();
 
+  /// Which question is current. Bumped by every [refresh]; an answer carrying anything older
+  /// is dropped.
+  ///
+  /// `if (!mounted)` was the only guard, and it answers a different question: it says the
+  /// screen is still there, not that the answer belongs to it. Two refreshes overlap on the
+  /// default path — the filter sheet's Apply fires one per mounted tab, and a reader who
+  /// pulls to refresh while a filter change is in flight does it by hand — and whichever
+  /// finished last was committed. The app bar's filter button repaints immediately, so the
+  /// end state was the previous company's revenue under the new company's name.
+  int _generation = 0;
+
   @override
   void initState() {
     super.initState();
@@ -82,17 +106,18 @@ class AsyncViewState<T> extends State<AsyncView<T>> {
   T? get value => _result.hasValue ? _result.value as T : null;
 
   Future<void> refresh() async {
+    final generation = ++_generation;
     setState(() => _result = _result.loading());
     try {
       final value = await widget.load();
-      if (!mounted) return;
+      if (!mounted || generation != _generation) return;
       setState(() => _result = _result.ready(value));
       widget.onLoaded?.call(value);
     } on ApiException catch (cause) {
-      if (!mounted) return;
+      if (!mounted || generation != _generation) return;
       setState(() => _result = _result.failed(cause));
     } catch (cause) {
-      if (!mounted) return;
+      if (!mounted || generation != _generation) return;
       setState(
         () =>
             _result = _result.failed(ApiException(status: 500, code: 'client', message: '$cause')),
@@ -105,9 +130,26 @@ class AsyncViewState<T> extends State<AsyncView<T>> {
     final result = _result;
 
     if (result.hasValue) {
+      final content = widget.builder(context, result.value as T, result.state);
+
       return RefreshIndicator(
         onRefresh: refresh,
-        child: widget.builder(context, result.value as T, result.state),
+        // The labelling half of `Loadable.failed`'s promise, drawn here rather than left to
+        // each of the twenty-eight call sites — four of which did it and twenty-four of which
+        // did not. A notice above the figures, never instead of them: the figures are real,
+        // they are simply the previous answer.
+        child: result.isStale
+            ? Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  StaleNotice(
+                    state: result.state,
+                    onRetry: result.state == LoadState.forbidden ? null : refresh,
+                  ),
+                  Flexible(child: content),
+                ],
+              )
+            : content,
       );
     }
 
@@ -127,6 +169,80 @@ class AsyncViewState<T> extends State<AsyncView<T>> {
         children: [
           const SizedBox(height: 60),
           StateBlock(state: result.state, onRetry: refresh),
+        ],
+      ),
+    );
+  }
+}
+
+/// What a reader sees *above* data that is no longer the answer to the question on the label.
+///
+/// Distinct from [StateBlock], which replaces the content because there is no content: this
+/// one sits over figures that are real and are the previous scope's. The sentence says which
+/// of the two it is, because "not permitted" and "no connection" send a reader to look in
+/// completely different places.
+class StaleNotice extends StatelessWidget {
+  const StaleNotice({super.key, required this.state, this.onRetry});
+
+  final LoadState state;
+
+  /// Null for a refusal: asking again for something this account may not read is refused
+  /// again, and a button that cannot work is worse than no button.
+  final Future<void> Function()? onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final colors = PremierColors.of(context);
+
+    final (icon, body, tone) = switch (state) {
+      LoadState.forbidden => (
+        Icons.lock_outline_rounded,
+        'state.notRefreshedForbidden',
+        colors.muted,
+      ),
+      LoadState.offline => (Icons.wifi_off_rounded, 'state.notRefreshedOffline', colors.warning),
+      _ => (Icons.sync_problem_rounded, 'state.notRefreshedError', colors.negative),
+    };
+
+    return Container(
+      margin: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: tone.withValues(alpha: 0.10),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: tone.withValues(alpha: 0.32)),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, size: 18, color: tone),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  strings('state.notRefreshed'),
+                  style: TextStyle(color: tone, fontSize: 13.5, fontWeight: FontWeight.w700),
+                ),
+                const SizedBox(height: 2),
+                Text(strings(body), style: Theme.of(context).textTheme.bodySmall),
+              ],
+            ),
+          ),
+          if (onRetry != null) ...[
+            const SizedBox(width: 8),
+            TextButton(
+              onPressed: onRetry,
+              style: TextButton.styleFrom(
+                padding: const EdgeInsetsDirectional.symmetric(horizontal: 10),
+                minimumSize: const Size(0, 32),
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              ),
+              child: Text(strings('app.retry')),
+            ),
+          ],
         ],
       ),
     );

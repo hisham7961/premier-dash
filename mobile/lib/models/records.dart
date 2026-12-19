@@ -117,6 +117,7 @@ class InvoiceRow {
     this.currency,
     this.companyName,
     this.daysOverdue,
+    this.isCreditNote = false,
   });
 
   final int id;
@@ -131,6 +132,15 @@ class InvoiceRow {
   final String? currency;
   final String? companyName;
   final int? daysOverdue;
+
+  /// Whether this document is a credit note rather than an invoice.
+  ///
+  /// The API has sent this since the register shipped (`is_credit_note`) and neither client
+  /// read it. It matters because Odoo reports a credit note's residual as a positive
+  /// magnitude, so an unapplied credit sat in the overdue register with a red "N days
+  /// overdue" chip and a positive outstanding figure, indistinguishable from a debt — and
+  /// the owner reading that list is reading it in order to chase late payers.
+  final bool isCreditNote;
 
   factory InvoiceRow.from(Map<String, dynamic> map) => InvoiceRow(
     id: map['id'] as int,
@@ -147,6 +157,7 @@ class InvoiceRow {
     currency: map['currency'] as String?,
     companyName: map['reference'] as String?,
     daysOverdue: map['days_overdue'] as int?,
+    isCreditNote: map['is_credit_note'] == true,
   );
 }
 
@@ -392,7 +403,13 @@ class CustomerRow {
     this.lastOrderAt,
   });
 
-  final int id;
+  /// The counterparty's identity, which is a token and not a number.
+  ///
+  /// `"<connectionId>:<odooId>"` — `"2:901"`. Two connected Odoo accounts both number their
+  /// partners from 1, so a bare Odoo id merged two unrelated businesses into one customer;
+  /// the identity is the pair. Read as a string because that is what it is: an `as int` on
+  /// this threw and the customers list stopped parsing altogether.
+  final String id;
   final String name;
   final bool isCompany;
   final Metric revenue;
@@ -411,7 +428,7 @@ class CustomerRow {
   }
 
   factory CustomerRow.from(Map<String, dynamic> map) => CustomerRow(
-    id: map['id'] as int,
+    id: identityOf(map['id']),
     name: '${map['name'] ?? ''}',
     isCompany: map['is_company'] == true,
     revenue: Metric.from(map['revenue']),
@@ -449,7 +466,8 @@ class SupplierRow {
     this.lastOrderAt,
   });
 
-  final int id;
+  /// The counterparty's identity: `"<connectionId>:<odooId>"`. See [CustomerRow.id].
+  final String id;
   final String name;
   final bool isCompany;
   final Metric committed;
@@ -469,7 +487,7 @@ class SupplierRow {
   }
 
   factory SupplierRow.from(Map<String, dynamic> map) => SupplierRow(
-    id: map['id'] as int,
+    id: identityOf(map['id']),
     name: '${map['name'] ?? ''}',
     isCompany: map['is_company'] == true,
     committed: Metric.from(map['committed']),
@@ -607,7 +625,13 @@ class SessionUser {
     final user = mapOrNull(body['user']) ?? mapOrNull(body['data']) ?? body;
     final security = mapOf(user['security']);
     return SessionUser(
-      id: user['id'] as int,
+      // Read, not asserted. `user['id'] as int` threw a `_TypeError` — which is not an
+      // `ApiException`, and `ApiException` is the only failure `AuthController` catches — for
+      // any answer that omitted the field or sent it as a string, so one such answer escaped
+      // `bootstrap()` and left the splash spinner as the app's last state. An identity cannot
+      // be invented, so a payload that names nobody is still a refusal; it is now the refusal
+      // this layer declares. See test/contract_check_test.dart.
+      id: idOf(user['id']),
       name: '${user['name']}',
       email: '${user['email']}',
       permissions: ((user['permissions'] as List?) ?? const []).map((p) => '$p').toSet(),
@@ -633,6 +657,7 @@ class SessionUser {
 class SearchHit {
   const SearchHit({
     required this.id,
+    required this.identity,
     required this.title,
     this.subtitle,
     this.date,
@@ -641,6 +666,16 @@ class SearchHit {
   });
 
   final int id;
+
+  /// The same id as the server sent it, as text.
+  ///
+  /// A hit on an order, an invoice, a product or a purchase order is a row id and a number.
+  /// A hit on a customer or a supplier is a counterparty identity —
+  /// `"<connectionId>:<odooId>"` — because two connected Odoo accounts both number their
+  /// partners from 1. Both arrive in the same `id` field, so the kind decides which of these
+  /// two readings is the right one, and [id] is nought for a hit that is not a number.
+  final String identity;
+
   final String title;
   final String? subtitle;
   final String? date;
@@ -648,7 +683,8 @@ class SearchHit {
   final int? companyId;
 
   static SearchHit from(Map<String, dynamic> row) => SearchHit(
-    id: row['id'] as int? ?? 0,
+    id: row['id'] is int ? row['id'] as int : int.tryParse('${row['id']}') ?? 0,
+    identity: row['id'] == null ? '' : '${row['id']}',
     title: '${row['title'] ?? ''}',
     subtitle: row['subtitle'] as String?,
     date: row['date'] as String?,

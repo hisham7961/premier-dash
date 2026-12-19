@@ -22,6 +22,7 @@
 ///    a list here would be either ignored or a lie.
 library;
 
+import '../core/formats.dart';
 import '../state/app_state.dart';
 import 'json.dart';
 
@@ -144,7 +145,12 @@ class AskedAboutChip {
   final String? end;
   final String? currency;
 
-  String? get period => start == null || end == null ? null : '$start → $end';
+  /// The period the answer was computed over, in the reader's own language.
+  ///
+  /// [formats] is passed in because a model has no locale. It used to interpolate the two
+  /// bare ISO dates around an arrow, which bypassed the formatter and, in an Arabic
+  /// paragraph, swapped the two ends so the line read end-to-start.
+  String? periodText(Formats formats) => formats.range(start, end);
 
   static AskedAboutChip? from(Object? node) {
     if (node is! Map) return null;

@@ -11,7 +11,7 @@ void main() {
   group('CustomerRow', () {
     test('keeps revenue as a metric, not a number', () {
       final row = CustomerRow.from({
-        'id': 1004,
+        'id': '1:1004',
         'name': 'Zenith Polyclinic',
         'is_company': true,
         'orders': 17,
@@ -22,7 +22,9 @@ void main() {
         'last_order_at': '2026-12-04T18:57:00+00:00',
       });
 
-      expect(row.id, 1004);
+      // The identity the server sends, not a number: two connected Odoo accounts both
+      // number their partners from 1, so the pair is what names one business.
+      expect(row.id, '1:1004');
       expect(row.revenue.isAvailable, isTrue);
       // The string, digit for digit. A customer's revenue must not pass through a double on
       // its way to the screen.
@@ -33,7 +35,7 @@ void main() {
 
     test('an unavailable balance is a state, never a zero', () {
       final row = CustomerRow.from({
-        'id': 7,
+        'id': '1:7',
         'name': 'Someone',
         'orders': 0,
         'revenue': {'state': 'ok', 'value': '0.000', 'currency': 'KWD'},
@@ -46,7 +48,7 @@ void main() {
     });
 
     test('a customer with no location at all has no place line', () {
-      final row = CustomerRow.from({'id': 9, 'name': 'Nowhere', 'orders': 1});
+      final row = CustomerRow.from({'id': '1:9', 'name': 'Nowhere', 'orders': 1});
       expect(row.place, isNull);
     });
   });

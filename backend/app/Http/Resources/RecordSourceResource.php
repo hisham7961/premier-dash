@@ -71,30 +71,39 @@ final class RecordSourceResource
      *
      * An identity is not a row, so it has no single company. A hospital that buys from two
      * of the owner's companies is one customer with two companies behind it, and §21 and §25
-     * both ask for them by name. The connection is derived from those companies rather than
-     * taken from a column, because the identity spans contact rows and they agree on the
-     * account by construction — `(odoo_connection_id, odoo_id)` is what makes them one
-     * identity in the first place.
+     * both ask for them by name. The connection comes from the identity itself: a counterparty
+     * identity IS `(odoo_connection_id, commercial partner Odoo id)`, so the account is one half
+     * of what the caller was asked for and nothing has to be inferred from the company rows.
      *
      * @param  list<int>  $companyIds
+     * @param  ?int  $connectionId  the account the identity names, where the caller holds one
      * @return array<string, mixed>
      */
-    public static function forIdentity(CompanyContext $context, array $companyIds): array
+    public static function forIdentity(CompanyContext $context, array $companyIds, ?int $connectionId = null): array
     {
         $ids = array_map(intval(...), $companyIds);
 
         /*
-         * A contact Odoo shares between the companies of one database carries no company, so
-         * such an identity resolves to no company row at all and there is nothing to read the
-         * account off. Where the reader's scope reaches exactly one account, naming it is not
-         * a guess: `CompanyScope` matches a shared contact by connection, so the only account
-         * a row this reader can see could have come from is that one. Where the scope reaches
-         * two, it IS a guess, and none is named.
+         * `$connectionId` is the whole answer where it is given, and it now always is for a
+         * customer or a supplier: the identity in the URL carries it.
+         *
+         * The fallback below is what this did before the identity became a pair, and it is kept
+         * for a caller that has only a company list. A contact Odoo shares between the companies
+         * of one database carries no company, so such an identity resolved to no company row at
+         * all and there was nothing to read the account off. Where the reader's scope reached
+         * exactly one account, naming it was not a guess: `CompanyScope` matches a shared contact
+         * by connection, so the only account a row this reader could see could have come from was
+         * that one. Where the scope reached two, it WAS a guess and none was named — and that
+         * withheld account name was the only thing anywhere in the platform that noticed a scope
+         * spanning two accounts. It is no longer load-bearing: the figures beside it are now
+         * keyed on the pair and are right whatever the scope spans.
          */
-        $inScope = $context->connectionIds();
-        $only = $ids === [] && count($inScope) === 1 ? $inScope[0] : null;
+        if ($connectionId === null) {
+            $inScope = $context->connectionIds();
+            $connectionId = $ids === [] && count($inScope) === 1 ? $inScope[0] : null;
+        }
 
-        return self::build($context, $ids, $only);
+        return self::build($context, $ids, $connectionId);
     }
 
     /**

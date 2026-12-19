@@ -122,7 +122,7 @@ final class RecurringRevenueShift implements Detector
     private function insight(array $bridge, BigDecimal $fall, BigDecimal $percent): Insight
     {
         $currency = (string) $bridge['currency'];
-        /** @var array{opening:int, closing:int, new:int, expanded:int, contracted:int, churned:int, unchanged:int, customers_opening:int, customers_closing:int, customers_churned:int} $counts */
+        /** @var array{opening:int, closing:int, new:int, expanded:int, contracted:int, churned:int, unchanged:int, customers_opening:int, customers_closing:int, customers_with_a_churned_contract:int, customers_lost:int} $counts */
         $counts = $bridge['counts'];
         $churned = BigDecimal::of((string) $bridge['churned']);
         $contraction = BigDecimal::of((string) $bridge['contraction']);
@@ -286,6 +286,17 @@ final class RecurringRevenueShift implements Detector
                     .'resumes.',
                 'ar' => 'والعقد الذي أوقفه أودو خارج دفتر الفوترة ويغادره انتهاءً، لأن العقد '
                     .'الموقوف لا يُفوتر شيئاً. ويعود جديداً إن استؤنف.',
+            ],
+            [
+                'en' => 'A contract Odoo has renewed into a successor also leaves the book as '
+                    .'churn, in full. The mirror holds no link between a renewed order and the '
+                    .'one that replaced it, so revenue that MOVED cannot be told from revenue '
+                    .'that left, and only the difference between the two contracts is real '
+                    .'change. `counts.renewed` is how many in-scope contracts are in that state.',
+                'ar' => 'والعقد الذي جدّده أودو إلى عقد لاحق يغادر الدفتر انتهاءً بالكامل كذلك. '
+                    .'فالمرآة لا تحمل رابطاً بين الأمر المجدَّد وخلفه، فلا يُميَّز الإيراد '
+                    .'المنتقل من الإيراد المغادر، والتغيّر الحقيقي هو الفرق بينهما وحده. '
+                    .'و`counts.renewed` هو عدد العقود في هذه الحالة ضمن النطاق.',
             ],
             [
                 'en' => 'Contractual recurring revenue, which is not recognised revenue, invoices '

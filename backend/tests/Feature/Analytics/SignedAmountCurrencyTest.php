@@ -267,7 +267,7 @@ final class SignedAmountCurrencyTest extends TestCase
         self::assertSame('40.000', $rows[0]['open_payable']['value'], 'the list, through the grouped fold');
 
         $detail = $this->actingAs($user)
-            ->getJson($this->acrossCompanies('/api/v1/suppliers/3000?range=custom&start=2026-06-01&end=2026-06-30'))
+            ->getJson($this->acrossCompanies('/api/v1/suppliers/'.$this->identity(3000).'?range=custom&start=2026-06-01&end=2026-06-30'))
             ->assertOk()
             ->json('data');
 
@@ -280,10 +280,22 @@ final class SignedAmountCurrencyTest extends TestCase
      *
      * @return array<string, mixed>
      */
+    /**
+     * A counterparty identity as the API spells it: `<connectionId>:<odooId>`.
+     *
+     * The id was the bare Odoo commercial-partner id until the identity became a pair, and an
+     * assertion on that bare id could not fail on a cross-account merge, because the merged row
+     * carried the same id as the correct one. Naming the account is what makes it able to.
+     */
+    private function identity(int $odooId): string
+    {
+        return $this->connectionId.':'.$odooId;
+    }
+
     private function customer(string $query = ''): array
     {
         $detail = $this->asReader()
-            ->getJson($this->acrossCompanies('/api/v1/customers/3000?range=custom&start=2026-06-01&end=2026-06-30'.$query))
+            ->getJson($this->acrossCompanies('/api/v1/customers/'.$this->identity(3000).'?range=custom&start=2026-06-01&end=2026-06-30'.$query))
             ->assertOk()
             ->json('data');
 

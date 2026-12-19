@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\Permissions;
+use App\Domain\Analytics\Kpi\CounterpartyKey;
 use App\Domain\Analytics\Kpi\PartnerIdentity;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Business\RelatedDocuments;
@@ -61,8 +62,8 @@ final class OrderController extends Controller
             ...RequestedRange::rules(),
             'min_amount' => ['sometimes', 'numeric', 'min:0'],
             'company_id' => ['sometimes', 'integer'],
-            'salesperson_odoo_id' => ['sometimes', 'integer'],
-            'commercial_partner_odoo_id' => ['sometimes', 'integer'],
+            'salesperson_odoo_id' => ['sometimes', 'string', 'regex:/^[0-9]+:[0-9]+$/'],
+            'commercial_partner_odoo_id' => ['sometimes', 'string', 'regex:/^[0-9]+:[0-9]+$/'],
             'product_id' => ['sometimes', 'integer'],
             'subscriptions' => ['sometimes', 'boolean'],
             'subscription_state' => ['sometimes', 'array'],
@@ -89,7 +90,18 @@ final class OrderController extends Controller
             ->when($request->filled('from'), fn ($q) => $q->where('date_order', '>=', BusinessTime::dayStart($request->string('from')->value())))
             ->when($request->filled('to'), fn ($q) => $q->where('date_order', '<', BusinessTime::dayStart($request->string('to')->value())->addDay()))
             ->when($request->filled('min_amount'), fn ($q) => $q->where('amount_total', '>=', $request->float('min_amount')))
-            ->when($request->filled('salesperson_odoo_id'), fn ($q) => $q->where('salesperson_odoo_id', $request->integer('salesperson_odoo_id')))
+            /*
+             * The salesperson as the by-salesperson breakdown keys them: `<connectionId>:<odooId>`.
+             * Odoo numbers every database's salespeople from 1, so a bare id listed one account's
+             * rep's orders under the other's — the breakdown itself reproduced that, merging two
+             * accounts' revenue under one of the two names. Both halves go into the query.
+             */
+            ->when($request->filled('salesperson_odoo_id'), function ($q) use ($request): void {
+                $key = CounterpartyKey::parse($request->string('salesperson_odoo_id')->value());
+
+                $q->where('odoo_connection_id', $key->connectionId)
+                    ->where('salesperson_odoo_id', $key->odooId);
+            })
             /*
              * The subscriptions among these orders, which is what §17's figures are opened into.
              *
@@ -109,12 +121,19 @@ final class OrderController extends Controller
              * not the contact the order happens to name. A hospital that orders to three wards
              * is one customer with one page, so its page's own orders have to include all three;
              * filtering on `partner_odoo_id` would return whichever of them matched the page's id
-             * and silently drop the rest. `PartnerIdentity::onDocument` is the identity every
-             * other surface already groups this table by.
+             * and silently drop the rest. `PartnerIdentity::identityOnDocument` is the identity
+             * every other surface already groups this table by.
+             *
+             * The value is the identity TOKEN, `<connectionId>:<odooId>`, not the bare Odoo id —
+             * an Odoo id names a partner only inside one Odoo database, and two connected
+             * accounts collide on every one of them, so a bare id here listed two unrelated
+             * businesses' orders as one counterparty's. It is what the by-customer breakdowns
+             * key on and what `DrilldownRegistry` hands to this filter, and the rule refuses
+             * anything else rather than falling back to whichever account answers.
              */
             ->when($request->filled('commercial_partner_odoo_id'), fn ($q) => $q->whereRaw(
-                PartnerIdentity::onDocument('sales_orders').' = ?',
-                [$request->integer('commercial_partner_odoo_id')],
+                PartnerIdentity::identityOnDocument('sales_orders').' = ?',
+                [$request->string('commercial_partner_odoo_id')->value()],
             ))
             /*
              * Documents containing a product, which is how a product page opens its own

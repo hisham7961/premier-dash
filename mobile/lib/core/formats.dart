@@ -23,6 +23,39 @@ class Formats {
 
   static DateTime toBusiness(DateTime instant) => instant.toUtc().add(businessOffset);
 
+  /// The first-strong isolate and its terminator, spelled once.
+  ///
+  /// `ui/widgets/primitives.dart`'s `isolated()` is the widget layer's name for the same
+  /// pair. First-strong, never LEFT-TO-RIGHT ISOLATE: a localised date carries an Arabic
+  /// month name, so forcing the run left to right throws its day number past the year. Ten
+  /// hand-written U+2066 wraps around `date()` had done exactly that across four planning
+  /// screens, including the date the cash runs out.
+  static const String firstStrongIsolate = '\u2068';
+  static const String popDirectionalIsolate = '\u2069';
+
+  /// A period, as one run whose ends stay in the order they were given.
+  ///
+  /// Null when either end is missing — a range with one date in it is not a range, and the
+  /// three screens that built this by interpolation degraded to the bare string `" → "`
+  /// when the server sent `days` without a window.
+  ///
+  /// One isolate around the whole range, not one around each end. Measured: a range of two
+  /// Latin-digit runs has its ends swapped by the bidi algorithm in a right-to-left
+  /// paragraph whether each end is isolated or not — `2026-11-14 → 2026-12-13` paints as
+  /// `2026-12-13 → 2026-11-14` — and only an isolate spanning both ends holds the order.
+  /// (A *localised* pair is different: its month names make each end strong-RTL, and those
+  /// are isolated individually, as `targets_screen.dart` does.)
+  ///
+  /// An en dash rather than an arrow, for the same reason: an arrow asserts a direction, and
+  /// in a paragraph that may be laid out either way that assertion cannot be kept.
+  String? range(String? startIso, String? endIso) {
+    final from = date(startIso);
+    final to = date(endIso);
+    if (from == '—' || to == '—') return null;
+
+    return '$firstStrongIsolate$from – $to$popDirectionalIsolate';
+  }
+
   String date(String? iso) {
     final parsed = _parse(iso);
     if (parsed == null) return '—';

@@ -113,6 +113,15 @@ class _Body extends StatelessWidget {
   final void Function(String) onBasis;
   final void Function(String) onScenario;
 
+  /// Whether a scenario can move anything on the basis in force.
+  ///
+  /// A scenario shifts an expected settlement date, so it has nothing to shift on a basis
+  /// that uses each document's own. The engine's two scenario warnings are both inside its
+  /// `if (basis === EXPECTED)` block, so on the confirmed basis nothing in the payload says
+  /// this either; until the server carries a `scenario_not_applied` warning of its own (see
+  /// the handoff), the client states it from the basis it asked for.
+  bool get _scenarioApplies => basis == 'expected';
+
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
@@ -146,16 +155,40 @@ class _Body extends StatelessWidget {
             onSelect: onBasis,
           ),
         ],
+        // A scenario moves an *expected* settlement date — "customers settle at the first
+        // quartile of their measured delay", and so on — so on the confirmed basis, which
+        // takes each document's own date, it moves nothing. Three chips labelled optimistic,
+        // base and conservative over three identical sets of figures are a confident claim
+        // about a range nobody measured, which is the rule the server's own `Scenario` class
+        // states in its docblock; measured against the engine, all three give byte-identical
+        // closing balances on `confirmed`.
+        //
+        // So the control is offered where it does something, and where it does not the
+        // reader is told why rather than left to compare three identical columns.
         if (plan.scenarios.length > 1) ...[
           const SizedBox(height: 10),
-          _Choices(
-            label: strings('cashFlow.scenarioLabel'),
-            options: [
-              for (final key in plan.scenarios) (id: key, label: strings('cashFlow.scenario.$key')),
+          if (_scenarioApplies) ...[
+            _Choices(
+              label: strings('cashFlow.scenarioLabel'),
+              options: [
+                for (final key in plan.scenarios)
+                  (id: key, label: strings('cashFlow.scenario.$key')),
+              ],
+              selected: scenario,
+              onSelect: onScenario,
+            ),
+            // The sentence the server writes for the scenario in force. It was parsed into
+            // `ForecastPlan.scenarioMeaning()` and read by nothing, so the handset offered
+            // the choice and never said what the choice meant.
+            if (plan.scenarioMeaning(arabic) case final meaning? when meaning.isNotEmpty) ...[
+              const SizedBox(height: 6),
+              Text(meaning, style: small),
             ],
-            selected: scenario,
-            onSelect: onScenario,
-          ),
+          ] else ...[
+            Text(strings('cashFlow.scenarioLabel'), style: theme.textTheme.labelSmall),
+            const SizedBox(height: 6),
+            _Caution(text: strings('cashFlow.scenarioNotApplied')),
+          ],
         ],
 
         const SizedBox(height: 18),
@@ -167,12 +200,8 @@ class _Body extends StatelessWidget {
         const SizedBox(height: 4),
         Text(
           plan.minimumOn != null
-              ? strings('cashFlow.minimumOn', {
-                  'date': '\u2066${formats.date(plan.minimumOn!)}\u2069',
-                })
-              : strings('cashFlow.throughTo', {
-                  'date': '\u2066${formats.date(plan.to ?? '')}\u2069',
-                }),
+              ? strings('cashFlow.minimumOn', {'date': isolated(formats.date(plan.minimumOn!))})
+              : strings('cashFlow.throughTo', {'date': isolated(formats.date(plan.to ?? ''))}),
           style: small,
         ),
         const SizedBox(height: 10),
@@ -187,7 +216,7 @@ class _Body extends StatelessWidget {
             StatusChip(
               plan.firstShortfall != null
                   ? strings('cashFlow.shortfallOn', {
-                      'date': '\u2066${formats.date(plan.firstShortfall!)}\u2069',
+                      'date': isolated(formats.date(plan.firstShortfall!)),
                     })
                   : strings('cashFlow.noShortfall'),
               tone: plan.hasShortfall
@@ -226,11 +255,11 @@ class _Body extends StatelessWidget {
         // What a closing balance here is not. The server writes it; the screen prints it.
         if (plan.notActualCashText(arabic) != null) ...[
           const SizedBox(height: 10),
-          Text(plan.notActualCashText(arabic)!, style: small),
+          ProseText(plan.notActualCashText(arabic)!, style: small),
         ],
         if (plan.hasAssumptions && plan.assumptionsApartText(arabic) != null) ...[
           const SizedBox(height: 6),
-          Text(plan.assumptionsApartText(arabic)!, style: small),
+          ProseText(plan.assumptionsApartText(arabic)!, style: small),
         ],
 
         // Said before the chart, not after it: a statement with no forecast of sales in it
@@ -254,8 +283,8 @@ class _Body extends StatelessWidget {
               children: [
                 Text(
                   strings('cashFlow.chartPeriod', {
-                    'from': '\u2066${formats.date(plan.asOf ?? '')}\u2069',
-                    'to': '\u2066${formats.date(plan.to ?? '')}\u2069',
+                    'from': isolated(formats.date(plan.asOf ?? '')),
+                    'to': isolated(formats.date(plan.to ?? '')),
                   }),
                   style: small,
                 ),
@@ -293,7 +322,7 @@ class _Body extends StatelessWidget {
         if (plan.synced != null) ...[
           const SizedBox(height: 14),
           Text(
-            strings('cashFlow.synced', {'when': '\u2066${formats.date(plan.synced!)}\u2069'}),
+            strings('cashFlow.synced', {'when': isolated(formats.date(plan.synced!))}),
             style: small,
           ),
         ],
@@ -456,7 +485,9 @@ class _Caution extends StatelessWidget {
       children: [
         UprightIcon(Icons.info_outline_rounded, size: 18, color: PremierColors.of(context).warning),
         const SizedBox(width: 10),
-        Expanded(child: Text(text, style: Theme.of(context).textTheme.bodySmall)),
+        // The server's own sentence, and the one place on this screen most likely to carry
+        // a bare percentage inside Arabic prose. See `ProseText`.
+        Expanded(child: ProseText(text, style: Theme.of(context).textTheme.bodySmall)),
       ],
     ),
   );

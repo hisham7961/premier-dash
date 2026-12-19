@@ -479,7 +479,12 @@ void main() {
       await shoot(
         tester,
         'supplier-detail',
-        SupplierDetailScreen(auth: auth, filters: filters, id: 1123, title: 'AlNahda Logistics'),
+        SupplierDetailScreen(
+          auth: auth,
+          filters: filters,
+          id: '1:1123',
+          title: 'AlNahda Logistics',
+        ),
         locale: theme.locale,
         brightness: theme.brightness,
         size: const Size(390, 1800),

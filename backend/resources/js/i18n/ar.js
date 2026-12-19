@@ -2056,7 +2056,7 @@ export default {
             churned_recurring: 'متكرر منتهٍ',
             subscriptions_churned: 'اشتراكات انتهت',
             subscriptions_opening: 'اشتراكات في البداية',
-            customers_churned: 'عملاء فُقدوا',
+            customers_lost: 'عملاء فُقدوا',
             net_revenue_retention: 'الاحتفاظ الصافي بالإيراد',
             gross_revenue_retention: 'الاحتفاظ الإجمالي بالإيراد',
             largest_component: 'أكبر مكوّن',

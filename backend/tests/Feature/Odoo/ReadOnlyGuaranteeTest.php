@@ -331,7 +331,32 @@ final class ReadOnlyGuaranteeTest extends TestCase
                  * `Redactor` does; anything weaker belongs behind `@redaction-exempt` with a
                  * reason, where a person has to decide to put it.
                  */
-                if (str_contains($line, 'Redactor::') || str_contains($line, 'safeToShow(')) {
+                /*
+                 * Read the whole statement, not the one line.
+                 *
+                 * A formatter will put `Redactor::string(` and the `$e->getMessage()` it wraps on
+                 * different lines the moment the call grows past the line length — which is what
+                 * happened to `RunAiBenchmark::failed()`, where the wrapper sits two lines above
+                 * the argument. A guard that a reformat turns red is a guard people learn to
+                 * silence with an exemption, so it reads backwards to the start of the statement
+                 * instead: while the preceding line does not end one, it is part of this one.
+                 *
+                 * Bounded by the statement rather than by a fixed window, so an unrelated
+                 * `Redactor::` call in an earlier statement cannot excuse a raw message here.
+                 */
+                $statement = $line;
+
+                for ($above = $number - 1; $above >= 0; $above--) {
+                    $previous = rtrim($lines[$above]);
+
+                    if ($previous === '' || str_ends_with($previous, ';') || str_ends_with($previous, '{') || str_ends_with($previous, '}')) {
+                        break;
+                    }
+
+                    $statement = $previous.$statement;
+                }
+
+                if (str_contains($statement, 'Redactor::') || str_contains($statement, 'safeToShow(')) {
                     continue;
                 }
 

@@ -354,23 +354,40 @@ class _RankingPanelState extends State<RankingPanel> {
     final label = row.labelFor(Strings.of(context).isArabic) ?? '—';
 
     if (_records.contains(_dimension)) {
-      final id = key is int ? key : int.tryParse('$key');
-      if (id == null) return;
+      // The two record dimensions are keyed differently and have to be read differently. A
+      // product is an Odoo id and is a number. A customer is a counterparty identity —
+      // `"<connectionId>:<odooId>"`, e.g. `"2:901"` — because two connected Odoo accounts
+      // both number their partners from 1, so the id alone names two businesses. Parsing
+      // both through `int.tryParse` returned null for every customer key and the drilldown
+      // silently did nothing at all.
+      if (_dimension == 'product') {
+        final id = key is int ? key : int.tryParse('$key');
+        if (id == null) return;
+
+        Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => RecordDetailScreen.product(
+              auth: widget.auth,
+              id: id,
+              title: label,
+              filters: widget.filters,
+            ),
+          ),
+        );
+        return;
+      }
+
+      final identity = key == null ? '' : '$key';
+      if (identity.isEmpty) return;
+
       Navigator.of(context).push(
         MaterialPageRoute<void>(
-          builder: (_) => _dimension == 'product'
-              ? RecordDetailScreen.product(
-                  auth: widget.auth,
-                  id: id,
-                  title: label,
-                  filters: widget.filters,
-                )
-              : CustomerDetailScreen(
-                  auth: widget.auth,
-                  filters: widget.filters,
-                  id: id,
-                  title: label,
-                ),
+          builder: (_) => CustomerDetailScreen(
+            auth: widget.auth,
+            filters: widget.filters,
+            id: identity,
+            title: label,
+          ),
         ),
       );
       return;

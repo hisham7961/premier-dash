@@ -6,6 +6,7 @@ namespace App\Domain\Notifications\Detectors;
 
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\Permissions;
+use App\Domain\Access\ScopeSelection;
 use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Budgeting\BudgetMeasure;
@@ -75,7 +76,23 @@ final class BudgetDetector implements Detector
         // Resolved for this person exactly as a request would resolve it, so every query
         // underneath — the company-scoped budget table included — sees their companies and no
         // others. The engine resets the context when the run ends.
-        $companies = app(CompanyContext::class)->resolve($user);
+        /*
+         * Both steps, and the second one alone is not the same thing.
+         *
+         * `resolve($user)` with no ids returns EVERY company the person may see and never asks
+         * `mayCombine()` — so a reader holding companies in two Odoo accounts, and no
+         * `reports.view_combined`, was served a combined figure spanning both in a notification
+         * they never asked for. §58's "never combine companies by default" in one line, and
+         * worse than the interactive path: there is no click to decline.
+         *
+         * `ScopeSelection::resolve()` is where §7 lives — the remembered choice if it is still
+         * authorised, one company otherwise. `DeliverScheduledReports` already does exactly this,
+         * for exactly this reason, and these detectors did not.
+         */
+        $companies = app(CompanyContext::class)->resolve(
+            $user,
+            app(ScopeSelection::class)->resolve($user, null),
+        );
 
         if ($companies->isEmpty()) {
             return;

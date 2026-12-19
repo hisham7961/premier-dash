@@ -16,6 +16,7 @@ use App\Models\Payment;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Feature\Access\PartnerIdentityIsolationTest;
 use Tests\TestCase;
 
 /**
@@ -216,11 +217,21 @@ final class CollectionsDefinitionTest extends TestCase
     /**
      * An Odoo id means nothing outside the database that issued it.
      *
-     * Nothing in the product creates a second connection today, so no figure on the owner's screen
-     * is wrong for want of this. It is tested all the same, because the failure mode if one is ever
-     * added is silent and severe: two unrelated partners sharing an id would read as one
-     * counterparty, and one company's collections would be attributed to another's customer.
-     * `PartnerIdentity` guards the same case explicitly where the dashboard joins partners.
+     * A second connection is an ordinary state of this product, not a hypothetical. The admin
+     * connection manager (`OdooConnectionController`) creates them, the test harness seeds two
+     * (`TestCase::seedTwoConnections()`), and the performance benchmark this platform publishes
+     * its own numbers from runs on two. The docblock here used to assert the opposite — "nothing
+     * in the product creates a second connection today, so no figure on the owner's screen is
+     * wrong for want of this" — and that premise is what let the cross-account grouping defect be
+     * filed as theoretical through a review round and two audits. It is deleted rather than
+     * softened: a false premise in a comment is an argument the next omission will use.
+     *
+     * The failure mode is silent and severe: two unrelated partners sharing an id read as one
+     * counterparty, and one company's collections are attributed to another's customer. This case
+     * covers the JOIN. The GROUPING KEY beside it is covered by
+     * {@see CrossConnectionGroupIdentityTest} and
+     * {@see PartnerIdentityIsolationTest}, which is the half that was in
+     * fact wrong — the join carried `odoo_connection_id` and the key did not.
      */
     #[Test]
     public function a_partner_from_another_odoo_database_does_not_capture_the_join(): void
@@ -247,7 +258,10 @@ final class CollectionsDefinitionTest extends TestCase
         $rows = $this->byCustomer();
 
         self::assertCount(1, $rows);
-        self::assertSame('900', (string) $rows[0]->keys['customer']);
+        // The group key is the counterparty identity — the account and the commercial partner —
+        // not the commercial partner's Odoo id. Asserted on the bare id this could not fail on a
+        // cross-account merge: the merged row carried the same id as the correct one.
+        self::assertSame($this->connectionId.':900', (string) $rows[0]->keys['customer']);
         self::assertSame('Al Rayan Trading — Salmiya branch', $rows[0]->labels['customer']);
     }
 

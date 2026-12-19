@@ -86,11 +86,11 @@ class AttachmentBar extends StatelessWidget {
               padding: const EdgeInsets.only(top: 2, bottom: 2),
               child: Text(
                 [
-                  strings.plural('assistant.filesOn', files.length, {'n': '${files.length}'}),
+                  strings.plural('assistant.filesOn', files.length),
                   if (unread > 0)
-                    strings.plural('assistant.filesUnread', unread, {'n': '$unread'})
+                    strings.plural('assistant.filesUnread', unread)
                   else if (flagged > 0)
-                    strings.plural('assistant.filesFlagged', flagged, {'n': '$flagged'})
+                    strings.plural('assistant.filesFlagged', flagged)
                   else
                     strings.plural('assistant.filesCarried', carried.length, {
                       'n': '${carried.length}',
@@ -321,13 +321,13 @@ class _FileRow extends StatelessWidget {
     final parts = <String>[_whole(file.extension.toUpperCase())];
 
     if (file.sheets != null) {
-      parts.add(strings.plural('assistant.fileSheets', file.sheets!, {'n': '${file.sheets}'}));
+      parts.add(strings.plural('assistant.fileSheets', file.sheets!));
     }
     if (file.pages != null) {
-      parts.add(strings.plural('assistant.filePages', file.pages!, {'n': '${file.pages}'}));
+      parts.add(strings.plural('assistant.filePages', file.pages!));
     }
     if (file.rows != null) {
-      parts.add(strings.plural('assistant.fileRows', file.rows!, {'n': '${file.rows}'}));
+      parts.add(strings.plural('assistant.fileRows', file.rows!));
     }
 
     parts.add(_whole(size(file.bytes)));

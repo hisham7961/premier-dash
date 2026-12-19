@@ -100,6 +100,36 @@ final class DimensionRegistry
          * Left, not inner: a payment or an order against a partner row the mirror has not reached
          * yet keeps its figure in the breakdown instead of disappearing from it.
          */
+        /*
+         * An Odoo id together with the Odoo account it was read from, as one group key.
+         *
+         * An Odoo id identifies a record only inside one database. Odoo numbers every database's
+         * partners, salespeople and teams from 1, so two connected accounts collide on every one
+         * of them — the owner's own benchmark dataset has all 5,700 distinct partner identities
+         * colliding, which is to say 100% of them. Grouped on the bare id, a combined scope
+         * published ONE row for two unrelated businesses: KWD 160.000 of revenue labelled "Beta
+         * Stores" where Alpha had earned 100 of it from a customer Beta has never heard of, and
+         * `customer_count` reading 1 over two customers.
+         *
+         * The joins beside these keys were already scoped — `dim_partner.odoo_connection_id =
+         * f.odoo_connection_id` is right there in `$partnerJoin` — so the labels were correct
+         * while the keys were not. The guard had been applied to the join and not to the
+         * grouping, which is why nothing on the page contradicted itself: the row total equalled
+         * the response total, both of them merged.
+         *
+         * Rendered as `<connectionId>:<odooId>`, the same token
+         * {@see \App\Domain\Analytics\Kpi\CounterpartyKey} parses out of `/customers/{id}`,
+         * so a key from a breakdown addresses the customer page it is a breakdown of.
+         *
+         * Null survives: `text || null` is null in PostgreSQL, so a fact with no partner keeps a
+         * null key and stays distinguishable from a fact with one — rather than being cast to 0
+         * and sharing a bucket with every other unknown.
+         *
+         * `f.odoo_connection_id` and not `h.`: every fact source carries it, and a header row
+         * always belongs to the same account as its lines.
+         */
+        $pair = static fn (string $key): string => "f.odoo_connection_id || ':' || ({$key})";
+
         $partnerJoin = static fn (string $onKey): array => [
             'alias' => 'dim_partner',
             'sql' => "left join partners as dim_partner on dim_partner.odoo_id = {$onKey}"
@@ -328,11 +358,11 @@ final class DimensionRegistry
             new DimensionDefinition(
                 id: 'customer', label: 'Customer', labelAr: 'العميل', group: 'business',
                 expressions: [
-                    FactSource::SALES_LINES => ['key' => 'coalesce(h.commercial_partner_odoo_id, h.partner_odoo_id)', 'label' => 'coalesce(dim_partner.display_name, dim_partner.name, h.partner_name)', 'joins' => [$partnerJoin('coalesce(h.commercial_partner_odoo_id, h.partner_odoo_id)')]],
-                    FactSource::SALES_ORDERS => ['key' => 'coalesce(f.commercial_partner_odoo_id, f.partner_odoo_id)', 'label' => 'coalesce(dim_partner.display_name, dim_partner.name, f.partner_name)', 'joins' => [$partnerJoin('coalesce(f.commercial_partner_odoo_id, f.partner_odoo_id)')]],
-                    FactSource::SUBSCRIPTIONS => ['key' => 'coalesce(f.commercial_partner_odoo_id, f.partner_odoo_id)', 'label' => 'coalesce(dim_partner.display_name, dim_partner.name, f.partner_name)', 'joins' => [$partnerJoin('coalesce(f.commercial_partner_odoo_id, f.partner_odoo_id)')]],
-                    FactSource::INVOICE_LINES => ['key' => 'coalesce(h.commercial_partner_odoo_id, h.partner_odoo_id)', 'label' => 'coalesce(dim_partner.display_name, dim_partner.name, h.partner_name)', 'joins' => [$partnerJoin('coalesce(h.commercial_partner_odoo_id, h.partner_odoo_id)')]],
-                    FactSource::INVOICES => ['key' => 'coalesce(f.commercial_partner_odoo_id, f.partner_odoo_id)', 'label' => 'coalesce(dim_partner.display_name, dim_partner.name, f.partner_name)', 'joins' => [$partnerJoin('coalesce(f.commercial_partner_odoo_id, f.partner_odoo_id)')]],
+                    FactSource::SALES_LINES => ['key' => $pair('coalesce(h.commercial_partner_odoo_id, h.partner_odoo_id)'), 'label' => 'coalesce(dim_partner.display_name, dim_partner.name, h.partner_name)', 'joins' => [$partnerJoin('coalesce(h.commercial_partner_odoo_id, h.partner_odoo_id)')]],
+                    FactSource::SALES_ORDERS => ['key' => $pair('coalesce(f.commercial_partner_odoo_id, f.partner_odoo_id)'), 'label' => 'coalesce(dim_partner.display_name, dim_partner.name, f.partner_name)', 'joins' => [$partnerJoin('coalesce(f.commercial_partner_odoo_id, f.partner_odoo_id)')]],
+                    FactSource::SUBSCRIPTIONS => ['key' => $pair('coalesce(f.commercial_partner_odoo_id, f.partner_odoo_id)'), 'label' => 'coalesce(dim_partner.display_name, dim_partner.name, f.partner_name)', 'joins' => [$partnerJoin('coalesce(f.commercial_partner_odoo_id, f.partner_odoo_id)')]],
+                    FactSource::INVOICE_LINES => ['key' => $pair('coalesce(h.commercial_partner_odoo_id, h.partner_odoo_id)'), 'label' => 'coalesce(dim_partner.display_name, dim_partner.name, h.partner_name)', 'joins' => [$partnerJoin('coalesce(h.commercial_partner_odoo_id, h.partner_odoo_id)')]],
+                    FactSource::INVOICES => ['key' => $pair('coalesce(f.commercial_partner_odoo_id, f.partner_odoo_id)'), 'label' => 'coalesce(dim_partner.display_name, dim_partner.name, f.partner_name)', 'joins' => [$partnerJoin('coalesce(f.commercial_partner_odoo_id, f.partner_odoo_id)')]],
                     /*
                      * The invoicing parent, as the other four sources read it. `payments` carries
                      * no commercial-partner column of its own — Odoo does not write one on
@@ -345,7 +375,7 @@ final class DimensionRegistry
                      * money, and ranked below single-contact customers that had paid less.
                      */
                     FactSource::PAYMENTS => [
-                        'key' => 'coalesce(dim_partner.commercial_partner_odoo_id, f.partner_odoo_id)',
+                        'key' => $pair('coalesce(dim_partner.commercial_partner_odoo_id, f.partner_odoo_id)'),
                         // Labelled from the parent, for the reason `$parentJoin` gives: keyed on
                         // the parent and labelled from the contact, a company paying through its
                         // Salmiya branch grouped correctly under one row and that row was called
@@ -363,7 +393,7 @@ final class DimensionRegistry
                      * well-served.
                      */
                     FactSource::DELIVERIES => [
-                        'key' => 'coalesce(dim_partner.commercial_partner_odoo_id, f.partner_odoo_id)',
+                        'key' => $pair('coalesce(dim_partner.commercial_partner_odoo_id, f.partner_odoo_id)'),
                         'label' => 'coalesce(dim_parent.display_name, dim_parent.name, dim_partner.display_name, dim_partner.name, f.partner_name)',
                         'joins' => [$partnerJoin('f.partner_odoo_id'), $parentJoin('coalesce(dim_partner.commercial_partner_odoo_id, f.partner_odoo_id)')],
                     ],
@@ -379,7 +409,7 @@ final class DimensionRegistry
                      * over every goods movement would have read the suppliers too.
                      */
                     FactSource::RETURNED_GOODS => [
-                        'key' => 'coalesce(dim_partner.commercial_partner_odoo_id, f.partner_odoo_id)',
+                        'key' => $pair('coalesce(dim_partner.commercial_partner_odoo_id, f.partner_odoo_id)'),
                         'label' => 'coalesce(dim_parent.display_name, dim_parent.name, dim_partner.display_name, dim_partner.name)',
                         'joins' => [$partnerJoin('f.partner_odoo_id'), $parentJoin('coalesce(dim_partner.commercial_partner_odoo_id, f.partner_odoo_id)')],
                     ],
@@ -388,17 +418,17 @@ final class DimensionRegistry
             new DimensionDefinition(
                 id: 'salesperson', label: 'Salesperson', labelAr: 'مندوب المبيعات', group: 'business',
                 expressions: [
-                    FactSource::SALES_LINES => ['key' => 'h.salesperson_odoo_id', 'label' => 'h.salesperson_name'],
-                    FactSource::SALES_ORDERS => ['key' => 'f.salesperson_odoo_id', 'label' => 'f.salesperson_name'],
-                    FactSource::SUBSCRIPTIONS => ['key' => 'f.salesperson_odoo_id', 'label' => 'f.salesperson_name'],
+                    FactSource::SALES_LINES => ['key' => $pair('h.salesperson_odoo_id'), 'label' => 'h.salesperson_name'],
+                    FactSource::SALES_ORDERS => ['key' => $pair('f.salesperson_odoo_id'), 'label' => 'f.salesperson_name'],
+                    FactSource::SUBSCRIPTIONS => ['key' => $pair('f.salesperson_odoo_id'), 'label' => 'f.salesperson_name'],
                 ],
             ),
             new DimensionDefinition(
                 id: 'sales_team', label: 'Sales team', labelAr: 'فريق المبيعات', group: 'business',
                 expressions: [
-                    FactSource::SALES_LINES => ['key' => 'h.team_odoo_id', 'label' => 'h.team_name'],
-                    FactSource::SALES_ORDERS => ['key' => 'f.team_odoo_id', 'label' => 'f.team_name'],
-                    FactSource::SUBSCRIPTIONS => ['key' => 'f.team_odoo_id', 'label' => 'f.team_name'],
+                    FactSource::SALES_LINES => ['key' => $pair('h.team_odoo_id'), 'label' => 'h.team_name'],
+                    FactSource::SALES_ORDERS => ['key' => $pair('f.team_odoo_id'), 'label' => 'f.team_name'],
+                    FactSource::SUBSCRIPTIONS => ['key' => $pair('f.team_odoo_id'), 'label' => 'f.team_name'],
                 ],
             ),
             new DimensionDefinition(
@@ -557,7 +587,7 @@ final class DimensionRegistry
                  */
                 id: 'subscription_plan', label: 'Subscription plan', labelAr: 'خطة الاشتراك', group: 'business',
                 expressions: [
-                    FactSource::SUBSCRIPTIONS => ['key' => 'f.subscription_plan_odoo_id', 'label' => 'f.subscription_plan_name'],
+                    FactSource::SUBSCRIPTIONS => ['key' => $pair('f.subscription_plan_odoo_id'), 'label' => 'f.subscription_plan_name'],
                 ],
             ),
             new DimensionDefinition(
@@ -747,7 +777,7 @@ final class DimensionRegistry
                 id: 'counterparty', label: 'Customer or supplier', labelAr: 'العميل أو المورّد', group: 'business',
                 expressions: [
                     FactSource::TAX_LINES => [
-                        'key' => 'coalesce(h.commercial_partner_odoo_id, h.partner_odoo_id)',
+                        'key' => $pair('coalesce(h.commercial_partner_odoo_id, h.partner_odoo_id)'),
                         'label' => "coalesce(dim_partner.display_name, dim_partner.name, h.partner_name, 'Unnamed')",
                         'joins' => [$partnerJoin('coalesce(h.commercial_partner_odoo_id, h.partner_odoo_id)')],
                     ],
@@ -767,12 +797,12 @@ final class DimensionRegistry
                 id: 'supplier', label: 'Supplier', labelAr: 'المورّد', group: 'business',
                 expressions: [
                     FactSource::PURCHASE_LINES => [
-                        'key' => 'coalesce(dim_partner.commercial_partner_odoo_id, h.partner_odoo_id)',
+                        'key' => $pair('coalesce(dim_partner.commercial_partner_odoo_id, h.partner_odoo_id)'),
                         'label' => "coalesce(dim_parent.display_name, dim_parent.name, dim_partner.display_name, dim_partner.name, h.partner_name, 'Unnamed')",
                         'joins' => [$partnerJoin('h.partner_odoo_id'), $parentJoin('coalesce(dim_partner.commercial_partner_odoo_id, h.partner_odoo_id)')],
                     ],
                     FactSource::PURCHASE_ORDERS => [
-                        'key' => 'coalesce(dim_partner.commercial_partner_odoo_id, f.partner_odoo_id)',
+                        'key' => $pair('coalesce(dim_partner.commercial_partner_odoo_id, f.partner_odoo_id)'),
                         'label' => "coalesce(dim_parent.display_name, dim_parent.name, dim_partner.display_name, dim_partner.name, f.partner_name, 'Unnamed')",
                         'joins' => [$partnerJoin('f.partner_odoo_id'), $parentJoin('coalesce(dim_partner.commercial_partner_odoo_id, f.partner_odoo_id)')],
                     ],
@@ -781,7 +811,7 @@ final class DimensionRegistry
                     // is what §16 asks of supplier performance: a rate for the business as a whole
                     // says something is wrong without saying who to call about it.
                     FactSource::RECEIPTS => [
-                        'key' => 'coalesce(dim_partner.commercial_partner_odoo_id, f.partner_odoo_id)',
+                        'key' => $pair('coalesce(dim_partner.commercial_partner_odoo_id, f.partner_odoo_id)'),
                         'label' => "coalesce(dim_parent.display_name, dim_parent.name, dim_partner.display_name, dim_partner.name, f.partner_name, 'Unnamed')",
                         'joins' => [$partnerJoin('f.partner_odoo_id'), $parentJoin('coalesce(dim_partner.commercial_partner_odoo_id, f.partner_odoo_id)')],
                     ],
@@ -807,7 +837,7 @@ final class DimensionRegistry
                 id: 'payment_journal', label: 'Received through', labelAr: 'وردت عبر', group: 'finance',
                 expressions: [
                     FactSource::PAYMENTS => [
-                        'key' => 'f.journal_odoo_id',
+                        'key' => $pair('f.journal_odoo_id'),
                         'label' => "coalesce(dim_journal.name, f.journal_type, 'Not recorded')",
                         'joins' => [[
                             'alias' => 'dim_journal',

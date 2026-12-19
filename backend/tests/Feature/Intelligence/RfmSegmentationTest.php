@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Intelligence;
 
 use App\Domain\Access\CompanyContext;
+use App\Domain\Analytics\Kpi\CounterpartyKey;
 use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Intelligence\Segmentation\RfmSegmentation;
@@ -104,17 +105,17 @@ final class RfmSegmentationTest extends TestCase
 
         $byId = collect($result['customers'])->keyBy('id');
 
-        self::assertSame('champions', $byId[9001]['segment']);
-        self::assertSame(['recency' => 5, 'frequency' => 5, 'monetary' => 5], $byId[9001]['scores']);
+        self::assertSame('champions', $byId[$this->identity(9001)]['segment']);
+        self::assertSame(['recency' => 5, 'frequency' => 5, 'monetary' => 5], $byId[$this->identity(9001)]['scores']);
 
-        self::assertSame('new', $byId[9002]['segment']);
-        self::assertSame(['recency' => 5, 'frequency' => 1, 'monetary' => 1], $byId[9002]['scores']);
+        self::assertSame('new', $byId[$this->identity(9002)]['segment']);
+        self::assertSame(['recency' => 5, 'frequency' => 1, 'monetary' => 1], $byId[$this->identity(9002)]['scores']);
 
-        self::assertSame('cannot_lose', $byId[9003]['segment']);
-        self::assertSame(['recency' => 1, 'frequency' => 4, 'monetary' => 5], $byId[9003]['scores']);
+        self::assertSame('cannot_lose', $byId[$this->identity(9003)]['segment']);
+        self::assertSame(['recency' => 1, 'frequency' => 4, 'monetary' => 5], $byId[$this->identity(9003)]['scores']);
 
-        self::assertSame('hibernating', $byId[9004]['segment']);
-        self::assertSame(['recency' => 2, 'frequency' => 2, 'monetary' => 2], $byId[9004]['scores']);
+        self::assertSame('hibernating', $byId[$this->identity(9004)]['segment']);
+        self::assertSame(['recency' => 2, 'frequency' => 2, 'monetary' => 2], $byId[$this->identity(9004)]['scores']);
     }
 
     #[Test]
@@ -123,10 +124,10 @@ final class RfmSegmentationTest extends TestCase
         $result = $this->segmentation->run($this->context);
         $ids = array_column($result['customers'], 'id');
 
-        self::assertContains(9001, $ids);
-        self::assertNotContains(9011, $ids, 'The pharmacy contact was counted as a customer of its own.');
+        self::assertContains($this->identity(9001), $ids);
+        self::assertNotContains($this->identity(9011), $ids, 'The pharmacy contact was counted as a customer of its own.');
 
-        $hospital = collect($result['customers'])->firstWhere('id', 9001);
+        $hospital = collect($result['customers'])->firstWhere('id', $this->identity(9001));
 
         // Five orders on the parent and four on the contact: nine, not five, and the revenue
         // is all nine. Counting them apart would have made two hibernators out of one champion.
@@ -137,7 +138,7 @@ final class RfmSegmentationTest extends TestCase
     #[Test]
     public function the_evidence_names_the_measurement_and_the_band_it_fell_into(): void
     {
-        $hospital = collect($this->segmentation->run($this->context)['customers'])->firstWhere('id', 9001);
+        $hospital = collect($this->segmentation->run($this->context)['customers'])->firstWhere('id', $this->identity(9001));
         $evidence = $hospital['evidence'];
 
         self::assertSame('2026-06-10', $evidence['last_order_at']);
@@ -160,7 +161,7 @@ final class RfmSegmentationTest extends TestCase
         $result = $this->segmentation->run($this->context);
 
         self::assertNotContains(9005, array_column($result['customers'], 'id'));
-        self::assertSame('no_orders_in_window', $this->segmentation->forCustomer($this->context, 9005)['state']);
+        self::assertSame('no_orders_in_window', $this->segmentation->forCustomer($this->context, CounterpartyKey::of($this->connectionId, 9005))['state']);
     }
 
     #[Test]
@@ -170,7 +171,7 @@ final class RfmSegmentationTest extends TestCase
 
         self::assertNotContains(9006, array_column($result['customers'], 'id'));
         self::assertSame(1, $result['coverage']['excluded_no_convertible_revenue']);
-        self::assertSame('revenue_unavailable', $this->segmentation->forCustomer($this->context, 9006)['state']);
+        self::assertSame('revenue_unavailable', $this->segmentation->forCustomer($this->context, CounterpartyKey::of($this->connectionId, 9006))['state']);
     }
 
     #[Test]
@@ -193,7 +194,7 @@ final class RfmSegmentationTest extends TestCase
         ]);
 
         $result = $this->segmentation->run($this->context, $raised);
-        $hospital = collect($result['customers'])->firstWhere('id', 9001);
+        $hospital = collect($result['customers'])->firstWhere('id', $this->identity(9001));
 
         // 63,000 is no longer a top band, so the same nine recent orders read as loyal
         // rather than champion. Nothing was recalculated but the comparison.
@@ -241,6 +242,18 @@ final class RfmSegmentationTest extends TestCase
         self::assertSame('unavailable', $result['state']);
         self::assertSame('not_permitted', $result['reason']);
         self::assertSame([], $result['customers']);
+    }
+
+    /**
+     * A counterparty identity as the platform spells it: `<connectionId>:<odooId>`.
+     *
+     * The identity was the bare Odoo commercial-partner id until it became a pair. An assertion
+     * on that bare id could not fail on a cross-account merge, because the merged answer carried
+     * the same id as the correct one — naming the account is what makes it able to.
+     */
+    private function identity(int $odooId): string
+    {
+        return $this->connectionId.':'.$odooId;
     }
 
     private function partner(int $odooId, string $name, bool $isCompany = false, ?int $commercialParent = null): void

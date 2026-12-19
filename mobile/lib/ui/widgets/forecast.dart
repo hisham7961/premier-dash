@@ -7,11 +7,14 @@
 /// - The measured line is solid and the projection is dashed, and they are *separate series*
 ///   rather than one line that changes style halfway. Where the record stops has to be
 ///   visible without reading a legend.
-/// - The band is a ribbon under the projection, never error bars. It widens with distance,
-///   which is the one honest thing a forecast chart can say about how much less it knows
-///   about next quarter than next month.
-/// - Where the engine withheld a band, none is drawn. A ribbon of zero width reads as
-///   certainty.
+/// - The band is a ribbon under the projection, never error bars. Its width at each step is
+///   what `ForecastEngine::band()` computed for *that* step — 1.96 times the spread of the
+///   backtest errors measured at that same distance ahead — so it may widen, stay flat or
+///   narrow. It does not widen with distance by construction, and this comment used to say
+///   it did: a claim about the shape of uncertainty that the engine does not make, in the
+///   file an engineer would edit, next to a root-step widening that was removed as a defect.
+/// - Where the engine withheld a band — a step the backtest never reached — none is drawn.
+///   A ribbon of zero width reads as certainty.
 ///
 /// No smoothing: a spline draws values nobody measured and nothing projected.
 library;

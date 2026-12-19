@@ -151,18 +151,47 @@ class MoneyFormat {
     return '$sign$body';
   }
 
-  /// Short form for a headline: 23.8M, 1.2K. Only ever for display beside the exact value.
+  /// Short form for a headline: 23.9M, 1.2K. Only ever for display beside the exact value.
+  ///
+  /// Rounded at the cut, not truncated. It used to take the first digit past the unit and
+  /// stop, so 23,890,000 read "23.8M" — a figure that is not the one it abbreviates, and
+  /// low by nearly a hundred thousand — and 1,999,999 read "1.9M" where every other figure
+  /// in this file would say 2.0M. `roundTo` already rounds half away from zero and
+  /// `_increment` already carries, so this reuses both rather than deciding the rule a
+  /// second time: shift the value down by the unit's power, round to one decimal, and read
+  /// the result back.
   String compact(Decimal value) {
     final (whole, _) = value.split();
     final sign = value.negative && !value.isZero ? minus : '';
     const units = [(12, 'T'), (9, 'B'), (6, 'M'), (3, 'K')];
-    for (final (power, suffix) in units) {
-      if (whole.length > power) {
-        final head = whole.substring(0, whole.length - power);
-        final tail = whole.substring(whole.length - power).padRight(1, '0')[0];
-        return tail == '0' ? '$sign$head$suffix' : '$sign$head$point$tail$suffix';
+
+    for (var at = 0; at < units.length; at++) {
+      final (power, suffix) = units[at];
+      if (whole.length <= power) continue;
+
+      // Whether anything was dropped at all. `23M` is the right abbreviation for exactly
+      // twenty-three million; `2M` for 1,999,999 asserts an exactness the figure does not
+      // have, so a value that had to be rounded keeps its tenth even when the tenth is
+      // nought — `2.0M`.
+      final exact = !whole.substring(whole.length - power).contains(RegExp('[1-9]'));
+
+      // `whole` scaled by the unit, as a Decimal with `power` decimals: 23890000 at power 6
+      // is 23.890000. Rounding that to one decimal is the whole of the question, carry
+      // included.
+      var (head, tail) = Decimal._(false, whole, power).roundTo(1).split();
+      var unit = suffix;
+
+      // A carry can take the head past the next unit — 999,999 rounds to 1000.0K — so it is
+      // offered to the unit above before being written out.
+      if (head.length > 3 && at > 0) {
+        final (biggerPower, biggerSuffix) = units[at - 1];
+        (head, tail) = Decimal._(false, whole, biggerPower).roundTo(1).split();
+        unit = biggerSuffix;
       }
+
+      return exact && tail == '0' ? '$sign$head$unit' : '$sign$head$point$tail$unit';
     }
+
     return format(value);
   }
 }

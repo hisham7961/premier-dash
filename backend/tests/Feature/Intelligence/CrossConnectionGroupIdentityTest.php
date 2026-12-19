@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Tests\Feature\Intelligence;
 
 use App\Models\InventoryBalance;
+use App\Models\Partner;
 use App\Models\Product;
 use App\Models\ProductCategory;
+use App\Models\PurchaseOrder;
 use App\Models\SalesOrder;
 use App\Models\SalesOrderItem;
 use Carbon\CarbonImmutable;
@@ -162,6 +164,345 @@ final class CrossConnectionGroupIdentityTest extends TestCase
             (string) $rows[0]['metrics']['stock_quantity']['value'],
             'Four units on hand must not be reported as eight because a second account shares the category id.',
         );
+    }
+
+    /**
+     * Two accounts' partner 42 are two customers, with their own money under their own names.
+     *
+     * The engine's half of the same cause: the keys it GROUPED on were the bare Odoo id while the
+     * label joins beside them were connection-scoped — `dim_partner.odoo_connection_id =
+     * f.odoo_connection_id` is in the join template. The guard had been applied to the join and
+     * not to the grouping, which is why nothing on the page contradicted itself: the row total
+     * equalled the response total, both of them merged. Unlike the category fan-out above, there
+     * was nothing for a reader to notice.
+     *
+     * Asserted on values and names. A count-only assertion passes while the figure is doubled.
+     */
+    #[Test]
+    public function two_accounts_customers_with_the_same_odoo_id_are_two_rows_under_their_own_names(): void
+    {
+        [$alpha, $alphaFirst, , $beta, $betaFirst] = $this->seedTwoConnections();
+
+        $this->tradeWith($alpha->id, $alphaFirst->id, 42, 'Acme Trading', '100', 9, 'Alpha Rep', 5, 'Alpha Team');
+        $this->tradeWith($beta->id, $betaFirst->id, 42, 'Beta Stores', '60', 9, 'Beta Rep', 5, 'Beta Team');
+
+        Sanctum::actingAs($this->userWithEverything([$alphaFirst->id, $betaFirst->id]));
+
+        $rows = $this->breakdown('customer', [$alphaFirst->id, $betaFirst->id]);
+
+        self::assertSame(
+            ['Acme Trading' => '100.000', 'Beta Stores' => '60.000'],
+            $rows,
+            'One row of 160.000 publishes one account\'s revenue against the other account\'s '
+            .'named customer — a wrong number and a relationship that does not exist.',
+        );
+
+        $totals = $this->totals(
+            ['revenue', 'customer_count', 'revenue_per_customer'],
+            [$alphaFirst->id, $betaFirst->id],
+        );
+
+        self::assertSame('160.000', $totals['revenue']);
+        self::assertSame(2, $totals['customer_count']);
+        self::assertSame(
+            '80.000',
+            $totals['revenue_per_customer'],
+            'Revenue over two customers is 80. Over one merged customer it is 160, and the '
+            .'headline count that produced it read 1.',
+        );
+    }
+
+    /**
+     * The salesperson and the team, which the refutation reproduced and nobody had predicted.
+     *
+     * `salesperson_odoo_id` and `team_odoo_id` are Odoo ids on the order itself and were keyed
+     * bare, so a combined scope reported one rep with both accounts' revenue under the other
+     * account's rep's name. The labels are asserted here for that reason: the figure alone does
+     * not show whose name is on it.
+     */
+    #[Test]
+    public function two_accounts_salespeople_and_teams_with_the_same_odoo_id_stay_apart(): void
+    {
+        [$alpha, $alphaFirst, , $beta, $betaFirst] = $this->seedTwoConnections();
+
+        $this->tradeWith($alpha->id, $alphaFirst->id, 42, 'Acme Trading', '100', 9, 'Alpha Rep', 5, 'Alpha Team');
+        $this->tradeWith($beta->id, $betaFirst->id, 43, 'Beta Stores', '60', 9, 'Beta Rep', 5, 'Beta Team');
+
+        Sanctum::actingAs($this->userWithEverything([$alphaFirst->id, $betaFirst->id]));
+
+        self::assertSame(
+            ['Alpha Rep' => '100.000', 'Beta Rep' => '60.000'],
+            $this->breakdown('salesperson', [$alphaFirst->id, $betaFirst->id]),
+        );
+
+        self::assertSame(
+            ['Alpha Team' => '100.000', 'Beta Team' => '60.000'],
+            $this->breakdown('sales_team', [$alphaFirst->id, $betaFirst->id]),
+        );
+    }
+
+    /**
+     * The supplier side, keyed and counted the same way.
+     *
+     * `supplier_count`'s own partner join already carried `odoo_connection_id`; the
+     * `count(distinct …)` beside it did not.
+     */
+    #[Test]
+    public function two_accounts_suppliers_with_the_same_odoo_id_are_two_suppliers(): void
+    {
+        [$alpha, $alphaFirst, , $beta, $betaFirst] = $this->seedTwoConnections();
+
+        $this->supplierOrder($alpha->id, $alphaFirst->id, 41, 'Alpha Instruments', '250');
+        $this->supplierOrder($beta->id, $betaFirst->id, 41, 'Beta Instruments', '550');
+
+        Sanctum::actingAs($this->userWithEverything([$alphaFirst->id, $betaFirst->id]));
+
+        $totals = $this->totals(
+            ['purchase_total', 'supplier_count'],
+            [$alphaFirst->id, $betaFirst->id],
+            source: 'purchase_orders',
+        );
+
+        self::assertSame('800.000', $totals['purchase_total']);
+        self::assertSame(
+            2,
+            $totals['supplier_count'],
+            'Two accounts\' partner 41 are two suppliers. One was the merge.',
+        );
+
+        self::assertSame(
+            ['Alpha Instruments' => '250.000', 'Beta Instruments' => '550.000'],
+            $this->breakdown('supplier', [$alphaFirst->id, $betaFirst->id], 'purchase_total'),
+        );
+    }
+
+    /**
+     * A STORED filter naming a counterparty by bare Odoo id matches nothing, and does not error.
+     *
+     * The consequence of the key change that no cache version reaches. `MetricRegistry::version()`
+     * fingerprints the dimension expressions, so every CACHED row is re-addressed automatically —
+     * but a saved analysis, a saved dashboard widget and a stored insight dismissal are not
+     * caches: they hold the key shape as DATA, in `saved_analyses.definition`,
+     * the dashboard widget definitions and `insight_decisions.subject`.
+     *
+     * This pins what happens to one, so the board records the behaviour rather than a prediction:
+     * the filter compares a text identity against the stored number, matches no row, and returns
+     * an empty result with state ok. Not a 500, and not — which would be far worse — a filter
+     * that silently matched both accounts' partner 42.
+     *
+     * Nothing here repairs the stored value, and on a two-connection installation nothing can:
+     * `42` does not say which account, which is the whole defect. On a single-connection
+     * installation it is derivable, and whether to migrate those is the owner's call.
+     */
+    #[Test]
+    public function a_stored_filter_holding_a_bare_odoo_id_matches_no_rows_rather_than_both(): void
+    {
+        [$alpha, $alphaFirst, , $beta, $betaFirst] = $this->seedTwoConnections();
+
+        $this->tradeWith($alpha->id, $alphaFirst->id, 42, 'Acme Trading', '100', 9, 'Alpha Rep', 5, 'Alpha Team');
+        $this->tradeWith($beta->id, $betaFirst->id, 42, 'Beta Stores', '60', 9, 'Beta Rep', 5, 'Beta Team');
+
+        Sanctum::actingAs($this->userWithEverything([$alphaFirst->id, $betaFirst->id]));
+
+        $stale = $this->postJson('/api/v1/analytics/query', [
+            'metrics' => ['revenue'],
+            'dimensions' => ['customer'],
+            'filters' => ['customer' => [42]],
+            'companies' => [$alphaFirst->id, $betaFirst->id],
+            'range' => 'custom', 'start' => '2026-06-01', 'end' => '2026-06-30',
+            'currency' => 'KWD',
+        ])->assertOk();
+
+        self::assertSame([], $stale->json('data.rows'));
+
+        // The same question with the identity the breakdown now emits answers with one account's
+        // trade, which is what the stored filter meant on the day it was saved.
+        $current = $this->postJson('/api/v1/analytics/query', [
+            'metrics' => ['revenue'],
+            'dimensions' => ['customer'],
+            'filters' => ['customer' => [$alpha->id.':42']],
+            'companies' => [$alphaFirst->id, $betaFirst->id],
+            'range' => 'custom', 'start' => '2026-06-01', 'end' => '2026-06-30',
+            'currency' => 'KWD',
+        ])->assertOk();
+
+        self::assertSame(
+            ['Acme Trading' => '100.000'],
+            $this->rowsOf($current->json('data.rows'), 'customer', 'revenue'),
+        );
+    }
+
+    /**
+     * One figure per label, so the assertion says whose money it is.
+     *
+     * @param  list<int>  $companies
+     * @return array<string, ?string>
+     */
+    private function breakdown(string $dimension, array $companies, string $metric = 'revenue'): array
+    {
+        $response = $this->postJson('/api/v1/analytics/query', [
+            'metrics' => [$metric],
+            'dimensions' => [$dimension],
+            'companies' => $companies,
+            'range' => 'custom', 'start' => '2026-06-01', 'end' => '2026-06-30',
+            'currency' => 'KWD',
+        ])->assertOk();
+
+        return $this->rowsOf($response->json('data.rows'), $dimension, $metric);
+    }
+
+    /**
+     * @param  list<array<string, mixed>>  $rows
+     * @return array<string, ?string>
+     */
+    private function rowsOf(array $rows, string $dimension, string $metric): array
+    {
+        $out = [];
+
+        foreach ($rows as $row) {
+            $out[(string) $row['labels'][$dimension]] = $row['metrics'][$metric]['value'] ?? null;
+        }
+
+        ksort($out);
+
+        return $out;
+    }
+
+    /**
+     * @param  list<string>  $metrics
+     * @param  list<int>  $companies
+     * @return array<string, mixed>
+     */
+    private function totals(array $metrics, array $companies, string $source = 'sales_lines'): array
+    {
+        $response = $this->postJson('/api/v1/analytics/query', [
+            'metrics' => $metrics,
+            'dimensions' => [],
+            'companies' => $companies,
+            'range' => 'custom', 'start' => '2026-06-01', 'end' => '2026-06-30',
+            'currency' => 'KWD',
+        ])->assertOk();
+
+        $out = [];
+
+        foreach ($metrics as $metric) {
+            $out[$metric] = $response->json('data.totals.'.$metric.'.value');
+        }
+
+        return $out;
+    }
+
+    /** A confirmed order with a line, in one account, to one partner, through one rep and team. */
+    private function tradeWith(
+        int $connectionId,
+        int $companyId,
+        int $partnerOdooId,
+        string $partnerName,
+        string $net,
+        int $salespersonOdooId,
+        string $salespersonName,
+        int $teamOdooId,
+        string $teamName,
+    ): void {
+        static $odooId = 60000;
+        $odooId++;
+
+        $date = CarbonImmutable::parse('2026-06-15 09:00:00');
+
+        Partner::query()->create([
+            'odoo_connection_id' => $connectionId,
+            'odoo_id' => $partnerOdooId,
+            'company_id' => null,
+            'name' => $partnerName,
+            'display_name' => $partnerName,
+            'is_company' => true,
+            'is_customer' => true,
+            'is_supplier' => false,
+            'customer_rank' => 1,
+            'supplier_rank' => 0,
+            'active' => true,
+            'synced_at' => now(),
+        ]);
+
+        $order = SalesOrder::query()->create([
+            'odoo_connection_id' => $connectionId,
+            'odoo_id' => $odooId,
+            'company_id' => $companyId,
+            'name' => 'SO/'.$odooId,
+            'partner_odoo_id' => $partnerOdooId,
+            'commercial_partner_odoo_id' => $partnerOdooId,
+            'partner_name' => $partnerName,
+            'salesperson_odoo_id' => $salespersonOdooId,
+            'salesperson_name' => $salespersonName,
+            'team_odoo_id' => $teamOdooId,
+            'team_name' => $teamName,
+            'date_order' => $date,
+            'state' => 'sale',
+            'currency_code' => 'KWD',
+            'amount_untaxed' => $net,
+            'amount_tax' => '0',
+            'amount_total' => $net,
+            'company_currency_code' => 'KWD',
+            'rate_to_company' => '1',
+            'amount_untaxed_company' => $net,
+            'amount_total_company' => $net,
+        ]);
+
+        SalesOrderItem::query()->create([
+            'odoo_connection_id' => $connectionId,
+            'odoo_id' => $odooId * 10,
+            'sales_order_id' => $order->id,
+            'order_odoo_id' => $odooId,
+            'company_id' => $companyId,
+            'product_odoo_id' => null,
+            'name' => 'A line',
+            'product_uom_qty' => '1',
+            'price_unit' => $net,
+            'price_subtotal' => $net,
+            'price_total' => $net,
+            'price_tax' => '0',
+            'currency_code' => 'KWD',
+            'order_date' => $date,
+        ]);
+    }
+
+    /** A confirmed purchase order in one account, to one supplier. */
+    private function supplierOrder(int $connectionId, int $companyId, int $partnerOdooId, string $name, string $net): void
+    {
+        static $odooId = 70000;
+        $odooId++;
+
+        Partner::query()->create([
+            'odoo_connection_id' => $connectionId,
+            'odoo_id' => $partnerOdooId,
+            'company_id' => null,
+            'name' => $name,
+            'display_name' => $name,
+            'is_company' => true,
+            'is_customer' => false,
+            'is_supplier' => true,
+            'customer_rank' => 0,
+            'supplier_rank' => 1,
+            'active' => true,
+            'synced_at' => now(),
+        ]);
+
+        PurchaseOrder::query()->create([
+            'odoo_connection_id' => $connectionId,
+            'odoo_id' => $odooId,
+            'company_id' => $companyId,
+            'name' => 'PO/'.$odooId,
+            'partner_odoo_id' => $partnerOdooId,
+            'partner_name' => $name,
+            'date_order' => CarbonImmutable::parse('2026-06-15 09:00:00'),
+            'state' => 'purchase',
+            'currency_code' => 'KWD',
+            'amount_untaxed' => $net,
+            'amount_tax' => '0',
+            'amount_total' => $net,
+            'company_currency_code' => 'KWD',
+            'rate_to_company' => '1',
+        ]);
     }
 
     private function product(int $connectionId, int $categoryOdooId): Product

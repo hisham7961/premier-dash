@@ -135,7 +135,10 @@ final class SupplierPriceInsightTest extends TestCase
 
         self::assertSame(Insight::URGENT, $insight->severity);
         self::assertSame(Insight::UP, $insight->direction);
-        self::assertSame('3000:'.$this->syringe->id, $insight->subject);
+        // Supplier and product, and the supplier half is now the counterparty identity — the
+        // account and the commercial partner. Two accounts' supplier 3000 are two suppliers and
+        // so two findings, where before they were one finding about a price neither of them set.
+        self::assertSame($this->connectionId.':3000:'.$this->syringe->id, $insight->subject);
 
         // "The price paid", not "the supplier raised the price". Nothing on a purchase line says
         // who moved it or why, and §39 forbids inventing the cause.

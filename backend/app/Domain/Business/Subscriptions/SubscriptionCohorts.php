@@ -55,7 +55,16 @@ final class SubscriptionCohorts
         $cohortRows = DB::table('sales_orders')
             ->selectRaw("to_char(date_trunc('month', coalesce(first_contract_date, subscription_start_date)), 'YYYY-MM') as cohort")
             ->selectRaw('count(*) as subscriptions')
-            ->selectRaw('count(distinct coalesce(commercial_partner_odoo_id, partner_odoo_id)) as customers')
+            /*
+             * Distinct (account, commercial partner) PAIRS. An Odoo id identifies a partner only
+             * inside one database and Odoo numbers every database's partners from 1, so counting
+             * distinct commercial ids reported two accounts' unrelated partners of the same id as
+             * one customer — an undercount wherever the scope spans two accounts, which on the
+             * owner's benchmark dataset is every partner. A row tuple rather than a
+             * concatenation, because that is PostgreSQL's own way of counting distinct pairs and
+             * it keeps a null member as a value instead of dropping the row.
+             */
+            ->selectRaw('count(distinct (odoo_connection_id, coalesce(commercial_partner_odoo_id, partner_odoo_id))) as customers')
             ->selectRaw('min(id) as any_order')
             ->whereIn('company_id', $companies)
             ->whereNull('removed_at')
@@ -350,24 +359,78 @@ final class SubscriptionCohorts
         }
 
         $connections = DB::table('companies')->whereIn('id', $companies)->distinct()->pluck('odoo_connection_id');
-        $merged = ['from' => null, 'to' => null, 'days_observed' => 0, 'span_days' => 0, 'gap_days' => 0, 'subscriptions_last_seen' => 0];
+
+        $records = [];
 
         foreach ($connections as $connectionId) {
             $one = SubscriptionCoverage::forConnection((int) $connectionId);
 
-            if ($one['from'] === null) {
-                continue;
+            if ($one['from'] !== null) {
+                $records[] = $one;
             }
-
-            $merged['from'] = $merged['from'] === null ? $one['from'] : min($merged['from'], $one['from']);
-            $merged['to'] = $merged['to'] === null ? $one['to'] : max($merged['to'], $one['to']);
-            $merged['days_observed'] = max($merged['days_observed'], $one['days_observed']);
-            $merged['span_days'] = max($merged['span_days'], $one['span_days']);
-            $merged['gap_days'] = max($merged['gap_days'], $one['gap_days']);
-            $merged['subscriptions_last_seen'] += $one['subscriptions_last_seen'];
         }
 
-        return $merged;
+        if ($records === []) {
+            return ['from' => null, 'to' => null, 'days_observed' => 0, 'span_days' => 0, 'gap_days' => 0, 'subscriptions_last_seen' => 0];
+        }
+
+        /*
+         * The merged record has to describe the merged scope, and a per-connection fact used as
+         * if it were global does not.
+         *
+         * `from` is the LATEST first observation, not the earliest. A cohort spanning two accounts
+         * may only be reported from the day every account in it was being watched: taking the
+         * earliest claimed an observation boundary no single connection has, and a month in which
+         * one account had not yet been connected was reported as a month in which that account's
+         * customers had all gone — a cohort that reads as total churn and was never observed.
+         *
+         * `days_observed` was `max()` of the per-connection counts, which is the days ONE of them
+         * ran. It is now the count of distinct days ANY of them ran, which is what the figure is
+         * read as. `span_days` comes from the merged boundaries rather than from whichever
+         * connection had the longest span, and `gap_days` is derived from those two rather than
+         * taken from whichever connection had the biggest gap — three independent maxima could
+         * not describe one record and did not add up to each other.
+         *
+         * `subscriptions_last_seen` stays a sum: it is a count of contracts, and the contracts of
+         * two accounts are two sets of contracts.
+         */
+        $from = max(array_column($records, 'from'));
+        $to = max(array_column($records, 'to'));
+
+        $span = (int) CarbonImmutable::parse($from)->diffInDays(CarbonImmutable::parse($to)) + 1;
+        $span = max(0, $span);
+
+        return [
+            'from' => $from,
+            'to' => $to,
+            'days_observed' => self::daysAnyConnectionRan($connections->map(intval(...))->all(), $from, $to),
+            'span_days' => $span,
+            'gap_days' => max(0, $span - self::daysAnyConnectionRan($connections->map(intval(...))->all(), $from, $to)),
+            'subscriptions_last_seen' => array_sum(array_column($records, 'subscriptions_last_seen')),
+        ];
+    }
+
+    /**
+     * How many distinct days any of these connections was observed, inside a window.
+     *
+     * One query over the run log rather than the sum of per-connection counts: two accounts
+     * observed on the same thirty days were watched on thirty days, not sixty, and whichever of
+     * them ran longest was not the answer either.
+     *
+     * @param  list<int>  $connections
+     */
+    private static function daysAnyConnectionRan(array $connections, string $from, string $to): int
+    {
+        if ($connections === []) {
+            return 0;
+        }
+
+        return (int) DB::table('subscription_observation_runs')
+            ->whereIn('odoo_connection_id', $connections)
+            ->where('observed_on', '>=', $from)
+            ->where('observed_on', '<=', $to)
+            ->distinct()
+            ->count('observed_on');
     }
 
     /** @param array<string, mixed> $coverage */

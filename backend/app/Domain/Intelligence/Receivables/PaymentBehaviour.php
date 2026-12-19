@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Intelligence\Receivables;
 
 use App\Domain\Access\Permissions;
+use App\Domain\Analytics\Kpi\CounterpartyKey;
 use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Analytics\Kpi\PartnerIdentity;
 use App\Domain\Analytics\Support\Unavailable;
@@ -50,11 +51,24 @@ final class PaymentBehaviour
     public function __construct(private readonly PartnerIdentity $partners) {}
 
     /**
+     * The customer identity on `invoices as i`: the pair, as a token.
+     *
+     * A method rather than a constant because it interpolates into a heredoc-style `selectRaw`
+     * beside other `i.` columns, and spelling it twice is how two places end up grouping on
+     * different things.
+     */
+    private static function identity(): string
+    {
+        return "i.odoo_connection_id || '".CounterpartyKey::SEPARATOR."' || "
+            .'COALESCE(i.commercial_partner_odoo_id, i.partner_odoo_id)';
+    }
+
+    /**
      * One customer's settlement history.
      *
      * @return array<string, mixed>
      */
-    public function forCustomer(MetricContext $context, int $identity): array
+    public function forCustomer(MetricContext $context, CounterpartyKey $identity): array
     {
         if (($guard = $this->guard($context)) !== null) {
             return $guard;
@@ -83,7 +97,7 @@ final class PaymentBehaviour
         $rows = $this->aggregate($context->companyIds);
         $enough = $rows->filter(fn ($row): bool => (int) $row->invoices >= self::MIN_INVOICES);
         $profiles = $this->partners->profilesFor(
-            $enough->pluck('identity')->map(fn ($value): int => (int) $value)->all(),
+            $enough->pluck('identity')->map(fn ($value): string => (string) $value)->all(),
             $context->companyIds,
         );
 
@@ -91,7 +105,7 @@ final class PaymentBehaviour
             ->sortByDesc(fn ($row): float => (float) $row->average_days)
             ->take($limit)
             ->map(function ($row) use ($profiles): array {
-                $identity = (int) $row->identity;
+                $identity = (string) $row->identity;
 
                 return [
                     'id' => $identity,
@@ -191,7 +205,7 @@ final class PaymentBehaviour
      * @param  list<int>  $companyIds
      * @return Collection<int, object>
      */
-    private function aggregate(array $companyIds, ?int $identity = null)
+    private function aggregate(array $companyIds, ?CounterpartyKey $identity = null)
     {
         $settlements = $this->settlements($companyIds, $identity);
 
@@ -217,7 +231,7 @@ final class PaymentBehaviour
      *
      * @param  list<int>  $companyIds
      */
-    private function settlements(array $companyIds, ?int $identity = null): Builder
+    private function settlements(array $companyIds, ?CounterpartyKey $identity = null): Builder
     {
         $counterpart = 'CASE WHEN r.debit_move_line_odoo_id = l.odoo_id
             THEN r.credit_move_line_odoo_id ELSE r.debit_move_line_odoo_id END';
@@ -262,10 +276,18 @@ final class PaymentBehaviour
             ->whereNull('i.removed_at')
             ->whereNull('l.removed_at')
             ->whereNull('r.removed_at')
-            ->when($identity !== null, fn ($q) => $q->whereRaw('COALESCE(i.commercial_partner_odoo_id, i.partner_odoo_id) = ?', [$identity]))
-            ->selectRaw("i.id as invoice_id,
+            /*
+             * The identity is the PAIR, not the commercial Odoo id. The joins above were already
+             * scoped by connection — that was an earlier fix, and the comment on them explains
+             * why a foreign reconciliation settling a local invoice fabricates a days-to-pay
+             * figure. The grouping key beside them was not: two accounts' partner 42 averaged
+             * into one settlement record, so one business's punctuality was published as the
+             * other's. Same column, same account, different mistake.
+             */
+            ->when($identity !== null, fn ($q) => $q->whereRaw(self::identity().' = ?', [(string) $identity]))
+            ->selectRaw('i.id as invoice_id,
                 i.company_id,
-                COALESCE(i.commercial_partner_odoo_id, i.partner_odoo_id) as identity,
+                '.self::identity()." as identity,
                 i.invoice_date_due,
                 MAX(r.max_date) as settled_on,
                 COUNT(*) FILTER (WHERE cp.journal_type IN ('bank', 'cash')) as payment_links")
@@ -280,14 +302,14 @@ final class PaymentBehaviour
      * @param  list<int>  $companyIds
      * @return array<string, int>
      */
-    private function unmeasured(array $companyIds, ?int $identity = null): array
+    private function unmeasured(array $companyIds, ?CounterpartyKey $identity = null): array
     {
         $base = DB::table('invoices as i')
             ->whereIn('i.company_id', $companyIds)
             ->where('i.move_type', 'out_invoice')
             ->where('i.state', 'posted')
             ->whereNull('i.removed_at')
-            ->when($identity !== null, fn ($q) => $q->whereRaw('COALESCE(i.commercial_partner_odoo_id, i.partner_odoo_id) = ?', [$identity]));
+            ->when($identity !== null, fn ($q) => $q->whereRaw(self::identity().' = ?', [(string) $identity]));
 
         $row = (clone $base)->selectRaw('
             COUNT(*) FILTER (WHERE i.amount_residual <> 0) as still_open,

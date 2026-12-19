@@ -387,12 +387,22 @@ class AnalysisSeries extends StatelessWidget {
               ),
               lineTouchData: LineTouchData(
                 touchTooltipData: LineTouchTooltipData(
+                  // The design system's `--chart-tooltip-*` pair, for the reason spelled out
+                  // at the same place in metrics.dart: fl_chart's default background is one
+                  // slate in both themes and this app paints the label with the theme's own
+                  // text colour, which met it at 3.13:1 in the light theme.
+                  getTooltipColor: (_) => colors.chartTooltipBackground,
+                  tooltipBorder: BorderSide(color: colors.subtle.withValues(alpha: 0.45)),
                   getTooltipItems: (touched) => [
                     for (final spot in touched)
                       LineTooltipItem(
                         '${figureRun(const MoneyFormat().format(Decimal.tryParse('${spot.y}') ?? Decimal.zero, decimals: info?.isMoney ?? false ? (result.conditions.currency == null ? 2 : 3) : 2), currency: (info?.isMoney ?? false) ? currency : null)}'
                         '\n${_tooltipLabel(formats, ordered[spot.spotIndex])}',
-                        TextStyle(color: colors.text, fontSize: 12, fontWeight: FontWeight.w600),
+                        TextStyle(
+                          color: colors.chartTooltipText,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                   ],
                 ),

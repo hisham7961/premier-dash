@@ -306,7 +306,14 @@ void main() {
     // at its hyphens and turn one code into what reads as two.
     expect(find.textContaining('Nitrile gloves'), findsOneWidget);
     expect(find.text('GLV-1'), findsOneWidget);
-    expect(find.text('2026-11-15 → 2026-12-14'), findsOneWidget);
+    // Strengthened: this asserted `'2026-11-15 → 2026-12-14'`, the raw interpolation of two
+    // ISO dates around an arrow, and so held that defect in place. The pair bypassed
+    // `Formats` altogether, and in an Arabic paragraph the bidi algorithm swaps their two
+    // numeric runs — the line reads end-to-start with the arrow pointing away from the end
+    // date. The period is now localised and carried as one isolated run.
+    expect(find.textContaining('15 Nov 2026'), findsOneWidget);
+    expect(find.textContaining('14 Dec 2026'), findsOneWidget);
+    expect(find.textContaining('→'), findsNothing);
     expect(find.text('KWD'), findsOneWidget);
 
     // The answer, and the question the server composed rather than the button's label.

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Domain\Intelligence\Insights;
 
+use App\Domain\Analytics\Kpi\CounterpartyKey;
+use App\Domain\Analytics\Kpi\PartnerIdentity;
 use App\Models\Partner;
 use App\Models\Product;
 use App\Models\SalesOrder;
@@ -40,7 +42,14 @@ final class SubjectNames
     /** Kinds whose subject is a product id. */
     private const PRODUCTS = ['excess_inventory', 'inventory_shortage'];
 
-    /** Kinds whose subject is a commercial partner id. */
+    /**
+     * Kinds whose subject is a counterparty identity — `<connectionId>:<odooId>`, not an Odoo id.
+     *
+     * Read as a bare Odoo id, this named the wrong business. With partner 42 in both accounts
+     * `whereIn('odoo_id', [42])` matched two rows and `pluck('display_name', 'odoo_id')` kept
+     * whichever came last, so an insight about Alpha's customer was headed with Beta's name — the
+     * same root cause as the grouping keys, in the place a reader reads the name.
+     */
     private const PARTNERS = ['customer_inactivity', 'customer_concentration'];
 
     /** Kinds whose subject is a sales order id. */
@@ -59,21 +68,37 @@ final class SubjectNames
             return [];
         }
 
+        /** @var array{products: list<int>, partners: array<string, CounterpartyKey>, orders: list<int>} $wanted */
         $wanted = ['products' => [], 'partners' => [], 'orders' => []];
 
         foreach ($decisions as $decision) {
             $subject = $decision->subject ?? null;
 
-            // Only a plain integer is an id here. A composite subject such as a budget line's
+            if (! is_string($subject) || $subject === '') {
+                continue;
+            }
+
+            if (in_array($decision->kind, self::PARTNERS, true)) {
+                // A counterparty identity, or nothing. A subject that does not parse as a pair is
+                // left unnamed rather than looked up as a bare id in whichever account answers.
+                $key = CounterpartyKey::tryParse($subject);
+
+                if ($key !== null) {
+                    $wanted['partners'][(string) $key] = $key;
+                }
+
+                continue;
+            }
+
+            // Only a plain integer is a local id here. A composite subject such as a budget line's
             // "measure/scope/member" is a key, not a record, and asking the database for it
             // would be a query that can only ever return nothing.
-            if (! is_string($subject) || ! ctype_digit($subject)) {
+            if (! ctype_digit($subject)) {
                 continue;
             }
 
             $bucket = match (true) {
                 in_array($decision->kind, self::PRODUCTS, true) => 'products',
-                in_array($decision->kind, self::PARTNERS, true) => 'partners',
                 in_array($decision->kind, self::ORDERS, true) => 'orders',
                 default => null,
             };
@@ -98,15 +123,39 @@ final class SubjectNames
         }
 
         if ($wanted['partners'] !== []) {
-            // The subject is the commercial partner's Odoo id, which is how the customer
-            // directory groups a company's branches into one customer.
+            /*
+             * One predicate per identity, on BOTH halves of it. `whereIn('odoo_id', …)` matched
+             * the same id in every connected account, and plucking by `odoo_id` then kept one
+             * row per id whichever account it came from. The identity is how the customer
+             * directory groups a company's branches into one customer, and which account it was
+             * read from is half of what makes it that customer.
+             */
             $found = Partner::query()
-                ->whereIn('odoo_id', array_unique($wanted['partners']))
-                ->pluck('display_name', 'odoo_id');
+                ->where(static function ($outer) use ($wanted): void {
+                    foreach ($wanted['partners'] as $key) {
+                        $outer->orWhere(static fn ($q) => $q
+                            ->where('odoo_connection_id', $key->connectionId)
+                            ->whereRaw(PartnerIdentity::PARTNER_ODOO_ID.' = ?', [$key->odooId]));
+                    }
+                })
+                ->get(['odoo_connection_id', 'odoo_id', 'commercial_partner_odoo_id', 'display_name', 'is_company', 'id'])
+                // A branch and its commercial parent both answer the predicate. Order the same
+                // way `PartnerIdentity::heads()` does, so the name is the parent's where there is
+                // one rather than whichever address synced first.
+                ->sortBy([['is_company', 'desc'], ['id', 'asc']]);
+
+            $byIdentity = [];
+
+            foreach ($found as $row) {
+                $identity = (int) $row->odoo_connection_id.CounterpartyKey::SEPARATOR
+                    .(int) ($row->commercial_partner_odoo_id ?? $row->odoo_id);
+
+                $byIdentity[$identity] ??= (string) $row->display_name;
+            }
 
             foreach (self::PARTNERS as $kind) {
-                foreach ($found as $id => $name) {
-                    $names[$kind.':'.$id] = (string) $name;
+                foreach ($byIdentity as $identity => $name) {
+                    $names[$kind.':'.$identity] = $name;
                 }
             }
         }

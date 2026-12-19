@@ -1,0 +1,106 @@
+{
+ "fixed": [
+  "flt-001-non-json-payload-escapes-the-api-layer-and-strands-the-app-on-the-splash-screen",
+  "flt-002-async-view-refresh-has-no-generation-guard-so-a-superseded-answer-wins",
+  "flt-003-a-refused-or-failed-refresh-keeps-the-previous-scopes-figures-with-no-notice",
+  "flt-004-one-apply-tap-asks-twenty-four-questions-three-quarters-of-them-unchosen",
+  "cash-flow-scenario-does-nothing-on-the-confirmed-basis",
+  "cfo-handset-cash-flow-chart-cannot-draw-a-shortfall",
+  "filter-sheet-silently-resets-tax-presentation",
+  "flt-007-the-assistant-collapses-every-failure-into-one-generic-sentence",
+  "flt-008-the-company-scope-outlives-a-sign-out",
+  "flt-009-token-expiry-does-not-clear-downloaded-exports",
+  "flt-012-notification-rows-are-not-tappable-and-only-page-one-is-fetched",
+  "flt-013-decisions-overdue-uses-the-handset-date-not-the-business-date",
+  "flt-014-the-request-timeout-covers-only-the-response-headers",
+  "flt-015-the-contract-check-precedes-the-401-check-so-one-401-never-clears-the-token",
+  "flt-016-three-load-bearing-comments-state-things-the-code-does-not-do",
+  "flt-017-counts-rendered-by-raw-interpolation-instead-of-the-shared-formatter",
+  "flt-018-a-ranking-panels-view-preference-persists-across-a-sign-out",
+  "flt-005-the-dashboard-target-chip-rounds-a-percentage-through-a-double",
+  "flt-010-the-handset-compile-guard-test-cannot-fail",
+  "mob-cash-flow-lri-breaks-arabic-date",
+  "mob-chart-tooltip-unreadable-in-the-light-theme",
+  "mob-dashboard-chart-period-is-a-raw-iso-range-that-reverses-in-arabic",
+  "mob-hero-currency-code-is-a-row-sibling-before-the-amount",
+  "mob-hero-previous-figure-carries-no-currency-code",
+  "mob-more-sheet-rows-are-40pt-not-the-48pt-the-comment-claims",
+  "mob-nav-labels-clip-at-1-5x-and-the-test-that-claims-otherwise-is-vacuous",
+  "mob-budgets-of-plan-negative-percent-paints-backwards",
+  "mob-dashboard-footnote-reads-30-of-asia-kuwait",
+  "mob-plural-call-sites-override-the-grouped-isolated-count",
+  "cfo-position-grid-mixes-as-at-dates",
+  "both-chart-components-claim-the-band-widens-with-distance",
+  "reports-centre-mixes-gross-revenue-with-net-margin-with-no-label",
+  "sidenav-offers-admin-pages-that-always-403",
+  "unapplied-credit-notes-shown-as-overdue-receivables",
+  "what-if-publishes-books-profit-under-the-bare-label-the-product-removed"
+ ],
+ "partial": [
+  "flt-006-the-first-run-server-picker-is-dead-code-and-a-production-host-is-compiled-in-under-a-comment-denying-it",
+  "flt-011-compact-money-truncates-and-its-one-live-site-shows-no-exact-value",
+  "mob-ranking-rows-truncate-every-name-at-1-5x-arabic",
+  "mob-server-arabic-prose-percentages-not-isolated-at-nine-sites"
+ ],
+ "blocked": [
+  {
+   "id": "cfo-handset-has-no-per-card-method-disclosure",
+   "reason": "Needs the owner's authorization. The refuter adjudicated it as an enhancement rather than a defect ('a scope decision for the owner, not a defect to remediate') and recorded that no figure is wrong, missing or without a route to its derivation on the handset. Porting the web's MetricHint affordance to MetricTile and SectionCard is a new feature across every metric surface, not a remediation."
+  },
+  {
+   "id": "parity-matrix-and-requirements-describe-gates-that-do-not-exist",
+   "reason": "Needs files I do not own: docs/v3/FEATURE_PARITY_MATRIX.md, docs/v3/REQUIREMENTS.md and backend/resources/js/router.js. The handset half the finding names (shell_screen.dart's admin gate) is fixed under sidenav-offers-admin-pages-that-always-403. Exact document edits are in handoffs."
+  }
+ ],
+ "handoffs": [
+  {
+   "file": "backend/app/Domain/Intelligence/CashFlow/CashFlowEngine.php",
+   "change": "Add a `scenario_not_applied` warning in warnings() OUTSIDE the `if ($basis === Stratum::EXPECTED)` block at :344, saying that a scenario moves an expected settlement date and that the confirmed basis uses each document's own. The handset now states this from the basis it asked for (cash_flow_screen.dart `_scenarioApplies`), but the AI tool and any other reader of the payload still get no warning, and CashFlowTool.php:183 still instructs the model to name the scenario."
+  },
+  {
+   "file": "backend/resources/js/pages/CashFlowPage.vue",
+   "change": "Gate the scenario tabs at :135 and the `meta.scenario_definition` sentence at :138 on `basis === 'expected'`. On the confirmed basis the three tabs produce byte-identical figures and the sentence under them asserts a quartile adjustment that was not made."
+  },
+  {
+   "file": "backend/app/Domain/Reporting/ReportFile.php and backend/app/Domain/Reporting/Definition/ReportDefinition.php",
+   "change": "Lift the loop at ReportFile.php:378-399 into a method on ReportDefinition that takes the presentation in force and returns the bilingual sentence or null; have ReportFile::notes() call it AND emit it into the executed report's meta as `tax_basis_note` and `tax_basis_note_ar`. The handset reads exactly those two keys now (ReportAnswer.taxBasisNote / .staysNet, rendered in reports_screen.dart beside the methodology) and prints nothing until the server sends them. Retires the duplicated predicate in analysis.js:159 and analysis.dart:64."
+  },
+  {
+   "file": "backend/app/Http/Controllers/Api/V1/InvoiceController.php",
+   "change": "Add `->whereNotIn('move_type', ['out_refund','in_refund'])` to the overdue branch at :129-135, and return null for `days_overdue` at :234-236 when `is_credit_note` is true. The handset now labels a credit note and never draws it as overdue, but `meta.total` for `overdue=1` still counts credits and the web client has no document-type column at all."
+  },
+  {
+   "file": "backend/resources/js/pages/InvoicesPage.vue",
+   "change": "Suppress the danger 'N days overdue' chip at :139-147 for a row whose `is_credit_note` is true, and add a document-type column to `columns` at :56-63. `grep -rniI is_credit_note backend/resources/js` returns nothing today."
+  },
+  {
+   "file": "backend/resources/js/components/SideNav.vue",
+   "change": "Let a nav item declare the whole requirement (`permission: ['admin.view','admin.view_sync_health']`, filter requiring all) and derive `admin.view` once for the admin group rather than repeating it on ten rows. The handset half is done: shell_screen.dart derives the section gate from the `admin.` prefix."
+  },
+  {
+   "file": "docs/v3/FEATURE_PARITY_MATRIX.md",
+   "change": "Add `admin.view` to every admin row at :125-139 and to the Data Quality paragraph at :178-179; change 'what the web router gates the page on' to say the router declares the key and does not check it."
+  },
+  {
+   "file": "docs/v3/REQUIREMENTS.md",
+   "change": "Restate :157 to name SideNav, AssistantPage, PermissionCenterPage and mobile/lib/ui/screens/shell_screen.dart as the gates, and drop router.js. Correct backend/resources/js/router.js:4 in the same change."
+  },
+  {
+   "file": "backend/resources/js/components/ForecastChart.vue",
+   "change": "Replace the clause at :10-12 ('it widens with distance') with what the engine does: each step's band is 1.96 times the spread of the backtest errors measured at that same distance, so it may widen, stay flat or narrow, and a step the backtest never reached carries no band. Point it at ForecastEngine::band(). mobile/lib/ui/widgets/forecast.dart:10-14 is done."
+  },
+  {
+   "file": "backend/app/Domain/Reporting/ScenarioView.php",
+   "change": "Resolve the six ids in COLUMNS and whatIsMissing() through KpiDefinitions::all()[$id]['name'|'name_ar'], composing ', measured' / ', simulated' around the registry label. The handset's `whatIf.line.*` dictionary entries now equal the `kpi.*` ones for cost_of_sales, gross_profit and gross_margin_percent, and test/strings_parity_test.dart holds them equal; the server still composes the bare labels, and backend/resources/js/i18n/*.js needs the same alignment."
+  },
+  {
+   "file": "backend/app/Domain/Business/GlobalSearch.php",
+   "change": "Lines 167 and 188 still emit a bare `commercial_partner_odoo_id ?? odoo_id` for customer and supplier hits, so /search returns a number where /customers and /suppliers now return the `\"<connectionId>:<odooId>\"` identity. The handset passes whatever arrives straight through to the detail route, which answers 404 for a bare id (CounterpartyController::show aborts on an unparseable token) \u2014 visible, but the hit cannot be opened until this emits the pair. Not named by any finding; found while applying the identity handoff."
+  },
+  {
+   "file": "backend/app/Http/Controllers/Api/V1/NotificationController.php",
+   "change": "Optional, and not a defect: the handset now reads `meta.total` and `meta.last_page` and pages the alerts feed. NotificationsPage.vue still has no pager and no 'showing 50 of N' line (NotificationsPage.vue:42-43 computes its unread count from the fetched rows only), so the web half of flt-012 remains."
+  }
+ ],
+ "tests": "flutter test (whole mobile suite, under the shared mutex): 1117 passed, 1 skipped, 0 failed (baseline before this pass: 999 passed, 1 skipped). flutter analyze: No issues found. dart format --output=none --set-exit-if-changed . : 155 files, 0 changed, exit 0. All 15 XML and plist files under mobile/android and mobile/ios still parse. No backend test was run: nothing under backend/ was changed."
+}

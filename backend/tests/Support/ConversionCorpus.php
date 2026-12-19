@@ -84,6 +84,24 @@ final class ConversionCorpus
             ['currency' => 'KWD', 'base' => 'AED', 'company' => 'second', 'date' => '2025-03-01', 'rate' => '0.083333333333'],
             ['currency' => 'SAR', 'base' => 'AED', 'company' => 'second', 'date' => '2025-03-01', 'rate' => '1.020000000000'],
             ['currency' => 'USD', 'base' => 'AED', 'company' => 'second', 'date' => '2025-03-01', 'rate' => '0.272300000000'],
+
+            // A pair the mirror holds from ONE end only: four dirhams per euro, shared, and no
+            // euro row against the dirham anywhere. The second company keeps its books in
+            // dirhams, so a euro figure on its ledger asks for "euros per dirham" — the pair this
+            // row expresses, written the other way round.
+            //
+            // This is the configuration a database whose `res.currency.rate` rows carry no
+            // company is permanently in: only the lowest-numbered company's base has rows, and
+            // every other company's base is reachable from nothing. The rate is there; the
+            // converter simply would not read it from that side, and every finance figure for
+            // that company went `unavailable` in any other reporting currency.
+            //
+            // 2025-04-01 rather than 2025-03-01 on purpose: the rate table's unique key is
+            // (connection, currency, company scope, date) and does not mention the base, so an
+            // AED row against KWD and an AED row against EUR cannot share a date in the shared
+            // scope. That constraint is Odoo's shape, not an accident, and the corpus has to
+            // live inside it.
+            ['currency' => 'AED', 'base' => 'EUR', 'company' => null, 'date' => '2025-04-01', 'rate' => '4.000000000000'],
         ];
     }
 
@@ -199,6 +217,43 @@ final class ConversionCorpus
                     .'differs. The second company has no dollar rate of its own, so the shared '
                     .'3.25 applies: 100 x 3.25 = 325. The five-dinar difference between these '
                     .'two cases IS the company-preference rule.',
+            ]),
+
+            'a pair is priced from whichever end the mirror holds it' => $case([
+                'amount' => '100', 'from' => 'EUR', 'to' => 'AED', 'date' => '2025-04-15',
+                'company' => 'second',
+                'expect' => '400.000000',
+                'condition' => 'reciprocal rate series',
+                'why' => 'The second company books in dirhams, so this asks for "euros per '
+                    .'dirham". The mirror holds the pair the other way round — 4 dirhams per euro, '
+                    .'shared, on 2025-04-01 — and nothing holds it as asked. Inverted that is '
+                    .'0.25, and 100 / 0.25 = 400: one hundred euros IS four hundred dirhams. '
+                    .'Before the reciprocal arm this was refused with missing_exchange_rate, and '
+                    .'so was every ledger figure on that company read in any other currency.',
+            ]),
+
+            'the same pair, asked the way the mirror holds it, is unchanged' => $case([
+                'amount' => '400', 'from' => 'AED', 'to' => 'EUR', 'date' => '2025-04-15',
+                'company' => 'second',
+                'expect' => '100.000000',
+                'condition' => 'reciprocal rate series',
+                'why' => 'The control for the case above, and the direction that already worked: '
+                    .'the second company\'s base IS the dirham, so this multiplies by "euros per '
+                    .'dirham" — reached by the same inversion. 400 x 0.25 = 100. Asserted so the '
+                    .'reciprocal arm cannot be made to pass by inverting in both directions.',
+            ]),
+
+            'a direct rate still wins over an inverted one' => $case([
+                'amount' => '1200', 'from' => 'SAR', 'to' => 'KWD', 'date' => '2025-03-15',
+                'company' => 'second', 'base' => 'KWD',
+                'engine' => false,
+                'expect' => '100.000000',
+                'condition' => 'reciprocal rate series',
+                'why' => 'The shared table holds SAR against KWD directly at 12, exactly. The '
+                    .'second company also holds KWD against AED, whose inversion is '
+                    .'12.000000000048 — not 12. If the reciprocal arm were tried before the '
+                    .'direct row, or at a level above it, this figure would move in the twelfth '
+                    .'place for no reason. 1200 / 12 = 100 exactly, and it has to stay exact.',
             ]),
 
             'a historical date uses the rate in force then' => $case([

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Business\Subscriptions;
 
+use App\Domain\Analytics\Kpi\CounterpartyKey;
 use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Money\CurrencyConverter;
@@ -118,9 +119,28 @@ final class SubscriptionMovement
             'expansion' => Money::zero($currency),
             'contraction' => Money::zero($currency),
             'churned' => Money::zero($currency),
+            /*
+             * How much of `new` is this platform meeting an existing contract for the first time.
+             *
+             * A component OF `new`, not a sixth term: the identity above still reconciles, and
+             * this says how much of one of its terms is growth and how much is first contact.
+             * The observer has recorded `first_sighting` since V3 and the bridge never read it,
+             * so a scope opening on the first day of mirroring reported the whole existing book
+             * as new recurring revenue.
+             *
+             * The discriminator is NOT `first_sighting` on its own, which is what
+             * `docs/v3/SUBSCRIPTION_INTELLIGENCE.md` prescribed: a contract genuinely signed
+             * inside the window is a first sighting too, and excluding it would understate real
+             * growth. It is a first sighting whose contract STARTED before the window — Odoo's
+             * own `first_contract_date`, falling back to `subscription_start_date`. A contract
+             * with neither date recorded counts as newly observed rather than as growth, because
+             * a first sighting with no evidence of when it began is not evidence of growth.
+             */
+            'newly_observed' => Money::zero($currency),
         ];
 
-        $counts = ['opening' => 0, 'closing' => 0, 'new' => 0, 'expanded' => 0, 'contracted' => 0, 'churned' => 0, 'unchanged' => 0];
+        $counts = ['opening' => 0, 'closing' => 0, 'new' => 0, 'newly_observed' => 0, 'expanded' => 0, 'contracted' => 0, 'churned' => 0, 'unchanged' => 0, 'renewed' => 0];
+        $startedBefore = self::contractsStartedBefore($companies, $from);
         $unconvertible = [];
         $customers = ['opening' => [], 'closing' => [], 'churned' => []];
 
@@ -148,18 +168,28 @@ final class SubscriptionMovement
             if ($wasBilling) {
                 $totals['opening'] = $totals['opening']->plus($amountBefore);
                 $counts['opening']++;
-                $customers['opening'][(int) $before['customer']] = true;
+                if ($before['customer'] !== null) {
+                    $customers['opening'][$before['customer']] = true;
+                }
             }
 
             if ($isBilling) {
                 $totals['closing'] = $totals['closing']->plus($amountAfter);
                 $counts['closing']++;
-                $customers['closing'][(int) $after['customer']] = true;
+                if ($after['customer'] !== null) {
+                    $customers['closing'][$after['customer']] = true;
+                }
             }
 
             if (! $wasBilling && $isBilling) {
                 $totals['new'] = $totals['new']->plus($amountAfter);
                 $counts['new']++;
+
+                // First contact with a contract that was already running, rather than growth.
+                if ($after['first_sighting'] && ($startedBefore[$orderId] ?? true)) {
+                    $totals['newly_observed'] = $totals['newly_observed']->plus($amountAfter);
+                    $counts['newly_observed']++;
+                }
 
                 continue;
             }
@@ -167,7 +197,29 @@ final class SubscriptionMovement
             if ($wasBilling && ! $isBilling) {
                 $totals['churned'] = $totals['churned']->plus($amountBefore);
                 $counts['churned']++;
-                $customers['churned'][(int) $before['customer']] = true;
+
+                /*
+                 * How much of that churn is a renewal rather than a departure.
+                 *
+                 * Odoo moves a renewed order to `5_renewed` and writes the revenue onto a
+                 * SUCCESSOR order, and this mirror holds no link between the two — `ModelRegistry`
+                 * governs which fields are read and the successor id is not among them. So the
+                 * bridge cannot tell revenue that MOVED from revenue that LEFT, and books the
+                 * whole of a renewed contract as churn when only the difference between the two
+                 * contracts is real change.
+                 *
+                 * The count is published so the reader can see the cause, and
+                 * `ChurnRising::limitations()` and `RecurringRevenueShift::limitations()` say it
+                 * in words. Netting it off properly needs the successor id mirrored first, and
+                 * suppressing the four rates outright — which the review proposed — removes four
+                 * headline figures and is the owner's decision, not a remediation's.
+                 */
+                if (($after['state'] ?? $before['state']) === SubscriptionState::RENEWED) {
+                    $counts['renewed']++;
+                }
+                if ($before['customer'] !== null) {
+                    $customers['churned'][$before['customer']] = true;
+                }
 
                 continue;
             }
@@ -202,6 +254,9 @@ final class SubscriptionMovement
             'opening' => $totals['opening']->toResponseString(),
             'closing' => $totals['closing']->toResponseString(),
             'new' => $totals['new']->toResponseString(),
+            // Inside `new`, not beside it: `opening + new + expansion − contraction − churned`
+            // still reconciles to `closing`. See the note where this is accumulated.
+            'newly_observed' => $totals['newly_observed']->toResponseString(),
             'expansion' => $totals['expansion']->toResponseString(),
             'contraction' => $totals['contraction']->toResponseString(),
             'churned' => $totals['churned']->toResponseString(),
@@ -210,7 +265,15 @@ final class SubscriptionMovement
                 ...$counts,
                 'customers_opening' => count($customers['opening']),
                 'customers_closing' => count($customers['closing']),
-                'customers_churned' => count($customers['churned']),
+                /*
+                 * Renamed to what it measures. `customers_churned` read as "customers who left"
+                 * and counted customers holding at least one churned contract, which includes
+                 * customers who are still paying for another one — the same mismatch that made
+                 * `rates.customer_churn` overstate. Publishing both and naming each is better
+                 * than publishing one under the other's name.
+                 */
+                'customers_with_a_churned_contract' => count($customers['churned']),
+                'customers_lost' => count(array_diff_key($customers['opening'], $customers['closing'])),
             ],
             'rates' => $this->retention($totals, $customers),
             'unconvertible' => self::listUnconvertible($unconvertible),
@@ -291,6 +354,8 @@ final class SubscriptionMovement
                 $subscriptions++;
 
                 if ($observation['customer'] !== null) {
+                    // Keyed on the identity token, so two accounts' partners of the same id are
+                    // two customers on the growth line as well as in the bridge.
                     $customers[$observation['customer']] = true;
                 }
 
@@ -380,7 +445,7 @@ final class SubscriptionMovement
      * hundred per cent of nothing.
      *
      * @param  array<string, Money>  $totals
-     * @param  array<string, array<int, true>>  $customers
+     * @param  array<string, array<string, true>>  $customers
      * @return array<string, ?string>
      */
     private function retention(array $totals, array $customers): array
@@ -417,10 +482,24 @@ final class SubscriptionMovement
                 $opening,
             ),
             'revenue_churn' => $percent($totals['churned']->amount, $opening),
+            /*
+             * Customers at the opening who are not billing at the close, over the customers at
+             * the opening. One population, measured twice.
+             *
+             * The numerator used to be `count($customers['churned'])` — the customers holding at
+             * least one churned CONTRACT — against a denominator of the customers BILLING at the
+             * opening. Two different populations, so a customer who cancelled one of three
+             * contracts and went on paying for the other two counted as churned, and the rate
+             * overstated. The set that makes it right was already being computed and never read.
+             *
+             * `counts.customers_with_a_churned_contract` is still published beside it, under the
+             * name of what it actually measures: both figures are useful and neither is the
+             * other.
+             */
             'customer_churn' => $openingCustomers === 0
                 ? null
                 : $percent(
-                    BigDecimal::of(count($customers['churned'])),
+                    BigDecimal::of(count(array_diff_key($customers['opening'], $customers['closing']))),
                     BigDecimal::of($openingCustomers),
                 ),
         ];
@@ -435,7 +514,7 @@ final class SubscriptionMovement
      * directly.
      *
      * @param  list<int>  $companies
-     * @return array<int, array{billing: bool, amount: string, currency: string, customer: ?int, plan: ?int, cycle: ?string, state: ?string}>
+     * @return array<int, array{billing: bool, amount: string, currency: string, customer: ?string, company: int, plan: ?int, cycle: ?string, state: ?string, first_sighting: bool}>
      */
     private function snapshot(array $companies, string $onDate): array
     {
@@ -444,7 +523,7 @@ final class SubscriptionMovement
         }
 
         $rows = DB::table('subscription_observations')
-            ->selectRaw('distinct on (sales_order_id) sales_order_id, subscription_state, recurring_monthly, currency_code, commercial_partner_odoo_id, subscription_plan_odoo_id, billing_cycle_key, observed_on')
+            ->selectRaw('distinct on (sales_order_id) sales_order_id, odoo_connection_id, company_id, subscription_state, recurring_monthly, currency_code, commercial_partner_odoo_id, subscription_plan_odoo_id, billing_cycle_key, first_sighting, observed_on')
             ->whereIn('company_id', $companies)
             ->where('observed_on', '<=', $onDate)
             ->orderByRaw('sales_order_id, observed_on desc, id desc')
@@ -460,7 +539,27 @@ final class SubscriptionMovement
                 'billing' => $billing,
                 'amount' => (string) ($row->recurring_monthly ?? '0'),
                 'currency' => (string) ($row->currency_code ?? ''),
-                'customer' => $row->commercial_partner_odoo_id === null ? null : (int) $row->commercial_partner_odoo_id,
+                /*
+                 * The counterparty identity: the account and the commercial partner, as the
+                 * token the rest of the platform keys a customer on.
+                 *
+                 * `(int) $row->commercial_partner_odoo_id` was two bugs in one cast. Across two
+                 * accounts it merged their partners of the same id into one customer, so
+                 * `subscribed_customers` read 1 over two and ARPA came out at exactly twice the
+                 * truth. And `(int) null === 0`, so every contract whose partner Odoo never
+                 * wrote landed in bucket 0 and the whole set counted as one customer — which is
+                 * wrong on a single connection too. Null stays null here and is skipped at the
+                 * count rather than bucketed.
+                 */
+                'customer' => $row->commercial_partner_odoo_id === null
+                    ? null
+                    : (int) $row->odoo_connection_id.CounterpartyKey::SEPARATOR.(int) $row->commercial_partner_odoo_id,
+                // The company the contract belongs to, so its currency converts at the rate its
+                // own Odoo account published — see `inReporting()`.
+                'company' => (int) $row->company_id,
+                // Whether this is the first measurement this platform ever took of the contract,
+                // which `bridge()` publishes as `newly_observed` rather than as growth.
+                'first_sighting' => (bool) $row->first_sighting,
                 'plan' => $row->subscription_plan_odoo_id === null ? null : (int) $row->subscription_plan_odoo_id,
                 'cycle' => $row->billing_cycle_key === null ? null : (string) $row->billing_cycle_key,
                 'state' => $row->subscription_state === null ? null : (string) $row->subscription_state,
@@ -471,7 +570,16 @@ final class SubscriptionMovement
     }
 
     /**
-     * @param  array{amount: string, currency: string}  $observation
+     * One observation in the reporting currency, at the rate ITS OWN Odoo account published.
+     *
+     * The company is not decoration. `CurrencyConverter` resolves the connection from it and the
+     * company's own base currency through it; called with neither, the converter fell back to
+     * reading every connected account's rate rows, so a contract in one account could be
+     * converted at a rate the other account published for the same day and currency — and a rate
+     * is a financial fact about one business. `RenewalSchedule` and the SQL engine already pass
+     * it; this was the one caller that did not.
+     *
+     * @param  array{amount: string, currency: string, company: int}  $observation
      *
      * @throws MissingExchangeRateException
      */
@@ -488,6 +596,7 @@ final class SubscriptionMovement
             $observation['currency'],
             $currency,
             CarbonImmutable::parse($onDate),
+            $observation['company'],
         );
     }
 
@@ -504,6 +613,37 @@ final class SubscriptionMovement
         }
 
         return $out;
+    }
+
+    /**
+     * Which subscription contracts were already running before a date, by local order id.
+     *
+     * True where Odoo's own contract start — `first_contract_date`, or `subscription_start_date`
+     * where that is absent — is strictly before the window. ABSENT where neither date is
+     * recorded, and the caller reads an absent entry as "already running": a first sighting with
+     * no start date on it is not evidence that anything was signed inside the window.
+     *
+     * Keyed on `sales_orders.id`, the Premier primary key, which is what
+     * `subscription_observations.sales_order_id` points at — so no Odoo id is compared here and
+     * there is nothing for two accounts to collide on.
+     *
+     * @param  list<int>  $companies
+     * @return array<int, bool>
+     */
+    private static function contractsStartedBefore(array $companies, string $date): array
+    {
+        if ($companies === []) {
+            return [];
+        }
+
+        return DB::table('sales_orders')
+            ->whereIn('company_id', $companies)
+            ->where('is_subscription', true)
+            ->whereNotNull(DB::raw('coalesce(first_contract_date, subscription_start_date)'))
+            ->selectRaw('id, coalesce(first_contract_date, subscription_start_date) < ?::date as started_before', [$date])
+            ->pluck('started_before', 'id')
+            ->map(static fn ($value): bool => (bool) $value)
+            ->all();
     }
 
     /**

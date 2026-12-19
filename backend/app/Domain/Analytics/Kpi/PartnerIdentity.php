@@ -29,11 +29,42 @@ use Illuminate\Support\Facades\DB;
  * must carry the same identity and the same name on both screens. What differs — which
  * documents count, which permissions gate the money, whether a figure is revenue or a
  * commitment — stays in the directories.
+ *
+ * ## The identity is a pair, not an Odoo id
+ *
+ * An Odoo id identifies a partner only inside one database, and Odoo numbers every database's
+ * partners from 1. So the identity carries the account as well: `(odoo_connection_id,
+ * COALESCE(commercial_partner_odoo_id, odoo_id))`, rendered as the token
+ * {@see CounterpartyKey} parses back out of a URL. See that class for what the bare id did.
+ *
+ * The *row filter* below was already right and is unchanged — `connectionsOf()` and the
+ * `whereIn('odoo_connection_id', …)` on every query. What was wrong was the **grouping key**
+ * beside it, which is this class's constants and the `DISTINCT ON`/`ORDER BY`/`groupBy` built
+ * from them.
  */
 final class PartnerIdentity
 {
-    /** The identity expression as it reads against the partner mirror itself. */
-    public const PARTNER = 'COALESCE(commercial_partner_odoo_id, odoo_id)';
+    /**
+     * The identity as it reads against the partner mirror itself: the pair, as a token.
+     *
+     * Text, not a number. `integer || text` is text in PostgreSQL, so this groups and joins on
+     * the pair while producing exactly the string {@see CounterpartyKey} renders — no
+     * translation between what SQL grouped on and what a URL carries.
+     *
+     * Null is preserved: `text || null` is null, so a partner row with no identifiable id stays
+     * null and is dropped by the callers' `whereNotNull('identity')` rather than becoming 0.
+     */
+    public const PARTNER = "odoo_connection_id || '".CounterpartyKey::SEPARATOR."' || COALESCE(commercial_partner_odoo_id, odoo_id)";
+
+    /**
+     * The Odoo-id half on its own.
+     *
+     * For `ORDER BY` and `DISTINCT ON`, where grouping on the two columns rather than on their
+     * concatenation lets PostgreSQL use the `(odoo_connection_id, COALESCE(…))` index instead of
+     * sorting on an expression it cannot index. Also what `contactsUnder()` compares, which is
+     * already narrowed to one connection by the time it runs.
+     */
+    public const PARTNER_ODOO_ID = 'COALESCE(commercial_partner_odoo_id, odoo_id)';
 
     /** How many contact rows one search term may match before it stops being a search. */
     private const SEARCH_LIMIT = 5000;
@@ -85,14 +116,40 @@ final class PartnerIdentity
     }
 
     /**
-     * The identity expression on a document table that carries its own commercial column.
+     * The identity on a document table: the pair, as the same token {@see Partner} produces.
      *
-     * Qualified by table, because every use of it sits beside a join to the partner mirror
-     * and both sides have a column of that name.
+     * Qualified by table, because every use of it sits beside a join to the partner mirror and
+     * both sides have columns of these names.
+     *
+     * There used to be an `onDocument()` beside this returning the commercial Odoo id alone, and
+     * every caller of it was grouping, ranking or filtering a document table by counterparty —
+     * which is the merge this class's pair-keying exists to stop. It is deleted rather than kept
+     * for the one honest use it had (a join key against `partners.odoo_id`, beside an
+     * `odoo_connection_id` predicate), because the three sites that needed that spell it out, and
+     * a public helper returning the wrong half of an identity is the next author's trap.
+     *
+     * Null when the document names no partner — `text || null` is null in PostgreSQL — so such a
+     * row is dropped by the callers' `whereNotNull('identity')` instead of joining every other
+     * unknown partner in bucket 0.
      */
-    public static function onDocument(string $table): string
+    public static function identityOnDocument(string $table): string
     {
-        return "COALESCE({$table}.commercial_partner_odoo_id, {$table}.partner_odoo_id)";
+        return "{$table}.odoo_connection_id || '".CounterpartyKey::SEPARATOR."' || "
+            ."COALESCE({$table}.commercial_partner_odoo_id, {$table}.partner_odoo_id)";
+    }
+
+    /**
+     * {@see Partner}, qualified by a `partners` alias.
+     *
+     * Needed wherever the partner mirror sits beside another table that also has an
+     * `odoo_connection_id` — the self-join in {@see contacts()} is the case that matters, and an
+     * unqualified expression there is an ambiguous-column error rather than a wrong answer,
+     * which is the better of the two ways to get it wrong.
+     */
+    public static function identityOnPartners(string $alias): string
+    {
+        return "{$alias}.odoo_connection_id || '".CounterpartyKey::SEPARATOR."' || "
+            ."COALESCE({$alias}.commercial_partner_odoo_id, {$alias}.odoo_id)";
     }
 
     /**
@@ -109,7 +166,8 @@ final class PartnerIdentity
     {
         return DB::table('partners')
             ->selectRaw(
-                'DISTINCT ON ('.self::PARTNER.') '.self::PARTNER." as identity, COALESCE(NULLIF(display_name, ''), name) as display_name, odoo_id"
+                'DISTINCT ON (odoo_connection_id, '.self::PARTNER_ODOO_ID.') '.self::PARTNER
+                ." as identity, COALESCE(NULLIF(display_name, ''), name) as display_name, odoo_id, odoo_connection_id"
             )
             // A shared contact carries company_id NULL and belongs to every company — of its own
             // Odoo account. See connectionsOf() for why the second predicate is not optional.
@@ -117,7 +175,17 @@ final class PartnerIdentity
                 $q->whereIn('company_id', $companyIds)->orWhereNull('company_id');
             })
             ->whereIn('odoo_connection_id', $this->connectionsOf($companyIds))
-            ->orderByRaw(self::PARTNER)
+            /*
+             * One head per (account, identity), not per identity. `DISTINCT ON` over the bare id
+             * returned ONE row for a partner id two accounts both hold, and `is_company desc, id`
+             * then decided which account's name every reader saw — so Alpha's counterparty was
+             * named "Beta Shared Hospital" and carried Beta's email and VAT.
+             *
+             * The two columns rather than the concatenation of them, so the index that leads with
+             * `odoo_connection_id` can serve the sort.
+             */
+            ->orderByRaw('odoo_connection_id')
+            ->orderByRaw(self::PARTNER_ODOO_ID)
             ->orderByRaw('is_company desc')
             ->orderBy('id');
     }
@@ -133,9 +201,12 @@ final class PartnerIdentity
      * addressed to a supplier's warehouse matches nothing and the supplier's committed total
      * comes back short by exactly those orders.
      *
-     * `DISTINCT ON (odoo_id)` is load-bearing. Two Odoo connections can both hold a partner
-     * with the same `odoo_id`, and without it the join would multiply every matching document
-     * row — a double-counted total, which is worse than a short one.
+     * `DISTINCT ON (odoo_connection_id, odoo_id)` is load-bearing, and both halves of it are.
+     * Two Odoo connections can both hold a partner with the same `odoo_id`: without the id the
+     * join would multiply every matching document row — a double-counted total, which is worse
+     * than a short one — and without the connection the deduplication itself would drop one of
+     * the two accounts' contacts and file its documents under the other's counterparty. The
+     * class docblock's original note had the multiplication half and not the merge half.
      *
      * @param  list<int>  $companyIds
      */
@@ -145,13 +216,19 @@ final class PartnerIdentity
             ->joinSub(
                 $this->heads($companyIds),
                 'head',
-                fn ($join) => $join->on('head.identity', '=', DB::raw('COALESCE(contact.commercial_partner_odoo_id, contact.odoo_id)')),
+                // On the pair. Joining `head.identity` to the contact's bare id matched a head in
+                // the other account, so a document in Alpha resolved to Beta's counterparty.
+                fn ($join) => $join->on('head.identity', '=', DB::raw(self::identityOnPartners('contact'))),
             )
             ->where(function ($q) use ($companyIds): void {
                 $q->whereIn('contact.company_id', $companyIds)->orWhereNull('contact.company_id');
             })
             ->whereIn('contact.odoo_connection_id', $this->connectionsOf($companyIds))
-            ->selectRaw('DISTINCT ON (contact.odoo_id) contact.odoo_id as odoo_id, head.identity as identity, head.display_name as display_name')
+            ->selectRaw(
+                'DISTINCT ON (contact.odoo_connection_id, contact.odoo_id) contact.odoo_id as odoo_id, '
+                .'contact.odoo_connection_id as odoo_connection_id, head.identity as identity, head.display_name as display_name'
+            )
+            ->orderBy('contact.odoo_connection_id')
             ->orderBy('contact.odoo_id')
             ->orderBy('contact.id');
     }
@@ -161,8 +238,11 @@ final class PartnerIdentity
      *
      * Done once, in SQL, rather than by building every counterparty and discarding most.
      *
+     * Returns identity tokens, so a search that matches a partner id both accounts hold yields
+     * two identities rather than one the caller cannot tell apart.
+     *
      * @param  list<int>  $companyIds
-     * @return list<int>
+     * @return list<string>
      */
     public function matching(array $companyIds, string $search): array
     {
@@ -176,7 +256,8 @@ final class PartnerIdentity
             ->distinct()
             ->limit(self::SEARCH_LIMIT)
             ->pluck(DB::raw(self::PARTNER.' as identity'))
-            ->map(static fn ($value): int => (int) $value)
+            ->filter(static fn ($value): bool => $value !== null)
+            ->map(static fn ($value): string => (string) $value)
             ->unique()
             ->values()
             ->all();
@@ -185,9 +266,12 @@ final class PartnerIdentity
     /**
      * The display record for each identity, assembled from however many contact rows it has.
      *
-     * @param  list<int>  $identities
+     * Keyed by identity token, so two accounts' partner 42 are two profiles with each account's
+     * own name, email and VAT rather than one profile holding the pair of them.
+     *
+     * @param  list<string>  $identities  identity tokens
      * @param  list<int>  $companyIds
-     * @return array<int, array<string, mixed>>
+     * @return array<string, array<string, mixed>>
      */
     public function profilesFor(array $identities, array $companyIds, ?string $search = null): array
     {
@@ -212,7 +296,7 @@ final class PartnerIdentity
         foreach ($rows as $identity => $group) {
             $head = $group->first();
 
-            $out[(int) $identity] = [
+            $out[(string) $identity] = [
                 'name' => (string) ($head->display_name ?: $head->name),
                 'is_company' => (bool) $head->is_company,
                 'email' => $group->firstWhere('email', '!=', null)?->email,
@@ -246,27 +330,60 @@ final class PartnerIdentity
      * identity, and narrowing by company would drop it. What it must not do is reach into
      * another Odoo account, where the same `odoo_id` means a different counterparty.
      *
+     * The identity being a pair now settles that twice over: the query is narrowed to the one
+     * account the identity names, intersected with the accounts the companies reach — so an
+     * identity from an account the reader holds no company in resolves to no contacts at all
+     * rather than to the other account's branches.
+     *
+     * The Odoo ids alone are not a filter. Every caller must pair this with
+     * `where('odoo_connection_id', $identity->connectionId)` on the document table, because a
+     * `whereIn('partner_odoo_id', …)` with no account predicate matches the other account's
+     * documents at the same ids. {@see SupplierDirectory::orderQuery()} is the pattern.
+     *
      * @param  list<int>  $companyIds
      * @return list<int>
      */
-    public function contactsUnder(int $identity, array $companyIds): array
+    public function contactsUnder(CounterpartyKey $identity, array $companyIds): array
     {
         $connections = $this->connectionsOf($companyIds);
-        $key = $identity.'@'.implode(',', $connections);
+        $key = (string) $identity.'@'.implode(',', $connections);
 
         if (array_key_exists($key, $this->contacts)) {
             return $this->contacts[$key];
         }
 
-        $ids = Partner::query()
-            ->withoutGlobalScope(CompanyScope::class)
-            ->whereIn('odoo_connection_id', $connections)
-            ->whereRaw(self::PARTNER.' = ?', [$identity])
-            ->pluck('odoo_id')
-            ->map(static fn ($value): int => (int) $value)
-            ->all();
+        $ids = in_array($identity->connectionId, $connections, true)
+            ? Partner::query()
+                ->withoutGlobalScope(CompanyScope::class)
+                ->where('odoo_connection_id', $identity->connectionId)
+                ->whereRaw(self::PARTNER_ODOO_ID.' = ?', [$identity->odooId])
+                ->pluck('odoo_id')
+                ->map(static fn ($value): int => (int) $value)
+                ->all()
+            : [];
 
-        return $this->contacts[$key] = array_values(array_unique([$identity, ...$ids]));
+        return $this->contacts[$key] = array_values(array_unique([$identity->odooId, ...$ids]));
+    }
+
+    /**
+     * Narrow a document query to one counterparty, where the table has no commercial column.
+     *
+     * `account.payment`, `stock.move` and `purchase.order` carry no `commercial_partner_odoo_id`
+     * — Odoo writes none on any of them — so the identity goes in as the set of contacts beneath
+     * it. Both halves of the identity are applied: the contact ids AND the account they belong
+     * to. The ids alone are not a filter, because an Odoo id names a contact only inside one Odoo
+     * database and the other account's documents sit at the same ids.
+     *
+     * One method rather than the same two lines in five controllers, which is how one of the five
+     * ends up without the second line.
+     *
+     * @param  Builder<covariant \Illuminate\Database\Eloquent\Model>  $query
+     * @param  list<int>  $companyIds
+     */
+    public function narrowToIdentityByContacts(Builder $query, CounterpartyKey $identity, array $companyIds): void
+    {
+        $query->where('odoo_connection_id', $identity->connectionId)
+            ->whereIn('partner_odoo_id', $this->contactsUnder($identity, $companyIds));
     }
 
     /**

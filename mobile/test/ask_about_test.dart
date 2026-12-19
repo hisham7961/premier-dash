@@ -11,6 +11,8 @@
 library;
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
+import 'package:premier_dashboard/core/formats.dart';
 import 'package:premier_dashboard/models/ask_about.dart';
 import 'package:premier_dashboard/state/app_state.dart';
 
@@ -32,6 +34,11 @@ const _capability = AskCapability(
 );
 
 void main() {
+  setUpAll(() async {
+    await initializeDateFormatting('en');
+    await initializeDateFormatting('ar');
+  });
+
   test('a question from a record carries the kind, the id and the scope on screen', () {
     expect(askContext(const AskSubject(kind: AskSubject.product, id: '412'), _filters()), {
       'kind': 'product',
@@ -177,13 +184,37 @@ void main() {
     expect(chip, isNotNull);
     expect(chip!.label, 'Nitrile gloves');
     expect(chip.reference, 'GLV-1');
-    expect(chip.period, '2026-11-15 → 2026-12-14');
+    // Strengthened: this asserted `'2026-11-15 → 2026-12-14'`, the raw interpolation, and
+    // so held the defect in place. Two bare ISO dates around an arrow bypass `Formats`
+    // altogether, and a right-to-left paragraph swaps their two numeric runs — the line
+    // then reads end-to-start with the arrow pointing away from the end date. The period is
+    // now localised and carried as one isolated run, and the assertions say so in both
+    // languages rather than naming one byte sequence.
+    final english = chip.periodText(const Formats('en'));
+    expect(english, isNotNull);
+    expect(english, contains('15 Nov 2026'));
+    expect(english, contains('14 Dec 2026'));
+    expect(
+      english,
+      startsWith(Formats.firstStrongIsolate),
+      reason: 'one isolate around the whole range is the only form that holds the order',
+    );
+    expect(english, endsWith(Formats.popDirectionalIsolate));
+    expect(english, isNot(contains('→')), reason: 'an arrow asserts a direction it cannot keep');
+
+    final arabic = chip.periodText(const Formats('ar'));
+    expect(arabic, contains('نوفمبر'), reason: 'it went through the formatter');
+    expect(arabic, contains('ديسمبر'));
+
     expect(chip.currency, 'KWD');
 
     // A question asked without a subject has no chip, and a half-formed range has no period
     // rather than a dash with one date on one side of it.
     expect(AskedAboutChip.from(null), isNull);
-    expect(AskedAboutChip.from(const {'kind': 'product', 'label': 'X'})?.period, isNull);
+    expect(
+      AskedAboutChip.from(const {'kind': 'product', 'label': 'X'})?.periodText(const Formats('en')),
+      isNull,
+    );
   });
 
   test('two subjects are the same subject only when the kind and the id both match', () {

@@ -217,7 +217,7 @@ final class InsightDecisionTest extends TestCase
 
         // The subject is what makes two findings of one kind two findings. Without it a reader
         // who files one customer's concentration has filed every customer's.
-        $this->assertSame('501', $this->finding('customer_concentration', $response->json('data'))['subject']);
+        $this->assertSame($this->connectionId.':501', $this->finding('customer_concentration', $response->json('data'))['subject']);
         $this->assertNull($this->finding('revenue_shift', $response->json('data'))['subject']);
     }
 

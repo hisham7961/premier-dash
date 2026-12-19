@@ -235,4 +235,25 @@ void _parityTests() {
     expect(english.difference(arabic), isEmpty, reason: 'missing from the Arabic table');
     expect(arabicOnly, isEmpty, reason: 'in Arabic but not in English');
   });
+
+  group('the position grid', () {
+    test('names the one balance that is not as at the end of the period', () {
+      // Receivables, payables and cash in that grid are balances as at the end of the window
+      // the reader chose. Stock value is not: `InventoryMetrics::stockValue` reads the
+      // on-hand quantities with no date predicate at all and converts at today's rate,
+      // because `inventory_balances` is a current-quantity mirror with no history behind it.
+      // An owner closing June in July reads four figures under one heading of which one is as
+      // at today. The web attaches a per-card note; the handset has none, so the label says
+      // it.
+      const en = Strings(Locale('en'));
+      const ar = Strings(Locale('ar'));
+
+      expect(en('kpi.stock_value.asAtToday'), 'Stock value (as at today)');
+      expect(en('kpi.stock_value.asAtToday'), isNot(en('kpi.stock_value')));
+
+      // And in Arabic, as a sentence rather than a key printed as itself.
+      expect(ar('kpi.stock_value.asAtToday'), isNot('kpi.stock_value.asAtToday'));
+      expect(ar('kpi.stock_value.asAtToday'), contains('اليوم'));
+    });
+  });
 }

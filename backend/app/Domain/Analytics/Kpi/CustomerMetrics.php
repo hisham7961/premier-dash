@@ -20,9 +20,21 @@ use Illuminate\Support\Facades\DB;
  * Customers are identified by their COMMERCIAL partner — Odoo's top-level company record —
  * so a hospital's three delivery addresses count as one customer rather than three. Using
  * partner_id directly would make "new customers" rise every time someone adds a contact.
+ *
+ * And by the Odoo ACCOUNT the partner was read from, because an Odoo id identifies a partner
+ * only inside one database: Odoo numbers every database's partners from 1, so two connected
+ * accounts collide on every one of them. Each of the three figures here was wrong in its own way
+ * on a scope spanning two accounts — `activeCustomerCount` undercounted, `topCustomers` added two
+ * businesses' revenue under one name, and `newVersusReturning` reported a genuinely new customer
+ * as returning because the other account had traded with ITS partner of the same id earlier. The
+ * last is the one an owner cannot sanity-check: a new customer reported as returning looks like
+ * ordinary good news.
  */
 class CustomerMetrics
 {
+    /** The customer identity on `sales_orders`: the account and the commercial partner. */
+    private const IDENTITY = "sales_orders.odoo_connection_id || '".CounterpartyKey::SEPARATOR."' || sales_orders.commercial_partner_odoo_id";
+
     public function __construct(private readonly MoneyAggregator $aggregator) {}
 
     /**
@@ -40,22 +52,27 @@ class CustomerMetrics
             return ['new' => $guard, 'returning' => $guard, 'total' => $guard];
         }
 
+        /*
+         * The first order EVER from this customer, in this account. Grouped on the commercial id
+         * alone, a customer new to Alpha inherited the first-order date of Beta's unrelated
+         * partner of the same id — and the join below then filed them under "returning".
+         */
         $firstOrders = SalesOrder::query()
             ->withoutGlobalScope(CompanyScope::class)
             ->whereIn('company_id', $context->companyIds)
             ->whereIn('state', SalesOrder::ELIGIBLE_STATES)
             ->whereNotNull('commercial_partner_odoo_id')
-            ->selectRaw('commercial_partner_odoo_id, MIN('.BusinessTime::localDate('date_order').') as first_order')
-            ->groupBy('commercial_partner_odoo_id');
+            ->selectRaw(self::IDENTITY.' as identity, MIN('.BusinessTime::localDate('date_order').') as first_order')
+            ->groupByRaw(self::IDENTITY);
 
         $active = $this->baseQuery($context)
             ->whereNotNull('commercial_partner_odoo_id')
-            ->select('commercial_partner_odoo_id')
+            ->selectRaw(self::IDENTITY.' as identity')
             ->distinct();
 
         $rows = DB::query()
             ->fromSub($active, 'a')
-            ->joinSub($firstOrders, 'f', 'f.commercial_partner_odoo_id', '=', 'a.commercial_partner_odoo_id')
+            ->joinSub($firstOrders, 'f', 'f.identity', '=', 'a.identity')
             ->selectRaw(
                 'COUNT(*) FILTER (WHERE f.first_order >= ? AND f.first_order < ?) as new_count, COUNT(*) as total_count',
                 [$context->range->utcStart(), $context->range->utcEndExclusive()],
@@ -78,18 +95,21 @@ class CustomerMetrics
             return $guard;
         }
 
+        // Distinct PAIRS. Counting distinct commercial ids reported two accounts' partner 42 as
+        // one customer, so the headline undercounted by every collision — which on a two-account
+        // installation is every partner.
         return Metric::ok(
             (int) $this->baseQuery($context)
                 ->whereNotNull('commercial_partner_odoo_id')
                 ->distinct()
-                ->count('commercial_partner_odoo_id'),
+                ->count(DB::raw(self::IDENTITY)),
         );
     }
 
     /**
      * Top customers by confirmed order value.
      *
-     * @return list<array{partner_odoo_id: int, name: string, value: ?string, orders: int, state: string}>
+     * @return list<array{key: string, partner_odoo_id: int, name: string, value: ?string, orders: int, state: string}>
      */
     public function topCustomers(MetricContext $context, int $limit = 10): array
     {
@@ -101,18 +121,26 @@ class CustomerMetrics
 
         $groups = $this->baseQuery($context)
             ->whereNotNull('commercial_partner_odoo_id')
-            ->selectRaw('commercial_partner_odoo_id, MAX(partner_name) as partner_label, currency_code as agg_currency, '.BusinessTime::localDate('date_order')." as agg_date, company_id as agg_company, SUM({$amount}) as agg_amount, COUNT(*) as agg_count")
-            ->groupBy('commercial_partner_odoo_id', 'agg_currency', 'agg_date', 'agg_company')
+            ->selectRaw(self::IDENTITY.' as identity, MAX(commercial_partner_odoo_id) as partner_odoo_id, MAX(partner_name) as partner_label, currency_code as agg_currency, '.BusinessTime::localDate('date_order')." as agg_date, company_id as agg_company, SUM({$amount}) as agg_amount, COUNT(*) as agg_count")
+            ->groupByRaw(self::IDENTITY.', agg_currency, agg_date, agg_company')
             ->get()
-            ->groupBy('commercial_partner_odoo_id');
+            ->groupBy('identity');
 
         $result = [];
 
-        foreach ($groups as $partnerId => $rows) {
+        foreach ($groups as $identity => $rows) {
             $metric = $this->aggregator->fold($rows, $context->reportingCurrency);
 
             $result[] = [
-                'partner_odoo_id' => (int) $partnerId,
+                /*
+                 * `key` is the identity — the pair — and is what distinguishes two accounts'
+                 * top customers from each other. `partner_odoo_id` stays beside it as the Odoo
+                 * id it has always been, which is still the right answer to "what is this
+                 * partner's id in its own database" and the wrong one to "which customer is
+                 * this". `BarList.vue` already prefers `row.key` over it.
+                 */
+                'key' => (string) $identity,
+                'partner_odoo_id' => (int) $rows->first()->partner_odoo_id,
                 'name' => (string) ($rows->first()->partner_label ?? '—'),
                 'value' => $metric->decimal(),
                 'orders' => (int) $rows->sum(static fn ($r) => (int) $r->agg_count),

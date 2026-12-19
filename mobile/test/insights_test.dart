@@ -397,7 +397,11 @@ void main() {
       await open(tester, locale: 'ar');
 
       expect(find.text('ما يستحق الانتباه'), findsOneWidget);
-      expect(find.text('أُجريت 6 فحوص'), findsOneWidget);
+      // Strengthened: this asserted the count bare. The call site passed `{'n': '${ran}'}`
+      // over the top of what `Strings.plural` had already rendered, which threw away both
+      // the grouping and — here — the bidi isolate that keeps the digits from resolving
+      // against the Arabic around them. The isolate is the point of the assertion now.
+      expect(find.text('أُجريت ${_isolatedCount('6')} فحوص'), findsOneWidget);
       expect(find.text('كيف تقرّر هذا'), findsWidgets);
       // The finding itself was composed in Arabic on the server.
       expect(find.textContaining('الذمم المدينة نمت'), findsOneWidget);
@@ -417,3 +421,11 @@ void main() {
     });
   });
 }
+
+/// A count as `Strings.plural` renders it in Arabic: grouped, and inside a first-strong
+/// isolate so the digits keep their own direction inside the sentence.
+///
+/// Written as escapes rather than pasted: the analyzer rejects a literal U+2068 in source,
+/// because a code point that reorders the line it sits on makes the file read differently
+/// from how it compiles. `widget_test.dart` names its own copy `_n` for the same reason.
+String _isolatedCount(String digits) => '\u2068$digits\u2069';

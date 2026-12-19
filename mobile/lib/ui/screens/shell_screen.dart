@@ -367,7 +367,7 @@ class _ShellScreenState extends State<ShellScreen> {
             Icons.notifications_none_rounded,
             'nav.notifications',
             null,
-            () => NotificationsScreen(auth: widget.auth),
+            () => NotificationsScreen(auth: widget.auth, filters: widget.filters),
           ),
           (
             Icons.functions_rounded,
@@ -398,8 +398,23 @@ class _ShellScreenState extends State<ShellScreen> {
 
     // A screen the role cannot open is absent rather than present and refused, and a group
     // left with nothing in it takes its heading with it — the web navigation does the same.
-    bool allowed(String? permission) =>
-        permission == null || (widget.auth.user?.can(permission) ?? false);
+    //
+    // Two gates for an administration page, not one. `routes/api.php` wraps the whole
+    // `/admin` prefix in `permission:admin.view` and then puts the page's own key on the
+    // route inside it — its own comment says so — and this table stated only the second. A
+    // Manager holds `admin.view_sync_health` without `admin.view`, so Data Quality was
+    // offered to them and answered 403 the moment they opened it, with nothing on screen to
+    // say whether the page was broken or simply not theirs. Derived from the prefix once
+    // here rather than repeated on every admin row, so a new admin destination inherits it.
+    bool allowed(String? permission) {
+      if (permission == null) return true;
+
+      final user = widget.auth.user;
+      if (user == null) return false;
+      if (permission.startsWith('admin.') && !user.can(_adminSection)) return false;
+
+      return user.can(permission);
+    }
 
     final visible = [
       for (final (heading, entries) in groups)
@@ -442,9 +457,19 @@ class _ShellScreenState extends State<ShellScreen> {
                   ListTile(
                     // Tighter than a default list row. Thirty-one destinations at 71 points
                     // apiece is eight on a phone screen and a scroll for the rest; at 56 it
-                    // is twelve, which is most of a group at a time. Still a 48-point tap.
+                    // is twelve, which is most of a group at a time.
+                    //
+                    // `dense: true` gives 48. `visualDensity: compact` then took 8 off it —
+                    // its own `baseSizeAdjustment` — and the comment here accounted only for
+                    // the first, so every row in this sheet measured 40.0, tile and InkWell
+                    // alike, against the 44x44 docs/DESIGN_SYSTEM.md requires of a hit target
+                    // on mobile. This is the only route to most of the app's destinations and
+                    // the rows have no separator between them, so a mistap lands on the
+                    // neighbouring one. `minTileHeight` keeps the density and restores the
+                    // target; test/navigation_test.dart measures it.
                     dense: true,
                     visualDensity: VisualDensity.compact,
+                    minTileHeight: 48,
                     minLeadingWidth: 24,
                     leading: UprightIcon(icon, size: 22),
                     title: Text(_destination(strings, labelKey)),
@@ -461,6 +486,9 @@ class _ShellScreenState extends State<ShellScreen> {
       ),
     );
   }
+
+  /// The permission that reaches the administration section at all, whatever is inside it.
+  static const String _adminSection = 'admin.view';
 
   /// How much larger than normal the reader has asked their text to be.
   static double _textScale(BuildContext context) => MediaQuery.textScalerOf(context).scale(12) / 12;

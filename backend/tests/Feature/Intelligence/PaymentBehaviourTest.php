@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Intelligence;
 
 use App\Domain\Access\CompanyContext;
+use App\Domain\Analytics\Kpi\CounterpartyKey;
 use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Intelligence\Receivables\PaymentBehaviour;
@@ -87,7 +88,7 @@ final class PaymentBehaviourTest extends TestCase
     #[Test]
     public function the_delay_is_measured_from_the_due_date_to_the_settling_reconciliation(): void
     {
-        $result = $this->behaviour->forCustomer($this->context, 9001);
+        $result = $this->behaviour->forCustomer($this->context, $this->key(9001));
 
         self::assertSame('ok', $result['state']);
         self::assertSame(3, $result['invoices_measured']);
@@ -103,7 +104,7 @@ final class PaymentBehaviourTest extends TestCase
     #[Test]
     public function an_open_invoice_is_not_counted_as_paid_late(): void
     {
-        $result = $this->behaviour->forCustomer($this->context, 9001);
+        $result = $this->behaviour->forCustomer($this->context, $this->key(9001));
 
         self::assertSame(1, $result['unmeasured']['still_open']);
         // The open invoice is due 2026-06-10 and would be the worst delay of the set if the
@@ -114,13 +115,13 @@ final class PaymentBehaviourTest extends TestCase
     #[Test]
     public function an_invoice_with_no_due_date_produces_no_delay(): void
     {
-        self::assertSame(1, $this->behaviour->forCustomer($this->context, 9001)['unmeasured']['no_due_date']);
+        self::assertSame(1, $this->behaviour->forCustomer($this->context, $this->key(9001))['unmeasured']['no_due_date']);
     }
 
     #[Test]
     public function an_invoice_closed_by_a_credit_note_is_counted_apart_from_the_ones_that_were_paid(): void
     {
-        $result = $this->behaviour->forCustomer($this->context, 9001);
+        $result = $this->behaviour->forCustomer($this->context, $this->key(9001));
 
         self::assertSame(1, $result['unmeasured']['settled_without_payment']);
         self::assertSame(3, $result['invoices_measured']);
@@ -129,13 +130,13 @@ final class PaymentBehaviourTest extends TestCase
     #[Test]
     public function a_closed_invoice_with_no_reconciliation_in_the_mirror_is_reported_as_a_gap(): void
     {
-        self::assertSame(1, $this->behaviour->forCustomer($this->context, 9001)['unmeasured']['no_reconciliation_in_mirror']);
+        self::assertSame(1, $this->behaviour->forCustomer($this->context, $this->key(9001))['unmeasured']['no_reconciliation_in_mirror']);
     }
 
     #[Test]
     public function too_few_invoices_carry_measurements_but_no_average(): void
     {
-        $result = $this->behaviour->forCustomer($this->context, 9002);
+        $result = $this->behaviour->forCustomer($this->context, $this->key(9002));
 
         self::assertSame(2, $result['invoices_measured']);
         self::assertFalse($result['sufficient']);
@@ -153,7 +154,7 @@ final class PaymentBehaviourTest extends TestCase
 
         self::assertSame('ok', $ranking['state']);
         self::assertCount(1, $ranking['rows']);
-        self::assertSame(9001, $ranking['rows'][0]['id']);
+        self::assertSame($this->identity(9001), $ranking['rows'][0]['id']);
         self::assertSame('Gulf Hospital', $ranking['rows'][0]['name']);
         self::assertSame('6.7', $ranking['rows'][0]['average_days']);
         self::assertSame(1, $ranking['excluded_too_few']);
@@ -163,7 +164,7 @@ final class PaymentBehaviourTest extends TestCase
     #[Test]
     public function every_answer_carries_the_caveat_that_this_is_not_a_credit_assessment(): void
     {
-        foreach ([$this->behaviour->forCustomer($this->context, 9001), $this->behaviour->ranking($this->context)] as $answer) {
+        foreach ([$this->behaviour->forCustomer($this->context, $this->key(9001)), $this->behaviour->ranking($this->context)] as $answer) {
             self::assertStringContainsString('not a credit assessment', $answer['caveat']);
             self::assertStringContainsString('تقييمًا ائتمانيًا', $answer['caveat_ar']);
         }
@@ -181,11 +182,29 @@ final class PaymentBehaviourTest extends TestCase
             'KWD',
         );
 
-        $result = $this->behaviour->forCustomer($context, 9001);
+        $result = $this->behaviour->forCustomer($context, $this->key(9001));
 
         self::assertSame('unavailable', $result['state']);
         self::assertSame('not_permitted', $result['reason']);
         self::assertSame(0, $result['invoices_measured']);
+    }
+
+    /**
+     * A counterparty identity as the platform spells it: `<connectionId>:<odooId>`.
+     *
+     * The identity was the bare Odoo commercial-partner id until it became a pair. An assertion
+     * on that bare id could not fail on a cross-account merge, because the merged answer carried
+     * the same id as the correct one — naming the account is what makes it able to.
+     */
+    private function identity(int $odooId): string
+    {
+        return $this->connectionId.':'.$odooId;
+    }
+
+    /** The same identity as the value object the domain takes. */
+    private function key(int $odooId): CounterpartyKey
+    {
+        return CounterpartyKey::of($this->connectionId, $odooId);
     }
 
     private function partner(int $odooId, string $name): void

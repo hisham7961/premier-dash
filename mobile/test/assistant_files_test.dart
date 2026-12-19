@@ -448,7 +448,14 @@ void main() {
       await start(locale: 'ar');
       await open(tester, locale: 'ar');
 
-      expect(find.text('4 ملفات · لم يُقرأ شيء من أحد هذه الملفات.'), findsOneWidget);
+      // Strengthened: this asserted the count bare, which held only because the call site
+      // passed `{'n': '${files.length}'}` over the grouped, isolated value `Strings.plural`
+      // had already rendered. In Arabic the isolate is what keeps the digits from resolving
+      // against the sentence around them, so it belongs in the assertion.
+      expect(
+        find.text('${_isolatedCount('4')} ملفات · لم يُقرأ شيء من أحد هذه الملفات.'),
+        findsOneWidget,
+      );
 
       await tester.tap(find.byIcon(Icons.more_horiz_rounded));
       for (var i = 0; i < 8; i++) {
@@ -458,9 +465,19 @@ void main() {
       expect(find.text('ملفات هذه المحادثة'), findsOneWidget);
       final fsi = String.fromCharCode(0x2068);
       final pdi = String.fromCharCode(0x2069);
-      expect(find.text('${fsi}CSV$pdi · 5 صفوف · ${fsi}1 KB$pdi'), findsOneWidget);
+      // The row count is isolated too, now that the call site no longer overrides what
+      // `Strings.plural` rendered. The order this line is read in is measured separately,
+      // above; this only asserts the string the screen builds.
+      expect(
+        find.text('${fsi}CSV$pdi · ${_isolatedCount('5')} صفوف · ${fsi}1 KB$pdi'),
+        findsOneWidget,
+      );
       // The server answers in the reader's language, and the warning arrives in it too.
       expect(find.textContaining('يحاول إعطاء المساعد تعليمات'), findsOneWidget);
     });
   });
 }
+
+/// A count as `Strings.plural` renders it in Arabic: grouped, and inside a first-strong
+/// isolate. Written as escapes because the analyzer rejects a literal U+2068 in source.
+String _isolatedCount(String digits) => '\u2068$digits\u2069';

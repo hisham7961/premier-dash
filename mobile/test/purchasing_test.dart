@@ -16,7 +16,7 @@ void main() {
   group('SupplierRow', () {
     test('keeps committed and the payable as metrics, not numbers', () {
       final row = SupplierRow.from({
-        'id': 1117,
+        'id': '1:1117',
         'name': 'AlNahda Supplies',
         'is_company': true,
         'orders': 7,
@@ -27,7 +27,8 @@ void main() {
         'last_order_at': '2026-12-04T00:00:00+00:00',
       });
 
-      expect(row.id, 1117);
+      // `"<connectionId>:<odooId>"`. An Odoo id alone names two suppliers at once.
+      expect(row.id, '1:1117');
       // The string, digit for digit. A supplier's committed total must not pass through a
       // double on its way to the screen.
       expect(row.committed.raw, '639555.751');
@@ -40,7 +41,7 @@ void main() {
       // finance.view_payables is a separate permission: the supplier is still listed, the
       // figure is not. A zero here would read as "owes nothing", which is a different fact.
       final row = SupplierRow.from({
-        'id': 4000,
+        'id': '1:4000',
         'name': 'Zenith Instruments',
         'orders': 1,
         'committed': {'state': 'ok', 'value': '6000.000', 'currency': 'KWD'},
@@ -54,7 +55,7 @@ void main() {
 
     test('a supplier with no exchange rate on file reports why, and is still a row', () {
       final row = SupplierRow.from({
-        'id': 5000,
+        'id': '1:5000',
         'name': 'Gulf Medical Supplies',
         'orders': 2,
         'committed': {'state': 'unavailable', 'value': null, 'reason': 'missing_exchange_rate'},
@@ -67,7 +68,7 @@ void main() {
     });
 
     test('a supplier with no location at all has no place line', () {
-      final row = SupplierRow.from({'id': 9, 'name': 'Nowhere', 'orders': 1});
+      final row = SupplierRow.from({'id': '1:9', 'name': 'Nowhere', 'orders': 1});
       expect(row.place, isNull);
     });
   });
@@ -75,6 +76,8 @@ void main() {
   group('PurchaseOrderRow', () {
     test('reads the number, the supplier and both Odoo statuses', () {
       final row = PurchaseOrderRow.from({
+        // A purchase order is a row and its id is a number. Only a counterparty carries the
+        // `"<connectionId>:<odooId>"` pair.
         'id': 1550,
         'number': 'P0200113',
         'company_id': 2,

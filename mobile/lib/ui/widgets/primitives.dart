@@ -6,10 +6,12 @@ import 'dart:math' as math;
 import 'package:intl/intl.dart' show Bidi;
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/formats.dart';
 import '../../core/money.dart';
 import '../../l10n/strings.dart';
 import '../../models/metric.dart';
 import '../../theme/app_theme.dart';
+import 'figure_text.dart';
 
 /// Which way a name coming out of Odoo should be laid out, read from the name itself.
 ///
@@ -21,6 +23,59 @@ import '../../theme/app_theme.dart';
 TextDirection directionOf(String text) =>
     Bidi.detectRtlDirectionality(text) ? TextDirection.rtl : TextDirection.ltr;
 
+/// A sentence the server wrote, with its bare figures isolated where the line runs
+/// right to left.
+///
+/// Measured before it was written, because the mechanism is not obvious and the reviewer who
+/// filed it had it slightly wrong. Laying out `ارتفع الإيراد 12.5% مقارنة بالفترة السابقة.`
+/// at `TextDirection.rtl` and reading the glyph boxes back: the figure as a whole sits in the
+/// same place either way — it does not drift down the line — but *inside* it the per-cent
+/// sign and its digits swap. Bare, the sign paints at x=336 and the digits at x=350, so the
+/// line reads `%12.5`; isolated, the digits are at 336 and the sign at 392, which is
+/// `12.5%`. The sign is a European terminator and resolves on its own unless something holds
+/// the two together.
+///
+/// Only where the paragraph is right to left: in English the isolates change nothing a
+/// reader sees and add two invisible code points to a string that can be selected and
+/// copied.
+class ProseText extends StatelessWidget {
+  const ProseText(this.text, {super.key, this.style, this.textAlign});
+
+  final String text;
+  final TextStyle? style;
+  final TextAlign? textAlign;
+
+  @override
+  Widget build(BuildContext context) => Text(
+    Directionality.of(context) == TextDirection.rtl ? isolateFiguresInProse(text) : text,
+    style: style,
+    textAlign: textAlign,
+  );
+}
+
+/// An app-bar title that gives way by shrinking rather than by losing its end.
+///
+/// The toolbar is a fixed height, and every main tab in this product puts three controls in
+/// its app bar — search, the filter button (which carries the period as words) and the
+/// assistant. At one and a half times the text size the title was left 92.8 points and
+/// "Dashboard" rendered as "Dashbo…": silently, because `TextOverflow.ellipsis` throws
+/// nothing and the string is still in the tree, which is why the test written to catch this
+/// passed while it happened.
+///
+/// A title a little smaller still names the screen. A title with its end cut off does not.
+class ScreenTitle extends StatelessWidget {
+  const ScreenTitle(this.text, {super.key});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => FittedBox(
+    fit: BoxFit.scaleDown,
+    alignment: AlignmentDirectional.centerStart,
+    child: Text(text, maxLines: 1),
+  );
+}
+
 /// A name laid out in its own direction, but aligned with the column it sits in.
 ///
 /// `directionOf` on a `Text` fixes the glyph order and keeps "AlNahda Trading Co." from
@@ -29,7 +84,8 @@ TextDirection directionOf(String text) =>
 /// column turns ragged. Wrapping the string in a first-strong isolate gets the first
 /// without the second: the run is shaped by its own direction, and the line is still laid
 /// out, and aligned, by the direction of the screen.
-String isolated(String text) => '\u2068$text\u2069';
+String isolated(String text) =>
+    '${Formats.firstStrongIsolate}$text${Formats.popDirectionalIsolate}';
 
 /// Break opportunities inside a long unbroken value, so it wraps where a reader expects.
 ///

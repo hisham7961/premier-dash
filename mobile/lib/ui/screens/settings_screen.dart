@@ -30,13 +30,26 @@ class _SettingsScreenState extends State<SettingsScreen> {
     _checkBiometrics();
   }
 
+  /// Whether this handset can perform the lock at all.
+  ///
+  /// `canCheckBiometrics` is a *capability* query — `deviceSupportsBiometrics()` in the
+  /// package — not an enrolment one; enrolment is `getAvailableBiometrics()`, which nothing
+  /// in `lib/` calls. The local variable here was named `enrolled` and the comment on the
+  /// switch said the switch was live "only where a biometric is enrolled", neither of which
+  /// was true.
+  ///
+  /// The gate is deliberately left as the capability. `LockScreen` authenticates with
+  /// `biometricOnly: false`, so a handset that supports biometrics but has none enrolled
+  /// still performs the lock through the device passcode — narrowing this to enrolment would
+  /// take a working lock away from those readers. What was wrong was the description, so the
+  /// description is what changed; see the comment on the switch below.
   Future<void> _checkBiometrics() async {
     try {
       final auth = LocalAuthentication();
       final supported = await auth.isDeviceSupported();
-      final enrolled = await auth.canCheckBiometrics;
+      final capable = await auth.canCheckBiometrics;
       if (!mounted) return;
-      widget.settings.setBiometricAvailable(supported && enrolled);
+      widget.settings.setBiometricAvailable(supported && capable);
     } catch (_) {
       if (!mounted) return;
       widget.settings.setBiometricAvailable(false);
@@ -184,7 +197,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     contentPadding: EdgeInsets.zero,
                     value: settings.biometricLock,
                     // Offering a lock the handset cannot perform would be a promise the app
-                    // cannot keep, so the switch is only live where a biometric is enrolled.
+                    // cannot keep, so the switch is live only where the device supports a
+                    // biometric lock at all. Supports, not has enrolled: `LockScreen`
+                    // authenticates with `biometricOnly: false`, so where nothing is
+                    // enrolled the device passcode is what keeps the promise. This said
+                    // "only where a biometric is enrolled", which the gate above has never
+                    // asked and which no code in `lib/` asks anywhere.
                     onChanged: settings.biometricAvailable ? settings.setBiometricLock : null,
                     title: Text(strings('settings.biometric')),
                     subtitle: Text(

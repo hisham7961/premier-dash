@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Business\Subscriptions;
 
+use App\Domain\Analytics\Kpi\CounterpartyKey;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Money\CurrencyConverter;
 use App\Domain\Money\MissingExchangeRateException;
@@ -131,6 +132,7 @@ final class RenewalSchedule
                 'o.subscription_state',
                 'o.subscription_end_date',
                 DB::raw('coalesce(o.commercial_partner_odoo_id, o.partner_odoo_id) as customer_odoo_id'),
+                'o.odoo_connection_id',
                 DB::raw('coalesce(max(c.name), max(o.partner_name)) as customer_name'),
                 DB::raw('max(p.name) as plan_name'),
                 DB::raw('max(p.billing_cycle_key) as billing_cycle_key'),
@@ -139,6 +141,7 @@ final class RenewalSchedule
                 'o.id', 'o.odoo_id', 'o.name', 'o.company_id', 'o.next_invoice_date',
                 'o.recurring_monthly', 'o.currency_code', 'o.subscription_state',
                 'o.subscription_end_date', 'o.commercial_partner_odoo_id', 'o.partner_odoo_id',
+                'o.odoo_connection_id',
             ])
             ->orderBy('o.next_invoice_date')
             ->orderBy('o.id')
@@ -163,7 +166,19 @@ final class RenewalSchedule
                 $overdue++;
             }
 
-            $customers[(int) $row->customer_odoo_id] = true;
+            /*
+             * The counterparty identity: the account and the commercial partner.
+             *
+             * `(int) $row->customer_odoo_id` was wrong twice. Across two accounts it merged their
+             * partners of the same id into one customer; and `(int) null === 0`, so every
+             * contract whose partner Odoo never wrote fell into bucket 0 and the whole set
+             * counted as one customer — wrong on a single connection too. The partner join above
+             * already carries `odoo_connection_id`, for the reason its own comment gives; this
+             * count did not.
+             */
+            if ($row->customer_odoo_id !== null) {
+                $customers[(int) $row->odoo_connection_id.CounterpartyKey::SEPARATOR.(int) $row->customer_odoo_id] = true;
+            }
             $amount = null;
             $converted = null;
 

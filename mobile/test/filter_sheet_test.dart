@@ -122,6 +122,98 @@ void main() {
     expect(find.widgetWithText(ChoiceChip, 'الافتراضية'), findsOneWidget);
   });
 
+  // ── The tax presentation a two-position control must not destroy ──────────────────────
+
+  group('a round trip through the sheet', () {
+    /// The sheet is taller than the default test view, so everything is scrolled to before
+    /// it is tapped: a tap at the coordinates of an off-screen chip lands on whatever is
+    /// drawn there instead, which looks like a tap that did nothing.
+    Future<void> tapInSheet(WidgetTester tester, Finder target) async {
+      await tester.ensureVisible(target);
+      await tester.pumpAndSettle();
+      await tester.tap(target);
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> openTall(WidgetTester tester, FiltersController filters) async {
+      tester.view.physicalSize = const Size(420, 2200);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await _openSheet(tester, filters);
+    }
+
+    /// Open the sheet, change only the period, press Apply.
+    Future<void> changeOnlyThePeriod(WidgetTester tester, FiltersController filters) async {
+      await openTall(tester, filters);
+      await tapInSheet(tester, find.widgetWithText(ChoiceChip, 'This month'));
+      await tapInSheet(tester, find.widgetWithText(FilledButton, 'Apply'));
+    }
+
+    for (final presentation in FiltersController.taxPresentations) {
+      testWidgets('keeps the "$presentation" presentation the reader never touched', (
+        tester,
+      ) async {
+        // The sheet's control has two positions; the model has four. `_apply` wrote the
+        // control back unconditionally, so a reader on the Reports Centre who chose
+        // `tax_only` or `breakdown` and then changed the date silently lost it — the
+        // figures reverted to excluding-tax, correctly labelled, and the setting had to be
+        // re-made after every date change.
+        final filters = _controller()..setTax(presentation);
+
+        await changeOnlyThePeriod(tester, filters);
+
+        expect(filters.preset, 'this_month', reason: 'the period is what the reader changed');
+        expect(filters.tax, presentation);
+        expect(filters.analyticsQuery['tax'], presentation);
+      });
+    }
+
+    testWidgets('a reader who does move the tax control gets what they chose', (tester) async {
+      final filters = _controller()..setTax('breakdown');
+
+      await openTall(tester, filters);
+      await tapInSheet(tester, find.text('Including tax'));
+      await tapInSheet(tester, find.widgetWithText(FilledButton, 'Apply'));
+
+      expect(filters.tax, 'including');
+      expect(filters.taxBasis, 'including_tax');
+    });
+
+    testWidgets('Apply commits the companies, the currency and the window together', (
+      tester,
+    ) async {
+      final filters = _controller();
+      var notifications = 0;
+      filters.addListener(() => notifications++);
+
+      await openTall(tester, filters);
+      await tapInSheet(tester, find.widgetWithText(FilterChip, 'Second'));
+      await tapInSheet(tester, find.widgetWithText(ChoiceChip, 'AED'));
+      await tapInSheet(tester, find.widgetWithText(ChoiceChip, 'This month'));
+      await tapInSheet(tester, find.widgetWithText(FilledButton, 'Apply'));
+
+      expect(filters.companyIds, {2});
+      expect(filters.currency, 'AED');
+      expect(filters.preset, 'this_month');
+      expect(
+        notifications,
+        1,
+        reason: 'one Apply is one question; it used to be four, three of them unchosen',
+      );
+    });
+
+    testWidgets('Apply on an untouched sheet tells nobody anything', (tester) async {
+      final filters = _controller()..setPreset('this_month');
+      var notifications = 0;
+      filters.addListener(() => notifications++);
+
+      await openTall(tester, filters);
+      await tapInSheet(tester, find.widgetWithText(FilledButton, 'Apply'));
+
+      expect(notifications, 0);
+    });
+  });
+
   // ── The Odoo account each company belongs to — V3 §7 ──────────────────────────────────
 
   testWidgets('the companies are grouped under the account each belongs to', (tester) async {

@@ -1,7 +1,7 @@
 {
     "data": [
         {
-            "id": 1123,
+            "id": "1:1123",
             "name": "AlNahda Logistics",
             "is_company": true,
             "email": "alnahda.logistics@example.invalid",
@@ -40,7 +40,7 @@
             }
         },
         {
-            "id": 1060,
+            "id": "1:1060",
             "name": "Zenith Logistics",
             "is_company": true,
             "email": "zenith.logistics@example.invalid",
@@ -82,7 +82,7 @@
             }
         },
         {
-            "id": 1121,
+            "id": "1:1121",
             "name": "Vitalis Labs",
             "is_company": true,
             "email": null,
@@ -122,7 +122,7 @@
             }
         },
         {
-            "id": 1120,
+            "id": "1:1120",
             "name": "NordMed Supplies",
             "is_company": true,
             "email": "nordmed.supplies@example.invalid",
@@ -162,7 +162,7 @@
             }
         },
         {
-            "id": 1064,
+            "id": "1:1064",
             "name": "AlNahda Labs",
             "is_company": true,
             "email": "alnahda.labs@example.invalid",
@@ -202,7 +202,7 @@
             }
         },
         {
-            "id": 1112,
+            "id": "1:1112",
             "name": "AlNahda Labs",
             "is_company": true,
             "email": "alnahda.labs@example.invalid",
@@ -241,7 +241,7 @@
             }
         },
         {
-            "id": 1062,
+            "id": "1:1062",
             "name": "NordMed Labs",
             "is_company": true,
             "email": "nordmed.labs@example.invalid",

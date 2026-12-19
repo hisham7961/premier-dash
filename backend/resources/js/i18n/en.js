@@ -1952,7 +1952,7 @@ export default {
             churned_recurring: 'Churned recurring',
             subscriptions_churned: 'Subscriptions ended',
             subscriptions_opening: 'Subscriptions at the start',
-            customers_churned: 'Customers lost',
+            customers_lost: 'Customers lost',
             net_revenue_retention: 'Net revenue retention',
             gross_revenue_retention: 'Gross revenue retention',
             largest_component: 'Largest component',

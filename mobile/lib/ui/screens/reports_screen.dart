@@ -969,6 +969,21 @@ class _ReportsScreenState extends State<ReportsScreen> {
                       answer.how(arabic)!,
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted),
                     ),
+                  // Which of the figures in this table the tax switch cannot move. The
+                  // exported file has disclosed this since it shipped and the screen that
+                  // renders the switch did not, so a gross revenue column sat beside a net
+                  // average order value, gross profit and margin percentage with nothing to
+                  // say they were on different sides of tax. Drawn in the warning tone
+                  // rather than the muted one: it is a caution about reconciling the row,
+                  // not a note about how the report was built.
+                  if (answer.staysNet(arabic) case final said?) ...[
+                    const SizedBox(height: 6),
+                    Text(
+                      said,
+                      style: Theme.of(context).textTheme.bodySmall
+                          ?.copyWith(color: PremierColors.of(context).warning),
+                    ),
+                  ],
                   for (final caveat in answer.caveats(arabic)) ...[
                     const SizedBox(height: 6),
                     Text(

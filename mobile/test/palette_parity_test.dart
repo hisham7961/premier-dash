@@ -68,6 +68,10 @@ const _mapping = {
   'warning': ('--warning-text', '--warning-text'),
   'info': ('--info-text', '--info-text'),
   'brand': ('--brand-600', '--brand-500'),
+  // The chart tooltip, which the handset did not draw from these at all: fl_chart's own
+  // default stood behind the app's text colour and measured 3.13:1 in the light theme.
+  'chartTooltipBackground': ('--chart-tooltip-bg', '--chart-tooltip-bg'),
+  'chartTooltipText': ('--chart-tooltip-text', '--chart-tooltip-text'),
 };
 
 Color _pick(PremierColors colours, String name) => switch (name) {
@@ -76,6 +80,8 @@ Color _pick(PremierColors colours, String name) => switch (name) {
   'warning' => colours.warning,
   'info' => colours.info,
   'brand' => colours.brand,
+  'chartTooltipBackground' => colours.chartTooltipBackground,
+  'chartTooltipText' => colours.chartTooltipText,
   _ => throw ArgumentError(name),
 };
 
@@ -123,12 +129,17 @@ void main() {
   test('every semantic tone clears 4.5:1 on the surface it is drawn on', () {
     // The failure this whole change is about. A tone is a word or a figure far more often
     // than it is a fill, so AA for normal text is the bar, not the 3:1 a graphic gets.
+    //
+    // The chart tooltip pair is excluded here and measured in the test below instead: one of
+    // the two *is* a surface, and neither is ever drawn on a card.
     for (final dark in [false, true]) {
       final theme = dark ? AppTheme.dark() : AppTheme.light();
       final colours = coloursOf(dark: dark);
       final behind = theme.colorScheme.surfaceContainer;
 
       for (final name in _mapping.keys) {
+        if (name.startsWith('chartTooltip')) continue;
+
         final ratio = _contrast(_pick(colours, name), behind);
         expect(
           ratio,
@@ -137,6 +148,26 @@ void main() {
               '${dark ? 'dark' : 'light'}: $name measures ${ratio.toStringAsFixed(2)}:1 on the card behind it',
         );
       }
+    }
+  });
+
+  test('a chart tooltip clears 4.5:1 on itself, in both themes', () {
+    // A tooltip is the only place a chart states an exact figure, and until this pair existed
+    // the handset passed no background at all: fl_chart defaulted to #526A76 in both themes
+    // while the app painted the label with the theme's own text colour, which measures
+    // 3.13:1 in the light theme — below the 4.5:1 docs/DESIGN_SYSTEM.md §8 requires of text
+    // in both themes. The dark theme passed at 4.86:1 only because the text happened to be
+    // light.
+    for (final dark in [false, true]) {
+      final colours = coloursOf(dark: dark);
+      final ratio = _contrast(colours.chartTooltipText, colours.chartTooltipBackground);
+
+      expect(
+        ratio,
+        greaterThanOrEqualTo(4.5),
+        reason:
+            '${dark ? 'dark' : 'light'}: the tooltip reads ${ratio.toStringAsFixed(2)}:1 on itself',
+      );
     }
   });
 

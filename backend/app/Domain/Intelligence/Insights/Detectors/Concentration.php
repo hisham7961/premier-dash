@@ -19,10 +19,17 @@ use Brick\Math\RoundingMode;
  * How much of the period's revenue rests on one customer.
  *
  * A risk nobody notices while the customer keeps buying. The threshold is a quarter of revenue
- * from a single buying entity — *entity*, because the ranking groups by
- * `COALESCE(commercial_partner_odoo_id, partner_odoo_id)` and two branches of one company are
- * one customer. The brief's *"do not duplicate shared customer identities in combined
- * reports"* is the difference between "no concentration" and "forty per cent".
+ * from a single buying entity — *entity*, because the ranking groups by the counterparty
+ * identity, `(odoo_connection_id, COALESCE(commercial_partner_odoo_id, partner_odoo_id))`, and
+ * two branches of one company are one customer. The brief's *"do not duplicate shared customer
+ * identities in combined reports"* is the difference between "no concentration" and "forty per
+ * cent".
+ *
+ * The account is the other half of that identity and it is load-bearing in the other direction:
+ * keyed on the Odoo id alone, a combined scope added two unrelated businesses' revenue into one
+ * share and named the result after whichever account the mirror sorted first — a concentration
+ * finding about a customer that does not exist. `customer_id` here is therefore the identity
+ * token, which is also what `/customers/{customer}` takes.
  *
  * It needs `sales.view_customers`, and the name in the body is a real name — which is why an
  * insight carries its own company list and the AI layer minimises it like anything else.

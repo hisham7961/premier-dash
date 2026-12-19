@@ -356,7 +356,7 @@ class _Page extends StatelessWidget {
                 subtitle: Text(
                   [
                     if (!row.mine) strings('builder.sharedBy', {'name': row.owner ?? ''}),
-                    strings.plural('builder.widgets', row.widgetCount, {'n': '${row.widgetCount}'}),
+                    strings.plural('builder.widgets', row.widgetCount),
                   ].join(' · '),
                 ),
                 selected: row.id == opening.rendered?.dashboard.id,

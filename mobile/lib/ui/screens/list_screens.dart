@@ -63,6 +63,12 @@ class PagedListState<T> extends State<PagedList<T>> {
   LoadState _state = LoadState.idle;
   ApiException? _error;
 
+  /// Which question these rows answer. The same guard as `AsyncViewState._generation`, for
+  /// the same reason: `refresh()` clears the list and refills it, so a superseded first page
+  /// landing after a newer one replaced the current period's records with the previous
+  /// period's — under the heading of the current one. `mounted` does not answer this.
+  int _generation = 0;
+
   @override
   void initState() {
     super.initState();
@@ -146,6 +152,7 @@ class PagedListState<T> extends State<PagedList<T>> {
   Future<void> refresh() => _load(1, replace: true);
 
   Future<void> _load(int page, {bool replace = false}) async {
+    final generation = ++_generation;
     setState(() {
       _state = LoadState.loading;
       _error = null;
@@ -153,7 +160,7 @@ class PagedListState<T> extends State<PagedList<T>> {
 
     try {
       final result = await widget.fetch(page);
-      if (!mounted) return;
+      if (!mounted || generation != _generation) return;
       setState(() {
         if (replace) _items.clear();
         _items.addAll(result.rows);
@@ -164,7 +171,7 @@ class PagedListState<T> extends State<PagedList<T>> {
         _state = _items.isEmpty ? LoadState.empty : LoadState.ready;
       });
     } on ApiException catch (cause) {
-      if (!mounted) return;
+      if (!mounted || generation != _generation) return;
       setState(() {
         _error = cause;
         _state = cause.isForbidden
@@ -496,7 +503,22 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
                       style: Theme.of(context).textTheme.bodyLarge
                           ?.copyWith(fontSize: 14, fontWeight: FontWeight.w700),
                     ),
-                    end: (invoice.daysOverdue ?? 0) > 0
+                    // A credit note is never overdue, whatever its residual says.
+                    //
+                    // Odoo reports a customer credit note's `amount_residual` as a positive
+                    // magnitude — the repository's own fixtures carry the negative on
+                    // `amount_residual_signed` — so an unapplied credit arrived here with a
+                    // positive outstanding figure and a day count, and was drawn with the
+                    // same red "321 days overdue" chip as a debt. The owner reading this
+                    // list is reading it to chase late payers, and this is money the
+                    // business owes. The API has always said which is which; nothing read
+                    // it.
+                    end: invoice.isCreditNote
+                        ? StatusChip(
+                            strings('invoices.creditNote'),
+                            tone: PremierColors.of(context).info,
+                          )
+                        : (invoice.daysOverdue ?? 0) > 0
                         ? StatusChip(
                             strings.plural('invoices.overdueBy', invoice.daysOverdue!),
                             tone: PremierColors.of(context).negative,

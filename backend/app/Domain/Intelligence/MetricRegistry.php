@@ -209,6 +209,20 @@ final class MetricRegistry
         $families = [
             'revenue' => ['net' => 'revenue', 'gross' => 'revenue_incl_tax', 'tax' => 'sales_tax'],
             'invoiced_total' => ['net' => 'invoiced_total', 'gross' => 'invoiced_total_incl_tax', 'tax' => 'invoice_tax'],
+            /*
+             * `purchase_cost` declared `respondsToTaxSwitch: true` and had no family, so
+             * `underTax()` returned the net metric under EVERY presentation: a reader who asked
+             * for purchasing cost including tax was served the net figure, and all three "stays
+             * net" disclosures are keyed on the same true flag, so each of them said the switch
+             * had been applied. The gross sibling existed the whole time.
+             *
+             * No tax member. There is no purchase-tax metric on `purchase_lines` — the tax
+             * figures are read from `invoice_taxes`, which is a different fact source and a
+             * different question (tax on a bill, not tax on an order commitment). `underTax()`
+             * falls back to the net member for TAX_ONLY rather than casting this null to an
+             * empty metric id.
+             */
+            'purchase_cost' => ['net' => 'purchase_cost', 'gross' => 'purchase_cost_incl_tax', 'tax' => null],
         ];
 
         return $families[$id] ?? ['net' => $id, 'gross' => null, 'tax' => null];
@@ -229,7 +243,9 @@ final class MetricRegistry
 
         return match ($presentation) {
             TaxPresentation::INCLUDING => [$family['gross']],
-            TaxPresentation::TAX_ONLY => [(string) $family['tax']],
+            // A family with no tax member answers TAX_ONLY with its net figure rather than with
+            // `(string) null`, which is the empty metric id and resolves to nothing at all.
+            TaxPresentation::TAX_ONLY => [$family['tax'] ?? $family['net']],
             TaxPresentation::BREAKDOWN => array_values(array_filter([$family['net'], $family['gross'], $family['tax']])),
             default => [$family['net']],
         };
@@ -652,14 +668,32 @@ final class MetricRegistry
                 id: 'customer_count',
                 label: 'Distinct customers',
                 labelAr: 'عدد العملاء',
-                description: 'How many different customers bought, keyed on the Odoo commercial partner so a delivery contact is not counted as a separate buyer.',
+                description: 'How many different customers bought, keyed on the Odoo commercial partner so a delivery contact is not counted as a separate buyer, and on the Odoo account so two accounts\' partners of the same id are two customers.',
                 descriptionAr: 'عدد العملاء المختلفين الذين اشتروا، بالاعتماد على الشريك التجاري في أودو حتى لا يُحتسب عنوان التسليم عميلاً منفصلاً.',
                 source: FactSource::SALES_LINES,
                 valueType: ValueType::COUNT,
                 aggregation: Aggregation::NON_ADDITIVE,
                 permission: Permissions::SALES_VIEW_CUSTOMERS,
                 group: 'customers',
-                expression: 'COUNT(DISTINCT coalesce(h.commercial_partner_odoo_id, h.partner_odoo_id))',
+                /*
+                 * The PAIR, not the Odoo id. An Odoo id identifies a partner only inside one
+                 * database and Odoo numbers every database's partners from 1, so this counted two
+                 * unrelated businesses as one customer wherever the scope spanned two accounts —
+                 * value 1 over two customers, with `revenue_per_customer` consequently doubled
+                 * and published with state ok.
+                 *
+                 * A row tuple rather than a concatenation: `COUNT(DISTINCT (a, b))` is
+                 * PostgreSQL's own way of counting distinct pairs.
+                 *
+                 * The FILTER is not decoration either. A row tuple is non-null when ANY of its
+                 * fields is, so `(3, NULL)` counts as a value — which would make every order
+                 * whose partner Odoo never wrote into one customer per account rather than into
+                 * none. `COUNT(DISTINCT coalesce(…))` dropped those rows by itself, and that part
+                 * was right: a fact with no identifiable counterparty is nought customers
+                 * identified, not one. The filter keeps that while the pair fixes the merge.
+                 */
+                expression: 'COUNT(DISTINCT (h.odoo_connection_id, coalesce(h.commercial_partner_odoo_id, h.partner_odoo_id)))'
+                    .' FILTER (WHERE coalesce(h.commercial_partner_odoo_id, h.partner_odoo_id) IS NOT NULL)',
                 drilldown: 'customers',
             ),
             new MetricDefinition(
@@ -1397,8 +1431,8 @@ final class MetricRegistry
                 id: 'inventory_turnover',
                 label: 'Stock turns (against closing stock)',
                 labelAr: 'معدل دوران المخزون (مقابل مخزون الإقفال)',
-                description: 'Cost of sales over the period divided by the value of stock on hand now. Deliberately not the accounting ratio, which divides by AVERAGE stock over the period: this mirror holds one current snapshot of stock and no history of it, so the only honest denominator is the stock there is. Reads high for a period whose stock was run down, and low for one that ended overstocked.',
-                descriptionAr: 'تكلفة المبيعات خلال الفترة مقسومة على قيمة المخزون المتاح الآن. وهي عمداً ليست النسبة المحاسبية التي تقسم على متوسط المخزون خلال الفترة: فالنسخة المحلية تحتفظ بلقطة واحدة حالية للمخزون دون تاريخه، والمقام الأمين الوحيد هو المخزون الموجود. ترتفع في فترة استُنفد فيها المخزون، وتنخفض في فترة انتهت بمخزون فائض.',
+                description: 'Cost of sales over the period divided by the value of stock on hand now. Deliberately not the accounting ratio, which divides by AVERAGE stock over the period: this mirror holds one current snapshot of stock and no history of it, so the only honest denominator is the stock there is. Reads high for a period whose stock was run down, and low for one that ended overstocked. The two halves are read on DIFFERENT cost bases: the numerator is the cost stamped on each sales line when it was invoiced, and the denominator is Odoo\'s current stock valuation. While a product\'s cost basis is stable the two agree and the ratio is comparable over time; after a revaluation or a standard-price change they do not, and a movement in the ratio can be a movement in the cost basis rather than in the stock.',
+                descriptionAr: 'تكلفة المبيعات خلال الفترة مقسومة على قيمة المخزون المتاح الآن. وهي عمداً ليست النسبة المحاسبية التي تقسم على متوسط المخزون خلال الفترة: فالنسخة المحلية تحتفظ بلقطة واحدة حالية للمخزون دون تاريخه، والمقام الأمين الوحيد هو المخزون الموجود. ترتفع في فترة استُنفد فيها المخزون، وتنخفض في فترة انتهت بمخزون فائض. ويُقرأ طرفا النسبة على أساسَي تكلفة مختلفين: البسط هو التكلفة المثبتة على بند البيع حين فُوتر، والمقام هو تقييم أودو الحالي للمخزون. وما دام أساس تكلفة المنتج ثابتاً يتطابق الطرفان وتصلح النسبة للمقارنة عبر الزمن؛ وبعد إعادة تقييم أو تغيير السعر المعياري لا يتطابقان، وقد يكون تحرّك النسبة تحرّكاً في أساس التكلفة لا في المخزون.',
                 source: FactSource::INVENTORY,
                 valueType: ValueType::DECIMAL,
                 aggregation: Aggregation::RATIO,
@@ -1411,8 +1445,8 @@ final class MetricRegistry
                 id: 'stock_cover_days',
                 label: 'Days of stock at this period\'s rate',
                 labelAr: 'أيام تغطية المخزون بمعدل هذه الفترة',
-                description: 'How long the stock on hand would last if it kept going out at the rate this period consumed it: stock value times the days in the period, divided by the period\'s cost of sales. A rate, not a forecast — it assumes the next days look like the ones measured, and says nothing about seasonality or what is already on order.',
-                descriptionAr: 'كم تكفي البضاعة المتاحة لو استمر صرفها بالمعدل الذي استهلكته هذه الفترة: قيمة المخزون مضروبة بعدد أيام الفترة، مقسومة على تكلفة المبيعات فيها. وهو معدل لا تنبؤ — يفترض أن الأيام القادمة كالأيام المقيسة، ولا يقول شيئاً عن الموسمية ولا عما هو مطلوب أصلاً.',
+                description: 'How long the stock on hand would last if it kept going out at the rate this period consumed it: stock value times the days in the period, divided by the period\'s cost of sales. A rate, not a forecast — it assumes the next days look like the ones measured, and says nothing about seasonality or what is already on order. The two halves are read on DIFFERENT cost bases: the numerator is the cost stamped on each sales line when it was invoiced, and the denominator is Odoo\'s current stock valuation. While a product\'s cost basis is stable the two agree and the ratio is comparable over time; after a revaluation or a standard-price change they do not, and a movement in the ratio can be a movement in the cost basis rather than in the stock.',
+                descriptionAr: 'كم تكفي البضاعة المتاحة لو استمر صرفها بالمعدل الذي استهلكته هذه الفترة: قيمة المخزون مضروبة بعدد أيام الفترة، مقسومة على تكلفة المبيعات فيها. وهو معدل لا تنبؤ — يفترض أن الأيام القادمة كالأيام المقيسة، ولا يقول شيئاً عن الموسمية ولا عما هو مطلوب أصلاً. ويُقرأ طرفا النسبة على أساسَي تكلفة مختلفين: البسط هو التكلفة المثبتة على بند البيع حين فُوتر، والمقام هو تقييم أودو الحالي للمخزون. وما دام أساس تكلفة المنتج ثابتاً يتطابق الطرفان وتصلح النسبة للمقارنة عبر الزمن؛ وبعد إعادة تقييم أو تغيير السعر المعياري لا يتطابقان، وقد يكون تحرّك النسبة تحرّكاً في أساس التكلفة لا في المخزون.',
                 source: FactSource::INVENTORY,
                 valueType: ValueType::DECIMAL,
                 aggregation: Aggregation::RATIO,
@@ -1540,7 +1574,12 @@ final class MetricRegistry
                 aggregation: Aggregation::NON_ADDITIVE,
                 permission: Permissions::SALES_VIEW_CUSTOMERS,
                 group: 'subscriptions',
-                expression: "COUNT(DISTINCT coalesce(f.commercial_partner_odoo_id, f.partner_odoo_id)) FILTER (WHERE {$live})",
+                // The pair — see `customer_count`. Keyed on the commercial id alone this read 1 over
+                // two accounts' subscriptions, which made `revenue_per_subscribed_customer`
+                // exactly twice the truth: KWD 110.000 where each customer paid 55.000. ARPA is
+                // the figure a subscription business prices on.
+                expression: 'COUNT(DISTINCT (f.odoo_connection_id, coalesce(f.commercial_partner_odoo_id, f.partner_odoo_id)))'
+                    ." FILTER (WHERE {$live} AND coalesce(f.commercial_partner_odoo_id, f.partner_odoo_id) IS NOT NULL)",
                 drilldown: 'subscriptions',
             ),
             new MetricDefinition(
@@ -1900,14 +1939,17 @@ final class MetricRegistry
                 id: 'supplier_count',
                 label: 'Distinct suppliers',
                 labelAr: 'عدد الموردين',
-                description: 'How many different suppliers were ordered from, keyed on the Odoo commercial partner so a supplier\'s branch is not counted as a separate supplier.',
+                description: 'How many different suppliers were ordered from, keyed on the Odoo commercial partner so a supplier\'s branch is not counted as a separate supplier, and on the Odoo account so two accounts\' partners of the same id are two suppliers.',
                 descriptionAr: 'عدد الموردين المختلفين الذين صدرت لهم أوامر شراء، بالاعتماد على الشريك التجاري في أودو حتى لا يُحتسب فرع المورّد مورّداً منفصلاً.',
                 source: FactSource::PURCHASE_ORDERS,
                 valueType: ValueType::COUNT,
                 aggregation: Aggregation::NON_ADDITIVE,
                 permission: Permissions::PURCHASES_VIEW,
                 group: 'purchasing',
-                expression: 'COUNT(DISTINCT coalesce(dim_partner.commercial_partner_odoo_id, f.partner_odoo_id))',
+                // The pair — see `customer_count`. The join below was already scoped to the account;
+                // the count beside it was not, so two accounts' partner 41 was one supplier.
+                expression: 'COUNT(DISTINCT (f.odoo_connection_id, coalesce(dim_partner.commercial_partner_odoo_id, f.partner_odoo_id)))'
+                    .' FILTER (WHERE coalesce(dim_partner.commercial_partner_odoo_id, f.partner_odoo_id) IS NOT NULL)',
                 joins: [[
                     'alias' => 'dim_partner',
                     'sql' => 'left join partners as dim_partner on dim_partner.odoo_id = f.partner_odoo_id'

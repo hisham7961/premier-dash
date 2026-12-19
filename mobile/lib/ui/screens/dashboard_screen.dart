@@ -55,7 +55,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(strings('dashboard.title')),
+        title: ScreenTitle(strings('dashboard.title')),
         actions: [
           SearchButton(auth: widget.auth, filters: widget.filters),
           FilterButton(filters: widget.filters),
@@ -74,6 +74,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
   Widget _body(BuildContext context, Map<String, dynamic> data, LoadState state) {
     final strings = Strings.of(context);
+    final formats = Formats(strings.locale.languageCode);
     final meta = AnalyticsMeta.from(data['meta']);
     final headline = (data['headline'] as Map?)?.cast<String, dynamic>() ?? const {};
     final position = (data['position'] as Map?)?.cast<String, dynamic>() ?? const {};
@@ -149,7 +150,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
           const SizedBox(height: 14),
           SectionCard(
             title: strings('dashboard.trend'),
-            subtitle: '${meta.start ?? ''} → ${meta.end ?? ''}',
+            // Through Formats, and as one isolated run. Two bare ISO dates around an
+            // arrow bypassed the formatter entirely, and in an Arabic paragraph the two
+            // numeric runs swapped: the card's period line read end-to-start with the arrow
+            // pointing away from the end date. With either end missing it degraded to the
+            // bare string " → ", which is a period label with no period in it.
+            subtitle: formats.range(meta.start, meta.end),
             child: TrendChart(
               points: (trend['points'] as List)
                   .whereType<Map>()
@@ -167,7 +173,17 @@ class _DashboardScreenState extends State<DashboardScreen> {
             children: [
               for (final entry in position.entries)
                 MetricTile(
-                  label: strings('kpi.${entry.key}'),
+                  // Three of these four are balances as at the end of the period the reader
+                  // chose; stock value is not. `InventoryMetrics::stockValue` reads the
+                  // on-hand quantities with no date predicate at all and converts at today's
+                  // rate, because `inventory_balances` is a current-quantity mirror with no
+                  // history — an as-at valuation cannot be derived from it. So an owner
+                  // closing June in July reads four figures under one heading of which one is
+                  // as at today, and on the handset there are no per-card notes to say so.
+                  // The tile's own label says it.
+                  label: entry.key == 'stock_value'
+                      ? strings('kpi.stock_value.asAtToday')
+                      : strings('kpi.${entry.key}'),
                   metric: Metric.from(entry.value),
                   dense: true,
                 ),
@@ -241,28 +257,24 @@ class _Hero extends StatelessWidget {
             ),
             const SizedBox(height: 10),
             if (series.current.isAvailable)
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.baseline,
-                textBaseline: TextBaseline.alphabetic,
-                children: [
-                  Text(
-                    series.current.currency ?? '',
-                    style: Theme.of(context).textTheme.titleMedium
-                        ?.copyWith(color: PremierColors.of(context).muted),
-                  ),
-                  const SizedBox(width: 6),
-                  Flexible(
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: AlignmentDirectional.centerStart,
-                      child: MoneyText(
-                        series.current.decimal,
-                        decimals: series.current.decimals,
-                        style: Theme.of(context).textTheme.displaySmall,
-                      ),
-                    ),
-                  ),
-                ],
+              // One run, not a Row. The code used to be a sibling `Text` *before* the
+              // amount, which breaks the two rules the design system states by name: the
+              // code follows the amount in both languages — which is what `Figures::money()`
+              // writes on the server, so a client that leads with it disagrees with its own
+              // API — and the parts of a figure are never neighbouring widgets. Measured, the
+              // Row put `KWD` at x=205 in English and x=548 in Arabic: the headline figure's
+              // currency code changed physical side between the two languages the owner
+              // reads. `MoneyText` already draws the code smaller and muted, which is what
+              // the separate titleMedium/muted Text was imitating.
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: AlignmentDirectional.centerStart,
+                child: MoneyText(
+                  series.current.decimal,
+                  currency: series.current.currency,
+                  decimals: series.current.decimals,
+                  style: Theme.of(context).textTheme.displaySmall,
+                ),
               )
             else
               Text(
@@ -287,8 +299,13 @@ class _Hero extends StatelessWidget {
                 ),
                 if (series.previous.isAvailable) ...[
                   Text(strings('metric.previous'), style: Theme.of(context).textTheme.bodySmall),
+                  // With its code. A comparison figure sat bare directly under a current
+                  // figure that carried one, on a screen where the reader can override the
+                  // reporting currency — so the two amounts being compared did not both say
+                  // what they were in.
                   MoneyText(
                     series.previous.decimal,
+                    currency: series.previous.currency,
                     decimals: series.previous.decimals,
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
@@ -320,6 +337,7 @@ class _TargetCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     final colors = PremierColors.of(context);
+    final formats = Formats(strings.locale.languageCode);
 
     final goal = Metric.from(target['target']);
     final achieved = Metric.from(target['achieved']);
@@ -356,9 +374,19 @@ class _TargetCard extends StatelessWidget {
     return SectionCard(
       title: strings('dashboard.target'),
       trailing: hasProgress
+          // Through the same formatter as every other figure on this screen. A double's
+          // `toStringAsFixed` groups nothing — a four-figure achievement printed
+          // `1234.56%` where the rest of the card prints `1,234.56%` — and writes a
+          // negative with a hyphen-minus, which in an Arabic line ends up at the far end of
+          // the number. A negative achievement is reachable: the figure behind it resolves
+          // to gross profit or net invoiced sales, either of which can be negative.
           ? StatusChip(
-              '${reached.toStringAsFixed(2)}%',
-              tone: reached >= 100
+              '${formats.decimal(percent.decimal)}%',
+              // The tone comes off the same rounded figure the chip prints, so a value that
+              // reads 100.00% is never coloured as though it were short.
+              tone:
+                  (double.tryParse(formats.decimal(percent.decimal).replaceAll(',', '')) ?? 0) >=
+                      100
                   ? PremierColors.of(context).positive
                   : PremierColors.of(context).brand,
             )
@@ -439,8 +467,14 @@ class _Footnote extends StatelessWidget {
             meta.taxBasis == 'including_tax' ? 'filters.includingTax' : 'filters.excludingTax',
           ),
         ),
-        if (meta.days != null)
-          StatusChip('${meta.days} ${strings('app.of')} ${Formats.businessZone}'),
+        // Two chips, not one. `'{days} of {zone}'` read "30 of Asia/Kuwait", which is not a
+        // sentence: `app.of` is the preposition from a pager ("page 2 of 9") and a timezone
+        // is not a quantity anything can be 30 of. The count now goes through `plural`,
+        // which grounds and isolates it, and the zone stands as the label it is.
+        if (meta.days != null) ...[
+          StatusChip(strings.plural('cashFlow.days', meta.days!)),
+          StatusChip(Formats.businessZone),
+        ],
       ],
     );
   }

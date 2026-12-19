@@ -16,6 +16,7 @@ library;
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/money.dart';
+import '../../core/formats.dart';
 import '../../l10n/strings.dart';
 import '../../models/concentration.dart';
 import '../../state/app_state.dart';
@@ -248,6 +249,13 @@ class _Body extends StatelessWidget {
 
     final top = result.classOf('a');
 
+    // A count in a sentence, grouped and — in Arabic — isolated, which is exactly what
+    // `Strings.plural` does for the counts it renders itself. These two went in as bare
+    // interpolations: `1441` in a line whose other figures read `1,441`, with no isolate to
+    // keep the digits from resolving against the Arabic around them.
+    final formats = Formats(Localizations.localeOf(context).languageCode);
+    String counted(int value) => arabic ? isolated(formats.count(value)) : formats.count(value);
+
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
       children: [
@@ -255,8 +263,8 @@ class _Body extends StatelessWidget {
         if (top != null && top.share != null)
           _Headline(
             lead: strings('abc.headline', {
-              'n': '${top.count}',
-              'total': '${result.rankedEntities}',
+              'n': counted(top.count),
+              'total': counted(result.rankedEntities),
               // Rounded to one place because this is a sentence, not a figure: the server's
               // own 81.3639 is printed unrounded in the Class A card right underneath.
               'share': '${Decimal.tryParse(top.share)?.roundTo(1) ?? top.share}',
@@ -301,7 +309,10 @@ class _Body extends StatelessWidget {
                       children: [
                         Expanded(child: Text(band.labelText(arabic), style: small)),
                         Text(
-                          '${band.count}',
+                          // Through the shared formatter, like every other count in the app:
+                          // a bare interpolation groups nothing, so a five-figure count read
+                          // `14732` beside figures that read `14,732`.
+                          Formats(Localizations.localeOf(context).languageCode).count(band.count),
                           style: small?.copyWith(
                             fontFeatures: const [FontFeature.tabularFigures()],
                           ),

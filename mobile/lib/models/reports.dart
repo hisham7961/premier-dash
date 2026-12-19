@@ -258,6 +258,8 @@ class ReportAnswer {
     required this.reasonAr,
     required this.methodology,
     required this.methodologyAr,
+    this.taxBasisNote,
+    this.taxBasisNoteAr,
     required this.formats,
     required this.currency,
     required this.grain,
@@ -283,6 +285,21 @@ class ReportAnswer {
   final String? reasonAr;
   final String? methodology;
   final String? methodologyAr;
+
+  /// Which of this report's own figures the tax switch cannot move, as the server names
+  /// them, in each language.
+  ///
+  /// Under "Including tax" a report like `sales_by_customer` serves a gross revenue column
+  /// beside an average order value, a gross profit and a margin percentage that are all
+  /// computed from net columns and stay net whatever the switch says. Average order value
+  /// times order count then does not reconcile to the revenue in the same row, and the
+  /// margin is a percentage of a base the reader cannot see. `ReportFile::notes()` has
+  /// always written this sentence into the exported file — its own comment says "The file
+  /// outlives the screen, so it is the file that has to say so" — and the screen that
+  /// renders the switch said nothing. The sentence belongs to the report, so it comes from
+  /// the server rather than being derived here a third time.
+  final String? taxBasisNote;
+  final String? taxBasisNoteAr;
   final List<String> formats;
   final String? currency;
   final String? grain;
@@ -305,6 +322,14 @@ class ReportAnswer {
   String? why(bool arabic) => arabic ? reasonAr : reason;
   String? how(bool arabic) => arabic ? methodologyAr : methodology;
 
+  /// The mixed-basis disclosure for the presentation this answer was computed under, or null
+  /// when there is nothing mixed to disclose.
+  String? staysNet(bool arabic) {
+    final said = arabic ? (taxBasisNoteAr ?? taxBasisNote) : (taxBasisNote ?? taxBasisNoteAr);
+
+    return said == null || said.isEmpty ? null : said;
+  }
+
   /// The caveats the visible columns carry, which is not the same as the report's own.
   List<String> caveats(bool arabic) =>
       [for (final column in columns) column.caveat(arabic)].whereType<String>().toList();
@@ -324,6 +349,8 @@ class ReportAnswer {
       reasonAr: meta['unavailable_reason_ar'] as String?,
       methodology: meta['methodology'] as String?,
       methodologyAr: meta['methodology_ar'] as String?,
+      taxBasisNote: meta['tax_basis_note'] as String?,
+      taxBasisNoteAr: meta['tax_basis_note_ar'] as String?,
       formats: _strings(meta['formats']),
       currency: meta['currency'] as String?,
       grain: meta['grain'] as String?,

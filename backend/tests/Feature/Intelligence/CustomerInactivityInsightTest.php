@@ -92,7 +92,10 @@ final class CustomerInactivityInsightTest extends TestCase
         self::assertSame(13.3, $insight->figures['gaps_missed']);
 
         self::assertSame(Insight::DOWN, $insight->direction);
-        self::assertSame('5000', $insight->subject);
+        // The subject is the counterparty identity, which is also what `/customers/{customer}`
+        // takes and what `SubjectNames` resolves back to a name. A bare Odoo id named whichever
+        // account's partner 5000 the mirror answered with.
+        self::assertSame($this->connectionId.':5000', $insight->subject);
         self::assertSame('Weekly Hospital has not ordered in 93 days', $insight->title['en']);
         self::assertStringContainsString('averaged one every 7 days', $insight->body['en']);
     }

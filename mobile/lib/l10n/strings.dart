@@ -270,6 +270,8 @@ const Map<String, String> _en = {
   'auth.offline': 'No connection to the server. Your details were not sent.',
   'auth.expired': 'Your session ended. Sign in again to continue.',
   'auth.unavailable': 'The server could not answer just now. Try again shortly.',
+  'auth.malformed':
+      'The server answered with something this app could not read. The app may need updating.',
   'auth.biometricPrompt': 'Unlock Premier Dashboard',
   'auth.biometricReason': 'Confirm it is you to open the dashboard.',
   'auth.unlock': 'Unlock',
@@ -590,6 +592,10 @@ const Map<String, String> _en = {
   'kpi.active_customers': 'Active customers',
   'kpi.cash_position': 'Cash position',
   'kpi.stock_value': 'Stock value',
+  // The position grid's own label for it. The other three balances in that grid are as at
+  // the end of the chosen period; this one is a current-quantity snapshot with no history
+  // behind it, so the tile says which it is rather than leaving it to a note.
+  'kpi.stock_value.asAtToday': 'Stock value (as at today)',
   'kpi.new': 'New',
   'kpi.returning': 'Returning',
   'kpi.total': 'Total',
@@ -1126,6 +1132,12 @@ const Map<String, String> _en = {
       'The phone cannot reach the server. The figures below, if any, are the last ones loaded.',
   'state.forbidden': 'Not permitted',
   'state.forbiddenBody': 'Your account does not have access to this.',
+  // Drawn over figures that are real and are the previous answer: the refresh did not
+  // happen, so what is on the screen is not the scope on the label.
+  'state.notRefreshed': 'These figures were not refreshed',
+  'state.notRefreshedError': 'The last request did not finish. This is the previous answer.',
+  'state.notRefreshedOffline': 'There is no connection. This is the previous answer.',
+  'state.notRefreshedForbidden': 'This account may not read what was asked for.',
   'settings.contract': 'API contract',
   'settings.privacy': 'Privacy policy',
   'settings.timezone': 'Timezone',
@@ -1340,7 +1352,7 @@ const Map<String, String> _en = {
   'insights.figure.churned_recurring': 'Churned recurring',
   'insights.figure.subscriptions_churned': 'Subscriptions ended',
   'insights.figure.subscriptions_opening': 'Subscriptions at the start',
-  'insights.figure.customers_churned': 'Customers lost',
+  'insights.figure.customers_lost': 'Customers lost',
   'insights.figure.net_revenue_retention': 'Net revenue retention',
   'insights.figure.gross_revenue_retention': 'Gross revenue retention',
   'insights.figure.largest_component': 'Largest component',
@@ -1453,6 +1465,13 @@ const Map<String, String> _en = {
       'Answers come from your own synchronised data. Check anything you intend to act on '
       'against Odoo.',
   'assistant.failed': 'The question could not be sent. Try again.',
+  // A refusal, a dead connection and a rate limit send a reader to three different places.
+  'assistant.askForbidden': 'Your account may not ask this. The question is still in the box.',
+  'assistant.askOffline':
+      'There is no connection, so the question was not sent. It is still in the box.',
+  'assistant.askRateLimited': 'Too many questions just now. Wait a moment and ask again.',
+  'assistant.conversationWithheldBody':
+      'This conversation covers a company your account no longer has access to.',
 
   // Files on a conversation.
   // Voice. A recording goes to the owner's own gateway; reading aloud happens on the handset.
@@ -1747,6 +1766,10 @@ const Map<String, String> _en = {
   'cashFlow.scenario.optimistic': 'optimistic',
   'cashFlow.scenario.base': 'base',
   'cashFlow.scenario.conservative': 'conservative',
+  'cashFlow.scenarioNotApplied':
+      'A scenario shifts when customers are expected to settle, so it changes nothing on the '
+      'confirmed basis — that basis uses each document\'s own date. Switch to the expected '
+      'basis to compare scenarios.',
   'cashFlow.direction.inflow': 'In',
   'cashFlow.direction.outflow': 'Out',
   'cashFlow.days': '{n} days',
@@ -1847,7 +1870,9 @@ const Map<String, String> _en = {
   'budgets.expectedToDate': 'Expected by today',
   'budgets.favourable': 'Favourable',
   'budgets.unfavourable': 'Unfavourable',
-  'budgets.ofPlan': '{percent}% of the plan',
+  // The figure isolated, as `abc.cumulativeTo` does: a negative achievement paints its
+  // minus at the far end of the number in an Arabic line without it.
+  'budgets.ofPlan': '\u2066{percent}%\u2069 of the plan',
   'budgets.periodComplete': 'Period complete',
   'budgets.daysElapsed': '{elapsed} of {total} days',
   'budgets.periodType.month': 'Monthly',
@@ -1882,10 +1907,16 @@ const Map<String, String> _en = {
   'whatIf.notModelledTitle': 'Levers this engine does not model',
   'whatIf.notModelledUnknown': 'Not modelled.',
   'whatIf.resultTitle': 'Result',
+  // The same words the rest of the product uses for the same figures. Three of these six
+  // dropped the basis marker the product added everywhere else: a gross profit measured from
+  // the books is labelled "(books)" on the dashboard, in Finance and in the definitions
+  // index, and the what-if table published it bare — so a simulated figure and a measured one
+  // were presented under two different names for the same thing. Kept in step with the
+  // `kpi.*` entries above, which are the labels the registry writes.
   'whatIf.line.revenue': 'Revenue',
-  'whatIf.line.cost_of_sales': 'Cost of sales',
-  'whatIf.line.gross_profit': 'Gross profit',
-  'whatIf.line.gross_margin_percent': 'Gross margin',
+  'whatIf.line.cost_of_sales': 'Cost of sales (books)',
+  'whatIf.line.gross_profit': 'Gross profit (books)',
+  'whatIf.line.gross_margin_percent': 'Gross margin (books)',
   'whatIf.line.operating_expenses': 'Operating expenses',
   'whatIf.line.net_profit': 'Net profit',
   'whatIf.points': '{n} points',
@@ -1987,6 +2018,24 @@ const Map<String, String> _en = {
   // translate. It is deliberately outside the `quality.evidence.` namespace, so that no key the
   // engine could write can collide with it.
   'quality.evidenceUnnamed': 'Field {name}',
+  // The currency-rate check's second conversion leg — the books-to-reporting one, which asks
+  // whether a company's own book currency can reach the currency the reader is reading in.
+  // A company that trades only in its own currency needs no rate on the first leg and still
+  // needs one on the second, and until that leg existed the check reported healthy while
+  // every finance figure on the screen was withheld.
+  //
+  // "Leg" is one half of a conversion: document currency to the company's books, or the
+  // company's books to the currency asked for. The two "checked" counts are what the leg
+  // covered, which is the correction itself — the old check said nothing could be missing on
+  // the strength of a query that had matched nothing.
+  'quality.evidence.leg': 'Conversion leg',
+  'quality.evidence.reporting_currency': 'Reporting currency',
+  'quality.evidence.months_without_a_rate': 'Months with no rate',
+  'quality.evidence.first_month': 'First month',
+  'quality.evidence.last_month': 'Last month',
+  'quality.evidence.further_pairs': 'Further book-to-reporting pairs',
+  'quality.evidence.document_months_checked': 'Document months checked',
+  'quality.evidence.book_to_reporting_pairs_checked': 'Books-to-reporting pairs checked',
   'quality.evidence.access_restricted': 'Access restricted',
   'quality.evidence.amount': 'Amount',
   'quality.evidence.asked_to_reach': 'Asked to reach back to',
@@ -2291,6 +2340,7 @@ const Map<String, String> _ar = {
   'auth.offline': 'لا يوجد اتصال بالخادم. لم تُرسل بياناتك.',
   'auth.expired': 'انتهت جلستك. سجّل الدخول مرة أخرى للمتابعة.',
   'auth.unavailable': 'تعذّر على الخادم الإجابة الآن. أعد المحاولة بعد قليل.',
+  'auth.malformed': 'أجاب الخادم بشيء لا يستطيع التطبيق قراءته. قد يحتاج التطبيق إلى تحديث.',
   'auth.biometricPrompt': 'فتح لوحة بريمير',
   'auth.biometricReason': 'أكّد هويتك لفتح اللوحة.',
   'auth.unlock': 'فتح',
@@ -2621,6 +2671,7 @@ const Map<String, String> _ar = {
   'kpi.active_customers': 'العملاء النشطون',
   'kpi.cash_position': 'الرصيد النقدي',
   'kpi.stock_value': 'قيمة المخزون',
+  'kpi.stock_value.asAtToday': 'قيمة المخزون (حتى اليوم)',
   'kpi.new': 'جدد',
   'kpi.returning': 'عائدون',
   'kpi.total': 'الإجمالي',
@@ -3180,6 +3231,10 @@ const Map<String, String> _ar = {
       'لا يستطيع الجهاز الوصول إلى الخادم. ما يظهر أدناه، إن وُجد، هو آخر ما حُمّل.',
   'state.forbidden': 'غير مسموح',
   'state.forbiddenBody': 'حسابك لا يملك صلاحية الوصول إلى هذا.',
+  'state.notRefreshed': 'لم يجرِ تحديث هذه الأرقام',
+  'state.notRefreshedError': 'لم يكتمل الطلب الأخير. هذه هي الإجابة السابقة.',
+  'state.notRefreshedOffline': 'لا يوجد اتصال. هذه هي الإجابة السابقة.',
+  'state.notRefreshedForbidden': 'لا يملك هذا الحساب صلاحية قراءة ما طُلب.',
   'settings.contract': 'عقد الواجهة',
   'settings.privacy': 'سياسة الخصوصية',
   'settings.timezone': 'المنطقة الزمنية',
@@ -3401,7 +3456,7 @@ const Map<String, String> _ar = {
   'insights.figure.churned_recurring': 'متكرر منتهٍ',
   'insights.figure.subscriptions_churned': 'اشتراكات انتهت',
   'insights.figure.subscriptions_opening': 'اشتراكات في البداية',
-  'insights.figure.customers_churned': 'عملاء فُقدوا',
+  'insights.figure.customers_lost': 'عملاء فُقدوا',
   'insights.figure.net_revenue_retention': 'الاحتفاظ الصافي بالإيراد',
   'insights.figure.gross_revenue_retention': 'الاحتفاظ الإجمالي بالإيراد',
   'insights.figure.largest_component': 'أكبر مكوّن',
@@ -3508,6 +3563,10 @@ const Map<String, String> _ar = {
   'assistant.send': 'اسأل',
   'assistant.caution': 'الإجابات من بياناتك المزامَنة. تحقّق من أودو قبل التصرف بناءً على أي رقم.',
   'assistant.failed': 'تعذّر إرسال السؤال. حاول مرة أخرى.',
+  'assistant.askForbidden': 'لا يملك حسابك صلاحية طرح هذا السؤال. السؤال ما زال في الصندوق.',
+  'assistant.askOffline': 'لا يوجد اتصال، فلم يُرسل السؤال. وهو ما زال في الصندوق.',
+  'assistant.askRateLimited': 'أسئلة كثيرة الآن. انتظر قليلاً ثم اسأل مرة أخرى.',
+  'assistant.conversationWithheldBody': 'تشمل هذه المحادثة شركة لم تعد صلاحية حسابك تغطيها.',
 
   // ملفات المحادثة.
   // الصوت. التسجيل يذهب إلى بوابة المالك نفسها، والقراءة بصوت مسموع تجري على الجهاز.
@@ -3855,6 +3914,9 @@ const Map<String, String> _ar = {
   'cashFlow.scenario.optimistic': 'متفائل',
   'cashFlow.scenario.base': 'أساسي',
   'cashFlow.scenario.conservative': 'متحفِّظ',
+  'cashFlow.scenarioNotApplied':
+      'السيناريو يغيّر موعد السداد المتوقَّع، فلا أثر له على الأساس المؤكَّد الذي يعتمد تاريخ كل '
+      'مستند نفسه. انتقل إلى الأساس المتوقَّع لمقارنة السيناريوهات.',
   'cashFlow.direction.inflow': 'وارد',
   'cashFlow.direction.outflow': 'صادر',
   'cashFlow.days': '{n} يوماً',
@@ -3957,7 +4019,7 @@ const Map<String, String> _ar = {
   'budgets.expectedToDate': 'المتوقَّع حتى اليوم',
   'budgets.favourable': 'في الصالح',
   'budgets.unfavourable': 'في غير الصالح',
-  'budgets.ofPlan': '{percent}% من الخطة',
+  'budgets.ofPlan': '\u2066{percent}%\u2069 من الخطة',
   'budgets.periodComplete': 'الفترة مكتملة',
   'budgets.daysElapsed': 'مضى {elapsed} من {total} يوماً',
   'budgets.periodType.month': 'شهرية',
@@ -3991,9 +4053,9 @@ const Map<String, String> _ar = {
   'whatIf.notModelledUnknown': 'غير محاكى.',
   'whatIf.resultTitle': 'النتيجة',
   'whatIf.line.revenue': 'الإيراد',
-  'whatIf.line.cost_of_sales': 'تكلفة المبيعات',
-  'whatIf.line.gross_profit': 'إجمالي الربح',
-  'whatIf.line.gross_margin_percent': 'هامش الربح الإجمالي',
+  'whatIf.line.cost_of_sales': 'تكلفة المبيعات (حسب الدفاتر)',
+  'whatIf.line.gross_profit': 'إجمالي الربح (حسب الدفاتر)',
+  'whatIf.line.gross_margin_percent': 'هامش الربح (حسب الدفاتر)',
   'whatIf.line.operating_expenses': 'المصروفات التشغيلية',
   'whatIf.line.net_profit': 'صافي الربح',
   'whatIf.points': '{n} نقطة',
@@ -4086,6 +4148,15 @@ const Map<String, String> _ar = {
   'quality.examplesFew': '{n} أمثلة مسجلة',
   // ترجمة كل مفتاح دليل تكتبه فحوص الجودة. انظر التعليق في الجدول الإنجليزي.
   'quality.evidenceUnnamed': 'الحقل {name}',
+  // The Arabic half of the currency-rate check's second conversion leg. See the English table.
+  'quality.evidence.leg': 'مرحلة التحويل',
+  'quality.evidence.reporting_currency': 'عملة العرض',
+  'quality.evidence.months_without_a_rate': 'أشهر بلا سعر صرف',
+  'quality.evidence.first_month': 'أول شهر',
+  'quality.evidence.last_month': 'آخر شهر',
+  'quality.evidence.further_pairs': 'أزواج أخرى من الدفاتر إلى عملة العرض',
+  'quality.evidence.document_months_checked': 'أشهر المستندات المفحوصة',
+  'quality.evidence.book_to_reporting_pairs_checked': 'أزواج الدفاتر إلى عملة العرض المفحوصة',
   'quality.evidence.access_restricted': 'وصول مقيَّد',
   'quality.evidence.amount': 'المبلغ',
   'quality.evidence.asked_to_reach': 'طُلب الرجوع إلى',

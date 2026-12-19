@@ -53,6 +53,13 @@ class _FakeStore extends SecureStore {
 /// Answers the Reports endpoints from the fixtures and records what was asked, so a test can
 /// assert on the query the screen actually sent.
 class _ReportsClient extends http.BaseClient {
+  _ReportsClient({this.taxBasisNote, this.taxBasisNoteAr});
+
+  /// The mixed-basis sentence the server puts on an executed report's `meta` when the
+  /// presentation in force leaves some of the report's own figures net.
+  final String? taxBasisNote;
+  final String? taxBasisNoteAr;
+
   final List<Uri> asked = [];
 
   @override
@@ -76,14 +83,25 @@ class _ReportsClient extends http.BaseClient {
 
     final file = File('../tools/screens/fixtures/$name.json');
 
-    return _json(
-      file.existsSync()
-          ? jsonDecode(file.readAsStringSync()) as Map<String, dynamic>
-          : jsonDecode(
-              File('../tools/screens/fixtures/report-sales-by-product.json').readAsStringSync(),
-            ) as Map<String, dynamic>,
-      request,
-    );
+    var body = file.existsSync()
+        ? jsonDecode(file.readAsStringSync()) as Map<String, dynamic>
+        : jsonDecode(
+            File('../tools/screens/fixtures/report-sales-by-product.json').readAsStringSync(),
+          ) as Map<String, dynamic>;
+
+    if (taxBasisNote != null || taxBasisNoteAr != null) {
+      final meta = (body['meta'] as Map?)?.cast<String, dynamic>() ?? const {};
+      body = {
+        ...body,
+        'meta': {
+          ...meta,
+          if (taxBasisNote != null) 'tax_basis_note': taxBasisNote,
+          if (taxBasisNoteAr != null) 'tax_basis_note_ar': taxBasisNoteAr,
+        },
+      };
+    }
+
+    return _json(body, request);
   }
 
   http.StreamedResponse _json(Map<String, dynamic> body, http.BaseRequest request) =>
@@ -263,6 +281,14 @@ void main() {
       await auth.bootstrap(biometricRequired: false);
     });
 
+    /// Replaces the server with one that puts the mixed-basis sentence on the answer's meta.
+    Future<void> disclosing({String? en, String? ar}) async {
+      client = _ReportsClient(taxBasisNote: en, taxBasisNoteAr: ar);
+      auth = AuthController(store: _FakeStore(), httpClient: client);
+      filters = FiltersController();
+      await auth.bootstrap(biometricRequired: false);
+    }
+
     Future<void> open(WidgetTester tester, Widget screen, {String locale = 'en'}) async {
       tester.view.physicalSize = const Size(900, 3000);
       tester.view.devicePixelRatio = 1;
@@ -286,6 +312,52 @@ void main() {
         await tester.pump(const Duration(milliseconds: 120));
       }
     }
+
+    testWidgets('the screen prints the mixed-basis sentence the exported file prints', (
+      tester,
+    ) async {
+      // Under "Including tax" a report like sales_by_customer serves a gross revenue column
+      // beside an average order value, a gross profit and a margin percentage that are all
+      // computed from net columns. Average order value times order count then does not
+      // reconcile to the revenue in the same row. `ReportFile::notes()` has written this
+      // sentence into the exported file since the Reports Centre shipped — "The file
+      // outlives the screen, so it is the file that has to say so" — and the screen that
+      // renders the tax switch said nothing at all.
+      await disclosing(
+        en:
+            'Stays net of tax, having no gross basis: average order value, gross profit, '
+            'margin percent.',
+      );
+      await open(tester, ReportsScreen(auth: auth, filters: filters, opening: 'sales_by_product'));
+
+      expect(
+        find.textContaining('Stays net of tax, having no gross basis'),
+        findsOneWidget,
+        reason: 'the reader with a calculator is the reason this sentence exists',
+      );
+    });
+
+    testWidgets('and prints the Arabic one to an Arabic reader', (tester) async {
+      await disclosing(
+        en: 'Stays net of tax: margin percent.',
+        ar: 'تبقى بدون الضريبة: نسبة الهامش.',
+      );
+      await open(
+        tester,
+        ReportsScreen(auth: auth, filters: filters, opening: 'sales_by_product'),
+        locale: 'ar',
+      );
+
+      expect(find.textContaining('تبقى بدون الضريبة'), findsOneWidget);
+      expect(find.textContaining('Stays net of tax'), findsNothing);
+    });
+
+    testWidgets('and says nothing when there is nothing mixed to say', (tester) async {
+      // Excluding tax, every figure is on one side of it and the note would be noise.
+      await open(tester, ReportsScreen(auth: auth, filters: filters, opening: 'sales_by_product'));
+
+      expect(find.textContaining('Stays net of tax'), findsNothing);
+    });
 
     testWidgets('it opens on the catalogue and asks for nothing until told', (tester) async {
       await open(tester, ReportsScreen(auth: auth, filters: filters));

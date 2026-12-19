@@ -94,7 +94,13 @@ class ScoredCustomer {
     required this.daysSinceOrder,
   });
 
-  final int id;
+  /// The counterparty identity, `"<connectionId>:<odooId>"`. See `CustomerRow.id`.
+  ///
+  /// This read `(body['id'] as num?)?.toInt() ?? 0`, which did not throw on the string the
+  /// API now sends — it yielded nought for every row, so every tap on the segmentation list
+  /// opened `/customers/0`. A cast that fails loudly is worth more than a fallback that
+  /// quietly names the wrong record.
+  final String id;
   final String? name;
   final String segment;
   final String label;
@@ -118,7 +124,7 @@ class ScoredCustomer {
     final scores = mapOf(body['scores']);
 
     return ScoredCustomer(
-      id: (body['id'] as num?)?.toInt() ?? 0,
+      id: identityOf(body['id']),
       name: body['name'] as String?,
       segment: body['segment'] as String? ?? '',
       label: body['segment_label'] as String? ?? '',
@@ -451,7 +457,8 @@ class SlowPayer {
     required this.late,
   });
 
-  final int id;
+  /// The counterparty identity, `"<connectionId>:<odooId>"`. See `CustomerRow.id`.
+  final String id;
   final String? name;
   final int invoices;
   final String averageDays;
@@ -461,7 +468,7 @@ class SlowPayer {
   final int late;
 
   static SlowPayer from(Map<String, dynamic> body) => SlowPayer(
-    id: (body['id'] as num?)?.toInt() ?? 0,
+    id: identityOf(body['id']),
     name: body['name'] as String?,
     invoices: (body['invoices'] as num?)?.toInt() ?? 0,
     averageDays: '${body['average_days'] ?? '0'}',

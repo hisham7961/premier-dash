@@ -403,7 +403,10 @@ class CustomerDetailScreen extends StatelessWidget {
 
   final AuthController auth;
   final FiltersController filters;
-  final int id;
+
+  /// The counterparty identity, `"<connectionId>:<odooId>"` — not a number. See
+  /// `CustomerRow.id`.
+  final String id;
   final String title;
 
   static const _agingKeys = [
@@ -425,7 +428,7 @@ class CustomerDetailScreen extends StatelessWidget {
           AskAboutButton(
             auth: auth,
             filters: filters,
-            subject: AskSubject(kind: AskSubject.customer, id: '$id', label: title),
+            subject: AskSubject(kind: AskSubject.customer, id: id, label: title),
             compact: true,
           ),
         ],

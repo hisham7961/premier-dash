@@ -1,0 +1,104 @@
+{
+  "fixed": [
+    "counterparty-identity-is-not-namespaced-by-odoo-connection",
+    "cross-connection-partner-identity-collapses-two-customers-into-one",
+    "subscribed-customers-collapses-two-odoo-accounts-partners",
+    "notification-detectors-combine-companies-without-the-permission",
+    "customer-churn-counts-a-customer-who-is-still-paying",
+    "bridge-converts-a-contract-at-another-odoo-accounts-exchange-rate",
+    "cohort-coverage-merged-by-min-claims-observation-that-does-not-exist",
+    "purchase-cost-claims-the-tax-switch-and-silently-stays-net",
+    "a-first-sighting-is-counted-as-new-recurring-revenue",
+    "requirements-13-claims-identity-is-never-odoo-id-alone",
+    "stale-premise-that-no-second-connection-exists",
+    "two-documentation-claims-about-the-tax-switch-are-false",
+    "INV-turnover-mixes-two-valuation-bases"
+  ],
+  "partial": [
+    "renewal-into-a-successor-is-reported-as-total-churn"
+  ],
+  "already_done_by_chair": [
+    "category-dimension-joins-product-categories-on-odoo-id-alone",
+    "budget-subject-picker-names-and-stores-another-accounts-categories",
+    "product-category-budget-measures-nothing-because-the-key-is-the-local-id"
+  ],
+  "blocked": [
+    {
+      "id": "sec-bi-dimension-parameter-bypasses-sales-view-customers",
+      "reason": "out of my cluster — the authorization agent owns DimensionDefinition/DimensionRegistry's permission argument. I left DimensionRegistry's permission surface untouched; my change there is the group KEYS only."
+    },
+    {
+      "id": "collections-counts-loan-drawdowns-and-capital-injections",
+      "reason": "needs backend/app/Domain/Analytics/Kpi/FinanceMetrics.php and backend/app/Models/AccountingEntryLine.php, neither of which I own. Both of the refuter's routes (narrow collections to receivable-counterpart debits, or rename the figure) start there. See handoffs; the DailySummaryDetector and MetricRegistry wording halves are mine and are ready to follow whichever route the owner picks, but changing the word while the figure stays gross would only move the misstatement."
+    },
+    {
+      "id": "anomaly-score-is-uninformative-in-the-fallback-branch",
+      "reason": "needs backend/app/Domain/Intelligence/Forecast/Anomaly.php, AnomalyDetector.php and the AnomalousPeriod/UnusualExpense detectors; none are in my file list."
+    },
+    {
+      "id": "payment-settled-states-names-a-state-odoo-does-not-have",
+      "reason": "needs backend/app/Models/Payment.php and LargePaymentDetector.php:49; Payment.php is not in my file list."
+    },
+    {
+      "id": "two-figures-both-called-invoiced-count-different-document-types",
+      "reason": "needs backend/app/Models/Invoice.php (the new INVOICED_SALES_TYPES constant) and FinanceMetrics::netInvoicedSales(); I own only the CustomerDirectory::invoiceQuery() third of it, and changing one of three callers would widen the disagreement rather than close it."
+    }
+  ],
+  "handoffs": [
+    {
+      "file": "mobile/lib/data/repositories.dart:543 and :560",
+      "change": "customer(int id, Map<String, dynamic> query) -> customer(String id, Map<String, dynamic> query); supplier(int id, Map<String, dynamic> query) -> supplier(String id, Map<String, dynamic> query). The interpolation into '/customers/$id' is unchanged."
+    },
+    {
+      "file": "mobile/lib/models/records.dart:406 and :425 (CustomerRow), :463 and :483 (SupplierRow)",
+      "change": "final int id -> final String id; id: map['id'] as int -> id: map['id'] as String. URGENT: the current `as int` cast on a String payload throws, and the segmentation models' `(body['id'] as num?)?.toInt() ?? 0` form silently yields 0 for every row."
+    },
+    {
+      "file": "mobile/lib/models/segmentation.dart:97 and :121 (ScoredCustomer), :454 and :464 (SlowPayer)",
+      "change": "final int id -> final String id; id: (body['id'] as num?)?.toInt() ?? 0 -> id: body['id']?.toString() ?? ''. Left as is, every row's id becomes 0 and every tap opens /customers/0."
+    },
+    {
+      "file": "mobile/lib/ui/screens/customers_screen.dart:406 and suppliers_screen.dart:195",
+      "change": "final int id -> final String id on CustomerDetailScreen and SupplierDetailScreen. Callers pass member.id / customer.id / row.id unchanged."
+    },
+    {
+      "file": "mobile/lib/ui/widgets/ranking.dart:357",
+      "change": "final id = key is int ? key : int.tryParse('$key'); if (id == null) return; -> for the 'customer' dimension the key is now the token and must be passed through as a String: final id = '$key'; if (id.isEmpty) return;  — and RecordDetailScreen.product still needs the int, so the product and customer arms need separate ids. Today int.tryParse('1:42') returns null and the customer drilldown silently does nothing."
+    },
+    {
+      "file": "backend/app/Domain/Analytics/Kpi/FinanceMetrics.php:331 collections() + backend/app/Models/AccountingEntryLine.php:136-146",
+      "change": "Narrow collections() to liquidity debits whose move has a counterpart on a receivable account — the ledger equivalent of partner_type = customer — instead of scopeFromOutside()'s 'not all lines are liquidity', which admits loan drawdowns and capital injections. Correct the docblock at :304 (it claims 'cash collected from customers'). Once that lands I will/you can also remove the 'same question' claim at MetricRegistry.php:1119 and the bare word 'collected' at DailySummaryDetector.php:123 — both are my files and both are honest only after the figure is."
+    },
+    {
+      "file": "backend/app/Domain/Access/ScopeSelection.php",
+      "change": "No change wanted — a dependency note. The four notification detectors now call app(ScopeSelection::class)->resolve($user, null) inside forUser(). If the authorization agent changes that signature or its no-ids semantics, ExecutiveBriefDetector, BudgetDetector, DailySummaryDetector and TargetDetector move with it, and tests/Feature/Notifications/DetectorCompanyScopeTest.php pins the behaviour."
+    }
+  ],
+  "out_of_list_files_i_changed": [
+    {
+      "file": "backend/app/Console/Commands/GenerateOpenApi.php",
+      "why": "The generator hardcoded 'integer' for every path parameter but {token}. My route change makes /customers/{customer} and /suppliers/{supplier} strings, so the CI-checked docs/openapi.json would have published a contract the routes refuse. Now derived from the route's own wheres: '[0-9]+' is an integer, any other constraint is a string, an unconstrained parameter keeps the old guess. Moves five path params in the artefact, each toward the truth (see report)."
+    },
+    {
+      "file": "backend/app/Console/Commands/GenerateMetricDoc.php",
+      "why": "Prescribed by the two-documentation-claims verdict: refuse rather than interpolate when respondsToTaxSwitch is true and taxFamily() has no gross member. It was emitting 'including tax becomes ``, tax alone becomes ``'."
+    },
+    {
+      "file": "backend/app/Http/Controllers/Api/V1/{Payment,Delivery,PurchaseOrder,Invoice,Order}Controller.php",
+      "why": "DrilldownRegistry maps the customer/supplier/salesperson dimension keys onto commercial_partner_odoo_id and salesperson_odoo_id on these five routes. Those keys are now pairs, so every by-customer and by-salesperson drilldown would have been rejected 422 or gone dead. The filters now take the identity token and refuse a bare id rather than merging two accounts."
+    },
+    {
+      "file": "backend/resources/js/i18n/{en,ar}.js and mobile/lib/l10n/strings.dart",
+      "why": "A one-line key rename each, customers_churned -> customers_lost, forced by renaming the bridge count to what it measures. The LABEL was already 'Customers lost' / 'عملاء فُقدوا' in all four places, so only the key moved. Tests/Architecture/InsightVocabularyCoverageTest gates this."
+    },
+    {
+      "file": "tools/screens/fixtures/analytics-metrics.json",
+      "why": "Regenerated with `php artisan premier:metrics-fixture` after the inventory_turnover / stock_cover_days descriptions moved. ScreenFixtureDriftTest gates it."
+    },
+    {
+      "file": "backend/tests/Feature/Navigation/{DrilldownFilterTest,RecordSourceTest}.php, tests/Feature/Money/KeyedFoldEquivalenceTest.php",
+      "why": "Tests of the surfaces above, corrected to the pair. RecordSourceTest's two-account case changed meaning and is explained in the report."
+    }
+  ],
+  "tests": "DB_DATABASE=premier_v3 php artisan test — 3897 passed, 2 skipped, 3 failed, 42565 assertions. The three failures are other agents' uncommitted work and touch no file of mine: DashboardBuilderTest::a_dashboard_about_a_company_the_reader_does_not_hold (DashboardBuilderController.php, 48 uncommitted insertions not mine), HttpCompanyScopeTest::every_place_the_http_layer_drops_the_company_scope_is_named_here (ProductController.php::costsFor, uncommitted, not mine), ReadOnlyGuaranteeTest::no_exception_message_is_kept_without_passing_through_the_redactor (HostGuard.php, uncommitted, not mine). Also: npm test 429 passed; npm run build green; vendor/bin/pint on all 55 files I touched passed; dart format --set-exit-if-changed on mobile/lib/l10n/strings.dart clean. Regenerated premier:openapi, premier:metrics-doc, premier:ai-corpus and premier:metrics-fixture."
+}

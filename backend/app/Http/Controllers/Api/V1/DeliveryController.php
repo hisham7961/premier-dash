@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\Permissions;
+use App\Domain\Analytics\Kpi\CounterpartyKey;
 use App\Domain\Analytics\Kpi\PartnerIdentity;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Http\Controllers\Controller;
@@ -71,7 +72,7 @@ final class DeliveryController extends Controller
             'late' => ['sometimes', 'boolean'],
             'returns' => ['sometimes', 'boolean'],
             'partner_id' => ['sometimes', 'integer'],
-            'commercial_partner_odoo_id' => ['sometimes', 'integer'],
+            'commercial_partner_odoo_id' => ['sometimes', 'string', 'regex:/^[0-9]+:[0-9]+$/'],
             'sale_order_id' => ['sometimes', 'integer'],
             ...RequestedRange::rules(),
             'company_id' => ['sometimes', 'integer'],
@@ -131,14 +132,19 @@ final class DeliveryController extends Controller
              * no commercial partner column, so the identity goes in as its set of contacts. This
              * matters more here than anywhere: a delivery is addressed to a ward or a warehouse
              * far more often than to the group's head record.
+             *
+             * The value is the identity TOKEN, `<connectionId>:<odooId>`. Both halves go into the
+             * query: an Odoo id names a contact only inside one Odoo database, so the contact ids
+             * alone would have matched the other account's documents at the same ids.
              */
-            ->when($request->filled('commercial_partner_odoo_id'), fn ($q) => $q->whereIn(
-                'partner_odoo_id',
-                $this->partners->contactsUnder(
-                    $request->integer('commercial_partner_odoo_id'),
+            ->when(
+                $request->filled('commercial_partner_odoo_id'),
+                fn ($q) => $this->partners->narrowToIdentityByContacts(
+                    $q,
+                    CounterpartyKey::parse($request->string('commercial_partner_odoo_id')->value()),
                     $this->companies->ids(),
                 ),
-            ))
+            )
             ->when($returnsOnly, fn ($q) => $q->whereExists(
                 fn ($sub) => $sub->selectRaw('1')
                     ->from('inventory_movements as returned_line')

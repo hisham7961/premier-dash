@@ -377,7 +377,10 @@ final class SubscriptionInsightTest extends TestCase
         self::assertSame('20.0', $card->figures['revenue_churn_before']);
         self::assertSame('25.0', $card->figures['revenue_churn']);
         self::assertSame('5.0', $card->figures['churn_change_points']);
-        self::assertSame(1, $card->figures['customers_churned']);
+        // Renamed from `customers_churned`, which named customers holding at least one churned
+        // contract while the sentence beside it said "stopped billing". This is the figure that
+        // sentence is about: customers billing at the opening and not at the close.
+        self::assertSame(1, $card->figures['customers_lost']);
         self::assertSame(4, $card->figures['subscriptions_opening']);
         self::assertSame(Insight::UP, $card->direction);
         self::assertStringContainsString('churn rose', $card->title['en']);

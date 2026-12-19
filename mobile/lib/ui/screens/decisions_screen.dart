@@ -63,7 +63,16 @@ class _DecisionsScreenState extends State<DecisionsScreen> {
         key: _view,
         load: widget.auth.intelligence.decisions,
         builder: (context, book, state) =>
-            _Body(book: book, today: widget.today ?? DateTime.now(), onForget: _forget),
+            // The business day, not the handset's. A reader in London at 22:00 is already on
+            // tomorrow by their phone's clock, so a follow-up due tomorrow was marked
+            // overdue — and a reader west of the business is told the opposite. The business
+            // timezone is the one the server resolves "today" in, and whether a decision is
+            // late is a fact about the business, not about where the phone is.
+            _Body(
+              book: book,
+              today: widget.today ?? Formats.toBusiness(DateTime.now()),
+              onForget: _forget,
+            ),
       ),
     );
   }
@@ -211,9 +220,12 @@ class _Decision extends StatelessWidget {
           if (decision.periodStart != null && decision.periodEnd != null) ...[
             const SizedBox(height: 8),
             Text(
-              '\u2066${formats.date(decision.periodStart!)}\u2069'
+              // Each end in a first-strong isolate, never a left-to-right one: the
+              // month name is already in the reader's language, and forcing the run left
+              // to right throws the day number past the year. See targets_screen.dart.
+              '${isolated(formats.date(decision.periodStart!))}'
               ' – '
-              '\u2066${formats.date(decision.periodEnd!)}\u2069',
+              '${isolated(formats.date(decision.periodEnd!))}',
               style: small,
             ),
           ],

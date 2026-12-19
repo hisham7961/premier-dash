@@ -61,7 +61,7 @@ abstract class _AnalyticsState<T extends _AnalyticsScreen> extends State<T> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(strings(titleKey)),
+        title: ScreenTitle(strings(titleKey)),
         actions: [
           SearchButton(auth: widget.auth, filters: widget.filters),
           FilterButton(filters: widget.filters),
@@ -660,7 +660,18 @@ class _AttentionRow extends StatelessWidget {
                 // wrong end.
                 textDirection: directionOf(title),
                 style: Theme.of(context).textTheme.bodyLarge?.copyWith(fontSize: 13.5),
-                maxLines: 1,
+                // Three lines, not one. A product name is how the reader knows which
+                // product is short, and on a 390-point handset one line held about 200
+                // points while these names need 380 to 490 — so every one of the twelve in
+                // the low-stock card lost its tail, silently, because `ellipsis` throws
+                // nothing and the only test looking at this screen asserted
+                // `takeException() == null`, which is true of a clipped label.
+                //
+                // Three fits every name in the captured fixture at the ordinary text size.
+                // At one and a half times the longest two still ellipsise; fixing those
+                // needs a middle ellipsis — "Crescent Colla…30 Sachets" — so that the
+                // distinguishing tail survives, which Flutter has no built-in for.
+                maxLines: 3,
                 overflow: TextOverflow.ellipsis,
               ),
               Text(

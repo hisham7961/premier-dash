@@ -676,6 +676,64 @@ final class QueryEngineTest extends TestCase
         }
     }
 
+    /**
+     * A metric that says it follows the tax switch has to have somewhere to switch to.
+     *
+     * `purchase_cost` declared `respondsToTaxSwitch: true` with no entry in `taxFamily()`, so
+     * `underTax()` returned the net metric under every presentation — a reader who asked for
+     * purchasing cost INCLUDING tax was served the net figure, and the three "stays net"
+     * disclosures are keyed on the same flag, so every one of them said the switch had been
+     * applied. `purchase_cost_incl_tax` existed the whole time and nothing pointed at it.
+     *
+     * Asserted over the whole registry rather than on that one id, because the defect was a flag
+     * and a table disagreeing and the next metric to be added can disagree the same way.
+     */
+    #[Test]
+    public function a_metric_that_responds_to_the_tax_switch_has_a_gross_form_to_switch_to(): void
+    {
+        foreach (MetricRegistry::all() as $metric) {
+            if (! $metric->respondsToTaxSwitch) {
+                continue;
+            }
+
+            $family = MetricRegistry::taxFamily($metric->id);
+
+            self::assertNotNull(
+                $family['gross'],
+                "'{$metric->id}' declares respondsToTaxSwitch and taxFamily() gives it no gross "
+                .'form, so the switch silently does nothing while the disclosures say it did.',
+            );
+            self::assertTrue(
+                MetricRegistry::has((string) $family['gross']),
+                "The gross form named for '{$metric->id}' is not a metric.",
+            );
+
+            // And the switch actually resolves to it, which is the behaviour the flag promises.
+            self::assertSame(
+                [$family['gross']],
+                MetricRegistry::underTax($metric->id, TaxPresentation::INCLUDING),
+                "Asking for '{$metric->id}' including tax did not reach its gross form.",
+            );
+
+            /*
+             * A family with no tax member answers "tax alone" with its net figure, not with the
+             * empty metric id. `purchase_cost` is the case: the tax figures are read from
+             * `invoice_taxes`, a different fact source answering a different question, so there
+             * is no purchase-tax metric to point at. `(string) null` would have resolved to
+             * nothing at all.
+             */
+            self::assertNotSame(
+                [''],
+                MetricRegistry::underTax($metric->id, TaxPresentation::TAX_ONLY),
+                "Asking for '{$metric->id}' as tax alone resolved to the empty metric id.",
+            );
+
+            foreach (MetricRegistry::underTax($metric->id, TaxPresentation::TAX_ONLY) as $resolved) {
+                self::assertTrue(MetricRegistry::has($resolved));
+            }
+        }
+    }
+
     #[Test]
     public function no_company_in_scope_yields_unavailable_rather_than_zero(): void
     {

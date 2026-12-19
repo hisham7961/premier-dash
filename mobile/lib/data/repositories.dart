@@ -535,12 +535,13 @@ class RecordsRepository {
   Future<Map<String, dynamic>> order(int id) async =>
       (await _api.get('/orders/$id'))['data'] as Map<String, dynamic>? ?? const {};
 
-  /// The id is the Odoo commercial partner id, not a local key: the same customer must be
-  /// one record whichever company it traded with.
+  /// The id is the counterparty identity — `"<connectionId>:<odooId>"` — and not a local
+  /// key or a bare Odoo id: the same customer must be one record whichever company it traded
+  /// with, and two connected Odoo accounts both number their partners from 1.
   Future<Page<CustomerRow>> customers(Map<String, dynamic> query) async =>
       Page.from(await _api.get('/customers', query: query), CustomerRow.from);
 
-  Future<Map<String, dynamic>> customer(int id, Map<String, dynamic> query) async =>
+  Future<Map<String, dynamic>> customer(String id, Map<String, dynamic> query) async =>
       (await _api.get('/customers/$id', query: query))['data'] as Map<String, dynamic>? ?? const {};
 
   /// Segments are measured over their own window, so the page filter is not sent: only the
@@ -552,12 +553,13 @@ class RecordsRepository {
   Future<SlowPayers> paymentBehaviour(Map<String, dynamic> query) async =>
       SlowPayers.from(await _api.get('/customers/payment-behaviour', query: query));
 
-  /// The id is the Odoo commercial partner id, not a local key: the same supplier must be
-  /// one record whichever company bought from it.
+  /// The id is the counterparty identity — `"<connectionId>:<odooId>"`: the same supplier
+  /// must be one record whichever company bought from it, and an Odoo id alone is not an
+  /// identity across two connected accounts.
   Future<Page<SupplierRow>> suppliers(Map<String, dynamic> query) async =>
       Page.from(await _api.get('/suppliers', query: query), SupplierRow.from);
 
-  Future<Map<String, dynamic>> supplier(int id, Map<String, dynamic> query) async =>
+  Future<Map<String, dynamic>> supplier(String id, Map<String, dynamic> query) async =>
       (await _api.get('/suppliers/$id', query: query))['data'] as Map<String, dynamic>? ?? const {};
 
   Future<Page<PurchaseOrderRow>> purchaseOrders(Map<String, dynamic> query) async =>
@@ -1118,8 +1120,21 @@ class NotificationsRepository {
 
   final ApiClient _api;
 
+  /// `unread_only`, which is what `NotificationController` reads. This sent `unread`, a
+  /// parameter the endpoint does not know, so asking for the unread ones returned all of
+  /// them.
   Future<Map<String, dynamic>> index({int page = 1, bool unreadOnly = false}) =>
-      _api.get('/notifications', query: {'page': page, if (unreadOnly) 'unread': 1});
+      _api.get('/notifications', query: {'page': page, if (unreadOnly) 'unread_only': 1});
+
+  /// One page of alerts, with the server's own total beside it.
+  ///
+  /// The screen asked for page one and nothing else, and read neither `meta.total` nor
+  /// `meta.last_page`, so an owner with more than thirty alerts was shown thirty and told
+  /// nothing was missing. The rows stay as the server's own maps: an alert is a sentence the
+  /// server wrote in both languages plus a severity and a link, and there is nothing for a
+  /// model to compute.
+  Future<Page<Map<String, dynamic>>> page({int page = 1, bool unreadOnly = false}) async =>
+      Page.from(await index(page: page, unreadOnly: unreadOnly), (row) => row);
 
   Future<void> markRead({List<int>? ids}) =>
       _api.post('/notifications/read', body: {if (ids != null) 'ids': ids else 'all': true});

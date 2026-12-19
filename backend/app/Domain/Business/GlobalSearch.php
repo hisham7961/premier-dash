@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Business;
 
 use App\Domain\Access\Permissions;
+use App\Domain\Analytics\Kpi\CounterpartyKey;
 use App\Models\Invoice;
 use App\Models\Partner;
 use App\Models\Product;
@@ -164,7 +165,13 @@ final class GlobalSearch
                     // The customer surface is keyed on the commercial entity, not the contact
                     // row, so a branch found by this search opens its parent's profile — the
                     // same folding CustomerDirectory does.
-                    'id' => $p->commercial_partner_odoo_id ?? $p->odoo_id,
+                    //
+                    // And on the pair, not the bare Odoo id: two Odoo accounts both number their
+                    // partners from 1, so the id alone does not say which business this is. The
+                    // customer and supplier routes take the token `CounterpartyKey` renders, and
+                    // a hit carrying a bare number could not be opened at all — the route refuses
+                    // it rather than guessing an account.
+                    'id' => (string) CounterpartyKey::of((int) $p->odoo_connection_id, (int) ($p->commercial_partner_odoo_id ?? $p->odoo_id)),
                     'title' => $p->display_name,
                     'subtitle' => $p->city ?? $p->country_name,
                     'date' => null,
@@ -185,7 +192,8 @@ final class GlobalSearch
                         ->orWhere('email', 'ilike', $like)
                         ->orWhere('vat', 'ilike', $like)),
                 'present' => fn ($rows): array => $rows->map(fn (Partner $p): array => [
-                    'id' => $p->commercial_partner_odoo_id ?? $p->odoo_id,
+                    // The pair, for the reason given on the customer arm above.
+                    'id' => (string) CounterpartyKey::of((int) $p->odoo_connection_id, (int) ($p->commercial_partner_odoo_id ?? $p->odoo_id)),
                     'title' => $p->display_name,
                     'subtitle' => $p->city ?? $p->country_name,
                     'date' => null,

@@ -233,10 +233,18 @@ presentation — and the brief's instruction *"Do not apply the switch inappropr
 statutory accounting metrics such as net profit"* is enforced in the engine, with a test that
 asks for a tax total under each of the four and asserts the same answer.
 
-There is a third class, and for a while the switch was silent about it. Only two figures have
+There is a third class, and for a while the switch was silent about it. Three figures have
 a gross sibling recorded against them anywhere in Odoo — `revenue`, which becomes
-`revenue_incl_tax`, and `invoiced_total`, which becomes `invoiced_total_incl_tax`. Every other
-money figure is computed from a net column and cannot follow the switch: an average order
+`revenue_incl_tax`; `invoiced_total`, which becomes `invoiced_total_incl_tax`; and
+`purchase_cost`, which becomes `purchase_cost_incl_tax`. (This page said *two* until the
+pre-V4 review: `purchase_cost` declared `respondsToTaxSwitch: true` and had no entry in
+`MetricRegistry::taxFamily()`, so the switch silently served the net figure under every
+presentation while all three "stays net" disclosures — keyed on that same flag — said it had
+been applied. `purchase_cost_incl_tax` existed the whole time and nothing pointed at it.) The
+purchasing family has no *tax alone* member: tax is read from `invoice_taxes`, a different
+fact source answering a different question — tax on a bill, not tax on an order commitment —
+so asking for purchasing cost as tax alone answers with the net figure and says so. Every
+other money figure is computed from a net column and cannot follow the switch: an average order
 value, an average selling price, a gross margin, a gross profit, a cost of sales, a discount,
 a returned value. Under *including tax* a table would hold a gross revenue beside a net
 average, both correct, and nothing said which was which. That is not a rounding complaint —

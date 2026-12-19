@@ -11,6 +11,12 @@
 /// FLU-02 — the shared paged list rendered the same spinner for a page still arriving and a
 /// page that had failed, for as long as the reader cared to wait, while every further scroll
 /// event quietly asked the server for that same page again.
+///
+/// FLT-004 — the filter sheet collected five choices and then committed them through five
+/// independent notifying setters, so one Apply became four waves of requests per mounted tab
+/// and three of the four waves named a period, company, tax basis or currency combination the
+/// reader had never selected. With no generation guard above it (FLT-002) a superseded wave
+/// that finished last painted its figures under the chosen scope's label.
 library;
 
 import 'dart:convert';
@@ -33,6 +39,7 @@ import 'package:premier_dashboard/ui/screens/explorer_screen.dart';
 import 'package:premier_dashboard/ui/screens/list_screens.dart';
 import 'package:premier_dashboard/ui/screens/outlook_screen.dart';
 import 'package:premier_dashboard/ui/screens/purchase_orders_screen.dart';
+import 'package:premier_dashboard/ui/screens/shell_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _FakeStore extends SecureStore {
@@ -524,6 +531,188 @@ void main() {
         20,
         reason: 'saving stores the question that was answered, not the controls as they stand',
       );
+    });
+  });
+
+  group('one Apply is one question', () {
+    late AuthController auth;
+    late FiltersController filters;
+    late _Recorder client;
+
+    setUp(() async {
+      SharedPreferences.setMockInitialValues({
+        'premier.server_base': 'https://fixtures.test/api/v1',
+        'premier.locale': 'en',
+      });
+
+      client = _Recorder();
+      auth = AuthController(store: _FakeStore(), httpClient: client);
+      filters = FiltersController();
+      await auth.bootstrap(biometricRequired: false);
+    });
+
+    Future<void> openShell(WidgetTester tester) async {
+      tester.view.physicalSize = const Size(390, 1600);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light(),
+          locale: const Locale('en'),
+          supportedLocales: const [Locale('ar'), Locale('en')],
+          localizationsDelegates: const [
+            Strings.delegate,
+            ...GlobalMaterialLocalizations.delegates,
+            GlobalWidgetsLocalizations.delegate,
+          ],
+          home: ShellScreen(auth: auth, filters: filters, settings: SettingsController()),
+        ),
+      );
+
+      for (var i = 0; i < 14; i++) {
+        await tester.pump(const Duration(milliseconds: 120));
+      }
+    }
+
+    Future<void> settle(WidgetTester tester) async {
+      for (var i = 0; i < 14; i++) {
+        await tester.pump(const Duration(milliseconds: 120));
+      }
+    }
+
+    testWidgets('a four-field change asks each endpoint once, for what was chosen', (tester) async {
+      await openShell(tester);
+      final before = client.asked.length;
+
+      // Exactly what the sheet's Apply commits: a new window, a company, a tax presentation
+      // and a reporting currency, chosen together and applied together.
+      filters.apply(preset: 'this_month', companies: {9}, tax: 'including', currency: 'AED');
+      await settle(tester);
+
+      final asked = client.asked.sublist(before);
+      final byPath = <String, int>{};
+      for (final uri in asked) {
+        byPath[uri.path] = (byPath[uri.path] ?? 0) + 1;
+      }
+
+      expect(
+        byPath.values.where((n) => n > 1),
+        isEmpty,
+        reason: 'four notifications per Apply asked every endpoint four times over: $byPath',
+      );
+      expect(asked, isNotEmpty, reason: 'the figures do have to be asked for again');
+
+      // Not one of them names a scope the reader did not choose. Three of the four waves
+      // used to: `range=this_month&tax_basis=excluding_tax` went out for a reader who had
+      // chosen one company, including-tax and AED.
+      var windowed = 0;
+      for (final uri in asked) {
+        final query = uri.queryParametersAll;
+        if (!query.containsKey('range')) continue;
+        windowed++;
+        expect(query['range'], ['this_month'], reason: '$uri');
+        expect(query['companies[]'], ['9'], reason: '$uri');
+        expect(query['currency'], ['AED'], reason: '$uri');
+        if (query.containsKey('tax_basis')) {
+          expect(query['tax_basis'], ['including_tax'], reason: '$uri');
+        }
+        if (query.containsKey('tax')) expect(query['tax'], ['including'], reason: '$uri');
+      }
+      expect(windowed, greaterThan(0), reason: 'the figures are asked for with the new window');
+    });
+
+    testWidgets('an Apply that changed nothing asks for nothing', (tester) async {
+      await openShell(tester);
+      final before = client.asked.length;
+
+      filters.apply(
+        preset: filters.preset,
+        companies: {...filters.companyIds},
+        tax: filters.tax,
+        currency: filters.currency,
+      );
+      await settle(tester);
+
+      expect(
+        client.asked.sublist(before),
+        isEmpty,
+        reason: 'closing the sheet on the filters it opened with is not a new question',
+      );
+    });
+
+    testWidgets('the same change applied twice asks once', (tester) async {
+      await openShell(tester);
+
+      filters.apply(preset: 'last_90_days', companies: {}, tax: 'excluding', currency: null);
+      await settle(tester);
+      final after = client.asked.length;
+
+      filters.apply(preset: 'last_90_days', companies: {}, tax: 'excluding', currency: null);
+      await settle(tester);
+
+      expect(client.asked.length, after);
+    });
+
+    test('apply notifies once for a whole choice, and not at all for none of it', () {
+      final filters = FiltersController();
+      var notifications = 0;
+      filters.addListener(() => notifications++);
+
+      filters.apply(preset: 'this_month', companies: {4, 2}, tax: 'including', currency: 'AED');
+      expect(notifications, 1, reason: 'one reader action is one question');
+
+      filters.apply(preset: 'this_month', companies: {2, 4}, tax: 'including', currency: 'AED');
+      expect(notifications, 1, reason: 'the same filters are the same question');
+
+      expect(filters.preset, 'this_month');
+      expect(filters.companyIds, {2, 4});
+      expect(filters.taxBasis, 'including_tax');
+      expect(filters.tax, 'including');
+      expect(filters.currency, 'AED');
+    });
+
+    test('apply carries a custom range, and drops it when the preset leaves custom', () {
+      final filters = FiltersController();
+
+      filters.apply(
+        preset: 'custom',
+        customStart: DateTime(2026, 1, 1),
+        customEnd: DateTime(2026, 1, 31),
+        companies: const {},
+        tax: 'excluding',
+        currency: null,
+      );
+      expect(filters.preset, 'custom');
+      expect(filters.query['start'], '2026-01-01');
+      expect(filters.query['end'], '2026-01-31');
+
+      filters.apply(preset: 'this_month', companies: const {}, tax: 'excluding', currency: null);
+      expect(filters.customStart, isNull);
+      expect(filters.query.containsKey('start'), isFalse);
+    });
+
+    test('apply keeps the four-valued tax presentation the sheet never shows', () {
+      // The sheet's control has two positions and the model has four. Applying is not the
+      // same as choosing excluding-tax.
+      final filters = FiltersController()..setTax('breakdown');
+
+      filters.apply(preset: 'this_month', companies: const {}, tax: filters.tax, currency: null);
+
+      expect(filters.tax, 'breakdown');
+      expect(filters.analyticsQuery['tax'], 'breakdown');
+    });
+
+    test('a selection handed to apply is copied, not aliased', () {
+      // `setCompanies` stored the caller's own set, so the sheet's later edits reached the
+      // controller without a notification and the signature moved under the listeners' feet.
+      final filters = FiltersController();
+      final chosen = {1, 2};
+
+      filters.apply(preset: 'this_month', companies: chosen, tax: 'excluding', currency: null);
+      chosen.add(3);
+
+      expect(filters.companyIds, {1, 2});
     });
   });
 }

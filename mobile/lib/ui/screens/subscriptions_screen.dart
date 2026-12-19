@@ -23,6 +23,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/api_client.dart';
 import '../../core/money.dart';
 import '../../core/waterfall.dart';
+import '../../core/formats.dart';
 import '../../l10n/strings.dart';
 import '../../models/subscriptions.dart';
 import '../../state/app_state.dart';
@@ -600,7 +601,8 @@ class _Bridge extends StatelessWidget {
                       ),
                       if ((movement.steps[index].count ?? 0) > 0) ...[
                         Text(
-                          '${movement.steps[index].count}',
+                          Formats(Localizations.localeOf(context).languageCode)
+                              .count(movement.steps[index].count ?? 0),
                           style: theme.textTheme.bodySmall?.copyWith(color: colors.subtle),
                           textDirection: TextDirection.ltr,
                         ),
@@ -779,7 +781,8 @@ class _GrowthView extends StatelessWidget {
                         ),
                         if (point.subscriptions > 0) ...[
                           Text(
-                            '${point.subscriptions}',
+                            Formats(Localizations.localeOf(context).languageCode)
+                                .count(point.subscriptions),
                             style: theme.textTheme.bodySmall?.copyWith(color: colors.subtle),
                             textDirection: TextDirection.ltr,
                           ),
@@ -934,15 +937,20 @@ class _RenewalsView extends StatelessWidget {
                 spacing: 16,
                 runSpacing: 6,
                 children: [
-                  _Fact(label: strings('subscriptions.renewalsCount'), value: '${answer.count}'),
+                  // Grouped, like every other count on this screen. A four-figure renewal
+                  // count read `1441` beside figures that read `1,441`.
+                  _Fact(
+                    label: strings('subscriptions.renewalsCount'),
+                    value: _counts(context).count(answer.count),
+                  ),
                   _Fact(
                     label: strings('subscriptions.renewalsCustomers'),
-                    value: '${answer.customers}',
+                    value: _counts(context).count(answer.customers),
                   ),
                   if (answer.overdue > 0)
                     _Fact(
                       label: strings('subscriptions.renewalsOverdue'),
-                      value: '${answer.overdue}',
+                      value: _counts(context).count(answer.overdue),
                       tone: PremierColors.of(context).warning,
                     ),
                 ],
@@ -1175,7 +1183,13 @@ class _CohortGrid extends StatelessWidget {
             DataRow(
               cells: [
                 DataCell(Text(cohort.cohort, textDirection: TextDirection.ltr)),
-                DataCell(Text('${cohort.subscriptions}', textDirection: TextDirection.ltr)),
+                DataCell(
+                  Text(
+                    Formats(Localizations.localeOf(context).languageCode)
+                        .count(cohort.subscriptions),
+                    textDirection: TextDirection.ltr,
+                  ),
+                ),
                 for (final month in cohorts.months) DataCell(_CohortCell(period: cohort.at(month))),
               ],
             ),
@@ -1357,3 +1371,6 @@ class _Measure extends StatelessWidget {
     return int.tryParse(whole) ?? 0;
   }
 }
+
+/// The count formatter for the locale on screen.
+Formats _counts(BuildContext context) => Formats(Localizations.localeOf(context).languageCode);

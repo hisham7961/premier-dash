@@ -6,6 +6,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/formats.dart';
 import '../../l10n/strings.dart';
 import '../../models/records.dart' show Company;
 import '../../state/app_state.dart';
@@ -97,19 +98,36 @@ class _FilterSheetState extends State<_FilterSheet> {
   late String _preset = widget.filters.preset;
   late final Set<int> _companies = {...widget.filters.companyIds};
   late String _taxBasis = widget.filters.taxBasis;
+
+  /// The engine's four-valued tax presentation as it stood when the sheet opened.
+  ///
+  /// The control below has two positions — excluding and including — and the model has four:
+  /// the Reports Centre, Statistics and the Explorer all offer `tax_only` and `breakdown`
+  /// as well. Writing the two-valued control back on every Apply projected four onto two, so
+  /// a reader who had chosen a VAT breakdown and then changed nothing but the date lost it
+  /// and the figures reverted to excluding-tax with nothing on screen to say so. This holds
+  /// the presentation, and the control replaces it only when the reader moves the control.
+  late String _tax = widget.filters.tax;
+
   late String? _currency = widget.filters.currency;
   DateTimeRange? _custom;
 
+  /// One reader action, one question.
+  ///
+  /// This used to call four notifying setters in a row. Twenty-four widgets listen to the
+  /// filter controller and the shell keeps four tabs mounted, so a single Apply fired
+  /// seventeen requests and three of the four waves named a scope nobody had selected
+  /// (FLT-004). `apply` moves all five fields and notifies once, or — when nothing moved —
+  /// not at all.
   void _apply() {
-    final filters = widget.filters;
-    if (_preset == 'custom' && _custom != null) {
-      filters.setCustom(_custom!.start, _custom!.end);
-    } else {
-      filters.setPreset(_preset);
-    }
-    filters.setCompanies(_companies);
-    filters.setTaxBasis(_taxBasis);
-    filters.setCurrency(_currency);
+    widget.filters.apply(
+      preset: _preset,
+      customStart: _custom?.start,
+      customEnd: _custom?.end,
+      companies: _companies,
+      tax: _tax,
+      currency: _currency,
+    );
     Navigator.of(context).pop();
   }
 
@@ -165,6 +183,7 @@ class _FilterSheetState extends State<_FilterSheet> {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
+    final formats = Formats(strings.locale.languageCode);
     final filters = widget.filters;
     final currencies = {
       for (final company in filters.available)
@@ -201,10 +220,17 @@ class _FilterSheetState extends State<_FilterSheet> {
                   ActionChip(
                     avatar: const Icon(Icons.date_range_rounded, size: 16),
                     label: Text(
+                      // The dates the reader has just chosen, in their own language and as
+                      // one isolated run. Two bare ISO dates around an arrow had their ends
+                      // swapped in an Arabic paragraph, so the control confirmed back
+                      // something other than what was set.
                       _custom == null
                           ? strings('range.custom')
-                          : '${_custom!.start.toIso8601String().substring(0, 10)} → '
-                                '${_custom!.end.toIso8601String().substring(0, 10)}',
+                          : formats.range(
+                                  _custom!.start.toIso8601String(),
+                                  _custom!.end.toIso8601String(),
+                                ) ??
+                                strings('range.custom'),
                     ),
                     onPressed: _pickRange,
                   ),
@@ -302,7 +328,12 @@ class _FilterSheetState extends State<_FilterSheet> {
                   ),
                 ],
                 selected: {_taxBasis},
-                onSelectionChanged: (value) => setState(() => _taxBasis = value.first),
+                onSelectionChanged: (value) => setState(() {
+                  _taxBasis = value.first;
+                  // The reader moved the two-valued control, so the four-valued presentation
+                  // follows it — the same rule `setTax` applies in the other direction.
+                  _tax = _taxBasis == 'including_tax' ? 'including' : 'excluding';
+                }),
               ),
 
               if (currencies.length > 1) ...[

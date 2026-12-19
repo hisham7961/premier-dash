@@ -90,13 +90,13 @@ final class SupplierDirectoryTest extends TestCase
         $rows = $response->json('data');
 
         self::assertCount(2, $rows, 'The warehouse is the same supplier as the head office.');
-        self::assertSame(3000, $rows[0]['id']);
+        self::assertSame($this->identity(3000), $rows[0]['id']);
         self::assertSame('Gulf Medical Supplies', $rows[0]['name']);
         // 8,000 + 5,000. Not 22,000: the cancelled and draft orders are not commitments.
         self::assertSame('13000.000', $rows[0]['committed']['value']);
         self::assertSame(2, $rows[0]['orders']);
         self::assertSame('3000.000', $rows[0]['open_payable']['value']);
-        self::assertSame(4000, $rows[1]['id']);
+        self::assertSame($this->identity(4000), $rows[1]['id']);
         self::assertSame('6000.000', $rows[1]['committed']['value']);
     }
 
@@ -105,7 +105,7 @@ final class SupplierDirectoryTest extends TestCase
     {
         // 6,000 owed less a 1,000 credit note. Flipping each row's sign on its own would make
         // the credit note read as another 1,000 owed, so this asserts 5,000 and not 7,000.
-        $response = $this->actingAs($this->buyer())->getJson($this->url('/4000'));
+        $response = $this->actingAs($this->buyer())->getJson($this->url('/'.$this->identity(4000)));
 
         $response->assertOk();
         self::assertSame('5000.000', $response->json('data.open_payable.value'));
@@ -117,7 +117,7 @@ final class SupplierDirectoryTest extends TestCase
         // purchase.order has no commercial partner column and account.payment has none
         // either, so both have to resolve through the partner mirror. A payment addressed to
         // the warehouse is a payment to the supplier.
-        $response = $this->actingAs($this->buyer())->getJson($this->url('/3000'));
+        $response = $this->actingAs($this->buyer())->getJson($this->url('/'.$this->identity(3000)));
 
         $response->assertOk();
         self::assertSame('13000.000', $response->json('data.window.committed.value'));
@@ -133,7 +133,7 @@ final class SupplierDirectoryTest extends TestCase
     {
         // The two questions an owner opens a supplier page to ask. Both read Odoo's own
         // status fields: PO-1 is pending receipt and still to invoice, PO-2 is settled.
-        $response = $this->actingAs($this->buyer())->getJson($this->url('/3000'));
+        $response = $this->actingAs($this->buyer())->getJson($this->url('/'.$this->identity(3000)));
 
         self::assertSame('8000.000', $response->json('data.open_commitments.awaiting_receipt.value'));
         self::assertSame(1, $response->json('data.open_commitments.orders_awaiting_receipt'));
@@ -144,7 +144,7 @@ final class SupplierDirectoryTest extends TestCase
     #[Test]
     public function the_aging_of_one_supplier_adds_up_to_its_open_payable(): void
     {
-        $response = $this->actingAs($this->buyer())->getJson($this->url('/3000'));
+        $response = $this->actingAs($this->buyer())->getJson($this->url('/'.$this->identity(3000)));
 
         $total = array_sum(array_map(
             static fn (array $bucket): float => (float) ($bucket['value'] ?? 0),
@@ -161,7 +161,7 @@ final class SupplierDirectoryTest extends TestCase
         // fifteen days late, so it belongs in the first overdue bucket and nowhere else.
         $this->travelTo(CarbonImmutable::parse('2026-07-20 08:00:00', 'Asia/Kuwait'));
 
-        $aging = $this->actingAs($this->buyer())->getJson($this->url('/3000'))->json('data.aging');
+        $aging = $this->actingAs($this->buyer())->getJson($this->url('/'.$this->identity(3000)))->json('data.aging');
 
         self::assertSame('0.000', $aging['current']['value']);
         self::assertSame('3000.000', $aging['overdue_1_30']['value']);
@@ -184,7 +184,7 @@ final class SupplierDirectoryTest extends TestCase
         );
 
         $row = collect($this->actingAs($user)->getJson($this->acrossCompanies($this->url()))->json('data'))
-            ->firstWhere('id', 5000);
+            ->firstWhere('id', $this->identity(5000));
 
         self::assertNotNull($row, 'The supplier must still be listed — the figure is what is unavailable.');
         self::assertSame('unavailable', $row['committed']['state']);
@@ -198,7 +198,7 @@ final class SupplierDirectoryTest extends TestCase
         // see, which turns the status code into a directory of the other company's suppliers.
         $outsider = $this->userWith([Permissions::PURCHASES_VIEW], [$this->otherCompanyId]);
 
-        $this->actingAs($outsider)->getJson($this->url('/3000'))->assertNotFound();
+        $this->actingAs($outsider)->getJson($this->url('/'.$this->identity(3000)))->assertNotFound();
         $this->actingAs($outsider)->getJson($this->url())->assertOk()->assertJsonCount(0, 'data');
     }
 
@@ -214,7 +214,7 @@ final class SupplierDirectoryTest extends TestCase
         // What was committed is a purchasing figure, so it is still answered.
         self::assertSame('ok', $list->json('data.0.committed.state'));
 
-        $profile = $this->actingAs($limited)->getJson($this->url('/3000'));
+        $profile = $this->actingAs($limited)->getJson($this->url('/'.$this->identity(3000)));
         $profile->assertOk();
         self::assertSame('unavailable', $profile->json('data.open_payable.state'));
         self::assertNull($profile->json('data.aging'));
@@ -229,7 +229,7 @@ final class SupplierDirectoryTest extends TestCase
         $stranger = $this->userWith([Permissions::DASHBOARD_VIEW], [$this->companyId]);
 
         $this->actingAs($stranger)->getJson($this->url())->assertForbidden();
-        $this->actingAs($stranger)->getJson($this->url('/3000'))->assertForbidden();
+        $this->actingAs($stranger)->getJson($this->url('/'.$this->identity(3000)))->assertForbidden();
     }
 
     #[Test]
@@ -240,8 +240,8 @@ final class SupplierDirectoryTest extends TestCase
 
         self::assertSame(2, $first->json('meta.total'));
         self::assertSame(2, $first->json('meta.last_page'));
-        self::assertSame(3000, $first->json('data.0.id'));
-        self::assertSame(4000, $second->json('data.0.id'));
+        self::assertSame($this->identity(3000), $first->json('data.0.id'));
+        self::assertSame($this->identity(4000), $second->json('data.0.id'));
     }
 
     #[Test]
@@ -253,7 +253,7 @@ final class SupplierDirectoryTest extends TestCase
 
         $response->assertOk();
         $response->assertJsonCount(1, 'data');
-        self::assertSame(3000, $response->json('data.0.id'));
+        self::assertSame($this->identity(3000), $response->json('data.0.id'));
     }
 
     #[Test]
@@ -311,6 +311,20 @@ final class SupplierDirectoryTest extends TestCase
         $response->assertJsonPath('meta.company_scope', [$this->companyId]);
         $response->assertJsonPath('meta.range.start', '2026-06-01');
         $response->assertJsonPath('meta.range.end', '2026-06-30');
+    }
+
+    /**
+     * A counterparty identity as the API now spells it: `<connectionId>:<odooId>`.
+     *
+     * The id was the bare Odoo commercial-partner id until the identity became a pair. These
+     * assertions passed on that bare id and could not have failed on a merge, because the merged
+     * row carried the same id as the correct one — which is how a total cross-account collision
+     * survived two audits with this file green. Naming the account is what makes them able to
+     * tell the two apart.
+     */
+    private function identity(int $odooId): string
+    {
+        return $this->connectionId.':'.$odooId;
     }
 
     private function url(string $suffix = ''): string

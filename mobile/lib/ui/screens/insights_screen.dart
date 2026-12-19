@@ -15,6 +15,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/api_client.dart';
 
+import '../../core/formats.dart';
 import '../../l10n/strings.dart';
 import '../../models/insights.dart';
 import '../../state/app_state.dart';
@@ -106,7 +107,10 @@ class _InsightsScreenState extends State<InsightsScreen> {
   /// book sorts after the dated rows rather than treating as overdue.
   Future<String?> _askForDate() async {
     final strings = Strings.of(context);
-    final today = DateTime.now();
+    // The business day, for the same reason the decisions book uses it: `firstDate` is what
+    // decides whether today itself can be picked, and a reader in a timezone ahead of the
+    // business was offered a "today" the business has not reached.
+    final today = Formats.toBusiness(DateTime.now());
 
     final chosen = await showDatePicker(
       context: context,
@@ -176,12 +180,12 @@ class _Body extends StatelessWidget {
           runSpacing: 4,
           children: [
             Text(
-              strings.plural('insights.ranChecks', answer.ran, {'n': '${answer.ran}'}),
+              strings.plural('insights.ranChecks', answer.ran),
               style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted),
             ),
             if (answer.urgent > 0)
               Text(
-                strings.plural('insights.urgentCount', answer.urgent, {'n': '${answer.urgent}'}),
+                strings.plural('insights.urgentCount', answer.urgent),
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
                   color: PremierColors.of(context).negative,
                   fontWeight: FontWeight.w700,
@@ -189,7 +193,7 @@ class _Body extends StatelessWidget {
               ),
             if (answer.notable > 0)
               Text(
-                strings.plural('insights.notableCount', answer.notable, {'n': '${answer.notable}'}),
+                strings.plural('insights.notableCount', answer.notable),
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted),
               ),
           ],

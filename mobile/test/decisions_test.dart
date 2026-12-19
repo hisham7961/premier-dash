@@ -16,6 +16,7 @@ import 'package:flutter_localizations/flutter_localizations.dart'
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:material_ui/material_ui.dart';
+import 'package:premier_dashboard/core/formats.dart';
 import 'package:premier_dashboard/core/api_client.dart' show contractHeader;
 import 'package:premier_dashboard/core/env.dart';
 import 'package:premier_dashboard/core/secure_store.dart';
@@ -341,6 +342,24 @@ void main() {
       expect(client.posted, isEmpty);
       // Withdrawing needs the stored row's id, so the book is read to find the fingerprint.
       expect(client.deleted, ['2']);
+    });
+  });
+
+  group('the business day', () {
+    test('is what decides whether a follow-up is late, not the handset clock', () {
+      // The screen read `DateTime.now()` when no date was injected. A reader in London at
+      // 22:00 is already on tomorrow by their phone, so a follow-up due tomorrow was shown
+      // as overdue; a reader west of the business is told the opposite. The server resolves
+      // "today" in the business timezone — Asia/Kuwait, UTC+3 year round — and whether a
+      // decision is late is a fact about the business, not about where the phone is.
+      final instant = DateTime.utc(2026, 12, 18, 22, 30);
+      final business = Formats.toBusiness(instant);
+
+      expect(business.day, 19, reason: 'UTC+3 is already on the next day at 22:30 UTC');
+      expect(business.hour, 1);
+
+      // And the other way round: a handset three hours behind the business.
+      expect(Formats.toBusiness(DateTime.utc(2026, 12, 19, 0, 30)).day, 19);
     });
   });
 }

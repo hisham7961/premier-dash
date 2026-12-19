@@ -84,19 +84,19 @@ final class CustomerDirectoryTest extends TestCase
         $rows = $response->json('data');
 
         self::assertCount(2, $rows, 'The dock is the same customer as the centre.');
-        self::assertSame(1000, $rows[0]['id']);
+        self::assertSame($this->identity(1000), $rows[0]['id']);
         self::assertSame('Orion Medical Centre', $rows[0]['name']);
         self::assertSame('10000.000', $rows[0]['revenue']['value']);
         self::assertSame(2, $rows[0]['orders']);
         self::assertSame('2500.000', $rows[0]['open_balance']['value']);
-        self::assertSame(2000, $rows[1]['id']);
+        self::assertSame($this->identity(2000), $rows[1]['id']);
         self::assertSame('7000.000', $rows[1]['revenue']['value']);
     }
 
     #[Test]
     public function a_profile_counts_a_payment_made_by_a_branch_contact(): void
     {
-        $response = $this->actingAs($this->owner())->getJson($this->url('/1000'));
+        $response = $this->actingAs($this->owner())->getJson($this->url('/'.$this->identity(1000)));
 
         $response->assertOk();
 
@@ -127,7 +127,7 @@ final class CustomerDirectoryTest extends TestCase
     {
         $reader = $this->userWith([Permissions::SALES_VIEW_CUSTOMERS], [$this->companyId]);
 
-        $response = $this->actingAs($reader)->getJson($this->url('/1000'));
+        $response = $this->actingAs($reader)->getJson($this->url('/'.$this->identity(1000)));
 
         $response->assertOk();
         self::assertSame('unavailable', $response->json('data.window.collected.state'));
@@ -147,7 +147,7 @@ final class CustomerDirectoryTest extends TestCase
             [$this->companyId],
         );
 
-        $response = $this->actingAs($reader)->getJson($this->url('/1000'));
+        $response = $this->actingAs($reader)->getJson($this->url('/'.$this->identity(1000)));
 
         $response->assertOk();
         self::assertSame('2500.000', $response->json('data.open_balance.value'));
@@ -172,7 +172,7 @@ final class CustomerDirectoryTest extends TestCase
             [$this->companyId],
         );
 
-        $response = $this->actingAs($reader)->getJson($this->url('/1000'));
+        $response = $this->actingAs($reader)->getJson($this->url('/'.$this->identity(1000)));
 
         $response->assertOk();
         self::assertSame('1500.000', $response->json('data.window.collected.value'));
@@ -188,7 +188,7 @@ final class CustomerDirectoryTest extends TestCase
     #[Test]
     public function the_aging_of_one_customer_adds_up_to_its_open_balance(): void
     {
-        $response = $this->actingAs($this->owner())->getJson($this->url('/1000'));
+        $response = $this->actingAs($this->owner())->getJson($this->url('/'.$this->identity(1000)));
 
         $aging = $response->json('data.aging');
 
@@ -207,7 +207,7 @@ final class CustomerDirectoryTest extends TestCase
         // see, which turns the status code into a directory of the other company's customers.
         $outsider = $this->userWith([Permissions::SALES_VIEW_CUSTOMERS], [$this->otherCompanyId]);
 
-        $this->actingAs($outsider)->getJson($this->url('/1000'))->assertNotFound();
+        $this->actingAs($outsider)->getJson($this->url('/'.$this->identity(1000)))->assertNotFound();
         $this->actingAs($outsider)->getJson($this->url())->assertOk()->assertJsonCount(0, 'data');
     }
 
@@ -223,7 +223,7 @@ final class CustomerDirectoryTest extends TestCase
         // Revenue is a sales figure, so it is still answered.
         self::assertSame('ok', $list->json('data.0.revenue.state'));
 
-        $profile = $this->actingAs($limited)->getJson($this->url('/1000'));
+        $profile = $this->actingAs($limited)->getJson($this->url('/'.$this->identity(1000)));
         $profile->assertOk();
         self::assertSame('unavailable', $profile->json('data.open_balance.state'));
         self::assertNull($profile->json('data.aging'));
@@ -242,8 +242,8 @@ final class CustomerDirectoryTest extends TestCase
 
         self::assertSame(2, $first->json('meta.total'));
         self::assertSame(2, $first->json('meta.last_page'));
-        self::assertSame(1000, $first->json('data.0.id'));
-        self::assertSame(2000, $second->json('data.0.id'));
+        self::assertSame($this->identity(1000), $first->json('data.0.id'));
+        self::assertSame($this->identity(2000), $second->json('data.0.id'));
     }
 
     #[Test]
@@ -271,7 +271,7 @@ final class CustomerDirectoryTest extends TestCase
 
         $response->assertOk();
         $response->assertJsonCount(1, 'data');
-        self::assertSame(1000, $response->json('data.0.id'));
+        self::assertSame($this->identity(1000), $response->json('data.0.id'));
     }
 
     #[Test]
@@ -311,14 +311,14 @@ final class CustomerDirectoryTest extends TestCase
             'id',
         );
 
-        self::assertContains(3000, $ids('all'));
-        self::assertNotContains(3000, $ids('active'));
-        self::assertNotContains(3000, $ids('with_orders'));
-        self::assertNotContains(3000, $ids('dormant'), 'It never traded, so it is not dormant either.');
+        self::assertContains($this->identity(3000), $ids('all'));
+        self::assertNotContains($this->identity(3000), $ids('active'));
+        self::assertNotContains($this->identity(3000), $ids('with_orders'));
+        self::assertNotContains($this->identity(3000), $ids('dormant'), 'It never traded, so it is not dormant either.');
 
         // The profile opens although the customer has no order in the period or ever; its
         // activity is zero because the mirror holds no order for it, not because of a filter.
-        $profile = $this->actingAs($this->owner())->getJson($this->url('/3000'))->assertOk();
+        $profile = $this->actingAs($this->owner())->getJson($this->url('/'.$this->identity(3000)))->assertOk();
         self::assertSame(0, $profile->json('data.lifetime.orders'));
         self::assertSame('0.000', $profile->json('data.window.revenue.value'));
     }
@@ -334,13 +334,13 @@ final class CustomerDirectoryTest extends TestCase
             'id',
         );
 
-        self::assertContains(4000, $ids('all'));
-        self::assertContains(4000, $ids('active'));
-        self::assertContains(4000, $ids('with_invoices'));
-        self::assertContains(4000, $ids('outstanding'));
-        self::assertNotContains(4000, $ids('with_orders'));
+        self::assertContains($this->identity(4000), $ids('all'));
+        self::assertContains($this->identity(4000), $ids('active'));
+        self::assertContains($this->identity(4000), $ids('with_invoices'));
+        self::assertContains($this->identity(4000), $ids('outstanding'));
+        self::assertNotContains($this->identity(4000), $ids('with_orders'));
         // 2000 settled its invoice in full, so it owes nothing.
-        self::assertNotContains(2000, $ids('outstanding'));
+        self::assertNotContains($this->identity(2000), $ids('outstanding'));
     }
 
     #[Test]
@@ -350,10 +350,10 @@ final class CustomerDirectoryTest extends TestCase
 
         foreach (['all', 'suppliers', 'dormant', 'active'] as $view) {
             $ids = array_column($this->actingAs($this->owner())->getJson($this->url().'&view='.$view)->assertOk()->json('data'), 'id');
-            self::assertNotContains(5000, $ids, "visible in the {$view} view");
+            self::assertNotContains($this->identity(5000), $ids, "visible in the {$view} view");
         }
 
-        $this->actingAs($this->owner())->getJson($this->url('/5000'))->assertNotFound();
+        $this->actingAs($this->owner())->getJson($this->url('/'.$this->identity(5000)))->assertNotFound();
     }
 
     #[Test]
@@ -363,9 +363,9 @@ final class CustomerDirectoryTest extends TestCase
 
         $response = $this->actingAs($this->owner())->getJson($this->url().'&view=suppliers')->assertOk();
 
-        self::assertSame([6000], array_column($response->json('data'), 'id'));
+        self::assertSame([$this->identity(6000)], array_column($response->json('data'), 'id'));
         self::assertTrue($response->json('data.0.is_supplier'));
-        self::assertNotContains(6000, array_column($this->actingAs($this->owner())->getJson($this->url())->json('data'), 'id'),
+        self::assertNotContains($this->identity(6000), array_column($this->actingAs($this->owner())->getJson($this->url())->json('data'), 'id'),
             'A supplier that is not a customer is not listed as one.');
     }
 
@@ -391,6 +391,20 @@ final class CustomerDirectoryTest extends TestCase
             'supplier_rank' => $supplierRank,
             'active' => true,
         ]);
+    }
+
+    /**
+     * A counterparty identity as the API now spells it: `<connectionId>:<odooId>`.
+     *
+     * The id was the bare Odoo commercial-partner id until the identity became a pair. These
+     * assertions passed on that bare id and could not have failed on a merge, because the merged
+     * row carried the same id as the correct one — which is how a total cross-account collision
+     * survived two audits with this file green. Naming the account is what makes them able to
+     * tell the two apart.
+     */
+    private function identity(int $odooId): string
+    {
+        return $this->connectionId.':'.$odooId;
     }
 
     private function url(string $suffix = ''): string

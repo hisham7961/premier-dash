@@ -224,7 +224,7 @@ final class RecordSourceTest extends TestCase
         // the company; an identity that spans two of them has two.
         $this->partner($this->alpha, $this->alphaSecond, self::COLLIDING_PARTNER, 'Alpha Hospital', odooId: 3001);
 
-        $source = $this->readAcrossAlpha('/api/v1/customers/'.self::COLLIDING_PARTNER)['source'];
+        $source = $this->readAcrossAlpha('/api/v1/customers/'.$this->identityIn($this->alpha))['source'];
 
         self::assertSame(['First Company', 'Second Company'], array_column($source['companies'], 'name'));
         self::assertSame('Test', $source['connection']['name']);
@@ -236,7 +236,7 @@ final class RecordSourceTest extends TestCase
         $this->partner($this->alpha, $this->alphaCompany, self::COLLIDING_PARTNER, 'Alpha Distributor', supplier: true);
         $this->purchaseOrder($this->alpha, $this->alphaCompany, self::COLLIDING_ID, 'PO/ALPHA/0001');
 
-        $source = $this->read('/api/v1/suppliers/'.self::COLLIDING_PARTNER)['source'];
+        $source = $this->read('/api/v1/suppliers/'.$this->identityIn($this->alpha))['source'];
 
         self::assertSame(['First Company'], array_column($source['companies'], 'name'));
         self::assertSame('Test', $source['connection']['name']);
@@ -253,34 +253,78 @@ final class RecordSourceTest extends TestCase
     {
         $this->sharedPartner($this->alpha, self::COLLIDING_PARTNER, 'Alpha Hospital');
 
-        $source = $this->read('/api/v1/customers/'.self::COLLIDING_PARTNER)['source'];
+        $source = $this->read('/api/v1/customers/'.$this->identityIn($this->alpha))['source'];
 
         self::assertSame([], $source['companies']);
         self::assertSame('Test', $source['connection']['name']);
     }
 
     /**
-     * The same shared contact, read by someone who holds companies in both accounts. There is
-     * now nothing that says which account the identity came out of, and naming either would be
-     * a guess — so neither is named, and the answer says it could not be resolved rather than
-     * picking one.
+     * The same shared contact in both accounts, read by someone who holds a company in each.
+     *
+     * This case used to assert that NO account was named, and that was the right answer while a
+     * counterparty identity was a bare Odoo id: two accounts held that id, the identity resolved
+     * to no company row, and naming either would have been a guess. That withheld account name
+     * was the one place in the whole platform that noticed a scope spanning two accounts — and
+     * it withheld the NAME while every figure beside it was quietly merged.
+     *
+     * It is no longer a guess, and so no longer withheld. The identity IS the pair — the URL
+     * carries `<connectionId>:<odooId>` — so the account is half of what the reader asked for,
+     * and the two accounts' contacts are two counterparties with their own names and their own
+     * pages rather than one merged row. Naming it is a strengthening: the reader is told more,
+     * and what they are told is true.
+     *
+     * The disclosure rule is unchanged, and the case below it asserts the unchanged half: an
+     * account the reader holds no company in is still not named, and its identity is not found.
      */
     #[Test]
-    public function a_shared_contact_read_across_two_accounts_names_no_account_at_all(): void
+    public function a_shared_contact_in_both_accounts_is_two_counterparties_each_naming_its_own(): void
     {
         $this->sharedPartner($this->alpha, self::COLLIDING_PARTNER, 'Alpha Hospital');
         $this->sharedPartner($this->beta, self::COLLIDING_PARTNER, 'Beta Hospital');
 
         $user = $this->reader([$this->alphaCompany->id, $this->betaCompany->id]);
 
-        $source = $this->actingAs($user)
-            ->getJson($this->acrossCompanies('/api/v1/customers/'.self::COLLIDING_PARTNER))
+        $alpha = $this->actingAs($user)
+            ->getJson($this->acrossCompanies('/api/v1/customers/'.$this->identityIn($this->alpha)))
             ->assertOk()
-            ->json('data.source');
+            ->json('data');
 
-        self::assertSame([], $source['companies']);
-        self::assertNull($source['connection'], 'one of two possible accounts was picked');
-        self::assertSame('not_resolved', $source['connection_unavailable_reason']);
+        self::assertSame('Alpha Hospital', $alpha['name']);
+        self::assertSame([], $alpha['source']['companies'], 'A shared contact is pinned to no company.');
+        self::assertSame('Test', $alpha['source']['connection']['name']);
+        self::assertNull($alpha['source']['connection_unavailable_reason']);
+
+        $beta = $this->actingAs($user)
+            ->getJson($this->acrossCompanies('/api/v1/customers/'.$this->identityIn($this->beta)))
+            ->assertOk()
+            ->json('data');
+
+        self::assertSame('Beta Hospital', $beta['name'], 'The other account is the other business.');
+        self::assertSame('Second account', $beta['source']['connection']['name']);
+    }
+
+    /**
+     * An identity from an account the reader holds no company in is not found.
+     *
+     * The pair makes the account part of what is asked for, which is a disclosure question as
+     * well as a correctness one: a reader must not learn that a second account exists by asking
+     * for an identity in it. 404 and not 403, for the reason every `show()` here gives — the
+     * status code must not become a directory of the other account.
+     */
+    #[Test]
+    public function an_identity_in_an_account_the_reader_cannot_see_is_not_found(): void
+    {
+        $this->sharedPartner($this->alpha, self::COLLIDING_PARTNER, 'Alpha Hospital');
+        $this->sharedPartner($this->beta, self::COLLIDING_PARTNER, 'Beta Hospital');
+
+        $this->actingAs($this->reader([$this->alphaCompany->id]))
+            ->getJson('/api/v1/customers/'.$this->identityIn($this->beta))
+            ->assertNotFound();
+
+        $this->actingAs($this->reader([$this->alphaCompany->id]))
+            ->getJson('/api/v1/suppliers/'.$this->identityIn($this->beta))
+            ->assertNotFound();
     }
 
     /**
@@ -397,7 +441,7 @@ final class RecordSourceTest extends TestCase
         $this->partner($this->beta, $this->betaCompany, self::COLLIDING_PARTNER, 'Beta Hospital');
 
         $body = $this->actingAs($this->reader([$this->alphaCompany->id]))
-            ->getJson('/api/v1/customers/'.self::COLLIDING_PARTNER)
+            ->getJson('/api/v1/customers/'.$this->identityIn($this->alpha))
             ->assertOk()
             ->json();
 
@@ -468,6 +512,18 @@ final class RecordSourceTest extends TestCase
     // ── Fixtures ────────────────────────────────────────────────────────────────────────
 
     /** @param list<int> $companyIds */
+    /**
+     * The colliding partner as one account's counterparty: the pair, not the id both hold.
+     *
+     * An Odoo id names a partner only inside one Odoo database. These assertions used to pass
+     * that bare id, which both accounts answer to, so none of them could tell a correct answer
+     * from a merged one.
+     */
+    private function identityIn(OdooConnection $connection): string
+    {
+        return $connection->id.':'.self::COLLIDING_PARTNER;
+    }
+
     private function reader(array $companyIds): User
     {
         return $this->userWith([

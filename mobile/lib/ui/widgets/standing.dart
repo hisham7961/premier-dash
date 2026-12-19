@@ -341,6 +341,15 @@ class SegmentBars extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(width: 10),
+                      // Still abbreviated. `MoneyFormat.compact` says of itself that it is
+                      // "only ever for display beside the exact value" and there is no exact
+                      // value on this row, which is the other half of FLT-011 — but this Row
+                      // sits inside a horizontally unbounded box, so neither `Flexible` nor
+                      // a `FittedBox` can be put around the figure without the layout failing
+                      // to resolve (both were tried and both hang `standing_test`). Widening
+                      // the row properly is a layout change, not a formatting one. What is
+                      // fixed is the falsity: the abbreviation now rounds at the cut instead
+                      // of dropping what is past it, so `23.9M` is the figure it abbreviates.
                       MoneyText(
                         row.revenue,
                         currency: currency,

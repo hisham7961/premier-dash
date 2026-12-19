@@ -85,14 +85,14 @@ final class CustomerMoneyGroupingTest extends TestCase
         $rows = $this->list();
 
         self::assertCount(2, $rows);
-        self::assertSame(3000, $rows[0]['id']);
+        self::assertSame($this->identity(3000), $rows[0]['id']);
         self::assertSame(
             '1100.000',
             $rows[0]['revenue']['value'],
             '1,000.000 KWD plus 1,225.00 AED at 12.25 to the dinar.',
         );
         self::assertSame('50.000', $rows[0]['open_balance']['value'], '612.50 AED at 12.25.');
-        self::assertSame(4000, $rows[1]['id']);
+        self::assertSame($this->identity(4000), $rows[1]['id']);
         self::assertSame('500.000', $rows[1]['revenue']['value']);
         self::assertSame('200.000', $rows[1]['open_balance']['value']);
     }
@@ -108,10 +108,10 @@ final class CustomerMoneyGroupingTest extends TestCase
 
         $byId = array_column($rows, null, 'id');
 
-        self::assertSame('unavailable', $byId[3000]['revenue']['state']);
-        self::assertSame('missing_exchange_rate', $byId[3000]['revenue']['reason']);
-        self::assertSame('ok', $byId[4000]['revenue']['state']);
-        self::assertSame('500.000', $byId[4000]['revenue']['value']);
+        self::assertSame('unavailable', $byId[$this->identity(3000)]['revenue']['state']);
+        self::assertSame('missing_exchange_rate', $byId[$this->identity(3000)]['revenue']['reason']);
+        self::assertSame('ok', $byId[$this->identity(4000)]['revenue']['state']);
+        self::assertSame('500.000', $byId[$this->identity(4000)]['revenue']['value']);
     }
 
     #[Test]
@@ -131,13 +131,13 @@ final class CustomerMoneyGroupingTest extends TestCase
 
         self::assertSame(
             'unavailable',
-            $byId[4000]['revenue']['state'],
+            $byId[$this->identity(4000)]['revenue']['state'],
             'Marina has 500.000 in dinars and 750.000 in nothing; 1,250.000 would be a guess.',
         );
-        self::assertSame('missing_exchange_rate', $byId[4000]['revenue']['reason']);
+        self::assertSame('missing_exchange_rate', $byId[$this->identity(4000)]['revenue']['reason']);
         self::assertSame(
             '1000.000',
-            $byId[3000]['revenue']['value'],
+            $byId[$this->identity(3000)]['revenue']['value'],
             'Crescent is unaffected, and in this scope its Gulf order is out of sight.',
         );
     }
@@ -153,7 +153,7 @@ final class CustomerMoneyGroupingTest extends TestCase
         $second = $this->list(query: '&per_page=1&page=2');
 
         self::assertCount(1, $second);
-        self::assertSame(4000, $second[0]['id']);
+        self::assertSame($this->identity(4000), $second[0]['id']);
         self::assertSame('500.000', $second[0]['revenue']['value']);
         self::assertSame('200.000', $second[0]['open_balance']['value']);
     }
@@ -167,10 +167,10 @@ final class CustomerMoneyGroupingTest extends TestCase
 
         $rows = $this->list(query: '&sort=balance');
 
-        self::assertSame(4000, $rows[0]['id']);
+        self::assertSame($this->identity(4000), $rows[0]['id']);
         self::assertSame('200.000', $rows[0]['open_balance']['value']);
         self::assertSame('500.000', $rows[0]['revenue']['value']);
-        self::assertSame(3000, $rows[1]['id']);
+        self::assertSame($this->identity(3000), $rows[1]['id']);
         self::assertSame('50.000', $rows[1]['open_balance']['value']);
         self::assertSame('1100.000', $rows[1]['revenue']['value']);
     }
@@ -181,6 +181,18 @@ final class CustomerMoneyGroupingTest extends TestCase
      * @param  list<int>|null  $companyIds  the companies the reader may see; both by default
      * @return list<array<string, mixed>>
      */
+    /**
+     * A counterparty identity as the API spells it: `<connectionId>:<odooId>`.
+     *
+     * The id was the bare Odoo commercial-partner id until the identity became a pair, and an
+     * assertion on that bare id could not fail on a cross-account merge, because the merged row
+     * carried the same id as the correct one. Naming the account is what makes it able to.
+     */
+    private function identity(int $odooId): string
+    {
+        return $this->connectionId.':'.$odooId;
+    }
+
     private function list(string $query = '', ?array $companyIds = null): array
     {
         $user = $this->userWith(

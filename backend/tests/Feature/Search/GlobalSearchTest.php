@@ -203,6 +203,12 @@ final class GlobalSearchTest extends TestCase
     {
         // The customer surface is keyed on the commercial entity, so a branch found here has
         // to open the parent's profile or the link goes nowhere.
+        //
+        // And it is keyed on the ACCOUNT and the entity, not on the Odoo id alone. This case
+        // asserted the bare `8100`, which both accounts answer to, so it could not tell a correct
+        // hit from one that opened another business's profile. It now names the account, and the
+        // token is the one `/customers/{customer}` parses — a bare number is refused there rather
+        // than guessing, so a hit carrying one could not be opened at all.
         $response = $this->actingAs($this->userWithEverything([$this->companyId]))
             ->getJson('/api/v1/search?q=Salmiya');
 
@@ -211,7 +217,12 @@ final class GlobalSearchTest extends TestCase
         $customers = collect($response->json('data.groups'))->firstWhere('type', 'customer');
 
         self::assertNotNull($customers);
-        self::assertSame(8100, $customers['results'][0]['id']);
+        self::assertSame($this->connectionId.':8100', $customers['results'][0]['id']);
+
+        // And the hit opens: the same token, straight into the record route.
+        $this->actingAs($this->userWithEverything([$this->companyId]))
+            ->getJson('/api/v1/customers/'.$customers['results'][0]['id'])
+            ->assertOk();
     }
 
     #[Test]

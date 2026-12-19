@@ -159,16 +159,17 @@ class _SearchScreenState extends State<SearchScreen> {
         title: hit.title,
         filters: filters,
       ),
+      // The identity, not the number: a counterparty is `"<connectionId>:<odooId>"`.
       'customer' => CustomerDetailScreen(
         auth: auth,
         filters: filters,
-        id: hit.id,
+        id: hit.identity,
         title: hit.title,
       ),
       'supplier' => SupplierDetailScreen(
         auth: auth,
         filters: filters,
-        id: hit.id,
+        id: hit.identity,
         title: hit.title,
       ),
       'purchase_order' => PurchaseOrderDetailScreen(auth: auth, id: hit.id, title: hit.title),

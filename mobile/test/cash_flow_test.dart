@@ -25,6 +25,8 @@ import 'package:premier_dashboard/models/planning.dart';
 import 'package:premier_dashboard/state/app_state.dart';
 import 'package:premier_dashboard/theme/app_theme.dart';
 import 'package:premier_dashboard/ui/screens/cash_flow_screen.dart';
+import 'package:premier_dashboard/ui/widgets/metrics.dart';
+import 'package:fl_chart/fl_chart.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 Map<String, dynamic> _fixture(String name) =>
@@ -49,6 +51,13 @@ class _FakeStore extends SecureStore {
 }
 
 class _CashClient extends http.BaseClient {
+  _CashClient({this.basis});
+
+  /// Overrides the captured statement's own basis, so one fixture can be asked for as both
+  /// `expected` — where a scenario shifts a settlement date — and `confirmed`, where it has
+  /// nothing to shift.
+  final String? basis;
+
   final List<Uri> asked = [];
 
   @override
@@ -64,9 +73,17 @@ class _CashClient extends http.BaseClient {
       _ => null,
     };
 
-    final body = name == null || !File('../tools/screens/fixtures/$name.json').existsSync()
+    var body = name == null || !File('../tools/screens/fixtures/$name.json').existsSync()
         ? {'data': <dynamic>[], 'meta': <String, dynamic>{}}
         : _fixture(name);
+
+    if (name == 'cash-flow' && basis != null) {
+      final data = (body['data'] as Map).cast<String, dynamic>();
+      body = {
+        ...body,
+        'data': {...data, 'basis': basis},
+      };
+    }
 
     return http.StreamedResponse(
       Stream.value(utf8.encode(jsonEncode(body))),
@@ -166,13 +183,13 @@ void main() {
     late FiltersController filters;
     late _CashClient client;
 
-    Future<void> start() async {
+    Future<void> start({String? basis}) async {
       SharedPreferences.setMockInitialValues({
         'premier.server_base': 'https://fixtures.test/api/v1',
         'premier.locale': 'ar',
       });
 
-      client = _CashClient();
+      client = _CashClient(basis: basis);
       auth = AuthController(store: _FakeStore(), httpClient: client);
       filters = FiltersController();
       await auth.bootstrap(biometricRequired: false);
@@ -234,12 +251,161 @@ void main() {
       expect(asked.last.queryParameters['horizon'], '60');
     });
 
+    testWidgets('the expected basis offers the scenarios and says what one means', (tester) async {
+      // The sentence the server writes for the scenario in force was parsed into
+      // `CashStatement.scenarioMeaning()` and read by nothing, so the handset offered three
+      // scenarios and never said what any of them meant.
+      await start(basis: 'expected');
+      await open(tester);
+
+      expect(find.text('optimistic'), findsOneWidget);
+      expect(find.text('conservative'), findsOneWidget);
+      expect(find.textContaining('settle at the median of their measured delay'), findsOneWidget);
+    });
+
+    testWidgets('the confirmed basis offers no scenario, and says why', (tester) async {
+      // A scenario shifts an expected settlement date, so on the confirmed basis — which
+      // takes each document's own — it shifts nothing: measured against the engine, all
+      // three scenarios give identical closing balances there. Three chips over three
+      // identical sets of figures are a confident claim about a range nobody measured.
+      await start(basis: 'confirmed');
+      await open(tester);
+
+      expect(find.text('optimistic'), findsNothing);
+      expect(find.text('conservative'), findsNothing);
+      expect(
+        find.textContaining('changes nothing on the confirmed basis'),
+        findsOneWidget,
+        reason: 'a control that is absent has to say why, or the reader looks for it',
+      );
+    });
+
     testWidgets('Arabic names the same things in Arabic', (tester) async {
       await start();
       await open(tester, locale: 'ar');
 
       expect(find.text('خطة التدفق النقدي'), findsOneWidget);
       expect(find.text('أدنى رصيد نقدي خلال المدى'), findsOneWidget);
+    });
+  });
+
+  // ── The chart that exists to show a shortfall ─────────────────────────────────────────
+
+  group('the closing-balance chart', () {
+    /// The chart as the cash-flow screen builds it: one point per bucket, `null` where the
+    /// closing balance was not available.
+    Future<LineChartData> draw(WidgetTester tester, List<String?> closings) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light(),
+          locale: const Locale('en'),
+          supportedLocales: const [Locale('ar'), Locale('en')],
+          localizationsDelegates: const [
+            Strings.delegate,
+            ...GlobalMaterialLocalizations.delegates,
+            GlobalWidgetsLocalizations.delegate,
+          ],
+          home: Scaffold(
+            body: SizedBox(
+              height: 300,
+              child: TrendChart(
+                points: [
+                  for (var i = 0; i < closings.length; i++)
+                    {
+                      'bucket': '2026-12-${(i + 1).toString().padLeft(2, '0')}',
+                      'value': closings[i],
+                    },
+                ],
+                currency: 'KWD',
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      return tester.widget<LineChart>(find.byType(LineChart)).data;
+    }
+
+    List<FlSpot> allSpots(LineChartData data) => [
+      for (final bar in data.lineBarsData) ...bar.spots,
+    ];
+
+    testWidgets('a series that crosses zero is drawn below zero', (tester) async {
+      // `minY: 0` was hard-coded, so a balance going under was pinned to the floor and a
+      // chart whose whole purpose is the shortfall could not draw one.
+      final data = await draw(tester, ['5000.000', '-2000.000', '-9000.000']);
+
+      expect(data.minY, lessThanOrEqualTo(-9000));
+      for (final spot in allSpots(data)) {
+        expect(spot.y, greaterThanOrEqualTo(data.minY));
+        expect(spot.y, lessThanOrEqualTo(data.maxY));
+      }
+    });
+
+    testWidgets('a wholly negative horizon is inside its own axis', (tester) async {
+      // The three figures are the shipped fixture's own: every one of the thirty closing
+      // balances in tools/screens/fixtures/cash-flow.json is negative, so the axis was
+      // 0..1 and no part of the line was inside it.
+      final data = await draw(tester, ['-4666567.605', '-4665788.645', '-4629603.497']);
+
+      expect(allSpots(data), isNotEmpty);
+      for (final spot in allSpots(data)) {
+        expect(spot.y, greaterThanOrEqualTo(data.minY), reason: 'the line is off the bottom');
+        expect(spot.y, lessThanOrEqualTo(data.maxY), reason: 'the line is off the top');
+      }
+    });
+
+    testWidgets('zero stays on the axis, so which side of it the line is on can be read', (
+      tester,
+    ) async {
+      final data = await draw(tester, ['-500.000', '-400.000', '-300.000']);
+
+      expect(data.minY, lessThan(0));
+      expect(data.maxY, greaterThanOrEqualTo(0));
+      expect(
+        data.extraLinesData.horizontalLines.map((l) => l.y),
+        contains(0.0),
+        reason: 'a negative balance is only readable against the nothing it is below',
+      );
+    });
+
+    testWidgets('a series of magnitudes still starts at zero', (tester) async {
+      // Nothing about revenue or quantity changes: a magnitude is still drawn from zero, so
+      // a 3% rise is not drawn as a doubling.
+      final data = await draw(tester, ['1000.000', '1100.000', '1050.000']);
+
+      expect(data.minY, 0);
+      expect(data.maxY, greaterThan(1100));
+    });
+
+    testWidgets('a bucket with no closing balance is a gap, not a join', (tester) async {
+      // The call site passes `isAvailable ? raw : null`. Dropping the nulls both removed the
+      // gap and re-indexed x, so the remaining points were redrawn closer together and the
+      // slope across the hole was a slope the data does not have.
+      final data = await draw(tester, ['5000.000', null, '7000.000', '8000.000']);
+
+      final xs = allSpots(data).map((s) => s.x).toList();
+      expect(xs, isNot(contains(1.0)), reason: 'there is no figure for the second bucket');
+      expect(
+        xs,
+        containsAll(<double>[0, 2, 3]),
+        reason: 'and the buckets that do have one keep their own place on the axis',
+      );
+      expect(
+        data.lineBarsData.where((bar) => bar.spots.length > 1),
+        isNotEmpty,
+        reason: 'the run either side of the gap is still a line',
+      );
+      // Two runs either side of a hole are two lines; one line through it would assert a
+      // measurement between them.
+      for (final bar in data.lineBarsData) {
+        final barXs = bar.spots.map((s) => s.x).toList();
+        expect(
+          barXs.contains(0.0) && barXs.contains(2.0),
+          isFalse,
+          reason: 'nothing is drawn across the bucket that has no figure',
+        );
+      }
     });
   });
 }

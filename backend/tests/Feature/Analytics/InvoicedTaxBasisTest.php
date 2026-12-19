@@ -167,7 +167,7 @@ final class InvoicedTaxBasisTest extends TestCase
     #[Test]
     public function excluding_tax_the_customer_card_shows_both_figures_without_tax(): void
     {
-        $body = $this->read('/api/v1/customers/4100', tax: 'excluding_tax');
+        $body = $this->read('/api/v1/customers/'.$this->identity(4100), tax: 'excluding_tax');
 
         self::assertSame('100.000', $body['data']['window']['revenue']['value']);
 
@@ -180,7 +180,7 @@ final class InvoicedTaxBasisTest extends TestCase
     #[Test]
     public function including_tax_the_customer_card_shows_both_figures_with_tax(): void
     {
-        $body = $this->read('/api/v1/customers/4100', tax: 'including_tax');
+        $body = $this->read('/api/v1/customers/'.$this->identity(4100), tax: 'including_tax');
 
         self::assertSame('105.000', $body['data']['window']['revenue']['value']);
         self::assertSame('105.000', $body['data']['window']['invoiced']['value']);
@@ -189,12 +189,12 @@ final class InvoicedTaxBasisTest extends TestCase
     #[Test]
     public function the_supplier_card_reads_its_two_figures_on_one_basis_too(): void
     {
-        $net = $this->read('/api/v1/suppliers/4100', tax: 'excluding_tax');
+        $net = $this->read('/api/v1/suppliers/'.$this->identity(4100), tax: 'excluding_tax');
 
         self::assertSame('200.000', $net['data']['window']['committed']['value']);
         self::assertSame('200.000', $net['data']['window']['billed']['value']);
 
-        $gross = $this->read('/api/v1/suppliers/4100', tax: 'including_tax');
+        $gross = $this->read('/api/v1/suppliers/'.$this->identity(4100), tax: 'including_tax');
 
         self::assertSame('210.000', $gross['data']['window']['committed']['value']);
         self::assertSame('210.000', $gross['data']['window']['billed']['value']);
@@ -208,7 +208,7 @@ final class InvoicedTaxBasisTest extends TestCase
         // would understate the receivable by the tax, which is §11's "do not apply the switch
         // inappropriately" in its most expensive form — a figure someone chases money against.
         foreach (['excluding_tax', 'including_tax'] as $basis) {
-            $body = $this->read('/api/v1/customers/4100', tax: $basis);
+            $body = $this->read('/api/v1/customers/'.$this->identity(4100), tax: $basis);
 
             self::assertSame(
                 '105.000',
@@ -219,6 +219,18 @@ final class InvoicedTaxBasisTest extends TestCase
     }
 
     /** @return array<string, mixed> */
+    /**
+     * A counterparty identity as the API spells it: `<connectionId>:<odooId>`.
+     *
+     * The id was the bare Odoo commercial-partner id until the identity became a pair, and an
+     * assertion on that bare id could not fail on a cross-account merge, because the merged row
+     * carried the same id as the correct one. Naming the account is what makes it able to.
+     */
+    private function identity(int $odooId): string
+    {
+        return $this->connectionId.':'.$odooId;
+    }
+
     private function read(string $path, string $tax): array
     {
         $user = $this->userWith([

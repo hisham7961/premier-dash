@@ -48,8 +48,17 @@ use Illuminate\Support\Facades\DB;
  */
 class SupplierDirectory
 {
-    /** The identity expression on `invoices`, which has its own commercial column. */
-    private const INVOICE_IDENTITY = 'COALESCE(commercial_partner_odoo_id, partner_odoo_id)';
+    /**
+     * The identity expression on `invoices`, which has its own commercial column.
+     *
+     * The pair `(odoo_connection_id, COALESCE(commercial_partner_odoo_id, partner_odoo_id))` as
+     * the token {@see CounterpartyKey} parses, not the commercial id alone. Keyed on the id, two
+     * accounts' partner 42 were one supplier: the directory returned one row named after
+     * whichever account sorted first, carrying KWD 800.000 of committed spend that was one
+     * business's 250 and another's 550. Odoo numbers every database's partners from 1, so that
+     * collision is every partner once a second account is connected, not a corner case.
+     */
+    private const INVOICE_IDENTITY = "odoo_connection_id || '".CounterpartyKey::SEPARATOR."' || COALESCE(commercial_partner_odoo_id, partner_odoo_id)";
 
     public function __construct(
         private readonly MoneyAggregator $aggregator,
@@ -148,14 +157,14 @@ class SupplierDirectory
      *
      * @return array<string, mixed>|null
      */
-    public function profile(MetricContext $context, int $identity): ?array
+    public function profile(MetricContext $context, CounterpartyKey $identity): ?array
     {
         if (! $context->hasCompanies() || ! $context->can(Permissions::PURCHASES_VIEW)) {
             return null;
         }
 
         $companyIds = $context->companyIds;
-        $profile = $this->partners->profilesFor([$identity], $companyIds)[$identity] ?? null;
+        $profile = $this->partners->profilesFor([(string) $identity], $companyIds)[(string) $identity] ?? null;
 
         if ($profile === null) {
             return null;
@@ -171,7 +180,7 @@ class SupplierDirectory
         $canSeePayables = $context->can(Permissions::FINANCE_VIEW_PAYABLES);
 
         return [
-            'id' => $identity,
+            'id' => (string) $identity,
             ...$profile,
             'lifetime' => [
                 'committed' => $this->aggregator->sum($lifetime, $amount, 'currency_code', BusinessTime::local('date_order'), $context->reportingCurrency),
@@ -209,7 +218,7 @@ class SupplierDirectory
                 ),
             ],
             'open_payable' => $canSeePayables
-                ? ($this->openPayableBySupplier($context, $companyIds, $identity)[$identity] ?? Metric::ok(BigDecimal::zero()))
+                ? ($this->openPayableBySupplier($context, $companyIds, $identity)[(string) $identity] ?? Metric::ok(BigDecimal::zero()))
                 : Metric::unavailable(Unavailable::NOT_PERMITTED),
             'aging' => $canSeePayables ? $this->aging($context, $companyIds, $identity) : null,
             // What has been ordered but not yet received, and ordered but not yet billed.
@@ -223,7 +232,7 @@ class SupplierDirectory
      *
      * @return array{orders: Collection<int, PurchaseOrder>, bills: Collection<int, Invoice>, payments: Collection<int, Payment>}
      */
-    public function recentDocuments(MetricContext $context, int $identity, int $limit = 10): array
+    public function recentDocuments(MetricContext $context, CounterpartyKey $identity, int $limit = 10): array
     {
         $companyIds = $context->companyIds;
 
@@ -250,7 +259,7 @@ class SupplierDirectory
      *
      * @return array<string, mixed>
      */
-    private function openCommitments(MetricContext $context, array $companyIds, int $identity): array
+    private function openCommitments(MetricContext $context, array $companyIds, CounterpartyKey $identity): array
     {
         $amount = $context->includeTax ? 'amount_total' : 'amount_untaxed';
         $base = fn (): Builder => $this->orderQuery($companyIds, $identity);
@@ -312,7 +321,7 @@ class SupplierDirectory
             $candidate = $candidates[$identity] ?? null;
 
             $rows[] = [
-                'id' => $identity,
+                'id' => (string) $identity,
                 'name' => $profile['name'],
                 'is_company' => $profile['is_company'],
                 'email' => $profile['email'],
@@ -336,8 +345,8 @@ class SupplierDirectory
     /**
      * Suppliers ordered from in the window, with the aggregates SQL can answer alone.
      *
-     * @param  list<int>|null  $matching
-     * @return array<int, array{name: string, orders: int, first_order: ?string, last_order: ?string}>
+     * @param  list<string>|null  $matching
+     * @return array<string, array{name: string, orders: int, first_order: ?string, last_order: ?string}>
      */
     private function candidates(
         MetricContext $context,
@@ -377,7 +386,7 @@ class SupplierDirectory
         $out = [];
 
         foreach ($query->get() as $row) {
-            $out[(int) $row->identity] = [
+            $out[(string) $row->identity] = [
                 'name' => (string) $row->display_name,
                 'orders' => (int) $row->orders,
                 'first_order' => $row->first_order ? CarbonImmutable::parse($row->first_order)->toIso8601String() : null,
@@ -388,7 +397,7 @@ class SupplierDirectory
         return $out;
     }
 
-    /** @param  list<int>|null  $matching */
+    /** @param  list<string>|null  $matching */
     private function candidateCount(MetricContext $context, array $companyIds, ?array $matching): int
     {
         return (int) $this->candidateQuery($context, $companyIds, $matching)
@@ -397,7 +406,7 @@ class SupplierDirectory
     }
 
     /**
-     * @param  list<int>|null  $matching
+     * @param  list<string>|null  $matching
      * @return Builder<PurchaseOrder>
      */
     private function candidateQuery(MetricContext $context, array $companyIds, ?array $matching): Builder
@@ -410,14 +419,23 @@ class SupplierDirectory
             ->joinSub(
                 $this->partners->contacts($companyIds),
                 'supplier',
-                fn ($join) => $join->on('supplier.odoo_id', '=', 'purchase_orders.partner_odoo_id'),
+                /*
+                 * On the account as well as the id. `contacts()` holds one row per
+                 * (account, contact) now that the identity is a pair, so joining on the Odoo id
+                 * alone would match one contact row per account holding that id — which is not a
+                 * merge but a fan-out of the order row, reporting one KWD 250.000 commitment
+                 * twice. The same predicate the partner label joins in `DimensionRegistry` and
+                 * `RenewalSchedule` already carry, for the same reason.
+                 */
+                fn ($join) => $join->on('supplier.odoo_id', '=', 'purchase_orders.partner_odoo_id')
+                    ->on('supplier.odoo_connection_id', '=', 'purchase_orders.odoo_connection_id'),
             )
             ->when($matching !== null, fn (Builder $q) => $q->whereIn('supplier.identity', $matching ?? []));
     }
 
     /**
-     * @param  list<int>|null  $only
-     * @return array<int, Metric>
+     * @param  list<string>|null  $only
+     * @return array<string, Metric>
      */
     private function committedBySupplier(MetricContext $context, array $companyIds, ?array $only = null): array
     {
@@ -433,7 +451,9 @@ class SupplierDirectory
             ->joinSub(
                 $this->partners->contacts($companyIds),
                 'supplier',
-                fn ($join) => $join->on('supplier.odoo_id', '=', 'purchase_orders.partner_odoo_id'),
+                // The account as well as the id — see `candidateQuery()`.
+                fn ($join) => $join->on('supplier.odoo_id', '=', 'purchase_orders.partner_odoo_id')
+                    ->on('supplier.odoo_connection_id', '=', 'purchase_orders.odoo_connection_id'),
             )
             ->when($only !== null, fn (Builder $q) => $q->whereIn('supplier.identity', $only ?? []));
 
@@ -450,17 +470,17 @@ class SupplierDirectory
     }
 
     /**
-     * @param  list<int>|null  $only
-     * @return array<int, Metric>
+     * @param  list<string>|null  $only
+     * @return array<string, Metric>
      */
-    private function openPayableBySupplier(MetricContext $context, array $companyIds, ?int $identity = null, ?array $only = null): array
+    private function openPayableBySupplier(MetricContext $context, array $companyIds, ?CounterpartyKey $identity = null, ?array $only = null): array
     {
         if ($only === []) {
             return [];
         }
 
         $rows = $this->openBillQuery($companyIds)
-            ->when($identity !== null, fn (Builder $q) => $q->whereRaw(self::INVOICE_IDENTITY.' = ?', [$identity]))
+            ->when($identity !== null, fn (Builder $q) => $q->whereRaw(self::INVOICE_IDENTITY.' = ?', [(string) $identity]))
             ->when($only !== null, fn (Builder $q) => $q->whereIn(DB::raw(self::INVOICE_IDENTITY), $only ?? []));
 
         return $this->aggregator->sumByKey(
@@ -480,7 +500,7 @@ class SupplierDirectory
      *
      * @return array<string, Metric>
      */
-    private function aging(MetricContext $context, array $companyIds, int $identity): array
+    private function aging(MetricContext $context, array $companyIds, CounterpartyKey $identity): array
     {
         $today = BusinessTime::today();
 
@@ -495,7 +515,7 @@ class SupplierDirectory
         $out = [];
 
         foreach ($buckets as $key => [$from, $to]) {
-            $query = $this->openBillQuery($companyIds)->whereRaw(self::INVOICE_IDENTITY.' = ?', [$identity]);
+            $query = $this->openBillQuery($companyIds)->whereRaw(self::INVOICE_IDENTITY.' = ?', [(string) $identity]);
 
             if ($key === 'current') {
                 // No due date is treated as not yet due. Odoo leaves it empty on a bill with
@@ -528,7 +548,7 @@ class SupplierDirectory
     }
 
     /** @return array{orders: int, first_order: ?string, last_order: ?string} */
-    private function activity(array $companyIds, int $identity): array
+    private function activity(array $companyIds, CounterpartyKey $identity): array
     {
         $row = $this->orderQuery($companyIds, $identity)
             ->selectRaw(
@@ -553,18 +573,22 @@ class SupplierDirectory
      *
      * @return Builder<PurchaseOrder>
      */
-    private function orderQuery(array $companyIds, ?int $identity = null): Builder
+    private function orderQuery(array $companyIds, ?CounterpartyKey $identity = null): Builder
     {
         return PurchaseOrder::query()
             ->withoutGlobalScope(CompanyScope::class)
             ->whereIn('company_id', $companyIds)
             ->eligible()
             ->when($identity !== null, fn (Builder $q) => $q
+                // The account as well as the contact ids. `contactsUnder()` returns Odoo ids, and
+                // an Odoo id names a contact only inside one account — without this predicate the
+                // other account's documents at the same partner ids land on this page.
+                ->where('odoo_connection_id', $identity?->connectionId)
                 ->whereIn('partner_odoo_id', $this->partners->contactsUnder($identity, $companyIds)));
     }
 
     /** @return Builder<Invoice> */
-    private function billQuery(array $companyIds, ?int $identity = null): Builder
+    private function billQuery(array $companyIds, ?CounterpartyKey $identity = null): Builder
     {
         return Invoice::query()
             ->withoutGlobalScope(CompanyScope::class)
@@ -575,7 +599,7 @@ class SupplierDirectory
             // purchase.
             ->supplierDocuments()
             ->posted()
-            ->when($identity !== null, fn (Builder $q) => $q->whereRaw(self::INVOICE_IDENTITY.' = ?', [$identity]));
+            ->when($identity !== null, fn (Builder $q) => $q->whereRaw(self::INVOICE_IDENTITY.' = ?', [(string) $identity]));
     }
 
     /** @return Builder<Invoice> */
@@ -593,13 +617,17 @@ class SupplierDirectory
      *
      * @return Builder<Payment>
      */
-    private function paymentQuery(array $companyIds, ?int $identity = null): Builder
+    private function paymentQuery(array $companyIds, ?CounterpartyKey $identity = null): Builder
     {
         return Payment::query()
             ->withoutGlobalScope(CompanyScope::class)
             ->whereIn('company_id', $companyIds)
             ->supplierPayments()
             ->when($identity !== null, fn (Builder $q) => $q
+                // The account as well as the contact ids. `contactsUnder()` returns Odoo ids, and
+                // an Odoo id names a contact only inside one account — without this predicate the
+                // other account's documents at the same partner ids land on this page.
+                ->where('odoo_connection_id', $identity?->connectionId)
                 ->whereIn('partner_odoo_id', $this->partners->contactsUnder($identity, $companyIds)));
     }
 }

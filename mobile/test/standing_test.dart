@@ -196,7 +196,7 @@ void main() {
     });
 
     test('each score comes with the band the measurement fell into', () {
-      final customer = segmentation.customers.firstWhere((row) => row.id == 1004);
+      final customer = segmentation.customers.firstWhere((row) => row.id == '1:1004');
 
       expect(customer.segment, 'loyal');
       expect(customer.rule, 'R 3–5 and F 3–5');
@@ -217,7 +217,7 @@ void main() {
 
     test('the bands rebuilt from the cut points match the ones the server sent', () {
       final thresholds = segmentation.thresholds;
-      final customer = segmentation.customers.firstWhere((row) => row.id == 1004);
+      final customer = segmentation.customers.firstWhere((row) => row.id == '1:1004');
 
       final recency = thresholds.band(
         thresholds.recencyCuts,
@@ -417,7 +417,7 @@ void main() {
       await start();
       await open(
         tester,
-        CustomerDetailScreen(auth: auth, filters: filters, id: 1071, title: 'يوسف الحربي'),
+        CustomerDetailScreen(auth: auth, filters: filters, id: '1:1071', title: 'يوسف الحربي'),
       );
 
       expect(find.text('Where they stand'), findsOneWidget);
@@ -431,7 +431,7 @@ void main() {
       await start();
       await open(
         tester,
-        CustomerDetailScreen(auth: auth, filters: filters, id: 1071, title: 'يوسف الحربي'),
+        CustomerDetailScreen(auth: auth, filters: filters, id: '1:1071', title: 'يوسف الحربي'),
       );
 
       expect(find.text('How they pay'), findsOneWidget);

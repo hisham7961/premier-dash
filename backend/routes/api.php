@@ -659,8 +659,15 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
         Route::get('orders/{order}', [OrderController::class, 'show'])
             ->middleware('permission:sales.view')->whereNumber('order')->name('orders.show');
 
-        // The id here is the Odoo commercial partner id, not a local key: a customer who
-        // trades with both companies has one id and one page, not one per company.
+        /*
+        | The id here is a commercial identity, not a local key: a customer who trades with both
+        | of the owner's companies has one id and one page, not one per company.
+        |
+        | It is not a bare Odoo id either, and the route parameter is therefore a STRING. Odoo
+        | numbers every database's partners from 1, so two connected accounts collide on every
+        | partner id; the identity is the pair, as the token `<connectionId>:<odooId>` that
+        | `CounterpartyKey` parses. `whereNumber` here would have refused every real id.
+        */
         Route::get('customers', [CustomerController::class, 'index'])
             ->middleware('permission:sales.view_customers')->name('customers.index');
 
@@ -680,7 +687,9 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
         Route::get('customers/payment-behaviour', [CustomerController::class, 'paymentBehaviour'])
             ->middleware('permission:finance.view_receivables')->name('customers.payment_behaviour');
         Route::get('customers/{customer}', [CustomerController::class, 'show'])
-            ->middleware('permission:sales.view_customers')->whereNumber('customer')->name('customers.show');
+            ->middleware('permission:sales.view_customers')
+            ->where('customer', '[0-9]+:[0-9]+')
+            ->name('customers.show');
 
         // Purchasing. `purchases.view` opens the orders; the unit prices inside one are
         // behind `purchases.view_supplier_pricing`, because what a company pays its suppliers
@@ -690,12 +699,15 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
         Route::get('purchase-orders/{purchaseOrder}', [PurchaseOrderController::class, 'show'])
             ->middleware('permission:purchases.view')->whereNumber('purchaseOrder')->name('purchase-orders.show');
 
-        // As with customers, the id is the Odoo commercial partner id: a distributor supplying
-        // both companies has one id and one page, not one per company.
+        // As with customers, the id is the commercial identity as a `<connectionId>:<odooId>`
+        // token: a distributor supplying both companies has one id and one page, not one per
+        // company, and two Odoo accounts' partner 42 are two suppliers rather than one.
         Route::get('suppliers', [SupplierController::class, 'index'])
             ->middleware('permission:purchases.view')->name('suppliers.index');
         Route::get('suppliers/{supplier}', [SupplierController::class, 'show'])
-            ->middleware('permission:purchases.view')->whereNumber('supplier')->name('suppliers.show');
+            ->middleware('permission:purchases.view')
+            ->where('supplier', '[0-9]+:[0-9]+')
+            ->name('suppliers.show');
 
         Route::get('invoices', [InvoiceController::class, 'index'])
             ->middleware('permission:finance.view')->name('invoices.index');
