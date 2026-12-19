@@ -201,6 +201,54 @@ final class DrilldownRegistryTest extends TestCase
         }
     }
 
+    /**
+     * The count in the architecture document is the count in the registry.
+     *
+     * `DRILLDOWN_ARCHITECTURE.md` said "Nine targets" and listed them by name, which was the
+     * count when §2 was written. Three were added and one renamed since, so the sentence an
+     * engineer reads to learn what drilldowns exist was three short and named a `transfers`
+     * target that is spelled `deliveries`. Held the way `premier:metrics-doc --check` holds the
+     * metrics document: the integer, against the registry, so the sentence cannot drift again.
+     *
+     * The ids are asserted as well as the number. A document that said twelve and listed the
+     * wrong twelve would be no more use than one that said nine.
+     */
+    #[Test]
+    public function the_architecture_document_names_every_registered_target(): void
+    {
+        $document = (string) file_get_contents(base_path('../docs/v3/DRILLDOWN_ARCHITECTURE.md'));
+        $registered = array_keys(DrilldownRegistry::all());
+
+        self::assertNotEmpty($registered, 'the registry is empty — this guard would be vacuous');
+
+        $words = [
+            1 => 'One', 2 => 'Two', 3 => 'Three', 4 => 'Four', 5 => 'Five', 6 => 'Six',
+            7 => 'Seven', 8 => 'Eight', 9 => 'Nine', 10 => 'Ten', 11 => 'Eleven', 12 => 'Twelve',
+            13 => 'Thirteen', 14 => 'Fourteen', 15 => 'Fifteen', 16 => 'Sixteen',
+        ];
+
+        self::assertArrayHasKey(
+            count($registered),
+            $words,
+            'the registry has grown past this guard\'s number words; extend the list',
+        );
+
+        self::assertMatchesRegularExpression(
+            '/^('.$words[count($registered)].'|'.count($registered).') targets:/m',
+            $document,
+            'docs/v3/DRILLDOWN_ARCHITECTURE.md does not say there are '.count($registered)
+            .' drilldown targets, which is how many DrilldownRegistry::all() returns.',
+        );
+
+        foreach ($registered as $id) {
+            self::assertStringContainsString(
+                $id,
+                $document,
+                'docs/v3/DRILLDOWN_ARCHITECTURE.md never names the registered target `'.$id.'`.',
+            );
+        }
+    }
+
     /** The permission in a route's `permission:x` middleware, or a failure naming the route. */
     private function permissionOf(string $name): string
     {

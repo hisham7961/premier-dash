@@ -50,22 +50,68 @@ No microservices, no Kubernetes, no message broker beyond Redis queues.
 
 ## 2. Module boundaries (`backend/app/Domain/*`)
 
+### The shared kernel
+
+Two namespaces are depended on by almost everything and are excluded from the table below, because
+listing them on seventeen rows would say nothing:
+
+- **`Analytics\Support`** — `Money`, `Metric`, `Unavailable`, `DateRange`, `BusinessTime`,
+  `UnitBasis`, `Freshness`. The vocabulary a figure is expressed in. Nine of the sixteen other
+  domains use it.
+- **`Support`** — `Redactor`, `Figures`, `DataVersion`.
+
+They are a kernel by use rather than by name, and `Analytics\Support` is not itself dependency-free:
+`Freshness` reads `Sync\MapperRegistry` and `Odoo\Contracts\OdooProvider`, so a module that uses it
+transitively touches the sync layer. That is a known edge and the reason `Freshness` is the one file
+in the kernel worth arguing about, not an invitation to add more.
+
+### The modules
+
+One row per directory under `backend/app/Domain`, and the **"may depend on" column is what the tree
+actually imports** — read with `grep -rhoP '^use App\\Domain\\\K[A-Za-z]+' app/Domain/<module>/`
+and held by `ModuleBoundaryTest`.
+
 | Module | Owns | May depend on |
 |---|---|---|
-| `Odoo` | JSON-2 client, providers, method allowlist, discovery, capability map | — |
-| `Sync` | Jobs, checkpoints, cursors, reconciliation, error capture | `Odoo`, `Business` |
-| `Business` | Eloquent models of mirrored data, company scoping | — |
-| `Money` | Decimal arithmetic, currency precision, FX conversion | `Business` |
-| `Analytics` | KPI service, aggregations, trends, P&L, aging | `Business`, `Money` |
 | `Access` | Users, roles, permissions, company access, 2FA, audit | — |
-| `Reporting` | Report builders, PDF/XLSX/CSV exporters, export jobs | `Analytics` |
-| `Notifications` | Detectors, rule resolution, thresholds, quiet hours, dedupe, push transports | `Analytics`, `Business`, `Money`, `Access` |
-| `Settings` | App settings, branding, brand mappings, targets | `Access` |
+| `Ai` | The assistant: tools, grounding, privacy minimisation, benchmarks | `Access`, `Analytics`, `Business`, `Intelligence`, `Quality`, `Reporting` |
+| `Analytics` | KPI service, aggregations, trends, P&L, ageing | `Access`, `Intelligence`, `Money`, `Odoo`, `Sync` |
+| `Budgeting` | Targets and plans the owner enters themselves | `Access`, `Analytics`, `Business`, `Intelligence`, `Money` |
+| `Business` | Business profiles, global search, company semantics | `Access`, `Analytics`, `Intelligence`, `Money` |
+| `Dashboards` | Dashboards the owner composes, and their widgets | `Access`, `Analytics`, `Business`, `Intelligence` |
+| `Intelligence` | The analytics engine: dimensions, metrics, queries, insights, forecasts, reorder, ABC | `Access`, `Analytics`, `Budgeting`, `Business`, `Money`, `Quality`, `Reporting`, `Tax` |
+| `Money` | Decimal arithmetic, currency precision, FX conversion, the rate calendar | — |
+| `Navigation` | Drilldown targets and the map from a figure to the list behind it | `Access` |
+| `Notifications` | Detectors, rule resolution, thresholds, quiet hours, dedupe, push transports | `Access`, `Analytics`, `Budgeting`, `Intelligence`, `Money` |
+| `Odoo` | JSON-2 client, providers, method allowlist, discovery, capability map, the SSRF guard | `Business` |
+| `Quality` | The Data Quality Center's conditions | `Analytics`, `Business`, `Money`, `Odoo`, `Reconciliation`, `Tax` |
+| `Reconciliation` | What Odoo and the mirror each make the money add up to | `Odoo`, `Sync` |
+| `Reporting` | Report definitions, record sources, PDF/XLSX/CSV exporters, export jobs | `Access`, `Analytics`, `Budgeting`, `Business`, `Intelligence`, `Money`, `Quality`, `Tax` |
+| `Support` | Redaction, figure formatting, data versioning | `Money` |
+| `Sync` | Jobs, checkpoints, cursors, mappers, error capture | `Business`, `Money`, `Odoo`, `Tax` |
+| `Tax` | Tax categories, classification, registration consistency | `Access` |
 
-Rules enforced by an architecture test (`backend/tests/Architecture/LayeringTest.php`, run
-as its own PHPUnit suite — `php artisan test tests/Architecture`):
+**This table was wrong in both directions until the pre-V4 review.** It had nine rows for a tree
+with seventeen directories — silent about `Intelligence` and `Ai`, the two largest — and the
+dependency column was aspirational rather than measured: seven of its eight real rows named fewer
+modules than the code imports, and the ninth row, `Settings`, described a directory that does not
+exist. The paragraph below said the rules were enforced by an architecture test, and the test's
+`Domain/Settings` case asserted nothing at all, because its source-walker returns early on a path
+that is not a directory.
 
-1. `Business`, `Access`, `Settings` and `Models` must **not** reference `Odoo` or `Sync`.
+What it is now is a description, not an aspiration. A row that is narrower than the imports is a
+row somebody has to be able to act on, and nobody could act on nine rows that were all wrong at
+once. The way to narrow an edge is to remove the import and then the row, in that order, with the
+test red in between.
+
+Rules enforced by an architecture test (`backend/tests/Architecture/LayeringTest.php` and
+`ModuleBoundaryTest.php`, run as their own PHPUnit suite — `php artisan test tests/Architecture`):
+
+0. Every module in the table exists on disk, and imports nothing the table does not name.
+   `ModuleBoundaryTest` is this rule, and it fails both ways: an undeclared import, and a declared
+   dependency the module no longer has.
+1. `Business`, `Access` and `Models` must **not** reference `Odoo` or `Sync`. (`Settings` was in
+   this list and is not a directory.)
 2. Only `Odoo` may perform outbound HTTP to the Odoo host. The push transports reach Google
    and Apple with their own credentials, which this rule does not cover.
 3. `Http` (controllers/resources) must not touch `Odoo` directly — only `Analytics`/`Business`.
@@ -203,7 +249,7 @@ is true now.
 | Local mirror rather than live Odoo queries | Odoo Online rate limits and latency make per-request querying unusable for dashboards; also gives offline resilience and sub-second KPIs. |
 | PostgreSQL over MySQL | `numeric` semantics, window functions, partial indexes, and `jsonb` for capability maps. |
 | A Vue SPA served by Laravel, over Inertia | The REST API had to exist for the mobile app regardless. Inertia would have meant a second way to fetch the same figures, with its own auth path and its own serialisation of a metric envelope. One API, two clients, is less to keep honest. |
-| `brick/math` over the `bcmath` extension | Not all target PHP builds ship bcmath; `brick/math` is pure-PHP with an ext-gmp/bcmath fast path and a typed `BigDecimal` API. |
+| `brick/math` for the money arithmetic | A typed `BigDecimal` API with an ext-gmp/bcmath fast path, rather than bare `bc*` string calls. It is not a reason to leave the extension out: `composer.json` declares `ext-bcmath` because `Quality\Checks\OdooReconciliationDiscrepancies` calls `bccomp`, `bcmul` and `bcdiv` directly, and a host without it fatals inside the Data Quality Center. |
 | Mock provider from day one | Development and the whole test suite run with zero Odoo credentials; the real provider is a drop-in swap. |
 | JSON-2 (not XML-RPC/JSON-RPC) | Odoo 19's supported external API; the legacy transports are deprecated. |
 | Read-only verified on the Odoo side too | An API key inherits its user's rights — application-level allowlisting alone is not a guarantee. |

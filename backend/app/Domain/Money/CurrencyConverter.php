@@ -21,6 +21,10 @@ use Illuminate\Support\Facades\Cache;
  *  - Odoo stores a rate as "units of currency X per one unit of the company's base
  *    currency". A conversion between two non-base currencies therefore goes through the
  *    base: X -> base -> Y.
+ *  - A pair is priced from whichever end the mirror holds it. A company keeps one base, so its
+ *    rate rows all face one way; a conversion asked from the other side used to be refused even
+ *    though the rate was there. A stored row is always preferred over an inverted one, so no
+ *    figure that resolved before changes — see {@see self::lookup()}.
  *  - A company-specific rate is preferred over the company-independent one, because Odoo
  *    allows per-company rate tables and using the wrong one misstates that company's books.
  *  - The rate used is the latest one dated ON OR BEFORE the requested date. Rates are step
@@ -295,22 +299,78 @@ final class CurrencyConverter
         return $this->memo[$key] = $rate;
     }
 
+    /**
+     * The rate for a pair, from whichever end the mirror holds it.
+     *
+     * Four attempts, in this order, and the order is the whole of the rule:
+     *
+     *   1. the company's own table, this pair as asked
+     *   2. the company's own table, the pair the other way round, inverted
+     *   3. the shared table, this pair as asked
+     *   4. the shared table, the pair the other way round, inverted
+     *
+     * **Direct before reciprocal at each level, and company before shared.** Odoo gives a company
+     * exactly one base currency, so its rate rows are all expressed against that base — which
+     * means a company that keeps its books in dirhams has `(KWD, base AED)` rows while a
+     * company on dinars has `(AED, base KWD)` rows, and a conversion asked from the other side
+     * found nothing. `res.currency.rate.company_id` defaults to the active company, so on most
+     * databases both rows exist and the question never arises; on a database whose rate rows
+     * carry no company, only the lowest-numbered company's base has rows at all, and every
+     * finance figure for every other company goes `unavailable` in any combined reporting
+     * currency.
+     *
+     * The ordering makes this strictly additive: every pair that resolved before resolves to the
+     * same digits, because a direct row is still preferred over an inverted one at the same
+     * level. Only a pair that used to be refused can now answer. That matters more than it
+     * sounds — `1 / 12` is `0.083333333333` at twelve places, so an inverted rate preferred over
+     * an exact direct one would move figures by a few parts in 10^12 for no reason at all.
+     *
+     * Note what this does NOT do: it does not read the stored `inverse_rate` column. That column
+     * is written by the sync and would be a second rounding policy for the same question. The
+     * inverse is computed here, at the same twelve places and the same half-up rule the rest of
+     * this class uses, so there is one answer to "what is the reciprocal of this rate".
+     */
     private function lookup(string $currency, string $base, CarbonImmutable $date, ?int $companyId, ?int $connectionId = null): ?BigDecimal
     {
         $on = $date->toDateString();
         $earliest = $date->subDays($this->toleranceDays)->toDateString();
 
-        // Company-specific first, then the company-independent table. A company that keeps
-        // its own rate table must not be converted at another company's rate.
-        if ($companyId !== null) {
-            $specific = $this->stepAt($this->series($currency, $base, $companyId, $connectionId), $on, $earliest);
+        $scopes = $companyId !== null ? [$companyId, null] : [null];
 
-            if ($specific !== null) {
-                return $specific;
+        foreach ($scopes as $scope) {
+            $direct = $this->stepAt($this->series($currency, $base, $scope, $connectionId), $on, $earliest);
+
+            if ($direct !== null) {
+                return $direct;
+            }
+
+            $reciprocal = $this->reciprocalOf(
+                $this->stepAt($this->series($base, $currency, $scope, $connectionId), $on, $earliest)
+            );
+
+            if ($reciprocal !== null) {
+                return $reciprocal;
             }
         }
 
-        return $this->stepAt($this->series($currency, $base, null, $connectionId), $on, $earliest);
+        return null;
+    }
+
+    /**
+     * One over a rate, or null where there is no such thing.
+     *
+     * The refusal rules do not change by being read from the other end: a zero rate has no
+     * inverse and a negative one would flip the sign of every figure it touched, so both are
+     * refused here exactly as `resolve()` refuses them in the direct direction. Returning
+     * `1 / -0.12` would turn a synchronisation defect into a plausible-looking rate.
+     */
+    private function reciprocalOf(?BigDecimal $rate): ?BigDecimal
+    {
+        if ($rate === null || $rate->isZero() || $rate->isNegative()) {
+            return null;
+        }
+
+        return BigDecimal::one()->dividedBy($rate, 12, RoundingMode::HalfUp);
     }
 
     /**

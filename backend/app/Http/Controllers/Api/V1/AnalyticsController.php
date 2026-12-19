@@ -106,9 +106,16 @@ class AnalyticsController extends Controller
                  * link is worse than offering none: the reader learns there is something there
                  * and that they are not allowed it, which is a disclosure in itself.
                  *
-                 * The `drilldown` on each definition stays as it is, a bare id. A client reads
-                 * this map to resolve it, and a figure whose id is absent here is one this reader
-                 * cannot follow.
+                 * The `drilldown` on each definition stays as it is, a bare id, and this map is
+                 * what resolves it: a figure whose id is absent here is one this reader cannot
+                 * follow.
+                 *
+                 * **Published, and not yet read by anything.** Neither client resolves the id
+                 * through it — `grep drilldowns resources/js` finds one prose comment and
+                 * `mobile/lib`'s `drilldown` is an unrelated boolean on an analysis node. So this
+                 * is a contract offered rather than a contract in use, which is worth saying
+                 * plainly: the next person to change its shape should know that nothing will
+                 * break, and the next person to build a drilldown should know it is here.
                  */
                 'drilldowns' => $this->drilldowns($request),
                 // Whether recurring revenue is even possible here. Published for the profiles

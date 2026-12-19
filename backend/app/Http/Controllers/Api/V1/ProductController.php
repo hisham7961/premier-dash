@@ -11,10 +11,12 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\AnalyticsRequest;
 use App\Http\Resources\RecordSourceResource;
 use App\Http\Support\ListQuery;
+use App\Models\Company;
 use App\Models\Product;
 use App\Models\SalesOrderItem;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Products.
@@ -22,6 +24,27 @@ use Illuminate\Http\Request;
  * Cost is a separate permission from the product itself. Someone who checks stock levels does
  * not thereby learn what the business pays its suppliers, so `standard_price` is withheld — and
  * so is sorting by it, because sorting a list by a hidden field leaks its ordering.
+ *
+ * ## Whose cost
+ *
+ * `standard_price` is `company_dependent=True` in Odoo: the same product costs a different amount
+ * in each company, Odoo stores the field as a map keyed by company id, and an API user reading it
+ * gets `allowed_company_ids[0]`'s value. One mirror row cannot hold two costs, so
+ * `products.standard_price` holds whichever company the sync read in —
+ * `SyncRunner::syncCompanyDependentFields()` exists for exactly this reason and fills
+ * `product_company_costs` with the rest.
+ *
+ * This controller used to read the bare column and label it `cost`. On a connection with two
+ * active companies that meant the owner read one company's cost as "the product's cost" here and
+ * a different, correctly resolved figure in the margin and valuation tiles, which do join
+ * `product_company_costs`; and a reader granted only the second company was served the first
+ * company's figure, because a shared product carries no company and the bare column carries no
+ * qualifier either.
+ *
+ * So the cost is resolved against the request's company scope, and it says which company it is
+ * for. Where the scope spans companies whose costs differ there is no such thing as "the cost",
+ * and the figure is withheld with `differs_by_company` and the companies listed — which is the
+ * same rule every other figure on this platform follows when it cannot be stated as one number.
  */
 final class ProductController extends Controller
 {
@@ -32,6 +55,15 @@ final class ProductController extends Controller
         'synced_at' => 'synced_at',
     ];
 
+    /**
+     * Sorting by cost still sorts by the bare column, deliberately.
+     *
+     * The resolved per-company cost is not a column, so ordering by it would mean a join and a
+     * sort over a `COALESCE` for every row in the catalogue. `standard_price` is one company's
+     * cost and the ordering it gives is close enough to be useful for browsing — and it is an
+     * ORDERING, not a figure: no number presented to the reader comes from it. The figures in the
+     * rows are resolved per company by {@see self::costsFor()}.
+     */
     private const SORTABLE_WITH_COST = [
         ...self::SORTABLE,
         'cost' => 'standard_price',
@@ -83,8 +115,15 @@ final class ProductController extends Controller
 
         $page = ListQuery::apply($query, $request, $sortable, 'name', 'asc');
 
+        // One query for the whole page rather than one per row.
+        $costs = $canSeeCost
+            ? $this->costsFor(array_map(static fn (Product $p): int => (int) $p->id, $page->items()))
+            : [];
+
         return response()->json([
-            'data' => collect($page->items())->map(fn (Product $product): array => $this->present($product, $canSeeCost))->all(),
+            'data' => collect($page->items())
+                ->map(fn (Product $product): array => $this->present($product, $canSeeCost, $costs))
+                ->all(),
             'meta' => [
                 ...ListQuery::meta($page, $request, $sortable, 'name', 'asc'),
                 'company_scope' => $this->companies->ids(),
@@ -104,7 +143,11 @@ final class ProductController extends Controller
         );
 
         $canSeeCost = $request->user()->hasPermission(Permissions::PRODUCTS_VIEW_COST);
-        $detail = $this->present($product->load('brand:id,name,color'), $canSeeCost);
+        $detail = $this->present(
+            $product->load('brand:id,name,color'),
+            $canSeeCost,
+            $canSeeCost ? $this->costsFor([(int) $product->id]) : [],
+        );
 
         /*
          * V3 §25's "source", named rather than left as the bare `company_id` the list carries.
@@ -184,9 +227,10 @@ final class ProductController extends Controller
     }
 
     /**
+     * @param  array<int, array<string, mixed>>  $costs  product id => the resolved cost payload
      * @return array<string, mixed>
      */
-    private function present(Product $product, bool $canSeeCost): array
+    private function present(Product $product, bool $canSeeCost, array $costs = []): array
     {
         $payload = [
             'id' => $product->id,
@@ -210,9 +254,137 @@ final class ProductController extends Controller
         ];
 
         if ($canSeeCost) {
-            $payload['cost'] = (string) $product->standard_price;
+            $payload += $costs[(int) $product->id] ?? $this->costFallback($product);
         }
 
         return $payload;
+    }
+
+    /**
+     * The cost of each product in the request's company scope, and which company it is for.
+     *
+     * `product_company_costs` holds the per-company value where the sync's company-dependent pass
+     * has run — which it does only for a connection with two or more active companies, because one
+     * company's cost IS `products.standard_price` and there is nothing to disambiguate.
+     * `products.standard_price` is the fallback, and it is the right answer in that case and the
+     * only answer available before the pass has run.
+     *
+     * Three shapes come back, and which one depends on what the scope can actually be asked:
+     *
+     *  - one company in scope, or several that agree: the figure, with the company named.
+     *  - several that disagree: no figure. `cost_unavailable_reason` is `differs_by_company` and
+     *    `cost_by_company` lists each. Serving one of them as "the cost" is the defect this
+     *    method replaced; averaging them would be worse, because an average of two costs is not a
+     *    cost of anything.
+     *  - no company in scope at all: no figure, reason `no_company_scope`. Reachable only with an
+     *    empty grant, where every other figure is withheld too.
+     *
+     * @param  list<int>  $productIds
+     * @return array<int, array<string, mixed>>
+     */
+    private function costsFor(array $productIds): array
+    {
+        $companyIds = $this->companies->ids();
+
+        if ($productIds === []) {
+            return [];
+        }
+
+        if ($companyIds === []) {
+            return array_fill_keys($productIds, [
+                'cost' => null,
+                'cost_company_id' => null,
+                'cost_company' => null,
+                'cost_unavailable_reason' => 'no_company_scope',
+            ]);
+        }
+
+        $names = Company::query()
+            ->withoutGlobalScopes()
+            ->whereIn('id', $companyIds)
+            ->pluck('name', 'id')
+            ->all();
+
+        $fallbacks = Product::query()
+            ->withoutGlobalScopes()
+            ->whereIn('id', $productIds)
+            ->pluck('standard_price', 'id')
+            ->all();
+
+        $rows = DB::table('product_company_costs')
+            ->whereIn('product_id', $productIds)
+            ->whereIn('company_id', $companyIds)
+            ->get(['product_id', 'company_id', 'standard_price']);
+
+        /** @var array<int, array<int, string>> $perCompany */
+        $perCompany = [];
+
+        foreach ($rows as $row) {
+            $perCompany[(int) $row->product_id][(int) $row->company_id] = (string) $row->standard_price;
+        }
+
+        $resolved = [];
+
+        foreach ($productIds as $productId) {
+            $fallback = $fallbacks[$productId] ?? null;
+            $byCompany = [];
+
+            foreach ($companyIds as $companyId) {
+                $byCompany[$companyId] = $perCompany[$productId][$companyId] ?? ($fallback === null ? null : (string) $fallback);
+            }
+
+            $distinct = array_values(array_unique(array_map(strval(...), $byCompany), SORT_STRING));
+
+            if (count($distinct) === 1) {
+                // One company, or several that agree. Where several agree the company named is the
+                // first in scope, which is the one a reader with no selector is reading as.
+                $companyId = (int) array_key_first($byCompany);
+
+                $resolved[$productId] = [
+                    'cost' => $byCompany[$companyId],
+                    'cost_company_id' => $companyId,
+                    'cost_company' => $names[$companyId] ?? null,
+                    'cost_unavailable_reason' => null,
+                ];
+
+                continue;
+            }
+
+            $resolved[$productId] = [
+                'cost' => null,
+                'cost_company_id' => null,
+                'cost_company' => null,
+                'cost_unavailable_reason' => 'differs_by_company',
+                'cost_by_company' => array_map(
+                    static fn (int $id) => [
+                        'company_id' => $id,
+                        'company' => $names[$id] ?? null,
+                        'cost' => $byCompany[$id],
+                    ],
+                    $companyIds,
+                ),
+            ];
+        }
+
+        return $resolved;
+    }
+
+    /**
+     * What a product gets when `costsFor()` was not asked about it.
+     *
+     * Only reachable from a caller that passed no map, which nothing in this controller does.
+     * It withholds rather than reading the bare column, because the bare column with no qualifier
+     * is the thing that was wrong.
+     *
+     * @return array<string, mixed>
+     */
+    private function costFallback(Product $product): array
+    {
+        return [
+            'cost' => null,
+            'cost_company_id' => null,
+            'cost_company' => null,
+            'cost_unavailable_reason' => 'no_company_scope',
+        ];
     }
 }

@@ -36,9 +36,13 @@ found it on the owner's screen rather than in a test.
 where there is one, the permission that route's own middleware enforces, the filters that carry a
 figure's grouping into the list, and whether the list has a period to carry.
 
-Nine targets: sales orders, invoices, payments, customers, suppliers, products, purchase orders,
-transfers, stock. The reports now use the metrics' spelling, because it was the spelling used by
-five times as many declarations and it matches the route paths.
+Twelve targets: orders, subscriptions, invoices, payments, customers, suppliers, products,
+purchase-orders, deliveries, returns, stock, ledger-lines. The reports now use the metrics'
+spelling, because it was the spelling used by five times as many declarations and it matches the
+route paths — which is why the ids here are the ids in the registry rather than prose names, and
+why `transfers` is spelled `deliveries`. This sentence said nine, and listed `transfers`, from
+before subscriptions, returns and ledger-lines were added; `DrilldownRegistryTest` now asserts the
+number against `DrilldownRegistry::all()`, so it cannot drift again.
 
 `DrilldownRegistryTest` is what keeps it one vocabulary, and the checks are the three ways a
 drilldown breaks its promise to a reader:

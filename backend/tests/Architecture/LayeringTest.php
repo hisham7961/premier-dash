@@ -62,7 +62,11 @@ final class LayeringTest extends TestCase
         return [
             'Business' => ['Domain/Business'],
             'Access' => ['Domain/Access'],
-            'Settings' => ['Domain/Settings'],
+            // `Settings` was here and is not a directory. `sourcesIn()` returns early for a path
+            // that is not a directory, so the case ran as `assertSame([], [])` and reported a
+            // pass over a layer that does not exist — a green data set asserting nothing, next to
+            // three that assert something. `ModuleBoundaryTest` now checks that every module a
+            // boundary map names is on disk, which is the general form of what went wrong here.
             'Models' => ['Models'],
         ];
     }

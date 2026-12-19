@@ -12,14 +12,48 @@
 # because the command that proves a backup works should not be one keystroke away from
 # destroying the thing it was proving.
 #
-# Exit codes:   0 verified   4 checksum mismatch   5 row counts differ   6 wrong key
+# The scratch copy is dropped when the drill finishes, including on an interrupt. It is a
+# complete readable copy of two companies' financials and there is no reason for it to outlive
+# the ten seconds it takes to read the last line. Set PREMIER_KEEP_RESTORE_CHECK=1 to keep it —
+# for promoting it, or for looking at a row by hand — and drop it yourself afterwards. An
+# explicitly named target is never dropped: that is the caller's database, not this script's.
+#
+# Exit codes:
+#   0  restored, and every table in the manifest matched
+#   2  usage: no archive, no identity file, age missing, or a refusal to restore over the live
+#      database without PREMIER_RESTORE_OVER_LIVE
+#   4  checksum mismatch
+#   5  row counts differ
+#   6  wrong key
+#   7  restored, and NOTHING WAS COMPARED — no manifest beside the archive, or a manifest with
+#      no table rows in it. The load succeeded and ON_ERROR_STOP would have caught a failure, so
+#      the database is restorable; what is unproven is that it holds what was taken. A drill
+#      that exits 7 has not verified the backup.
 set -euo pipefail
 
+# shellcheck source=scripts/_db.sh  # the path is computed, so say where it is
 . "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/_db.sh"
 
 archive="${1:?usage: restore.sh <archive.sql.gz.age> [target-database]}"
 target="${2:-${db_name}_restore_check}"
 identity="${BACKUP_IDENTITY:-premier-backup.key}"
+
+# Whether this script created the database it is about to fill, and may therefore remove it.
+scratch=no
+[[ $# -lt 2 && "${PREMIER_KEEP_RESTORE_CHECK:-}" != "1" ]] && scratch=yes
+
+drop_scratch() {
+    [[ "${scratch}" == yes ]] || return 0
+    scratch=no    # once, whichever of the trap and the normal path gets here first
+    echo "Dropping the scratch copy ${target}…"
+    run_psql postgres -q -c "DROP DATABASE IF EXISTS \"${target}\";" >/dev/null 2>&1 || {
+        echo "Could not drop ${target}. It holds a full copy of the database — drop it by hand." >&2
+    }
+}
+
+# EXIT covers a successful run, a `set -e` abort and an interrupt alike, so an operator who
+# presses ^C halfway through the comparison does not leave the copy behind either.
+trap drop_scratch EXIT
 
 [[ -f "${archive}" ]]  || { echo "No such archive: ${archive}" >&2; exit 2; }
 [[ -f "${identity}" ]] || { echo "No identity file at ${identity}; set BACKUP_IDENTITY" >&2; exit 2; }
@@ -71,7 +105,8 @@ age -d -i "${identity}" "${archive}" \
 
 if [[ ! -f "${manifest}" ]]; then
     echo "Restored into ${target}. No manifest beside the archive, so nothing was compared." >&2
-    exit 0
+    echo "This is NOT a verified restore. Copy the .manifest and .sha256 beside the archive." >&2
+    exit 7
 fi
 
 echo "Restored. Comparing against the manifest…"
@@ -98,6 +133,17 @@ done <<<"${expected}"
 if [[ "${mismatches}" -gt 0 ]]; then
     echo "Restore finished with ${mismatches} mismatch(es) across ${tables} tables." >&2
     exit 5
+fi
+
+# Zero mismatches over zero tables is not a match. The manifest's table section was empty — a
+# truncated or hand-edited file — and the loop below it read one blank line and skipped it, so
+# the counters stayed at their initial values and the sentence underneath used to say the backup
+# was verified. "Compared nothing" and "compared and matched" are different outcomes and now have
+# different exit codes.
+if [[ "${tables}" -eq 0 ]]; then
+    echo "Restored into ${target}, but the manifest lists no tables, so nothing was compared." >&2
+    echo "This is NOT a verified restore. The manifest is truncated or was edited." >&2
+    exit 7
 fi
 
 echo "Restore verified: ${tables} tables, every table in the manifest present and populated as expected."

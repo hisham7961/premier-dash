@@ -166,8 +166,24 @@ final class TaxController extends Controller
      * be filed as zero-rated here, because that would not be a reporting decision — it would
      * be a contradiction of the books.
      */
-    public function assignCategory(Request $request, Tax $tax): JsonResponse
+    public function assignCategory(Request $request, int $tax): JsonResponse
     {
+        /*
+         * The id, not the model, for the same reason `updateSettings()` above takes one.
+         *
+         * Route model binding resolves through the global company scope, and that scope is the
+         * current *selection* — one company. The screen that drew this control lists every tax of
+         * every company the reader was **granted**, and so does the `isGranted()` check on the
+         * next line. Binding the model therefore offered the control for every granted company
+         * and answered 404 for all but the selected one, with the check that was written to be
+         * the boundary sitting behind a binding that had already refused.
+         *
+         * The check below is the boundary now rather than dead code behind the binding, which is
+         * why it must stay: dropping the scope without it would reach every company in the
+         * mirror.
+         */
+        $tax = Tax::query()->withoutCompanyScope()->findOrFail($tax);
+
         abort_unless($this->companies->isGranted((int) $tax->company_id), 404);
 
         $validated = $request->validate([

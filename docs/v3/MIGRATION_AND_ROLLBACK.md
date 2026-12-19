@@ -88,9 +88,37 @@ The calendar migration needs no guard: it discards a derived table and a freshne
 
 ## 5. Rollback
 
+Name the two migrations, and the batch they were recorded in. Read the batch from
+`migrate:status` on the day — the two share one, because `migrate --force` stamps everything one
+run applies with a single batch number:
+
 ```bash
-cd backend && php artisan migrate:rollback --step=2
+cd backend
+php artisan migrate:status | grep namespace_      # the number in brackets is the batch
+
+php artisan migrate:rollback --force --batch=<n> \
+  --path=database/migrations/2026_12_16_234500_namespace_the_rate_calendar_by_account.php
+php artisan migrate:rollback --force --batch=<n> \
+  --path=database/migrations/2026_12_16_230000_namespace_exchange_rates_by_account.php
 ```
+
+The calendar first, then the rates: the calendar's key is derived from the rates' key, so
+reversing them the other way round leaves the derived table narrower than the table it is derived
+from for the length of one command.
+
+**Not `--step=N`.** This section used to read `migrate:rollback --step=2`, and `--step` counts
+backwards from the **head of the migration table**, not from the release. These two migrations are
+numbers 42 and 43 of 70 today; 28 migrations have been added since this section was written, so
+`--step=2` now reverts `2026_12_23_090000_let_the_owner_build_their_own_dashboards` and
+`2026_12_24_090000_index_the_receipts_a_supplier_wait_is_measured_from` — two unrelated
+migrations, and neither of the two this section is about. Any step count written here is wrong by
+the next release. `--path` names the file and cannot drift.
+
+`--path` on its own is not enough either, and fails quietly: without `--step` or `--batch` the
+rollback considers only the **last batch**, so on an installation where these two went out in an
+earlier release it prints `Migration not found` for the last batch's files and reverts nothing.
+Both flags are needed — `--batch` chooses the batch, `--path` narrows it to the one file. I
+verified all four forms against a migrated database with `--pretend`.
 
 Both `down()` methods are implemented. One of them can refuse:
 

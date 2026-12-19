@@ -7,8 +7,16 @@
   "note": "`quantityOnHand()` routed through `UnitBasis`, so the tile and the BI engine decide the unit once; `StockOnHandDefinitionTest` gains three cases",
   "state": "fixed"
  },
+ "INV-requirements-row-contradicts-the-lead-time-code-and-its-own-reference": {
+  "note": "Documentation, inventory and miscellaneous-security cluster. See `evidence/reports/docs-done.json` for the per-finding file and test.",
+  "state": "fixed"
+ },
  "QA-ad-hoc-exports-are-refused-to-the-reader-who-made-them": {
   "note": "Authorization cluster. See `evidence/reports/authz-done.json` for the per-finding file and test.",
+  "state": "fixed"
+ },
+ "QA-companyscoped-claims-an-architecture-test-that-does-not-exist": {
+  "note": "Documentation, inventory and miscellaneous-security cluster. See `evidence/reports/docs-done.json` for the per-finding file and test.",
   "state": "fixed"
  },
  "QA-odoo-circuit-breaker-behaviour-is-unheld-recovery-included": {
@@ -22,6 +30,10 @@
  "QA-scheduled-report-company-scope-is-enforced-but-untested": {
   "note": "Authorization cluster. See `evidence/reports/authz-done.json` for the per-finding file and test.",
   "state": "fixed"
+ },
+ "QA-ten-of-the-twenty-four-data-quality-conditions-are-never-run": {
+  "note": "Client or one half done; the named remaining half is in `evidence/reports/docs-done.json` handoffs.",
+  "state": "fixed-partial"
  },
  "a-cycle-in-which-no-step-ran-reports-succeeded": {
   "note": "Sync cluster. See `evidence/reports/sync-done.json` for the per-finding file and test.",
@@ -131,6 +143,10 @@
   "note": "Sync cluster. See `evidence/reports/sync-done.json` for the per-finding file and test.",
   "state": "fixed"
  },
+ "ci-never-validates-the-nginx-configuration-or-the-backup-scripts": {
+  "note": "Documentation, inventory and miscellaneous-security cluster. See `evidence/reports/docs-done.json` for the per-finding file and test.",
+  "state": "fixed"
+ },
  "company-scope-403-is-reported-as-a-model-permission-problem": {
   "note": "Sync cluster. See `evidence/reports/sync-done.json` for the per-finding file and test.",
   "state": "fixed"
@@ -142,6 +158,10 @@
  "control-centre-cannot-read-or-order-the-fallback-chain": {
   "note": "Server half done: `AiStatus` publishes the chain in position order and a profile can be renamed without re-sending its models. The Vue list is outstanding.",
   "state": "fixed-partial"
+ },
+ "converter-will-not-price-a-pair-from-the-reciprocal-series": {
+  "note": "Documentation, inventory and miscellaneous-security cluster. See `evidence/reports/docs-done.json` for the per-finding file and test.",
+  "state": "fixed"
  },
  "counterparty-dimension-is-not-an-identity-so-partner-names-leave-unmasked": {
   "note": "AI cluster. See `evidence/reports/ai-done.json` for the per-finding file and test.",
@@ -175,9 +195,25 @@
   "note": "Web cluster. See `evidence/reports/web-done.json` for the per-finding file and test.",
   "state": "fixed"
  },
+ "dead-config-and-an-env-var-the-production-template-advertises-that-nothing-reads": {
+  "note": "Client or one half done; the named remaining half is in `evidence/reports/docs-done.json` handoffs.",
+  "state": "fixed-partial"
+ },
+ "documented-key-generation-command-fails-on-a-fresh-clone": {
+  "note": "Documentation, inventory and miscellaneous-security cluster. See `evidence/reports/docs-done.json` for the per-finding file and test.",
+  "state": "fixed"
+ },
+ "documented-rollback-reverts-one-migration-not-the-release": {
+  "note": "Documentation, inventory and miscellaneous-security cluster. See `evidence/reports/docs-done.json` for the per-finding file and test.",
+  "state": "fixed"
+ },
  "donut-widget-accepts-non-additive-metrics": {
   "note": "Client half done; the named server or documentation half is outstanding. See `evidence/reports/web-done.json`.",
   "state": "fixed-partial"
+ },
+ "drilldown-registry-is-published-to-clients-that-do-not-read-it-and-its-document-undercounts-it": {
+  "note": "Documentation, inventory and miscellaneous-security cluster. See `evidence/reports/docs-done.json` for the per-finding file and test.",
+  "state": "fixed"
  },
  "effective-permission-matrix-reports-a-grant-the-application-refuses": {
   "note": "Authorization cluster. See `evidence/reports/authz-done.json` for the per-finding file and test.",
@@ -227,6 +263,10 @@
   "note": "Chair applied the sync cluster handoff: `horizon:snapshot` scheduled every five minutes; `QueueNameTest::the_horizon_snapshot_is_scheduled`",
   "state": "fixed"
  },
+ "host-install-procedure-produces-a-production-install-with-debug-on": {
+  "note": "Documentation, inventory and miscellaneous-security cluster. See `evidence/reports/docs-done.json` for the per-finding file and test.",
+  "state": "fixed"
+ },
  "invented-reference-note-says-it-was-dropped-when-it-was-not": {
   "note": "AI cluster. See `evidence/reports/ai-done.json` for the per-finding file and test.",
   "state": "fixed"
@@ -267,6 +307,10 @@
   "note": "Sync cluster. See `evidence/reports/sync-done.json` for the per-finding file and test.",
   "state": "fixed"
  },
+ "maintenance-mode-command-in-the-update-procedure-cannot-work": {
+  "note": "REFUTED in Phase D, against a CONFIRMED verdict. `php artisan down --render=\"errors::503\" --retry=60` exits 0 and writes a 6,868-byte prerendered page: `DownCommand::prerenderView()` runs `RegisterErrorViewPaths` before resolving, which pushes the framework own `errors` namespace. The verdict rested on `view()->exists()` being false, which is true only outside the command. Re-derived by the chair. No document changed; `RunbookCommandTest` pins the real reason, which lives in a vendor directory.",
+  "state": "wont-fix"
+ },
  "mape-near-zero-floor-collapses-when-the-median-actual-is-zero": {
   "note": "The MAPE floor is a share of the median of the NON-ZERO actuals, so a quiet series cannot disarm it; `ForecastIntervalTest`",
   "state": "fixed"
@@ -279,8 +323,16 @@
   "note": "Web cluster. See `evidence/reports/web-done.json` for the per-finding file and test.",
   "state": "fixed"
  },
+ "missing-rate-check-is-blind-to-the-reporting-currency-leg": {
+  "note": "Documentation, inventory and miscellaneous-security cluster. See `evidence/reports/docs-done.json` for the per-finding file and test.",
+  "state": "fixed"
+ },
  "mock-benchmark-run-is-presented-as-a-models-performance": {
   "note": "AI cluster. See `evidence/reports/ai-done.json` for the per-finding file and test.",
+  "state": "fixed"
+ },
+ "module-boundary-table-is-incomplete-violated-and-guarded-over-a-missing-directory": {
+  "note": "Documentation, inventory and miscellaneous-security cluster. See `evidence/reports/docs-done.json` for the per-finding file and test.",
   "state": "fixed"
  },
  "monetary-balances-translated-at-each-entrys-own-rate-not-the-as-of-rate": {
@@ -297,6 +349,10 @@
  },
  "neutral-chip-uses-fill-token-as-ink": {
   "note": "Web cluster. See `evidence/reports/web-done.json` for the per-finding file and test.",
+  "state": "fixed"
+ },
+ "nginx-healthcheck-probes-the-port-that-only-redirects": {
+  "note": "Documentation, inventory and miscellaneous-security cluster. See `evidence/reports/docs-done.json` for the per-finding file and test.",
   "state": "fixed"
  },
  "notification-detectors-combine-companies-without-the-permission": {
@@ -347,6 +403,18 @@
   "note": "AI cluster. See `evidence/reports/ai-done.json` for the per-finding file and test.",
   "state": "fixed"
  },
+ "restore-drill-leaves-a-permanent-unencrypted-copy-of-the-financial-database": {
+  "note": "Documentation, inventory and miscellaneous-security cluster. See `evidence/reports/docs-done.json` for the per-finding file and test.",
+  "state": "fixed"
+ },
+ "restore-reports-verified-when-it-compared-nothing": {
+  "note": "Documentation, inventory and miscellaneous-security cluster. See `evidence/reports/docs-done.json` for the per-finding file and test.",
+  "state": "fixed"
+ },
+ "rollback-runbook-command-rolls-back-the-wrong-migrations": {
+  "note": "Documentation, inventory and miscellaneous-security cluster. See `evidence/reports/docs-done.json` for the per-finding file and test.",
+  "state": "fixed"
+ },
  "scale-words-defeat-the-grounding-check": {
   "note": "AI cluster. See `evidence/reports/ai-done.json` for the per-finding file and test.",
   "state": "fixed"
@@ -363,8 +431,16 @@
   "note": "Authorization cluster. See `evidence/reports/authz-done.json` for the per-finding file and test.",
   "state": "fixed"
  },
+ "sec-ci-does-not-audit-dart-dependencies": {
+  "note": "Documentation, inventory and miscellaneous-security cluster. See `evidence/reports/docs-done.json` for the per-finding file and test.",
+  "state": "fixed"
+ },
  "sec-combined-export-download-reports-false-revocation": {
   "note": "Authorization cluster. See `evidence/reports/authz-done.json` for the per-finding file and test.",
+  "state": "fixed"
+ },
+ "sec-hostguard-accepts-ipv4-mapped-ipv6-addresses": {
+  "note": "Documentation, inventory and miscellaneous-security cluster. See `evidence/reports/docs-done.json` for the per-finding file and test.",
   "state": "fixed"
  },
  "sec-owner-sign-in-identity-mutable-by-non-owner-admin": {
@@ -377,6 +453,10 @@
  },
  "sec-user-restore-has-no-escalation-check-or-credential-reset": {
   "note": "Authorization cluster. See `evidence/reports/authz-done.json` for the per-finding file and test.",
+  "state": "fixed"
+ },
+ "secret-scanning-cannot-match-a-laravel-app-key-and-exempts-the-example-env-files-from-every-rule": {
+  "note": "Documentation, inventory and miscellaneous-security cluster. See `evidence/reports/docs-done.json` for the per-finding file and test.",
   "state": "fixed"
  },
  "sensitive-permission-declared-but-never-gates-anything": {
@@ -395,12 +475,24 @@
   "note": "AI cluster. See `evidence/reports/ai-done.json` for the per-finding file and test.",
   "state": "fixed"
  },
+ "standard-price-presented-as-the-cost-with-no-company-qualifier": {
+  "note": "Client or one half done; the named remaining half is in `evidence/reports/docs-done.json` handoffs.",
+  "state": "fixed-partial"
+ },
  "tax-agent-must-cite-evidence-that-nothing-produces": {
   "note": "AI cluster. See `evidence/reports/ai-done.json` for the per-finding file and test.",
   "state": "fixed"
  },
+ "tax-screen-offers-a-control-the-tax-endpoint-answers-404-for": {
+  "note": "Documentation, inventory and miscellaneous-security cluster. See `evidence/reports/docs-done.json` for the per-finding file and test.",
+  "state": "fixed"
+ },
  "text-subtle-fails-4-5-to-1-in-both-themes": {
   "note": "Web cluster. See `evidence/reports/web-done.json` for the per-finding file and test.",
+  "state": "fixed"
+ },
+ "the-published-queries-column-is-the-warm-count-presented-beside-the-cold-timings": {
+  "note": "Documentation, inventory and miscellaneous-security cluster. See `evidence/reports/docs-done.json` for the per-finding file and test.",
   "state": "fixed"
  },
  "uiicon-reports-declared-twice": {
@@ -425,6 +517,10 @@
  },
  "withheld-attachment-still-names-the-customer-it-belonged-to": {
   "note": "AI cluster. See `evidence/reports/ai-done.json` for the per-finding file and test.",
+  "state": "fixed"
+ },
+ "worker-and-scheduler-start-before-the-migration-completes": {
+  "note": "Documentation, inventory and miscellaneous-security cluster. See `evidence/reports/docs-done.json` for the per-finding file and test.",
   "state": "fixed"
  }
 }

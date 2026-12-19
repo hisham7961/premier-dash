@@ -50,7 +50,7 @@ x-app-env: &app-env
   # next container that starts with a real one.
   APP_KEY: ${APP_KEY:?set APP_KEY in .env.prod — generate it with php artisan key:generate --show}
   PREMIER_APP_NAME: ${PREMIER_APP_NAME}
-  PREMIER_BUSINESS_TIMEZONE: ${PREMIER_BUSINESS_TIMEZONE}
+  APP_BUSINESS_TIMEZONE: ${APP_BUSINESS_TIMEZONE}
   PREMIER_DEMO_MODE: ${PREMIER_DEMO_MODE}
   DB_CONNECTION: ${DB_CONNECTION}
   DB_HOST: ${DB_HOST}
@@ -76,7 +76,11 @@ x-app-env: &app-env
   # The Odoo API key is deliberately absent: it is installed through the admin panel and kept
   # encrypted in the database. See SECURITY.md §4.
 
-x-app: &app
+# Everything the three application roles share except what they wait on. Split from `x-app`
+# because the migration job below is built from the same image and must NOT wait on itself:
+# `<<:` merges keys, and a service that inherited `x-app`'s `depends_on` while being named in it
+# is a cycle Compose refuses to start.
+x-app-base: &app-base
   build:
     context: ..
     dockerfile: infrastructure/Dockerfile
@@ -90,15 +94,32 @@ x-app: &app
   image: premier-dashboard:${APP_VERSION:?set APP_VERSION in .env.prod — it is this release's image tag}
   restart: unless-stopped
   environment: *app-env
-  depends_on:
-    postgres: {condition: service_healthy}
-    redis: {condition: service_healthy}
   volumes:
     - app-storage:/var/www/html/storage/app
     - app-logs:/var/www/html/storage/logs
   # `default` for the business stack, `ai` to reach the model gateway when it is running. The
   # gateway publishes no port; this network is the only way to it.
   networks: [default, ai]
+
+# The three long-running roles: the base, plus the migration they all need to have finished.
+#
+# Until this release all three inherited one `depends_on` naming only Postgres and Redis, and the
+# migration ran inside the php container's own entrypoint — so `worker` and `scheduler` started at
+# the same moment as `php` and began reading a schema that the release had not yet changed. Horizon
+# picks a job up within a second of starting; `schedule:work` fires on the minute. On a release that
+# adds a column, whichever of the two got there first failed on a column that did not exist, and on
+# one that renames a column it read the old name. Nothing in the stack made them wait, because the
+# thing to wait for was not a service.
+#
+# So it is a service now. `service_completed_successfully` is a condition Compose can actually
+# enforce, and a failed migration stops the release instead of starting three containers against a
+# half-migrated database.
+x-app: &app
+  <<: *app-base
+  depends_on:
+    postgres: {condition: service_healthy}
+    redis: {condition: service_healthy}
+    migrate: {condition: service_completed_successfully}
 
 services:
   # The compiled dashboard used to live in a named volume shared with php. Docker fills a
@@ -126,6 +147,21 @@ services:
       interval: 30s
       timeout: 5s
       retries: 3
+
+  # One migration, before anything that reads the schema starts.
+  #
+  # `restart: 'no'` is load-bearing: this container is meant to exit, and the default
+  # `unless-stopped` would restart it forever and never satisfy `service_completed_successfully`.
+  # Quoted, because YAML reads a bare `no` as false.
+  #
+  # It waits on Postgres and Redis itself rather than inheriting `x-app`, which names this service.
+  migrate:
+    <<: *app-base
+    restart: 'no'
+    command: ['php', 'artisan', 'migrate', '--force']
+    depends_on:
+      postgres: {condition: service_healthy}
+      redis: {condition: service_healthy}
 
   php:
     <<: *app

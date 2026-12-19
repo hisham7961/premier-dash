@@ -138,7 +138,8 @@ compose stop php worker scheduler
 compose up -d --no-build postgres redis
 
 # First into the scratch copy, which is what restore.sh does with no target. Read the last
-# line: it either verifies against the manifest or names the tables that differ.
+# line: it verifies against the manifest, names the tables that differ, or says that nothing
+# was compared. The scratch copy is dropped again when it finishes.
 BACKUP_IDENTITY=premier-backup.key \
   scripts/restore.sh infrastructure/backups/premier-<stamp>.sql.gz.age
 
@@ -153,8 +154,14 @@ compose up -d --no-build
 
 `restore.sh` checks the identity and the checksum before it drops anything, so a wrong key
 cannot destroy the database you were protecting and then fail to refill it. DEPLOYMENT.md §6
-lists its exit codes — 0 verified, 4 checksum mismatch, 5 row counts differ, 6 wrong key —
-and what each one means; read them there rather than guessing from the output.
+lists its exit codes — 0 verified, 2 usage or a refused over-live restore, 4 checksum mismatch,
+5 row counts differ, 6 wrong key, 7 restored but nothing compared — and what each one means;
+read them there rather than guessing from the output.
+
+**The scratch restore has three outcomes, not two.** Exit 7 means the archive loaded and the row
+counts were never checked, because the manifest was not beside it. Do not promote a backup over
+the live database on a 7: fetch the `.manifest` and `.sha256` from the backup destination and run
+the scratch restore again first.
 
 ---
 

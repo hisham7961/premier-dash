@@ -179,9 +179,23 @@ final class CurrencyConverterTest extends TestCase
     #[Test]
     public function without_a_company_the_base_is_the_target_currency(): void
     {
-        // Documents the fallback: with no company to name a base, the target currency is used,
-        // so only the one direction that has a stored rate can be converted. Converting the
-        // other way then needs its own rate rather than silently inverting one.
+        // Documents the fallback: with no company to name a base, the target currency is used.
+        //
+        // The second half of this test used to assert that the other direction THREW, with the
+        // comment "converting the other way then needs its own rate rather than silently
+        // inverting one". That was a true description of the engine and a defence of a defect.
+        // If eight riyals are one dinar then one hundred dinars are eight hundred riyals, and
+        // there is nothing silent or uncertain about saying so: it is the same rate, read from
+        // the other end. The engine was refusing a conversion it held the rate for, and the
+        // configuration where that bit was a whole company's finance screen going blank —
+        // a company keeps one base currency, so its rate rows all face one way, and a database
+        // whose rows carry no company has rows facing only the lowest-numbered company's base.
+        //
+        // So the assertion is inverted, and this is a strengthening rather than a loosening: it
+        // now pins the arithmetic of the inversion and the exactness of the round trip, where
+        // before it pinned only that an answer was withheld. The refusals that are actually
+        // refusals — no rate at all, a zero rate, a negative rate, a rate outside the tolerance
+        // window — are unchanged and are asserted by their own cases in this file.
         $date = CarbonImmutable::parse('2026-06-15');
         $this->rate('SAR', 'KWD', '8.0000', $date);
 
@@ -190,8 +204,43 @@ final class CurrencyConverterTest extends TestCase
             $this->converter->convert(Money::of('800', 'SAR'), 'KWD', $date)->toResponseString(),
         );
 
+        self::assertSame(
+            '800.00',
+            CurrencyConverter::make()->convert(Money::of('100', 'KWD'), 'SAR', $date)->toResponseString(),
+        );
+    }
+
+    #[Test]
+    public function a_pair_the_table_does_not_hold_in_either_direction_is_still_refused(): void
+    {
+        // The boundary of the case above. Reading a pair from either end is not the same thing as
+        // inventing one: a currency the table says nothing about, in either direction, is still
+        // unavailable rather than converted at parity.
+        $date = CarbonImmutable::parse('2026-06-15');
+        $this->rate('SAR', 'KWD', '8.0000', $date);
+
         $this->expectException(MissingExchangeRateException::class);
-        CurrencyConverter::make()->convert(Money::of('100', 'KWD'), 'SAR', $date);
+        CurrencyConverter::make()->convert(Money::of('100', 'OMR'), 'KWD', $date);
+    }
+
+    #[Test]
+    public function an_inverted_rate_is_never_preferred_over_a_stored_one(): void
+    {
+        // Both ends of the same pair are stored, and they disagree: 8.0000 one way and 0.2000
+        // the other, which would be 5 inverted. The stored rate for the direction asked must win,
+        // or every figure that resolved before this change would move.
+        //
+        // Not a contrived disagreement — it is what a real rate table looks like, where each
+        // direction is published independently and rounded to its own precision.
+        $date = CarbonImmutable::parse('2026-06-15');
+        $this->rate('SAR', 'KWD', '8.0000', $date);
+        $this->rate('KWD', 'SAR', '0.2000', $date);
+
+        // SAR -> KWD divides by the stored "SAR per KWD": 800 / 8 = 100, not 800 x 0.2 = 160.
+        self::assertSame(
+            '100.000',
+            $this->converter->convert(Money::of('800', 'SAR'), 'KWD', $date, $this->companyId)->toResponseString(),
+        );
     }
 
     #[Test]

@@ -46,6 +46,20 @@ class RefreshOdooCapabilities implements ShouldBeUnique, ShouldQueue
         return "capabilities:{$this->connectionId}";
     }
 
+    /**
+     * Hold the lock no longer than the job may run, so a crashed worker cannot block forever.
+     *
+     * Without this, `Illuminate\Bus\UniqueLock::acquire()` resolves the duration to 0 and
+     * `RedisLock::acquire()` takes its `setnx` branch, which writes the key with NO EXPIRY. A
+     * worker killed without running `failed()` — OOM, container eviction, `kill -9` during a
+     * deploy — then leaves that connection's lock in Redis for good, and every later run of
+     * this job for that account is silently dropped until somebody flushes the key by hand.
+     */
+    public function uniqueFor(): int
+    {
+        return 600;
+    }
+
     public function handle(): void
     {
         $connection = OdooConnection::find($this->connectionId);

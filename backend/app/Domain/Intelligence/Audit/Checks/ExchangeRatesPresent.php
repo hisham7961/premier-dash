@@ -10,11 +10,12 @@ use App\Domain\Intelligence\Audit\CheckResult;
 use App\Domain\Intelligence\Audit\LedgerCheck;
 use App\Domain\Intelligence\Insights\Insight;
 use App\Domain\Money\CurrencyConverter;
+use App\Models\Company;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Days on which a foreign-currency document was posted and no rate governs.
+ * Conversions in this period that no rate governs, on either of the two legs a figure travels.
  *
  * *"Do not treat missing rates as parity"* is the rule this protects, and the failure it
  * catches is quiet: a combined total silently drops the documents it could not convert, so the
@@ -25,6 +26,15 @@ use Illuminate\Support\Facades\DB;
  * and of nothing else. Reimplementing the rate rule in SQL here would be a second rate policy
  * sharing a name with the first, and a disagreement about money that neither side reports is
  * the worst failure this code could have. One distinct (currency, company, day) is asked once.
+ *
+ * ## Both legs, because a figure makes two conversions
+ *
+ * A document issued in a currency other than its company's converts twice: into the company's
+ * books, and from the books into the currency the reader reads in. This check examined only the
+ * first, and so did `Quality\Checks\MissingCurrencyRates`, which meant a company booking in AED,
+ * trading only in AED and read in KWD had every finance figure withheld while both diagnostics
+ * reported that no rate was needed. A company can need the second leg with no foreign document at
+ * all, which is why the second arm reads the companies in scope rather than the documents.
  */
 final class ExchangeRatesPresent implements LedgerCheck
 {
@@ -53,13 +63,18 @@ final class ExchangeRatesPresent implements LedgerCheck
     public function method(): array
     {
         return [
-            'en' => 'Every distinct company, currency and posting date on which a document was '
-                .'issued in a currency other than its company\'s is put to the application\'s own '
-                .'converter. A day the converter would refuse is reported with the number of '
-                .'documents that fall on it.',
-            'ar' => 'يُعرَض على محوِّل العملات في التطبيق كل تركيب مختلف من شركة وعملة وتاريخ '
-                .'تُرحَّل فيه مستندات بعملة غير عملة شركتها. ويُذكَر كل يوم يرفضه المحوِّل مع عدد '
-                .'المستندات الواقعة فيه.',
+            'en' => 'Both conversion legs are put to the application\'s own converter. First, every '
+                .'distinct company, currency and posting date on which a document was issued in a '
+                .'currency other than its company\'s; a day the converter would refuse is reported '
+                .'with the number of documents that fall on it. Second, each company\'s own book '
+                .'currency against each currency a reader reports in, at the end of every month of '
+                .'this period — the leg every ledger figure travels even when no document needed '
+                .'the first.',
+            'ar' => 'تُعرَض مرحلتا التحويل كلتاهما على محوِّل العملات في التطبيق. أولاً كل تركيب '
+                .'مختلف من شركة وعملة وتاريخ تُرحَّل فيه مستندات بعملة غير عملة شركتها، ويُذكَر كل '
+                .'يوم يرفضه المحوِّل مع عدد المستندات الواقعة فيه. وثانياً عملة دفاتر كل شركة في '
+                .'مقابل كل عملة يُبلَّغ بها، في نهاية كل شهر من هذه المدة — وهي المرحلة التي يمر '
+                .'بها كل رقم في دفتر الأستاذ ولو لم يحتج أي مستند إلى المرحلة الأولى.',
         ];
     }
 
@@ -87,14 +102,6 @@ final class ExchangeRatesPresent implements LedgerCheck
             ->orderBy('invoice_date')
             ->limit(self::MAX_DAYS + 1)
             ->get();
-
-        if ($days->isEmpty()) {
-            return CheckResult::notChecked([
-                'en' => 'No document in this period was issued in a currency other than its '
-                    .'company\'s, so no rate was needed.',
-                'ar' => 'لم يصدر في هذه المدة مستند بعملة غير عملة شركته، فلم تلزم أسعار صرف.',
-            ]);
-        }
 
         $capped = $days->count() > self::MAX_DAYS;
         $days = $days->take(self::MAX_DAYS);
@@ -124,20 +131,136 @@ final class ExchangeRatesPresent implements LedgerCheck
             ];
         }
 
+        // Leg 2. Unconditional: a company needs it whether or not any document needed leg 1.
+        $reporting = $this->bookToReporting($scope);
+        $missing = [...$missing, ...$reporting['missing']];
+        $examined = $days->count() + $reporting['examined'];
+
+        if ($examined === 0) {
+            return CheckResult::notChecked([
+                'en' => 'No document in this period was issued in a currency other than its '
+                    .'company\'s, and no company in scope keeps its books in a currency other than '
+                    .'the ones read in, so no rate was needed on either leg.',
+                'ar' => 'لم يصدر في هذه المدة مستند بعملة غير عملة شركته، ولا شركة ضمن النطاق تمسك '
+                    .'دفاترها بعملة غير العملات المقروء بها، فلم تلزم أسعار صرف في أي من المرحلتين.',
+            ]);
+        }
+
         if ($missing === []) {
-            return CheckResult::clean($days->count());
+            return CheckResult::clean($examined);
         }
 
         return CheckResult::found(
-            examined: $days->count(),
+            examined: $examined,
             affected: count($missing),
             evidence: array_slice($missing, 0, $scope->evidenceLimit),
             evidenceCapped: count($missing) > $scope->evidenceLimit || $capped,
             figures: [
                 'days_without_a_rate' => count($missing),
                 'documents_affected' => $documents,
-                'days_examined' => $days->count(),
+                'days_examined' => $examined,
+                'book_to_reporting_without_a_rate' => count($reporting['missing']),
             ],
         );
+    }
+
+    /**
+     * Leg 2: each company's books against each currency a reader reports in.
+     *
+     * Probed at the end of every month of the period rather than on every day of it. A rate is a
+     * step function carried forward inside a tolerance window, so a month whose last day resolves
+     * has a rate governing the whole of it, and the last day is the hardest day in the month to
+     * satisfy. Five years of two companies in two reporting currencies is 240 probes against the
+     * 3,650 a per-day sweep would make, answered from rate series the converter has already loaded.
+     *
+     * @return array{missing: list<array<string, mixed>>, examined: int}
+     */
+    private function bookToReporting(AuditScope $scope): array
+    {
+        $currencies = $this->reportingCurrencies();
+
+        $companies = Company::query()
+            ->withoutGlobalScopes()
+            ->whereIn('id', $scope->companyIds)
+            ->get(['id', 'currency_code']);
+
+        $missing = [];
+        $examined = 0;
+
+        foreach ($companies as $company) {
+            $book = strtoupper((string) $company->currency_code);
+
+            if ($book === '') {
+                continue;
+            }
+
+            foreach ($currencies as $reporting) {
+                if ($reporting === $book) {
+                    continue;
+                }
+
+                foreach ($this->monthEnds($scope) as $on) {
+                    $examined++;
+
+                    if ($this->converter->canConvert($book, $reporting, $on, (int) $company->id)) {
+                        continue;
+                    }
+
+                    $missing[] = [
+                        'kind' => 'rate',
+                        'reference' => $book.' → '.$reporting,
+                        'company_id' => (int) $company->id,
+                        'date' => $on->toDateString(),
+                        'documents' => 0,
+                        'leg' => 'book_to_reporting',
+                    ];
+                }
+            }
+        }
+
+        return ['missing' => $missing, 'examined' => $examined];
+    }
+
+    /**
+     * The currencies a reader actually reports in: the installation default plus every distinct
+     * value a user has chosen. Not every mirrored currency — a pair nobody reads in is not a
+     * missing rate, it is a currency nobody uses.
+     *
+     * @return list<string>
+     */
+    private function reportingCurrencies(): array
+    {
+        $chosen = DB::table('users')
+            ->whereNotNull('reporting_currency')
+            ->distinct()
+            ->pluck('reporting_currency')
+            ->all();
+
+        $codes = [
+            strtoupper((string) config('premier.default_reporting_currency', 'KWD')),
+            ...array_map(static fn ($code): string => strtoupper((string) $code), $chosen),
+        ];
+
+        return array_values(array_filter(array_unique($codes), static fn (string $c): bool => $c !== ''));
+    }
+
+    /**
+     * The last day of every month the period touches, with the period's own end as the last one.
+     *
+     * @return list<CarbonImmutable>
+     */
+    private function monthEnds(AuditScope $scope): array
+    {
+        $end = CarbonImmutable::parse($scope->range->endDate())->startOfDay();
+        $cursor = CarbonImmutable::parse($scope->range->startDate())->startOfDay();
+        $days = [];
+
+        while ($cursor <= $end && count($days) < self::MAX_DAYS) {
+            $monthEnd = $cursor->endOfMonth()->startOfDay();
+            $days[] = $monthEnd > $end ? $end : $monthEnd;
+            $cursor = $cursor->addMonthNoOverflow()->startOfMonth();
+        }
+
+        return $days;
     }
 }

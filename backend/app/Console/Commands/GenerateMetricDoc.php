@@ -10,6 +10,7 @@ use App\Domain\Intelligence\FactSource;
 use App\Domain\Intelligence\MetricDefinition;
 use App\Domain\Intelligence\MetricRegistry;
 use Illuminate\Console\Command;
+use RuntimeException;
 
 /**
  * Writes docs/v2/METRIC_REGISTRY.md from the registry itself.
@@ -142,8 +143,32 @@ class GenerateMetricDoc extends Command
 
                 if ($metric->respondsToTaxSwitch) {
                     $family = MetricRegistry::taxFamily($metric->id);
+
+                    /*
+                     * Refuse rather than interpolate. `purchase_cost` declared it responded to the
+                     * switch and `taxFamily()` had no entry for it, so this printed "including tax
+                     * becomes ``, tax alone becomes ``" — a sentence with empty names, published
+                     * in the generated document and read past by everyone — while `underTax()`
+                     * quietly served the net metric under every presentation. A generator that
+                     * can emit a sentence naming nothing is a generator that hides the defect it
+                     * is documenting.
+                     */
+                    if ($family['gross'] === null) {
+                        throw new RuntimeException(
+                            'Metric `'.$metric->id.'` declares respondsToTaxSwitch and '
+                            .'MetricRegistry::taxFamily() gives it no gross member, so the tax '
+                            .'switch cannot do anything for it. Add the family or drop the flag.'
+                        );
+                    }
+
                     $out[] = '';
-                    $out[] = 'Follows the tax switch: including tax becomes `'.$family['gross'].'`, tax alone becomes `'.$family['tax'].'`.';
+                    $out[] = 'Follows the tax switch: including tax becomes `'.$family['gross'].'`, '
+                        .($family['tax'] === null
+                            // No tax member is a legitimate shape — `purchase_cost` has no
+                            // purchase-tax metric to point at — and saying so is not the same
+                            // thing as printing an empty name.
+                            ? 'and there is no tax-alone figure for it, so asking for tax alone answers with the net figure.'
+                            : 'tax alone becomes `'.$family['tax'].'`.');
                 }
 
                 $out[] = '';

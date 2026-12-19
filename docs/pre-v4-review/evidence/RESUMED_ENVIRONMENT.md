@@ -37,6 +37,9 @@ real divergence rather than a different machine.
 | `premier:openapi --check` | up to date | same |
 | `premier:metrics-doc --check` | matches the registries | same |
 | `premier:ai-corpus --check` | matches — 302 cases, `8dd019d11b647d48` | same |
+
+The corpus has moved since: Phase D added one case and the artefact is now 303 at
+`427babef7d698111`. The row above is the baseline measurement and is left as measured.
 | GitHub CI at `ee661d5` | 7 of 7 green (`gh api .../check-runs`) | 7 of 7 at `09efaa8` |
 
 ## What restoring it found

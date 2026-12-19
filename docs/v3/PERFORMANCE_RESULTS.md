@@ -375,9 +375,22 @@ fourteen seconds cold, and an architecture where that is true needs saying out l
 hiding behind an average.
 
 All times are milliseconds. "worst" is the slowest run observed (§1).
+
+**The query count is the WARM one**, and it is the only column in these tables that is not labelled
+by pass twice over. `tools/bench/api.php` averages the queries of the runs of one invocation, and
+§9's recipe runs the script twice — `--json=warm.json`, then `--cold --json=cold.json`. These
+tables merge the two, taking the four time columns from both files and the query count from the
+warm one. The column was headed just `queries`, which put a warm count beside a cold timing and
+made some rows read as impossible: `insights` at 8 ms warm, 13,924 ms cold and *9 queries*, when
+§4.4 measures seventeen detectors over a whole history at about 170; `data quality` at 11 ms warm,
+3,616 ms cold and *8*, when §4.2 measures the same report at 97. A 3.2-second request does not
+issue the six queries that the 5 ms request beside it does.
+
+**For the cold counts, read §4.2 and §4.4**, which measure them directly. The tables below are not
+the place to size a statement timeout, a connection pool or a read replica from; §4 is.
 ### Company switching and scope resolution
 
-| case | warm p50 | warm worst | cold p50 | cold worst | target | queries | rows |
+| case | warm p50 | warm worst | cold p50 | cold worst | target | warm queries | rows |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | `dashboard (month)` | 5 | 8 | 810 | 1061 | 500 | 6 | 7 |
 | `dashboard (year)` | 5 | 8 | 1738 | 1805 | 500 | 6 | 7 |
@@ -391,7 +404,7 @@ All times are milliseconds. "worst" is the slowest run observed (§1).
 
 ### Section loads and record lists
 
-| case | warm p50 | warm worst | cold p50 | cold worst | target | queries | rows |
+| case | warm p50 | warm worst | cold p50 | cold worst | target | warm queries | rows |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | `sales (year)` | 8 | 15 | 7809 | 8204 | 500 | 6 | 9 |
 | `finance (year)` | 6 | 9 | 3319 | 3541 | 500 | 6 | 6 |
@@ -413,7 +426,7 @@ All times are milliseconds. "worst" is the slowest run observed (§1).
 
 ### Search
 
-| case | warm p50 | warm worst | cold p50 | cold worst | target | queries | rows |
+| case | warm p50 | warm worst | cold p50 | cold worst | target | warm queries | rows |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | `customer search: "marina"` | 191 | 212 | 195 | 206 | 500 | 13 | 25 |
 | `customer search: "crescent hosp"` | 80 | 88 | 75 | 107 | 500 | 13 | 25 |
@@ -423,7 +436,7 @@ All times are milliseconds. "worst" is the slowest run observed (§1).
 
 ### Large historical queries
 
-| case | warm p50 | warm worst | cold p50 | cold worst | target | queries | rows |
+| case | warm p50 | warm worst | cold p50 | cold worst | target | warm queries | rows |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | `query: revenue by month` **over** | 1318 | 1542 | 1192 | 1319 | 1000 | 13 | 13 |
 | `query: revenue by customer` **over** | 1445 | 1534 | 1102 | 1498 | 1000 | 12 | 50 |
@@ -435,7 +448,7 @@ All times are milliseconds. "worst" is the slowest run observed (§1).
 
 ### Reports
 
-| case | warm p50 | warm worst | cold p50 | cold worst | target | queries | rows |
+| case | warm p50 | warm worst | cold p50 | cold worst | target | warm queries | rows |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | `report: sales over time` | 958 | 1155 | 980 | 1045 | 1500 | 13 | 13 |
 | `report: sales by customer` **over** | 1562 | 1760 | 1536 | 1663 | 1500 | 12 | 50 |
@@ -450,7 +463,7 @@ All times are milliseconds. "worst" is the slowest run observed (§1).
 
 ### Statistics panels
 
-| case | warm p50 | warm worst | cold p50 | cold worst | target | queries | rows |
+| case | warm p50 | warm worst | cold p50 | cold worst | target | warm queries | rows |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | `panel: revenue over time` **over** | 1115 | 1318 | 1158 | 1244 | 1000 | 13 | 13 |
 | `panel: customer ranking` **over** | 1314 | 1460 | 1358 | 1512 | 1000 | 12 | 20 |
@@ -460,7 +473,7 @@ All times are milliseconds. "worst" is the slowest run observed (§1).
 
 ### Insights, forecasting and ABC
 
-| case | warm p50 | warm worst | cold p50 | cold worst | target | queries | rows |
+| case | warm p50 | warm worst | cold p50 | cold worst | target | warm queries | rows |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | `insights` | 8 | 14 | 13924 | 14476 | 1000 | 9 | 10 |
 | `forecast (revenue)` | 642 | 778 | 519 | 531 | 1000 | 9 | 4 |
@@ -470,7 +483,7 @@ All times are milliseconds. "worst" is the slowest run observed (§1).
 
 ### Smart Reorder
 
-| case | warm p50 | warm worst | cold p50 | cold worst | target | queries | rows |
+| case | warm p50 | warm worst | cold p50 | cold worst | target | warm queries | rows |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | `reorder` | 329 | 404 | 312 | 318 | 1500 | 23 | 200 |
 | `reorder (by supplier)` | 395 | 475 | 287 | 312 | 1500 | 23 | 43 |
@@ -479,7 +492,7 @@ All times are milliseconds. "worst" is the slowest run observed (§1).
 
 ### Cash flow forecasting and what-if
 
-| case | warm p50 | warm worst | cold p50 | cold worst | target | queries | rows |
+| case | warm p50 | warm worst | cold p50 | cold worst | target | warm queries | rows |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | `cash flow (30 days)` **over** | 3237 | 3437 | 2783 | 2947 | 1500 | 24 | 13 |
 | `cash flow (90 days)` **over** | 3356 | 3893 | 2777 | 2836 | 1500 | 24 | 13 |
@@ -491,7 +504,7 @@ All times are milliseconds. "worst" is the slowest run observed (§1).
 
 ### Subscription analytics
 
-| case | warm p50 | warm worst | cold p50 | cold worst | target | queries | rows |
+| case | warm p50 | warm worst | cold p50 | cold worst | target | warm queries | rows |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | `subscriptions: movement` | 492 | 557 | 389 | 391 | 1500 | 10 | 4 |
 | `subscriptions: series` | 212 | 272 | 188 | 197 | 1500 | 10 | 3 |
@@ -501,7 +514,7 @@ All times are milliseconds. "worst" is the slowest run observed (§1).
 
 ### Ledger and Data Quality Centre
 
-| case | warm p50 | warm worst | cold p50 | cold worst | target | queries | rows |
+| case | warm p50 | warm worst | cold p50 | cold worst | target | warm queries | rows |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | `ledger: entry lines` | 892 | 1028 | 750 | 789 | 1500 | 10 | 50 |
 | `ledger: entry lines p40` | 1013 | 1217 | 805 | 863 | 1500 | 10 | 50 |
@@ -509,7 +522,7 @@ All times are milliseconds. "worst" is the slowest run observed (§1).
 
 ### Dashboard Builder
 
-| case | warm p50 | warm worst | cold p50 | cold worst | target | queries | rows |
+| case | warm p50 | warm worst | cold p50 | cold worst | target | warm queries | rows |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | `dashboard builder (catalogue)` | 7 | 10 | 4 | 5 | 500 | 5 | 6 |
 | `dashboard builder (list)` | 8 | 13 | 5 | 6 | 500 | 7 | 1 |
@@ -517,14 +530,14 @@ All times are milliseconds. "worst" is the slowest run observed (§1).
 
 ### AI grounding path
 
-| case | warm p50 | warm worst | cold p50 | cold worst | target | queries | rows |
+| case | warm p50 | warm worst | cold p50 | cold worst | target | warm queries | rows |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | `ai: capabilities` | 7 | 10 | 6 | 6 | 500 | 6 | 4 |
 | `ai: status` | 11 | 14 | 11 | 13 | 500 | 10 | 7 |
 
 ### Customer intelligence and drilldowns
 
-| case | warm p50 | warm worst | cold p50 | cold worst | target | queries | rows |
+| case | warm p50 | warm worst | cold p50 | cold worst | target | warm queries | rows |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | `customer segments` **over** | 972 | 1047 | 780 | 810 | 1000 | 9 | 5 |
 | `customer payment behaviour` | 512 | 550 | 424 | 437 | 1000 | 7 | 20 |
@@ -660,7 +673,9 @@ text is how an attacker reaches another scope's entry.
 
 - Every cached build takes a **lock** before running, so when an entry expires the sweep runs once
   rather than once per waiting reader. A request never waits indefinitely and never fails because
-  of a lock: after eight seconds it runs the work itself.
+  of a lock: it runs the work itself once the wait is up. The wait is **five seconds for the KPI
+  cache** (`premier.kpi_build_wait_seconds`) and **eight for insights and data quality**
+  (`insight_build_wait_seconds`, `quality_build_wait_seconds`). This said eight for all three.
 - The analytics range is capped at five years in `AnalyticsRequest`, which refuses a wider
   question with a 422 rather than accepting one it would spend a minute on.
 - Exports and long reports run on the queue, not in the request.

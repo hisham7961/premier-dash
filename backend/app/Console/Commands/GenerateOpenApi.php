@@ -272,11 +272,42 @@ final class GenerateOpenApi extends Command
         $parameters = [];
 
         foreach ($route->parameterNames() as $parameter) {
+            /*
+             * The type comes from the route's own constraint, not from a list of names.
+             *
+             * This used to answer "integer unless the parameter is called `token`", and that was
+             * true while every id in a URL was a database key. It is not: `/customers/{customer}`
+             * and `/suppliers/{supplier}` take a counterparty identity, which is the pair
+             * `<connectionId>:<odooId>` — an Odoo id names a partner only inside one Odoo
+             * database, and two connected accounts collide on every one of them. The generated
+             * contract went on calling those integers, which is a document promising a shape the
+             * route refuses.
+             *
+             * Derived rather than listed, and only where the route actually says something: a
+             * parameter constrained to digits (`whereNumber()`, which writes `[0-9]+`) is an
+             * integer, one constrained to anything else is a string, and one with no constraint
+             * keeps the old name-based guess — those are route-model bindings on numeric keys,
+             * and widening the rule to them would describe `{conversation}` as a string on no
+             * evidence. The next route to carry a composite id is then described correctly
+             * without anyone remembering to add it here.
+             *
+             * This also corrects `DELETE /auth/sessions/{token}`, which the name-based rule called
+             * a string while the route constrains it to digits and the controller takes
+             * `int $tokenId`.
+             */
+            $constraint = $route->wheres[$parameter] ?? null;
+
+            $type = match (true) {
+                $constraint === '[0-9]+' => 'integer',
+                $constraint !== null => 'string',
+                default => $parameter === 'token' ? 'string' : 'integer',
+            };
+
             $parameters[] = [
                 'name' => $parameter,
                 'in' => 'path',
                 'required' => true,
-                'schema' => ['type' => $parameter === 'token' ? 'string' : 'integer'],
+                'schema' => ['type' => $type],
             ];
         }
 

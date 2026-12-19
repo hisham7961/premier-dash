@@ -134,7 +134,16 @@ integration user the right to manage keys, which is a larger permission than rea
 - Queries go through Eloquent's bindings. There is no raw user input in SQL.
 - Output is escaped by Vue and by Blade; there is no `v-html` in the dashboard.
 - **SSRF** — the Odoo client refuses any host but the configured one, refuses a URL with
-  embedded credentials, and refuses a redirect to a different host. Tested.
+  embedded credentials, and refuses a redirect to a different host. It also refuses an address in
+  a private, loopback, link-local, metadata or reserved range, re-resolved at request time so a
+  host repointed inside the network after it was approved is refused too, and it judges the
+  address **in whatever encoding it arrives** — the IPv4-mapped form `::ffff:169.254.169.254`,
+  the fully expanded form and the NAT64 form all reduce to the IPv4 address they reach. That
+  last part was added in the pre-V4 review: the mapped forms used to be handed to PHP's
+  `FILTER_FLAG_NO_PRIV_RANGE` flags, which do not treat `::ffff:0:0/96` as private, so the
+  metadata address was refused when written plainly and accepted when written as a mapped one.
+  Tested over every range in every encoding in
+  `backend/tests/Unit/Odoo/HostGuardIpRangeTest.php`.
 
 ---
 
@@ -209,6 +218,11 @@ process. If you have been given access and you find something, tell the owner di
 ## 11. Hardening checklist for the server
 
 - [ ] `APP_DEBUG=false`, `APP_ENV=production`
+- [ ] `SESSION_SECURE_COOKIE=true` — the development template ships `false`, with the warning on
+      its own line, and the session cookie travels over plain HTTP until it is changed
+- [ ] `LOG_LEVEL=warning` — the development template ships `debug`, which writes query-level
+      detail about real records once the mirror holds any
+- [ ] `PREMIER_DEMO_MODE=false`
 - [ ] `APP_KEY` generated on the server, not copied from anywhere
 - [ ] `.env` readable only by the application user (`chmod 600`)
 - [ ] PostgreSQL listening on localhost or a private network only

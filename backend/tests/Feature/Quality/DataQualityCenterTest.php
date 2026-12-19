@@ -4,11 +4,17 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Quality;
 
+use App\Domain\Access\CompanyContext;
 use App\Domain\Access\Permissions;
+use App\Domain\Analytics\Kpi\FinanceMetrics;
+use App\Domain\Analytics\Kpi\MetricContext;
+use App\Domain\Analytics\Support\DateRange;
+use App\Domain\Analytics\Support\Metric;
 use App\Domain\Quality\Checks\DuplicateSourceIdentities;
 use App\Domain\Quality\Checks\IncompleteInvoiceLines;
 use App\Domain\Quality\Checks\IncompleteOrderLines;
 use App\Domain\Quality\Checks\InvalidUnitConversions;
+use App\Domain\Quality\Checks\MissingCurrencyRates;
 use App\Domain\Quality\Checks\MissingProductCosts;
 use App\Domain\Quality\Checks\MissingWarehouseMappings;
 use App\Domain\Quality\Checks\UnavailableTaxData;
@@ -22,18 +28,32 @@ use App\Domain\Quality\QualityRegistry;
 use App\Domain\Quality\QualityScope;
 use App\Models\Company;
 use App\Models\OdooConnection;
+use Brick\Math\BigDecimal;
+use Brick\Math\RoundingMode;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 /**
- * V3 §30's Data Quality Center, condition by condition.
+ * V3 §30's Data Quality Center, condition by condition — for the conditions this file covers.
  *
- * Each check is exercised against a mirror seeded to trip exactly that condition and nothing else,
- * because the thing worth proving is not that the page renders: it is that a condition the owner
- * cannot see from any other screen is visible here, with the evidence under it, and that a check
- * which could not run says so instead of reporting a clean result.
+ * A check covered here is exercised against a mirror seeded to trip exactly that condition and
+ * nothing else, because the thing worth proving is not that the page renders: it is that a
+ * condition the owner cannot see from any other screen is visible here, with the evidence under
+ * it, and that a check which could not run says so instead of reporting a clean result.
+ *
+ * **Thirteen of the twenty-four conditions, not all of them.** This docblock used to say "each
+ * check", which was the sentence a reader trusted to mean the conditions were behaviourally
+ * covered — and `DataQualityCoverageTest`, the only exhaustive test over the registry, never calls
+ * `run()`: it holds each check's shape, its place in §30's list and its finding contract. So an
+ * inverted predicate in one of the other eleven would pass every test in the repository.
+ *
+ * `DataQualityCoverageTest::every_condition_is_either_exercised_or_listed_as_unexercised()` holds
+ * the split and names the eleven. Writing a seeded case plus its control for each of them is
+ * outstanding work; what is no longer outstanding is knowing which they are. A control is the half
+ * that matters — a seeded condition alone is satisfied by a check that reports a finding for
+ * everything, which is the same failure as a check that reports one for nothing.
  */
 final class DataQualityCenterTest extends TestCase
 {
@@ -664,6 +684,222 @@ final class DataQualityCenterTest extends TestCase
         self::assertStringContainsString('not a contract worth nought', $unpriced[0]->detail['en']);
     }
 
+    // ------------------------------------------------- the book-to-reporting conversion leg
+
+    /**
+     * The leg every ledger figure travels, and the check that never looked at it.
+     *
+     * A money figure makes two conversions, not one: the document's own currency into its
+     * company's books, and the books into whatever currency the reader reads in. The second is the
+     * one `FinanceMetrics` actually performs — `ledgerRevenue`, `costOfSales`, `collections`,
+     * `cashPosition` and `receivablesAsOf` all pass `company_currency_code` as the column to
+     * convert from — and until this test it was the one no diagnostic examined.
+     *
+     * The fixture is the configuration in which the defect is total rather than partial: a company
+     * that books in AED and trades only in AED, so there is no first leg at all, with the mirror
+     * holding rates quoted only against KWD and the reader reading in KWD. Every finance figure for
+     * that company is withheld, and the one page built to explain a withheld figure reported
+     * `healthy` and stated, in both languages, that no rate could be missing.
+     *
+     * Both halves are asserted here on purpose. Either on its own can be satisfied by a change that
+     * makes the other wrong — a check that reports a finding for a company whose figures are fine,
+     * or a figure withheld with nothing on the quality page naming it — and the property worth
+     * holding is that the diagnostic and the figure agree.
+     */
+    #[Test]
+    public function a_company_whose_book_currency_cannot_reach_the_reporting_currency_is_a_finding(): void
+    {
+        $this->aBookInAedReadInKwd();
+
+        $findings = (new MissingCurrencyRates)->run($this->scope());
+
+        $unreachable = array_values(array_filter(
+            $findings,
+            static fn (Finding $f): bool => ($f->evidence['leg'] ?? null) === 'book_to_reporting',
+        ));
+
+        self::assertCount(
+            1,
+            $unreachable,
+            'the book-to-reporting leg refuses for this company, so the check must not be clean',
+        );
+
+        $leg = $unreachable[0];
+
+        self::assertSame(Finding::CONFIRMED, $leg->state);
+        self::assertSame(Finding::HIGH, $leg->severity);
+        self::assertSame($this->second->id, $leg->companyId);
+        self::assertSame('AED', $leg->evidence['base_currency']);
+        self::assertSame('KWD', $leg->evidence['reporting_currency']);
+
+        foreach (['en', 'ar'] as $language) {
+            self::assertStringContainsString('AED', $leg->detail[$language]);
+            self::assertStringContainsString('KWD', $leg->detail[$language]);
+        }
+
+        // And the figure itself, in the same test, from the same mirror — so the two can never
+        // again disagree about whether a rate is missing.
+        $revenue = $this->ledgerRevenueFor($this->second, 'KWD');
+
+        self::assertSame(Metric::UNAVAILABLE, $revenue->state);
+        self::assertSame('missing_exchange_rate', $revenue->reason);
+    }
+
+    /**
+     * The control: the same books, the same documents, and the rate the conversion needs.
+     *
+     * Without it the check could be made to pass by reporting every company whose books are not
+     * the reporting currency, which would bury the real finding under one row per company.
+     */
+    #[Test]
+    public function a_book_currency_that_can_reach_the_reporting_currency_is_not_a_finding(): void
+    {
+        $this->aBookInAedReadInKwd();
+        $this->rate('KWD', 'AED', '0.081632653061');
+
+        $findings = (new MissingCurrencyRates)->run($this->scope());
+
+        foreach ($findings as $finding) {
+            self::assertSame(Finding::HEALTHY, $finding->state, (string) $finding->title['en']);
+        }
+
+        self::assertSame(Metric::OK, $this->ledgerRevenueFor($this->second, 'KWD')->state);
+    }
+
+    /**
+     * The same control, with the rate stored the other way round.
+     *
+     * `CurrencyConverter::lookup()` prices a pair from whichever end the mirror holds it, so a
+     * dirham row against the dinar reaches the dinar from dirham books. This check asks the
+     * converter rather than restating the rate rule in SQL, which is the reason it can be relied
+     * on to agree with the figure — and this is the case that proves it does: one row, stored
+     * the direction that used to be unusable, and both the check and `ledgerRevenue` accept it.
+     */
+    #[Test]
+    public function a_rate_stored_the_other_way_round_reaches_the_reporting_currency_too(): void
+    {
+        $this->aBookInAedReadInKwd();
+        $this->rate('AED', 'KWD', '12.25');
+
+        $findings = (new MissingCurrencyRates)->run($this->scope());
+
+        foreach ($findings as $finding) {
+            self::assertSame(Finding::HEALTHY, $finding->state, (string) $finding->title['en']);
+        }
+
+        self::assertSame(Metric::OK, $this->ledgerRevenueFor($this->second, 'KWD')->state);
+    }
+
+    /**
+     * A reader reading in a company's own currency converts nothing on this leg, and that company
+     * must not be reported for a rate it never asks for.
+     */
+    #[Test]
+    public function a_reader_reading_in_a_companys_own_currency_needs_no_second_leg(): void
+    {
+        // Everyone reads in AED, which is the second company's own book currency and not the
+        // first's. No rate row at all, so the only thing separating the two companies is whether
+        // the leg is needed. Both halves are asserted, because a check that reported neither would
+        // also satisfy the first half.
+        config(['premier.default_reporting_currency' => 'AED']);
+
+        $this->anIncomeLine($this->first, '1000', 'KWD');
+        $this->anIncomeLine($this->second, '1000', 'AED');
+
+        $reported = array_map(
+            static fn (Finding $f): ?int => $f->companyId,
+            array_values(array_filter(
+                (new MissingCurrencyRates)->run($this->scope()),
+                static fn (Finding $f): bool => $f->state !== Finding::HEALTHY,
+            )),
+        );
+
+        self::assertNotContains($this->second->id, $reported, 'AED books read in AED convert nothing');
+        self::assertContains($this->first->id, $reported, 'KWD books read in AED need a rate');
+    }
+
+    /**
+     * The clean message must say what was looked at, not assert a universal.
+     *
+     * It used to read "no conversion is needed and no rate can be missing" whenever the document
+     * query matched nothing — a claim about every conversion the platform makes, drawn from a query
+     * that examined one of the two legs. An owner with a blank finance screen acts on that sentence.
+     */
+    #[Test]
+    public function the_clean_message_states_what_was_checked_rather_than_asserting_no_rate_can_be_missing(): void
+    {
+        $this->aBookInAedReadInKwd();
+        $this->rate('KWD', 'AED', '0.081632653061');
+
+        $findings = (new MissingCurrencyRates)->run($this->scope());
+
+        self::assertCount(1, $findings);
+        self::assertSame(Finding::HEALTHY, $findings[0]->state);
+
+        self::assertStringNotContainsStringIgnoringCase(
+            'no rate can be missing',
+            $findings[0]->detail['en'],
+        );
+        self::assertStringNotContainsString(
+            'ولا سعر يمكن أن ينقص',
+            $findings[0]->detail['ar'],
+        );
+
+        // What it says instead: both legs, named, with what each covered.
+        self::assertStringContainsString('Two conversion legs were checked', $findings[0]->detail['en']);
+        self::assertStringContainsString('KWD', $findings[0]->detail['en']);
+        self::assertSame('KWD', $findings[0]->evidence['reporting_currency']);
+        self::assertGreaterThan(0, $findings[0]->evidence['book_to_reporting_pairs_checked']);
+    }
+
+    /**
+     * The remediation text must not promise a refusal the converter does not make.
+     *
+     * `CurrencyConverter::stepAt()` uses the latest rate on or before the date provided it is
+     * inside the tolerance window — up to 31 days old by default. The sentence said a figure with
+     * no rate on its own date is reported unavailable "rather than converted at whatever rate
+     * happens to be nearest", which is the opposite of what the code does, in both languages, on
+     * every installation, whatever the check finds.
+     */
+    #[Test]
+    public function the_remediation_does_not_deny_the_tolerance_window_it_relies_on(): void
+    {
+        $remediation = (new MissingCurrencyRates)->run($this->scope())[0]->remediation;
+
+        self::assertStringNotContainsStringIgnoringCase('nearest', $remediation['en']);
+        self::assertStringNotContainsString('الأقرب', $remediation['ar']);
+
+        // What is true instead: the window exists and its length is named.
+        $tolerance = (string) config('premier.fx_rate_tolerance_days', 31);
+
+        self::assertStringContainsString($tolerance, $remediation['en']);
+        self::assertStringContainsString($tolerance, $remediation['ar']);
+    }
+
+    /**
+     * The ledger is where most withheld figures come from, and the check used not to read it.
+     *
+     * A company with no invoice and no sales order at all — only journal lines — is invisible to
+     * both arms of the document query. Its ledger figures still convert.
+     */
+    #[Test]
+    public function a_company_holding_only_ledger_lines_is_still_examined(): void
+    {
+        $this->anIncomeLine($this->second, '1000', 'AED');
+        // A rate the table really holds, which says nothing about the dirham in either
+        // direction — so the check cannot pass by noticing the table is empty.
+        $this->rate('SAR', 'KWD', '12.00');
+
+        $findings = (new MissingCurrencyRates)->run($this->scope());
+        $reported = array_values(array_filter(
+            $findings,
+            fn (Finding $f): bool => $f->companyId === $this->second->id,
+        ));
+
+        self::assertCount(1, $reported);
+        self::assertSame('book_to_reporting', $reported[0]->evidence['leg']);
+    }
+
     // ---------------------------------------------------------------- fixtures
 
     private function scope(): QualityScope
@@ -812,6 +1048,96 @@ final class DataQualityCenterTest extends TestCase
             'created_at' => now(),
             'updated_at' => now(),
         ]);
+    }
+
+    /**
+     * AED books, AED-only documents, and a rate table that cannot price the dirham at all.
+     *
+     * `seedCompanies()` already gives the second company AED books, so the mirror needs an AED
+     * document on it and a rate table holding something — but nothing that reaches the dirham.
+     * One `SAR` row against `KWD` does that: it is a real rate, so the check cannot pass by
+     * noticing the table is empty, and it says nothing about AED in either direction.
+     *
+     * The "in either direction" is load-bearing and was not, when this fixture was first
+     * written. It held one `AED` row against `KWD`, on the reasoning that a rate facing that way
+     * prices a dinar company's dirham invoices and cannot price a dirham company's books in
+     * dinars. That was true of the converter at the time. It is no longer: `CurrencyConverter`
+     * now prices a pair from whichever end the mirror holds it, so that row DOES reach the
+     * dirham and the configuration it described is no longer a withheld figure. Which is the
+     * point of the pairing below — the check and the figure have to agree, and the way to keep
+     * them agreeing is to ask them both rather than to assume either.
+     */
+    private function aBookInAedReadInKwd(): void
+    {
+        $invoice = $this->invoice($this->second->id, '1000', '0');
+        DB::table('invoices')->where('id', $invoice)->update([
+            'currency_code' => 'AED',
+            'company_currency_code' => 'AED',
+        ]);
+
+        $this->anIncomeLine($this->second, '1000', 'AED');
+        $this->rate('SAR', 'KWD', '12.00');
+    }
+
+    /** One posted income line, which is what `FinanceMetrics::ledgerRevenue()` folds. */
+    private function anIncomeLine(Company $company, string $credit, string $currency): void
+    {
+        DB::table('accounting_entry_lines')->insert([
+            'odoo_connection_id' => $this->connection->id,
+            'odoo_id' => random_int(100_000, 999_999),
+            'company_id' => $company->id,
+            'move_odoo_id' => random_int(100_000, 999_999),
+            'accounting_entry_id' => null,
+            'invoice_id' => null,
+            'move_name' => 'INC/2026/0001',
+            'move_type' => 'out_invoice',
+            'move_state' => 'posted',
+            'account_odoo_id' => 40,
+            'account_type' => 'income',
+            'internal_group' => 'income',
+            'date' => now()->toDateString(),
+            'name' => 'Sales',
+            'debit' => '0',
+            'credit' => $credit,
+            'balance' => '-'.$credit,
+            'currency_code' => $currency,
+            'company_currency_code' => $currency,
+            'reconciled' => false,
+            'synced_at' => now(),
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+    }
+
+    /** One shared rate row: how many units of `$currency` buy one unit of `$base`. */
+    private function rate(string $currency, string $base, string $rate): void
+    {
+        DB::table('currency_rates')->insert([
+            'odoo_connection_id' => $this->connection->id,
+            'currency_code' => $currency,
+            'base_currency_code' => $base,
+            'company_id' => null,
+            'rate_date' => now()->toDateString(),
+            'rate' => $rate,
+            'inverse_rate' => (string) BigDecimal::one()
+                ->dividedBy($rate, 12, RoundingMode::HalfUp),
+            'source' => 'test',
+            'synced_at' => now(),
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+    }
+
+    /** What the owner's finance screen shows for one company, read in one currency. */
+    private function ledgerRevenueFor(Company $company, string $reportingCurrency): Metric
+    {
+        $user = $this->userWithEverything([$company->id]);
+
+        return app(FinanceMetrics::class)->ledgerRevenue(MetricContext::from(
+            app(CompanyContext::class)->resolve($user, [$company->id]),
+            DateRange::of(now()->startOfMonth()->toDateString(), now()->endOfMonth()->toDateString()),
+            $reportingCurrency,
+        ));
     }
 
     private function invoiceLine(int $invoiceId, string $subtotal): void

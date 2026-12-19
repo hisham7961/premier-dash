@@ -22,6 +22,62 @@
 [extend]
 useDefault = true
 
+# A Laravel application key, which no rule in force matched.
+#
+# `APP_KEY=base64:<44 chars>` is 32 random bytes — the key the Odoo API key, the session cookie
+# and every encrypted column in the database are protected with, and the one value DEPLOYMENT.md
+# §2 insists is generated on the server and copied from nowhere. Neither gitleaks' own
+# `generic-api-key` nor the narrowed one below can match it: both capture `[\w.=-]{10,150}`, and
+# base64 of 32 bytes almost always contains a `+` or a `/`, which `\w` excludes. Verified by
+# writing a real generated key into the working tree and watching `gitleaks dir` report
+# "no leaks found".
+#
+# Entropy is not asserted. The shape is specific enough on its own — the literal `base64:`
+# prefix, exactly 43 base64 characters and the single `=` that 32 bytes always pads to — and an
+# entropy floor would let a low-entropy but entirely real key through.
+[[rules]]
+id = "laravel-app-key"
+description = "Laravel APP_KEY (base64-encoded encryption key)"
+regex = '''(?i)app[_-]?key\s*=\s*["']?base64:([A-Za-z0-9+/]{43}=)'''
+keywords = ["base64:"]
+
+  [rules.allowlist]
+  description = """
+  The placeholder shape, and nothing else. An example file may carry `APP_KEY=` with no value or
+  with an obvious placeholder; it may not carry 44 characters of base64, in any file, the example
+  files included, because a real key pasted into one is exactly the mistake this rule is for.
+  """
+  regexes = [
+    '''base64:(?:x{43}|X{43}|placeholder|CHANGE_?ME|generate[_-]?this)''',
+  ]
+  # The live environment files, which are SUPPOSED to hold a real key and are gitignored —
+  # `.gitignore:2-5` ignores `.env` and `.env.*` and un-ignores only the two `*.example` names.
+  # `gitleaks dir` reads the working copy including ignored files, deliberately, so without this
+  # every developer and every operator sees their own correct key reported on every run, which
+  # is how people learn to stop reading the output.
+  #
+  # This exempts a *path*, so it would also hide one of these files if it were ever committed.
+  # That hole is closed by a cheaper and more direct check than entropy matching: the `secrets`
+  # job asserts `git ls-files` lists no `.env` but the two templates. Change one, change both.
+  paths = [
+    '''(^|/)\.env$''',
+    '''(^|/)\.env\.prod$''',
+    '''(^|/)\.env\.(?:local|testing|backup|production)$''',
+  ]
+
+# The backup private key, which is the one secret that must never be on this machine at all.
+#
+# `scripts/backup.sh` encrypts every archive to an age *public* key so that the server cannot
+# read the backups it has already written; the identity file lives offline with the owner.
+# SECURITY.md and DEPLOYMENT.md §6 both say so. A committed identity undoes all of it in one
+# line, and no rule matched its shape either — `AGE-SECRET-KEY-1…` is bech32, so the hyphenated
+# keyword never gets near a `=` or `:` for the generic rule's separator to find.
+[[rules]]
+id = "age-secret-key"
+description = "age identity (backup decryption key)"
+regex = '''AGE-SECRET-KEY-1[0-9A-Z]{50,}'''
+keywords = ["AGE-SECRET-KEY-1"]
+
 [[rules]]
 id = "generic-api-key"
 description = "Generic API key"
@@ -55,13 +111,18 @@ keywords = ["key", "api", "token", "secret", "password"]
 
 [allowlist]
 description = """
-Example environment files, which hold placeholders by definition, and the dependency trees,
-which are not committed — `gitleaks dir` reads the working copy, so without this it reports
-other people's test fixtures from vendor/ and node_modules/.
+The dependency trees, which are not committed — `gitleaks dir` reads the working copy, so
+without this it reports other people's test fixtures from vendor/ and node_modules/.
+
+The two example environment files used to be here too, which exempted them from **every rule**,
+including the Laravel app key rule above and gitleaks' own high-confidence ones. They are the
+files most likely to receive a real value by accident: an operator who edits the template in
+place instead of copying it, or a developer who pastes a working key in to reproduce something.
+The exemption turned out to protect nothing — scanned on their own with it removed, both files
+report no leaks, because the placeholders in them are hostnames and short literals with no
+credential shape at all. So it is gone rather than narrowed.
 """
 paths = [
-  '''\.env\.example$''',
-  '''\.env\.prod\.example$''',
   '''(^|/)vendor/''',
   '''(^|/)node_modules/''',
   '''(^|/)\.git/''',

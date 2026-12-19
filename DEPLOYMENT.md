@@ -16,13 +16,13 @@ host**, which is what to reach for if the owner's provider does not offer Docker
 
 | Thing | Version | Why |
 |---|---|---|
-| PHP | 8.3+ | The application. With `bcmath` if you can — `brick/math` uses it when present and falls back to pure PHP when it is absent. |
+| PHP | 8.3+ | The application. `bcmath` is **required**, not optional: the Data Quality Center's Odoo reconciliation check calls `bccomp`, `bcmul` and `bcdiv` itself, and a host without the extension boots and then fatals the first time that page is opened. `composer.json` declares `ext-bcmath`, so `composer install` refuses a host that lacks it. |
 | PostgreSQL | 16+ | The mirror of Odoo's data |
 | Redis | 7+ | Cache, queue and sessions |
 | Node | 22+ | Building the dashboard's assets — build-time only, not needed at runtime |
 | nginx | 1.24+ | TLS and static files |
 
-PHP extensions: `pdo_pgsql`, `mbstring`, `intl`, `zip`, `redis`, `opcache`, `pcntl`.
+PHP extensions: `pdo_pgsql`, `mbstring`, `intl`, `zip`, `redis`, `opcache`, `pcntl`, `bcmath`.
 
 ---
 
@@ -41,8 +41,14 @@ Generate the application key on the server. Copying one from anywhere else means
 installations share an encryption key, and the Odoo API key is encrypted with it:
 
 ```bash
-docker run --rm -v "$PWD/backend:/app" -w /app php:8.3-cli php artisan key:generate --show
+docker run --rm php:8.3-cli php -r "echo 'base64:'.base64_encode(random_bytes(32)), PHP_EOL;"
 ```
+
+This is exactly what `php artisan key:generate --show` produces for the configured
+`AES-256-CBC` cipher, and it needs nothing from the clone. The command this replaced ran
+`artisan` inside `backend/`, which at this point in the procedure has no `vendor/` — the clone
+is three commands old and nothing has installed the autoloader yet, so it exited with
+`Failed to open stream: backend/vendor/autoload.php`.
 
 Put the certificate where nginx expects it — `infrastructure/nginx/tls/fullchain.pem` and
 `privkey.pem` — then:
@@ -87,6 +93,22 @@ php artisan storage:link
 
 chown -R www-data:www-data storage bootstrap/cache
 ```
+
+**`.env.example` is the development template, and five of its values are wrong for a server.**
+`$EDITOR .env` above is the only step that fixes them, so it is not optional. Change at least
+these, and read the full **hardening checklist in SECURITY.md §11** before the first real
+password is set:
+
+| Setting | In the template | On a server | Why it matters |
+|---|---|---|---|
+| `APP_ENV` | `local` | `production` | `bootstrap/app.php` gates its debug payload on `! app()->isProduction()`, which is open while this says `local`. |
+| `APP_DEBUG` | `true` | `false` | Debug pages on a financial dashboard print the stack, the query and the configuration to anyone who triggers an error. |
+| `SESSION_SECURE_COOKIE` | `false` | `true` | The session cookie is sent over plain HTTP until this is set. The template carries the warning on its own line. |
+| `LOG_LEVEL` | `debug` | `warning` | See §8: debug logging on a live mirror writes query-level detail about real records. |
+| `PREMIER_DEMO_MODE` | `true` | `false` | §4 step 7. The only one of the five an operator cannot miss, because it badges every screen. |
+
+`infrastructure/.env.prod.example`, which §2 starts from, already carries all five production
+values. A host install does not, which is the only reason this table is here.
 
 Point nginx's `root` at `/var/www/premier/backend/public` and reuse
 `infrastructure/nginx/premier.conf`, changing `fastcgi_pass` to the local socket.
@@ -170,10 +192,23 @@ every request.
 ```bash
 git checkout <previous-tag>
 composer install --no-dev --optimize-autoloader
-php artisan migrate:rollback --step=1    # only if the release added a migration
+
+# Only if the release added migrations. Read the batch number first:
+php artisan migrate:status              # the batch column; the release's migrations share one
+php artisan migrate:rollback --batch=<n> --force
+
 npm ci && npm run build
 php artisan config:cache && systemctl restart php8.3-fpm premier-horizon
 ```
+
+**`--batch`, not `--step`.** The framework's own option text is the distinction: `--step` is
+*"the number of migrations to be reverted"* and `--batch` is *"the batch of migrations
+(identified by their batch number) to be reverted"*. A deployment is a batch — `migrate --force`
+stamps every migration it ran with one batch number — so a release that added three migrations
+is reverted by its batch, and `--step=1` would revert one of the three and leave the schema
+half-way between two releases. `--step=N` is also relative to the head of the table rather than
+to the release, so a count that was right the day it was written reaches unrelated migrations
+once anything else has run.
 
 A rollback across a destructive migration is not a rollback; it is a restore. Which is why
 §6 matters more than this section.
@@ -308,15 +343,30 @@ live database — then compares every table against the manifest and says so in 
 Restore verified: 57 tables, every table in the manifest present and populated as expected.
 ```
 
+**The scratch copy is dropped when the drill finishes**, on an interrupt as well as on a clean
+exit. It is a complete readable copy of two companies' financials and there is no reason for it
+to outlive the ten seconds it takes to read that line. To keep it — to promote it, or to look at
+a row by hand — run with `PREMIER_KEEP_RESTORE_CHECK=1`, and drop it yourself afterwards. A
+target named as the second argument is never dropped: that is your database, not the script's.
+
 That is the quarterly drill: run it, read the last line. The exit code is the thing to alert
 on, not the output:
 
 | Exit | Meaning |
 |---|---|
-| 0 | restored and verified against the manifest |
+| 0 | restored, and every table in the manifest matched |
+| 2 | usage, or a refusal to restore over the live database without `PREMIER_RESTORE_OVER_LIVE`; nothing was touched |
 | 4 | checksum mismatch — the file is not the backup that was taken; nothing was touched |
 | 5 | restored, but row counts differ from the manifest; the differing tables are named |
 | 6 | the identity does not decrypt this archive; nothing was touched |
+| 7 | restored, and **nothing was compared** — no manifest beside the archive, or a manifest listing no tables |
+
+**7 is not a pass.** The load succeeded and `ON_ERROR_STOP=1` would have caught a failure, so the
+archive is restorable; what is unproven is that it holds what was taken. The usual cause is an
+archive copied to another machine on its own — sync the whole `infrastructure/backups` directory,
+`.manifest` and `.sha256` included, not just the `.age` file. Until this release both of those
+outcomes exited 0, under a table that defined 0 as "restored and verified against the manifest",
+so a drill with no manifest reported success.
 
 The key is checked *before* the target database is dropped, so a wrong identity cannot
 destroy the database you were trying to protect and then fail to refill it. Restoring over

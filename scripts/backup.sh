@@ -22,6 +22,7 @@
 # compares what came back against what was taken, table by table.
 set -euo pipefail
 
+# shellcheck source=scripts/_db.sh  # the path is computed, so say where it is
 . "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/_db.sh"
 
 destination="${1:-${BACKUP_DIR:-${premier_root}/infrastructure/backups}}"
@@ -78,6 +79,8 @@ sha256sum "${base}.sql.gz.age" | awk '{print $1}' > "${base}.sha256"
 # Retention. Deliberately simple: a rotation scheme nobody can read is how a month of
 # backups turns out to be one backup thirty times.
 keep="${PREMIER_BACKUP_KEEP:-${RETENTION_COUNT:-14}}"
+# shellcheck disable=SC2012  # sorting by mtime is the point, and these are names this
+# script wrote itself: premier-<stamp>.sql.gz.age, no spaces and no newlines in any of them.
 mapfile -t stale < <(ls -1t "${destination}"/premier-*.sql.gz.age 2>/dev/null | tail -n "+$((keep + 1))" || true)
 
 for file in "${stale[@]:-}"; do

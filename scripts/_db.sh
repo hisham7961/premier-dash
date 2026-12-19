@@ -33,6 +33,7 @@ db_name="$(premier_read_env DB_DATABASE premier_dashboard)"
 db_user="$(premier_read_env DB_USERNAME premier)"
 db_password="$(premier_read_env DB_PASSWORD)"
 
+# shellcheck disable=SC2034  # db_where is read by backup.sh and restore.sh, which source this.
 if command -v psql >/dev/null 2>&1 && command -v pg_dump >/dev/null 2>&1; then
     db_mode=direct
     db_where="${db_host}:${db_port}"

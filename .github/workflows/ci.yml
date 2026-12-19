@@ -76,9 +76,10 @@ jobs:
         uses: shivammathur/setup-php@v2
         with:
           php-version: '8.3'
-          # bcmath is here although the application does not require it: brick/math uses it
-          # when present and falls back to pure PHP when it is absent, and CI should exercise
-          # the faster path that production will have.
+          # bcmath is required: composer.json declares ext-bcmath because
+          # app/Domain/Quality/Checks/OdooReconciliationDiscrepancies.php calls bccomp, bcmul
+          # and bcdiv directly. brick/math would fall back to pure PHP without it; that check
+          # would fatal. It is also the faster path that the runtime image builds.
           extensions: pdo_pgsql, mbstring, intl, zip, redis, bcmath, pcntl
           coverage: none
 
@@ -365,6 +366,56 @@ jobs:
           gitleaks git --redact -v --config .gitleaks.toml .
           gitleaks dir --redact -v --config .gitleaks.toml .
 
+      - name: No live environment file is tracked
+        shell: bash
+        # `.gitleaks.toml` exempts `.env` and `.env.prod` from the Laravel app key rule, because
+        # those files are supposed to hold a real key and `gitleaks dir` reads ignored files.
+        # That exemption is by path, so it would also hide one of them if it were ever committed.
+        # This is the other half: the two `*.example` templates are the only environment files
+        # that may be tracked at all, which is a stronger statement than any entropy rule.
+        run: |
+          set -eo pipefail
+          tracked=$(git ls-files | grep -E '(^|/)\.env' | grep -vE '\.env(\.prod)?\.example$' || true)
+          if [ -n "$tracked" ]; then
+            echo "::error::a live environment file is tracked: $tracked"
+            exit 1
+          fi
+          # Not vacuous: the templates themselves must be there, so a `grep` that matched
+          # nothing because the pattern broke is a failure rather than a pass.
+          test "$(git ls-files | grep -cE '\.env(\.prod)?\.example$')" -eq 2
+          echo '    only backend/.env.example and infrastructure/.env.prod.example are tracked'
+
+      - name: The scanner can see a real application key
+        shell: bash
+        # Added because it could not. `APP_KEY=base64:<44 chars>` is the key that protects the
+        # Odoo API key, the session cookie and every encrypted column, and no rule in force
+        # matched it: gitleaks' own `generic-api-key` and this repository's narrowed copy both
+        # capture `[\w.=-]{10,150}`, and base64 of 32 bytes almost always holds a `+` or a `/`.
+        # A real generated key was written into the working tree during the review and
+        # `gitleaks dir` reported "no leaks found".
+        #
+        # So the rule now exists, and this proves it fires rather than merely being present.
+        run: |
+          set -eo pipefail
+          gitleaks() {
+            docker run --rm -v "$PWD:/repo" -w /repo ghcr.io/gitleaks/gitleaks:v8.30.0 "$@"
+          }
+
+          # Inside the working tree, because that is where `gitleaks dir` looks. Never committed.
+          canary="ci-secret-scanner-canary.txt"
+          trap 'rm -f "$canary"' EXIT
+          python3 -c "
+          import base64, os
+          print('APP_KEY=base64:' + base64.b64encode(os.urandom(32)).decode())
+          print('AGE-SECRET-KEY-1' + os.urandom(25).hex().upper())
+          " > "$canary"
+
+          if gitleaks dir --redact -v --config .gitleaks.toml . ; then
+            echo "::error::gitleaks did not report a generated APP_KEY and age identity in the working tree"
+            exit 1
+          fi
+          echo '    the scanner reports a real application key and a backup identity'
+
   # ─── Published advisories ───────────────────────────────────────────────────────────────
   #
   # The only job that also runs on a schedule. A dependency that was clean when it was
@@ -411,6 +462,74 @@ jobs:
         run: |
           npm audit --audit-level=high
           npm audit || true
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.3'
+          channel: stable
+          cache: true
+
+      - name: Audit the Dart lock file
+        shell: bash
+        working-directory: mobile
+        # The third manifest. This platform has three — composer.lock, package-lock.json and
+        # pubspec.lock — and until this step it audited two of them, with nothing anywhere
+        # recording the gap. The handset app is the one a reviewer installs on a real device.
+        #
+        # `dart pub outdated --json` carries pub.dev's own advisory data per package:
+        # `isCurrentAffectedByAdvisory` for a published security advisory against the pinned
+        # version, `isCurrentRetracted` for a version withdrawn by its author, `isDiscontinued`
+        # for a package nobody will fix. The first two fail the job; the third is reported,
+        # because an unmaintained package is a decision to take rather than a build to stop.
+        run: |
+          set -eo pipefail
+          dart pub get
+          dart pub outdated --json > "$RUNNER_TEMP/pub-outdated.json"
+
+          python3 - "$RUNNER_TEMP/pub-outdated.json" <<'PY'
+          import json, sys
+
+          packages = json.load(open(sys.argv[1]))['packages']
+
+          # The same trap `--locked` guards for composer: a report over nothing passes anything.
+          if not packages:
+              print('::error::dart pub outdated listed no packages — the result is meaningless')
+              raise SystemExit(1)
+
+          print(f'    {len(packages)} packages examined')
+
+          fail = False
+          for flag, why, fatal in (
+              ('isCurrentAffectedByAdvisory', 'a published security advisory', True),
+              ('isCurrentRetracted', 'retracted by its author', True),
+              ('isDiscontinued', 'discontinued upstream', False),
+          ):
+              for package in packages:
+                  if not package.get(flag):
+                      continue
+                  current = (package.get('current') or {}).get('version', 'unresolved')
+                  resolvable = (package.get('resolvable') or {}).get('version', 'none')
+                  line = f"{package['package']} {current} — {why}; resolvable: {resolvable}"
+                  if fatal:
+                      print(f'::error::{line}')
+                      fail = True
+                  else:
+                      print(f'::warning::{line}')
+
+          raise SystemExit(1 if fail else 0)
+          PY
+
+          # Prove the parser can fail, so a step that stopped reading the file does not pass as
+          # a clean audit. The same guard the nginx and shellcheck steps carry.
+          echo '{"packages": []}' > "$RUNNER_TEMP/pub-empty.json"
+          if python3 -c "
+          import json,sys
+          raise SystemExit(0 if json.load(open(sys.argv[1]))['packages'] else 1)
+          " "$RUNNER_TEMP/pub-empty.json"; then
+            echo "::error::the vacuity guard did not fire on an empty package list"
+            exit 1
+          fi
+          echo '    an empty report is treated as a failure, not as a pass'
 
   # ─── The deployment itself ──────────────────────────────────────────────────────────────
   #
@@ -492,7 +611,136 @@ jobs:
             esac
           done
 
+          echo '5. nothing that reads the schema starts before the migration has finished'
+          # All three roles used to inherit one `depends_on` naming Postgres and Redis only, with
+          # the migration inside the php container's entrypoint — which `worker` and `scheduler`
+          # had no way to wait for. Horizon takes a job within a second of starting, so a release
+          # that added a column had two containers reading the old schema.
+          migration=$(jq -r '.services | to_entries[]
+            | select((.value.command // [] | join(" ")) | test("artisan migrate"))
+            | .key' "$render" | sort -u | tr '\n' ' ')
+          if [ -z "${migration// }" ]; then
+            echo "::error::no service runs the migration; it cannot be depended on"
+            fail=1
+          else
+            echo "   migration service: $migration"
+            for s in php worker scheduler; do
+              got=$(jq -r --arg s "$s" --arg m "${migration// }" \
+                '.services[$s].depends_on[$m].condition // "none"' "$render")
+              if [ "$got" != "service_completed_successfully" ]; then
+                echo "::error::$s does not wait for $migration to finish (condition: $got)"
+                fail=1
+              else
+                echo "   $s waits for $migration"
+              fi
+            done
+            # And the job has to be allowed to exit, or the condition is never satisfied.
+            policy=$(jq -r --arg m "${migration// }" '.services[$m].restart // "unset"' "$render")
+            if [ "$policy" != "no" ]; then
+              echo "::error::$migration has restart policy '$policy'; a one-shot job must be 'no' or it restarts forever and never completes"
+              fail=1
+            fi
+          fi
+
           exit "$fail"
+
+      - name: Every variable the production template declares is one something reads
+        shell: bash
+        # The other direction from `ConfigKeyExistsTest`, which checks that every key the code
+        # READS is defined. A variable that is DEFINED and never read is invisible to it, and one
+        # of them mattered: `infrastructure/.env.prod.example` declared `PREMIER_BUSINESS_TIMEZONE`
+        # and this compose file passed it into the application container, while `config/premier.php`
+        # reads `env('APP_BUSINESS_TIMEZONE')`. The variable arrived and nothing read it, so every
+        # production deployment ran on the default and an owner who set it watched it be ignored.
+        #
+        # A name counts as read when the application calls `env('NAME')` for it, when `config/`
+        # mentions it, or when the compose file wires it somewhere other than the application
+        # container — `POSTGRES_*` and the gateway's own variables are read by those images.
+        run: |
+          set -eo pipefail
+          missing=()
+
+          for v in $(grep -oE '^[A-Z][A-Z0-9_]*=' infrastructure/.env.prod.example | sed 's/=$//'); do
+            if grep -rqE "env\(['\"]${v}['\"]" backend/config backend/app backend/routes; then
+              continue
+            fi
+            # Read by one of the service images rather than by the application.
+            case "$v" in
+              POSTGRES_*|REDIS_PASSWORD|LITELLM_*|APP_VERSION|COMPOSE_*) continue ;;
+            esac
+            if grep -qE "^\s+${v}:" infrastructure/docker-compose.prod.yml \
+               && ! grep -qE "^\s+${v}: \\$\{${v}" infrastructure/docker-compose.prod.yml; then
+              continue
+            fi
+            missing+=("$v")
+          done
+
+          # Not vacuous: the template must declare variables at all.
+          test "$(grep -cE '^[A-Z][A-Z0-9_]*=' infrastructure/.env.prod.example)" -gt 10
+
+          if [ "${#missing[@]}" -gt 0 ]; then
+            printf '::error::%s is declared in infrastructure/.env.prod.example and read by nothing\n' "${missing[@]}"
+            exit 1
+          fi
+          echo '    every declared variable is read by the application or by a service image'
+
+      - name: The nginx configuration parses
+        shell: bash
+        run: |
+          set -eo pipefail
+          # Never built into an image and so never parsed by anything until now: a typo here
+          # takes the whole site down at `docker compose up`, after the migration has run. The
+          # certificate is generated here for the same name the configuration expects to find a
+          # file at, because nginx reads it at parse time.
+          tls="$RUNNER_TEMP/tls"
+          mkdir -p "$tls"
+          openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj '/CN=ci.invalid' \
+            -keyout "$tls/privkey.pem" -out "$tls/fullchain.pem" 2>/dev/null
+          test -s "$tls/fullchain.pem"
+
+          docker run --rm \
+            -v "$PWD/infrastructure/nginx/premier.conf:/etc/nginx/conf.d/default.conf:ro" \
+            -v "$tls:/etc/nginx/tls:ro" \
+            nginx:1.27-alpine nginx -t
+
+          # And prove the check can fail, so a step that silently stopped parsing anything does
+          # not pass as a clean configuration.
+          cp infrastructure/nginx/premier.conf "$RUNNER_TEMP/broken.conf"
+          printf '\nthis_is_not_a_directive;\n' >> "$RUNNER_TEMP/broken.conf"
+          if docker run --rm \
+               -v "$RUNNER_TEMP/broken.conf:/etc/nginx/conf.d/default.conf:ro" \
+               -v "$tls:/etc/nginx/tls:ro" \
+               nginx:1.27-alpine nginx -t 2>/dev/null; then
+            echo "::error::nginx -t accepted a configuration with a bogus directive; this step proves nothing"
+            exit 1
+          fi
+          echo '    nginx -t rejects a broken configuration, so it is checking something'
+
+      - name: The shell scripts pass shellcheck
+        shell: bash
+        run: |
+          set -eo pipefail
+          sudo apt-get update -qq && sudo apt-get install -y -qq shellcheck
+          mapfile -t scripts < <(find scripts infrastructure -name '*.sh' -type f | sort)
+          # A list that matched nothing would walk the loop zero times and pass.
+          test "${#scripts[@]}" -gt 0
+          printf '    %s\n' "${scripts[@]}"
+          # LC_ALL: two of these scripts print non-ASCII characters, and shellcheck aborts with
+          # `commitBuffer: invalid argument` on a C locale rather than reporting anything.
+          # --source-path=SCRIPTDIR: backup.sh and restore.sh source `_db.sh` through a computed
+          # path, so shellcheck cannot find it without being told where to look, and every
+          # variable the library defines reads as unassigned.
+          # SC1091: the sourced file is followed, not skipped, so "not specified as input" is noise.
+          LC_ALL=C.UTF-8 shellcheck --source-path=SCRIPTDIR --external-sources \
+            --exclude=SC1091 "${scripts[@]}"
+
+          # Prove it can fail, the way the nginx step above does.
+          printf '#!/usr/bin/env bash\nrm -rf $1/\n' > "$RUNNER_TEMP/bad.sh"
+          if LC_ALL=C.UTF-8 shellcheck "$RUNNER_TEMP/bad.sh" >/dev/null 2>&1; then
+            echo "::error::shellcheck accepted an unquoted rm -rf; this step proves nothing"
+            exit 1
+          fi
+          echo '    shellcheck rejects an unquoted expansion, so it is checking something'
 
       - name: Build the production images
         run: |
