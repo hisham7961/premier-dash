@@ -4,6 +4,16 @@ The owner's account hit its weekly limit part-way through Phase C. This file is 
 what is finished, what is half-finished, and the exact commands that continue it. A session that
 reads this file and the two documents it names needs nothing else from the lost context.
 
+**Resumed 2026-12-19** in a second container on a second account. The checkpoint below was
+verified against the preserved files before any new work: 270 discovery findings, 140 preserved
+verdicts over 138 unique ids in 8 batches, and exactly 132 unjudged findings in exactly the 11
+batches named below — no finding stranded outside a batch, no batch half-done. The baseline was
+re-measured in the new container and matches `REVIEW_SCOPE.md` figure for figure; what the
+rebuild cost and what it uncovered is in `evidence/RESUMED_ENVIRONMENT.md`. One correction to
+the list below: `cash-position-converts-a-balance-movement-by-movement` was in fact adjudicated
+in the `money-rates` batch (CONFIRMED, corrected to P1), so three unsettled release blockers
+remain in the refused batches, not four.
+
 ## State
 
 | Phase | State |
