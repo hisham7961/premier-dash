@@ -120,13 +120,43 @@ final class SeasonalBaselineTest extends TestCase
         // Fourteen daily buckets is two weeks: two observations at each weekday.
         self::assertFalse($this->detector->removesSeason($fortnight, Grain::DAY));
 
-        // Three weeks of the same pattern is three, and the season may be measured.
+        /*
+         * Three weeks of a WEEKLY pattern is three observations at each weekday, and the season
+         * may be measured.
+         *
+         * The pattern matters, and this half of the test used to be written over a series whose
+         * figures cycled every three days — so its weekday positions were arbitrary, and one of
+         * them held 102, 2 and 102. It passed because counting three observations was the only
+         * condition there was, which is the defect
+         * `a_position_whose_three_observations_disagree_does_not_invent_a_baseline` reports. A
+         * pattern that actually repeats weekly is the series this assertion means to be about,
+         * and holding the pattern fixed across the two halves leaves the cycle count as the only
+         * thing that differs between them.
+         */
+        $week = [1000, 1080, 1150, 1040, 900, 0, 960];
+
+        self::assertFalse($this->detector->removesSeason($this->daily([...$week, ...$week]), Grain::DAY));
+        self::assertTrue($this->detector->removesSeason($this->daily([...$week, ...$week, ...$week]), Grain::DAY));
+    }
+
+    #[Test]
+    public function three_observations_that_disagree_are_a_count_and_not_a_season(): void
+    {
+        /*
+         * The other half of the condition, on the series the assertion above used to use. Its
+         * figures cycle every three days, so each weekday position holds three observations of
+         * an unrelated pattern — and the Saturday position holds 102, 2 and 102. Counting says
+         * three; the observations at the one position that carries an offset do not agree about
+         * it, so there is nothing here that may be called a weekly season.
+         */
         $threeWeeks = $this->daily(array_merge(
             [100, 101, 102, 100, 101, 102, 100],
             [101, 102, 100, 101, 102, 2, 102],
             [100, 101, 102, 100, 101, 102, 100],
         ));
-        self::assertTrue($this->detector->removesSeason($threeWeeks, Grain::DAY));
+
+        self::assertSame(3, $this->detector->seasonObservations($threeWeeks, Grain::DAY));
+        self::assertFalse($this->detector->removesSeason($threeWeeks, Grain::DAY));
     }
 
     // ----------------------------------------- what the fortnight now says
@@ -206,6 +236,96 @@ final class SeasonalBaselineTest extends TestCase
 
         self::assertTrue($this->detector->removesSeason($series, Grain::MONTH));
         self::assertSame([], $this->detector->scan($series, Grain::MONTH));
+    }
+
+    // ------------------------------ a season has to be present, not merely countable
+
+    #[Test]
+    public function a_position_whose_three_observations_disagree_does_not_invent_a_baseline(): void
+    {
+        /*
+         * Thirty-six months at 100 with five at 130: April and July 2022, July 2023, April and
+         * July 2024. Counting alone says there is a season here — every position carries three
+         * observations — and the positional medians then read 130 at April and 130 at July.
+         *
+         * But April's three observations are 130, 100 and 130. The median of those is 130, and
+         * subtracting it drags the ordinary April of 2023 thirty below a baseline the whole
+         * series sits on. The detector used to report exactly one finding over this fixture —
+         * 2023-04-01, unusually low, observed 100 against an expected 130.0000 at a score of
+         * −28.72 — a month that recorded what 31 of 36 months recorded, reported against a
+         * figure the business reached five times, while all five of those went unreported
+         * because the invented season had absorbed them.
+         *
+         * Three observations is a count. A season is a pattern the observations agree about,
+         * and April's do not.
+         */
+        $values = array_fill(0, 36, 100);
+
+        foreach ([3, 6, 18, 27, 30] as $index) {
+            $values[$index] = 130;
+        }
+
+        $series = $this->monthly($values, 2022);
+
+        self::assertFalse(
+            $this->detector->removesSeason($series, Grain::MONTH),
+            'April holds 130, 100 and 130: its own observations do not agree about its offset.',
+        );
+
+        $buckets = array_map(
+            static fn (Anomaly $anomaly): string => $anomaly->bucket,
+            $this->detector->scan($series, Grain::MONTH),
+        );
+
+        // The month that measured exactly what the business usually measures is not a finding.
+        self::assertNotContains('2023-04-01', $buckets);
+
+        // And the five months that measured 30% more are, each against the 100 the series sits
+        // on rather than against an offset fitted to itself.
+        self::assertSame(
+            ['2022-04-01', '2022-07-01', '2023-07-01', '2024-04-01', '2024-07-01'],
+            $buckets,
+        );
+    }
+
+    #[Test]
+    public function a_season_free_series_does_not_start_flagging_itself_at_three_cycles(): void
+    {
+        /*
+         * Thirty-six monthly figures drawn from one normal distribution — no season, no trend,
+         * nothing to find. The Iglewicz–Hoaglin threshold of 3.5 is about a 0.05%-per-bucket
+         * two-sided rate under normality, so the honest answer over 36 buckets is none of them.
+         *
+         * The thirty-sixth observation used to change the answer, because it is the one that
+         * gives every month position its third observation. The season was then removed on the
+         * strength of twelve medians of three, each of which IS one of its own three
+         * observations, so a twelfth of the series landed exactly on the baseline, the spread
+         * collapsed and the score inflated: this very fixture reported 4 of its 36 buckets,
+         * 11.1%, where the same series one month shorter reported none.
+         *
+         * The values are written out rather than generated so the fixture cannot drift with a
+         * random number generator. Mean 1,000, standard deviation 100.
+         */
+        $seasonFree = $this->monthly([
+            '891.101', '973.493', '990.812', '924.388', '949.034', '1020.117',
+            '891.224', '1137.297', '1115.158', '923.032', '902.107', '1035.089',
+            '1042.236', '991.221', '1104.105', '985.375', '955.052', '1016.329',
+            '1134.658', '1007.425', '1086.737', '1095.757', '1054.599', '1060.352',
+            '1007.990', '1054.803', '1112.770', '827.394', '945.707', '1013.167',
+            '1105.293', '1084.877', '1198.628', '962.826', '990.170', '1085.778',
+        ], 2022);
+
+        self::assertSame(36, $seasonFree->count());
+        self::assertFalse($this->detector->removesSeason($seasonFree, Grain::MONTH));
+
+        $found = $this->detector->scan($seasonFree, Grain::MONTH);
+
+        // One bucket in a hundred, not one in ten.
+        self::assertLessThanOrEqual(
+            0.01,
+            count($found) / 36,
+            'A series with no season in it must not flag a tenth of itself once it reaches three cycles.',
+        );
     }
 
     // ---------------------------------- positions follow the date, not the index

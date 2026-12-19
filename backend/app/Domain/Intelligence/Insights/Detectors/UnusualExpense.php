@@ -78,6 +78,9 @@ final class UnusualExpense implements Detector
         $worst = $scanned['worst'];
         $found = $scanned['found'];
         $seasonRemoved = $scanned['season_removed'];
+        // Why it was not removed, when it was not: a short count and a disagreement
+        // between the positions are different reasons and the card states whichever applies.
+        $seasonObservations = $scanned['season_observations'] ?? null;
 
         $high = $worst->direction === Anomaly::HIGH;
         $currency = $context->reportingCurrency;
@@ -146,14 +149,14 @@ final class UnusualExpense implements Detector
                     .'their accounting date, which is when the cost was booked and not when it was '
                     .'paid. A '.$grain.' the range covers only in part is left out rather than read '
                     .'as a cheap one. No finding is reported against a typical figure of nothing. '
-                    .$this->scan->seasonSentence($seasonRemoved, $grain, false),
+                    .$this->scan->seasonSentence($seasonRemoved, $grain, false, $seasonObservations),
                 'ar' => 'درجة Z معدَّلة على الانحراف المطلق الوسيط للمصروفات التشغيلية باستثناء '
                     .'الإهلاك لكل '.$grainAr.'، تُعلَّم فوق '.AnomalyDetector::THRESHOLD.'. تحتاج '
                     .AnomalyDetector::FLOOR.' '.$grainAr.' فيه مصروفات مرحَّلة على الأقل. وهي مقيسة '
                     .'على بنود القيود المرحَّلة بتاريخها المحاسبي، أي حين حُمِّلت الكلفة لا حين '
                     .'سُدِّدت. والـ'.$grainAr.' الذي تغطّيه المدة جزئياً يُستبعد بدل أن يُقرأ فترةً '
                     .'رخيصة. ولا يُعلَّم شيء مقابل معتادٍ قدرُه لا شيء. '
-                    .$this->scan->seasonSentence($seasonRemoved, $grain, true),
+                    .$this->scan->seasonSentence($seasonRemoved, $grain, true, $seasonObservations),
             ],
             direction: $high ? Insight::UP : Insight::DOWN,
             companyIds: $context->companyIds,

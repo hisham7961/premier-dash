@@ -9,6 +9,7 @@ use App\Domain\Access\Permissions;
 use App\Domain\Access\Roles;
 use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Analytics\Support\DateRange;
+use App\Domain\Business\Subscriptions\SubscriptionMovement;
 use App\Domain\Business\Subscriptions\SubscriptionState;
 use App\Domain\Intelligence\Insights\Detectors\ChurnRising;
 use App\Domain\Intelligence\Insights\Detectors\RecurringRevenueShift;
@@ -387,17 +388,65 @@ final class SubscriptionInsightTest extends TestCase
     }
 
     #[Test]
-    public function the_earlier_window_is_the_one_the_record_has_to_reach(): void
+    public function an_earlier_window_the_record_does_not_reach_at_all_is_refused(): void
     {
         $this->history();
 
-        // A period starting the day observation began: the window before it has no record at all.
+        // A period starting the day observation began: the window before it has no record at
+        // all. This is the `not_covered` state, and the only one of coverage's three states this
+        // case exercises — the `partial` one is below, and it used to be answered rather than
+        // refused.
         $answer = app(ChurnRising::class)->detect(
             $this->contextOver($this->range(-90, -80)),
             $this->user,
         );
 
         self::assertInstanceOf(Unavailable::class, $answer);
+        self::assertSame(Unavailable::NO_OBSERVED_HISTORY, $answer->reason);
+    }
+
+    #[Test]
+    public function an_earlier_window_the_record_only_partly_reaches_is_refused(): void
+    {
+        /*
+         * Observation beginning INSIDE the earlier window — the shape of the first weeks after a
+         * connection is made, which is exactly when an owner opens a new installation.
+         *
+         * Coverage has three states and this detector's gate tested one of them, so the earlier
+         * window was silently shortened to the part of it the record reaches instead of being
+         * refused. A shorter window holds less churn, so churn reads as having risen: on this
+         * fixture nothing at all left in the earlier period and the card reported a 20-point
+         * rise, URGENT, under a footnote naming a comparison period that was never measured. The
+         * class docblock calls this "the single most likely way this detector could lie".
+         *
+         * Five contracts billing throughout, which clears MIN_OPENING at both ends, so the
+         * refusal is about the window and not about the size of the book.
+         */
+        $orders = $this->openingBook(5, '100');
+        $this->observe();
+        $this->ageObservations(45);
+
+        DB::table('sales_orders')->where('id', $orders[0]->id)
+            ->update(['subscription_state' => SubscriptionState::CHURNED]);
+        $this->observe();
+
+        $range = $this->range(-29, 0);
+        $earlier = DateRange::of($this->days(-59), $this->days(-30), 'custom');
+        $before = SubscriptionMovement::make()->bridge($this->contextOver($earlier), $earlier);
+
+        // The earlier window is answerable but truncated: the record begins a fortnight into it.
+        self::assertTrue($before['available']);
+        self::assertSame('partial', $before['coverage']['state']);
+        self::assertSame($this->days(-45), $before['measured_from']);
+        self::assertGreaterThanOrEqual(4, $before['counts']['opening']);
+
+        $answer = app(ChurnRising::class)->detect($this->contextOver($range), $this->user);
+
+        self::assertInstanceOf(
+            Unavailable::class,
+            $answer,
+            'a rate measured over two windows of different lengths is not a comparison',
+        );
         self::assertSame(Unavailable::NO_OBSERVED_HISTORY, $answer->reason);
     }
 

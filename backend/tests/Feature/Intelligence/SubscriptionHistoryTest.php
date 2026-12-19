@@ -11,6 +11,8 @@ use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Business\Subscriptions\SubscriptionCohorts;
 use App\Domain\Business\Subscriptions\SubscriptionMovement;
 use App\Domain\Business\Subscriptions\SubscriptionState;
+use App\Domain\Intelligence\AnalyticsQuery;
+use App\Domain\Intelligence\QueryEngine;
 use App\Domain\Odoo\SubscriptionSource;
 use App\Domain\Sync\SubscriptionObserver;
 use App\Models\CurrencyRate;
@@ -177,6 +179,113 @@ final class SubscriptionHistoryTest extends TestCase
         );
     }
 
+    // ── A contract Odoo stopped calling a subscription ──────────────────────────────
+
+    #[Test]
+    public function a_contract_odoo_stops_flagging_is_observed_as_gone_and_not_left_billing(): void
+    {
+        // `is_subscription` is an optional Odoo field: an uninstalled module or a narrowed read
+        // right makes the mapper write null, with `removed_at` still null because the order
+        // itself is still there. The observer's SELECT then returned nothing for it and its last
+        // billing observation stood for ever — recurring revenue kept reporting a contract
+        // nobody is billing and churn never reported it. Nothing is deleted in this test.
+        $gone = $this->subscription('95.000');
+        $kept = $this->subscription('40.000');
+
+        $this->observe();
+        $this->ageObservations(1);
+
+        DB::table('sales_orders')->where('id', $gone->id)->update(['is_subscription' => null]);
+
+        $second = $this->observe();
+
+        // One contract is still flagged, so the account has one — not two, and not none.
+        self::assertSame(1, $second['subscriptions']);
+        self::assertSame(1, $second['written']);
+
+        $rows = DB::table('subscription_observations')
+            ->where('sales_order_id', $gone->id)
+            ->orderBy('observed_on')
+            ->get();
+
+        self::assertCount(2, $rows, 'The departure is a second measurement, not a rewrite of the first.');
+        self::assertSame('95.000000', (string) $rows[0]->recurring_monthly);
+        self::assertSame($this->today, (string) $rows[1]->observed_on);
+        self::assertSame(SubscriptionState::CHURNED, (string) $rows[1]->subscription_state);
+        self::assertNull($rows[1]->recurring_monthly, 'A contract nobody is billing is worth nothing, not its last amount.');
+        self::assertFalse((bool) $rows[1]->first_sighting);
+
+        // And the one still flagged was not touched: an unchanged contract is not re-recorded.
+        self::assertSame(1, DB::table('subscription_observations')->where('sales_order_id', $kept->id)->count());
+    }
+
+    #[Test]
+    public function the_departure_reaches_the_figures_as_churn_rather_than_as_recurring_revenue(): void
+    {
+        $gone = $this->subscription('95.000');
+        $this->subscription('40.000');
+
+        $this->observe();
+        $this->ageObservations(1);
+        DB::table('sales_orders')->where('id', $gone->id)->update(['is_subscription' => null]);
+        $this->observe();
+
+        $yesterday = CarbonImmutable::parse($this->today)->subDay()->toDateString();
+        $bridge = $this->bridge(DateRange::of($yesterday, $this->today));
+
+        self::assertTrue($bridge['available'], (string) ($bridge['reason'] ?? ''));
+        self::assertSame('135.000', (string) $bridge['opening']);
+        self::assertSame('40.000', (string) $bridge['closing']);
+        self::assertSame('95.000', (string) $bridge['churned']);
+        self::assertTrue($bridge['reconciles']);
+    }
+
+    #[Test]
+    public function a_flag_that_stops_arriving_for_the_whole_book_is_not_recorded_as_every_contract_ending(): void
+    {
+        // The other side of the same question, and the reason the de-flagged arm is guarded.
+        // Reconciliation refuses to mark anything removed when a whole-model read came back
+        // empty, because a domain or permission change is likelier than every record being
+        // deleted (`SyncRunner::markRemoved()`). The flag has no such guard of its own: losing
+        // the field de-flags the entire book at once, and recording that would invent the end of
+        // every contract the business has — on a day nothing happened to any of them.
+        $first = $this->subscription('95.000');
+        $second = $this->subscription('40.000');
+
+        $this->observe();
+        $this->ageObservations(1);
+
+        DB::table('sales_orders')
+            ->whereIn('id', [$first->id, $second->id])
+            ->update(['is_subscription' => null]);
+
+        $result = $this->observe();
+
+        self::assertSame(0, $result['subscriptions'], 'Nought flagged is what the run records.');
+        self::assertSame(0, $result['written'], 'And nothing is written, because nothing was measured.');
+        self::assertSame(2, DB::table('subscription_observations')->count());
+        self::assertSame(
+            0,
+            DB::table('subscription_observations')->where('subscription_state', SubscriptionState::CHURNED)->count(),
+        );
+    }
+
+    #[Test]
+    public function an_order_odoo_never_called_a_subscription_is_not_observed_at_all(): void
+    {
+        // A first sighting of an absence is not a measurement of a contract, so widening the
+        // SELECT must not start writing rows for ordinary sales orders.
+        $order = $this->subscription('95.000');
+        DB::table('sales_orders')->where('id', $order->id)->update(['is_subscription' => null]);
+        $this->subscription('40.000');
+
+        $result = $this->observe();
+
+        self::assertSame(1, $result['subscriptions']);
+        self::assertSame(1, $result['written']);
+        self::assertSame(0, DB::table('subscription_observations')->where('sales_order_id', $order->id)->count());
+    }
+
     // ── An unobserved period is refused ─────────────────────────────────────────────
 
     #[Test]
@@ -222,6 +331,82 @@ final class SubscriptionHistoryTest extends TestCase
         self::assertSame($this->today, $bridge['measured_from'], 'The comparison starts where the measurements start.');
         self::assertStringContainsString('began on '.$this->today, (string) $bridge['coverage']['detail']);
         self::assertStringContainsString($this->today, (string) $bridge['coverage']['detail_ar']);
+    }
+
+    // ── A contract Odoo no longer holds ─────────────────────────────────────────────
+
+    #[Test]
+    public function a_subscription_odoo_no_longer_holds_leaves_the_observed_book(): void
+    {
+        /*
+         * Two contracts observed a month ago; one of them deleted in Odoo, which reconciliation
+         * records by marking `removed_at`; both observed again today.
+         *
+         * The observer writes rows only for subscriptions it can still see, so a deleted
+         * contract produces no further observation and `snapshot()` served its last one for
+         * ever: recurring revenue was overstated by its amount from then on, and because it
+         * never left the book it never appeared as churn either. The mark is itself a dated
+         * measurement — the day reconciliation found Odoo no longer had the order — so the
+         * contract is billing up to that day and not after it, which is what the figures
+         * need.
+         */
+        $staying = $this->subscription('150.000');
+        $deleted = $this->subscription('50.000');
+
+        $this->observe();
+        $this->ageObservations(30);
+        $opened = CarbonImmutable::parse($this->today)->subDays(30)->toDateString();
+
+        // Odoo no longer has it. Nothing else about the row changes: the amount and the stage
+        // stay exactly as they were, which is the whole difficulty.
+        DB::table('sales_orders')->where('id', $deleted->id)->update(['removed_at' => now()]);
+
+        $this->observe();
+
+        $bridge = $this->bridge(DateRange::of($opened, $this->today));
+
+        self::assertTrue($bridge['available']);
+        self::assertSame('200.000', $bridge['opening'], '150 + 50, both of them in Odoo a month ago');
+        self::assertSame('150.000', $bridge['closing'], 'the deleted contract is not recurring revenue now');
+        self::assertSame('50.000', $bridge['churned'], 'and the book did not merely forget it');
+        self::assertSame(1, $bridge['counts']['closing']);
+        self::assertSame(1, $bridge['counts']['churned']);
+        self::assertTrue($bridge['reconciles']);
+
+        // The two engines have to agree. `recurring_revenue` reads the mirror directly and
+        // already excludes a removed order; the bridge reads the observations, and before this
+        // the Subscription Intelligence screen and the Reports Centre printed two different
+        // figures for the same words.
+        self::assertSame(
+            $this->recurringRevenueNow(),
+            $bridge['closing'],
+            'the snapshot metric and the observed book answer "recurring revenue now" the same way',
+        );
+    }
+
+    #[Test]
+    public function a_contract_is_in_the_book_up_to_the_day_odoo_stopped_holding_it(): void
+    {
+        // The mark is dated, so it cannot rewrite what was true before it. A window that closes
+        // before reconciliation ran still reports the contract as billing at both ends, because
+        // on both of those days this platform looked and Odoo had it.
+        $deleted = $this->subscription('50.000');
+
+        $this->observe();
+        $this->ageObservations(30);
+        $opened = CarbonImmutable::parse($this->today)->subDays(30)->toDateString();
+
+        $this->observe();
+        $this->ageObservations(10);
+        $closed = CarbonImmutable::parse($this->today)->subDays(10)->toDateString();
+
+        DB::table('sales_orders')->where('id', $deleted->id)->update(['removed_at' => now()]);
+
+        $earlier = $this->bridge(DateRange::of($opened, $closed));
+
+        self::assertSame('50.000', $earlier['opening']);
+        self::assertSame('50.000', $earlier['closing'], 'Odoo still had it on both of those days');
+        self::assertSame('0.000', $earlier['churned']);
     }
 
     // ── The bridge reconciles ───────────────────────────────────────────────────────
@@ -596,6 +781,95 @@ final class SubscriptionHistoryTest extends TestCase
     }
 
     #[Test]
+    public function a_removed_order_is_in_neither_the_cohort_nor_its_grid(): void
+    {
+        /*
+         * The denominator and the numerator have to read the same rows.
+         *
+         * The cohort-size query excludes an order Odoo no longer has; the grid behind the cells
+         * joined `sales_orders` without that predicate, so a deleted contract stayed in the
+         * numerator and left the denominator — two still billing out of a cohort of one, and a
+         * cell reading 200.0%. A retention figure above a hundred per cent discredits every
+         * other cell on the grid, including the correct ones.
+         */
+        $month = CarbonImmutable::parse($this->today)->subMonths(2);
+        $this->subscription('100.000', start: $month->format('Y-m').'-05', firstContract: $month->format('Y-m').'-05');
+        $deleted = $this->subscription('200.000', start: $month->format('Y-m').'-06', firstContract: $month->format('Y-m').'-06');
+
+        $this->observe();
+        $this->ageObservations(45);
+
+        DB::table('sales_orders')->where('id', $deleted->id)->update(['removed_at' => now()]);
+
+        $cohorts = SubscriptionCohorts::retention([$this->kuwait, $this->emirates], 6);
+        $cohort = collect($cohorts['cohorts'])->keyBy('cohort')[$month->format('Y-m')];
+
+        self::assertSame(1, $cohort['subscriptions'], 'the deleted contract is not a member of the cohort');
+
+        $observed = array_values(array_filter($cohort['periods'], static fn (array $p): bool => $p['observed']));
+
+        self::assertNotEmpty($observed);
+
+        foreach ($observed as $period) {
+            self::assertLessThanOrEqual(
+                $cohort['subscriptions'],
+                (int) $period['still_billing'],
+                'no more of a cohort may be billing than the cohort holds',
+            );
+            self::assertSame('100.0', $period['retention_percent']);
+            self::assertFalse($period['inconsistent']);
+        }
+    }
+
+    #[Test]
+    public function a_subscription_quotation_is_in_no_cohort(): void
+    {
+        /*
+         * The confirmed-order bar every other sales figure applies, which neither cohort query
+         * applied. A quotation commits nobody to anything — `FactSource` says so in those words
+         * and filters `SalesOrder::ELIGIBLE_STATES` for every snapshot metric — so a draft or
+         * cancelled subscription order is not a member of a cohort. It only ever reached the
+         * DENOMINATOR, because the grid filters the observation's own stage, so its effect was
+         * to understate the retention of a cohort it was never in.
+         */
+        $month = CarbonImmutable::parse($this->today)->subMonths(2);
+        $first = $month->format('Y-m').'-05';
+
+        $this->subscription('100.000', start: $first, firstContract: $first);
+        $this->subscription('100.000', start: $first, firstContract: $first, orderState: 'draft', state: SubscriptionState::DRAFT);
+        $this->subscription('100.000', start: $first, firstContract: $first, orderState: 'cancel');
+
+        $this->observe();
+
+        $cohorts = SubscriptionCohorts::retention([$this->kuwait, $this->emirates], 6);
+        $cohort = collect($cohorts['cohorts'])->keyBy('cohort')[$month->format('Y-m')];
+
+        self::assertSame(1, $cohort['subscriptions'], 'one confirmed order, and two that commit nobody to anything');
+        self::assertSame(1, $cohort['customers']);
+    }
+
+    #[Test]
+    public function a_cancelled_order_is_not_a_completed_lifetime(): void
+    {
+        // "How long do our subscriptions last" read over cancelled orders answers a different
+        // question. A cancelled subscription order carrying a start and an end date was counted
+        // as a completed lifetime and averaged into the figure beside the running one.
+        $this->subscription(
+            '100.000',
+            start: '2026-01-01',
+            firstContract: '2026-01-01',
+            end: '2026-04-11',
+            orderState: 'cancel',
+        );
+
+        $lifetime = SubscriptionCohorts::lifetime([$this->kuwait, $this->emirates]);
+
+        self::assertSame(0, $lifetime['completed']['subscriptions']);
+        self::assertNull($lifetime['completed']['mean_days'], 'nothing measured is not nought days');
+        self::assertNull($lifetime['completed']['median_days']);
+    }
+
+    #[Test]
     public function a_cohorts_membership_comes_from_odoos_own_first_contract_date(): void
     {
         $month = CarbonImmutable::parse($this->today)->subMonths(2)->format('Y-m');
@@ -715,6 +989,34 @@ final class SubscriptionHistoryTest extends TestCase
             ->update(['subscription_history_from' => DB::raw("subscription_history_from - interval '{$days} days'")]);
     }
 
+    /**
+     * The `recurring_revenue` snapshot metric over this file's scope, as a response string.
+     *
+     * The other engine entirely: it reads `sales_orders` through `FactSource`, not the
+     * observations, and it is the figure the Reports Centre prints. Both answer "recurring
+     * revenue now", so both have to answer it the same way.
+     */
+    private function recurringRevenueNow(): string
+    {
+        $range = DateRange::of($this->today, $this->today);
+        $context = MetricContext::from(
+            app(CompanyContext::class)->resolve($this->user, [$this->kuwait, $this->emirates]),
+            $range,
+            'KWD',
+        );
+
+        $result = app(QueryEngine::class)->run(
+            AnalyticsQuery::fromArray(
+                ['metrics' => ['recurring_revenue'], 'dimensions' => [], 'limit' => 50],
+                $this->user,
+                $range,
+            ),
+            $context,
+        );
+
+        return $result->totals['recurring_revenue']->money()->toResponseString();
+    }
+
     /** @return array<string, mixed> */
     private function bridge(DateRange $range): array
     {
@@ -736,6 +1038,7 @@ final class SubscriptionHistoryTest extends TestCase
         ?string $start = null,
         ?string $firstContract = null,
         ?string $end = null,
+        string $orderState = 'sale',
     ): SalesOrder {
         static $odooId = 81000;
         $odooId++;
@@ -749,7 +1052,7 @@ final class SubscriptionHistoryTest extends TestCase
             'commercial_partner_odoo_id' => $odooId,
             'partner_name' => 'Customer '.$odooId,
             'date_order' => ($start ?? $this->today).' 09:00:00',
-            'state' => 'sale',
+            'state' => $orderState,
             'currency_code' => $currency,
             'company_currency_code' => $currency,
             'amount_untaxed' => '0',

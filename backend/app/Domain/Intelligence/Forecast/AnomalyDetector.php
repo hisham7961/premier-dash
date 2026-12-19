@@ -21,8 +21,12 @@ use Carbon\CarbonImmutable;
  *
  * Where the series has a season **and enough history to measure one**, the baseline is the
  * series with its season removed, so a December that is always large is not reported as a
- * surprise every December. "Enough" is `SEASON_OBSERVATIONS` observations at each position of
- * the cycle, and the constant's own note says why that number and not the two it used to be.
+ * surprise every December. "Enough" is two conditions and not one: `SEASON_OBSERVATIONS`
+ * observations at each position of the cycle, and — because a count is not a pattern — the
+ * observations at each position that carries an offset agreeing about it, which
+ * `seasonIsAgreedOn()` tests and explains. A series whose positions disagree with themselves
+ * has noise sitting at cycle positions, and removing that "season" reports the ordinary buckets
+ * against offsets fitted to the unusual ones.
  *
  * A bucket at nothing is scanned like any other. A day the tills did not ring at all is the
  * one finding nobody would forgive the scan for missing, and the value itself cannot say
@@ -69,6 +73,13 @@ final class AnomalyDetector
      * series, and it is an honest one: the comparison is then against the median of figures
      * the business actually recorded, and `removesSeason()` says which of the two was done so
      * the caller can print it beside the finding.
+     *
+     * This is a floor and not the whole test. Three observations at a position is a count, and
+     * a count is not a season: at exactly three the positional median IS one of its own three
+     * observations, so a position whose three disagree hands back the largest of them as a
+     * "baseline" and the ordinary bucket beside it becomes the finding. `seasonIsAgreedOn()` is
+     * the condition that stops it, and the two are deliberately separate — this one asks how
+     * much history there is, that one asks whether it says anything.
      */
     public const SEASON_OBSERVATIONS = 3;
 
@@ -227,9 +238,32 @@ final class AnomalyDetector
      */
     private function deseasonalised(array $values, ?array $positions): array
     {
-        $seasonal = $this->enoughObservations($positions);
+        $seasonal = $this->seasonToRemove($values, $positions);
 
         return $seasonal === null ? $values : $this->withoutSeason($values, $seasonal);
+    }
+
+    /**
+     * The positions whose season may be removed from this series, or null to leave it in.
+     *
+     * Two questions, and both have to answer yes. `enoughObservations()` asks whether there is
+     * enough history at each position to measure an offset at all; `seasonIsAgreedOn()` asks
+     * whether the observations at the positions that carry an offset agree about it. A count is
+     * not a season.
+     *
+     * @param  list<BigDecimal>  $values
+     * @param  list<int>|null  $positions
+     * @return list<int>|null
+     */
+    private function seasonToRemove(array $values, ?array $positions): ?array
+    {
+        $seasonal = $this->enoughObservations($positions);
+
+        if ($seasonal === null) {
+            return null;
+        }
+
+        return $this->seasonIsAgreedOn($values, $seasonal) ? $seasonal : null;
     }
 
     /**
@@ -242,7 +276,116 @@ final class AnomalyDetector
      */
     public function removesSeason(Series $history, string $grain): bool
     {
-        return $this->enoughObservations($this->cyclePositions($history->buckets(), $grain)) !== null;
+        return $this->seasonToRemove(
+            $history->values(),
+            $this->cyclePositions($history->buckets(), $grain),
+        ) !== null;
+    }
+
+    /**
+     * The fewest observations any occupied position of the cycle carries, or null where the
+     * grain has no cycle.
+     *
+     * Published so a card can print the number rather than the word: `removesSeason()` says
+     * *whether* a season was taken out and this says how much history that decision rested on,
+     * which is the figure a reader needs to judge it. Three is the stated minimum and three is
+     * also the point at which a positional median is one of its own three observations, so the
+     * difference between three and ten is the difference between a baseline and a coincidence.
+     */
+    public function seasonObservations(Series $history, string $grain): ?int
+    {
+        $positions = $this->cyclePositions($history->buckets(), $grain);
+
+        if ($positions === null) {
+            return null;
+        }
+
+        $counts = [];
+
+        foreach ($positions as $position) {
+            $counts[$position] = ($counts[$position] ?? 0) + 1;
+        }
+
+        return $counts === [] ? null : min($counts);
+    }
+
+    /**
+     * Whether the observations at each position agree about the offset being taken off it.
+     *
+     * The condition this class was missing, and the one the count alone cannot supply. An
+     * offset is the distance between a position's median and the series' median, and it is
+     * subtracted from every bucket at that position — including the buckets that never had it.
+     * So the offset is only a measurement where the position's own observations agree about it,
+     * and the test for agreement is the position's own spread against the spread of the offsets
+     * themselves: a position that disagrees with itself by more than the positions differ from
+     * one another has recorded noise sitting at a cycle position, not a season.
+     *
+     * What this catches, which `SEASON_OBSERVATIONS` could not. Thirty-six months at 100 with
+     * five at 130, two of them in April: April's three observations are 130, 100 and 130, their
+     * median is 130, and subtracting it reported the ORDINARY April — the month that recorded
+     * exactly what 31 of 36 months recorded — as a 28.72-score collapse against an expected
+     * 130.0000, while absorbing all five genuinely unusual months into the invented season.
+     * Three observations were counted at every position and the count said yes.
+     *
+     * It is also what stops the thirty-sixth monthly observation changing the answer on a series
+     * with no season at all. At three cycles a positional median IS one of its own three
+     * observations, so removing it drops a twelfth of the series exactly onto the baseline, the
+     * spread collapses and every ordinary bucket scores against a tightened scale: measured on
+     * fixed-seed normal data, 9.8% of buckets were reported at 36 observations against 0.3% at
+     * 35. Noise does not agree with itself, so this condition declines to call it a season.
+     *
+     * A position whose median IS the series median carries no offset: it removes nothing, so
+     * whatever its own observations do cannot fabricate anything and it is not asked. That is
+     * not a loophole but the point — a business that takes nothing two Mondays in five still has
+     * a Monday baseline of what it takes on a Monday, and those two Mondays are the finding.
+     *
+     * Both spreads are MEAN absolute deviations rather than medians of them. A median deviation
+     * is nought wherever a majority agrees, which is exactly the case being judged — two of
+     * April's three observations agree — so it cannot see the disagreement it is being asked
+     * about.
+     *
+     * @param  list<BigDecimal>  $values
+     * @param  list<int>  $positions
+     */
+    private function seasonIsAgreedOn(array $values, array $positions): bool
+    {
+        $grouped = [];
+
+        foreach ($positions as $index => $position) {
+            $grouped[$position][] = $values[$index];
+        }
+
+        $overall = $this->median($values);
+        $medians = [];
+
+        foreach ($grouped as $position => $atPosition) {
+            $medians[$position] = $this->median($atPosition);
+        }
+
+        // How far the positions sit from one another: the typical size of the offsets.
+        $offsets = ForecastMethod::mean(array_map(
+            static fn (BigDecimal $median): BigDecimal => $median->minus($overall)->abs(),
+            array_values($medians),
+        ));
+
+        foreach ($grouped as $position => $atPosition) {
+            if ($medians[$position]->compareTo($overall) === 0) {
+                // No offset: nothing is taken off this position, so nothing can be invented at
+                // it either.
+                continue;
+            }
+
+            $spread = ForecastMethod::mean(array_map(
+                static fn (BigDecimal $value): BigDecimal => $value->minus($medians[$position])->abs(),
+                $atPosition,
+            ));
+
+            if ($spread->compareTo($offsets) >= 0) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /**

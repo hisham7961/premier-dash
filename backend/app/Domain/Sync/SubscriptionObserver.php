@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace App\Domain\Sync;
 
 use App\Domain\Analytics\Support\BusinessTime;
+use App\Domain\Business\Subscriptions\SubscriptionState;
 use App\Domain\Odoo\SubscriptionSource;
 use App\Models\OdooConnection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 /**
  * Records what each subscription is worth today, so that tomorrow there is something to compare.
@@ -93,6 +95,8 @@ final class SubscriptionObserver
                 'p.billing_cycle_key',
                 'coalesce(o.commercial_partner_odoo_id, o.partner_odoo_id) as commercial_partner_odoo_id',
                 'o.odoo_write_date',
+                'o.removed_at',
+                'o.is_subscription',
                 'last.subscription_state as was_state',
                 'last.recurring_monthly as was_amount',
                 'last.currency_code as was_currency',
@@ -110,21 +114,87 @@ final class SubscriptionObserver
                 'o.id',
             )
             ->where('o.odoo_connection_id', $this->connection->id)
-            ->whereNull('o.removed_at')
-            ->where('o.is_subscription', true)
+            /*
+             * Contracts Odoo no longer has, and contracts it no longer flags, are selected too —
+             * but only where this platform has already observed them. Without it the book
+             * freezes: `is_subscription` is an optional Odoo field (`ModelRegistry.php:182`) and
+             * `SalesOrderMapper` writes null when Odoo stops returning it, so an uninstalled
+             * module or a narrowed read right empties this SELECT with `removed_at` still null,
+             * and every contract's last billing observation stands for ever. Recurring revenue
+             * then keeps reporting contracts nobody is billing and churn never reports them.
+             * The observer is the only thing that can date that, because it is the thing that
+             * looked.
+             */
+            ->where(function ($query): void {
+                $query->where(function ($live): void {
+                    $live->whereNull('o.removed_at')->where('o.is_subscription', true);
+                })->orWhereNotNull('last.observed_on');
+            })
             ->get();
 
         $rows = [];
 
+        /*
+         * Whether a contract that is no longer FLAGGED can be believed, which is a different
+         * question from whether a contract Odoo no longer HAS can be. A removal was dated by
+         * reconciliation, which reads the model whole and already refuses to mark anything when
+         * the read came back empty (`SyncRunner::markRemoved()`). The flag has no such guard: it
+         * is an optional field, and losing it de-flags the whole book at once. So the de-flagged
+         * arm is believed only while some contract is still flagged — one account losing one of
+         * three contracts is a measurement; an account whose every contract stopped being a
+         * subscription on the same day is a field that stopped arriving, and recording that as
+         * churn would invent the end of every contract the business has.
+         */
+        $live = 0;
+
         foreach ($current as $row) {
-            $first = $row->was_observed_on === null;
+            if ($row->removed_at === null && (bool) $row->is_subscription === true) {
+                $live++;
+            }
+        }
+
+        $deflaggedIsBelievable = $live > 0;
+        $suppressed = 0;
+
+        foreach ($current as $row) {
+            $removed = $row->removed_at !== null;
+            $deflagged = ! $removed && (bool) $row->is_subscription !== true;
+
+            if ($deflagged && ! $deflaggedIsBelievable) {
+                if ($row->was_observed_on !== null) {
+                    $suppressed++;
+                }
+
+                continue;
+            }
+
+            $gone = $removed || $deflagged;
+
+            if ($gone && $row->was_observed_on === null) {
+                // Never seen while Odoo had it. There is nothing to close, and a first sighting
+                // of an absence is not a measurement of a contract.
+                continue;
+            }
+
+            /*
+             * What a gone contract is observed as. Its own columns are not read: a removed row
+             * keeps whatever stage it last carried, which for most of them is a billing one, and
+             * writing that would record the contract as still billing on the day it went. The
+             * observation says what was true when the observer looked — not billing, worth
+             * nothing — and `SubscriptionMovement::snapshot()` reads it as churn from that date.
+             * `first_sighting` is false because a contract observed as gone was observed before.
+             */
+            $state = $gone ? SubscriptionState::CHURNED : $row->subscription_state;
+            $amount = $gone ? null : $row->recurring_monthly;
+
+            $first = ! $gone && $row->was_observed_on === null;
 
             // A change in any of the four fields a figure reads. Compared as strings because an
             // amount arrives from PostgreSQL as a decimal string and `'95.000000' === '95.000000'`
             // is exactly the comparison wanted: no float, no scale surprise.
             $changed = $first
-                || (string) $row->subscription_state !== (string) $row->was_state
-                || (string) $row->recurring_monthly !== (string) $row->was_amount
+                || (string) $state !== (string) $row->was_state
+                || (string) $amount !== (string) $row->was_amount
                 || (string) $row->currency_code !== (string) $row->was_currency
                 || (string) $row->subscription_plan_odoo_id !== (string) $row->was_plan;
 
@@ -140,8 +210,8 @@ final class SubscriptionObserver
                 'sales_order_id' => $row->sales_order_id,
                 'order_odoo_id' => $row->order_odoo_id,
                 'observed_on' => $today,
-                'subscription_state' => $row->subscription_state,
-                'recurring_monthly' => $row->recurring_monthly,
+                'subscription_state' => $state,
+                'recurring_monthly' => $amount,
                 'currency_code' => $row->currency_code,
                 'subscription_plan_odoo_id' => $row->subscription_plan_odoo_id,
                 'billing_cycle_key' => $row->billing_cycle_key,
@@ -150,6 +220,14 @@ final class SubscriptionObserver
                 'first_sighting' => $first,
                 'created_at' => now(),
             ];
+        }
+
+        if ($suppressed > 0) {
+            Log::channel(config('odoo.log_channel', 'stack'))->warning('subscriptions.flag_stopped_arriving', [
+                'odoo_connection_id' => $this->connection->id,
+                'observed_on' => $today,
+                'held' => $suppressed,
+            ]);
         }
 
         foreach (array_chunk($rows, 500) as $chunk) {
@@ -173,7 +251,9 @@ final class SubscriptionObserver
             [[
                 'odoo_connection_id' => $this->connection->id,
                 'observed_on' => $today,
-                'subscriptions_seen' => $current->count(),
+                // Live contracts only. The SELECT now also returns the ones that have gone, and
+                // counting those would report a growing book on an account losing its contracts.
+                'subscriptions_seen' => $live,
                 'observations_written' => count($rows),
                 'ran_at' => now(),
             ]],
@@ -190,7 +270,7 @@ final class SubscriptionObserver
         return [
             'observed' => true,
             'observed_on' => $today,
-            'subscriptions' => $current->count(),
+            'subscriptions' => $live,
             'written' => count($rows),
             'reason' => null,
         ];

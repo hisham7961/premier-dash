@@ -61,10 +61,10 @@ final class SeriesScan
     /**
      * Scan one metric over the context's own range.
      *
-     * @return array{worst: Anomaly, found: int, season_removed: bool}|Unavailable|null null when
-     *                                                                                  the scan ran
-     *                                                                                  and found
-     *                                                                                  nothing
+     * @return array{worst: Anomaly, found: int, season_removed: bool, season_observations: ?int}|Unavailable|null null when
+     *                                                                                                             the scan ran
+     *                                                                                                             and found
+     *                                                                                                             nothing
      */
     public function worst(
         string $metric,
@@ -113,6 +113,9 @@ final class SeriesScan
             'worst' => $anomalies[0],
             'found' => count($anomalies),
             'season_removed' => $this->detector->removesSeason($series, $grain),
+            // How much history the season decision rested on, so the card can print the number
+            // rather than the word. Null where the grain has no cycle to sit in at all.
+            'season_observations' => $this->detector->seasonObservations($series, $grain),
         ];
     }
 
@@ -214,16 +217,34 @@ final class SeriesScan
      * from the detector rather than being written out here, so the sentence cannot drift away from
      * the arithmetic it describes.
      */
-    public function seasonSentence(bool $removed, string $grain, bool $arabic): string
+    public function seasonSentence(bool $removed, string $grain, bool $arabic, ?int $observations = null): string
     {
         $minimum = AnomalyDetector::SEASON_OBSERVATIONS;
+        $counted = $observations ?? $minimum;
 
         if ($removed) {
             return $arabic
                 ? 'وقد أُزيلت الموسمية أولاً: كل '.Grain::noun($grain, 'ar').' يُقارَن بالموضع نفسه '
-                    .'من الدورة، بعد توفّر '.$minimum.' قياسات على الأقل لكل موضع.'
+                    .'من الدورة، على '.$counted.' قياسات لكل موضع على الأقل.'
                 : 'Seasonality was removed first: each '.$grain.' is compared with the same position '
-                    .'in the cycle, which needs at least '.$minimum.' observations per position.';
+                    .'in the cycle, on '.$counted.' observations per position.';
+        }
+
+        /*
+         * Two reasons now, and the card must not state the wrong one. A season is removed only
+         * where every position carries `SEASON_OBSERVATIONS` observations AND the observations at
+         * each position that carries an offset agree about it — see
+         * `AnomalyDetector::seasonIsAgreedOn()`, which exists because counting three observations
+         * let positional noise become the baseline, and the reader was then told the count was
+         * short when it was not.
+         */
+        if ($observations !== null && $observations >= $minimum) {
+            return $arabic
+                ? 'ولم تُزَل الموسمية: القياسات عند مواضع الدورة لا تتفق على موسم، فالمقارنة هي '
+                    .'مع وسيط الفترة كلها لا مع الموضع نفسه من الدورة.'
+                : 'Seasonality was not removed: the observations at the positions of the cycle do '
+                    .'not agree on a season, so the comparison is with the median of the whole '
+                    .'period rather than with the same position in the cycle.';
         }
 
         return $arabic

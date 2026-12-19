@@ -249,6 +249,32 @@ final class AnomalousPeriodInsightTest extends TestCase
         self::assertMatchesRegularExpression('/\p{Arabic}/u', $method['ar']);
     }
 
+    #[Test]
+    public function the_method_sentence_does_not_blame_a_short_count_when_the_count_is_not_short(): void
+    {
+        // Three weeks to the day, so every weekday carries exactly the stated minimum of three
+        // observations and the count is not the reason. The season is still not removed: two of
+        // the three Wednesdays took 1,400.000 and the third took 1,000.000, so the position's own
+        // observations disagree about the offset by more than the positions differ from one
+        // another and `seasonIsAgreedOn()` declines to call it a season. The sentence under the
+        // card must say that, because "there are fewer than 3 observations at each position" is
+        // now a false statement about this series and the reader would check it and find three.
+        foreach (range(1, 21) as $day) {
+            $date = sprintf('2026-06-%02d', $day);
+
+            $this->order($date, in_array($day, [3, 5, 10], true) ? '1400.000' : '1000.000');
+        }
+
+        $method = $this->detect('2026-06-01', '2026-06-21')[0]->method;
+
+        self::assertNotNull($method);
+        self::assertStringContainsString('not removed', $method['en']);
+        self::assertStringContainsString('do not agree on a season', $method['en']);
+        self::assertStringNotContainsString('fewer than', $method['en']);
+        self::assertStringContainsString('لا تتفق على موسم', $method['ar']);
+        self::assertStringNotContainsString('لا يتوفّر', $method['ar']);
+    }
+
     // -------------------------------------------------------------- fixtures
 
     /** Twelve ordinary days of 1,000.000, one at 1,400.000 and one at 200.000. */

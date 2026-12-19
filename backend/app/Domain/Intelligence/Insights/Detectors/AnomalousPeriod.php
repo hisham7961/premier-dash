@@ -65,6 +65,9 @@ final class AnomalousPeriod implements Detector
         $worst = $scanned['worst'];
         $found = $scanned['found'];
         $seasonRemoved = $scanned['season_removed'];
+        // Why it was not removed, when it was not: a short count and a disagreement
+        // between the positions are different reasons and the card states whichever applies.
+        $seasonObservations = $scanned['season_observations'] ?? null;
 
         $high = $worst->direction === Anomaly::HIGH;
         $currency = $context->reportingCurrency;
@@ -124,7 +127,7 @@ final class AnomalousPeriod implements Detector
                     .'nothing: a period in which most '.Grain::noun($grain).'s record no trade has '
                     .'no typical one to compare an unusual one with. A '.$grain.' the range '
                     .'covers only in part is left out rather than read as a quiet one. '
-                    .$this->scan->seasonSentence($seasonRemoved, $grain, false),
+                    .$this->scan->seasonSentence($seasonRemoved, $grain, false, $seasonObservations),
                 // The Arabic takes the grain from the dictionary, not the key: the English
                 // sentence reads "per day" and this one would otherwise read "per day" too,
                 // in the middle of an Arabic clause, on the screen whose default is Arabic.
@@ -138,7 +141,7 @@ final class AnomalousPeriod implements Detector
                     .'لا تجارة في أغلب '.Grain::noun($grain, 'ar').'ها لا معتاد فيها يُقاس عليه. '
                     .'والـ'.Grain::noun($grain, 'ar').' الذي تغطّيه المدة جزئياً يُستبعد بدل أن '
                     .'يُقرأ فترةً هادئة. '
-                    .$this->scan->seasonSentence($seasonRemoved, $grain, true),
+                    .$this->scan->seasonSentence($seasonRemoved, $grain, true, $seasonObservations),
             ],
             direction: $high ? Insight::UP : Insight::DOWN,
             companyIds: $context->companyIds,

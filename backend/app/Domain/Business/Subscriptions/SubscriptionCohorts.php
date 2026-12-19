@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Business\Subscriptions;
 
 use App\Domain\Analytics\Support\BusinessTime;
+use App\Models\SalesOrder;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
 use Carbon\CarbonImmutable;
@@ -68,6 +69,15 @@ final class SubscriptionCohorts
             ->selectRaw('min(id) as any_order')
             ->whereIn('company_id', $companies)
             ->whereNull('removed_at')
+            /*
+             * The confirmed-order bar, the same one `FactSource` applies to every snapshot
+             * metric and for the reason its comment gives: a quotation commits nobody to
+             * anything. A draft or cancelled subscription order reached this query and not the
+             * grid behind the cells — the grid filters the OBSERVATION's own stage — so it
+             * inflated the denominator alone and understated the retention of a cohort it was
+             * never a member of.
+             */
+            ->whereIn('state', SalesOrder::ELIGIBLE_STATES)
             ->where('is_subscription', true)
             ->whereNotNull(DB::raw('coalesce(first_contract_date, subscription_start_date)'))
             ->where(DB::raw('coalesce(first_contract_date, subscription_start_date)'), '>=', $today->subMonths($months)->startOfMonth()->toDateString())
@@ -109,8 +119,8 @@ final class SubscriptionCohorts
             'cohorts' => $cohorts,
             'horizon' => self::HORIZON_MONTHS,
             'coverage' => $coverage,
-            'basis' => 'Membership is read from the date Odoo records as the customer\'s first contract. Retention is read from what this platform observed at each month end, so a month before observation began is reported as unobserved rather than as nought.',
-            'basis_ar' => 'تُقرأ عضوية الفوج من التاريخ الذي يسجّله أودو لأول عقد للعميل. أما الاحتفاظ فيُقرأ مما لاحظته هذه المنصة في نهاية كل شهر، لذلك يُعرض أي شهر سابق لبدء الملاحظة على أنه غير ملاحَظ لا على أنه احتفاظ صفري.',
+            'basis' => 'Membership is read from the date Odoo records as the customer\'s first contract, over confirmed subscription orders Odoo still holds. Retention is read from what this platform observed at each month end, so a month before observation began is reported as unobserved rather than as nought.',
+            'basis_ar' => 'تُقرأ عضوية الفوج من التاريخ الذي يسجّله أودو لأول عقد للعميل، على أوامر الاشتراك المؤكَّدة التي ما يزال أودو يحملها. أما الاحتفاظ فيُقرأ مما لاحظته هذه المنصة في نهاية كل شهر، لذلك يُعرض أي شهر سابق لبدء الملاحظة على أنه غير ملاحَظ لا على أنه احتفاظ صفري.',
         ];
     }
 
@@ -154,7 +164,7 @@ final class SubscriptionCohorts
      *
      * @param  list<array{month: string, offset: int, observed: bool, as_of: string}>  $periods
      * @param  array<string, int>  $billing  keyed `cohort|as_of`
-     * @return list<array{month: string, offset: int, observed: bool, still_billing: ?int, retention_percent: ?string}>
+     * @return list<array{month: string, offset: int, observed: bool, still_billing: ?int, retention_percent: ?string, inconsistent: bool}>
      */
     private static function followCohort(string $cohortMonth, int $size, array $periods, array $billing): array
     {
@@ -167,16 +177,27 @@ final class SubscriptionCohorts
                 ? ($billing[$cohortMonth.'|'.$period['as_of']] ?? 0)
                 : null;
 
+            /*
+             * More of a cohort billing than the cohort holds is arithmetically impossible, so if
+             * it ever happens again the numerator and the denominator have drifted apart once
+             * more and the ratio is meaningless. It is published as an inconsistency with the
+             * count beside it rather than as a figure above a hundred per cent: a cell reading
+             * 200.0% does not tell the reader that something is broken, it tells them this grid
+             * cannot be trusted anywhere, which costs the cells that are right.
+             */
+            $inconsistent = $count !== null && $count > $size;
+
             $rows[] = [
                 'month' => $period['month'],
                 'offset' => $period['offset'],
                 'observed' => $period['observed'],
                 'still_billing' => $count,
-                'retention_percent' => $count === null || $size === 0
+                'retention_percent' => $count === null || $size === 0 || $inconsistent
                     ? null
                     : (string) BigDecimal::of($count)
                         ->multipliedBy(100)
                         ->dividedBy(BigDecimal::of($size), 1, RoundingMode::HalfUp),
+                'inconsistent' => $inconsistent,
             ];
         }
 
@@ -241,9 +262,13 @@ final class SubscriptionCohorts
 
         $values = implode(', ', array_fill(0, count($cells), '(?, ?::date)'));
         $companyPlaceholders = implode(', ', array_fill(0, count($companies), '?'));
+        $eligible = implode(', ', array_fill(0, count(SalesOrder::ELIGIBLE_STATES), '?'));
         $billing = implode(', ', array_fill(0, count(SubscriptionState::BILLING), '?'));
 
-        $bindings = [...array_map('intval', $companies)];
+        // Positional bindings, so the order below is the order the placeholders appear in the
+        // statement: the CTE's company list and order states first, then the cell values, then
+        // the billing stages in the outer where.
+        $bindings = [...array_map('intval', $companies), ...SalesOrder::ELIGIBLE_STATES];
 
         foreach ($cells as [$cohortMonth, $asOf]) {
             $bindings[] = $cohortMonth;
@@ -252,6 +277,16 @@ final class SubscriptionCohorts
 
         $bindings = [...$bindings, ...SubscriptionState::BILLING];
 
+        /*
+         * `so.removed_at is null` and the confirmed-order bar, so that the numerator and the
+         * denominator read the same rows.
+         *
+         * The cohort-size query above applies both. This one applied neither, so an order Odoo
+         * no longer has stayed in the cell count while leaving the cohort it was counted
+         * against: two still billing out of a cohort of one, published as 200.0% retention. The
+         * two queries are far apart in this file and that is exactly how the predicates drifted,
+         * so each is named here against the other.
+         */
         $rows = DB::select(
             <<<SQL
             with scoped as (
@@ -265,6 +300,8 @@ final class SubscriptionCohorts
                   from subscription_observations o
                   join sales_orders so on so.id = o.sales_order_id
                  where o.company_id in ({$companyPlaceholders})
+                   and so.removed_at is null
+                   and so.state in ({$eligible})
             )
             select g.cohort, g.as_of, count(*) as billing
               from (values {$values}) as g(cohort, as_of)
@@ -306,6 +343,12 @@ final class SubscriptionCohorts
             ->selectRaw('percentile_cont(0.5) within group (order by (subscription_end_date - coalesce(subscription_start_date, first_contract_date))) as median_days')
             ->whereIn('company_id', $companies)
             ->whereNull('removed_at')
+            // The same confirmed-order bar as everywhere else. A CANCELLED subscription order
+            // carrying a start and an end date was published as a completed lifetime, so the
+            // figure an owner reads as "how long do our subscriptions last" was averaged over
+            // contracts that were cancelled rather than served. The running arm below has
+            // always filtered its stage; this arm filtered nothing.
+            ->whereIn('state', SalesOrder::ELIGIBLE_STATES)
             ->where('is_subscription', true)
             ->whereNotNull('subscription_end_date')
             ->whereNotNull(DB::raw('coalesce(subscription_start_date, first_contract_date)'))
@@ -317,6 +360,7 @@ final class SubscriptionCohorts
             ->selectRaw('avg('.BusinessTime::todaySql().' - coalesce(subscription_start_date, first_contract_date)) as mean_days')
             ->whereIn('company_id', $companies)
             ->whereNull('removed_at')
+            ->whereIn('state', SalesOrder::ELIGIBLE_STATES)
             ->where('is_subscription', true)
             ->whereIn('subscription_state', SubscriptionState::LIVE)
             ->whereNotNull(DB::raw('coalesce(subscription_start_date, first_contract_date)'))

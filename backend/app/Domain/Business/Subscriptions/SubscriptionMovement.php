@@ -6,6 +6,7 @@ namespace App\Domain\Business\Subscriptions;
 
 use App\Domain\Analytics\Kpi\CounterpartyKey;
 use App\Domain\Analytics\Kpi\MetricContext;
+use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Money\CurrencyConverter;
 use App\Domain\Money\MissingExchangeRateException;
@@ -335,7 +336,7 @@ final class SubscriptionMovement
         }
 
         $from = max($range->startDate(), (string) $coverage['observed_from']);
-        $dates = self::observedDates($companies, $from, $range->endDate(), $grain);
+        $dates = self::observedDates($connections, $from, $range->endDate(), $grain);
 
         $points = [];
         $unconvertible = [];
@@ -394,19 +395,40 @@ final class SubscriptionMovement
     }
 
     /**
-     * The dates to sample: the last observation inside each bucket of the grain.
+     * The dates to sample: the last date the observer RAN inside each bucket of the grain.
      *
-     * @param  list<int>  $companies
+     * The run log and not the change log, and the distinction is the whole of §45's caption.
+     * `subscription_observations` holds a row only where a subscription's measurable state
+     * DIFFERED from the last one recorded for it — the migration's own docblock says so — so a
+     * month in which the observer ran on all thirty days and found a stable book writes no row
+     * at all. Sampled from that table, the healthiest and most stable book draws the emptiest
+     * chart, under a basis line telling the reader that the missing months were never observed.
+     * It is the exact inversion of the one distinction `SubscriptionCoverage` exists to keep.
+     *
+     * `subscription_observation_runs` is the table written on every run whether or not anything
+     * changed, which is why it exists. `snapshot()` then resolves each of those dates to the
+     * latest observation on or before it, so a point is still a measurement and not an
+     * interpolation: the figure drawn for a stable month is the figure the last measurement
+     * recorded, which is what the book stood at.
+     *
+     * Keyed by CONNECTION rather than by company, because that is how the observer runs: it
+     * reads every subscription order on the connection in one pass (`SubscriptionObserver`
+     * filters `odoo_connection_id` and no company), so a run is a day on which every company on
+     * that account was looked at. The runs table carries no company_id to filter on, and the
+     * coverage record beside the series is per-connection for the same reason, so the point
+     * grain and the caption agree.
+     *
+     * @param  list<int>  $connections
      * @return list<string>
      */
-    private static function observedDates(array $companies, string $from, string $to, string $grain): array
+    private static function observedDates(array $connections, string $from, string $to, string $grain): array
     {
-        if ($companies === []) {
+        if ($connections === []) {
             return [];
         }
 
-        $observed = DB::table('subscription_observations')
-            ->whereIn('company_id', $companies)
+        $observed = DB::table('subscription_observation_runs')
+            ->whereIn('odoo_connection_id', $connections)
             ->whereBetween('observed_on', [$from, $to])
             ->distinct()
             ->orderBy('observed_on')
@@ -511,7 +533,10 @@ final class SubscriptionMovement
      * `distinct on` is PostgreSQL's own answer to "the latest row per group" and is the reason this
      * is one query rather than a correlated subquery per subscription. The company filter is
      * applied here rather than relied upon from a model scope, because this reads the table
-     * directly.
+     * directly — and for the same reason the order is joined back in: `PresentInOdooScope` is
+     * honoured by the Eloquent path and this is not the Eloquent path, so the one fact the
+     * observations cannot carry (that Odoo no longer has the order) has to be read from beside
+     * them. See the note at `$goneFromOdoo`.
      *
      * @param  list<int>  $companies
      * @return array<int, array{billing: bool, amount: string, currency: string, customer: ?string, company: int, plan: ?int, cycle: ?string, state: ?string, first_sighting: bool}>
@@ -522,17 +547,57 @@ final class SubscriptionMovement
             return [];
         }
 
-        $rows = DB::table('subscription_observations')
-            ->selectRaw('distinct on (sales_order_id) sales_order_id, odoo_connection_id, company_id, subscription_state, recurring_monthly, currency_code, commercial_partner_odoo_id, subscription_plan_odoo_id, billing_cycle_key, first_sighting, observed_on')
-            ->whereIn('company_id', $companies)
-            ->where('observed_on', '<=', $onDate)
-            ->orderByRaw('sales_order_id, observed_on desc, id desc')
+        $zone = BusinessTime::zone();
+
+        $rows = DB::table('subscription_observations as o')
+            ->selectRaw('distinct on (o.sales_order_id) o.sales_order_id, o.odoo_connection_id, o.company_id, o.subscription_state, o.recurring_monthly, o.currency_code, o.commercial_partner_odoo_id, o.subscription_plan_odoo_id, o.billing_cycle_key, o.first_sighting, o.observed_on')
+            /*
+             * The day Odoo stopped holding the order, as a business-local date.
+             *
+             * `removed_at` is a `timestamptz` set by reconciliation, so one conversion into the
+             * business zone is all it takes — `BusinessTime::localDate()` is written for the
+             * mirror's naive `timestamp` columns and would move the instant the wrong way.
+             */
+            ->selectRaw("(so.removed_at at time zone '{$zone}')::date as removed_on")
+            ->join('sales_orders as so', 'so.id', '=', 'o.sales_order_id')
+            ->whereIn('o.company_id', $companies)
+            ->where('o.observed_on', '<=', $onDate)
+            ->orderByRaw('o.sales_order_id, o.observed_on desc, o.id desc')
             ->get();
 
         $snapshot = [];
 
         foreach ($rows as $row) {
-            $billing = in_array((string) $row->subscription_state, SubscriptionState::BILLING, true)
+            /*
+             * A contract Odoo no longer has is not billing, from the day the mirror found that
+             * out.
+             *
+             * The observer writes a row only for a subscription it can still see
+             * (`SubscriptionObserver` selects `removed_at is null`), so a deleted or de-flagged
+             * order produces no further observation and the last one it did produce — a billing
+             * stage, with an amount — was served here for ever. Recurring revenue was overstated
+             * by that amount permanently, and because the contract never left the book it never
+             * appeared as churn either, so the bridge understated churn by exactly as much and
+             * the Reports Centre's `recurring_revenue`, which does exclude a removed order
+             * (`FactSource`), printed a different figure for the same words.
+             *
+             * Not a filter on the query, which is the cheap version of this and is wrong: it
+             * would take the contract out of the OPENING snapshot too, so a deletion would
+             * silently rewrite the history of a month in which Odoo did hold the order, and the
+             * churn would vanish instead of being reported. `removed_at` is a measurement with a
+             * date on it — the day reconciliation looked and could not find the order — so it is
+             * applied from that date and not before it.
+             *
+             * What this does NOT reach: an order whose `is_subscription` flag Odoo stops
+             * returning. That is the same silence with no date attached to it, and inventing one
+             * here would be worse than the defect. The fix for it belongs in the observer, which
+             * can record a terminal observation on the day it sees the flag go.
+             */
+            $goneFromOdoo = $row->removed_on !== null
+                && CarbonImmutable::parse((string) $row->removed_on)->toDateString() <= $onDate;
+
+            $billing = ! $goneFromOdoo
+                && in_array((string) $row->subscription_state, SubscriptionState::BILLING, true)
                 && $row->recurring_monthly !== null;
 
             $snapshot[(int) $row->sales_order_id] = [

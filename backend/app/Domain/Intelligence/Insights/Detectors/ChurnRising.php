@@ -84,7 +84,32 @@ final class ChurnRising implements Detector
         // not to cover, and a refusal naming the earlier window is the honest answer.
         $before = $this->movement->bridge($context, $previous);
 
-        if ($before['available'] !== true) {
+        /*
+         * Coverage has THREE states and this gate used to test one of them.
+         *
+         * `available` is false only for `not_covered` — no observation inside the window at all.
+         * The third state is `partial`, which includes the case that matters here: the window
+         * begins before the first observation, so the bridge moves `measured_from` forward and
+         * answers over the part of it the record reaches. That is the right behaviour for a
+         * LEVEL, and it is fatal for a RATE compared against another window: the earlier window
+         * is then shorter than the current one, less churn lands in it, and churn reads as having
+         * risen — reaching URGENT at five points. It is the shape of the first weeks after a
+         * connection is made, which is precisely when an owner is looking.
+         *
+         * So the earlier window is refused where it was measured from later than it was asked
+         * for, with the same answer the uncovered case gives. The class docblock promises this
+         * outright, and the alternative — keeping the card and disclosing the truncation, which
+         * `RecurringRevenueShift` does for a level — would still be two unequal windows
+         * presented as a comparison.
+         *
+         * A `partial` window whose gaps are in the MIDDLE is not refused: its measurement starts
+         * where it was asked to, the coverage block says how many days were observed, and the
+         * rate is over the window it names.
+         */
+        $truncated = $before['available'] === true
+            && (string) $before['measured_from'] > $previous->startDate();
+
+        if ($before['available'] !== true || $truncated) {
             /** @var array<string, mixed> $coverage */
             $coverage = $before['coverage'];
 
@@ -150,7 +175,6 @@ final class ChurnRising implements Detector
         return [$this->insight(
             $now,
             $before,
-            $previous,
             $revenueNow,
             $revenueBefore,
             $customerNow,
@@ -167,7 +191,6 @@ final class ChurnRising implements Detector
     private function insight(
         array $now,
         array $before,
-        DateRange $previous,
         BigDecimal $revenueNow,
         BigDecimal $revenueBefore,
         ?BigDecimal $customerNow,
@@ -176,6 +199,8 @@ final class ChurnRising implements Detector
         string $leads,
     ): Insight {
         $currency = (string) $now['currency'];
+        $earlierFrom = (string) $before['measured_from'];
+        $earlierTo = (string) $before['measured_to'];
         /*
          * `customers_lost` and not `customers_with_a_churned_contract`. The sentence below says
          * "N customers stopped billing", and that is the first of the two: customers billing at
@@ -328,11 +353,16 @@ final class ChurnRising implements Detector
                     'ar' => 'ومعدّل مقيس على نافذة المقارنة وحدها. فمدّتان مقارنةٌ لا اتجاه، '
                         .'والمدة الأسبق هي التي يُرجَّح ألا يبلغها السجلّ.',
                 ],
+                /*
+                 * The window MEASURED, not the window asked for. The two are the same now that
+                 * a truncated earlier window is refused above, and this reads from the bridge
+                 * all the same: the figure's own account of what it covered is the only thing
+                 * that cannot drift away from it. `period` above has always done so.
+                 */
                 [
-                    'en' => 'The earlier period compared is '.$previous->startDate().' to '
-                        .$previous->endDate().'.',
-                    'ar' => 'والمدة الأسبق المقارَنة هي من '.Figures::inline($previous->startDate())
-                        .' إلى '.Figures::inline($previous->endDate()).'.',
+                    'en' => 'The earlier period compared is '.$earlierFrom.' to '.$earlierTo.'.',
+                    'ar' => 'والمدة الأسبق المقارَنة هي من '.Figures::inline($earlierFrom)
+                        .' إلى '.Figures::inline($earlierTo).'.',
                 ],
             ],
         );

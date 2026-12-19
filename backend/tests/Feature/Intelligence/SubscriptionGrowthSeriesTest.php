@@ -97,6 +97,71 @@ final class SubscriptionGrowthSeriesTest extends TestCase
     }
 
     #[Test]
+    public function a_month_observed_with_no_change_still_carries_a_point(): void
+    {
+        /*
+         * One contract at 95.000 a month, never changed, with the observer running on every day
+         * of three whole months.
+         *
+         * `subscription_observations` holds ONE row for that: the first sighting. A series
+         * sampled from it draws one point and leaves two months empty, under a caption telling
+         * the reader that the empty months were not observed — which inverts the one distinction
+         * the observation record exists to keep. The dates somebody looked on are in
+         * `subscription_observation_runs`, which is why that table is written on every run
+         * whether or not anything changed, and the book on each of those dates is the last
+         * observation on or before it. Nothing is interpolated; three months that were observed
+         * carry three points.
+         */
+        $order = $this->subscription('95.000');
+        $this->observe();
+
+        $start = CarbonImmutable::parse($this->today)->subMonths(3)->startOfMonth();
+        $end = CarbonImmutable::parse($this->today)->subMonth()->endOfMonth();
+
+        DB::table('subscription_observations')
+            ->where('sales_order_id', $order->id)
+            ->update(['observed_on' => $start->toDateString()]);
+        DB::table('subscription_observation_runs')->delete();
+        DB::table('odoo_connections')
+            ->where('id', $this->connection->id)
+            ->update(['subscription_history_from' => $start->toDateString()]);
+
+        $rows = [];
+
+        for ($day = $start; ! $day->greaterThan($end); $day = $day->addDay()) {
+            $rows[] = [
+                'odoo_connection_id' => $this->connection->id,
+                'observed_on' => $day->toDateString(),
+                'subscriptions_seen' => 1,
+                // Nothing changed on any of them: that is the fact being tested.
+                'observations_written' => $day->equalTo($start) ? 1 : 0,
+                'ran_at' => now(),
+            ];
+        }
+
+        DB::table('subscription_observation_runs')->insert($rows);
+
+        $series = $this->series(DateRange::of($start->toDateString(), $end->toDateString()), 'month');
+
+        self::assertTrue($series['available']);
+        self::assertSame('covered', $series['coverage']['state']);
+        self::assertCount(3, $series['points'], 'three months were observed on every day of them');
+
+        $expected = [
+            $start->endOfMonth()->toDateString(),
+            $start->addMonth()->endOfMonth()->toDateString(),
+            $end->toDateString(),
+        ];
+
+        self::assertSame($expected, array_column($series['points'], 'on'));
+
+        foreach ($series['points'] as $point) {
+            self::assertSame('95.000', $point['amount'], 'the book did not change, which is not the same as unknown');
+            self::assertSame(1, $point['subscriptions']);
+        }
+    }
+
+    #[Test]
     public function a_point_is_the_book_as_it_stood_on_that_date(): void
     {
         $growing = $this->subscription('100.000');
