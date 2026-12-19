@@ -1,0 +1,181 @@
+[
+ {
+  "id": "snapshot-ratio-over-time-reports-zero-days-of-cover",
+  "severity": "P1",
+  "subsystem": "Intelligence \u2014 QueryEngine time bucketing / AnalyticsQuery grain guard / Dashboards chart forms",
+  "title": "A ratio whose numerator is a snapshot (inventory) and whose denominator is a flow renders 0.00 in every time bucket while stock is held; the grain refusal that correctly protects the balance itself is bypassed because the guard inspects only the requested metrics, not their components.",
+  "files": [
+   "/home/user/premier-dash/backend/app/Domain/Intelligence/QueryEngine.php:162",
+   "/home/user/premier-dash/backend/app/Domain/Intelligence/QueryEngine.php:898",
+   "/home/user/premier-dash/backend/app/Domain/Intelligence/AnalyticsQuery.php:175",
+   "/home/user/premier-dash/backend/app/Domain/Intelligence/MetricRegistry.php:1395",
+   "/home/user/premier-dash/backend/app/Domain/Analytics/Support/Unavailable.php",
+   "/home/user/premier-dash/backend/app/Domain/Dashboards/DashboardLayout.php"
+  ],
+  "reproduction": "Wrote /tmp/claude-0/s/419397467104/scratchpad/review/bi-architect/SnapshotRatioOverTimeTest.php: 200.000 of stock held across May and June 2026, 600.000 of cost_of_sales in the range. Asked for ['stock_cover_days','cost_of_sales'] by month \u2014 exactly the question a line chart asks. Ran: cd /home/user/premier-dash/backend && DB_DATABASE=premier_v18 php artisan test /tmp/claude-0/s/419397467104/scratchpad/review/bi-architect/SnapshotRatioOverTimeTest.php --filter=days_of_cover. Then repeated for inventory_turnover, and confirmed UI reachability with a php artisan tinker probe that calls DashboardLayout::validate() on a line_chart widget.",
+  "expected": "Either the request is refused with the same honest message the balance itself gets \u2014 \"'Stock value' is a balance, not a flow. It cannot be plotted over time, because the same stock would be counted again on every date\" (AnalyticsQuery.php:177) \u2014 or each bucket restates the closing balance and reports a real figure near the ungrouped 10.17 days. A cell that is not known must read unavailable, not nought.",
+  "observed": "Every month reads stock_cover_days = 0.00 while 200.000 of stock is held and that month's cost_of_sales reads 600.000; the ungrouped figure for the same data is 10.17 days. inventory_turnover over the same axis reads unavailable with reason no_activity, whose text is \"No activity in either period.\" \u2014 false, there was activity in both. Both are reachable from the dashboard builder in one click.",
+  "evidence": "$ cd /home/user/premier-dash/backend && DB_DATABASE=premier_v18 php artisan test .../SnapshotRatioOverTimeTest.php --filter=days_of_cover\na month reported nought days of cover while stock was held. Whole period = 10.17.\nMonthly: 2026-06-01 00:00:00 stock_cover_days=0.00 | 2026-06-01 00:00:00 cost_of_sales=600.000\n       | 2026-05-01 00:00:00 stock_cover_days=0.00 | 2026-05-01 00:00:00 cost_of_sales=600.000\n\n$ ... --filter=the_ratio_built_on_that_balance\n2026-06-01 00:00:00: turnover=unavailable/no_activity cost=600.000 | 2026-05-01 00:00:00: turnover=unavailable/no_activity cost=600.000\n\n(the sibling case passes, which is the point \u2014 the balance alone IS refused:)\n$ ... --filter=the_component_balance_is_refused_a_time_axis   -> PASSED (422)\n\nCause, line by line:\n  QueryEngine.php:162-165   if (FactSource::isSnapshot($source)) { $grain = null; }\n      -> inventory rows come back with bucket = null and never merge with the bucketed sales rows\n  QueryEngine.php:898-905   zeroFor() returns Metric::ok(Money::zero(...)) for a MONEY measure\n      -> complete() fills the missing inventory_value with a HARD ZERO, ignoring the definition's\n         own nullableMeasure: true, so the ratio divides a real 600.000 into a fabricated 0\n  MetricRegistry.php:1395-1412  stock_cover_days: source INVENTORY, aggregation RATIO,\n      ratio: ['numerator' => 'inventory_value', 'denominator' => 'cost_of_sales',\n              'scale' => MetricDefinition::SCALE_DAYS]\n  AnalyticsQuery.php:175-181  the guard iterates the REQUESTED metrics only:\n      foreach ($definitions as $metric) {\n          if (! Aggregation::allowsTimeGrain($metric->aggregation)) { throw ... }\n      -> stock_cover_days is RATIO, not SEMI_ADDITIVE, so it sails through; its semi-additive\n         component is never inspected (MetricDefinition::componentIds() exists and is not consulted)\n\nReachable from the builder, not just the API \u2014 php artisan tinker against DashboardLayout::validate():\nACCEPTED line_chart / stock_cover_days with stored grain = 'month'\nACCEPTED area_chart / stock_cover_days with stored grain = 'month'\nACCEPTED line_chart / inventory_turnover with stored grain = 'month'\nACCEPTED line_chart / inventory_value with stored grain = 'month'\n(the last one is accepted at save time and then fails honestly at render; the first three render the zeros)",
+  "impact": "An owner reading a days-of-cover trend on a saved dashboard sees a flat zero and can conclude the business is about to stock out \u2014 or, on inventory_turnover, is told there was no activity in a month in which 600.000 of goods were sold \u2014 in both cases while the stock is sitting in the warehouse.",
+  "proposed_correction": "Three changes, smallest first. (1) Extend the grain guard in AnalyticsQuery.php:175-181 to walk each requested metric's componentIds() through MetricRegistry and refuse the axis if any component is semi-additive, reusing the existing bilingual balance-not-a-flow message naming the component. (2) Make QueryEngine::zeroFor() honour nullableMeasure so a definition that declares its measure nullable never receives a fabricated money zero; absence must become Metric::unavailable, not Metric::ok(0). (3) If a per-bucket days-of-cover is genuinely wanted later, restate the closing balance per bucket (a per-bucket snapshot as-of query) rather than letting a null bucket join a dated one. Also give Unavailable::NO_ACTIVITY a non-comparison wording, or add a distinct reason, since its current text \"No activity in either period.\" is wrong outside a period comparison.",
+  "regression_test": "tests/Feature/Intelligence/SnapshotRatioGrainTest.php \u2014 stock held across two months with sales in both. Asserts (a) a monthly request for stock_cover_days is refused 422 and the message names Stock value as a balance, (b) the same for inventory_turnover, (c) the ungrouped stock_cover_days still returns 10.17, and (d) a unit case that zeroFor() on a nullableMeasure money metric yields unavailable rather than ok(0). Plus a DashboardLayout case asserting a line_chart or area_chart widget on stock_cover_days or inventory_turnover is rejected at save time. My reproduction at /tmp/claude-0/s/419397467104/scratchpad/review/bi-architect/SnapshotRatioOverTimeTest.php already holds cases (a) to (c).",
+  "needs_owner_authorization": false,
+  "reviewer": "bi-architect \u2014 Business Intelligence and Reporting Expert (Premier Dashboard pre-V4 review board). Finding prefix BI-.",
+  "run": "wf_bef4e5fe-3d5"
+ },
+ {
+  "id": "cash-flow-scenario-does-nothing-on-the-confirmed-basis",
+  "severity": "P2",
+  "subsystem": "Cash flow forecast \u2014 scenarios (V3 \u00a735)",
+  "title": "The optimistic/base/conservative control is offered on the confirmed basis, where it changes nothing, and the screen prints a definition underneath it asserting that customers settle at a measured quartile of their delay.",
+  "files": [
+   "backend/app/Domain/Intelligence/CashFlow/CashFlowEngine.php:91-92",
+   "backend/app/Domain/Intelligence/CashFlow/CashFlowEngine.php:198-212",
+   "backend/app/Domain/Intelligence/CashFlow/CashFlowEngine.php:344-374",
+   "backend/app/Http/Controllers/Api/V1/CashFlowController.php:97-99",
+   "backend/resources/js/pages/CashFlowPage.vue:131-139",
+   "backend/app/Domain/Intelligence/CashFlow/Scenario.php:57-80"
+  ],
+  "reproduction": "Not reproduced by running \u2014 traced in code. `CashFlowEngine::statement()` line 91: `$delays = $basis === Stratum::EXPECTED ? $this->behaviour->delayByCompany($context) : [];`; line 92 passes that to `shiftFor()`, whose loop over an empty array returns `[]`; `OpenItemSchedule::dueDateSql([])` then returns the plain `COALESCE(date_maturity, date)`. The three scenarios therefore produce byte-identical statements on the confirmed basis.",
+  "expected": "Either the scenario control is withheld on a basis where it has no effect, or the statement carries a warning saying the scenario was not applied. `CashFlowEngine::warnings()` already does exactly this for the near-miss case \u2014 the `scenarios_coincide` warning at :363-373 exists so that \"Three identical columns labelled optimistic, base and conservative would be a confident claim about a range nobody measured\" (Scenario.php:22-23).",
+  "observed": "`CashFlowController::statement()` publishes `'scenarios' => Scenario::ALL` and `'scenario_definition' => Scenario::definitions()[$scenario]` unconditionally (lines 97-99), and CashFlowPage.vue renders the tabs on `v-if=\"scenarios.length\"` with no basis gate (line 135) and prints `meta.scenario_definition` (line 138). On the confirmed basis the owner can move between three tabs, see no figure change, and read \"Customers settle at the median of their measured delay: half of this company's settled invoices arrived by then\" \u2014 a statement about an adjustment that was not made. The `scenarios_coincide` and `collection_delay_not_measured` warnings are both inside `if ($basis === Stratum::EXPECTED)` (line 344), so neither fires here.",
+  "evidence": "CashFlowEngine.php:91\n    $delays = $basis === Stratum::EXPECTED ? $this->behaviour->delayByCompany($context) : [];\nCashFlowEngine.php:92\n    $shift = $this->shiftFor($delays, $scenario);\nCashFlowEngine.php:203-209 (shiftFor)\n    foreach ($delays as $companyId => $delay) { ... }\n    return $shift;            // [] when $delays is []\nCashFlowEngine.php:344\n    if ($basis === Stratum::EXPECTED) {   // every scenario warning lives inside this\nCashFlowController.php:97-99\n    'scenarios' => Scenario::ALL,\n    'scenario_definition' => Scenario::definitions()[$scenario] ?? null,\nCashFlowPage.vue:135\n    <SegmentedTabs v-if=\"scenarios.length\" v-model=\"scenario\" ... />   // no basis gate\n\ngrep of tests/Feature/Intelligence/CashFlowStatementTest.php shows every scenario assertion is made with `'basis' => Stratum::EXPECTED` (lines 420, 442-444); the confirmed-basis combination is untested.",
+  "impact": "An owner comparing a conservative against an optimistic cash position on the confirmed basis is shown the same statement twice with a label and a definition saying otherwise, which is the precise failure \u00a735's stratum design exists to prevent.",
+  "proposed_correction": "In `CashFlowController::statement()`, publish `scenarios` as an empty list and `scenario_definition` as null when the basis is confirmed, or \u2014 better, since the payload is also read by the Flutter client and the AI tool \u2014 add a `scenario_not_applied` warning in `CashFlowEngine::warnings()` for `$basis !== Stratum::EXPECTED`, saying that a scenario moves an expected date and the confirmed basis uses the document's own. Gate the Vue tabs on `basis === 'expected'`.",
+  "regression_test": "Add to tests/Feature/Intelligence/CashFlowStatementTest.php: `a_scenario_changes_nothing_on_the_confirmed_basis_and_the_statement_says_so` \u2014 fetch the statement three times with `basis=confirmed` and the three scenarios, assert every bucket's closing value is identical across all three, and assert either that `meta.scenarios` is empty or that a `scenario_not_applied` warning is present.",
+  "needs_owner_authorization": false,
+  "reviewer": "Data Scientist and Forecasting Specialist (FCS-)",
+  "run": "wf_bef4e5fe-3d5"
+ },
+ {
+  "id": "anomaly-score-is-uninformative-in-the-fallback-branch",
+  "severity": "P2",
+  "subsystem": "Anomaly detection \u2014 published score",
+  "title": "In the mean-deviation fallback branch the published modified z-score depends only on the number of buckets, so a 1% rise and a tripling both score 9.57, and nothing in the payload tells the reader which branch produced the number.",
+  "files": [
+   "backend/app/Domain/Intelligence/Forecast/AnomalyDetector.php:112-125",
+   "backend/app/Domain/Intelligence/Forecast/AnomalyDetector.php:152-154",
+   "backend/app/Domain/Intelligence/Forecast/Anomaly.php:36-46",
+   "backend/app/Domain/Intelligence/Insights/Detectors/AnomalousPeriod.php:108",
+   "mobile/lib/l10n/strings.dart:1371"
+  ],
+  "reproduction": "Reproduced. `php /tmp/claude-0/s/419397467104/scratchpad/review/forecasting-expert/probe6.php` (identical-months cases) and probe7.php (a plausible low-count series).",
+  "expected": "`Anomaly::jsonSerialize()` documents the score's purpose on lines 42-44: \"How many typical deviations away this sits. Reported so a reader can tell a bucket that is merely notable from one that is extraordinary, and so the threshold is a number rather than a mood.\" A score that cannot distinguish 1% from 200% does not meet that contract and must not be published as if it did.",
+  "observed": "Where the MAD is zero the spread becomes the *mean* deviation, which for a single differing bucket is gap \u00f7 n, so the score is 0.7979 \u00d7 n whatever the gap is. Measured: twelve identical months with one 1.0% higher scores 9.57; the same twelve with one tripled also scores 9.57. The branch is not exotic \u2014 it fires whenever more than half the buckets are identical, which a low-count series does routinely: 20 days of invoice counts at mostly 1 with two days at 2 reports both of those days as `unusually_high` with score **7.98**, more than twice the 3.5 threshold, for one extra invoice. The limitation is documented in docs/v2/FORECASTING.md:331-341 but nothing in the payload or on either client says which spread was used; the score is published to the Insights card and the mobile client labels it \"Deviation score\".",
+  "evidence": "$ php probe6.php\n=== 12 identical months, one 1.0% higher (degenerate MAD branch) ===\n  2024-12-01  unusually_high  observed=101000 expected=100000.0000 deviation=1000.0000 score=9.57\n=== 12 identical months, one tripled ===\n  2024-12-01  unusually_high  observed=300000 expected=100000.0000 deviation=200000.0000 score=9.57\n\n$ php probe7.php\n=== 20 days of invoice counts, mostly 1, two days at 2 ===\n  2024-01-04 unusually_high observed=2 expected=1.0000 score=7.98\n  2024-01-14 unusually_high observed=2 expected=1.0000 score=7.98\n\nAnomalyDetector.php:118-121 states the mechanism in a comment: \"The score it yields depends only on how many buckets there are, so the materiality floor carries the discrimination the score cannot.\"",
+  "impact": "An owner reading 9.57 against a stated threshold of 3.5 takes a 1% move for an extreme event; a handful of those teaches them that the score means nothing, which costs the detector its credibility on the finding that matters.",
+  "proposed_correction": "Publish the spread basis on the anomaly \u2014 a field such as `spread_basis: median_absolute_deviation | mean_absolute_deviation` with a sentence for the latter saying the score is a function of the bucket count and that the gap and the deviation are the figures to read \u2014 and either withhold `score` in that branch or replace it with the gap as a share of the baseline, which is the quantity a reader can actually compare. The same field should travel into the Insights card so `insights.figure.score` is not printed bare.",
+  "regression_test": "Add to tests/Unit/Intelligence/AnomalyDetectorTest.php: `the_fallback_branch_does_not_publish_a_score_that_cannot_tell_a_flicker_from_a_tripling` \u2014 scan twelve identical months with one 1% higher and twelve with one tripled, and assert either that the two scores differ or that both findings carry a basis field naming the mean-deviation fallback.",
+  "needs_owner_authorization": false,
+  "reviewer": "Data Scientist and Forecasting Specialist (FCS-)",
+  "run": "wf_bef4e5fe-3d5"
+ },
+ {
+  "id": "cash-flow-chart-and-bucket-table-vanish-together-when-the-chain-breaks",
+  "severity": "P2",
+  "subsystem": "Cash flow forecast \u2014 presentation (V3 \u00a735)",
+  "title": "`v-if=\"series.length\"` wraps both the cash chart and the whole per-bucket table, so when the balance chain breaks at the first bucket the reader loses the engine's named per-bucket refusals as well as the chart; when it breaks later the chart truncates while its subtitle still names the full horizon, and the code comment claims a disclosure that is not implemented.",
+  "files": [
+   "backend/resources/js/pages/CashFlowPage.vue:83-95",
+   "backend/resources/js/pages/CashFlowPage.vue:206-231",
+   "backend/app/Domain/Intelligence/CashFlow/BalanceChain.php:64-123",
+   "backend/app/Domain/Intelligence/CashFlow/CashFlowEngine.php:277-287"
+  ],
+  "reproduction": "The server-side premise is executed: `cd /home/user/premier-dash/backend && DB_DATABASE=premier_v19 php artisan test --filter='without_the_receivables_permission_the_inflows_are_refused_and_the_chain_stops'` passes and shows `buckets[0].closing.value` is null with every later closing unavailable. The client consequence is a code read of CashFlowPage.vue, not an executed render.",
+  "expected": "The engine goes to real trouble to name what each bucket could not value \u2014 `CashFlowEngine::withheld()` puts `NOT_PERMITTED` with a sentence on every bucket, and `BalanceChain::figure()` attaches \"A figure earlier in this statement could not be valued, so every balance after it is unknown\" \u2014 and `CashFlowPage.vue`'s own comment on lines 88-89 promises \"the shortfall rows alone are plotted and the chart says so rather than drawing a line through gaps it invented\". A reader should see the bucket table with its reasons, and a chart that stops short should say so.",
+  "observed": "`series` (lines 91-95) filters `plan.buckets` to `row.closing?.state === 'ok'` and says nothing about what it dropped; the promised fallback and the promised disclosure do not exist in the code. The card at line 206 is `<UiCard v-if=\"series.length\">` and it contains BOTH the `<TrendChart>` (215-221) AND the `<DataTable :rows=\"plan.buckets\">` (222-230). Since `BalanceChain` breaks at the first unavailable flow and never recovers, a reader holding `finance.view` and `finance.view_bank_balances` but not `finance.view_receivables` gets every closing unavailable, `series` is `[]`, and the whole card \u2014 chart and table \u2014 is not rendered; the per-bucket opening/inflow/outflow columns and their named reasons are never shown. Where the chain breaks mid-horizon (a missing rate on, say, day 12 of 30) the chart is drawn over the first eleven buckets under the subtitle `{from} to {to}`, which still names day 30.",
+  "evidence": "CashFlowPage.vue:88-89 (comment)\n *  ... Where it does not, the shortfall rows alone are plotted and the chart says\n *  so rather than drawing a line through gaps it invented.\nCashFlowPage.vue:91-95 (code \u2014 no fallback, no note)\n const series = computed(() =>\n     (plan.value?.buckets ?? [])\n         .filter((row) => row.closing?.state === 'ok')\n         .map((row) => ({ bucket: row.bucket, value: row.closing.value })),\n );\nCashFlowPage.vue:206-231\n <UiCard v-if=\"series.length\" :title=\"t('cashFlow.shortfallChartTitle')\" :subtitle=\"t('cashFlow.chartPeriod', { from: ..., to: ... })\">\n     <TrendChart ... />\n     <DataTable :columns=\"bucketColumns\" :rows=\"plan.buckets\" ... />   <!-- inside the same v-if -->\n </UiCard>\n\n$ DB_DATABASE=premier_v19 php artisan test --filter='without_the_receivables_permission_the_inflows_are_refused_and_the_chain_stops'\n  PASS  Tests\\Feature\\Intelligence\\CashFlowStatementTest\n  Tests: 1 passed (7 assertions)\n  \u2014 asserting buckets[0].inflow.reason == not_permitted and buckets[0].closing.value === null",
+  "impact": "The one reader the component-by-component withholding was built for \u2014 somebody holding part of the finance grants \u2014 is shown a cash page with no bucket detail and no explanation of what is missing, and a statement whose chain breaks part way is drawn as a complete shorter horizon.",
+  "proposed_correction": "Move the `v-if` so it guards the `<TrendChart>` alone and render the `<DataTable>` whenever `plan.buckets` is non-empty, so the per-bucket reasons always reach the reader. Where `series.length` is less than `plan.buckets.length`, print a line naming the first bucket the chain could not reach and its reason (both are already in the payload), and correct the comment on lines 83-89 to describe what the code does.",
+  "regression_test": "Add a Vitest case over CashFlowPage (or a thin render test of the chart section): mount with a payload whose every `closing` is `state: 'unavailable', reason: 'not_permitted'` and assert the bucket table is still rendered and a reason is visible; mount with a payload broken at bucket 12 of 30 and assert a note naming bucket 12 appears beside the chart.",
+  "needs_owner_authorization": false,
+  "reviewer": "Data Scientist and Forecasting Specialist (FCS-)",
+  "run": "wf_bef4e5fe-3d5"
+ },
+ {
+  "id": "intermittent-accuracy-and-band-measure-different-quantities",
+  "severity": "P2",
+  "subsystem": "Forecast error measurement and intervals on a sparse series",
+  "title": "On an intermittent series the published MAE/MAPE/RMSE are errors in a window total while the band is built from per-bucket residuals, so the screen shows RMSE 0.0000 beside a band of \u00b198 on a projection of 50 \u2014 an interval for exactly the per-bucket question the engine declared the data cannot answer, with a negative lower bound.",
+  "files": [
+   "backend/app/Domain/Intelligence/Forecast/ForecastEngine.php:596-613",
+   "backend/app/Domain/Intelligence/Forecast/ForecastEngine.php:660-674",
+   "backend/app/Domain/Intelligence/Forecast/ForecastEngine.php:689-698",
+   "backend/app/Domain/Intelligence/Forecast/ForecastEngine.php:444-479",
+   "backend/app/Domain/Intelligence/Forecast/Accuracy.php:11-23",
+   "backend/app/Domain/Intelligence/Forecast/Projection.php:142-147"
+  ],
+  "reproduction": "Reproduced. `php /tmp/claude-0/s/419397467104/scratchpad/review/forecasting-expert/probe2.php`, second case: the twelve-bucket series 100, 0, 100, 0, \u2026 at a horizon of 2.",
+  "expected": "Accuracy.php:22-23 states the relationship the payload is built on: RMSE \"is what a prediction interval has to be built from\". Either the published RMSE is the one the band uses, or the payload must say that the band and the error figures are errors in different quantities. And a band on a demand quantity should not have a negative floor.",
+  "observed": "`backtest()` pools the pairs as window totals when the series is intermittent (lines 610-612) but records `$byStep` from the per-bucket residuals regardless (line 607), and `band()` reads `$byStep`. On 100, 0, 100, 0, \u2026 the window-total error is exactly zero, so the engine publishes `mae 0.0000, mape 0.00, rmse 0.0000` \u2014 a method that looks perfect \u2014 while the per-bucket residuals are \u00b150, giving a band of \u00b198 around a projected rate of 50: `lower -48, upper 148`. The `basis` sentence does explain the error figures (\"Each figure is the error in the TOTAL over a held-out window of 2 buckets\"), and `interval_basis` says the band is \"the spread of the backtest errors measured at that same distance ahead\", but nothing reconciles the two, and the engine's own `window()` docblock (lines 452-459) is explicit that per-bucket prediction on a sparse series \"is a question none of these methods claims to answer\".",
+  "evidence": "$ php probe2.php\n=== a series with zero buckets (MAPE skip) ===\n  method: croston interval_shown: true\n  step 1  value 50  lower -48  upper 148\n  step 2  value 50  lower -48  upper 148\n  mae=0.0000  mape=0.00  rmse=0.0000  folds=3\n\nForecastEngine.php:600-612 \u2014 $byStep[] is filled from the per-bucket residuals on every fold, while $pairs[] is the window total when $total is true.\nForecastEngine.php:452-459 \u2014 \"asked whether a product sold in a given month, a method that has the rate exactly right and one that predicts nothing at all score the same two times in three ... It is a question none of these methods claims to answer\".",
+  "impact": "A reader sizing a reorder off an intermittent line sees a zero error figure next to an interval four times as wide as the forecast, with a floor below zero, and has no way to tell which figure to believe or that they describe different questions.",
+  "proposed_correction": "On a sparse series either build the band from the same window-total residuals the comparison used and publish it as a band on the total over that window (labelled as such), or withhold the band and say that the method projects a rate and not a schedule, which is what the engine already says internally. In both cases floor the lower bound at the metric's floor (see the negative-projection finding).",
+  "regression_test": "Add to tests/Unit/Intelligence/IntermittentDemandTest.php: `a_sparse_projection_does_not_publish_a_zero_error_beside_a_wide_band` \u2014 project the 100, 0, 100, 0 \u2026 fixture at horizon 2 and assert that either `interval_shown` is false, or `accuracy.rmse` is of the same basis as the band (i.e. the band width is consistent with the published RMSE), and that no `lower` is negative.",
+  "needs_owner_authorization": false,
+  "reviewer": "Data Scientist and Forecasting Specialist (FCS-)",
+  "run": "wf_bef4e5fe-3d5"
+ },
+ {
+  "id": "both-chart-components-claim-the-band-widens-with-distance",
+  "severity": "P3",
+  "subsystem": "Forecast chart \u2014 web and mobile",
+  "title": "The leading comment in both forecast chart components states that the band \"widens with distance\", which is the \u221astep widening the engine removed as a defect; a hand-checkable test pins a band that is flat and then narrows.",
+  "files": [
+   "backend/resources/js/components/ForecastChart.vue:10-12",
+   "mobile/lib/ui/widgets/forecast.dart:10-12",
+   "backend/app/Domain/Intelligence/Forecast/ForecastEngine.php:677-698",
+   "backend/tests/Unit/Intelligence/ForecastIntervalTest.php:127-149"
+  ],
+  "reproduction": "Read, not executed as a defect; the contradicting behaviour is executed \u2014 the forecasting unit suite passes (90 tests) including `each_band_is_the_spread_of_the_errors_measured_at_that_distance`, which asserts widths of 117.6000, 117.6000, 13.8594.",
+  "expected": "A comment in the component that draws the band should describe the band the engine produces.",
+  "observed": "ForecastChart.vue:10-12 \u2014 \"The band is drawn as a transparent ribbon under the projection, never as error bars. It widens with distance, which is the one honest thing a forecast chart can say about how much less it knows about next quarter than next month.\" forecast.dart:10-12 carries the same sentence. `ForecastEngine::band()`'s own docblock says the opposite and explains why: \"No \u221ah factor, and the reason is worth keeping: the backtest already measures a step-6 error over six buckets, so widening a step-averaged RMSE by \u221a6 on top of that counts the dependence on distance twice.\" The pinned widths narrow from 117.6000 at step 1 to 13.8594 at step 3.",
+  "evidence": "backend/resources/js/components/ForecastChart.vue:10-12\n * - The band is drawn as a transparent ribbon under the projection, never as error bars. It\n *   widens with distance, which is the one honest thing a forecast chart can say about how\n *   much less it knows about next quarter than next month.\n\nmobile/lib/ui/widgets/forecast.dart:10-12\n/// - The band is a ribbon under the projection, never error bars. It widens with distance,\n///   which is the one honest thing a forecast chart can say about how much less it knows\n///   about next quarter than next month.\n\ntests/Unit/Intelligence/ForecastIntervalTest.php:140-148\n self::assertSame(['117.6000', '117.6000', '13.8594'], ...)",
+  "impact": "The next engineer reading either chart component is told the band grows with the horizon and may re-introduce the \u221astep widening that was removed as a P1, or may \"fix\" a correctly flat band to match the comment.",
+  "proposed_correction": "Replace the clause in both files with what the engine does: each step's band is 1.96 times the spread of the backtest errors measured at that same distance, so it may widen, stay flat or narrow, and a step the backtest never reached carries no band at all.",
+  "regression_test": "Not a runtime behaviour, so no runtime test. The nearest guard is the assertion already present (`a_step_the_backtest_never_reached_carries_no_band`); add a docs cross-reference from ForecastChart.vue to `ForecastEngine::band()` so the two cannot drift again, and include the sentence in whatever comment-accuracy sweep the project already runs for self-descriptions.",
+  "needs_owner_authorization": false,
+  "reviewer": "Data Scientist and Forecasting Specialist (FCS-)",
+  "run": "wf_bef4e5fe-3d5"
+ },
+ {
+  "id": "mob-chart-tooltip-unreadable-in-the-light-theme",
+  "severity": "P2",
+  "subsystem": "Handset \u2014 charts (TrendChart, analysis chart)",
+  "title": "Neither chart sets `getTooltipColor`, so the tooltip keeps fl_chart's fixed `#526A76` background in both themes while the app paints its text with the theme's own `text` colour \u2014 3.13:1 in the light theme, against the 4.5:1 `docs/DESIGN_SYSTEM.md` \u00a78 requires.",
+  "files": [
+   "mobile/lib/ui/widgets/metrics.dart:479-490",
+   "mobile/lib/ui/widgets/analysis.dart:389-396",
+   "docs/DESIGN_SYSTEM.md (\u00a72 chart chrome: `--chart-tooltip-bg` #FFFFFF light / #16203A dark, `--chart-tooltip-text` #111827 / #F1F5F9; \u00a78 contrast >= 4.5:1 in both themes)"
+  ],
+  "reproduction": "Computed from the shipped values, not estimated. `flutter test /tmp/claude-0/s/419397467104/scratchpad/review/mobile-designer/contrast_probe_test.dart` calls fl_chart's own `defaultLineTooltipColor(...)` and Flutter's own `Color.computeLuminance()` on `AppTheme.light()/dark()`'s `PremierColors.text`.",
+  "expected": "The design system declares a tooltip surface per theme \u2014 `--chart-tooltip-bg` #FFFFFF in light and #16203A in dark \u2014 and \u00a78 requires 4.5:1 for text in both. A reader taps a point on the trend chart precisely to read the exact figure; the tooltip is the only place that figure appears.",
+  "observed": "`metrics.dart:479` and `analysis.dart:389` both construct `LineTouchTooltipData(...)` without `getTooltipColor`, so `fl_chart-1.3.2` applies `defaultLineTooltipColor` = `const Color(0xFF607D8B).darken(15)`, and `darken` is a plain RGB multiply by 0.85 (`src/extensions/color_extension.dart:4-15`), giving `#526A76` \u2014 identical in both themes. The tooltip's TEXT, however, is set by the app to `colors.text`: `#0F172A` in light, `#E8EDF7` in dark. Light: 3.13:1. Dark: 4.86:1. So the light theme fails and the dark theme passes by luck, with no chart-tooltip token used on the handset at all.",
+  "evidence": "```\nfl_chart default tooltip background = #FF526A76\nlight: PremierColors.text = #FF0F172A  contrast on tooltip = 3.13:1\ndark:  PremierColors.text = #FFE8EDF7  contrast on tooltip = 4.86:1\n```\nThe source of the default, `/root/.pub-cache/hosted/pub.dev/fl_chart-1.3.2/lib/src/chart/line_chart/line_chart_data.dart:1222-1223`:\n```dart\nColor defaultLineTooltipColor(LineBarSpot touchedSpot) =>\n    const Color(0xFF607D8B).darken(15);\n```\nThe app's half of it, `mobile/lib/ui/widgets/metrics.dart:479-490`:\n```dart\nlineTouchData: LineTouchData(\n  touchTooltipData: LineTouchTooltipData(\n    getTooltipItems: (touched) => [\n      for (final spot in touched)\n        LineTooltipItem(\n          '${figureRun(...)}'\n          '\\n${formats.date(...)}',\n          TextStyle(color: colors.text, fontSize: 12, fontWeight: FontWeight.w600),\n        ),\n    ],\n  ),\n),\n```\nNo `getTooltipColor` anywhere in `mobile/lib/` (`grep -rn \"getTooltipColor\" lib/` -> no match).",
+  "impact": "In the light theme \u2014 the default on a phone in daylight \u2014 the owner taps a point on the dashboard's trend chart to read the exact amount and gets near-black digits on a dark slate panel, so the only exact figure a chart offers cannot be read.",
+  "proposed_correction": "Pass the declared tokens at both sites: `getTooltipColor: (_) => isDark ? const Color(0xFF16203A) : Colors.white`, plus `tooltipBorder: BorderSide(color: PremierColors.of(context).subtle.withValues(alpha: 0.3))` so a white tooltip is still separated from a white card, and keep the existing `colors.text` for the label. That makes the handset use `--chart-tooltip-bg`/`--chart-tooltip-text`, which it currently uses nowhere.",
+  "regression_test": "Add to a new `mobile/test/chart_chrome_test.dart`: for each of `AppTheme.light()` and `AppTheme.dark()`, build the `LineChartData` the widget builds, read `touchTooltipData.getTooltipColor(...)` and the `LineTooltipItem.textStyle.color`, and assert the WCAG ratio from `Color.computeLuminance()` is >= 4.5. Probe it by deleting `getTooltipColor`: light must fail at 3.13.",
+  "needs_owner_authorization": false,
+  "reviewer": "Enterprise UI/UX Specialist \u2014 handset",
+  "run": "wf_bef4e5fe-3d5"
+ },
+ {
+  "id": "chart-accessible-table-headers-untranslated",
+  "severity": "P3",
+  "subsystem": "web / TrendChart sr-only table \u2014 every trend chart in Arabic",
+  "title": "The trend chart's accessible table has hardcoded English column headers while its caption and rows are Arabic \u2014 the only scope=\"col\" in the codebase not wrapped in t(...).",
+  "files": [
+   "/home/user/premier-dash/backend/resources/js/components/TrendChart.vue:226"
+  ],
+  "reproduction": "Read the sr-only table out of the Arabic renders of /cash-flow, /products/5964, /subscriptions, /sales and /.",
+  "expected": "An Arabic page's accessible table announces Arabic headers.",
+  "observed": "Headers read 'Date' and 'Value' in Arabic, with an Arabic caption and Arabic row content.",
+  "evidence": "TrendChart.vue:226 is the only `scope=\"col\"` in backend/resources/js that is not inside a `t(...)` call: `grep -rn 'scope=\"col\"' backend/resources/js` confirms every other table header goes through the translator.",
+  "impact": "A screen-reader user on the Arabic build hears two English words in the middle of an otherwise Arabic chart description, on five screens.",
+  "proposed_correction": "Wrap the two headers in t(...) with keys alongside the existing chart strings.",
+  "regression_test": "Assert in a component test that TrendChart's sr-only headers come from the translator, and add a lint-style assertion that every `scope=\"col\"` literal in backend/resources/js is a t(...) call. It must fail on line 226 today.",
+  "needs_owner_authorization": false,
+  "reviewer": "web-designer \u2014 Enterprise UI/UX Specialist (Vue web dashboard), finding prefix WEB-",
+  "run": "wf_bef4e5fe-3d5"
+ }
+]
