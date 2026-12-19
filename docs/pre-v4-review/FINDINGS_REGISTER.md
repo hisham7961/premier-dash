@@ -56,15 +56,15 @@ again.
 
 ## Remediation status
 
-**9 of 257 actionable findings corrected.**
+**10 of 257 actionable findings corrected.**
 
 | Severity | Actionable | Corrected | Partly | Open | Blocked | Out of scope |
 |---|---:|---:|---:|---:|---:|---:|
 | P0 | 11 | 3 | 0 | 8 | 0 | 0 |
-| P1 | 52 | 5 | 0 | 47 | 0 | 0 |
+| P1 | 52 | 6 | 0 | 46 | 0 | 0 |
 | P2 | 94 | 0 | 1 | 93 | 0 | 0 |
 | P3 | 100 | 0 | 0 | 100 | 0 | 0 |
-| **Total** | **257** | **8** | **1** | **248** | **0** | **0** |
+| **Total** | **257** | **9** | **1** | **247** | **0** | **0** |
 
 ### P0 — adjudicated actionable (11)
 
@@ -91,6 +91,7 @@ again.
 | `gross-margin-reads-positive-on-a-loss-making-period` | UNDERSTATED | `money-agg` | corrected | Negative money denominators withheld in `FinanceMetrics::grossMarginPercent()` and `QueryEngine::ratio()`; `FinancialAccuracyTest`, `NegativeRatioDenominatorTest` |
 | `negative-projection-becomes-a-negative-demand-rate` | CONFIRMED | `money-rates` | corrected | Projections for a quantity floored at nought and the crossing bucket reported; `isQuiet()` now means a measured nought and a negative rate is refused by name; `ReorderCalculatorTest` |
 | `product-category-budget-measures-nothing-because-the-key-is-the-local-id` | CONFIRMED | `ident` | corrected | Category dimension joins and keys corrected; `ProductCategory` gains `ConnectionScope`; `CrossConnectionGroupIdentityTest`, `CategoryCatalogueIsolationTest`, `BudgetProgressTest` |
+| `seasonal-offsets-read-within-cycle-trend-as-season` | CONFIRMED | `sync-runner` | corrected | Seasonal offsets measured against a centred moving average rather than the raw mean; `ForecastEngineTest` gains a no-season and a real-season case |
 | `INV-expiring-lot-quantity-doubled-by-another-companys-rule` | CONFIRMED | `inventory` | open |  |
 | `INV-per-company-cost-priced-in-the-products-currency` | CONFIRMED | `money-rates` | open |  |
 | `INV-reorder-position-mixes-the-products-own-unit-with-the-category-reference` | OVERSTATED | `inventory` | open |  |
@@ -126,7 +127,6 @@ again.
 | `report-artefact-dropped-when-a-second-tool-is-called` | CONFIRMED | `ai-architecture` | open |  |
 | `report-export-repeats-or-drops-rows-when-a-sync-writes` | CONFIRMED | `odoo-contract` | open |  |
 | `scale-words-defeat-the-grounding-check` | CONFIRMED | `ai-privacy` | open |  |
-| `seasonal-offsets-read-within-cycle-trend-as-season` | CONFIRMED | `sync-runner` | open |  |
 | `sec-combined-export-download-reports-false-revocation` | UNDERSTATED | `authz-scope` | open |  |
 | `sec-owner-sign-in-identity-mutable-by-non-owner-admin` | CONFIRMED | `ident` | open |  |
 | `sec-user-restore-has-no-escalation-check-or-credential-reset` | UNDERSTATED | `authz-scope` | open |  |

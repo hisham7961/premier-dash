@@ -132,13 +132,77 @@ final class ForecastEngineTest extends TestCase
         ));
     }
 
+    /**
+     * A trend with no season must be given no season.
+     *
+     * The decomposition measured each cycle position against the mean of the **raw** series, so on
+     * a clean straight line with a whole number of cycles the positional means carried the trend's
+     * own within-cycle drift: position p came out b·(p − (season−1)/2) from the mean, which is the
+     * slope and not a season. The method then subtracted that pseudo-season before fitting, which
+     * flattened the line. Three years of monthly history on a line rising by 10 a month projected
+     * 1284.571 where the truth — and `linear_trend`'s own answer — is 1360.
+     *
+     * Asserted digit for digit against `linear_trend` rather than as a tolerance, because the two
+     * methods must agree exactly when there is no season to tell them apart.
+     */
+    #[Test]
+    public function a_trend_with_no_season_is_given_no_season(): void
+    {
+        $line = $this->straightLine(months: 36, start: 1000, step: 10);
+
+        $seasonal = ForecastMethod::project(ForecastMethod::SEASONAL_TREND, $line, 6, 12);
+        $trend = ForecastMethod::project(ForecastMethod::LINEAR_TREND, $line, 6, 12);
+
+        $round = static fn (array $values): array => array_map(
+            static fn (BigDecimal $value): string => $value->toScale(3, RoundingMode::HalfUp)->__toString(),
+            $values,
+        );
+
+        self::assertSame($round($trend), $round($seasonal));
+
+        // And the truth, written out, so a future change that makes both wrong together is caught.
+        self::assertSame(
+            ['1360.000', '1370.000', '1380.000', '1390.000', '1400.000', '1410.000'],
+            $round($seasonal),
+        );
+    }
+
+    /**
+     * A rising line with one heavy month: the step-one projection must land near the truth.
+     *
+     * The companion to the case above. With the season measured on the residuals the trend is no
+     * longer flattened, so the first projected bucket is close rather than 75 low.
+     */
+    #[Test]
+    public function a_trend_with_a_real_season_projects_close_to_the_truth(): void
+    {
+        // 1,000 rising by 10 a month, with every December 300 heavier. Three whole years.
+        $values = [];
+
+        for ($index = 0; $index < 36; $index++) {
+            $values[] = 1000 + 10 * $index + ($index % 12 === 11 ? 300 : 0);
+        }
+
+        $series = $this->monthly($values, startYear: 2024);
+
+        // Bucket 36 is a January: 1000 + 360, no December uplift.
+        $projected = ForecastMethod::project(ForecastMethod::SEASONAL_TREND, $series, 1, 12);
+        $truth = BigDecimal::of(1360);
+
+        $error = $projected[0]->minus($truth)->abs();
+
+        self::assertTrue(
+            $error->isLessThanOrEqualTo(BigDecimal::of(20)),
+            'step-one projection was '.$projected[0]->toScale(3, RoundingMode::HalfUp).' against a truth of 1360',
+        );
+    }
+
     #[Test]
     public function a_growing_season_is_projected_above_the_cycle_before_it(): void
     {
-        // The same rising shape on a level that climbs every bucket. There is no exact
-        // arithmetic to assert here — a seasonal-means decomposition absorbs part of a
-        // within-cycle trend into the season — so what is held is the property that matters:
-        // the shape survives, and every position comes out above the one a cycle earlier.
+        // The same rising shape on a level that climbs every bucket. What is held is the property
+        // that matters: the shape survives, and every position comes out above the one a cycle
+        // earlier. The exact arithmetic is pinned by the two cases above.
         $series = Series::of([
             '2024-01-01' => '70', '2024-04-01' => '100', '2024-07-01' => '130', '2024-10-01' => '160',
             '2025-01-01' => '110', '2025-04-01' => '140', '2025-07-01' => '170', '2025-10-01' => '200',

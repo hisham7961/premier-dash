@@ -34,5 +34,9 @@
  "product-category-budget-measures-nothing-because-the-key-is-the-local-id": {
   "note": "Category dimension joins and keys corrected; `ProductCategory` gains `ConnectionScope`; `CrossConnectionGroupIdentityTest`, `CategoryCatalogueIsolationTest`, `BudgetProgressTest`",
   "state": "fixed"
+ },
+ "seasonal-offsets-read-within-cycle-trend-as-season": {
+  "note": "Seasonal offsets measured against a centred moving average rather than the raw mean; `ForecastEngineTest` gains a no-season and a real-season case",
+  "state": "fixed"
  }
 }
